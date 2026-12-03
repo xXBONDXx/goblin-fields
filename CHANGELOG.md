@@ -2,6 +2,14 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-03
+
+### New skill: Summoning
+- Spend prayer points to summon a spirit follower that fights beside you until it dies. Press 4, 5 or 6 in a fight, or click one in the new Summ tab.
+- Spirit warrior at Summoning 1, Spirit archer at 15, Spirit mage at 30. You can have 2 followers at once at level 10, 3 at 25 and 4 at 40.
+- Monsters attack whoever is closest, so followers can tank for you. Their hits train Summoning.
+- [70e7c6b](https://github.com/xXBONDXx/goblin-fields/commit/70e7c6be329f52e803bed62014c6e37569db81e4)
+
 ## 2026-12-02
 
 ### Behind the scenes: new home for development

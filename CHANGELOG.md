@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### New mode: Boss Mayhem
+- Beat a boss, then ask Captain Garrick for Boss Mayhem: every boss you've beaten comes at you, one after another, and each one arrives sooner than the last.
+- Tougher bosses are worth more points. Survive as long as you can and beat your best score.
+- [a934f15](https://github.com/xXBONDXx/goblin-fields/commit/a934f1587d5aff61d857e8967df40379b6ad1be8)
+
 ### New skill: Summoning
 - Spend prayer points to summon a spirit follower that fights beside you until it dies. Press 4, 5 or 6 in a fight, or click one in the new Summ tab.
 - Spirit warrior at Summoning 1, Spirit archer at 15, Spirit mage at 30. You can have 2 followers at once at level 10, 3 at 25 and 4 at 40.

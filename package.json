@@ -3,7 +3,8 @@
   "private": true,
   "description": "Goblin Fields: Wave Survival, a single-file browser game",
   "scripts": {
-    "test": "node tests/smoke.js"
+    "test": "node tests/smoke.js",
+    "test:sync": "node tests/sync.js"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

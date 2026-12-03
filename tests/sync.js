@@ -1,0 +1,53 @@
+// Online co-op only works if every browser computes exactly the same game. This plays the same scripted
+// 4-player match (town, then fights in all three dungeons and Boss Mayhem) in Chromium and in WebKit (Safari's
+// engine) and checks that their state fingerprints agree every 100 steps.
+// Run: npm run test:sync   (needs `npx playwright install chromium webkit` once)
+const { chromium, webkit } = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+
+// The match, run inside the page: kits from a few made-up characters, orders from a fixed generator
+const MATCH = `(() => {
+  let s = 99; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const g0 = JSON.stringify(G), kits = [];
+  for (let i = 0; i < 4; i++) { G = newG(); G.look.name = 'P' + i; ['melee', 'ranged', 'magic', 'hp', 'pray', 'summ'].forEach((k, j) => G.lv[k] = 10 + i * 7 + j * 3);
+    G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; kits.push(mkKit()); }
+  G = fixG(JSON.parse(g0));
+  const out = [];
+  for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]]]) {
+    PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
+    for (let t = 0; t < 7200 && !OVER; t++) {
+      if (t % 6 === 0) PL.forEach((p, i) => {
+        const e = E.length ? E[Math.floor(r() * E.length)] : null;
+        applyOrder(i, { k: 'in', x: Math.floor(r() * 3) - 1, y: Math.floor(r() * 3) - 1, d: r() < .8 ? 1 : 0, tx: e ? Math.round(e.x) : 400, ty: e ? Math.round(e.y) : 280 });
+        const q = r();
+        if (q < .02) applyOrder(i, { k: 'sp' }); else if (q < .03) applyOrder(i, { k: 'st', s: ST[Math.floor(r() * 3)] });
+        else if (q < .04) applyOrder(i, { k: 'sm', i: Math.floor(r() * 3) }); else if (q < .05) applyOrder(i, { k: 'pr', id: PRAY[Math.floor(r() * 6)].id });
+        else if (q < .06) applyOrder(i, { k: 'eat', f: 'sword' }); else if (q < .065) applyOrder(i, { k: 'dr' });
+      });
+      step();
+      if (t % 100 === 99) out.push(simHash());
+    }
+    out.push(m + ' ' + a + ': ' + OVER + ' wave ' + wave + ' kills ' + kills + ' ' + simHash());
+  }
+  G = fixG(JSON.parse(g0)); reset('run');
+  return out;
+})()`;
+
+(async () => {
+  const res = {};
+  for (const [name, type] of [['chromium', chromium], ['webkit', webkit]]) {
+    const b = await type.launch(), p = await b.newPage(), errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(URL); await p.waitForTimeout(500);
+    res[name] = await p.evaluate(MATCH);
+    if (errs.length) { console.log(name, 'page errors:', errs); process.exitCode = 1; }
+    await b.close();
+  }
+  const a = res.chromium, w = res.webkit;
+  let bad = -1;
+  for (let i = 0; i < Math.max(a.length, w.length); i++) if (a[i] !== w[i]) { bad = i; break; }
+  a.filter(l => l.includes(':')).forEach(l => console.log('  ' + l));
+  if (bad < 0) console.log(`PASS  Chromium and WebKit agree on all ${a.length} fingerprints`);
+  else { console.log(`FAIL  first difference at fingerprint ${bad}: chromium ${a[bad]} vs webkit ${w[bad]}`); process.exitCode = 1; }
+})();

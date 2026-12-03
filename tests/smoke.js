@@ -65,6 +65,15 @@ function check(name, ok, detail) {
   await ev("down = false; G.clr[0] = 1; reset('boss')");
   check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
 
+  // 5b. Boss Mayhem: beaten bosses spawn, a kill scores points, dying records the best score
+  await ev("G.clr = [1, 1, 0]; G.kc = [1, 1, 0]; reset('mayhem')");
+  check('mayhem spawns a beaten boss', await until("E.some(e => e.t === 'gking' || e.t === 'lich')", 5000));
+  await ev("(() => { const b = E.find(e => T[e.t].boss); b.hp = 1; dmgE(b, 'melee', 5); })()");
+  check('mayhem boss kill scores', await ev('mS > 0 && mK === 1'), await ev('mS'));
+  await ev('hurtPlayer(9999)');
+  check('mayhem best score is saved', await ev("state === 'dead' && G.mbest === mS"), await ev('G.mbest'));
+  await ev("cur = 0; reset('run')");
+
   // 6. Prayers switch and drain
   await ev("G.lv.pray = 40; selPrayer(PRAY.find(p => p.id === 'wrath')); P.pray = true; P.pr = P.prMax");
   await wait(500);

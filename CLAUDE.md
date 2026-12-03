@@ -99,7 +99,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 | 77 | prayer | `PRAY` (the six prayers), `BONEXP` / `BIGXP` (Prayer XP per bone) |
 | 88 | summoning | `FOLS` (the three spirit followers), `FOLCAP` (levels for more followers at once). Logic: `summon`, `updateFol`, `hurtFol`, `drawFol`, panel tab `pSumm`; live followers are in `F` |
 | 88 | character looks | `SKIN`, `HAIR`, `HCOL`, `OCOL`, `LOOK0` (default look), `FEE` |
-| 96 | enemies, areas, tasks | `T` (enemy types), `FINAL=10`, `AREAS`, `QT` (slayer task types), `BOSSQ` (boss task unlocks) |
+| 96 | enemies, areas, tasks | `T` (enemy types), `FINAL=10`, `MPTS` (Boss Mayhem points), `AREAS`, `QT` (slayer task types), `BOSSQ` (boss task unlocks) |
 | 131 | save data | `newG()`, `fixG()`, `migrate()` (old `gf2` saves), `save()`, loading `G` |
 | 164 | helpers | Levels and XP, `maxHp()`, `prMaxF()`, damage and speed bonuses, current weapon and prayer |
 | 196 | inventory | Item names and prices, `buy`, `giveItem`, `useItem`, eat / drink, sell, deposit / withdraw, right-click menu |
@@ -122,7 +122,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 `wr` (worn armour set for helm / body / legs, -1 for none), `ae` (equipped artifacts, max 2), `inv` (28 slots,
 `null` when empty), `stor` (storage chest contents), `claim` (drops Captain Garrick is holding), `log`
 (collection log), `kc` (boss kills per dungeon), `pp` (prayer books read), `best` (best wave), `style`,
-`prayer` (selected prayer), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
+`prayer` (selected prayer), `mbest` (best Boss Mayhem score), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
 cleared), `look` (appearance and name), `styled` (had the free makeover), `house` (owned, decor, `chest` level).
 If you add a field, add it to `newG()` too: `fixG()` fills missing fields from it, so older saves keep working.
 
@@ -254,6 +254,14 @@ Choices Claude made that the owner didn't specify (the owner was told; all easy 
 - A boss rematch spawns the boss plus 2 of the dungeon's basic enemies.
 - Prayers drain prayer points per second while on (Protect 2.2, Swift Feet 1.2, Rapid Heal 1.6, Battle Focus 2,
   Iron Skin 3.2, Wrath 3.4). Protect halves damage taken; Iron Skin cuts it to 30%.
+
+Decisions from the Discord Q&A on 2026-12-03 (asked by `.bond567`, answered by teammate `it2`):
+- **Summoning:** followers cost prayer points once and stay until they die; more at once at higher levels (Summoning 10 / 25 / 40 for 2 / 3 / 4). Melee at 1, ranged at 15, mage at 30. Rejected: a follower that drains prayer while out.
+- **Boss Mayhem:** random beaten bosses until you die, each one sooner than the last (25 s, then 10% shorter each time, never under 5 s; an empty arena brings the next boss in 3 s). Score = `MPTS` x the boss's toughness. Rejected: all bosses at once, or a fixed order.
+- **Mayhem drops are secretly rarer:** 1 in 40 instead of 1 in 20. **Never tell the player**: don't show the rate anywhere in the game, the README or the changelog.
+- **Keep the RuneScape-style item names** for now (renaming was suggested and turned down).
+- **Selling:** only to the merchant that sells that kind of item, at 1/3 of the buy price. A General store is to be added but left empty for now.
+- **Order:** new content first (Summoning, Boss Mayhem), then the selling and the General store, then the visual changes (sword swing, spec effects, sound), then a full visual overhaul of the town, UI and player. The overhaul brief is in Discord (#development, 2026-12-03, `.bond567`'s text attachment).
 
 Hosting decisions:
 - **Arcade listing** (picked by Claude; the owner can change them): title "Goblin Fields", genre "Wave survival · RPG",

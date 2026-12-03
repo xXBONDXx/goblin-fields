@@ -24,6 +24,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 - **Prayer skill**: picking up bones gives Prayer XP (big bones from bosses give more). New prayers unlock at levels 1, 5, 10, 20, 30 and 40.
 - **Summoning skill**: spend prayer points to summon spirit followers that fight beside you until they die: a Spirit warrior at level 1, a Spirit archer at 15 and a Spirit mage at 30. You can have more at once at Summoning 10, 25 and 40. Their hits give Summoning XP.
 - **Boss rematches**: once you clear a dungeon, Captain Garrick can send you straight to its boss.
+- **Boss Mayhem**: once you've beaten a boss, Captain Garrick can send you to Boss Mayhem. Every boss you've beaten comes at you, one after another, faster and faster. Tougher bosses score more. Try to beat your best score.
 - **Boss drops**: each boss has a 1 in 20 chance per kill to drop a piece of its named armour set or its special weapon:
   - Goblin King: Goblin Warlord set + Warlord's Cleaver
   - Lich Lord: Gravewoven set + Gravecaller Staff

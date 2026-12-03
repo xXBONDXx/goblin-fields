@@ -59,6 +59,7 @@ from Ranged. The player switches style any time (click a style button, or 1 / 2 
 | Smithy Brom | Weapons (4 tiers per style) |
 | Elda | Armour (3 sets per style; helm, body, legs) |
 | Olwen | Supplies: food, prayer potions, prayer books (+5 max prayer, up to 4) |
+| Pip | General store: empty for now, on purpose (stock to be decided) |
 | Captain Garrick | Dungeons and bosses: enter a dungeon, "Fight boss" rematches, collection log, collect held drops |
 | Sir Aldric | Slayer tasks, including boss tasks |
 | Shifty Sid | Artifacts (wear up to 2; passive bonuses) |
@@ -207,11 +208,15 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
-1. **Playtest feedback.** The update is live on the arcade but the owner hasn't reported on it yet. Ask for
-   feedback, especially on difficulty (10 HP start) and the 1 in 20 drop rate, before starting big new work.
-2. **Small bug: shop toast over the subtitle.** In a shop, a toast (e.g. "Madame Fenwick will give you a free
-   makeover!") fades in and out over the shop's subtitle line at y = 76. Cosmetic. Fix by giving shop toasts their
-   own spot or clearing the toast when a shop opens.
+1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):
+   1. ~~Summoning skill~~ (done) 2. ~~Boss Mayhem~~ (done) 3. ~~General store (empty) + merchant-only selling~~ (done)
+   4. Melee basic attack as a real sword swing (not the white wedge); special-attack effects: fireworks for magic,
+      a big sword sweep for melee, differently coloured arrows for ranged; sound effects made in code.
+   5. Full visual overhaul of the town, UI and player, from `.bond567`'s brief (Discord #development,
+      2026-12-03). Keep all gameplay, NPCs and the layout working; it must stay one self-contained file.
+2. **Playtest feedback.** The update is live on the arcade but the owner hasn't reported on it yet. Ask for
+   feedback, especially on difficulty (10 HP start) and the 1 in 20 drop rate. None of the Discord batch is on the
+   arcade yet: release only when the owner says.
 3. **Two notes files.** The arcade repo also has `docs/discord-notes.md` and a "Discord notes" section in its
    `CLAUDE.md` (from step 7 of the history). Notes now live here, so ask the owner whether to remove that or point it
    at this repo. Change the arcade only from the arcade folder, following its own `CLAUDE.md`.
@@ -249,7 +254,7 @@ Choices Claude made that the owner didn't specify (the owner was told; all easy 
 - Old saves (`gf2`) convert automatically: owned weapons, armour and artifacts go into the inventory, overflow to
   Captain Garrick.
 - Boss sets and boss weapons are never sold in shops (`boss` field in `ARMS`, tier 4 in `ITEMS`).
-- Items sell for 40% of their price.
+- Items sell for a third of their price, and only to the merchant who sells that kind of item (`BUYS`): weapons to Smithy Brom, armour to Elda, food and potions to Olwen, artifacts to Shifty Sid. Free starter weapons can't be sold. (Was 40% to any merchant until 2026-12-03.)
 - A boss rematch pays a quarter of the dungeon's win bonus; a first clear pays 3x.
 - A boss rematch spawns the boss plus 2 of the dungeon's basic enemies.
 - Prayers drain prayer points per second while on (Protect 2.2, Swift Feet 1.2, Rapid Heal 1.6, Battle Focus 2,
@@ -274,7 +279,6 @@ Hosting decisions:
 
 ## Known bugs, quirks and things that tripped us up
 
-- **Shop toast overlap** (see "What's next" #2).
 - **Difficulty.** In testing, a simple bot with a fresh 10 HP character reached wave 4-5 of Goblin Fields. Hard but
   beatable. Converted old saves keep their old Hitpoints level (the old game started at level 10), so an old character has
   at least 37 HP while a new one has 10.

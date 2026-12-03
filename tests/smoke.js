@@ -51,6 +51,20 @@ function check(name, ok, detail) {
   await ev("buy('f:bread', 3)");
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
+  // 3b. Selling: only to the matching merchant, for a third of the price
+  await ev("open(NPCS.find(n => n.id === 's'))");
+  const bank0 = await ev('G.bank');
+  await ev("sell(G.inv.indexOf('w:melee:1'))");
+  check('Olwen will not buy weapons', await ev("G.inv.includes('w:melee:1')") && await ev('G.bank') === bank0);
+  await ev("open(NPCS.find(n => n.id === 'w')); sellMode = true");
+  await wait(120);
+  await ev("sell(G.inv.indexOf('w:melee:1'))");
+  check('Smithy Brom buys weapons for a third', await ev('G.bank') === bank0 + 100, (await ev('G.bank')) - bank0);
+  await ev("buy('w:melee:1'); open(NPCS.find(n => n.id === 'g'))");
+  await wait(120);
+  check('general store opens', await ev("state === 'shop' && tab === 'g'") && errors.length === 0, errors[0]);
+  await ev('toTown()');
+
   // 4. A wave run with ranged: keep the player alive and hold attack on the first enemy until something dies
   await ev("ptab = 'stats'; cur = 0; G.style = 'ranged'; reset('run')");
   let killed = false;

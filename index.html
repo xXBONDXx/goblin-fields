@@ -24,6 +24,7 @@ let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E,D,S,B,PB,FX,F=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
 let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
 let mS=0,mN=0,mK=0,mT=0;
+let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
 const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning'};
@@ -212,7 +213,10 @@ function fixHp(){if(!P)return;P.max=maxHp();P.hp=Math.min(P.hp,P.max);P.prMax=pr
 const ip=id=>id.split(':');
 function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:0}
-const sellP=id=>Math.floor(iPrice(id)*.4);
+const sellP=id=>Math.floor(iPrice(id)/3); /* merchants pay a third of the buy price */
+/* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
+const BUYS={w:'w',a:'a',s:'fp',v:'r'};
+const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+SK[A.s]+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
@@ -257,16 +261,16 @@ function drinkSlot(i){
  if(P.pr>=P.prMax)return note('Your prayer is already full.',1.2);
  const p=POT[ip(G.inv[i])[1]];G.inv[i]=null;P.pr=Math.min(P.prMax,P.pr+p.r);splat(P.x,P.y-34,'+'+p.r+' prayer','#5ac8e8');save()}
 function drink(){if(state!=='play')return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
-function sell(i){const id=G.inv[i];if(!id)return;const c=sellP(id);G.inv[i]=null;G.bank+=c;note('Sold '+iName(id)+' for '+c.toLocaleString()+' coins');save()}
+function sell(i){const id=G.inv[i];if(!id)return;if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const c=sellP(id);G.inv[i]=null;G.bank+=c;note('Sold '+iName(id)+' for '+c.toLocaleString()+' coins');save()}
 function deposit(i){const id=G.inv[i];if(!id)return;if(G.stor.length>=chestCap())return note('Your storage is full! Upgrade it at the land agent.');G.stor.push(id);G.inv[i]=null;save()}
 function withdraw(i){const id=G.stor[i];if(!id)return;if(!invAdd(id))return note('Your inventory is full!');G.stor.splice(i,1);save()}
 function depositAll(){for(let i=0;i<INV;i++)if(G.inv[i]&&G.stor.length<chestCap()){G.stor.push(G.inv[i]);G.inv[i]=null}if(G.inv.some(v=>v))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i){const id=G.inv[i];G.inv[i]=null;note(iName(id)+' dropped.');save()}
-function invClick(i){if(!G.inv[i])return;if(state==='stor')deposit(i);else useItem(i)}
+function invClick(i){if(!G.inv[i])return;if(state==='stor')deposit(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=[[useLabel(id),()=>useItem(i)]];
  if(state==='stor')o.push(['Store in chest',()=>deposit(i)]);
- if(state==='shop')o.push(['Sell for '+sellP(id).toLocaleString()+' gp',()=>sell(i)]);
+ if(canSell(id))o.push(['Sell for '+sellP(id).toLocaleString()+' gp',()=>sell(i)]);
  o.push(['Drop (destroy)',()=>dropItem(i)],['Cancel',()=>{}]);openMenu(iName(id),o)}
 function openMenu(title,opts){const w=180,h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts}}
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
@@ -813,7 +817,7 @@ function pInv(x){
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+invCount('f')+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
- (state==='stor'?['Click: store in chest','Right-click: more options']:state==='shop'?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
+ (state==='stor'?['Click: store in chest','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
  if(G.claim.length)tx(G.claim.length+' item(s) held by Captain Garrick',x+100,530,'#ffd84a',9,'center');
 }
 function pGear(x){
@@ -871,18 +875,37 @@ function drawMenu(){
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
 function drawToast(){
- if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?76:state==='stor'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
+ if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
  ctx.globalAlpha=Math.min(1,tmT*2);ctx.fillStyle=sh?'#241a10':'rgba(20,12,6,.88)';ctx.fillRect(W/2-w/2,y-16,w,23);tx(tmsg,W/2,y,'#ffc0a8',13,'center');ctx.globalAlpha=1;
 }
 
 /* ================= shops ================= */
-const NAME={w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food, potions and prayer books. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.'};
+const NAME={w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
+const GREET={w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food, potions and prayer books. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Welcome, welcome! Er... the shelves are a bit bare right now.'};
 function shop(){
  ctx.fillStyle='#241a10';ctx.fillRect(0,0,W,H);
- tx(NAME[tab],W/2,32,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');tx(GREET[tab],W/2,74,'#bbb',11,'center');
- ({w:shopW,a:shopArm,s:shopSup,q:shopQuest,v:shopArt,d:shopArea,h:shopLand,c:shopStyle})[tab]();
+ tx(NAME[tab],W/2,32,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
+ if(sellMode&&BUYS[tab])shopSell();else({w:shopW,a:shopArm,s:shopSup,q:shopQuest,v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen})[tab]();
+ if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
+}
+/* the sell screen: everything in your bag this merchant buys */
+function shopSell(){
+ const L=[];G.inv.forEach((id,i)=>{if(canSell(id))L.push(i)});
+ tx('SELL: '+({w:'weapons',a:'armour',s:'food and potions',v:'artifacts'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
+ if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ L.forEach((i,k)=>{if(k>=28)return;const id=G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
+  card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
+  tx(iName(id).length>17?iName(id).slice(0,16)+'…':iName(id),x+50,y+20,'#fff',11);tx('Sell for '+sellP(id).toLocaleString(),x+50,y+38,'#e8c020',11);
+  BT.push({x,y,w:188,h:50,fn:()=>sell(i)});if(hov)tip=iTip(id).concat(['Click to sell for '+sellP(id).toLocaleString()+' coins']);
+ });
+ tx('Click an item to sell it. You can also click items in your inventory.',W/2,H-72,'#aaa',10,'center');
+}
+function shopGen(){
+ const x=200,y=130;card(x,y,400,250);
+ ctx.fillStyle='#5a3d22';for(let i=0;i<3;i++)ctx.fillRect(x+40,y+40+i*60,320,8);
+ tx('The shelves are empty.',x+200,y+110,'#ddd',16,'center');
+ tx('Pip is waiting on a delivery. Check back soon!',x+200,y+140,'#aaa',11,'center');
 }
 function shopW(){
  ST.forEach((s,ci)=>{
@@ -1111,6 +1134,7 @@ const NPCS=[
  {id:'v',x:640,y:425,n:'Shifty Sid',r:'Artifacts',c:'#4a3a5a'},
  {id:'h',x:290,y:410,n:'Barnaby Deeds',r:'Land agent',c:'#3a3a48'},
  {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
+ {id:'g',x:508,y:238,n:'Pip',r:'General store',c:'#8a6a3a'},
  {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'}
 ];
 const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;
@@ -1128,15 +1152,19 @@ const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;
  g.fillStyle='#fd8';g.font='bold 13px "Courier New",monospace';g.textAlign='center';g.fillText('DUNGEON',400,66);
  g.fillStyle='#e87a20';g.beginPath();g.arc(345,100,5,0,7);g.fill();g.beginPath();g.arc(455,100,5,0,7);g.fill();
  g.fillStyle='#7a7a80';g.beginPath();g.arc(400,320,42,0,7);g.fill();g.fillStyle='#4a8ad0';g.beginPath();g.arc(400,320,32,0,7);g.fill();g.fillStyle='#aab';g.beginPath();g.arc(400,320,8,0,7);g.fill();
+ /* Pip's general store stall */
+ g.fillStyle='#6e4a2a';g.fillRect(468,182,6,46);g.fillRect(542,182,6,46);g.fillStyle='#8a6038';g.fillRect(462,214,92,14);
+ for(let i=0;i<6;i++){g.fillStyle=i%2?'#e8e0c8':'#3a7ab0';g.fillRect(460+i*16,172,16,14)}
+ g.fillStyle='#b08050';g.fillRect(470,206,14,8);g.fillStyle='#c8a050';g.beginPath();g.arc(532,208,6,0,7);g.fill();
  [[720,440],[740,320],[620,480]].forEach(([x,y])=>{g.fillStyle='#5a3d22';g.fillRect(x-5,y,10,26);g.fillStyle='#2b6a22';g.beginPath();g.arc(x,y-4,24,0,7);g.fill();g.fillStyle='#348029';g.beginPath();g.arc(x-6,y-10,14,0,7);g.fill()});
 })();
 function near(){let b=null,bd=75;for(const n of NPCS){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
-function open(n){
+function open(n){sellMode=false;
  if(n.id==='hd'){if(G.house.own){state='house';P.x=400;P.y=480}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  tab=n.id;state='shop';menu=null;
 }
-function toTown(){menu=null;nameEdit=false;if(state==='shop'){state='town';return}reset();state='town';P.x=W/2;P.y=405;bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
+function toTown(){menu=null;nameEdit=false;sellMode=false;if(state==='shop'){state='town';return}reset();state='town';P.x=W/2;P.y=405;bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
  const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),l=Math.hypot(dx,dy)||1,ms=moveSpd();
  P.x=cl(P.x+dx/l*ms*dt,BX0,BX1);P.y=cl(P.y+dy/l*ms*dt,168,BY1);
@@ -1155,6 +1183,7 @@ function drawNpc(n,hl){
  else if(n.id==='q'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,4);ctx.fillStyle='#111';ctx.fillRect(x-5,y-10,10,2);ctx.fillStyle='#3a5ab0';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-2,2,13);ctx.fillRect(x-5,y+2,10,2);ctx.fillStyle='#ccd';ctx.fillRect(x+12,y-14,3,24);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+10,y+4,7,3)}
  else if(n.id==='v'){ctx.fillStyle='#2a1f3a';ctx.beginPath();ctx.arc(x,y-11,10,Math.PI,0);ctx.fill();ctx.fillRect(x-10,y-11,20,4);ctx.fillStyle='#000';ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle='#e8c040';ctx.fillRect(x-5,y,3,3);ctx.fillStyle='#6f6';ctx.fillRect(x+1,y+3,3,3);ctx.fillStyle='#f66';ctx.fillRect(x-2,y+7,3,3)}
  else if(n.id==='s'){ctx.fillStyle='#2a6a3a';ctx.fillRect(x-10,y-20,20,5);ctx.fillRect(x-6,y-26,12,6);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#c8a060';ctx.beginPath();ctx.arc(x+14,y+6,7,0,7);ctx.fill()}
+ else if(n.id==='g'){ctx.fillStyle='#eee8d8';ctx.fillRect(x-6,y-2,12,14);ctx.fillStyle='#d0b070';ctx.beginPath();ctx.ellipse(x,y-16,12,3,0,0,7);ctx.fill();ctx.fillRect(x-6,y-21,12,5);ctx.fillStyle='#3a7ab0';ctx.fillRect(x-6,y-18,12,2)}
  else if(n.id==='c'){ctx.fillStyle='#e070b0';ctx.fillRect(x-8,y-19,16,5);ctx.fillRect(x-9,y-15,3,10);ctx.fillRect(x+6,y-15,3,10);ctx.beginPath();ctx.arc(x,y-22,5,0,7);ctx.fill();ctx.fillStyle='#c05050';ctx.fillRect(x-1,y-6,3,1);
   ctx.fillStyle='#b04a8a';ctx.beginPath();ctx.moveTo(x-9,y+4);ctx.lineTo(x+9,y+4);ctx.lineTo(x+12,y+14);ctx.lineTo(x-12,y+14);ctx.fill();
   ctx.strokeStyle='#ddd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+11,y-4);ctx.lineTo(x+19,y+4);ctx.moveTo(x+19,y-4);ctx.lineTo(x+11,y+4);ctx.stroke();

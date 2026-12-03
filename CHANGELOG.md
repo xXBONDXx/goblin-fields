@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### A brand-new town square
+- The town has been rebuilt: cobbled streets, timber-framed shops with shingled roofs and lit windows, a stone dungeon keep with banners and torches, and a fountain at the centre.
+- It feels lived in: flickering lanterns, smoking chimneys, splashing water, butterflies, flowers, barrels, benches, and villagers who breathe while they wait for you.
+- Everything is where it was, so you'll still find every shopkeeper in the same spot.
+- [046e08c](https://github.com/xXBONDXx/goblin-fields/commit/046e08c80b1387b5009c7729d6e84934ed574a6a)
+
 ### Sword swings, flashy specials and sound
 - Melee attacks now swing the blade across the arc, with a slash trail, instead of flashing a white wedge.
 - Special attacks look the part: melee spins a giant sword in a golden ring, ranged fires glowing pink arrows, and magic launches fireworks.

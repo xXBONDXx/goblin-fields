@@ -29,6 +29,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 - **Sound and effects**: sound effects made in code (no audio files). Melee swings sweep the blade, and each special attack has its own effect: a spinning golden sword, glowing pink arrows, or magic fireworks.
 - **Boss rematches**: once you clear a dungeon, Captain Garrick can send you straight to its boss.
 - **Boss Mayhem**: once you've beaten a boss, Captain Garrick can send you to Boss Mayhem. Every boss you've beaten comes at you, one after another, faster and faster. Tougher bosses score more. Try to beat your best score.
+- **Online co-op** (on the Side Quest arcade): press **Play online**, make a room and send friends the code or invite link. Up to 8 players share a town and fight dungeons, boss rematches and Boss Mayhem together. Coins and bones are shared evenly, everyone rolls for their own boss drops, fallen players come back next wave, and bosses get tougher with more players.
 - **Boss drops**: each boss has a 1 in 20 chance per kill to drop a piece of its named armour set or its special weapon:
   - Goblin King: Goblin Warlord set + Warlord's Cleaver
   - Lich Lord: Gravewoven set + Gravecaller Staff
@@ -39,7 +40,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 
 ## Testing
 
-You need Node.js 18 or newer. Once: `npm install`, then `npx playwright install chromium`. Then run `npm test` to play through the main systems in a headless browser.
+You need Node.js 18 or newer. Once: `npm install`, then `npx playwright install chromium webkit`. Then run `npm test` to play through the main systems in a headless browser, and `npm run test:sync` to check Chromium and WebKit (Safari) compute exactly the same online game.
 
 ## Working on it together
 

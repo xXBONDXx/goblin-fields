@@ -362,6 +362,8 @@ function mkPlayer(slot,kit){return{slot,kit,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:
  pray:false,prayer:kit.pid||'prot',flash:0,style:ST.includes(kit.st)?kit.st:'melee',ghost:false,away:false,left:false,ix:0,iy:0,dn:0,tx:W/2,ty:H/2,qc:0}}
 /* a new kit: more max HP or prayer (a level up, an artifact) also tops those up by the same amount */
 function setKit(p,k){if(!k||typeof k!=='object'||!k.base)return;p.kit=k;
+ /* the first real kit online also brings the player's chosen style and prayer */
+ if(p.k0){p.k0=false;if(ST.includes(k.st))p.style=k.st;if(PRAY.some(q=>q.id===k.pid))p.prayer=k.pid}
  const dh=k.hp-p.max;p.max=k.hp;p.hp=Math.min(p.max,p.hp+Math.max(0,dh));
  const dp=k.pm-p.prMax;p.prMax=k.pm;p.pr=Math.min(p.prMax,p.pr+Math.max(0,dp))}
 
@@ -1657,7 +1659,7 @@ function leaveOnline(msg){
 function netBuild(s){
  ONLINE=true;MSID=ROOM.code+':'+s.s;NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;AFT=0;lastSnap=0;fixFor=[];
  RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
- PL=[];for(const pl of s.players){const p=mkPlayer(pl.slot,kit0(pl.name));p.nm=pl.name;PL[pl.slot]=p}
+ PL=[];for(const pl of s.players){const p=mkPlayer(pl.slot,kit0(pl.name));p.nm=pl.name;p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
  townSpots();ME=s.you;P=PL[ME];state='town';menu=null;lastKit='';lastIn='';inTurn=-9;
  note(s.rejoined?'Back in the game!':'Welcome to town! Ask Captain Garrick to take the team into a dungeon.',4);

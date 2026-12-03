@@ -21,7 +21,7 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | The game | `index.html`: one self-contained file, about 1,140 lines / 90 KB. No build step. |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
-| Test | `npm install`, `npx playwright install chromium` (once each), then `npm test` |
+| Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync |
 | Saves | Browser `localStorage`, key `gf3` (old version: `gf2`, converted automatically) |
 | Change log | `CHANGELOG.md` (newest first, plain language), mirrored in Discord #change-log |
 | Discord | Server "Goblin Dev". Bot **G** answers in #development (`1577897057182556170`) and posts to #change-log (`1577907680457003058`). See "Discord". |
@@ -127,6 +127,20 @@ only changes for `P` (`if (p === P)`), and splats, particles and sounds are for 
 `R()` is for visuals; anything that changes the fight must use `SR()` / `rnd()`. The smoke test checks that a fight
 replays identically.
 
+**Online co-op** (section `online co-op`, only where the arcade's kit defines `window.SideQuest.net`). It follows
+the arcade's `docs/online-play.md`: one room = one match = one shared world, up to 8 players, 100 ms turns of
+`TPT` = 6 steps. `netBuild` makes the world from the match's seed; `applyTurn` / `worldOrder` apply each turn's orders
+(plus `go` = Captain Garrick's request, `busy` = in a shop or the house, `ps` = pick a prayer in town); `worldStep`
+runs the town (`townStep`) or the fight (`step`). `WP` is the world's phase (`town` / `fight`), `GO` the 5 s countdown
+into a fight, `AFT` the 6 s after a fight before everyone goes back to town. Shops, the house (a local copy of `P`)
+and storage are only on your own screen. The host blobs a snapshot (`saveWorld`) every 3 minutes and repairs a
+drifting player. Rewards are guarded by `RWD` / `mine(p)` and `G.nt`, so replaying turns after a reload never pays
+twice. Names shown for teammates are the server-checked room names (`pn(p)`), never the kit's. In solo, `ONLINE` is
+false and none of this runs. **Test online locally:** in the arcade folder run
+`node scripts/add-game.mjs --update goblin-fields --from ..\goblin-fields\index.html` (don't commit it) and
+`node scripts/party-dev.mjs --no-accounts`, then open http://127.0.0.1:18080/games/goblin-fields/ in two browser
+profiles (or drive two Playwright contexts). Undo the arcade change afterwards with `git checkout -- site`.
+
 **Item ids** (strings, used in the inventory, storage and save):
 - `w:<style>:<tier>`: weapon. Styles `melee` / `ranged` / `magic`; tiers 0-3 are sold in shops, tier 4 is the
   boss weapon (Warlord's Cleaver, Dragonbreath Longbow, Gravecaller Staff).
@@ -138,7 +152,8 @@ replays identically.
 `null` when empty), `stor` (storage chest contents), `claim` (drops Captain Garrick is holding), `log`
 (collection log), `kc` (boss kills per dungeon), `pp` (prayer books read), `best` (best wave), `style`,
 `prayer` (selected prayer), `mbest` (best Boss Mayhem score), `mute` (sound off), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
-cleared), `look` (appearance and name), `styled` (had the free makeover), `house` (owned, decor, `chest` level).
+cleared), `look` (appearance and name), `styled` (had the free makeover), `house` (owned, decor, `chest` level),
+`nt` (online: the match and last turn whose rewards this save has had, so a reload never pays twice).
 If you add a field, add it to `newG()` too: `fixG()` fills missing fields from it, so older saves keep working.
 
 **Other files**
@@ -224,6 +239,14 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
+0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
+   with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. To go live:
+   (1) merge to `main` and release to the arcade on an OK; (2) add `tests/party-fp/sims/goblin-fields.mjs` in the
+   arcade (its README shows the shape: a hook in the page text, the match scripted from the seed); (3) the arcade's
+   website session adds `goblin-fields` to `"online"` in `site/sidequest/config.json`, which only the owner can ask
+   for. Until (3), the arcade shows no Play online button. Not done: away players are just parked (no AI); no
+   per-player difficulty; town shows everyone but you can't trade.
+
 1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):
    1. ~~Summoning skill~~ (done) 2. ~~Boss Mayhem~~ (done) 3. ~~General store (empty) + merchant-only selling~~ (done)
    4. ~~Sword swing, special-attack effects, sound~~ (done)
@@ -285,6 +308,19 @@ Decisions from the Discord Q&A on 2026-12-03 (asked by `.bond567`, answered by t
 - **Keep the RuneScape-style item names** for now (renaming was suggested and turned down).
 - **Selling:** only to the merchant that sells that kind of item, at 1/3 of the buy price. A General store is to be added but left empty for now.
 - **Order:** new content first (Summoning, Boss Mayhem), then the selling and the General store, then the visual changes (sword swing, spec effects, sound), then a full visual overhaul of the town, UI and player. The overhaul brief is in Discord (#development, 2026-12-03, `.bond567`'s text attachment).
+
+Decisions from the Discord multiplayer Q&A on 2026-12-03 (answered by `it2`):
+- **Up to 8 players** (the relay allows 10; `it2`: "8 will be fine for now").
+- **Everything online:** dungeon runs, boss rematches, Boss Mayhem, and a shared town where you see each other.
+- **Coins and bones split evenly** across the team (each player's Prayer XP and prayer points too); **boss drops are
+  rolled separately for each player** (Mayhem keeps its secret rarer rate).
+- **Dead players become ghosts** and come back at the start of the next wave (Mayhem: with the next boss) with half
+  their HP, if the team survives. The fight ends when nobody is left standing.
+- **Waves stay the same; boss health goes up with players.** Claude picked +75% boss health per extra player.
+- Claude's other choices (easy to change): everyone keeps their own character and save; food drops go to whoever
+  picks them up; mini-bosses don't scale; anyone can lead the team into a dungeon (a 5 s countdown), and only into
+  one they have unlocked themselves; every player's slayer task counts the team's kills; the team goes back to town
+  6 s after a fight; a player who drops out is parked, can't be hit, and doesn't count for "everyone is down".
 
 Hosting decisions:
 - **Arcade listing** (picked by Claude; the owner can change them): title "Goblin Fields", genre "Wave survival · RPG",

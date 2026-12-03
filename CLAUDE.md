@@ -102,6 +102,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 | 88 | character looks | `SKIN`, `HAIR`, `HCOL`, `OCOL`, `LOOK0` (default look), `FEE` |
 | 96 | enemies, areas, tasks | `T` (enemy types), `FINAL=10`, `MPTS` (Boss Mayhem points), `AREAS`, `QT` (slayer task types), `BOSSQ` (boss task unlocks) |
 | 131 | save data | `newG()`, `fixG()`, `migrate()` (old `gf2` saves), `save()`, loading `G` |
+| 164 | sound, particles | `SFX` table and `sfx(name)` (Web Audio, made in code; starts on the first click or key, `G.mute` / M key), particles `PRT`, `burst`, `fireworks`, delayed actions `later` / `QD` |
 | 164 | helpers | Levels and XP, `maxHp()`, `prMaxF()`, damage and speed bonuses, current weapon and prayer |
 | 196 | inventory | Item names and prices, `buy`, `giveItem`, `useItem`, eat / drink, sell, deposit / withdraw, right-click menu |
 | 259 | combat | `reset(mode)`, `spawnWave`, enemies, `dmgE`, `rollDrop`, `fire`, `hurtPlayer`, `update`, `win` |
@@ -123,7 +124,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 `wr` (worn armour set for helm / body / legs, -1 for none), `ae` (equipped artifacts, max 2), `inv` (28 slots,
 `null` when empty), `stor` (storage chest contents), `claim` (drops Captain Garrick is holding), `log`
 (collection log), `kc` (boss kills per dungeon), `pp` (prayer books read), `best` (best wave), `style`,
-`prayer` (selected prayer), `mbest` (best Boss Mayhem score), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
+`prayer` (selected prayer), `mbest` (best Boss Mayhem score), `mute` (sound off), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
 cleared), `look` (appearance and name), `styled` (had the free makeover), `house` (owned, decor, `chest` level).
 If you add a field, add it to `newG()` too: `fixG()` fills missing fields from it, so older saves keep working.
 
@@ -210,8 +211,7 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):
    1. ~~Summoning skill~~ (done) 2. ~~Boss Mayhem~~ (done) 3. ~~General store (empty) + merchant-only selling~~ (done)
-   4. Melee basic attack as a real sword swing (not the white wedge); special-attack effects: fireworks for magic,
-      a big sword sweep for melee, differently coloured arrows for ranged; sound effects made in code.
+   4. ~~Sword swing, special-attack effects, sound~~ (done)
    5. Full visual overhaul of the town, UI and player, from `.bond567`'s brief (Discord #development,
       2026-12-03). Keep all gameplay, NPCs and the layout working; it must stay one self-contained file.
 2. **Playtest feedback.** The update is live on the arcade but the owner hasn't reported on it yet. Ask for

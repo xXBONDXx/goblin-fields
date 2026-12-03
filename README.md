@@ -14,7 +14,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 | E | Drink a prayer potion (in a fight). Talk / open in town and in your house |
 | Q | Turn your selected prayer on or off |
 | 4 / 5 / 6 | Summon a Spirit warrior / archer / mage (costs prayer points) |
-| Right-click an inventory item | More options: sell (in shops), store (at your chest), drop |
+| Right-click an inventory item | More options: sell (to the merchant who sells that kind of item), store (at your chest), drop |
 
 ## Features
 
@@ -23,6 +23,8 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 - **Hardcore start**: new characters start with 10 HP. HP grows as Hitpoints levels up.
 - **Prayer skill**: picking up bones gives Prayer XP (big bones from bosses give more). New prayers unlock at levels 1, 5, 10, 20, 30 and 40.
 - **Summoning skill**: spend prayer points to summon spirit followers that fight beside you until they die: a Spirit warrior at level 1, a Spirit archer at 15 and a Spirit mage at 30. You can have more at once at Summoning 10, 25 and 40. Their hits give Summoning XP.
+- **Selling**: merchants buy back what they sell, for a third of the shop price. Use the **Sell items** button in their shop.
+- **General store**: Pip's stall in the town square. The shelves are empty for now.
 - **Boss rematches**: once you clear a dungeon, Captain Garrick can send you straight to its boss.
 - **Boss Mayhem**: once you've beaten a boss, Captain Garrick can send you to Boss Mayhem. Every boss you've beaten comes at you, one after another, faster and faster. Tougher bosses score more. Try to beat your best score.
 - **Boss drops**: each boss has a 1 in 20 chance per kill to drop a piece of its named armour set or its special weapon:

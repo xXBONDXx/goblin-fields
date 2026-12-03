@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### Selling and a new General store
+- Each merchant now buys back what they sell: weapons at Smithy Brom, armour at Elda, food and potions at Olwen, artifacts at Shifty Sid. Click **Sell items** in their shop, then click what you want to sell.
+- Merchants pay a third of the shop price. Free starter weapons can't be sold.
+- Pip has opened a General store stall next to the town square. The shelves are empty for now.
+- Shop messages no longer cover the shopkeeper's greeting.
+- [be476fa](https://github.com/xXBONDXx/goblin-fields/commit/be476fa4c3e2be1bd715b654478e3cd2f5c4a741)
+
 ### New mode: Boss Mayhem
 - Beat a boss, then ask Captain Garrick for Boss Mayhem: every boss you've beaten comes at you, one after another, and each one arrives sooner than the last.
 - Tougher bosses are worth more points. Survive as long as you can and beat your best score.

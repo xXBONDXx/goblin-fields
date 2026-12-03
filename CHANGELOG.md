@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### Online co-op
+- Play with up to 8 friends: press **Play online** on the title screen, make a room and send the code or invite link.
+- You share one town and see each other walking around. Ask Captain Garrick and the whole team goes into a dungeon, a boss rematch or Boss Mayhem together.
+- Coins and bones are shared evenly, everyone rolls for their own boss drops, fallen players come back next wave if the team survives, and bosses get tougher with more players.
+- Online play only appears on the Side Quest arcade once it's switched on there. Solo play is unchanged.
+- [1926786](https://github.com/xXBONDXx/goblin-fields/commit/19267861ac66de032e464ccc51c0d4ae0bcc67fa)
+
 ### All of today's updates are on the arcade
 - Summoning, Boss Mayhem, selling, the General store, the new sounds and effects, and the new look are now live at https://sidequestarcade.games/games/goblin-fields/.
 

@@ -84,8 +84,8 @@ function check(name, ok, detail) {
   check('mayhem spawns a beaten boss', await until("E.some(e => e.t === 'gking' || e.t === 'lich')", 5000));
   await ev("(() => { const b = E.find(e => T[e.t].boss); b.hp = 1; dmgE(b, 'melee', 5); })()");
   check('mayhem boss kill scores', await ev('mS > 0 && mK === 1'), await ev('mS'));
-  await ev('hurtPlayer(9999)');
-  check('mayhem best score is saved', await ev("state === 'dead' && G.mbest === mS"), await ev('G.mbest'));
+  await ev("hurtPlayer(P, 9999, 'melee')");
+  check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
   await ev("cur = 0; reset('run')");
 
   // 6. Prayers switch and drain
@@ -94,12 +94,21 @@ function check(name, ok, detail) {
   check('prayer drains while on', await ev('P.pr < P.prMax'));
 
   // 6b. Summoning: a follower costs prayer, fights, and earns Summoning XP
-  await ev("P.pray = false; cur = 0; reset('run'); P.pr = P.prMax; summon(0)");
+  await ev("P.pray = false; cur = 0; reset('run'); P.pr = P.prMax; summon(P, 0)");
   check('summoning a follower costs prayer', await ev('F.length === 1 && P.pr === P.prMax - FOLS[0].cost'), await ev('F.length + " follower(s), " + P.pr + " prayer"'));
-  await ev('summon(0)');
+  await ev('summon(P, 0)');
   check('follower cap is 1 at Summoning 1', await ev('F.length === 1'));
   const folHit = await until('(P.hp = P.max, F.length && (F[0].hp = F[0].max), G.xp.summ > FOLS[0].cost)', 15000);
   check('follower fights and earns Summoning XP', folHit && errors.length === 0, await ev('G.xp.summ'));
+
+  // 6c. The fight is deterministic: three players, the same seed and the same orders give the same fight twice
+  const det = await ev(`(() => { const g0 = JSON.stringify(G), k = JSON.stringify(Object.assign(mkKit(), { hp: 5000 }));
+    const go = () => { PL = [0, 1, 2].map(i => mkPlayer(i, JSON.parse(k))); ME = 0; startFight('run', 0, [], 12345);
+      for (let t = 0; t < 4000 && !OVER; t++) { if (t % 45 === 0) PL.forEach((p, i) => applyOrder(i, { k: 'in', x: (t / 45 + i) % 3 - 1, y: (t / 90 + i) % 3 - 1, d: 1, tx: E[i % (E.length || 1)] ? Math.round(E[i % E.length].x) : 400, ty: E[i % (E.length || 1)] ? Math.round(E[i % E.length].y) : 280 }));
+        step(); }
+      return simHash() + ' wave ' + wave + ' kills ' + kills; };
+    const a = go(), b = go(); G = fixG(JSON.parse(g0)); reset('run'); return [a, b]; })()`);
+  check('fight is deterministic (same seed, same orders)', det[0] === det[1] && !/kills 0$/.test(det[0]), det.join(' / '));
 
   // 7. Storage: build a chest, store and take back an item
   await ev('toTown(); G.house.own = 1; G.house.chest = 1');

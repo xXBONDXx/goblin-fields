@@ -116,6 +116,17 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 | 1053 | overlays | Title, death and win screens |
 | 1099 | input | Mouse (buttons, right-click menu, attack, NPCs, chest) and keys |
 
+**The fight is a lockstep simulation** (since the `multiplayer` branch). It runs in fixed steps (`TK` = 1/60 s, `step()`),
+with seeded random numbers (`rnd`, `SR`; never `Math.random`), and only maths that gives the same result in every
+browser (`+ - * /`, `Math.sqrt`, `floor`/`round`; `dsin`/`dcos` instead of `Math.sin`/`cos`; no `atan2`, `hypot` or
+`pow` in game logic). Players are `PL[slot]`, and `P` is this computer's player. Each player carries a **kit**
+(`mkKit()`: max hits, armour, specials and look, worked out from their own save) and everything they do is an
+**order** (`order()`, `applyOrder()`): movement and aim (`in`), style, prayer, special, eat, drink, summon, kit.
+Solo applies orders at the next step; online, every computer applies the same orders on the same turns. The save `G`
+only changes for `P` (`if (p === P)`), and splats, particles and sounds are for show only (they may use anything).
+`R()` is for visuals; anything that changes the fight must use `SR()` / `rnd()`. The smoke test checks that a fight
+replays identically.
+
 **Item ids** (strings, used in the inventory, storage and save):
 - `w:<style>:<tier>`: weapon. Styles `melee` / `ranged` / `magic`; tiers 0-3 are sold in shops, tier 4 is the
   boss weapon (Warlord's Cleaver, Dragonbreath Longbow, Gravecaller Staff).

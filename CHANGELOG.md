@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### A new look for menus and the side panel
+- Every menu, shop and panel now uses dark wood with gold trim: bevelled buttons, sunken item slots, gilded health and prayer orbs, and framed shop screens.
+- Nothing moved, so your buttons are all where you left them.
+- [621c661](https://github.com/xXBONDXx/goblin-fields/commit/621c661de615e34efee3db4dda4618e1d9e12198)
+
 ### A brand-new town square
 - The town has been rebuilt: cobbled streets, timber-framed shops with shingled roofs and lit windows, a stone dungeon keep with banners and torches, and a fountain at the centre.
 - It feels lived in: flickering lanterns, smoking chimneys, splashing water, butterflies, flowers, barrels, benches, and villagers who breathe while they wait for you.

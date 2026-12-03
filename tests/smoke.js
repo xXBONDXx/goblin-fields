@@ -41,7 +41,7 @@ function check(name, ok, detail) {
     await wait(120);
     await ev('toTown()');
   }
-  for (const t of ['stats', 'inv', 'gear', 'pray']) { await ev(`ptab = '${t}'`); await wait(80); }
+  for (const t of ['stats', 'inv', 'gear', 'pray', 'summ']) { await ev(`ptab = '${t}'`); await wait(80); }
   check('every NPC screen and tab draws', errors.length === 0, errors[0]);
 
   // 3. Shopping puts items in the inventory
@@ -66,9 +66,17 @@ function check(name, ok, detail) {
   check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
 
   // 6. Prayers switch and drain
-  await ev("G.lv.pray = 40; selPrayer('wrath'); P.pray = true; P.pr = P.prMax");
+  await ev("G.lv.pray = 40; selPrayer(PRAY.find(p => p.id === 'wrath')); P.pray = true; P.pr = P.prMax");
   await wait(500);
   check('prayer drains while on', await ev('P.pr < P.prMax'));
+
+  // 6b. Summoning: a follower costs prayer, fights, and earns Summoning XP
+  await ev("P.pray = false; cur = 0; reset('run'); P.pr = P.prMax; summon(0)");
+  check('summoning a follower costs prayer', await ev('F.length === 1 && P.pr === P.prMax - FOLS[0].cost'), await ev('F.length + " follower(s), " + P.pr + " prayer"'));
+  await ev('summon(0)');
+  check('follower cap is 1 at Summoning 1', await ev('F.length === 1'));
+  const folHit = await until('(P.hp = P.max, F.length && (F[0].hp = F[0].max), G.xp.summ > FOLS[0].cost)', 15000);
+  check('follower fights and earns Summoning XP', folHit && errors.length === 0, await ev('G.xp.summ'));
 
   // 7. Storage: build a chest, store and take back an item
   await ev('toTown(); G.house.own = 1; G.house.chest = 1');

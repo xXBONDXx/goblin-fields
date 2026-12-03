@@ -50,7 +50,7 @@ colossus, Lich Lord), Ashen Forge (22; Magma brute, Drake Lord).
 **Combat triangle.** Every enemy has a style. Melee foes take 1.5x from Magic, Ranged foes from Melee, Magic foes
 from Ranged. The player switches style any time (click a style button, or 1 / 2 / 3).
 
-**Skills.** Attack (melee), Ranged, Magic, Hitpoints, Prayer, Slayer.
+**Skills.** Attack (melee), Ranged, Magic, Hitpoints, Prayer, Slayer, Summoning.
 
 **Town NPCs** (`NPCS`):
 
@@ -97,6 +97,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 | 20 | core setup | Canvas, sizes (`W`, `CW`, `H`, `INV=28`), global state, skill names and colours, `WEAK` (combat triangle) |
 | 34 | items | `ITEMS` (weapons), `TIERC`, `FOOD`, `POT`, `ARMS` (armour sets), `PN` (piece names), `BOSSDROP`, `DROP_RATE`, `ARTS` (artifacts), `CHEST` |
 | 77 | prayer | `PRAY` (the six prayers), `BONEXP` / `BIGXP` (Prayer XP per bone) |
+| 88 | summoning | `FOLS` (the three spirit followers), `FOLCAP` (levels for more followers at once). Logic: `summon`, `updateFol`, `hurtFol`, `drawFol`, panel tab `pSumm`; live followers are in `F` |
 | 88 | character looks | `SKIN`, `HAIR`, `HCOL`, `OCOL`, `LOOK0` (default look), `FEE` |
 | 96 | enemies, areas, tasks | `T` (enemy types), `FINAL=10`, `AREAS`, `QT` (slayer task types), `BOSSQ` (boss task unlocks) |
 | 131 | save data | `newG()`, `fixG()`, `migrate()` (old `gf2` saves), `save()`, loading `G` |

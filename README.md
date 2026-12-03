@@ -13,6 +13,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 | F | Eat the best-fitting food in your inventory |
 | E | Drink a prayer potion (in a fight). Talk / open in town and in your house |
 | Q | Turn your selected prayer on or off |
+| 4 / 5 / 6 | Summon a Spirit warrior / archer / mage (costs prayer points) |
 | Right-click an inventory item | More options: sell (in shops), store (at your chest), drop |
 
 ## Features
@@ -21,6 +22,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 - **Inventory**: 28 slots in rows of 4. Weapons, armour and artifacts you buy go here, and you click them to wield or wear them. Food and prayer potions take one slot each.
 - **Hardcore start**: new characters start with 10 HP. HP grows as Hitpoints levels up.
 - **Prayer skill**: picking up bones gives Prayer XP (big bones from bosses give more). New prayers unlock at levels 1, 5, 10, 20, 30 and 40.
+- **Summoning skill**: spend prayer points to summon spirit followers that fight beside you until they die: a Spirit warrior at level 1, a Spirit archer at 15 and a Spirit mage at 30. You can have more at once at Summoning 10, 25 and 40. Their hits give Summoning XP.
 - **Boss rematches**: once you clear a dungeon, Captain Garrick can send you straight to its boss.
 - **Boss drops**: each boss has a 1 in 20 chance per kill to drop a piece of its named armour set or its special weapon:
   - Goblin King: Goblin Warlord set + Warlord's Cleaver

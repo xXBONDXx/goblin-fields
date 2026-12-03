@@ -15,19 +15,19 @@ p{margin:8px;font-size:13px;opacity:.8;text-align:center}
 </head>
 <body>
 <canvas id="c" width="1000" height="560"></canvas>
-<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · Right-click items for more</p>
+<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4/5/6 summon · Right-click items for more</p>
 <script>
 /* ================= core setup ================= */
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
-let P,E,D,S,B,PB,FX,wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
+let P,E,D,S,B,PB,FX,F=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
 let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
-const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer'};
+const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning'};
 const SNAME={melee:'Melee',ranged:'Ranged',magic:'Magic'};
-const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0'};
+const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0'};
 const WEAK={melee:'magic',ranged:'melee',magic:'ranged'}; /* enemy style -> style it is weak to */
 const CD={melee:.5,ranged:.6,magic:.9};
 
@@ -85,6 +85,16 @@ const PRAY=[
 ];
 const BONEXP=[8,16,30],BIGXP=[40,80,150]; /* prayer xp per bone, by dungeon */
 
+/* ================= summoning ================= */
+/* followers cost prayer points once and fight until they die or the run ends.
+   hp / max hit = base + per-level x Summoning level. cd = seconds between attacks, rng = preferred distance */
+const FOLS=[
+ {s:'melee',n:'Spirit warrior',lv:1,cost:10,hp:12,hpl:2,mh:2,mhl:.35,cd:1,rng:0,col:'#c8d0e0'},
+ {s:'ranged',n:'Spirit archer',lv:15,cost:15,hp:9,hpl:1.5,mh:2,mhl:.3,cd:1.3,rng:170,col:'#8ae080'},
+ {s:'magic',n:'Spirit mage',lv:30,cost:20,hp:8,hpl:1.3,mh:2,mhl:.3,cd:1.8,rng:190,col:'#8ab0ff'}
+];
+const FOLCAP=[1,10,25,40]; /* Summoning levels that allow 1, 2, 3, 4 followers at once */
+
 /* ================= character looks ================= */
 const SKIN=['#fde4d0','#f6d3b3','#eec39a','#e8c090','#d9a874'];
 const HAIR=['Bald','Short','Spiky','Long','Ponytail','Mohawk','Bun','Braids'];
@@ -131,7 +141,7 @@ const BOSSQ=[
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
 function newG(){return{v:3,bank:0,
- lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0},
+ lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
  pp:0,best:0,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
@@ -190,6 +200,9 @@ function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+aSum('dmg');if(pA('focus'))m+=.
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+(wpn(s)?wpn(s)[2]:0))*dmgMul(s)));
 function atkSpd(s){let a=sum('as',x=>x.s===s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
 const moveSpd=()=>155*(1+sum('mv')+(pA('swift')?.25:0));
+const maxFol=()=>FOLCAP.filter(l=>G.lv.summ>=l).length;
+const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
+const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));
 function setStyle(s){if(P)P.style=s;G.style=s;save()}
 function fixHp(){if(!P)return;P.max=maxHp();P.hp=Math.min(P.hp,P.max);P.prMax=prMaxF();P.pr=Math.min(P.pr,P.prMax)}
 
@@ -260,7 +273,7 @@ function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;cons
 function reset(m){
  mode=m||'run';const hp=maxHp(),pm=prMaxF();
  P={x:W/2,y:H/2,hp,max:hp,pr:pm,prMax:pm,spec:100,cd:0,swing:0,sa:0,eat:0,pray:false,flash:0,style:G.style||'melee'};
- E=[];D=[];S=[];B=[];PB=[];FX=[];wave=0;kills=0;run=0;timer=2;spawning=false;state='play';down=false;runDrops=[];menu=null;
+ E=[];D=[];S=[];B=[];PB=[];FX=[];F=[];wave=0;kills=0;run=0;timer=2;spawning=false;state='play';down=false;runDrops=[];menu=null;
  say(mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[R(0,u.length-1)][0]};
@@ -288,25 +301,26 @@ function lvl(k){
   if(k==='hp'){P.max=maxHp();P.hp=Math.min(P.max,P.hp+3);m='Hitpoints level '+G.lv.hp+'!'}
   else if(k==='pray'){P.prMax=prMaxF();P.pr=Math.min(P.prMax,P.pr+3);const u=PRAY.find(p=>p.lv===G.lv.pray);m='Prayer level '+G.lv.pray+'!'+(u?' Unlocked '+u.n+'!':'')}
   else if(k==='slay'){m='Slayer level '+G.lv.slay+'!';const b=BOSSQ.find(q=>q.slay===G.lv.slay);if(b)m+=' '+T[b.t].nm+' tasks unlocked!'}
+  else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
   if(state==='play')say(m,2.6);else note(m,3);
   save();
  }
 }
-/* nb = burn tick (does not re-ignite) */
-function dmgE(e,s,base,nb){
+/* nb = burn tick (does not re-ignite). fol = hit by a follower: no armour specials, XP goes to Summoning */
+function dmgE(e,s,base,nb,fol){
  if(e.hp<=0)return;
  const weak=WEAK[T[e.t].s]===s;
- let mu=weak?1.5:1;if(G.q&&G.q.t===e.t&&G.q.k<G.q.n)mu*=1+G.lv.slay*.01+aSum('slay');if(has(s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=has(s,'crit')&&Math.random()<.2;if(crit)mu*=2;let d=Math.round(base*mu);if(weak&&d<1)d=1;
- if(d>0&&has(s,'slow'))e.slow=2.5;if(d>0&&!nb&&s==='ranged'&&has('ranged','burn'))e.burn=3;
+ let mu=weak?1.5:1;if(G.q&&G.q.t===e.t&&G.q.k<G.q.n)mu*=1+G.lv.slay*.01+aSum('slay');if(!fol&&has(s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=!fol&&has(s,'crit')&&Math.random()<.2;if(crit)mu*=2;let d=Math.round(base*mu);if(weak&&d<1)d=1;
+ if(d>0&&!fol&&has(s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&has('ranged','burn'))e.burn=3;
  e.hp-=d;e.flash=.1;
  splat(e.x+R(-8,8),e.y-22,d,d>0?(nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
- if(d>0){G.xp[s]+=d*4;G.xp.hp+=d*1.3;lvl(s);lvl('hp')}
+ if(d>0){if(fol){G.xp.summ+=d*4;lvl('summ')}else{G.xp[s]+=d*4;G.xp.hp+=d*1.3;lvl(s);lvl('hp')}}
  if(e.hp<=0){
   const td=T[e.t];kills++;
-  if(has(s,'blood'))P.hp=Math.min(P.max,P.hp+2);
-  if(has(s,'soul'))P.pr=Math.min(P.prMax,P.pr+2);
+  if(!fol&&has(s,'blood'))P.hp=Math.min(P.max,P.hp+2);
+  if(!fol&&has(s,'soul'))P.pr=Math.min(P.prMax,P.pr+2);
   if(G.q&&G.q.t===e.t&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n){say('Slayer task complete! Report to Sir Aldric',3.5);save()}}
   D.push({x:e.x,y:e.y,k:'coin',life:14});
   if(td.boss||td.mini)D.push({x:e.x+R(-12,12),y:e.y+R(-12,12),k:'bbone',life:20});
@@ -365,6 +379,43 @@ function hurtPlayer(n,kind,src){
  if(n>0)shake=Math.max(shake,n>6?8:3);
  if(P.hp<=0){P.hp=0;state='dead';down=false;if(mode==='run')G.best=Math.max(G.best,wave);save()}
 }
+/* followers (Summoning) */
+function summon(i){
+ const f=FOLS[i];if(!f)return;
+ if(state!=='play')return note('Summon followers in a dungeon fight.');
+ if(G.lv.summ<f.lv)return note('You need Summoning level '+f.lv+' for a '+f.n+'.');
+ const cap=maxFol();if(F.length>=cap)return note('You can only have '+cap+' follower'+(cap>1?'s':'')+' at once. Train Summoning for more.',2.5);
+ if(P.pr<f.cost)return note('You need '+f.cost+' prayer points to summon a '+f.n+'.',2);
+ P.pr-=f.cost;if(P.pr<=0){P.pr=0;P.pray=false}
+ const hp=folHp(f),a=Math.random()*7;
+ F.push({k:i,x:cl(P.x+Math.cos(a)*30,BX0,BX1),y:cl(P.y+Math.sin(a)*30,BY0,BY1),hp,max:hp,cd:.6,flash:0,wob:Math.random()*6,sw:0,sa:0});
+ FX.push({x:P.x,y:P.y,r:44,t:.3,col:f.col});splat(P.x,P.y-44,f.n+'!',f.col);
+ G.xp.summ+=f.cost;lvl('summ');save();
+}
+function hurtFol(f,n){
+ if(f.hp<=0)return;f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
+ if(f.hp<=0){FX.push({x:f.x,y:f.y,r:30,t:.3,col:FOLS[f.k].col});splat(f.x,f.y-34,FOLS[f.k].n+' fades','#aaa')}
+}
+function updateFol(dt){
+ for(const f of F){
+  const d=FOLS[f.k];f.cd-=dt;f.flash-=dt;f.sw-=dt;f.wob+=dt*6;
+  let t=null,td=1e9,gx=null,gy=null;
+  for(const e of E){const q=Math.hypot(e.x-f.x,e.y-f.y);if(q<td){td=q;t=e}}
+  if(t){
+   const a=Math.atan2(t.y-f.y,t.x-f.x);
+   if(d.s==='melee'){
+    if(td>T[t.t].r+14){gx=t.x;gy=t.y}
+    else if(f.cd<=0){f.cd=d.cd;f.sw=.18;f.sa=a;dmgE(t,'melee',R(0,folMh(d)),false,true)}
+   }else{
+    if(td>d.rng){gx=t.x;gy=t.y}else if(td<d.rng*.55){gx=f.x-Math.cos(a)*50;gy=f.y-Math.sin(a)*50}
+    if(f.cd<=0&&td<d.rng+40){f.cd=d.cd;f.sa=a;const v=d.s==='ranged'?450:300;PB.push({x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:d.s,life:1,fol:1,fm:folMh(d)})}
+   }
+  }else if(Math.hypot(P.x-f.x,P.y-f.y)>50){gx=P.x;gy=P.y}
+  if(gx!==null){const a=Math.atan2(gy-f.y,gx-f.x);f.x+=Math.cos(a)*150*dt;f.y+=Math.sin(a)*150*dt}
+  for(const o of F){if(o===f)continue;const ox=f.x-o.x,oy=f.y-o.y,od=Math.hypot(ox,oy);if(od>0&&od<22){f.x+=ox/od*40*dt;f.y+=oy/od*40*dt}}
+  f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);
+ }
+}
 function selPrayer(p){
  if(G.lv.pray<p.lv)return note('You need Prayer level '+p.lv+' for '+p.n+'.');
  if(G.prayer===p.id&&P&&P.pray){P.pray=false;return}
@@ -383,11 +434,13 @@ function update(dt){
  P.spec=Math.min(100,P.spec+4*dt);P.hp=Math.min(P.max,P.hp+(aSum('rg')+(pA('heal')?1.5:0))*dt);P.pr=Math.min(P.prMax,P.pr+aSum('pr')*dt);
  if(P.pray){P.pr-=curPray().dr*dt;if(P.pr<=0){P.pr=0;P.pray=false}}
  if(down&&P.cd<=0&&P.eat<=0){fire(false);P.cd=CD[P.style]/atkSpd(P.style)}
+ updateFol(dt);
  for(const b of PB){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   for(const e of E){
    if((!b.hit||!b.hit.includes(e))&&Math.hypot(b.x-e.x,b.y-e.y)<T[e.t].r+5){
-    if(b.s==='ranged'){dmgE(e,'ranged',R(0,mh('ranged')));if(b.blast)arrowBlast(b.x,b.y,e)}
+    if(b.fol){if(b.s==='ranged')dmgE(e,'ranged',R(0,b.fm),false,true);else{FX.push({x:b.x,y:b.y,r:30,t:.3,col:'#8ab0ff'});for(const o of E.slice())if(Math.hypot(o.x-b.x,o.y-b.y)<30+T[o.t].r)dmgE(o,'magic',R(0,b.fm),false,true)}}
+    else if(b.s==='ranged'){dmgE(e,'ranged',R(0,mh('ranged')));if(b.blast)arrowBlast(b.x,b.y,e)}
     else boom(b.x,b.y,has('magic','wide')?64:40,mh('magic'),false);
     if(b.pierce>0){b.pierce--;(b.hit=b.hit||[]).push(e);continue}b.life=0;break;
    }
@@ -396,12 +449,15 @@ function update(dt){
  PB=PB.filter(b=>b.life>0&&b.x>0&&b.x<W&&b.y>0&&b.y<H);
  const burns=[];
  for(const e of E){
-  const d=T[e.t],a=Math.atan2(P.y-e.y,P.x-e.x),dist=Math.hypot(P.x-e.x,P.y-e.y);
+  /* each foe goes for whoever is closest: the player or a follower */
+  const d=T[e.t];let tg=P,dist=Math.hypot(P.x-e.x,P.y-e.y);
+  for(const f of F){const q=Math.hypot(f.x-e.x,f.y-e.y);if(q<dist){dist=q;tg=f}}
+  const a=Math.atan2(tg.y-e.y,tg.x-e.x);
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.boss){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;for(let k=0;k<2;k++){const m=AREAS[cur].pool[0][0];E.push({t:m,x:e.x+R(-24,24),y:e.y+R(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
   if(d.s==='melee'){
-   if(dist<d.r+16){sp=0;if(e.cd<=0){hurtPlayer(R(0,d.d),'melee',e);e.cd=e.t==='giant'?2:1.4}}
+   if(dist<d.r+16){sp=0;if(e.cd<=0){if(tg===P)hurtPlayer(R(0,d.d),'melee',e);else hurtFol(tg,R(0,d.d));e.cd=e.t==='giant'?2:1.4}}
   }else{
    if(dist<150){sp=-d.sp;e.x+=Math.cos(a+Math.PI/2)*e.dir*45*dt;e.y+=Math.sin(a+Math.PI/2)*e.dir*45*dt}
    else if(dist<220)sp=0;
@@ -420,9 +476,10 @@ function update(dt){
  for(const b of B){
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(Math.hypot(b.x-P.x,b.y-P.y)<16){hurtPlayer(R(0,b.d),b.s);b.dead=true}
+  for(const f of F)if(!b.dead&&f.hp>0&&Math.hypot(b.x-f.x,b.y-f.y)<13){hurtFol(f,R(0,b.d));b.dead=true}
   if(b.x<-20||b.x>W+20||b.y<-20||b.y>H+20)b.dead=true;
  }
- B=B.filter(b=>!b.dead);
+ B=B.filter(b=>!b.dead);F=F.filter(f=>f.hp>0);
  for(const d of D){
   d.life-=dt;
   if(Math.hypot(d.x-P.x,d.y-P.y)<22){
@@ -548,6 +605,24 @@ function drawPlayer(name){
   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,P.rng||62,P.spec_?0:-(P.arc||Math.PI/3),P.spec_?7:(P.arc||Math.PI/3));ctx.fill();ctx.restore()}
  if(name)tx(G.look.name,P.x,P.y-34,'#fff',10,'center');
 }
+/* a follower: a glowing spirit dressed for its combat style */
+function drawFol(f){
+ const d=FOLS[f.k],x=f.x,y=f.y,b=Math.sin(f.wob)*1.5,fl=f.flash>0;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,10,4,0,0,7);ctx.fill();
+ ctx.globalAlpha=.18+.06*Math.sin(f.wob*.7);ctx.fillStyle=d.col;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle=fl?'#fff':d.col;ctx.fillRect(x-7,y-3+b,14,13);ctx.beginPath();ctx.arc(x,y-8+b,6,0,7);ctx.fill();
+ if(!fl){
+  ctx.fillStyle='#fff';ctx.fillRect(x-3,y-9+b,2,2);ctx.fillRect(x+1,y-9+b,2,2);
+  if(d.s==='melee'){ctx.fillStyle='#8a92a8';ctx.beginPath();ctx.arc(x,y-9+b,6.5,Math.PI,0);ctx.fill();ctx.fillRect(x-1,y-17+b,2,4);
+   ctx.save();ctx.translate(x,y+b);ctx.rotate(f.sw>0?f.sa:-0.9);ctx.fillStyle='#e8f0ff';ctx.fillRect(8,-1.5,15,3);ctx.fillStyle='#e8c040';ctx.fillRect(6,-3.5,3,7);ctx.restore()}
+  else if(d.s==='ranged'){ctx.fillStyle='#3a7a3a';ctx.beginPath();ctx.moveTo(x-7,y-7+b);ctx.lineTo(x,y-18+b);ctx.lineTo(x+7,y-7+b);ctx.fill();
+   ctx.save();ctx.translate(x,y+b);ctx.rotate(f.sa);ctx.strokeStyle='#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(6,0,11,-1.2,1.2);ctx.stroke();ctx.restore()}
+  else{ctx.fillStyle='#3a4ab8';ctx.beginPath();ctx.moveTo(x-8,y-9+b);ctx.lineTo(x+1,y-24+b);ctx.lineTo(x+8,y-9+b);ctx.fill();
+   ctx.fillStyle='#8b5a2b';ctx.fillRect(x+9,y-12+b,2,22);ctx.fillStyle='#cfe0ff';ctx.beginPath();ctx.arc(x+10,y-14+b,3.5,0,7);ctx.fill()}
+ }
+ if(f.sw>0&&d.s==='melee'){ctx.save();ctx.translate(x,y);ctx.rotate(f.sa);ctx.fillStyle='rgba(220,235,255,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,26,-.9,.9);ctx.fill();ctx.restore()}
+ if(f.hp<f.max){ctx.fillStyle='#c00';ctx.fillRect(x-12,y-30,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(x-12,y-30,24*f.hp/f.max,3)}
+}
 function drawGame(){
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
  if(shake>0)ctx.translate(R(-shake,shake)/2,R(-shake,shake)/2);
@@ -567,11 +642,12 @@ function drawGame(){
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
  }}));
+ for(const fo of F)all.push({y:fo.y,f:()=>drawFol(fo)});
  if(state!=='dead')all.push({y:P.y,f:()=>drawPlayer(false)});
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  for(const b of PB){
-  if(b.s==='ranged'){ctx.strokeStyle=b.blast?'#ffa040':'#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke()}
-  else{ctx.fillStyle='#59f';ctx.beginPath();ctx.arc(b.x,b.y,6,0,7);ctx.fill();ctx.fillStyle='#cdf';ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}
+  if(b.s==='ranged'){ctx.strokeStyle=b.fol?'#8ae080':b.blast?'#ffa040':'#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke()}
+  else{const r=b.fol?4:6;ctx.fillStyle=b.fol?'#8ab0ff':'#59f';ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fill();ctx.fillStyle='#cdf';ctx.beginPath();ctx.arc(b.x,b.y,r/2,0,7);ctx.fill()}
  }
  for(const b of B){
   if(b.s==='ranged'){ctx.strokeStyle='#8a6a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.04,b.y-b.vy*.04);ctx.stroke()}
@@ -601,6 +677,7 @@ function hud(){
  ctx.fillStyle=P.spec>=50?'#e8c020':'#806810';ctx.fillRect(143,61,104*P.spec/100,16);
  ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
  tx('SPEC [SPACE] '+Math.floor(P.spec)+'%',195,94,'#ddd',10,'center');
+ tx('Followers '+F.length+'/'+maxFol()+'  ·  4/5/6 summon',14,124,'#40d0a0',9);
  const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#2a1f14';ctx.fillRect(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm,W/2,50,'#fff',11,'center')}
  tx(mode==='boss'?'BOSS FIGHT':'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(AREAS[cur].n,W-14,52,'#ccc',11,'right');
  tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right');if(G.q)tx('Task: '+G.q.k+'/'+G.q.n+' '+QT[G.q.t].p,W-14,108,'#b070d0',12,'right');
@@ -652,7 +729,7 @@ function drawIcon(id,x,y,s){
 }
 
 /* ================= side panel: combat style buttons + tabs ================= */
-const SKH={melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks'};
+const SKH={melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
 function slot(x,y,s,id,fn,rc,hl){
  const hov=inR(x,y,s,s);
  ctx.fillStyle=hl?'#5a4630':hov?'#4a3a28':'#2a1f14';ctx.fillRect(x,y,s,s);
@@ -676,22 +753,22 @@ function panel(){
   BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>setStyle(s)});
   if(hov)tip=[SNAME[s]+': '+wName(s),'Max hit '+mh(s)+'  ('+SK[s]+' level '+G.lv[s]+')','Strong against '+SNAME[s==='melee'?'ranged':s==='ranged'?'magic':'melee']+' foes','Click or press '+(i+1)+' to use'];
  });
- [['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray']].forEach(([k,l],i)=>{const bx=x+7+i*47,by=77,bw=45,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
+ [['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ']].forEach(([k,l],i)=>{const bx=x+7+i*37,by=77,bw=35,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
   ctx.fillStyle=on?'#6a5236':hov?'#4a3a28':'#2a1f14';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle=on?'#ff0':'#5a4630';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
-  tx(l,bx+bw/2,by+15,on?'#ff0':'#ddd',11,'center');BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>{ptab=k}})});
- ({stats:pStats,inv:pInv,gear:pGear,pray:pPray})[ptab](x);
+  tx(l,bx+bw/2,by+15,on?'#ff0':'#ddd',10,'center');BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>{ptab=k}})});
+ ({stats:pStats,inv:pInv,gear:pGear,pray:pPray,summ:pSumm})[ptab](x);
 }
 function pStats(x){
  tx(G.look.name,x+100,117,'#fff',12,'center');
- ['melee','ranged','magic','hp','pray','slay'].forEach((k,i)=>{
-  const y=124+i*37,nd=need(G.lv[k]);
-  ctx.fillStyle='#2a1f14';ctx.fillRect(x+7,y,186,34);
-  ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+5,8,8);
-  tx(SK[k],x+25,y+13,'#fff',11);tx(String(G.lv[k]),x+188,y+15,'#ff0',15,'right');
-  ctx.fillStyle='#111';ctx.fillRect(x+12,y+18,150,6);ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+18,150*Math.min(1,G.xp[k]/nd),6);
-  tx(k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':'Max hit '+mh(k),x+12,y+32,'#9d9',9);
-  tx(Math.floor(G.xp[k])+'/'+nd,x+188,y+32,'#888',9,'right');
-  if(inR(x+7,y,186,34))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',SKH[k]];
+ ['melee','ranged','magic','hp','pray','slay','summ'].forEach((k,i)=>{
+  const y=120+i*33,nd=need(G.lv[k]);
+  ctx.fillStyle='#2a1f14';ctx.fillRect(x+7,y,186,30);
+  ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+4,8,8);
+  tx(SK[k],x+25,y+12,'#fff',11);tx(String(G.lv[k]),x+188,y+14,'#ff0',15,'right');
+  ctx.fillStyle='#111';ctx.fillRect(x+12,y+16,150,5);ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+16,150*Math.min(1,G.xp[k]/nd),5);
+  tx(k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):'Max hit '+mh(k),x+12,y+28,'#9d9',9);
+  tx(Math.floor(G.xp[k])+'/'+nd,x+188,y+28,'#888',9,'right');
+  if(inR(x+7,y,186,30))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',SKH[k]];
  });
  tx('WEAKNESSES (x1.5 dmg)',x+100,358,'#ff0',10,'center');
  ST.forEach((s,i)=>{const y=366+i*15;ctx.fillStyle=COL[s];ctx.fillRect(x+12,y,8,8);tx(SNAME[s]+' foes: use '+SNAME[WEAK[s]],x+26,y+8,'#ddd',10);ctx.fillStyle=COL[WEAK[s]];ctx.fillRect(x+180,y,8,8)});
@@ -738,6 +815,20 @@ function pPray(x){
   BT.push({x:x+7,y,w:186,h:52,fn:()=>selPrayer(p)});
  });
  ['Click a prayer to select it.','Q turns it on and off in a fight.','Bones give Prayer XP.'].forEach((l,i)=>tx(l,x+100,480+i*14,'#aaa',9,'center'));
+}
+function pSumm(x){
+ const inF=state==='play';
+ tx('Summoning '+G.lv.summ+'  ·  followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',11,'center');
+ FOLS.forEach((f,i)=>{const y=126+i*76,lock=G.lv.summ<f.lv,hov=inR(x+7,y,186,72);
+  ctx.fillStyle=hov&&!lock?'#4a3a28':'#2a1f14';ctx.fillRect(x+7,y,186,72);ctx.fillStyle=COL[f.s];ctx.fillRect(x+7,y,4,72);
+  tx('['+(i+4)+'] '+f.n,x+16,y+16,lock?'#777':'#fff',12);tx('Lv '+f.lv,x+188,y+16,lock?'#f88':'#9d9',10,'right');
+  tx('HP '+folHp(f)+' · max hit '+folMh(f)+' · '+SNAME[f.s],x+16,y+32,lock?'#666':'#ddd',9);
+  tx(f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe',x+16,y+46,lock?'#666':'#aaa',9);
+  tx(lock?'Locked':'Costs '+f.cost+' prayer points',x+16,y+62,lock?'#666':'#5ac8e8',9);
+  BT.push({x:x+7,y,w:186,h:72,fn:()=>summon(i)});
+  if(hov)tip=[f.n,lock?'Unlocks at Summoning level '+f.lv:'Click or press '+(i+4)+' in a fight to summon','Costs '+f.cost+' prayer points. Stays until it dies.'];
+ });
+ ['In a fight: click or press 4-6.','Followers fight until they die.','Their hits give Summoning XP.','More at Summoning 10, 25, 40.'].forEach((l,i)=>tx(l,x+100,372+i*14,'#aaa',9,'center'));
 }
 function drawTip(){
  if(!tip||menu)return;const L=[];tip.forEach((l,i)=>wrap(l,i?36:30).forEach(w=>L.push([w,i])));
@@ -1056,7 +1147,7 @@ function overlay(){
  ctx.fillStyle='#4a3a28';ctx.fillRect(120,70,560,410);ctx.strokeStyle='#8a6a3a';ctx.lineWidth=4;ctx.strokeRect(120,70,560,410);
  if(state==='title'){
   tx('GOBLIN FIELDS',W/2,124,'#ff0',36,'center');
-  ['WASD ......... move','Hold click ... attack','Combat style . click a style (top right) or 1/2/3','Space ........ special attack (uses 50% spec)','F eat · E prayer potion · Q prayer on/off','Melee beats Ranged foes, Ranged beats Magic','foes, Magic beats Melee foes (x1.5 damage)','Right-click inventory items for more options'].forEach((l,i)=>tx(l,148,168+i*26,'#ddd',13));
+  ['WASD ......... move','Hold click ... attack','Combat style . click a style (top right) or 1/2/3','Space ........ special attack (uses 50% spec)','F eat · E prayer potion · Q prayer on/off','Melee beats Ranged foes, Ranged beats Magic','foes, Magic beats Melee foes (x1.5 damage)','Right-click inventory items for more options','4 / 5 / 6 .... summon a follower (costs prayer)'].forEach((l,i)=>tx(l,148,166+i*25,'#ddd',13));
   btn(W/2-90,400,180,40,'Enter town',toTown);
  }else{
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
@@ -1127,6 +1218,7 @@ addEventListener('keydown',e=>{
  if(k==='f')eat();
  if(k==='e')drink();
  if(k==='q'&&(P.pr>0||P.pray))P.pray=!P.pray;
+ if(k==='4'||k==='5'||k==='6')summon(+k-4);
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{keys={};down=false});

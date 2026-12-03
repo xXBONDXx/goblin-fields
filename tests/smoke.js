@@ -1,0 +1,94 @@
+// Smoke test for Goblin Fields: loads index.html in headless Chromium and checks the main systems
+// run without errors. Run it with `npm test` (after `npm install` and `npx playwright install chromium`).
+// It reads the game's own top-level variables and functions (G, P, E, state, reset, buy, ...), so if
+// you rename one of those, update this file too.
+const { chromium } = require('playwright');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+let failed = 0;
+function check(name, ok, detail) {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`);
+  if (!ok) failed++;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1100, height: 700 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const ev = f => page.evaluate(f);
+  const wait = ms => page.waitForTimeout(ms);
+  // Polls a condition in the page until it's true or the time runs out. Waves start about 2.5 s in.
+  const until = async (cond, ms) => { for (let t = 0; t < ms; t += 100) { if (await ev(cond)) return true; await wait(100); } return false; };
+
+  // 1. A new character
+  await page.goto(PAGE);
+  await wait(500);
+  check('title screen shows', await ev('state') === 'title');
+  check('new character has 10 HP', await ev('maxHp()') === 10, await ev('maxHp()'));
+  check('inventory has 28 slots', await ev('G.inv.length') === 28);
+  check('starts with 4 trout', await ev("invCount('f')") === 4);
+
+  // 2. Town, every shop and NPC screen, and the side panel tabs
+  await ev('toTown()');
+  await wait(300);
+  check('town opens', await ev('state') === 'town');
+  for (const id of await ev('NPCS.map(n => n.id)')) {
+    await ev(`open(NPCS.find(n => n.id === '${id}'))`);
+    await wait(120);
+    await ev('toTown()');
+  }
+  for (const t of ['stats', 'inv', 'gear', 'pray']) { await ev(`ptab = '${t}'`); await wait(80); }
+  check('every NPC screen and tab draws', errors.length === 0, errors[0]);
+
+  // 3. Shopping puts items in the inventory
+  await ev('G.bank = 100000');
+  await ev("buy('w:melee:1')");
+  check('bought weapon goes to the inventory', await ev("G.inv.includes('w:melee:1')"));
+  await ev("buy('f:bread', 3)");
+  check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
+
+  // 4. A wave run with ranged: keep the player alive and hold attack on the first enemy until something dies
+  await ev("ptab = 'stats'; cur = 0; G.style = 'ranged'; reset('run')");
+  let killed = false;
+  for (let i = 0; i < 150 && !killed; i++) {
+    killed = await ev(`(() => { if (state !== 'play') return false; P.hp = P.max; const e = E[0];
+      if (e) { mx = e.x; my = e.y; down = true; } return kills > 0; })()`);
+    await wait(100);
+  }
+  check('wave run plays and enemies die', killed && errors.length === 0, `wave ${await ev('wave')}, kills ${await ev('kills')}`);
+
+  // 5. Boss rematch spawns the boss
+  await ev("down = false; G.clr[0] = 1; reset('boss')");
+  check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
+
+  // 6. Prayers switch and drain
+  await ev("G.lv.pray = 40; selPrayer('wrath'); P.pray = true; P.pr = P.prMax");
+  await wait(500);
+  check('prayer drains while on', await ev('P.pr < P.prMax'));
+
+  // 7. Storage: build a chest, store and take back an item
+  await ev('toTown(); G.house.own = 1; G.house.chest = 1');
+  const slot = await ev("G.inv.indexOf('w:melee:1')");
+  await ev(`deposit(${slot})`);
+  check('item goes into storage', await ev("G.stor.includes('w:melee:1')"));
+  await ev("withdraw(G.stor.indexOf('w:melee:1'))");
+  check('item comes back out', await ev("G.inv.includes('w:melee:1')"));
+
+  // 8. An old-version save ('gf2') is converted on load
+  await ev(`localStorage.removeItem('gf3'); localStorage.setItem('gf2', JSON.stringify({
+    bank: 777, lv: { melee: 12, ranged: 3, magic: 1, hp: 10, slay: 4 }, xp: {},
+    own: { melee: [1, 1, 1, 0], ranged: [1, 0, 0, 0], magic: [1, 0, 0, 0] }, eq: { melee: 2, ranged: 0, magic: 0 } }))`);
+  await page.reload();
+  await wait(500);
+  check('old save converts', await ev('G.v === 3 && G.bank === 777 && G.lv.melee === 12'));
+  check('old weapons move into the inventory', await ev("G.inv.includes('w:melee:1') && G.eq.melee === 2"));
+
+  check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
+  await browser.close();
+  console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

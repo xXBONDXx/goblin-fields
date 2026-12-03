@@ -1,6 +1,6 @@
 # Goblin Fields: Wave Survival
 
-A browser game in a single HTML file. Open `index.html` in any modern browser to play. Progress saves in your browser automatically. Saves from the older version carry over: your weapons, armour and artifacts are moved into your inventory.
+A browser game in a single HTML file. Play it on the Side Quest arcade at https://sidequestarcade.games/games/goblin-fields/, or open `index.html` in any modern browser. Progress saves in your browser automatically. Saves from the older version carry over: your weapons, armour and artifacts are moved into your inventory.
 
 ## Controls
 
@@ -30,6 +30,10 @@ A browser game in a single HTML file. Open `index.html` in any modern browser to
 - **House storage**: build a storage chest (20 slots), then upgrade it to a Large chest (40) and a Treasure vault (80) at the land agent.
 - **Makeovers**: Madame Fenwick lets you change body type, skin tone, hair style and colour, outfit colours and your name. The first makeover is free; after that each one costs 1,000 coins.
 
+## Testing
+
+You need Node.js 18 or newer. Once: `npm install`, then `npx playwright install chromium`. Then run `npm test` to play through the main systems in a headless browser.
+
 ## Working on it together
 
-Make a branch for your change, commit to it, and open a pull request into `main`. The whole game is one file, so you'll get fewer merge conflicts if you each work on different features at the same time.
+Make a branch for your change, commit to it, and open a pull request into `main`. The whole game is one file, so you'll get fewer merge conflicts if you each work on different features at the same time. `CLAUDE.md` has the full notes for working on the game with Claude Code, including how releases reach the arcade.

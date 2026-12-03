@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### All of today's updates are on the arcade
+- Summoning, Boss Mayhem, selling, the General store, the new sounds and effects, and the new look are now live at https://sidequestarcade.games/games/goblin-fields/.
+
 ### Livelier characters
 - Your hero now walks properly, with legs and arms swinging (armour too), and breathes while standing still.
 - Heroes, villagers and monsters have outlines and shading, so they stand out clearly from the ground.

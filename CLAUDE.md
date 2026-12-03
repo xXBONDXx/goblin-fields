@@ -155,7 +155,9 @@ positions are all hand-placed numbers). Check the browser console (F12) shows no
 
 **Releasing to the arcade.** The live copy is `site/games/goblin-fields/index.html` in the private arcade repo.
 A push to the arcade's `main` goes live within about 5 minutes. **Only release with an OK: from the owner in the terminal, or from anyone in Discord #development** (see "Discord").
-1. Clone the arcade once next to this folder: `git clone https://github.com/xXBONDXx/arcade` (in `~\Documents`).
+1. Clone the arcade once next to this folder, keeping its line endings as they are:
+   `git clone -c core.autocrlf=false https://github.com/xXBONDXx/arcade` (in `~\Documents`). A plain clone on this
+   PC converts files to CRLF, which changes the kit's hash and makes `check.mjs` fail on every page.
 2. In the arcade folder: `git pull`, then
    `node scripts/add-game.mjs --update goblin-fields --from ..\goblin-fields\index.html`, then `node scripts/check.mjs`
    (must pass).
@@ -215,12 +217,13 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
    1. ~~Summoning skill~~ (done) 2. ~~Boss Mayhem~~ (done) 3. ~~General store (empty) + merchant-only selling~~ (done)
    4. ~~Sword swing, special-attack effects, sound~~ (done)
    5. ~~Full visual overhaul~~ (done: town scenery, UI reskin, sprites and walk cycle, textured dungeon floors).
-   Next: ask in #development whether to release the batch to the arcade (anyone there can OK it).
+   Released to the arcade on 2026-12-03 (arcade commit `fd317b6`, OK'd by `it2` in #development).
    Ideas from the overhaul brief not done yet: richer dungeon arenas (props, lighting), more NPC idle actions,
    per-tier weapon sprites in the hand.
-2. **Playtest feedback.** The update is live on the arcade but the owner hasn't reported on it yet. Ask for
-   feedback, especially on difficulty (10 HP start) and the 1 in 20 drop rate. None of the Discord batch is on the
-   arcade yet: ask in #development when it's ready, and release on an OK there or in the terminal.
+2. **Playtest feedback.** The Discord batch is live on the arcade. Ask for feedback, especially on difficulty
+   (10 HP start), the 1 in 20 drop rate and Boss Mayhem's pacing.
+   The arcade listing's blurb still says "train six skills"; there are seven now. `games.json` fields belong to the
+   arcade's website session, so ask the owner before changing it.
 3. **Two notes files.** The arcade repo also has `docs/discord-notes.md` and a "Discord notes" section in its
    `CLAUDE.md` (from step 7 of the history). Notes now live here, so ask the owner whether to remove that or point it
    at this repo. Change the arcade only from the arcade folder, following its own `CLAUDE.md`.

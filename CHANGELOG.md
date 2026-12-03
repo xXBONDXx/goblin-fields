@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### Sword swings, flashy specials and sound
+- Melee attacks now swing the blade across the arc, with a slash trail, instead of flashing a white wedge.
+- Special attacks look the part: melee spins a giant sword in a golden ring, ranged fires glowing pink arrows, and magic launches fireworks.
+- The game has sound! Hits, swings, spells, coins, level-ups, rare drops and bosses all make noise. Press M to turn sound on or off.
+- [987c63b](https://github.com/xXBONDXx/goblin-fields/commit/987c63b4af605b122be97ef1e24899ece41303c3)
+
 ### Selling and a new General store
 - Each merchant now buys back what they sell: weapons at Smithy Brom, armour at Elda, food and potions at Olwen, artifacts at Shifty Sid. Click **Sell items** in their shop, then click what you want to sell.
 - Merchants pay a third of the shop price. Free starter weapons can't be sold.

@@ -67,8 +67,10 @@ from Ranged. The player switches style any time (click a style button, or 1 / 2 
 | Madame Fenwick | Makeovers (free the first time, then 1,000 coins) |
 | The door | Your house: decorate it, use the storage chest |
 
-**Art style.** Everything is drawn with Canvas 2D shapes in code: no image files. Top-down view, chunky simple
-characters, earthy browns and greens, a parchment-and-wood UI, monospace text ("Courier New").
+**Art style.** Everything is drawn with Canvas 2D shapes in code: no image files. Top-down pixel-art look (4 px
+blocks for ground textures), outlined and shaded characters, earthy browns and greens, a dark-wood UI with gold
+trim (`frame`, `studs`, `inset`, `card`, `btn`), monospace text ("Courier New"). Static scenery is drawn once into
+offscreen canvases (`townBg`, `BGS`, `UI.panel`, `UI.shop`); only lights, water, smoke and characters animate.
 
 **Target platform.** Desktop web browsers with keyboard and mouse. It loads on phones but there are no touch
 controls, so it isn't really playable there.
@@ -212,8 +214,10 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):
    1. ~~Summoning skill~~ (done) 2. ~~Boss Mayhem~~ (done) 3. ~~General store (empty) + merchant-only selling~~ (done)
    4. ~~Sword swing, special-attack effects, sound~~ (done)
-   5. Full visual overhaul of the town, UI and player, from `.bond567`'s brief (Discord #development,
-      2026-12-03). Keep all gameplay, NPCs and the layout working; it must stay one self-contained file.
+   5. ~~Full visual overhaul~~ (done: town scenery, UI reskin, sprites and walk cycle, textured dungeon floors).
+   Next: ask in #development whether to release the batch to the arcade (anyone there can OK it).
+   Ideas from the overhaul brief not done yet: richer dungeon arenas (props, lighting), more NPC idle actions,
+   per-tier weapon sprites in the hand.
 2. **Playtest feedback.** The update is live on the arcade but the owner hasn't reported on it yet. Ask for
    feedback, especially on difficulty (10 HP start) and the 1 in 20 drop rate. None of the Discord batch is on the
    arcade yet: ask in #development when it's ready, and release on an OK there or in the terminal.

@@ -186,7 +186,10 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
    PC converts files to CRLF, which changes the kit's hash and makes `check.mjs` fail on every page.
 2. In the arcade folder: `git pull`, then
    `node scripts/add-game.mjs --update goblin-fields --from ..\goblin-fields\index.html`, then `node scripts/check.mjs`
-   (must pass).
+   (must pass). If Git has given your working copy Windows line endings (it does after a checkout on this PC), release
+   from the committed copy instead: `git show HEAD:index.html > <temp file>` and `--from` that file. Then
+   `cd tests/party-fp && npm ci && node run.mjs --only goblin-fields` (once: `npx playwright install chromium webkit`
+   there) must say the same in Chromium and WebKit.
 3. Commit as `Update Goblin Fields: <what changed>`, then `git fetch origin main`, `git rebase origin/main`, `git push`.
 4. The arcade has its own `CLAUDE.md` with its own rules: read it when you work there. `add-game` adds two arcade
    blocks to the live copy (`<!-- arcade:kit -->` and `<!-- arcade:back -->`). Never copy those back into this repo,
@@ -240,11 +243,11 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 ## What's next (most important first)
 
 0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
-   with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. To go live:
-   (1) merge to `main` and release to the arcade on an OK; (2) add `tests/party-fp/sims/goblin-fields.mjs` in the
-   arcade (its README shows the shape: a hook in the page text, the match scripted from the seed); (3) the arcade's
-   website session adds `goblin-fields` to `"online"` in `site/sidequest/config.json`, which only the owner can ask
-   for. Until (3), the arcade shows no Play online button. Not done: away players are just parked (no AI); no
+   with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. Merged and
+   released 2026-12-03 (arcade commit `a21d9c7`, OK'd by `.bond567`), with the arcade's sync test
+   `tests/party-fp/sims/goblin-fields.mjs` (passes). **Still to do:** the arcade's website session adds
+   `goblin-fields` to `"online"` in `site/sidequest/config.json`, which only the owner can ask for. Until then the
+   arcade shows no Play online button. If the page's last lines change, update the hook in that sim file. Not done: away players are just parked (no AI); no
    per-player difficulty; town shows everyone but you can't trade.
 
 1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):

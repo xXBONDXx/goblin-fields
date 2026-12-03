@@ -1,0 +1,31 @@
+# Changelog
+
+What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
+
+## 2026-12-02
+
+### Behind the scenes: new home for development
+- Development of the game moved to Claude Code on the owner's PC, with the Goblin Dev Discord bot G helping out in #development. Every change is now posted in #change-log too.
+- Added developer notes, a place to log notes from Discord, an automatic test that plays through the game's main systems, and this changelog.
+- [f3867ed](https://github.com/xXBONDXx/goblin-fields/commit/f3867ed36af11ba4d71e26e3957e0dee05198aaf)
+
+### Goblin Fields is on the Side Quest arcade
+- You can now play the game at https://sidequestarcade.games/games/goblin-fields/ (marked as a playtest).
+
+### The big update: inventory, prayer skill, boss drops, storage and makeovers
+- **Always-visible combat styles:** click Melee, Ranged or Magic at the top of the side panel (or press 1 / 2 / 3).
+- **New side panel tabs:** Stats, Inventory, Gear and Prayer.
+- **28-slot inventory:** everything you buy goes into your bag. Click an item to wield, wear, eat or drink it. Food and prayer potions each take a slot. Right-click an item to sell it in a shop, store it at your chest, or drop it.
+- **Hardcore start:** new characters begin with just 10 HP, so food and prayer matter from the first wave.
+- **Prayer is now a skill:** pick up bones to train it (big bones from bosses and mini-bosses give more). Six prayers to unlock: Protect, Swift Feet, Rapid Heal, Battle Focus, Iron Skin and Wrath.
+- **Rare boss drops:** each boss has a 1 in 20 chance to drop a piece of its named armour set or its special weapon (Goblin King: Goblin Warlord set and Warlord's Cleaver; Lich Lord: Gravewoven set and Gravecaller Staff; Drake Lord: Drakescale set and Dragonbreath Longbow). If your bag is full, Captain Garrick holds the drop for you.
+- **Boss rematches:** once you've cleared a dungeon, Captain Garrick can send you straight to its boss.
+- **Boss slayer tasks:** Sir Aldric hands out boss tasks at Slayer levels 8, 10, 15, 18 and 25.
+- **House storage chest:** build one at Barnaby Deeds once you own the house, then upgrade it from 20 slots to 40 and then 80.
+- **Makeovers:** Madame Fenwick can change your body type, skin tone, hair style and colour, outfit colours and name. Your first makeover is free; after that it's 1,000 coins.
+- **Your old save carries over:** weapons, armour and artifacts you owned are moved into your inventory.
+- [5262231](https://github.com/xXBONDXx/goblin-fields/commit/5262231bbcea8547348371020db5774510fcec1c)
+
+### First version
+- Goblin Fields: Wave Survival, a top-down wave survival game: fight 10 waves and a boss in three dungeons (Goblin Fields, Haunted Crypt, Ashen Forge), use the melee / ranged / magic combat triangle, level up your skills, buy weapon and armour upgrades in town, take slayer tasks, collect artifacts, and buy and decorate a house.
+- [f72d8c1](https://github.com/xXBONDXx/goblin-fields/commit/f72d8c14b30729088fa36e6702bc7156b3ecee2d)

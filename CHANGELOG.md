@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-03
 
+### Livelier characters
+- Your hero now walks properly, with legs and arms swinging (armour too), and breathes while standing still.
+- Heroes, villagers and monsters have outlines and shading, so they stand out clearly from the ground.
+- Dungeon floors have a new textured look.
+- [4150894](https://github.com/xXBONDXx/goblin-fields/commit/415089437e0e69f95214e5a1c6cf5cecff93ee5e)
+
 ### A new look for menus and the side panel
 - Every menu, shop and panel now uses dark wood with gold trim: bevelled buttons, sunken item slots, gilded health and prayer orbs, and framed shop screens.
 - Nothing moved, so your buttons are all where you left them.

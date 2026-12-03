@@ -245,9 +245,10 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
    with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. Merged and
    released 2026-12-03 (arcade commit `a21d9c7`, OK'd by `.bond567`), with the arcade's sync test
-   `tests/party-fp/sims/goblin-fields.mjs` (passes). **Still to do:** the arcade's website session adds
-   `goblin-fields` to `"online"` in `site/sidequest/config.json`, which only the owner can ask for. Until then the
-   arcade shows no Play online button. If the page's last lines change, update the hook in that sim file. Not done: away players are just parked (no AI); no
+   `tests/party-fp/sims/goblin-fields.mjs` (passes). Online switched on the same day
+   (arcade commit `73cbded`: `goblin-fields` added to `"online"` in `site/sidequest/config.json`, owner's OK in the
+   terminal). If the page's last lines change, update the hook in that sim file. Next: playtest feedback on input
+   delay and boss scaling. Not done: away players are just parked (no AI); no
    per-player difficulty; town shows everyone but you can't trade.
 
 1. **The Discord batch (2026-12-03), in this order** (see "Design decisions" for the answers it's based on):

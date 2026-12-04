@@ -136,7 +136,12 @@ into a fight, `AFT` the 6 s after a fight before everyone goes back to town. Sho
 and storage are only on your own screen. The host blobs a snapshot (`saveWorld`) every 3 minutes and repairs a
 drifting player. Rewards are guarded by `RWD` / `mine(p)` and `G.nt`, so replaying turns after a reload never pays
 twice. Names shown for teammates are the server-checked room names (`pn(p)`), never the kit's. In solo, `ONLINE` is
-false and none of this runs. **Test online locally:** in the arcade folder run
+false and none of this runs. **Servers** (2026-12-04): the lobby lists drop-in servers (`SERVERS`, just "Official 1" =
+`official-1`), joined with `NET.open` and counted with `NET.servers` (the arcade's `docs/online-play.md` section 14,
+built into the arcade's party server for this game). A server's world starts empty (`netBuild` with `SRV` set); every
+player arrives as a `join` system order (`joinWorld`: in town, or a ghost mid-fight) and `left` frees the slot. Until
+this computer's own `join` has been played, `state` stays `lobby` ("Loading the world"), so code that runs in the
+world must not assume `PL[ME]` exists. Private rooms by code still work as before. **Test online locally:** in the arcade folder run
 `node scripts/add-game.mjs --update goblin-fields --from ..\goblin-fields\index.html` (don't commit it) and
 `node scripts/party-dev.mjs --no-accounts`, then open http://127.0.0.1:18080/games/goblin-fields/ in two browser
 profiles (or drive two Playwright contexts). Undo the arcade change afterwards with `git checkout -- site`.
@@ -242,6 +247,9 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
+0. **Servers (2026-12-04, asked for by `.bond567`, OK'd by the owner in the terminal):** drop-in "Official 1" with a
+   server list, built into the arcade's party server too. The rest of the Discord list from 2026-12-03/04 comes next,
+   in it2's order (see `docs/discord-notes.md`).
 0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
    with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. Merged and
    released 2026-12-03 (arcade commit `a21d9c7`, OK'd by `.bond567`), with the arcade's sync test

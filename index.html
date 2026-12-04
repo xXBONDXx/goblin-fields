@@ -401,8 +401,9 @@ function startFight(m,area,mb,seed){
  const live=PL.filter(p=>p&&!p.left);NP=Math.max(1,live.length);
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0})});
  mS=mN=mK=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];
- P=PL[ME];S=[];FX=[];PRT=[];QD=[];run=0;state='play';down=false;runDrops=[];menu=null;acc=0;newBest=false;
- lastIn='';lastKit=JSON.stringify(P.kit);
+ S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;acc=0;newBest=false;lastIn='';
+ /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`) */
+ if(PL[ME]){P=PL[ME];state='play';lastKit=JSON.stringify(P.kit)}
  say(mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
@@ -1522,7 +1523,7 @@ function open(n){sellMode=false;
  tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 function toTown(){menu=null;nameEdit=false;sellMode=false;
- if(ONLINE){if(state!=='town'){state='town';P=PL[ME];order({k:'busy',v:0})}return}
+ if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';P.x=W/2;P.y=405;bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
  const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),l=Math.hypot(dx,dy)||1,ms=moveSpd();
@@ -1620,11 +1621,22 @@ function draw(){
    Through the arcade's relay (docs/online-play.md in the arcade repo). One room = one match = one shared world: a town
    where everyone walks around, and fights the whole team goes into together. Every computer runs the same world from
    the same seed and the same turns of orders (one turn every 100 ms = 6 steps). Shops, the house and the storage chest
-   stay on your own screen; your town character just stands there with "..." while you are inside. */
+   stay on your own screen; your town character just stands there with "..." while you are inside.
+   Servers (Official 1) are the arcade's drop-in rooms: always the same one, anyone comes and goes. Their world starts
+   with nobody in it, and every player arrives as a `join` order (a newcomer mid-fight waits as a ghost); a leaver's
+   place is freed by `left`. Private rooms (a code or an invite link) work the same way as before. */
 const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the arcade: no Online button */
 const TPT=6; /* steps per turn */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
- lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0;
+ lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9;
+const SERVERS=[{id:'official-1',n:'Official 1'}];
+const svName=id=>(SERVERS.find(s=>s.id===id)||{n:'Server'}).n;
+/* which servers are running, with their player counts (a server that isn't listed has nobody on it) */
+function svRefresh(){if(!NET||!NET.servers)return;svAt=performance.now();NET.servers().then(l=>{svList=l},()=>{})}
+function netOpen(id,nm,again){SRV=id;lobbyMsg='Joining '+svName(id)+'...';
+ NET.open(id,{name:nm||lobbyName(),maxPlayers:8,turnMs:100,ordersPerTurn:8,orderBytes:1024}).then(enterRoom,e=>{
+  if(e&&e.code==='name_taken'&&e.suggest&&!again)return netOpen(id,e.suggest,1); /* someone there has your name */
+  SRV=null;netErr(e)})}
 const pn=p=>p.nm||p.kit.n||'Player';
 /* a fresh character's kit, for a teammate until their own kit arrives */
 function kit0(n){const g=G;G=newG();G.look.name=n;const k=mkKit();G=g;return k}
@@ -1634,7 +1646,7 @@ function netReady(){if(!ONLINE)return true;if(ROOM.turn===inTurn)return false;in
 const lobbyName=()=>(G.look.name||'').trim()||NET.randomName();
 function netErr(e){lobbyMsg=(e&&e.msg)||'Something went wrong. Try again.';if(e&&e.suggest)lobbyMsg+=' (try "'+e.suggest+'" at Madame Fenwick)'}
 function openLobby(){state='lobby';menu=null;lobbyMsg='';codeEdit=false;
- if(!NET)return;const l=NET.linkCode();if(l&&!codeTxt)codeTxt=l.replace('-','').toUpperCase()}
+ if(!NET)return;svRefresh();const l=NET.linkCode();if(l&&!codeTxt)codeTxt=l.replace('-','').toUpperCase()}
 function netCreate(){lobbyMsg='Making a room...';NET.create({name:lobbyName(),maxPlayers:8,turnMs:100,ordersPerTurn:8,orderBytes:1024}).then(enterRoom,netErr)}
 function netJoin(){if(codeTxt.length<6){lobbyMsg='Type the 6-letter room code first.';return}lobbyMsg='Joining...';
  NET.join(codeTxt,{name:lobbyName()}).then(enterRoom,e=>{netErr(e);if(e&&e.saved)lobbyMsg="You're already in that game: press Rejoin."})}
@@ -1652,22 +1664,37 @@ function enterRoom(room){
 }
 const hostSlot=()=>{const h=ROOM&&ROOM.players.find(p=>p.host);return h?h.slot:null};
 function leaveOnline(msg){
- const r=ROOM;ROOM=null;ONLINE=false;NQ=[];curTicks=0;if(r&&!r.closed)r.leave();
+ const r=ROOM;ROOM=null;ONLINE=false;SRV=null;NQ=[];curTicks=0;if(r&&!r.closed)r.leave();svRefresh();
  reset();state='lobby';lobbyMsg=msg||'';
 }
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
  ONLINE=true;MSID=ROOM.code+':'+s.s;NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;AFT=0;lastSnap=0;fixFor=[];
- RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
- PL=[];for(const pl of s.players){const p=mkPlayer(pl.slot,kit0(pl.name));p.nm=pl.name;p.k0=true;PL[pl.slot]=p}
+ RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];SRV=s.open||null;
+ PL=[];if(!SRV)for(const pl of s.players){const p=mkPlayer(pl.slot,kit0(pl.name));p.nm=pl.name;p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
- townSpots();ME=s.you;P=PL[ME];state='town';menu=null;lastKit='';lastIn='';inTurn=-9;
+ ME=s.you;menu=null;lastKit='';lastIn='';inTurn=-9;
+ /* on a server we only exist once our own `join` turn has been played: until then the lobby says "Loading" */
+ if(SRV){state='lobby';return}
+ townSpots();P=PL[ME];state='town';
  note(s.rejoined?'Back in the game!':'Welcome to town! Ask Captain Garrick to take the team into a dungeon.',4);
 }
 function townSpots(){const L=PL.filter(p=>p&&!p.left);L.forEach((p,i)=>{p.x=400+(i-(L.length-1)/2)*30;p.y=430})}
-function presence(o){const p=PL[o.slot];if(!p)return;
+function presence(o){
+ if(o.k==='join'){if(!Number.isInteger(o.slot)||o.slot<0||o.slot>15)return;joinWorld(o.slot,String(o.name||'Player').slice(0,24),!!o.away);return}
+ const p=PL[o.slot];if(!p)return;
  if(o.k==='away'){p.away=true;p.ix=p.iy=p.dn=0}else if(o.k==='back')p.away=false;
- else if(o.k==='left'){p.left=true;F=F.filter(f=>f.o!==o.slot)}}
+ else if(o.k==='left'){p.left=true;F=F.filter(f=>f.o!==o.slot);if(SRV&&!quiet&&p!==P)note(pn(p)+' left.',2)}}
+/* someone arrives on a server: in town by the fountain, or as a ghost who comes back with the others in a fight */
+function joinWorld(slot,name,away){
+ while(PL.length<slot)PL.push(null);
+ const p=mkPlayer(slot,kit0(name));p.nm=name;p.k0=true;p.away=away;
+ p.x=355+(slot%4)*30;p.y=430+Math.floor(slot/4)*26;
+ if(WP==='fight'){p.ghost=true;p.hp=0;p.x=W/2;p.y=H/2}
+ PL[slot]=p;F=F.filter(f=>f.o!==slot);
+ if(slot===ME){P=p;if(state==='lobby'){state=WP==='fight'?(OVER?(OVER==='won'?'won':'dead'):'play'):'town';menu=null;note('Welcome to '+svName(SRV)+'!',4)}}
+ else if(!quiet)note(name+' joined.',2);
+}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object')return;
  if(o.k==='busy'){p.busy=o.v?1:0;return}
  if(o.k==='ps'){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id;return}
@@ -1701,12 +1728,12 @@ function beginFight(){const g=GO;GO=null;WP='fight';AFT=0;for(const p of PL)if(p
 function backToTown(){
  WP='town';OVER='';AFT=0;E=[];D=[];B=[];PB=[];F=[];
  for(const p of PL)if(p&&!p.left)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
- townSpots();P=PL[ME];state='town';menu=null;sellMode=false;
+ townSpots();if(PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }
 /* run the turns that have arrived, at the game's own pace (faster while catching up) */
 function netFrame(dt){
- if(!ROOM||!ONLINE||!PL.length)return;
- localInput();
+ if(!ROOM||!ONLINE)return;
+ if(PL[ME]&&PL[ME]===P)localInput();
  nAcc=Math.min(nAcc+dt,.25);
  const t0=performance.now(),budget=NQ.length>20?40:8;let n=0;
  for(;;){
@@ -1730,7 +1757,9 @@ const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','ki
 function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,PL,E,D,B,PB,F})}
 function loadWorld(text){const o=JSON.parse(text);
  ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,PL,E,D,B,PB,F}=o);
- P=PL[ME];menu=null;state=WP==='fight'?(OVER==='won'?'won':OVER?'dead':'play'):'town';lastKit='';lastIn='';
+ menu=null;lastKit='';lastIn='';
+ if(!PL[ME]){state='lobby';return} /* a server's snapshot from before we joined: our `join` turn comes next */
+ P=PL[ME];state=WP==='fight'?(OVER==='won'?'won':OVER?'dead':'play'):'town';
 }
 /* the lobby: make a room or join one, then wait for the host to start */
 function drawLobby(){
@@ -1740,18 +1769,29 @@ function drawLobby(){
  if(!NET){tx('Online play works on the Side Quest arcade.',W/2,200,'#f88',14,'center');btn(W/2-100,H-54,200,38,'Back',()=>{state='title'});return}
  const r=ROOM;
  if(!r){
-  card(150,90,500,330);
-  tx('Your name: '+lobbyName(),W/2,124,'#fff',15,'center');tx('(change it at Madame Fenwick)',W/2,142,'#aaa',10,'center');
-  btn(W/2-120,160,240,42,'Create a room',netCreate,'#3a5a30');
-  tx('or join a friend with their room code:',W/2,236,'#ddd',12,'center');
+  if(performance.now()-svAt>10000)svRefresh();
+  card(150,90,500,360);
+  tx('Your name: '+lobbyName(),W/2,120,'#fff',15,'center');tx('(change it at Madame Fenwick)',W/2,136,'#aaa',10,'center');
+  tx('SERVERS',W/2,164,'#ffd860',13,'center');
+  SERVERS.forEach((sv,i)=>{const y=174+i*46,l=svList&&svList.find(x=>x.server===sv.id),n=l?l.players:0,mx=l?l.max:8;
+   inset(W/2-220,y,440,40);tx(sv.n,W/2-205,y+25,'#fff',15);
+   tx(svList?n+'/'+mx+' players':'...',W/2+40,y+25,n?'#9f9':'#aaa',12,'center');
+   if(n>=mx)tx('Full',W/2+165,y+25,'#f88',13,'center');else btn(W/2+120,y+5,90,30,'Join',()=>netOpen(sv.id),'#3a5a30')});
+  const py=174+SERVERS.length*46+22;
+  tx('Private server for friends: make one, or type their code',W/2,py,'#ddd',12,'center');
+  btn(W/2-220,py+12,130,36,'Make one',netCreate);
   const shown=codeTxt.length>3?codeTxt.slice(0,3)+'-'+codeTxt.slice(3):codeTxt;
-  inset(W/2-110,250,140,36,codeEdit?'#3a2a14':'#1c140c');ctx.strokeStyle=codeEdit?'#ffd860':'#6a5030';ctx.lineWidth=1;ctx.strokeRect(W/2-109.5,250.5,139,35);
-  tx(shown+(codeEdit&&Math.floor(performance.now()/500)%2?'_':''),W/2-40,274,shown?'#fff':'#777',18,'center');if(!shown&&!codeEdit)tx('click to type',W/2-40,274,'#777',11,'center');
-  BT.push({x:W/2-110,y:250,w:140,h:36,fn:()=>{codeEdit=true}});
-  btn(W/2+40,250,70,36,'Join',netJoin);
-  const sv=NET.saved();if(sv)btn(W/2-120,310,240,36,'Rejoin '+NET.formatCode(sv.code)+' as '+sv.name,netRejoin,'#5a4a20');
-  if(lobbyMsg)wrap(lobbyMsg,60).forEach((l,i)=>tx(l,W/2,380+i*16,'#fc8',12,'center'));
+  inset(W/2-70,py+12,140,36,codeEdit?'#3a2a14':'#1c140c');ctx.strokeStyle=codeEdit?'#ffd860':'#6a5030';ctx.lineWidth=1;ctx.strokeRect(W/2-69.5,py+12.5,139,35);
+  tx(shown+(codeEdit&&Math.floor(performance.now()/500)%2?'_':''),W/2,py+36,shown?'#fff':'#777',18,'center');if(!shown&&!codeEdit)tx('click to type',W/2,py+36,'#777',11,'center');
+  BT.push({x:W/2-70,y:py+12,w:140,h:36,fn:()=>{codeEdit=true}});
+  btn(W/2+80,py+12,70,36,'Join',netJoin);
+  const sv=NET.saved();if(sv)btn(W/2-150,py+60,300,32,'Rejoin '+NET.formatCode(sv.code)+' as '+sv.name,netRejoin,'#5a4a20');
+  if(lobbyMsg)wrap(lobbyMsg,60).forEach((l,i)=>tx(l,W/2,py+112+i*16,'#fc8',12,'center'));
   btn(W/2-100,H-54,200,38,'Back',()=>{state='title'});return}
+ if(SRV){card(150,150,500,170);tx(svName(SRV),W/2,196,'#ffd860',22,'center');
+  tx(ONLINE?'Loading the world...':'Joining...',W/2,240,'#ddd',14,'center');
+  if(lobbyMsg)tx(lobbyMsg,W/2,280,'#fc8',11,'center');
+  btn(W/2-100,H-54,200,38,'Leave',()=>leaveOnline(''));return}
  card(150,90,500,380);
  tx('Room code: '+NET.formatCode(r.code),W/2,124,'#ffd860',20,'center');
  btn(W/2-110,138,220,30,'Copy invite link',()=>{try{navigator.clipboard.writeText(r.link).then(()=>{lobbyMsg='Invite link copied! Send it to your friends.'},()=>{lobbyMsg='Send your friends this code: '+NET.formatCode(r.code)})}catch(e){lobbyMsg='Send your friends this code: '+NET.formatCode(r.code)}});
@@ -1767,7 +1807,7 @@ function drawNet(){
  if(!ONLINE||!ROOM)return;
  if(state==='town'||state==='play'){const n=PL.filter(p=>p&&!p.left).length;
   ctx.fillStyle='rgba(20,14,8,.8)';ctx.fillRect(W-136,state==='play'?116:4,132,44);frame(W-136,state==='play'?116:4,132,44);
-  tx('Online · '+NET.formatCode(ROOM.code),W-70,state==='play'?131:19,'#9fe8ff',10,'center');tx(n+' player'+(n>1?'s':''),W-70,state==='play'?144:32,'#ddd',9,'center');
+  tx((SRV?svName(SRV):'Online · '+NET.formatCode(ROOM.code)),W-70,state==='play'?131:19,'#9fe8ff',10,'center');tx(n+' player'+(n>1?'s':''),W-70,state==='play'?144:32,'#ddd',9,'center');
   if(state==='town')btn(W-126,38,112,20,'Leave game',()=>leaveOnline(''),'#5a2a2a')}
  if(GO&&WP==='town'){const g=GO,s=Math.ceil(g.t/60),txt=pn(PL[g.by])+' leads the team into '+(g.m==='mayhem'?'Boss Mayhem':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':''))+' in '+s+'...';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-260,96,520,34);frame(W/2-260,96,520,34);tx(txt,W/2,118,'#ffd860',13,'center')}

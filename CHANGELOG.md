@@ -2,6 +2,13 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-04
+
+### Servers
+- **Play online** now has a server list. Join **Official 1** at any time and leave whenever you like: no room codes needed. It shows how many players are on it.
+- Joining while the others are in a fight? You wait as a ghost and come back with the team.
+- Private servers for friends (a code or invite link) still work as before.
+
 ## 2026-12-03
 
 ### Online co-op

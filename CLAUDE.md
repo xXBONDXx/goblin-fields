@@ -248,7 +248,8 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 ## What's next (most important first)
 
 0. **Servers (2026-12-04, asked for by `.bond567`, OK'd by the owner in the terminal):** drop-in "Official 1" with a
-   server list, built into the arcade's party server too. The rest of the Discord list from 2026-12-03/04 comes next,
+   server list, built into the arcade's party server too. Released 2026-12-04 (arcade commit `8ad6352`); it works on the
+   live site once the owner has run `docker compose restart party` on the NAS. The rest of the Discord list from 2026-12-03/04 comes next,
    in it2's order (see `docs/discord-notes.md`).
 0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
    with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. Merged and

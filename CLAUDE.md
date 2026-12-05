@@ -265,8 +265,10 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 0. **Characters and online fixes (2026-12-04, branch `characters-online-fixes`):** the arcade website session's brief
    (Peter's must-haves, the review's blockers, characters with cloud saves). Merged to `main` (`8c3f7b7`, with bb's slower
-   grind) and released 2026-12-05 (arcade commit `d327762`, OK'd by `.bond567`). Next: the website session sets
-   `saves.json` (keys above) from G's report and re-checks the online fixes before Official 1 opens. Left for later: review items DET-7, DET-10, RL-9; `open()` still sends
+   grind) and released 2026-12-05 (arcade commit `d327762`, OK'd by `.bond567`). The website session's check
+   of it found 4 more bugs (leave ran twice, first-heard version, away fights, blob GO / busy): fixed in `c745317`
+   (GF_SIM 3) and released 2026-12-05 (arcade commit `2b99706`, OK'd by `.bond567`). Next: the website session
+   re-checks, sets `saves.json` (keys above) and opens Official 1. Left for later: review items DET-7, DET-10, RL-9; `open()` still sends
    `maxPlayers` / `turnMs` because today's kit requires them (drop them once the relay change lands).
 0. **Servers (2026-12-04, asked for by `.bond567`, OK'd by the owner in the terminal):** drop-in "Official 1" with a
    server list, built into the arcade's party server too. Released 2026-12-04 (arcade commit `8ad6352`). The party server

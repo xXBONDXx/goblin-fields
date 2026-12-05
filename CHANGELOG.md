@@ -4,6 +4,43 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Skill pages
+- Click any skill on the Stats tab to open its page: how to train it, and a list of what every level unlocks (weapons, armour, prayers, followers, animals, axes, trees, food and fish). Things you've already unlocked are ticked.
+- The Stats tab now shows all your skills in two columns.
+- Animals show just their name. Check the Hunter page for the level each one needs.
+
+### New skill: Fishing
+- Buy a **fishing rod** from Olwen (100 coins). At the Lakeside, stand by the ripples and press **E** to fish.
+- The shore spots give shrimp (level 1) and trout (level 15). Walk out to the end of the jetty for salmon (level 30) and swordfish (level 45).
+- Cook raw fish on a fire for food: Shrimps, Trout, Salmon (new, heals 12) and Swordfish. Salmon and swordfish need cooking tools. Pip also buys raw fish.
+
+### New skill: Cooking
+- Cook your raw meat on the **campfire at the Lakeside** (by the path, west of the lake), or light your own fire anywhere outdoors: click logs in your bag. Better logs burn longer. Stand by the fire and press **E** to cook everything you can.
+- Cooked meat is food you can eat in dungeons and out hunting: from Cooked rabbit (heals 3) up to Venison, Roast boar, Wolf, Bear and Lion steaks, and Rhino steak (heals 25).
+- Each meat needs the same Cooking level as its Hunter level. At low levels you sometimes burn it.
+- **Cooking tools** (a pot and a spatula, 2,000 coins at Olwen) must be in your bag to cook wolf, bear, lion and rhino.
+
+### New skill: Woodcutting
+- Buy an axe from Smithy Brom (new row under the weapons): Bronze, Iron, Steel, Mithril and Rune. Better axes need a higher Woodcutting level and chop faster.
+- Stand next to a tree at the Lakeside or in the North woods and press **E** to chop. Logs go in your bag until it's full or you walk away.
+- Pines are plain trees (level 1), round trees are oaks (level 15), and the willows by the lake need level 30.
+- Every player has their own trees, so they never run out. Pip buys logs, and logs light fires for Cooking.
+
+### Hunting grounds and the Hunter skill
+- Three dirt trails now lead out of the Lakeside: north to the **North woods** (rabbits, foxes, deer), east to the **East plains** (rabbits, boars, wolves, bears) and south to the **South savanna** (lions and rhinos).
+- Hunt with your normal combat style: hold click on an animal. Rabbits and deer run away, foxes and boars fight back when you hit them, and wolves, bears, lions and rhinos attack on sight.
+- New skill: **Hunter**. Every animal you bring down gives Hunter XP (more for tougher ones), and you need a Hunter level to hurt each kind: rabbit 1, fox 5, deer 10, boar 15, wolf 22, bear 30, lion 40, rhino 50. Hits also train your combat skills, as in a dungeon.
+- Animals drop raw meat and a fur, hide or pelt. Raw meat can't be eaten until you cook it. **Pip now buys** raw meat, hides and furs at the General store.
+- You can eat food while hunting (F). You heal slowly out there, faster at the lake and in town. Knocked out by an animal? You wake up in town at full health and lose nothing.
+- Online, everyone shares the same animals, so you can hunt together.
+- Everyone needs to reload after this update: players on the previous version can't share a world with this one.
+
+### Online fixes
+- Leaving an online game takes you back to your character list as it should, and your progress keeps saving. Before, it could leave you in the lobby with nothing being saved after that.
+- Nobody can lock everyone out of a server by pretending to have a different version of the game. Only that one player is turned away.
+- If everyone in a dungeon fight switches tabs or loses connection, the fight waits 12 seconds and then the team retreats to town (no rewards). Before, one away player could block every other fight on the server.
+- A world copy from the host can no longer pull you out of a shop or your house into a fight.
+
 ### Boss pets
 - Every boss and mini-boss can now drop a pet: a mini version of itself. It's very rare, and rarer in the harder dungeons.
 - Take one pet along with you (the new Pet slot in the Gear tab). It follows you around town and the Lakeside and fights beside you in dungeons. It can't be hurt, and its hits give Summoning XP.

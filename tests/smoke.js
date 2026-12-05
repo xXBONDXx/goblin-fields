@@ -101,6 +101,19 @@ function check(name, ok, detail) {
   check('Pip buys logs', await ev('G.bank === window._b + LOGS[0].p'), await ev('[window._b, G.bank]'));
   await ev('toTown()');
 
+  // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
+  await ev(`toTown(); G.lv.cook = 1; G.xp.cook = 0; G.inv[20] = 'h:rabbit:0'; G.inv[21] = 'h:wolf:0'; G.inv[22] = 'l:0'; P.zn = 1; P.x = CAMP.x + 30; P.y = CAMP.y + 10;
+    startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)`);
+  check('cooking raw meat on the campfire', await ev("G.inv[20] !== 'h:rabbit:0' && (G.inv[20] === null || G.inv[20] === 'f:rabbit')"), await ev('[G.inv[20], G.xp.cook]'));
+  check('a wolf needs a higher Cooking level', await ev("G.inv[21] === 'h:wolf:0'"), await ev('G.inv[21]'));
+  await ev("G.lv.cook = 60; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
+  check('and cooking tools', await ev("G.inv[21] === 'h:wolf:0' && /cooking tools/.test(tmsg)"), await ev('[G.inv[21], tmsg]'));
+  await ev("G.inv[23] = 't:0'; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
+  check('with tools and the level, a wolf steak', await ev("G.inv[21] === 'f:wolf' && FOOD.wolf.h > 0"), await ev('G.inv[21]'));
+  await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22)");
+  check('logs light a fire you can cook on', await ev("FIRES.length === 1 && G.inv[22] === null && !!nearFire()"), await ev('[FIRES, tmsg]'));
+  await ev("G.lv.cook = 1; G.inv[20] = G.inv[21] = G.inv[23] = null; toTown()");
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

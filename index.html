@@ -27,9 +27,9 @@ let mS=0,mN=0,mK=0,mT=0;
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
-const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting'};
+const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting',cook:'Cooking'};
 const SNAME={melee:'Melee',ranged:'Ranged',magic:'Magic'};
-const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0',hunt:'#c08a4a',wc:'#7aa83a'};
+const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0',hunt:'#c08a4a',wc:'#7aa83a',cook:'#e07a30'};
 const WEAK={melee:'magic',ranged:'melee',magic:'ranged'}; /* enemy style -> style it is weak to */
 const CD={melee:.5,ranged:.6,magic:.9};
 
@@ -47,9 +47,17 @@ const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8'];
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0},oak:{n:'Oak',lv:15,xp:37.5,log:1},willow:{n:'Willow',lv:30,xp:67.5,log:2}};
 const LOGS=[{n:'Logs',p:4,c:'#a07848'},{n:'Oak logs',p:10,c:'#c89a60'},{n:'Willow logs',p:20,c:'#9aa860'}];
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
+/* cooking: what each raw item becomes, the Cooking level, XP, and whether it needs cooking tools in your bag */
+const COOKR={};
+const TOOLS_LV=22; /* recipes from this level up need cooking tools */
+const CAMP={x:120,y:470}; /* the campfire at the Lakeside */
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff']};
-const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:20,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:45,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'}};
+const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:20,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:45,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
+ /* cooked on a fire from raw meat (m: cooked meat, never sold by Olwen) */
+ rabbit:{n:'Cooked rabbit',h:3,c:6,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:12,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:24,col:'#8a4a2a',m:1},
+ boar:{n:'Roast boar',h:11,c:36,col:'#a0583a',m:1},wolf:{n:'Wolf steak',h:13,c:50,col:'#7a4a30',m:1},bear:{n:'Bear steak',h:17,c:80,col:'#6a3a24',m:1},
+ lion:{n:'Lion steak',h:21,c:110,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:150,col:'#7a5040',m:1}};
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
@@ -161,7 +169,7 @@ const BOSSQ=[
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
 function newG(){return{v:3,bank:0,
- lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0},
+ lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
  id:'',pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
@@ -469,24 +477,25 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
 const sellP=id=>Math.floor(iPrice(id)/3); /* merchants pay a third of the buy price */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hl'};
+const BUYS={w:'wx',a:'a',s:'fpt',v:'r',g:'hl'};
 const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+SK[A.s]+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
- if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'];
+ if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
  if(t==='r')return [ARTS[+a].n,ARTS[+a].d,'You can wear two artifacts'];
+ if(t==='t')return ['Cooking tools','A pot and a spatula','Keep them in your bag to cook food','that needs Cooking level '+TOOLS_LV+' or more'];
  if(t==='x'){const x=AXES[+a];return [x[0],'Needs Woodcutting level '+x[1],'One swing every '+x[2]+' s','Keep it in your bag to chop trees']}
  if(t==='l')return [LOGS[+a].n,'Chopped from '+['a tree','an oak','a willow'][+a],'Pip at the General store buys logs'];
  if(t==='h')return [iName(id),b==='0'?'Can\'t be eaten raw':'From a '+ANI[a].n.toLowerCase(),'Pip at the General store buys it'];
  if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}
  return [id]}
-const useLabel=id=>({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along'})[id[0]];
+const useLabel=id=>id[0]==='h'?(id.endsWith(':0')?'Cook':undefined):({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along',l:'Light a fire'})[id[0]];
 const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
@@ -502,8 +511,9 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='a'){const A=ARMS[+a],j=+b;if(G.lv[A.s]<A.req)return note('You need '+SK[A.s]+' level '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?'a:'+o+':'+j:null;G.wr[j]=+a;if(full())note(full().n+' set complete! '+full().d,3.5)}
  else if(t==='r'){if(G.ae.length>=2)G.inv[i]='r:'+G.ae.shift();else G.inv[i]=null;G.ae.push(+a);fixHp()}
  else if(t==='x')return note('Keep your axe in your bag and press E next to a tree to chop it.');
- else if(t==='l')return note('Sell logs to Pip at the General store.');
- else if(t==='h')return note(b==='0'?'You can\'t eat raw meat. Sell it to Pip.':'Sell hides and furs to Pip at the General store.');
+ else if(t==='l')return lightFire(i);
+ else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
+ else if(t==='h')return b==='0'?(nearFire()?startCook():note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
  else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
  save()}
 function unequip(kind,k){let id;
@@ -706,6 +716,7 @@ function lvl(k){
   else if(k==='slay'){m='Slayer level '+G.lv.slay+'!';const b=BOSSQ.find(q=>q.slay===G.lv.slay);if(b)m+=' '+T[b.t].nm+' tasks unlocked!'}
   else if(k==='hunt'){m='Hunter level '+G.lv.hunt+'!';const u=Object.values(ANI).find(a=>a.lv===G.lv.hunt);if(u)m+=' You can hunt '+u.n.toLowerCase()+'s now!'}
   else if(k==='wc'){m='Woodcutting level '+G.lv.wc+'!';const u=Object.values(TREES).find(t=>t.lv===G.lv.wc),x=AXES.find(a=>a[1]===G.lv.wc);if(u)m+=' You can chop '+u.n.toLowerCase()+'s now!';if(x)m+=' You can use a '+x[0].toLowerCase()+'!'}
+  else if(k==='cook'){m='Cooking level '+G.lv.cook+'!';const u=Object.values(COOKR).find(r=>r.lv===G.lv.cook);if(u)m+=' You can cook '+FOOD[ip(u.o)[1]].n.toLowerCase()+' now!'}
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
   if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);
@@ -1016,7 +1027,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town')chopUpdate(dt);
+ if(state==='town')chopUpdate(dt);cookUpdate(dt);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}
@@ -1308,7 +1319,9 @@ function drawIcon(id,x,y,s){
   else{if(st==='magic'){ctx.beginPath();ctx.moveTo(-10,-13);ctx.lineTo(10,-13);ctx.lineTo(15,15);ctx.lineTo(-15,15);ctx.fill()}else{ctx.fillRect(-11,-14,22,6);ctx.fillRect(-11,-8,9,23);ctx.fillRect(2,-8,9,23)}}
   if(A.boss){ctx.fillStyle='#e8c040';ctx.fillRect(-12,j===0?9:j===1?9:-10,24,2)}
  }else if(t==='f'){const f=FOOD[a];
-  if(a==='bread'){ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,2,16,10,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*7-3,-4);ctx.lineTo(i*7+3,6);ctx.stroke()}}
+  if(f.m){ctx.fillStyle='#f0e8d8';ctx.fillRect(4,-14,5,16);ctx.beginPath();ctx.arc(4,-15,3.5,0,7);ctx.arc(9,-15,3.5,0,7);ctx.fill();ctx.fillStyle=shade(f.col,-40);ctx.beginPath();ctx.ellipse(-3,6,14,11,-.5,0,7);ctx.fill();
+   ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(-3,6,12,9,-.5,0,7);ctx.fill();ctx.strokeStyle=shade(f.col,-60);ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-10+i*6,2);ctx.lineTo(-2+i*6,12);ctx.stroke()}}
+  else if(a==='bread'){ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,2,16,10,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*7-3,-4);ctx.lineTo(i*7+3,6);ctx.stroke()}}
   else{const L=a==='catfish'?15:a==='sword'?14:12;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(-2,0,L,L*.45,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(L-6,0);ctx.lineTo(L+6,-8);ctx.lineTo(L+6,8);ctx.fill();
    ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}
    if(a==='catfish'){ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-L,2);ctx.lineTo(-L-6,6);ctx.moveTo(-L,3);ctx.lineTo(-L-5,9);ctx.stroke()}}
@@ -1320,6 +1333,9 @@ function drawIcon(id,x,y,s){
   else if(i===3){ctx.fillStyle='#c89a20';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#f0c840';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(-2,-6,4,12)}
   else if(i===4){ctx.fillStyle='#e8b040';ctx.beginPath();ctx.arc(0,-10,6,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(6,-4);ctx.lineTo(10,16);ctx.lineTo(-10,16);ctx.fill();ctx.fillStyle='#e04040';ctx.fillRect(-1,2,3,3)}
   else{ctx.fillStyle='#eee8d8';ctx.beginPath();ctx.arc(0,-3,12,0,7);ctx.fill();ctx.fillRect(-7,6,14,8);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-5,-3,3.5,0,7);ctx.arc(5,-3,3.5,0,7);ctx.fill();ctx.fillRect(-4,9,2,5);ctx.fillRect(2,9,2,5)}
+ }else if(t==='t'){ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.ellipse(-3,6,15,11,0,0,7);ctx.fill();ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.ellipse(-3,5,13,9,0,0,7);ctx.fill();
+  ctx.fillStyle='#3a3a44';ctx.beginPath();ctx.ellipse(-3,-2,13,4,0,0,7);ctx.fill();ctx.fillStyle='#7a7a88';ctx.fillRect(-17,0,4,3);ctx.fillRect(7,0,4,3);ctx.fillStyle='#8a8a98';ctx.fillRect(-12,2,3,8);
+  ctx.save();ctx.rotate(.5);ctx.fillStyle='#6e4c2c';ctx.fillRect(8,-20,3,22);ctx.fillStyle='#b8b8c4';ctx.fillRect(5,-28,9,9);ctx.fillStyle='#d8d8e0';ctx.fillRect(6,-27,3,7);ctx.restore()
  }else if(t==='x'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#3a2414';ctx.fillRect(-3,-18,6,38);ctx.fillStyle='#8a5a30';ctx.fillRect(-2,-17,4,36);
   const c=AXEC[+a];ctx.fillStyle=shade(c,-50);ctx.beginPath();ctx.moveTo(-2,-18);ctx.lineTo(-17,-24);ctx.quadraticCurveTo(-21,-11,-17,0);ctx.lineTo(-2,-6);ctx.fill();
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-2,-16);ctx.lineTo(-15,-21);ctx.quadraticCurveTo(-18,-11,-15,-2);ctx.lineTo(-2,-8);ctx.fill();ctx.fillStyle=shade(c,50);ctx.fillRect(-17,-19,2,15)
@@ -1338,7 +1354,7 @@ function drawIcon(id,x,y,s){
 }
 
 /* ================= side panel: combat style buttons + tabs ================= */
-const SKH={wc:'Gain XP by chopping trees at the Lakeside and in the North woods (press E by a tree)',hunt:'Gain XP by hunting animals north, east and south of the lake',melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
+const SKH={cook:'Gain XP by cooking raw meat on a fire (the campfire by the lake, or light one from logs)',wc:'Gain XP by chopping trees at the Lakeside and in the North woods (press E by a tree)',hunt:'Gain XP by hunting animals north, east and south of the lake',melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
 function slot(x,y,s,id,fn,rc,hl){
  const hov=inR(x,y,s,s);
  inset(x,y,s,s,hl?'#4a3620':hov?'#33261a':'#1c140c');
@@ -1371,15 +1387,16 @@ function panel(){
 }
 function pStats(x){
  tx(G.look.name,x+100,117,'#fff',12,'center');
- const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc'],rh=Math.floor(236/SKL.length);
+ /* every skill in a two-column grid: name, level and progress; hover for the details */
+ const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook'];
  SKL.forEach((k,i)=>{
-  const y=122+i*rh,nd=need(G.lv[k],k);
-  inset(x+7,y,186,rh-2);
-  ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+4,8,8);
-  tx(SK[k],x+25,y+12,'#fff',11);tx(String(G.lv[k]),x+188,y+14,'#ff0',14,'right');
-  ctx.fillStyle='#111';ctx.fillRect(x+12,y+17,150,4);ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+17,150*Math.min(1,G.xp[k]/nd),4);
-  const info=k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=G.lv.wc).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=G.lv.hunt).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
-  if(inR(x+7,y,186,rh-2))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,SKH[k]];
+  const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(232/Math.ceil(SKL.length/2)|0),ch=(232/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k);
+  inset(cx,y,92,ch);
+  ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+5,6,6);
+  tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
+  ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,58*Math.min(1,G.xp[k]/nd),4);
+  const info=k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=G.lv.cook).pop().o)[1]].n.toLowerCase():k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=G.lv.wc).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=G.lv.hunt).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
+  if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,SKH[k]];
  });
  tx('WEAKNESSES (x1.5 dmg)',x+100,358,'#ff0',10,'center');
  ST.forEach((s,i)=>{const y=366+i*15;ctx.fillStyle=COL[s];ctx.fillRect(x+12,y,8,8);tx(SNAME[s]+' foes: use '+SNAME[WEAK[s]],x+26,y+8,'#ddd',10);ctx.fillStyle=COL[WEAK[s]];ctx.fillRect(x+180,y,8,8)});
@@ -1475,7 +1492,7 @@ function shop(){
 function shopSell(){
  const L=[];G.inv.forEach((id,i)=>{if(canSell(id))L.push(i)});
  tx(tab==='g'?'SELL: raw meat, hides, furs and logs':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
- if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, hides, furs or logs'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, hides, furs or logs',s:'food, potions or cooking tools'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
  L.forEach((i,k)=>{if(k>=28)return;const id=G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
   tx(iName(id).length>17?iName(id).slice(0,16)+'…':iName(id),x+50,y+20,'#fff',11);tx('Sell for '+sellP(id).toLocaleString(),x+50,y+38,'#e8c020',11);
@@ -1536,6 +1553,8 @@ function shopSup(){
   tx('In your bag: '+G.inv.filter(v=>v===id).length,x+60,y+84,'#aaa',10);
   btn(x+10,y+98,115,30,'Buy 1',()=>buy(id,1),null,off);btn(x+130,y+98,115,30,'Buy 5',()=>buy(id,5),null,off);
  });
+ {const x=12,y=394,id='t:0',c=iPrice(id),hov=inR(x,y,255,56);card(x,y,255,56,hov);drawIcon(id,x+6,y+6,44);tx('Cooking tools',x+60,y+22,'#fff',13);tx(owned(id)?'In your bag':c.toLocaleString()+' gp',x+60,y+40,owned(id)?'#8a8':'#e8c020',11);
+  btn(x+170,y+14,76,28,'Buy',()=>buy(id),null,G.bank<c||!invFree());if(hov)tip=iTip(id)}
  tx('Food and potions each take an inventory slot. F eats the best-fitting food, E drinks a prayer potion.',W/2,H-72,'#aaa',10,'center');
 }
 function genQ(){
@@ -1973,9 +1992,9 @@ const LPAD=[],LSHINE=[];
  const TR=[],PN=[];
  for(let x=10;x<W;x+=34+Math.random()*16)(Math.random()<.5?TR:PN).push([x,60+Math.random()*60]);
  [[760,190],[778,250],[748,520],[784,446],[700,520],[620,536],[40,520],[120,540],[34,440],[60,200],[24,150],[150,150],[770,330]].forEach((q,i)=>(i%2?TR:PN).push(q));
- for(const L of [TR,PN])for(let i=L.length-1;i>=0;i--){const [x,y]=L[i];if([[0,0],[0,28],[-24,0],[24,0],[0,-24]].some(([u,v])=>onPath(x+u,y+v)))L.splice(i,1)}
+ for(const L of [TR,PN])for(let i=L.length-1;i>=0;i--){const [x,y]=L[i];if([[0,0],[0,28],[-24,0],[24,0],[0,-24]].some(([u,v])=>onPath(x+u,y+v))||Math.hypot(x-CAMP.x,y+20-CAMP.y)<60)L.splice(i,1)}
  const bad=(x,y,r)=>onPath(x,y)||inLake(x,y-4)||(()=>{const a=(x-LAKE.x)/(LAKE.rx+14+r),b=(y-LAKE.y)/(LAKE.ry+14+r);return a*a+b*b<1})()||
-  TR.concat(PN).some(([u,v])=>Math.hypot(u-x,v-y)<24+r)||y<40||y>H-24||(x<40&&y>GY0-10&&y<GY1+10);
+  TR.concat(PN).some(([u,v])=>Math.hypot(u-x,v-y)<24+r)||Math.hypot(x-CAMP.x,y-CAMP.y)<34+r||y<40||y>H-24||(x<40&&y>GY0-10&&y<GY1+10);
  const spot=(r,n,fn)=>{let k=0;for(let i=0;i<n*10&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));k++}}};
  spot(2,260,(x,y)=>{const c=pick(['#3e7228','#6aa848','#5e9e40']);px(x,y,1,3,c);px(x+2,y-1,1,4,c);px(x+4,y+1,1,2,c)});
  spot(6,40,(x,y)=>{const c=pick(['#f0d040','#ffffff','#8ab0ff','#e070c0']);for(let k=0;k<4;k++){const fx=x+(k%2)*5-2,fy=y+Math.floor(k/2)*4-2;px(fx,fy,3,3,c);px(fx+1,fy+1,1,1,'#ffe060')}px(x,y+5,1,3,'#2e6a22')});
@@ -2024,7 +2043,7 @@ function drawLakeFx(){
 function drawLake(){
  ctx.drawImage(lakeBg,0,0);drawLakeFx();
  tx('THE LAKESIDE',W/2,20,'#f8e0a0',14,'center');
- const all=[];
+ const all=fireList(1);
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&p.zn===1){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
@@ -2193,7 +2212,7 @@ function drawAnimal(a){
 function drawHunt(){
  const z=P.zn;ctx.drawImage(HBG[z],0,0);huntMsg-=1/60;
  tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
- const all=[];
+ const all=fireList(z);
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
@@ -2216,7 +2235,7 @@ let CHP=null;
 const bestAxe=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='x'){const i=+ip(v)[1];if(i>b&&G.lv.wc>=AXES[i][1])b=i}return b};
 function nearTree(){if(state!=='town'||!P||!CHOPT[P.zn])return null;let b=null,bd=46;for(const t of CHOPT[P.zn]){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}return b}
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
-function startChop(t){const k=TREES[t.k];
+function startChop(t){const k=TREES[t.k];CKP=null;
  if(G.lv.wc<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Smithy Brom sells them.');
  if(!invFree())return note('Your inventory is full!');
@@ -2229,8 +2248,51 @@ function chopUpdate(dt){if(!CHP)return;
  if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!invAdd(id)){note('Your inventory is full!');CHP=null;return}
   G.log[id]=1;G.xp.wc+=k.xp;lvl('wc');splat(P.x,P.y-48,'+1 '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   if(!invFree()){note('Your inventory is full!');CHP=null}}}
+/* ---- cooking, and fires you light from logs: only on this computer too ---- */
+for(const k in ANI)COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*6};
+let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
+const FIRET=[60,90,120]; /* seconds a fire burns, by log */
+function nearFire(){if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};
+ return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
+function lightFire(i){if(state!=='town'||!P||!(P.zn>=1))return note('Light fires out at the Lakeside or the hunting grounds.');
+ if(nearFire())return note('There is already a fire here.');
+ const id=G.inv[i],k=+ip(id)[1],x=cl(P.x+(faceX<0?-26:26),BX0+10,BX1-10),y=P.y+4;
+ if(P.zn===1&&lakeBlock(x,y-12))return note('You can\'t light a fire on the water.');
+ G.inv[i]=null;FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:FIRET[k]||60});sfx('cast',60);note('You light a fire. Press E by it to cook.',2.5);save()}
+const hasTools=()=>G.inv.includes('t:0');
+/* the next raw item in your bag you can cook here, or why not */
+function nextCook(){let why=null;
+ for(let i=0;i<INV;i++){const r=COOKR[G.inv[i]];if(!r)continue;
+  if(G.lv.cook<r.lv){why=why||'You need Cooking level '+r.lv+' to cook that.';continue}
+  if(r.lv>=TOOLS_LV&&!hasTools()){why='You need cooking tools in your bag for that. Olwen sells them.';continue}
+  return {i,r}}
+ return {why:why||'You have nothing to cook.'}}
+function startCook(){const n=nextCook();if(n.why)return note(n.why,3);CKP={w:0};CHP=null}
+function cookUpdate(dt){
+ for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
+ if(!CKP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(mv||state!=='town'||!nearFire()){CKP=null;return}
+ CKP.w+=dt;if(CKP.w<1.4)return;CKP.w=0;
+ const n=nextCook();if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
+ const {i,r}=n,burn=Math.max(0,.5-(G.lv.cook-r.lv)*.03);
+ if(Math.random()<burn){G.inv[i]=null;splat(P.x,P.y-48,'Burnt!','#888');sfx('hurt',60)}
+ else{G.inv[i]=r.o;G.log[r.o]=1;G.xp.cook+=r.xp;lvl('cook');splat(P.x,P.y-48,FOOD[ip(r.o)[1]].n,'#f0a050');sfx('eat',60)}
+ save()}
+/* a fire: crossed logs and flickering flames (sz 1 = yours, bigger for the campfire) */
+function drawFire(x,y,sz,left){const t=performance.now()/1000;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+6,16*sz,5*sz,0,0,7);ctx.fill();
+ if(sz>1){for(let k=0;k<10;k++){const a=k/10*Math.PI*2;ctx.fillStyle=k%2?'#7a7a7a':'#8e8e8e';ctx.fillRect(Math.round(x+Math.cos(a)*20-4),Math.round(y+2+Math.sin(a)*8-3),8,6)}}
+ ctx.fillStyle='#5a3d22';ctx.save();ctx.translate(x,y+2);ctx.rotate(.35);ctx.fillRect(-12*sz,-2,24*sz,5);ctx.rotate(-.7);ctx.fillRect(-12*sz,-2,24*sz,5);ctx.restore();
+ const fade=left===undefined?1:Math.min(1,left/8);
+ for(let k=0;k<3;k++){const h=(14+6*Math.sin(t*9+k*2))*sz*fade,w=(6-k)*sz*fade;ctx.fillStyle=['#e84a10','#f8a020','#ffe070'][k];
+  ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.6,y-h*.6,x+Math.sin(t*7+k)*2,y-h);ctx.quadraticCurveTo(x+w*.6,y-h*.6,x+w,y);ctx.fill()}
+ ctx.fillStyle='rgba(255,180,80,'+(.08+.04*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-6,34*sz,0,7);ctx.fill();
+ if(Math.random()<.05*sz)burst(x,y-10,1,['#ffb040','#ff7020'],20,.8,-60)}
+function fireList(z){const L=[];if(z===1)L.push({y:CAMP.y,f:()=>drawFire(CAMP.x,CAMP.y,1.3)});for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>drawFire(f.x,f.y,1,f.t)});return L}
 /* the chopping hero's axe and progress, or a hint by a tree */
 function drawChop(){if(!P||state!=='town')return;
+ if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*CKP.w/1.4,4);return}
+ const fi=nearFire();if(fi&&G.inv.some(v=>COOKR[v])){tx('[E] cook your raw food'+(fi.camp?' on the campfire':''),W/2,H-38,'#ffd860',12,'center');return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],sw_=k<.75?-1.6+k*1.2:-.7+(k-.75)*6;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#7aa83a';ctx.fillRect(P.x-19,P.y-63,38*k,4);return}
@@ -2716,7 +2778,7 @@ addEventListener('keydown',e=>{
  if(state==='title'){if(k==='escape')TDEL=null;return}
  if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
- if(state==='town'){if(k==='e'){const n=near();if(n)open(n);else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
+ if(state==='town'){if(k==='e'){const n=near();if(n)open(n);else if(nearFire()&&G.inv.some(v=>COOKR[v]))startCook();else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(nearChest())openStor();else if(nearPets())openPets()}return}
  if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')state='house';return}
  if(state==='shop'){if(k==='escape')toTown();return}

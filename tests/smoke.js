@@ -59,6 +59,11 @@ function check(name, ok, detail) {
   await ev("buy('f:bread', 3)");
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
+  // 3a. Slower progression: skills need SLOW x the xp per level (Prayer doesn't); better tiers cost more
+  check('skills level slower, Prayer unchanged', await ev("need(10,'melee') === Math.round(320 * SLOW) && need(10,'pray') === 320"),
+    await ev("[need(10,'melee'), need(10,'pray')]"));
+  check('tier prices rise steeply', await ev("ITEMS.melee[3][3] === 6 * ITEMS.melee[2][3] && ARMS[2].cost > 5 * ARMS[1].cost"));
+
   // 3b. Selling: only to the matching merchant, for a third of the price
   await ev("open(NPCS.find(n => n.id === 's'))");
   const bank0 = await ev('G.bank');

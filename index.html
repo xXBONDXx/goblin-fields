@@ -36,9 +36,9 @@ const CD={melee:.5,ranged:.6,magic:.9};
 /* ================= items ================= */
 /* weapons: [name, level needed, max-hit bonus, price, special]. Slot 4 of each style is a boss drop and is never sold in shops. */
 const ITEMS={
- melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,1500],['Rune scimitar',18,9,6000],["Warlord's Cleaver",10,6,7500,'cleave']],
- ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,1500],['Magic shortbow',18,9,6000],['Dragonbreath Longbow',25,13,20000,'blast']],
- magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,1500],['Staff of fire',18,9,6000],['Gravecaller Staff',18,10,12000,'drain']]
+ melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave']],
+ ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast']],
+ magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain']]
 };
 const WSP={cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
@@ -48,14 +48,14 @@ const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
  {s:'melee',n:'Iron plate',req:1,cost:500,dmg:.1,mv:.1,df:'ranged',dv:.15,sp:'blood',d:'Kills heal 2 HP'},
- {s:'melee',n:'Mithril plate',req:10,cost:2500,dmg:.18,as:.15,df:'ranged',dv:.25,sp:'thorn',d:'Reflects damage to attackers'},
- {s:'melee',n:'Rune plate',req:18,cost:9000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
+ {s:'melee',n:'Mithril plate',req:10,cost:5000,dmg:.18,as:.15,df:'ranged',dv:.25,sp:'thorn',d:'Reflects damage to attackers'},
+ {s:'melee',n:'Rune plate',req:18,cost:27000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
  {s:'ranged',n:'Leather armour',req:1,cost:500,dmg:.1,df:'magic',dv:.15,sp:'pierce',d:'Arrows pierce one extra foe'},
- {s:'ranged',n:'Green dragonhide',req:10,cost:2500,dmg:.18,df:'magic',dv:.25,sp:'multi',d:'Shots fire 2 arrows'},
- {s:'ranged',n:'Black dragonhide',req:18,cost:9000,dmg:.25,df:'magic',dv:.35,sp:'crit',d:'20% chance of 2x damage'},
+ {s:'ranged',n:'Green dragonhide',req:10,cost:5000,dmg:.18,df:'magic',dv:.25,sp:'multi',d:'Shots fire 2 arrows'},
+ {s:'ranged',n:'Black dragonhide',req:18,cost:27000,dmg:.25,df:'magic',dv:.35,sp:'crit',d:'20% chance of 2x damage'},
  {s:'magic',n:'Wizard robes',req:1,cost:500,dmg:.12,sp:'wide',d:'Spell splash +60% radius'},
- {s:'magic',n:'Mystic robes',req:10,cost:2500,dmg:.2,sp:'slow',d:'Spells slow foes 50%'},
- {s:'magic',n:'Infinity robes',req:18,cost:9000,dmg:.3,sp:'exec',d:'+40% dmg vs foes under half HP'},
+ {s:'magic',n:'Mystic robes',req:10,cost:5000,dmg:.2,sp:'slow',d:'Spells slow foes 50%'},
+ {s:'magic',n:'Infinity robes',req:18,cost:27000,dmg:.3,sp:'exec',d:'+40% dmg vs foes under half HP'},
  /* boss sets: only drop from bosses */
  {s:'melee',n:'Goblin Warlord',req:10,cost:7500,dmg:.22,mv:.08,as:.1,df:'ranged',dv:.3,sp:'rage',d:'Below half HP: +30% dmg & attack speed',boss:'gking',col:'#5a8a3a'},
  {s:'magic',n:'Gravewoven',req:18,cost:15000,dmg:.32,df:'melee',dv:.2,sp:'soul',d:'Kills restore 2 prayer points',boss:'lich',col:'#3a2a5a'},
@@ -414,7 +414,9 @@ function fireworks(x0,y0,x,y){
 const R=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pc=n=>Math.round(n*100)+'%';
-const need=l=>20+l*l*3;
+/* progression speed: SLOW = how much slower skills level (each level needs SLOW x the xp and hits give 1/SLOW, so about SLOW*SLOW overall; Prayer is left as it was); CSLOW = coin income divided by this */
+const SLOW=1.75,CSLOW=3;
+const need=(l,k)=>Math.round((20+l*l*3)*(k==='pray'?1:SLOW));
 const inR=(x,y,w,h)=>mx>=x&&mx<x+w&&my>=y&&my<y+h;
 function say(t,s){bannerTxt=t;bannerT=s}
 function note(t,s){tmsg=t;tmT=s||2.5}
@@ -668,8 +670,8 @@ function mayhemTick(dt){
 }
 function splat(x,y,n,col){S.push({x,y,n,t:0.9,col})}
 function lvl(k){
- while(G.xp[k]>=need(G.lv[k])){
-  G.xp[k]-=need(G.lv[k]);G.lv[k]++;
+ while(G.xp[k]>=need(G.lv[k],k)){
+  G.xp[k]-=need(G.lv[k],k);G.lv[k]++;
   let m;
   if(k==='hp')m='Hitpoints level '+G.lv.hp+'!';
   else if(k==='pray'){const u=PRAY.find(p=>p.lv===G.lv.pray);m='Prayer level '+G.lv.pray+'!'+(u?' Unlocked '+u.n+'!':'')}
@@ -690,7 +692,7 @@ function dmgE(e,s,base,p,nb,fol){
  e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);
  splat(e.x+R(-8,8),e.y-22,d,d>0?(nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
- if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4;lvl('summ')}else{G.xp[s]+=d*4;G.xp.hp+=d*1.3;lvl(s);lvl('hp')}}
+ if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4/SLOW;lvl('summ')}else{G.xp[s]+=d*4/SLOW;G.xp.hp+=d*1.3/SLOW;lvl(s);lvl('hp')}}
  if(e.hp<=0){
   const td=T[e.t];kills++;sfx('kill',60);
   if(!fol&&!p.ghost&&kHas(p,s,'blood'))p.hp=Math.min(p.max,p.hp+2);
@@ -771,7 +773,7 @@ function summon(p,i){
  const hp=Math.round(f.hp+f.hpl*p.kit.slv),a=rnd()*7;
  F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,BX0,BX1),y:cl(p.y+dsin(a)*30,BY0,BY1),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv))});
  FX.push({x:p.x,y:p.y,r:44,t:.3,col:f.col});splat(p.x,p.y-44,f.n+'!',f.col);sfx('summon');burst(p.x,p.y,18,[f.col,'#ffffff'],120,.5);
- if(me&&earn()){G.xp.summ+=f.cost;lvl('summ');save()}
+ if(me&&earn()){G.xp.summ+=f.cost/SLOW;lvl('summ');save()}
 }
 function hurtFol(f,n){
  if(f.hp<=0)return;f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
@@ -800,7 +802,7 @@ function updateFol(dt){
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up */
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*1.5);
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*1.5)/CSLOW;
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.bank+=c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);
@@ -910,8 +912,8 @@ function fightEnd(){
  down=false;
  if(OVER==='won'){
   state='won';sfx('win');if(!earn())return;
-  if(mode==='boss')wonBonus=Math.round(AREAS[cur].bonus/4);
-  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=AREAS[cur].bonus*(first?3:1);if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
+  if(mode==='boss')wonBonus=Math.round(AREAS[cur].bonus/4/CSLOW);
+  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=Math.round(AREAS[cur].bonus*(first?3:1)/CSLOW);if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
@@ -1270,7 +1272,7 @@ function panel(){
 function pStats(x){
  tx(G.look.name,x+100,117,'#fff',12,'center');
  ['melee','ranged','magic','hp','pray','slay','summ'].forEach((k,i)=>{
-  const y=120+i*33,nd=need(G.lv[k]);
+  const y=120+i*33,nd=need(G.lv[k],k);
   inset(x+7,y,186,30);
   ctx.fillStyle=COL[k];ctx.fillRect(x+12,y+4,8,8);
   tx(SK[k],x+25,y+12,'#fff',11);tx(String(G.lv[k]),x+188,y+14,'#ff0',15,'right');
@@ -1432,14 +1434,14 @@ function shopSup(){
 }
 function genQ(){
  const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.best>=5)pool.push('giant');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');
- QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=d.tiers[i],m=[1,1.2,1.5][i];return{t,n,coins:Math.round(n*d.c*m/5)*5,xp:Math.round(n*d.x*m)}});
+ QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=d.tiers[i],m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5)*5),xp:Math.round(n*d.x*m/SLOW)}});
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
- if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:n*d.c,xp:n*d.x}}else QB=null;
+ if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW),xp:Math.round(n*d.x/SLOW)}}else QB=null;
 }
 function claimTask(){const q=G.q;G.bank+=q.coins;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
 function shopQuest(){
  if(!QO)genQ();
- tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay)+' xp)',W/2,96,'#b070d0',13,'center');
+ tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
  const q=G.q;
  if(q){
   const x=245,y=112,done=q.k>=q.n,bt=T[q.t].boss||T[q.t].mini;card(x,y,310,200);

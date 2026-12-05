@@ -269,8 +269,12 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
    updates `saves.json` (keys above). Left for later: review items DET-7, DET-10, RL-9; `open()` still sends
    `maxPlayers` / `turnMs` because today's kit requires them (drop them once the relay change lands).
 0. **Servers (2026-12-04, asked for by `.bond567`, OK'd by the owner in the terminal):** drop-in "Official 1" with a
-   server list, built into the arcade's party server too. Released 2026-12-04 (arcade commit `8ad6352`); it works on the
-   live site once the owner has run `docker compose restart party` on the NAS. The rest of the Discord list from 2026-12-03/04 comes next,
+   server list, built into the arcade's party server too. Released 2026-12-04 (arcade commit `8ad6352`). The party server
+   was restarted on 2026-12-05, but Official 1 is **closed on purpose** on the live site: it opens only when the arcade's
+   `site/party/party.json` lists `goblin-fields` under `"servers"` (the website session's file, Peter's call), after the
+   arcade's `party-safe-open` fixes and this game's `characters-online-fixes` are in. **The live server is a Hetzner
+   Cloud VPS (`sidequest-1`, arcade folder `/opt/arcade`), not the home NAS**: restarts like `docker compose restart
+   party` happen there. The rest of the Discord list from 2026-12-03/04 comes next,
    in it2's order (see `docs/discord-notes.md`).
 0. **Online co-op (branch `multiplayer`, built 2026-12-03).** Done: lockstep fight, lobby, shared town, team fights
    with the Discord rules (see "Design decisions"), reload catch-up, Chromium = WebKit sync test. Merged and

@@ -32,6 +32,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - She sells a **butchering knife** (1,500 coins, needs Hunter level 20). Keep it in your bag and animals often give an extra meat and an extra hide.
 - **Town rearranged:** Olwen now has a supplies stall right by the dungeon gate, so you can stock up just before a fight. Shifty Sid moved into the old supplies shop (now signed ARTIFACTS).
 - **Pip** now sells the cooking tools and the fishing rod. **Olwen** sells only food and prayer potions. The **prayer book** has moved to Shifty Sid.
+### More online fixes
+- If you open a newer version of the game while others on a server still have the older one, you get a message to try again later, instead of the page reloading over and over.
+- Hiding and showing your tab again and again can no longer hold up a dungeon fight: the away time only winds down while you're back.
+- In private rooms, a host can no longer hand out hunting XP and loot, pull you into a fight you didn't join, or send you to the lobby while you're in a shop or your house.
 
 ### Skill pages
 - Click any skill on the Stats tab to open its page: how to train it, and a list of what every level unlocks (weapons, armour, prayers, followers, animals, axes, trees, food and fish). Things you've already unlocked are ticked.

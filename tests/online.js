@@ -118,6 +118,40 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const r2 = !loadWorld(JSON.stringify(f)) && state === 'shop' && WP === 'town';
       state = 'town'; return [r1, r2]; })()`);
     check(name + ': a world copy never pulls this player out of a shop', shop[0] && shop[1], JSON.stringify(shop));
+    const gone = await ev(`(() => { state = 'shop'; const o = JSON.parse(saveWorld(__n)); o.PL[0].left = true;
+      const r = !loadWorld(JSON.stringify(o)) && state === 'shop'; state = 'town'; return r; })()`);
+    check(name + ': a copy that has us gone is refused while we are in a shop', gone);
+
+    // a repair copy can't sign us up for a team we didn't ask to join
+    const join = await ev(`(() => { MYGO = false; const o = JSON.parse(saveWorld(__n)); o.PL[0].busy = 0; o.GO = { t: 300, a: 0, m: 'run', mb: [], by: 1, in: [0, 1] };
+      loadWorld(JSON.stringify(o), true); const a = !!GO && !GO.in.includes(0);
+      MYGO = true; loadWorld(JSON.stringify(o), true); const b = !!GO && GO.in.includes(0); MYGO = false; GO = null; return [a, b]; })()`);
+    check(name + ': a repair copy keeps us in a countdown only if we asked to go', join[0] && join[1], JSON.stringify(join));
+
+    // hunting: crafted animals are refused; a kill from a repair copy's animal pays nothing; a real kill still pays
+    const hunt = await ev(`(() => { const bad = f => { const o = JSON.parse(saveWorld(__n)); f(o); return !loadWorld(JSON.stringify(o)); };
+      const r1 = bad(o => { o.A[0].hp = -1; }) && bad(o => { delete o.A[0].x; }) && bad(o => { o.A.push(Object.assign({}, o.A[0], { id: 99 })); })
+        && bad(o => { o.A[0].t = 'rhino'; }) && bad(o => { o.A[0].dead = 1e9; });
+      const o = JSON.parse(saveWorld(__n)); o.A[0].hp = 1; o.A[0].dead = 0; loadWorld(JSON.stringify(o)); RWD = true; P = PL[ME];
+      const xp0 = G.xp.hunt, inv0 = JSON.stringify(G.inv); hitAnimal(A[0], P, 5, 'melee');
+      const r2 = G.xp.hunt === xp0 && JSON.stringify(G.inv) === inv0 && A[0].dead > 0;
+      ACP.clear(); A[1].hp = 1; A[1].dead = 0; hitAnimal(A[1], P, 5, 'melee'); const r3 = G.xp.hunt > xp0;
+      const xp1 = G.xp.hunt; A[2].hp = -5; A[2].dead = 0; hitAnimal(A[2], P, 0, 'melee'); const r4 = G.xp.hunt === xp1;
+      return [r1, r2, r3, r4]; })()`);
+    check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
+
+    // hiding and showing the tab can't hold a fight: coming back only winds the away time down
+    await ev(`(() => { backToTown(); __turn([[0, { k: 'go', a: 0, m: 'run', mb: [] }]]); for (let i = 0; i < 105; i++) __turn([]);
+      __turn([[-1, { k: 'away', slot: 0 }]]); for (let i = 0; i < 109; i++) __turn([]);
+      __turn([[-1, { k: 'back', slot: 0 }]]); for (let i = 0; i < 9; i++) __turn([]);
+      __turn([[-1, { k: 'away', slot: 0 }]]); for (let i = 0; i < 25; i++) __turn([]); })()`);
+    check(name + ': hiding and showing the tab still ends in a retreat', await ev(`WP === 'town'`));
+    await ev(`__turn([[-1, { k: 'back', slot: 0 }]])`);
+
+    // an older version heard here: being out of sync is its doing, so this page leaves instead of reloading in a loop
+    const old = await ev(`(() => { OLDV = false; __turn([[1, { k: 'v', v: GF_SIM - 1 }]]); sessionStorage.removeItem('gf.rejoin');
+      return [OLDV, reloadOk(), reloadOk(), reloadOk()]; })()`);
+    check(name + ': an older version is remembered, and rejoins stop after 2', old.join() === 'true,true,true,false', JSON.stringify(old));
     const f0 = await ev('performance.now()'); await page.waitForTimeout(300);
     check(name + ': frames keep coming', await ev(`(() => { let n = 0; return new Promise(r => { const f = () => { if (++n < 5) requestAnimationFrame(f); else r(true); }; requestAnimationFrame(f); }); })()`));
     // Leave runs once: the room's 'closed' after our own leave() must not run it again (that left CH empty, so nothing saved)

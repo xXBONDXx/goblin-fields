@@ -133,6 +133,15 @@ function check(name, ok, detail) {
   check('clicking a skill opens its page', await ev("skInfo === 'melee' && ['hunt', 'wc', 'cook', 'fish', 'pray', 'summ'].every(k => skillUnlocks(k).length >= 3)"), await ev('skInfo'));
   await ev("skInfo = null");
 
+  // 2b8. The north road: out through the town's north gate to the dungeon keep, Captain Garrick and Sir Aldric
+  await ev("toTown(); P.x = 400; P.y = 180; for (let i = 0; i < 200 && P.zn === 0; i++) zoneMove(P, 0, -1, 160, 1 / 60)");
+  check('the north gate leads to the north road', await ev('P.zn === 5'), await ev('[P.zn, P.x, P.y]'));
+  await ev("const n = NPCS.find(n => n.id === 'd'); P.x = n.x + 10; P.y = n.y + 20");
+  check('Captain Garrick stands on the north road', await ev("near() && near().id === 'd'"), await ev('[P.x, P.y]'));
+  await ev("open(NPCS.find(n => n.id === 'q'))");
+  check('Sir Aldric starts with his guide', await ev("state === 'shop' && qGuide === true"), await ev('[state, qGuide]'));
+  await ev("toTown()");
+
   // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));

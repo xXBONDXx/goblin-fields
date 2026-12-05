@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### The north road
+- The town has a **north gate** now. Walk through it to **the north road**, where the dungeon keep stands with Captain Garrick at its gate, Olwen's supplies stall beside it, and Sir Aldric along the road.
+- With the keep moved out, the town square has more room to walk around.
+
 ### Butchering, bait and Sir Aldric's guide
 - Boars now need Hunter level 20. Boars and every tougher animal only give their meat if you carry Hilda's **butchering knife** (Hunter 20). Without it you still get the hide.
 - Fishing now uses **bait**: Pip sells 25 for 25 coins, and each fish you catch uses one. Bait doesn't take bag space; your Inv tab shows how much you have.

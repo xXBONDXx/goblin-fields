@@ -4,6 +4,19 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-04
 
+### Safer, fairer online play (on the `characters-online-fixes` branch, not on the arcade yet)
+- **Fights are only for the players who want them.** Ask Captain Garrick and you lead a team: everyone in town sees a 10-second countdown and can press **Join them** (or J). Only the leader and the players who join go in; everyone else carries on in town, and nobody in a shop or their house is ever pulled in.
+- **Pick your online name in the lobby**, for free. It starts as your character's name. If someone already has it, the lobby suggests another one you can change.
+- Other players only ever see the name the server has checked. The name you choose at Madame Fenwick stays on your own screen.
+- Nobody else's game can change your coins, items, levels or name, and a broken message from another player can't freeze your game.
+- Coins, bones and rare-drop chances are shared only by players who are actually there (not ones whose tab is hidden), and bosses only get tougher for them.
+- If everyone still standing in a fight has switched tabs or is reloading, the fight waits for them instead of being lost.
+- After a reload you can move again straight away, instead of waiting about 15 seconds.
+- Players on different versions of the game can't end up in the same world: the game tells you to reload instead.
+- "Leave game" asks first, and you can now leave during a fight too. Late friends are told plainly that a private server can't be joined once it has started.
+- In big Boss Mayhem fights, bosses stop calling more helpers while 40 or more enemies are on the field, so slower devices keep up.
+- Joining Official 1 while a fight is on: you start in town and can go with the next team.
+
 ### Servers
 - **Play online** now has a server list. Join **Official 1** at any time and leave whenever you like: no room codes needed. It shows how many players are on it.
 - Joining while the others are in a fight? You wait as a ghost and come back with the team.

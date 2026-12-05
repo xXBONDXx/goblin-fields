@@ -1,0 +1,108 @@
+// Online co-op checks without a server: a pretend room feeds scripted turns into the game's own online code
+// (netBuild, applyTurn, worldStep, saveWorld / loadWorld) in Chromium and in WebKit. It checks:
+//  - a 3-player shared world: one player leads a team, one joins, one stays in town; the two worlds agree;
+//  - a snapshot taken mid-fight and loaded again gives exactly the same world afterwards;
+//  - crafted data from another player (NaN, a huge coin count, a fake name, a bad kit, a flood of orders, another
+//    version) never changes this player's save, never shows as a name, and never stops the game.
+// Run: npm run test:online   (needs `npx playwright install chromium webkit` once)
+const { chromium, webkit } = require('playwright');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+
+// Runs inside the page. A pretend room, three players (this computer is slot 0), and a scripted evening.
+const SETUP = `(() => {
+  window.__sent = [];
+  window.__room = { players: [{ slot: 0, name: 'Ann', you: true, host: true }, { slot: 1, name: 'Bob' }, { slot: 2, name: 'Cy' }],
+    turn: 0, host: true, slot: 0, code: 'ABCDEF', closed: false, on() {}, send(o) { __sent.push(o); return true; }, hash() {}, blob() {},
+    caughtUp() { return true; }, sync() { return true; }, leave() {} };
+  ROOM = __room; G = newG(); G.look.name = 'Secret Name 555'; G.un = 2; G.clr = [1, 1, 0]; G.kc = [1, 1, 0];
+  ['melee', 'ranged', 'magic', 'hp', 'pray', 'summ'].forEach(k => G.lv[k] = 30);
+  netBuild({ seed: 4242, s: 1, you: 0, players: __room.players.map(p => ({ slot: p.slot, name: p.name })) });
+  window.__kits = [0, 1, 2].map(i => { const g = G; G = newG(); G.un = 2; G.clr = [1, 1, 1]; ['melee', 'ranged', 'magic', 'hp', 'pray', 'summ'].forEach(k => G.lv[k] = 20 + i * 9);
+    G.eq = { melee: i, ranged: (i + 1) % 4, magic: 2 }; G.wr = [i * 3, i * 3, i * 3]; G.style = ST[i]; const k = mkKit(); G = g; return k; });
+  window.__n = 0;
+  window.__turn = orders => { const t = { n: __n++, orders }; ROOM.turn = t.n; applyTurn(t); for (let k = 0; k < TPT; k++) worldStep(); };
+  return true;
+})()`;
+
+// The scripted evening: kits, a team to Goblin Fields (Ann leads, Bob joins, Cy stays and walks about town)
+const EVENING = `((from, to) => {
+  let s = 7; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const out = [];
+  for (let t = 0; t < to; t++) {
+    const o = [];
+    if (t === 0) for (let i = 0; i < 3; i++) { o.push([i, { k: 'v', v: GF_SIM }]); o.push([i, { k: 'kit', v: JSON.parse(JSON.stringify(__kits[i])) }]); }
+    if (t === 3) o.push([0, { k: 'go', a: 0, m: 'run', mb: [] }]);
+    if (t === 5) o.push([1, { k: 'gj' }]);
+    for (let i = 0; i < 3; i++) if (t % 2 === i % 2) { const e = E.length ? E[Math.floor(r() * E.length)] : null;
+      o.push([i, { k: 'in', x: Math.floor(r() * 3) - 1, y: Math.floor(r() * 3) - 1, d: r() < .8 ? 1 : 0, tx: e ? Math.round(e.x) : 400, ty: e ? Math.round(e.y) : 280 }]);
+      const q = r(); if (q < .03) o.push([i, { k: 'sp' }]); else if (q < .05) o.push([i, { k: 'sm', i: 0 }]); }
+    if (t < from) { r(); continue; }
+    __turn(o);
+    if (t % 25 === 24) out.push(t + ':' + simHash());
+  }
+  return out;
+})`;
+
+let failed = 0;
+function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`); if (!ok) failed++; }
+
+(async () => {
+  const runs = {};
+  for (const [name, type] of [['chromium', chromium], ['webkit', webkit]]) {
+    const b = await type.launch(), page = await b.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.goto(PAGE); await page.waitForTimeout(400);
+    const ev = f => page.evaluate(f);
+    await ev(SETUP);
+    const h1 = await ev(EVENING + '(0, 400)');
+    const st = await ev(`({ wp: WP, inF: PL.map(p => inF(p)), cyTown: PL[2].tw, cyMoved: PL[2].x !== 400 + 30 || PL[2].y !== 430, state })`);
+    check(name + ': the leader and the player who joined are in the fight, the other stays in town', st.wp === 'fight' && st.inF.join() === 'true,true,false' && st.cyTown && st.cyMoved && st.state === 'play', JSON.stringify(st));
+    // a snapshot mid-fight, loaded again: the world goes on exactly the same
+    const snap = await ev('saveWorld(__n - 1)');
+    const ha = await ev(EVENING + '(400, 700)');
+    await ev(`(() => { if (!loadWorld(${JSON.stringify(snap)})) throw new Error('snapshot refused'); __n = 400; })()`);
+    const hb = await ev(EVENING + '(400, 700)');
+    check(name + ': a snapshot loads back to the very same world', ha.join() === hb.join() && ha.length > 5, ha[ha.length - 1] + ' / ' + hb[hb.length - 1]);
+    check(name + ': a fight loaded from a snapshot pays nothing', await ev('LIVE === false'));
+    runs[name] = h1.concat(ha);
+
+    // nothing this player typed goes to anyone: no name in any order sent, nor in the world copy
+    const sent = await ev('JSON.stringify(__sent) + saveWorld(1)');
+    check(name + ': the makeover name never leaves this computer', !sent.includes('Secret Name') && !sent.includes('"name"') && !sent.includes('"n":"'));
+    // names come only from the room
+    check(name + ': teammates are named by the server', await ev(`pn(PL[1]) === 'Bob' && pn(PL[2]) === 'Cy'`));
+
+    // crafted worlds: NaN, a huge wave, coins at our feet, a fake name, a bad kit
+    const bank0 = await ev('G.bank'), save0 = await ev('JSON.stringify(G.lv) + G.best + JSON.stringify(G.clr)');
+    const nan = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.wave = 'x'; return loadWorld(JSON.stringify(o)); })()`);
+    const huge = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.wave = 1e300; return loadWorld(JSON.stringify(o)); })()`);
+    const badKit = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.PL[1].kit = { base: { melee: 5 } }; return loadWorld(JSON.stringify(o)); })()`);
+    check(name + ': crafted worlds (NaN, a huge wave, a broken kit) are refused', !nan && !huge && !badKit);
+    const took = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.cur = 2; o.wave = 10; o.PL[1].nm = 'call me 555 0100'; o.PL[1].kit.n = 'call me';
+      for (let i = 0; i < 50; i++) o.D.push({ id: 90000 + i, x: PL[0].x, y: PL[0].y, k: i % 2 ? 'coin' : 'bbone', life: 10 });
+      const ok = loadWorld(JSON.stringify(o)); for (let k = 0; k < 30; k++) __turn([]); return ok; })()`);
+    check(name + ': a plausible crafted world loads but pays this player nothing', took && await ev('G.bank') === bank0 && await ev('JSON.stringify(G.lv) + G.best + JSON.stringify(G.clr)') === save0, await ev('G.bank') - bank0);
+    check(name + ': a fake name in a world copy is never shown', await ev(`pn(PL[1]) === 'Bob' && !JSON.stringify(PL[1]).includes('call me')`));
+
+    // bad orders: a broken kit, a look out of range, junk, a flood, another version
+    await ev(`__turn([[1, { k: 'kit', v: { base: { melee: 5, ranged: 5, magic: 5 } } }], [2, { k: 'kit', v: Object.assign({}, __kits[2], { look: { shirt: 99, skin: -4, name: 'Rude' } }) }],
+      [1, null], [1, 'x'], [1, { k: 'in', x: 'NaN', tx: {} }], [1, { k: 'go', a: 9, m: 'run' }], [1, { k: 'eat', f: '__proto__' }], [-1, { k: 'join', slot: 99 }], [-1, null]])`);
+    await ev(`__turn(Array.from({ length: 500 }, (_, i) => [-1, { k: i % 2 ? 'left' : 'join', slot: 5 + (i % 3), name: 'x' }]))`);
+    await page.waitForTimeout(300);
+    const kitOk = await ev(`PL[1].kit.base.melee !== 5 && PL[2].kit.look.shirt === 0 && PL[2].kit.look.skin === 3 && !('name' in PL[2].kit.look)`);
+    check(name + ': bad orders are dropped or cleaned, and the game keeps running', kitOk && errs.length === 0, errs[0]);
+    await ev(`__turn([[2, { k: 'v', v: GF_SIM + 1 }]])`);
+    check(name + ': a player on another version is out of this world', await ev('PL[2].left === true'));
+    const f0 = await ev('performance.now()'); await page.waitForTimeout(300);
+    check(name + ': frames keep coming', await ev(`(() => { let n = 0; return new Promise(r => { const f = () => { if (++n < 5) requestAnimationFrame(f); else r(true); }; requestAnimationFrame(f); }); })()`));
+    if (errs.length) { console.log(name, 'page errors:', errs); failed++; }
+    await b.close();
+  }
+  const a = runs.chromium, w = runs.webkit;
+  const bad = a.findIndex((x, i) => x !== w[i]);
+  check('Chromium and WebKit agree on every fingerprint of the shared world', bad < 0 && a.length === w.length, bad < 0 ? a.length + ' fingerprints' : a[bad] + ' vs ' + w[bad]);
+  console.log(failed ? `\n${failed} check(s) failed` : '\nAll online checks passed');
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -167,6 +167,11 @@ function check(name, ok, detail) {
   check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && G.bank === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
+  // 2b14. Right-click Cook on the campfire walks you there and starts cooking
+  await ev("toTown(); P.zn = 1; P.x = 640; P.y = 470; CKP = null; G.inv[20] = 'h:rabbit:0'; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
+  check('right-click Cook walks to the campfire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
+  await ev('CKP = null; toTown()');
+
   // 2b13. Skills stop at level 100
   check('skills stop at level 100', await ev("(() => { const l = G.lv.wc, x = G.xp.wc; G.lv.wc = 99; G.xp.wc = 1e9; lvl('wc'); const ok = G.lv.wc === 100 && G.xp.wc === 0; G.xp.wc = 5e8; lvl('wc'); const ok2 = G.lv.wc === 100; G.lv.wc = l; G.xp.wc = x; return ok && ok2 })()"), '');
 

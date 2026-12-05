@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Cook from the campfire
+- **Right-click the Lakeside campfire** (or a fire you lit) and pick **Cook**: you walk over to it and start cooking. Pressing a movement key stops the walk.
+
 ### Level cap
 - Every skill now stops at **level 100**. The skill page says when you've reached it.
 

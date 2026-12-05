@@ -1060,8 +1060,16 @@ function step(){
  }
 }
 /* this computer's input, sent as orders when it changes */
+/* walking somewhere by itself (right-click Cook on a fire): {x, y, z, t (time left), fn (run on arrival)}. Any movement key stops it */
+let GOTO=null;
+function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
+ if(dx||dy||state!=='town'||!P||P.zn!==g.z||(g.t-=dt)<0){GOTO=null;return null}
+ const ux=g.x-P.x,uy=g.y-P.y;if(Math.abs(ux)<10&&Math.abs(uy)<10){GOTO=null;g.fn();return [0,0]}
+ return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
+function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook();else note('You could not reach the fire.',2)}}}
 function localInput(){
- const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
  const pl=state==='play',fr=state==='town'||pl,aim=pl||hunting();if(dx)faceX=dx;
  /* in town only which way you face matters, so moving the mouse sends nothing; in a fight the aim is rounded to 4 px */
  const s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(mx/4)*4:faceX,ty:aim?Math.round(my/4)*4:0});
@@ -2117,7 +2125,7 @@ function toTown(){menu=null;nameEdit=false;sellMode=false;
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';P.x=W/2;P.y=405;P.zn=0;bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
- const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),l=Math.hypot(dx,dy)||1,ms=moveSpd();
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
@@ -3172,7 +3180,10 @@ cv.addEventListener('mousemove',pos);
 cv.addEventListener('mousedown',e=>{
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
  if(menu){menuClick();return}
- if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();break}return}
+ if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
+  if(state==='town'&&P&&mx<W){const wx=mx+CX,wy=my+CY,L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+   const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]])}
+  return}
  if(e.button!==0)return;
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){sfx('click');b.fn();return}
  if(leaveAsk)return;

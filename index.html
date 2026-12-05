@@ -147,7 +147,7 @@ function newG(){return{v:3,bank:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
- pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
+ id:'',pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
  house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0],chest:0}}}
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
@@ -170,9 +170,202 @@ function migrate(o){
  (o.art||[]).forEach((v,i)=>{if(v&&!g.ae.includes(i))items.push('r:'+i)});
  for(const id of items){g.log[id]=1;if(!invAddTo(g,id))g.claim.push(id)}
  return g}
-function save(){try{localStorage.setItem('gf3',JSON.stringify(G))}catch(e){}}
 let G=newG();
-try{const s=JSON.parse(localStorage.getItem('gf3'));if(s&&s.v===3)G=fixG(s);else{const o=JSON.parse(localStorage.getItem('gf2'));if(o&&o.lv){G=migrate(o);save()}}}catch(e){G=newG()}
+
+/* ================= characters and cloud saves =================
+   Up to 3 characters. Each is its own named save, `char.<id>`, that follows the player's Side Quest account to every
+   device (the arcade's named saves: docs/cloud-saves.md section 3 in the arcade repo). In this browser each one is
+   gf.char.<id> = { data, sq, at, summary } (data and sq in one write), listed in gf.chars. gf.settings holds the sound
+   switch, and gf.online which character is playing online on this device (so a reload comes back as it).
+   The old single save (gf3, or gf2 before it) becomes character 1 the first time; it is left as it was and never
+   written again. Without the arcade's kit (SV null) everything works the same, in this browser only. */
+const MAXCH=3,CHK='gf.char.',CHL='gf.chars';
+let CH=null; /* the open character's id; null on the title screen */
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const SET=Object.assign({mute:0},lsGet('gf.settings')||{});
+function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0})}
+function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
+function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
+function chWrite(id,e){return lsSet(CHK+id,e)}
+function chList(add,del){let l=chIds();if(add&&!l.includes(add))l.push(add);if(del)l=l.filter(x=>x!==del);lsSet(CHL,l)}
+/* a new id: 10 random letters and digits, never one this browser holds */
+function chNewId(){for(;;){let s='';while(s.length<10)s+=Math.random().toString(36).slice(2);s=s.slice(0,10);if(!chIds().includes(s)&&!chEntry(s))return s}}
+const fmt=n=>String(Math.floor(n)||0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const totLv=g=>Object.values(g.lv).reduce((a,b)=>a+b,0);
+function chSum(g){return (String(g.look.name||'Adventurer').slice(0,20)+' · level '+totLv(g)+' · '+fmt(g.bank)+' coins').slice(0,60)}
+/* a character from its saved text, or null if it isn't one */
+function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object'&&o.v===3&&o.lv&&o.look?fixG(o):null}catch(e){return null}}
+
+/* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
+   makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
+function save(){
+ if(!CH)return Promise.resolve(null);
+ G.id=CH;const data=JSON.stringify(G),old=chEntry(CH);if(old&&old.data===data)return Promise.resolve(null);
+ const at=Math.max(Date.now(),old?old.at+1:0),summary=chSum(G);
+ if(!chWrite(CH,{data,sq:SVQ.h,at,summary}))return Promise.resolve(null);
+ return sqSave(MY,'char.'+CH,data,{summary,title:'Character',at});
+}
+
+// Side Quest named saves: paste once, unchanged (api-contract section 4). SV is null where the kit is off.
+const SV = (() => { try { return (window.SideQuest && window.SideQuest.saves) || null; } catch (e) { return null; } })();
+const SVQ = { q: new Map(), dead: new Set(), run: null, again: false, open: null, h: null, tok: 0 };   // open save: name, h
+function sqOne(name, f) {                    // one kit call of a name at a time (rule 5)
+  const p = (SVQ.q.get(name) || Promise.resolve()).then(f, f); SVQ.q.set(name, p);
+  p.then(() => { if (SVQ.q.get(name) === p) SVQ.q.delete(name); }); return p;
+}
+const sqArgs = c => ({ base: c.sq, summary: c.summary, title: c.title, at: c.at });
+async function sqDrop(my, name, at) {        // remove your copy only if it is still the one the kit answered about
+  const now = await my.read(name, false); if (now && now.at === at) my.remove(name);
+}
+async function sqSend(my, name, c) {         // hand the kit a stored copy c (read in full); true once the kit has seen it
+  const r = await sqOne(name, () => SV.save(name, c.data, sqArgs(c)));
+  if (r.ok) { my.setSq(name, c, r.h); return true; }
+  if (r.code === 'gone') { await sqDrop(my, name, c.at); return true; }
+  if (r.code !== 'moved') return false;      // device_full, busy, off: keep yours, never load over it
+  const now = await my.read(name, false); if (!now || now.at !== c.at) return false;   // changed meanwhile: next time
+  if (r.yours === 'changed') { const m = await my.keepCopy(name, c, false, 'moved'); if (!m) return false; await sqPut(my, m); }
+  await sqTake(my, name, c.at); return true;
+}
+async function sqPut(my, name) { if (!SV) return false; const c = await my.read(name, true); return c ? sqSend(my, name, c) : false; }
+async function sqTake(my, name, at) {        // at: the stamp of the copy you hold (undefined: you hold none)
+  const r = await sqOne(name, () => SV.load(name));
+  if (SVQ.dead.has(name) || name === SVQ.open) return r;
+  if (r.ok) await my.take(name, r, at); else if ((r.code === 'deleted' || r.code === 'gone') && at !== undefined) await sqDrop(my, name, at);
+  return r;
+}
+// A. your title screen: at start-up, every return to it, and on 'changed' while it shows
+function sqSync(my) {
+  if (!SV) return Promise.resolve();
+  if (SVQ.run) { SVQ.again = true; return SVQ.run; }
+  SVQ.run = (async () => { do { SVQ.again = false; try { await sqSync1(my); } catch (e) { console.warn('[saves]', e); } } while (SVQ.again); })()
+    .finally(() => { SVQ.run = null; });
+  return SVQ.run;
+}
+async function sqSync1(my) {
+  const held = new Map(), skip = new Set();
+  for (const name of my.names()) {
+    const c = await my.read(name, true); if (!c) continue; held.set(name, c.at);
+    if (!await sqSend(my, name, c)) skip.add(name);
+  }
+  const l = await SV.list(); if (!l.ok) return;
+  for (const s of l.saves) if (!skip.has(s.name) && !SVQ.dead.has(s.name) && (s.newer || !held.has(s.name))) await sqTake(my, s.name, held.get(s.name));
+}
+// B. the open save: after writing your own copy (with sq = SVQ.h) as today
+function sqSave(my, name, data, meta) {      // meta: { summary, title, at }
+  if (!SV || name !== SVQ.open) return Promise.resolve(null);
+  const tok = SVQ.tok;
+  return sqOne(name, () => SV.save(name, data, Object.assign({}, meta, { base: SVQ.h }))).then(async r => {
+    if (tok !== SVQ.tok) return r;            // the player left or reopened meanwhile
+    if (r.ok) { SVQ.h = r.h; my.setSq(name, { at: meta.at }, r.h); }
+    else if (r.code === 'moved' || r.code === 'gone') {   // another tab or device: play on in a copy
+      const m = await my.keepCopy(name, Object.assign({}, meta, { data }), true, r.code);
+      if (!m) return r;                        // couldn't store the copy: play on here; the next save tries again
+      sqStart(m); const k = await my.read(m, true);   // send the copy as stored (its own id and name inside)
+      if (k) await sqSave(my, m, k.data, { summary: k.summary, title: k.title, at: k.at });
+      if (r.code === 'moved') await sqTake(my, name, meta.at);   // the old name takes the kit's version back
+    }
+    return r;
+  });
+}
+function sqStart(name) { SVQ.tok++; SVQ.open = name; SVQ.h = null; if (SV) SV.open(name); }   // a NEW save, now open
+// C. the player opens a save: resolves with the data string to open, or null (it was removed: stay on the title)
+async function sqOpen(my, name) {
+  const tok = ++SVQ.tok; SVQ.open = null;
+  if (!SV) { const c = await my.read(name, true); return c ? c.data : null; }
+  while (SVQ.run) await SVQ.run;             // a title sync first: it may bring this save in
+  let c = await my.read(name, true), data = c ? c.data : null, h = c ? c.sq : null;
+  if (!c || await sqSend(my, name, c)) {
+    const r = await sqOne(name, () => SV.load(name));
+    if (tok !== SVQ.tok) return null;
+    if (r.ok) { if (!c || r.data !== c.data) await my.take(name, r, c ? c.at : undefined); data = r.data; h = r.h; }
+    else if (r.code === 'deleted' || r.code === 'gone') { if (c) await sqDrop(my, name, c.at); return null; }
+    else { c = await my.read(name, true); data = c ? c.data : null; h = c ? c.sq : null; }
+  }
+  if (tok !== SVQ.tok || data == null) return null;
+  SVQ.open = name; SVQ.h = h; SV.open(name); return data;
+}
+// D. the player lets go of the open save (after its last sqSave): then run A
+function sqLeave() { SVQ.tok++; SVQ.open = null; SVQ.h = null; if (SV) SV.open(null); }
+// E. the player deletes a save (leave it first if it is open). Does your own delete too, through my.remove
+async function sqDelete(my, name) {
+  SVQ.dead.add(name); const c = SV ? await my.read(name, true) : null; my.remove(name); if (!SV) return;
+  await sqOne(name, async () => { const s = c ? await SV.save(name, c.data, sqArgs(c)) : null;
+    return SV.delete(name, { base: s && s.ok ? s.h : c ? c.sq : null }); });
+  SVQ.dead.delete(name);
+}
+/* the adapters the snippet calls (cloud-saves.md 3.3 and 3.4) */
+const MY={
+ names(){return chIds().map(id=>'char.'+id)},
+ async read(name,full){const e=chEntry(name.slice(5));return e?{data:full?e.data:null,sq:e.sq==null?null:e.sq,at:e.at,summary:e.summary,title:'Character'}:null},
+ setSq(name,c,h){const id=name.slice(5),e=chEntry(id);if(e&&e.at===c.at){e.sq=h;chWrite(id,e)}},
+ async take(name,r,at){
+  if(!/^char\.[a-z0-9]{8,12}$/.test(name))return false;const id=name.slice(5),e=chEntry(id);
+  if((e?e.at:undefined)!==at)return false;
+  if(!e&&chIds().length>=MAXCH)return false; /* full here: it stays on the account, nothing is pushed out */
+  const g=chParse(r.data);if(!g)return false;
+  if(!chWrite(id,{data:r.data,sq:r.h,at:r.at,summary:r.summary||chSum(g)}))return false;
+  chList(id);return true},
+ remove(name){const id=name.slice(5);lsDel(CHK+id);chList(null,id)},
+ async keepCopy(name,c,isOpen,why){
+  const g=chParse(c.data);if(!g)return null;const nid=chNewId(),old=g.look.name||'Adventurer';
+  g.id=nid;g.look.name=(old+' (copy)').slice(0,24);const data=JSON.stringify(g);
+  if(!chWrite(nid,{data,sq:null,at:c.at,summary:chSum(g)}))return null;chList(nid);
+  if(isOpen&&CH===name.slice(5)){CH=nid;G.id=nid;G.look.name=g.look.name}
+  const m=why==='moved'?old+' was changed in another tab or device, so this tab\'s version was kept as '+g.look.name+'.':why==='gone'?old+' belongs to the other account, so your progress was kept as '+g.look.name+'.':'Your unsaved changes to '+old+' were kept as '+g.look.name+'.';note(m,7);TMSG=m;
+  return 'char.'+nid}
+};
+addEventListener('sidequest:saves',e=>{const d=e.detail||{};
+ if(d.type==='changed'&&state==='title')titleSync();
+ if(d.type==='load'&&CH&&d.name===SVQ.open)reopenChar()});
+
+/* the first start with characters: today's save becomes character 1 (gf3 and gf2 stay as they are) */
+(function(){
+ if(lsGet(CHL)!==null)return;
+ let g=null;
+ try{const s=JSON.parse(localStorage.getItem('gf3'));if(s&&s.v===3)g=fixG(s);else{const o=JSON.parse(localStorage.getItem('gf2'));if(o&&o.lv)g=migrate(o)}}catch(e){g=null}
+ if(g){const id=chNewId();g.id=id;if(g.mute){SET.mute=1;saveSettings()}
+  if(chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))lsSet(CHL,[id]);return}
+ lsSet(CHL,[]);
+})();
+
+/* the title screen: the character list */
+let TSYNC=false,TLIST=[],TDEL=null,TMSG='',OPENING=false,MAKING=false;
+function titleList(){TLIST=chIds().map(id=>{const e=chEntry(id),g=e&&chParse(e.data);return g?{id,at:e.at,g}:null}).filter(Boolean).sort((a,b)=>b.at-a.at)}
+/* A: at start-up, every return to the title, and on the kit's `changed` while it shows */
+function titleSync(){TSYNC=true;titleList();sqSync(MY).then(()=>{TSYNC=false;titleList()})}
+function toTitle(msg){state='title';CH=null;menu=null;TDEL=null;MAKING=false;nameEdit=false;tmT=0;if(msg!==undefined)TMSG=msg||'';titleSync()}
+const busyT=()=>TSYNC||OPENING;
+/* C: open a character, then go to town (or to the online lobby) */
+async function openChar(id,then){
+ if(OPENING)return false;OPENING=true;TMSG='';
+ const data=await sqOpen(MY,'char.'+id),g=data==null?null:chParse(data);OPENING=false;
+ if(!g){if(data!=null){sqLeave();TMSG="That character's save couldn't be read."}titleList();return false}
+ G=g;G.id=id;CH=id;LK=null;
+ if(then==='online')openLobby();else if(then!=='quiet')toTown();
+ return true}
+/* D: let go of the open character (its last change saved first), then the title */
+async function leaveChar(msg){
+ if(state==='title')return;state='title';TSYNC=true;menu=null;
+ await save();sqLeave();toTitle(msg)}
+/* E: delete a character (only from the title, so it isn't open) */
+async function delChar(id){TDEL=null;TSYNC=true;await sqDelete(MY,'char.'+id);toTitle()}
+/* the kit's LOAD IT (newer progress from another device): save, let go, open the account's version */
+async function reopenChar(){const id=CH;if(!id)return;
+ if(ROOM){const r=ROOM;ROOM=null;ONLINE=false;SRV=null;try{if(!r.closed)r.leave()}catch(e){}lsDel('gf.online')}
+ await save();sqLeave();CH=null;
+ if(!await openChar(id))toTitle()}
+/* making a character goes through Madame Fenwick's screen: the look and name chosen there */
+function makeChar(){if(busyT()||TLIST.length>=MAXCH)return;CH=null;G=newG();LK=Object.assign({},LOOK0);nameEdit=false;MAKING=true;state='make';TMSG=''}
+function createChar(){
+ const id=chNewId();LK.name=(LK.name||'').trim()||'Adventurer';
+ G=newG();G.look=Object.assign({},LK);G.styled=1;G.id=id;MAKING=false;
+ const data=JSON.stringify(G),at=Date.now(),summary=chSum(G);
+ if(!chWrite(id,{data,sq:null,at,summary})){toTitle('This browser has no room left to save a new character.');return}
+ chList(id);sqStart('char.'+id);CH=id;
+ sqSave(MY,'char.'+id,data,{summary,title:'Character',at});
+ toTown();note('Welcome to town, '+G.look.name+'!',4)}
 
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
@@ -203,7 +396,7 @@ const SFX={
  die:()=>[400,300,200,120].forEach((f,i)=>tone(f,f*.9,.25,'square',.1,i*.18))
 };
 /* play a sound effect; gap = minimum ms between two of the same sound */
-function sfx(n,gap){if(!AC||G.mute||quiet)return;const now=performance.now();if(now-(sfxT[n]||0)<(gap||40))return;sfxT[n]=now;try{if(AC.state==='suspended')AC.resume();SFX[n]()}catch(e){}}
+function sfx(n,gap){if(!AC||SET.mute||quiet)return;const now=performance.now();if(now-(sfxT[n]||0)<(gap||40))return;sfxT[n]=now;try{if(AC.state==='suspended')AC.resume();SFX[n]()}catch(e){}}
 
 /* ================= particles ================= */
 const FWC=['#ff5ce0','#ffd84a','#5cf0ff','#7dff6a','#ff7a3a','#ffffff'];
@@ -1363,6 +1556,7 @@ function shopStyle(){
  BT.push({x:X+130,y,w:220,h:30,fn:()=>{nameEdit=true}});
  btn(X+360,y,120,30,'Randomise',randLook);y+=48;
  const free=!G.styled;
+ if(MAKING){btn(X+130,y,220,38,'Create character',createChar,'#3a6a30');btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},LOOK0)});return}
  btn(X+130,y,220,38,free?'Save look (FREE)':'Save look ('+FEE.toLocaleString()+' gp)',()=>{if(!free)G.bank-=FEE;LK.name=(LK.name||'').trim()||'Adventurer';G.look=Object.assign({},LK);G.styled=(G.styled||0)+1;save();note('Looking fabulous, '+G.look.name+'!')},'#3a6a30',!free&&G.bank<FEE);
  btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},G.look)});
  tx(free?'Your first makeover is free!':'Makeovers cost '+FEE.toLocaleString()+' coins. Leaving without saving is free.',X+130,y+56,free?'#8f8':'#aaa',10);
@@ -1609,18 +1803,51 @@ function drawTown(){
  else all.push({y:P.y,f:()=>drawPlayer(P,true)});
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
+ if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20');
  tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
 /* ================= overlays ================= */
+/* the title screen: your characters (up to 3), to play solo or take online */
+function drawTitle(){
+ ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
+ tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
+ const acct=!!SV&&SV.where()==='account',dis=busyT();
+ tx(TSYNC?'Checking your saves…':acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
+ const n=TLIST.length,rh=n>3?80:96;
+ TLIST.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
+  card(x,y,540,rh);
+  ctx.save();ctx.translate(x+44,y+rh/2+12);ctx.scale(2.4,2.4);drawHero(0,0,g.look,false);ctx.restore();
+  tx(g.look.name||'Adventurer',x+90,y+30,'#fff',17);
+  tx('Total level '+totLv(g)+'  ·  '+SNAME[ST.includes(g.style)?g.style:'melee']+' style',x+90,y+52,'#ddd',12);
+  tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);
+  btn(x+330,y+12,96,32,'Play',()=>openChar(c.id),'#3a5a30',dis);
+  if(NET)btn(x+432,y+12,96,32,'Online',()=>openChar(c.id,'online'),'#2a4a6a',dis);
+  btn(x+432,y+rh-32,96,22,'Delete',()=>{TDEL=c},'#5a2a2a',dis)});
+ const my=104+n*(rh+8)+6;
+ if(n<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
+ else tx(MAXCH+' characters is the most: delete one to make another.',W/2,my+22,'#aaa',12,'center');
+ if(OPENING)tx('Opening…',W/2,H-62,'#fc8',13,'center');
+ if(TMSG)wrap(TMSG,84).forEach((l,i)=>tx(l,W/2,H-44+i*15,'#fc8',12,'center'));
+ if(TDEL){BT.length=0; /* only the question's buttons take clicks */
+  const g=TDEL.g;ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(0,0,W,H);card(W/2-230,H/2-90,460,180);
+  tx('Delete '+(g.look.name||'Adventurer')+"? This can't be undone here.",W/2,H/2-50,'#ff0',14,'center');
+  if(acct)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
+  btn(W/2-150,H/2+30,130,36,'Delete',()=>delChar(TDEL.id),'#5a2a2a',dis);btn(W/2+20,H/2+30,130,36,'Keep',()=>{TDEL=null},'#3a5a30')}
+}
+/* the side panel on the title screen: the controls */
+function titlePanel(){const x=W;ctx.drawImage(UI.panel,x,0);frame(x,0,200,H);studs(x,0,200,H);
+ tx('HOW TO PLAY',x+100,36,'#ffd860',14,'center');
+ ['WASD     move','Hold click  attack','1 2 3    combat style','Space    special attack','F        eat food','E        prayer potion','Q        prayer on/off','4 5 6    summon a follower','M        sound on/off','Right-click an item','for more options','','Melee beats Ranged foes,','Ranged beats Magic foes,','Magic beats Melee foes','(x1.5 damage).'].forEach((l,i)=>tx(l,x+16,66+i*20,i>11?'#9fe8ff':'#ddd',11))}
+/* making a character: Madame Fenwick's screen, for a new character */
+function drawMake(){ctx.drawImage(UI.shop,0,0);
+ card(W/2-170,7,340,30);tx('MAKE YOUR CHARACTER',W/2,30,'#ff0',20,'center');
+ tx('Choose how you look and your name. Madame Fenwick can change them later.',W/2,62,'#bbb',11,'center');
+ shopStyle();btn(W/2-100,H-54,200,38,'Back',()=>toTitle())}
 function overlay(){
  ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
  card(120,70,560,410);frame(124,74,552,402);
- if(state==='title'){
-  tx('GOBLIN FIELDS',W/2,124,'#ff0',36,'center');
-  ['WASD ......... move','Hold click ... attack','Combat style . click a style (top right) or 1/2/3','Space ........ special attack (uses 50% spec)','F eat · E prayer potion · Q prayer on/off','Melee beats Ranged foes, Ranged beats Magic','foes, Magic beats Melee foes (x1.5 damage)','Right-click inventory items for more options','4 / 5 / 6 .... summon a follower (costs prayer)','M ............ sound on/off'].forEach((l,i)=>tx(l,148,160+i*24,'#ddd',13));
-  if(NET){btn(W/2-190,400,180,40,'Enter town',toTown);btn(W/2+10,400,180,40,'Play online',openLobby,'#2a4a6a')}else btn(W/2-90,400,180,40,'Enter town',toTown);
- }else{
+ {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
   tx(mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills':kills+' kills',W/2,224,'#fff',16,'center');
@@ -1651,12 +1878,14 @@ function winScr(){
 }
 function draw(){
  BT=[];tip=null;
- if(state==='shop'){shop();panel()}
+ if(state==='title'){drawTitle();titlePanel()}
+ else if(state==='make'){drawMake();titlePanel()}
+ else if(state==='shop'){shop();panel()}
  else if(state==='town'){drawTown();panel()}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='lobby'){drawLobby();panel()}
- else{drawGame();panel();if(state==='title'||state==='dead')overlay();if(state==='won')winScr()}
+ else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  drawNet();drawToast();drawTip();drawMenu();
 }
 
@@ -1712,6 +1941,7 @@ const LATE="That game has already started, and nobody new can join it once it ha
 function netRejoin(){NET.rejoin({saved:true}).then(r=>r?enterRoom(r):lobbyMsg='Nothing to rejoin.',netErr)}
 function enterRoom(room){
  ROOM=room;lobbyMsg='';codeEdit=false;netNameEdit=false;if(state==='title')state='lobby';
+ lsSet('gf.online',{ch:CH}); /* a reload comes back into this game as this character */
  room.on('start',s=>guard('start',()=>netBuild(s)));
  room.on('turn',t=>NQ.push(t));
  /* a stored snapshot (a reload, or catching up): checked before use; it never pays anything (LIVE) */
@@ -1734,9 +1964,11 @@ function enterRoom(room){
 function netReload(){setTimeout(()=>{try{location.reload()}catch(e){}},1200)}
 const hostSlot=()=>{const h=ROOM&&ROOM.players.find(p=>p.host);return h?h.slot:null};
 function leaveOnline(msg){
- const r=ROOM;ROOM=null;ONLINE=false;SRV=null;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
+ const r=ROOM,was=ONLINE;ROOM=null;ONLINE=false;SRV=null;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
  if(r&&!r.closed)r.leave();svRefresh();
- RWD=LIVE=true;reset();state='lobby';lobbyMsg=msg||'';
+ RWD=LIVE=true;reset();lsDel('gf.online');
+ /* left a game that had started: back to the title (D). Never got in: back to the lobby */
+ if(was)leaveChar(msg||'');else{state='lobby';lobbyMsg=msg||''}
 }
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
@@ -1953,7 +2185,7 @@ function drawLobby(){
  if(lobbyMsg)tx(lobbyMsg,W/2,440,'#fc8',11,'center');
  btn(W/2-100,H-54,200,38,'Leave',()=>leaveOnline(''));
 }
-function leaveLobby(){state='title';netNameEdit=false;codeEdit=false}
+function leaveLobby(){netNameEdit=false;codeEdit=false;leaveChar('')}
 /* on top of the town and fights while online: the server, the countdown into a fight, connection trouble */
 function drawNet(){
  if(!ONLINE||!ROOM)return;
@@ -2005,9 +2237,11 @@ addEventListener('keydown',e=>{
  keys[k]=true;audioOn();
  if(e.repeat&&[' ','f','e','q','j','4','5','6'].includes(k))return; /* holding a key does it once */
  if(leaveAsk){if(k==='escape')leaveAsk=false;return}
- if(k==='m'){G.mute=G.mute?0:1;save();note(G.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
+ if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
+ if(state==='title'){if(k==='escape')TDEL=null;return}
+ if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'){if(k==='e'){const n=near();if(n)open(n)}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});return}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(nearChest())openStor()}return}
@@ -2022,8 +2256,13 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{keys={};down=false});
-reset();state='title';
-if(NET){NET.rejoin().then(r=>{if(r){enterRoom(r)}},()=>{});if(NET.linkCode())openLobby()}
+reset();toTitle();
+/* a reload while playing online comes back into the same game, as the same character */
+(async()=>{if(!NET)return;const o=lsGet('gf.online');
+ if(o&&typeof o.ch==='string'&&chEntry(o.ch)){while(TSYNC)await new Promise(r=>setTimeout(r,100));
+  if(await openChar(o.ch,'quiet')){const r=await NET.rejoin().catch(()=>null);if(r&&CH===o.ch){state='lobby';enterRoom(r);return}
+   lsDel('gf.online');await leaveChar('');return}}
+ if(NET.linkCode())TMSG='Pick a character and press Online to join your friends.'})();
 /* the game loop: an error in one frame is logged once and never stops the game */
 function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

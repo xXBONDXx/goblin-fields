@@ -4,6 +4,15 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-04
 
+### Characters (on the `characters-online-fixes` branch, not on the arcade yet)
+- **Up to 3 characters.** The title screen now lists your characters with their level, style, coins and best wave. Press **Play** to go to town, or **Online** to take that character online.
+- **Make a character** through Madame Fenwick's makeover screen: pick your look and name, then press Create character.
+- **Delete** asks first, inside the game.
+- Your progress so far becomes your first character automatically, so nothing is lost.
+- On the Side Quest arcade, your characters will follow your account to any device you sign in on (once the arcade's cloud saves are switched on). Elsewhere they're saved in your browser, as before.
+- The **Characters** button in town takes you back to the title screen. Leaving an online game does too.
+- Sound on or off (M) is now one setting for all your characters.
+
 ### Safer, fairer online play (on the `characters-online-fixes` branch, not on the arcade yet)
 - **Fights are only for the players who want them.** Ask Captain Garrick and you lead a team: everyone in town sees a 10-second countdown and can press **Join them** (or J). Only the leader and the players who join go in; everyone else carries on in town, and nobody in a shop or their house is ever pulled in.
 - **Pick your online name in the lobby**, for free. It starts as your character's name. If someone already has it, the lobby suggests another one you can change.

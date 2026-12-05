@@ -91,6 +91,16 @@ function check(name, ok, detail) {
   check('Pip buys hides', await ev('G.bank === window._b + ANI.rabbit.p'), await ev('[window._b, G.bank]'));
   await ev('toTown()');
 
+  // 2b3. Woodcutting: an axe from Smithy Brom, press E by a tree, logs and XP; oaks need level 15; moving stops you
+  await ev(`toTown(); G.bank += 100; buy('x:0'); P.zn = 1; const t = CHOPT[1].find(t => t.k === 'tree'); P.x = t.x; P.y = t.y + 26; startChop(t);
+    for (let i = 0; i < 400 && !G.inv.includes('l:0'); i++) chopUpdate(0.25)`);
+  check('chopping a tree gives logs and Woodcutting XP', await ev("G.inv.includes('l:0') && G.xp.wc > 0 && G.inv.includes('x:0')"), await ev('[G.xp.wc, G.inv]'));
+  await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
+  check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
+  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.indexOf('l:0'))");
+  check('Pip buys logs', await ev('G.bank === window._b + LOGS[0].p'), await ev('[window._b, G.bank]'));
+  await ev('toTown()');
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

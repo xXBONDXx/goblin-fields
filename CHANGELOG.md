@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Butchering, bait and Sir Aldric's guide
+- Boars now need Hunter level 20. Boars and every tougher animal only give their meat if you carry Hilda's **butchering knife** (Hunter 20). Without it you still get the hide.
+- Fishing now uses **bait**: Pip sells 25 for 25 coins, and each fish you catch uses one. Bait doesn't take bag space; your Inv tab shows how much you have.
+- Talking to **Sir Aldric** first shows a short guide to the dungeons and his slayer tasks. Press "Show my tasks" for the task list.
+
 ### Hilda the butcher, and shops reshuffled
 - **Hilda the butcher** has a stall at the Lakeside, by the path south of the lake. She buys raw meat for twice what Pip pays (hides and furs still go to Pip).
 - She sells a **butchering knife** (1,500 coins, needs Hunter level 20). Keep it in your bag and animals often give an extra meat and an extra hide.

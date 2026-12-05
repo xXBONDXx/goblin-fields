@@ -115,9 +115,10 @@ function check(name, ok, detail) {
   await ev("G.lv.cook = 1; G.inv[20] = G.inv[21] = G.inv[23] = null; toTown()");
 
   // 2b5. Fishing: a rod in your bag, press E by the ripples; the jetty's end needs Fishing 30; raw fish cooks into food
-  await ev(`toTown(); G.lv.fish = 1; G.xp.fish = 0; G.bank += 100; buy('o:0'); P.zn = 1; const f = FSPOT[0]; P.x = f.x - 20; P.y = f.y; startFish(f);
+  await ev(`toTown(); G.lv.fish = 1; G.xp.fish = 0; G.bank += 100; buy('o:0'); G.bait = 0; startFish(FSPOT[0]); window._nb = FSH === null && /bait/.test(tmsg); G.bait = 10; P.zn = 1; const f = FSPOT[0]; P.x = f.x - 20; P.y = f.y; startFish(f);
     for (let i = 0; i < 200 && !G.inv.includes('q:shrimp'); i++) { P.x = f.x - 20; P.y = f.y; fishUpdate(0.5) }`);
-  check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && G.xp.fish > 0"), await ev('[G.xp.fish, tmsg]'));
+  check('fishing needs bait', await ev('window._nb'), await ev('tmsg'));
+  check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && G.xp.fish > 0 && G.bait < 10"), await ev('[G.xp.fish, tmsg]'));
   await ev("FSH = null; startFish(FSPOT.find(f => f.at === 'jetty'))");
   check('the jetty needs Fishing 30', await ev('FSH === null && /Fishing level 30/.test(tmsg)'), await ev('tmsg'));
   await ev("G.lv.cook = 20; P.x = CAMP.x + 30; P.y = CAMP.y + 10; startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)");
@@ -139,6 +140,8 @@ function check(name, ok, detail) {
   check('Hilda pays twice what Pip pays for meat', await ev("G.bank === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[G.bank - window._b, ANI.deer.p]'));
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
     for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); const a = A.find(a => a.t === 'rabbit' && a.z === 2); a.dead = 0; a.hp = 5; hitAnimal(a, P, 99, 'melee'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
+  await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); const b = A.find(a => a.t === 'boar'); b.dead = 0; b.hp = 1; hitAnimal(b, P, 99, 'melee')`);
+  check('a boar gives no meat without the knife', await ev("G.inv.includes('h:boar:1') && !G.inv.includes('h:boar:0')"), await ev('G.inv'));
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
   await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");
 

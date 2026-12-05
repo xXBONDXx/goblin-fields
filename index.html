@@ -1522,10 +1522,10 @@ function shopSell(){
 function shopGen(){
  const x=200,y=130;card(x,y,400,250);
  ctx.fillStyle='#5a3d22';for(let i=0;i<3;i++)ctx.fillRect(x+40,y+40+i*60,320,8);
- tx('The shelves are empty.',x+200,y+100,'#ddd',16,'center');
- tx('Pip is waiting on a delivery. Check back soon!',x+200,y+126,'#aaa',11,'center');
- tx('But Pip buys raw meat and fish, hides, furs and logs:',x+200,y+170,'#e8c020',11,'center');
- tx('click Sell items.',x+200,y+186,'#e8c020',11,'center');
+ tx('The shelves are empty.',x+200,y+74,'#ddd',16,'center');
+ tx('Pip is waiting on a delivery. Check back soon!',x+200,y+92,'#aaa',11,'center');
+ tx('But Pip buys raw meat and fish, hides, furs and logs:',x+200,y+134,'#e8c020',11,'center');
+ tx('click Sell items.',x+200,y+150,'#e8c020',11,'center');
 }
 function shopW(){
  ST.forEach((s,ci)=>{

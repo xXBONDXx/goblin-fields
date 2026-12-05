@@ -21,8 +21,8 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | The game | `index.html`: one self-contained file, about 1,140 lines / 90 KB. No build step. |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
-| Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync |
-| Saves | Browser `localStorage`, key `gf3` (old version: `gf2`, converted automatically) |
+| Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync; `npm run test:online` for the online rules and crafted data |
+| Saves | Up to 3 characters, each its own named save `char.<id>` through the arcade's `SideQuest.saves` (see "Characters and saves"). Browser keys: `gf.chars`, `gf.char.<id>`, `gf.settings`, `gf.online`. Old `gf3` / `gf2` are read once, never written |
 | Change log | `CHANGELOG.md` (newest first, plain language), mirrored in Discord #change-log |
 | Discord | Server "Goblin Dev". Bot **G** answers in #development (`1577897057182556170`) and posts to #change-log (`1577907680457003058`). See "Discord". |
 
@@ -146,6 +146,20 @@ world must not assume `PL[ME]` exists. Private rooms by code still work as befor
 `node scripts/party-dev.mjs --no-accounts`, then open http://127.0.0.1:18080/games/goblin-fields/ in two browser
 profiles (or drive two Playwright contexts). Undo the arcade change afterwards with `git checkout -- site`.
 
+**Characters and saves** (section `characters and cloud saves`, added 2026-12-04 from the arcade website session's
+brief, `docs/goblin-fields-online/brief-2026-12-04.md` on the arcade's `claude/elegant-bohr-rhip92` branch; the rules
+are the arcade's `docs/cloud-saves.md` section 3 on its `claude/backup-package` branch). The title screen is the
+character list (Play, Online, Delete, Make a character; Make is hidden at 3 or more, but the list shows every
+character, even a 4th from another device). Each character is a named save `char.<id>` (10 random base-36
+letters). In the browser: `gf.char.<id>` = `{data, sq, at, summary}` written in one go, listed in `gf.chars`;
+`gf.settings` = `{mute}`; `gf.online` = `{ch}` (which character is in an online game, so a reload rejoins as it).
+The arcade's snippet (`SV`, `SVQ`, `sqSync`, `sqSave`, `sqOpen`, `sqLeave`, `sqDelete`, `sqStart`) is pasted
+**unchanged**; never edit it. The game supplies the `MY` adapters and calls them at the places the spec calls A-E:
+A `titleSync()` (start-up, every return to the title, the kit's `changed`), B `save()`, C `openChar(id)`, D
+`leaveChar()`, E `delChar(id)`; `reopenChar()` handles the kit's LOAD IT, `keepCopy` makes "<name> (copy)". The first
+start with characters turns `gf3` (or `gf2`) into character 1 and leaves the old key as it is. Everything works with
+`SV === null` (no kit, a file, or arcade `main` today). `saves.json` on the arcade belongs to the website session.
+
 **Item ids** (strings, used in the inventory, storage and save):
 - `w:<style>:<tier>`: weapon. Styles `melee` / `ranged` / `magic`; tiers 0-3 are sold in shops, tier 4 is the
   boss weapon (Warlord's Cleaver, Dragonbreath Longbow, Gravecaller Staff).
@@ -158,13 +172,15 @@ profiles (or drive two Playwright contexts). Undo the arcade change afterwards w
 (collection log), `kc` (boss kills per dungeon), `pp` (prayer books read), `best` (best wave), `style`,
 `prayer` (selected prayer), `mbest` (best Boss Mayhem score), `mute` (sound off), `q` (current slayer task), `un` (highest unlocked dungeon), `clr` (dungeons
 cleared), `look` (appearance and name), `styled` (had the free makeover), `house` (owned, decor, `chest` level),
-`nt` (online: the match and last turn whose rewards this save has had, so a reload never pays twice).
+`nt` (online: the match and last turn whose rewards this save has had, so a reload never pays twice; per character),
+`id` (the character's id, the same as in its save name). Sound on/off is no longer in `G`: it's `SET.mute` in `gf.settings`.
 If you add a field, add it to `newG()` too: `fixG()` fills missing fields from it, so older saves keep working.
 
 **Other files**
 - `README.md`: player-facing description, controls, features.
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
-- `tests/smoke.js`: the automated test (below). `package.json`: its one dev dependency (Playwright) and `npm test`.
+- `tests/smoke.js`: the automated test (below). `tests/online.js`: online rules (who fights, names, crafted worlds and
+  orders, versions) in a pretend room, Chromium and WebKit. `tests/sync.js`: Chromium = WebKit fingerprints. `package.json`: its one dev dependency (Playwright) and `npm test`.
 - `docs/discord-notes.md`: notes from Discord (see "Discord").
 
 ## Run, test, release
@@ -247,6 +263,11 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
+0. **Characters and online fixes (2026-12-04, branch `characters-online-fixes`):** the arcade website session's brief
+   (Peter's must-haves, the review's blockers, characters with cloud saves). Built and tested; waiting for the owner's
+   OK to merge and release as `Update Goblin Fields: characters and online fixes`. After release the website session
+   updates `saves.json` (keys above). Left for later: review items DET-7, DET-10, RL-9; `open()` still sends
+   `maxPlayers` / `turnMs` because today's kit requires them (drop them once the relay change lands).
 0. **Servers (2026-12-04, asked for by `.bond567`, OK'd by the owner in the terminal):** drop-in "Official 1" with a
    server list, built into the arcade's party server too. Released 2026-12-04 (arcade commit `8ad6352`); it works on the
    live site once the owner has run `docker compose restart party` on the NAS. The rest of the Discord list from 2026-12-03/04 comes next,
@@ -357,6 +378,8 @@ Hosting decisions:
   after changing screens before clicking. Otherwise the click misses.
 - **Waves start about 2.5 s after `reset()`.** Tests that expect enemies must wait for them.
 - **Shared storage on the arcade.** Every arcade game shares one website address, so they share `localStorage`.
+  This game's keys: `gf.chars`, `gf.char.*`, `gf.settings`, `gf.online` (and `gf3` / `gf2`, read once). A new key must
+  also go into the arcade's `saves.json` for this game: tell the website session.
   Keep this game's keys unique (`gf2`, `gf3`) and never read or write keys starting with `sq.`, `SideQuestHub`, the
   arcade's bridge, or `window.claude`: the arcade's `check.mjs` fails a game that names them.
 - **The arcade's back tab** covers about 110 x 50 px in the top-left of the browser window on narrow screens. Keep that

@@ -97,8 +97,36 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     check(name + ': bad orders are dropped or cleaned, and the game keeps running', kitOk && errs.length === 0, errs[0]);
     await ev(`__turn([[2, { k: 'v', v: GF_SIM + 1 }]])`);
     check(name + ': a player on another version is out of this world', await ev('PL[2].left === true'));
+    // a stranger claiming a made-up version first can't lock out honest players on this version
+    await ev(`(() => { PL[2].left = false; __turn([[2, { k: 'v', v: 999 }], [1, { k: 'v', v: GF_SIM }]]); })()`);
+    check(name + ': a fake version shuts out only its sender', await ev('PL[2].left === true && !PL[1].left && !PL[0].left && pendLeave === null && WV === GF_SIM'));
+
+    // everyone in a fight is away: the fight waits, then the team retreats so the server's next fight isn't held up
+    await ev(`(() => { backToTown(); __turn([[0, { k: 'go', a: 0, m: 'run', mb: [] }]]); for (let i = 0; i < 105; i++) __turn([]); })()`);
+    const inFight = await ev(`WP === 'fight' && inF(PL[0]) && !inF(PL[1])`);
+    await ev(`(() => { __turn([[-1, { k: 'away', slot: 0 }]]); for (let i = 0; i < 60; i++) __turn([]); })()`);
+    const waits = await ev(`WP === 'fight'`);
+    await ev(`(() => { for (let i = 0; i < 70; i++) __turn([]); })()`);
+    check(name + ': a fight where everyone is away waits, then retreats to town', inFight && waits && await ev(`WP === 'town' && !OVER`), JSON.stringify([inFight, waits]));
+    await ev(`__turn([[-1, { k: 'back', slot: 0 }]])`);
+
+    // a world copy can't pull us out of a shop: a countdown drops us, and a copy that has us fighting is refused
+    const shop = await ev(`(() => { state = 'shop';
+      const o = JSON.parse(saveWorld(__n)); o.GO = { t: 300, a: 0, m: 'run', mb: [], by: 1, in: [0, 1] }; o.PL[0].busy = 0;
+      const ok = loadWorld(JSON.stringify(o)); const r1 = !!(ok && state === 'shop' && GO && !GO.in.includes(0) && GO.in.includes(1) && PL[0].busy);
+      const f = JSON.parse(saveWorld(__n)); f.GO = null; f.WP = 'fight'; f.PL[0].tw = false;
+      const r2 = !loadWorld(JSON.stringify(f)) && state === 'shop' && WP === 'town';
+      state = 'town'; return [r1, r2]; })()`);
+    check(name + ': a world copy never pulls this player out of a shop', shop[0] && shop[1], JSON.stringify(shop));
     const f0 = await ev('performance.now()'); await page.waitForTimeout(300);
     check(name + ': frames keep coming', await ev(`(() => { let n = 0; return new Promise(r => { const f = () => { if (++n < 5) requestAnimationFrame(f); else r(true); }; requestAnimationFrame(f); }); })()`));
+    // Leave runs once: the room's 'closed' after our own leave() must not run it again (that left CH empty, so nothing saved)
+    const left = await ev(`(async () => { G = newG(); CH = 'leavetest01'; state = 'town';
+      const r = { h: {}, players: [], turn: 0, slot: 0, closed: false, on(e, f) { this.h[e] = f; }, send() { return true; }, hash() {}, blob() {},
+        caughtUp() { return true; }, sync() { return true; }, leave() { this.closed = true; this.h.closed({ msg: '' }); } };
+      enterRoom(r); ONLINE = true; leaveOnline(''); await new Promise(res => setTimeout(res, 300));
+      return { state, online: localStorage.getItem('gf.online') }; })()`);
+    check(name + ': leaving an online game goes back to the title once, and saving still works', left.state === 'title' && left.online === null, JSON.stringify(left));
     if (errs.length) { console.log(name, 'page errors:', errs); failed++; }
     await b.close();
   }

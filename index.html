@@ -539,7 +539,7 @@ function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;cons
    at the next step. The save (G) only ever changes for P, on this computer. Splats, particles and sounds are
    only for show and may use anything. */
 const TK=1/60;
-let PL=[],ME=0,RS=1,NID=1,OVER='',NP=1,MB=[],SQ=[],acc=0,lastIn='',lastKit='',newBest=false,RWD=true,LIVE=true;
+let PL=[],ME=0,RS=1,NID=1,OVER='',NP=1,MB=[],SQ=[],acc=0,lastIn='',lastKit='',newBest=false,RWD=true,LIVE=true,AWS=0;const AWMAX=12*60;
 /* earn(): rewards count here. RWD: the first time this part of the match is played on this computer (a reload replays
    it). LIVE: this computer ran this fight from its start, from the players' orders; a fight that was loaded from
    another computer's copy of the world (a snapshot or a repair) pays nothing, so nobody's data can change your save */
@@ -639,7 +639,7 @@ function reset(m){
 }
 /* the same on every computer: the players in PL, the dungeon, Mayhem's bosses and the seed */
 function startFight(m,area,mb,seed){
- mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';
+ mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
  mS=mN=mK=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
@@ -868,8 +868,10 @@ function pickUp(d,p){
 /* one fixed step of the fight */
 function step(){
  const dt=TK;
- /* everyone still standing is away (a hidden tab, a reload): the fight waits for them */
- if(PL.some(p=>inF(p)&&!p.ghost)&&PL.every(p=>!inF(p)||p.ghost||p.away))return;
+ /* everyone still standing is away (a hidden tab, a reload): the fight waits for them, for up to AWMAX steps (12 s).
+    After that the team retreats to town with no rewards, so one hidden tab can't hold up a server's next fight */
+ if(PL.some(p=>inF(p)&&!p.ghost)&&PL.every(p=>!inF(p)||p.ghost||p.away)){if(++AWS>=AWMAX)retreat();return}
+ AWS=0;
  for(const p of PL){if(!inF(p))continue;
   if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p);p.x=cl(p.x+dx/l*ms*dt,BX0,BX1);p.y=cl(p.y+dy/l*ms*dt,BY0,BY1);p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
   p.swing-=dt;p.flash-=dt;
@@ -981,7 +983,7 @@ function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*10
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
  add(RS);add(NID);add(wave);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
- word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
+ word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
  for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
@@ -2112,7 +2114,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=2;
+const GF_SIM=3;
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -2169,7 +2171,7 @@ function enterRoom(room){
  room.on('connection',c=>{netConn=c.connected;if(c.connected){lastIn='';lastKit=''}}); /* send our input and kit again */
  room.on('drop',d=>{if(d&&d.local){lastIn='';lastKit=''}});
  room.on('end',()=>{pendLeave='This game has ended.'});
- room.on('closed',c=>leaveOnline(c.msg));
+ room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)}); /* our own Leave already ran leaveOnline: never twice */
 }
 /* rejoin as a reload does: the page comes back into the same game and replays it from the server's turns */
 function netReload(){setTimeout(()=>{try{location.reload()}catch(e){}},1200)}
@@ -2184,7 +2186,7 @@ function leaveOnline(msg){
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
- NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;AFT=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
+ NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
@@ -2217,10 +2219,12 @@ const kBeat=(k,i)=>!!(k.cb>>i&1||k.cb>>(i+3)&1);
 function canGo(k,m,a,mb){return m==='run'?k.un>=a:m==='boss'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
 function goOut(slot){if(!GO)return;GO.in=GO.in.filter(s=>s!==slot);if(!GO.in.length)GO=null}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object'||Array.isArray(o))return;
- /* the page's version: the first one the world hears is the world's; a player on another version is out */
- if(o.k==='v'){if(!isI(o.v,1,1e6))return;if(!WV)WV=o.v;p.v=o.v;
-  if(o.v!==WV){p.left=true;F=F.filter(f=>f.o!==slot);goOut(slot);
-   if(slot===ME)pendLeave=WV>GF_SIM?'A new version of Goblin Fields is out: reload to join.':'This game is still running an older version of Goblin Fields, so you can\'t join it. Try again after everyone has left, or make a new private server.'}
+ /* the page's version: each page checks every sender against its own, so nobody can choose the room's version for
+    everyone. A player on another version is out of this page's world; if this page is the odd one out it drifts, and a
+    server reloads it into the newest page. A newer version heard here says so */
+ if(o.k==='v'){if(!isI(o.v,1,1e6))return;WV=GF_SIM;p.v=o.v;
+  if(o.v!==GF_SIM&&slot!==ME){p.left=true;F=F.filter(f=>f.o!==slot);goOut(slot);
+   if(o.v>GF_SIM)note('Someone here has a newer version of Goblin Fields. If the game goes out of sync, reload the page.',4)}
   return}
  if(o.k==='busy'){p.busy=o.v?1:0;return}
  if(o.k==='ps'){if(WP==='town'||p.tw){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id}return}
@@ -2262,9 +2266,12 @@ function beginFight(){const g=GO;GO=null;
  if(!go.length)return;
  WP='fight';AFT=0;for(const p of PL)if(p)p.tw=!go.includes(p.slot);
  startFight(g.m,g.a,g.mb,(rnd()*4294967296)>>>0);if(inF(PL[ME]))sfx('boss')}
+function retreat(){
+ if(inF(PL[ME])&&state==='play')note('Everyone in the fight was away too long: the team retreated to town (no rewards).',5);
+ backToTown()}
 function backToTown(){
  const back=PL.filter(inF),wasIn=inF(PL[ME]);
- WP='town';OVER='';AFT=0;E=[];D=[];B=[];PB=[];F=[];
+ WP='town';OVER='';AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
  for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
  for(const p of PL)if(p)p.tw=false;
  townSpots(back);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
@@ -2299,8 +2306,8 @@ function turnDone(n){
   if(n-lastSnap>=1800){lastSnap=n;ROOM.blob('snap',saveWorld(n),n)} /* every 3 minutes: lets a reload skip ahead */
  }
 }
-const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','WV','PL','E','D','B','PB','F'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,PL,E,D,B,PB,F})}
+const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','WV','AWS','PL','E','D','B','PB','F'];
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem'],AI=[0,1,2];
@@ -2326,8 +2333,8 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,FINAL)||
-  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||!isI(o.WV,0,1e6))return null;
- const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,WV:o.WV};
+  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
+ const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,WV:o.WV,AWS:o.AWS|0};
  w.MB=arrI(3,0,2)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);
  if(!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F)return null;
@@ -2338,10 +2345,17 @@ function cleanWorld(o){
  return w}
 function loadWorld(text){let o;try{o=JSON.parse(text)}catch(e){return false}
  const w=cleanWorld(o);if(!w){logOnce('world copy','it failed the checks');return false}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,PL,E,D,B,PB,F}=w);
+ /* what this computer knows best: whether we are in a shop or our house. A copy that has us fighting while we are
+    in one is wrong, so it is refused; a countdown in a copy keeps only players who aren't busy and may go there */
+ const busy=['shop','house','stor','pets'].includes(state),me=w.PL[ME];
+ if(busy&&me&&!me.left&&w.WP==='fight'&&!me.tw){logOnce('world copy','it put us in a fight from a shop');return false}
+ if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
+ if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F}=w);
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';
  if(!PL[ME]||PL[ME].left){state='lobby';return true} /* a server's snapshot from before we joined: our `join` turn comes next */
+ if(busy){if(state==='shop')P=PL[ME];return true} /* stay in the shop or the house (there P is our own copy) */
  P=PL[ME];
  if(WP==='fight'&&inF(P)){state=OVER==='won'?'won':OVER?'dead':'play';if(state==='play')note('You rejoined mid-fight: rewards count again from the next fight.',4)}
  else state='town';

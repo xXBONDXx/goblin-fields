@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Online fixes
+- Leaving an online game takes you back to your character list as it should, and your progress keeps saving. Before, it could leave you in the lobby with nothing being saved after that.
+- Nobody can lock everyone out of a server by pretending to have a different version of the game. Only that one player is turned away.
+- If everyone in a dungeon fight switches tabs or loses connection, the fight waits 12 seconds and then the team retreats to town (no rewards). Before, one away player could block every other fight on the server.
+- A world copy from the host can no longer pull you out of a shop or your house into a fight.
+
 ### Boss pets
 - Every boss and mini-boss can now drop a pet: a mini version of itself. It's very rare, and rarer in the harder dungeons.
 - Take one pet along with you (the new Pet slot in the Gear tab). It follows you around town and the Lakeside and fights beside you in dungeons. It can't be hurt, and its hits give Summoning XP.

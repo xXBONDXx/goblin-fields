@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Stacks, bait and buying more
+- **Hides, furs, raw fish and fishing bait stack** in one bag slot, with a number on it. Selling or storing takes the whole stack; right-click for 1, 5, 10 or all. Cooking takes raw fish from a stack one at a time.
+- **Fishing bait is a bag item** now (any bait you had is in your bag). Pip sells it for 1 coin each.
+- **Right-click a Buy button** at Olwen or Pip to buy 1, 5, 10 or 50 at once.
+- Hitting an animal you're not a high enough Hunter level for now **slows it to half speed for 3 seconds**, so you can get away.
+
 ### Olwen's prices
 - Everything Olwen sells now costs 5 times as much (bread 40, trout 100, swordfish 225, giant catfish 450, prayer potion 300). What she pays when you sell her food hasn't changed, so cooking your own food is the cheap way to eat.
 

@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Hilda the butcher, and shops reshuffled
+- **Hilda the butcher** has a stall at the Lakeside, by the path south of the lake. She buys raw meat for twice what Pip pays (hides and furs still go to Pip).
+- She sells a **butchering knife** (1,500 coins, needs Hunter level 20). Keep it in your bag and animals often give an extra meat and an extra hide.
+- **Pip** now sells the cooking tools and the fishing rod. **Olwen** sells only food and prayer potions. The **prayer book** has moved to Shifty Sid.
+
 ### Skill pages
 - Click any skill on the Stats tab to open its page: how to train it, and a list of what every level unlocks (weapons, armour, prayers, followers, animals, axes, trees, food and fish). Things you've already unlocked are ticked.
 - The Stats tab now shows all your skills in two columns.

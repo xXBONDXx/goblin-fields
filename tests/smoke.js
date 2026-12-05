@@ -132,6 +132,16 @@ function check(name, ok, detail) {
   check('clicking a skill opens its page', await ev("skInfo === 'melee' && ['hunt', 'wc', 'cook', 'fish', 'pray', 'summ'].every(k => skillUnlocks(k).length >= 3)"), await ev('skInfo'));
   await ev("skInfo = null");
 
+  // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
+  await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
+  check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));
+  await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = G.bank; sell(24)");
+  check('Hilda pays twice what Pip pays for meat', await ev("G.bank === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[G.bank - window._b, ANI.deer.p]'));
+  await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
+    for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); const a = A.find(a => a.t === 'rabbit' && a.z === 2); a.dead = 0; a.hp = 5; hitAnimal(a, P, 99, 'melee'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
+  check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
+  await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

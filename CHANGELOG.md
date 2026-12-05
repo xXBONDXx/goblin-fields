@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+Released to the arcade: everything below down to "More online fixes" ([e5d6f61](https://github.com/xXBONDXx/goblin-fields/commit/e5d6f617af2cc7509c4fcd4e0d111a1563dd838e)). Online players reload once to get it.
+
 ### Emotes, a message box, and Sid's cart
 - Press **T** for the emote wheel: wave, thumbs up, follow me, help, laugh and heart. The picture pops up over your head for everyone nearby to see.
 - A **message box** in the bottom-left corner lists recent game messages. When you aren't a high enough level for something, it says so there in red.

@@ -24,6 +24,16 @@ const MATCH = `(() => {
     if (t === 2999) out.push('town: lakeside ' + PL.map(p => p.zn).join(''));
   }
   out.push('town: end ' + PL.map(p => p.zn).join('') + ' ' + simHash());
+  // the hunting grounds: everyone hunts the nearest animal in their own zone, and the animals flee, fight back or attack
+  PL = kits.map((k, i) => Object.assign(mkPlayer(i, JSON.parse(JSON.stringify(k))), { zn: 2 + i % 3 })); A = mkAnimals();
+  PL.forEach((p, i) => { p.kit.hlv = 1 + i * 16; const a = A.find(a => a.z === p.zn); p.x = a.x - 60; p.y = a.y; });
+  for (let t = 0; t < 3000; t++) {
+    if (t % 6 === 0) PL.forEach(p => { let b = null, bd = 1e9; for (const a of A) if (a.z === p.zn && !a.dead) { const d = Math.abs(a.x - p.x) + Math.abs(a.y - p.y); if (d < bd) { bd = d; b = a } }
+      if (b) { p.ix = Math.sign(Math.round(b.x - p.x) / 40 | 0); p.iy = Math.sign(Math.round(b.y - p.y) / 40 | 0); p.dn = 1; p.tx = Math.round(b.x / 4) * 4; p.ty = Math.round(b.y / 4) * 4 } });
+    townStep();
+    if (t % 100 === 99) out.push(simHash());
+  }
+  out.push('hunt: end ' + A.filter(a => a.dead > 0).length + ' down ' + PL.map(p => p.zn).join('') + ' ' + simHash());
   for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]]]) {
     PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
     for (let t = 0; t < 7200 && !OVER; t++) {

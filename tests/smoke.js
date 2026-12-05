@@ -70,6 +70,27 @@ function check(name, ok, detail) {
   await ev('P.x = 60; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, -1, 0, 200, 0.05)');
   check('west path leads back to town', await ev('P.zn === 0 && P.x > W - 160') && errors.length === 0, await ev('[P.zn, P.x]'));
 
+  // 2b2. Hunting: trails from the lakeside lead to three hunting grounds; animals give Hunter XP, meat and hides
+  await ev('P.zn = 1; P.x = 210; P.y = 170; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
+  check('north trail leads to the North woods', await ev('P.zn === 2'), await ev('[P.zn, P.x, P.y]'));
+  await ev('for (let i = 0; i < 60; i++) zoneMove(P, 0, 1, 200, 0.05)');
+  check('and back to the lakeside', await ev('P.zn === 1'), await ev('[P.zn, P.x, P.y]'));
+  await ev('P.x = 740; P.y = 498; for (let i = 0; i < 20; i++) zoneMove(P, 1, 0, 200, 0.05)');
+  check('east trail leads to the East plains', await ev('P.zn === 3'), await ev('[P.zn, P.x, P.y]'));
+  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05)');
+  check('south trail leads to the South savanna', await ev('P.zn === 4'), await ev('[P.zn, P.x, P.y]'));
+  await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
+    for (let t = 0; t < 1200; t++) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); P.x = a.x - 30; P.y = a.y; mx = a.x; my = a.y; down = true; townUpdate(1 / 60); if (G.xp.hunt) break; }
+    down = false`);
+  check('a rabbit gives Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, G.inv]'));
+  await ev(`P.zn = 3; const w = A.find(a => a.t === 'wolf'); w.hp = ANI.wolf.hp; for (let t = 0; t < 120; t++) { P.x = w.x - 30; P.y = w.y; P.hp = P.max; mx = w.x; my = w.y; down = true; townUpdate(1 / 60) } down = false`);
+  check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
+  await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
+  check('knocked out by an animal: back in town at full HP', await ev('P.zn === 0 && P.hp === P.max'), await ev('[P.zn, P.hp]'));
+  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.indexOf('h:rabbit:1'))");
+  check('Pip buys hides', await ev('G.bank === window._b + ANI.rabbit.p'), await ev('[window._b, G.bank]'));
+  await ev('toTown()');
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

@@ -9,6 +9,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - Coins come in about 3 times slower: coin drops, dungeon win bonuses and slayer task rewards are all a third of what they were.
 - The better gear costs more: the level-10 weapons and armour cost twice as much, and the level-18 ones three times as much.
 - Your current levels and coins stay as they are.
+- Live on the arcade the same day.
+- [bc8b1f3](https://github.com/xXBONDXx/goblin-fields/commit/bc8b1f3e921219b4ab35defc4e4a141bab5f8201)
 
 ## 2026-12-04
 

@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Emotes, a message box, and Sid's cart
+- Press **T** for the emote wheel: wave, thumbs up, follow me, help, laugh and heart. The picture pops up over your head for everyone nearby to see.
+- A **message box** in the bottom-left corner lists recent game messages. When you aren't a high enough level for something, it says so there in red.
+- Hints no longer show level numbers (for example "[E] fish here"). The skill pages and shops still list what each level unlocks.
+- **Shifty Sid** doesn't have a shop building any more. He sells from a covered cart, and his old corner of town is grass and trees.
+
 ### The port
 - The **South savanna** is greener now (same lions and rhinos), and its south edge runs down to the sea.
 - Follow the path south to **the port**: a big wooden dock with piers and moored boats.

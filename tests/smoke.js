@@ -149,6 +149,12 @@ function check(name, ok, detail) {
   check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));
   await ev("G.inv = G.inv.map(v => v === 'q:shark' || v === 'o:0' ? null : v); G.lv.fish = 1; FSH = null; toTown()");
 
+  // 2b10. Message box (level messages in red, no pop-up) and emotes
+  await ev("toTown(); note('You need Fishing level 55 to fish here.')");
+  check('a level message goes to the message box in red', await ev("LOGM[LOGM.length - 1].c === '#ff6a5a' && tmT === 0"), await ev('JSON.stringify(LOGM.slice(-1))'));
+  await ev("EMW = true; emote(4)");
+  check('an emote shows over your head', await ev("!EMW && EMO[P.slot || 0] && EMO[P.slot || 0].e === 4"), await ev('JSON.stringify(EMO)'));
+
   // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));

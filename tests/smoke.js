@@ -124,6 +124,14 @@ function check(name, ok, detail) {
   check('raw shrimp cooks into Shrimps', await ev("!G.inv.includes('q:shrimp') && G.inv.includes('f:shrimp')"), await ev('G.inv'));
   await ev("G.lv.cook = 1; G.inv = G.inv.map(v => v === 'f:shrimp' || v === 'o:0' ? null : v); toTown()");
 
+  // 2b6. Skill pages: clicking a skill on the Stats tab shows what every level unlocks
+  await ev("toTown(); ptab = 'stats'; skInfo = null");
+  await wait(120);
+  await ev("BT.find(b => b.x >= W && b.fn.toString().includes('skInfo')).fn()");
+  await wait(120);
+  check('clicking a skill opens its page', await ev("skInfo === 'melee' && ['hunt', 'wc', 'cook', 'fish', 'pray', 'summ'].every(k => skillUnlocks(k).length >= 3)"), await ev('skInfo'));
+  await ev("skInfo = null");
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

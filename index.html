@@ -1414,7 +1414,8 @@ function pStats(x){
   tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
   ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,58*Math.min(1,G.xp[k]/nd),4);
   const info=k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=G.lv.cook).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=G.lv.fish).map(f=>f.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=G.lv.wc).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=G.lv.hunt).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
-  if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,SKH[k]];
+  BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}
+  if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,'Click for everything it unlocks'];
  });
  tx('WEAKNESSES (x1.5 dmg)',x+100,358,'#ff0',10,'center');
  ST.forEach((s,i)=>{const y=366+i*15;ctx.fillStyle=COL[s];ctx.fillRect(x+12,y,8,8);tx(SNAME[s]+' foes: use '+SNAME[WEAK[s]],x+26,y+8,'#ddd',10);ctx.fillStyle=COL[WEAK[s]];ctx.fillRect(x+180,y,8,8)});
@@ -2227,7 +2228,7 @@ function drawAnimal(a){
  ctx.restore();
  const top=y-r*1.6-10;
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-r,top+4,r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-r,top+4,r*2*Math.max(0,a.hp)/d.hp,3)}
- tx(d.n+' (Hunter '+d.lv+')',x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n+' (Hunter '+d.lv+')',x,top,d.b==='agg'?'#ff8a7a':d.b==='def'?'#ffe080':'#e8f0e0',9,'center');
+ tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='def'?'#ffe080':'#e8f0e0',9,'center');
 }
 function drawHunt(){
  const z=P.zn;ctx.drawImage(HBG[z],0,0);huntMsg-=1/60;
@@ -2456,6 +2457,42 @@ function winScr(){
  if(mode==='boss')btn(W/2+20,392,150,44,'Fight again',()=>reset('boss'));
  else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
 }
+/* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */
+let skInfo=null;
+function skillUnlocks(k){let L=[];
+ if(ST.includes(k)){ITEMS[k].forEach(([n,lv,mh,c,sp])=>L.push([lv,n+' (+'+mh+' max hit)'+(sp?', boss drop':'')]));
+  ARMS.forEach(A=>{if(A.s===k)L.push([A.req,A.n+' armour'+(A.boss?', boss drop':'')])})}
+ else if(k==='hp')[1,5,10,15,20,30,40,50].forEach(l=>L.push([l,(7+3*l)+' max HP']));
+ else if(k==='pray')PRAY.forEach(q=>L.push([q.lv,q.n+': '+q.d]));
+ else if(k==='slay'){L.push([1,'Tasks from Sir Aldric; +1% damage against your task per level']);BOSSQ.forEach(b=>L.push([b.slay,T[b.t].nm+' boss tasks (once you '+b.why+')']))}
+ else if(k==='summ'){FOLS.forEach(f=>L.push([f.lv,f.n]));FOLCAP.forEach((l,i)=>{if(i)L.push([l,(i+1)+' followers at once'])})}
+ else if(k==='hunt')Object.keys(ANI).forEach(t=>{const h=HUNT.find(q=>q[1]===t),z=[...new Set(HUNT.filter(q=>q[1]===t).map(q=>ZONES[q[0]]))].join(', ');L.push([ANI[t].lv,ANI[t].n+' ('+z+')'])});
+ else if(k==='wc'){AXES.forEach(a=>L.push([a[1],a[0]+' (Smithy Brom)']));Object.values(TREES).forEach(t=>L.push([t.lv,t.n+'s: '+LOGS[t.log].n.toLowerCase()]))}
+ else if(k==='cook')Object.values(COOKR).forEach(r=>{const f=FOOD[ip(r.o)[1]];L.push([r.lv,f.n+' (heals '+f.h+')'+(r.lv>=TOOLS_LV?', needs cooking tools':'')])});
+ else if(k==='fish')Object.values(FISH).forEach(f=>L.push([f.lv,f.n+(f.at==='jetty'?' (end of the jetty)':' (lake shore)')]));
+ return L.sort((a,b)=>a[0]-b[0])}
+const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged foes.',ranged:'Hit foes with a bow. Ranged is strong against Magic foes.',
+ magic:'Hit foes with a staff. Magic is strong against Melee foes.',hp:'Any damage you deal trains Hitpoints. More HP, more room for mistakes.',
+ pray:'Pick up bones in dungeons; big bones from mini-bosses and bosses give more. Each level also adds prayer points.',
+ slay:'Take a task from Sir Aldric and kill those monsters. Finish it for coins and Slayer XP.',
+ summ:'Summon spirit followers in a fight (4, 5, 6) and let them hit things. Hits by your pet train it too.',
+ hunt:'Hunt animals north, east and south of the Lakeside. Every kill gives Hunter XP, meat and a hide. Below the level an animal needs, your hits do nothing.',
+ wc:'Keep an axe in your bag and press E by a tree at the Lakeside or in the North woods.',
+ cook:'Press E by a fire with raw meat or fish in your bag: the Lakeside campfire, or one you light from logs. Low levels sometimes burn food.',
+ fish:'Keep a fishing rod in your bag and press E by the ripples at the Lakeside.'};
+function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k),nd=need(G.lv[k],k);
+ BT=BT.filter(b=>b.x>=W);
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
+ ctx.fillStyle=COL[k];ctx.fillRect(x+20,y+18,14,14);tx(SK[k].toUpperCase(),x+42,y+31,'#ffd860',18);
+ tx('Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
+ wrap(SKHOW[k],92).forEach((l,i)=>tx(l,x+20,y+56+i*14,'#bbb',11));
+ tx('WHAT EACH LEVEL UNLOCKS',x+20,y+98,'#ffd860',12);
+ const cols=L.length>14?2:1,per=Math.ceil(L.length/cols),cw=(w-40)/cols;
+ L.forEach(([lv,t],i)=>{const c=Math.floor(i/per),r=i%per,rx=x+20+c*cw,ry=y+112+r*22,ok=G.lv[k]>=lv;
+  inset(rx,ry,cw-10,20);tx('Lv '+lv,rx+6,ry+14,ok?'#9d9':'#888',11);tx(t.length>(cols>1?44:90)?t.slice(0,cols>1?43:89)+'…':t,rx+56,ry+14,ok?'#fff':'#999',11);if(ok)tx('✓',rx+cw-24,ry+14,'#9d9',11)});
+ btn(x+w-160,y+h-48,140,34,'Close [Esc]',()=>{skInfo=null});
+ BT.push({x:0,y:0,w:W,h:H,fn:()=>{}}); /* nothing under the page can be clicked */
+}
 function draw(){
  BT=[];tip=null;
  if(state==='title'){drawTitle();titlePanel()}
@@ -2467,6 +2504,7 @@ function draw(){
  else if(state==='pets'){drawPetStor();panel()}
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
+ if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  drawNet();drawToast();drawTip();drawMenu();
 }
 
@@ -2823,6 +2861,7 @@ addEventListener('keydown',e=>{
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
+ if(skInfo&&k==='escape'){skInfo=null;return}
  if(state==='title'){if(k==='escape')TDEL=null;return}
  if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);

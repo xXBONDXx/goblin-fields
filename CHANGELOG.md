@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Level cap
+- Every skill now stops at **level 100**. The skill page says when you've reached it.
+
 ### Hunting with traps
 - **Hunter is all about traps now.** Buy them from **Tobias the trapper**, who has a tent at the Lakeside: snare (rabbits and foxes, Hunter 1), box trap (deer and boars, 10), net trap (wolves and bears, 22) and pit trap (lions and rhinos, 40).
 - Click a trap in your bag out in the hunting grounds to set it. After a short wait, a nearby animal it can hold walks over to it. Sometimes the animal slips free; the higher your Hunter level, the less often. Press E by a catch to collect Hunter XP, meat and the hide, or by an empty trap to pick it up.

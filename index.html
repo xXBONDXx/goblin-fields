@@ -191,9 +191,10 @@ function newG(){return{v:3,bank:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
  id:'',pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0],chest:0},pet:-1,pets:[]}}
+var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
- s.inv=blankInv(s.inv);
+ s.inv=blankInv(s.inv);for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
 const stk=id=>!!id&&((id[0]==='h'&&id.split(':')[2]==='1')||id[0]==='b'||id[0]==='q');
@@ -792,8 +793,9 @@ function mayhemTick(dt){
 }
 function splat(x,y,n,col){S.push({x,y,n,t:0.9,col})}
 function lvl(k){
- while(G.xp[k]>=need(G.lv[k],k)){
-  G.xp[k]-=need(G.lv[k],k);G.lv[k]++;
+ if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
+ while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
+  G.xp[k]-=need(G.lv[k],k);G.lv[k]++;if(G.lv[k]>=MAXLV)G.xp[k]=0;
   let m;
   if(k==='hp')m='Hitpoints level '+G.lv.hp+'!';
   else if(k==='pray'){const u=PRAY.find(p=>p.lv===G.lv.pray);m='Prayer level '+G.lv.pray+'!'+(u?' Unlocked '+u.n+'!':'')}
@@ -1500,7 +1502,7 @@ function pStats(x){
   inset(cx,y,92,ch);
   ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+5,6,6);
   tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
-  ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,58*Math.min(1,G.xp[k]/nd),4);
+  ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,G.lv[k]>=MAXLV?58:58*Math.min(1,G.xp[k]/nd),4);
   const info=k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=G.lv.cook).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=G.lv.fish).map(f=>f.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=G.lv.wc).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=G.lv.hunt).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
   BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}
   if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,'Click for everything it unlocks'];
@@ -2781,7 +2783,7 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
  BT=BT.filter(b=>b.x>=W);
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
  ctx.fillStyle=COL[k];ctx.fillRect(x+20,y+18,14,14);tx(SK[k].toUpperCase(),x+42,y+31,'#ffd860',18);
- tx('Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
+ tx(G.lv[k]>=MAXLV?'Level '+MAXLV+'   ·   the highest level':'Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
  wrap(SKHOW[k],92).forEach((l,i)=>tx(l,x+20,y+56+i*14,'#bbb',11));
  tx('WHAT EACH LEVEL UNLOCKS',x+20,y+98,'#ffd860',12);
  const cols=L.length>14?2:1,per=Math.ceil(L.length/cols),cw=(w-40)/cols;

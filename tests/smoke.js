@@ -167,6 +167,9 @@ function check(name, ok, detail) {
   check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && G.bank === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
+  // 2b13. Skills stop at level 100
+  check('skills stop at level 100', await ev("(() => { const l = G.lv.wc, x = G.xp.wc; G.lv.wc = 99; G.xp.wc = 1e9; lvl('wc'); const ok = G.lv.wc === 100 && G.xp.wc === 0; G.xp.wc = 5e8; lvl('wc'); const ok2 = G.lv.wc === 100; G.lv.wc = l; G.xp.wc = x; return ok && ok2 })()"), '');
+
   // 2b12. The hunting grounds are 3x bigger and scroll
   await ev("toTown(); P.zn = 2; P.x = 700; P.y = 400; for (let i = 0; i < 400; i++) zoneMove(P, 1, 0, 160, 1 / 60)");
   check('the hunting grounds are bigger than the screen', await ev('P.zn === 2 && P.x > 1000 && A.filter(a => a.z === 2).length === 21'), await ev('[P.x, A.length]'));
@@ -299,7 +302,7 @@ function check(name, ok, detail) {
   await ev(`localStorage.clear(); localStorage.setItem('gf3', ${JSON.stringify(old3)})`);
   await page.reload();
   await wait(500);
-  check('the gf3 save becomes character 1', await ev("TLIST.length === 1 && TLIST[0].g.bank === 999 && TLIST[0].g.look.name === 'Oldie'"));
+  check('the gf3 save becomes character 1', await ev("TLIST.length === 1 && TLIST[0].g.bank === 999 && TLIST[0].g.look.name === 'Oldie'"), await ev('JSON.stringify(TLIST.map(c => [c.g.bank, c.g.look.name]))'));
   check('gf3 is left untouched', await ev('localStorage.getItem("gf3")') === old3);
   await ev(`localStorage.clear(); localStorage.setItem('gf2', JSON.stringify({
     bank: 777, lv: { melee: 12, ranged: 3, magic: 1, hp: 10, slay: 4 }, xp: {},

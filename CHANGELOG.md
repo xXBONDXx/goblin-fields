@@ -2,6 +2,14 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-05
+
+### A longer grind
+- Attack, Ranged, Magic, Hitpoints, Slayer and Summoning now take about 3 times as long to level. Prayer is unchanged.
+- Coins come in about 3 times slower: coin drops, dungeon win bonuses and slayer task rewards are all a third of what they were.
+- The better gear costs more: the level-10 weapons and armour cost twice as much, and the level-18 ones three times as much.
+- Your current levels and coins stay as they are.
+
 ## 2026-12-04
 
 ### Servers

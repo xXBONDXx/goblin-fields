@@ -11,7 +11,7 @@ const MATCH = `(() => {
   let s = 99; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const g0 = JSON.stringify(G), kits = [];
   for (let i = 0; i < 4; i++) { G = newG(); G.look.name = 'P' + i; ['melee', 'ranged', 'magic', 'hp', 'pray', 'summ'].forEach((k, j) => G.lv[k] = 10 + i * 7 + j * 3);
-    G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; kits.push(mkKit()); }
+    G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; G.pet = i < 3 ? [1, 3, 5][i] : -1; kits.push(mkKit()); }
   G = fixG(JSON.parse(g0));
   const out = [];
   // the town and the lakeside: everyone wanders, drifting east (into the lakeside) and then west (back)

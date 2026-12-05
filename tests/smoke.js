@@ -62,6 +62,19 @@ function check(name, ok, detail) {
   await ev('P.x = 60; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, -1, 0, 200, 0.05)');
   check('west path leads back to town', await ev('P.zn === 0 && P.x > W - 160') && errors.length === 0, await ev('[P.zn, P.x]'));
 
+  // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
+  await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
+  check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
+  await ev("G.lv.summ = 60; G.pets = []; PETS.forEach((q, i) => { if (q.t === 'gking') PET_RATE[q.a] = 1 }); reset('boss')");
+  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) e.hp = 1 }), G.pets.length > 0)", 15000);
+  check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
+  await ev("PET_RATE[0] = 1 / 100; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
+  await wait(150);
+  await ev('petOut(0)');
+  check('pet house: take a pet out', await ev("G.pets.length === 0 && G.inv.includes('e:1')") && errors.length === 0);
+  await ev("state = 'house'; toTown(); unequip('e')");
+  check('pet slot empties', await ev('G.pet === -1'));
+
   // 3a. Slower progression: skills need SLOW x the xp per level (Prayer doesn't); better tiers cost more
   check('skills level slower, Prayer unchanged', await ev("need(10,'melee') === Math.round(320 * SLOW) && need(10,'pray') === 320"),
     await ev("[need(10,'melee'), need(10,'pray')]"));

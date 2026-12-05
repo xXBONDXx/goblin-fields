@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Boss pets
+- Every boss and mini-boss can now drop a pet: a mini version of itself. It's very rare, and rarer in the harder dungeons.
+- Take one pet along with you (the new Pet slot in the Gear tab). It follows you around town and the Lakeside and fights beside you in dungeons. It can't be hurt, and its hits give Summoning XP.
+- Some pets give a small bonus: Mini Goblin King +5% coins, Mini bone colossus +5% max HP, Mini Lich Lord +0.3 prayer per second, Mini Drake Lord +5% damage. Mini hill giant and Mini magma brute have no bonus yet.
+- Got a pet you already have? It goes to the new pet house in your home (the kennel by the left wall).
+
 ### The Lakeside
 - A new path leads east out of town (follow the LAKE sign) to the Lakeside: a quiet lake with a wooden jetty, lily pads, reeds, jumping fish, ducks and plenty of trees. Walk back west to return to town.
 - Online, everyone shares it: you see your teammates there too.

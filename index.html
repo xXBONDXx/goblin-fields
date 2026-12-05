@@ -66,6 +66,17 @@ const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full he
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps']];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4']};
 const DROP_RATE=1/20; /* chance per boss kill of one rare item */
+/* boss pets (item id e:<i>): one per boss and mini-boss. k / v: a small bonus, counted like an artifact's (some have
+   none yet, for skills to come). a: the dungeon, which sets the drop chance (PET_RATE) */
+const PETS=[
+ {t:'giant',n:'Mini hill giant',a:0},
+ {t:'gking',n:'Mini Goblin King',a:0,k:'coin',v:.05,d:'+5% coins from drops'},
+ {t:'colossus',n:'Mini bone colossus',a:1,k:'mhp',v:.05,d:'+5% max HP'},
+ {t:'lich',n:'Mini Lich Lord',a:1,k:'pr',v:.3,d:'+0.3 prayer per second'},
+ {t:'brute',n:'Mini magma brute',a:2},
+ {t:'drake',n:'Mini Drake Lord',a:2,k:'dmg',v:.05,d:'+5% damage, all styles'}
+];
+const PET_RATE=[1/100,1/150,1/200];
 const ARTS=[
  {n:'Cracked Amulet of Soul',cost:4500,d:'+0.6 prayer per second',k:'pr',v:.6,q:'Found it. Mostly legally.'},
  {n:'Mouldy Ring of Mending',cost:4500,d:'+0.5 HP per second',k:'rg',v:.5,q:'Slightly haunted. Works fine.'},
@@ -148,7 +159,7 @@ function newG(){return{v:3,bank:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
  pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:[0,0,0],look:Object.assign({},LOOK0),styled:0,
- house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0],chest:0}}}
+ house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0],chest:0},pet:-1,pets:[]}}
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
  s.inv=blankInv(s.inv);return s}
@@ -233,7 +244,7 @@ function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s=
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
 function bonus(a){return '+'+Math.round(a.dmg*100)+'% dmg'+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
-const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0);
+const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
 const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')));
 const prMaxF=()=>15+3*G.lv.pray+5*G.pp;
 const pA=id=>!!(P&&P.pray&&P.prayer===id);
@@ -258,7 +269,7 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:id}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:0}
 const sellP=id=>Math.floor(iPrice(id)/3); /* merchants pay a third of the buy price */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
@@ -270,13 +281,14 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'];
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
  if(t==='r')return [ARTS[+a].n,ARTS[+a].d,'You can wear two artifacts'];
+ if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}
  return [id]}
-const useLabel=id=>({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield'})[id[0]];
+const useLabel=id=>({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along'})[id[0]];
 const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):false}
+function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
 function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=iPrice(id);if(G.bank<c||!invAdd(id))break;G.bank-=c;G.log[id]=1;k++}
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
@@ -286,13 +298,15 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?'w:'+a+':'+o:null;G.eq[a]=+b;setStyle(a);note('Wielding '+w[0])}
  else if(t==='a'){const A=ARMS[+a],j=+b;if(G.lv[A.s]<A.req)return note('You need '+SK[A.s]+' level '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?'a:'+o+':'+j:null;G.wr[j]=+a;if(full())note(full().n+' set complete! '+full().d,3.5)}
  else if(t==='r'){if(G.ae.length>=2)G.inv[i]='r:'+G.ae.shift();else G.inv[i]=null;G.ae.push(+a);fixHp()}
+ else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
  save()}
 function unequip(kind,k){let id;
  if(kind==='w'){if(G.eq[k]<0)return;id='w:'+k+':'+G.eq[k]}
  else if(kind==='a'){if(G.wr[k]<0)return;id='a:'+G.wr[k]+':'+k}
+ else if(kind==='e'){if(G.pet<0)return;id='e:'+G.pet}
  else{if(G.ae[k]==null)return;id='r:'+G.ae[k]}
  if(!invAdd(id))return note('Your inventory is full!');
- if(kind==='w')G.eq[k]=-1;else if(kind==='a')G.wr[k]=-1;else{G.ae.splice(k,1);fixHp()}
+ if(kind==='w')G.eq[k]=-1;else if(kind==='a')G.wr[k]=-1;else if(kind==='e'){G.pet=-1;fixHp()}else{G.ae.splice(k,1);fixHp()}
  save()}
 function eatSlot(i){
  if(state!=='play')return note('Save your food for the dungeon!');
@@ -314,9 +328,10 @@ function withdraw(i){const id=G.stor[i];if(!id)return;if(!invAdd(id))return note
 function depositAll(){for(let i=0;i<INV;i++)if(G.inv[i]&&G.stor.length<chestCap()){G.stor.push(G.inv[i]);G.inv[i]=null}if(G.inv.some(v=>v))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i){const id=G.inv[i];G.inv[i]=null;note(iName(id)+' dropped.');save()}
-function invClick(i){if(!G.inv[i])return;if(state==='stor')deposit(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
+function invClick(i){if(!G.inv[i])return;if(state==='stor')deposit(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=[[useLabel(id),()=>useItem(i)]];
  if(state==='stor')o.push(['Store in chest',()=>deposit(i)]);
+ if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
  if(canSell(id))o.push(['Sell for '+sellP(id).toLocaleString()+' gp',()=>sell(i)]);
  o.push(['Drop (destroy)',()=>dropItem(i)],['Cancel',()=>{}]);openMenu(iName(id),o)}
 function openMenu(title,opts){const w=180,h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts}}
@@ -348,7 +363,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
 function mkKit(){
  const f=full(),k={n:G.look.name,look:Object.assign({},G.look),eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
-  slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:G.lv.summ,free:invFree()};
+  slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:G.lv.summ,free:invFree(),pet:G.pet};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+(wpn(s)?wpn(s)[2]:0);k.dm[s]=1+sum('dmg',a=>a.s===s)+aSum('dmg');k.as[s]=sum('as',a=>a.s===s);k.dv[s]=sum('dv',a=>a.df===s);k.w[s]=wsp(s)||0}
  return k}
 const kHas=(p,s,id)=>!!(p.kit.full&&p.kit.full.s===s&&p.kit.full.sp===id);
@@ -401,7 +416,7 @@ function reset(m){
 function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';
  const live=PL.filter(p=>p&&!p.left);NP=Math.max(1,live.length);
- live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0})});
+ live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
  mS=mN=mK=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];
  S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;acc=0;newBest=false;lastIn='';
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`) */
@@ -479,6 +494,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(rnd()<(td.mini?1:0.1))D.push({id:NID++,x:e.x+SR(-14,14),y:e.y+SR(-14,14),k:'food',f:FOODDROP[cur],life:14});
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(RWD)G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(RWD)G.kc[cur]++;rollDrops(e,DROP_RATE)}
+  if(td.boss||td.mini)rollPet(e);
   E.splice(E.indexOf(e),1);
  }
 }
@@ -536,6 +552,44 @@ function hurtPlayer(p,n,kind,src){
  splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  if(p.hp<=0){p.hp=0;p.ghost=true;p.pray=false;p.swing=0;FX.push({x:p.x,y:p.y,r:40,t:.3,col:'#aaa'});if(NP>1)splat(p.x,p.y-44,pn(p)+' is down!','#ddd')}
+}
+/* boss pets: each player's pet (p.pt) follows them and fights, like a follower that can't be hurt.
+   Its hits give Summoning XP; its max hit grows with Summoning. In the lockstep sim, so seeded and exact maths only */
+const petMh=p=>Math.max(1,Math.round(1+p.kit.slv*.3));
+function updatePets(dt){
+ for(const p of PL){if(!p||p.left)continue;const i=p.kit.pet;
+  if(!(i>=0&&i<PETS.length)){p.pt=null;continue}
+  if(!p.pt||p.pt.i!==i)p.pt={i,x:p.x-24,y:p.y+10,cd:1,sw:0,sa:0,wob:0};
+  const q=p.pt,s=T[PETS[i].t].s,d=FOLS[ST.indexOf(s)],mh=petMh(p);q.cd-=dt;q.sw-=dt;q.wob+=dt*6;
+  let t=null,td=1e9,gx=null,gy=null;
+  if(!p.ghost&&!p.away)for(const e of E){const r=dist(e.x,e.y,q.x,q.y);if(r<td){td=r;t=e}}
+  if(t){
+   const [ux,uy]=unit(t.x-q.x,t.y-q.y);
+   if(s==='melee'){
+    if(td>T[t.t].r+12){gx=t.x;gy=t.y}
+    else if(q.cd<=0){q.cd=d.cd;q.sw=.18;q.sa=Math.atan2(uy,ux);dmgE(t,'melee',SR(0,mh),p,false,true)}
+   }else{
+    if(td>d.rng){gx=t.x;gy=t.y}else if(td<d.rng*.55){gx=q.x-ux*50;gy=q.y-uy*50}
+    if(q.cd<=0&&td<d.rng+40){q.cd=d.cd;q.sa=Math.atan2(uy,ux);const v=s==='ranged'?450:300;PB.push({id:NID++,x:q.x,y:q.y,vx:ux*v,vy:uy*v,s,life:1,fol:1,fm:mh,o:p.slot,hit:[]})}
+   }
+  }else if(dist(p.x,p.y,q.x,q.y)>44){gx=p.x-24;gy=p.y+10}
+  if(gx!==null){const [ux,uy]=unit(gx-q.x,gy-q.y);q.x+=ux*170*dt;q.y+=uy*170*dt}
+  q.x=cl(q.x,BX0,BX1);q.y=cl(q.y,BY0,BY1);
+ }
+}
+/* a pet drop: every player rolls for their own. A pet you already have goes to the pet house in your home */
+function rollPet(e){
+ const i=PETS.findIndex(q=>q.t===e.t);if(i<0)return;const rate=PET_RATE[PETS[i].a];
+ for(const q of PL){if(!q||q.left)continue;
+  if(rnd()>=rate)continue;
+  FX.push({x:e.x,y:e.y,r:90,t:.3,col:'#9fe8ff'});burst(e.x,e.y,30,['#9fe8ff','#ffffff'],180,1,60);
+  if(!mine(q)){if(q!==P)splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');continue}
+  const id='e:'+i,dup=owned(id);G.log[id]=1;runDrops.push(id);
+  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');sfx('drop');
+  if(dup){G.pets.push(id);say('PET DROP: another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}
+  else{const inBag=giveItem(id);say('PET DROP: '+PETS[i].n+'!',4);if(!inBag)note('Inventory full! Collect your pet from Captain Garrick.',5)}
+  save();
+ }
 }
 /* followers (Summoning): f.o is the owner's slot */
 function summon(p,i){
@@ -597,7 +651,7 @@ function step(){
   if(p.pray){p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}}
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
- updateFol(dt);
+ updateFol(dt);updatePets(dt);
  for(const b of PB){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const p=PL[b.o];
   if(b.sp)PRT.push({x:b.x,y:b.y,vx:R(-15,15),vy:R(-15,15),t:.25,t0:.25,col:Math.random()<.5?'#ff5ce0':'#ffffff',g:0,sz:2});
@@ -693,7 +747,7 @@ function fightEnd(){
 /* a short fingerprint of the fight, to check two computers agree */
 function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  add(RS);add(NID);add(wave);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(B.length);add(D.length);
- for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.zn||0)}
+ for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.zn||0);if(p.pt){add(p.pt.x);add(p.pt.y)}}
  for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
  return (h>>>0).toString(36)}
 /* panel click on a prayer: picks it (and in a fight switches it on or off) */
@@ -868,6 +922,21 @@ function drawPlayer(p,name){
  if(name)tx(me?look.name:pn(p),p.x,p.y-34,me?'#fff':'#9fe8ff',10,'center');
  ctx.globalAlpha=1;
 }
+/* a pet: a little version of its boss */
+function drawPet(x,y,i,w,sw,sa){
+ const t=PETS[i].t;ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke(); /* friendly ring */
+ drawChar(x,y,9,T[t].c,false,t,w||0);
+ if(sw>0){ctx.save();ctx.translate(x,y);ctx.rotate(sa);ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,20,-.9,.9);ctx.fill();ctx.restore()}
+}
+/* out of a fight a pet just trots after its owner (only for show, so it isn't part of the online world) */
+const PETV={};
+function petFollow(p,list){
+ const i=p===P?G.pet:p.kit&&p.kit.pet;if(!(i>=0&&i<PETS.length))return;
+ const gx=p.x-24,gy=p.y+10;let v=PETV[p.slot];
+ if(!v||Math.abs(v.x-gx)+Math.abs(v.y-gy)>260)v=PETV[p.slot]={x:gx,y:gy,w:0};
+ const dx=gx-v.x,dy=gy-v.y,d=Math.hypot(dx,dy);if(d>8){const s=Math.min(d-8,d>60?5:2.6);v.x+=dx/d*s;v.y+=dy/d*s;v.w+=.3}
+ list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w)});
+}
 /* a follower: a glowing spirit dressed for its combat style */
 function drawFol(f){
  const d=FOLS[f.k],x=f.x,y=f.y,b=Math.sin(f.wob)*1.5,fl=f.flash>0;
@@ -906,6 +975,7 @@ function drawGame(){
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
  }}));
  for(const fo of F)all.push({y:fo.y,f:()=>drawFol(fo)});
+ for(const p of PL)if(p&&!p.left&&p.pt){const q=p.pt;all.push({y:q.y,f:()=>drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)})}
  for(const p of PL)if(p&&!p.left)all.push({y:p.y,f:()=>drawPlayer(p,PL.length>1&&p!==P)});
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  for(const b of PB){
@@ -996,6 +1066,7 @@ function drawIcon(id,x,y,s){
   else if(i===3){ctx.fillStyle='#c89a20';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#f0c840';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(-2,-6,4,12)}
   else if(i===4){ctx.fillStyle='#e8b040';ctx.beginPath();ctx.arc(0,-10,6,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(6,-4);ctx.lineTo(10,16);ctx.lineTo(-10,16);ctx.fill();ctx.fillStyle='#e04040';ctx.fillRect(-1,2,3,3)}
   else{ctx.fillStyle='#eee8d8';ctx.beginPath();ctx.arc(0,-3,12,0,7);ctx.fill();ctx.fillRect(-7,6,14,8);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-5,-3,3.5,0,7);ctx.arc(5,-3,3.5,0,7);ctx.fill();ctx.fillRect(-4,9,2,5);ctx.fillRect(2,9,2,5)}
+ }else if(t==='e'){const q=PETS[+a];ctx.fillStyle='rgba(159,232,255,.18)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();drawChar(0,2,12,T[q.t].c,false,q.t,0)
  }
  ctx.restore();
 }
@@ -1060,7 +1131,7 @@ function pInv(x){
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+invCount('f')+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
- (state==='stor'?['Click: store in chest','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
+ (state==='stor'?['Click: store in chest','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
  if(G.claim.length)tx(G.claim.length+' item(s) held by Captain Garrick',x+100,530,'#ffd84a',9,'center');
 }
 function pGear(x){
@@ -1069,6 +1140,7 @@ function pGear(x){
  [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));if(!id)tx(l,x+102,sy+26,'#666',10,'center')});
  tx('Artifacts',x+162,118,'#b070d0',9,'center');
  [0,1].forEach(k=>{const sy=126+k*50,id=G.ae[k]!=null?'r:'+G.ae[k]:null;slot(x+140,sy,44,id,()=>unequip('r',k));if(!id)tx('empty',x+162,sy+26,'#666',9,'center')});
+ tx('Pet',x+162,231,'#9fe8ff',9,'center');{const id=G.pet>=0?'e:'+G.pet:null;slot(x+144,235,36,id,()=>unequip('e'));if(!id)tx('none',x+162,256,'#666',9,'center')}
  tx('WEAPONS',x+100,276,'#ff0',10,'center');
  ST.forEach((s,i)=>{const sx=x+16+i*60,id=G.eq[s]>=0?'w:'+s+':'+G.eq[s]:null;slot(sx,284,44,id,()=>unequip('w',s),null,curStyle()===s);if(!id)tx('none',sx+22,310,'#666',9,'center');tx(SNAME[s],sx+22,342,COL[s],9,'center')});
  const f=full();let y=364;
@@ -1118,7 +1190,7 @@ function drawMenu(){
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
 function drawToast(){
- if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
+ if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'||state==='pets'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
  ctx.globalAlpha=Math.min(1,tmT*2);ctx.fillStyle=sh?'#241a10':'rgba(20,12,6,.88)';ctx.fillRect(W/2-w/2,y-16,w,23);tx(tmsg,W/2,y,'#ffc0a8',13,'center');ctx.globalAlpha=1;
 }
 
@@ -1352,9 +1424,29 @@ function drawHouseScene(){
   ctx.fillStyle=c>=2?'#e8c040':'#4a4a50';ctx.fillRect(cx+10,cy,6,44);ctx.fillRect(cx+64,cy,6,44);ctx.fillStyle='#e8c040';ctx.fillRect(cx+36,cy+12,8,10);
   tx(CHEST[c-1].n.toUpperCase(),cx+40,cy-6,'#fd8',10,'center');
   if(nearChest()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.strokeRect(cx-5,cy-3,90,51)}}
+ /* the pet house: a little kennel on the floor by the left wall */
+ {const kx=60,ky=170;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(kx+4,ky+44,92,6);ctx.fillStyle='#8a5a32';ctx.fillRect(kx,ky+14,92,32);ctx.fillStyle='#6e4426';for(let i=0;i<5;i++)ctx.fillRect(kx,ky+18+i*6,92,1);
+  ctx.fillStyle='#a8402a';ctx.beginPath();ctx.moveTo(kx-6,ky+16);ctx.lineTo(kx+46,ky-10);ctx.lineTo(kx+98,ky+16);ctx.fill();ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.arc(kx+46,ky+36,13,Math.PI,0);ctx.fill();ctx.fillRect(kx+33,ky+36,26,10);
+  tx('PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),kx+46,ky-16,'#9fe8ff',10,'center');if(nearPets()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.strokeRect(kx-9,ky-12,110,62)}}
+ {const L=[];petFollow(P,L);L.forEach(o=>o.f())}
  drawPlayer(P,true);
  const atDoor=P.y>480&&Math.abs(P.x-400)<70;
- tx(atDoor?'[E] leave the house':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
+ tx(atDoor?'[E] leave the house':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
+}
+/* the pet house: a kennel by the left wall that keeps spare pets (every duplicate pet drop lands here) */
+const nearPets=()=>P.x<210&&P.y<250;
+function openPets(){state='pets';ptab='inv';menu=null}
+function petIn(i){const id=G.inv[i];if(!id||id[0]!=='e')return note('Only pets live in the pet house.');G.pets.push(id);G.inv[i]=null;save()}
+function petOut(i){const id=G.pets[i];if(!id)return;if(!invAdd(id))return note('Your inventory is full!');G.pets.splice(i,1);save()}
+function drawPetStor(){
+ drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(0,0,W,H);
+ const cols=12,sz=44,gap=6,x0=W/2-(cols*(sz+gap)-gap)/2,y0=92,n=Math.max(24,Math.ceil((G.pets.length+1)/cols)*cols);
+ card(16,16,768,528);
+ tx('PET HOUSE  ('+G.pets.length+' pet'+(G.pets.length===1?'':'s')+')',W/2,48,'#ff0',18,'center');
+ tx('Click a pet here to take it. Click a pet in your inventory to put it here.',W/2,72,'#bbb',11,'center');
+ for(let i=0;i<n&&i<96;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.pets[i],()=>petOut(i));
+ if(!G.pets.length)tx('No pets here yet. A pet you already have goes here when it drops again.',W/2,y0+130,'#999',11,'center');
+ btn(W/2-70,H-70,140,38,'Close [E]',()=>{state='house'});
 }
 function drawStorage(){
  drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(0,0,W,H);
@@ -1641,8 +1733,8 @@ function drawLake(){
  ctx.drawImage(lakeBg,0,0);drawLakeFx();
  tx('THE LAKESIDE',W/2,20,'#f8e0a0',14,'center');
  const all=[];
- if(ONLINE){for(const p of PL)if(p&&!p.left&&p.zn===1)all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}})}
- else all.push({y:P.y,f:()=>drawPlayer(P,true)});
+ if(ONLINE){for(const p of PL)if(p&&!p.left&&p.zn===1){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
+ else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  tx('A quiet lake. Follow the path west to go back to town.',W/2,H-16,'#ff0',13,'center');
 }
@@ -1679,8 +1771,8 @@ function drawTown(){
  ctx.drawImage(townBg,0,0);drawTownFx();
  tx('TOWN SQUARE',W/2,20,'#f8e0a0',14,'center');
  const nr=near(),all=NPCS.map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
- if(ONLINE){for(const p of PL)if(p&&!p.left&&!p.zn)all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}})}
- else all.push({y:P.y,f:()=>drawPlayer(P,true)});
+ if(ONLINE){for(const p of PL)if(p&&!p.left&&!p.zn){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
+ else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
  tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
@@ -1729,6 +1821,7 @@ function draw(){
  else if(state==='town'){drawTown();panel()}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
+ else if(state==='pets'){drawPetStor();panel()}
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='title'||state==='dead')overlay();if(state==='won')winScr()}
  drawNet();drawToast();drawTip();drawMenu();
@@ -1945,6 +2038,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='play'&&mx<W){down=true;return}
  if(state==='town'){const n=near();if(n&&Math.hypot(n.x-mx,n.y-my)<34)open(n);return}
  if(state==='house'&&nearChest()&&inR(555,90,100,62))openStor();
+ else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
 });
 addEventListener('mouseup',()=>down=false);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1958,8 +2052,8 @@ addEventListener('keydown',e=>{
  if(menu&&k==='escape'){menu=null;return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'){if(k==='e'){const n=near();if(n)open(n)}return}
- if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(nearChest())openStor()}return}
- if(state==='stor'){if(k==='e'||k==='escape')state='house';return}
+ if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(nearChest())openStor();else if(nearPets())openPets()}return}
+ if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')state='house';return}
  if(state==='shop'){if(k==='escape')toTown();return}
  if(state!=='play'){if(k==='r'&&state==='dead'&&!ONLINE)reset(mode);return}
  if(k===' '&&P.spec>=50&&P.cd<=0&&!P.ghost)order({k:'sp'});

@@ -1606,7 +1606,7 @@ function claimTask(){const q=G.q;G.bank+=q.coins;G.xp.slay+=q.xp;G.q=null;QO=nul
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
 function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
- const L=[['THE DUNGEONS','#ffd860'],['Captain Garrick, here on the north road, sends you into a dungeon. Survive 10 waves of monsters, then beat the boss on wave 10.','#ddd'],
+ const L=[['THE DUNGEONS','#ffd860'],['Captain Garrick, up the north road through the gate behind me, sends you into a dungeon. Survive 10 waves of monsters, then beat the boss on wave 10.','#ddd'],
   ['Win to unlock the next dungeon. Once you clear one, Garrick can send you straight to its boss for rare drops.','#ddd'],
   ['Every monster has a style. Melee foes take extra damage from Magic, Ranged foes from Melee, Magic foes from Ranged. Switch with 1, 2, 3.','#ddd'],
   ['If you fall, you keep everything except the food you ate.','#ddd'],['',''],['MY SLAYER TASKS','#ffd860'],
@@ -1811,7 +1811,7 @@ const NPCS=[
  {id:'a',x:650,y:195,n:'Elda',r:'Armour',c:'#6a6a88'},
  {id:'s',x:292,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
  {id:'d',x:400,y:185,z:5,n:'Captain Garrick',r:'Dungeons & bosses',c:'#a03030'},
- {id:'q',x:470,y:400,z:5,n:'Sir Aldric',r:'Slayer tasks',c:'#3a5ab0'},
+ {id:'q',x:452,y:150,n:'Sir Aldric',r:'Slayer tasks',c:'#3a5ab0'},
  {id:'v',x:150,y:365,n:'Shifty Sid',r:'Artifacts',c:'#4a3a5a'},
  {id:'h',x:290,y:410,n:'Barnaby Deeds',r:'Land agent',c:'#3a3a48'},
  {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
@@ -1981,10 +1981,19 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
  for(let i=0;i<40;i++){const x=Math.random()*W,y=290+Math.random()*250;if(Math.abs(x-400)>40&&Math.abs(x-470)>30)px(x,y,3,3,pick(['#e84848','#f0d040','#ffffff','#8ab0ff']))}
  px(342,470,4,24,'#5e3e22');px(318,460,52,15,'#3a2414');px(319,461,50,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v TOWN',345,471);g.fillStyle='#f8e0a0';g.fillText('v TOWN',344,470);
 })();
+/* the dungeon keep's guards: two at the gate, two walking the fence (only for show: they move with the clock) */
+const GLOOK={name:'Guard',sex:0,skin:2,hair:0,hc:0,shirt:2,legs:4};
+function guards(t){const pp=(a,b,sp,o)=>{const L=b-a,q=((t*sp+o)%(2*L)+2*L)%(2*L);return q<L?[a+q,1]:[b-(q-L),-1]};
+ const [x1,d1]=pp(60,330,38,0),[x2,d2]=pp(470,740,38,140);
+ return [{x:346,y:176,mv:0,f:1},{x:454,y:176,mv:0,f:-1},{x:x1,y:326,mv:1,f:d1},{x:x2,y:326,mv:1,f:d2}]}
+function drawGuard(g,t){const an={mv:g.mv,wk:t*9};ctx.save();ctx.translate(g.x,g.y+(g.mv?-Math.abs(Math.sin(an.wk))*1.5:0));if(g.f<0)ctx.scale(-1,1);
+ drawHero(0,0,GLOOK,false,an);drawArmor(0,0,an,[0,0,0],GLOOK);
+ ctx.fillStyle='#5a3d22';ctx.fillRect(10,-30,2,44);ctx.fillStyle='#c8c8d0';ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(11,-38);ctx.lineTo(14,-30);ctx.fill();ctx.restore()}
 function drawNorth(){
  ctx.drawImage(NBG,0,0);const t=performance.now()/1000;for(const [x,y] of NTORCH)flame(x,y-3,t,1);
  tx('THE NORTH ROAD',W/2,20,'#f8e0a0',13,'center');
  const nr=near(),all=NPCS.filter(n=>n.z===5).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ for(const g of guards(t))all.push({y:g.y,f:()=>drawGuard(g,t)});
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&p.zn===5){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());

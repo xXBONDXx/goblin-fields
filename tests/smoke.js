@@ -138,7 +138,7 @@ function check(name, ok, detail) {
   check('the north gate leads to the north road', await ev('P.zn === 5'), await ev('[P.zn, P.x, P.y]'));
   await ev("const n = NPCS.find(n => n.id === 'd'); P.x = n.x + 10; P.y = n.y + 20");
   check('Captain Garrick stands on the north road', await ev("near() && near().id === 'd'"), await ev('[P.x, P.y]'));
-  await ev("open(NPCS.find(n => n.id === 'q'))");
+  await ev("toTown(); open(NPCS.find(n => n.id === 'q'))");
   check('Sir Aldric starts with his guide', await ev("state === 'shop' && qGuide === true"), await ev('[state, qGuide]'));
   await ev("toTown()");
 

@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Suggestions
+- A **Suggest** button (title screen and town, top right) opens the Side Quest Talk board in a new tab, where you can post your ideas for the game.
+- The how-to-play list now mentions T for emotes.
+
 Released to the arcade: everything below down to "More online fixes" ([e5d6f61](https://github.com/xXBONDXx/goblin-fields/commit/e5d6f617af2cc7509c4fcd4e0d111a1563dd838e)). Online players reload once to get it.
 
 ### Emotes, a message box, and Sid's cart

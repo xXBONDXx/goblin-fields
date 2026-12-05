@@ -15,7 +15,7 @@ p{margin:8px;font-size:13px;opacity:.8;text-align:center}
 </head>
 <body>
 <canvas id="c" width="1000" height="560"></canvas>
-<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4/5/6 summon · M sound · Right-click items for more</p>
+<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4/5/6 summon · T emotes · M sound · Right-click items for more</p>
 <script>
 /* ================= core setup ================= */
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -2583,14 +2583,21 @@ function drawTown(){
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
  if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20');
+ suggestBtn(ONLINE?W-134:W-264,8);
  tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
 /* ================= overlays ================= */
 /* the title screen: your characters (up to 3), to play solo or take online */
+/* the Suggest button: opens the arcade's Talk board (players post there under their account, with the arcade's
+   moderation). The game never sends anything a player types anywhere. */
+const TALK='https://sidequestarcade.games/talk/';
+function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{window.open(TALK,'_blank','noopener')}catch(e){}},'#2a4a6a');
+ if(inR(x,y,124,24))tip=['Got an idea for the game?','Post it on the Side Quest Talk board','(opens in a new tab)']}
 function drawTitle(){
  ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
  tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
+ suggestBtn(W-134,8);
  const acct=!!SV&&SV.where()==='account',dis=busyT();
  tx(TSYNC?'Checking your saves…':acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
  const n=TLIST.length,rh=n>3?80:96;
@@ -2617,7 +2624,7 @@ function drawTitle(){
 /* the side panel on the title screen: the controls */
 function titlePanel(){const x=W;ctx.drawImage(UI.panel,x,0);frame(x,0,200,H);studs(x,0,200,H);
  tx('HOW TO PLAY',x+100,36,'#ffd860',14,'center');
- ['WASD     move','Hold click  attack','1 2 3    combat style','Space    special attack','F        eat food','E        prayer potion','Q        prayer on/off','4 5 6    summon a follower','M        sound on/off','Right-click an item','for more options','','Melee beats Ranged foes,','Ranged beats Magic foes,','Magic beats Melee foes','(x1.5 damage).'].forEach((l,i)=>tx(l,x+16,66+i*20,i>11?'#9fe8ff':'#ddd',11))}
+ ['WASD     move','Hold click  attack','1 2 3    combat style','Space    special attack','F        eat food','E        prayer potion','Q        prayer on/off','4 5 6    summon a follower','T        emotes','M        sound on/off','Right-click an item','for more options','','Melee beats Ranged foes,','Ranged beats Magic foes,','Magic beats Melee foes','(x1.5 damage).'].forEach((l,i)=>tx(l,x+16,66+i*20,i>11?'#9fe8ff':'#ddd',11))}
 /* making a character: Madame Fenwick's screen, for a new character */
 function drawMake(){ctx.drawImage(UI.shop,0,0);
  card(W/2-170,7,340,30);tx('MAKE YOUR CHARACTER',W/2,30,'#ff0',20,'center');

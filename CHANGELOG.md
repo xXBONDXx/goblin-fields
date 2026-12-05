@@ -15,6 +15,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - Online, everyone shares it: you see your teammates there too.
 - There's nothing to do there yet. It's where new skills like Fishing will go.
 
+### Characters and safer online play are on the arcade
+- The characters and online changes listed under 2026-12-04 below are now in the live game.
+
 ### A longer grind
 - Attack, Ranged, Magic, Hitpoints, Slayer and Summoning now take about 3 times as long to level. Prayer is unchanged.
 - Coins come in about 3 times slower: coin drops, dungeon win bonuses and slayer task rewards are all a third of what they were.
@@ -24,6 +27,28 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - [bc8b1f3](https://github.com/xXBONDXx/goblin-fields/commit/bc8b1f3e921219b4ab35defc4e4a141bab5f8201)
 
 ## 2026-12-04
+
+### Characters
+- **Up to 3 characters.** The title screen now lists your characters with their level, style, coins and best wave. Press **Play** to go to town, or **Online** to take that character online.
+- **Make a character** through Madame Fenwick's makeover screen: pick your look and name, then press Create character.
+- **Delete** asks first, inside the game.
+- Your progress so far becomes your first character automatically, so nothing is lost.
+- On the Side Quest arcade, your characters will follow your account to any device you sign in on (once the arcade's cloud saves are switched on). Elsewhere they're saved in your browser, as before.
+- The **Characters** button in town takes you back to the title screen. Leaving an online game does too.
+- Sound on or off (M) is now one setting for all your characters.
+
+### Safer, fairer online play
+- **Fights are only for the players who want them.** Ask Captain Garrick and you lead a team: everyone in town sees a 10-second countdown and can press **Join them** (or J). Only the leader and the players who join go in; everyone else carries on in town, and nobody in a shop or their house is ever pulled in.
+- **Pick your online name in the lobby**, for free. It starts as your character's name. If someone already has it, the lobby suggests another one you can change.
+- Other players only ever see the name the server has checked. The name you choose at Madame Fenwick stays on your own screen.
+- Nobody else's game can change your coins, items, levels or name, and a broken message from another player can't freeze your game.
+- Coins, bones and rare-drop chances are shared only by players who are actually there (not ones whose tab is hidden), and bosses only get tougher for them.
+- If everyone still standing in a fight has switched tabs or is reloading, the fight waits for them instead of being lost.
+- After a reload you can move again straight away, instead of waiting about 15 seconds.
+- Players on different versions of the game can't end up in the same world: the game tells you to reload instead.
+- "Leave game" asks first, and you can now leave during a fight too. Late friends are told plainly that a private server can't be joined once it has started.
+- In big Boss Mayhem fights, bosses stop calling more helpers while 40 or more enemies are on the field, so slower devices keep up.
+- Joining Official 1 while a fight is on: you start in town and can go with the next team.
 
 ### Servers
 - **Play online** now has a server list. Join **Official 1** at any time and leave whenever you like: no room codes needed. It shows how many players are on it.

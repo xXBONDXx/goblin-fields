@@ -15,7 +15,7 @@ const MATCH = `(() => {
   G = fixG(JSON.parse(g0));
   const out = [];
   // the town and the lakeside: everyone wanders, drifting east (into the lakeside) and then west (back)
-  PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; townSpots();
+  PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; townSpots(PL);
   RS = 1; NID = 1; wave = 0; kills = 0; mS = 0; E = []; D = []; B = []; PB = []; F = []; /* as netBuild does */
   for (let t = 0; t < 6000; t++) {
     if (t % 6 === 0) PL.forEach(p => { p.ix = r() < .5 ? (t < 3000 ? 1 : -1) : Math.floor(r() * 3) - 1; p.iy = Math.floor(r() * 3) - 1; });

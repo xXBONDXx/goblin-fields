@@ -24,10 +24,18 @@ function check(name, ok, detail) {
   // Polls a condition in the page until it's true or the time runs out. Waves start about 2.5 s in.
   const until = async (cond, ms) => { for (let t = 0; t < ms; t += 100) { if (await ev(cond)) return true; await wait(100); } return false; };
 
-  // 1. A new character
+  // 1. A new character, made on the title screen through Madame Fenwick's screen
   await page.goto(PAGE);
+  await ev('localStorage.clear()');
+  await page.reload();
   await wait(500);
-  check('title screen shows', await ev('state') === 'title');
+  check('title screen shows, with no characters yet', await ev("state === 'title' && TLIST.length === 0 && !TSYNC"));
+  await ev('makeChar()');
+  await wait(150);
+  check('making a character opens the makeover screen', await ev("state === 'make' && MAKING"));
+  await ev("LK.name = 'Grak'; createChar()");
+  await wait(150);
+  check('the new character goes to town', await ev("state === 'town' && CH && G.look.name === 'Grak' && G.id === CH"));
   check('new character has 10 HP', await ev('maxHp()') === 10, await ev('maxHp()'));
   check('inventory has 28 slots', await ev('G.inv.length') === 28);
   check('starts with 4 trout', await ev("invCount('f')") === 4);
@@ -147,14 +155,48 @@ function check(name, ok, detail) {
   await ev("withdraw(G.stor.indexOf('w:melee:1'))");
   check('item comes back out', await ev("G.inv.includes('w:melee:1')"));
 
-  // 8. An old-version save ('gf2') is converted on load
-  await ev(`localStorage.removeItem('gf3'); localStorage.setItem('gf2', JSON.stringify({
+  // 8. Characters: each is its own save; up to 3; delete; they survive a reload; nothing writes gf3
+  await ev("G.bank = 4321; toTown(); save()");
+  const grak = await ev('CH');
+  const stored = await ev(`JSON.parse(localStorage.getItem('gf.char.' + CH))`);
+  check('a character saves as its own entry', stored && JSON.parse(stored.data).bank === 4321 && stored.sq === null && /Grak · level \d+ · 4,321 coins/.test(stored.summary), stored && stored.summary);
+  await ev('leaveChar()');
+  await wait(200);
+  check('back to the title with the character listed', await ev("state === 'title' && !CH && TLIST.length === 1 && TLIST[0].g.bank === 4321"));
+  for (const n of ['Bo', 'Cy']) { await ev(`makeChar(); LK.name = '${n}'; createChar()`); await wait(100); await ev('leaveChar()'); await wait(150); }
+  check('three characters, newest first', await ev("TLIST.length === 3 && TLIST[0].g.look.name === 'Cy'"));
+  await ev('makeChar()');
+  check('no fourth character', await ev("state === 'title' && TLIST.length === 3"));
+  await ev(`delChar(TLIST.find(c => c.g.look.name === 'Bo').id)`);
+  await wait(200);
+  check('deleting a character', await ev("TLIST.length === 2 && !TLIST.some(c => c.g.look.name === 'Bo')"));
+  await page.reload();
+  await wait(500);
+  check('characters and deletes survive a reload', await ev("TLIST.length === 2 && TLIST.some(c => c.g.look.name === 'Grak') && !TLIST.some(c => c.g.look.name === 'Bo')"));
+  await ev(`openChar('${grak}')`);
+  await wait(200);
+  check('opening a character loads its save', await ev("state === 'town' && G.bank === 4321 && G.look.name === 'Grak'"));
+  check('nothing writes the old save (gf3)', await ev("localStorage.getItem('gf3') === null"));
+  await ev('leaveChar()');
+  await wait(200);
+
+  // 9. An old save (gf3, or gf2 before it) becomes character 1 the first time, and stays where it was
+  const old3 = JSON.stringify(Object.assign(await ev('newG()'), { bank: 999, best: 7, look: { name: 'Oldie', sex: 1, skin: 2, hair: 3, hc: 4, shirt: 5, legs: 6 } }));
+  await ev(`localStorage.clear(); localStorage.setItem('gf3', ${JSON.stringify(old3)})`);
+  await page.reload();
+  await wait(500);
+  check('the gf3 save becomes character 1', await ev("TLIST.length === 1 && TLIST[0].g.bank === 999 && TLIST[0].g.look.name === 'Oldie'"));
+  check('gf3 is left untouched', await ev('localStorage.getItem("gf3")') === old3);
+  await ev(`localStorage.clear(); localStorage.setItem('gf2', JSON.stringify({
     bank: 777, lv: { melee: 12, ranged: 3, magic: 1, hp: 10, slay: 4 }, xp: {},
     own: { melee: [1, 1, 1, 0], ranged: [1, 0, 0, 0], magic: [1, 0, 0, 0] }, eq: { melee: 2, ranged: 0, magic: 0 } }))`);
   await page.reload();
   await wait(500);
+  await ev('openChar(TLIST[0].id)');
+  await wait(200);
   check('old save converts', await ev('G.v === 3 && G.bank === 777 && G.lv.melee === 12'));
   check('old weapons move into the inventory', await ev("G.inv.includes('w:melee:1') && G.eq.melee === 2"));
+  check('the move happens only once', await ev("localStorage.getItem('gf2') !== null && JSON.parse(localStorage.getItem('gf.chars')).length === 1"));
 
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

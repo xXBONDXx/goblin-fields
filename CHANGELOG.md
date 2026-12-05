@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Olwen's prices
+- Everything Olwen sells now costs 5 times as much (bread 40, trout 100, swordfish 225, giant catfish 450, prayer potion 300). What she pays when you sell her food hasn't changed, so cooking your own food is the cheap way to eat.
+
 ### Suggestions
 - A **Suggest** button (title screen and town, top right) opens the Side Quest Talk board in a new tab, where you can post your ideas for the game.
 - The how-to-play list now mentions T for emotes.

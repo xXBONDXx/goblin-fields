@@ -496,6 +496,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 const ip=id=>id.split(':');
 function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
+/* Olwen's stock costs OLWX times its base price to buy (what she pays you stays a third of the base) */
+const OLWS=['f:bread','f:trout','f:sword','f:catfish','p:pray'],OLWX=5,bPrice=id=>iPrice(id)*(OLWS.includes(id)?OLWX:1);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
 const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqto',bu:'hk'};
@@ -522,7 +524,7 @@ const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
 function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
-function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=iPrice(id);if(G.bank<c||!invAdd(id))break;G.bank-=c;G.log[id]=1;k++}
+function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(G.bank<c||!invAdd(id))break;G.bank-=c;G.log[id]=1;k++}
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
 function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  if(t==='f')return eatSlot(i);
@@ -1543,7 +1545,7 @@ function drawToast(){
 
 /* ================= shops ================= */
 const NAME={bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food, potions and prayer books. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt, chop or catch.'};
+const GREET={bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt, chop or catch.'};
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
@@ -1621,8 +1623,8 @@ function shopArm(){
  tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,H-72,'#aaa',10,'center');
 }
 function shopSup(){
- ['f:bread','f:trout','f:sword','f:catfish','p:pray'].forEach((id,i)=>{const x=12+(i%3)*262,y=92+Math.floor(i/3)*150;card(x,y,255,140);
-  const c=iPrice(id),off=G.bank<c||!invFree();
+ OLWS.forEach((id,i)=>{const x=12+(i%3)*262,y=92+Math.floor(i/3)*150;card(x,y,255,140);
+  const c=bPrice(id),off=G.bank<c||!invFree();
   drawIcon(id,x+8,y+10,44);tx(iName(id),x+60,y+30,'#fff',14);tx(iTip(id)[1],x+60,y+48,'#9d9',11);tx(c+' gp each',x+60,y+66,'#e8c020',11);
   tx('In your bag: '+G.inv.filter(v=>v===id).length,x+60,y+84,'#aaa',10);
   btn(x+10,y+98,115,30,'Buy 1',()=>buy(id,1),null,off);btn(x+130,y+98,115,30,'Buy 5',()=>buy(id,5),null,off);

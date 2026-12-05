@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Bigger hunting grounds
+- The North woods, East plains and South savanna are **three times bigger**, with three times as many animals. The view scrolls as you walk.
+- A **small map** in the top right shows where you are, the animals (red ones are too high a level for you) and other players.
+
 ### Stacks, bait and buying more
 - **Hides, furs, raw fish and fishing bait stack** in one bag slot, with a number on it. Selling or storing takes the whole stack; right-click for 1, 5, 10 or all. Cooking takes raw fish from a stack one at a time.
 - **Fishing bait is a bag item** now (any bait you had is in your bag). Pip sells it for 1 coin each.

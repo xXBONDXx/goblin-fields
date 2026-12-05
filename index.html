@@ -51,7 +51,9 @@ const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26
 const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
 const CAMP={x:120,y:470}; /* the campfire at the Lakeside */
-const HZ=z=>z>=2&&z<=4; /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
+const HZ=z=>z>=2&&z<=4;
+const HW=1600,HH=840,zW=z=>HZ(z)?HW:W,zH=z=>HZ(z)?HH:H; /* map size per zone: the hunting grounds scroll */
+let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
 const LNPC=[{id:'bu',x:330,y:505,n:'Hilda',r:'Butcher',c:'#8a3a3a'}]; /* people at the Lakeside */
 const KNIFE_LV=20; /* Hunter level to use the butchering knife */
 const KNIFE_MEAT=10; /* animals above this Hunter level (boar and up) only give meat if you carry the knife */
@@ -690,12 +692,12 @@ function emoIcon(i,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 function drawEmo(p){const e=EMO[p.slot||0];if(!e)return;const a=(performance.now()-e.t)/1000;if(a>3)return;
  const y=p.y-74-Math.min(1,a*4)*6;ctx.globalAlpha=a>2.5?(3-a)*2:1;ctx.fillStyle='#f4ecd8';ctx.beginPath();ctx.arc(p.x,y,15,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(p.x-5,y+12);ctx.lineTo(p.x,y+21);ctx.lineTo(p.x+5,y+12);ctx.fill();
  ctx.strokeStyle='#3a2a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,y,15,0,7);ctx.stroke();emoIcon(e.e,p.x,y,1);ctx.globalAlpha=1}
-function drawEmoWheel(){if(!EMW)return;if(!P||!['town','play'].includes(state)){EMW=false;return}
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(P.x,P.y-20,92,0,7);ctx.fill();
- EMOS.forEach((n,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=Math.round(P.x+Math.cos(a)*64),y=Math.round(P.y-20+Math.sin(a)*64),hov=Math.hypot(mx-x,my-y)<22;
+function drawEmoWheel(){if(!EMW)return;if(!P||!['town','play'].includes(state)){EMW=false;return}const ox=P.x-CX,oy=P.y-CY;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(ox,oy-20,92,0,7);ctx.fill();
+ EMOS.forEach((n,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=Math.round(ox+Math.cos(a)*64),y=Math.round(oy-20+Math.sin(a)*64),hov=Math.hypot(mx-x,my-y)<22;
   ctx.fillStyle=hov?'#5a4020':'#2e2014';ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.fill();ctx.strokeStyle=hov?'#ffd860':'#a07a40';ctx.lineWidth=2;ctx.stroke();emoIcon(i,x,y-3,1);
   tx(String(i+1),x+15,y+18,'#ffd860',10,'center');BT.push({x:x-22,y:y-22,w:44,h:44,fn:()=>emote(i)});if(hov)tip=[n,'Click or press '+(i+1)]});
- {const ty=Math.min(H-30,P.y+70);ctx.fillStyle='rgba(16,10,4,.8)';ctx.fillRect(P.x-170,ty-13,340,19);tx('Emotes: click one or press 1-6  ·  T or Esc to close',P.x,ty,'#fff',11,'center')}}
+ {const ty=Math.min(H-30,oy+70);ctx.fillStyle='rgba(16,10,4,.8)';ctx.fillRect(ox-170,ty-13,340,19);tx('Emotes: click one or press 1-6  ·  T or Esc to close',ox,ty,'#fff',11,'center')}}
 /* MYGO: this page itself asked to lead or join the team in the countdown (a repair copy can't add us to it) */
 let MYGO=false;
 function order(o){
@@ -1249,7 +1251,7 @@ function drawPlayer(p,name){
  if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,22,0,7);ctx.stroke()}
  /* melee: the blade sweeps across the swing arc (a full spin for the special) and leaves a trail */
  const mel=p.swing>0&&p.style==='melee',sw=p.swT||.18,pr=mel?1-Math.max(0,p.swing)/sw:0,arc=p.arc||Math.PI/3;
- let wa=p.swing>0?p.sa:me?Math.atan2(my-p.y,mx-p.x):(state==='play'||HZ(p.zn))?Math.atan2(p.ty-p.y,p.tx-p.x):p.tx<0?Math.PI:0;
+ let wa=p.swing>0?p.sa:me?Math.atan2(my+CY-p.y,mx+CX-p.x):(state==='play'||HZ(p.zn))?Math.atan2(p.ty-p.y,p.tx-p.x):p.tx<0?Math.PI:0;
  if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  if(mel){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2);
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
@@ -2093,7 +2095,7 @@ function townUpdate(dt){
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
- if(HZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;P.tx=Math.round(mx);P.ty=Math.round(my)}else{P.dn=0;P.tx=faceX}
+ if(HZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;P.tx=Math.round(mx+CX);P.ty=Math.round(my+CY)}else{P.dn=0;P.tx=faceX}
  PL=[P];huntStep(dt);
 }
 /* ---- the lakeside: a second outdoor zone east of town (a player's zn: 0 town, 1 lakeside). Walking off the
@@ -2114,10 +2116,10 @@ function zoneMove(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]&&y<=g[4]:x>=g[3]&&x<=g[4];
  /* inside a long gate (the lakeside's north path through the trees) you stay on the path */
- const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1)||(z===4&&p.y>496);
- let x0=BX0,x1=BX1,y0=top,y1=z===4?496:BY1;
- for(const g of G_){if(!on(g,nx,ny)&&!(deep&&g[2]==='n')&&!(deepS&&g[2]==='s'))continue;if(g[2]==='e')x1=W;else if(g[2]==='w')x0=0;else if(g[2]==='n')y0=0;else y1=H}
- let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===4&&y>496)x=cl(x,284,316);if(z===6&&y<BY0)x=cl(x,284,316);
+ const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1)||(z===4&&p.y>zH(4)-64);
+ let x0=BX0,x1=zW(z)-18,y0=top,y1=z===4?zH(4)-64:zH(z)-18;
+ for(const g of G_){if(!on(g,nx,ny)&&!(deep&&g[2]==='n')&&!(deepS&&g[2]==='s'))continue;if(g[2]==='e')x1=zW(z);else if(g[2]==='w')x0=0;else if(g[2]==='n')y0=0;else y1=zH(z)}
+ let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===4&&y>zH(4)-64)x=cl(x,284,316);if(z===6&&y<BY0)x=cl(x,284,316);
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
@@ -2125,10 +2127,10 @@ function zoneMove(p,dx,dy,ms,dt){
  else if(z===1&&lakeBlock(x,y)){if(!lakeBlock(x,p.y))y=p.y;else if(!lakeBlock(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  p.x=x;p.y=y;
  for(const g of G_){const d=g[2];
-  if(d==='e'&&p.x>=W-4){p.zn=g[1];p.x=BX0+12;return}
-  if(d==='w'&&p.x<=4){p.zn=g[1];p.x=BX1-12;return}
-  if(d==='n'&&p.y<=4){p.zn=g[1];p.y=g[1]===1?BY1-12:BY1-12;return}
-  if(d==='s'&&p.y>=H-4){p.zn=g[1];p.y=g[1]<=1||g[1]===6?12:BY0+12;return}}
+  if(d==='e'&&p.x>=zW(z)-4){p.zn=g[1];p.x=BX0+12;return}
+  if(d==='w'&&p.x<=4){p.zn=g[1];p.x=zW(g[1])-30;return}
+  if(d==='n'&&p.y<=4){p.zn=g[1];p.y=zH(g[1])-30;return}
+  if(d==='s'&&p.y>=zH(z)-4){p.zn=g[1];p.y=g[1]<=1||g[1]===6?12:BY0+12;return}}
 }
 /* lakeside scenery, drawn once; water sparkle, fish and ducks animate in drawLakeFx */
 const lakeBg=document.createElement('canvas');lakeBg.width=W;lakeBg.height=H;
@@ -2253,7 +2255,8 @@ const ZTOP=50;
 /* where each animal lives: [zone, kind, x, y] */
 const HUNT=[[2,'rabbit',420,420],[2,'rabbit',600,470],[2,'rabbit',560,200],[2,'fox',660,330],[2,'fox',300,190],[2,'deer',470,300],[2,'deer',700,170],
  [3,'rabbit',200,300],[3,'boar',320,240],[3,'boar',620,460],[3,'wolf',560,170],[3,'wolf',700,300],[3,'bear',660,520],
- [4,'lion',250,450],[4,'lion',520,480],[4,'rhino',180,210],[4,'rhino',690,360]];
+ [4,'lion',250,450],[4,'lion',520,480],[4,'rhino',180,210],[4,'rhino',690,360]]
+ .flatMap(([z,t,x,y])=>[[z,t,x,y],[z,t,x+800,y+140],[z,t,HW-x,Math.min(y+280,z===4?HH-90:HH-50)]]);
 const mkAnimals=()=>HUNT.map(([z,t,x,y],i)=>({id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0}));
 let A=mkAnimals(),HV=[],ACP=new Set(); /* ACP: animals that came from a private room's repair copy pay nothing until they respawn */ /* HV: arrows and spells in flight (only for show) */
 /* a player who is out and about: not in a fight, a shop, their house, or away */
@@ -2284,7 +2287,7 @@ function huntStep(dt){
   else if(tp){if(dist(tp.x,tp.y,a.x,a.y)>d.r+16){gx=tp.x;gy=tp.y}else if(a.cd<=0){a.cd=1.6;biteP(tp,SR(0,d.d),a)}}
   else{if(a.wt<=0){a.wt=SR(2,6);a.wx=a.hx+SR(-90,90);a.wy=a.hy+SR(-60,60)}if(dist(a.wx,a.wy,a.x,a.y)>6){gx=a.wx;gy=a.wy;sp*=.35}}
   if(gx!==null){const [ux,uy]=unit(gx-a.x,gy-a.y);a.x+=ux*sp*dt;a.y+=uy*sp*dt;if(ux>0)a.f=1;else if(ux<0)a.f=-1}
-  a.x=cl(a.x,BX0+10,BX1-10);a.y=cl(a.y,ZTOP,a.z===4?486:BY1-6);
+  a.x=cl(a.x,BX0+10,zW(a.z)-28);a.y=cl(a.y,ZTOP,a.z===4?zH(4)-74:zH(a.z)-24);
  }
 }
 /* a hit on an animal: combat XP as in a fight; the one who brings it down gets Hunter XP and its meat and hide.
@@ -2311,7 +2314,7 @@ function biteP(p,n,a){
 /* ---- drawing the hunting grounds ---- */
 const HBG=[];
 (function(){
- for(const z of [2,3,4]){
+ for(const z of [2,3,4]){const W=HW,H=HH;
   const cv_=document.createElement('canvas');cv_.width=W;cv_.height=H;HBG[z]=cv_;
   const g=cv_.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
   const GRS={2:['#3f7a2c','#437e30','#3b742a','#46822f'],3:['#7a9a3a','#82a240','#76963a','#8aa848'],4:['#9aa848','#a2ae50','#94a244','#a8b458']}[z];
@@ -2320,15 +2323,15 @@ const HBG=[];
   for(let i=0;i<30;i++){const cx=Math.random()*W,cy=Math.random()*H,rx=20+Math.random()*50,ry=10+Math.random()*24,c=pick(PAT);
    for(let y=-ry;y<ry;y+=4)for(let x=-rx;x<rx;x+=4)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<1&&Math.random()<.7)px(cx+x-(cx+x)%4,cy+y-(cy+y)%4,4,4,c)}
   /* the dirt path in from the lakeside */
-  const PTS={2:[[206,H+20],[214,460],[260,380],[360,320],[440,300]],3:[[-20,498],[120,492],[240,450],[360,390],[460,350]],4:[[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,H+20]]}[z];
+  const PTS={2:[[206,H+20],[214,700],[260,560],[360,460],[520,400],[800,380],[1100,300],[1380,240]],3:[[-20,498],[120,492],[240,450],[360,390],[560,350],[900,420],[1200,360],[1450,300]],4:[[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,H+20]]}[z];
   const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
   pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=34;pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke();
   const pm=pq.getImageData(0,0,W,H).data,onPath=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&pm[((y|0)*W+(x|0))*4+3]>0;
   const DIRT=z===4?['#8a7048','#80683f','#947a50']:['#7d6444','#735a3a','#866c4a'];
   for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const a=onPath(x+2,y+2),edge=a&&(!onPath(x-4,y+2)||!onPath(x+8,y+2)||!onPath(x+2,y-4)||!onPath(x+2,y+8));if(a&&!(edge&&Math.random()<.4))px(x,y,4,4,pick(DIRT))}
   const spots=HUNT.filter(h=>h[0]===z).map(h=>[h[2],h[3]]),used=[];
-  const bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||spots.some(([u,v])=>Math.hypot(u-x,v-y)<40+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||y<36||y>(z===4?480:H-20);
-  const place=(r,n,fn,keep)=>{let k=0;for(let i=0;i<n*12&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));if(keep)used.push([x,y,r]);k++}}};
+  const bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||spots.some(([u,v])=>Math.hypot(u-x,v-y)<40+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||y<36||y>(z===4?H-80:H-20);
+  const place=(r,n,fn,keep)=>{n*=3;let k=0;for(let i=0;i<n*12&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));if(keep)used.push([x,y,r]);k++}}};
   /* small things on the ground */
   place(2,240,(x,y)=>{const c=pick(z===4?['#7a9a38','#c8c070','#6a8a30']:['#2e6a22','#5ea040','#4e8a32']);px(x,y,1,4,c);px(x+2,y-1,1,5,c);px(x+4,y+1,1,3,c)});
   place(7,z===2?14:z===3?10:12,(x,y)=>{px(x-2,y+6,16,3,'rgba(0,0,0,.25)');px(x,y,12,7,'#8a8a8a');px(x+2,y-2,8,3,'#9a9a9a');px(x+2,y-2,5,1,'#b8b8b8');px(x+8,y+3,3,3,'#6a6a6a')},1);
@@ -2352,22 +2355,22 @@ const HBG=[];
     g.fillStyle=k%2?'#1f5a2a':'#256a30';g.beginPath();g.moveTo(x-w,ty);g.lineTo(x,ty-18);g.lineTo(x+w,ty);g.fill()}};
   const acacia=(x,y)=>{px(x-26,y+22,56,7,'rgba(0,0,0,.22)');g.strokeStyle='#5a3d22';g.lineWidth=5;g.beginPath();g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x-12,y-18);g.moveTo(x,y);g.lineTo(x+14,y-16);g.stroke();
    g.fillStyle='#4a6a22';g.beginPath();g.ellipse(x,y-22,40,10,0,0,7);g.fill();g.fillStyle='#5e8a2a';g.beginPath();g.ellipse(x-4,y-25,30,6,0,0,7);g.fill()};
-  const T_=[];const tries=z===2?40:z===3?10:9;
+  const T_=[];const tries=z===2?120:z===3?30:27;
   for(let i=0;i<tries*15&&T_.length<tries;i++){const x=10+Math.random()*(W-20),y=40+Math.random()*(H-60);if(!bad(x,y,24)){T_.push([x,y]);used.push([x,y,26])}}
   T_.sort((a,b)=>a[1]-b[1]);if(z===2)CHOPT[2]=T_.map(([x,y],i)=>({x:Math.round(x),y:Math.round(y),k:i%2?'tree':'oak'}));
   T_.forEach(([x,y],i)=>z===4?acacia(x,y):z===2&&i%2?pine(x,y):oak(x,y,z===3?'#3a6a22':'#24601e',z===3?'#4a7a28':'#2e7426',z===3?'#5a8a30':'#3c8a30'));
   /* the savanna's south edge: sand, the sea, and the port just in view where the path meets the water */
   if(z===4){
-   for(let x=0;x<W;x+=4){const sh=506+Math.round(Math.sin(x*.03)*5+Math.sin(x*.011)*4);
+   for(let x=0;x<W;x+=4){const sh=H-54+Math.round(Math.sin(x*.03)*5+Math.sin(x*.011)*4);
     for(let y=sh;y<H;y+=4){const d=y-sh;if(Math.abs(x-300)<20&&d<20)continue;px(x,y,4,4,d<16?pick(['#e0cc90','#d8c488','#e8d49c']):d<22?'#9ad0d8':pick(['#3a82b0','#3e88b6','#367ca8']))}}
-   for(let i=0;i<30;i++)px(Math.random()*W,530+Math.random()*28,6,1,'rgba(230,245,255,.6)');
-   px(282,518,36,H-518,'#8a6038');for(let y=520;y<H;y+=6)px(282,y,36,1,'#5e3e22');px(278,518,4,H-518,'#5e3e22');px(318,518,4,H-518,'#5e3e22');
-   for(const [bx,mh] of [[520,40],[690,52]]){px(bx-30,H-14,60,14,'#6a4226');px(bx-26,H-16,52,3,'#8a5a32');px(bx-1,H-14-mh,3,mh,'#4a3018');g.fillStyle='#ece4cc';g.beginPath();g.moveTo(bx+3,H-12-mh);g.lineTo(bx+3,H-22);g.lineTo(bx+26,H-22);g.fill()}
+   for(let i=0;i<90;i++)px(Math.random()*W,H-30+Math.random()*28,6,1,'rgba(230,245,255,.6)');
+   px(282,H-42,36,42,'#8a6038');for(let y=H-40;y<H;y+=6)px(282,y,36,1,'#5e3e22');px(278,H-42,4,42,'#5e3e22');px(318,H-42,4,42,'#5e3e22');
+   for(const [bx,mh] of [[520,40],[690,52],[1100,46],[1380,58]]){px(bx-30,H-14,60,14,'#6a4226');px(bx-26,H-16,52,3,'#8a5a32');px(bx-1,H-14-mh,3,mh,'#4a3018');g.fillStyle='#ece4cc';g.beginPath();g.moveTo(bx+3,H-12-mh);g.lineTo(bx+3,H-22);g.lineTo(bx+26,H-22);g.fill()}
    px(140,H-24,8,24,'#5e3e22');px(180,H-24,8,24,'#5e3e22');px(130,H-28,68,6,'#8a6038');
-   px(324,474,4,22,'#5e3e22');px(300,464,54,15,'#3a2414');px(301,465,52,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v PORT',328,475);g.fillStyle='#f8e0a0';g.fillText('v PORT',327,474);
+   px(324,H-86,4,22,'#5e3e22');px(300,H-96,54,15,'#3a2414');px(301,H-95,52,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v PORT',328,H-85);g.fillStyle='#f8e0a0';g.fillText('v PORT',327,H-86);
   }
   /* the way back */
-  const sg={2:[230,500,'v LAKE'],3:[24,524,'< LAKE'],4:[670,40,'^ LAKE']}[z];
+  const sg={2:[230,H-60,'v LAKE'],3:[24,524,'< LAKE'],4:[670,40,'^ LAKE']}[z];
   px(sg[0]+22,sg[1]+10,4,22,'#5e3e22');px(sg[0],sg[1],52,15,'#3a2414');px(sg[0]+1,sg[1]+1,50,13,'#7a5634');
   g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText(sg[2],sg[0]+27,sg[1]+11);g.fillStyle='#f8e0a0';g.fillText(sg[2],sg[0]+26,sg[1]+10);
  }
@@ -2405,9 +2408,16 @@ function drawAnimal(a){
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-r,top+4,r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-r,top+4,r*2*Math.max(0,a.hp)/d.hp,3)}
  tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='def'?'#ffe080':'#e8f0e0',9,'center');
 }
+/* a small map of the hunting ground in the top right: you, other players, animals and the way back */
+function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0=10,k=mw/zW(z);
+ ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(x0-3,y0-3,mw+6,mh+6);ctx.drawImage(HBG[z],x0,y0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(x0+CX*k+.5,y0+CY*k+.5,W*k,H*k);
+ for(const a of A)if(a.z===z&&!(a.dead>0)){ctx.fillStyle=ANI[a.t].lv>(G.lv.hunt||1)?'#e05040':'#f0d060';ctx.fillRect(Math.round(x0+a.x*k)-1,Math.round(y0+a.y*k)-1,2,2)}
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&p.zn===z){ctx.fillStyle='#60b0ff';ctx.fillRect(Math.round(x0+p.x*k)-1,Math.round(y0+p.y*k)-1,3,3)}
+ ctx.fillStyle='#fff';ctx.fillRect(Math.round(x0+P.x*k)-2,Math.round(y0+P.y*k)-2,4,4)}
 function drawHunt(){
- const z=P.zn;ctx.drawImage(HBG[z],0,0);huntMsg-=1/60;
- tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
+ const z=P.zn;CX=Math.round(cl(P.x-W/2,0,zW(z)-W));CY=Math.round(cl(P.y-H/2,0,zH(z)-H));huntMsg-=1/60;
+ ctx.save();ctx.translate(-CX,-CY);ctx.drawImage(HBG[z],0,0);
  const all=fireList(z);
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}
@@ -2420,7 +2430,8 @@ function drawHunt(){
  for(const s of S){ctx.globalAlpha=Math.min(1,s.t*2);
   if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
- drawChop();
+ drawChop();ctx.restore();
+ tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');drawMiniMap(z);
  /* your health, since animals bite */
  inset(12,56,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRect(16,60,152,18);ctx.fillStyle='#c83030';ctx.fillRect(16,60,152*Math.max(0,P.hp)/P.max,18);
  tx('HP '+Math.ceil(P.hp)+' / '+P.max,92,73,'#fff',11,'center');
@@ -2453,7 +2464,7 @@ function nearFire(){if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CA
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');
- const id=G.inv[i],k=+ip(id)[1],x=cl(P.x+(faceX<0?-26:26),BX0+10,BX1-10),y=P.y+4;
+ const id=G.inv[i],k=+ip(id)[1],x=cl(P.x+(faceX<0?-26:26),BX0+10,zW(P.zn)-28),y=P.y+4;
  if(P.zn===1&&lakeBlock(x,y-12))return note('You can\'t light a fire on the water.');
  G.inv[i]=null;FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:FIRET[k]||60});sfx('cast',60);note('You light a fire. Press E by it to cook.',2.5);save()}
 const hasTools=()=>G.inv.includes('t:0');
@@ -2559,16 +2570,18 @@ function drawStall(n){const x=n.x-52,y=n.y-6;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-34,y+20,72,6);ctx.fillStyle='#5a3d22';ctx.fillRect(x-32,y-26,4,44);ctx.fillRect(x+28,y-26,4,44);ctx.fillRect(x-32,y-28,64,4);
  for(let k=0;k<4;k++){const mx_=x-20+k*13;ctx.fillStyle='#ddd';ctx.fillRect(mx_,y-24,1,5);ctx.fillStyle=['#b04a4a','#a03a3a','#c05a50','#983838'][k];ctx.beginPath();ctx.ellipse(mx_,y-13,5,7,0,0,7);ctx.fill();ctx.fillStyle='#f0d8c8';ctx.fillRect(mx_-1,y-20,2,3)}
  ctx.fillStyle='#6e4c2c';ctx.fillRect(x-34,y+4,68,16);ctx.fillStyle='#8a6038';ctx.fillRect(x-34,y+4,68,3);ctx.fillStyle='#e8e0d0';ctx.fillRect(x-8,y+1,16,4)}
+/* a hint line near the bottom of the screen, wherever the camera is */
+function hint(t){ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);tx(t,W/2,H-38,'#ffd860',12,'center');ctx.restore()}
 function drawChop(){if(!P||state!=='town')return;
- {const n=P.zn===1&&!CHP&&!CKP&&!FSH&&near();if(n){tx('[E] or click: talk to '+n.n+' ('+n.r+')',W/2,H-38,'#ffd860',12,'center');return}}
+ {const n=P.zn===1&&!CHP&&!CKP&&!FSH&&near();if(n){hint('[E] or click: talk to '+n.n+' ('+n.r+')');return}}
  if(FSH){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#4ab0d0';ctx.fillRect(P.x-19,P.y-63,38*FSH.w/2.5,4);return}
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*CKP.w/1.4,4);return}
- const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){tx('[E] cook your raw food'+(fi.camp?' on the campfire':''),W/2,H-38,'#ffd860',12,'center');return}
+ const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],sw_=k<.75?-1.6+k*1.2:-.7+(k-.75)*6;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#7aa83a';ctx.fillRect(P.x-19,P.y-63,38*k,4);return}
- const fs=nearSpot();if(fs){tx('[E] fish here',W/2,H-38,'#ffd860',12,'center');return}
- const t=nearTree();if(t)tx('[E] chop '+aTree(t.k),W/2,H-38,'#ffd860',12,'center');
+ const fs=nearSpot();if(fs){hint('[E] fish here');return}
+ const t=nearTree();if(t)hint('[E] chop '+aTree(t.k));
 }
 function drawNpc(n,hl){
  const x=n.x,y=n.y;if(n.id==='hd')return;
@@ -2730,6 +2743,7 @@ function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
 function draw(){
  fitCanvas();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
+ if(!(state==='town'&&P&&HZ(P.zn)))CX=CY=0;
  BT=[];tip=null;
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
@@ -2996,7 +3010,7 @@ function cleanWorld(o){
  if(w.A.length!==HUNT.length)return null;
  for(let i=0;i<w.A.length;i++){const a=w.A[i],h=HUNT[i],mx=ANI[h[1]].hp,num=v=>typeof v==='number'&&isFinite(v);
   if(a.id!==i||a.t!==h[1]||a.z!==h[0]||!['x','y','hx','hy','wx','wy','fx','fy','hp','dead','cd','fl','wt'].every(k=>num(a[k])))return null;
-  if(a.x<0||a.x>W||a.y<0||a.y>H||a.hx!==h[2]||a.hy!==h[3]||a.hp>mx||a.dead<0||a.dead>35||(a.dead===0&&a.hp<=0))return null}
+  if(a.x<0||a.x>zW(a.z)||a.y<0||a.y>zH(a.z)||a.hx!==h[2]||a.hy!==h[3]||a.hp>mx||a.dead<0||a.dead>35||(a.dead===0&&a.hp<=0))return null}
  return w}
 function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  const w=cleanWorld(o);if(!w){logOnce('world copy','it failed the checks');return false}

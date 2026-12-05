@@ -161,6 +161,11 @@ function check(name, ok, detail) {
   check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && G.bank === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
+  // 2b12. The hunting grounds are 3x bigger and scroll
+  await ev("toTown(); P.zn = 2; P.x = 700; P.y = 400; for (let i = 0; i < 400; i++) zoneMove(P, 1, 0, 160, 1 / 60)");
+  check('the hunting grounds are bigger than the screen', await ev('P.zn === 2 && P.x > 1000 && A.filter(a => a.z === 2).length === 21'), await ev('[P.x, A.length]'));
+  await ev("toTown()");
+
   // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));

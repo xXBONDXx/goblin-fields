@@ -135,7 +135,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const o = JSON.parse(saveWorld(__n)); o.A[0].hp = 1; o.A[0].dead = 0; loadWorld(JSON.stringify(o)); RWD = true; P = PL[ME];
       const xp0 = G.xp.hunt, inv0 = JSON.stringify(G.inv); hitAnimal(A[0], P, 5, 'melee');
       const r2 = G.xp.hunt === xp0 && JSON.stringify(G.inv) === inv0 && A[0].dead > 0;
-      ACP.clear(); A[1].hp = 1; A[1].dead = 0; hitAnimal(A[1], P, 5, 'melee'); const r3 = G.xp.hunt > xp0;
+      ACP.clear(); A[1].hp = 1; A[1].dead = 0; hitAnimal(A[1], P, 5, 'melee'); const r3a = G.xp.hunt === xp0; /* fighting never gives Hunter loot (traps do) */
+      const t = JSON.parse(saveWorld(__n)); t.TR = [{ id: 7, o: ME, z: PL[ME].zn || 2, x: PL[ME].x, y: PL[ME].y, k: 0, t: 9, c: 'rabbit', a: -1 }]; loadWorld(JSON.stringify(t)); P = PL[ME]; RWD = true;
+      PL[ME].zn = TR[0].z; applyOrder(ME, { k: 'tc', id: 7 }); const r3b = G.xp.hunt === xp0; /* a catch that came in a copy pays nothing */
+      trapLoot(P, 'rabbit'); const r3 = r3a && r3b && G.xp.hunt > xp0; /* a real catch pays */
       const xp1 = G.xp.hunt; A[2].hp = -5; A[2].dead = 0; hitAnimal(A[2], P, 0, 'melee'); const r4 = G.xp.hunt === xp1;
       return [r1, r2, r3, r4]; })()`);
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));

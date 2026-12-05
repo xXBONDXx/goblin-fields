@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Hunting with traps
+- **Hunter is all about traps now.** Buy them from **Tobias the trapper**, who has a tent at the Lakeside: snare (rabbits and foxes, Hunter 1), box trap (deer and boars, 10), net trap (wolves and bears, 22) and pit trap (lions and rhinos, 40).
+- Click a trap in your bag out in the hunting grounds to set it. After a short wait, a nearby animal it can hold walks over to it. Sometimes the animal slips free; the higher your Hunter level, the less often. Press E by a catch to collect Hunter XP, meat and the hide, or by an empty trap to pick it up.
+- You can have 1 trap set at a time, plus 1 more every 20 Hunter levels.
+- Fighting animals now gives only combat XP, with no Hunter XP, meat or hides.
+- Tobias buys hides and furs for a bit more than Pip.
+
 ### Bigger hunting grounds
 - The North woods, East plains and South savanna are **three times bigger**, with three times as many animals. The view scrolls as you walk.
 - A **small map** in the top right shows where you are, the animals (red ones are too high a level for you) and other players.

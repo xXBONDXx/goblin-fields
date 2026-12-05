@@ -79,10 +79,16 @@ function check(name, ok, detail) {
   check('east trail leads to the East plains', await ev('P.zn === 3'), await ev('[P.zn, P.x, P.y]'));
   await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05)');
   check('south trail leads to the South savanna', await ev('P.zn === 4'), await ev('[P.zn, P.x, P.y]'));
-  await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
-    for (let t = 0; t < 1200; t++) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); P.x = a.x - 30; P.y = a.y; mx = a.x; my = a.y; down = true; townUpdate(1 / 60); if (G.xp.hunt) break; }
+  await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.xp.melee = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
+    for (let t = 0; t < 1200; t++) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); if (!a) break; P.x = a.x - 30; P.y = a.y; mx = a.x; my = a.y; down = true; townUpdate(1 / 60); if (A.some(a => a.t === 'rabbit' && a.dead > 0)) break; }
     down = false`);
-  check('a rabbit gives Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, G.inv]'));
+  check('killing a rabbit gives combat XP but no Hunter XP or loot', await ev("G.xp.melee > 0 && !G.xp.hunt && !G.inv.some(v => v && v[0] === 'h')"), await ev('[G.xp.melee, G.xp.hunt, G.inv]'));
+  await ev(`G.bank += 50; buy('j:0'); const r = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); P.x = r.x + 60; P.y = r.y - 14; useItem(G.inv.indexOf('j:0'));
+    for (let t = 0; t < 60 * 120 && !(TR[0] && TR[0].c); t++) { P.x = TR.length ? TR[0].x + 200 : P.x; townUpdate(1 / 60); if (TR[0] && TR[0].t > 4 && TR[0].a < 0 && !TR[0].c) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead && a.lure < 0); if (a) { a.x = TR[0].x + 30; a.y = TR[0].y } } }
+    const q = TR[0]; P.x = q.x + 20; P.y = q.y; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)`);
+  check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
+  await ev("const q = TR[0]; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)");
+  check('and you can pick the trap back up', await ev('TR.length === 0'), await ev('JSON.stringify(TR)'));
   await ev(`P.zn = 3; const w = A.find(a => a.t === 'wolf'); w.hp = ANI.wolf.hp; for (let t = 0; t < 120; t++) { P.x = w.x - 30; P.y = w.y; P.hp = P.max; mx = w.x; my = w.y; down = true; townUpdate(1 / 60) } down = false`);
   check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
@@ -172,8 +178,8 @@ function check(name, ok, detail) {
   await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = G.bank; sell(24)");
   check('Hilda pays twice what Pip pays for meat', await ev("G.bank === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[G.bank - window._b, ANI.deer.p]'));
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
-    for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); const a = A.find(a => a.t === 'rabbit' && a.z === 2); a.dead = 0; a.hp = 5; hitAnimal(a, P, 99, 'melee'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
-  await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); const b = A.find(a => a.t === 'boar'); b.dead = 0; b.hp = 1; hitAnimal(b, P, 99, 'melee')`);
+    for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
+  await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); trapLoot(P, 'boar')`);
   check('a boar gives no meat without the knife', await ev("G.inv.includes('h:boar:1') && !G.inv.includes('h:boar:0')"), await ev('G.inv'));
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
   await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");

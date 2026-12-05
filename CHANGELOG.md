@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### The port
+- The **South savanna** is greener now (same lions and rhinos), and its south edge runs down to the sea.
+- Follow the path south to **the port**: a big wooden dock with piers and moored boats.
+- Fish from the ends of the piers: one spot has salmon and swordfish, the other has **shark** (Fishing 55, heals 20 once cooked; needs cooking tools).
+
 ### Bigger screen
 - The game now grows to fill your browser window (keeping its shape), and stays sharp at any size.
 

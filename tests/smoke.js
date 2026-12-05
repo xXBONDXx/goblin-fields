@@ -142,6 +142,13 @@ function check(name, ok, detail) {
   check('Sir Aldric starts with his guide', await ev("state === 'shop' && qGuide === true"), await ev('[state, qGuide]'));
   await ev("toTown()");
 
+  // 2b9. The port, south of the savanna: walk in, and its deep spot gives shark
+  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
+  check('the savanna path leads to the port', await ev('P.zn === 6'), await ev('[P.zn, P.x, P.y]'));
+  await ev("const f = FSPOT.find(f => f.at === 'deep'); P.x = f.x; P.y = f.y - 26; G.lv.fish = 60; G.bait = 5; G.inv[22] = 'o:0'; startFish(nearSpot()); for (let i = 0; i < 40 && !G.inv.includes('q:shark'); i++) { FSH.w = 3; fishUpdate(0) }");
+  check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));
+  await ev("G.inv = G.inv.map(v => v === 'q:shark' || v === 'o:0' ? null : v); G.lv.fish = 1; FSH = null; toTown()");
+
   // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));

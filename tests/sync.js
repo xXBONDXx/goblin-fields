@@ -14,6 +14,16 @@ const MATCH = `(() => {
     G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; kits.push(mkKit()); }
   G = fixG(JSON.parse(g0));
   const out = [];
+  // the town and the lakeside: everyone wanders, drifting east (into the lakeside) and then west (back)
+  PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; townSpots();
+  RS = 1; NID = 1; wave = 0; kills = 0; mS = 0; E = []; D = []; B = []; PB = []; F = []; /* as netBuild does */
+  for (let t = 0; t < 6000; t++) {
+    if (t % 6 === 0) PL.forEach(p => { p.ix = r() < .5 ? (t < 3000 ? 1 : -1) : Math.floor(r() * 3) - 1; p.iy = Math.floor(r() * 3) - 1; });
+    townStep();
+    if (t % 100 === 99) out.push(simHash());
+    if (t === 2999) out.push('town: lakeside ' + PL.map(p => p.zn).join(''));
+  }
+  out.push('town: end ' + PL.map(p => p.zn).join('') + ' ' + simHash());
   for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]]]) {
     PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
     for (let t = 0; t < 7200 && !OVER; t++) {

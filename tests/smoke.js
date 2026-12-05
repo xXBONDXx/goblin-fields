@@ -51,6 +51,17 @@ function check(name, ok, detail) {
   await ev("buy('f:bread', 3)");
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
+  // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
+  await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
+  check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
+  await wait(120);
+  await ev('P.x = 400; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
+  check('the lake blocks you', await ev('P.y > 360'), await ev('P.y'));
+  await ev('P.x = 500; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
+  check('you can walk out on the jetty', await ev('P.y < 300'), await ev('P.y'));
+  await ev('P.x = 60; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, -1, 0, 200, 0.05)');
+  check('west path leads back to town', await ev('P.zn === 0 && P.x > W - 160') && errors.length === 0, await ev('[P.zn, P.x]'));
+
   // 3a. Slower progression: skills need SLOW x the xp per level (Prayer doesn't); better tiers cost more
   check('skills level slower, Prayer unchanged', await ev("need(10,'melee') === Math.round(320 * SLOW) && need(10,'pray') === 320"),
     await ev("[need(10,'melee'), need(10,'pray')]"));

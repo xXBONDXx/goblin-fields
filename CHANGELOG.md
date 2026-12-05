@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### The Lakeside
+- A new path leads east out of town (follow the LAKE sign) to the Lakeside: a quiet lake with a wooden jetty, lily pads, reeds, jumping fish, ducks and plenty of trees. Walk back west to return to town.
+- Online, everyone shares it: you see your teammates there too.
+- There's nothing to do there yet. It's where new skills like Fishing will go.
+
 ### A longer grind
 - Attack, Ranged, Magic, Hitpoints, Slayer and Summoning now take about 3 times as long to level. Prayer is unchanged.
 - Coins come in about 3 times slower: coin drops, dungeon win bonuses and slayer task rewards are all a third of what they were.

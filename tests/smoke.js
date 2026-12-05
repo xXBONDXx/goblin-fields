@@ -114,6 +114,16 @@ function check(name, ok, detail) {
   check('logs light a fire you can cook on', await ev("FIRES.length === 1 && G.inv[22] === null && !!nearFire()"), await ev('[FIRES, tmsg]'));
   await ev("G.lv.cook = 1; G.inv[20] = G.inv[21] = G.inv[23] = null; toTown()");
 
+  // 2b5. Fishing: a rod in your bag, press E by the ripples; the jetty's end needs Fishing 30; raw fish cooks into food
+  await ev(`toTown(); G.lv.fish = 1; G.xp.fish = 0; G.bank += 100; buy('o:0'); P.zn = 1; const f = FSPOT[0]; P.x = f.x - 20; P.y = f.y; startFish(f);
+    for (let i = 0; i < 200 && !G.inv.includes('q:shrimp'); i++) { P.x = f.x - 20; P.y = f.y; fishUpdate(0.5) }`);
+  check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && G.xp.fish > 0"), await ev('[G.xp.fish, tmsg]'));
+  await ev("FSH = null; startFish(FSPOT.find(f => f.at === 'jetty'))");
+  check('the jetty needs Fishing 30', await ev('FSH === null && /Fishing level 30/.test(tmsg)'), await ev('tmsg'));
+  await ev("G.lv.cook = 20; P.x = CAMP.x + 30; P.y = CAMP.y + 10; startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)");
+  check('raw shrimp cooks into Shrimps', await ev("!G.inv.includes('q:shrimp') && G.inv.includes('f:shrimp')"), await ev('G.inv'));
+  await ev("G.lv.cook = 1; G.inv = G.inv.map(v => v === 'f:shrimp' || v === 'o:0' ? null : v); toTown()");
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

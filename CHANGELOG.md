@@ -7,6 +7,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ### Stacks, bait and buying more
 - **Hides, furs, raw fish and fishing bait stack** in one bag slot, with a number on it. Selling or storing takes the whole stack; right-click for 1, 5, 10 or all. Cooking takes raw fish from a stack one at a time.
 - **Fishing bait is a bag item** now (any bait you had is in your bag). Pip sells it for 1 coin each.
+- You can no longer walk over the house in town: walk round its side to reach the door at the front.
 - **Right-click a Buy button** at Olwen or Pip to buy 1, 5, 10 or 50 at once.
 - Hitting an animal you're not a high enough Hunter level for now **slows it to half speed for 3 seconds**, so you can get away.
 

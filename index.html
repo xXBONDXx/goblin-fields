@@ -2109,6 +2109,7 @@ const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,
 const PDOCK=[70,110,660,300],PIERS=[[110,410,44,92],[378,410,44,92],[640,410,44,96]];
 const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
 const portOK=(x,y)=>y<=112||inR_(x,y,PDOCK)||PIERS.some(r=>inR_(x,y,r));
+const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522; /* the house in town (feet), door at its front middle */
 function zoneMove(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]&&y<=g[4]:x>=g[3]&&x<=g[4];
@@ -2117,7 +2118,9 @@ function zoneMove(p,dx,dy,ms,dt){
  let x0=BX0,x1=BX1,y0=top,y1=z===4?496:BY1;
  for(const g of G_){if(!on(g,nx,ny)&&!(deep&&g[2]==='n')&&!(deepS&&g[2]==='s'))continue;if(g[2]==='e')x1=W;else if(g[2]==='w')x0=0;else if(g[2]==='n')y0=0;else y1=H}
  let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===4&&y>496)x=cl(x,284,316);if(z===6&&y<BY0)x=cl(x,284,316);
- if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}}
+ if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
+  /* your house is solid: walk round it to the door at the front */
+  if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
  else if(z===6&&!portOK(x,y)){if(portOK(x,p.y))y=p.y;else if(portOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===1&&lakeBlock(x,y)){if(!lakeBlock(x,p.y))y=p.y;else if(!lakeBlock(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  p.x=x;p.y=y;
@@ -2302,7 +2305,7 @@ function hitAnimal(a,p,n,s){
 /* an animal bites: armour against melee helps. Knocked out = wake up in town, nothing lost */
 function biteP(p,n,a){
  n=Math.floor(n*(1-(p.kit.dv.melee||0)));p.hp-=n;p.flash=.12;splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
- if(p.hp<=0){p.hp=p.max;p.zn=0;p.x=400;p.y=430;for(const o of A)if(o.tg===p.slot)o.tg=-1;
+ if(p.hp<=0){p.hp=p.max;p.zn=0;p.x=400;p.y=396;for(const o of A)if(o.tg===p.slot)o.tg=-1;
   if(p===P)note('You were knocked out by a '+ANI[a.t].n.toLowerCase()+' and woke up in town. Nothing was lost.',4)}
 }
 /* ---- drawing the hunting grounds ---- */
@@ -2843,7 +2846,7 @@ function netBuild(s){
  townSpots(PL.filter(p=>p));P=PL[ME];state='town';order({k:'v',v:GF_SIM});
  note(s.rejoined?'Back in the game!':'Welcome to town! Ask Captain Garrick to lead a team into a dungeon.',4);
 }
-function townSpots(L){L.forEach((p,i)=>{p.x=400+(i-(L.length-1)/2)*30;p.y=430;p.zn=0})}
+function townSpots(L){L.forEach((p,i)=>{p.x=400+(i-(L.length-1)/2)*30;p.y=396;p.zn=0})}
 function presence(o){if(!o||typeof o!=='object'||!isI(o.slot,0,15))return;
  if(o.k==='join'){joinWorld(o.slot,String(o.name||'Player').slice(0,24),!!o.away);return}
  const p=PL[o.slot];if(!p)return;
@@ -2854,7 +2857,7 @@ function presence(o){if(!o||typeof o!=='object'||!isI(o.slot,0,15))return;
 function joinWorld(slot,name,away){
  while(PL.length<slot)PL.push(null);
  const p=mkPlayer(slot,kit0());p.k0=true;p.away=away;NMS[slot]=name;
- p.x=355+(slot%4)*30;p.y=430+Math.floor(slot/4)*26;
+ p.x=355+(slot%4)*30;p.y=382+Math.floor(slot/4)*26;
  if(WP==='fight')p.tw=true;
  PL[slot]=p;F=F.filter(f=>f.o!==slot);goOut(slot);
  if(slot===ME){P=p;order({k:'v',v:GF_SIM});if(state==='lobby'){state='town';menu=null;note('Welcome to '+svName(SRV)+'!'+(WP==='fight'?' A team is in a dungeon: you can join the next one.':''),4)}}

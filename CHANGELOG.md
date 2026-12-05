@@ -7,6 +7,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ### Hilda the butcher, and shops reshuffled
 - **Hilda the butcher** has a stall at the Lakeside, by the path south of the lake. She buys raw meat for twice what Pip pays (hides and furs still go to Pip).
 - She sells a **butchering knife** (1,500 coins, needs Hunter level 20). Keep it in your bag and animals often give an extra meat and an extra hide.
+- **Town rearranged:** Olwen now has a supplies stall right by the dungeon gate, so you can stock up just before a fight. Shifty Sid moved into the old supplies shop (now signed ARTIFACTS).
 - **Pip** now sells the cooking tools and the fishing rod. **Olwen** sells only food and prayer potions. The **prayer book** has moved to Shifty Sid.
 
 ### Skill pages

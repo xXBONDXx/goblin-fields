@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Characters and safer online play are on the arcade
+- The characters and online changes listed under 2026-12-04 below are now in the live game.
+
 ### A longer grind
 - Attack, Ranged, Magic, Hitpoints, Slayer and Summoning now take about 3 times as long to level. Prayer is unchanged.
 - Coins come in about 3 times slower: coin drops, dungeon win bonuses and slayer task rewards are all a third of what they were.
@@ -12,7 +15,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-04
 
-### Characters (on the `characters-online-fixes` branch, not on the arcade yet)
+### Characters
 - **Up to 3 characters.** The title screen now lists your characters with their level, style, coins and best wave. Press **Play** to go to town, or **Online** to take that character online.
 - **Make a character** through Madame Fenwick's makeover screen: pick your look and name, then press Create character.
 - **Delete** asks first, inside the game.
@@ -21,7 +24,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - The **Characters** button in town takes you back to the title screen. Leaving an online game does too.
 - Sound on or off (M) is now one setting for all your characters.
 
-### Safer, fairer online play (on the `characters-online-fixes` branch, not on the arcade yet)
+### Safer, fairer online play
 - **Fights are only for the players who want them.** Ask Captain Garrick and you lead a team: everyone in town sees a 10-second countdown and can press **Join them** (or J). Only the leader and the players who join go in; everyone else carries on in town, and nobody in a shop or their house is ever pulled in.
 - **Pick your online name in the lobby**, for free. It starts as your character's name. If someone already has it, the lobby suggests another one you can change.
 - Other players only ever see the name the server has checked. The name you choose at Madame Fenwick stays on your own screen.

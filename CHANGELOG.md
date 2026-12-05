@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Bigger screen
+- The game now grows to fill your browser window (keeping its shape), and stays sharp at any size.
+
 ### The north road
 - The town has a **north gate** now. Walk through it to **the north road**, where the dungeon keep stands with Captain Garrick at its gate, Olwen's supplies stall beside it, and Sir Aldric along the road.
 - With the keep moved out, the town square has more room to walk around.

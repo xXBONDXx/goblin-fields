@@ -9,7 +9,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#14100c;--fg:#f0c040}}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Courier New",monospace}
-canvas{max-width:100%;max-height:90vh;aspect-ratio:1000/560;border:4px solid #5a4630;cursor:crosshair;touch-action:none}
+canvas{width:min(calc(100vw - 16px),calc((100vh - 52px) * 1000 / 560));height:auto;aspect-ratio:1000/560;border:4px solid #5a4630;cursor:crosshair;touch-action:none}
 p{margin:8px;font-size:13px;opacity:.8;text-align:center}
 </style>
 </head>
@@ -2591,7 +2591,13 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
  btn(x+w-160,y+h-48,140,34,'Close [Esc]',()=>{skInfo=null});
  BT.push({x:0,y:0,w:W,h:H,fn:()=>{}}); /* nothing under the page can be clicked */
 }
+/* the canvas fills the window (CSS); its backing store matches the shown size so text and pixels stay sharp.
+   All drawing still uses the 1000 x 560 game coordinates: draw() scales by SCL. */
+let SCL=1;
+function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
+ if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
 function draw(){
+ fitCanvas();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
  BT=[];tip=null;
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
@@ -2944,7 +2950,7 @@ function netGo(m){
  order({k:'go',a:cur,m,mb:m==='mayhem'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
 /* ================= input ================= */
-function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*CW/r.width;my=(e.clientY-r.top)*H/r.height}
+function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mousemove',pos);
 cv.addEventListener('mousedown',e=>{
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();

@@ -303,7 +303,8 @@ const MY={
  async take(name,r,at){
   if(!/^char\.[a-z0-9]{8,12}$/.test(name))return false;const id=name.slice(5),e=chEntry(id);
   if((e?e.at:undefined)!==at)return false;
-  if(!e&&chIds().length>=MAXCH)return false; /* full here: it stays on the account, nothing is pushed out */
+  /* no cap here: two devices can each make a third while one is offline, so the list can briefly show 4 (the
+     account refuses the extra one with game_full; Make stays hidden at 3 or more; nothing is ever pushed out) */
   const g=chParse(r.data);if(!g)return false;
   if(!chWrite(id,{data:r.data,sq:r.h,at:r.at,summary:r.summary||chSum(g)}))return false;
   chList(id);return true},
@@ -1817,7 +1818,7 @@ function drawTitle(){
  const n=TLIST.length,rh=n>3?80:96;
  TLIST.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
   card(x,y,540,rh);
-  ctx.save();ctx.translate(x+44,y+rh/2+12);ctx.scale(2.4,2.4);drawHero(0,0,g.look,false);ctx.restore();
+  const hs=rh<96?2:2.4;ctx.save();ctx.translate(x+44,y+rh/2+(rh<96?10:12));ctx.scale(hs,hs);drawHero(0,0,g.look,false);ctx.restore();
   tx(g.look.name||'Adventurer',x+90,y+30,'#fff',17);
   tx('Total level '+totLv(g)+'  ·  '+SNAME[ST.includes(g.style)?g.style:'melee']+' style',x+90,y+52,'#ddd',12);
   tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);

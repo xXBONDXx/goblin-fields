@@ -75,7 +75,7 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     check(name + ': teammates are named by the server', await ev(`pn(PL[1]) === 'Bob' && pn(PL[2]) === 'Cy'`));
 
     // crafted worlds: NaN, a huge wave, coins at our feet, a fake name, a bad kit
-    const bank0 = await ev('G.bank'), save0 = await ev('JSON.stringify(G.lv) + G.best + JSON.stringify(G.clr)');
+    const bank0 = await ev('G.bank'), save0 = await ev('JSON.stringify(G.lv) + G.best + G.mbest + JSON.stringify(G.clr) + JSON.stringify(G.inv)');
     const nan = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.wave = 'x'; return loadWorld(JSON.stringify(o)); })()`);
     const huge = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.wave = 1e300; return loadWorld(JSON.stringify(o)); })()`);
     const badKit = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.PL[1].kit = { base: { melee: 5 } }; return loadWorld(JSON.stringify(o)); })()`);
@@ -83,7 +83,9 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const took = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.cur = 2; o.wave = 10; o.PL[1].nm = 'call me 555 0100'; o.PL[1].kit.n = 'call me';
       for (let i = 0; i < 50; i++) o.D.push({ id: 90000 + i, x: PL[0].x, y: PL[0].y, k: i % 2 ? 'coin' : 'bbone', life: 10 });
       const ok = loadWorld(JSON.stringify(o)); for (let k = 0; k < 30; k++) __turn([]); return ok; })()`);
-    check(name + ': a plausible crafted world loads but pays this player nothing', took && await ev('G.bank') === bank0 && await ev('JSON.stringify(G.lv) + G.best + JSON.stringify(G.clr)') === save0, await ev('G.bank') - bank0);
+    check(name + ': a plausible crafted world (coins at our feet, a fake name) loads but pays this player nothing', took && await ev('G.bank') === bank0 && await ev('JSON.stringify(G.lv) + G.best + G.mbest + JSON.stringify(G.clr) + JSON.stringify(G.inv)') === save0, took ? 'loaded' : 'refused');
+    const big = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.mS = 1e15; o.kills = 1e15; o.mK = 1e9; const ok = loadWorld(JSON.stringify(o)); for (let k = 0; k < 30; k++) __turn([]); return ok; })()`);
+    check(name + ': huge coin and score counts change nothing of ours', await ev('G.bank') === bank0 && await ev('JSON.stringify(G.lv) + G.best + G.mbest + JSON.stringify(G.clr) + JSON.stringify(G.inv)') === save0, big ? 'loaded' : 'refused');
     check(name + ': a fake name in a world copy is never shown', await ev(`pn(PL[1]) === 'Bob' && !JSON.stringify(PL[1]).includes('call me')`));
 
     // bad orders: a broken kit, a look out of range, junk, a flood, another version

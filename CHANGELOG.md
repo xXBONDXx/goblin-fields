@@ -8,6 +8,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - Click any skill on the Stats tab to open its page: how to train it, and a list of what every level unlocks (weapons, armour, prayers, followers, animals, axes, trees, food and fish). Things you've already unlocked are ticked.
 - The Stats tab now shows all your skills in two columns.
 - Animals show just their name. Check the Hunter page for the level each one needs.
+- Skill pages, Fishing, Cooking, Woodcutting and the hunting grounds below went live on the arcade together on 2026-12-05.
+- [007112c](https://github.com/xXBONDXx/goblin-fields/commit/007112c6a251bf21fe65ceb1c607daa4c1af5f40)
 
 ### New skill: Fishing
 - Buy a **fishing rod** from Olwen (100 coins). At the Lakeside, stand by the ripples and press **E** to fish.

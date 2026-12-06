@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Chop any tree
+- **Every tree you can walk up to can be chopped**: in town, on the north road, in the East plains and the South savanna, as well as at the Lakeside and in the North woods. Round trees are oaks (Woodcutting 15); pines and acacias are plain trees.
+
 ### Summon with one key
 - **Click a follower in the Summoning tab to choose it.** It shows as a fourth button, **Summon**, next to Melee, Ranged and Magic at the top of the side panel. Press **4** (or click it) in a fight to summon it. Keys 5 and 6 no longer summon.
 

@@ -1938,6 +1938,7 @@ const TTORCH=[[358,50],[442,50]];                      /* the north gate's torch
 const NTORCH=[[344,96],[456,96]];                      /* the dungeon keep's torches, on the north road */
 const TCHIM=[];                                         /* chimney tops, filled in as buildings are drawn */
 const TTREE=[[746,262],[722,446],[624,494],[772,236],[566,530],[272,534],[22,252],[20,342],[764,532],[60,450],[150,486],[230,446],[40,520]];
+CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
 (function(){
  const g=townBg.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -2093,8 +2094,9 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
  const pine=(x,y)=>{px(x-14,y+20,32,7,'rgba(0,0,0,.25)');px(x-3,y+6,7,18,'#5a3d22');
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;g.fillStyle='#173f1f';g.beginPath();g.moveTo(x-w-1,ty+2);g.lineTo(x,ty-20);g.lineTo(x+w+1,ty+2);g.fill();
    g.fillStyle=k%2?'#1f5a2a':'#256a30';g.beginPath();g.moveTo(x-w,ty);g.lineTo(x,ty-18);g.lineTo(x+w,ty);g.fill()}};
- for(const [x,y] of [[60,60],[130,40],[200,70],[600,50],[680,80],[750,40],[40,150],[760,160],[560,120]])pine(x,y);
- for(const [x,y] of [[80,350],[190,410],[90,480],[250,500],[610,350],[700,420],[570,490],[730,500],[300,360]])oak(x,y);
+ const NP_=[[60,60],[130,40],[200,70],[600,50],[680,80],[750,40],[40,150],[760,160],[560,120]],NO_=[[80,350],[190,410],[90,480],[250,500],[610,350],[700,420],[570,490],[730,500],[300,360]];
+ for(const [x,y] of NP_)pine(x,y);for(const [x,y] of NO_)oak(x,y);
+ CHOPT[5]=NP_.filter(([x,y])=>y>=120).map(([x,y])=>({x,y:y-4,k:'tree'})) /* the pines up by the keep wall are out of reach */.concat(NO_.map(([x,y])=>({x,y,k:'oak'})));
  for(let i=0;i<40;i++){const x=Math.random()*W,y=290+Math.random()*250;if(Math.abs(x-400)>40&&Math.abs(x-470)>30)px(x,y,3,3,pick(['#e84848','#f0d040','#ffffff','#8ab0ff']))}
  px(342,470,4,24,'#5e3e22');px(318,460,52,15,'#3a2414');px(319,461,50,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v TOWN',345,471);g.fillStyle='#f8e0a0';g.fillText('v TOWN',344,470);
 })();
@@ -2113,7 +2115,7 @@ function drawNorth(){
  for(const g of guards(t))all.push({y:g.y,f:()=>drawGuard(g,t)});
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&p.zn===5){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'The dungeon keep. Town is back south.',W/2,H-16,'#ff0',13,'center');
 }
 function flame(x,y,t,s){const f=Math.sin(t*13+x)*.5+Math.sin(t*7.3+y)*.5,r=24*s;
@@ -2432,7 +2434,7 @@ const HBG=[];
    g.fillStyle='#4a6a22';g.beginPath();g.ellipse(x,y-22,40,10,0,0,7);g.fill();g.fillStyle='#5e8a2a';g.beginPath();g.ellipse(x-4,y-25,30,6,0,0,7);g.fill()};
   const T_=[];const tries=z===2?120:z===3?30:27;
   for(let i=0;i<tries*15&&T_.length<tries;i++){const x=10+Math.random()*(W-20),y=40+Math.random()*(H-60);if(!bad(x,y,24)){T_.push([x,y]);used.push([x,y,26])}}
-  T_.sort((a,b)=>a[1]-b[1]);if(z===2)CHOPT[2]=T_.map(([x,y],i)=>({x:Math.round(x),y:Math.round(y),k:i%2?'tree':'oak'}));
+  T_.sort((a,b)=>a[1]-b[1]);CHOPT[z]=T_.map(([x,y],i)=>({x:Math.round(x),y:Math.round(y),k:z===4||(z===2&&i%2)?'tree':'oak'}));
   T_.forEach(([x,y],i)=>z===4?acacia(x,y):z===2&&i%2?pine(x,y):oak(x,y,z===3?'#3a6a22':'#24601e',z===3?'#4a7a28':'#2e7426',z===3?'#5a8a30':'#3c8a30'));
   /* the savanna's south edge: sand, the sea, and the port just in view where the path meets the water */
   if(z===4){
@@ -2720,7 +2722,7 @@ function drawTown(){
  const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
  if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20');
  suggestBtn(ONLINE?W-134:W-264,8);

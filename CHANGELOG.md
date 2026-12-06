@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Bad-luck protection for boss drops:** until you get your first rare drop from a boss, every kill after your 20th gets better odds: the 21st kill is 1 in 19, the 22nd 1 in 18, and so on, until a sure drop on the 39th. After your first drop it's back to 1 in 20. Captain Garrick's dungeon card shows your current chance. Players who already have 39+ kills and no drop get it on their next kill. (Version 36)
 - **Released to the arcade** (arcade commit `9604295`, OK'd by it2): Version 35, with the fixes and additions below.
 - **Prayer XP from prayer:** every prayer point you use now gives Prayer XP, whether a prayer is on or you spend points summoning (1 XP per point).
 - **New option:** Options > Settings > "Team join pop-ups". Turn it off and you won't see the box when someone else leads a team into a dungeon. J still joins, and the box still shows for a team you're in.

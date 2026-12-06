@@ -732,6 +732,11 @@ function check(name, ok, detail) {
   // it2: prayer points used give Prayer XP
   check('a prayer that drains gives Prayer XP', await ev("(() => { cur = 0; reset('run'); const x = G.xp.pray, l = G.lv.pray; const p = P; p.pr = 50; p.pray = true; p.prayer = 'prot'; for (let i = 0; i < 60; i++) step(); return G.xp.pray > x || G.lv.pray > l })()"));
   check('the join pop-up option is saved', await ev("(() => { SET.gopop = 0; saveSettings(); const ok = JSON.parse(localStorage.getItem('gf.settings')).gopop === 0; SET.gopop = 1; saveSettings(); return ok })()"));
+  // it2: after 20 kills with no rare drop, each kill is 1 better (21st 1 in 19 ... 39th sure), until the first drop
+  check('bad luck: better drop chances after 20 dry kills, back to 1 in 20 after a drop', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    G.log = {}; G.kc[3] = 19; r.push(dryOf(3) === 20); G.kc[3] = 20; r.push(dryOf(3) === 19); G.kc[3] = 21; r.push(dryOf(3) === 18); G.kc[3] = 60; r.push(dryOf(3) === 1);
+    r.push(mkKit().dc[3] === 1 && cleanKit(mkKit()).dc[3] === 1); G.log['w:magic:5'] = 1; r.push(dryOf(3) === 20);
+    G = fixG(g); return r.every(Boolean) })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

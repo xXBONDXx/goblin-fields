@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+**Released to the arcade** (arcade commit `0a80fc8`, OK'd by it2 and .bond567): less lag online, the Rollback test switch, parties and the online fixes below.
+
 ### Parties
 - Online, **right-click another player in town and pick Invite to party**. They get a Join / No thanks box.
 - Your party's names and HP are shown at the top left, under your own HP in a fight.

@@ -163,6 +163,9 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       fightEnd = () => { throw new Error('boom') }; let a; try { worldStep(); a = WP === 'town' } finally { fightEnd = fe }
       state = 'won'; P = PL[ME]; __turn([]); const b = state === 'town' && P === PL[ME]; loadWorld(w0); return [a, b] })()`);
     check(name + ': nobody is left stuck on the fight-over screen', stuck.every(Boolean), JSON.stringify(stuck));
+    // after a win the team comes out in front of the dungeon keep; after a loss, in the town square
+    const out = await ev(`(() => { const w0 = saveWorld(__n), r = []; for (const o of ['won', 'lost']) { WP = 'fight'; OVER = o; for (const q of PL) if (q) { q.tw = false; q.left = false; q.zn = 0 } backToTown(); r.push(PL[ME].zn) } loadWorld(w0); return r })()`);
+    check(name + ': a team that wins comes out in front of the keep, a team that loses in town', out[0] === 5 && out[1] === 0, JSON.stringify(out));
     // a long backlog (joining or rejoining) shows the catching-up screen instead of the replay, and it goes once live
     const cu = await ev(`(async () => { const st = state; state = 'town'; CATCH = null; for (let k = 0; k < 40; k++) NQ.push({ n: __n++, orders: [] }); netFrame(.016); const a = !!CATCH;
       for (let k = 0; k < 200 && NQ.length; k++) netFrame(.05); await new Promise(r => setTimeout(r, 700)); netFrame(.016); const b = !CATCH; state = st; return [a, b] })()`);

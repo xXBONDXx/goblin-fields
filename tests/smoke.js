@@ -292,7 +292,7 @@ function check(name, ok, detail) {
   await wait(1200);
   await ev("window._mb = G.bank; hurtPlayer(P, 9999, 'melee')");
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
-  check('mayhem pays a reward for score, kills and time, into the bank', await ev("MREW > 0 && mE > 1 && G.bank === window._mb + MREW && MREW >= Math.round(mS * .6)"), await ev('[MREW, mS, mE, G.bank - window._mb]'));
+  check('mayhem pays a reward for kills and time, into the bank', await ev("MREW > 0 && mE > 1 && mC >= 320 && G.bank === window._mb + MREW && MREW === mC + Math.floor(mE)"), await ev('[MREW, mS, mE, G.bank - window._mb]'));
   await ev("cur = 0; reset('run')");
 
   // 5b2. The economy: the clear bonus is paid once; skilling sells well; Olwen sells only weaker food, dearly
@@ -314,6 +314,9 @@ function check(name, ok, detail) {
   check('a boss task gives 1.25x the drop and pet chance against that boss only', await ev(`(() => { const q = { kit: { slay: { t: 'gking', m: 1 } } };
     return taskUp(q, { t: 'gking' }) === 1.25 && taskUp(q, { t: 'lich' }) === 1 && taskUp({ kit: { slay: { t: 'goblin', m: 1 } } }, { t: 'goblin' }) === 1; })()`));
   await ev("G.q = null; QO = null");
+
+  // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
+  check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);

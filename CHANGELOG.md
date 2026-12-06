@@ -2,6 +2,18 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-06
+
+### The Elder Dragon, redrawn
+- The Elder Dragon is bigger and looks like a real dragon: huge spread wings, horns, a curled tail, claws, and glowing eyes. It stays put at the top of its lair and breathes fire from its mouth, and its jaw glows just before it does. The red warning cone still shows where the fire will go, and it now reaches a little further.
+- Its fire bolts reach anywhere in the lair, since it never comes to you.
+
+### Mayhem rewards fit the new economy
+- The Boss Mayhem reward is now worked out like dungeon coin drops. Each boss you kill is worth about eight of its dungeon's coin drops, other monsters about one, plus 1 coin per second survived. A deep-dungeon boss is worth more, but no longer hundreds of times more.
+
+### Leaving a dungeon
+- After winning a dungeon or boss fight, **Leave the dungeon** puts you outside the keep in front of Captain Garrick, not in the town square. Online, a team that wins comes out there too. If you die, you still wake up in the town square.
+
 ## 2026-12-05
 
 ### Chat and contracts

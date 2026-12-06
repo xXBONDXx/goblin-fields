@@ -23,7 +23,7 @@ const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E=[],D=[],S=[],B=[],PB=[],FX=[],F=[],PRT=[],QD=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
 let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
-let mS=0,mN=0,mK=0,mT=0,mE=0,MREW=0; /* Boss Mayhem: score, bosses spawned, bosses killed, next boss timer, seconds survived; MREW = the reward shown */
+let mS=0,mN=0,mK=0,mT=0,mE=0,mC=0,MREW=0; /* Boss Mayhem: score, bosses spawned, bosses killed, next boss timer, seconds survived, coins earned by kills; MREW = the reward shown */
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
@@ -189,8 +189,9 @@ const T={
  rocgiant:{nm:'Cloud giant',s:'melee',hp:1700,sp:46,d:46,r:30,c:'#b8c0d0',mini:1,a:'giant'},stormg:{nm:'Storm Giant',s:'ranged',hp:3300,sp:54,d:56,r:30,c:'#4a5a9a',boss:1,a:'giant'},
  drakeling:{nm:'Drakeling',s:'melee',hp:235,sp:78,d:37,r:12,c:'#8a2a1a',a:'goblin'},firebow:{nm:'Dragonkin archer',s:'ranged',hp:188,sp:76,d:38,r:11,c:'#a84a1a',a:'archer'},flamecaller:{nm:'Flame caller',s:'magic',hp:195,sp:66,d:38,r:11,c:'#e86a1a',a:'wizard'},
  wyvern:{nm:'Wyvern',s:'melee',hp:2100,sp:58,d:50,r:30,c:'#5a7a2a',mini:1,a:'giant'},
- /* the last boss: ten times the Storm Giant's health, twice its damage, and fire breath (a cone: step out of it) */
- dragon:{nm:'Elder Dragon',s:'magic',hp:33000,sp:50,d:112,r:44,c:'#8a1010',boss:1,breath:1}
+ /* the last boss: ten times the Storm Giant's health, twice its damage, and fire breath (a cone: step out of it).
+    fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle */
+ dragon:{nm:'Elder Dragon',s:'magic',hp:33000,sp:50,d:112,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86}
 };
 const FINAL=10;
 const MPTS={gking:100,lich:250,drake:500,frostq:800,webq:1100,serpent:1500,pharaoh:2000,dknight:2700,stormg:3500,dragon:15000}; /* Boss Mayhem score per boss kill, before the toughness bonus */
@@ -819,7 +820,7 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mE=0;MREW=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
+ mS=mN=mK=0;mE=0;mC=0;MREW=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
@@ -839,11 +840,13 @@ function spawnWave(){
  say(wave===FINAL?'FINAL WAVE: '+T[A.boss].nm+' arrives!':wave%5===0?'Wave '+wave+': '+T[A.mini].nm+' approaches!':'Wave '+wave,2.5);
 }
 /* bosses get 75% more health for each extra player */
+const FIXX=W/2,FIXY=175;
 function addEnemy(t,sc){
  const side=SR(0,3),d=T[t],inside=d.s!=='melee',o=inside?0:22;
  let x,y;
  if(side===0){x=SR(BX0,BX1);y=inside?BY0:-o}else if(side===1){x=SR(BX0,BX1);y=inside?BY1:H+o}
  else if(side===2){x=inside?BX0:-o;y=SR(BY0,BY1)}else{x=inside?BX1:W+o;y=SR(BY0,BY1)}
+ if(d.fixed){x=FIXX;y=FIXY}
  let hp=Math.ceil(d.hp*sc);if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};E.push(e);return e;
 }
@@ -900,6 +903,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(td.boss||td.mini)D.push({id:NID++,x:e.x+SR(-12,12),y:e.y+SR(-12,12),k:'bbone',life:20});
   else if(rnd()<0.5)D.push({id:NID++,x:e.x+SR(-12,12),y:e.y+SR(-12,12),k:'bone',life:14});
   /* enemies don't drop food any more (it2, 2026-12-05): bring your own from Olwen, or catch and cook it */
+  if(mode==='mayhem'){const ai=e.ai!=null?e.ai:cur;mC+=Math.round((td.boss?320:40)*(1+ai*.35))}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
@@ -1083,22 +1087,23 @@ function step(){
  const burns=[];
  for(const e of E){
   /* each foe goes for whoever is closest: a player or a follower */
-  const d=T[e.t];let tg=null,dd=1e9;
+  const d=T[e.t];let tg=null,dd=1e9;if(d.fixed){e.x=FIXX;e.y=FIXY}
   for(const p of PL){if(!inF(p)||p.ghost||p.away)continue;const q=dist(p.x,p.y,e.x,e.y);if(q<dd){dd=q;tg=p}}
   for(const f of F){const q=dist(f.x,f.y,e.x,e.y);if(q<dd){dd=q;tg=f}}
   const [ux,uy]=tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
-  if(d.boss){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
+  if(d.boss){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
   /* the dragon's fire breath: aims at its target, warns for 1.1 s (a red cone), then breathes for 0.7 s. Anyone in the
      cone then is burnt once per breath; step out of it to dodge */
   let brz=false;
-  if(d.breath&&tg){
+  if(d.breath&&tg){const BRR=400; /* how far the breath reaches */
    if(e.bw>0){e.bw-=dt;brz=true;if(e.bw<=0){e.bf=.7;e.bh=0}}
    else if(e.bf>0){e.bf-=dt;brz=true;
-    for(const p of PL){if(!inF(p)||p.ghost||p.away||(e.bh>>p.slot&1))continue;const vx=p.x-e.x,vy=p.y-e.y,q=Math.sqrt(vx*vx+vy*vy);
-     if(q<330&&(q<d.r+12||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
-   else{e.bc=(e.bc==null?4:e.bc)-dt;if(e.bc<=0&&dd<330){e.bc=SR(5,8);e.bw=1.1;e.bx=ux;e.by=uy;e.bh=0;if(!quiet)sfx('boss')}}}
+    const oy=e.y+d.r*(d.mo||0);
+    for(const p of PL){if(!inF(p)||p.ghost||p.away||(e.bh>>p.slot&1))continue;const vx=p.x-e.x,vy=p.y-oy,q=Math.sqrt(vx*vx+vy*vy);
+     if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
+   else{e.bc=(e.bc==null?4:e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=SR(5,8);e.bw=1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
   if(brz){sp=0;e.cd=Math.max(e.cd,.6)}
   if(!tg||brz)sp=0;
   else if(d.s==='melee'){
@@ -1106,16 +1111,17 @@ function step(){
   }else{
    if(dd<150){sp=-d.sp;e.x+=-uy*e.dir*45*dt;e.y+=ux*e.dir*45*dt}
    else if(dd<220)sp=0;
-   if(e.cd<=0&&dd<460){
-    const v=d.s==='ranged'?300:230;
-    B.push({x:e.x,y:e.y,vx:ux*v,vy:uy*v,d:d.d,s:d.s});
-    e.cd=d.s==='ranged'?1.6:2.2;if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:e.y,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
+   if(e.cd<=0&&(dd<460||d.fixed)){
+    const v=d.s==='ranged'?300:230,by=e.y+d.r*(d.mo||0);
+    B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:d.d,s:d.s});
+    e.cd=d.s==='ranged'?1.6:2.2;if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
    }
   }
   e.x+=ux*sp*dt;e.y+=uy*sp*dt;
   for(const o of E){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.sqrt(ox*ox+oy*oy);
    if(od>0&&od<d.r+T[o.t].r){e.x+=ox/od*40*dt;e.y+=oy/od*40*dt}}
   if(d.s!=='melee'){e.x=cl(e.x,BX0,BX1);e.y=cl(e.y,BY0,BY1)} /* ranged + magic foes never leave the arena */
+  if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
  for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,3),PL[e.bo]||P,true);
  for(const b of B){
@@ -1167,7 +1173,7 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
  let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
  try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP}=c);P=PL[ME];
@@ -1183,7 +1189,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -1223,10 +1229,10 @@ function fightUpdate(dt){
  fightEnd();
 }
 /* the fight has ended for the team: this computer's rewards */
-/* Boss Mayhem's reward (it2, 2026-12-05): no coins drop during it; at the end you get coins for the score (each boss
-   kill scores by how tough the boss is), for the other monsters killed and for every second survived. It goes straight
-   into the bank, so dying doesn't lose it. Every player in the team gets the whole reward. */
-const mayhemReward=()=>Math.round((mS*.6+Math.max(0,kills-mK)*15+Math.floor(mE)*4)*(1+(P&&P.kit?P.kit.coin:0)));
+/* Boss Mayhem's reward (it2, 2026-12-05/06): no coins drop during it; at the end you get coins for every kill (mC: a boss
+   is worth 8 of its dungeon's coin drops, any other monster 1, scaled like the dungeons' drops so it fits the economy)
+   plus 1 per second survived. It goes straight into the bank, so dying doesn't lose it. Every player gets the whole reward. */
+const mayhemReward=()=>Math.round((mC+Math.floor(mE))*(1+(P&&P.kit?P.kit.coin:0)));
 function mayhemPay(){MREW=mayhemReward();G.bank+=MREW}
 function fightEnd(){
  if(state!=='play'||!OVER)return;
@@ -1366,21 +1372,45 @@ function card(x,y,w,h,hl,dim){
  const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,dim?'#2c2a28':hl?'#5e4628':'#3e2e1c');gr.addColorStop(1,dim?'#1e1d1c':hl?'#44321c':'#2a1e12');
  ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);frame(x,y,w,h,hl);if(!dim)studs(x,y,w,h);
 }
-/* the Elder Dragon, drawn to any size (r): wings, a long neck and tail, horns and glowing eyes */
-function drawDragon(x,y,r,flash,w){const u=r/44,fl=Math.sin(w||0)*6*u,b=flash?'#fff':'#8a1010',dk=flash?'#fff':'#5a0808',bel=flash?'#fff':'#d8903a';
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+r*.9,r*1.4,r*.4,0,0,7);ctx.fill();
- ctx.fillStyle=dk;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x+s*r*.3,y-r*.5);ctx.lineTo(x+s*r*1.9,y-r*1.3-fl);ctx.lineTo(x+s*r*1.7,y-r*.2-fl*.5);ctx.lineTo(x+s*r*1.3,y+r*.1);ctx.lineTo(x+s*r*.9,y-r*.1);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=flash?'#fff':'#300404';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(x+s*r*.3,y-r*.5);ctx.lineTo(x+s*r*1.9,y-r*1.3-fl);ctx.moveTo(x+s*r*1.1,y-r*.85-fl*.6);ctx.lineTo(x+s*r*1.3,y+r*.1);ctx.stroke()}
- ctx.strokeStyle=b;ctx.lineWidth=10*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y+r*.4);ctx.quadraticCurveTo(x+r*.9,y+r*1.1,x+r*1.5,y+r*.6+fl*.3);ctx.stroke();ctx.lineCap='butt';
- ctx.fillStyle=b;ctx.beginPath();ctx.moveTo(x+r*1.5,y+r*.4);ctx.lineTo(x+r*1.8,y+r*.6);ctx.lineTo(x+r*1.45,y+r*.8);ctx.fill();
- ctx.fillStyle='rgba(18,10,4,.8)';ctx.beginPath();ctx.ellipse(x,y,r*.75+2,r*.62+2,0,0,7);ctx.fill();
- ctx.fillStyle=b;ctx.beginPath();ctx.ellipse(x,y,r*.75,r*.62,0,0,7);ctx.fill();
- ctx.fillStyle=bel;ctx.beginPath();ctx.ellipse(x,y+r*.12,r*.4,r*.4,0,0,7);ctx.fill();ctx.fillStyle=flash?'#fff':'#b8702a';for(let i=0;i<3;i++)ctx.fillRect(x-r*.3,y-r*.1+i*r*.2,r*.6,1.5*u);
- ctx.fillStyle=b;ctx.fillRect(x-r*.16,y-r*1.05,r*.32,r*.5);
- ctx.beginPath();ctx.ellipse(x,y-r*1.12,r*.36,r*.28,0,0,7);ctx.fill();ctx.fillRect(x-r*.22,y-r*1.05,r*.44,r*.32);
- ctx.fillStyle=flash?'#fff':'#e8d8b0';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x+s*r*.2,y-r*1.3);ctx.lineTo(x+s*r*.42,y-r*1.7);ctx.lineTo(x+s*r*.3,y-r*1.25);ctx.fill()}
- for(let i=0;i<4;i++){ctx.fillStyle=dk;ctx.beginPath();ctx.moveTo(x-r*.08,y-r*.9+i*r*.3);ctx.lineTo(x,y-r*1.05+i*r*.3);ctx.lineTo(x+r*.08,y-r*.9+i*r*.3);ctx.fill()}
- if(!flash){ctx.fillStyle='#ffd040';ctx.fillRect(x-r*.2,y-r*1.2,r*.12,r*.08);ctx.fillRect(x+r*.08,y-r*1.2,r*.12,r*.08);ctx.fillStyle='#300';ctx.fillRect(x-r*.1,y-r*.84,r*.06,r*.05);ctx.fillRect(x+r*.04,y-r*.84,r*.06,r*.05)}
+/* the Elder Dragon, front on, crouched at the top of the arena and looking down at you: wings spread wide, a curled
+   tail, horns, claws and a low head whose jaw glows while it breathes. Drawn to any size (r); e (optional) is the foe */
+function drawDragon(x,y,r,flash,w,e){const u=r/56,fl=Math.sin(w||0)*5*u,F=c=>flash?'#fff':c,B=F('#8a1414'),D=F('#5a0a0a'),M=F('#4a0808'),BL=F('#d8903a'),BN=F('#e8dcc0'),
+  br=e&&(e.bw>0||e.bf>0),fire=e&&e.bf>0;
+ const P=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+pts[0][0]*u,y+pts[0][1]*u);for(let i=1;i<pts.length;i++)ctx.lineTo(x+pts[i][0]*u,y+pts[i][1]*u);ctx.closePath();ctx.fill()};
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+36*u,130*u,26*u,0,0,7);ctx.fill();
+ /* tail, curling round to the right */
+ ctx.lineCap='round';ctx.strokeStyle=D;ctx.lineWidth=16*u;ctx.beginPath();ctx.moveTo(x+30*u,y+10*u);ctx.quadraticCurveTo(x+120*u,y+50*u,x+150*u,y+10*u+fl*.3);ctx.stroke();
+ ctx.strokeStyle=B;ctx.lineWidth=10*u;ctx.stroke();ctx.lineCap='butt';P([[150,0],[166,8],[150,26],[144,12]].map(([a,b])=>[a,b+fl*.3/u]),D);
+ /* wings: membrane, then the bones */
+ for(const s of[-1,1]){const f=fl/u,mem=[[30*s,-40],[110*s,-100-f],[180*s,-62-f],[168*s,-18-f*.5],[132*s,-4],[96*s,-14],[60*s,-6],[38*s,-14]];
+  P(mem,M);ctx.fillStyle=flash?'#fff':'rgba(160,30,20,.35)';ctx.beginPath();ctx.moveTo(x+30*s*u,y-40*u);ctx.lineTo(x+110*s*u,y+(-100-f)*u);ctx.lineTo(x+96*s*u,y-14*u);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=F('#2a0404');ctx.lineWidth=5*u;ctx.beginPath();ctx.moveTo(x+30*s*u,y-40*u);ctx.lineTo(x+110*s*u,y+(-100-f)*u);ctx.stroke();ctx.lineWidth=2.5*u;
+  for(const [a,b] of [[180,-62-f],[168,-18-f*.5],[132,-4],[96,-14]]){ctx.beginPath();ctx.moveTo(x+110*s*u,y+(-100-f)*u);ctx.lineTo(x+a*s*u,y+b*u);ctx.stroke()}
+  P([[110*s,-100-f],[118*s,-114-f],[114*s,-98-f]],BN)}
+ /* haunches and body */
+ for(const s of[-1,1]){ctx.fillStyle=D;ctx.beginPath();ctx.ellipse(x+40*s*u,y+8*u,24*u,20*u,0,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(18,6,4,.8)';ctx.beginPath();ctx.ellipse(x,y-20*u,50*u,44*u,0,0,7);ctx.fill();
+ ctx.fillStyle=B;ctx.beginPath();ctx.ellipse(x,y-20*u,48*u,42*u,0,0,7);ctx.fill();
+ ctx.fillStyle=F('#a82020');ctx.beginPath();ctx.ellipse(x-14*u,y-34*u,20*u,16*u,0,0,7);ctx.fill();
+ for(let i=0;i<5;i++)P([[-5,-66+i*9],[0,-76+i*9],[5,-66+i*9]],D); /* spines along the back */
+ ctx.fillStyle=BL;ctx.beginPath();ctx.ellipse(x,y-12*u,26*u,30*u,0,0,7);ctx.fill();ctx.fillStyle=F('#b8702a');for(let i=0;i<5;i++)ctx.fillRect(x-22*u+Math.abs(i-2)*3*u,y-34*u+i*10*u,44*u-Math.abs(i-2)*6*u,1.5*u);
+ /* front legs and claws */
+ for(const s of[-1,1]){ctx.fillStyle=D;ctx.fillRect(x+(s*30-8)*u,y,16*u,34*u);ctx.fillStyle=B;ctx.fillRect(x+(s*30-6)*u,y,8*u,32*u);
+  for(let k=-1;k<=1;k++)P([[s*30+k*6-3,34],[s*30+k*6,44],[s*30+k*6+3,34]],BN)}
+ /* the head, low in front: horns, brow, glowing eyes, snout, and a jaw that opens to breathe */
+ for(const s of[-1,1]){P([[12*s,6],[40*s,-26],[34*s,-6],[18*s,14]],BN);P([[20*s,20],[34*s,24],[22*s,28]],D)}
+ ctx.fillStyle='rgba(18,6,4,.85)';ctx.beginPath();ctx.ellipse(x,y+20*u,24*u,19*u,0,0,7);ctx.fill();
+ ctx.fillStyle=B;ctx.beginPath();ctx.ellipse(x,y+20*u,22*u,17*u,0,0,7);ctx.fill();
+ const jo=br?(fire?7:4):0;
+ if(br){ctx.fillStyle=flash?'#fff':fire?'#ffd060':'#ff6a2a';ctx.beginPath();ctx.ellipse(x,y+(48+jo/2)*u,11*u,(4+jo/2)*u,0,0,7);ctx.fill()}
+ P([[-10,44+jo],[10,44+jo],[8,54+jo],[-8,54+jo]],D); /* lower jaw */
+ P([[-15,26],[15,26],[10,48],[-10,48]],B); /* snout */
+ ctx.fillStyle=F('#a82020');ctx.fillRect(x-9*u,y+28*u,6*u,16*u);
+ ctx.fillStyle=F('#2a0404');ctx.fillRect(x-6*u,y+43*u,3*u,2.5*u);ctx.fillRect(x+3*u,y+43*u,3*u,2.5*u);
+ for(const s of[-1,1])P([[6*s,10],[20*s,8],[18*s,13]],D); /* brows */
+ if(!flash){ctx.fillStyle=br?'#fff2a0':'#ffd040';ctx.shadowColor='#ffb000';ctx.shadowBlur=8*u;for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(x+12*s*u,y+16*u,4*u,2.4*u,0,0,7);ctx.fill()}ctx.shadowBlur=0;
+  ctx.fillStyle='#200';for(const s of[-1,1])ctx.fillRect(x+(12*s-.8)*u,y+14*u,1.6*u,4.6*u)}
+ if(fire&&!flash){ctx.fillStyle='rgba(255,140,40,.25)';ctx.beginPath();ctx.arc(x,y+50*u,26*u,0,7);ctx.fill()}
 }
 function drawChar(x,y,r,col,flash,t,w){if(t==='dragon')return drawDragon(x,y,r,flash,w);const bt=T[t]&&T[t].boss;t=T[t]&&T[t].a||({zombie:'goblin',bonearcher:'archer',necro:'wizard',colossus:'giant',lich:'wizard',imp:'wizard',golem:'giant',ember:'archer',gking:'giant',drake:'giant',brute:'giant'})[t]||t;
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+r*1.1,r,r*.4,0,0,7);ctx.fill();
@@ -1553,15 +1583,15 @@ function drawGame(){
   else drawIcon('f:'+d.f,d.x-14,d.y-14,28);
  }
  for(const e of E)if(e.bw>0||e.bf>0){const a=Math.atan2(e.by,e.bx),warn=e.bw>0; /* the breath cone, under everyone */
-  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(a);const g=ctx.createRadialGradient(0,0,10,0,0,330);
+  ctx.save();ctx.translate(e.x,e.y+T[e.t].r*(T[e.t].mo||0));ctx.rotate(a);const g=ctx.createRadialGradient(0,0,10,0,0,400);
   if(warn){g.addColorStop(0,'rgba(255,60,40,.35)');g.addColorStop(1,'rgba(255,60,40,.08)')}else{g.addColorStop(0,'rgba(255,250,200,.9)');g.addColorStop(.35,'rgba(255,170,40,.75)');g.addColorStop(1,'rgba(200,40,10,.15)')}
-  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,330,-.61,.61);ctx.closePath();ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,400,-.61,.61);ctx.closePath();ctx.fill();
   if(warn){ctx.strokeStyle='rgba(255,80,60,'+(.5+.4*Math.sin(performance.now()/50))+')';ctx.lineWidth=2;ctx.stroke()}
-  else for(let k=0;k<14;k++){const r=R(30,320),q=R(-.55,.55);ctx.fillStyle=Math.random()<.5?'#ffd040':'#ff6a1a';ctx.fillRect(Math.cos(q)*r,Math.sin(q)*r,6,6)}
+  else for(let k=0;k<18;k++){const r=R(30,390),q=R(-.55,.55);ctx.fillStyle=Math.random()<.5?'#ffd040':'#ff6a1a';ctx.fillRect(Math.cos(q)*r,Math.sin(q)*r,6,6)}
   ctx.restore()}
  const all=E.map(e=>({y:e.y,f:()=>{
-  const d=T[e.t];drawChar(e.x,e.y,d.r,d.c,e.flash>0,e.t,e.wob);
-  const w=d.r*2.4,top=e.y-d.r*2.1;
+  const d=T[e.t];if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y,d.r,d.c,e.flash>0,e.t,e.wob);
+  const w=d.r*2.4,top=d.fixed?e.y+d.r*1.25:e.y-d.r*2.1; /* the dragon's bar goes under its jaw */
   if(e.burn>0){ctx.fillStyle='rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
@@ -2543,9 +2573,10 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;
  if(n.id==='q')qGuide=true;
  tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
-function toTown(){menu=null;nameEdit=false;sellMode=false;
+/* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
+function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
- if(state==='shop'){state='town';return}reset();state='town';P.x=W/2;P.y=405;P.zn=0;bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
+ if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
@@ -3208,7 +3239,7 @@ function winScr(){
  }else tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
  if(ONLINE)return;
- btn(W/2-170,392,150,44,'Return to town',toTown);
+ btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
  if(mode==='boss')btn(W/2+20,392,150,44,'Fight again',()=>reset('boss'));
  else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
 }
@@ -3293,7 +3324,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=15; /* 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=17; /* 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3380,7 +3411,7 @@ function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
- wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
+ wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
@@ -3390,7 +3421,7 @@ function netBuild(s){
  townSpots(PL.filter(p=>p));P=PL[ME];state='town';order({k:'v',v:GF_SIM});
  note(s.rejoined?'Back in the game!':'Welcome to town! Ask Captain Garrick to lead a team into a dungeon.',4);
 }
-function townSpots(L){L.forEach((p,i)=>{p.x=400+(i-(L.length-1)/2)*30;p.y=396;p.zn=0})}
+function townSpots(L,out){L.forEach((p,i)=>{if(out){p.x=470+(i-(L.length-1)/2)*26;p.y=228;p.zn=5}else{p.x=400+(i-(L.length-1)/2)*30;p.y=396;p.zn=0}})}
 function presence(o){if(!o||typeof o!=='object'||!isI(o.slot,0,15))return;
  if(o.k==='join'){joinWorld(o.slot,String(o.name||'Player').slice(0,24),!!o.away);return}
  const p=PL[o.slot];if(!p)return;
@@ -3493,11 +3524,11 @@ function retreat(){
  if(inF(PL[ME])&&state==='play')note('Everyone in the fight was away too long: the team retreated to town (no rewards).',5);
  backToTown()}
 function backToTown(){
- const back=PL.filter(inF),wasIn=inF(PL[ME]);
+ const back=PL.filter(inF),wasIn=inF(PL[ME]),out=OVER==='won'; /* a team that won comes out in front of the keep */
  WP='town';OVER='';AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
  for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
  for(const p of PL)if(p)p.tw=false;
- townSpots(back);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
+ townSpots(back,out);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }
 /* run the turns that have arrived, at the game's own pace (faster while catching up) */
 var CATCH=null; /* {max}: the backlog we are replaying, for the progress bar */
@@ -3534,8 +3565,8 @@ function turnDone(n){
   if(n-lastSnap>=1800){lastSnap=n;ROOM.blob('snap',saveWorld(n),n)} /* every 3 minutes: lets a reload skip ahead */
  }
 }
-const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
+const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem'],AI=[0,1,2];
@@ -3563,8 +3594,8 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,FINAL)||
-  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
- const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,WV:o.WV,AWS:o.AWS|0};
+  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
+ const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,64,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  if(!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR)return null;
@@ -3589,7 +3620,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';

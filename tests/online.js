@@ -80,6 +80,9 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const huge = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.wave = 1e300; return loadWorld(JSON.stringify(o)); })()`);
     const badKit = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.PL[1].kit = { base: { melee: 5 } }; return loadWorld(JSON.stringify(o)); })()`);
     check(name + ': crafted worlds (NaN, a huge wave, a broken kit) are refused', !nan && !huge && !badKit);
+    const chs = await ev(`(() => { const keep = saveWorld(__n), o = JSON.parse(keep); o.mode = 'chaos'; o.wave = 37; const ok = loadWorld(JSON.stringify(o)) && mode === 'chaos' && wave === 37;
+      const o2 = JSON.parse(keep); o2.mode = 'run'; o2.wave = 37; const bad = loadWorld(JSON.stringify(o2)); loadWorld(keep); return !!ok && !bad })()`);
+    check(name + ': a Chaos world past wave 10 loads; a normal run past wave 10 is refused', chs);
     const took = await ev(`(() => { const o = JSON.parse(saveWorld(__n)); o.cur = 2; o.wave = 10; o.PL[1].nm = 'call me 555 0100'; o.PL[1].kit.n = 'call me';
       for (let i = 0; i < 50; i++) o.D.push({ id: 90000 + i, x: PL[0].x, y: PL[0].y, k: i % 2 ? 'coin' : 'bbone', life: 10 });
       const ok = loadWorld(JSON.stringify(o)); for (let k = 0; k < 30; k++) __turn([]); return ok; })()`);

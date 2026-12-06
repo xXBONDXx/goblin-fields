@@ -295,6 +295,17 @@ function check(name, ok, detail) {
   await ev("down = false; G.clr[0] = 1; reset('boss')");
   check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
 
+  // 5a9. Chaos (it2): endless waves of monsters from cleared dungeons, no bosses; kills score; you keep your pouch when you die
+  const ch = await ev(`(() => { const keep = JSON.stringify([G.clr, G.purse, G.cbest, G.hs]), r = []; toTown(); G.clr[0] = 1; G.clr[1] = 1;
+      reset('chaos'); r.push(mode === 'chaos' && MB.includes(0) && MB.includes(1));
+      E = []; wave = 4; spawnChaos(); r.push(wave === 5 && E.length >= 13 && !E.some(e => T[e.t].boss) && E.some(e => T[e.t].mini) && E.every(e => MB.includes(e.ai)));
+      for (let i = 0; i < 20; i++) { E = []; spawnChaos() } r.push(wave === 25 && E.length <= 41 && !E.some(e => T[e.t].boss));        /* endless, capped at 40 + a mini */
+      const e = E[0]; dmgE(e, e.hp + 999, e.hp + 999, P); r.push(mS > 0);
+      G.purse = 777; for (const q of PL) q.ghost = true; step(); r.push(OVER === 'dead');
+      for (let i = 0; i < 5 && state === 'play'; i++) update(.05); r.push(state === 'dead' && G.purse === 777 && G.cbest === mS);
+      const k = JSON.parse(keep); [G.clr, G.purse, G.cbest] = k; toTown(); return r })()`);
+  check('Chaos: endless waves of monsters from cleared dungeons (no bosses), kills score, and you keep your pouch', ch.every(Boolean), ch);
+
   // 5b. Boss Mayhem: beaten bosses spawn, a kill scores points, dying records the best score
   await ev("G.clr = [1, 1, 0]; G.kc = [1, 1, 0]; reset('mayhem')");
   check('mayhem spawns a beaten boss', await until("E.some(e => e.t === 'gking' || e.t === 'lich')", 5000));

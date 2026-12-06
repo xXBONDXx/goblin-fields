@@ -393,7 +393,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0,sk2:1,sk:{}}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
@@ -902,7 +902,7 @@ function homeTp(i){if(!['town','play'].includes(state))return note('You can only
  if(state==='play'&&OVER)return note('The fight is already over.');
  const solo=!ONLINE;if(!takeOne(i))return;
  sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
- if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='mayhem'){G.mbest=Math.max(G.mbest||0,mS);mayhemPay();note('Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)',4)}toTown()}
+ if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='chaos')G.cbest=Math.max(G.cbest||0,mS);if(mode==='mayhem'){G.mbest=Math.max(G.mbest||0,mS);mayhemPay();note('Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)',4)}toTown()}
   P.zn=0;P.x=W/2;P.y=405;CX=CY=0;GOTO=null;save();goHome();return}
  order({k:'tp'});save();HOMEW=true}
 var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played */
@@ -1134,7 +1134,7 @@ function drinkOrder(p,o){if(p.ghost||p.pr>=p.prMax)return;const r=POT.pray.r;p.p
 /* solo: start a fight with this computer's character */
 function reset(m){
  if(ONLINE)return netGo(m||'run');
- RWD=LIVE=true;mode=m||'run';MB=mode==='mayhem'?beaten():[];if(mode==='mayhem')cur=MB[MB.length-1]||0;
+ RWD=LIVE=true;mode=m||'run';MB=mode==='mayhem'||mode==='chaos'?beaten():[];if(mode==='mayhem'||mode==='chaos')cur=MB[MB.length-1]||0;
  PL=[mkPlayer(0,mkKit())];ME=0;SQ=[];
  startFight(mode,cur,MB,(Math.random()*4294967296)>>>0);
 }
@@ -1148,12 +1148,13 @@ function startFight(m,area,mb,seed){
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
  P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
- say(mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
+ say(mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
 /* players who died come back at the start of the next wave (or the next Mayhem boss) with half their HP */
 function revive(){for(const p of PL)if(inF(p)&&p.ghost){p.ghost=false;p.hp=Math.ceil(p.max/2);FX.push({x:p.x,y:p.y,r:40,t:.3,col:'#fff2a0'});splat(p.x,p.y-40,pn(p)+' is back!','#fff2a0')}}
 function spawnWave(){
+ if(mode==='chaos')return spawnChaos();
  const A=AREAS[cur];
  if(mode==='boss'){wave=FINAL;const sc=1+FINAL*0.08;addEnemy(A.boss,sc);addEnemy(A.pool[0][0],sc);addEnemy(A.pool[0][0],sc);sfx('boss');say('BOSS FIGHT: '+T[A.boss].nm+'!',2.5);return}
  revive();
@@ -1173,6 +1174,13 @@ function addEnemy(t,sc){
  let hp=Math.ceil(d.hp*sc);if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};E.push(e);return e;
 }
+/* Chaos (it2, 2026-12-06): endless waves of monsters (no bosses) from every dungeon you have cleared; each wave bigger and
+   stronger, a mini-boss every 5th. Score per kill (deeper dungeons and later waves score more); coins, bones and XP as usual */
+function spawnChaos(){
+ revive();wave++;const L=MB.length?MB:[cur],n=Math.min(40,3+wave*2),sc=1+wave*0.08;
+ for(let i=0;i<n;i++){const a=L[SR(0,L.length-1)],pl=AREAS[a].pool;addEnemy(pl[SR(0,pl.length-1)][0],sc).ai=a}
+ let mn='';if(wave%5===0){const a=L[SR(0,L.length-1)];addEnemy(AREAS[a].mini,sc).ai=a;mn=T[AREAS[a].mini].nm}
+ say('Chaos wave '+wave+(mn?': '+mn+'!':''),2.5);if(mn&&!quiet)sfx('boss')}
 /* Boss Mayhem: dungeons whose boss you have beaten */
 const beaten=()=>AREAS.map((a,i)=>i).filter(i=>G.clr[i]||G.kc[i]);
 function spawnMayhem(){
@@ -1228,6 +1236,7 @@ function dmgE(e,s,base,p,nb,fol){
   else if(rnd()<0.5)D.push({id:NID++,x:e.x+SR(-12,12),y:e.y+SR(-12,12),k:'bone',life:14});
   /* enemies don't drop food any more (it2, 2026-12-05): bring your own from Olwen, or catch and cook it */
   if(mode==='mayhem'){const ai=e.ai!=null?e.ai:cur;mC+=Math.round((td.boss?320:40)*(1+ai*.35))}
+  if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
@@ -1477,7 +1486,8 @@ function step(){
  /* the team is out when nobody is left standing */
  if(PL.every(p=>!inF(p)||p.ghost)){OVER='dead';return}
  if(mode==='mayhem'){mayhemTick(dt);return}
- if(wave>=FINAL&&E.length===0){
+ if(mode==='chaos')mE+=dt;
+ if(mode!=='chaos'&&wave>=FINAL&&E.length===0){
   if(!EXT){EXT=EXTIME;for(const p of PL)if(p){p.ex=false;if(inF(p)&&!p.ghost)p.pr=p.prMax}say('The way out is open! Grab the loot, then walk into the exit.',4);if(!quiet)sfx('win')}
   EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex&&dist(p.x,p.y,EXX,EXY)<48){p.ex=true;if(p===P)say('You step through the exit.',2)}
   if(EXT<=0||PL.every(p=>!inF(p)||p.ghost||p.away||p.ex)){OVER='won';EXT=0}
@@ -1585,8 +1595,9 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0){LOSTP=G.purse;G.purse=0}else LOSTP=0;
+  if(G.purse>0&&mode!=='chaos'){LOSTP=G.purse;G.purse=0}else LOSTP=0; /* Chaos always ends in death: you keep your pouch */
   if(mode==='run')G.best=Math.max(G.best,wave);
+  if(mode==='chaos'){newBest=mS>(G.cbest||0);G.cbest=Math.max(G.cbest||0,mS)}
   if(mode==='mayhem'){newBest=mS>(G.mbest||0);G.mbest=Math.max(G.mbest||0,mS);mayhemPay()}
  }
  save();
@@ -2284,6 +2295,8 @@ function hud(){
  const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Bosses slain '+mK+'   Next boss '+Math.max(0,Math.ceil(mT))+'s',W-14,90,'#fff',12,'right')}
+ else if(mode==='chaos'){tx('CHAOS  wave '+wave,W-14,70,'#f86',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.cbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
+  tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}
  else{tx(mode==='boss'?'BOSS FIGHT':'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(AREAS[cur].n,W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}if(G.q)tx('Task: '+G.q.k+'/'+G.q.n+' '+QT[G.q.t].p,W-14,108,'#b070d0',12,'right');
  tx(SNAME[P.style].toUpperCase()+': '+wName(P.style),14,H-12,COL[P.style],13);
@@ -2918,9 +2931,11 @@ function shopArea(){
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');
  });
  const bl=beaten().length;
- btn(12,H-54,200,38,bl?'Boss Mayhem':'Mayhem: beat a boss',()=>reset('mayhem'),'#6a2a4a',!bl);
- if(inR(12,H-54,200,38))tip=['Boss Mayhem','Fight the bosses you have beaten, one after another. They come faster the longer you last.','Tougher bosses score more. How long can you survive?'];
- tx('Mayhem best: '+(G.mbest||0).toLocaleString(),W-14,H-66,'#f8a',12,'right');
+ btn(12,H-54,140,38,bl?'Boss Mayhem':'Mayhem (locked)',()=>reset('mayhem'),'#6a2a4a',!bl);
+ if(inR(12,H-54,140,38))tip=['Boss Mayhem','Fight the bosses you have beaten, one after another. They come faster the longer you last.','Tougher bosses score more. How long can you survive?'];
+ btn(158,H-54,136,38,bl?'Chaos':'Chaos (locked)',()=>reset('chaos'),'#6a3a1a',!bl);
+ if(inR(158,H-54,136,38))tip=['Chaos','Endless waves of monsters from every dungeon you have cleared: no bosses,','a mini-boss every 5th wave. Each wave is bigger and stronger. You keep your pouch.'];
+ tx('Mayhem best: '+(G.mbest||0).toLocaleString()+'  ·  Chaos best: '+(G.cbest||0).toLocaleString(),W-14,H-66,'#f8a',12,'right');
  if(G.claim.length){tx('Unclaimed items: '+G.claim.length,W/2-70,H-66,'#ffd84a',12,'center');btn(W/2+30,H-82,110,24,'Collect',collectClaim,null,!invFree())}
 }
 const WALLS=[['Plain plaster','#c8b898',0],['Forest green','#4a7a52',300],['Royal blue','#46609a',300],['Crimson','#9a4646',300]];
@@ -4390,9 +4405,9 @@ function overlay(){
  card(120,70,560,410);frame(124,74,552,402);
  {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
-  tx(mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
+  tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
-  tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)':'+'+run.toLocaleString()+' coins this run',W/2,254,'#e8c020',16,'center');
+  tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
   tx(LOSTP>0?'Your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
   tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
@@ -4501,7 +4516,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=33; /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=34; /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4714,8 +4729,8 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='pl'){leaveParty(p);return}
  /* a team leader asks Captain Garrick: a 10 s countdown, and only the players who join go in */
  if(o.k==='go'){
-  if(WP!=='town'||GO||!isI(o.a,0,AREAS.length-1)||!['run','boss','mayhem'].includes(o.m))return;
-  const mb=Array.isArray(o.mb)?o.mb.filter(i=>isI(i,0,AREAS.length-1)&&kBeat(p.kit,i)).slice(0,AREAS.length):[];if(o.m==='mayhem'&&!mb.length)return;
+  if(WP!=='town'||GO||!isI(o.a,0,AREAS.length-1)||!MODES.includes(o.m))return;
+  const mb=Array.isArray(o.mb)?o.mb.filter(i=>isI(i,0,AREAS.length-1)&&kBeat(p.kit,i)).slice(0,AREAS.length):[];if((o.m==='mayhem'||o.m==='chaos')&&!mb.length)return;
   if(!canGo(p.kit,o.m,o.a,mb))return;
   GO={t:10*60,a:o.a,m:o.m,mb,by:slot,in:[slot]};
   /* your party comes with you: every member in town (not in a shop, their house or away) who may go there */
@@ -4811,7 +4826,7 @@ const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','ki
 function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,SEA})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
-const MODES=['run','boss','mayhem'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
+const MODES=['run','boss','mayhem','chaos'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
@@ -4835,7 +4850,7 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
  for(const s of a){if(s===null&&nulls){out.push(null);continue}const c=cobj(s,sch);if(!c)return null;out.push(c)}return out}
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
- if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,FINAL)||
+ if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||
   !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX))||(o.EXT!==undefined&&!fin(o.EXT,-1,EXTIME)))return null;
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0,EXT:o.EXT||0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
@@ -4948,11 +4963,11 @@ function drawNet(){
   if(!leaveAsk)btn(W-126,fight?by-24:38,112,20,'Leave game',()=>{leaveAsk=true},'#5a2a2a');
   if(state==='town'){btn(W-126,62,112,20,'Rollback: '+(SET.roll?'ON':'off'),()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings();note(SET.roll?'Rollback test on: your side of the world reacts at once. Tell us how it feels!':'Rollback test off.',3)},SET.roll?'#2a6a3a':'#3a3020');
    if(inR(W-126,62,112,20))tip=['Rollback (test)','Shows the world as it will be once your key presses','arrive, so you, enemies and your shots react at once.','Only changes your own screen.']}}
- if(GO&&WP==='town'){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
+ if(GO&&WP==='town'){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',13,'center');
   if(state==='town'&&P&&!P.busy)btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30')}
- if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
+ if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
  if(state==='play'&&P&&P.ghost&&!OVER){tx('You are down! You come back '+(mode==='mayhem'?'with the next boss':'next wave')+' if your team survives.',W/2,170,'#ddd',14,'center')}
  if((state==='won'||state==='dead')&&AFT>0)tx('Back to town in '+Math.ceil(AFT/60)+'...',W/2,state==='won'?458:460,'#ddd',13,'center');
  if(!netConn)tx('Reconnecting...',W/2,H/2,'#f88',18,'center');
@@ -4965,7 +4980,7 @@ function drawNet(){
 /* the leader's request at Captain Garrick: the team leaves in 10 seconds, with whoever joins */
 function netGo(m){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
- order({k:'go',a:cur,m,mb:m==='mayhem'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
+ order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}

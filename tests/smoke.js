@@ -106,7 +106,7 @@ function check(name, ok, detail) {
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
   await ev("open(NPCS.find(n => n.id === 'lj')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
-  check('Jack the lumberjack buys logs', await ev('cash() === window._b + LOGS[0].p'), await ev('[window._b, cash()]'));
+  check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + sellP('l:0') && sellP('l:0') > Math.floor(iPrice('l:0') / 3) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
   // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
@@ -492,7 +492,7 @@ function check(name, ok, detail) {
       G.inv[5] = 'c:0:2'; caveUse('dn'); r.push(P.zn === 11 && G.rope[1] === 1 && G.inv[5] === 'c:0');                         /* a rope is tied, once */
       G.lv.mine = 99; const g = ROCKS[11].find(q => q.k === 'gold'); g.dt = 0; P.x = g.x; P.y = g.y + 16; startMine(g); r.push(MNP === null); /* bronze can't mine gold */
       P.x = CAVE[11].up[0]; P.y = CAVE[11].up[1]; caveUse('up'); r.push(P.zn === 10); P.x = 680; P.y = 440; caveUse('dn'); r.push(P.zn === 11 && G.inv[5] === 'c:0'); /* the rope stays */
-      toTown(); open(NPCS.find(n => n.id === 'mn')); sellMode = true; const b = cash(); sell(G.inv.indexOf('n:copper')); r.push(cash() === b + ORES.copper.p);
+      toTown(); open(NPCS.find(n => n.id === 'mn')); sellMode = true; const b = cash(); sell(G.inv.indexOf('n:copper')); r.push(cash() === b + Math.floor(iPrice('n:copper') * 1.5 / 3));
       r.push(BUYS.w === 'w' && BUYS.lj.includes('x') && iName('x:5') === 'Timberwolf axe' && ugUniq('y:7') && !ugUniq('y:4') && SBK('n:iron') === 'ore');
       for (const t of ['lj', 'mn']) { open(NPCS.find(n => n.id === t)); sellMode = false; UGV = false; draw(); UGV = true; draw(); UGV = 2; draw() }
       for (const z of [9, 10, 11, 12, 13]) { toTown(); P.zn = z; P.x = 400; P.y = 330; draw() }

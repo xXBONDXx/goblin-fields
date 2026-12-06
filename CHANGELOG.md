@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit d1993d7, OK'd by it2): everything below down to the previous release.
+
 ### The sea monster isle
 - **Old Marlo** now sails you to the **sea monster isle** (right-click him, or press "Sail to the isle" in his screen). His boat on the south shore brings you back.
 - Old Marlo recommends level 50 Hunter, Cooking and Fishing before you go.

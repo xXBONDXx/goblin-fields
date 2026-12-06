@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### A nicer house
+- Your house's inside is redrawn to match the town: plaster walls with timber beams and wood panelling, proper floorboards, slate, checker or mossy stone floors, a real front door, and new-look furniture (the fireplace now lights up the room).
+
 ### Parties and food
 - Your party's names and health now also show while you're in a shop, your house or your storage (top right).
 - Online, you only hear the sounds of where you are: fight sounds while you're in the fight, town sounds while you're in town.

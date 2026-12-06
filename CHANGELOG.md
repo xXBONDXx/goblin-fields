@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit f5c61e0, OK'd by it2): Version 32. Everything below down to the seventh release: the online exit fix, the shop coin limit, the keep chest, traps, selling food and fish, sacks as items, wider exits, fishing spots that run out.
+
 - **Fishing spots run out:** after about 30 fish a spot is fished out and you'll need to move to another. It fills up again after 2 minutes (a timer shows when you're near).
 - **Sacks:** right-click a sack and pick "View inside" to see what's in it.
 - **Easier to get through gaps:** the paths between areas let you through even if you're a little off to the side, and you cross sooner. The dungeon's exit portal and the mine's ladders also work from further away.

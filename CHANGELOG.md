@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Less lag online
+- Online turns are played as soon as they arrive instead of being held back, and **key presses are sent the moment you press them**. Together that's about 0.15 seconds less delay.
+- **Enemies, other players, arrows, followers and animals glide smoothly** between turns instead of jumping when a turn arrives late.
+
 Released to the arcade: everything below down to the last release line ([42f7ab3](https://github.com/xXBONDXx/goblin-fields/commit/42f7ab34f5647032142a3c17fa84058671d8ca36)).
 
 ### Five body styles

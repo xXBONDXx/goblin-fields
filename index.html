@@ -1075,6 +1075,17 @@ function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{i
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */
 let LMV=[],LAT=.2,SENT=[],PD=null;
+/* C: online, the world steps in bursts as turns arrive. Between steps, enemies, other players, shots, followers and
+   animals keep gliding along their last speed (for up to 0.12 s), and any correction is eased in. Only for show */
+let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
+function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
+ const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
+  if(!m){m={px:e.x,py:e.y,sn:STEPN,vx:0,vy:0,dx:e.x,dy:e.y};SMO.set(e,m)}
+  if(STEPN>m.sn){const t=(STEPN-m.sn)*TK;m.vx=(e.x-m.px)/t;m.vy=(e.y-m.py)/t;m.px=e.x;m.py=e.y;m.sn=STEPN}
+  const tx=e.x+m.vx*ex,ty=e.y+m.vy*ex;if(Math.abs(tx-m.dx)+Math.abs(ty-m.dy)>40){m.dx=tx;m.dy=ty}else{m.dx+=(tx-m.dx)*k;m.dy+=(ty-m.dy)*k}
+  SMS.push([e,e.x,e.y]);e.x=m.dx;e.y=m.dy};
+ for(const L of [E,PL,PB,F,A])if(L)for(const e of L)one(e)}
+function smoothOff(){for(const [e,x,y] of SMS){e.x=x;e.y=y}SMS=[]}
 const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
 function predPos(dt){
@@ -1093,7 +1104,8 @@ function localInput(){
  const s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(mx/4)*4:faceX,ty:aim?Math.round(my/4)*4:0});
  /* back in town but the world still thinks we are in a shop (a reload or a repair while inside): say so again */
  if(ONLINE&&state==='town'&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
- if(s!==lastIn&&(typeof netReady!=='function'||netReady())){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
+ const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.d!==(down&&aim?1:0)})();
+ if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
  if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt})}localInput.t=pNow();
  const kj=JSON.stringify(mkKit());if(kj!==lastKit){lastKit=kj;order({k:'kit',v:JSON.parse(kj)})}
 }
@@ -2889,7 +2901,8 @@ let SCL=1;
 function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
 function draw(){predPos(Math.min(.05,pNow()-(draw.t||pNow())));draw.t=pNow();
- if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}
+ smoothOn(Math.min(.05,pNow()-(draw.s||pNow())));draw.s=pNow();
+ try{if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}finally{smoothOff()}}
 function draw0(){
  fitCanvas();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
  if(!(state==='town'&&P&&HZ(P.zn)))CX=CY=0;
@@ -2942,6 +2955,9 @@ function kit0(){const g=G;G=newG();const k=mkKit();G=g;return k}
 function netSend(o){if(!ONLINE||!ROOM)return false;ROOM.send(o);return true}
 /* movement and aim go out at most once a turn */
 function netReady(){if(!ONLINE)return true;if(ROOM.turn===inTurn)return false;inTurn=ROOM.turn;return true}
+/* B: a change of keys (move, attack) goes out at once, up to 3 a turn (the room allows 8 orders a turn) */
+let burstT=-9,burstN=0;
+function netBurst(){if(!ONLINE)return true;if(ROOM.turn!==burstT){burstT=ROOM.turn;burstN=0}if(burstN>=3)return false;burstN++;inTurn=ROOM.turn;return true}
 /* the name other players see: typed in the lobby (it starts as your character's name); the server checks it */
 const lobbyName=()=>(netName||'').trim()||(G.look.name||'').trim()||NET.randomName();
 function netErr(e){
@@ -3093,13 +3109,14 @@ function backToTown(){
 function netFrame(dt){
  if(!ROOM||!ONLINE)return;
  if(PL[ME]&&PL[ME]===P)localInput();
- nAcc=Math.min(nAcc+dt,.25);
+ /* A: turns play as they come. A turn or two waiting speeds the world up a little (no reserve kept); more than 3 catch up at once */
+ nAcc=Math.min(nAcc+dt*(NQ.length>=2?1.6:NQ.length===1?1.2:1),.25);
  const t0=performance.now(),budget=NQ.length>20?40:8;let n=0;
  for(;;){
   if(curTicks===0){if(!NQ.length)break;curT=NQ.shift();applyTurn(curT);curTicks=TPT}
-  if(NQ.length<=2&&nAcc<TK)break;
+  if(NQ.length<=3&&nAcc<TK)break;
   if(n&&performance.now()-t0>budget)break;
-  try{worldStep()}catch(e){logOnce('step',e)}
+  try{worldStep()}catch(e){logOnce('step',e)}STEPN++;LSTEP=pNow();
   curTicks--;n++;nAcc=Math.max(0,nAcc-TK);
   if(curTicks===0)turnDone(curT.n);
   if(pendLeave!==null||!ROOM)break;

@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Easier-to-see fishing spots
+- Fishing spots glow and ripple more, and **the fish you can catch there swim around them** (shrimp and trout at the shore, salmon and swordfish off the jetty, sharks in the deep water at the port).
+
 Released to the arcade: everything below down to the last release line ([302c716](https://github.com/xXBONDXx/goblin-fields/commit/302c716fd3ae22cabfcfb1bc57c4e9d23b7d90be)).
 
 ### No weapon while fishing

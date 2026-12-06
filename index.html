@@ -1482,6 +1482,15 @@ function hud(){
 /* small pictures for every item, drawn inside an s x s box */
 function shrimpIcon(raw){ctx.strokeStyle=raw?'#c8a8a0':'#f08a70';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,2,10,-.4,Math.PI*1.1);ctx.stroke();ctx.lineCap='butt';
  ctx.strokeStyle=raw?'#a88880':'#d06850';ctx.lineWidth=1;for(let k=0;k<5;k++){const q=-.2+k*.6;ctx.beginPath();ctx.moveTo(Math.cos(q)*6,2+Math.sin(q)*6);ctx.lineTo(Math.cos(q)*14,2+Math.sin(q)*14);ctx.stroke()}ctx.fillStyle='#111';ctx.fillRect(9,-2,2,2)}
+/* a shark side-on, nose left: torpedo body, tall dorsal fin, crescent tail, white belly, gill slits (raw = darker) */
+function sharkIcon(raw){const top=raw?'#56677a':'#7a8a9a',bel=raw?'#c8ccd0':'#e8ecef';ctx.save();ctx.lineJoin='round';
+ ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(-4,-5);ctx.lineTo(1,-15);ctx.lineTo(5,-5);ctx.fill(); /* dorsal fin */
+ ctx.beginPath();ctx.moveTo(11,-1);ctx.lineTo(20,-13);ctx.lineTo(17,-1);ctx.lineTo(19,8);ctx.closePath();ctx.fill(); /* tail, bigger top lobe */
+ ctx.beginPath();ctx.moveTo(-18,0);ctx.quadraticCurveTo(-14,-7,-2,-6);ctx.quadraticCurveTo(10,-5,15,-1);ctx.lineTo(15,1);ctx.quadraticCurveTo(8,5,-2,5);ctx.quadraticCurveTo(-13,5,-18,0);ctx.fill(); /* body */
+ ctx.fillStyle=bel;ctx.beginPath();ctx.moveTo(-17,1);ctx.quadraticCurveTo(-8,5,8,3);ctx.quadraticCurveTo(-2,2,-17,1);ctx.fill(); /* belly */
+ ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(-5,3);ctx.lineTo(-1,10);ctx.lineTo(1,3);ctx.fill(); /* side fin */
+ ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;ctx.beginPath();for(const gx of [-10,-8,-6]){ctx.moveTo(gx,-3);ctx.lineTo(gx-1,2)}ctx.stroke(); /* gills */
+ ctx.fillStyle='#111';ctx.fillRect(-14,-3,2,2);ctx.restore()}
 function drawIcon(id,x,y,s){
  const [t,a,b]=ip(id),k=s/44;
  ctx.save();ctx.translate(x+s/2,y+s/2);ctx.scale(k,k);
@@ -1508,6 +1517,7 @@ function drawIcon(id,x,y,s){
   if(f.m){ctx.fillStyle='#f0e8d8';ctx.fillRect(4,-14,5,16);ctx.beginPath();ctx.arc(4,-15,3.5,0,7);ctx.arc(9,-15,3.5,0,7);ctx.fill();ctx.fillStyle=shade(f.col,-40);ctx.beginPath();ctx.ellipse(-3,6,14,11,-.5,0,7);ctx.fill();
    ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(-3,6,12,9,-.5,0,7);ctx.fill();ctx.strokeStyle=shade(f.col,-60);ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-10+i*6,2);ctx.lineTo(-2+i*6,12);ctx.stroke()}}
   else if(a==='shrimp')shrimpIcon(false);
+  else if(a==='shark')sharkIcon(false);
   else if(a==='bread'){ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(0,2,16,10,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*7-3,-4);ctx.lineTo(i*7+3,6);ctx.stroke()}}
   else{const L=a==='catfish'?15:a==='sword'?14:12;ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(-2,0,L,L*.45,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(L-6,0);ctx.lineTo(L+6,-8);ctx.lineTo(L+6,8);ctx.fill();
    ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}
@@ -1522,6 +1532,7 @@ function drawIcon(id,x,y,s){
   else{ctx.fillStyle='#eee8d8';ctx.beginPath();ctx.arc(0,-3,12,0,7);ctx.fill();ctx.fillRect(-7,6,14,8);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-5,-3,3.5,0,7);ctx.arc(5,-3,3.5,0,7);ctx.fill();ctx.fillRect(-4,9,2,5);ctx.fillRect(2,9,2,5)}
  }else if(t==='q'||(t==='f'&&a==='shrimp')){const f=t==='q'?FISH[a]:FOOD[a],raw=t==='q';
   if(a==='shrimp')shrimpIcon(raw);
+  else if(a==='shark')sharkIcon(raw);
   else{const L=a==='sword'?14:12;ctx.fillStyle=raw?shade(f.col,-25):f.col;ctx.beginPath();ctx.ellipse(-2,0,L,L*.45,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(L-6,0);ctx.lineTo(L+6,-8);ctx.lineTo(L+6,8);ctx.fill();
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);

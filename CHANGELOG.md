@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+Released to the arcade: everything below down to the last release line ([b18e569](https://github.com/xXBONDXx/goblin-fields/commit/b18e5696c7deca7f7d891a6a0f2a48ec66134b51)). Online players reload once to get it.
+
 ### Cook from the campfire
 - **Right-click the Lakeside campfire** (or a fire you lit) and pick **Cook**: you walk over to it and start cooking. Pressing a movement key stops the walk.
 

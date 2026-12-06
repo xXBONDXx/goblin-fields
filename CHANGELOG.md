@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Summon with one key
+- **Click a follower in the Summoning tab to choose it.** It shows as a fourth button, **Summon**, next to Melee, Ranged and Magic at the top of the side panel. Press **4** (or click it) in a fight to summon it. Keys 5 and 6 no longer summon.
+
 ### Easier-to-see fishing spots
 - Fishing spots glow and ripple more, and **the fish you can catch there swim around them** (shrimp and trout at the shore, salmon and swordfish off the jetty, sharks in the deep water at the port).
 

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Released to the arcade** (arcade commit `87b73d8`, OK'd by it2): Version 37, with golden items, a unique attack for every boss weapon, and the house enter fix.
 - **Every boss weapon has its own attack**, on top of its bonus, and stays about as strong as before overall:
   - Warlord's Cleaver: slower, heavy swings that also send out a shockwave. Tidebreaker Trident: a long thrust that reaches much further. Duskblade: very fast, lighter slashes. Dragonfang: strikes twice every swing.
   - Dragonbreath Longbow: slow, heavy flaming arrows. Silkstring Bow: 3 silk arrows in a fan. Thunderhead Crossbow: slow bolts that pierce and chain lightning to 2 more foes. Dragonspine Bow: 2 arrows side by side.

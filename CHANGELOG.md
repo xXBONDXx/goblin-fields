@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Drag items in your bag
+- **Hold left click on an item in your bag and drag it** to another slot to move it (swapping with whatever is there). A quick click still uses the item as before.
+
 ### Smoother online movement
 - Online, **your character now moves the moment you press a key** on your own screen, instead of waiting for the server. Other players still see you a moment later, and hits still land when the server's turn comes back.
 

@@ -1487,12 +1487,12 @@ function drawIcon(id,x,y,s){
 
 /* ================= side panel: combat style buttons + tabs ================= */
 const SKH={fish:'Gain XP by fishing at the lake (a fishing rod in your bag, press E by the ripples)',cook:'Gain XP by cooking raw meat on a fire (the campfire by the lake, or light one from logs)',wc:'Gain XP by chopping trees at the Lakeside and in the North woods (press E by a tree)',hunt:'Gain XP by catching animals in traps (Tobias at the Lakeside sells them)',melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
-function slot(x,y,s,id,fn,rc,hl){
- const hov=inR(x,y,s,s);
+function slot(x,y,s,id,fn,rc,hl,iv){
+ const hov=inR(x,y,s,s);if(iv!=null&&DRAG&&DRAG.on&&DRAG.i===iv)id=null;
  inset(x,y,s,s,hl?'#4a3620':hov?'#33261a':'#1c140c');
  ctx.strokeStyle=hov?'#ffd860':hl?'#c8a050':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,s-1,s-1);
  if(id){drawIcon(id,x,y,s);if(qty(id)>1){const t=String(qty(id));ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText(t,x+4,y+13);ctx.fillStyle='#ffe060';ctx.fillText(t,x+3,y+12)}if(hov)tip=iTip(id).concat(qty(id)>1&&id[0]!=='b'?['x'+qty(id)+' in this stack']:[])}
- BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc});
+ BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
 function panel(){
  const x=W;
@@ -1543,7 +1543,7 @@ function pStats(x){
  tx('Prayer: '+curPray().n+(P&&P.pray?' (on)':''),x+100,540,'#5ac8e8',10,'center');
 }
 function pInv(x){
- for(let i=0;i<INV;i++)slot(x+8+(i%4)*46,106+Math.floor(i/4)*46,44,G.inv[i],()=>invClick(i),()=>invMenu(i));
+ for(let i=0;i<INV;i++)slot(x+8+(i%4)*46,106+Math.floor(i/4)*46,44,G.inv[i],()=>invClick(i),()=>invMenu(i),false,i);
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+invCount('f')+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
@@ -2837,7 +2837,7 @@ function draw0(){
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
- drawNet();drawLog();drawEmoWheel();drawToast();drawTip();drawMenu();
+ drawNet();drawLog();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();
 }
 
 /* ================= online co-op =================
@@ -3194,7 +3194,13 @@ function netGo(m){
 
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
-cv.addEventListener('mousemove',pos);
+cv.addEventListener('mousemove',e=>{pos(e);if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
+/* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
+let DRAG=null;
+function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
+ if(!d.on){sfx('click');d.fn();return}
+ const b=BT.find(b=>b.iv!=null&&inR(b.x,b.y,b.w,b.h));if(!b||b.iv===d.i)return;
+ const j=b.iv;[G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
 cv.addEventListener('mousedown',e=>{
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
  if(menu){menuClick();return}
@@ -3203,14 +3209,14 @@ cv.addEventListener('mousedown',e=>{
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]])}
   return}
  if(e.button!==0)return;
- for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){sfx('click');b.fn();return}
+ for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(leaveAsk)return;
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town'){const n=near();if(n&&Math.hypot(n.x-mx,n.y-my)<34)open(n);return}
  if(state==='house'&&nearChest()&&inR(555,90,100,62))openStor();
  else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
 });
-addEventListener('mouseup',()=>down=false);
+addEventListener('mouseup',e=>{down=false;if(e.button===0&&DRAG){pos(e);dragEnd()}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();

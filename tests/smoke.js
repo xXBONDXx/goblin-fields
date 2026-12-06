@@ -172,6 +172,9 @@ function check(name, ok, detail) {
   check('right-click Cook walks to the campfire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
   await ev('CKP = null; toTown()');
 
+  // 2b15. Drag a bag item onto another slot to swap them
+  check('dragging a bag item swaps slots', await ev("(() => { const a = G.inv[0], b = G.inv[9]; DRAG = { i: 0, x: 0, y: 0, on: true, fn() {} }; BT = [{ x: 0, y: 0, w: 10, h: 10, iv: 9, fn() {} }]; mx = 5; my = 5; dragEnd(); const ok = G.inv[9] === a && G.inv[0] === b; [G.inv[0], G.inv[9]] = [a, b]; return ok })()"), '');
+
   // 2b13. Skills stop at level 100
   check('skills stop at level 100', await ev("(() => { const l = G.lv.wc, x = G.xp.wc; G.lv.wc = 99; G.xp.wc = 1e9; lvl('wc'); const ok = G.lv.wc === 100 && G.xp.wc === 0; G.xp.wc = 5e8; lvl('wc'); const ok2 = G.lv.wc === 100; G.lv.wc = l; G.xp.wc = x; return ok && ok2 })()"), '');
 

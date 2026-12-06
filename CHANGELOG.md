@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit 2434f18, OK'd by it2): the Infernal cape and the harder Elder Dragon. Online players need to reload.
+
 - **The Infernal cape:** slay the Elder Dragon and you're guaranteed its burning cape, until you own one. To earn it, the **Elder Dragon is much harder**: 3x the health, 1.5x the damage, faster attacks and faster fire breath (its health still grows with each player online). It's richly detailed, and its wearer leaves a short trail of flame behind them. Worn in the cape slot it gives +12% damage in every style, 10% less damage taken, +10% max HP, +10 prayer points and +10 Summoning levels for your followers. Flames lick its hem, and other players see it.
 - The Dragon's Lair card at Captain Garrick now fits all of its rare drops.
 

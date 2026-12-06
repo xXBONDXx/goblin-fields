@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Every boss weapon has its own attack**, on top of its bonus, and stays about as strong as before overall:
+  - Warlord's Cleaver: slower, heavy swings that also send out a shockwave. Tidebreaker Trident: a long thrust that reaches much further. Duskblade: very fast, lighter slashes. Dragonfang: strikes twice every swing.
+  - Dragonbreath Longbow: slow, heavy flaming arrows. Silkstring Bow: 3 silk arrows in a fan. Thunderhead Crossbow: slow bolts that pierce and chain lightning to 2 more foes. Dragonspine Bow: 2 arrows side by side.
+  - Gravecaller Staff: a skull that hunts down the nearest foe. Frostfang Staff: an ice shard that slows. Sunscorch Sceptre: a sunbeam that hits every foe in a line. Dragonheart Staff: a big, slow fireball with a wide blast.
+  - Each weapon's tooltip shows its attack. (Version 37)
 - **Fixed:** right-clicking your house and choosing "Enter" or "Enter in build mode" did nothing (you walked into the wall). You now walk round to the door and go in.
 - **Golden items:** 1 in 50 fish, logs, ores and trap catches come out golden. A golden item is worth 10x at the usual buyer, takes its own bag slot (never stacks, never goes in a sack), and still works: golden raw fish or meat cooks into golden food that heals double and never burns, and golden logs make a fire that burns 3x as long. Players near you online see the "GOLDEN!" pop-up too. (Version 37)
 - **Released to the arcade** (arcade commit `a2c8981`, OK'd by it2): Version 36, with bad-luck protection for boss drops.

@@ -40,6 +40,15 @@ const ITEMS={
  ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire']],
  magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire']]
 };
+/* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
+   dm: damage per hit, so the weapon stays about as strong as before overall */
+const WATK={'melee:4':{sp:.8,d:'slow, heavy swings that also send out a shockwave'},'melee:5':{d:'a long thrust that reaches much further'},
+ 'melee:6':{sp:1.6,dm:.65,d:'very fast, lighter slashes'},'melee:7':{dm:.55,d:'strikes twice with every swing'},
+ 'ranged:4':{sp:.8,dm:1.25,d:'slow, heavy flaming arrows'},'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
+ 'ranged:6':{sp:.7,dm:1.3,d:'slow bolts that pierce and chain lightning to 2 more foes'},'ranged:7':{dm:.6,d:'2 arrows side by side'},
+ 'magic:4':{d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
+ 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':{dm:.8,d:'a big, slow fireball with a wide blast'}};
+const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>Math.max(1,Math.round(m*(WA(p,s).dm||1)));
 const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
@@ -873,7 +882,7 @@ function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m]
   const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
 const canSell=id=>{if(!id)return false;const b=gB(id);return !!(state==='shop'&&BUYS[tab]&&BUYS[tab].includes(b[0])&&!(tab==='mo'&&b[0]==='f'&&!FISH[ip(b)[1]])&&!(tab==='bu'&&b[0]==='h'&&ip(b)[2]!=='0')&&!(tab==='tr'&&b[0]==='h'&&ip(b)[2]!=='1')&&sellP(id)>0)};
 function iTip(id){if(isGold(id)){const L=iTip(gB(id))||[];return [iName(id)].concat(L.slice(1),['Golden: worth '+GOLDX+'x the normal one'])}const [t,a,b]=ip(id);
- if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
+ if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
  if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
@@ -1086,7 +1095,7 @@ const kLow=p=>p.hp<p.max/2;
 const kDragon=p=>!!(p.kit.full&&p.kit.full.sp==='dragon');
 function kMul(p,s){let m=p.kit.dm[s];if(kDragon(p))m+=.5;if(kPA(p,'focus'))m+=.2;if(kPA(p,'wrath'))m+=.3;if(kHas(p,s,'rage')&&kLow(p))m+=.3;return m}
 const kMh=(p,s)=>Math.max(1,Math.round(p.kit.base[s]*kMul(p,s)));
-function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return 1+a}
+function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return (1+a)*(WA(p,s).sp||1)}
 const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0));
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
@@ -1297,25 +1306,28 @@ function arrowBlast(x,y,e0,p){
 function fire(p,spec){
  const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  if(s==='melee'){
-  const cv_=p.kit.w.melee==='cleave',ca=cv_?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:cv_?70:62;
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
+  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ca=wk===5?.75:cv_?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
+  if(wk===6)FX.push({x:p.x+ux*34,y:p.y+uy*34,r:24,t:.2,col:'#8a5ad0'});if(wk===7)FX.push({x:p.x+ux*36,y:p.y+uy*36,r:20,t:.25,col:'#e03020'});if(wk===5)FX.push({x:p.x+ux*100,y:p.y+uy*100,r:14,t:.2,col:'#5ac8e8'});
   if(spec){FX.push({x:p.x,y:p.y,r:range,t:.3,col:'#ffd84a'});later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45))}
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){FX.push({x:p.x,y:p.y,r:120,t:.3,col:'#fa4'});for(const e of E.slice())if(dist(e.x,e.y,p.x,p.y)<120+T[e.t].r)dmgE(e,'melee',SR(0,m),p)}
   for(const e of E.slice()){
    const dx=e.x-p.x,dy=e.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
    if(d<range+T[e.t].r&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){
-    for(let k=0;k<(spec?2:1);k++)dmgE(e,'melee',SR(0,m),p);
+    for(let k=0;k<(spec||wk===7?2:1);k++)dmgE(e,'melee',SR(0,mm),p);hitI.push(e.id);
     if(d>0){e.x+=dx/d*kb;e.y+=dy/d*kb}else e.x+=kb;
    }
   }
+  if(wk===4){FX.push({x:p.x,y:p.y,r:82,t:.3,col:'#c8902a'});for(const e of E.slice())if(!hitI.includes(e.id)&&dist(e.x,e.y,p.x,p.y)<82+T[e.t].r)dmgE(e,'melee',SR(0,Math.max(1,Math.round(m*.5))),p)} /* the Cleaver's shockwave */
  }else if(s==='ranged'){
-  const n=spec?5:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o);
-   PB.push({id:NID++,x:p.x,y:p.y,vx:(ux*c-uy*sn)*520,vy:(ux*sn+uy*c)*520,s,life:.8,pierce:kHas(p,'ranged','pierce')?1:0,blast:bl,sp:spec,o:p.slot,hit:[]})}
+  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wk===6?640:520;
+   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0),blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   sfx(spec?'specr':'bow');
  }else{
   if(spec){const x=cl(p.tx,0,W);boom(x,p.ty,100,m,true,p);fireworks(p.x,p.y,x,p.ty)}
-  else{PB.push({id:NID++,x:p.x,y:p.y,vx:ux*340,vy:uy*340,s,life:1.1,o:p.slot,hit:[]});sfx('cast')}
+  else{const wk=p.kit.eq.magic,v=wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
+   PB.push({id:NID++,x:p.x,y:p.y,vx:ux*v,vy:uy*v,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:WA(p,'magic').dm||1,hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:0,vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});sfx('cast')}
  }
 }
 function hurtPlayer(p,n,kind,src){
@@ -1438,13 +1450,18 @@ function step(){
  }
  updateFol(dt);updatePets(dt);
  for(const b of PB){
+  if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
+   const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const p=PL[b.o];
   if(b.sp)PRT.push({x:b.x,y:b.y,vx:R(-15,15),vy:R(-15,15),t:.25,t0:.25,col:Math.random()<.5?'#ff5ce0':'#ffffff',g:0,sz:2});
   for(const e of E){
    if(!b.hit.includes(e.id)&&dist(b.x,b.y,e.x,e.y)<T[e.t].r+5){
     if(b.fol){if(b.s==='ranged')dmgE(e,'ranged',SR(0,b.fm),p,false,true);else{FX.push({x:b.x,y:b.y,r:30,t:.3,col:'#8ab0ff'});for(const o of E.slice())if(dist(o.x,o.y,b.x,b.y)<30+T[o.t].r)dmgE(o,'magic',SR(0,b.fm),p,false,true)}}
-    else if(b.s==='ranged'){dmgE(e,'ranged',SR(0,kMh(p,'ranged')),p);if(b.blast)arrowBlast(b.x,b.y,e,p)}
-    else boom(b.x,b.y,kHas(p,'magic','wide')?64:40,kMh(p,'magic'),false,p);
+    else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)));dmgE(e,'ranged',SR(0,mh),p);if(b.blast)arrowBlast(b.x,b.y,e,p);
+     if(b.ch){const L=E.filter(o=>o!==e&&!b.hit.includes(o.id)&&dist(o.x,o.y,e.x,e.y)<130).sort((a,c)=>dist(a.x,a.y,e.x,e.y)-dist(c.x,c.y,e.x,e.y)).slice(0,2); /* the Thunderhead's chain lightning */
+      for(const o of L){FX.push({x:o.x,y:o.y,r:18,t:.25,col:'#9ce8ff'});dmgE(o,'ranged',SR(0,Math.max(1,Math.round(mh*.5))),p,true)}}}
+    else if(b.bm){dmgE(e,'magic',SR(0,Math.max(1,Math.round(kMh(p,'magic')*(b.dm||1)))),p);if(!p.ghost&&p.kit.w.magic==='drain'&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+1)} /* the Sunscorch beam */
+    else{const r=b.rad||(kHas(p,'magic','wide')?64:40);boom(b.x,b.y,r,Math.max(1,Math.round(kMh(p,'magic')*(b.dm||1))),false,p);if(b.sl)for(const o of E)if(dist(o.x,o.y,b.x,b.y)<r+T[o.t].r)o.slow=2.5}
     if(b.pierce>0){b.pierce--;b.hit.push(e.id);continue}b.life=0;break;
    }
   }
@@ -2277,6 +2294,15 @@ function drawGame(){
   if(df&&!b.sp){const tl=b.s==='ranged'?.05:.06;ctx.strokeStyle='rgba(255,90,20,.5)';ctx.lineWidth=b.s==='ranged'?7:12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl,b.y-b.vy*tl);ctx.stroke();
    ctx.strokeStyle='#ffb040';ctx.lineWidth=b.s==='ranged'?2.5:5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl*.6,b.y-b.vy*tl*.6);ctx.stroke();ctx.lineCap='butt';
    ctx.fillStyle=b.s==='ranged'?'#fff0b0':'#ff6020';ctx.beginPath();ctx.arc(b.x,b.y,b.s==='ranged'?2.5:7,0,7);ctx.fill();if(b.s==='magic'){ctx.fillStyle='#ffe080';ctx.beginPath();ctx.arc(b.x,b.y,3.5,0,7);ctx.fill();flick(ctx,b.x,b.y-4,2.4)}continue}
+  if(b.vk){const v=b.vk,a=Math.atan2(b.vy,b.vx);
+   if(v==='flame'){ctx.strokeStyle='rgba(255,120,30,.45)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);ctx.stroke();ctx.strokeStyle='#ffc060';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();continue}
+   if(v==='silk'){ctx.strokeStyle='#f4f0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();ctx.fillStyle='rgba(230,220,255,.6)';ctx.fillRect(b.x-b.vx*.05-1,b.y-b.vy*.05-1,2,2);continue}
+   if(v==='bolt'){ctx.strokeStyle='rgba(150,220,255,.5)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025);ctx.stroke();ctx.strokeStyle='#e8f8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke();
+    ctx.strokeStyle='#9ce8ff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(b.x,b.y);for(let k=1;k<4;k++)ctx.lineTo(b.x-b.vx*.008*k+Math.random()*6-3,b.y-b.vy*.008*k+Math.random()*6-3);ctx.stroke();continue}
+   if(v==='skull'){ctx.fillStyle='rgba(120,255,140,.35)';ctx.beginPath();ctx.arc(b.x-b.vx*.03,b.y-b.vy*.03,6,0,7);ctx.fill();ctx.fillStyle='#e8e4d8';ctx.beginPath();ctx.arc(b.x,b.y-1,6,0,7);ctx.fill();ctx.fillRect(b.x-4,b.y+2,8,4);
+    ctx.fillStyle='#1a1a1a';ctx.fillRect(b.x-4,b.y-3,3,3);ctx.fillRect(b.x+1,b.y-3,3,3);ctx.fillStyle='#4f4';ctx.fillRect(b.x-3,b.y-2,1,1);ctx.fillRect(b.x+2,b.y-2,1,1);continue}
+   if(v==='ice'){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);ctx.fillStyle='rgba(180,230,255,.45)';ctx.fillRect(-16,-2,12,4);ctx.fillStyle='#c8f0ff';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(0,-5);ctx.lineTo(-8,0);ctx.lineTo(0,5);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-1,-1,5,2);ctx.restore();continue}
+   if(v==='beam'){ctx.strokeStyle='rgba(255,220,90,.35)';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.12,b.y-b.vy*.12);ctx.stroke();ctx.strokeStyle='#fff6c0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.12,b.y-b.vy*.12);ctx.stroke();continue}}
   if(b.s==='ranged'&&b.sp){ctx.strokeStyle='rgba(255,92,224,.45)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.045,b.y-b.vy*.045);ctx.stroke();ctx.strokeStyle='#ff9cf0';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,2.5,0,7);ctx.fill()}
   else if(b.s==='ranged'){ctx.strokeStyle=b.fol?'#8ae080':b.blast?'#ffa040':'#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke()}
   else{const r=b.fol?4:6;ctx.fillStyle=b.fol?'#8ab0ff':'#59f';ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fill();ctx.fillStyle='#cdf';ctx.beginPath();ctx.arc(b.x,b.y,r/2,0,7);ctx.fill()}
@@ -4550,7 +4576,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=37; /* 37: golden food heals double (eat order g) (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=37; /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4889,7 +4915,7 @@ const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,
 const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i'};
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
-const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(64,-1e9,1e9)};
+const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',vk:['','flame','silk','bolt','skull','ice','beam']};
 const FSCH={id:'i',o:'i',k:FI,x:'n',y:'n',hp:'n',max:'n',cd:'n',flash:'n',wob:'n',sw:'n',sa:'n',mh:'n'};
 const GSCH={t:'i',a:AI,m:MODES,mb:arrI(AREAS.length,0,AREAS.length-1),by:'i',in:arrI(16,0,15)};
 function cobj(s,sch){if(!s||typeof s!=='object'||Array.isArray(s))return null;const o={};

@@ -746,6 +746,15 @@ function check(name, ok, detail) {
     G.inv[5] = 'v:f:trout'; const p = P; p.max = 100; p.hp = 10; p.eat = 0; p.ghost = false; eatOrder(p, { f: 'trout', i: 5, g: 1 }); r.push(p.hp === 10 + FOOD.trout.h * 2 && G.inv[5] === null);
     r.push(gotIt('l:0', false) && G.inv.includes('l:0'));
     G = fixG(g); return r })()`).then(r => r.every(Boolean)));
+  // it2: every boss weapon has its own attack (12 of them)
+  check('each boss weapon attacks its own way', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    G = newG(); ['melee', 'ranged', 'magic'].forEach(k => G.lv[k] = 99); cur = 0; reset('run'); const p = P; p.tx = p.x + 100; p.ty = p.y;
+    const shots = (s, t) => { G.eq[s] = t; p.kit = mkKit(); p.style = s; PB = []; fire(p, false); return PB.slice() };
+    r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
+    r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
+    G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
+    r.push(Object.keys(WATK).length === 12 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    G = fixG(g); return r.every(Boolean) })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

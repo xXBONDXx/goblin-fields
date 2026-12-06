@@ -1067,6 +1067,9 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  if(dx||dy||state!=='town'||!P||P.zn!==g.z||(g.t-=dt)<0){GOTO=null;return null}
  const ux=g.x-P.x,uy=g.y-P.y;if(Math.abs(ux)<10&&Math.abs(uy)<10){GOTO=null;g.fn();return [0,0]}
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
+/* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
+function walkTrap(q){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
+ if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
 function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook();else note('You could not reach the fire.',2)}}}
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
@@ -3231,7 +3234,8 @@ cv.addEventListener('mousedown',e=>{
  if(menu){menuClick();return}
  if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
   if(state==='town'&&P&&mx<W){const wx=mx+CX,wy=my+CY,L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
-   const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]])}
+   const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]]);
+   else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),[['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]])}}
   return}
  if(e.button!==0)return;
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}

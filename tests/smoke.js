@@ -87,13 +87,13 @@ function check(name, ok, detail) {
     for (let t = 0; t < 60 * 120 && !(TR[0] && TR[0].c); t++) { P.x = TR.length ? TR[0].x + 200 : P.x; townUpdate(1 / 60); if (TR[0] && TR[0].t > 4 && TR[0].a < 0 && !TR[0].c) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead && a.lure < 0); if (a) { a.x = TR[0].x + 30; a.y = TR[0].y } } }
     const q = TR[0]; P.x = q.x + 20; P.y = q.y; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)`);
   check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
-  await ev("const q = TR[0]; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)");
-  check('and you can pick the trap back up', await ev('TR.length === 0'), await ev('JSON.stringify(TR)'));
+  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.xp.hunt; P.x = q.x + 150; walkTrap(q); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
+  check('right-click Pick up walks to your trap, collects the catch and takes the trap', await ev('TR.length === 0 && G.xp.hunt > window._x'), await ev('[JSON.stringify(TR), P.x, G.xp.hunt]'));
   await ev(`P.zn = 3; const w = A.find(a => a.t === 'wolf'); w.hp = ANI.wolf.hp; for (let t = 0; t < 120; t++) { P.x = w.x - 30; P.y = w.y; P.hp = P.max; mx = w.x; my = w.y; down = true; townUpdate(1 / 60) } down = false`);
   check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
   check('knocked out by an animal: back in town at full HP', await ev('P.zn === 0 && P.hp === P.max'), await ev('[P.zn, P.hp]'));
-  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.indexOf('h:rabbit:1'))");
+  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.findIndex(v => v && v.startsWith('h:rabbit:1')), 1)");
   check('Pip buys hides', await ev('G.bank === window._b + ANI.rabbit.p'), await ev('[window._b, G.bank]'));
   await ev('toTown()');
 

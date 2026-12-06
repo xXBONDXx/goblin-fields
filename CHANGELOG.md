@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Pick up traps with a right-click
+- **Right-click one of your traps and pick Pick up**: you walk over, collect any catch and take the trap, all in one go.
+
 Released to the arcade: everything below down to the last release line ([742ec36](https://github.com/xXBONDXx/goblin-fields/commit/742ec36d13294d31d962fef994db1f42d0dbfd36)).
 
 ### Chop any tree

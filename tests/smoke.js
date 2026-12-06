@@ -506,6 +506,17 @@ function check(name, ok, detail) {
       SET.kb = {}; saveSettings(); r.push(kMap('f') === 'f' && kMap('z') === 'z'); return r; })()`);
   check('changeable keys: rebinding, swapping a taken key, saving, reset', kb.every(Boolean), kb);
 
+  // 5d4. Capes (it2): colour capes from Madame Fenwick, a mastery cape at level 100 from the skill's master, with a teleport
+  const cp = await ev(`(() => { toTown(); const r = [], inv0 = G.inv.slice(), b0 = G.bank, lv = G.lv.fish; G.inv = Array(INV).fill(null); G.bank = 300000; G.cape = null;
+      open(NPCS.find(n => n.id === 'c')); UGV = true; draw(); buy('d:c:2'); r.push(G.inv[0] === 'd:c:2'); toTown();
+      useItem(0); r.push(G.cape === 'd:c:2' && !G.inv[0] && mkKit().look.cp === 3 && cleanKit(mkKit()).look.cp === 3);
+      G.inv[1] = 'd:m:fish'; G.lv.fish = 99; useItem(1); r.push(G.cape === 'd:c:2');                      /* not level 100 yet */
+      G.lv.fish = 100; useItem(1); r.push(G.cape === 'd:m:fish' && G.inv[1] === 'd:c:2');
+      P.zn = 0; capeTp('fish'); r.push(P.zn === 6 && P.x === CTP.fish[1]);
+      unequip('d'); r.push(!G.cape && G.inv.includes('d:m:fish'));
+      G.inv = inv0; G.bank = b0; G.lv.fish = lv; G.cape = null; UGV = false; toTown(); return r; })()`);
+  check('capes: buy and wear, others see them, mastery needs level 100, its teleport, take it off', cp.every(Boolean), cp);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

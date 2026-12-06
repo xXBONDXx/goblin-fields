@@ -5,7 +5,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ## 2026-12-06
 
 ### Gear tab
-- Every equipment slot now says what it is inside the slot (Hat, Body, Legs, Cape, Artifact, Melee, Ranged, Magic, Pet), instead of a label above or below it. The pet sits in the weapons row, and there's a new Cape slot (capes are coming).
+- Every equipment slot now says what it is inside the slot (Hat, Body, Legs, Cape, Artifact, Melee, Ranged, Magic, Pet), instead of a label above or below it. The pet sits in the weapons row, and there's a new Cape slot.
+
+### Capes
+- **Colour capes:** eight colours from Madame Fenwick (her new Capes button), 5,000 coins each, for looks only.
+- **Mastery capes:** reach level 100 in a skill, and its master sells you that skill's cape for 100,000 (the Chat button becomes "Chat / Cape"). Wear it, then click it in the Gear tab to teleport to the skill's place: the port for Fishing, the mine for Mining, and so on.
+- Your cape shows on your back, and other players see it too.
 
 ### Changeable keys
 - **Options → Controls** now lets you change your keys: click a key, then press the new one. If another action already uses that key, the two swap. Arrows always walk, Esc always closes menus, and **Reset keys** brings back the defaults. Hints like "[E] talk" show your own key.

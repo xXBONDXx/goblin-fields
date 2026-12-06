@@ -141,7 +141,17 @@ function sackCard(k,x,y,w){const S=SACK[k],got=G.sb[k],n=G.sbp[k]||0,c=x+w/2;car
  if(what)btn(c-90,y+244,180,38,'Hand in',()=>sackGive(k),'#3a6a30',!can||!ugCount(what))}
 function shopSack(L){const w=L.length>1?360:440,g=16,x0=W/2-(L.length*w+(L.length-1)*g)/2;L.forEach((k,i)=>sackCard(k,x0+i*(w+g),106,w))}
 /* skilling sets: the XP bonus from the pieces you wear, and the rare drop (1 in 1000 for the skill's first activity, 1 in 100 for its top one) */
-const SKSET={fish:13,hunt:14,cook:15,mine:16}; /* their places in ARMS (checked by the smoke test) */
+const SKSET={fish:13,hunt:14,cook:15,mine:16};
+/* capes (it2, 2026-12-06): d:c:<i> colour capes from Madame Fenwick (looks only), d:m:<skill> a mastery cape for level 100 in a skill,
+   bought from its master. A worn mastery cape teleports you to its skill's place (click it in the Gear tab). Worn: G.cape */
+const CSK=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook','fish','mine'];
+const CAPEC=[['Red','#a82a2a'],['Blue','#2a4aa8'],['Green','#2a7a3a'],['Purple','#6a2a8a'],['Black','#26262c'],['White','#e8e4d8'],['Gold','#c8a028'],['Orange','#c8641e']],CAPEP=5000,MCAPEP=100000;
+const CMASTER={melee:'w',ranged:'w',magic:'w',hp:'s',pray:'s',slay:'q',summ:'q',hunt:'tr',wc:'lj',cook:'g',fish:'mo',mine:'mn'};
+/* where each mastery cape takes you: [zone, x, y, the place's name] */
+const CTP={melee:[5,400,250,'the dungeon keep'],ranged:[5,400,250,'the dungeon keep'],magic:[5,400,250,'the dungeon keep'],hp:[5,330,280,'Olwen on the north road'],pray:[5,330,280,'Olwen on the north road'],
+ slay:[0,452,205,'Sir Aldric'],summ:[0,452,205,'Sir Aldric'],hunt:[1,170,300,'Tobias at the Lakeside'],wc:[9,150,340,'the quarry\'s trees'],cook:[1,170,455,'the Lakeside campfire'],fish:[6,440,250,'the port'],mine:[9,640,236,'the mine']};
+const capeCode=id=>{if(!id)return 0;const [,k,a]=ip(id);return k==='m'?100+CSK.indexOf(a):1+(+a)}; /* for the kit, so others see it */
+const cpCol=cp=>cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:COOKR).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
 const sxp=(k,n)=>n*(1+skB(k));
@@ -368,7 +378,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]}}} /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null}} /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -711,8 +721,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g')return 0;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='d'?(a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g')return 0;if(t==='d')return a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
@@ -758,6 +768,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
+ if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
  if(ugUniq(id))return [iName(id),'Unique ('+UGEAR[ugMaker(id).g].n+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+UGEAR[ugMaker(id).g].n+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
@@ -771,12 +782,12 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='h')return [iName(id),b==='0'?'Can\'t be eaten raw':'From a '+ANI[a].n.toLowerCase(),'Pip at the General store buys it'];
  if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}
  return [id]}
-const useLabel=id=>id[0]==='j'?'Set trap':id[0]==='q'?'Cook':id[0]==='h'?(ip(id)[2]==='0'?'Cook':undefined):({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along',l:'Light a fire'})[id[0]];
+const useLabel=id=>id[0]==='d'?'Wear':id[0]==='j'?'Set trap':id[0]==='q'?'Cook':id[0]==='h'?(ip(id)[2]==='0'?'Cook':undefined):({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along',l:'Light a fire'})[id[0]];
 const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
 function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);G.log[id]=1;k++}
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
@@ -811,6 +822,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='l')return lightFire(i);
  else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
  else if(t==='z')return stickMenu();
+ else if(t==='d'){if(a==='m'&&G.lv[b]<MAXLV)return note('Only someone with level '+MAXLV+' '+SK[b]+' can wear that.',3);G.inv[i]=G.cape||null;G.cape=id;sfx('drop');note('You put on the '+iName(id).toLowerCase()+'.',2);save();return}
  else if(t==='g'){if(!hasStick(G))return note('You need a hobo stick to strengthen. The sea monster has one.',3);if(G.hs.c>=HSMAX)return note('Your hobo stick already carries all '+HSMAX+' sacks.',3);
   takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
@@ -828,9 +840,10 @@ function unequip(kind,k){let id;
  if(kind==='w'){if(G.eq[k]<0)return;id='w:'+k+':'+G.eq[k]}
  else if(kind==='a'){if(G.wr[k]<0)return;id='a:'+G.wr[k]+':'+k}
  else if(kind==='e'){if(G.pet<0)return;id='e:'+G.pet}
+ else if(kind==='d'){if(!G.cape)return;id=G.cape}
  else{if(G.ae[k]==null)return;id='r:'+G.ae[k]}
  if(!invAdd(id))return note('Your inventory is full!');
- if(kind==='w')G.eq[k]=-1;else if(kind==='a')G.wr[k]=-1;else if(kind==='e'){G.pet=-1;fixHp()}else{G.ae.splice(k,1);fixHp()}
+ if(kind==='d')G.cape=null;else if(kind==='w')G.eq[k]=-1;else if(kind==='a')G.wr[k]=-1;else if(kind==='e'){G.pet=-1;fixHp()}else{G.ae.splice(k,1);fixHp()}
  save()}
 const hunting=()=>state==='town'&&!!P&&HUNTZ(P.zn);
 function eatSlot(i){if(qty(G.inv[i])>1)return note('You can\'t eat from your food sack. Right-click it to take one out.',2.5);
@@ -902,7 +915,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    It goes to every other player online, so it never holds anything the player typed (no name: names come from the
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
- const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
+ const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),tk:sum('tk'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:G.lv.summ,hlv:G.lv.hunt,free:invFree(),pet:G.pet,
   un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
@@ -918,7 +931,7 @@ function cleanKit(k){
  if(!k||typeof k!=='object'||Array.isArray(k))return null;
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
- const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0)},
+ const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length))?L.cp:0},
   eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
@@ -1734,7 +1747,7 @@ const headT=(b,x,y)=>b===1?[1.6,1.6,x,y-10,x,y-10]:b===2?[.9,.9,x,y-10,x,y-20]:b
 function heroAt(c,x,y,L,flash,an,wr,b){HX=c;
  const T=(t,f)=>sT(c,t,f),bt=bodyT(b,x,y),ht=headT(b,x,y);
  if(flash){T(bt,()=>{c.fillStyle='#fff';c.fillRect(x-9,y-5,18,19)});T(ht,()=>{c.fillStyle='#fff';c.beginPath();c.arc(x,y-10,8.5,0,7);c.fill()});HX=ctx;return}
- if(b===2)T(bt,()=>{c.fillStyle='#7a2626';c.beginPath();c.moveTo(x-9,y-5);c.lineTo(x+9,y-5);c.lineTo(x+12,y+12);c.lineTo(x-12,y+12);c.fill();c.fillStyle='#9a3434';c.fillRect(x-9,y-5,18,2)}); /* the hero's cape */
+ {const cc=L.cp?cpCol(L.cp):b===2?'#7a2626':null,wd=L.cp?3:0;if(cc)T(bt,()=>{c.fillStyle=shade(cc,-35);c.beginPath();c.moveTo(x-9-wd,y-6);c.lineTo(x+9+wd,y-6);c.lineTo(x+12+wd*1.4,y+13);c.lineTo(x-12-wd*1.4,y+13);c.fill();c.fillStyle=cc;c.beginPath();c.moveTo(x-8-wd,y-5);c.lineTo(x+8+wd,y-5);c.lineTo(x+11+wd*1.2,y+12);c.lineTo(x-11-wd*1.2,y+12);c.fill();c.fillStyle=shade(cc,25);c.fillRect(x-9-wd,y-6,18+wd*2,2);if(L.cp>=100){c.fillStyle='#e8c020';c.fillRect(x-12-wd,y+11,24+wd*2,2)}})} /* a worn cape, or the hero style's own */
  T(bt,()=>pOutBody(x,y));T(ht,()=>pOutHead(x,y));T(ht,()=>pBack(x,y,L));
  T(bt,()=>{pBody(x,y,L,an);if(wr)pArmBody(x,y,an,wr)});
  T(ht,()=>{pHead(x,y,L);if(wr)pArmHead(x,y,wr,L)});
@@ -1788,8 +1801,9 @@ function drawWeapon(x,y,a,sc,p){
   if(s==='magic')flick(ctx,x+ca*L2,y+sa*L2-3,2.6);else if(s==='melee'){flick(ctx,x+ca*26,y+sa*26-2,1.8);flick(ctx,x+ca*40,y+sa*40-2,1.5)}else flick(ctx,x+ca*8,y+sa*8-2,1.6)}
 }
 /* a player: this computer's (P, drawn from the save so it is always up to date) or a teammate's (from their kit) */
+const myLook=()=>G.cape?Object.assign({},G.look,{cp:capeCode(G.cape)}):G.look;
 function drawPlayer(p,name){
- p=p||P;const me=p===P,look=me?G.look:p.kit.look,wr=me?G.wr:p.kit.wr;
+ p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
  if(p.ghost)ctx.globalAlpha=.4;
  ctx.save();ctx.translate(0,Math.round(bob));drawHero(p.x,p.y,look,fl,an,fl?null:wr);ctx.restore();
@@ -2018,6 +2032,9 @@ function drawIcon(id,x,y,s){
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
+ }else if(t==='d'){const cc=a==='m'?COL[b]:CAPEC[+b][1];ctx.fillStyle=shade(cc,-45);ctx.beginPath();ctx.moveTo(-11,-17);ctx.lineTo(11,-17);ctx.lineTo(17,19);ctx.lineTo(-17,19);ctx.fill();
+  ctx.fillStyle=cc;ctx.beginPath();ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(14,17);ctx.lineTo(-14,17);ctx.fill();ctx.fillStyle=shade(cc,35);ctx.fillRect(-9,-15,18,3);ctx.fillStyle='#c8a028';ctx.fillRect(-3,-17,6,4);
+  if(a==='m'){ctx.fillStyle='#e8c020';ctx.fillRect(-14,15,28,3);ctx.beginPath();ctx.arc(0,2,5,0,7);ctx.fill();ctx.fillStyle=cc;ctx.beginPath();ctx.arc(0,2,3,0,7);ctx.fill()}
  }else if(t==='g'){ctx.rotate(-Math.PI/5);ctx.fillStyle='#3a2a1a';ctx.fillRect(-3,-20,7,40);ctx.fillStyle='#6a5034';ctx.fillRect(-2,-19,4,38);ctx.fillStyle='#3a2a1a';ctx.fillRect(1,-6,10,4);ctx.fillRect(-10,6,9,4);
   ctx.fillStyle='#4a8a3a';for(const [dx,dy] of [[12,-8],[-12,5],[2,-22]]){ctx.beginPath();ctx.ellipse(dx,dy,5,3,.6,0,7);ctx.fill()}ctx.fillStyle='#c8c8d0';for(const yy of [-12,0,12])ctx.fillRect(-2,yy,4,1)
  }else if(t==='z'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-6,4,28);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-5,2,26);
@@ -2174,11 +2191,11 @@ function pInv(x){
 }
 function pGear(x){
  inset(x+7,106,64,150);
- ctx.save();ctx.translate(x+39,196);ctx.scale(2.2,2.2);drawHero(0,0,G.look,false,null,G.wr);ctx.restore();
+ ctx.save();ctx.translate(x+39,196);ctx.scale(2.2,2.2);drawHero(0,0,myLook(),false,null,G.wr);ctx.restore();
  /* every slot says what it is, inside it (it2): the name in the middle when empty, small along the bottom when worn */
  const lab=(sx,sy,l,id,col)=>{if(!id)tx(l,sx+22,sy+26,col||'#777',l.length>6?8:10,'center');else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx+2,sy+33,40,9);tx(l,sx+22,sy+41,col||'#ccc',7,'center')}};
  [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));lab(x+80,sy,l,id)});
- {const id=null;slot(x+140,106,44,id,()=>{});lab(x+140,106,'Cape',id)} /* capes: to come */
+ {const id=G.cape;slot(x+140,106,44,id,()=>{if(id&&ip(id)[1]==='m'){const k=ip(id)[2];openMenu(iName(id),[['Teleport to '+CTP[k][3],()=>capeTp(k)],['Take it off',()=>unequip('d')]])}else unequip('d')});lab(x+140,106,'Cape',id)}
  [0,1].forEach(k=>{const sy=156+k*50,id=G.ae[k]!=null?'r:'+G.ae[k]:null;slot(x+140,sy,44,id,()=>unequip('r',k));lab(x+140,sy,'Artifact',id,'#b070d0')});
  tx('WEAPONS AND PET',x+100,270,'#ff0',10,'center');
  ST.forEach((s,i)=>{const sx=x+6+i*48,id=G.eq[s]>=0?'w:'+s+':'+G.eq[s]:null;slot(sx,278,44,id,()=>unequip('w',s),null,curStyle()===s);lab(sx,278,SNAME[s],id,COL[s])});
@@ -2268,14 +2285,16 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(sellMode&&BUYS[tab])shopSell();else({lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
-  if(UGV&&(UGS[tab]||tab==='mo'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
+ if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(sellMode&&BUYS[tab])shopSell();else({lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
+  if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
+ if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
  if(UGS[tab]&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
  if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
  if((UGS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(UGS[tab]&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
- if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
+ {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV);if((CHAT[tab]||mc.length)&&chatI<0)btn(W-152,H-54,140,38,mc.length?'Chat / Cape':'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};
+  if(!mc.length)return go();openMenu(NAME[tab].split(':')[0],(CHAT[tab]?[['Chat',go]]:[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
  chatBox();
 }
 /* the sell screen: everything in your bag this merchant buys */
@@ -2559,6 +2578,9 @@ function shopLand(){
 function swatches(x,y,L,key){L.forEach((c,i)=>{const sx=x+i*30,on=LK[key]===i;ctx.fillStyle=c;ctx.fillRect(sx,y+2,26,26);ctx.strokeStyle=on?'#ff0':'#5a4630';ctx.lineWidth=on?3:1;ctx.strokeRect(sx,y+2,26,26);BT.push({x:sx,y:y+2,w:26,h:26,fn:()=>{LK[key]=i}})})}
 function picker(x,y,label,step){btn(x,y,30,30,'<',()=>step(-1));tx(label,x+110,y+20,'#fff',13,'center');btn(x+190,y,30,30,'>',()=>step(1))}
 function randLook(){LK.sex=R(0,1);LK.skin=R(0,SKIN.length-1);LK.hair=R(0,HAIR.length-1);LK.hc=R(0,HCOL.length-1);LK.shirt=R(0,OCOL.length-1);LK.legs=R(0,OCOL.length-1);LK.body=R(0,BODY.length-1)}
+function shopCapes(){tx('Capes, darling! Wear one in your Gear tab. Purely for looks.',W/2,100,'#ddd',11,'center');
+ CAPEC.forEach((c,i)=>{const id='d:c:'+i;itemCard(30+(i%2)*380,116+(i>>1)*66,360,id)});
+ tx('Reach level '+MAXLV+' in a skill and its master sells you a mastery cape, with a teleport.',W/2,390,'#e8c020',10,'center')}
 function shopStyle(){
  if(!LK)LK=Object.assign({},G.look);
  card(16,92,250,380);
@@ -3298,6 +3320,8 @@ const nearBoat=()=>!!P&&P.zn===8&&Math.hypot(ISLE.bx-P.x,ISLE.by-30-P.y)<60;
 function sailAsk(){const low=['hunt','cook','fish'].filter(k=>G.lv[k]<50);
  note(low.length?'Marlo recommends level 50 Hunter, Cooking and Fishing (you: '+['hunt','cook','fish'].map(k=>G.lv[k]).join(' / ')+').':'Marlo: level 50 in all three? You are ready for the Tidemaw.',6);
  openMenu('Sail to the isle?',[['Yes, row me out',()=>sail(8)],['Not yet',()=>{}]])}
+function capeTp(k){if(G.cape!=='d:m:'+k)return;if(state==='play'||state==='dead'||state==='won')return note('Not in the middle of a fight!',2);if(state!=='town')toTown();MNP=CHP=null;
+ if(ONLINE){order({k:'tp',c:k});return}const d=CTP[k];state='town';P.zn=d[0];P.x=d[1];P.y=d[2];CX=CY=0;GOTO=null;save();sfx('cast');note('Whoosh! '+d[3][0].toUpperCase()+d[3].slice(1)+'.',2)}
 function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
  state='town';P.zn=z;if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(z===8?'Marlo rows you out. The boat takes you back.':'Back at the port.',3)}
 /* where each animal lives: [zone, kind, x, y] */
@@ -4224,7 +4248,8 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
   /* Home teleport: back to the town square; out of a fight you are in (kept out of it until it ends, like a player in town) */
  if(o.k==='tp'){if(WP==='fight'&&!p.tw){p.tw=true;p.ghost=false;p.pray=false;p.hp=p.max;F=F.filter(f=>f.o!==slot);if(p.pt)p.pt=null}
-  if(o.z===8){if(p.zn!==6)return;p.zn=8;p.x=ISLE.lx+(slot%4)*16-24;p.y=ISLE.ly}else if(o.z===6){if(p.zn!==8)return;p.zn=6;p.x=440+(slot%4)*20;p.y=250}
+  if(o.c!=null){const d=Object.prototype.hasOwnProperty.call(CTP,o.c)?CTP[o.c]:null;if(!d)return;p.zn=d[0];p.x=d[1]+(slot%4)*12-18;p.y=d[2]} /* a mastery cape */
+  else if(o.z===8){if(p.zn!==6)return;p.zn=8;p.x=ISLE.lx+(slot%4)*16-24;p.y=ISLE.ly}else if(o.z===6){if(p.zn!==8)return;p.zn=6;p.x=440+(slot%4)*20;p.y=250}
   else if(o.z>=9&&o.z<=13){if(!(p.zn>=9&&p.zn<=13&&(o.z===p.zn+1||o.z===p.zn-1)))return;const s=caveAt(o.z,o.z<p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the quarry and the mine's levels, one step at a time */
   else if(o.z===1){p.zn=1;p.x=150+(slot%4)*20;p.y=455}else{p.zn=0;p.x=400+(slot%4)*30-45;p.y=405}p.ix=p.iy=p.dn=0;
   if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}

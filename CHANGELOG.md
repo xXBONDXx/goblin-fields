@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit ad8384f, OK'd by it2): everything below down to the previous release, the fifth release today. Online players need to reload.
+
 ### Gear tab
 - Every equipment slot now says what it is inside the slot (Hat, Body, Legs, Cape, Artifact, Melee, Ranged, Magic, Pet), instead of a label above or below it. The pet sits in the weapons row, and there's a new Cape slot.
 

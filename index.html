@@ -431,18 +431,19 @@ function takeId(id,n){let left=Math.max(0,n|0);for(let j=0;j<INV&&left>0;j++)if(
  const k=SBK(id);if(k&&SACK[k]&&sackOn(G,k)){const L=skL(G,k);for(let j=L.length-1;j>=0&&left>0;j--)if(isId(L[j],id))left-=skTake(G,k,j,left)}return Math.max(0,n|0)-left}
 /* the sack's menu: what's in it, take some out */
 function sackMenu(k){const S=SACK[k],L=skL(G,k);if(!L.length)return note('Your '+S.n.toLowerCase()+' is empty. '+S.what+' you get go straight in.',3);
- openMenu(S.n+': '+skN(G,k)+' / '+skSize(G,k),L.slice(0,14).map(v=>['Take out '+iName(v)+' ('+qty(v)+')',()=>skOut(k,sBase(v))]).concat([['Close',()=>{}]]))}
+ openMenu(S.n+': '+skN(G,k)+' / '+skSize(G,k)+(sackLock()?' (locked in a dungeon)':''),L.slice(0,14).map(v=>[(sackLock()?'':'Take out ')+iName(v)+' ('+qty(v)+')',()=>skOut(k,sBase(v))]).concat([['Close',()=>{}]]))}
 /* take up to 5 of one item out of a sack, one per free bag slot (in the bag they don't stack) */
 /* put what you carry of a sack's kind into it, as far as it fits */
 function skPack(g,k){for(let j=0;j<g.inv.length;j++){const v=g.inv[j];if(!v||SBK(v)!==k||!stk(v))continue;const r=Math.min(qty(v),skRoom(g,k));if(r<1)break;skPut(g,k,sBase(v),r);g.inv[j]=qty(v)-r>0?mkS(sBase(v),qty(v)-r):null}}
-function skOut(k,b){const L=skL(G,k);let j=L.findIndex(v=>sBase(v)===b),n=0;while(j>=0&&n<5){const s=G.inv.indexOf(null);if(s<0)break;skTake(G,k,j,1);G.inv[s]=b;n++;j=L.findIndex(v=>sBase(v)===b)}
+const sackLock=()=>state==='play'||state==='dead'||state==='won'; /* it2: in a dungeon nothing comes out of a sack */
+function skOut(k,b){if(sackLock())return note('Sacks stay shut in a dungeon: take food out before you go in.',3);const L=skL(G,k);let j=L.findIndex(v=>sBase(v)===b),n=0;while(j>=0&&n<5){const s=G.inv.indexOf(null);if(s<0)break;skTake(G,k,j,1);G.inv[s]=b;n++;j=L.findIndex(v=>sBase(v)===b)}
  note(n?'You take out '+(n>1?n+'x ':'')+iName(b)+'.':'Your inventory is full!',2);save()}
 /* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
 function sackItem(k,t){const L=sackLv(t);
  if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L)b=o;return 'n:'+b}
  if(k==='log'){let b=0;for(const r of Object.values(TREES))if(r.lv<=L)b=Math.max(b,r.log);return 'l:'+b}if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L&&FISH[f].at!=='isle')b=f;return 'q:'+b}
  if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a of hAni())if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
-function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id),k=SBK(id),r=SACK[k]?Math.min(qty(id),skRoom(g,k)):0;let n=qty(id)-r,room=0;
+function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id),k=SBK(id),r=SACK[k]&&!(k==='cook'&&g===G&&sackLock()&&g.inv.includes(null))?Math.min(qty(id),skRoom(g,k)):0; /* food picked up in a fight goes in the bag, to eat */let n=qty(id)-r,room=0;
   if(!n){skPut(g,k,b,r);return true}
   for(const v of g.inv)room+=v===null?c:stk(v)&&sBase(v)===b?Math.max(0,c-qty(v)):0;if(room<n)return false;if(r)skPut(g,k,b,r);
   for(let j=0;j<g.inv.length&&n>0;j++){const v=g.inv[j];if(v&&stk(v)&&sBase(v)===b&&qty(v)<c){const k=Math.min(n,c-qty(v));g.inv[j]=mkS(b,qty(v)+k);n-=k}}

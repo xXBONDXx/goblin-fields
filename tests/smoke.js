@@ -446,6 +446,7 @@ function check(name, ok, detail) {
       G.sb = { cook: 1 }; G.sk = {}; G.inv = ['s:cook'].concat(Array(INV - 1).fill(null)); invAdd('f:trout'); invAdd('f:shark'); r.push(skN(G, 'cook') === 2 && !G.inv[1] && SBK('h:fox:0') === 'meat' && SBK('h:fox:1') === 'fur');
       state = 'play'; P.hp = 1; eat(); r.push(skN(G, 'cook') === 2); state = 'town'; P.hp = P.max;                                       /* no eating from the food sack */
       invMenu(0); r.push(!!menu && menu.opts[0][0].startsWith('View') && !menu.opts.some(o => /Drop/.test(o[0]))); menu.opts[0][1](); r.push(!!menu && /Food sack: 2/.test(menu.title)); menu = null; /* right-click: View */
+      state = 'play'; skOut('cook', 'f:shark'); r.push(skN(G, 'cook') === 2 && !G.inv[1]); invAdd('f:trout'); r.push(G.inv[1] === 'f:trout' && skN(G, 'cook') === 2); G.inv[1] = null; state = 'town'; /* locked in a dungeon; fight food goes in the bag */
       skOut('cook', 'f:shark'); r.push(G.inv[1] === 'f:shark' && skN(G, 'cook') === 1);                                                    /* take it out to eat it */
       G.sb = { fish: 1, cook: 1 }; G.sk = { fish: ['q:shrimp:3'] }; G.inv = ['s:fish', 's:cook'].concat(Array(INV - 2).fill(null)); G.lv.cook = 50; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20;
       const R0 = Math.random; Math.random = () => .99; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); Math.random = R0; CKP = null;

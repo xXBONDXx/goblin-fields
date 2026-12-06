@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Prayer XP from prayer:** every prayer point you use now gives Prayer XP, whether a prayer is on or you spend points summoning (1 XP per point).
+- **New option:** Options > Settings > "Team join pop-ups". Turn it off and you won't see the box when someone else leads a team into a dungeon. J still joins, and the box still shows for a team you're in.
 - **Fixed (online):** on a server with only 2 players, if the two games got out of step they stayed out of step (one of you could still be fighting a boss the other had already killed). The game now checks itself about every 5 seconds, and a game that has split off rejoins on its own to get back in step.
 - **Fixed:** bones in Frozen Caverns and the dungeons after it said "+NaN xp" and broke your Prayer XP. They now give proper Prayer XP (more in each deeper dungeon), and a Prayer XP bar that broke is reset to the start of your current level (you keep the level).
 - The "... leads a team into ..." box has a **Close** button. J still joins, and the next countdown shows the box again.

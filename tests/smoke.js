@@ -729,6 +729,9 @@ function check(name, ok, detail) {
   // it2: bones in the later dungeons gave '+NaN xp'
   check('bones give prayer xp in every dungeon', await ev("AREAS.every((a, i) => Number.isFinite(BONEXP[i]) && Number.isFinite(BIGXP[i]))"));
   check('a save with NaN xp is repaired', await ev("(() => { const s = JSON.parse(JSON.stringify(G)); s.xp.pray = null; fixG(s); return s.xp.pray === 0 })()"));
+  // it2: prayer points used give Prayer XP
+  check('a prayer that drains gives Prayer XP', await ev("(() => { cur = 0; reset('run'); const x = G.xp.pray, l = G.lv.pray; const p = P; p.pr = 50; p.pray = true; p.prayer = 'prot'; for (let i = 0; i < 60; i++) step(); return G.xp.pray > x || G.lv.pray > l })()"));
+  check('the join pop-up option is saved', await ev("(() => { SET.gopop = 0; saveSettings(); const ok = JSON.parse(localStorage.getItem('gf.settings')).gopop === 0; SET.gopop = 1; saveSettings(); return ok })()"));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

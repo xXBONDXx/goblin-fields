@@ -284,6 +284,7 @@ const PRAY=[
  {id:'iron',n:'Iron Skin',lv:30,dr:3.2,d:'Take 70% less damage'},
  {id:'wrath',n:'Wrath',lv:40,dr:3.4,d:'+30% dmg, +20% attack speed'}
 ];
+const PDXP=1; /* Prayer XP per prayer point used (a prayer on, or summoning), it2 2026-12-06 */
 const BONEXP=[8,16,30,48,70,96,126,160,200,250],BIGXP=[40,80,150,240,350,480,630,800,1000,1250]; /* prayer xp per bone, by dungeon (dungeons 4-9 added 2026-12-06: they gave NaN) */
 
 /* ================= summoning ================= */
@@ -488,8 +489,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};
-function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+const SET=Object.assign({gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};
+function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -1352,7 +1353,7 @@ function summon(p,i){
  if(p.kit.slv<f.lv)return me&&note('You need Summoning level '+f.lv+' for a '+f.n+'.');
  const cap=kFolCap(p);if(F.filter(x=>x.o===p.slot).length>=cap)return me&&note('You can only have '+cap+' follower'+(cap>1?'s':'')+' at once. Train Summoning for more.',2.5);
  if(p.pr<f.cost)return me&&note('You need '+f.cost+' prayer points to summon a '+f.n+'.',2);
- p.pr-=f.cost;if(p.pr<=0){p.pr=0;p.pray=false}
+ if(me&&earn()){G.xp.pray+=Math.min(p.pr,f.cost)*PDXP;lvl('pray')}p.pr-=f.cost;if(p.pr<=0){p.pr=0;p.pray=false}
  const hp=Math.round(f.hp+f.hpl*p.kit.slv),a=rnd()*7;
  F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,BX0,BX1),y:cl(p.y+dsin(a)*30,BY0,BY1),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv))});
  FX.push({x:p.x,y:p.y,r:44,t:.3,col:f.col});splat(p.x,p.y-44,f.n+'!',f.col);sfx('summon');burst(p.x,p.y,18,[f.col,'#ffffff'],120,.5);
@@ -1414,7 +1415,7 @@ function step(){
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;
   p.spec=Math.min(100,p.spec+4*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);
-  if(p.pray){p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}}
+  if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
  updateFol(dt);updatePets(dt);
@@ -2482,15 +2483,16 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');
  [['set','Settings'],['ctl','Controls'],['ver','Version']].forEach(([k,l],i)=>btn(x+40+i*172,y+44,160,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*58;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*58;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
+ if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*50;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*50;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
    btn(x+w-190,yy+2,40,32,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'Town, skilling, combat and boss tunes');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
   row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
   row(4,'Smooth online movement',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;saveSettings()},'Online: shows your own moves at once (test)');
-  tx('Settings are saved in this browser.',W/2,y+h-56,'#999',10,'center')}
+  row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
+  tx('Settings are saved in this browser.',W/2,y+h-60,'#999',10,'center')}
  else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+30+(i>>3)*276,yy=y0-14+(i&7)*29;tx(l,cx,yy+18,'#ddd',11);
    btn(cx+160,yy,96,24,KWAIT===a?'Press a key':kName(kOf(a)),()=>{KWAIT=KWAIT===a?null:a},KWAIT===a?'#8a6a20':SET.kb[a]?'#3a5a30':null)});
   tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
@@ -4989,7 +4991,7 @@ function drawNet(){
   if(state==='town'){btn(W-126,62,112,20,'Rollback: '+(SET.roll?'ON':'off'),()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings();note(SET.roll?'Rollback test on: your side of the world reacts at once. Tell us how it feels!':'Rollback test off.',3)},SET.roll?'#2a6a3a':'#3a3020');
    if(inR(W-126,62,112,20))tip=['Rollback (test)','Shows the world as it will be once your key presses','arrive, so you, enemies and your shots react at once.','Only changes your own screen.']}}
  if(!GO||WP!=='town')GOHIDE=''; /* a closed countdown box shows again for the next countdown */
- if(GO&&WP==='town'&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
+ if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',txt.length>64?11:13,'center');
   if(state==='town'&&P&&!P.busy)btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');

@@ -539,7 +539,7 @@ function check(name, ok, detail) {
   // 5d7. The Elder Dragon's Infernal cape (it2): a rare drop with bonuses to every combat stat, prayer and summoning
   const ic = await ev(`(() => { toTown(); const r = [BOSSDROP.dragon.includes('d:b:0')], c0 = G.cape, hp = maxHp(), pr = prMaxF(), dm = dmgMul('magic'), sl = sLv();
       G.cape = 'd:b:0'; const k = mkKit(); r.push(maxHp() > hp, prMaxF() === pr + 10, dmgMul('magic') > dm, sLv() === sl + 10, k.dv.melee >= .1 && k.look.cp === 200, !!cleanKit(k) && cleanKit(k).look.cp === 200);
-      G.cape = c0; return r; })()`);
+      G.cape = c0; r.push(BCDROP.dragon === 'd:b:0' && BCRATE <= 1 / 500); return r; })()`);
   check('the Infernal cape: dragon drop, bonuses, others see it', ic.every(Boolean), ic);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square

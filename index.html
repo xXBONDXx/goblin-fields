@@ -228,6 +228,8 @@ const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full he
  ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"]];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
  frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7','d:b:0']};
+/* boss capes have their own, much rarer roll (it2: 'should be hard to get, special'): 1 in 500 a kill (1 in 1000 in Boss Mayhem), never from the normal drop */
+const BCDROP={dragon:'d:b:0'},BCRATE=1/500;
 const DROP_RATE=1/20; /* chance per boss kill of one rare item */
 /* boss pets (item id e:<i>): one per boss and mini-boss. k / v: a small bonus, counted like an artifact's (some have
    none yet, for skills to come). a: the dungeon, which sets the drop chance (PET_RATE) */
@@ -829,7 +831,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
- if(t==='d'&&a==='b'){const c=BCAPE[+b];return [c.n,'A rare drop from the '+T[c.boss].nm,'+'+Math.round(c.dmg*100)+'% damage in every style','-'+Math.round(c.dv*100)+'% damage taken from every style','+'+Math.round(c.hpb*100)+'% max HP, +'+c.pr+' prayer points','+'+c.sm+' Summoning levels for followers','Click it to wear it']}
+ if(t==='d'&&a==='b'){const c=BCAPE[+b];return [c.n,'An ultra rare drop from the '+T[c.boss].nm,'+'+Math.round(c.dmg*100)+'% damage in every style','-'+Math.round(c.dv*100)+'% damage taken from every style','+'+Math.round(c.hpb*100)+'% max HP, +'+c.pr+' prayer points','+'+c.sm+' Summoning levels for followers','Click it to wear it']}
  if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
  if(t==='i')return [LANT[+a][0]+(qty(id)>1?' x'+qty(id):'')].concat(LANT[+a][1]);
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
@@ -1187,10 +1189,15 @@ function dmgE(e,s,base,p,nb,fol){
 /* rare boss drop: every player rolls for their own, 1 in 20 per kill, one random piece of the boss's set or its weapon */
 /* a player on a slayer task for this boss or mini-boss rolls at 1.25x the chance (it2, 2026-12-05) */
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
+function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
+ if(!mine(q)){splat(e.x,e.y-70,pn(q)+': THE INFERNAL CAPE!','#ff9a20');sfx('drop');return}
+ const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE INFERNAL CAPE!','#ff9a20');sfx('drop');say('ULTRA RARE DROP: '+iName(id)+'!',6);
+ if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
+  {const bc=BCDROP[e.t];if(bc&&rnd()<BCRATE*(rate/DROP_RATE)*taskUp(q,e)){capeDrop(q,e,bc);continue}}
   if(rnd()>=rate*taskUp(q,e))continue;
-  const L=BOSSDROP[e.t],id=L[SR(0,L.length-1)];
+  const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P)splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');continue}
   const inBag=giveItem(id);runDrops.push(id);
@@ -1990,10 +1997,33 @@ function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
 const sT=(c,t,f)=>{c.save();c.translate(t[4],t[5]);c.scale(t[0],t[1]);c.translate(-t[2],-t[3]);f();c.restore()};
 const bodyT=(b,x,y)=>b===1?[.85,.65,x,y+14,x,y+14]:b===2?[.95,1.5,x,y+14,x,y+14]:[1,1,x,y+14,x,y+14];
 const headT=(b,x,y)=>b===1?[1.6,1.6,x,y-10,x,y-10]:b===2?[.9,.9,x,y-10,x,y-20]:b===3?[1.15,1.15,x,y-10,x,y-11]:[1,1,x,y-10,x,y-10];
+/* the Infernal cape on the hero: dark ember cloth burning brighter to the hem, folds, sparks, flames on the edges and a ruby clasp */
+function fireCape(c,x,y){const ft=performance.now()/1000+x*.013;
+ const gw=c.createRadialGradient(x,y+8,2,x,y+8,24);gw.addColorStop(0,'rgba(255,130,30,.35)');gw.addColorStop(1,'rgba(255,130,30,0)');c.fillStyle=gw;c.fillRect(x-24,y-16,48,48);
+ c.fillStyle='#2a0602';c.beginPath();c.moveTo(x-13,y-7);c.lineTo(x+13,y-7);c.lineTo(x+17,y+14);c.lineTo(x-17,y+14);c.fill();
+ const gr=c.createLinearGradient(0,y-6,0,y+14);gr.addColorStop(0,'#5a0c04');gr.addColorStop(.45,'#a8200a');gr.addColorStop(.8,'#e0501a');gr.addColorStop(1,'#ff9a30');c.fillStyle=gr;
+ c.beginPath();c.moveTo(x-12,y-6);c.lineTo(x+12,y-6);c.lineTo(x+16,y+13);c.lineTo(x-16,y+13);c.fill();
+ c.fillStyle='rgba(40,4,0,.45)';c.fillRect(x-6,y-4,2,15);c.fillRect(x+4,y-4,2,15);c.fillRect(x-1,y-2,1,14);
+ c.fillStyle='rgba(255,170,80,.35)';c.fillRect(x-4,y-4,1,14);c.fillRect(x+6,y-4,1,14);
+ for(let k=0;k<5;k++){const ph=(ft*1.3+k*.37)%1;c.fillStyle='rgba(255,'+(160+k*18)+',60,'+(1-ph)+')';c.fillRect(x-10+k*5+Math.sin(ft*3+k)*1.5,y+10-ph*16,1.5,1.5)}
+ for(let k=0;k<8;k++){const xx=x-16+k*4.4,h=5+Math.sin(ft*11+k*1.7)*2.5+(k%3);c.fillStyle='#ff5a10';c.beginPath();c.moveTo(xx-.5,y+13);c.lineTo(xx+2,y+12-h);c.lineTo(xx+4.5,y+13);c.fill();
+  c.fillStyle='#ffd040';c.beginPath();c.moveTo(xx+.8,y+13);c.lineTo(xx+2,y+12-h*.55);c.lineTo(xx+3.2,y+13);c.fill()}
+ for(const s of [-1,1])for(let k=0;k<3;k++){const h=3+Math.sin(ft*9+k*2+s)*1.5,yy=y-2+k*5,xx=x+s*(13+k*1.3);c.fillStyle=k%2?'#ffb030':'#ff6a1a';c.beginPath();c.moveTo(xx,yy-2);c.lineTo(xx+s*h,yy+1);c.lineTo(xx,yy+3);c.fill()}
+ c.fillStyle='#c8a028';c.fillRect(x-12,y-7,24,2);c.fillStyle='#e8c040';c.fillRect(x-12,y-7,24,1);c.fillStyle='#e02020';c.fillRect(x-2,y-8,4,4);c.fillStyle='#ff9090';c.fillRect(x-1,y-8,1,1)}
+/* the Infernal cape's trail: where its wearer walked burns for a moment (for show only) */
+const FTRAIL={};
+function fireTrail(p,on){const k=p.slot||0,L=FTRAIL[k]||(FTRAIL[k]=[]),now=performance.now()/1000;
+ if(on){const q=L[L.length-1];if(!q||Math.hypot(q.x-p.x,q.y-p.y)>7)L.push({x:p.x+(Math.random()-.5)*8,y:p.y+12+(Math.random()-.5)*4,t:now,s:.7+Math.random()*.6})}
+ while(L.length&&now-L[0].t>.7)L.shift();
+ for(const q of L){const a=(now-q.t)/.7,h=(9-a*7)*q.s,w=4*q.s*(1-a*.5),fx=Math.sin(now*14+q.x)*1.2;
+  ctx.globalAlpha=(1-a)*.9;ctx.fillStyle='rgba(255,120,30,.35)';ctx.beginPath();ctx.ellipse(q.x,q.y,w*1.8,w*.7,0,0,7);ctx.fill();
+  ctx.fillStyle='#ff4a10';ctx.beginPath();ctx.moveTo(q.x-w,q.y);ctx.quadraticCurveTo(q.x-w*.6,q.y-h*.5,q.x+fx,q.y-h);ctx.quadraticCurveTo(q.x+w*.6,q.y-h*.5,q.x+w,q.y);ctx.fill();
+  ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(q.x-w*.45,q.y);ctx.quadraticCurveTo(q.x,q.y-h*.6,q.x+fx*.5,q.y-h*.55);ctx.quadraticCurveTo(q.x+w*.3,q.y-h*.3,q.x+w*.45,q.y);ctx.fill()}
+ ctx.globalAlpha=1}
 function heroAt(c,x,y,L,flash,an,wr,b){HX=c;
  const T=(t,f)=>sT(c,t,f),bt=bodyT(b,x,y),ht=headT(b,x,y);
  if(flash){T(bt,()=>{c.fillStyle='#fff';c.fillRect(x-9,y-5,18,19)});T(ht,()=>{c.fillStyle='#fff';c.beginPath();c.arc(x,y-10,8.5,0,7);c.fill()});HX=ctx;return}
- {const cc=L.cp?cpCol(L.cp):b===2?'#7a2626':null,wd=L.cp?3:0;if(cc)T(bt,()=>{c.fillStyle=shade(cc,-35);c.beginPath();c.moveTo(x-9-wd,y-6);c.lineTo(x+9+wd,y-6);c.lineTo(x+12+wd*1.4,y+13);c.lineTo(x-12-wd*1.4,y+13);c.fill();c.fillStyle=cc;c.beginPath();c.moveTo(x-8-wd,y-5);c.lineTo(x+8+wd,y-5);c.lineTo(x+11+wd*1.2,y+12);c.lineTo(x-11-wd*1.2,y+12);c.fill();c.fillStyle=shade(cc,25);c.fillRect(x-9-wd,y-6,18+wd*2,2);if(L.cp>=200){const ft=performance.now()/1000;c.fillStyle='rgba(255,200,60,.55)';c.fillRect(x-8-wd,y+2,16+wd*2,10);for(let k=0;k<6;k++){const fh=4+Math.sin(ft*10+k*1.9+x*.1)*2.5;c.fillStyle=k%2?'#ffd040':'#ff7a1a';c.beginPath();c.moveTo(x-14-wd+k*5.4,y+13);c.lineTo(x-12-wd+k*5.4,y+9-fh);c.lineTo(x-9-wd+k*5.4,y+13);c.fill()}}
+ {const cc=L.cp?cpCol(L.cp):b===2?'#7a2626':null,wd=L.cp?3:0;if(cc)T(bt,()=>{c.fillStyle=shade(cc,-35);c.beginPath();c.moveTo(x-9-wd,y-6);c.lineTo(x+9+wd,y-6);c.lineTo(x+12+wd*1.4,y+13);c.lineTo(x-12-wd*1.4,y+13);c.fill();c.fillStyle=cc;c.beginPath();c.moveTo(x-8-wd,y-5);c.lineTo(x+8+wd,y-5);c.lineTo(x+11+wd*1.2,y+12);c.lineTo(x-11-wd*1.2,y+12);c.fill();c.fillStyle=shade(cc,25);c.fillRect(x-9-wd,y-6,18+wd*2,2);if(L.cp>=200)fireCape(c,x,y);
   else if(L.cp>=100){c.fillStyle='#e8c020';c.fillRect(x-12-wd,y+11,24+wd*2,2)}})} /* a worn cape, or the hero style's own */
  T(bt,()=>pOutBody(x,y));T(ht,()=>pOutHead(x,y));T(ht,()=>pBack(x,y,L));
  T(bt,()=>{pBody(x,y,L,an);if(wr)pArmBody(x,y,an,wr)});
@@ -2052,6 +2082,7 @@ const myLook=()=>G.cape?Object.assign({},G.look,{cp:capeCode(G.cape)}):G.look;
 function drawPlayer(p,name){
  p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
+ if(look.cp>=200&&!p.ghost)fireTrail(p,!!p.mv);
  if(p.ghost)ctx.globalAlpha=.4;
  ctx.save();ctx.translate(0,Math.round(bob));drawHero(p.x,p.y,look,fl,an,fl?null:wr);ctx.restore();
  drawEmo(p);
@@ -2279,9 +2310,15 @@ function drawIcon(id,x,y,s){
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
- }else if(t==='d'&&a==='b'){const ft=performance.now()/1000;ctx.fillStyle='#5a1408';ctx.beginPath();ctx.moveTo(-11,-17);ctx.lineTo(11,-17);ctx.lineTo(17,19);ctx.lineTo(-17,19);ctx.fill();
-  const gr=ctx.createLinearGradient(0,-15,0,17);gr.addColorStop(0,'#a8200c');gr.addColorStop(.6,'#e8601a');gr.addColorStop(1,'#ffc040');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(14,17);ctx.lineTo(-14,17);ctx.fill();
-  for(let k=0;k<5;k++){const fh=6+Math.sin(ft*9+k*1.7)*3;ctx.fillStyle=k%2?'#ffd040':'#ff8020';ctx.beginPath();ctx.moveTo(-14+k*7,17);ctx.lineTo(-11+k*7,17-fh-6);ctx.lineTo(-8+k*7,17);ctx.fill()}ctx.fillStyle='#e8c040';ctx.fillRect(-3,-17,6,4)
+ }else if(t==='d'&&a==='b'){const ft=performance.now()/1000;
+  const gw=ctx.createRadialGradient(0,6,2,0,6,24);gw.addColorStop(0,'rgba(255,130,30,.45)');gw.addColorStop(1,'rgba(255,130,30,0)');ctx.fillStyle=gw;ctx.fillRect(-24,-20,48,46);
+  ctx.fillStyle='#2a0602';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(12,-18);ctx.lineTo(18,19);ctx.lineTo(-18,19);ctx.fill();
+  const gr=ctx.createLinearGradient(0,-16,0,18);gr.addColorStop(0,'#5a0c04');gr.addColorStop(.45,'#a8200a');gr.addColorStop(.8,'#e0501a');gr.addColorStop(1,'#ff9a30');ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(10,-16);ctx.lineTo(15,17);ctx.lineTo(-15,17);ctx.fill();
+  ctx.fillStyle='rgba(40,4,0,.45)';ctx.fillRect(-6,-13,2,28);ctx.fillRect(4,-13,2,28);ctx.fillStyle='rgba(255,170,80,.35)';ctx.fillRect(-4,-13,1,26);ctx.fillRect(6,-13,1,26);
+  for(let k=0;k<4;k++){const ph=(ft*1.2+k*.3)%1;ctx.fillStyle='rgba(255,200,80,'+(1-ph)+')';ctx.fillRect(-8+k*5,12-ph*26,2,2)}
+  for(let k=0;k<7;k++){const xx=-16+k*5,h=7+Math.sin(ft*9+k*1.7)*3;ctx.fillStyle='#ff5a10';ctx.beginPath();ctx.moveTo(xx-1,18);ctx.lineTo(xx+2.5,17-h);ctx.lineTo(xx+6,18);ctx.fill();ctx.fillStyle='#ffd040';ctx.beginPath();ctx.moveTo(xx+1,18);ctx.lineTo(xx+2.5,17-h*.55);ctx.lineTo(xx+4,18);ctx.fill()}
+  ctx.fillStyle='#c8a028';ctx.fillRect(-11,-18,22,3);ctx.fillStyle='#e8c040';ctx.fillRect(-11,-18,22,1);ctx.fillStyle='#e02020';ctx.fillRect(-3,-20,6,6);ctx.fillStyle='#ff9090';ctx.fillRect(-2,-19,2,2)
  }else if(t==='d'){const cc=a==='m'?COL[b]:CAPEC[+b][1];ctx.fillStyle=shade(cc,-45);ctx.beginPath();ctx.moveTo(-11,-17);ctx.lineTo(11,-17);ctx.lineTo(17,19);ctx.lineTo(-17,19);ctx.fill();
   ctx.fillStyle=cc;ctx.beginPath();ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(14,17);ctx.lineTo(-14,17);ctx.fill();ctx.fillStyle=shade(cc,35);ctx.fillRect(-9,-15,18,3);ctx.fillStyle='#c8a028';ctx.fillRect(-3,-17,6,4);
   if(a==='m'){ctx.fillStyle='#e8c020';ctx.fillRect(-14,15,28,3);ctx.beginPath();ctx.arc(0,2,5,0,7);ctx.fill();ctx.fillStyle=cc;ctx.beginPath();ctx.arc(0,2,3,0,7);ctx.fill()}
@@ -2796,7 +2833,7 @@ function shopArea(){
   BD.forEach((id,j)=>{const sx=x+12+j*st,sy=y+236+(48-z)/2,got=G.log[id];
    inset(sx,sy,z,z);ctx.strokeStyle=got?'#ffd84a':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(sx+.5,sy+.5,z-1,z-1);
    ctx.globalAlpha=got?1:.18;drawIcon(id,sx+2,sy+2,z-4);ctx.globalAlpha=1;if(!got)tx('?',sx+z/2,sy+z/2+6,'#888',16,'center');
-   if(inR(sx,sy,z,z))tip=got?iTip(id):['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
+   if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Something burns in its hoard...','Ultra rare.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
   btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>{cur=i;reset('run')},null,lock);
   btn(x+130,y+316,115,32,'Fight boss',()=>{cur=i;reset('boss')},'#6a2a2a',!G.clr[i]);
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');

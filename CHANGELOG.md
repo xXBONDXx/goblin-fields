@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+Released to the arcade: everything below down to the last release line ([42f7ab3](https://github.com/xXBONDXx/goblin-fields/commit/42f7ab34f5647032142a3c17fa84058671d8ca36)).
+
 ### Five body styles
 - **Madame Fenwick has a new Style choice**: Classic, Chibi (big head, small body), Tall heroic (long legs and a cape), Bold cartoon (thick outlines) and Retro micro (chunky pixels). Each works with every skin tone, hair style, colour, and male or female, and your armour shows on it. Other players see your style too.
 - **The villagers come in all five styles**, and the knights (Sir Aldric, Captain Garrick and the guards) are tall heroes.

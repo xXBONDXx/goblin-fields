@@ -460,6 +460,15 @@ function check(name, ok, detail) {
       a.dead = 0; a.hp = ANI[a.t].hp; a.tg = -1; return r; })()`);
   check("the isle's lion and rhino: one each, kept on the sand, back within 8 seconds", isA.every(Boolean), isA);
 
+  // 5d0. The options menu: Esc opens it, settings change and are saved, damage numbers can be hidden, Esc closes it
+  await ev("toTown(); OPT = 0"); await wait(120); await page.keyboard.press('Escape'); await wait(150);
+  const opt = await ev(`(() => { const r = [OPT === 1]; const s0 = JSON.stringify(SET);
+      SET.nums = 0; const n = S.length; splat(10, 10, 5, '#fff'); splat(10, 10, 'text', '#fff'); r.push(S.length === n + 1); SET.nums = 1;
+      SET.vol = .5; saveSettings(); r.push(JSON.parse(localStorage.getItem('gf.settings')).vol === .5); Object.assign(SET, JSON.parse(s0)); saveSettings();
+      for (const t of ['ctl', 'ver', 'set']) { OPTT = t; draw() } r.push(BT.length > 3); return r; })()`);
+  await page.keyboard.press('Escape'); await wait(100);
+  check('the options menu opens with Esc, saves settings, can hide hit numbers, and closes with Esc', opt.every(Boolean) && await ev('OPT === 0'), opt);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

@@ -406,8 +406,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mute:0,roll:0},lsGet('gf.settings')||{});
-function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0})}
+const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1},lsGet('gf.settings')||{});
+function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0});if(MG)MG.gain.value=.25*SET.vol}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -593,7 +593,7 @@ function createChar(){
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
 /* browsers only allow sound after the player clicks or presses a key */
-function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.25;MG.connect(AC.destination)}catch(e){AC=null}}
+function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.25*SET.vol;MG.connect(AC.destination)}catch(e){AC=null}}
 function tone(f0,f1,dur,type,vol,dl){const t=AC.currentTime+(dl||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,f,vol,dl,q){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const t=AC.currentTime+(dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type='bandpass';fl.frequency.value=f||1000;fl.Q.value=q||1;g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
@@ -1019,7 +1019,7 @@ function mayhemTick(dt){
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))}
 }
-function splat(x,y,n,col){S.push({x,y,n,t:0.9,col})}
+function splat(x,y,n,col){if(!SET.nums&&typeof n==='number')return;S.push({x,y,n,t:0.9,col})}
 function lvl(k){
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
@@ -1816,7 +1816,7 @@ function drawFol(f){
 }
 function drawGame(){
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
- if(shake>0)ctx.translate(R(-shake,shake)/2,R(-shake,shake)/2);
+ if(shake>0&&SET.shake)ctx.translate(R(-shake,shake)/2,R(-shake,shake)/2);
  ctx.drawImage(mode==='mayhem'?MBG:BGS[cur],0,0);
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
@@ -2024,11 +2024,35 @@ function slot(x,y,s,id,fn,rc,hl,iv){
  if(id){drawIcon(id,x,y,s);if(qty(id)>1){const t=String(qty(id));ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText(t,x+4,y+13);ctx.fillStyle='#ffe060';ctx.fillText(t,x+3,y+12)}if(hov)tip=iTip(id).concat(qty(id)>1&&id[0]!=='b'?['x'+qty(id)+' in this stack']:[])}
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
+/* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
+const GF_DATE='2026-12-06'; /* the release this page is from: change it with GF_SIM */
+let OPT=0,OPTT='set';
+const CTRL=[['WASD / arrows','Walk'],['Hold left click','Attack (in dungeons and out hunting)'],['1 / 2 / 3','Melee / Ranged / Magic'],['Space','Special attack (50% spec)'],['F','Eat the best-fitting food'],
+ ['E (in a fight)','Drink a prayer potion'],['E (elsewhere)','Talk, open, fish, cook, collect a trap'],['Q','Turn your prayer on or off'],['4','Summon your follower'],['T','Emotes'],['M','Sound on or off'],
+ ['J','Online: join a team heading into a dungeon'],['Right-click','More options on items, villagers, players, traps and the door'],['Drag','Move items in your bag'],['R','Build mode: turn a piece. Solo, after dying: try again'],['Esc','Close menus, or open this one']];
+function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
+ tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');
+ [['set','Settings'],['ctl','Controls'],['ver','Version']].forEach(([k,l],i)=>btn(x+40+i*172,y+44,160,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
+ const L=x+50,y0=y+110;
+ if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*58;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
+  row(0,'Sound',SET.mute?'Off':'On',()=>{SET.mute=SET.mute?0:1;saveSettings()},'M also turns it on or off');
+  {const yy=y0+58;tx('Volume',L,yy+20,'#fff',13);btn(x+w-190,yy+2,40,32,'-',()=>{SET.vol=Math.max(0,SET.vol-.1);saveSettings()});tx(Math.round(SET.vol*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{SET.vol=Math.min(1,SET.vol+.1);saveSettings();sfx('coin')})}
+  row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
+  row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
+  row(4,'Smooth online movement',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;saveSettings()},'Online: shows your own moves at once (test)');
+  tx('Settings are saved in this browser.',W/2,y+h-56,'#999',10,'center')}
+ else if(OPTT==='ctl')CTRL.forEach(([k,d],i)=>{const yy=y0-6+i*19;tx(k,L,yy,'#ffd860',11);tx(d,L+150,yy,'#ddd',11)});
+ else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_SIM+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
+  tx('Every change is listed in #change-log on the Goblin Dev Discord.',W/2,y0+100,'#ddd',11,'center');tx(ONLINE?'Online: everyone in your world plays version '+GF_SIM+'.':'Playing solo.',W/2,y0+122,'#9fe8ff',11,'center');tx('The game keeps going while this menu is open.',W/2,y0+150,'#aaa',10,'center')}
+ btn(W/2-90,y+h-46,180,34,'Close (Esc)',()=>{OPT=0});}
 function panel(){
  const x=W;
  ctx.drawImage(UI.panel,x,0);frame(x,0,200,H);studs(x,0,200,H);
  ctx.fillStyle='#1a120a';ctx.fillRect(x+50,4,100,15);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x+50.5,4.5,99,14);
  tx('COMBAT STYLE',x+100,15,'#ff0',11,'center');
+ {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
   inset(bx,by,bw,bh,act?'#5a4228':hov?'#33261a':'#1c140c');
@@ -3786,6 +3810,7 @@ function draw0(){
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
+ if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
  drawNet();drawLog();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();
 }
 
@@ -4292,7 +4317,7 @@ cv.addEventListener('mousedown',e=>{
   return}
  if(e.button!==0)return;
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
- if(leaveAsk||TRD)return;
+ if(leaveAsk||TRD||OPT)return;
  if(state==='town'&&P&&P.zn===8&&mx<W){if(SEA.on&&Math.abs(mx-ISLE.mx)<180&&my<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(mx-ISLE.bx,my-ISLE.by)<40)return sail(6)}
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town'){const n=near();if(n&&Math.hypot(n.x-mx,n.y-my)<34)open(n);return}
@@ -4310,6 +4335,7 @@ addEventListener('keydown',e=>{
  keys[k]=true;audioOn();
  if(e.repeat&&[' ','f','e','q','j','4'].includes(k))return; /* holding a key does it once */
  if(leaveAsk){if(k==='escape')leaveAsk=false;return}
+ if(OPT&&k==='escape'){OPT=0;return}
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
@@ -4321,6 +4347,7 @@ addEventListener('keydown',e=>{
  if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
+ if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'){if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearPets())openPets();else if(nearFire())startCook()}return}

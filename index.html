@@ -118,7 +118,15 @@ const PETS=[
  {t:'pharaoh',n:'Mini Sand Pharaoh',a:6,k:'coin',v:.1,d:'+10% coins from drops'},
  {t:'dknight',n:'Mini Shadow Knight',a:7,k:'dmg',v:.07,d:'+7% damage, all styles'},
  {t:'stormg',n:'Mini Storm Giant',a:8,k:'mhp',v:.1,d:'+10% max HP'},
- {t:'dragon',n:'Baby dragon',a:9,k:'dmg',v:.1,d:'+10% damage, all styles'}
+ {t:'dragon',n:'Baby dragon',a:9,k:'dmg',v:.1,d:'+10% damage, all styles'},
+ /* the deeper dungeons' mini-bosses (it2, 2026-12-06) */
+ {t:'yeti',n:'Mini yeti',a:3,k:'pr',v:.2,d:'+0.2 prayer per second'},
+ {t:'giantspider',n:'Mini giant spider',a:4,k:'coin',v:.04,d:'+4% coins from drops'},
+ {t:'crabking',n:'Mini crab colossus',a:5,k:'mhp',v:.04,d:'+4% max HP'},
+ {t:'sphinx',n:'Mini stone sphinx',a:6,k:'coin',v:.05,d:'+5% coins from drops'},
+ {t:'darkhound',n:'Hellhound pup',a:7,k:'dmg',v:.03,d:'+3% damage, all styles'},
+ {t:'rocgiant',n:'Mini cloud giant',a:8,k:'mhp',v:.05,d:'+5% max HP'},
+ {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'}
 ];
 const PET_RATE=[1/100,1/150,1/200,1/220,1/250,1/280,1/320,1/360,1/400,1/300];
 const ARTS=[
@@ -3350,7 +3358,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=19; /* 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=20; /* 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

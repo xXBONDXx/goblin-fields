@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### A new look for the dragon gear
+- Dragonbane armour has its own look now: heavy red dragon-metal plate with dark trim, spiked shoulder plates and a horned great helm. Wear the whole set and it burns with flickering flames.
+- The Elder Dragon's weapons look much grander, in your hand and in your bag: a long serrated red blade, a spiked bow with a burning string, and a staff with a blazing orb.
+- Every other boss weapon looks grander too: broader blades with gold guards, recurved bows, clawed staves, and a soft glow.
+
 ### The Elder Dragon's weapons
 - The Elder Dragon now also drops a weapon for each combat style (level 85, +40 max hit). **Dragonfang** (melee) makes foes bleed, while the **Dragonspine Bow** and **Dragonheart Staff** set them on fire. Either way the foe takes heavy damage for 4 seconds after your hit.
 

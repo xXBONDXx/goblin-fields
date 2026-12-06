@@ -1487,7 +1487,24 @@ function pHead(x,y,L){const ctx=HX,sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1;ctx
   case 6:ctx.fillRect(x-8,y-19,16,5);ctx.beginPath();ctx.arc(x,y-22,4.5,0,7);ctx.fill();break;
   case 7:ctx.fillRect(x-8,y-19,16,5);ctx.fillRect(x-10,y-15,3,15);ctx.fillRect(x+7,y-15,3,15);ctx.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<4;i++){ctx.fillRect(x-10,y-12+i*4,3,1);ctx.fillRect(x+7,y-12+i*4,3,1)}break;
  }}
-function pArmBody(x,y,an,wr){const ctx=HX,[h,c,l]=wr,tc=armCol,[l1,l2]=legs(an);
+/* a little flame: s = size; flickers with time and position */
+function flick(g,x,y,s){const t=performance.now()/90+x*.7+y*.3,f=1+.25*Math.sin(t)+.15*Math.sin(t*2.3);
+ g.fillStyle='rgba(255,90,20,.85)';g.beginPath();g.moveTo(x-s,y);g.quadraticCurveTo(x-s*.6,y-s*1.6*f,x,y-s*2.6*f);g.quadraticCurveTo(x+s*.6,y-s*1.6*f,x+s,y);g.fill();
+ g.fillStyle='rgba(255,210,80,.9)';g.beginPath();g.moveTo(x-s*.5,y);g.quadraticCurveTo(x-s*.2,y-s*1.1*f,x,y-s*1.6*f);g.quadraticCurveTo(x+s*.2,y-s*1.1*f,x+s*.5,y);g.fill()}
+const isDB=i=>i>=0&&ARMS[i].boss==='dragon';
+const DBR='#a81818',DBD='#5a0a0a',DBT='#26262c'; /* dragon-metal red, its shadow, the dark steel trim */
+function pArmBody(x,y,an,wr){const ctx=HX,tc=armCol,[l1,l2]=legs(an);let [h,c,l]=wr;
+ if(isDB(l)||isDB(c)){const full=isDB(h)&&isDB(c)&&isDB(l);
+  if(isDB(l)){for(const [lx,lf] of [[x-9,l1],[x+1,l2]]){ctx.fillStyle=DBT;ctx.fillRect(lx,y+5,8,10-lf);ctx.fillStyle=DBR;ctx.fillRect(lx+1,y+5,6,8-lf);ctx.fillStyle=DBD;ctx.fillRect(lx+5,y+5,2,8-lf);
+    ctx.fillStyle=DBT;ctx.fillRect(lx,y+9-lf,8,2);ctx.beginPath();ctx.moveTo(lx+2,y+9-lf);ctx.lineTo(lx+4,y+6-lf);ctx.lineTo(lx+6,y+9-lf);ctx.fill()}}
+  if(isDB(c)){ctx.fillStyle=DBT;ctx.fillRect(x-10,y-6,20,14);ctx.fillStyle=DBR;ctx.fillRect(x-9,y-5,18,12);
+   ctx.fillStyle=DBD;ctx.fillRect(x+3,y-5,6,12);ctx.fillRect(x-1,y-5,2,12);ctx.fillStyle='rgba(255,200,160,.25)';ctx.fillRect(x-8,y-4,3,10);
+   ctx.fillStyle=DBT;ctx.fillRect(x-9,y+1,18,1);ctx.fillRect(x-9,y+4,18,1);ctx.fillStyle='#e8a030';ctx.fillRect(x-2,y-3,4,3); /* a small gold emblem */
+   for(const s of[-1,1]){const px=x+s*11;ctx.fillStyle=DBT;ctx.fillRect(px-4,y-8,8,7);ctx.fillStyle=DBR;ctx.fillRect(px-3,y-7,6,5);
+    ctx.fillStyle=DBT;ctx.beginPath();ctx.moveTo(px-3,y-7);ctx.lineTo(px+s*2,y-14);ctx.lineTo(px+1*s,y-7);ctx.fill();ctx.beginPath();ctx.moveTo(px+s*1,y-7);ctx.lineTo(px+s*6,y-12);ctx.lineTo(px+s*4,y-5);ctx.fill()}}
+  if(full)for(const s of[-1,1])flick(ctx,x+s*12,y-9,2.2);
+  /* the other pieces still draw as usual below */
+  if(isDB(l))l=-1;if(isDB(c))c=-1}
  if(l>=0){const s=ARMS[l].s;ctx.fillStyle=tc(l);
   if(s==='magic'){ctx.beginPath();ctx.moveTo(x-9,y+5);ctx.lineTo(x+9,y+5);ctx.lineTo(x+12,y+17);ctx.lineTo(x-12,y+17);ctx.fill();ctx.fillStyle='#e8c040';ctx.fillRect(x-11,y+15,22,2)}
   else{ctx.fillRect(x-9,y+6,8,8-l1);ctx.fillRect(x+1,y+6,8,8-l2);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-8,y+7,2,6-l1);ctx.fillRect(x+2,y+7,2,6-l2)}}
@@ -1497,6 +1514,14 @@ function pArmBody(x,y,an,wr){const ctx=HX,[h,c,l]=wr,tc=armCol,[l1,l2]=legs(an);
   else{ctx.fillStyle=tc(c);ctx.fillRect(x-12,y-4,4,9);ctx.fillRect(x+8,y-4,4,9);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-5,2,10);ctx.fillRect(x-9,y+5,18,2)}
   if(ARMS[c].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-9,y-5,18,2)}}}
 function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
+ if(isDB(h)){ /* the Dragonbane great helm: closed, a dark visor, two horns and a crest of spikes */
+  ctx.fillStyle=DBT;ctx.beginPath();ctx.arc(x,y-10,9.6,0,7);ctx.fill();ctx.fillStyle=DBR;ctx.beginPath();ctx.arc(x,y-10,8.6,0,7);ctx.fill();
+  ctx.fillStyle=DBD;ctx.fillRect(x+3,y-17,4,14);ctx.fillStyle='rgba(255,200,160,.25)';ctx.fillRect(x-6,y-16,2,6);
+  ctx.fillStyle='#110608';ctx.fillRect(x-6,y-11,12,2);ctx.fillRect(x-1,y-11,2,6);ctx.fillStyle='rgba(255,120,40,.8)';ctx.fillRect(x-5,y-11,2,1);ctx.fillRect(x+3,y-11,2,1);
+  ctx.fillStyle=DBT;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x-2,y-17-k*1);ctx.lineTo(x,y-22-k*2+ (k===1?-1:0));ctx.lineTo(x+2,y-17-k*1);ctx.fill()}
+  ctx.fillStyle='#e8dcc0';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x+s*7,y-14);ctx.quadraticCurveTo(x+s*14,y-16,x+s*13,y-24);ctx.lineTo(x+s*10,y-16);ctx.closePath();ctx.fill()}
+  if(isDB(c)&&isDB(l))for(const s of[-1,1])flick(ctx,x+s*13,y-24,1.6);
+  return}
  if(h>=0){const s=ARMS[h].s;ctx.fillStyle=tc(h);
   if(s==='melee'){ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,3);ctx.fillStyle='#111';ctx.fillRect(x-5,y-9,10,2);if(ARMS[h].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-22,2,6)}}
   else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
@@ -1535,10 +1560,31 @@ function styleDraw(x,y,b,at){
 function drawWeapon(x,y,a,sc,p){
  p=p||P;const me=p===P,s=p.style,w=(me?G.eq:p.kit.eq)[s],c=w>=0?TIERC[s][w]:null,sk=SKIN[(me?G.look:p.kit.look).skin];
  ctx.save();ctx.translate(x,y);ctx.rotate(a);if(sc)ctx.scale(sc,sc);
- if(s==='melee'){if(w<0){ctx.fillStyle=sk;ctx.fillRect(10,-3,6,6)}else if(w>=4){ctx.fillStyle=c;ctx.fillRect(12,-5,21,10);ctx.fillStyle='#e8f0d0';ctx.fillRect(12,3,21,2);ctx.fillStyle='#8b5a2b';ctx.fillRect(5,-2,8,4)}else{ctx.fillStyle=c;ctx.fillRect(10,-2,22,4);ctx.fillStyle='#8b5a2b';ctx.fillRect(6,-4,5,8)}}
- else if(s==='ranged'){if(w<0){ctx.fillStyle='#888';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}else{ctx.strokeStyle=c;ctx.lineWidth=w>=4?4:3;ctx.beginPath();ctx.arc(8,0,w>=4?19:16,-1.2,1.2);ctx.stroke()}}
- else{if(w<0){ctx.fillStyle='#8cf';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}else{ctx.fillStyle=w>=4?'#3a2a3a':'#8b5a2b';ctx.fillRect(6,-1.5,24,3);ctx.fillStyle=c;ctx.beginPath();ctx.arc(32,0,w>=4?6:5,0,7);ctx.fill()}}
+ if(w>=4){ctx.shadowColor=c;ctx.shadowBlur=w===7?10:6} /* boss weapons glow */
+ if(s==='melee'){if(w<0){ctx.fillStyle=sk;ctx.fillRect(10,-3,6,6)}else if(w===7){ /* Dragonfang: a long serrated red blade, dark spine, winged gold guard */
+   ctx.fillStyle='#3a0808';ctx.beginPath();ctx.moveTo(13,-4);ctx.lineTo(40,-3);ctx.lineTo(46,0);ctx.lineTo(40,3);ctx.lineTo(13,4);ctx.fill();
+   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(13,-3);for(let k=0;k<6;k++){ctx.lineTo(16+k*4.5,-5);ctx.lineTo(18+k*4.5,-3)}ctx.lineTo(44,0);ctx.lineTo(13,1);ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(14,0,26,1);
+   ctx.fillStyle='#e8b030';ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(14,-2);ctx.lineTo(14,2);ctx.lineTo(12,8);ctx.lineTo(10,2);ctx.lineTo(10,-2);ctx.fill();ctx.fillStyle='#3a1a10';ctx.fillRect(3,-1.5,8,3);ctx.fillStyle='#ff5020';ctx.beginPath();ctx.arc(3,0,2.2,0,7);ctx.fill()}
+  else if(w>=4){ /* boss blades: broad, with a fuller, a gold guard and a pommel */
+   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(13,-5);ctx.lineTo(34,-5);ctx.lineTo(39,0);ctx.lineTo(34,5);ctx.lineTo(13,5);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(14,-1,20,2);
+   ctx.fillStyle='#e8c040';ctx.fillRect(10,-8,3,16);ctx.fillStyle='#5a3a1a';ctx.fillRect(4,-2,7,4);ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(4,0,2.5,0,7);ctx.fill()}else{ctx.fillStyle=c;ctx.fillRect(10,-2,22,4);ctx.fillStyle='#8b5a2b';ctx.fillRect(6,-4,5,8)}}
+ else if(s==='ranged'){if(w<0){ctx.fillStyle='#888';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}
+  else if(w>=4){const R2=w===7?23:20; /* boss bows: recurved limbs, a string, a gold grip; the dragon's has spikes and a burning string */
+   ctx.strokeStyle=w===7?'#3a0808':shade(c,-50);ctx.lineWidth=6;ctx.beginPath();ctx.arc(6,0,R2,-1.25,1.25);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.stroke();
+   const ex=6+R2*Math.cos(1.25),ey=R2*Math.sin(1.25);ctx.strokeStyle=c;ctx.lineWidth=3;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(ex,s2*ey);ctx.lineTo(ex-5,s2*(ey+3));ctx.stroke()}
+   ctx.strokeStyle=w===7?'#ffb040':'#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex-5,-ey-3);ctx.lineTo(ex-5,ey+3);ctx.stroke();ctx.fillStyle='#e8c040';ctx.fillRect(6+R2-3,-4,5,8);
+   if(w===7){ctx.fillStyle='#e8dcc0';for(const a2 of[-.8,-.4,.4,.8]){const px=6+R2*Math.cos(a2),py=R2*Math.sin(a2);ctx.beginPath();ctx.moveTo(px,py-2);ctx.lineTo(px+6,py*1.15);ctx.lineTo(px,py+2);ctx.fill()}}}
+  else{ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(8,0,16,-1.2,1.2);ctx.stroke()}}
+ else{if(w<0){ctx.fillStyle='#8cf';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}
+  else if(w>=4){const L2=w===7?32:28; /* boss staves: a dark shaft with gold bands, claws holding a glowing orb; the dragon's orb is on fire */
+   ctx.fillStyle=w===7?'#2a0a0a':'#3a2a3a';ctx.fillRect(4,-2,L2,4);ctx.fillStyle='#e8c040';ctx.fillRect(10,-2.5,2,5);ctx.fillRect(L2-4,-2.5,2,5);
+   ctx.strokeStyle=w===7?'#e8dcc0':'#e8c040';ctx.lineWidth=2;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(L2,s2*2);ctx.quadraticCurveTo(L2+4,s2*9,L2+10,s2*6);ctx.stroke()}
+   ctx.fillStyle=c;ctx.beginPath();ctx.arc(L2+8,0,w===7?6.5:5.5,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(L2+5,-3,2,2);
+   if(w===7){ctx.shadowBlur=0;ctx.save();ctx.rotate(-a);flick(ctx,0,0,0);ctx.restore()}}
+  else{ctx.fillStyle='#8b5a2b';ctx.fillRect(6,-1.5,24,3);ctx.fillStyle=c;ctx.beginPath();ctx.arc(32,0,5,0,7);ctx.fill()}}
  ctx.restore();
+ if(w===7&&w>=0){const L2=s==='magic'?40:s==='melee'?30:30,ca=Math.cos(a)*(sc||1),sa=Math.sin(a)*(sc||1); /* the dragon weapons' flames, drawn upright */
+  if(s==='magic')flick(ctx,x+ca*L2,y+sa*L2-3,2.6);else if(s==='melee'){flick(ctx,x+ca*26,y+sa*26-2,1.8);flick(ctx,x+ca*40,y+sa*40-2,1.5)}else flick(ctx,x+ca*8,y+sa*8-2,1.6)}
 }
 /* a player: this computer's (P, drawn from the save so it is always up to date) or a teammate's (from their kit) */
 function drawPlayer(p,name){
@@ -1704,13 +1750,27 @@ function drawIcon(id,x,y,s){
  ctx.save();ctx.translate(x+s/2,y+s/2);ctx.scale(k,k);
  if(t==='w'){const c=TIERC[a][+b],boss=+b>=4;
   if(a==='melee'){ctx.rotate(Math.PI/4);
-   if(boss){ctx.fillStyle=c;ctx.fillRect(-7,-18,14,22);ctx.fillStyle='#e8f0d0';ctx.fillRect(5,-18,2,22)}
+   if(+b===7){ctx.fillStyle='#3a0808';ctx.beginPath();ctx.moveTo(-6,4);ctx.lineTo(-6,-16);ctx.lineTo(0,-23);ctx.lineTo(6,-16);ctx.lineTo(6,4);ctx.fill();
+    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-5,4);for(let k=0;k<5;k++){ctx.lineTo(-7,2-k*4);ctx.lineTo(-5,0-k*4)}ctx.lineTo(0,-21);ctx.lineTo(1,4);ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(-1,-17,1,20)}
+   else if(boss){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-6,4);ctx.lineTo(-6,-15);ctx.lineTo(0,-22);ctx.lineTo(6,-15);ctx.lineTo(6,4);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(-1,-16,2,19)}
    else{ctx.fillStyle=c;ctx.fillRect(-3,-16,6,20);ctx.beginPath();ctx.moveTo(-3,-16);ctx.lineTo(0,-21);ctx.lineTo(3,-16);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-1,-15,1,18)}
-   ctx.fillStyle='#e8c040';ctx.fillRect(-8,4,16,3);ctx.fillStyle='#6b4423';ctx.fillRect(-2,7,4,9);ctx.fillStyle='#e8c040';ctx.fillRect(-3,15,6,3)}
+   ctx.fillStyle='#e8c040';if(boss){ctx.beginPath();ctx.moveTo(-11,3);ctx.lineTo(0,6);ctx.lineTo(11,3);ctx.lineTo(11,7);ctx.lineTo(0,9);ctx.lineTo(-11,7);ctx.fill()}else ctx.fillRect(-8,4,16,3);ctx.fillStyle='#6b4423';ctx.fillRect(-2,7,4,9);ctx.fillStyle=+b===7?'#ff5020':'#e8c040';ctx.fillRect(-3,15,6,3);if(+b===7){ctx.rotate(-Math.PI/4);flick(ctx,-8,-8,2.4)}}
   else if(a==='ranged'){ctx.rotate(-Math.PI/4);ctx.strokeStyle=c;ctx.lineWidth=boss?5:4;ctx.beginPath();ctx.arc(-8,0,18,-1.15,1.15);ctx.stroke();
    const ex=-8+18*Math.cos(1.15),ey=18*Math.sin(1.15);ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex,-ey);ctx.lineTo(ex,ey);ctx.stroke();
-   if(boss){ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(11,0,4,0,7);ctx.fill()}}
-  else{ctx.rotate(Math.PI/4);ctx.fillStyle=boss?'#3a2a3a':'#8b5a2b';ctx.fillRect(-2,-10,4,28);ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,-13,boss?8:6,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-3,-16,2,2)}
+   if(boss){ctx.fillStyle='#e8c040';ctx.fillRect(7,-4,5,8);ctx.strokeStyle=c;ctx.lineWidth=3;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(ex,s2*ey);ctx.lineTo(ex-5,s2*(ey+4));ctx.stroke()}}
+   if(+b===7){ctx.fillStyle='#e8dcc0';for(const a2 of[-.7,.7]){const px=-8+18*Math.cos(a2),py=18*Math.sin(a2);ctx.beginPath();ctx.moveTo(px,py-2);ctx.lineTo(px+6,py*1.2);ctx.lineTo(px,py+2);ctx.fill()}ctx.rotate(Math.PI/4);flick(ctx,6,6,2.2)}}
+  else{ctx.rotate(Math.PI/4);ctx.fillStyle=+b===7?'#2a0a0a':boss?'#3a2a3a':'#8b5a2b';ctx.fillRect(-2,-10,4,28);if(boss){ctx.fillStyle='#e8c040';ctx.fillRect(-2.5,0,5,2);ctx.fillRect(-2.5,10,5,2);ctx.strokeStyle=+b===7?'#e8dcc0':'#e8c040';ctx.lineWidth=2;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(s2*2,-8);ctx.quadraticCurveTo(s2*10,-12,s2*7,-20);ctx.stroke()}}
+   ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,-13,boss?8:6,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-3,-16,2,2);if(+b===7){ctx.rotate(-Math.PI/4);flick(ctx,-9,-6,2.6)}}
+ }else if(t==='a'&&ARMS[+a].boss==='dragon'){const j=+b;
+  if(j===0){ctx.fillStyle=DBT;ctx.beginPath();ctx.arc(0,2,14,0,7);ctx.fill();ctx.fillStyle=DBR;ctx.beginPath();ctx.arc(0,2,12.5,0,7);ctx.fill();ctx.fillStyle=DBD;ctx.fillRect(4,-9,5,20);
+   ctx.fillStyle='#110608';ctx.fillRect(-9,1,18,3);ctx.fillRect(-1.5,1,3,9);ctx.fillStyle='#e8dcc0';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*9,-6);ctx.quadraticCurveTo(s*19,-8,s*18,-19);ctx.lineTo(s*14,-7);ctx.closePath();ctx.fill()}
+   ctx.fillStyle=DBT;ctx.beginPath();ctx.moveTo(-3,-10);ctx.lineTo(0,-18);ctx.lineTo(3,-10);ctx.fill()}
+  else if(j===1){ctx.fillStyle=DBT;ctx.fillRect(-12,-12,24,25);ctx.fillStyle=DBR;ctx.fillRect(-11,-11,22,23);ctx.fillStyle=DBD;ctx.fillRect(3,-11,8,23);ctx.fillRect(-1,-11,2,23);
+   ctx.fillStyle=DBT;ctx.fillRect(-11,-1,22,1.5);ctx.fillRect(-11,4,22,1.5);ctx.fillStyle='#e8a030';ctx.fillRect(-3,-7,6,4);
+   for(const s of[-1,1]){ctx.fillStyle=DBT;ctx.fillRect(s*14-5,-14,10,10);ctx.fillStyle=DBR;ctx.fillRect(s*14-4,-13,8,8);ctx.fillStyle=DBT;ctx.beginPath();ctx.moveTo(s*14-3,-13);ctx.lineTo(s*17,-21);ctx.lineTo(s*14+3,-13);ctx.fill()}}
+  else{ctx.fillStyle=DBT;ctx.fillRect(-12,-15,24,7);ctx.fillRect(-12,-9,10,25);ctx.fillRect(2,-9,10,25);ctx.fillStyle=DBR;ctx.fillRect(-11,-14,22,5);ctx.fillRect(-11,-8,8,23);ctx.fillRect(3,-8,8,23);
+   ctx.fillStyle=DBD;ctx.fillRect(-5,-8,2,23);ctx.fillRect(9,-8,2,23);ctx.fillStyle=DBT;for(const s of[-7,7]){ctx.beginPath();ctx.moveTo(s-3,3);ctx.lineTo(s,-2);ctx.lineTo(s+3,3);ctx.fill()}}
+  flick(ctx,-10,-12,2.4);flick(ctx,11,-6,2)
  }else if(t==='a'){const A=ARMS[+a],j=+b,st=A.s;ctx.fillStyle=armCol(+a);
   if(j===0){
    if(st==='melee'){ctx.beginPath();ctx.arc(0,4,13,Math.PI,0);ctx.fill();ctx.fillRect(-13,4,26,6);ctx.fillStyle='#111';ctx.fillRect(-8,5,16,3)}

@@ -118,6 +118,11 @@ function check(name, ok, detail) {
   check('and cooking tools', await ev("G.inv[21] === 'h:wolf:0' && /cooking tools/.test(tmsg)"), await ev('[G.inv[21], tmsg]'));
   await ev("G.inv[23] = 't:0'; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
   check('with tools and the level, a wolf steak', await ev("G.inv[21] === 'f:wolf' && FOOD.wolf.h > 0"), await ev('G.inv[21]'));
+  const ck = await ev(`(() => { const R0 = Math.random; Math.random = () => .99; G.inv[24] = 'q:shrimp'; G.inv[25] = 'h:rabbit:0'; const L = cookList().map(e => e[0]); const r = [L.includes('q:shrimp') && L.includes('h:rabbit:0')];
+      cookMenu('Cook what?', b => startCook(b)); r.push(!!menu && menu.opts.some(o => /shrimp/.test(o[0])) && menu.opts.some(o => o[0] === 'Cook everything')); menu = null;
+      startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
+      G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
+  check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
   await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22)");
   check('logs light a fire you can cook on', await ev("FIRES.length === 1 && G.inv[22] === null && !!nearFire()"), await ev('[FIRES, tmsg]'));
   await ev("G.lv.cook = 1; G.inv[20] = G.inv[21] = G.inv[23] = null; toTown()");

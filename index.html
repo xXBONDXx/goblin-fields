@@ -924,7 +924,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='n')return note('Dorrin the miner in the quarry buys ore.');
  else if(t==='c')return note('Press E at a hole in the mine to tie your rope and climb down.',3);
  else if(t==='l')return lightFire(i);
- else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
+ else if(t==='q')return nearFire()?startCook(sBase(id)):note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
  else if(t==='s')return sackMenu(a);
  else if(t==='z')return stickMenu();
  else if(t==='i')return lantUse(i,+a);
@@ -939,7 +939,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
  else if(t==='k')return note(G.lv.hunt<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
  else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
- else if(t==='h')return b==='0'?(nearFire()?startCook():note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
+ else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
  else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
  save()}
 function unequip(kind,k){let id;
@@ -1498,7 +1498,7 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
 function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
  if(only){if(r.c)order({k:'tc',id:r.id});return}
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
-function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook();else note('You could not reach the fire.',2)}}}
+function walkCook(f,b){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook(b);else note('You could not reach the fire.',2)}}}
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */
@@ -4208,19 +4208,24 @@ for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1);ctx.strokeStyle='rgba(230,2
  if(FSH){ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x+(FSH.f.x<P.x?-14:14),P.y-34);ctx.quadraticCurveTo((P.x+FSH.f.x)/2,P.y-40,FSH.f.x,FSH.f.y);ctx.stroke();
   ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(FSH.f.x,FSH.f.y+Math.sin(t*5)*1.5,2.5,0,7);ctx.fill()}}
 const ckR=v=>v?COOKR[stk(v)?sBase(v):v]:null; /* the recipe for a bag slot (a raw fish stack cooks one at a time) */
-function nextCook(){let why=null;const C=[];for(let i=0;i<INV;i++)C.push([G.inv,i,null]);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach((v,j)=>C.push([skL(G,k),j,k]));
- for(const [Lc,i,sk] of C){const r=ckR(Lc[i]);if(!r)continue;
+function nextCook(only){let why=null; /* only: cook just this raw item (it2) */const C=[];for(let i=0;i<INV;i++)C.push([G.inv,i,null]);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach((v,j)=>C.push([skL(G,k),j,k]));
+ for(const [Lc,i,sk] of C){const r=ckR(Lc[i]);if(!r||(only&&sBase(Lc[i])!==only))continue;
   if(G.lv.cook<r.lv){why=why||'You need Cooking level '+r.lv+' to cook that.';continue}
   if(r.lv>=TOOLS_LV&&!hasTools()){why='You need cooking tools in your bag for that. Pip sells them.';continue}
   return {i,r,sk}}
  return {why:why||'You have nothing to cook.'}}
-function startCook(){const n=nextCook();if(n.why)return note(n.why,3);CKP={w:0};CHP=FSH=null}
+function startCook(only){const n=nextCook(only);if(n.why)return note(n.why,3);CKP={w:0,only:only||null};CHP=FSH=null}
+/* what you could cook, from the bag and the fish / meat sacks: [[raw id, how many]] */
+function cookList(){const M={};const add=v=>{if(v&&ckR(v)){const b=stk(v)?sBase(v):v;M[b]=(M[b]||0)+qty(v)}};G.inv.forEach(add);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach(add);return Object.entries(M)}
+/* it2: pick what to cook. go(id) starts it (id null = everything, best first) */
+function cookMenu(title,go){const L=cookList();if(!L.length)return note('You have nothing to cook.',2);
+ openMenu(title,L.slice(0,12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(G.lv.cook<r.lv?' - Cooking '+r.lv:''),()=>go(b)]}).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],[['Cancel',()=>{}]]))}
 function cookUpdate(dt){
  for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
  if(!CKP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!nearFire()){CKP=null;return}
  const to=bestOf('t'),tb=TOOLB[to];CKP.w+=dt;if(CKP.w<1.4*(1-(tb?tb.sp:0)))return;CKP.w=0;
- const n=nextCook();if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
+ const n=nextCook(CKP.only);if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
  const {i,r,sk}=n,burn=tb?0:Math.max(0,.5-(G.lv.cook-r.lv)*.03),one=!sk&&qty(G.inv[i])===1;
  if(!one&&!invFree()&&skRoom(G,'cook')<1){note('Your inventory is full!');CKP=null;return}
  const take=()=>sk?skTake(G,sk,i,1):takeN(G.inv,i,1); /* from the bag, or from the fish / meat sack */
@@ -4974,13 +4979,13 @@ cv.addEventListener('mousedown',e=>{
  if(menu){menuClick();return}
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
-  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}if(nearTele()){const r=fRect(6);if(inR(r[0],r[1],r[2],r[3])){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-mx,f.y-40-my)<60)openMenu('Fireplace',[['Cook',()=>nearFire()?startCook():note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
+  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}if(nearTele()){const r=fRect(6);if(inR(r[0],r[1],r[2],r[3])){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-mx,f.y-40-my)<60)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mx-CX,515-my-CY)<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');GOTO={x:400,y:500,z:0,t:10,fn:()=>{open(d);if(b&&state==='house')BUILD={}}}};
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&!HZ(P.zn)){const wx=mx+CX,wy=my+CY,n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W){const wx=mx+CX,wy=my+CY,L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
-   const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]]);
+   const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}
    else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),(q.c?[['Collect the '+ANI[q.c].n.toLowerCase(),()=>walkTrap(q,true)]]:[]).concat([['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]]))}}

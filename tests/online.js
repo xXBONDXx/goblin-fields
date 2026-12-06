@@ -141,6 +141,13 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       trapLoot(P, 'rabbit'); const r3 = r3a && r3b && G.xp.hunt > xp0; /* a real catch pays */
       const xp1 = G.xp.hunt; A[2].hp = -5; A[2].dead = 0; hitAnimal(A[2], P, 0, 'melee'); const r4 = G.xp.hunt === xp1;
       return [r1, r2, r3, r4]; })()`);
+    // parties: invite, accept, the leader's dungeon request brings the party, leaving ends a party of two
+    const pty = await ev(`(() => { const w0 = saveWorld(__n); WP = 'town'; GO = null; for (const q of PL) if (q) { q.pty = -1; q.piv = -1; q.busy = 0; q.away = false; q.left = false; q.tw = false }
+      worldOrder(0, { k: 'pi', s: 1 }); const a = PL[1].piv === 0; worldOrder(1, { k: 'pa' }); const b = ptyOf(PL[0]) === 0 && ptyOf(PL[1]) === 0 && ptyOf(PL[2]) === -1;
+      worldOrder(0, { k: 'go', a: 0, m: 'run', mb: [] }); const c = !!GO && GO.in.includes(1) && !GO.in.includes(2); GO = null;
+      worldOrder(2, { k: 'pi', s: 2 }); const d = PL[2].piv === -1; worldOrder(1, { k: 'pl' }); const e = ptyOf(PL[0]) === -1 && ptyOf(PL[1]) === -1;
+      loadWorld(w0); return [a, b, c, d, e]; })()`);
+    check(name + ': parties: invite, join, the party goes into the dungeon together, leave', pty.every(Boolean), JSON.stringify(pty));
     // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
       const st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === ''] })()`);

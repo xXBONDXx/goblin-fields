@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Parties
+- Online, **right-click another player in town and pick Invite to party**. They get a Join / No thanks box.
+- Your party's names and HP are shown at the top left, under your own HP in a fight.
+- **When anyone in a party asks Captain Garrick to go into a dungeon, the whole party comes along** (everyone in town who may go there; not anyone in a shop, their house or away).
+- The Suggest button no longer hides behind the online server box.
+
 ### Rollback (test)
 - Online, a new **Rollback** switch under Leave game (in town) tries a new way of showing the world: your side reacts the moment you press a key, so you, the enemies and your shots respond at once. Other players still arrive a moment late. It only changes your own screen, and it's off unless you switch it on.
 

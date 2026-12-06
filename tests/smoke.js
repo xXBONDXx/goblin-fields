@@ -202,7 +202,7 @@ function check(name, ok, detail) {
   await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = cash(); sell(24)");
   check('Hilda pays twice what Pip pays for meat', await ev("cash() === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[cash() - window._b, ANI.deer.p]'));
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
-    for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
+    for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.reduce((n, v) => n + (v && v[0] === 'h' ? qty(v) : 0), 0) - 2 }`);
   await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); trapLoot(P, 'boar')`);
   check('a boar gives no meat without the knife', await ev("G.inv.includes('h:boar:1') && !G.inv.includes('h:boar:0')"), await ev('G.inv'));
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
@@ -407,12 +407,23 @@ function check(name, ok, detail) {
       const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('skilling sets: XP bonus, rare drops (duplicates give XP); set traps leave the bag and come back', sks.every(Boolean), sks);
 
+  // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
+  const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];
+      G.inv = ['o:2', 'o:0'].concat(Array(INV - 2).fill(null)); G.dur = { 'o:2': 1 }; G.bank = 1e6; G.purse = 0;
+      r.push(bestOf('o') === 2); wear('o:2'); r.push(dur('o:2') === 0 && bestOf('o') === 0 && hasRod()); /* worn out: the plain rod takes over */
+      G.inv[1] = null; r.push(!hasRod());
+      ugRepair('o:2', false); r.push(dur('o:2') === DURMAX && G.bank === 1e6 - 2000);
+      G.lch = 0; G.lcp = [0, 0, 0]; G.inv = ['h:fox:1:100', 'q:trout:100'].concat(Array(INV - 2).fill(null)); lcHand(); r.push(!G.lch && G.lcp[0] === 100 && G.lcp[1] === 100);
+      for (let i = 0; i < INV; i++) G.inv[i] = 'f:fox'; lcHand(); for (let i = 0; i < 72; i++) G.inv[i % INV] = 'f:fox', i % INV === INV - 1 && lcHand(); lcHand(); r.push(G.lch === 1);
+      const k = JSON.parse(keep); [G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp] = k; return r; })()`);
+  check('unique gear wears out and is repaired; the Lakeside bank chest unlocks', ugw.every(Boolean), ugw);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
-  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;

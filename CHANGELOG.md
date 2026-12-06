@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Bank chest, gear wear, stacking meat
+- A **bank chest** at the Lakeside, by the path south of the lake. Unlock it once by handing in 100 fox furs, 100 raw trout and 100 cooked fox (a few at a time is fine). After that it opens your bank right there: coins, investments and storage.
+- **Unique gear wears down.** Tobias's traps, Old Marlo's rods and Pip's cookware last 500 uses each, shown by a small bar on the icon. At 0 a piece stops working until its maker repairs it, for 10% of its coin price or half the items it first cost.
+- **Raw meat stacks** in your bag, like fish and hides.
+
 ### Skilling sets
 - Three new outfits, worn in your armour slots. **Angler** (Fishing): a yellow sou'wester, an oilskin and waders. **Wildstalker** (Hunter): a fur hood and camo. **Master chef** (Cooking): a chef's hat, a jacket and checked trousers.
 - Each piece gives +2.5% XP in its skill, and the whole set gives +15%. They have no combat stats.

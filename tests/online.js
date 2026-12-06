@@ -148,6 +148,11 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       worldOrder(2, { k: 'pi', s: 2 }); const d = PL[2].piv === -1; worldOrder(1, { k: 'pl' }); const e = ptyOf(PL[0]) === -1 && ptyOf(PL[1]) === -1;
       loadWorld(w0); return [a, b, c, d, e]; })()`);
     check(name + ': parties: invite, join, the party goes into the dungeon together, leave', pty.every(Boolean), JSON.stringify(pty));
+    // a copy of the world (blob) can't put us in a party; an older page here stops the reload loop; dead animals stay dead
+    const blob = await ev(`(() => { for (const a of A) if (a.dead === 0 && a.hp <= 0) a.hp = ANI[a.t].hp; /* the check above left one at -5 HP */ const w0 = saveWorld(__n), o = JSON.parse(w0); MYPTY = -1; o.PL[ME].pty = 1; o.PL[1].pty = 1; const s0 = __sent.length;
+      const ok = loadWorld(JSON.stringify(o)); return new Promise(r => setTimeout(() => { const left = __sent.slice(s0).some(x => x.k === 'pl'); loadWorld(w0);
+      const pv = PL[1].v; PL[1].v = GF_SIM - 1; const old = oldHere(); PL[1].v = pv; r([ok, left, old, !oldHere()]) }, 10)) })()`);
+    check(name + ': a world copy cannot put us in a party; an older page here is spotted', blob.every(Boolean), JSON.stringify(blob));
     // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
       const st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === ''] })()`);

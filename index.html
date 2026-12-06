@@ -2449,7 +2449,7 @@ function hitAnimal(a,p,n,s){
  if(d.b==='flee'){a.fl=3;a.fx=p.x;a.fy=p.y}else a.tg=p.slot;
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp')}
- if(was>0&&a.hp<=0){a.dead=SR(20,35);a.tg=-1;sfx('kill',60);
+ if(n>0&&a.hp<=0){a.dead=SR(20,35);a.tg=-1;sfx('kill',60);
   if(me&&huntMsg<=0){huntMsg=3;note('Fighting gives no hides or meat: use traps (Tobias at the Lakeside sells them).',3)}}
 }
 /* an animal bites: armour against melee helps. Knocked out = wake up in town, nothing lost */
@@ -3010,7 +3010,7 @@ function enterRoom(room){
   if(!o||!o.fix||!isI(o.n,0,1e9)||Math.abs(o.n-(ROOM.turn|0))>600||!loadWorld(b.text,true))return;
   wantFix=false;NQ=[];curTicks=0;ROOM.sync(o.n+1)}));
  room.on('desync',d=>{netDesyncs++;
-  if(d.odd){if(SRV){if(OLDV||!reloadOk()){pendLeave=OLDV?'Players here are on an older version of Goblin Fields: try again in a while.':'This server keeps going out of sync. Try again in a while.';return}
+  if(d.odd){if(SRV){if(oldHere())OLDV=true;if(OLDV||!reloadOk()){pendLeave=OLDV?'Players here are on an older version of Goblin Fields: try again in a while.':'This server keeps going out of sync. Try again in a while.';return}
    note('Out of sync with the server: rejoining...',3);netReload()}else{wantFix=true;note('Out of sync with the team: fixing it...',3)}}
   if(ROOM&&ROOM.host&&!SRV&&Array.isArray(d.slots))fixFor=d.slots.filter(s=>s!==ROOM.slot)});
  room.on('lost',()=>{pendLeave="This game can't be rejoined any more."});
@@ -3024,12 +3024,15 @@ function netReload(){setTimeout(()=>{try{location.reload()}catch(e){}},1200)}
 /* OLDV: a player on an older version was heard here, so being the odd one out is that version's doing: a reload would
    bring back this same page and loop. reloadOk(): at most 2 rejoins in 3 minutes (kept for this tab only) */
 let OLDV=false;
+/* a live player in this room whose page is older than ours (from their own 'v' order, kept in the world): when we are
+   the odd one out it's because they still outnumber us, so reloading would only bring us back here, again and again */
+function oldHere(){return !!(ROOM&&ROOM.players.some(x=>x&&!x.left&&x.slot!==ME&&PL[x.slot]&&isI(PL[x.slot].v,1,1e6)&&PL[x.slot].v<GF_SIM))}
 function reloadOk(){let r;try{r=JSON.parse(sessionStorage.getItem('gf.rejoin')||'[]')}catch(e){r=[]}
  const now=Date.now();r=(Array.isArray(r)?r:[]).filter(t=>typeof t==='number'&&now-t<180000);if(r.length>=2)return false;
  r.push(now);try{sessionStorage.setItem('gf.rejoin',JSON.stringify(r))}catch(e){}return true}
 const hostSlot=()=>{const h=ROOM&&ROOM.players.find(p=>p.host);return h?h.slot:null};
 function leaveOnline(msg){
- const r=ROOM,was=ONLINE;ROOM=null;ONLINE=false;SRV=null;ACP=new Set();MYGO=false;OLDV=false;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
+ const r=ROOM,was=ONLINE;ROOM=null;ONLINE=false;SRV=null;ACP=new Set();MYGO=false;MYPTY=-1;OLDV=false;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
  if(r&&!r.closed)r.leave();svRefresh();
  RWD=LIVE=true;reset();lsDel('gf.online');
  /* left a game that had started: back to the title (D). Never got in: back to the lobby */
@@ -3039,7 +3042,8 @@ function leaveOnline(msg){
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
- RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
+ RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
+ wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
@@ -3068,9 +3072,14 @@ function joinWorld(slot,name,away){
 }
 /* can this kit go into that dungeon? run: unlocked; boss: cleared; mayhem: the bosses it has beaten */
 const kBeat=(k,i)=>!!(k.cb>>i&1||k.cb>>(i+3)&1);
+/* MYPTY: the party this page itself joined or started, from our own orders (kept for this tab, for a reload). A copy
+   of the world (a blob) can't put us in a party: loadWorld takes us out of one we didn't join */
+var MYPTY=-1;
+function ptyLoad(){try{const o=JSON.parse(sessionStorage.getItem('gf.pty')||'null');return o&&o.s===MSID&&isI(o.p,0,15)?o.p:-1}catch(e){return -1}}
+function ptyMine(v){MYPTY=v;try{sessionStorage.setItem('gf.pty',JSON.stringify({s:MSID,p:v}))}catch(e){}}
 const ptyOf=p=>p&&!p.left&&isI(p.pty,0,15)?p.pty:-1;
 const party=p=>ptyOf(p)<0?[]:PL.filter(q=>q&&q!==p&&ptyOf(q)===ptyOf(p));
-function leaveParty(p){const id=ptyOf(p);p.pty=-1;if(id<0)return;const rest=PL.filter(q=>q&&ptyOf(q)===id);if(rest.length===1)rest[0].pty=-1}
+function leaveParty(p){const id=ptyOf(p);p.pty=-1;if(p.slot===ME&&!PRED)ptyMine(-1);if(id<0)return;const rest=PL.filter(q=>q&&ptyOf(q)===id);if(rest.length===1){rest[0].pty=-1;if(rest[0].slot===ME&&!PRED)ptyMine(-1)}}
 function canGo(k,m,a,mb){return m==='run'?k.un>=a:m==='boss'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
 function goOut(slot){if(slot===ME)MYGO=false;if(!GO)return;GO.in=GO.in.filter(s=>s!==slot);if(!GO.in.length)GO=null}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object'||Array.isArray(o))return;
@@ -3085,7 +3094,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='ps'){if(WP==='town'||p.tw){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id}return}
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
  if(o.k==='pi'){const q=PL[o.s|0];if(!isI(o.s,0,15)||o.s===slot||!q||q.left||(ptyOf(p)>=0&&ptyOf(q)===ptyOf(p)))return;q.piv=slot;return}
- if(o.k==='pa'){const q=PL[p.piv];p.piv=-1;if(!q||q.left)return;if(ptyOf(q)<0)q.pty=q.slot;leaveParty(p);p.pty=q.pty;return}
+ if(o.k==='pa'){const q=PL[p.piv];p.piv=-1;if(!q||q.left||q===p)return;if(ptyOf(q)<0){q.pty=q.slot;if(q.slot===ME&&!PRED)ptyMine(q.pty)}leaveParty(p);p.pty=q.pty;if(slot===ME&&!PRED)ptyMine(p.pty);return}
  if(o.k==='pn'){p.piv=-1;return}
  if(o.k==='pl'){leaveParty(p);return}
  /* a team leader asks Captain Garrick: a 10 s countdown, and only the players who join go in */
@@ -3095,7 +3104,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   if(!canGo(p.kit,o.m,o.a,mb))return;
   GO={t:10*60,a:o.a,m:o.m,mb,by:slot,in:[slot]};
   /* your party comes with you: every member in town (not in a shop, their house or away) who may go there */
-  if(ptyOf(p)>=0)for(const q of PL)if(q&&q!==p&&!q.left&&!q.busy&&!q.away&&ptyOf(q)===ptyOf(p)&&canGo(q.kit,o.m,o.a,mb))GO.in.push(q.slot);
+  if(ptyOf(p)>=0)for(const q of PL)if(q&&q!==p&&!q.left&&!q.busy&&!q.away&&!q.tw&&ptyOf(q)===ptyOf(p)&&canGo(q.kit,o.m,o.a,mb)){GO.in.push(q.slot);if(q.slot===ME&&!PRED)MYGO=true}
   return}
  if(o.k==='gj'){if(WP!=='town'||!GO||p.busy)return;
   if(GO.in.includes(slot))goOut(slot);else if(canGo(p.kit,GO.m,GO.a,GO.mb))GO.in.push(slot);return}
@@ -3212,7 +3221,7 @@ function cleanWorld(o){
  if(w.A.length!==HUNT.length)return null;
  for(let i=0;i<w.A.length;i++){const a=w.A[i],h=HUNT[i],mx=ANI[h[1]].hp,num=v=>typeof v==='number'&&isFinite(v);
   if(a.id!==i||a.t!==h[1]||a.z!==h[0]||!['x','y','hx','hy','wx','wy','fx','fy','hp','dead','cd','fl','wt'].every(k=>num(a[k])))return null;
-  if(a.x<0||a.x>zW(a.z)||a.y<0||a.y>zH(a.z)||a.hx!==h[2]||a.hy!==h[3]||a.hp>mx||a.dead<0||a.dead>35||(a.dead===0&&a.hp<=0))return null}
+  if(a.x<0||a.x>zW(a.z)||a.y<0||a.y>zH(a.z)||a.hx!==h[2]||a.hy!==h[3]||a.hp>mx||a.dead<0||a.dead>35||(a.dead===0&&a.hp<=0)||a.hp<-1e6||(a.tg!==undefined&&a.tg!==-1&&!isI(a.tg,0,15)))return null}
  return w}
 function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  const w=cleanWorld(o);if(!w){logOnce('world copy','it failed the checks');return false}
@@ -3222,6 +3231,8 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(busy&&(!me||me.left)){logOnce('world copy','it has us gone while we are in a shop');return false}
  if(busy&&me&&!me.left&&w.WP==='fight'&&!me.tw){logOnce('world copy','it put us in a fight from a shop');return false}
  if(fix&&w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME); /* a repair can't sign us up for a team we didn't ask to join */
+ /* nor put us in a party we didn't join: we leave it with an order of our own, so every page agrees */
+ if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
  ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);

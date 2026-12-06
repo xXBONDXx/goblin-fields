@@ -9,6 +9,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - Your party's names and HP are shown at the top left, under your own HP in a fight.
 - **When anyone in a party asks Captain Garrick to go into a dungeon, the whole party comes along** (everyone in town who may go there; not anyone in a shop, their house or away).
 - The Suggest button no longer hides behind the online server box.
+- Only players who pressed Join on a party invite (and are in town, not in a shop, their house or away) are brought into a dungeon with their party.
+
+### Online fixes
+- Opening a newer version of the game while others in a server are still on the older one no longer gets you stuck reloading: it tells you to try again in a while.
+- Playing solo before going online no longer causes an "Out of sync" reload.
+- Fixed a rare case where an animal could be left alive with no health, which stopped the game saving the shared world.
 
 ### Rollback (test)
 - Online, a new **Rollback** switch under Leave game (in town) tries a new way of showing the world: your side reacts the moment you press a key, so you, the enemies and your shots respond at once. Other players still arrive a moment late. It only changes your own screen, and it's off unless you switch it on.

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+**Released to the arcade** (arcade commit 7f97d2d, OK'd by it2): the seven new dungeons and the Elder Dragon, selling into the pouch, trap Collect, the house redraw, the catch-up screen, the party list in shops, no food drops, and the party sound fix.
+
 ### Selling and traps
 - Coins from selling to a shop now go into your **pouch**, like coins you pick up. Take them to Banker Hugo to keep them safe.
 - Right-click a hunter trap that has caught something and choose **Collect** to take the catch and leave the trap set. **Pick up** still collects the catch and takes the trap too.

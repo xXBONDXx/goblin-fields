@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit 684bd5d, OK'd by it2): Version 35. Everything below down to the eighth release: Chaos mode, Mayhem keeps your pouch, picking what to cook, the weapon put away while skilling, sacks shut in dungeons, the bigger trap ring, stronger followers, banking coins from the house chest.
+
 - **Bank coins from any chest:** your house's storage chest now has a "Bank coins" button that moves your pouch into the bank, like the Lakeside and keep chests. It also shows your pouch and bank.
 - **Followers hit 10% harder.** Every spirit follower deals 10% more damage.
 - **Boss Mayhem keeps your pouch:** Mayhem always ends when you fall, so you no longer lose the coins in your pouch there (like Chaos).

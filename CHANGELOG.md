@@ -6,7 +6,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ### The sea monster isle
 - **Old Marlo** now sails you to the **sea monster isle** (right-click him, or press "Sail to the isle" in his screen). His boat on the south shore brings you back.
-- The **Tidemaw** rises from the sea. It never attacks you. To hurt it, catch the island's own fish (Reef snapper, Glowfin, Abyssal eel), cook them on the camp fire and throw them: click the monster or press E. Cooked hunted meat works too, but less well; fish from anywhere else doesn't.
+- Old Marlo recommends level 50 Hunter, Cooking and Fishing before you go.
+- The **Tidemaw** (800 health) rises from the sea. It never attacks you. To hurt it, catch the island's own fish (Reef snapper, Glowfin, Abyssal eel), cook them on the camp fire and throw them: click the monster or press E. Cooked hunted meat works too, but less well; fish from anywhere else doesn't.
 - You have 5 minutes. Playing as a team, everyone on the isle shares its health (more for each player) and gets 30 seconds less for each extra player (never under 3 minutes).
 - Every win pays coins and Fishing and Cooking XP. The rare **Hobo stick** drops 1 in 20, and for sure on your 35th win if you haven't had one.
 - Once all four sacks are at 500, use the Hobo stick to tie them to it. Keep it in your bag and logs stack to 500 too.

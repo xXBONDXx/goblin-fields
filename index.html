@@ -2181,7 +2181,7 @@ function shop(){
   if(UGV&&(tab==='tr'||tab==='g'||tab==='mo'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if((tab==='tr'||tab==='g')&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
- if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',()=>sail(8),'#2a4a8a');
+ if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
  if(((tab==='tr'||tab==='g')&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
  if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
@@ -3112,7 +3112,7 @@ const ZTOP=50;
    it on the camp fire and throw it at the monster before time runs out. It never hurts you. A team shares its health
    (+75% per extra player) and has less time (30 s less each, never under 3 minutes). Every win: coins and XP; the Hobo
    stick drops 1 in 20, and for sure on your 35th kill if you haven't had one ---- */
-const ISLE={x:400,y:350,rx:300,ry:150,fx:400,fy:352,lx:400,ly:470,bx:400,by:516,mx:400,my:112},SEAHP=1000;
+const ISLE={x:400,y:350,rx:300,ry:150,fx:400,fy:352,lx:400,ly:470,bx:400,by:516,mx:400,my:112},SEAHP=800; /* it2: 800 */
 const isleOK=(x,y)=>((x-ISLE.x)/ISLE.rx)**2+((y-ISLE.y)/ISLE.ry)**2<=1;
 const newSea=()=>({on:0,hp:0,max:0,t:0,cd:3,k:0});
 let SEA=newSea(),SEAT=0,SEAFX=[],SEAFL=0; /* SEAT: this computer's throw cooldown; SEAFX: food in flight (for show) */
@@ -3181,6 +3181,10 @@ function drawIsle(){const t=performance.now()/1000;ctx.drawImage(IBG,0,0);
  else tx('SEA MONSTER ISLE   ·   something stirs below'+(SEA.cd>0?' (rises in '+Math.ceil(SEA.cd)+' s)':''),W/2,20,'#f8e0a0',12,'center');
  const sp=nearSpot();tx(FSH?'Fishing... (move to stop)':nearBoat()?'[E] sail back to the port':sp?'[E] fish here':nearFire()?'[E] cook your raw food':SEA.on?'Click the monster or press E to throw cooked island fish or hunted meat at it':'Catch and cook the island\'s fish while you wait. The boat (south) goes back.',W/2,H-16,'#ff0',12,'center')}
 const nearBoat=()=>!!P&&P.zn===8&&Math.hypot(ISLE.bx-P.x,ISLE.by-30-P.y)<60;
+/* Old Marlo's advice before he rows you out (it2): level 50 Hunter, Cooking and Fishing */
+function sailAsk(){const low=['hunt','cook','fish'].filter(k=>G.lv[k]<50);
+ note(low.length?'Marlo recommends level 50 Hunter, Cooking and Fishing (you: '+['hunt','cook','fish'].map(k=>G.lv[k]).join(' / ')+').':'Marlo: level 50 in all three? You are ready for the Tidemaw.',6);
+ openMenu('Sail to the isle?',[['Yes, row me out',()=>sail(8)],['Not yet',()=>{}]])}
 function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
  state='town';P.zn=z;if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(z===8?'Marlo rows you out. The boat takes you back.':'Back at the port.',3)}
 /* where each animal lives: [zone, kind, x, y] */
@@ -3901,7 +3905,7 @@ const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
 function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
- if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sail(8))]);
+ if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);
  if(MJN[n.id]){const j=G.mj[n.id];
   if(!j)L.push(['Take a job',()=>npcGo(n,()=>mjTake(n.id))]);

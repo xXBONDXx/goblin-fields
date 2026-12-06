@@ -436,7 +436,7 @@ function check(name, ok, detail) {
   // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
   const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];
       state = 'town'; P.zn = 6; sail(8); r.push(P.zn === 8 && isleOK(P.x, P.y));
-      SEA = newSea(); SEA.cd = 0; huntStep(1 / 60); r.push(SEA.on === 1 && SEA.max === SEAHP);
+      SEA = newSea(); SEA.cd = 0; huntStep(1 / 60); r.push(SEA.on === 1 && SEA.max === SEAHP && SEAHP === 800);
       G.inv = ['f:trout', 'f:eel'].concat(Array(INV - 2).fill(null)); SEAT = 0; seaThrowMe(); return r; })()`);
   await wait(200);
   const sea2 = await ev(`(() => { const r = [];

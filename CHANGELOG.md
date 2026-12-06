@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Chat and contracts
+- Every merchant now has a **Chat** button (bottom right of their screen). They have a few things to say, with tips about the game. Click Next for more, or Goodbye (or Esc) to close.
+- Tobias the trapper offers **contracts**: bring him a number of one kind of hide or fur (for example 10 rabbit fur) and he pays twice what Pip would. You can have one contract at a time, and the offers depend on your Hunter level. The pay goes into your pouch.
+
 ### Slayer tasks
 - Sir Aldric pays full coins the first time you finish a task for each kind of monster. Repeat tasks pay a third of the coins (the Slayer XP stays the same). Each offer says "first time" or "repeat".
 - While you're on a boss or mini-boss task, that boss's rare drop and pet are a little more likely (1.25x the chance).

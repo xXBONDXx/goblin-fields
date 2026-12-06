@@ -315,6 +315,17 @@ function check(name, ok, detail) {
     return taskUp(q, { t: 'gking' }) === 1.25 && taskUp(q, { t: 'lich' }) === 1 && taskUp({ kit: { slay: { t: 'goblin', m: 1 } } }, { t: 'goblin' }) === 1; })()`));
   await ev("G.q = null; QO = null");
 
+  // 5b4. Chatting with merchants, and Tobias's contracts
+  await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  await ev("chatI = 0"); await wait(150);
+  check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
+  const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
+    G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd(o.id); for (let i = 1; i < o.n + 2; i++) invAdd(o.id);
+    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === 2 * o.n * Math.floor(iPrice(o.id) / 3), hcHave(o.id) === 2, o.coins > 0]; })()`);
+  check("Tobias's contract takes the hides and pays twice Pip's price into the pouch", hc.every(Boolean), hc);
+  await ev("G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.lv.hunt = 1; toTown()");
+
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
   check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
     a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&

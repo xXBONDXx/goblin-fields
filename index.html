@@ -235,7 +235,7 @@ function newG(){return{v:3,bank:0,purse:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
- id:'',sd:{},pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
+ id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0],chest:0},pet:-1,pets:[]}}
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
@@ -1847,6 +1847,28 @@ function drawToast(){
 /* ================= shops ================= */
 const NAME={bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
 const GREET={bk:'Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt, chop or catch.'};
+/* chatting with a merchant (it2, 2026-12-05): the Chat button opens a speech box; Next goes through their lines */
+const CHAT={
+ w:["Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.","Steel beats bronze, mithril beats steel. Rune beats everything I can make.","The bosses carry weapons I'd give my hammer to study. Bring me news if you find one.","Melee foes fear magic, ranged foes fear a good sword. Pick the right tool!"],
+ a:["Armour comes in three pieces, and the full set gives its special power.","Mix and match if you like, but a matching set is where the magic is.","I hear the Elder Dragon's scales make the finest armour in the land. Nobody's come back with any yet.","Hold still, I'm measuring you. Hmm. Medium."],
+ s:["Bread and trout keep you going, but the best food you'll have to catch and cook yourself.","Prayer potions! Don't go into a dungeon without a few.","Space in your bag is tight. Pack food first, then everything else.","The fishermen at the lake bring in salmon and swordfish. Sharks come from the deep water at the port."],
+ d:["Ten dungeons, each harder than the last. Beat the boss to open the next.","The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.","They say the Elder Dragon's breath can melt a castle wall. Watch for the red glow and get out of the way!","Boss Mayhem? Madness. Glorious madness. The longer you last, the more you earn."],
+ q:["Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.","The first task against each beast pays the most. After that it's just practice.","Hunting a boss on my orders? Fortune favours you: its treasures are a little easier to find.","Report back when you're done, and don't get eaten."],
+ v:["Everything here is one of a kind. Mostly.","Two artifacts at once is the limit. Any more and things start to glow.","Where do I get them? Here and there. Mostly there.","No refunds. No questions. No, that's not blood."],
+ h:["A house of your own! Storage, decorations, and somewhere to keep your pets.","Prices are fair. Well, fair for me.","Upgrade that chest and you'll never run out of room again. Probably.","Location, location, location. Yours is right next to the well."],
+ c:["Darling, you look marvellous. But you could look MORE marvellous.","Hair, skin, outfit, even your shape. I can change it all.","The first makeover is free. After that, beauty has a price.","Is that... mud? Sit down, we're starting from scratch."],
+ g:["I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.","Need a rod, an axe, or a way home? I've got it.","Home teleports are my best seller. Nobody likes the long walk back.","Willow logs sell well these days. Very well."],
+ bk:["Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.","Deposit before every dungeon, that's my advice.","Your storage chest is linked to my vault, if you own a house.","I count every coin twice. Then once more, for luck."],
+ bu:["Fresh meat? I pay double what Pip does.","Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.","Cooked meat heals more than you'd think. Rhino steak is a whole meal.","Hides go to Pip or Tobias, mind. I only want the meat."],
+ tr:["Traps catch what blades can't. Set one, step back, and let the animal come to you.","I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.","The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.","A better hunter loses fewer catches. Practice makes perfect."]};
+let chatI=-1; /* the line shown, or -1 when the chat box is closed */
+function chatBox(){if(chatI<0||!CHAT[tab])return;const L=CHAT[tab],n=NPCS.concat(LNPC).find(q=>q.id===tab);
+ for(let i=BT.length-1;i>=0;i--)if(BT[i].x<W)BT.splice(i,1); /* the box covers the shop: its buttons stop working until you close it */
+ ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(0,0,W,H);const x=150,y=170,w=500,h=190;card(x,y,w,h,true);
+ tx(n?n.n:'',x+w/2,y+30,'#ffd860',16,'center');
+ wrap(L[chatI%L.length],56).forEach((l,i)=>tx(l,x+w/2,y+68+i*20,'#fff',13,'center'));
+ btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1});
+ tip=null}
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
@@ -1854,6 +1876,8 @@ function shop(){
  if(sellMode&&BUYS[tab])shopSell();else({w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank})[tab]();
  if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
+ if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
+ chatBox();
 }
 /* the sell screen: everything in your bag this merchant buys */
 function shopSell(){
@@ -1871,7 +1895,27 @@ function shopSell(){
 function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&owned(id);card(x,y,w,56,hov);drawIcon(id,x+6,y+6,44);
  tx(iName(id),x+60,y+22,'#fff',13);tx(have?'In your bag':c.toLocaleString()+' gp'+(stk(id)?' each':''),x+60,y+40,have?'#8a8':'#e8c020',11);
  btn(x+w-86,y+14,76,28,'Buy',()=>buy(id),null,cash()<c||!invFree()&&!G.inv.some(v=>v&&stk(id)&&stk(v)&&sBase(v)===id));rcLast(()=>buyMenu(id));if(hov)tip=iTip(id)}
+/* Tobias's contracts (it2, 2026-12-05): bring him a number of one kind of hide or fur, for twice what Pip would pay for
+   them. One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
+let HCO=null;
+const hcHave=id=>G.inv.reduce((t,v)=>t+(v&&sBase(v)===id?qty(v):0),0);
+function genHC(){const L=Object.keys(ANI).filter(k=>ANI[k].lv<=G.lv.hunt);HCO=[];
+ for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:2*n*Math.floor(iPrice(id)/3)})}}
+function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;
+ for(let i=0;i<G.inv.length&&need>0;i++)if(G.inv[i]&&sBase(G.inv[i])===c.id)need-=takeN(G.inv,i,need);
+ G.purse=(G.purse||0)+c.coins;sfx('coin');note('Contract done! +'+c.coins.toLocaleString()+' coins (into your pouch)',3);G.hc=null;HCO=null;save()}
+function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y+22,'#ffd860',12,'center');
+ const c=G.hc;
+ if(c){const k=hcHave(c.id);drawIcon(c.id,x+w/2-22,y+34,44);tx('Bring me '+c.n,x+w/2,y+98,'#fff',12,'center');tx(iName(c.id),x+w/2,y+114,'#fff',11,'center');
+  tx('You have '+Math.min(k,c.n)+' / '+c.n,x+w/2,y+136,k>=c.n?'#8f8':'#f8a',11,'center');tx('Reward: '+c.coins.toLocaleString()+' coins',x+w/2,y+156,'#e8c020',11,'center');
+  btn(x+20,y+176,w-40,30,'Hand in',handIn,'#3a5a30',k<c.n);btn(x+20,y+214,w-40,26,'Cancel contract',()=>{G.hc=null;save()},'#5a2a2a');return}
+ if(!HCO)genHC();
+ if(!HCO.length){wrap('Come back when you can trap something.',22).forEach((l,i)=>tx(l,x+w/2,y+60+i*16,'#aaa',11,'center'));return}
+ HCO.forEach((o,i)=>{const yy=y+34+i*74;inset(x+8,yy,w-16,68);drawIcon(o.id,x+12,yy+4,30);tx(o.n+' x',x+46,yy+16,'#fff',11);tx(iName(o.id),x+46,yy+30,'#fff',10);
+  tx(o.coins.toLocaleString()+' coins',x+12,yy+52,'#e8c020',11);btn(x+w-70,yy+38,56,24,'Take',()=>{G.hc=o;HCO=null;save()})});
+ tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
+ hcPanel();
  TRAPS.forEach((r,i)=>{const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),372,y+40,G.lv.hunt>=r.lv?'#9d9':'#f88',10)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(G.lv.hunt)+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
  tx('The higher your Hunter level, the less often a catch slips free.',W/2,388,'#bbb',10,'center');
@@ -2045,7 +2089,7 @@ function shopArea(){
  const bl=beaten().length;
  btn(12,H-54,200,38,bl?'Boss Mayhem':'Mayhem: beat a boss',()=>reset('mayhem'),'#6a2a4a',!bl);
  if(inR(12,H-54,200,38))tip=['Boss Mayhem','Fight the bosses you have beaten, one after another. They come faster the longer you last.','Tougher bosses score more. How long can you survive?'];
- tx('Mayhem best: '+(G.mbest||0).toLocaleString(),W-14,H-30,'#f8a',12,'right');
+ tx('Mayhem best: '+(G.mbest||0).toLocaleString(),W-14,H-66,'#f8a',12,'right');
  if(G.claim.length){tx('Unclaimed items: '+G.claim.length,W/2-70,H-66,'#ffd84a',12,'center');btn(W/2+30,H-82,110,24,'Collect',collectClaim,null,!invFree())}
 }
 const WALLS=[['Plain plaster','#c8b898',0],['Forest green','#4a7a52',300],['Royal blue','#46609a',300],['Crimson','#9a4646',300]];
@@ -2493,7 +2537,7 @@ function drawTownFx(){
   ctx.fillStyle=c;ctx.fillRect(x-(f?4:2),y-2,f?3:2,f?3:2);ctx.fillRect(x+1,y-2,f?3:2,f?3:2);ctx.fillStyle='#333';ctx.fillRect(x-.5,y-2,1,3)});
 }
 function near(){if(HZ(P.zn))return null;let b=null,bd=75;for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
-function open(n){sellMode=false;AP=-1;
+function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q')qGuide=true;
@@ -3692,6 +3736,7 @@ addEventListener('keydown',e=>{
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
  if(skInfo&&k==='escape'){skInfo=null;return}
+ if(state==='shop'&&chatI>=0&&k==='escape'){chatI=-1;return}
  if(state==='title'){if(k==='escape')TDEL=null;return}
  if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);

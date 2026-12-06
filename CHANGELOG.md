@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Olwen's food matches the fish you can catch
+- Olwen now sells bread plus every fish you can catch: shrimps, trout, salmon, swordfish and shark (giant catfish is gone from her shop; it still drops in dungeons). Prayer potions are unchanged.
+
 **Released to the arcade** (arcade commit `0a80fc8`, OK'd by it2 and .bond567): less lag online, the Rollback test switch, parties and the online fixes below.
 
 ### Parties

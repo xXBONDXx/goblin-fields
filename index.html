@@ -516,7 +516,7 @@ const ip=id=>id.split(':');
 function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
 /* Olwen's stock costs OLWX times its base price to buy (what she pays you stays a third of the base) */
-const OLWS=['f:bread','f:trout','f:sword','f:catfish','p:pray'],OLWX=5,bPrice=id=>iPrice(id)*(OLWS.includes(id)?OLWX:1);
+const OLWS=['f:bread','f:shrimp','f:trout','f:salmon','f:sword','f:shark','p:pray'],OLWX=5,bPrice=id=>iPrice(id)*(OLWS.includes(id)?OLWX:1);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
 const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqto',bu:'hk',tr:'hj'};
@@ -1770,11 +1770,12 @@ function shopArm(){
  tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,H-72,'#aaa',10,'center');
 }
 function shopSup(){
- OLWS.forEach((id,i)=>{const x=12+(i%3)*262,y=92+Math.floor(i/3)*150;card(x,y,255,140);
+ /* her food is bread and the fish you can catch yourself */
+ OLWS.forEach((id,i)=>{const x=12+(i%4)*196,y=92+Math.floor(i/4)*150;card(x,y,188,140);
   const c=bPrice(id),off=G.bank<c||!invFree();
-  drawIcon(id,x+8,y+10,44);tx(iName(id),x+60,y+30,'#fff',14);tx(iTip(id)[1],x+60,y+48,'#9d9',11);tx(c+' gp each',x+60,y+66,'#e8c020',11);
-  tx('In your bag: '+G.inv.filter(v=>v===id).length,x+60,y+84,'#aaa',10);
-  btn(x+10,y+98,115,30,'Buy 1',()=>buy(id,1),null,off);rcLast(()=>buyMenu(id));btn(x+130,y+98,115,30,'Buy 5',()=>buy(id,5),null,off);rcLast(()=>buyMenu(id));
+  drawIcon(id,x+8,y+10,40);tx(iName(id),x+54,y+28,'#fff',13);tx(String(iTip(id)[1]).replace(' prayer points',' prayer'),x+54,y+46,'#9d9',10);tx(c+' gp each',x+54,y+64,'#e8c020',11);
+  tx('In your bag: '+G.inv.filter(v=>v===id).length,x+54,y+82,'#aaa',10);
+  btn(x+8,y+98,84,30,'Buy 1',()=>buy(id,1),null,off);rcLast(()=>buyMenu(id));btn(x+96,y+98,84,30,'Buy 5',()=>buy(id,5),null,off);rcLast(()=>buyMenu(id));
  });
  tx('Food and potions each take an inventory slot. F eats the best-fitting food, E drinks a prayer potion. Right-click Buy to buy more.',W/2,H-72,'#aaa',10,'center');
 }

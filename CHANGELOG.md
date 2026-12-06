@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit 25a6473, OK'd by it2): everything from 2026-12-06 below, plus the 2026-12-05 economy rework, Mayhem reward, slayer changes, and chat and contracts.
+
 ### Melee is stronger and tankier
 - Melee attacks do 25% more damage.
 - Every melee armour set (Iron, Mithril, Rune and Goblin Warlord) now also cuts the damage you take by 15% and raises your max HP by 15% when you wear the whole set. Each piece gives its share, like the set's other bonuses. Melee fighters stand right next to their foes, so they get hit more.

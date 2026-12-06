@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+Released to the arcade: everything below down to the last release line ([742ec36](https://github.com/xXBONDXx/goblin-fields/commit/742ec36d13294d31d962fef994db1f42d0dbfd36)).
+
 ### Chop any tree
 - **Every tree you can walk up to can be chopped**: in town, on the north road, in the East plains and the South savanna, as well as at the Lakeside and in the North woods. Round trees are oaks (Woodcutting 15); pines and acacias are plain trees.
 

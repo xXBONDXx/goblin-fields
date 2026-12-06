@@ -342,6 +342,19 @@ function check(name, ok, detail) {
   check("the Elder Dragon's weapons make foes bleed or burn; every pet has a bonus", dw.every(Boolean), dw);
   await ev("toTown()");
 
+  // 5c0. Moving furniture in build mode, and cooking at the fireplace
+  const hb = await ev(`(() => { const h = G.house, keep = JSON.stringify(h), inv = G.inv.slice(), lv = G.lv.cook; h.own = 1; h.chest = 1; h.it = [1, 1, 1, 1, 1, 1]; h.fp = []; const r = [];
+      r.push([0, 1, 2, 3, 4, 5].every(i => fFree(i)));             // the default layout is allowed
+      r.push(!fFree(5, [380, 480, 0]));                           // nothing may block the door
+      r.push(!fFree(1, [60, 50, 0]));                             // or stand on another piece
+      r.push(fFree(0, [300, 300, 1]));                            // but anything may stand on the rug
+      fSet(0, [300, 300, 1]); r.push(fPos(0)[2] === 1);
+      h.fp = []; h.it[2] = 1; state = 'house'; P.x = fPos(2)[0] + 62; P.y = 180; G.inv[0] = 'q:shrimp'; G.lv.cook = 99;
+      r.push(!!nearFire()); P.y = 470; r.push(!nearFire()); P.y = 180;
+      startCook(); r.push(!!CKP); cookUpdate(1.5); r.push(G.inv[0] === 'f:shrimp');
+      CKP = null; Object.assign(h, JSON.parse(keep)); G.inv = inv; G.lv.cook = lv; state = 'town'; return r; })()`);
+  check('furniture moves only where it fits, and the fireplace cooks', hb.every(Boolean), hb);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

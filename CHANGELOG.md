@@ -4,6 +4,14 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Move your furniture
+- Right-click your house door in town and pick **Enter in build mode**. Drag any piece of furniture where you like, and right-click a piece to turn it round or store it. Stored pieces can be placed again from the bar at the bottom.
+- Furniture can't overlap (anything can stand on the rug), and the door, storage chest and pet house always stay clear. Press **Reset** to put everything back, and **Done** or Esc to finish.
+- Your layout is saved with your character.
+
+### Cook at home
+- Your fireplace works like a campfire: stand in front of it with raw meat or fish and press E (or right-click it) to cook.
+
 ### A new look for the dragon gear
 - Dragonbane armour has its own look now: heavy red dragon-metal plate with dark trim, spiked shoulder plates and a horned great helm. Wear the whole set and it burns with flickering flames.
 - The Elder Dragon's weapons look much grander, in your hand and in your bag: a long serrated red blade, a spiked bow with a burning string, and a staff with a blazing orb.

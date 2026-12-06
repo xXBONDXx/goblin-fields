@@ -153,6 +153,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const ok = loadWorld(JSON.stringify(o)); return new Promise(r => setTimeout(() => { const left = __sent.slice(s0).some(x => x.k === 'pl'); loadWorld(w0);
       const pv = PL[1].v; PL[1].v = GF_SIM - 1; const old = oldHere(); PL[1].v = pv; r([ok, left, old, !oldHere()]) }, 10)) })()`);
     check(name + ': a world copy cannot put us in a party; an older page here is spotted', blob.every(Boolean), JSON.stringify(blob));
+    // home teleport: an order takes a player out of the fight and back to the town square
+    const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
+      worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);
+    check(name + ': a home teleport takes a player out of the fight to town', tp.every(Boolean), JSON.stringify(tp));
     // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
       const st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === ''] })()`);

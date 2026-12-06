@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Home teleport
+- Pip sells a **Home teleport** (100 gp). They stack in one bag slot. Click one to go home: into your house if you own it, otherwise to the town square. It works from the Lakeside, the hunting grounds, the north road and the port, and **in a fight too**: you leave the fight and keep everything (like dying, without the death screen). Online, the rest of the team fights on.
+
 ### Olwen's food matches the fish you can catch
 - Olwen now sells bread plus every fish you can catch: shrimps, trout, salmon, swordfish and shark (giant catfish is gone from her shop; it still drops in dungeons). Prayer potions are unchanged.
 - The shark (raw and cooked) now looks like a shark: fin on top, crescent tail, white belly and gills.

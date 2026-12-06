@@ -206,6 +206,17 @@ function check(name, ok, detail) {
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
   await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");
 
+  // 2b2. Home teleport: stacks, takes you to the town square (or the house), and out of a fight
+  await ev("toTown(); G.inv = G.inv.map(v => v && v[0] === 'u' ? null : v); G.bank += 1000; G.house.own = 0; buy('u:0', 1); buy('u:0', 1)");
+  const tpi = await ev("G.inv.findIndex(v => v && v[0] === 'u')");
+  check('home teleports stack in one slot', await ev(`G.inv[${tpi}] === 'u:0:2' && G.inv.filter(v => v && v[0] === 'u').length === 1`), await ev(`G.inv[${tpi}]`));
+  await ev(`P.zn = 1; P.x = 300; useItem(${tpi})`);
+  check('a home teleport goes to the town square', await ev(`state === 'town' && P.zn === 0 && G.inv[${tpi}] === 'u:0'`), await ev('[state, P.zn]'));
+  await ev("G.house.own = 1; reset('run')"); await wait(300);
+  await ev(`useItem(${tpi})`);
+  check('a home teleport leaves a fight for the house, and is used up', await ev(`state === 'house' && G.inv[${tpi}] === null`), await ev('state'));
+  await ev("G.house.own = 0; toTown()"); await wait(150);
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

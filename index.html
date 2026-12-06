@@ -197,8 +197,8 @@ function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  s.inv=blankInv(s.inv);for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
-const stk=id=>!!id&&((id[0]==='h'&&id.split(':')[2]==='1')||id[0]==='b'||id[0]==='q');
-const bLen=id=>id[0]==='b'||id[0]==='q'?2:3; /* parts in a stackable item's id before its count */
+const stk=id=>!!id&&((id[0]==='h'&&id.split(':')[2]==='1')||id[0]==='b'||id[0]==='q'||id[0]==='u');
+const bLen=id=>id[0]==='b'||id[0]==='q'||id[0]==='u'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
 function invAddTo(g,id){if(stk(id)){const b=sBase(id),j=g.inv.findIndex(v=>v&&stk(v)&&sBase(v)===b);if(j>=0){g.inv[j]=mkS(b,qty(g.inv[j])+qty(id));return true}}
  const i=g.inv.indexOf(null);if(i<0)return false;g.inv[i]=id;return true}
@@ -513,13 +513,13 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
 /* Olwen's stock costs OLWX times its base price to buy (what she pays you stays a third of the base) */
 const OLWS=['f:bread','f:shrimp','f:trout','f:salmon','f:sword','f:shark','p:pray'],OLWX=5,bPrice=id=>iPrice(id)*(OLWS.includes(id)?OLWX:1);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqto',bu:'hk',tr:'hj'};
+const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqtou',bu:'hk',tr:'hj'};
 const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&!(tab==='bu'&&id[0]==='h'&&ip(id)[2]!=='0')&&!(tab==='tr'&&id[0]==='h'&&ip(id)[2]!=='1')&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
@@ -530,6 +530,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='q'){const f=FISH[a];return ['Raw '+f.n.toLowerCase(),'Cook it on a fire (Cooking '+COOKR[sBase(id)].lv+')','Pip at the General store buys it']}
  if(t==='j'){const r=TRAPS[+a];return [r.n,'Needs Hunter level '+r.lv,'Catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and '),'Click it in your bag out hunting to set it','Press E by it to collect a catch or pick it up']}
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
+ if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
  if(t==='t')return ['Cooking tools','A pot and a spatula','Keep them in your bag to cook food','that needs Cooking level '+TOOLS_LV+' or more'];
@@ -547,6 +548,18 @@ function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
 function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(G.bank<c||!invAdd(id))break;G.bank-=c;G.log[id]=1;k++}
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
+/* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
+   everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
+function homeTp(i){if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
+ if(state==='play'&&OVER)return note('The fight is already over.');
+ const solo=!ONLINE;if(!takeOne(i))return;
+ sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
+ if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='mayhem')G.mbest=Math.max(G.mbest||0,mS);toTown()}
+  P.zn=0;P.x=W/2;P.y=405;CX=CY=0;GOTO=null;save();goHome();return}
+ order({k:'tp'});save();HOMEW=true}
+var HOMEW=false; /* online: open the house once our 'tp' has been played */
+function goHome(){if(G.house.own)open({id:'hd'});else note('Home! (Buy the house from Barnaby Deeds to arrive inside it.)',3)}
+function takeOne(i){const id=G.inv[i];if(!id)return false;const n=qty(id);G.inv[i]=n>1?mkS(sBase(id),n-1):null;return true}
 function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  if(t==='f')return eatSlot(i);
  if(t==='p')return drinkSlot(i);
@@ -557,6 +570,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='l')return lightFire(i);
  else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
+ else if(t==='u')return homeTp(i);
  else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HZ(P.zn)))return note('Set traps out in the hunting grounds.');if(G.lv.hunt<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
   const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(G.lv.hunt))return note('You can only have '+TRAPMAX(G.lv.hunt)+' trap'+(TRAPMAX(G.lv.hunt)>1?'s':'')+' set at once (more every 20 Hunter levels).');
   if(mine.filter(q=>q.k===+a).length>=G.inv.filter(v=>v==='j:'+a).length)return note('All your '+r.n.toLowerCase()+'s are already set.');
@@ -1542,6 +1556,9 @@ function drawIcon(id,x,y,s){
   else if(k===1){ctx.fillStyle='#8a6038';ctx.fillRect(-12,-8,24,18);ctx.fillStyle='#5e3e22';ctx.fillRect(-12,-8,24,3);ctx.fillRect(-12,2,24,2);ctx.fillStyle='#2a1a10';ctx.fillRect(-6,-3,12,10);ctx.fillStyle='#ccc';ctx.fillRect(-7,-12,14,3)}
   else if(k===2){ctx.strokeStyle='#c8c0a0';ctx.lineWidth=1.2;for(let i=-10;i<=10;i+=5){ctx.beginPath();ctx.moveTo(i,-10);ctx.lineTo(i+4,12);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,i);ctx.lineTo(12,i+3);ctx.stroke()}ctx.fillStyle='#6e4c2c';ctx.fillRect(-13,-12,3,24);ctx.fillRect(10,-12,3,24)}
   else{ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.ellipse(0,2,13,9,0,0,7);ctx.fill();ctx.fillStyle='#5a8a2a';for(let i=0;i<6;i++)ctx.fillRect(-11+i*4,-4+(i%2)*4,5,2);ctx.fillStyle='#ddd';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*4-2,6);ctx.lineTo(i*4,0);ctx.lineTo(i*4+2,6);ctx.fill()}}
+ }else if(t==='u'){ctx.fillStyle='#3a4a6a';ctx.beginPath();ctx.moveTo(-13,-6);ctx.lineTo(-7,-15);ctx.lineTo(9,-14);ctx.lineTo(14,-3);ctx.lineTo(10,13);ctx.lineTo(-9,14);ctx.lineTo(-14,5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#5a7ab0';ctx.beginPath();ctx.moveTo(-11,-5);ctx.lineTo(-6,-12);ctx.lineTo(7,-11);ctx.lineTo(11,-3);ctx.lineTo(8,10);ctx.lineTo(-7,11);ctx.lineTo(-11,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#bfe8ff';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(0,-6);ctx.lineTo(6,0);ctx.fill();ctx.fillRect(-4,0,8,6);ctx.fillStyle='#3a4a6a';ctx.fillRect(-1,2,3,4);
  }else if(t==='b'){ctx.fillStyle='#7a5a3a';ctx.fillRect(-12,-8,24,18);ctx.fillStyle='#5a3d22';ctx.fillRect(-12,-8,24,3);ctx.fillStyle='#c87a6a';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(-7+k*3.5,0+(k%2)*4,2.6,0,7);ctx.fill()}
  }else if(t==='k'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#3a2414';ctx.fillRect(-4,6,8,16);ctx.fillStyle='#7a4a28';ctx.fillRect(-3,7,6,14);ctx.fillStyle='#c8a040';ctx.fillRect(-6,4,12,3);
   ctx.fillStyle='#7a7a88';ctx.beginPath();ctx.moveTo(-5,4);ctx.lineTo(-5,-18);ctx.quadraticCurveTo(4,-22,7,-10);ctx.lineTo(5,4);ctx.fill();ctx.fillStyle='#d8d8e4';ctx.beginPath();ctx.moveTo(-3,3);ctx.lineTo(-3,-16);ctx.quadraticCurveTo(3,-19,5,-10);ctx.lineTo(3,3);ctx.fill()
@@ -1741,10 +1758,10 @@ function shopButcher(){
  tx('Click Sell items to sell your raw meat.',206,250,'#aaa',11,'center');
 }
 function shopGen(){
- const x=200,y=130;card(x,y,400,250);
+ const x=200,y=110;card(x,y,400,316);
  itemCard(x+20,y+20,360,'t:0');itemCard(x+20,y+86,360,'o:0');
- itemCard(x+20,y+152,360,'b:0');
- tx('Pip also buys raw meat and fish, hides, furs and logs: click Sell items.',x+200,y+226,'#e8c020',10,'center');
+ itemCard(x+20,y+152,360,'b:0');itemCard(x+20,y+218,360,'u:0');
+ tx('Pip also buys raw meat and fish, hides, furs and logs: click Sell items.',x+200,y+294,'#e8c020',10,'center');
 }
 function shopW(){
  ST.forEach((s,ci)=>{
@@ -2968,7 +2985,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=8; /* 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=9; /* 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3105,6 +3122,11 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='busy'){p.busy=o.v?1:0;return}
  if(o.k==='ps'){if(WP==='town'||p.tw){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id}return}
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
+  /* Home teleport: back to the town square; out of a fight you are in (kept out of it until it ends, like a player in town) */
+ if(o.k==='tp'){if(WP==='fight'&&!p.tw){p.tw=true;p.ghost=false;p.pray=false;p.hp=p.max;F=F.filter(f=>f.o!==slot);if(p.pt)p.pt=null}
+  p.zn=0;p.x=400+(slot%4)*30-45;p.y=405;p.ix=p.iy=p.dn=0;
+  if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}
+  return}
  if(o.k==='pi'){const q=PL[o.s|0];if(!isI(o.s,0,15)||o.s===slot||!q||q.left||(ptyOf(p)>=0&&ptyOf(q)===ptyOf(p)))return;q.piv=slot;return}
  if(o.k==='pa'){const q=PL[p.piv];p.piv=-1;if(!q||q.left||q===p)return;if(ptyOf(q)<0){q.pty=q.slot;if(q.slot===ME&&!PRED)ptyMine(q.pty)}leaveParty(p);p.pty=q.pty;if(slot===ME&&!PRED)ptyMine(p.pty);return}
  if(o.k==='pn'){p.piv=-1;return}

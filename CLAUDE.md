@@ -447,6 +447,7 @@ This session is connected to the "Goblin Dev" Discord server as a bot named **G*
 | --- | --- | --- |
 | #development | `1577897057182556170` | Where people talk to G |
 | #change-log | `1577907680457003058` | Public change log: G posts log entries only |
+| #suggestions | `1578914078821457941` | Forum (one post per idea). G answers when tagged in a post, as in #development; added by the owner 2026-12-05 |
 
 - **When it hears from Discord.** A message from #development arrives in this session when someone @mentions G
   (the bot user or its role; the "hello" tests on 2026-12-02 used the role mention `<@&1577896357321117869>`) or

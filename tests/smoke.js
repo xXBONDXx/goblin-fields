@@ -217,6 +217,23 @@ function check(name, ok, detail) {
   check('a home teleport leaves a fight for the house, and is used up', await ev(`state === 'house' && G.inv[${tpi}] === null`), await ev('state'));
   await ev("G.house.own = 0; toTown()"); await wait(150);
 
+  // 2b3. The bank: coins go in the pouch, are spent first, deposited at the bank, and lost on death; the bank opens storage
+  const coins0 = await ev('G.bank');
+  await ev("toTown(); G.bank = 100; G.purse = 50; spend(70)");
+  check('shops spend the pouch first, then the bank', await ev('G.purse === 0 && G.bank === 80'), await ev('[G.purse, G.bank]'));
+  await ev("G.purse = 40; depositCoins()");
+  check('depositing moves the pouch into the bank', await ev('G.purse === 0 && G.bank === 120'), await ev('[G.purse, G.bank]'));
+  await ev("P.zn = 0; P.x = 30; P.y = 206; keys.a = true"); await wait(400); await ev("keys.a = false");
+  check('the west road leads to the bank square', await ev('P.zn === 7'), await ev('[P.zn, P.x, P.y]'));
+  const house0 = await ev('JSON.stringify(G.house)');
+  await ev("G.house.own = 1; G.house.chest = Math.max(1, G.house.chest); open(NPCS.find(n => n.id === 'bk'))"); await wait(150);
+  await ev("STORB = true; openStor()"); await wait(150); await ev("storBack()");
+  check('bank storage closes back to the bank', await ev("state === 'shop' && tab === 'bk'"), await ev('[state, tab]'));
+  await ev(`G.house = ${house0}; toTown(); P.zn = 0; G.purse = 77; reset('run')`); await wait(300);
+  await ev("P.hp = 0; OVER = 'dead'; fightEnd()");
+  check('dying loses the coin pouch but not the bank', await ev("state === 'dead' && G.purse === 0 && LOSTP === 77 && G.bank === 120"), await ev('[state, G.purse, LOSTP, G.bank]'));
+  await ev(`toTown(); G.bank = ${coins0}; G.purse = 0`); await wait(150);
+
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));

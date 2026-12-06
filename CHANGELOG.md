@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### The bank square
+- A **new area west of town**: follow the road past Smithy Brom. It has a stone bank and **Banker Hugo**.
+- **Coin pouch:** coins you pick up now go in your pouch. **If you die, the coins in your pouch are lost.** Deposit them with Banker Hugo to keep them safe in the bank. Shops take from your pouch first, then the bank. Win bonuses, slayer rewards and sales still go straight to the bank.
+- Banker Hugo also opens **your storage chest** (the same one as in your house), once you've built one with Barnaby Deeds.
+
 ### Home teleport
 - Pip sells a **Home teleport** (100 gp). They stack in one bag slot. Click one to go home: into your house if you own it, otherwise to the town square. It works from the Lakeside, the hunting grounds, the north road and the port, and **in a fight too**: you leave the fight and keep everything (like dying, without the death screen). Online, the rest of the team fights on.
 

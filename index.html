@@ -185,7 +185,7 @@ const BOSSQ=[
 
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,bank:0,
+function newG(){return{v:3,bank:0,purse:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:[0,0,0],
@@ -546,7 +546,7 @@ const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
 function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
-function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(G.bank<c||!invAdd(id))break;G.bank-=c;G.log[id]=1;k++}
+function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);G.log[id]=1;k++}
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
 /* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
    everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
@@ -557,9 +557,14 @@ function homeTp(i){if(!['town','play'].includes(state))return note('You can only
  if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='mayhem')G.mbest=Math.max(G.mbest||0,mS);toTown()}
   P.zn=0;P.x=W/2;P.y=405;CX=CY=0;GOTO=null;save();goHome();return}
  order({k:'tp'});save();HOMEW=true}
-var HOMEW=false; /* online: open the house once our 'tp' has been played */
+var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played */
 function goHome(){if(G.house.own)open({id:'hd'});else note('Home! (Buy the house from Barnaby Deeds to arrive inside it.)',3)}
 function takeOne(i){const id=G.inv[i];if(!id)return false;const n=qty(id);G.inv[i]=n>1?mkS(sBase(id),n-1):null;return true}
+/* money: coins you pick up go in your pouch (G.purse) and are lost if you die; the bank (G.bank) is safe. Deposit the
+   pouch with Banker Hugo, west of town. Shops take the pouch first, then the bank */
+const cash=()=>G.bank+(G.purse||0);
+function spend(c){const a=Math.min(G.purse||0,c);G.purse=(G.purse||0)-a;G.bank-=c-a}
+function depositCoins(){const c=G.purse||0;if(c<=0)return note('Your coin pouch is empty.');G.bank+=c;G.purse=0;sfx('coin');note('You deposit '+c.toLocaleString()+' coins. They are safe in the bank.',3);save()}
 function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  if(t==='f')return eatSlot(i);
  if(t==='p')return drinkSlot(i);
@@ -986,7 +991,7 @@ function updateFol(dt){
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
  if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*1.5)/CSLOW;
-  for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.bank+=c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
+  for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);
   for(const q of team){if(!q.ghost)q.pr=Math.min(q.prMax,q.pr+pts);if(mine(q)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}}
@@ -1163,6 +1168,7 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
+  if(G.purse>0){LOSTP=G.purse;G.purse=0}else LOSTP=0;
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='mayhem'){newBest=mS>(G.mbest||0);G.mbest=Math.max(G.mbest||0,mS)}
  }
@@ -1638,7 +1644,7 @@ function pStats(x){
  });
  tx('WEAKNESSES (x1.5 dmg)',x+100,358,'#ff0',10,'center');
  ST.forEach((s,i)=>{const y=366+i*15;ctx.fillStyle=COL[s];ctx.fillRect(x+12,y,8,8);tx(SNAME[s]+' foes: use '+SNAME[WEAK[s]],x+26,y+8,'#ddd',10);ctx.fillStyle=COL[WEAK[s]];ctx.fillRect(x+180,y,8,8)});
- tx('Coins '+G.bank.toLocaleString(),x+100,428,'#e8c020',13,'center');
+ tx('Bank '+G.bank.toLocaleString()+'  Pouch '+(G.purse||0).toLocaleString(),x+100,428,'#e8c020',11,'center');
  tx('Best wave '+G.best+'  ·  Boss kills '+(G.kc[0]+G.kc[1]+G.kc[2]),x+100,444,'#ddd',9,'center');
  const wc=G.wr.filter(i=>i>=0).length;
  tx('Armour: '+(full()?full().n+' set':wc?wc+'/3 pieces':'none'),x+100,462,'#fa4',10,'center');
@@ -1716,13 +1722,13 @@ function drawToast(){
 }
 
 /* ================= shops ================= */
-const NAME={tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt, chop or catch.'};
+const NAME={bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
+const GREET={bk:'Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt, chop or catch.'};
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
- tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(sellMode&&BUYS[tab])shopSell();else({w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper})[tab]();
+ tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
+ if(sellMode&&BUYS[tab])shopSell();else({w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank})[tab]();
  if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
 }
@@ -1741,7 +1747,7 @@ function shopSell(){
 /* a one-item shop card: icon, name, price or "In your bag", Buy */
 function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&owned(id);card(x,y,w,56,hov);drawIcon(id,x+6,y+6,44);
  tx(iName(id),x+60,y+22,'#fff',13);tx(have?'In your bag':c.toLocaleString()+' gp'+(stk(id)?' each':''),x+60,y+40,have?'#8a8':'#e8c020',11);
- btn(x+w-86,y+14,76,28,'Buy',()=>buy(id),null,G.bank<c||!invFree()&&!G.inv.some(v=>v&&stk(id)&&stk(v)&&sBase(v)===id));rcLast(()=>buyMenu(id));if(hov)tip=iTip(id)}
+ btn(x+w-86,y+14,76,28,'Buy',()=>buy(id),null,cash()<c||!invFree()&&!G.inv.some(v=>v&&stk(id)&&stk(v)&&sBase(v)===id));rcLast(()=>buyMenu(id));if(hov)tip=iTip(id)}
 function shopTrapper(){
  TRAPS.forEach((r,i)=>{const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),372,y+40,G.lv.hunt>=r.lv?'#9d9':'#f88',10)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(G.lv.hunt)+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
@@ -1751,12 +1757,27 @@ function shopButcher(){
  {const x=12,y=96,id='k:0',c=iPrice(id),hov=inR(x,y,380,126);card(x,y,380,126,hov);drawIcon(id,x+8,y+10,52);
   tx('Butchering knife',x+70,y+26,'#fff',14);tx('Needs Hunter level '+KNIFE_LV+' (you: '+G.lv.hunt+')',x+70,y+44,G.lv.hunt>=KNIFE_LV?'#9d9':'#f88',11);
   tx('Boars and up give meat only with it, and',x+70,y+62,'#bbb',10);tx('animals often give an extra meat and hide.',x+70,y+76,'#bbb',10);
-  btn(x+260,y+86,110,30,owned(id)?'Owned':'Buy '+c.toLocaleString(),()=>buy(id),null,G.bank<c||!invFree()||owned(id));if(hov)tip=iTip(id)}
+  btn(x+260,y+86,110,30,owned(id)?'Owned':'Buy '+c.toLocaleString(),()=>buy(id),null,cash()<c||!invFree()||owned(id));if(hov)tip=iTip(id)}
  const x=404,y=96;card(x,y,384,320);tx('WHAT I PAY FOR RAW MEAT',x+192,y+24,'#ffd860',12,'center');
  Object.keys(ANI).forEach((k,i)=>{const id='h:'+k+':0',ry=y+40+i*33;inset(x+12,ry,360,29);drawIcon(id,x+16,ry+2,25);
   tx(iName(id),x+48,ry+19,'#fff',11);tx(sellP(id)+' gp',x+300,ry+19,'#e8c020',11,'right');tx('Pip: '+Math.floor(sellP(id)/2),x+366,ry+19,'#888',10,'right')});
  tx('Click Sell items to sell your raw meat.',206,250,'#aaa',11,'center');
 }
+function shopBank(){
+ const x=150,y=100;card(x,y,500,330);
+ tx('Your coins',W/2,y+30,'#ffd860',16,'center');
+ tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
+ tx('In your pouch (lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
+ btn(x+150,y+110,200,36,'Deposit all',depositCoins,'#3a6a30',!(G.purse>0));
+ tx('Coins you pick up go in your pouch. Shops use the pouch first.',W/2,y+168,'#aaa',10,'center');
+ ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
+ tx('Your storage',W/2,y+214,'#ffd860',16,'center');
+ const c=G.house.chest>0;
+ tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',W/2,y+238,c?'#ddd':'#f88',11,'center');
+ btn(x+150,y+256,200,36,'Open storage',()=>{STORB=true;openStor()},null,!c);
+}
+var STORB=false; /* storage opened at the bank: closing it goes back to the bank, not the house */
+function storBack(){if(STORB){STORB=false;state='shop';tab='bk'}else state='house'}
 function shopGen(){
  const x=200,y=110;card(x,y,400,316);
  itemCard(x+20,y+20,360,'t:0');itemCard(x+20,y+86,360,'o:0');
@@ -1772,12 +1793,12 @@ function shopW(){
    tx(it[0],x+52,y+22,'#fff',13);
    tx('+'+it[2]+' max hit · needs '+it[1],x+52,y+40,ok?'#9d9':'#f88',11);
    if(eq)tx('EQUIPPED',x+10,y+72,'#ff0',11);else if(have)tx('owned',x+10,y+72,'#8a8',11);
-   btn(x+130,y+52,115,26,!invFree()?'Bag full':it[3]?'Buy '+it[3].toLocaleString():'Take (free)',()=>buy(id),null,G.bank<it[3]||!invFree());
+   btn(x+130,y+52,115,26,!invFree()?'Bag full':it[3]?'Buy '+it[3].toLocaleString():'Take (free)',()=>buy(id),null,cash()<it[3]||!invFree());
   }
  });
  /* axes, for Woodcutting */
  AXES.forEach((x,i)=>{const bx=12+i*156,by=466,id='x:'+i,hov=inR(bx,by,150,34),ok=G.lv.wc>=x[1];
-  card(bx,by,150,34,hov);drawIcon(id,bx+3,by+3,28);tx(x[0],bx+34,by+14,'#fff',10);tx(owned(id)?'owned':x[3].toLocaleString()+' gp',bx+34,by+28,owned(id)?'#8a8':G.bank>=x[3]?'#e8c020':'#a88',10);
+  card(bx,by,150,34,hov);drawIcon(id,bx+3,by+3,28);tx(x[0],bx+34,by+14,'#fff',10);tx(owned(id)?'owned':x[3].toLocaleString()+' gp',bx+34,by+28,owned(id)?'#8a8':cash()>=x[3]?'#e8c020':'#a88',10);
   BT.push({x:bx,y:by,w:150,h:34,fn:()=>buy(id)});if(hov)tip=iTip(id).concat(['Woodcutting level '+G.lv.wc+(ok?'':' (too low)'),'Click to buy for '+x[3].toLocaleString()+' coins'])});
 }
 function shopArm(){
@@ -1792,7 +1813,7 @@ function shopArm(){
    for(let j=0;j<3;j++){const py=y+52+j*21,id='a:'+i+':'+j,pr=iPrice(id),wn=G.wr[j]===i;
     tx(PN[i][j],x+8,py+14,wn?'#ff0':'#ddd',10);
     if(owned(id))tx(wn?'worn':'owned',x+150,py+14,wn?'#ff0':'#8a8',9,'right');
-    btn(x+156,py,90,19,'Buy '+pr.toLocaleString(),()=>buy(id),null,G.bank<pr||!invFree())}
+    btn(x+156,py,90,19,'Buy '+pr.toLocaleString(),()=>buy(id),null,cash()<pr||!invFree())}
   });
  });
  tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,H-72,'#aaa',10,'center');
@@ -1800,7 +1821,7 @@ function shopArm(){
 function shopSup(){
  /* her food is bread and the fish you can catch yourself */
  OLWS.forEach((id,i)=>{const x=12+(i%4)*196,y=92+Math.floor(i/4)*150;card(x,y,188,140);
-  const c=bPrice(id),off=G.bank<c||!invFree();
+  const c=bPrice(id),off=cash()<c||!invFree();
   drawIcon(id,x+8,y+10,40);tx(iName(id),x+54,y+28,'#fff',13);tx(String(iTip(id)[1]).replace(' prayer points',' prayer'),x+54,y+46,'#9d9',10);tx(c+' gp each',x+54,y+64,'#e8c020',11);
   tx('In your bag: '+G.inv.filter(v=>v===id).length,x+54,y+82,'#aaa',10);
   btn(x+8,y+98,84,30,'Buy 1',()=>buy(id,1),null,off);rcLast(()=>buyMenu(id));btn(x+96,y+98,84,30,'Buy 5',()=>buy(id,5),null,off);rcLast(()=>buyMenu(id));
@@ -1861,12 +1882,12 @@ function shopArt(){
   wrap(a.n,24).forEach((l,k)=>tx(l,x+56,y+24+k*16,'#fff',12));
   tx(a.d,x+12,y+70,'#9d9',11);wrap('"'+a.q+'"',38).forEach((l,k)=>tx(l,x+12,y+92+k*14,'#aaa',10));
   tx(wear?'WEARING':owned(id)?'owned':'',x+12,y+148,wear?'#ff0':'#8a8',11);
-  btn(x+120,y+128,125,30,!invFree()?'Bag full':'Buy '+a.cost.toLocaleString(),()=>buy(id),null,G.bank<a.cost||!invFree());
+  btn(x+120,y+128,125,30,!invFree()?'Bag full':'Buy '+a.cost.toLocaleString(),()=>buy(id),null,cash()<a.cost||!invFree());
  });
  /* the prayer book: read at once, no bag space */
  {const x=12,y=460,w=480;card(x,y,w,40);ctx.fillStyle='#6a3a8a';ctx.fillRect(x+10,y+6,22,28);ctx.fillStyle='#e8c040';ctx.fillRect(x+20,y+10,3,20);ctx.fillRect(x+14,y+15,15,3);
   tx('Prayer book: +5 max prayer, forever',x+42,y+17,'#fff',12);tx('Read '+G.pp+'/4 · read at once, no bag space',x+42,y+32,'#aaa',10);
-  btn(x+w-120,y+6,110,28,G.pp>=4?'Maxed':'Buy 300',()=>{G.bank-=300;G.pp++;fixHp();save();note('Max prayer +5!')},null,G.pp>=4||G.bank<300)}
+  btn(x+w-120,y+6,110,28,G.pp>=4?'Maxed':'Buy 300',()=>{spend(300);G.pp++;fixHp();save();note('Max prayer +5!')},null,G.pp>=4||cash()<300)}
 }
 function shopArea(){
  const best=Math.max(G.lv.melee,G.lv.ranged,G.lv.magic);
@@ -1907,20 +1928,20 @@ function shopLand(){
   const x=245,y=120;card(x,y,310,230);
   tx('Cosy Cottage',x+155,y+34,'#ff0',18,'center');
   ['Your own private house.','Walk around, decorate it, and','build storage for your gear.','','Price: 10,000 coins'].forEach((l,i)=>tx(l,x+155,y+70+i*22,i===4?'#e8c020':'#ddd',13,'center'));
-  btn(x+85,y+180,140,34,'Buy house',()=>{G.bank-=10000;h.own=1;save()},null,G.bank<10000);
+  btn(x+85,y+180,140,34,'Buy house',()=>{spend(10000);h.own=1;save()},null,cash()<10000);
   return;
  }
  tx('Pick a style. Enter your house through the door by my sign.',W/2,94,'#ddd',11,'center');
  [['WALLS',WALLS,h.wo,'wall',12],['FLOORS',FLOORS,h.fo,'floor',274]].forEach(([t,L,O,k,x])=>{
   tx(t,x+127,116,'#ff0',13,'center');
   L.forEach((w,i)=>{const on=h[k]===i,y=126+i*42;ctx.fillStyle=w[1];ctx.fillRect(x,y,30,34);
-   btn(x+36,y,219,34,w[0]+(on?' [in use]':O[i]?' [use]':' - '+w[2]+' gp'),()=>{if(!O[i]){G.bank-=w[2];O[i]=1}h[k]=i;save()},null,!O[i]&&G.bank<w[2])});
+   btn(x+36,y,219,34,w[0]+(on?' [in use]':O[i]?' [use]':' - '+w[2]+' gp'),()=>{if(!O[i]){spend(w[2]);O[i]=1}h[k]=i;save()},null,!O[i]&&cash()<w[2])});
  });
  tx('FURNITURE',536+127,116,'#ff0',13,'center');
- FURN.forEach((f,i)=>{const y=126+i*42,v=h.it[i];btn(536,y,255,34,v===1?f[0]+' [placed] - store':v===2?f[0]+' - place':f[0]+' - '+f[1]+' gp',()=>{if(!v){G.bank-=f[1];h.it[i]=1}else h.it[i]=v===1?2:1;save()},null,!v&&G.bank<f[1])});
+ FURN.forEach((f,i)=>{const y=126+i*42,v=h.it[i];btn(536,y,255,34,v===1?f[0]+' [placed] - store':v===2?f[0]+' - place':f[0]+' - '+f[1]+' gp',()=>{if(!v){spend(f[1]);h.it[i]=1}else h.it[i]=v===1?2:1;save()},null,!v&&cash()<f[1])});
  const c=h.chest;
  tx('STORAGE',270,312,'#ff0',13,'center');
- if(c<3)btn(12,322,517,36,(c?'Upgrade to ':'Build a ')+CHEST[c].n+' ('+CHEST[c].cap+' slots) - '+CHEST[c].c.toLocaleString()+' gp',()=>{G.bank-=CHEST[c].c;h.chest=c+1;save();note(CHEST[c].n+' built! Find it in your house.')},'#3a5a30',G.bank<CHEST[c].c);
+ if(c<3)btn(12,322,517,36,(c?'Upgrade to ':'Build a ')+CHEST[c].n+' ('+CHEST[c].cap+' slots) - '+CHEST[c].c.toLocaleString()+' gp',()=>{spend(CHEST[c].c);h.chest=c+1;save();note(CHEST[c].n+' built! Find it in your house.')},'#3a5a30',cash()<CHEST[c].c);
  else tx('Treasure vault built (80 slots). Fully upgraded!',270,346,'#8f8',12,'center');
  tx(c?'You have a '+CHEST[c-1].n+' ('+CHEST[c-1].cap+' slots) by the back wall of your house.':'Keep spare weapons, armour and supplies safe at home.',270,378,'#aaa',10,'center');
 }
@@ -1951,7 +1972,7 @@ function shopStyle(){
  btn(X+360,y,120,30,'Randomise',randLook);y+=48;
  const free=!G.styled;
  if(MAKING){btn(X+130,y,220,38,'Create character',createChar,'#3a6a30');btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},LOOK0)});return}
- btn(X+130,y,220,38,free?'Save look (FREE)':'Save look ('+FEE.toLocaleString()+' gp)',()=>{if(!free)G.bank-=FEE;LK.name=(LK.name||'').trim()||'Adventurer';G.look=Object.assign({},LK);G.styled=(G.styled||0)+1;save();note('Looking fabulous, '+G.look.name+'!')},'#3a6a30',!free&&G.bank<FEE);
+ btn(X+130,y,220,38,free?'Save look (FREE)':'Save look ('+FEE.toLocaleString()+' gp)',()=>{if(!free)spend(FEE);LK.name=(LK.name||'').trim()||'Adventurer';G.look=Object.assign({},LK);G.styled=(G.styled||0)+1;save();note('Looking fabulous, '+G.look.name+'!')},'#3a6a30',!free&&cash()<FEE);
  btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},G.look)});
  tx(free?'Your first makeover is free!':'Makeovers cost '+FEE.toLocaleString()+' coins. Leaving without saving is free.',X+130,y+56,free?'#8f8':'#aaa',10);
 }
@@ -2003,7 +2024,7 @@ function drawPetStor(){
  tx('Click a pet here to take it. Click a pet in your inventory to put it here.',W/2,72,'#bbb',11,'center');
  for(let i=0;i<n&&i<96;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.pets[i],()=>petOut(i));
  if(!G.pets.length)tx('No pets here yet. A pet you already have goes here when it drops again.',W/2,y0+130,'#999',11,'center');
- btn(W/2-70,H-70,140,38,'Close [E]',()=>{state='house'});
+ btn(W/2-70,H-70,140,38,'Close [E]',storBack);
 }
 function drawStorage(){
  drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(0,0,W,H);
@@ -2014,7 +2035,7 @@ function drawStorage(){
  for(let i=0;i<cap;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.stor[i],()=>withdraw(i),()=>storMenu(i));
  btn(W/2-230,H-70,140,38,'Store all',depositAll);
  btn(W/2-70,H-70,140,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
- btn(W/2+90,H-70,140,38,'Close [E]',()=>{state='house'});
+ btn(W/2+90,H-70,140,38,'Close [E]',storBack);
 }
 
 /* ================= town ================= */
@@ -2028,7 +2049,8 @@ const NPCS=[
  {id:'h',x:290,y:410,n:'Barnaby Deeds',r:'Land agent',c:'#3a3a48'},
  {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
  {id:'g',x:508,y:238,n:'Pip',r:'General store',c:'#8a6a3a'},
- {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'}
+ {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'},
+ {id:'bk',x:400,y:222,z:7,n:'Banker Hugo',r:'Bank',c:'#2a4a7a'}
 ];
 /* ---- town scenery: drawn once into townBg. Lights, smoke, water and butterflies animate in drawTownFx ---- */
 const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;
@@ -2036,7 +2058,7 @@ const TLAMP=[[240,318],[566,250],[238,398],[548,402]]; /* lantern posts (base po
 const TTORCH=[[358,50],[442,50]];                      /* the north gate's torches */
 const NTORCH=[[344,96],[456,96]];                      /* the dungeon keep's torches, on the north road */
 const TCHIM=[];                                         /* chimney tops, filled in as buildings are drawn */
-const TTREE=[[746,262],[722,446],[624,494],[772,236],[566,530],[272,534],[22,252],[20,342],[764,532],[60,450],[150,486],[230,446],[40,520]];
+const TTREE=[[746,262],[722,446],[624,494],[772,236],[566,530],[272,534],[26,286],[20,346],[764,532],[60,450],[150,486],[230,446],[40,520]];
 CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
 (function(){
  const g=townBg.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2049,7 +2071,7 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
   for(let y=-ry;y<ry;y+=4)for(let x=-rx;x<rx;x+=4)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<1&&Math.random()<.7)px(cx+x-(cx+x)%4,cy+y-(cy+y)%4,4,4,c)}
  /* cobbled plaza and paths, with a ragged dirt edge */
  const PATHS=[[[400,330],[300,272],[195,216],[150,196]],[[400,330],[400,0]],[[400,330],[500,272],[608,216],[650,196]],
-  [[400,330],[270,362],[190,370],[150,372]],[[400,330],[540,392],[640,446]],[[400,330],[400,436]],[[400,330],[300,300],[220,292]],[[400,330],[520,250],[508,240]],[[560,346],[680,347],[830,347]]];
+  [[400,330],[270,362],[190,370],[150,372]],[[400,330],[540,392],[640,446]],[[400,330],[400,436]],[[400,330],[300,300],[220,292]],[[400,330],[520,250],[508,240]],[[560,346],[680,347],[830,347]],[[150,196],[70,204],[-30,206]]];
  const shape=(c,ex,col)=>{const q=c.getContext('2d');q.fillStyle=q.strokeStyle=col;q.lineCap=q.lineJoin='round';
   q.beginPath();q.ellipse(400,330,172+ex,104+ex,0,0,7);q.fill();
   q.lineWidth=38+ex*2;PATHS.forEach(L=>{q.beginPath();L.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.stroke()})};
@@ -2139,6 +2161,9 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
  [[40,172],[262,176],[536,176],[762,176],[30,412],[22,470],[520,446],[480,540],[180,540],[690,516],[702,262]].forEach(([x,y])=>{
   px(x-12,y+7,26,4,'rgba(0,0,0,.25)');g.fillStyle='#2e6a24';g.beginPath();g.arc(x-5,y,9,0,7);g.arc(x+6,y+1,8,0,7);g.fill();g.fillStyle='#3e8a30';g.beginPath();g.arc(x-6,y-3,5,0,7);g.arc(x+5,y-2,4,0,7);g.fill();
   if(Math.random()<.5){px(x-2,y-1,2,2,'#d03838');px(x+4,y+3,2,2,'#d03838')}});
+ /* signpost to the bank, by the west road */
+ px(29,234,4,22,'#5e3e22');px(6,224,52,15,'#3a2414');px(7,225,50,13,'#7a5634');px(7,225,50,1,'#9a7650');
+ g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('< BANK',33,235);g.fillStyle='#f8e0a0';g.fillText('< BANK',32,234);
  /* signpost to the lakeside, by the east path */
  px(767,384,4,24,'#5e3e22');px(744,374,52,15,'#3a2414');px(745,375,50,13,'#7a5634');px(745,375,50,1,'#9a7650');
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('LAKE >',771,385);g.fillStyle='#f8e0a0';g.fillText('LAKE >',770,384);
@@ -2146,6 +2171,59 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
   g.fillStyle='#24601e';g.beginPath();g.arc(x,y-6,26,0,7);g.fill();g.fillStyle='#2e7426';g.beginPath();g.arc(x-6,y-12,18,0,7);g.arc(x+9,y-4,15,0,7);g.fill();
   g.fillStyle='#3c8a30';g.beginPath();g.arc(x-9,y-17,9,0,7);g.arc(x+4,y-14,7,0,7);g.fill();for(let k=0;k<6;k++)px(x-16+Math.random()*28,y-26+Math.random()*24,2,2,'#58a842')});
 })();
+/* ---- the bank square (zn 7): west of town along the road from the Smithy. A stone bank with columns, Banker Hugo
+   in front of its steps, lamps, trees (choppable) and flowers. Drawn once into KBG; lamps animate in drawBankSq ---- */
+const KBG=document.createElement('canvas');KBG.width=W;KBG.height=H;
+const KLAMP=[[296,250],[504,250]],KTREE=[[60,110],[40,330],[110,470],[300,512],[540,512],[700,470],[760,96],[730,340],[180,300]];
+CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
+(function(){
+ const g=KBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ const GR=['#4f8a35','#538f38','#4a8332','#56923a','#4c8634'];
+ for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(GR));
+ for(let i=0;i<30;i++){const cx=Math.random()*W,cy=Math.random()*H,rx=20+Math.random()*50,ry=10+Math.random()*24,c=pick(['#5c9a40','#457c2e','#60a044']);
+  for(let y=-ry;y<ry;y+=4)for(let x=-rx;x<rx;x+=4)if((x*x)/(rx*rx)+(y*y)/(ry*ry)<1&&Math.random()<.7)px(cx+x-(cx+x)%4,cy+y-(cy+y)%4,4,4,c)}
+ /* the road in from town (east edge) and a cobbled square before the bank */
+ const shape=ex=>{g.beginPath();g.ellipse(400,262,196+ex,74+ex,0,0,7);g.fill();g.lineCap='round';g.lineWidth=40+ex*2;g.beginPath();g.moveTo(420,250);g.lineTo(620,214);g.lineTo(830,206);g.stroke()};
+ g.fillStyle=g.strokeStyle='#7d6444';shape(9);
+ const sc=document.createElement('canvas');sc.width=W;sc.height=H;const sq=sc.getContext('2d');sq.fillStyle='#625e55';sq.fillRect(0,0,W,H);
+ const STN=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888'];
+ for(let y=0,r=0;y<H;y+=9,r++)for(let x=-(r%2)*7;x<W;){const w=9+Math.floor(Math.random()*6);sq.fillStyle=pick(STN);sq.fillRect(x+1,y+1,w-2,7);
+  sq.fillStyle='rgba(255,255,255,.2)';sq.fillRect(x+1,y+1,w-2,1);sq.fillStyle='rgba(0,0,0,.22)';sq.fillRect(x+1,y+7,w-2,1);x+=w}
+ const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mq=mc.getContext('2d');mq.fillStyle=mq.strokeStyle='#000';
+ mq.beginPath();mq.ellipse(400,262,196,74,0,0,7);mq.fill();mq.lineCap='round';mq.lineWidth=40;mq.beginPath();mq.moveTo(420,250);mq.lineTo(620,214);mq.lineTo(830,206);mq.stroke();
+ sq.globalCompositeOperation='destination-in';sq.drawImage(mc,0,0);g.drawImage(sc,0,0);
+ /* the bank: stone walls, a pediment, four columns, a big door, steps and a gold sign */
+ px(244,176,312,14,'rgba(0,0,0,.25)');
+ px(250,58,300,124,'#b8b0a0');for(let y=62;y<180;y+=10)for(let x=252+(y%20?0:10);x<546;x+=20)px(x,y,18,8,pick(['#c2baaa','#b0a898','#bcb4a4']));
+ g.fillStyle='#8a8070';g.beginPath();g.moveTo(236,62);g.lineTo(400,8);g.lineTo(564,62);g.fill();g.fillStyle='#d0c8b8';g.beginPath();g.moveTo(256,58);g.lineTo(400,16);g.lineTo(544,58);g.fill();
+ px(236,58,328,8,'#7a7060');
+ g.fillStyle='#e8c020';g.beginPath();g.arc(400,40,11,0,7);g.fill();g.fillStyle='#b8901a';g.beginPath();g.arc(400,40,7,0,7);g.fill();px(398,34,4,12,'#e8c020');
+ for(const cx of [272,322,478,528]){px(cx-9,70,18,104,'#d8d0c0');px(cx-9,70,4,104,'#ece4d4');px(cx+5,70,4,104,'#b8b0a0');px(cx-12,66,24,6,'#c8c0b0');px(cx-12,172,24,6,'#c8c0b0')}
+ px(370,104,60,74,'#4a3018');px(374,108,52,70,'#6a4424');px(399,108,2,70,'#3a2410');px(392,140,4,4,'#e8c020');px(404,140,4,4,'#e8c020');
+ g.fillStyle='#4a3018';g.beginPath();g.arc(400,108,30,Math.PI,0);g.fill();g.fillStyle='#6a4424';g.beginPath();g.arc(400,108,26,Math.PI,0);g.fill();
+ px(350,180,100,6,'#a8a090');px(340,186,120,6,'#988f80');
+ px(340,74,120,22,'#2e2418');px(343,77,114,16,'#4a3a24');g.font='bold 13px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('BANK',401,91);g.fillStyle='#ffd860';g.fillText('BANK',400,90);
+ /* lamp posts, benches, trees and flowers */
+ for(const [x,y] of KLAMP){px(x-2,y-34,4,34,'#2e2e34');px(x-6,y-40,12,8,'#3a3a44');px(x-4,y-38,8,4,'#ffd880');px(x-5,y-2,10,3,'#2e2e34')}
+ for(const [x,y] of [[226,316],[574,316]]){px(x-22,y,44,6,'#7a5634');px(x-22,y-8,44,3,'#7a5634');px(x-20,y+6,3,6,'#4a3018');px(x+17,y+6,3,6,'#4a3018')}
+ KTREE.forEach(([x,y])=>{px(x-18,y+22,40,8,'rgba(0,0,0,.25)');px(x-5,y,10,28,'#5a3d22');px(x-5,y,3,28,'#6e4c2c');px(x-8,y+24,16,4,'#4a3218');
+  g.fillStyle='#24601e';g.beginPath();g.arc(x,y-6,26,0,7);g.fill();g.fillStyle='#2e7426';g.beginPath();g.arc(x-6,y-12,18,0,7);g.arc(x+9,y-4,15,0,7);g.fill();
+  g.fillStyle='#3c8a30';g.beginPath();g.arc(x-9,y-17,9,0,7);g.arc(x+4,y-14,7,0,7);g.fill();for(let k=0;k<6;k++)px(x-16+Math.random()*28,y-26+Math.random()*24,2,2,'#58a842')});
+ for(let i=0;i<70;i++){const x=10+Math.random()*780,y=200+Math.random()*340;if(Math.hypot((x-400)/210,(y-262)/88)<1||(x>560&&y>180&&y<236)||KTREE.some(([a,b])=>Math.hypot(a-x,b-y)<34))continue;
+  const c=pick(['#e84848','#f0d040','#e070c0','#ffffff','#8ab0ff']);px(x,y,3,3,c);px(x+1,y+1,1,1,'#ffe060');px(x+1,y+3,1,3,'#2e6a22')}
+ /* signpost back to town */
+ px(767,236,4,22,'#5e3e22');px(744,226,52,15,'#3a2414');px(745,227,50,13,'#7a5634');px(745,227,50,1,'#9a7650');
+ g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('TOWN >',771,237);g.fillStyle='#f8e0a0';g.fillText('TOWN >',770,236);
+})();
+function drawBankSq(){
+ ctx.drawImage(KBG,0,0);const t=performance.now()/1000;for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
+ const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
+ else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
+ all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
+ tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Town is back east.',W/2,H-16,'#ff0',13,'center');
+}
 /* ---- the north road (zn 5): out of town through the north gate, a road up to the dungeon keep, with Olwen's
    stall, Captain Garrick at the gate and Sir Aldric by the road. Drawn once into NBG; torches animate in drawNorth ---- */
 const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
@@ -2260,12 +2338,12 @@ function townUpdate(dt){
 /* ---- the lakeside: a second outdoor zone east of town (a player's zn: 0 town, 1 lakeside). Walking off the
    town's east path (y between GY0 and GY1) comes out on the lakeside's west edge, and back. Movement here runs in
    the lockstep sim online, so it only uses + - * / sqrt and fixed shapes. ---- */
-const GY0=322,GY1=372,LY0=150;                           /* the path's rows at the edge; the lakeside's top limit */
+const GY0=322,GY1=372,LY0=150,BKY0=186,BKY1=226; /* BKY: the west road's rows at the edge (town <-> the bank square, zn 7) */                           /* the path's rows at the edge; the lakeside's top limit */
 const LAKE={x:500,y:292,rx:200,ry:118},JETTY=[486,300,28,128]; /* jetty: x, y, w, h, from the south shore into the lake */
 const inLake=(x,y)=>{const a=(x-LAKE.x)/LAKE.rx,b=(y-LAKE.y)/LAKE.ry;return a*a+b*b<1};
 const lakeBlock=(x,y)=>inLake(x,y+12)&&!(x>=JETTY[0]+4&&x<=JETTY[0]+JETTY[2]-4&&y+12>=JETTY[1]&&y<=JETTY[1]+JETTY[3]);
 /* the gates between the outdoor zones: [from zone, to zone, side of `from`, lo, hi]. Side n/s: lo..hi is x; e/w: y */
-const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,4,'s',610,650],[4,1,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,6,'s',284,316],[6,4,'n',284,316]];
+const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,4,'s',610,650],[4,1,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,6,'s',284,316],[6,4,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1]];
 /* the port (zn 6): a sandy shore along the top, a big wooden dock, and three piers out into the sea */
 const PDOCK=[70,110,660,300],PIERS=[[110,410,44,92],[378,410,44,92],[640,410,44,96]];
 const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
@@ -2273,7 +2351,7 @@ const portOK=(x,y)=>y<=112||inR_(x,y,PDOCK)||PIERS.some(r=>inR_(x,y,r));
 const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522; /* the house in town (feet), door at its front middle */
 function zoneMove(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
- const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]&&y<=g[4]:x>=g[3]&&x<=g[4];
+ const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]&&y<=g[4]:x>=g[3]&&x<=g[4];
  /* inside a long gate (the lakeside's north path through the trees) you stay on the path */
  const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1)||(z===4&&p.y>zH(4)-64);
  let x0=BX0,x1=zW(z)-18,y0=top,y1=z===4?zH(4)-64:zH(z)-18;
@@ -2802,6 +2880,11 @@ function npcFig(n,x,y){const ctx=HX;
  if(n.id==='w'){ctx.fillStyle='#4a3a2a';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#c03030';ctx.fillRect(x-8,y-18,16,4);ctx.fillStyle='#888';ctx.fillRect(x+10,y-12,9,6);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+13,y-8,3,18)}
  else if(n.id==='a'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#4a6ad0';ctx.fillRect(x-17,y-3,8,12);ctx.fillStyle='#e8c040';ctx.fillRect(x-14,y-1,2,8)}
  else if(n.id==='h'){ctx.fillStyle='#222';ctx.fillRect(x-8,y-24,16,10);ctx.fillRect(x-11,y-15,22,3);ctx.fillStyle='#3a3a48';ctx.fillRect(x-9,y-5,18,18);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-3,2,10);ctx.fillStyle='#eee';ctx.fillRect(x+10,y,9,12);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+11,y+1,7,2)}
+ else if(n.id==='bk'){ /* Banker Hugo: a bowler hat, a gold waistcoat, spectacles and a ledger */
+  ctx.fillStyle='#1e1e26';ctx.beginPath();ctx.arc(x,y-15,8,Math.PI,0);ctx.fill();ctx.fillRect(x-11,y-16,22,3);
+  ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-5,10,11);ctx.fillStyle='#fff';ctx.fillRect(x-1,y-5,2,4);ctx.fillStyle='#2a2a2a';ctx.fillRect(x-1,y-1,2,1);ctx.fillRect(x-1,y+2,2,1);
+  ctx.strokeStyle='#c8c8d0';ctx.lineWidth=1;ctx.strokeRect(x-6,y-12,4,3);ctx.strokeRect(x+2,y-12,4,3);
+  ctx.fillStyle='#6a2a1a';ctx.fillRect(x+10,y-2,9,12);ctx.fillStyle='#e8d8b0';ctx.fillRect(x+11,y-1,7,10);ctx.fillStyle='#8a7a5a';ctx.fillRect(x+12,y+1,5,1);ctx.fillRect(x+12,y+4,5,1)}
  else if(n.id==='q'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,4);ctx.fillStyle='#111';ctx.fillRect(x-5,y-10,10,2);ctx.fillStyle='#3a5ab0';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-2,2,13);ctx.fillRect(x-5,y+2,10,2);ctx.fillStyle='#ccd';ctx.fillRect(x+12,y-14,3,24);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+10,y+4,7,3)}
  else if(n.id==='v'){ctx.fillStyle='#2a1f3a';ctx.beginPath();ctx.arc(x,y-11,10,Math.PI,0);ctx.fill();ctx.fillRect(x-10,y-11,20,4);ctx.fillStyle='#000';ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle='#e8c040';ctx.fillRect(x-5,y,3,3);ctx.fillStyle='#6f6';ctx.fillRect(x+1,y+3,3,3);ctx.fillStyle='#f66';ctx.fillRect(x-2,y+7,3,3)}
  else if(n.id==='s'){ctx.fillStyle='#2a6a3a';ctx.fillRect(x-10,y-20,20,5);ctx.fillRect(x-6,y-26,12,6);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#c8a060';ctx.beginPath();ctx.arc(x+14,y+6,7,0,7);ctx.fill()}
@@ -2822,7 +2905,7 @@ function drawNpc(n,hl){
  {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center')}
 }
 function drawTown(){
- if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}
+ if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}if(P.zn===7){drawBankSq();return}
  ctx.drawImage(townBg,0,0);drawTownFx();
  tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center');
  const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
@@ -2886,8 +2969,8 @@ function overlay(){
   tx(mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills':kills+' kills',W/2,224,'#fff',16,'center');
   tx('+'+run.toLocaleString()+' coins this run',W/2,254,'#e8c020',16,'center');
-  tx('Bank: '+G.bank.toLocaleString(),W/2,284,'#e8c020',16,'center');
-  tx('You keep your items. Food you ate is gone.',W/2,320,'#aaa',12,'center');
+  tx(LOSTP>0?'Your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
+  tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
  }
 }
@@ -2985,7 +3068,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=9; /* 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=10; /* 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3222,7 +3305,7 @@ const MODES=['run','boss','mayhem'],AI=[0,1,2];
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
- tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
+ tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4],x:'n',y:'n',k:[0,1,2,3],t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
@@ -3414,7 +3497,7 @@ addEventListener('keydown',e=>{
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'){if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(nearChest())openStor();else if(nearPets())openPets()}return}
- if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')state='house';return}
+ if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}
  if(state==='shop'){if(k==='escape')toTown();return}
  if(state!=='play'){if(k==='r'&&state==='dead'&&!ONLINE)reset(mode);return}
  if(k===' '&&P.spec>=50&&P.cd<=0&&!P.ghost)order({k:'sp'});

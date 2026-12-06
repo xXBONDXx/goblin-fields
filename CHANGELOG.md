@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Five body styles
+- **Madame Fenwick has a new Style choice**: Classic, Chibi (big head, small body), Tall heroic (long legs and a cape), Bold cartoon (thick outlines) and Retro micro (chunky pixels). Each works with every skin tone, hair style, colour, and male or female, and your armour shows on it. Other players see your style too.
+- **The villagers come in all five styles**, and the knights (Sir Aldric, Captain Garrick and the guards) are tall heroes.
+
 ### Pick up traps with a right-click
 - **Right-click one of your traps and pick Pick up**: you walk over, collect any catch and take the trap, all in one go.
 

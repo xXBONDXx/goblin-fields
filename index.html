@@ -144,7 +144,7 @@ const SKIN=['#fde4d0','#f6d3b3','#eec39a','#e8c090','#d9a874'];
 const HAIR=['Bald','Short','Spiky','Long','Ponytail','Mohawk','Bun','Braids'];
 const HCOL=['#1e1a18','#4a3020','#6b4423','#8a3a1a','#c8641e','#e0c068','#eee2b0','#9a9a9a','#f2f2f2','#3a5ad0','#3a9a40','#e070b0'];
 const OCOL=['#2c5fa8','#a83a3a','#3a8a4a','#7a4ab0','#c8a030','#3a3a48','#8a5a2b','#e0e0e0','#202024','#2a8a8a','#d06a20','#c05090'];
-const LOOK0={name:'Adventurer',sex:0,skin:3,hair:1,hc:2,shirt:0,legs:5};
+const LOOK0={name:'Adventurer',sex:0,skin:3,hair:1,hc:2,shirt:0,legs:5,body:0};
 const FEE=1000; /* makeover price after the free first one */
 
 /* ================= enemies, areas, tasks ================= */
@@ -643,7 +643,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    It goes to every other player online, so it never holds anything the player typed (no name: names come from the
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
- const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
+ const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:G.lv.summ,hlv:G.lv.hunt,free:invFree(),pet:G.pet,
   un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0)|(G.kc[i]?8<<i:0),0)};
@@ -659,7 +659,7 @@ function cleanKit(k){
  if(!k||typeof k!=='object'||Array.isArray(k))return null;
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
- const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5)},
+ const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0)},
   eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
@@ -1229,31 +1229,17 @@ function drawChar(x,y,r,col,flash,t,w){const bt=T[t]&&T[t].boss;t=({zombie:'gobl
 }
 const TC={melee:['#9a9aa6','#4a6ad0','#45d0e8'],ranged:['#8a5a2b','#2e9a40','#2a2a30'],magic:['#3a4ab8','#8a3ac8','#d84a4a']};
 const armCol=i=>ARMS[i].col||TC[ARMS[i].s][ARMS[i].req>=18?2:ARMS[i].req>=10?1:0];
-function drawArmor(x,y,an,wr,look){
- const [h,c,l]=wr||G.wr,tc=armCol,[l1,l2]=legs(an);
- if(l>=0){const s=ARMS[l].s;ctx.fillStyle=tc(l);
-  if(s==='magic'){ctx.beginPath();ctx.moveTo(x-9,y+5);ctx.lineTo(x+9,y+5);ctx.lineTo(x+12,y+17);ctx.lineTo(x-12,y+17);ctx.fill();ctx.fillStyle='#e8c040';ctx.fillRect(x-11,y+15,22,2)}
-  else{ctx.fillRect(x-9,y+6,8,8-l1);ctx.fillRect(x+1,y+6,8,8-l2);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-8,y+7,2,6-l1);ctx.fillRect(x+2,y+7,2,6-l2)}}
- if(c>=0){const s=ARMS[c].s;ctx.fillStyle=tc(c);ctx.fillRect(x-9,y-5,18,12);
-  if(s==='melee'){ctx.fillRect(x-12,y-6,5,5);ctx.fillRect(x+7,y-6,5,5);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-5,y-3,4,6)}
-  else if(s==='ranged'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(x-4,y-5,2,12);ctx.fillRect(x+2,y-5,2,12);ctx.fillStyle='#3a2a18';ctx.fillRect(x-9,y+4,18,2)}
-  else{ctx.fillStyle=tc(c);ctx.fillRect(x-12,y-4,4,9);ctx.fillRect(x+8,y-4,4,9);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-5,2,10);ctx.fillRect(x-9,y+5,18,2)}
-  if(ARMS[c].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-9,y-5,18,2)}}
- if(h>=0){const s=ARMS[h].s;ctx.fillStyle=tc(h);
-  if(s==='melee'){ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,3);ctx.fillStyle='#111';ctx.fillRect(x-5,y-9,10,2);if(ARMS[h].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-22,2,6)}}
-  else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
-  else{ctx.beginPath();ctx.ellipse(x,y-15,13,3.5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-9,y-15);ctx.lineTo(x+1,y-34);ctx.lineTo(x+9,y-15);ctx.fill();if(ARMS[h].req>=10){ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(x,y-21,2,0,7);ctx.fill()}}}
-}
-/* the player's character, using their chosen look */
+/* the player's character, using their chosen look. It is drawn in parts (body, then head), so each body style
+   (Madame Fenwick: classic, chibi, tall heroic, bold cartoon, retro micro) can reshape them; armour goes on each part */
+const BODY=['Classic','Chibi','Tall heroic','Bold cartoon','Retro micro'];
+let HX=ctx; /* where the parts draw: the screen, or a small canvas for the cartoon and micro styles */
 /* leg lift for a walk cycle: [left, right] pixels */
 const legs=an=>{if(!an||!an.mv)return[0,0];const w=Math.sin(an.wk);return[Math.max(0,Math.round(w*3)),Math.max(0,Math.round(-w*3))]};
-function drawHero(x,y,L,flash,an){
- const sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1,sh=OCOL[L.shirt],lc=OCOL[L.legs],[l1,l2]=legs(an),aw=an&&an.mv?Math.round(Math.sin(an.wk)*1.5):0;
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14.3,13,5.2,0,0,7);ctx.fill();
- if(flash){ctx.fillStyle='#fff';ctx.fillRect(x-9,y-5,18,19);ctx.beginPath();ctx.arc(x,y-10,8.5,0,7);ctx.fill();return}
- /* dark outline so the hero stands out from the ground */
- ctx.fillStyle='rgba(18,10,4,.8)';ctx.fillRect(x-10,y-6,20,14);ctx.fillRect(x-9,y+4,18,11);ctx.fillRect(x-13,y-5,26,10);ctx.beginPath();ctx.arc(x,y-10,9.2,0,7);ctx.fill();
- if(L.hair===3){ctx.fillStyle=hc;ctx.fillRect(x-9,y-16,18,f?20:16)}
+function pOutBody(x,y){const ctx=HX;ctx.fillStyle='rgba(18,10,4,.8)';ctx.fillRect(x-10,y-6,20,14);ctx.fillRect(x-9,y+4,18,11);ctx.fillRect(x-13,y-5,26,10)}
+function pOutHead(x,y){const ctx=HX;ctx.fillStyle='rgba(18,10,4,.8)';ctx.beginPath();ctx.arc(x,y-10,9.2,0,7);ctx.fill();}
+function pBack(x,y,L){const ctx=HX,hc=HCOL[L.hc],f=L.sex===1;
+ if(L.hair===3){ctx.fillStyle=hc;ctx.fillRect(x-9,y-16,18,f?20:16)}}
+function pBody(x,y,L,an){const ctx=HX;const sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1,sh=OCOL[L.shirt],lc=OCOL[L.legs],[l1,l2]=legs(an),aw=an&&an.mv?Math.round(Math.sin(an.wk)*1.5):0;
  ctx.fillStyle=lc;ctx.fillRect(x-8,y+5,7,9-l1);ctx.fillRect(x+1,y+5,7,9-l2);ctx.fillStyle=shade(lc,-30);ctx.fillRect(x-3,y+5,2,9-l1);ctx.fillRect(x+6,y+5,2,9-l2);
  ctx.fillStyle='#3a2614';ctx.fillRect(x-8,y+11-l1,7,3);ctx.fillRect(x+1,y+11-l2,7,3);
  ctx.fillStyle=sh;
@@ -1261,7 +1247,8 @@ function drawHero(x,y,L,flash,an){
  else{ctx.fillRect(x-9,y-5,18,12);ctx.fillRect(x-12,y-4-aw,3,9);ctx.fillRect(x+9,y-4+aw,3,9)}
  ctx.fillStyle=shade(sh,-35);ctx.fillRect(x+4,y-4,f?4:5,10);ctx.fillStyle=shade(sh,30);ctx.fillRect(x-(f?6:8),y-4,2,9);
  ctx.fillStyle='#3a2614';ctx.fillRect(x-(f?8:9),y+5,f?16:18,2);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y+5,2,2);
- ctx.fillStyle=sk;if(f){ctx.fillRect(x-10,y+5-aw,3,3);ctx.fillRect(x+7,y+5+aw,3,3)}else{ctx.fillRect(x-12,y+5-aw,3,3);ctx.fillRect(x+9,y+5+aw,3,3)}
+ ctx.fillStyle=sk;if(f){ctx.fillRect(x-10,y+5-aw,3,3);ctx.fillRect(x+7,y+5+aw,3,3)}else{ctx.fillRect(x-12,y+5-aw,3,3);ctx.fillRect(x+9,y+5+aw,3,3)}}
+function pHead(x,y,L){const ctx=HX,sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1;ctx.fillStyle=sk;
  ctx.beginPath();ctx.arc(x,y-10,8,0,7);ctx.fill();ctx.fillStyle=shade(sk,-28);ctx.fillRect(x-5,y-4,10,1);ctx.fillRect(x+5,y-12,2,6);
  ctx.fillStyle='#222';ctx.fillRect(x-4,y-11,2,2);ctx.fillRect(x+2,y-11,2,2);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x-4,y-11,1,1);ctx.fillRect(x+2,y-11,1,1);ctx.fillStyle='#222';
  if(f){ctx.fillRect(x-5,y-12,1,1);ctx.fillRect(x+4,y-12,1,1);ctx.fillStyle='#c0505a';ctx.fillRect(x-1,y-6,3,1)}
@@ -1274,8 +1261,52 @@ function drawHero(x,y,L,flash,an){
   case 5:ctx.fillRect(x-2,y-25,4,10);break;
   case 6:ctx.fillRect(x-8,y-19,16,5);ctx.beginPath();ctx.arc(x,y-22,4.5,0,7);ctx.fill();break;
   case 7:ctx.fillRect(x-8,y-19,16,5);ctx.fillRect(x-10,y-15,3,15);ctx.fillRect(x+7,y-15,3,15);ctx.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<4;i++){ctx.fillRect(x-10,y-12+i*4,3,1);ctx.fillRect(x+7,y-12+i*4,3,1)}break;
- }
-}
+ }}
+function pArmBody(x,y,an,wr){const ctx=HX,[h,c,l]=wr,tc=armCol,[l1,l2]=legs(an);
+ if(l>=0){const s=ARMS[l].s;ctx.fillStyle=tc(l);
+  if(s==='magic'){ctx.beginPath();ctx.moveTo(x-9,y+5);ctx.lineTo(x+9,y+5);ctx.lineTo(x+12,y+17);ctx.lineTo(x-12,y+17);ctx.fill();ctx.fillStyle='#e8c040';ctx.fillRect(x-11,y+15,22,2)}
+  else{ctx.fillRect(x-9,y+6,8,8-l1);ctx.fillRect(x+1,y+6,8,8-l2);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-8,y+7,2,6-l1);ctx.fillRect(x+2,y+7,2,6-l2)}}
+ if(c>=0){const s=ARMS[c].s;ctx.fillStyle=tc(c);ctx.fillRect(x-9,y-5,18,12);
+  if(s==='melee'){ctx.fillRect(x-12,y-6,5,5);ctx.fillRect(x+7,y-6,5,5);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x-5,y-3,4,6)}
+  else if(s==='ranged'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(x-4,y-5,2,12);ctx.fillRect(x+2,y-5,2,12);ctx.fillStyle='#3a2a18';ctx.fillRect(x-9,y+4,18,2)}
+  else{ctx.fillStyle=tc(c);ctx.fillRect(x-12,y-4,4,9);ctx.fillRect(x+8,y-4,4,9);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-5,2,10);ctx.fillRect(x-9,y+5,18,2)}
+  if(ARMS[c].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-9,y-5,18,2)}}}
+function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
+ if(h>=0){const s=ARMS[h].s;ctx.fillStyle=tc(h);
+  if(s==='melee'){ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,3);ctx.fillStyle='#111';ctx.fillRect(x-5,y-9,10,2);if(ARMS[h].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-22,2,6)}}
+  else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
+  else{ctx.beginPath();ctx.ellipse(x,y-15,13,3.5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-9,y-15);ctx.lineTo(x+1,y-34);ctx.lineTo(x+9,y-15);ctx.fill();if(ARMS[h].req>=10){ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(x,y-21,2,0,7);ctx.fill()}}}}
+/* one character in a style b, on canvas c: the body scales about the feet, the head about its own centre */
+const sT=(c,t,f)=>{c.save();c.translate(t[4],t[5]);c.scale(t[0],t[1]);c.translate(-t[2],-t[3]);f();c.restore()};
+const bodyT=(b,x,y)=>b===1?[.85,.65,x,y+14,x,y+14]:b===2?[.95,1.5,x,y+14,x,y+14]:[1,1,x,y+14,x,y+14];
+const headT=(b,x,y)=>b===1?[1.6,1.6,x,y-10,x,y-10]:b===2?[.9,.9,x,y-10,x,y-20]:b===3?[1.15,1.15,x,y-10,x,y-11]:[1,1,x,y-10,x,y-10];
+function heroAt(c,x,y,L,flash,an,wr,b){HX=c;
+ const T=(t,f)=>sT(c,t,f),bt=bodyT(b,x,y),ht=headT(b,x,y);
+ if(flash){T(bt,()=>{c.fillStyle='#fff';c.fillRect(x-9,y-5,18,19)});T(ht,()=>{c.fillStyle='#fff';c.beginPath();c.arc(x,y-10,8.5,0,7);c.fill()});HX=ctx;return}
+ if(b===2)T(bt,()=>{c.fillStyle='#7a2626';c.beginPath();c.moveTo(x-9,y-5);c.lineTo(x+9,y-5);c.lineTo(x+12,y+12);c.lineTo(x-12,y+12);c.fill();c.fillStyle='#9a3434';c.fillRect(x-9,y-5,18,2)}); /* the hero's cape */
+ T(bt,()=>pOutBody(x,y));T(ht,()=>pOutHead(x,y));T(ht,()=>pBack(x,y,L));
+ T(bt,()=>{pBody(x,y,L,an);if(wr)pArmBody(x,y,an,wr)});
+ T(ht,()=>{pHead(x,y,L);if(wr)pArmHead(x,y,wr,L)});
+ if(b===1){T(ht,()=>{c.fillStyle='#222';c.fillRect(x-5,y-12,3,4);c.fillRect(x+2,y-12,3,4);c.fillStyle='#fff';c.fillRect(x-5,y-12,1,1);c.fillRect(x+2,y-12,1,1);c.fillStyle='rgba(230,120,120,.45)';c.fillRect(x-7,y-7,3,2);c.fillRect(x+4,y-7,3,2)})} /* big chibi eyes and blush */
+ HX=ctx}
+const HOC=document.createElement('canvas'),HOX=HOC.getContext('2d'),HOC2=document.createElement('canvas'),HOX2=HOC2.getContext('2d');
+/* wr: worn armour to draw on it (none in the makeover preview) */
+function drawHero(x,y,L,flash,an,wr){
+ const b=L.body|0;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14.3,b===1?11:13,5.2,0,0,7);ctx.fill();
+ styleDraw(x,y,b,(c,x,y,bb)=>heroAt(c,x,y,L,flash,an,wr,bb))}
+/* draw a figure in body style b: at(c,x,y,b2) draws it on canvas c in style b2 (cartoon and micro go through a small canvas) */
+function styleDraw(x,y,b,at){
+ if(b<3){at(ctx,x,y,b);return}
+ /* cartoon: drawn sharp on a small canvas, then a thick dark outline round it; micro: drawn at half size, then blown up */
+ const t=ctx.getTransform(),k=b===4?.5:Math.max(1,Math.min(8,Math.round(Math.sqrt(t.a*t.a+t.b*t.b)))),w=Math.ceil(56*k),h=Math.ceil(72*k);
+ if(HOC.width!==w||HOC.height!==h){HOC.width=HOC2.width=w;HOC.height=HOC2.height=h}
+ HOX.setTransform(1,0,0,1,0,0);HOX.clearRect(0,0,w,h);HOX.setTransform(k,0,0,k,0,0);HOX.imageSmoothingEnabled=false;
+ at(HOX,28,50,b===3?3:0);
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(b===3){HOX2.globalCompositeOperation='copy';HOX2.drawImage(HOC,0,0);HOX2.globalCompositeOperation='source-in';HOX2.fillStyle='#120a04';HOX2.fillRect(0,0,w,h);HOX2.globalCompositeOperation='source-over';
+  for(const [dx,dy] of [[-1.5,0],[1.5,0],[0,-1.5],[0,1.5],[-1,-1],[1,-1],[-1,1],[1,1]])ctx.drawImage(HOC2,x-28+dx,y-50+dy,56,72)}
+ ctx.drawImage(HOC,x-28,y-50,56,72);ctx.restore()}
 function drawWeapon(x,y,a,sc,p){
  p=p||P;const me=p===P,s=p.style,w=(me?G.eq:p.kit.eq)[s],c=w>=0?TIERC[s][w]:null,sk=SKIN[(me?G.look:p.kit.look).skin];
  ctx.save();ctx.translate(x,y);ctx.rotate(a);if(sc)ctx.scale(sc,sc);
@@ -1289,7 +1320,7 @@ function drawPlayer(p,name){
  p=p||P;const me=p===P,look=me?G.look:p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
  if(p.ghost)ctx.globalAlpha=.4;
- ctx.save();ctx.translate(0,Math.round(bob));drawHero(p.x,p.y,look,fl,an);if(!fl)drawArmor(p.x,p.y,an,wr,look);ctx.restore();
+ ctx.save();ctx.translate(0,Math.round(bob));drawHero(p.x,p.y,look,fl,an,fl?null:wr);ctx.restore();
  drawEmo(p);
  if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,22,0,7);ctx.stroke()}
  /* melee: the blade sweeps across the swing arc (a full spin for the special) and leaves a trail */
@@ -1563,7 +1594,7 @@ function pInv(x){
 }
 function pGear(x){
  inset(x+7,106,64,150);
- ctx.save();ctx.translate(x+39,196);ctx.scale(2.2,2.2);drawHero(0,0,G.look,false);drawArmor(0,0);ctx.restore();
+ ctx.save();ctx.translate(x+39,196);ctx.scale(2.2,2.2);drawHero(0,0,G.look,false,null,G.wr);ctx.restore();
  [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));if(!id)tx(l,x+102,sy+26,'#666',10,'center')});
  tx('Artifacts',x+162,118,'#b070d0',9,'center');
  [0,1].forEach(k=>{const sy=126+k*50,id=G.ae[k]!=null?'r:'+G.ae[k]:null;slot(x+140,sy,44,id,()=>unequip('r',k));if(!id)tx('empty',x+162,sy+26,'#666',9,'center')});
@@ -1832,21 +1863,22 @@ function shopLand(){
 /* character customisation. LK is the look being edited, applied only when saved */
 function swatches(x,y,L,key){L.forEach((c,i)=>{const sx=x+i*30,on=LK[key]===i;ctx.fillStyle=c;ctx.fillRect(sx,y+2,26,26);ctx.strokeStyle=on?'#ff0':'#5a4630';ctx.lineWidth=on?3:1;ctx.strokeRect(sx,y+2,26,26);BT.push({x:sx,y:y+2,w:26,h:26,fn:()=>{LK[key]=i}})})}
 function picker(x,y,label,step){btn(x,y,30,30,'<',()=>step(-1));tx(label,x+110,y+20,'#fff',13,'center');btn(x+190,y,30,30,'>',()=>step(1))}
-function randLook(){LK.sex=R(0,1);LK.skin=R(0,SKIN.length-1);LK.hair=R(0,HAIR.length-1);LK.hc=R(0,HCOL.length-1);LK.shirt=R(0,OCOL.length-1);LK.legs=R(0,OCOL.length-1)}
+function randLook(){LK.sex=R(0,1);LK.skin=R(0,SKIN.length-1);LK.hair=R(0,HAIR.length-1);LK.hc=R(0,HCOL.length-1);LK.shirt=R(0,OCOL.length-1);LK.legs=R(0,OCOL.length-1);LK.body=R(0,BODY.length-1)}
 function shopStyle(){
  if(!LK)LK=Object.assign({},G.look);
  card(16,92,250,380);
  tx(LK.name||'(no name)',141,124,'#fff',14,'center');
  ctx.save();ctx.translate(141,300);ctx.scale(5,5);drawHero(0,0,LK,false);ctx.restore();
  tx('(armour hidden)',141,456,'#888',10,'center');
- const X=290;let y=96;
+ const X=290;let y=92;
  const row=l=>tx(l,X,y+20,'#ff0',12);
- row('Body type');picker(X+130,y,['Male','Female'][LK.sex],()=>{LK.sex=1-LK.sex});y+=42;
- row('Skin tone');swatches(X+130,y,SKIN,'skin');y+=42;
- row('Hair style');picker(X+130,y,HAIR[LK.hair],d=>{LK.hair=(LK.hair+d+HAIR.length)%HAIR.length});y+=42;
- row('Hair colour');swatches(X+130,y,HCOL,'hc');y+=42;
- row('Shirt colour');swatches(X+130,y,OCOL,'shirt');y+=42;
- row('Trousers');swatches(X+130,y,OCOL,'legs');y+=42;
+ row('Style');picker(X+130,y,BODY[LK.body|0],d=>{LK.body=((LK.body|0)+d+BODY.length)%BODY.length});y+=38;
+ row('Body type');picker(X+130,y,['Male','Female'][LK.sex],()=>{LK.sex=1-LK.sex});y+=38;
+ row('Skin tone');swatches(X+130,y,SKIN,'skin');y+=38;
+ row('Hair style');picker(X+130,y,HAIR[LK.hair],d=>{LK.hair=(LK.hair+d+HAIR.length)%HAIR.length});y+=38;
+ row('Hair colour');swatches(X+130,y,HCOL,'hc');y+=38;
+ row('Shirt colour');swatches(X+130,y,OCOL,'shirt');y+=38;
+ row('Trousers');swatches(X+130,y,OCOL,'legs');y+=38;
  row('Name');
  ctx.fillStyle=nameEdit?'#1a140c':'#2a1f14';ctx.fillRect(X+130,y,220,30);ctx.strokeStyle=nameEdit?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(X+130,y,220,30);
  tx(LK.name+(nameEdit&&Math.floor(Date.now()/400)%2?'_':''),X+140,y+20,'#fff',13);
@@ -2104,12 +2136,12 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
  px(342,470,4,24,'#5e3e22');px(318,460,52,15,'#3a2414');px(319,461,50,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v TOWN',345,471);g.fillStyle='#f8e0a0';g.fillText('v TOWN',344,470);
 })();
 /* the dungeon keep's guards: two at the gate, two walking the fence (only for show: they move with the clock) */
-const GLOOK={name:'Guard',sex:0,skin:2,hair:0,hc:0,shirt:2,legs:4};
+const GLOOK={name:'Guard',sex:0,skin:2,hair:0,hc:0,shirt:2,legs:4,body:2}; /* guards are knights: tall heroic */
 function guards(t){const pp=(a,b,sp,o)=>{const L=b-a,q=((t*sp+o)%(2*L)+2*L)%(2*L);return q<L?[a+q,1]:[b-(q-L),-1]};
  const [x1,d1]=pp(60,330,38,0),[x2,d2]=pp(470,740,38,140);
  return [{x:346,y:176,mv:0,f:1},{x:454,y:176,mv:0,f:-1},{x:x1,y:326,mv:1,f:d1},{x:x2,y:326,mv:1,f:d2}]}
 function drawGuard(g,t){const an={mv:g.mv,wk:t*9};ctx.save();ctx.translate(g.x,g.y+(g.mv?-Math.abs(Math.sin(an.wk))*1.5:0));if(g.f<0)ctx.scale(-1,1);
- drawHero(0,0,GLOOK,false,an);drawArmor(0,0,an,[0,0,0],GLOOK);
+ drawHero(0,0,GLOOK,false,an,[0,0,0]);
  ctx.fillStyle='#5a3d22';ctx.fillRect(10,-30,2,44);ctx.fillStyle='#c8c8d0';ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(11,-38);ctx.lineTo(14,-30);ctx.fill();ctx.restore()}
 function drawNorth(){
  ctx.drawImage(NBG,0,0);const t=performance.now()/1000;for(const [x,y] of NTORCH)flame(x,y-3,t,1);
@@ -2690,11 +2722,11 @@ function drawChop(){if(!P||state!=='town')return;
  const fs=nearSpot();if(fs){hint('[E] fish here');return}
  const t=nearTree();if(t)hint('[E] chop '+aTree(t.k));
 }
-function drawNpc(n,hl){
- const x=n.x,y=n.y;if(n.id==='hd')return;
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,13,5,0,0,7);ctx.fill();
- if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+14,17,7,0,0,7);ctx.stroke()}
- ctx.save();ctx.translate(0,Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing */
+/* each villager's body style: the knights are tall heroes, everyone else gets one of the five, fixed by their name */
+const KNIGHTS=['q','d'];
+const npcBody=n=>KNIGHTS.includes(n.id)?2:[...n.n].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%BODY.length;
+/* a villager's own look, in classic shapes, drawn on HX */
+function npcFig(n,x,y){const ctx=HX;
  const c=n.c,sk=n.sk||'#e8c090';
  ctx.fillStyle='rgba(18,10,4,.8)';ctx.fillRect(x-10,y-6,20,21);ctx.fillRect(x-13,y-5,26,12);ctx.beginPath();ctx.arc(x,y-10,9.2,0,7);ctx.fill();
  ctx.fillStyle=shade(c,-50);ctx.fillRect(x-7,y+6,6,8);ctx.fillRect(x+1,y+6,6,8);ctx.fillStyle='#2a1a0e';ctx.fillRect(x-7,y+12,6,2);ctx.fillRect(x+1,y+12,6,2);
@@ -2712,11 +2744,18 @@ function drawNpc(n,hl){
  else if(n.id==='g'){ctx.fillStyle='#eee8d8';ctx.fillRect(x-6,y-2,12,14);ctx.fillStyle='#d0b070';ctx.beginPath();ctx.ellipse(x,y-16,12,3,0,0,7);ctx.fill();ctx.fillRect(x-6,y-21,12,5);ctx.fillStyle='#3a7ab0';ctx.fillRect(x-6,y-18,12,2)}
  else if(n.id==='c'){ctx.fillStyle='#e070b0';ctx.fillRect(x-8,y-19,16,5);ctx.fillRect(x-9,y-15,3,10);ctx.fillRect(x+6,y-15,3,10);ctx.beginPath();ctx.arc(x,y-22,5,0,7);ctx.fill();ctx.fillStyle='#c05050';ctx.fillRect(x-1,y-6,3,1);
   ctx.fillStyle='#b04a8a';ctx.beginPath();ctx.moveTo(x-9,y+4);ctx.lineTo(x+9,y+4);ctx.lineTo(x+12,y+14);ctx.lineTo(x-12,y+14);ctx.fill();
-  ctx.strokeStyle='#ddd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+11,y-4);ctx.lineTo(x+19,y+4);ctx.moveTo(x+19,y-4);ctx.lineTo(x+11,y+4);ctx.stroke();
-  if(!G.styled)tx('!',x,y-34+Math.sin(Date.now()/180)*3,'#ff0',20,'center')}
+  ctx.strokeStyle='#ddd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+11,y-4);ctx.lineTo(x+19,y+4);ctx.moveTo(x+19,y-4);ctx.lineTo(x+11,y+4);ctx.stroke();}
  else{ctx.fillStyle='#aaa';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#d03030';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+13,y-30,3,46);ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(x+11,y-30);ctx.lineTo(x+14.5,y-40);ctx.lineTo(x+18,y-30);ctx.fill()}
+}
+function drawNpc(n,hl){
+ const x=n.x,y=n.y;if(n.id==='hd')return;
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,13,5,0,0,7);ctx.fill();
+ if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+14,17,7,0,0,7);ctx.stroke()}
+ ctx.save();ctx.translate(0,Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing */
+ const b=npcBody(n);styleDraw(x,y,b,(c,x,y,bb)=>{HX=c;sT(c,bodyT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-3.5,120,80);c.clip();npcFig(n,x,y)});sT(c,headT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-90,120,86.5);c.clip();npcFig(n,x,y)});HX=ctx});
+ if(n.id==='c'&&!G.styled)tx('!',x,y-34-(b===2?10:b===1?6:0)+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  ctx.restore();
- tx(n.n,x,y-44-(n.id==='c'&&!G.styled?14:0),'#ff0',11,'center');tx(n.r,x,y-32-(n.id==='c'&&!G.styled?14:0),'#fff',9,'center');
+ {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center')}
 }
 function drawTown(){
  if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}

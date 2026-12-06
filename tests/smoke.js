@@ -181,6 +181,11 @@ function check(name, ok, detail) {
   // 2b17. Trees everywhere can be chopped (town, north road, woods, plains, savanna)
   check('every outdoor area has choppable trees', await ev('[0, 1, 2, 3, 4, 5].every(z => CHOPT[z] && CHOPT[z].length > 0)'), await ev('[0, 1, 2, 3, 4, 5].map(z => CHOPT[z] ? CHOPT[z].length : 0)'));
 
+  // 2b18. Body styles (Madame Fenwick): every style draws, and other players see yours
+  for (let b = 0; b < 5; b++) { await ev(`G.look.body = ${b}; toTown()`); await wait(60); }
+  check('every body style draws, and the kit carries it', await ev('cleanKit(mkKit()).look.body === 4 && cleanKit(Object.assign(mkKit(), { look: Object.assign({}, G.look, { body: 9 }) })).look.body === 0'), '');
+  await ev('G.look.body = 0');
+
   // 2b13. Skills stop at level 100
   check('skills stop at level 100', await ev("(() => { const l = G.lv.wc, x = G.xp.wc; G.lv.wc = 99; G.xp.wc = 1e9; lvl('wc'); const ok = G.lv.wc === 100 && G.xp.wc === 0; G.xp.wc = 5e8; lvl('wc'); const ok2 = G.lv.wc === 100; G.lv.wc = l; G.xp.wc = x; return ok && ok2 })()"), '');
 

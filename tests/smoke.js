@@ -378,6 +378,18 @@ function check(name, ok, detail) {
   const cl = await ev(`(() => [Object.keys(T).every(t => Number.isInteger(CL[t]) && CL[t] > 0), AREAS.every((a, i) => !i || CL[a.boss] > CL[AREAS[i - 1].boss]), AREAS.every(a => CL[a.boss] > CL[a.mini])])()`);
   check('every monster has a combat level; bosses rise dungeon by dungeon', cl.every(Boolean), cl);
 
+  // 5c4. Unique skilling gear: trade for it, then it never burns food, bites faster, and its traps never slip
+  const ug = await ev(`(() => { const keep = JSON.stringify([G.inv, G.bank, G.purse, G.lv, G.ug, G.xp]), R0 = Math.random, r = [];
+      G.ug = {}; G.bank = 1e6; G.purse = 0; G.lv.fish = 30; G.lv.cook = 30; G.inv = ['q:salmon:30'].concat(Array(INV - 1).fill(null));
+      ugTrade('fi', 1); r.push(!G.inv.includes('o:2'));                     /* not before the first one */
+      ugTrade('fi', 0); r.push(G.inv.includes('o:1') && !G.inv.some(v => v && v.startsWith('q:salmon')) && G.bank === 1e6 - 5000 && G.ug.fi === 1);
+      G.inv = ['f:salmon'].concat(Array(INV - 1).fill(null)); ugTrade('ck', 0); r.push(!G.inv.includes('t:1')); /* 1 cooked salmon isn't 15 */
+      G.inv = Array(INV).fill(null); for (let i = 0; i < 15; i++) G.inv[i] = 'f:salmon'; ugTrade('ck', 0); r.push(G.inv.includes('t:1') && !G.inv.includes('f:salmon'));
+      Math.random = () => 0; state = 'town'; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; G.inv[5] = 'q:shrimp'; startCook(); cookUpdate(1.2); r.push(G.inv[5] === 'f:shrimp'); /* faster, and never burnt */
+      CKP = null; Math.random = R0; G.inv[9] = 'o:3'; r.push(!!TRAPS[4].u && TRAPS.length === 8 && hasRod() && hasTools() && bestOf('o') === 3 && iPrice('o:3') === 0);
+      const k = JSON.parse(keep); [G.inv, G.bank, G.purse, G.lv, G.ug, G.xp] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('unique skilling gear: trade for it in order, then it cooks faster and never burns', ug.every(Boolean), ug);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

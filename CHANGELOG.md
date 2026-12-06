@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Unique skilling gear
+- **Old Marlo**, a new old fisherman on the Port's dock (south of the savanna), makes unique fishing rods. **Tobias** makes unique traps and **Pip** unique cookware. Right-click them, or press **Unique** in Tobias's or Pip's shop.
+- Each piece is a task: bring high-tier catches or food, pay some coins, and have the skill level. Each one unlocks the next.
+  - **Rods:** Seaglass, Stormcaller, Leviathan. Fish bite up to 40% faster, up to a 20% chance of 2 fish, and up to a 40% chance to keep your bait.
+  - **Traps:** Swiftsnare, Ironjaw box, Stormnet, Titan pit. They lure animals sooner and from further away, catches never slip free, and there's up to a 25% chance of a double catch.
+  - **Cookware:** Copper, Mithril, Dragonfire. They never burn food, cook up to 2x faster, and count as cooking tools.
+
 **Released to the arcade** (arcade commit 7ee074e, OK'd by it2): monster levels, investments, merchant jobs, trading, double fishing and hunting XP, the house teleporter and build mode, the dragon's weapons and new looks, and the new pets.
 
 ### Monster combat levels

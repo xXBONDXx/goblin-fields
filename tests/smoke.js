@@ -305,6 +305,16 @@ function check(name, ok, detail) {
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
 
+  // 5b3. Slayer: a repeat task pays a third of the coins; a boss task raises that boss's drop and pet odds
+  check('a repeat slayer task pays a third of the coins', await ev(`(() => { G.sd = {}; QO = null; genQ(); const o = QO[0], d = QT[o.t];
+    const full = o.coins === Math.max(5, Math.round(o.n * d.c / CSLOW / 5) * 5);
+    G.q = { t: o.t, n: 1, k: 1, coins: 0, xp: 0 }; claimTask();
+    for (let i = 0; i < 500; i++) { QO = null; genQ(); if (QO[0].t === o.t) break }
+    const r = QO[0]; return full && !!G.sd[o.t] && r.t === o.t && r.coins === Math.max(5, Math.round(r.n * d.c / CSLOW / 5 / 3) * 5); })()`));
+  check('a boss task gives 1.25x the drop and pet chance against that boss only', await ev(`(() => { const q = { kit: { slay: { t: 'gking', m: 1 } } };
+    return taskUp(q, { t: 'gking' }) === 1.25 && taskUp(q, { t: 'lich' }) === 1 && taskUp({ kit: { slay: { t: 'goblin', m: 1 } } }, { t: 'goblin' }) === 1; })()`));
+  await ev("G.q = null; QO = null");
+
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
   check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
     a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&

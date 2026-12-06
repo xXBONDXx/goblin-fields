@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Slayer tasks
+- Sir Aldric pays full coins the first time you finish a task for each kind of monster. Repeat tasks pay a third of the coins (the Slayer XP stays the same). Each offer says "first time" or "repeat".
+- While you're on a boss or mini-boss task, that boss's rare drop and pet are a little more likely (1.25x the chance).
+- Sir Aldric's "Unlocks" list shows the next five boss tasks to unlock, so it fits on the screen with all ten dungeons.
+
 ### Boss Mayhem pays at the end
 - No coins drop in Boss Mayhem any more. When it ends you get a **Mayhem reward**, paid straight into your bank so dying doesn't lose it. It counts your score (tougher bosses score more), the other monsters you killed, and how long you survived. The death screen shows the reward and your time.
 

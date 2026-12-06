@@ -1298,7 +1298,7 @@ function drawPlayer(p,name){
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
   ctx.strokeStyle=p.spec_?'rgba(255,248,210,'+.9*al+')':'rgba(255,255,255,'+.7*al+')';ctx.lineWidth=p.spec_?3:2;ctx.beginPath();ctx.arc(0,0,r+(p.spec_?9:6),Math.max(a0,wa-1.1),wa);ctx.stroke();
   ctx.restore()}
- drawWeapon(p.x,p.y,wa,mel&&p.spec_?1.6:1,p);
+ if(!(p===P&&FSH))drawWeapon(p.x,p.y,wa,mel&&p.spec_?1.6:1,p); /* no weapon while you fish */
  if(name)tx(me?look.name:pn(p),p.x,p.y-34,me?'#fff':'#9fe8ff',10,'center');
  ctx.globalAlpha=1;
 }

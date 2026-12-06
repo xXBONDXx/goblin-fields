@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### No weapon while fishing
+- Your weapon is put away while you fish, so only your fishing line shows.
+
 ### Drag items in your bag
 - **Hold left click on an item in your bag and drag it** to another slot to move it (swapping with whatever is there). A quick click still uses the item as before.
 

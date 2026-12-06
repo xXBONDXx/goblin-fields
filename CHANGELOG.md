@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Fixes
+- Tobias's shop no longer lists the unique traps over his shop text: they're only under Unique, as intended.
+- Tobias's and Pip's Sacks button is no longer hidden under "Back to town", and the trap list's animal names no longer run under the Buy buttons.
+
 **Released to the arcade** (arcade commit e684c4c, OK'd by it2): the options menu and the chat fix.
 
 ### Options menu

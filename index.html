@@ -2210,7 +2210,7 @@ function shop(){
  if((tab==='tr'||tab==='g')&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
  if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
  if(((tab==='tr'||tab==='g')&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
- btn(W/2-100,H-54,200,38,'Back to town',toTown);
+ btn((tab==='tr'||tab==='g')&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
  if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
  chatBox();
 }
@@ -2251,7 +2251,7 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
  hcPanel();
- TRAPS.forEach((r,i)=>{const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),372,y+40,G.lv.hunt>=r.lv?'#9d9':'#f88',10)});
+ TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,G.lv.hunt>=r.lv?'#9d9':'#f88',10)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(G.lv.hunt)+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
  tx('The higher your Hunter level, the less often a catch slips free.',W/2,388,'#bbb',10,'center');
  tx('I buy hides and furs for a bit more than Pip: click Sell items.',W/2,412,'#e8c020',11,'center')}

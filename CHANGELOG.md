@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **The Infernal cape:** the Elder Dragon can now drop a burning cape (one of its rare drops). Worn in the cape slot it gives +12% damage in every style, 10% less damage taken, +10% max HP, +10 prayer points and +10 Summoning levels for your followers. Flames lick its hem, and other players see it.
+- The Dragon's Lair card at Captain Garrick now fits all of its rare drops.
+
 **Released to the arcade** (arcade commit ad8384f, OK'd by it2): everything below down to the previous release, the fifth release today. Online players need to reload.
 
 ### Gear tab

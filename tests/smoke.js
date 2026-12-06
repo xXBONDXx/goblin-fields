@@ -339,7 +339,7 @@ function check(name, ok, detail) {
       const e = { id: NID++, t: 'goblin', x: P.x + 30, y: P.y, hp: 5000, max: 5000, cd: 9, flash: 0, wob: 0, dir: 1 }; E = [e]; dmgE(e, s, 5, P);
       r.push(e.burn === 4 && e.bd >= Math.round(P.kit.base[s] * .25) && e.bk === (s === 'melee' ? 1 : 0)) }
     for (const s of ['melee', 'ranged', 'magic']) { G.eq[s] = 0; G.lv[s] = 1 } G.style = 'melee'; P.kit = mkKit(); E = [];
-    return r.concat([BOSSDROP.dragon.length === 6, PETS.every(q => q.k)]); })()`);
+    return r.concat([BOSSDROP.dragon.length === 7, PETS.every(q => q.k)]); })()`);
   check("the Elder Dragon's weapons make foes bleed or burn; every pet has a bonus", dw.every(Boolean), dw);
   await ev("toTown()");
 
@@ -536,6 +536,12 @@ function check(name, ok, detail) {
       SET.mus = 1; SET.mvol = .6; saveSettings(); return r; })()`);
   check('music: town and skilling tunes, music settings saved', mu.every(Boolean), mu);
 
+  // 5d7. The Elder Dragon's Infernal cape (it2): a rare drop with bonuses to every combat stat, prayer and summoning
+  const ic = await ev(`(() => { toTown(); const r = [BOSSDROP.dragon.includes('d:b:0')], c0 = G.cape, hp = maxHp(), pr = prMaxF(), dm = dmgMul('magic'), sl = sLv();
+      G.cape = 'd:b:0'; const k = mkKit(); r.push(maxHp() > hp, prMaxF() === pr + 10, dmgMul('magic') > dm, sLv() === sl + 10, k.dv.melee >= .1 && k.look.cp === 200, !!cleanKit(k) && cleanKit(k).look.cp === 200);
+      G.cape = c0; return r; })()`);
+  check('the Infernal cape: dragon drop, bonuses, others see it', ic.every(Boolean), ic);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 
@@ -557,7 +563,7 @@ function check(name, ok, detail) {
   check('old saves grow to ten dungeons', await ev("(() => { const s = { kc: [1, 2, 3], clr: [1, 0, 0] }; fixG(s); return s.kc.length === 10 && s.clr.length === 10 && s.kc[2] === 3; })()"));
   const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
   check("the Dragon's Lair boss is the Elder Dragon, ten times the Storm Giant", await until("E.some(e => e.t === 'dragon')", 5000) &&
-    await ev("T.dragon.hp === 10 * T.stormg.hp && T.dragon.d === 2 * T.stormg.d && BOSSDROP.dragon.length === 6"));
+    await ev("T.dragon.hp === 10 * T.stormg.hp && T.dragon.d === 2 * T.stormg.d && BOSSDROP.dragon.length === 7"));
   // the breath: stand in front of it and get burnt; step out during the warning and it misses
   const breath = async (dodge) => {
     await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99;

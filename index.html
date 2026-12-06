@@ -957,6 +957,9 @@ function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;cons
    at the next step. The save (G) only ever changes for P, on this computer. Splats, particles and sounds are
    only for show and may use anything. */
 const TK=1/60;
+/* the dungeon's exit (.bond567, 2026-12-06): after the last boss an exit opens, so the team can pick up the loot first.
+   EXT: seconds before it closes by itself (0 = shut); p.ex: that player has stepped through */
+let EXT=0;const EXX=BX0+90,EXY=H/2,EXTIME=120;
 let PL=[],ME=0,RS=1,NID=1,OVER='',NP=1,MB=[],SQ=[],acc=0,lastIn='',lastKit='',newBest=false,RWD=true,LIVE=true,AWS=0;const AWMAX=12*60;
 /* earn(): rewards count here. RWD: the first time this part of the match is played on this computer (a reload replays
    it). LIVE: this computer ran this fight from its start, from the players' orders; a fight that was loaded from
@@ -1091,7 +1094,7 @@ function reset(m){
 }
 /* the same on every computer: the players in PL, the dungeon, Mayhem's bosses and the seed */
 function startFight(m,area,mb,seed){
- mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;
+ mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
  mS=mN=mK=0;mE=0;mC=0;MREW=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
@@ -1421,14 +1424,18 @@ function step(){
  B=B.filter(b=>!b.dead);F=F.filter(f=>f.hp>0);
  for(const d of D){
   d.life-=dt;
-  for(const p of PL){if(d.life<=0)break;if(inF(p)&&!p.ghost&&!p.away&&dist(d.x,d.y,p.x,p.y)<22)pickUp(d,p)}
+  for(const p of PL){if(d.life<=0)break;if(inF(p)&&!p.ghost&&!p.away&&!(EXT&&p.ex)&&dist(d.x,d.y,p.x,p.y)<22)pickUp(d,p)}
  }
  D=D.filter(d=>d.life>0);
  if(OVER)return;
  /* the team is out when nobody is left standing */
  if(PL.every(p=>!inF(p)||p.ghost)){OVER='dead';return}
  if(mode==='mayhem'){mayhemTick(dt);return}
- if(wave>=FINAL&&E.length===0){OVER='won';return}
+ if(wave>=FINAL&&E.length===0){
+  if(!EXT){EXT=EXTIME;for(const p of PL)if(p)p.ex=false;say('The way out is open! Grab the loot, then walk into the exit.',4);if(!quiet)sfx('win')}
+  EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex&&dist(p.x,p.y,EXX,EXY)<28){p.ex=true;if(p===P)say('You step through the exit.',2)}
+  if(EXT<=0||PL.every(p=>!inF(p)||p.ghost||p.away||p.ex)){OVER='won';EXT=0}
+  return}
  if(E.length===0){
   if(!spawning){spawning=true;timer=3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
   timer-=dt;if(timer<=0){spawning=false;spawnWave()}
@@ -1541,7 +1548,7 @@ function fightEnd(){
 /* a short fingerprint of the fight, to check two computers agree */
 function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
- add(RS);add(NID);add(wave);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(B.length);add(D.length);
+ add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
@@ -2079,6 +2086,13 @@ function drawWeapon(x,y,a,sc,p){
 }
 /* a player: this computer's (P, drawn from the save so it is always up to date) or a teammate's (from their kit) */
 const myLook=()=>G.cape?Object.assign({},G.look,{cp:capeCode(G.cape)}):G.look;
+function drawExit(){const t=performance.now()/1000,x=EXX,y=EXY;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+22,34,9,0,0,7);ctx.fill();
+ ctx.fillStyle='#4a4038';ctx.fillRect(x-34,y-34,12,56);ctx.fillRect(x+22,y-34,12,56);ctx.fillRect(x-38,y-42,76,12);ctx.fillStyle='#6a5e50';ctx.fillRect(x-34,y-34,3,56);ctx.fillRect(x+22,y-34,3,56);ctx.fillRect(x-38,y-42,76,3);
+ const g=ctx.createRadialGradient(x,y,2,x,y,30);g.addColorStop(0,'rgba(255,250,210,.95)');g.addColorStop(.5,'rgba(255,220,120,.6)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;ctx.fillRect(x-22,y-30,44,52);
+ for(let i=0;i<5;i++){const q=(t*.7+i/5)%1;ctx.fillStyle='rgba(255,240,180,'+(1-q)+')';ctx.fillRect(x-16+i*8,y+18-q*44,2,2)}
+ tx('EXIT',x,y-46,'#ffd860',12,'center');
+ const me=P&&P.ex;tx(me?'Waiting for team ('+Math.ceil(EXT)+'s)':'Walk in to leave ('+Math.ceil(EXT)+'s)',x,y+40,me?'#8f8':'#fff2a0',10,'center')}
 function drawPlayer(p,name){
  p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
@@ -2172,9 +2186,10 @@ function drawGame(){
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
   tx('Lv '+CL[e.t],e.x+7,top-3,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',8); /* combat level */
  }}));
+ if(EXT>0)drawExit();
  for(const fo of F)all.push({y:fo.y,f:()=>drawFol(fo)});
- for(const p of PL)if(inF(p)&&p.pt){const q=p.pt;all.push({y:q.y,f:()=>drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)})}
- for(const p of PL)if(inF(p))all.push({y:p.y,f:()=>drawPlayer(p,PL.length>1&&p!==P)});
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({y:q.y,f:()=>drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)})}
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({y:p.y,f:()=>drawPlayer(p,PL.length>1&&p!==P)});
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  for(const b of PB){
   const sh=PL[b.o],df=!b.fol&&sh&&sh.kit&&sh.kit.w[b.s]==='dfire';
@@ -4404,7 +4419,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=29; /* 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=30; /* 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4490,7 +4505,7 @@ function leaveOnline(msg){
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
- RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
+ RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
@@ -4670,7 +4685,7 @@ function retreat(){
  backToTown()}
 function backToTown(){
  const back=PL.filter(inF),wasIn=inF(PL[ME]),out=OVER==='won'; /* a team that won comes out in front of the keep */
- WP='town';OVER='';AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
+ WP='town';OVER='';EXT=0;AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
  for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
  for(const p of PL)if(p)p.tw=false;
  townSpots(back,out);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
@@ -4711,13 +4726,13 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,SEA})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
- pray:'b',ghost:'b',away:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
+ pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
  tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
@@ -4739,8 +4754,8 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,FINAL)||
-  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
- const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0};
+  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX))||(o.EXT!==undefined&&!fin(o.EXT,-1,EXTIME)))return null;
+ const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0,EXT:o.EXT||0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,128,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
@@ -4766,7 +4781,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,SEA}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';

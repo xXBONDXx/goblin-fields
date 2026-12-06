@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **A way out after the last boss:** beating a dungeon's final boss no longer jumps straight to the win screen. An exit opens on the left of the arena, so you can pick up the loot first and walk into the exit when you're ready. With a team, the fight ends once everyone still standing has gone through (or after 2 minutes).
 - **Fighting in the mine** now shows what's happening: your shots and spells fly, hit numbers pop up, and your health bar sits in the top right (clear of the rope).
 
 **Released to the arcade** (arcade commit 2434f18, OK'd by it2): the Infernal cape and the harder Elder Dragon. Online players need to reload.

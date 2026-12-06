@@ -542,6 +542,15 @@ function check(name, ok, detail) {
       G.cape = c0; r.push(BCDROP.dragon === 'd:b:0' && T.dragon.rof < 1); return r; })()`);
   check('the Infernal cape: dragon drop, bonuses, others see it', ic.every(Boolean), ic);
 
+  // 5b6. After the last boss an exit opens (.bond567): loot can be picked up, and walking in ends the fight
+  await ev("toTown(); G.clr[0] = 1; cur = 0; reset('boss')");
+  await until("E.some(e => T[e.t].boss)", 5000);
+  await ev("E = []; spawning = false; wave = FINAL"); await until("EXT > 0", 3000);
+  const ex1 = await ev("({ st: state, ext: EXT > 0, over: OVER })");
+  await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
+  check('after the last boss an exit opens, and walking in wins', ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1));
+  await ev("toTown(true)"); await wait(100);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit 7ee074e, OK'd by it2): monster levels, investments, merchant jobs, trading, double fishing and hunting XP, the house teleporter and build mode, the dragon's weapons and new looks, and the new pets.
+
 ### Monster combat levels
 - Every monster and boss now has a combat level. It shows next to its health bar in a fight, on the big boss bar, on Captain Garrick's dungeon cards and on your slayer task. Levels run from the Goblin (6) up to the Elder Dragon (255).
 

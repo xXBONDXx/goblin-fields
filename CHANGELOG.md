@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+**Released to the arcade** (arcade commit e684c4c, OK'd by it2): the options menu and the chat fix.
+
 ### Options menu
 - A new **Options** menu: the gear button at the top of the side panel, or **Esc** when nothing else is open. The game keeps going while it's open.
 - **Settings:** sound on/off and volume, screen shake, damage numbers, and smooth online movement. They're saved in your browser.

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+Released to the arcade: everything below down to the last release line ([302c716](https://github.com/xXBONDXx/goblin-fields/commit/302c716fd3ae22cabfcfb1bc57c4e9d23b7d90be)).
+
 ### No weapon while fishing
 - Your weapon is put away while you fish, so only your fishing line shows.
 

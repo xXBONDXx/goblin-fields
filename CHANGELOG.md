@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Traps:** the "too close" ring is twice as big, and it counts any player, not just you. While someone is in the ring, any animal inside it runs off and none come to the trap.
 - **Sacks stay shut in dungeons:** you can't take anything out of a sack during a fight, so take the food you want before you go in. Food that drops in a fight goes into your bag (if there's room) so you can eat it.
 - **Weapons away while skilling:** your weapon is no longer drawn while you chop, mine, fish or cook (the axe or pickaxe still shows).
 - **Pick what to cook:** right-click a fire (or your fireplace) and choose which food to cook, or "Cook everything". Clicking a raw fish or raw meat in your bag cooks just that kind.

@@ -583,10 +583,11 @@ function check(name, ok, detail) {
       sellMode = false; toTown(); G.inv = inv0; G.purse = purse; G.sl = {};
       G.kch = 0; G.q = { t: 'webq', n: KCN, k: KCN, coins: 0, xp: 1, kc: 1 }; claimTask(); r.push(G.kch === 1 && !G.q && NPCS.some(n => n.id === 'kc' && n.z === 5));
       G.kch = 0; G.q = q0;
-      const a = A.find(a => a.z === 2 && a.t === 'rabbit'), q = { id: 999, o: P.slot || 0, k: 0, z: 2, x: a.x + 30, y: a.y, t: 99, c: null, a: -1 }; TR.push(q);
+      const a = A.find(a => a.z === 2 && a.t === 'rabbit' && !(a.dead > 0)), q = { id: 999, o: P.slot || 0, k: 0, z: 2, x: a.x + 30, y: a.y, t: 99, c: null, a: -1 }; TR.push(q);
       P.zn = 2; P.x = q.x + 20; P.y = q.y; a.lure = -1; a.tg = -1; a.lc = 0; trapStep(1 / 60); r.push(q.a === -1);   /* too close: nothing comes */
-      P.x = q.x + 300; trapStep(1 / 60); r.push(q.a >= 0);                                                        /* stepped back: an animal comes */
-      P.x = q.x + 20; trapStep(1 / 60); r.push(q.a === -1);                                                       /* back too close: it runs off */
+      P.x = q.x + 300; a.lc = 0; a.x = q.x - 30; trapStep(1 / 60); r.push(q.a >= 0); const lu = A.find(x => x.id === q.a) || a;                                                        /* stepped back: an animal comes */
+      P.x = q.x + 20; trapStep(1 / 60); r.push(q.a === -1 && lu.lc > 0 && lu.lure === -1 && SCARE === 160);                        /* back too close: it runs off */
+      const b2 = A.find(x => x.z === 2 && x !== a && x.lure < 0 && !(x.dead > 0)); if (b2) { b2.x = q.x - 100; b2.y = q.y; b2.lc = 0; b2.tg = -1; trapStep(1 / 60); r.push(b2.lc > 0) } /* any animal in the ring runs */
       TR = TR.filter(t => t !== q); for (const x of A) if (x.lure === 999) x.lure = -1; toTown(); return r; })()`);
   const fs = await ev(`(() => { toTown(); state = 'shop'; const r = [];
       tab = 'g'; r.push(canSell('f:trout') && sellP('f:trout') < Math.floor(iPrice('f:trout') / 3));                           /* Pip: cooked food, cheap */

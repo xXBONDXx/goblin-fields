@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Followers hit 10% harder.** Every spirit follower deals 10% more damage.
 - **Boss Mayhem keeps your pouch:** Mayhem always ends when you fall, so you no longer lose the coins in your pouch there (like Chaos).
 - **New: Chaos mode.** From Captain Garrick, next to Boss Mayhem, once you've cleared a dungeon. You face endless waves of monsters from every dungeon you've cleared, with no bosses but a mini-boss every 5th wave. Each wave is bigger and stronger. Kills score points (deeper dungeons and later waves score more), and coins, bones and XP come as usual. It always ends when you fall, so you keep your pouch. Your best Chaos score is saved, and teams can play it online.
 - **Traps:** the "too close" ring is twice as big, and it counts any player, not just you. While someone is in the ring, any animal inside it runs off and none come to the trap.

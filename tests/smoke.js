@@ -316,6 +316,7 @@ function check(name, ok, detail) {
   await ev("window._mb = G.bank; G.purse = 321; hurtPlayer(P, 9999, 'melee')");
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
   check('mayhem pays a reward for kills and time, into the bank', await ev("MREW > 0 && mE > 1 && mC >= 320 && G.bank === window._mb + MREW && MREW === mC + Math.floor(mE)"), await ev('[MREW, mS, mE, G.bank - window._mb]'));
+  check('followers hit 10% harder', await ev(`(() => { const e = { t: 'goblin', hp: 1000, max: 1000, x: 0, y: 0 }, f = { t: 'goblin', hp: 1000, max: 1000, x: 0, y: 0 }; const q = P.kit.slay; P.kit.slay = null; E.push(e, f); dmgE(e, 'melee', 50, P, true, true); dmgE(f, 'melee', 50, P, true, false); P.kit.slay = q; E = E.filter(x => x !== e && x !== f); return 1000 - e.hp === 55 && 1000 - f.hp === 50 && FOLDMG === 1.1 })()`));
   check('mayhem keeps your pouch when you die', await ev('G.purse === 321'), await ev('G.purse'));
   await ev("G.purse = 0; cur = 0; reset('run')");
 

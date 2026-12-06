@@ -453,6 +453,13 @@ function check(name, ok, detail) {
       const k = JSON.parse(window._sk); [G.inv, G.bank, G.seak, G.sb] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('sea monster isle: travel, rising, island fish hurt it, wins pay, the hobo stick on the 35th kill and its bundling', sea.every(Boolean) && sea2.every(Boolean) && sea3.every(Boolean), [sea, sea2, sea3]);
 
+  // 5c9. The isle's lion and rhino: one each, they stay on the sand and come back fast after a catch
+  const isA = await ev(`(() => { const L = A.filter(a => a.z === 8), r = [L.length === 2 && L.some(a => a.t === 'lion') && L.some(a => a.t === 'rhino') && HUNTZ(8) && !HZ(8)];
+      const a = L[0]; a.x = 5; a.y = 5; huntStep(1 / 60); r.push(Math.hypot(a.x - 5, a.y - 5) > 0);  /* pulled back toward the sand */
+      a.x = a.hx; a.y = a.hy; a.hp = 1; const lv = P.kit.hlv; P.kit.hlv = 99; hitAnimal(a, P, 5, 'melee'); P.kit.hlv = lv; r.push(a.dead > 0 && a.dead <= 8);
+      a.dead = 0; a.hp = ANI[a.t].hp; a.tg = -1; return r; })()`);
+  check("the isle's lion and rhino: one each, kept on the sand, back within 8 seconds", isA.every(Boolean), isA);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

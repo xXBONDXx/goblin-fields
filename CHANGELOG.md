@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Parties and food
+- Your party's names and health now also show while you're in a shop, your house or your storage (top right).
+- **Enemies no longer drop food in dungeons.** Bring your own from Olwen, or catch and cook it.
+
 **Released to the arcade** (arcade commit `399bab0`, OK'd by it2): the bank square and coin pouch, Home teleport, Olwen's fish, the shark icon and the online fixes below.
 
 ### Online fixes

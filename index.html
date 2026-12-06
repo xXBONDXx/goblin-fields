@@ -3244,7 +3244,12 @@ function applyTurn(t){
 }
 function worldStep(){LSTEP=pNow();
  if(WP==='town'){townStep();if(GO&&--GO.t<=0)beginFight()}
- else if(WP==='fight'){townStep();if(!OVER)step();if(OVER){try{fightEnd()}catch(e){logOnce('fight end',e)} /* this page's own rewards: a fault there must never stop the world going back to town */
+ else if(WP==='fight'){
+  /* sounds only from where you are: the fight's for those in it, the town's for those in town */
+  const q0=quiet,me=PL[ME],inFt=!!me&&inF(me);
+  quiet=q0||inFt;try{townStep()}finally{quiet=q0}
+  quiet=q0||!inFt;try{if(!OVER)step()}finally{quiet=q0}
+  if(OVER){try{fightEnd()}catch(e){logOnce('fight end',e)} /* this page's own rewards: a fault there must never stop the world going back to town */
   if(!AFT)AFT=6*60;if(--AFT===0)backToTown()}}
  /* never left on a fight screen the world has finished with (the world is back in town, or we aren't in its fight) */
  if(ONLINE&&!PRED&&(state==='play'||state==='won'||state==='dead')&&PL[ME]&&!PL[ME].left&&(WP!=='fight'||!inF(PL[ME]))){P=PL[ME];state='town';menu=null;sellMode=false;down=false}

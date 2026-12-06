@@ -2161,13 +2161,15 @@ function pInv(x){
 function pGear(x){
  inset(x+7,106,64,150);
  ctx.save();ctx.translate(x+39,196);ctx.scale(2.2,2.2);drawHero(0,0,G.look,false,null,G.wr);ctx.restore();
- [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));if(!id)tx(l,x+102,sy+26,'#666',10,'center')});
- tx('Artifacts',x+162,118,'#b070d0',9,'center');
- [0,1].forEach(k=>{const sy=126+k*50,id=G.ae[k]!=null?'r:'+G.ae[k]:null;slot(x+140,sy,44,id,()=>unequip('r',k));if(!id)tx('empty',x+162,sy+26,'#666',9,'center')});
- tx('Pet',x+162,231,'#9fe8ff',9,'center');{const id=G.pet>=0?'e:'+G.pet:null;slot(x+144,235,36,id,()=>unequip('e'));if(!id)tx('none',x+162,256,'#666',9,'center')}
- tx('WEAPONS',x+100,276,'#ff0',10,'center');
- ST.forEach((s,i)=>{const sx=x+16+i*60,id=G.eq[s]>=0?'w:'+s+':'+G.eq[s]:null;slot(sx,284,44,id,()=>unequip('w',s),null,curStyle()===s);if(!id)tx('none',sx+22,310,'#666',9,'center');tx(SNAME[s],sx+22,342,COL[s],9,'center')});
- const f=full();let y=364;
+ /* every slot says what it is, inside it (it2): the name in the middle when empty, small along the bottom when worn */
+ const lab=(sx,sy,l,id,col)=>{if(!id)tx(l,sx+22,sy+26,col||'#777',l.length>6?8:10,'center');else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx+2,sy+33,40,9);tx(l,sx+22,sy+41,col||'#ccc',7,'center')}};
+ [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));lab(x+80,sy,l,id)});
+ {const id=null;slot(x+140,106,44,id,()=>{});lab(x+140,106,'Cape',id)} /* capes: to come */
+ [0,1].forEach(k=>{const sy=156+k*50,id=G.ae[k]!=null?'r:'+G.ae[k]:null;slot(x+140,sy,44,id,()=>unequip('r',k));lab(x+140,sy,'Artifact',id,'#b070d0')});
+ tx('WEAPONS AND PET',x+100,270,'#ff0',10,'center');
+ ST.forEach((s,i)=>{const sx=x+6+i*48,id=G.eq[s]>=0?'w:'+s+':'+G.eq[s]:null;slot(sx,278,44,id,()=>unequip('w',s),null,curStyle()===s);lab(sx,278,SNAME[s],id,COL[s])});
+ {const id=G.pet>=0?'e:'+G.pet:null;slot(x+150,278,44,id,()=>unequip('e'));lab(x+150,278,'Pet',id,'#9fe8ff')}
+ const f=full();let y=346;
  tx(f?f.n+' set bonus:':'Set bonus',x+100,y,'#fa4',10,'center');y+=14;
  wrap(f?f.d:'Wear all 3 pieces of one set to unlock its special.',34).forEach(l=>{tx(l,x+100,y,'#ddd',9,'center');y+=12});
  y+=6;tx('Armour bonuses ('+SNAME[curStyle()]+')',x+100,y,'#fa4',10,'center');y+=14;

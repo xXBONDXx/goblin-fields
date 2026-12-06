@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Gear tab
+- Every equipment slot now says what it is inside the slot (Hat, Body, Legs, Cape, Artifact, Melee, Ranged, Magic, Pet), instead of a label above or below it. The pet sits in the weapons row, and there's a new Cape slot (capes are coming).
+
 ### Changeable keys
 - **Options → Controls** now lets you change your keys: click a key, then press the new one. If another action already uses that key, the two swap. Arrows always walk, Esc always closes menus, and **Reset keys** brings back the defaults. Hints like "[E] talk" show your own key.
 

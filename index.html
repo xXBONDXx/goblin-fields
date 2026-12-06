@@ -252,7 +252,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[]}}
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null}}
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -576,13 +576,39 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
 const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqtou',bu:'hk',tr:'hj'};
+/* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
+   while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
+const MJ=[
+ ['w',"Goblin war-whetstone",'goblin',0],['w',"Lich's iron nails",'necro',1],['w',"Forge-heart ingot",'golem',2],['w',"Frost-forged rivets",'icearcher',3],['w',"Silksteel wire",'webshooter',4],['w',"Coral-steel ingot",'harpooner',5],['w',"Sunbaked bronze",'scorpio',6],['w',"Voidiron shard",'shade',7],['w',"Stormglass edge",'thunderer',8],['w',"Dragonsteel scale",'firebow',9],
+ ['a',"Goblin hide strap",'archer',0],['a',"Gravecloth bolt",'zombie',1],['a',"Ember-tempered buckle",'imp',2],['a',"Yeti fur lining",'yeti',3],['a',"Spider-silk padding",'spiderling',4],['a',"Pearl clasp",'merfolk',5],['a',"Mummy's gilded wrap",'mummy',6],['a',"Shadowweave hood",'voidcaller',7],['a',"Thunderbird plume",'rocgiant',8],['a',"Wyvern hide",'wyvern',9],
+ ['s',"Hill giant's cookpot",'giant',0],['s',"Grave-moss",'colossus',1],['s',"Fire salt",'ember',2],['s',"Frost-berry",'frostmage',3],['s',"Spider egg",'giantspider',4],['s',"Sea-witch kelp",'seawitch',5],['s',"Desert lotus",'sandpriest',6],['s',"Nightshade bloom",'darkhound',7],['s',"Storm-honey",'stormimp',8],['s',"Drake pepper",'drakeling',9],
+ ['v',"Goblin shaman's charm",'wizard',0],['v',"Bone idol",'bonearcher',1],['v',"Magma pearl",'brute',2],['v',"Frozen tear",'frostling',3],['v',"Brood-witch's eye",'broodwitch',4],['v',"Crab-king's crown",'crabking',5],['v',"Sphinx riddle-stone",'sphinx',6],['v',"Void lantern",'nightbow',7],['v',"Lightning in a jar",'skyarcher',8],['v',"Flamecaller's ember",'flamecaller',9],
+ ['g',"Goblin coin purse",'goblin',0],['g',"Old crypt key",'zombie',1],['g',"Brass forge gear",'golem',2],['g',"Ice-fishing hook",'frostling',3],['g',"Spider-silk rope",'spiderling',4],['g',"Sunken bell",'merfolk',5],['g',"Tomb map",'mummy',6],['g',"Shadow compass",'shade',7],['g',"Storm kite",'stormimp',8],['g',"Dragon's tooth",'drakeling',9]];
+const MJN={w:'Smithy Brom',a:'Elda',s:'Olwen',v:'Shifty Sid',g:'Pip'};
+const mjVal=a=>Math.round(500*Math.pow(1+a,1.5)/50)*50; /* what a dungeon's unique piece is worth */
+const mjPay=j=>j.k==='u'?Math.round(mjVal(MJ[j.i][3])*1.5):Math.round(iPrice(j.id)*1.5); /* 1.5x what the piece is worth */
+const mjWhat=j=>j.k==='u'?MJ[j.i][1]:iName(j.id);
+/* a new job for merchant m: a unique piece from a dungeon you've reached, or now and then a boss drop you've seen */
+function mjNew(m){const L=MJ.map((r,i)=>i).filter(i=>MJ[i][0]===m&&MJ[i][3]<=G.un),B=[];
+ for(let a=0;a<AREAS.length;a++)if(G.kc[a]||G.clr[a])for(const id of BOSSDROP[AREAS[a].boss]||[])if((m==='w'&&id[0]==='w')||(m==='a'&&id[0]==='a'))B.push(id);
+ if(B.length&&Math.random()<.3)return {k:'b',id:B[Math.floor(Math.random()*B.length)]};
+ return L.length?{k:'u',i:L[Math.floor(Math.random()*L.length)]}:null}
+const mjHave=j=>G.inv.findIndex(v=>v===(j.k==='u'?'m:'+j.i:j.id));
+function mjTake(m){if(G.mj[m])return;const j=mjNew(m);if(!j)return note('No work for you yet.',2);G.mj[m]=j;save();
+ note(MJN[m]+': "Bring me '+mjWhat(j)+(j.k==='u'?', from the '+((QT[MJ[j.i][2]]&&QT[MJ[j.i][2]].p)||T[MJ[j.i][2]].nm.toLowerCase()+'s')+' of '+AREAS[MJ[j.i][3]].n:'')+'. I\'ll pay '+mjPay(j).toLocaleString()+' coins."',6)}
+function mjHand(m){const j=G.mj[m],i=j?mjHave(j):-1;if(i<0)return;G.inv[i]=null;const c=mjPay(j);G.bank+=c;G.xp.slay+=Math.round(c/20);lvl('slay');G.mj[m]=null;save();
+ sfx('coin');note(MJN[m]+' pays you '+c.toLocaleString()+' coins (into your bank).',4)}
+/* a kill by anyone in your fight may drop the piece your job asks for (only on this computer: only your save changes) */
+function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m];if(!j||j.k!=='u'||MJ[j.i][2]!==e.t||mjHave(j)>=0)continue;
+  const td=T[e.t];if(Math.random()>=(td.mini||td.boss?.34:1/30))continue;
+  const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
 const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&!(tab==='bu'&&id[0]==='h'&&ip(id)[2]!=='0')&&!(tab==='tr'&&id[0]==='h'&&ip(id)[2]!=='1')&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
@@ -590,6 +616,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
  if(t==='r')return [ARTS[+a].n,ARTS[+a].d,'You can wear two artifacts'];
+ if(t==='m')return [MJ[+a][1],'A job piece for '+MJN[MJ[+a][0]],'Right-click '+MJN[MJ[+a][0]]+' in town to hand it in'];
  if(t==='q'){const f=FISH[a];return ['Raw '+f.n.toLowerCase(),'Cook it on a fire (Cooking '+COOKR[sBase(id)].lv+')','Pip at the General store buys it']}
  if(t==='j'){const r=TRAPS[+a];return [r.n,'Needs Hunter level '+r.lv,'Catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and '),'Click it in your bag out hunting to set it','Press E by it to collect a catch or pick it up']}
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
@@ -630,6 +657,7 @@ function spend(c){const a=Math.min(G.purse||0,c);G.purse=(G.purse||0)-a;G.bank-=
 function depositCoins(){const c=G.purse||0;if(c<=0)return note('Your coin pouch is empty.');G.bank+=c;G.purse=0;sfx('coin');note('You deposit '+c.toLocaleString()+' coins. They are safe in the bank.',3);save()}
 function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  if(t==='f')return eatSlot(i);
+ if(t==='m')return note('Take it to '+MJN[MJ[+a][0]]+': right-click them in town.',3);
  if(t==='p')return drinkSlot(i);
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?'w:'+a+':'+o:null;G.eq[a]=+b;setStyle(a);note('Wielding '+w[0])}
  else if(t==='a'){const A=ARMS[+a],j=+b;if(A.all?Math.max(G.lv.melee,G.lv.ranged,G.lv.magic)<A.req:G.lv[A.s]<A.req)return note('You need '+(A.all?'a combat':SK[A.s])+' level of '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?'a:'+o+':'+j:null;G.wr[j]=+a;if(full())note(full().n+' set complete! '+full().d,3.5)}
@@ -924,6 +952,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
+  mjDrop(e);
   E.splice(E.indexOf(e),1);
  }
 }
@@ -1753,7 +1782,10 @@ function sharkIcon(raw){const top=raw?'#56677a':'#7a8a9a',bel=raw?'#c8ccd0':'#e8
 function drawIcon(id,x,y,s){
  const [t,a,b]=ip(id),k=s/44;
  ctx.save();ctx.translate(x+s/2,y+s/2);ctx.scale(k,k);
- if(t==='w'){const c=TIERC[a][+b],boss=+b>=4;
+ if(t==='m'){const r=MJ[+a],c={w:'#a8a8b8',a:'#a87848',s:'#6ab04a',v:'#a060d0',g:'#d0a040'}[r[0]];ctx.fillStyle='rgba(255,230,120,.25)';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
+  ctx.fillStyle=shade(c,-40);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(13,-2);ctx.lineTo(7,14);ctx.lineTo(-7,14);ctx.lineTo(-13,-2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,-2);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-10,-2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-5,-6,3,8);ctx.fillStyle='#ffe070';ctx.fillRect(8,-14,3,3)}
+ else if(t==='w'){const c=TIERC[a][+b],boss=+b>=4;
   if(a==='melee'){ctx.rotate(Math.PI/4);
    if(+b===7){ctx.fillStyle='#3a0808';ctx.beginPath();ctx.moveTo(-6,4);ctx.lineTo(-6,-16);ctx.lineTo(0,-23);ctx.lineTo(6,-16);ctx.lineTo(6,4);ctx.fill();
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-5,4);for(let k=0;k<5;k++){ctx.lineTo(-7,2-k*4);ctx.lineTo(-5,0-k*4)}ctx.lineTo(0,-21);ctx.lineTo(1,4);ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(-1,-17,1,20)}
@@ -2060,17 +2092,33 @@ function shopButcher(){
   tx(iName(id),x+48,ry+19,'#fff',11);tx(sellP(id)+' gp',x+300,ry+19,'#e8c020',11,'right');tx('Pip: '+Math.floor(sellP(id)/2),x+366,ry+19,'#888',10,'right')});
  tx('Click Sell items to sell your raw meat.',206,250,'#aaa',11,'center');
 }
+/* investments (it2, 2026-12-06): one at a time, real time (also while you're away). 1 in 10 lose what they'd have made */
+const IVA=[1000,5000,10000,25000,50000,100000],IVH=[[1,.03],[4,.1],[12,.22],[24,.4]];let ivA=0,ivH=1;
+function invest(){const a=IVA[ivA],[h,r]=IVH[ivH];if(G.iv||cash()<a)return;spend(a);G.iv={a,h,r,t:Date.now(),w:Math.random()<.9?1:0};save();sfx('coin');note('Hugo invests '+a.toLocaleString()+' coins for '+h+' hour'+(h>1?'s':'')+'.',3)}
+const ivLeft=()=>G.iv?Math.max(0,G.iv.t+G.iv.h*3600000-Date.now()):0;
+function ivCollect(){const v=G.iv;if(!v||ivLeft()>0)return;const d=Math.round(v.a*v.r),back=v.a+(v.w?d:-d);G.bank+=back;G.iv=null;save();sfx(v.w?'coin':'hurt');
+ note(v.w?'Your investment paid off: '+back.toLocaleString()+' coins (+'+d.toLocaleString()+') into your bank.':'The investment went badly: you get '+back.toLocaleString()+' back (-'+d.toLocaleString()+').',5)}
+function ivPanel(x,y){const w=230;card(x,y,w,330);tx('INVESTMENTS',x+w/2,y+30,'#ffd860',14,'center');const v=G.iv;
+ if(v){tx(v.a.toLocaleString()+' coins',x+w/2,y+70,'#e8c020',16,'center');tx('for '+v.h+' hour'+(v.h>1?'s':'')+' at '+Math.round(v.r*100)+'%',x+w/2,y+92,'#ddd',11,'center');
+  const l=ivLeft();if(l>0){const m=Math.ceil(l/60000);tx('Ready in '+(m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'),x+w/2,y+140,'#bbb',12,'center')}
+  else btn(x+25,y+124,w-50,36,'Collect',ivCollect,'#3a6a30');
+  tx('It keeps going while you are away.',x+w/2,y+190,'#999',10,'center');return}
+ tx('Amount',x+w/2,y+62,'#bbb',11,'center');btn(x+14,y+70,30,26,'<',()=>{ivA=Math.max(0,ivA-1)});tx(IVA[ivA].toLocaleString(),x+w/2,y+88,'#e8c020',14,'center');btn(x+w-44,y+70,30,26,'>',()=>{ivA=Math.min(IVA.length-1,ivA+1)});
+ tx('Length',x+w/2,y+120,'#bbb',11,'center');btn(x+14,y+128,30,26,'<',()=>{ivH=Math.max(0,ivH-1)});tx(IVH[ivH][0]+' hour'+(IVH[ivH][0]>1?'s':'')+': +'+Math.round(IVH[ivH][1]*100)+'%',x+w/2,y+146,'#fff',12,'center');btn(x+w-44,y+128,30,26,'>',()=>{ivH=Math.min(IVH.length-1,ivH+1)});
+ const a=IVA[ivA],r=IVH[ivH][1];tx('Pays back '+Math.round(a*(1+r)).toLocaleString(),x+w/2,y+180,'#8f8',11,'center');tx('1 in 10: only '+Math.round(a*(1-r)).toLocaleString(),x+w/2,y+196,'#f88',11,'center');
+ btn(x+25,y+212,w-50,36,'Invest',invest,'#3a6a30',cash()<a);tx('Real time. Paid into your bank.',x+w/2,y+272,'#999',10,'center');tx('One investment at a time.',x+w/2,y+288,'#999',10,'center')}
 function shopBank(){
- const x=150,y=100;card(x,y,500,330);
- tx('Your coins',W/2,y+30,'#ffd860',16,'center');
+ ivPanel(540,100);
+ const x=20,y=100;card(x,y,500,330);
+ tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
  tx('In your pouch (lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
  btn(x+150,y+110,200,36,'Deposit all',depositCoins,'#3a6a30',!(G.purse>0));
- tx('Coins you pick up go in your pouch. Shops use the pouch first.',W/2,y+168,'#aaa',10,'center');
+ tx('Coins you pick up go in your pouch. Shops use the pouch first.',x+250,y+168,'#aaa',10,'center');
  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
- tx('Your storage',W/2,y+214,'#ffd860',16,'center');
+ tx('Your storage',x+250,y+214,'#ffd860',16,'center');
  const c=G.house.chest>0;
- tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',W/2,y+238,c?'#ddd':'#f88',11,'center');
+ tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',x+250,y+238,c?'#ddd':'#f88',11,'center');
  btn(x+150,y+256,200,36,'Open storage',()=>{STORB=true;openStor()},null,!c);
 }
 var STORB=false; /* storage opened at the bank: closing it goes back to the bank, not the house */
@@ -3592,6 +3640,15 @@ let TRD=null,TRQ=-1,TRO=-1; /* the open trade; who asked you; who you asked */
 const noTrade=id=>id[0]==='e'||/^a:12:/.test(id)||/^w:[a-z]+:7$/.test(id);
 const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return false;try{return !!iName(id)&&(!stk(id)||qty(id)<1e7)}catch(e){return false}};
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
+/* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
+function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
+function npcMenu(n){const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.r,()=>npcGo(n,()=>open(n))]];
+ if(MJN[n.id]){const j=G.mj[n.id];
+  if(!j)L.push(['Take a job',()=>npcGo(n,()=>mjTake(n.id))]);
+  else if(mjHave(j)>=0)L.push(['Hand in '+mjWhat(j)+' ('+mjPay(j).toLocaleString()+' gp)',()=>npcGo(n,()=>mjHand(n.id))]);
+  else{L.push(['Job: '+mjWhat(j),()=>note(MJN[n.id]+': "Still waiting for '+mjWhat(j)+(j.k==='u'?'. The '+((QT[MJ[j.i][2]]&&QT[MJ[j.i][2]].p)||T[MJ[j.i][2]].nm.toLowerCase()+'s')+' of '+AREAS[MJ[j.i][3]].n+' have it':'')+'."',5)]);
+   L.push(['Give up the job',()=>{G.mj[n.id]=null;save();note('You give up the job.',2)}])}}
+ openMenu(n.n,L.concat([['Cancel',()=>{}]]))}
 function tradeAsk(q){if(TRD)return;if(!trOn(q)||!trOn(P))return note('You can only trade in town.',2);TRO=q.slot;order({k:'xq',s:q.slot});note('You ask '+pn(q)+' to trade.',2.5)}
 function trOpen(w){TRD={w,my:[],mc:0,th:[],tc:0,ok:[0,0],cf:[0,0],st:1};TRQ=TRO=-1;if(!quiet){menu=null;order({k:'busy',v:1});sfx('click')}}
 function trClose(why){if(!TRD)return;TRD=null;if(!quiet){order({k:'busy',v:0});if(why)note(why,2.5)}}
@@ -3608,9 +3665,11 @@ function tradeOrder(slot,o){const me=slot===ME;
  if(o.k==='xc'){if(TRD.st!==2)return;TRD.cf[me?0:1]=1;if(TRD.cf[0]&&TRD.cf[1]){const t=TRD;TRD=null;if(RWD)trDo(t);if(!quiet){order({k:'busy',v:0});note('Trade complete!',2.5);sfx('coin')}}}}
 function trDo(t){for(const [i,id] of t.my)if(G.inv[i]===id)G.inv[i]=null;
  spend(Math.min(t.mc,cash()));G.purse=(G.purse||0)+t.tc;
- for(const id of t.th)if(!invAdd(id))G.claim.push(id); /* no room: Captain Garrick holds it */
+ for(const id of t.th)if(!invAdd(id))G.claim.push(id); /* never needed: you can't accept without room. Only a safety net */
  save()}
 /* your offer: the bag slots you put in, and coins */
+/* room in your bag for their offer, once your own offer has gone (stackables join a stack you keep) */
+function trRoom(t){const mine=new Set(t.my.map(e=>e[0]));let need=0;for(const id of t.th)if(!(stk(id)&&G.inv.some((v,i)=>v&&!mine.has(i)&&stk(v)&&sBase(v)===sBase(id))))need++;return invFree()+t.my.length>=need}
 function trSend(my,c){order({k:'xo',it:my.map(e=>[e[0],e[1]]),c})}
 function trAdd(i){const id=G.inv[i];if(!TRD||!id)return;if(noTrade(id))return note(id[0]==='e'?'Pets can\'t be traded.':'The Elder Dragon\'s gear can\'t be traded.',2.5);
  if(TRD.my.some(e=>e[0]===i))return;if(TRD.my.length>=12)return note('You can offer up to 12 things.',2);trSend(TRD.my.concat([[i,id]]),TRD.mc)}
@@ -3625,8 +3684,8 @@ function drawTrade(){const t=TRD,q=PL[t.w];if(!q||q.left||!trOn(P)||state!=='tow
  if(t.st===1){[[100,'+100'],[1000,'+1k'],[10000,'+10k'],[0,'Clear']].forEach(([n,l],k)=>btn(x0+22+k*52,y0+270,48,20,l,()=>trSend(t.my,n?Math.min(cash(),t.mc+n):0),null,n&&t.mc+n>cash()))}
  const st=(a,b)=>a&&b?'':a?'You '+(t.st===1?'accepted':'confirmed')+'. Waiting for '+pn(q)+'...':b?pn(q)+' has '+(t.st===1?'accepted':'confirmed')+'.':'';
  tx(t.st===1?st(t.ok[0],t.ok[1]):st(t.cf[0],t.cf[1]),W/2,y0+316,'#8f8',11,'center');
- if(t.st===1)btn(W/2-150,y0+336,140,38,'Accept',()=>{if(invFree()+t.my.length<t.th.length)return note('You need more bag space for their offer.',2.5);if(!t.ok[0])order({k:'xk'})},'#3a6a30',!!t.ok[0]);
- else btn(W/2-150,y0+336,140,38,'Confirm',()=>{if(!t.cf[0])order({k:'xc'})},'#3a6a30',!!t.cf[0]);
+ if(t.st===1)btn(W/2-150,y0+336,140,38,'Accept',()=>{if(!trRoom(t))return note('Make room in your bag for their offer first.',2.5);if(!t.ok[0])order({k:'xk'})},'#3a6a30',!!t.ok[0]);
+ else btn(W/2-150,y0+336,140,38,'Confirm',()=>{if(!trRoom(t))return note('Make room in your bag for their offer first.',2.5);if(!t.cf[0])order({k:'xc'})},'#3a6a30',!!t.cf[0]);
  btn(W/2+10,y0+336,140,38,'Cancel [Esc]',()=>{order({k:'xx'});trClose()},'#5a2a2a')}
 function drawTradeAsk(){if(TRD||!isI(TRQ,0,15))return;const q=PL[TRQ];if(!trOn(q)){TRQ=-1;return}
  ctx.fillStyle='rgba(20,14,8,.88)';ctx.fillRect(W/2-180,214,360,58);frame(W/2-180,214,360,58);
@@ -3951,6 +4010,8 @@ cv.addEventListener('mousedown',e=>{
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}if(nearTele()){const r=fRect(6);if(inR(r[0],r[1],r[2],r[3])){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-mx,f.y-40-my)<60)openMenu('Fireplace',[['Cook',()=>nearFire()?startCook():note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mx-CX,515-my-CY)<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');GOTO={x:400,y:500,z:0,t:10,fn:()=>{open(d);if(b&&state==='house')BUILD={}}}};
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
+  if(state==='town'&&P&&mx<W&&!HZ(P.zn)){const wx=mx+CX,wy=my+CY,n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
+   if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W){const wx=mx+CX,wy=my+CY,L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]]);
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);

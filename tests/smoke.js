@@ -362,6 +362,18 @@ function check(name, ok, detail) {
       Object.assign(h, JSON.parse(keep)); P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the house teleporter goes to the Lakeside; double fishing and hunting XP', tl.every(Boolean), tl);
 
+  // 5c2. Merchant jobs: take one, the right monster drops the piece, hand it in for coins; investments at Banker Hugo
+  const mj = await ev(`(() => { const keep = JSON.stringify([G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay]), R0 = Math.random, r = [];
+      G.mj = {}; G.iv = null; G.bank = 50000; G.purse = 0; G.inv = Array(INV).fill(null); G.un = Math.max(G.un, 0);
+      Math.random = () => .99; mjTake('w'); const j = G.mj.w; r.push(!!j && j.k === 'u' && MJ[j.i][0] === 'w' && MJ[j.i][3] <= G.un);
+      Math.random = () => 0; mjDrop({ t: 'nosuch' }); r.push(mjHave(j) < 0); mjDrop({ t: MJ[j.i][2] }); r.push(mjHave(j) >= 0);
+      const b0 = G.bank; mjHand('w'); r.push(G.bank === b0 + mjPay(j) && !G.mj.w && !G.inv.includes('m:' + j.i));
+      ivA = 1; ivH = 0; Math.random = () => .5; invest(); r.push(G.bank === b0 + mjPay(j) - 5000 && !!G.iv && G.iv.w === 1);
+      const b1 = G.bank; ivCollect(); r.push(G.bank === b1 && !!G.iv); G.iv.t -= 3600001; ivCollect(); r.push(G.bank === b1 + 5150 && !G.iv);
+      Math.random = () => .95; invest(); G.iv.t -= 3600001; const b2 = G.bank; ivCollect(); r.push(G.bank === b2 + 4850);
+      Math.random = R0; const k = JSON.parse(keep); [G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay] = k; return r; })()`);
+  check('merchant jobs drop and pay; investments pay back, or lose what they would have made', mj.every(Boolean), mj);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

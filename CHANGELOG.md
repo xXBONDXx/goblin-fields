@@ -4,10 +4,19 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Investments
+- Banker Hugo now takes investments: pick an amount (1,000 to 100,000 coins) and a length: 1 hour for +3%, 4 hours for +10%, 12 hours for +22%, or 24 hours for +40%. It's real time, so it keeps going while you're away. Come back and collect when it's ready.
+- It's a risk: 1 in 10 investments go badly and lose as much as they would have made. One investment at a time.
+
+### Merchant jobs and right-click villagers
+- Right-click any villager in town for **Talk**, their shop, and with Smithy Brom, Elda, Olwen, Shifty Sid and Pip, **Take a job**.
+- A job asks you to find a unique piece, like the Goblin war-whetstone or the Gravecloth bolt. It only drops from one kind of monster in one dungeon, and only while you have that job. Brom and Elda sometimes ask for a boss's rare drop instead (never a pet).
+- Hand it in with another right-click for 1.5x what it's worth, plus some Slayer XP. Each merchant gives one job at a time, and you can give a job up.
+
 ### Trading
 - Online, right-click another player in town and pick **Trade**. You both put items and coins in the trade window and press **Accept**, then check it all once more and press **Confirm**. Esc or Cancel stops it at any time.
 - Boss drops can be traded. Pets and the Elder Dragon's gear can't.
-- If your bag fills up during a trade, Captain Garrick holds the rest for you.
+- You can only Accept and Confirm when your bag has room for everything you'd get.
 
 ### Double XP for fishing and hunting
 - Every fish and every animal gives twice as much XP as before. Deer were giving far too much for their level, so they now give 70 instead of 130.

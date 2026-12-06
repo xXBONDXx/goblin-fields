@@ -3164,9 +3164,12 @@ function drawStorage(){
  tx(CHEST[G.house.chest-1].n.toUpperCase()+'  ('+G.stor.length+'/'+cap+')',W/2,48,'#ff0',18,'center');
  tx('Click an item here to take it. Click an item in your inventory to store it.',W/2,72,'#bbb',11,'center');
  for(let i=0;i<cap;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.stor[i],()=>withdraw(i),()=>storMenu(i));
- btn(W/2-230,H-70,140,38,'Store all',depositAll);
- btn(W/2-70,H-70,140,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
- btn(W/2+90,H-70,140,38,'Close [E]',storBack);
+ btn(W/2-310,H-70,140,38,'Store all',depositAll);
+ btn(W/2-150,H-70,140,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
+ btn(W/2+10,H-70,140,38,'Bank coins',depositCoins,'#3a6a30',!(G.purse>0)); /* it2: coins into the bank from any chest */
+ if(inR(W/2+10,H-70,140,38))tip=['Bank coins','Put the '+(G.purse||0).toLocaleString()+' coins in your pouch into the bank, where they are safe.'];
+ tx('Pouch: '+(G.purse||0).toLocaleString()+'  ·  Bank: '+G.bank.toLocaleString(),W/2,H-104,'#e8c020',11,'center');
+ btn(W/2+170,H-70,140,38,'Close [E]',storBack);
 }
 
 /* ================= town ================= */

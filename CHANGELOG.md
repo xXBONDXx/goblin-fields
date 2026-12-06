@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Bank coins from any chest:** your house's storage chest now has a "Bank coins" button that moves your pouch into the bank, like the Lakeside and keep chests. It also shows your pouch and bank.
 - **Followers hit 10% harder.** Every spirit follower deals 10% more damage.
 - **Boss Mayhem keeps your pouch:** Mayhem always ends when you fall, so you no longer lose the coins in your pouch there (like Chaos).
 - **New: Chaos mode.** From Captain Garrick, next to Boss Mayhem, once you've cleared a dungeon. You face endless waves of monsters from every dungeon you've cleared, with no bosses but a mini-boss every 5th wave. Each wave is bigger and stronger. Kills score points (deeper dungeons and later waves score more), and coins, bones and XP come as usual. It always ends when you fall, so you keep your pouch. Your best Chaos score is saved, and teams can play it online.

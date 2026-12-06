@@ -8,6 +8,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - A new **Options** menu: the gear button at the top of the side panel, or **Esc** when nothing else is open. The game keeps going while it's open.
 - **Settings:** sound on/off and volume, screen shake, damage numbers, and smooth online movement. They're saved in your browser.
 - **Controls:** every key and mouse action. **Version:** which version you're playing and its date.
+- Chatting with a villager now ends after you've heard each of their lines once (a counter shows how many are left), instead of looping forever on Next.
 
 **Released to the arcade** (arcade commit d1993d7, OK'd by it2): everything below down to the previous release.
 

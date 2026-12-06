@@ -469,6 +469,12 @@ function check(name, ok, detail) {
   await page.keyboard.press('Escape'); await wait(100);
   check('the options menu opens with Esc, saves settings, can hide hit numbers, and closes with Esc', opt.every(Boolean) && await ev('OPT === 0'), opt);
 
+  // 5d1. NPC chat ends after every line once: Next goes away on the last line
+  const chat = await ev(`(() => { open(NPCS.find(n => n.id === 'w')); chatI = 2; draw(); const L = CHAT.w.length; let n = 0;
+      for (let i = 0; i < 50; i++) { const nx = BT.find(b => b.x < W && b.w === 120 && b.fn.toString().includes('chatI++')); if (!nx) break; nx.fn(); n++; draw() }
+      const r = [n === L - 1, BT.some(b => b.fn.toString().includes('chatI=-1'))]; chatI = -1; draw(); toTown(); return r; })()`);
+  check('NPC chat ends after every line once (no endless Next)', chat.every(Boolean), chat);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

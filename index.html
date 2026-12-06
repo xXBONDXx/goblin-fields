@@ -2191,12 +2191,14 @@ const CHAT={
  bu:["Fresh meat? I pay double what Pip does.","Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.","Cooked meat heals more than you'd think. Rhino steak is a whole meal.","Hides go to Pip or Tobias, mind. I only want the meat."],
  tr:["Traps catch what blades can't. Set one, step back, and let the animal come to you.","I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.","The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.","A better hunter loses fewer catches. Practice makes perfect."]};
 let chatI=-1; /* the line shown, or -1 when the chat box is closed */
-function chatBox(){if(chatI<0||!CHAT[tab])return;const L=CHAT[tab],n=NPCS.concat(LNPC).find(q=>q.id===tab);
+let chatS=-1; /* the line a chat started on: after every line once, the chat ends (it2: no endless Next) */
+function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=NPCS.concat(LNPC).find(q=>q.id===tab);if(chatS<0)chatS=chatI;const last=chatI-chatS>=L.length-1;
  for(let i=BT.length-1;i>=0;i--)if(BT[i].x<W)BT.splice(i,1); /* the box covers the shop: its buttons stop working until you close it */
  ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(0,0,W,H);const x=150,y=170,w=500,h=190;card(x,y,w,h,true);
  tx(n?n.n:'',x+w/2,y+30,'#ffd860',16,'center');
  wrap(L[chatI%L.length],56).forEach((l,i)=>tx(l,x+w/2,y+68+i*20,'#fff',13,'center'));
- btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1});
+ tx((chatI-chatS+1)+' / '+L.length,x+w-16,y+22,'#999',10,'right');
+ if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 function shop(){
  ctx.drawImage(UI.shop,0,0);

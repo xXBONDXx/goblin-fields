@@ -1419,10 +1419,11 @@ function updateFol(dt){
   f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);
  }
 }
-/* coins and bones are shared evenly by the team; food goes to whoever picks it up */
+/* coins and bones are shared evenly by the team; food goes to whoever picks it up. Chaos coins are 60x lower (it2, 2026-12-06) */
+const CHAOSC=60;
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW; /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);

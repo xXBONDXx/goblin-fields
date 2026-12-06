@@ -79,7 +79,17 @@ function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=
 function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||!ugReq(g,s).every(r=>r[1]))return;if(!invFree()&&!s.need.some(([id])=>ugCount(id)))return note('Your inventory is full!');
  for(const [id,n] of s.need){let k=n;for(let j=0;j<INV&&k>0;j++){const v=G.inv[j];if(v&&(v===id||(stk(v)&&sBase(v)===id)))k-=takeN(G.inv,j,k)}}
  spend(s.c);G.ug[g]=i+1;if(!invAdd(s.id))G.claim.push(s.id);G.log[s.id]=1;save();sfx('drop');burst(W/2,200,30,['#ffd84a','#fff2a0'],200,1,60);note(UGEAR[g].n+' hands you the '+iName(s.id)+'!',4)}
-let UGV=false; /* Tobias's or Pip's shop showing their unique gear */
+let UGV=false;
+/* skilling sets: the XP bonus from the pieces you wear, and the rare drop (1 in 1000 for the skill's first activity, 1 in 100 for its top one) */
+const SKSET={fish:13,hunt:14,cook:15}; /* their places in ARMS (checked by the smoke test) */
+const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:COOKR).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
+function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
+const sxp=(k,n)=>n*(1+skB(k));
+function skDrop(k,lv,xp){const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*.009;if(Math.random()>=ch)return false;
+ const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);if(!invAdd(id))G.claim.push(id);G.log[id]=1;
+ let m='A rare find: '+iName(id)+'!'+(G.inv.includes(id)?'':' Captain Garrick is holding it.');
+ if(dup){const x=Math.round(xp*10);G.xp[k]+=x;lvl(k);m+=' You already had one: +'+x+' '+SK[k]+' XP.'}
+ sfx('drop');burst(P.x,P.y-20,30,['#ffd84a','#fff2a0'],200,1,60);splat(P.x,P.y-80,'Rare drop!','#ffd860');note(m,5);save();return true} /* Tobias's or Pip's shop showing their unique gear */
 function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
  tx(G_.n+"'s unique "+({hunt:'traps',fish:'fishing rods',cook:'cookware'})[G_.sk]+': bring what I ask for, and one is yours',W/2,y+2,'#ddd',11,'center');
  G_.L.forEach((s,i)=>{const x=x0+i*(cw+gap),got=i<(G.ug[g]||0),next=i===(G.ug[g]||0);card(x,y+12,cw,342,false,!got&&!next);
@@ -121,14 +131,19 @@ const ARMS=[
  {s:'magic',n:'Gravewoven',req:18,cost:15000,dmg:.32,df:'melee',dv:.2,sp:'soul',d:'Kills restore 2 prayer points',boss:'lich',col:'#3a2a5a'},
  {s:'ranged',n:'Drakescale',req:25,cost:25000,dmg:.34,df:'magic',dv:.4,sp:'burn',d:'Arrows set foes on fire',boss:'drake',col:'#b02a1a'},
  /* the dragon's set: counts for every combat style (all), worn at level 85 in any of them */
- {s:'melee',all:1,n:'Dragonbane',req:85,cost:500000,dmg:.45,df:'all',dv:.3,sp:'dragon',d:'Every style: +50% damage, and you take 40% less damage',boss:'dragon',col:'#5a1010'}
+ {s:'melee',all:1,n:'Dragonbane',req:85,cost:500000,dmg:.45,df:'all',dv:.3,sp:'dragon',d:'Every style: +50% damage, and you take 40% less damage',boss:'dragon',col:'#5a1010'},
+ /* skilling sets (it2, 2026-12-06): a rare drop while fishing, trapping or cooking. +2.5% XP in the skill per piece, +15% for the whole set; no combat stats */
+ {s:'fish',skill:1,n:'Angler',req:1,cost:3000,d:'+15% Fishing XP',col:'#e8c020'},
+ {s:'hunt',skill:1,n:'Wildstalker',req:1,cost:3000,d:'+15% Hunter XP',col:'#5a6a3a'},
+ {s:'cook',skill:1,n:'Master chef',req:1,cost:3000,d:'+15% Cooking XP',col:'#f0f0ea'}
 ];
 const FR=[.25,.45,.3]; /* share of a set's bonus from hat / body / legs */
 /* melee is the close-up style (it2, 2026-12-06): +25% damage, and every melee armour set (not the all-style Dragonbane)
    gives tk = less damage taken and hpb = more max HP, both shared out over the pieces like the set's other bonuses */
 const MELEE_UP=.25;
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
- ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs']];
+ ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs'],
+ ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"]];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
  frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7']};
 const DROP_RATE=1/20; /* chance per boss kill of one rare item */
@@ -286,7 +301,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{}}}
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[]}}
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -583,7 +598,7 @@ const full=()=>{const a=G.wr[0];return a>=0&&G.wr[1]===a&&G.wr[2]===a?ARMS[a]:nu
 const sum=(k,f)=>{let t=0;for(let j=0;j<3;j++){const a=G.wr[j]>=0?ARMS[G.wr[j]]:null;if(a&&(!f||f(a)))t+=(a[k]||0)*FR[j]}return t};
 function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s===s),r=sum('dv',a=>a.df==='ranged'),g=sum('dv',a=>a.df==='magic'),me=sum('dv',a=>a.df==='melee');
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
-function bonus(a){return '+'+Math.round(a.dmg*100)+'% dmg'+(a.tk?' -'+Math.round(a.tk*100)+'% dmg taken +'+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
+function bonus(a){if(a.skill)return '+2.5% '+SK[a.s]+' XP per piece';return '+'+Math.round(a.dmg*100)+'% dmg'+(a.tk?' -'+Math.round(a.tk*100)+'% dmg taken +'+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
 const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')));
@@ -646,6 +661,7 @@ function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m]
 const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&!(tab==='bu'&&id[0]==='h'&&ip(id)[2]!=='0')&&!(tab==='tr'&&id[0]==='h'&&ip(id)[2]!=='1')&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
+ if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
  if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
@@ -704,8 +720,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='u')return homeTp(i);
  else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HZ(P.zn)))return note('Set traps out in the hunting grounds.');if(G.lv.hunt<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
   const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(G.lv.hunt))return note('You can only have '+TRAPMAX(G.lv.hunt)+' trap'+(TRAPMAX(G.lv.hunt)>1?'s':'')+' set at once (more every 20 Hunter levels).');
-  if(mine.filter(q=>q.k===+a).length>=G.inv.filter(v=>v==='j:'+a).length)return note('All your '+r.n.toLowerCase()+'s are already set.');
-  order({k:'ts',t:+a});return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
+  order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
  else if(t==='k')return note(G.lv.hunt<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
  else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
  else if(t==='h')return b==='0'?(nearFire()?startCook():note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
@@ -870,7 +885,8 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'ts':{if(!inTown(p)||!HZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;
-   if(q.c){if(!TCP.has(q.id)){trapLoot(p,q.c);if(TRAPS[q.k].dbl&&p===P&&RWD&&Math.random()<TRAPS[q.k].dbl){trapLoot(p,q.c,true);splat(P.x,P.y-74,'Double catch!','#ffd860')}}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1}break}
+   if(q.c){if(!TCP.has(q.id)){trapLoot(p,q.c);if(TRAPS[q.k].dbl&&p===P&&RWD&&Math.random()<TRAPS[q.k].dbl){trapLoot(p,q.c,true);splat(P.x,P.y-74,'Double catch!','#ffd860')}}
+    if(!TRAPS[q.k].u&&SR(0,999)<15){TCP.delete(q.id);TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapGone(q.k);break}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapBack(q.k)}break}
   case 'em':if(isI(o.e,0,EMOS.length-1))EMO[slot]={e:o.e,t:performance.now()};break;
   case 'pr':prayOrder(p,o.id);break;
   case 'sp':if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
@@ -1363,7 +1379,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town'){chopUpdate(dt);fishUpdate(dt)}cookUpdate(dt);
+ if(state==='town'){chopUpdate(dt);fishUpdate(dt)}cookUpdate(dt);trapSync();
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}
@@ -1557,7 +1573,21 @@ function flick(g,x,y,s){const t=performance.now()/90+x*.7+y*.3,f=1+.25*Math.sin(
  g.fillStyle='rgba(255,210,80,.9)';g.beginPath();g.moveTo(x-s*.5,y);g.quadraticCurveTo(x-s*.2,y-s*1.1*f,x,y-s*1.6*f);g.quadraticCurveTo(x+s*.2,y-s*1.1*f,x+s*.5,y);g.fill()}
 const isDB=i=>i>=0&&ARMS[i].boss==='dragon';
 const DBR='#a81818',DBD='#5a0a0a',DBT='#26262c'; /* dragon-metal red, its shadow, the dark steel trim */
+const isSK=i=>i>=0&&!!ARMS[i].skill;
+function skLegs(x,y,s,l1,l2){const ctx=HX;for(const [lx,lf] of [[x-9,l1],[x+1,l2]]){
+  if(s==='fish'){ctx.fillStyle='#2e4a30';ctx.fillRect(lx,y+5,8,10-lf);ctx.fillStyle='#22382a';ctx.fillRect(lx+5,y+5,2,10-lf);ctx.fillStyle='#1a1a1a';ctx.fillRect(lx,y+12-lf,8,3)}
+  else if(s==='hunt'){ctx.fillStyle='#5a6a3a';ctx.fillRect(lx,y+5,8,9-lf);ctx.fillStyle='#3a4a24';ctx.fillRect(lx+1,y+7,3,2);ctx.fillRect(lx+4,y+10-lf,3,2);ctx.fillStyle='#7a7a4a';ctx.fillRect(lx+5,y+6,2,2)}
+  else{ctx.fillStyle='#e8e8e0';ctx.fillRect(lx,y+5,8,9-lf);ctx.fillStyle='#333';for(let yy=0;yy<8-lf;yy+=2)for(let xx=(yy/2)%2*2;xx<8;xx+=4)ctx.fillRect(lx+xx,y+5+yy,2,2)}}}
+function skBody(x,y,s){const ctx=HX;
+ if(s==='fish'){ctx.fillStyle='#8a6a10';ctx.fillRect(x-10,y-6,20,15);ctx.fillStyle='#e8c020';ctx.fillRect(x-9,y-5,18,14);ctx.fillStyle='#c8a010';ctx.fillRect(x+4,y-5,5,14);ctx.fillStyle='#fff0a0';ctx.fillRect(x-8,y-4,2,10);
+  ctx.fillStyle='#e8c020';ctx.fillRect(x-12,y-4,3,9);ctx.fillRect(x+9,y-4,3,9);ctx.fillStyle='#5a3a1e';for(let k=0;k<3;k++)ctx.fillRect(x-1,y-3+k*4,3,2)}
+ else if(s==='hunt'){ctx.fillStyle='#5a6a3a';ctx.fillRect(x-9,y-5,18,12);ctx.fillRect(x-12,y-4,3,9);ctx.fillRect(x+9,y-4,3,9);ctx.fillStyle='#3a4a24';ctx.fillRect(x-7,y-2,5,3);ctx.fillRect(x+2,y+2,5,3);ctx.fillRect(x-11,y+1,2,2);
+  ctx.fillStyle='#7a7a4a';ctx.fillRect(x+1,y-3,3,2);ctx.fillRect(x-5,y+3,3,2);ctx.fillStyle='#8a6a4a';ctx.fillRect(x-10,y-7,20,3);ctx.fillStyle='#c8a878';for(let k=0;k<5;k++)ctx.fillRect(x-9+k*4,y-7,2,1);ctx.fillStyle='#3a2614';ctx.fillRect(x-9,y+5,18,2)}
+ else{ctx.fillStyle='#f4f4ee';ctx.fillRect(x-9,y-5,18,12);ctx.fillRect(x-12,y-4,3,9);ctx.fillRect(x+9,y-4,3,9);ctx.fillStyle='#d8d8d0';ctx.fillRect(x+4,y-5,5,12);
+  ctx.fillStyle='#777';for(let k=0;k<3;k++){ctx.fillRect(x-4,y-3+k*3,2,2);ctx.fillRect(x+2,y-3+k*3,2,2)}ctx.fillStyle='#c03030';ctx.fillRect(x-6,y-7,12,2)}}
 function pArmBody(x,y,an,wr){const ctx=HX,tc=armCol,[l1,l2]=legs(an);let [h,c,l]=wr;
+ if(isSK(l)){skLegs(x,y,ARMS[l].s,l1,l2);l=-1}
+ if(isSK(c)){skBody(x,y,ARMS[c].s);c=-1}
  if(isDB(l)||isDB(c)){const full=isDB(h)&&isDB(c)&&isDB(l);
   if(isDB(l)){for(const [lx,lf] of [[x-9,l1],[x+1,l2]]){ctx.fillStyle=DBT;ctx.fillRect(lx,y+5,8,10-lf);ctx.fillStyle=DBR;ctx.fillRect(lx+1,y+5,6,8-lf);ctx.fillStyle=DBD;ctx.fillRect(lx+5,y+5,2,8-lf);
     ctx.fillStyle=DBT;ctx.fillRect(lx,y+9-lf,8,2);ctx.beginPath();ctx.moveTo(lx+2,y+9-lf);ctx.lineTo(lx+4,y+6-lf);ctx.lineTo(lx+6,y+9-lf);ctx.fill()}}
@@ -1578,6 +1608,13 @@ function pArmBody(x,y,an,wr){const ctx=HX,tc=armCol,[l1,l2]=legs(an);let [h,c,l]
   else{ctx.fillStyle=tc(c);ctx.fillRect(x-12,y-4,4,9);ctx.fillRect(x+8,y-4,4,9);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-5,2,10);ctx.fillRect(x-9,y+5,18,2)}
   if(ARMS[c].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-9,y-5,18,2)}}}
 function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
+ if(isSK(h)){const s=ARMS[h].s;
+  if(s==='fish'){ctx.fillStyle='#e8c020';ctx.beginPath();ctx.arc(x,y-15,9,Math.PI,0);ctx.fill();ctx.beginPath();ctx.moveTo(x-13,y-15);ctx.lineTo(x+13,y-15);ctx.lineTo(x+15,y-12);ctx.lineTo(x-15,y-12);ctx.fill();ctx.fillStyle='#b89010';ctx.fillRect(x-13,y-15,26,1);ctx.fillStyle='#fff0a0';ctx.fillRect(x-5,y-22,3,3)}
+  else if(s==='hunt'){ctx.fillStyle='#8a6a4a';ctx.beginPath();ctx.arc(x,y-10,10.5,0,7);ctx.fill();ctx.fillStyle='#c8a878';ctx.beginPath();ctx.arc(x,y-9,7.6,0,7);ctx.fill();
+   ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2);
+   ctx.fillStyle='#8a6a4a';ctx.beginPath();ctx.moveTo(x-8,y-17);ctx.lineTo(x-6,y-24);ctx.lineTo(x-2,y-18);ctx.fill();ctx.beginPath();ctx.moveTo(x+8,y-17);ctx.lineTo(x+6,y-24);ctx.lineTo(x+2,y-18);ctx.fill()}
+  else{ctx.fillStyle='#d8d8d0';ctx.fillRect(x-8,y-19,16,5);ctx.fillStyle='#f8f8f4';ctx.fillRect(x-7,y-28,14,10);for(const [cx,cy] of [[-5,-28],[0,-30],[5,-28]]){ctx.beginPath();ctx.arc(x+cx,y+cy,4.5,0,7);ctx.fill()}ctx.fillStyle='#e0e0d8';ctx.fillRect(x+3,y-28,4,10)}
+  return}
  if(isDB(h)){ /* the Dragonbane great helm: closed, a dark visor, two horns and a crest of spikes */
   ctx.fillStyle=DBT;ctx.beginPath();ctx.arc(x,y-10,9.6,0,7);ctx.fill();ctx.fillStyle=DBR;ctx.beginPath();ctx.arc(x,y-10,8.6,0,7);ctx.fill();
   ctx.fillStyle=DBD;ctx.fillRect(x+3,y-17,4,14);ctx.fillStyle='rgba(255,200,160,.25)';ctx.fillRect(x-6,y-16,2,6);
@@ -1845,6 +1882,8 @@ function drawIcon(id,x,y,s){
   else{ctx.fillStyle=DBT;ctx.fillRect(-12,-15,24,7);ctx.fillRect(-12,-9,10,25);ctx.fillRect(2,-9,10,25);ctx.fillStyle=DBR;ctx.fillRect(-11,-14,22,5);ctx.fillRect(-11,-8,8,23);ctx.fillRect(3,-8,8,23);
    ctx.fillStyle=DBD;ctx.fillRect(-5,-8,2,23);ctx.fillRect(9,-8,2,23);ctx.fillStyle=DBT;for(const s of[-7,7]){ctx.beginPath();ctx.moveTo(s-3,3);ctx.lineTo(s,-2);ctx.lineTo(s+3,3);ctx.fill()}}
   flick(ctx,-10,-12,2.4);flick(ctx,11,-6,2)
+ }else if(t==='a'&&ARMS[+a].skill){const s=ARMS[+a].s,j=+b;HX=ctx;ctx.scale(1.6,1.6);
+  if(j===0){ctx.translate(0,12);pArmHead(0,0,[+a,-1,-1],G.look);if(s==='hunt'){ctx.fillStyle='#2a1f14';ctx.beginPath();ctx.ellipse(0,-8,5.5,6.5,0,0,7);ctx.fill()}}else if(j===1){ctx.translate(0,-1);skBody(0,0,s)}else{ctx.scale(1.4,1.4);ctx.translate(0,-10);skLegs(0,0,s,0,0)}
  }else if(t==='a'){const A=ARMS[+a],j=+b,st=A.s;ctx.fillStyle=armCol(+a);
   if(j===0){
    if(st==='melee'){ctx.beginPath();ctx.arc(0,4,13,Math.PI,0);ctx.fill();ctx.fillRect(-13,4,26,6);ctx.fillStyle='#111';ctx.fillRect(-8,5,16,3)}
@@ -2506,7 +2545,7 @@ function drawHouseScene(){
  DL.push({y:P.y+14,f:()=>{const L=[];petFollow(P,L);L.forEach(o=>o.f());drawPlayer(P,true)}});
  DL.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(BUILD)drawBuild();
- if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*CKP.w/1.4,4)}
+ if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4)}
  const atDoor=P.y>480&&Math.abs(P.x-400)<70;
  if(!BUILD)tx(atDoor?'[E] leave the house':nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
 }
@@ -3042,14 +3081,22 @@ function trapStep(dt){
   if(b){b.lure=q.id;q.a=b.id}}
  for(const a of A){if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
-   if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
+   if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
+    if(SR(0,999)<30){TR=TR.filter(r=>r!==q);if(p===P&&RWD)trapGone(q.k,ANI[a.t].n)}else if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
    else{q.c=a.t;a.dead=SR(20,35);a.tg=-1;if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
 /* a catch collected: Hunter XP, meat (past deer only with the knife) and the hide, on the trap owner's computer */
-function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){G.xp.hunt+=d.xp;lvl('hunt')}
+function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp)}
  const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'];let k=0;for(const id of L)if(invAdd(id)){G.log[id]=1;k++}
  if(!meat)splat(P.x,P.y-60,'No knife: no meat','#ccc');
  if(k===2&&hasKnife()){let x=0;for(const id of ['h:'+t+':0','h:'+t+':1'])if(Math.random()<.5&&invAdd(id))x++;if(x)splat(P.x,P.y-60,'Knife: +'+x,'#f0d8c8')}
  sfx('coin',60);note(!meat&&k?'A '+d.n.toLowerCase()+' '+d.hide+' is in your bag. You need a butchering knife (Hilda) to get its meat.':k===2?'Raw '+d.n.toLowerCase()+' meat and a '+d.n.toLowerCase()+' '+d.hide+' are in your bag.':k?'Your bag filled up: some loot was left behind.':'Your inventory is full! Sell some loot to Pip.',2.5);save()}
+/* a set trap back into your bag (G.tset lists the traps you have out); trapSync gives back any that are no longer in the world
+   (refused, or gone because you reloaded or left) */
+function trapBack(k){const i=G.tset.findIndex(e=>e.k===k);if(i<0)return;G.tset.splice(i,1);const id='j:'+k;if(!invAdd(id)){G.claim.push(id);note('Your bag is full: Captain Garrick is holding your '+TRAPS[k].n.toLowerCase()+'.',3)}save()}
+function trapGone(k,an){const i=G.tset.findIndex(e=>e.k===k);if(i>=0)G.tset.splice(i,1);note((an?'The '+an.toLowerCase()+' broke free and wrecked your ':'Your ')+TRAPS[k].n.toLowerCase()+(an?'!':' broke as you emptied it.'),3.5);splat(P.x,P.y-60,'Trap broken!','#f88');sfx('hurt',60);save()}
+function trapSync(){if(!G||!G.tset||!G.tset.length)return;const now=Date.now(),me=P?(P.slot||0):-1;
+ for(let k=0;k<TRAPS.length;k++){const out=G.tset.filter(e=>e.k===k);if(!out.length)continue;const n=P&&state!=='title'&&state!=='lobby'?TR.filter(q=>q.o===me&&q.k===k).length:0;
+  let extra=out.length-n;for(const e of out)if(extra>0&&now-e.t>3000){extra--;trapBack(k)}}}
 const nearTrap=()=>state==='town'&&P&&HZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&dist(q.x,q.y,P.x,P.y)<50)||null:null;
 function hitAnimal(a,p,n,s){
  const d=ANI[a.t],was=a.hp;if((p.kit.hlv||1)<d.lv){n=0;a.slow=3;if(p===P&&huntMsg<=0){huntMsg=3;note('You need Hunter level '+d.lv+' to hunt a '+d.n.toLowerCase()+'.',2.5)}}
@@ -3252,7 +3299,8 @@ function fishUpdate(dt){if(!FSH)return;
  if(!baitN()){note('You are out of bait. Pip sells more.',3);FSH=null;return}
  if(Math.random()<Math.min(.85,.5+(G.lv.fish-f.lv)*.02)){const id='q:'+k;if(!invAdd(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
-  G.log[id]=1;G.xp.fish+=f.xp;lvl('fish');splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
+  if(!rb&&Math.random()<.01){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
+  G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
   if(!invFree()){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */
 const PBG=document.createElement('canvas');PBG.width=W;PBG.height=H;
@@ -3329,7 +3377,7 @@ function cookUpdate(dt){
  const {i,r}=n,burn=tb?0:Math.max(0,.5-(G.lv.cook-r.lv)*.03);
  if(qty(G.inv[i])>1&&!invFree()){note('Your inventory is full!');CKP=null;return}
  if(Math.random()<burn){takeN(G.inv,i,1);splat(P.x,P.y-48,'Burnt!','#888');sfx('hurt',60)}
- else{if(qty(G.inv[i])>1){takeN(G.inv,i,1);invAdd(r.o)}else G.inv[i]=r.o;G.log[r.o]=1;G.xp.cook+=r.xp;lvl('cook');splat(P.x,P.y-48,FOOD[ip(r.o)[1]].n,'#f0a050');sfx('eat',60)}
+ else{if(qty(G.inv[i])>1){takeN(G.inv,i,1);invAdd(r.o)}else G.inv[i]=r.o;G.log[r.o]=1;G.xp.cook+=sxp('cook',r.xp);lvl('cook');skDrop('cook',r.lv,r.xp);splat(P.x,P.y-48,FOOD[ip(r.o)[1]].n,'#f0a050');sfx('eat',60)}
  save()}
 /* a fire: crossed logs and flickering flames (sz 1 = yours, bigger for the campfire) */
 function drawFire(x,y,sz,left){const t=performance.now()/1000;
@@ -3357,8 +3405,8 @@ function hint(t){ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);tx(t,W/2,H-38,'#ff
 function drawChop(){if(!P||state!=='town')return;
  {const q=nearTrap();if(q&&!CHP&&!CKP){hint(q.c?'[E] collect your catch':'[E] pick up your '+TRAPS[q.k].n.toLowerCase());return}}
  {const n=P.zn===1&&!CHP&&!CKP&&!FSH&&near();if(n){hint('[E] or click: talk to '+n.n+' ('+n.r+')');return}}
- if(FSH){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#4ab0d0';ctx.fillRect(P.x-19,P.y-63,38*FSH.w/2.5,4);return}
- if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*CKP.w/1.4,4);return}
+ if(FSH){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#4ab0d0';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,FSH.w/(2.5*(1-(RODB[bestOf('o')]||{sp:0}).sp))),4);return}
+ if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4);return}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],sw_=k<.75?-1.6+k*1.2:-.7+(k-.75)*6;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
@@ -3503,7 +3551,7 @@ function winScr(){
 let skInfo=null;
 function skillUnlocks(k){let L=[];
  if(ST.includes(k)){ITEMS[k].forEach(([n,lv,mh,c,sp])=>L.push([lv,n+' (+'+mh+' max hit)'+(sp?', boss drop':'')]));
-  ARMS.forEach(A=>{if(A.s===k)L.push([A.req,A.n+' armour'+(A.boss?', boss drop':'')])})}
+  ARMS.forEach(A=>{if(A.s===k)L.push([A.req,A.n+(A.skill?' skilling set (a rare drop, more often from harder catches)':' armour'+(A.boss?', boss drop':''))])})}
  else if(k==='hp')[1,5,10,15,20,30,40,50].forEach(l=>L.push([l,(7+3*l)+' max HP']));
  else if(k==='pray')PRAY.forEach(q=>L.push([q.lv,q.n+': '+q.d]));
  else if(k==='slay'){L.push([1,'Tasks from Sir Aldric; +1% damage against your task per level']);BOSSQ.forEach(b=>L.push([b.slay,T[b.t].nm+' boss tasks (once you '+b.why+')']))}
@@ -3580,7 +3628,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=23; /* 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=24; /* 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

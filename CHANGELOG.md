@@ -4,6 +4,15 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Skilling sets
+- Three new outfits, worn in your armour slots. **Angler** (Fishing): a yellow sou'wester, an oilskin and waders. **Wildstalker** (Hunter): a fur hood and camo. **Master chef** (Cooking): a chef's hat, a jacket and checked trousers.
+- Each piece gives +2.5% XP in its skill, and the whole set gives +15%. They have no combat stats.
+- They're a rare drop while fishing, trapping and cooking: 1 in 1000 for the easiest catch or dish, rising to 1 in 100 for the hardest. If you already have the piece, you also get a burst of XP in that skill.
+
+### Traps and rods
+- A trap leaves your bag while it's set and comes back when you pick it up.
+- Shop traps can break: 3% when an animal slips free, 1.5% when you empty a catch. The plain fishing rod can snap (1 in 100 catches). Tobias's and Old Marlo's unique gear never breaks.
+
 ### Unique skilling gear
 - **Old Marlo**, a new old fisherman on the Port's dock (south of the savanna), makes unique fishing rods. **Tobias** makes unique traps and **Pip** unique cookware. Right-click them, or press **Unique** in Tobias's or Pip's shop.
 - Each piece is a task: bring high-tier catches or food, pay some coins, and have the skill level. Each one unlocks the next.

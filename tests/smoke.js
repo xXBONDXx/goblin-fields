@@ -496,6 +496,13 @@ function check(name, ok, detail) {
       toTown(); G.inv = inv0; Object.assign(G.lv, lv0); G.rope = {}; UGV = false; sellMode = false; return r; })()`);
   check('mining: the quarry, the mine by rope, ore and XP, rocks empty, pickaxe tiers, Dorrin buys ore', mn.every(Boolean), mn);
 
+  // 5d3. Changeable keys (it2): a new key does the action, the old one stops, a taken key swaps, saved, reset
+  const kb = await ev(`(() => { const r = []; SET.kb = {}; kSet('eat', 'g'); r.push(kMap('g') === 'f' && kMap('f') === '');
+      kSet('eat', 'e'); r.push(kOf('eat') === 'e' && kOf('use') === 'g' && kMap('e') === 'f' && kMap('g') === 'e');   /* swapped */
+      r.push(JSON.parse(localStorage.getItem('gf.settings')).kb.use === 'g');
+      SET.kb = {}; saveSettings(); r.push(kMap('f') === 'f' && kMap('z') === 'z'); return r; })()`);
+  check('changeable keys: rebinding, swapping a taken key, saving, reset', kb.every(Boolean), kb);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

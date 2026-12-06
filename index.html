@@ -427,8 +427,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1},lsGet('gf.settings')||{});
-function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0});if(MG)MG.gain.value=.25*SET.vol}
+const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1,kb:{}},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};
+function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb});if(MG)MG.gain.value=.25*SET.vol}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -1530,7 +1530,7 @@ const MBG=mkBg('#3a2630','#33212a','#1a0c14',g=>{
  [[60,90],[740,90],[60,500],[740,500]].forEach(([x,y])=>{g.fillStyle='#4a4048';g.fillRect(x-12,y-6,24,26);g.fillStyle='#e8601a';g.beginPath();g.arc(x,y-8,10,0,7);g.fill();g.fillStyle='#ffc040';g.beginPath();g.arc(x,y-10,5,0,7);g.fill()});
  for(let x=150;x<W-100;x+=125){g.fillStyle='#8a1a2a';g.fillRect(x,30,26,40);g.beginPath();g.moveTo(x,70);g.lineTo(x+13,80);g.lineTo(x+26,70);g.fill();g.fillStyle='#e8c040';g.fillRect(x+10,42,6,6)}
 });
-function tx(s,x,y,col,sz,al){if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5);ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
+function tx(s,x,y,col,sz,al){if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5);ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
 /* ---- UI theme: dark wood, stone insets, gold trim ---- */
 const UI={};
 (function(){
@@ -2062,9 +2062,16 @@ function slot(x,y,s,id,fn,rc,hl,iv){
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
 const GF_DATE='2026-12-06'; /* the release this page is from: change it with GF_SIM */
 let OPT=0,OPTT='set';
-const CTRL=[['WASD / arrows','Walk'],['Hold left click','Attack (in dungeons and out hunting)'],['1 / 2 / 3','Melee / Ranged / Magic'],['Space','Special attack (50% spec)'],['F','Eat the best-fitting food'],
- ['E (in a fight)','Drink a prayer potion'],['E (elsewhere)','Talk, open, fish, cook, collect a trap'],['Q','Turn your prayer on or off'],['4','Summon your follower'],['T','Emotes'],['M','Sound on or off'],
- ['J','Online: join a team heading into a dungeon'],['Right-click','More options on items, villagers, players, traps and the door'],['Drag','Move items in your bag'],['R','Build mode: turn a piece. Solo, after dying: try again'],['Esc','Close menus, or open this one']];
+/* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
+   default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
+const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
+ ['eat','f','Eat'],['use','e','Use, talk, potion'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team (online)'],['r','r','Turn piece / retry']];
+const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];
+function kMap(k){const a=KACT.find(q=>kOf(q[0])===k);if(a)return a[1];return KACT.some(q=>q[1]===k)?'':k} /* a default key that's been moved does nothing */
+const kName=k=>k===' '?'Space':k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1);
+let KWAIT=null; /* the action waiting for its new key */
+function kSet(a,k){const old=kOf(a),o=KACT.find(q=>q[0]!==a&&kOf(q[0])===k);const kb=Object.assign({},SET.kb);if(o)kb[o[0]]=old;kb[a]=k; /* taken: they swap */
+ for(const q of KACT)if(kb[q[0]]===q[1])delete kb[q[0]];SET.kb=kb;saveSettings()}
 function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');
  [['set','Settings'],['ctl','Controls'],['ver','Version']].forEach(([k,l],i)=>btn(x+40+i*172,y+44,160,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
@@ -2076,10 +2083,14 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
   row(4,'Smooth online movement',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;saveSettings()},'Online: shows your own moves at once (test)');
   tx('Settings are saved in this browser.',W/2,y+h-56,'#999',10,'center')}
- else if(OPTT==='ctl')CTRL.forEach(([k,d],i)=>{const yy=y0-6+i*19;tx(k,L,yy,'#ffd860',11);tx(d,L+150,yy,'#ddd',11)});
+ else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+30+(i>>3)*276,yy=y0-14+(i&7)*29;tx(l,cx,yy+18,'#ddd',11);
+   btn(cx+160,yy,96,24,KWAIT===a?'Press a key':kName(kOf(a)),()=>{KWAIT=KWAIT===a?null:a},KWAIT===a?'#8a6a20':SET.kb[a]?'#3a5a30':null)});
+  tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
+  tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
+  btn(W/2-80,y0+262,160,26,'Reset keys',()=>{SET.kb={};KWAIT=null;saveSettings()},null,!Object.keys(SET.kb).length)}
  else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_SIM+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
   tx('Every change is listed in #change-log on the Goblin Dev Discord.',W/2,y0+100,'#ddd',11,'center');tx(ONLINE?'Online: everyone in your world plays version '+GF_SIM+'.':'Playing solo.',W/2,y0+122,'#9fe8ff',11,'center');tx('The game keeps going while this menu is open.',W/2,y0+150,'#aaa',10,'center')}
- btn(W/2-90,y+h-46,180,34,'Close (Esc)',()=>{OPT=0});}
+ btn(W/2-90,y+h-46,180,34,'Close (Esc)',()=>{OPT=0;KWAIT=null});}
 function panel(){
  const x=W;
  ctx.drawImage(UI.panel,x,0);frame(x,0,200,H);studs(x,0,200,H);
@@ -4499,14 +4510,16 @@ cv.addEventListener('mousedown',e=>{
 addEventListener('mouseup',e=>{down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
- const k=e.key.toLowerCase();
+ let k=e.key.toLowerCase();
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
  if(codeEdit){e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
+ if(KWAIT){e.preventDefault();if(k!=='escape'&&k!=='tab'&&!k.startsWith('arrow')&&k.length<12)kSet(KWAIT,k);KWAIT=null;return}
+ if(!(EMW&&/^[1-6]$/.test(k)))k=kMap(k); /* changeable keys */
  keys[k]=true;audioOn();
  if(e.repeat&&[' ','f','e','q','j','4'].includes(k))return; /* holding a key does it once */
  if(leaveAsk){if(k==='escape')leaveAsk=false;return}
- if(OPT&&k==='escape'){OPT=0;return}
+ if(OPT&&k==='escape'){OPT=0;KWAIT=null;return}
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
@@ -4531,7 +4544,7 @@ addEventListener('keydown',e=>{
  if(k==='q'&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer});
  if(k==='4')summonKey(G.fsel|0);
 });
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;keys[kMap(k)]=false});
 addEventListener('blur',()=>{keys={};down=false});
 reset();toTitle();
 /* a reload while playing online comes back into the same game, as the same character */

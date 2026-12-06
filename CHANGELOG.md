@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Changeable keys
+- **Options → Controls** now lets you change your keys: click a key, then press the new one. If another action already uses that key, the two swap. Arrows always walk, Esc always closes menus, and **Reset keys** brings back the defaults. Hints like "[E] talk" show your own key.
+
 ### Mining and the quarry
 - A new skill: **Mining**. Walk south from the bank square into **the quarry**, where the mine is in the cliff.
 - **The mine has four levels.** Level 1 has copper, tin and iron. Level 2 has coal and gold. Level 3 has mithril and adamantite. Level 4 has runite. To climb down a level, tie a **rope** at the hole (Pip sells rope). Each hole needs one rope, once, and then it stays tied for you.

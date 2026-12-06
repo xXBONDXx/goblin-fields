@@ -157,10 +157,16 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
       worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);
     check(name + ': a home teleport takes a player out of the fight to town', tp.every(Boolean), JSON.stringify(tp));
+    // never stuck on the win / lose screen: a fault in this page's rewards still lets the world go back to town, and a
+    // screen the world has finished with is closed
+    const stuck = await ev(`(() => { const w0 = saveWorld(__n), fe = fightEnd; WP = 'fight'; OVER = 'won'; AFT = 1; for (const q of PL) if (q) { q.tw = false; q.left = false }
+      fightEnd = () => { throw new Error('boom') }; let a; try { worldStep(); a = WP === 'town' } finally { fightEnd = fe }
+      state = 'won'; P = PL[ME]; __turn([]); const b = state === 'town' && P === PL[ME]; loadWorld(w0); return [a, b] })()`);
+    check(name + ': nobody is left stuck on the fight-over screen', stuck.every(Boolean), JSON.stringify(stuck));
     // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
-      const st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === ''] })()`);
-    check(name + ': rollback drawing leaves the real world, the save and the network alone', roll.every(Boolean), JSON.stringify(roll));
+      const sn = S.length, qn = QD.length, st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === '', S.length === sn && QD.length === qn] })()`);
+    check(name + ': rollback drawing leaves the real world, the save, the network and the hit numbers alone', roll.every(Boolean), JSON.stringify(roll));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 
     // hiding and showing the tab can't hold a fight: coming back only winds the away time down

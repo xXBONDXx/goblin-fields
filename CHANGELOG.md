@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Online fixes
+- With the Rollback switch on, hit numbers no longer show up several times.
+- You can no longer get stuck on the win or lose screen after a dungeon online: once the team is back in town, so are you. A fault in your own rewards can no longer hold up the trip back to town.
+
 ### The bank square
 - A **new area west of town**: follow the road past Smithy Brom. It has a stone bank and **Banker Hugo**.
 - **Coin pouch:** coins you pick up now go in your pouch. **If you die, the coins in your pouch are lost.** Deposit them with Banker Hugo to keep them safe in the bank. Shops take from your pouch first, then the bank. Win bonuses, slayer rewards and sales still go straight to the bank.

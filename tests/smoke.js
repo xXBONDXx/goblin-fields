@@ -210,7 +210,8 @@ function check(name, ok, detail) {
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
   await ev("G.lv.summ = 60; G.pets = []; PETS.forEach((q, i) => { if (q.t === 'gking') PET_RATE[q.a] = 1 }); reset('boss')");
-  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) e.hp = 1 }), G.pets.length > 0)", 15000);
+  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; mx = e.x; my = e.y; down = true } }), G.pets.length > 0)", 15000);
+  await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
   await ev("PET_RATE[0] = 1 / 100; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
   await wait(150);

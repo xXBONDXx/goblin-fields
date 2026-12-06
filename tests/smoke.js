@@ -288,8 +288,11 @@ function check(name, ok, detail) {
   check('mayhem spawns a beaten boss', await until("E.some(e => e.t === 'gking' || e.t === 'lich')", 5000));
   await ev("(() => { const b = E.find(e => T[e.t].boss); b.hp = 1; dmgE(b, 'melee', 5); })()");
   check('mayhem boss kill scores', await ev('mS > 0 && mK === 1'), await ev('mS'));
-  await ev("hurtPlayer(P, 9999, 'melee')");
+  check('no coins drop in mayhem', await ev("!D.some(d => d.k === 'coin')"));
+  await wait(1200);
+  await ev("window._mb = G.bank; hurtPlayer(P, 9999, 'melee')");
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
+  check('mayhem pays a reward for score, kills and time, into the bank', await ev("MREW > 0 && mE > 1 && G.bank === window._mb + MREW && MREW >= Math.round(mS * .6)"), await ev('[MREW, mS, mE, G.bank - window._mb]'));
   await ev("cur = 0; reset('run')");
 
   // 5b2. The economy: the clear bonus is paid once; skilling sells well; Olwen sells only weaker food, dearly

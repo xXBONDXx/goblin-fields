@@ -23,7 +23,7 @@ const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E=[],D=[],S=[],B=[],PB=[],FX=[],F=[],PRT=[],QD=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
 let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
-let mS=0,mN=0,mK=0,mT=0;
+let mS=0,mN=0,mK=0,mT=0,mE=0,MREW=0; /* Boss Mayhem: score, bosses spawned, bosses killed, next boss timer, seconds survived; MREW = the reward shown */
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
@@ -601,7 +601,7 @@ function homeTp(i){if(!['town','play'].includes(state))return note('You can only
  if(state==='play'&&OVER)return note('The fight is already over.');
  const solo=!ONLINE;if(!takeOne(i))return;
  sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
- if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='mayhem')G.mbest=Math.max(G.mbest||0,mS);toTown()}
+ if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);if(mode==='mayhem'){G.mbest=Math.max(G.mbest||0,mS);mayhemPay();note('Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)',4)}toTown()}
   P.zn=0;P.x=W/2;P.y=405;CX=CY=0;GOTO=null;save();goHome();return}
  order({k:'tp'});save();HOMEW=true}
 var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played */
@@ -819,7 +819,7 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
+ mS=mN=mK=0;mE=0;MREW=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
@@ -856,7 +856,7 @@ function spawnMayhem(){
 }
 /* the next boss comes sooner each time; an empty arena brings it in 3 s */
 function mayhemTick(dt){
- mT-=dt;
+ mT-=dt;mE+=dt;
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))}
 }
@@ -896,7 +896,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(!fol&&!p.ghost&&kHas(p,s,'soul'))p.pr=Math.min(p.prMax,p.pr+2);
   /* every player's own slayer task counts the team's kills */
   if(earn()&&G.q&&G.q.t===e.t&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n){say('Slayer task complete! Report to Sir Aldric',3.5);save()}}
-  D.push({id:NID++,x:e.x,y:e.y,k:'coin',life:14});
+  if(mode!=='mayhem')D.push({id:NID++,x:e.x,y:e.y,k:'coin',life:14}); /* Mayhem pays at the end instead (mayhemPay) */
   if(td.boss||td.mini)D.push({id:NID++,x:e.x+SR(-12,12),y:e.y+SR(-12,12),k:'bbone',life:20});
   else if(rnd()<0.5)D.push({id:NID++,x:e.x+SR(-12,12),y:e.y+SR(-12,12),k:'bone',life:14});
   /* enemies don't drop food any more (it2, 2026-12-05): bring your own from Olwen, or catch and cook it */
@@ -1165,7 +1165,7 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
  let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
  try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP}=c);P=PL[ME];
@@ -1181,7 +1181,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -1221,6 +1221,11 @@ function fightUpdate(dt){
  fightEnd();
 }
 /* the fight has ended for the team: this computer's rewards */
+/* Boss Mayhem's reward (it2, 2026-12-05): no coins drop during it; at the end you get coins for the score (each boss
+   kill scores by how tough the boss is), for the other monsters killed and for every second survived. It goes straight
+   into the bank, so dying doesn't lose it. Every player in the team gets the whole reward. */
+const mayhemReward=()=>Math.round((mS*.6+Math.max(0,kills-mK)*15+Math.floor(mE)*4)*(1+(P&&P.kit?P.kit.coin:0)));
+function mayhemPay(){MREW=mayhemReward();G.bank+=MREW}
 function fightEnd(){
  if(state!=='play'||!OVER)return;
  down=false;
@@ -1233,7 +1238,7 @@ function fightEnd(){
   state='dead';sfx('die');if(!earn())return;
   if(G.purse>0){LOSTP=G.purse;G.purse=0}else LOSTP=0;
   if(mode==='run')G.best=Math.max(G.best,wave);
-  if(mode==='mayhem'){newBest=mS>(G.mbest||0);G.mbest=Math.max(G.mbest||0,mS)}
+  if(mode==='mayhem'){newBest=mS>(G.mbest||0);G.mbest=Math.max(G.mbest||0,mS);mayhemPay()}
  }
  save();
 }
@@ -3133,8 +3138,8 @@ function overlay(){
  {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
   tx(mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
-  tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills':kills+' kills',W/2,224,'#fff',16,'center');
-  tx('+'+run.toLocaleString()+' coins this run',W/2,254,'#e8c020',16,'center');
+  tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
+  tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)':'+'+run.toLocaleString()+' coins this run',W/2,254,'#e8c020',16,'center');
   tx(LOSTP>0?'Your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
   tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
@@ -3240,7 +3245,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=13; /* 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=14; /* 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3327,7 +3332,7 @@ function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
- wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
+ wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
@@ -3481,8 +3486,8 @@ function turnDone(n){
   if(n-lastSnap>=1800){lastSnap=n;ROOM.blob('snap',saveWorld(n),n)} /* every 3 minutes: lets a reload skip ahead */
  }
 }
-const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
+const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem'],AI=[0,1,2];
@@ -3510,8 +3515,8 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,FINAL)||
-  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
- const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,WV:o.WV,AWS:o.AWS|0};
+  !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
+ const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,WV:o.WV,AWS:o.AWS|0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,64,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  if(!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR)return null;
@@ -3536,7 +3541,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';

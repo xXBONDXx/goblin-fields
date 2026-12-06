@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Boss Mayhem pays at the end
+- No coins drop in Boss Mayhem any more. When it ends you get a **Mayhem reward**, paid straight into your bank so dying doesn't lose it. It counts your score (tougher bosses score more), the other monsters you killed, and how long you survived. The death screen shows the reward and your time.
+
 ### Economy rework
 - Dungeons pay less the deeper you go. Coin drops in the first dungeon are the same, but the Dragon's Lair now drops about a quarter of what it did.
 - The clear bonus is paid once, for a dungeon's **first clear**. Clearing it again or fighting its boss again pays no bonus. Captain Garrick shows each dungeon's first-clear bonus, or "already paid".

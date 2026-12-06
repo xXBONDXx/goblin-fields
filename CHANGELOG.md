@@ -23,6 +23,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **Jack the lumberjack** now sells the axes (they moved from Smithy Brom) and buys logs (instead of Pip). He has a **log sack** with upgrades, and three **unique axes**.
 - The quarry has new high-tier trees: **maple** (Woodcutting 45), **yew** (60) and **magic trees** (75).
 - **Prospector**, a Mining outfit, is a rare drop while mining, like the other skilling sets.
+- **Creatures in the mine:** bats (Hunter 15, caught in box traps, with meat and wings), plus **vampires** and **werewolves** that only attack if you get close.
+- **Lanterns:** bats drop a wick, vampires glass and werewolves a frame (1 in 10 each). Put all three together to make a lantern. Fill it with **lamp oil** (also dropped) for 5 minutes of light around you in the dark mine. Or **hang** it: 3 hooks on each level light that level for good, and 2 posts by the mine's entrance give +5% Mining XP each.
 - The **hobo stick** works differently now: click it to tie on up to **3** fully upgraded sacks, and each sack on it holds 100 more. An **ironwood branch** makes it carry one more (up to all 6). Branches are a rare find while chopping: 1 in 250 from plain trees, more often from better trees.
 
 ### Fixes

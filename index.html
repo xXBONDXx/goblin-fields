@@ -66,16 +66,17 @@ const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
 const CAMP={x:120,y:470}; /* the campfire at the Lakeside */
 const HZ=z=>z>=2&&z<=4;
-const HUNTZ=z=>HZ(z)||z===8; /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
+const HUNTZ=z=>HZ(z)||z===8||(z>=10&&z<=13); /* + the mine's levels: bats, vampires, werewolves */
+const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
 const HW=1600,HH=840,zW=z=>HZ(z)?HW:W,zH=z=>HZ(z)?HH:H; /* map size per zone: the hunting grounds scroll */
 let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
 const LNPC=[{id:'bu',x:330,y:505,n:'Hilda',r:'Butcher',c:'#8a3a3a'},{id:'tr',x:126,y:262,n:'Tobias',r:'Trapper',c:'#5a6a2a'},
  {id:'lc',x:580,y:432,n:'Bank chest',r:'Your bank',c:'#6a4a2a'}]; /* it2: a chest linked to the bank, unlocked with LCNEED */
 /* traps (j:<kind>): Hunter XP, meat and hides only come from traps. Set one from your bag out hunting; after a short wait a
    nearby animal it can hold walks over to it, and is caught unless the trap fails (less often at higher Hunter levels) */
-const TRAPS=[{n:'Snare',lv:1,c:50,a:['rabbit','fox']},{n:'Box trap',lv:10,c:400,a:['deer','boar']},{n:'Net trap',lv:22,c:1500,a:['wolf','bear']},{n:'Pit trap',lv:40,c:5000,a:['lion','rhino']},
+const TRAPS=[{n:'Snare',lv:1,c:50,a:['rabbit','fox']},{n:'Box trap',lv:10,c:400,a:['deer','bat','boar']},{n:'Net trap',lv:22,c:1500,a:['wolf','bear']},{n:'Pit trap',lv:40,c:5000,a:['lion','rhino']},
  /* Tobias's unique traps (it2, 2026-12-06): lure sooner and from further away, catches never slip free, sometimes two catches */
- {n:'Swiftsnare',lv:1,c:0,a:['rabbit','fox'],u:1,sp:.1,dbl:.1},{n:'Ironjaw box',lv:10,c:0,a:['deer','boar'],u:2,sp:.2,dbl:.15},
+ {n:'Swiftsnare',lv:1,c:0,a:['rabbit','fox'],u:1,sp:.1,dbl:.1},{n:'Ironjaw box',lv:10,c:0,a:['deer','bat','boar'],u:2,sp:.2,dbl:.15},
  {n:'Stormnet',lv:22,c:0,a:['wolf','bear'],u:3,sp:.3,dbl:.2},{n:'Titan pit',lv:40,c:0,a:['lion','rhino'],u:4,sp:.4,dbl:.25}];
 /* unique skilling gear: rods (o:1-3) from Old Marlo, cookware (t:1-3) from Pip, traps (j:4-7) from Tobias. Each is a task:
    bring high-tier items, pay coins, and have the level. No XP buffs: those are saved for skilling armour sets later (it2) */
@@ -152,7 +153,7 @@ const CTP={melee:[5,400,250,'the dungeon keep'],ranged:[5,400,250,'the dungeon k
  slay:[0,452,205,'Sir Aldric'],summ:[0,452,205,'Sir Aldric'],hunt:[1,170,300,'Tobias at the Lakeside'],wc:[9,150,340,'the quarry\'s trees'],cook:[1,170,455,'the Lakeside campfire'],fish:[6,440,250,'the port'],mine:[9,640,236,'the mine']};
 const capeCode=id=>{if(!id)return 0;const [,k,a]=ip(id);return k==='m'?100+CSK.indexOf(a):1+(+a)}; /* for the kit, so others see it */
 const cpCol=cp=>cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
-const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:COOKR).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
+const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
 const sxp=(k,n)=>n*(1+skB(k));
 function skDrop(k,lv,xp){const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*.009;if(Math.random()>=ch)return false;
@@ -185,7 +186,7 @@ const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010']};
 const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:540,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
  /* cooked on a fire from raw meat (m: cooked meat, never sold by Olwen) */
- rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},
+ rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},bat:{n:'Cooked bat',h:10,c:540,col:'#6a4a4a',m:1},
  boar:{n:'Roast boar',h:11,c:540,col:'#a0583a',m:1},wolf:{n:'Wolf steak',h:13,c:855,col:'#7a4a30',m:1},bear:{n:'Bear steak',h:17,c:1470,col:'#6a3a24',m:1},
  shrimp:{n:'Shrimps',h:3,c:54,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:315,col:'#e8906a'},shark:{n:'Shark',h:20,c:900,col:'#a8b4c0'},
  lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1},
@@ -378,7 +379,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null}} /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{}}} /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -386,8 +387,8 @@ function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  s.inv=blankInv(s.inv);if(!s.hs.on.length)s.inv=s.inv.map(v=>v==='z:1'?'z:0':v); /* the old 'loaded' stick: tie sacks on again */for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
-const stk=id=>!!id&&(id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c');
-const bLen=id=>id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'?2:3; /* parts in a stackable item's id before its count */
+const stk=id=>!!id&&(id[0]==='i'||id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c');
+const bLen=id=>id[0]==='i'||id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
 /* it2: raw fish (Old Marlo's fish sack), raw meat, furs and hides (Tobias's hunter sack) stack only with their sack, up to 100 */
 const SBK=id=>id[0]==='l'?'log':id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]==='0'?'meat':'fur'):id[0]==='f'?'cook':id[0]==='n'?'ore':null,SCAP=100;
@@ -403,7 +404,7 @@ const sCap=(g,id)=>{const k=SBK(id);return !k?Infinity:sackCap(sackUse(g,k))+(on
 function sackItem(k,t){const L=sackLv(t);
  if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L)b=o;return 'n:'+b}
  if(k==='log'){let b=0;for(const r of Object.values(TREES))if(r.lv<=L)b=Math.max(b,r.log);return 'l:'+b}if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L&&FISH[f].at!=='isle')b=f;return 'q:'+b}
- if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a in ANI)if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
+ if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a of hAni())if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
 function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id);let n=qty(id),room=0;
   for(const v of g.inv)room+=v===null?c:stk(v)&&sBase(v)===b?Math.max(0,c-qty(v)):0;if(room<n)return false;
   for(let j=0;j<g.inv.length&&n>0;j++){const v=g.inv[j];if(v&&stk(v)&&sBase(v)===b&&qty(v)<c){const k=Math.min(n,c-qty(v));g.inv[j]=mkS(b,qty(v)+k);n-=k}}
@@ -721,8 +722,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='d'?(a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g')return 0;if(t==='d')return a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='i'?LANT[+a][0]:t==='d'?(a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g'||t==='i')return 0;if(t==='d')return a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
@@ -769,6 +770,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
  if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
+ if(t==='i')return [LANT[+a][0]+(qty(id)>1?' x'+qty(id):'')].concat(LANT[+a][1]);
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
  if(ugUniq(id))return [iName(id),'Unique ('+UGEAR[ugMaker(id).g].n+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+UGEAR[ugMaker(id).g].n+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
@@ -822,6 +824,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='l')return lightFire(i);
  else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
  else if(t==='z')return stickMenu();
+ else if(t==='i')return lantUse(i,+a);
  else if(t==='d'){if(a==='m'&&G.lv[b]<MAXLV)return note('Only someone with level '+MAXLV+' '+SK[b]+' can wear that.',3);G.inv[i]=G.cape||null;G.cape=id;sfx('drop');note('You put on the '+iName(id).toLowerCase()+'.',2);save();return}
  else if(t==='g'){if(!hasStick(G))return note('You need a hobo stick to strengthen. The sea monster has one.',3);if(G.hs.c>=HSMAX)return note('Your hobo stick already carries all '+HSMAX+' sacks.',3);
   takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
@@ -2035,6 +2038,12 @@ function drawIcon(id,x,y,s){
  }else if(t==='d'){const cc=a==='m'?COL[b]:CAPEC[+b][1];ctx.fillStyle=shade(cc,-45);ctx.beginPath();ctx.moveTo(-11,-17);ctx.lineTo(11,-17);ctx.lineTo(17,19);ctx.lineTo(-17,19);ctx.fill();
   ctx.fillStyle=cc;ctx.beginPath();ctx.moveTo(-9,-15);ctx.lineTo(9,-15);ctx.lineTo(14,17);ctx.lineTo(-14,17);ctx.fill();ctx.fillStyle=shade(cc,35);ctx.fillRect(-9,-15,18,3);ctx.fillStyle='#c8a028';ctx.fillRect(-3,-17,6,4);
   if(a==='m'){ctx.fillStyle='#e8c020';ctx.fillRect(-14,15,28,3);ctx.beginPath();ctx.arc(0,2,5,0,7);ctx.fill();ctx.fillStyle=cc;ctx.beginPath();ctx.arc(0,2,3,0,7);ctx.fill()}
+ }else if(t==='i'){const k=+a;
+  if(k===0){ctx.strokeStyle='#e8e0c8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,12);ctx.quadraticCurveTo(0,-4,8,-14);ctx.stroke();ctx.fillStyle='#ff9a30';ctx.beginPath();ctx.arc(9,-15,3,0,7);ctx.fill()}
+  else if(k===1){ctx.fillStyle='rgba(180,220,255,.55)';ctx.fillRect(-9,-12,18,24);ctx.strokeStyle='#d8f0ff';ctx.lineWidth=2;ctx.strokeRect(-9,-12,18,24);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-6,-9,3,14)}
+  else if(k===2){ctx.strokeStyle='#4a4a52';ctx.lineWidth=3;ctx.strokeRect(-10,-10,20,22);ctx.beginPath();ctx.moveTo(-10,-10);ctx.lineTo(0,-18);ctx.lineTo(10,-10);ctx.stroke();ctx.beginPath();ctx.arc(0,-20,4,0,7);ctx.stroke()}
+  else if(k===3)lantIcon(0,0,1);
+  else{ctx.fillStyle='#3a5a2a';ctx.fillRect(-8,-6,16,20);ctx.fillStyle='#5a8a3a';ctx.fillRect(-6,-4,4,16);ctx.fillStyle='#8a6a2a';ctx.fillRect(-4,-12,8,7);ctx.fillStyle='#e8c040';ctx.fillRect(-6,2,12,5)}
  }else if(t==='g'){ctx.rotate(-Math.PI/5);ctx.fillStyle='#3a2a1a';ctx.fillRect(-3,-20,7,40);ctx.fillStyle='#6a5034';ctx.fillRect(-2,-19,4,38);ctx.fillStyle='#3a2a1a';ctx.fillRect(1,-6,10,4);ctx.fillRect(-10,6,9,4);
   ctx.fillStyle='#4a8a3a';for(const [dx,dy] of [[12,-8],[-12,5],[2,-22]]){ctx.beginPath();ctx.ellipse(dx,dy,5,3,.6,0,7);ctx.fill()}ctx.fillStyle='#c8c8d0';for(const yy of [-12,0,12])ctx.fillRect(-2,yy,4,1)
  }else if(t==='z'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-6,4,28);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-5,2,26);
@@ -2317,7 +2326,7 @@ function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&
    them. One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
 let HCO=null;
 const hcHave=id=>G.inv.reduce((t,v)=>t+(v&&sBase(v)===id?qty(v):0),0);
-function genHC(){const L=Object.keys(ANI).filter(k=>ANI[k].lv<=G.lv.hunt);HCO=[];
+function genHC(){const L=hAni().filter(k=>ANI[k].lv<=G.lv.hunt);HCO=[];
  for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:2*n*Math.floor(iPrice(id)/3)})}}
 function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;
  for(let i=0;i<G.inv.length&&need>0;i++)if(G.inv[i]&&sBase(G.inv[i])===c.id)need-=takeN(G.inv,i,need);
@@ -2358,7 +2367,7 @@ function shopButcher(){
   tx('Boars and up give meat only with it, and',x+70,y+62,'#bbb',10);tx('animals often give an extra meat and hide.',x+70,y+76,'#bbb',10);
   btn(x+260,y+86,110,30,owned(id)?'Owned':'Buy '+c.toLocaleString(),()=>buy(id),null,cash()<c||!invFree()||owned(id));if(hov)tip=iTip(id)}
  const x=404,y=96;card(x,y,384,320);tx('WHAT I PAY FOR RAW MEAT',x+192,y+24,'#ffd860',12,'center');
- Object.keys(ANI).forEach((k,i)=>{const id='h:'+k+':0',ry=y+40+i*33;inset(x+12,ry,360,29);drawIcon(id,x+16,ry+2,25);
+ hAni().forEach((k,i)=>{const id='h:'+k+':0',ry=y+40+i*31;inset(x+12,ry,360,29);drawIcon(id,x+16,ry+2,25);
   tx(iName(id),x+48,ry+19,'#fff',11);tx(sellP(id)+' gp',x+300,ry+19,'#e8c020',11,'right');tx('Pip: '+Math.floor(sellP(id)/2),x+366,ry+19,'#888',10,'right')});
  tx('Click Sell items to sell your raw meat.',206,250,'#aaa',11,'center');
 }
@@ -3232,11 +3241,16 @@ const ANI={
  rabbit:{n:'Rabbit',lv:1,xp:20,hp:5,d:0,sp:120,r:7,b:'flee',c:'#a89878',p:30,hide:'fur'},
  fox:{n:'Fox',lv:5,xp:44,hp:12,d:2,sp:110,r:9,b:'def',c:'#d0702a',p:70,hide:'fur'},
  deer:{n:'Deer',lv:10,xp:70,hp:20,d:0,sp:130,r:13,b:'flee',c:'#9a6a3a',p:130,hide:'hide'},
+ bat:{n:'Bat',lv:15,xp:90,hp:14,d:2,sp:150,r:8,b:'flee',c:'#4a3a4a',p:180,hide:'wing'}, /* the mine (it2): box traps catch them */
  boar:{n:'Boar',lv:20,xp:110,hp:40,d:5,sp:95,r:13,b:'def',c:'#5a4030',p:240,hide:'hide'},
  wolf:{n:'Wolf',lv:22,xp:170,hp:55,d:7,sp:125,r:12,b:'agg',c:'#8a8a90',p:380,hide:'pelt'},
  bear:{n:'Bear',lv:30,xp:260,hp:120,d:12,sp:85,r:18,b:'agg',c:'#4a3020',p:650,hide:'pelt'},
  lion:{n:'Lion',lv:40,xp:380,hp:170,d:16,sp:120,r:16,b:'agg',c:'#d0a050',p:950,hide:'pelt'},
  rhino:{n:'Rhino',lv:50,xp:600,hp:320,d:24,sp:100,r:22,b:'agg',c:'#8a8a84',p:1500,hide:'hide'}
+ /* the mine's monsters (it2): not hunted (no meat or hide, not in traps or contracts); they attack only if you come close (semi).
+    lv 1, so anyone can fight them. Every kill may drop a lantern part (1 in 10) or lamp oil */
+ ,vampire:{n:'Vampire',lv:1,xp:0,hp:90,d:12,sp:95,r:12,b:'semi',c:'#2a1420',p:0,hide:'fang',mon:1},
+ werewolf:{n:'Werewolf',lv:1,xp:0,hp:160,d:18,sp:120,r:16,b:'semi',c:'#5a4a3a',p:0,hide:'claw',mon:1}
 };
 const ZTOP=50;
 /* ---- the sea monster isle (it2, 2026-12-06): Old Marlo sails you there. Catch the island's fish (or bring hunted meat), cook
@@ -3328,7 +3342,9 @@ function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
 const HUNT=[[2,'rabbit',420,420],[2,'rabbit',600,470],[2,'rabbit',560,200],[2,'fox',660,330],[2,'fox',300,190],[2,'deer',470,300],[2,'deer',700,170],
  [3,'rabbit',200,300],[3,'boar',320,240],[3,'boar',620,460],[3,'wolf',560,170],[3,'wolf',700,300],[3,'bear',660,520],
  [4,'lion',250,450],[4,'lion',520,480],[4,'rhino',180,210],[4,'rhino',690,360]]
- .flatMap(([z,t,x,y])=>[[z,t,x,y],[z,t,x+800,y+140],[z,t,HW-x,Math.min(y+280,z===4?HH-90:HH-50)]]).concat([[8,'lion',210,330],[8,'rhino',600,330]]); /* one each on the sea monster isle, not tripled */
+ .flatMap(([z,t,x,y])=>[[z,t,x,y],[z,t,x+800,y+140],[z,t,HW-x,Math.min(y+280,z===4?HH-90:HH-50)]]).concat([[8,'lion',210,330],[8,'rhino',600,330]]) /* one each on the sea monster isle, not tripled */
+ .concat([[10,'bat',330,230],[10,'bat',560,380],[10,'bat',200,330],[11,'bat',300,220],[11,'bat',620,250],[11,'vampire',440,360],[11,'vampire',250,470],
+  [12,'vampire',330,230],[12,'vampire',600,240],[12,'werewolf',450,380],[12,'bat',250,470],[13,'werewolf',330,250],[13,'werewolf',560,360],[13,'vampire',260,460],[13,'bat',480,200]]); /* the mine (it2) */
 const mkAnimals=()=>HUNT.map(([z,t,x,y],i)=>({id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0}));
 let TR=[],TRN=1,TCP=new Set(); /* TCP: catches that came in a private room's repair copy pay nothing */
  /* set traps: {id, o (owner slot), z, x, y, k (kind), t (age), c (caught animal kind or ''), a (animal walking to it, -1)} */
@@ -3356,7 +3372,7 @@ function huntStep(dt){
   a.cd-=dt;a.fl-=dt;a.wt-=dt;
   let tp=a.tg>=0?PL[a.tg]:null;
   if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(tp.x,tp.y,a.x,a.y)>380)){tp=null;a.tg=-1}
-  if(!tp&&d.b==='agg'){let bd=150;for(const p of PL)if(inTown(p)&&p.zn===a.z){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
+  if(!tp&&(d.b==='agg'||d.b==='semi')){let bd=d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
   let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(lq&&!tp&&!(a.fl>0)){gx=lq.x;gy=lq.y;sp*=.45}
@@ -3402,7 +3418,8 @@ function hitAnimal(a,p,n,s){
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp')}
  if(n>0&&a.hp<=0){a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;sfx('kill',60);
-  if(me&&huntMsg<=0){huntMsg=3;note('Fighting gives no hides or meat: use traps (Tobias at the Lakeside sells them).',3)}}
+  if(me)caveDrop(a.t);
+  if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Fighting gives no hides or meat: use traps (Tobias at the Lakeside sells them).',3)}}
 }
 /* an animal bites: armour against melee helps. Knocked out = wake up in town, nothing lost */
 function biteP(p,n,a){
@@ -3475,8 +3492,25 @@ const HBG=[];
  }
 })();
 /* an animal: a little four-legged sprite with the bits that make it what it is */
+function drawCaveMon(a,d,x,y,f,fl,c,dk,lt){const t=performance.now()/1000+a.id,r=d.r;ctx.save();ctx.translate(x,y);ctx.scale(f,1);
+ if(a.t==='bat'){const w=Math.sin(t*18)*.8,yy=-14+Math.sin(t*4)*3;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,r*.8,r,r*.3,0,0,7);ctx.fill();
+  ctx.fillStyle=dk;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(s*16,yy-8-w*8);ctx.lineTo(s*13,yy+1);ctx.lineTo(s*8,yy-2);ctx.lineTo(s*4,yy+3);ctx.fill()}
+  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,yy,5,6,0,0,7);ctx.fill();ctx.fillRect(-4,yy-8,2,4);ctx.fillRect(2,yy-8,2,4);if(!fl){ctx.fillStyle='#ff3030';ctx.fillRect(-3,yy-3,2,2);ctx.fillRect(1,yy-3,2,2)}}
+ else{const st=Math.floor(t*7)%2,mv=a.wt>0||a.tg>=0,wolf=a.t==='werewolf',sc=wolf?1.25:1;ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,14,12,4,0,0,7);ctx.fill();
+  if(!wolf){ctx.fillStyle=fl?'#fff':'#120810';ctx.beginPath();ctx.moveTo(-8,-14);ctx.lineTo(8,-14);ctx.lineTo(12,13);ctx.lineTo(-12,13);ctx.fill();ctx.fillStyle=fl?'#fff':'#8a1020';ctx.beginPath();ctx.moveTo(-6,-12);ctx.lineTo(6,-12);ctx.lineTo(9,11);ctx.lineTo(-9,11);ctx.fill()}
+  ctx.fillStyle=dk;ctx.fillRect(-5,6,4,8-(mv&&st?2:0));ctx.fillRect(1,6,4,8-(mv&&!st?2:0));
+  ctx.fillStyle=wolf?c:(fl?'#fff':'#1a1a22');ctx.fillRect(-6,-10,12,17);ctx.fillStyle=wolf?dk:(fl?'#fff':'#e8e0e8');if(!wolf)ctx.fillRect(-2,-10,4,8);
+  ctx.fillStyle=wolf?c:(fl?'#fff':'#d8d0d8');ctx.beginPath();ctx.arc(0,-15,wolf?7:6,0,7);ctx.fill();
+  if(wolf){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-6,-18);ctx.lineTo(-4,-26);ctx.lineTo(-1,-19);ctx.moveTo(2,-19);ctx.lineTo(5,-26);ctx.lineTo(6,-17);ctx.fill();ctx.fillStyle=lt;ctx.fillRect(3,-15,7,4);ctx.fillStyle=dk;ctx.fillRect(-9,-6,3,10);ctx.fillRect(6,-6,3,10);
+   if(!fl){ctx.fillStyle='#f0d020';ctx.fillRect(1,-17,2,2);ctx.fillStyle='#fff';ctx.fillRect(6,-11,1,2);ctx.fillRect(8,-11,1,2)}}
+  else{ctx.fillStyle=fl?'#fff':'#1a1a22';ctx.beginPath();ctx.arc(0,-17,6,Math.PI,0);ctx.fill();if(!fl){ctx.fillStyle='#ff2030';ctx.fillRect(1,-16,2,2);ctx.fillStyle='#fff';ctx.fillRect(1,-12,1,2);ctx.fillRect(3,-12,1,2)}}}
+ ctx.restore();const top=y-34;
+ if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-12,top+4,24,3);ctx.fillStyle='#0c0';ctx.fillRect(x-12,top+4,24*Math.max(0,a.hp)/d.hp,3)}
+ tx(d.n,x,top,d.b==='semi'?'#ffb070':'#e8f0e0',9,'center')}
 function drawAnimal(a){
  const d=ANI[a.t],r=d.r,x=a.x,y=a.y,f=a.f||1,fl=a.flash>0,c=fl?'#fff':d.c,dk=fl?'#fff':shade(d.c,-40),lt=fl?'#fff':shade(d.c,40);
+ if(a.t==='bat'||d.mon)return drawCaveMon(a,d,x,y,f,fl,c,dk,lt);
  const st=Math.floor(performance.now()/130+a.id)%2,mv=a.wt>0||a.fl>0||a.tg>=0;
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+r*.75,r*1.25,r*.32,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y);ctx.scale(f,1);
@@ -3505,7 +3539,7 @@ function drawAnimal(a){
  ctx.restore();
  const top=y-r*1.6-10;
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-r,top+4,r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-r,top+4,r*2*Math.max(0,a.hp)/d.hp,3)}
- tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='def'?'#ffe080':'#e8f0e0',9,'center');
+ tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center');
 }
 /* a small map of the hunting ground in the top right: you, other players, animals and the way back */
 function drawTrap(q){const mine=q.o===(P.slot||0);
@@ -3587,20 +3621,46 @@ function startMine(r){const o=ORES[r.k];CKP=FSH=CHP=null;
  if(pTier(a)<o.pk)return note('You need a'+(o.pk===1?'n':'')+' '+PKN[o.pk]+' pickaxe or better for '+o.n.toLowerCase()+'.');
  const id='n:'+r.k;if(!invFree()&&!G.inv.some(v=>v&&stk(v)&&sBase(v)===id&&qty(v)<sCap(G,v)))return note('Your inventory is full!');
  MNP={r,a,w:0};note('You swing your pickaxe at the rock.',1.5)}
-function mineUpdate(dt){for(const z in ROCKS)for(const r of ROCKS[z])if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
+function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&P.zn>=10&&lit())G.lamp=Math.max(0,G.lamp-dt);for(const z in ROCKS)for(const r of ROCKS[z])if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
  if(!MNP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
  MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=ORES[MNP.r.k];sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
  if(Math.random()>=Math.min(.9,.5+(G.lv.mine-o.lv)*.02))return;
  const id='n:'+MNP.r.k;if(!invAdd(id)){note('Your inventory is full!');MNP=null;return}
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;const x=sxp('mine',o.xp*n);G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+o.n.toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+o.n.toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  MNP.r.dt=o.t;MNP=null;skDrop('mine',o.lv,x);save()}
 function drawRock(r){const o=ORES[r.k],e=r.dt>0,x=r.x,y=r.y;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,27,7,0,0,7);ctx.fill();
  ctx.fillStyle=e?'#3e3a38':'#56524e';ctx.beginPath();ctx.moveTo(x-25,y+14);ctx.lineTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+25,y+2);ctx.lineTo(x+21,y+14);ctx.fill();
  ctx.fillStyle=e?'#4c4846':'#6e6a64';ctx.beginPath();ctx.moveTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+4,y-4);ctx.lineTo(x-12,y-2);ctx.fill();
  if(e)return;for(const [ox,oy,s] of [[-13,2,6],[4,-11,5],[10,4,6],[-2,8,4],[-9,-9,4]]){ctx.fillStyle=shade(o.c,-40);ctx.fillRect(x+ox-1,y+oy-1,s+2,s+2);ctx.fillStyle=o.c;ctx.fillRect(x+ox,y+oy,s,s);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x+ox,y+oy,2,1)}
  if(r.k==='rune'||r.k==='adamant'||r.k==='mithril'){const a=.25+.2*Math.sin(performance.now()/300+x);ctx.fillStyle=o.c;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y-2,22,0,7);ctx.fill();ctx.globalAlpha=1}}
+/* lanterns (it2, 2026-12-06): the mine's monsters drop a part each (1 in 10): bat the wick, vampire the glass, werewolf the frame;
+   all three make a lantern. Fuelled with lamp oil it lights the mine around you. Hung on a hook (3 per level) it lights the level for
+   good with no oil; the 2 posts by the mine's mouth give +5% Mining XP each. Only on this computer, like the ropes */
+const LANT=[['Lantern wick',['From bats in the mine','Wick, glass and frame make a lantern']],['Lantern glass',['From vampires in the mine','Wick, glass and frame make a lantern']],
+ ['Lantern frame',['From werewolves in the mine','Wick, glass and frame make a lantern']],['Lantern',['Fill it with lamp oil: it lights the mine around you','Or hang it on a hook in the mine (press E there)','for light there for good']],
+ ['Lamp oil',['Click it to fill your lantern: 5 minutes of light','Dropped by the mine\'s creatures']]],OILT=300;
+const HOOKS={9:[[566,214],[714,214]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
+const hung=(z,i)=>!!G.lh[z+':'+i],hungN=z=>(HOOKS[z]||[]).filter((h,i)=>hung(z,i)).length,lampXP=()=>1+.05*hungN(9);
+const lit=()=>G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3');
+function nearHook(){if(state!=='town'||!P||!HOOKS[P.zn])return -1;let b=-1,bd=56;HOOKS[P.zn].forEach(([x,y],i)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&!hung(P.zn,i)){bd=d;b=i}});return b}
+function hangLamp(i){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:3');if(j<0)return note('You need a lantern: a wick, glass and frame from the mine\'s creatures.',3.5);takeN(G.inv,j,1);G.lh[P.zn+':'+i]=1;sfx('drop');burst(HOOKS[P.zn][i][0],HOOKS[P.zn][i][1],20,['#ffd860','#fff2a0'],120,1,60);
+ note(P.zn===9?'You hang the lantern by the mine: +5% Mining XP for good.':'You hang the lantern. This level is brighter for good ('+hungN(P.zn)+' / 3).',3.5);save()}
+function lantUse(i,k){if(k<3){const has=[0,1,2].every(j=>G.inv.some(v=>v&&sBase(v)==='i:'+j));if(!has)return note('A lantern needs a wick (bats), glass (vampires) and a frame (werewolves).',3.5);
+  for(const j of [0,1,2])takeN(G.inv,G.inv.findIndex(v=>v&&sBase(v)==='i:'+j),1);invAdd('i:3');G.log['i:3']=1;sfx('drop');save();return note('You put together a lantern! Fill it with lamp oil, or hang it on a hook in the mine.',4)}
+ if(k===3){const h=nearHook();if(h>=0)return hangLamp(h);return note(G.lamp>0?'Your lantern has '+Math.ceil(G.lamp/60)+' min of oil left. It lights up the mine.':'Your lantern is empty. Click some lamp oil to fill it.',3)}
+ if(!G.inv.some(v=>v&&sBase(v)==='i:3'))return note('You need a lantern to fill.',2.5);takeN(G.inv,i,1);G.lamp+=OILT;save();note('You fill your lantern: '+Math.ceil(G.lamp/60)+' min of light.',2.5)}
+function caveDrop(t){const k={bat:0,vampire:1,werewolf:2}[t];if(k==null)return;let m=null;
+ if(Math.random()<.1){const id='i:'+k;if(!invAdd(id))G.claim.push(id);G.log[id]=1;m='The '+ANI[t].n.toLowerCase()+' dropped a '+LANT[k][0].toLowerCase()+'!'}
+ if(Math.random()<.25){if(invAdd('i:4')){G.log['i:4']=1;m=(m?m+' And ':'')+'Some lamp oil.'}}
+ if(m){sfx('drop');note(m,3)}save()}
+function lantIcon(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#4a4a52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-16,4,0,7);ctx.stroke();ctx.fillStyle='#3a3a42';ctx.fillRect(-9,-12,18,4);ctx.fillRect(-9,10,18,4);
+ ctx.fillStyle='rgba(255,210,120,.85)';ctx.fillRect(-7,-8,14,18);ctx.fillStyle='#fff4c0';ctx.beginPath();ctx.ellipse(0,2,3,5,0,0,7);ctx.fill();ctx.fillStyle='#3a3a42';ctx.fillRect(-9,-8,2,18);ctx.fillRect(7,-8,2,18);ctx.restore()}
+function drawHooks(z){const t=performance.now()/1000;(HOOKS[z]||[]).forEach(([x,y],i)=>{const on=hung(z,i);
+ if(z===9){ctx.fillStyle='#4a3018';ctx.fillRect(x-3,y-40,6,44);ctx.fillRect(x-3,y-40,14,4)}else{ctx.fillStyle='#3a3a42';ctx.fillRect(x-1,y-14,3,8);ctx.fillRect(x-1,y-14,8,3)}
+ if(on){const gx=z===9?x+10:x+6,gy=z===9?y-18:y+6;const g=ctx.createRadialGradient(gx,gy,2,gx,gy,40+Math.sin(t*6+i)*2);g.addColorStop(0,'rgba(255,220,140,.45)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(gx-44,gy-44,88,88);lantIcon(gx,gy,.75)}})}
+const DKC=document.createElement('canvas');DKC.width=W;DKC.height=H;const DKX=DKC.getContext('2d');
 /* the quarry (zn 9): south of the bank square. Dusty ground, a cliff with the mine's mouth, Jack's high-tier trees on the west */
 const QTREE=[[80,120,'maple'],[196,92,'maple'],[90,262,'yew'],[206,232,'yew'],[84,414,'magic'],[206,392,'magic']];
 CHOPT[9]=QTREE.map(([x,y,k])=>({x,y,k}));
@@ -3636,7 +3696,7 @@ function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(QBG,0,0);
  const nr=near(),all=NPCS.filter(n=>n.z===9).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===9){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
+ drawHooks(9);all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  tx('THE QUARRY',230,20,'#f8e0a0',14,'center');
  tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'The mine is in the cliff. The bank square is north.',W/2,H-16,'#ff0',13,'center')}
 /* the mine's levels (zn 10-13): dark rock, torches, ore rocks, a way up and a hole down. Drawn once each into CBG */
@@ -3659,16 +3719,20 @@ for(let z=10;z<=13;z++){const c=CBG[z]=document.createElement('canvas');c.width=
 }
 function drawCave(z){const t=performance.now()/1000;ctx.drawImage(CBG[z],0,0);for(const [x,y] of CTORCH)flame(x,y,t,.55);
  const lv=z-9,dn=CAVE[z].dn;if(dn&&G.rope[lv]){ctx.fillStyle='#5a3a1a';ctx.fillRect(dn[0]-40,dn[1]-26,6,22);ctx.strokeStyle='#c8a060';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(dn[0]-37,dn[1]-22);ctx.quadraticCurveTo(dn[0]-16,dn[1]-16,dn[0]-4,dn[1]+4);ctx.stroke()}
- const all=ROCKS[z].map(r=>({y:r.y+10,f:()=>drawRock(r)}));
+ const all=ROCKS[z].map(r=>({y:r.y+10,f:()=>drawRock(r)}));for(const a of A)if(a.z===z&&a.dead<=0)all.push({y:a.y,f:()=>drawAnimal(a)});for(const q of TR)if(q.z===z)all.push({y:q.y,f:()=>drawTrap(q)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
- /* it's dark down here: your own light, darker on each level */
- const gr=ctx.createRadialGradient(P.x,P.y-20,90,P.x,P.y-20,430);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,'+(.4+lv*.08)+')');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ drawHooks(z);
+ /* it's dark down here, darker on each level: your own light (more with a lit lantern), and the lanterns you've hung */
+ const hn=hungN(z),al=(.5+lv*.1)*(1-hn/3);if(al>.01){const L_=lit();DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,'+al+')';DKX.fillRect(0,0,W,H);DKX.globalCompositeOperation='destination-out';
+  const hole=(x,y,r0,r1)=>{const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
+  hole(P.x,P.y-20,L_?150:40,L_?380:190);HOOKS[z].forEach(([x,y],i)=>{if(hung(z,i))hole(x,y,60,300)});for(const [x,y] of CTORCH)hole(x,y-30,10,90);ctx.drawImage(DKC,0,0)}
+ if(G.inv.some(v=>v&&sBase(v)==='i:3'))tx(G.lamp>0?'Lantern: '+Math.floor(G.lamp/60)+':'+String(Math.floor(G.lamp%60)).padStart(2,'0'):'Lantern: no oil',W-12,20,G.lamp>0?'#ffd860':'#aaa',11,'right');
  drawChop();tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
  tx('Ores here: '+[...new Set(ROCKS[z].map(r=>ORES[r.k].n.replace(/ ore$/,'').toLowerCase()))].join(', '),W/2,H-16,'#ff0',13,'center')}
 /* ---- cooking, and fires you light from logs: only on this computer too ---- */
-for(const k in ANI)COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*6};
+for(const k of hAni())COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*6};
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
@@ -3818,6 +3882,7 @@ function drawChop(){if(!P||state!=='town')return;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=PICKC[MNP.a];ctx.fillRect(-10,-24,20,4);ctx.fillRect(-12,-22,3,4);ctx.fillRect(9,-22,3,4);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
  {const c=nearCave();if(c){hint(c==='up'?(P.zn===10?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9?'[E] go down into the mine':G.rope[P.zn-9]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
+ {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+ORES[r.k].n.toLowerCase()+(G.lv.mine<ORES[r.k].lv?' (needs Mining '+ORES[r.k].lv+')':''));return}}
  const fs=nearSpot();if(fs){hint('[E] fish here');return}
  const t=nearTree();if(t)hint('[E] chop '+aTree(t.k));
@@ -3974,7 +4039,7 @@ function skillUnlocks(k){let L=[];
  else if(k==='slay'){L.push([1,'Tasks from Sir Aldric; +1% damage against your task per level']);BOSSQ.forEach(b=>L.push([b.slay,T[b.t].nm+' boss tasks (once you '+b.why+')']))}
  else if(k==='summ'){FOLS.forEach(f=>L.push([f.lv,f.n]));FOLCAP.forEach((l,i)=>{if(i)L.push([l,(i+1)+' followers at once'])})}
  else if(k==='hunt'){TRAPS.forEach(r=>L.push([r.lv,r.n+' (catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and ')+')']));[20,40,60,80].forEach(l=>L.push([l,'Set '+TRAPMAX(l)+' traps at once']))}
- if(k==='hunt')Object.keys(ANI).forEach(t=>{const h=HUNT.find(q=>q[1]===t),z=[...new Set(HUNT.filter(q=>q[1]===t).map(q=>ZONES[q[0]]))].join(', ');L.push([ANI[t].lv,ANI[t].n+' ('+z+')'])});
+ if(k==='hunt')hAni().forEach(t=>{const h=HUNT.find(q=>q[1]===t),z=[...new Set(HUNT.filter(q=>q[1]===t).map(q=>ZONES[q[0]]))].join(', ');L.push([ANI[t].lv,ANI[t].n+' ('+z+')'])});
  else if(k==='wc'){AXES.forEach((a,i)=>L.push([a[1],a[0]+(i>=5?' (unique, from Jack)':' (Jack the lumberjack)')]));Object.values(TREES).forEach(t=>L.push([t.lv,t.n+'s: '+LOGS[t.log].n.toLowerCase()+(t.lv>=45?' (the quarry)':'')]));[10,20,30,40,50,60,70,80].forEach((l,i)=>L.push([l,'Log sack: holds '+sackCap(i+2)+' (from Jack)']))}
  else if(k==='mine'){PICKS.forEach((a,i)=>L.push([a[1],a[0]+(i>=5?' (Dorrin unique)':' (Dorrin)')]));for(const o in ORES)L.push([ORES[o].lv,ORES[o].n+': mine '+ORES[o].L+', '+PKN[ORES[o].pk]+' pick'])}
  else if(k==='cook')Object.values(COOKR).forEach(r=>{const f=FOOD[ip(r.o)[1]];L.push([r.lv,f.n+' (heals '+f.h+')'+(r.lv>=TOOLS_LV?', needs cooking tools':'')])});
@@ -4048,7 +4113,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=27; /* 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=28; /* 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4364,8 +4429,8 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
  pray:'b',ghost:'b',away:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
  tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
-const TRSCH={id:'i',o:'i',z:[2,3,4,8],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
-const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
+const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
+const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
 const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i'};
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
@@ -4386,7 +4451,7 @@ function cleanWorld(o){
   !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX)))return null;
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
- w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,64,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
+ w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,128,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
  if(!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
@@ -4574,7 +4639,7 @@ addEventListener('keydown',e=>{
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
- if(state==='town'){if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
+ if(state==='town'){if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearPets())openPets();else if(nearFire())startCook()}return}
  if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}

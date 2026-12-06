@@ -517,6 +517,19 @@ function check(name, ok, detail) {
       G.inv = inv0; G.bank = b0; G.lv.fish = lv; G.cape = null; UGV = false; toTown(); return r; })()`);
   check('capes: buy and wear, others see them, mastery needs level 100, its teleport, take it off', cp.every(Boolean), cp);
 
+  // 5d5. The mine's creatures and lanterns (it2): bats in box traps, vampires and werewolves attack only up close, parts make a lantern, oil, hooks
+  const ln = await ev(`(() => { toTown(); const r = [], inv0 = G.inv.slice(), rnd = Math.random;
+      r.push(A.some(a => a.z === 10 && a.t === 'bat') && A.some(a => a.z === 13 && a.t === 'werewolf') && TRAPS[1].a.includes('bat') && !hAni().includes('vampire') && !COOKR['h:vampire:0']);
+      const v = A.find(a => a.t === 'vampire'); P.zn = v.z; P.x = v.x + 150; P.y = v.y; v.tg = -1; v.wt = 9; huntStep(1 / 60); r.push(v.tg === -1);   /* too far: leaves you alone */
+      P.x = v.x + 40; huntStep(1 / 60); r.push(v.tg === P.slot);                                                                              /* close: attacks */
+      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; caveDrop('vampire'); caveDrop('bat'); caveDrop('werewolf'); Math.random = rnd;
+      r.push(['i:0', 'i:1', 'i:2'].every(id => G.inv.includes(id)) && G.inv.some(q => q && sBase(q) === 'i:4'));
+      useItem(G.inv.indexOf('i:0')); r.push(G.inv.includes('i:3') && !G.inv.includes('i:1'));                                                  /* a lantern */
+      useItem(G.inv.findIndex(q => q && sBase(q) === 'i:4')); r.push(G.lamp === OILT && lit());
+      P.zn = 9; P.x = HOOKS[9][0][0]; P.y = HOOKS[9][0][1]; hangLamp(nearHook()); r.push(hung(9, 0) && lampXP() === 1.05 && !G.inv.includes('i:3'));
+      G.inv = inv0; G.lh = {}; G.lamp = 0; toTown(); return r; })()`);
+  check('the mine: bats, vampires up close, lantern parts, oil and hanging a lantern', ln.every(Boolean), ln);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

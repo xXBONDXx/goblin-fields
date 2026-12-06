@@ -1477,7 +1477,7 @@ function step(){
  if(mode==='mayhem'){mayhemTick(dt);return}
  if(wave>=FINAL&&E.length===0){
   if(!EXT){EXT=EXTIME;for(const p of PL)if(p){p.ex=false;if(inF(p)&&!p.ghost)p.pr=p.prMax}say('The way out is open! Grab the loot, then walk into the exit.',4);if(!quiet)sfx('win')}
-  EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex&&dist(p.x,p.y,EXX,EXY)<28){p.ex=true;if(p===P)say('You step through the exit.',2)}
+  EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex&&dist(p.x,p.y,EXX,EXY)<48){p.ex=true;if(p===P)say('You step through the exit.',2)}
   if(EXT<=0||PL.every(p=>!inF(p)||p.ghost||p.away||p.ex)){OVER='won';EXT=0}
   return}
  if(E.length===0){
@@ -3464,6 +3464,7 @@ const LAKE={x:500,y:292,rx:200,ry:118},JETTY=[486,300,28,128]; /* jetty: x, y, w
 const inLake=(x,y)=>{const a=(x-LAKE.x)/LAKE.rx,b=(y-LAKE.y)/LAKE.ry;return a*a+b*b<1};
 const lakeBlock=(x,y)=>inLake(x,y+12)&&!(x>=JETTY[0]+4&&x<=JETTY[0]+JETTY[2]-4&&y+12>=JETTY[1]&&y<=JETTY[1]+JETTY[3]);
 /* the gates between the outdoor zones: [from zone, to zone, side of `from`, lo, hi]. Side n/s: lo..hi is x; e/w: y */
+const GM=24,GE=12; /* how far either side of a gate's path still lets you through, and how near the edge you cross */
 const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,4,'s',610,650],[4,1,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,6,'s',284,316],[6,4,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1],[7,9,'s',380,420],[9,7,'n',380,420]];
 /* the port (zn 6): a sandy shore along the top, a big wooden dock, and three piers out into the sea */
 const PDOCK=[70,110,660,300],PIERS=[[110,410,44,92],[378,410,44,92],[640,410,44,96]];
@@ -3473,7 +3474,7 @@ const quarryOK=(x,y)=>!(x>456&&y<196); /* the quarry's cliff, with the mine's mo
 const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522; /* the house in town (feet), door at its front middle */
 function zoneMove(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
- const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]&&y<=g[4]:x>=g[3]&&x<=g[4];
+ const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
  /* inside a long gate (the lakeside's north path through the trees) you stay on the path */
  const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1)||(z===4&&p.y>zH(4)-64);
  let x0=BX0,x1=zW(z)-18,y0=top,y1=z===4?zH(4)-64:zH(z)-18;
@@ -3488,10 +3489,10 @@ function zoneMove(p,dx,dy,ms,dt){
  else if(z===1&&lakeBlock(x,y)){if(!lakeBlock(x,p.y))y=p.y;else if(!lakeBlock(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  p.x=x;p.y=y;
  for(const g of G_){const d=g[2];
-  if(d==='e'&&p.x>=zW(z)-4){p.zn=g[1];p.x=BX0+12;return}
-  if(d==='w'&&p.x<=4){p.zn=g[1];p.x=zW(g[1])-30;return}
-  if(d==='n'&&p.y<=4){p.zn=g[1];p.y=zH(g[1])-30;return}
-  if(d==='s'&&p.y>=zH(z)-4){p.zn=g[1];p.y=g[1]<=1||g[1]===6||g[1]===9?12:BY0+12;return}}
+  if(d==='e'&&p.x>=zW(z)-GE){p.zn=g[1];p.x=BX0+12;return}
+  if(d==='w'&&p.x<=GE){p.zn=g[1];p.x=zW(g[1])-30;return}
+  if(d==='n'&&p.y<=GE){p.zn=g[1];p.y=zH(g[1])-30;return}
+  if(d==='s'&&p.y>=zH(z)-GE){p.zn=g[1];p.y=g[1]<=1||g[1]===6||g[1]===9?GE+14:BY0+12;return}}
 }
 /* lakeside scenery, drawn once; water sparkle, fish and ducks animate in drawLakeFx */
 const lakeBg=document.createElement('canvas');lakeBg.width=W;lakeBg.height=H;
@@ -3982,7 +3983,7 @@ const ROCKS=[];
 let MNP=null;
 const bestPick=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&G.lv.mine>=PICKS[i][1])b=i}return b};
 function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
-function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<52)return k;return null}
+function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':ZONES[z]+'.',2)}
 function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z-1);if(z===9)return caveGo(10);const lv=z-9;
  if(!G.rope[lv]){const i=G.inv.findIndex(v=>v&&v[0]==='c');if(i<0)return note('You need a rope to climb down. Pip at the General store sells them.',3);takeN(G.inv,i,1);G.rope[lv]=1;save();note('You tie your rope. It will stay here for you.',2.5)}
@@ -4487,7 +4488,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=31; /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=32; /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

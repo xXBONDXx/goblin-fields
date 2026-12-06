@@ -141,6 +141,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       trapLoot(P, 'rabbit'); const r3 = r3a && r3b && G.xp.hunt > xp0; /* a real catch pays */
       const xp1 = G.xp.hunt; A[2].hp = -5; A[2].dead = 0; hitAnimal(A[2], P, 0, 'melee'); const r4 = G.xp.hunt === xp1;
       return [r1, r2, r3, r4]; })()`);
+    // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
+    const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
+      const st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === ''] })()`);
+    check(name + ': rollback drawing leaves the real world, the save and the network alone', roll.every(Boolean), JSON.stringify(roll));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 
     // hiding and showing the tab can't hold a fight: coming back only winds the away time down

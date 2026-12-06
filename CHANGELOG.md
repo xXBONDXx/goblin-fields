@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Rollback (test)
+- Online, a new **Rollback** switch under Leave game (in town) tries a new way of showing the world: your side reacts the moment you press a key, so you, the enemies and your shots respond at once. Other players still arrive a moment late. It only changes your own screen, and it's off unless you switch it on.
+
 ### Less lag online
 - Online turns are played as soon as they arrive instead of being held back, and **key presses are sent the moment you press them**. Together that's about 0.15 seconds less delay.
 - **Enemies, other players, arrows, followers and animals glide smoothly** between turns instead of jumping when a turn arrives late.

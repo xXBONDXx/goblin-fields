@@ -238,8 +238,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mute:0},lsGet('gf.settings')||{});
-function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0})}
+const SET=Object.assign({mute:0,roll:0},lsGet('gf.settings')||{});
+function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0})}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -254,7 +254,7 @@ function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object
 
 /* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
    makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
-function save(){
+function save(){if(PRED)return;
  if(!CH)return Promise.resolve(null);
  G.id=CH;const data=JSON.stringify(G),old=chEntry(CH);if(old&&old.data===data)return Promise.resolve(null);
  const at=Math.max(Date.now(),old?old.at+1:0),summary=chSum(G);
@@ -711,12 +711,13 @@ function drawEmoWheel(){if(!EMW)return;if(!P||!['town','play'].includes(state)){
  {const ty=Math.min(H-30,oy+70);ctx.fillStyle='rgba(16,10,4,.8)';ctx.fillRect(ox-170,ty-13,340,19);tx('Emotes: click one or press 1-6  ·  T or Esc to close',ox,ty,'#fff',11,'center')}}
 /* MYGO: this page itself asked to lead or join the team in the countdown (a repair copy can't add us to it) */
 let MYGO=false;
-function order(o){
+function order(o){if(PRED)return;
  if(o&&o.k==='go')MYGO=true;else if(o&&o.k==='gj')MYGO=!(GO&&GO.in.includes(ME));
  if(typeof netSend==='function'&&netSend(o))return;SQ.push([ME,o])}
 function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object')return;
+ if(slot===ME&&ONLINE&&!PRED&&PEND.length){const s=JSON.stringify(o),i=PEND.findIndex(e=>e.s===s);if(i>=0)PEND.splice(0,i+1)}
  switch(o.k){
-  case 'in':if(slot===ME&&ONLINE&&SENT.length){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
+  case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
    p.ix=cl(o.x|0,-1,1);p.iy=cl(o.y|0,-1,1);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-50,W+50);p.ty=cl(o.ty|0,-50,H+50);break;
   case 'st':if(ST.includes(o.s))p.style=o.s;break;
   case 'ts':{if(!inTown(p)||!HZ(p.zn)||!isI(o.t,0,3)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
@@ -1078,6 +1079,28 @@ let LMV=[],LAT=.2,SENT=[],PD=null;
 /* C: online, the world steps in bursts as turns arrive. Between steps, enemies, other players, shots, followers and
    animals keep gliding along their last speed (for up to 0.12 s), and any correction is eased in. Only for show */
 let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
+/* rollback (a test, switched on in the online badge; only changes what this computer shows): each frame a copy of
+   the shared world is run ahead by about our delay (LAT), with our own orders that haven't come back yet (PEND)
+   played at the moments we sent them, and others carrying on as they were. The copy is drawn, then thrown away:
+   rewards, saves, orders and sounds only ever come from the real world */
+var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
+function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
+function rollDraw(){
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
+ try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP}=c);P=PL[ME];
+  /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
+  const now=pNow(),n=Math.max(0,Math.min(45,Math.round((LAT+Math.min(.3,now-LSTEP))/TK))),t0=now-n*TK;let k=0;const L=PEND.slice();
+  for(let i=0;i<n;i++){const t=t0+i*TK;while(k<L.length&&L[k].t<=t){applyOrder(ME,JSON.parse(L[k].s));k++}
+   if(WP==='town')townStep();else if(WP==='fight'){townStep();if(!OVER)step()}}
+  while(k<L.length){applyOrder(ME,JSON.parse(L[k].s));k++}
+  /* ease small corrections of our own spot (a guess about our delay that was a little off) */
+  if(P){const dt=Math.min(.05,now-(rollDraw.t||now));if(!RD||RD.zn!==P.zn||Math.abs(RD.x-P.x)+Math.abs(RD.y-P.y)>40)RD={x:P.x,y:P.y,zn:P.zn};else{const q=Math.min(1,dt*20);RD.x+=(P.x-RD.x)*q;RD.y+=(P.y-RD.y)*q}P.x=RD.x;P.y=RD.y}
+  rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
+  if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
   if(!m){m={px:e.x,py:e.y,sn:STEPN,vx:0,vy:0,dx:e.x,dy:e.y};SMO.set(e,m)}
@@ -2900,7 +2923,8 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
 let SCL=1;
 function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
-function draw(){predPos(Math.min(.05,pNow()-(draw.t||pNow())));draw.t=pNow();
+function draw(){if(rollOK()){PD=null;LMV.length=0;rollDraw();return}
+ predPos(Math.min(.05,pNow()-(draw.t||pNow())));draw.t=pNow();
  smoothOn(Math.min(.05,pNow()-(draw.s||pNow())));draw.s=pNow();
  try{if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}finally{smoothOff()}}
 function draw0(){
@@ -2952,7 +2976,7 @@ function netOpen(id){SRV=id;lobbyMsg='Joining '+svName(id)+'...';
 function pn(p){if(!p)return 'Player';const r=ROOM&&ROOM.players.find(x=>x.slot===p.slot&&!x.left);return (r&&r.name)||NMS[p.slot]||'Player'}
 /* a fresh character's kit, for a teammate until their own kit arrives */
 function kit0(){const g=G;G=newG();const k=mkKit();G=g;return k}
-function netSend(o){if(!ONLINE||!ROOM)return false;ROOM.send(o);return true}
+function netSend(o){if(!ONLINE||!ROOM)return false;ROOM.send(o);if(SET.roll){PEND.push({s:JSON.stringify(o),o:JSON.parse(JSON.stringify(o)),t:pNow()});if(PEND.length>60)PEND.shift()}return true}
 /* movement and aim go out at most once a turn */
 function netReady(){if(!ONLINE)return true;if(ROOM.turn===inTurn)return false;inTurn=ROOM.turn;return true}
 /* B: a change of keys (move, attack) goes out at once, up to 3 a turn (the room allows 8 orders a turn) */
@@ -3078,7 +3102,7 @@ function applyTurn(t){
  for(const it of os){if(!Array.isArray(it))continue;const slot=it[0],o=it[1];
   try{if(slot===-1)presence(o);else if(isI(slot,0,15))worldOrder(slot,o)}catch(e){logOnce('order',e)}}
 }
-function worldStep(){
+function worldStep(){LSTEP=pNow();
  if(WP==='town'){townStep();if(GO&&--GO.t<=0)beginFight()}
  else if(WP==='fight'){townStep();if(!OVER)step();if(OVER){fightEnd();if(!AFT)AFT=6*60;if(--AFT===0)backToTown()}}
 }
@@ -3116,7 +3140,7 @@ function netFrame(dt){
   if(curTicks===0){if(!NQ.length)break;curT=NQ.shift();applyTurn(curT);curTicks=TPT}
   if(NQ.length<=3&&nAcc<TK)break;
   if(n&&performance.now()-t0>budget)break;
-  try{worldStep()}catch(e){logOnce('step',e)}STEPN++;LSTEP=pNow();
+  try{worldStep()}catch(e){logOnce('step',e)}STEPN++;
   curTicks--;n++;nAcc=Math.max(0,nAcc-TK);
   if(curTicks===0)turnDone(curT.n);
   if(pendLeave!==null||!ROOM)break;
@@ -3256,7 +3280,9 @@ function drawNet(){
  if(state==='town'||fight){const n=PL.filter(p=>p&&!p.left).length,by=fight?H-52:4;
   ctx.fillStyle='rgba(20,14,8,.8)';ctx.fillRect(W-136,by,132,44);frame(W-136,by,132,44);
   tx((SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),W-70,by+15,'#9fe8ff',10,'center');tx(n+' player'+(n>1?'s':''),W-70,by+28,'#ddd',9,'center');
-  if(!leaveAsk)btn(W-126,fight?by-24:38,112,20,'Leave game',()=>{leaveAsk=true},'#5a2a2a')}
+  if(!leaveAsk)btn(W-126,fight?by-24:38,112,20,'Leave game',()=>{leaveAsk=true},'#5a2a2a');
+  if(state==='town'){btn(W-126,62,112,20,'Rollback: '+(SET.roll?'ON':'off'),()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings();note(SET.roll?'Rollback test on: your side of the world reacts at once. Tell us how it feels!':'Rollback test off.',3)},SET.roll?'#2a6a3a':'#3a3020');
+   if(inR(W-126,62,112,20))tip=['Rollback (test)','Shows the world as it will be once your key presses','arrive, so you, enemies and your shots react at once.','Only changes your own screen.']}}
  if(GO&&WP==='town'){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',13,'center');

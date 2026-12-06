@@ -105,8 +105,8 @@ function check(name, ok, detail) {
   check('chopping a tree gives logs and Woodcutting XP', await ev("G.inv.includes('l:0') && G.xp.wc > 0 && G.inv.includes('x:0')"), await ev('[G.xp.wc, G.inv]'));
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
-  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
-  check('Pip buys logs', await ev('cash() === window._b + LOGS[0].p'), await ev('[window._b, cash()]'));
+  await ev("open(NPCS.find(n => n.id === 'lj')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
+  check('Jack the lumberjack buys logs', await ev('cash() === window._b + LOGS[0].p'), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
   // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
@@ -448,7 +448,8 @@ function check(name, ok, detail) {
       r.push(!SEA.on && G.seak === 35 && G.inv.includes('z:0'));                                /* guaranteed on the 35th kill */
       SEA.t = 0.01; SEA.on = 1; SEA.hp = 50; huntStep(1 / 60); r.push(!SEA.on && SEA.cd > 0);   /* time runs out: it sinks */
       const i = G.inv.indexOf('z:0'); useItem(i); r.push(G.inv[i] === 'z:0');                  /* sacks not maxed: no bundling */
-      G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; useItem(i); r.push(G.inv[i] === 'z:1' && sCap(G, 'l:0') === 500);
+      G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; useItem(i); r.push(G.inv[i] === 'z:0');  /* the ore and log sacks too (it2) */
+      G.sb.ore = G.sb.log = SACKMAX; useItem(i); r.push(G.inv[i] === 'z:1' && sCap(G, 'l:0') === sackCap(sackUse(G, 'log')) + 100);
       P.x = ISLE.bx; P.y = ISLE.by - 30; sail(6); r.push(P.zn === 6);
       const k = JSON.parse(window._sk); [G.inv, G.bank, G.seak, G.sb] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('sea monster isle: travel, rising, island fish hurt it, wins pay, the hobo stick on the 35th kill and its bundling', sea.every(Boolean) && sea2.every(Boolean) && sea3.every(Boolean), [sea, sea2, sea3]);
@@ -474,6 +475,26 @@ function check(name, ok, detail) {
       for (let i = 0; i < 50; i++) { const nx = BT.find(b => b.x < W && b.w === 120 && b.fn.toString().includes('chatI++')); if (!nx) break; nx.fn(); n++; draw() }
       const r = [n === L - 1, BT.some(b => b.fn.toString().includes('chatI=-1'))]; chatI = -1; draw(); toTown(); return r; })()`);
   check('NPC chat ends after every line once (no endless Next)', chat.every(Boolean), chat);
+
+  // 5d2. Mining (it2): the quarry south of the bank square, the mine's levels by rope, ore, rocks that empty, the right pickaxe, Jack and Dorrin
+  const mn = await ev(`(() => { toTown(); const r = []; const inv0 = G.inv.slice(), lv0 = Object.assign({}, G.lv);
+      P.zn = 7; P.x = 400; P.y = H - 20; zoneMove(P, 0, 1, 200, .2); r.push(P.zn === 9);                                       /* the road south of the bank square */
+      G.inv = Array(INV).fill(null); G.inv[0] = 'y:0'; G.rope = {};
+      P.x = 640; P.y = 230; caveUse(nearCave()); r.push(P.zn === 10);                                                         /* into the mine */
+      const k = ROCKS[10].find(q => q.k === 'copper'); k.dt = 0; P.x = k.x; P.y = k.y + 16; startMine(k);
+      const rnd = Math.random; Math.random = () => .2; for (let i = 0; i < 20 && MNP; i++) mineUpdate(.5); Math.random = rnd;
+      r.push(G.inv.includes('n:copper') && G.xp.mine > 0 && k.dt > 0);                                                         /* ore, XP, and the rock is empty */
+      startMine(k); r.push(MNP === null); mineUpdate(5); r.push(k.dt === 0);                                                   /* empty until it comes back */
+      P.x = 680; P.y = 440; caveUse('dn'); r.push(P.zn === 10 && !G.rope[1]);                                                   /* no rope: can't go down */
+      G.inv[5] = 'c:0:2'; caveUse('dn'); r.push(P.zn === 11 && G.rope[1] === 1 && G.inv[5] === 'c:0');                         /* a rope is tied, once */
+      G.lv.mine = 99; const g = ROCKS[11].find(q => q.k === 'gold'); g.dt = 0; P.x = g.x; P.y = g.y + 16; startMine(g); r.push(MNP === null); /* bronze can't mine gold */
+      P.x = CAVE[11].up[0]; P.y = CAVE[11].up[1]; caveUse('up'); r.push(P.zn === 10); P.x = 680; P.y = 440; caveUse('dn'); r.push(P.zn === 11 && G.inv[5] === 'c:0'); /* the rope stays */
+      toTown(); open(NPCS.find(n => n.id === 'mn')); sellMode = true; const b = cash(); sell(G.inv.indexOf('n:copper')); r.push(cash() === b + ORES.copper.p);
+      r.push(BUYS.w === 'w' && BUYS.lj.includes('x') && iName('x:5') === 'Timberwolf axe' && ugUniq('y:7') && !ugUniq('y:4') && SBK('n:iron') === 'ore');
+      for (const t of ['lj', 'mn']) { open(NPCS.find(n => n.id === t)); sellMode = false; UGV = false; draw(); UGV = true; draw(); UGV = 2; draw() }
+      for (const z of [9, 10, 11, 12, 13]) { toTown(); P.zn = z; P.x = 400; P.y = 330; draw() }
+      toTown(); G.inv = inv0; Object.assign(G.lv, lv0); G.rope = {}; UGV = false; sellMode = false; return r; })()`);
+  check('mining: the quarry, the mine by rope, ore and XP, rocks empty, pickaxe tiers, Dorrin buys ore', mn.every(Boolean), mn);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));

@@ -4,6 +4,16 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Mining and the quarry
+- A new skill: **Mining**. Walk south from the bank square into **the quarry**, where the mine is in the cliff.
+- **The mine has four levels.** Level 1 has copper, tin and iron. Level 2 has coal and gold. Level 3 has mithril and adamantite. Level 4 has runite. To climb down a level, tie a **rope** at the hole (Pip sells rope). Each hole needs one rope, once, and then it stays tied for you.
+- Each rock empties when you mine it and comes back after a while: seconds for copper, three minutes for runite. Harder ores need a better pickaxe.
+- **Dorrin the miner** sells five pickaxes (bronze to rune) and buys ore. He also has an **ore sack** with upgrades, and three **unique pickaxes** you earn by bringing him gold, mithril or adamantite.
+- **Jack the lumberjack** now sells the axes (they moved from Smithy Brom) and buys logs (instead of Pip). He has a **log sack** with upgrades, and three **unique axes**.
+- The quarry has new high-tier trees: **maple** (Woodcutting 45), **yew** (60) and **magic trees** (75).
+- **Prospector**, a Mining outfit, is a rare drop while mining, like the other skilling sets.
+- The **hobo stick** now bundles all six sacks (ore and logs too), and when loaded every sack holds 100 more.
+
 ### Fixes
 - Tobias's shop no longer lists the unique traps over his shop text: they're only under Unique, as intended.
 - Tobias's and Pip's Sacks button is no longer hidden under "Back to town", and the trap list's animal names no longer run under the Buy buttons.

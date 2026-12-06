@@ -18,7 +18,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **Jack the lumberjack** now sells the axes (they moved from Smithy Brom) and buys logs (instead of Pip). He has a **log sack** with upgrades, and three **unique axes**.
 - The quarry has new high-tier trees: **maple** (Woodcutting 45), **yew** (60) and **magic trees** (75).
 - **Prospector**, a Mining outfit, is a rare drop while mining, like the other skilling sets.
-- The **hobo stick** now bundles all six sacks (ore and logs too), and when loaded every sack holds 100 more.
+- The **hobo stick** works differently now: click it to tie on up to **3** fully upgraded sacks, and each sack on it holds 100 more. An **ironwood branch** makes it carry one more (up to all 6). Branches are a rare find while chopping: 1 in 250 from plain trees, more often from better trees.
 
 ### Fixes
 - Tobias's shop no longer lists the unique traps over his shop text: they're only under Unique, as intended.

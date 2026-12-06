@@ -448,8 +448,11 @@ function check(name, ok, detail) {
       r.push(!SEA.on && G.seak === 35 && G.inv.includes('z:0'));                                /* guaranteed on the 35th kill */
       SEA.t = 0.01; SEA.on = 1; SEA.hp = 50; huntStep(1 / 60); r.push(!SEA.on && SEA.cd > 0);   /* time runs out: it sinks */
       const i = G.inv.indexOf('z:0'); useItem(i); r.push(G.inv[i] === 'z:0');                  /* sacks not maxed: no bundling */
-      G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; useItem(i); r.push(G.inv[i] === 'z:0');  /* the ore and log sacks too (it2) */
-      G.sb.ore = G.sb.log = SACKMAX; useItem(i); r.push(G.inv[i] === 'z:1' && sCap(G, 'l:0') === sackCap(sackUse(G, 'log')) + 100);
+      G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; G.hs = { c: 3, on: [] };            /* it2: the stick carries 3 sacks, +1 per ironwood branch */
+      const c0 = sCap(G, 'q:shrimp'); for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 1);
+      r.push(G.hs.on.length === 3 && G.inv[i] === 'z:1' && sCap(G, 'q:shrimp') === c0 + 100 && !onStick(G, 'cook'));
+      G.inv[i + 1] = 'g:0'; useItem(i + 1); r.push(G.hs.c === 4 && !G.inv[i + 1]); stickSet('cook', 1); r.push(onStick(G, 'cook'));
+      for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 0); r.push(G.inv[i] === 'z:0' && sCap(G, 'q:shrimp') === c0);
       P.x = ISLE.bx; P.y = ISLE.by - 30; sail(6); r.push(P.zn === 6);
       const k = JSON.parse(window._sk); [G.inv, G.bank, G.seak, G.sb] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('sea monster isle: travel, rising, island fish hurt it, wins pay, the hobo stick on the 35th kill and its bundling', sea.every(Boolean) && sea2.every(Boolean) && sea3.every(Boolean), [sea, sea2, sea3]);

@@ -122,6 +122,12 @@ function sackGive(k){const S=SACK[k],t=G.sb[k]||0;if(t>=SACKMAX)return;const nee
  if(left>0){save();return note('Handed in '+(G.sbp[k]||0)+' / '+N+'.',3)}
  G.sbp[k]=0;G.sb[k]=t+1;for(let j=0;j<INV;j++){const v=G.inv[j];if(v&&SBK(v)===k){G.inv[j]=null;invAdd(v)}} /* restack what you carry */
  sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note(t?'Your '+S.n.toLowerCase()+' now holds '+sackCap(t+1)+' of each!':S.who+' hands you the '+S.n.toLowerCase()+'! '+S.what+' now stack up to '+SCAP+' in your bag.',5);save()}
+function stickMenu(){const on=G.hs.on,L=[];
+ for(const k of SKEYS){const S=SACK[k],max=(G.sb[k]||0)>=SACKMAX;if(on.includes(k))L.push(['Take off the '+S.n.toLowerCase(),()=>stickSet(k,0)]);else if(max)L.push(['Tie on the '+S.n.toLowerCase()+(on.length>=G.hs.c?' (full)':''),()=>stickSet(k,1)])}
+ if(!L.length)return note('Max out a sack (to '+sackCap(SACKMAX)+') first, then tie it on your hobo stick. It carries '+G.hs.c+'.',4);
+ openMenu('Hobo stick: '+on.length+' / '+G.hs.c+' sacks',L)}
+function stickSet(k,v){const on=G.hs.on;if(v){if(on.length>=G.hs.c)return note('Your stick carries '+G.hs.c+' sacks. Take one off, or find an ironwood branch.',3.5);if((G.sb[k]||0)<SACKMAX)return;on.push(k)}else G.hs.on=on.filter(q=>q!==k);
+ const i=G.inv.findIndex(v_=>v_&&v_[0]==='z');if(i>=0)G.inv[i]=G.hs.on.length?'z:1':'z:0';sfx('drop');note(v?SACK[k].n+' tied on: it holds 100 more.':SACK[k].n+' taken off.',2.5);save()}
 function sackCard(k,x,y,w){const S=SACK[k],got=G.sb[k],n=G.sbp[k]||0,c=x+w/2;card(x,y,w,300);
  tx(S.n,c,y+30,got?'#8f8':'#ffd860',17,'center');tx(S.what+' stack in one bag slot',c,y+52,'#9fe8ff',10,'center');
  tx(k==='cook'?'You can\'t eat from a stack: take one out first.':'Without it, each one takes a slot.',c,y+68,'#aaa',9,'center');slot(c-24,y+80,48,S.need,()=>{});
@@ -362,12 +368,12 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{}}} /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]}}} /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
- s.inv=blankInv(s.inv);for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
+ s.inv=blankInv(s.inv);if(!s.hs.on.length)s.inv=s.inv.map(v=>v==='z:1'?'z:0':v); /* the old 'loaded' stick: tie sacks on again */for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
 const stk=id=>!!id&&(id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c');
@@ -378,8 +384,11 @@ const SBK=id=>id[0]==='l'?'log':id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]
 /* sack upgrades (it2): each adds 50 (to 500 at most); sack level t (1 = the first sack) holds 100+50(t-1) and needs level 10(t-1) in its skill to use */
 const sackCap=t=>t>0?SCAP+50*(t-1):1,sackLv=t=>Math.max(1,10*(t-1)),SACKMAX=9;
 const sackUse=(g,k)=>{let t=g.sb&&g.sb[k]||0;while(t>1&&(g.lv?g.lv[SACK[k].sk]:1)<sackLv(t))t--;return t}; /* the biggest you have the level for */
-const SKEYS=['fish','meat','fur','cook','ore','log'],hobo=g=>!!g.inv&&g.inv.includes('z:1')&&!!g.sb&&SKEYS.every(k=>(g.sb[k]||0)>=SACKMAX);
-const sCap=(g,id)=>{const k=SBK(id);return !k?Infinity:sackCap(sackUse(g,k))+(hobo(g)?100:0)}; /* the loaded hobo stick: every sack holds 100 more */
+/* the hobo stick (it2): carries 3 maxed sacks to start, +1 for each ironwood branch (a rare woodcutting find), 6 at most.
+   A sack tied on holds 100 more, while the stick is in your bag. G.hs = {c: how many it carries, on: the sacks tied on} */
+const SKEYS=['fish','meat','fur','cook','ore','log'],HSMAX=6,hasStick=g=>!!g.inv&&g.inv.some(v=>v&&v[0]==='z');
+const onStick=(g,k)=>hasStick(g)&&!!g.hs&&g.hs.on.includes(k)&&!!g.sb&&(g.sb[k]||0)>=SACKMAX;
+const sCap=(g,id)=>{const k=SBK(id);return !k?Infinity:sackCap(sackUse(g,k))+(onStick(g,k)?100:0)};
 /* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
 function sackItem(k,t){const L=sackLv(t);
  if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L)b=o;return 'n:'+b}
@@ -702,8 +711,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);if(t==='z')return 0;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g')return 0;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
@@ -748,7 +757,8 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='j'){const r=TRAPS[+a];return [r.n,'Needs Hunter level '+r.lv,'Catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and '),'Click it in your bag out hunting to set it','Press E by it to collect a catch or pick it up']}
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
- if(t==='z')return +a?['Hobo stick (loaded)','All six maxed sacks in one bundle','Every sack holds 100 more','Keep it in your bag']:['Hobo stick','From the sea monster','Use it once your fish, meat, fur, food,','ore and log sacks are all at '+sackCap(SACKMAX)+' to bundle them'];
+ if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
+ if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
  if(ugUniq(id))return [iName(id),'Unique ('+UGEAR[ugMaker(id).g].n+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+UGEAR[ugMaker(id).g].n+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
@@ -800,7 +810,9 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='c')return note('Press E at a hole in the mine to tie your rope and climb down.',3);
  else if(t==='l')return lightFire(i);
  else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
- else if(t==='z'){if(+a)return note('Your loaded hobo stick: all six sacks in one, and each holds 100 more.',3);if(!SKEYS.every(k=>(G.sb[k]||0)>=SACKMAX))return note('Max out all six sacks (fish, meat, fur, food, ore and logs) first, then bundle them on the stick.',3.5);G.inv[i]='z:1';sfx('drop');burst(P.x,P.y-20,30,['#ffd84a','#c89a60'],160,1,60);return note('You tie all six sacks to the hobo stick! Each now holds 100 more.',4)}
+ else if(t==='z')return stickMenu();
+ else if(t==='g'){if(!hasStick(G))return note('You need a hobo stick to strengthen. The sea monster has one.',3);if(G.hs.c>=HSMAX)return note('Your hobo stick already carries all '+HSMAX+' sacks.',3);
+  takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
  else if(t==='u')return homeTp(i);
  else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)))return note('Set traps out in the hunting grounds.');if(G.lv.hunt<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
@@ -2006,6 +2018,8 @@ function drawIcon(id,x,y,s){
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
+ }else if(t==='g'){ctx.rotate(-Math.PI/5);ctx.fillStyle='#3a2a1a';ctx.fillRect(-3,-20,7,40);ctx.fillStyle='#6a5034';ctx.fillRect(-2,-19,4,38);ctx.fillStyle='#3a2a1a';ctx.fillRect(1,-6,10,4);ctx.fillRect(-10,6,9,4);
+  ctx.fillStyle='#4a8a3a';for(const [dx,dy] of [[12,-8],[-12,5],[2,-22]]){ctx.beginPath();ctx.ellipse(dx,dy,5,3,.6,0,7);ctx.fill()}ctx.fillStyle='#c8c8d0';for(const yy of [-12,0,12])ctx.fillRect(-2,yy,4,1)
  }else if(t==='z'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-6,4,28);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-5,2,26);
   ctx.fillStyle=+a?'#c83a3a':'#b03030';ctx.beginPath();ctx.arc(0,-12,10,0,7);ctx.fill();ctx.fillStyle='#f0e8d8';for(const [dx,dy] of [[-5,-15],[3,-14],[-2,-8],[5,-8]]){ctx.beginPath();ctx.arc(dx,dy,1.6,0,7);ctx.fill()}
   ctx.fillStyle='#7a2020';ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(3,-3);ctx.lineTo(6,1);ctx.lineTo(-6,1);ctx.fill();
@@ -3522,6 +3536,7 @@ function chopUpdate(dt){if(!CHP)return;
  const k=TREES[CHP.t.k];
  if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!invAdd(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
+  if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
   G.log[id]=1;G.xp.wc+=k.xp*n;lvl('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   if(!invFree()){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back

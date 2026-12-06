@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fixed:** online, with Smooth online movement on, the exit after a dungeon's last boss sometimes ended the fight straight away. It now stays open as it should.
+- **Shops have a coin limit:** each merchant pays you at most 10,000 coins, then needs 10 minutes to refill. The sell screen shows how much they can still pay.
+- **The keep chest:** a new chest by the dungeon keep opens your bank, like the Lakeside one. Sir Aldric holds the key: his one-time task is to slay 5 Web Queens (needs Slayer 45 and Webwood Hollow reached).
+- **Prayer refills when the exit opens** after a dungeon's last boss (it already refilled back in town).
+- **Traps:** stand within about two steps of your own trap and animals won't come to it, and any on its way runs off. A red ring warns you when you're too close.
 **Released to the arcade** (arcade commit de09787, OK'd by it2): fighting in the mine, the exit after the last boss, and selling resources. Online players need to reload.
 
 - **Selling resources:** Pip's general store buys every resource again, including logs and ore, at the usual third of the price. The specialists pay more for their own: Jack 1.5x for logs, Dorrin 1.5x for ore, Hilda double for meat and Tobias a bit more for hides and furs.

@@ -201,6 +201,11 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
       const sn = S.length, qn = QD.length, st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === '', S.length === sn && QD.length === qn] })()`);
     check(name + ': rollback drawing leaves the real world, the save, the network and the hit numbers alone', roll.every(Boolean), JSON.stringify(roll));
+    // the run-ahead after the last boss must not open the exit in the real world (it2's "kicked out at once" bug)
+    const rx = await ev(`(() => { const snap = saveWorld(__n), st = state; WP = 'fight'; for (const p of PL) if (p) { p.tw = false; p.ex = true } E = []; wave = FINAL; spawning = false; EXT = 0; OVER = '';
+      SET.roll = 1; ROLLX = ''; PEND = []; LAT = .3; LSTEP = pNow(); state = 'play'; P = PL[ME]; try { rollDraw() } catch (e) {} const ok = EXT === 0 && OVER === '' && ROLLX === '';
+      SET.roll = 0; state = st; loadWorld(snap); return ok })()`);
+    check(name + ': the run-ahead never opens the exit or ends the fight in the real world', rx, String(rx));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 
     // hiding and showing the tab can't hold a fight: coming back only winds the away time down

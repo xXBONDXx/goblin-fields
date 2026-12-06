@@ -551,12 +551,28 @@ function check(name, ok, detail) {
   check('after the last boss an exit opens, and walking in wins', ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1));
   await ev("toTown(true)"); await wait(100);
 
+  // 5b7. it2's batch: shops pay at most 10,000 coins per 10 minutes; the keep chest and its task; traps scare animals when you stand by them
+  const sb = await ev(`(() => { toTown(); const r = [], inv0 = G.inv.slice(), q0 = G.q, purse = G.purse; G.sl = {};
+      open(NPCS.find(n => n.id === 'lj')); sellMode = true; G.inv = Array(INV).fill(null); G.inv[0] = 'l:5:99';
+      sell(0); r.push(G.sl.lj.n <= SLIM && G.sl.lj.n > SLIM - sellP('l:5') && qty(G.inv[0] || 'l:5:0') > 0);   /* stopped at the limit */
+      const n0 = qty(G.inv[0]); sell(0); r.push(qty(G.inv[0]) === n0);                                         /* nothing more till it refills */
+      G.sl.lj.t -= SLT; sell(0); r.push(qty(G.inv[0] || 'l:5:0') < n0);                                          /* refilled */
+      sellMode = false; toTown(); G.inv = inv0; G.purse = purse; G.sl = {};
+      G.kch = 0; G.q = { t: 'webq', n: KCN, k: KCN, coins: 0, xp: 1, kc: 1 }; claimTask(); r.push(G.kch === 1 && !G.q && NPCS.some(n => n.id === 'kc' && n.z === 5));
+      G.kch = 0; G.q = q0;
+      const a = A.find(a => a.z === 2 && a.t === 'rabbit'), q = { id: 999, o: P.slot || 0, k: 0, z: 2, x: a.x + 30, y: a.y, t: 99, c: null, a: -1 }; TR.push(q);
+      P.zn = 2; P.x = q.x + 20; P.y = q.y; a.lure = -1; a.tg = -1; a.lc = 0; trapStep(1 / 60); r.push(q.a === -1);   /* too close: nothing comes */
+      P.x = q.x + 300; trapStep(1 / 60); r.push(q.a >= 0);                                                        /* stepped back: an animal comes */
+      P.x = q.x + 20; trapStep(1 / 60); r.push(q.a === -1);                                                       /* back too close: it runs off */
+      TR = TR.filter(t => t !== q); for (const x of A) if (x.lure === 999) x.lure = -1; toTown(); return r; })()`);
+  check('shops pay at most 10,000 coins per 10 minutes; the keep chest task; traps scare animals when you stand close', sb.every(Boolean), sb);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
-  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;

@@ -385,7 +385,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{}}} /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -790,6 +790,9 @@ function iPrice(id){const [t,a,b]=ip(id);if(t==='z'||t==='g'||t==='i')return 0;i
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 /* merchants pay a third of the buy price. Pip buys every resource; the specialist for a resource pays more (it2, 2026-12-06):
    Hilda double for meat, Tobias 1.25x for hides and furs, Jack 1.5x for logs, Dorrin 1.5x for ore */
+/* it2: a merchant pays you at most SLIM coins, refilled every 10 minutes (per merchant, on this character) */
+const SLIM=10000,SLT=600000;
+const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?SLIM:Math.max(0,SLIM-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5}};
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][id[0]]||1)/3);
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
@@ -929,7 +932,10 @@ function drinkSlot(i){
  if(P.ghost)return;if(P.pr>=P.prMax)return note('Your prayer is already full.',1.2);
  order({k:'dr',i})}
 function drink(){if(state!=='play')return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
-function sell(i,n){const id=G.inv[i];if(!id)return;if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const k=takeN(G.inv,i,n),c=sellP(id)*k;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
+function sell(i,n){const id=G.inv[i];if(!id)return;if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n,left=slLeft(tab),each=sellP(id);n=Math.min(n||qty(id),qty(id),Math.floor(left/each));
+ if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3);
+ if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};
+ const k=takeN(G.inv,i,n),c=sellP(id)*k;G.sl[tab].n+=c;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
 function deposit(i,n){const id=G.inv[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!storAdd(mkS(b,q)))return note('Your storage is full! Upgrade it at the land agent.');takeN(G.inv,i,q);save()}
 function withdraw(i,n){const id=G.stor[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!invAdd(mkS(b,q)))return note('Your inventory is full!');takeN(G.stor,i,q);save()}
 function depositAll(){for(let i=0;i<INV;i++)if(G.inv[i]&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v))note('Your storage is full!');save()}
@@ -1435,7 +1441,7 @@ function step(){
  if(PL.every(p=>!inF(p)||p.ghost)){OVER='dead';return}
  if(mode==='mayhem'){mayhemTick(dt);return}
  if(wave>=FINAL&&E.length===0){
-  if(!EXT){EXT=EXTIME;for(const p of PL)if(p)p.ex=false;say('The way out is open! Grab the loot, then walk into the exit.',4);if(!quiet)sfx('win')}
+  if(!EXT){EXT=EXTIME;for(const p of PL)if(p){p.ex=false;if(inF(p)&&!p.ghost)p.pr=p.prMax}say('The way out is open! Grab the loot, then walk into the exit.',4);if(!quiet)sfx('win')}
   EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex&&dist(p.x,p.y,EXX,EXY)<28){p.ex=true;if(p===P)say('You step through the exit.',2)}
   if(EXT<=0||PL.every(p=>!inF(p)||p.ghost||p.away||p.ex)){OVER='won';EXT=0}
   return}
@@ -1471,7 +1477,7 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
  let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,SEA,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
  try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,SEA,G,ACP,TCP}=c);P=PL[ME];
@@ -1487,7 +1493,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -2565,8 +2571,8 @@ function drawToast(){
 }
 
 /* ================= shops ================= */
-const NAME={lj:'JACK: LUMBERJACK',mn:'DORRIN: MINER',lc:'BANK CHEST',mo:'OLD MARLO: FISHERMAN',bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Hugo.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
+const NAME={kc:'KEEP CHEST',lj:'JACK: LUMBERJACK',mn:'DORRIN: MINER',lc:'BANK CHEST',mo:'OLD MARLO: FISHERMAN',bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
+const GREET={kc:'An iron-bound chest by the keep, linked to the vault of Banker Hugo.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Hugo.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
 /* chatting with a merchant (it2, 2026-12-05): the Chat button opens a speech box; Next goes through their lines */
 const CHAT={
  lj:["Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.","A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.","Bring me a full log sack and I'll stitch you a bigger one.","Mind the yew. It bites back. Not really. But it feels like it does."],
@@ -2598,7 +2604,7 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(sellMode&&BUYS[tab])shopSell();else({lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
+ if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(sellMode&&BUYS[tab])shopSell();else({kc:shopKChest,lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
@@ -2615,6 +2621,7 @@ function shopSell(){
  const L=[];G.inv.forEach((id,i)=>{if(canSell(id))L.push(i)});
  tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: any raw meat, fish, hides, furs, logs or ore (specialists pay more)':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
  if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, fish, hides, furs, logs or ore',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ {const lf=slLeft(tab);tx(lf>0?'Coins I can still pay you: '+lf.toLocaleString()+(lf<SLIM?'  (full again in '+slWhen(tab)+')':''):'No coins left for now: come back in '+slWhen(tab),W/2,H-88,lf>0?'#e8c020':'#f88',11,'center')}
  L.forEach((i,k)=>{if(k>=28)return;const id=G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
   tx(iName(id).length>17?iName(id).slice(0,16)+'…':iName(id),x+50,y+20,'#fff',11);const q=qty(id);tx(q>1?'x'+q+' · '+sellP(id).toLocaleString()+' each':'Sell for '+sellP(id).toLocaleString(),x+50,y+38,'#e8c020',11);if(q>1)tx(String(q),x+6,y+16,'#ffe060',11);
@@ -2710,6 +2717,14 @@ function storBack(){if(STORB){tab=STORB===true?'bk':STORB;STORB=false;state='sho
 const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 function lcHand(){let n=0;LCNEED.forEach(([id,need],k)=>{let left=need-(G.lcp[k]||0);for(let j=0;j<INV&&left>0;j++){const v=G.inv[j];if(v&&(v===id||(stk(v)&&sBase(v)===id))){const t=takeN(G.inv,j,left);left-=t;n+=t;G.lcp[k]=(G.lcp[k]||0)+t}}});
  if(!n)return note('You have nothing the chest still needs.');if(LCNEED.every(([id,need],k)=>(G.lcp[k]||0)>=need)){G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from the Lakeside.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
+/* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
+const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Slayer '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
+function shopKChest(){if(G.kch)return shopBank();const x=W/2-250,y=120;card(x,y,500,230);
+ tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
+ const q=G.q&&G.q.kc?G.q:null;
+ tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
+ tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
+ tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
 function shopLChest(){if(G.lch)return shopBank();const x=W/2-250,y=100;card(x,y,500,330);
  tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
@@ -2770,7 +2785,7 @@ function genQ(){
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x/SLOW)}}else QB=null;
 }
-function claimTask(){const q=G.q;G.bank+=q.coins;G.sd[q.t]=1;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
+function claimTask(){const q=G.q;if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc)G.sd[q.t]=1;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
 function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
@@ -2790,7 +2805,7 @@ function shopQuest(){
   const x=245,y=112,done=q.k>=q.n,bt=T[q.t].boss||T[q.t].mini;card(x,y,310,200);
   tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+CL[q.t]+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
-  tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
+  tx(q.kc?'Reward: the keep chest':'Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
   if(bt&&!done)tx(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.',W/2,y+232,'#aaa',10,'center');
  }else{
@@ -2811,7 +2826,9 @@ function shopQuest(){
    tx('Slayer '+(b.slay<10?' ':'')+b.slay+': '+T[b.t].nm,432,yy,ok?'#8f8':G.lv.slay>=b.slay?'#fa4':'#888',11);
    tx(ok?'unlocked':G.lv.slay<b.slay?'locked':'needs: '+b.why,778,yy,ok?'#8f8':'#888',9,'right')});
  }
- tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72,'#aaa',10,'center');
+ if(!G.kch&&!q){const ok=kcOK();btn(W/2-170,452,340,24,ok?'Keep chest task: slay '+KCN+' Web Queens':'Keep chest task: needs '+kcWhy(),()=>{G.q={t:'webq',n:KCN,k:0,coins:0,xp:QT.webq.x*KCN,kc:1};QO=null;save();note('Slay '+KCN+' Web Queens, then come back to me for the keep chest.',3.5)},ok?'#6a4a20':null,!ok);
+  if(inR(W/2-170,452,340,24))tip=['The keep chest task','Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP']}
+ tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
 }
 function shopArt(){
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
@@ -3097,6 +3114,7 @@ const NPCS=[
  {id:'w',x:150,y:195,n:'Smithy Brom',r:'Weapons',c:'#7a4a2a'},
  {id:'a',x:650,y:195,n:'Elda',r:'Armour',c:'#6a6a88'},
  {id:'s',x:292,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
+ {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'}, /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */
  {id:'d',x:400,y:185,z:5,n:'Captain Garrick',r:'Dungeons & bosses',c:'#a03030'},
  {id:'q',x:452,y:150,n:'Sir Aldric',r:'Slayer tasks',c:'#3a5ab0'},
  {id:'v',x:150,y:365,n:'Shifty Sid',r:'Artifacts',c:'#4a3a5a'},
@@ -3691,12 +3709,15 @@ function huntStep(dt){
 }
 /* a hit on an animal: combat XP as in a fight; the one who brings it down gets Hunter XP and its meat and hide.
    Below the animal's Hunter level your hits do nothing (but it still notices you) */
+/* it2: stand within SCARE of your own trap and animals won't come to it (and any on its way runs off) */
+const SCARE=80,scared=q=>{const p=PL[q.o];return !!p&&inTown(p)&&p.zn===q.z&&dist(p.x,p.y,q.x,q.y)<SCARE};
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<4*(1-(r.sp||0)))continue;const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
+ for(const q of TR){q.t+=dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<4*(1-(r.sp||0))||scared(q))continue;const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
   for(const a of A){if(a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
  for(const a of A){if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
+  if(scared(q)){a.lure=-1;q.a=-1;a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y;if(PL[q.o]===P)note('You scared the '+ANI[a.t].n.toLowerCase()+' off! Stand back from your trap.',2.5);continue}
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
    if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
     if(SR(0,999)<TBRK[0]){TR=TR.filter(r=>r!==q);if(p===P&&RWD)trapGone(q.k,ANI[a.t].n)}else if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
@@ -3850,6 +3871,7 @@ function drawAnimal(a){
 function drawTrap(q){const mine=q.o===(P.slot||0);
  if(mine){ctx.strokeStyle='rgba(255,220,90,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(q.x,q.y+6,20,8,0,0,7);ctx.stroke()}
  drawIcon('j:'+q.k,q.x-16,q.y-16,32);
+ if(mine&&!q.c&&scared(q)){ctx.strokeStyle='rgba(255,120,100,.5)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.ellipse(q.x,q.y+6,SCARE,SCARE*.45,0,0,7);ctx.stroke();ctx.setLineDash([]);tx('Too close: animals stay away',q.x,q.y+28,'#ff9a8a',9,'center')}
  if(q.c){drawAnimal({id:0,t:q.c,x:q.x,y:q.y-2,f:1,flash:0,hp:ANI[q.c].hp,dead:0,wt:0,fl:0,tg:-1});const b=Math.sin(performance.now()/200)*2;
   if(mine){ctx.fillStyle='#ffd040';ctx.beginPath();ctx.arc(q.x,q.y-ANI[q.c].r*2-16+b,8,0,7);ctx.fill();tx('!',q.x,q.y-ANI[q.c].r*2-12+b,'#3a2a10',12,'center')}}}
 function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0=10,k=mw/zW(z);
@@ -4232,14 +4254,14 @@ function npcFig(n,x,y){const ctx=HX;
 }
 function drawNpc(n,hl){
  const x=n.x,y=n.y;if(n.id==='hd')return;
- if(n.id==='lc'){ /* the Lakeside bank chest: iron-bound, a gold lock (a padlock until it's unlocked) */
+ if(n.id==='lc'||n.id==='kc'){const op=n.id==='lc'?G.lch:G.kch; /* the Lakeside and keep bank chests: iron-bound, a gold lock (a padlock until it's unlocked) */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,20,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,24,7,0,0,7);ctx.stroke()}
   ctx.fillStyle='#3a2414';ctx.fillRect(x-19,y-14,38,26);ctx.fillStyle='#7a4e2a';ctx.fillRect(x-17,y-4,34,14);ctx.fillStyle='#8e5e34';ctx.fillRect(x-17,y-12,34,7);
   ctx.fillStyle='#a87a48';ctx.fillRect(x-17,y-12,34,2);ctx.fillStyle='#4a4a52';for(const bx of [-13,9])ctx.fillRect(x+bx,y-14,4,26);ctx.fillRect(x-19,y-5,38,2);
   ctx.fillStyle='#e8c040';ctx.fillRect(x-3,y-6,6,7);ctx.fillStyle='#3a2414';ctx.fillRect(x-1,y-4,2,3);
-  if(!G.lch){ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+4,4,Math.PI,0);ctx.stroke();ctx.fillStyle='#888';ctx.fillRect(x-5,y+4,10,8)}
-  tx(n.n,x,y-30,'#ff0',11,'center');tx(G.lch?n.r:'Locked',x,y-19,G.lch?'#fff':'#f88',9,'center');return}
+  if(!op){ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+4,4,Math.PI,0);ctx.stroke();ctx.fillStyle='#888';ctx.fillRect(x-5,y+4,10,8)}
+  tx(n.n,x,y-30,'#ff0',11,'center');tx(op?n.r:'Locked',x,y-19,op?'#fff':'#f88',9,'center');return}
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,13,5,0,0,7);ctx.fill();
  if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+14,17,7,0,0,7);ctx.stroke()}
  ctx.save();ctx.translate(0,Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing */
@@ -4422,7 +4444,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=30; /* 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=31; /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4530,7 +4552,7 @@ const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return fal
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
-function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
+function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);
@@ -4689,7 +4711,7 @@ function retreat(){
 function backToTown(){
  const back=PL.filter(inF),wasIn=inF(PL[ME]),out=OVER==='won'; /* a team that won comes out in front of the keep */
  WP='town';OVER='';EXT=0;AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
- for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
+ for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,ex:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
  for(const p of PL)if(p)p.tw=false;
  townSpots(back,out);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }

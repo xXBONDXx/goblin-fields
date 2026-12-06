@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-06 · it2
+
+Remind it2 about **crafting**. Golden items (golden fish, logs, ore, hides and meat, 1 in 50 skilling catches) should be usable in future crafting too. Bring this up when crafting gets designed.
+
 ## 2026-12-04 · it2 and .bond567 (wish list after the co-op release)
 
 Asked for in #development on 2026-12-03 and 2026-12-04:

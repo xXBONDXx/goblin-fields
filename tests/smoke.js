@@ -315,6 +315,11 @@ function check(name, ok, detail) {
     return taskUp(q, { t: 'gking' }) === 1.25 && taskUp(q, { t: 'lich' }) === 1 && taskUp({ kit: { slay: { t: 'goblin', m: 1 } } }, { t: 'goblin' }) === 1; })()`));
   await ev("G.q = null; QO = null");
 
+  // 5b6. The special works in the middle of normal attacks (it no longer waits for the attack cooldown)
+  await ev("cur = 0; reset('run'); P.spec = 100; P.cd = 1; order({ k: 'sp' })"); await wait(200);
+  check('the special fires while your normal attack is cooling down', await ev('P.spec < 100'), await ev('P.spec'));
+  await ev("toTown()");
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

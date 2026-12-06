@@ -794,7 +794,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
    if(q.c){if(!TCP.has(q.id))trapLoot(p,q.c);TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1}break}
   case 'em':if(isI(o.e,0,EMOS.length-1))EMO[slot]={e:o.e,t:performance.now()};break;
   case 'pr':prayOrder(p,o.id);break;
-  case 'sp':if(!OVER&&!p.ghost&&p.spec>=50&&p.cd<=0){p.spec-=50;fire(p,true);p.cd=.8}break;
+  case 'sp':if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
   case 'eat':eatOrder(p,o);break;
   case 'dr':drinkOrder(p,o);break;
   case 'sm':summon(p,o.i|0);break;
@@ -3324,7 +3324,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=17; /* 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=18; /* 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3776,7 +3776,7 @@ addEventListener('keydown',e=>{
  if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}
  if(state==='shop'){if(k==='escape')toTown();return}
  if(state!=='play'){if(k==='r'&&state==='dead'&&!ONLINE)reset(mode);return}
- if(k===' '&&P.spec>=50&&P.cd<=0&&!P.ghost)order({k:'sp'});
+ if(k===' '&&P.spec>=50&&!P.ghost)order({k:'sp'});
  if(k==='f')eat();
  if(k==='e')drink();
  if(k==='q'&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer});

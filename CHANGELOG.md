@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Special attack
+- The special attack (Space) now works while you're holding the mouse to attack. Before, it only went off in the short moment between two normal attacks, so it often did nothing.
+
 ### The Elder Dragon, redrawn
 - The Elder Dragon is bigger and looks like a real dragon: huge spread wings, horns, a curled tail, claws, and glowing eyes. It stays put at the top of its lair and breathes fire from its mouth, and its jaw glows just before it does. The red warning cone still shows where the fire will go, and it now reaches a little further.
 - Its fire bolts reach anywhere in the lair, since it never comes to you.

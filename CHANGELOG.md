@@ -4,8 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### The Elder Dragon's weapons
+- The Elder Dragon now also drops a weapon for each combat style (level 85, +40 max hit). **Dragonfang** (melee) makes foes bleed, while the **Dragonspine Bow** and **Dragonheart Staff** set them on fire. Either way the foe takes heavy damage for 4 seconds after your hit.
+
 ### More pets
 - The seven new mini-bosses each drop a pet now: Mini yeti (+0.2 prayer per second), Mini giant spider (+4% coins), Mini crab colossus (+4% max HP), Mini stone sphinx (+5% coins), Hellhound pup (+3% damage), Mini cloud giant (+5% max HP) and Baby wyvern (+5% damage).
+- The Mini hill giant (+3% max HP) and Mini magma brute (+3% damage) pets now have bonuses too.
 
 **Released to the arcade** (arcade commit 25a6473, OK'd by it2): everything from 2026-12-06 below, plus the 2026-12-05 economy rework, Mayhem reward, slayer changes, and chat and contracts.
 

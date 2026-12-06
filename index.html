@@ -36,11 +36,11 @@ const CD={melee:.5,ranged:.6,magic:.9};
 /* ================= items ================= */
 /* weapons: [name, level needed, max-hit bonus, price, special]. Slot 4 of each style is a boss drop and is never sold in shops. */
 const ITEMS={
- melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave']],
- ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast']],
- magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain']]
+ melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed']],
+ ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire']],
+ magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire']]
 };
-const WSP={cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
+const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000]];
 const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8'];
@@ -68,7 +68,7 @@ const FISH={shrimp:{n:'Shrimp',lv:1,xp:20,at:'shore',p:12,col:'#d89080'},trout:{
  salmon:{n:'Salmon',lv:30,xp:70,at:'jetty',p:70,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:100,at:'jetty',p:120,col:'#5b9ac8'},
  shark:{n:'Shark',lv:55,xp:130,at:'deep',p:200,col:'#7a8a9a'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
-const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020']};
+const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010']};
 const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:540,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
  /* cooked on a fire from raw meat (m: cooked meat, never sold by Olwen) */
  rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},
@@ -101,16 +101,16 @@ const MELEE_UP=.25;
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs']];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
- frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2']};
+ frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7']};
 const DROP_RATE=1/20; /* chance per boss kill of one rare item */
 /* boss pets (item id e:<i>): one per boss and mini-boss. k / v: a small bonus, counted like an artifact's (some have
    none yet, for skills to come). a: the dungeon, which sets the drop chance (PET_RATE) */
 const PETS=[
- {t:'giant',n:'Mini hill giant',a:0},
+ {t:'giant',n:'Mini hill giant',a:0,k:'mhp',v:.03,d:'+3% max HP'},
  {t:'gking',n:'Mini Goblin King',a:0,k:'coin',v:.05,d:'+5% coins from drops'},
  {t:'colossus',n:'Mini bone colossus',a:1,k:'mhp',v:.05,d:'+5% max HP'},
  {t:'lich',n:'Mini Lich Lord',a:1,k:'pr',v:.3,d:'+0.3 prayer per second'},
- {t:'brute',n:'Mini magma brute',a:2},
+ {t:'brute',n:'Mini magma brute',a:2,k:'dmg',v:.03,d:'+3% damage, all styles'},
  {t:'drake',n:'Mini Drake Lord',a:2,k:'dmg',v:.05,d:'+5% damage, all styles'},
  {t:'frostq',n:'Mini Frost Queen',a:3,k:'pr',v:.4,d:'+0.4 prayer per second'},
  {t:'webq',n:'Mini Web Queen',a:4,k:'coin',v:.08,d:'+8% coins from drops'},
@@ -904,7 +904,8 @@ function dmgE(e,s,base,p,nb,fol){
  if(e.hp<=0)return;p=p||P;const K=p.kit;
  const weak=WEAK[T[e.t].s]===s;
  let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=!fol&&kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;let d=Math.round(base*mu);if(weak&&d<1)d=1;
- if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot}
+ if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
+ if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:0} /* the Elder Dragon's weapons */
  e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);
  splat(e.x+R(-8,8),e.y-22,d,d>0?(nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
@@ -1146,7 +1147,7 @@ function step(){
   if(d.s!=='melee'){e.x=cl(e.x,BX0,BX1);e.y=cl(e.y,BY0,BY1)} /* ranged + magic foes never leave the arena */
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
- for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,3),PL[e.bo]||P,true);
+ for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);
  for(const b of B){
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   for(const p of PL)if(!b.dead&&inF(p)&&!p.ghost&&!p.away&&dist(b.x,b.y,p.x,p.y)<16){hurtPlayer(p,SR(0,b.d),b.s);b.dead=true}
@@ -1626,7 +1627,7 @@ function drawGame(){
  const all=E.map(e=>({y:e.y,f:()=>{
   const d=T[e.t];if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y,d.r,d.c,e.flash>0,e.t,e.wob);
   const w=d.r*2.4,top=d.fixed?e.y+d.r*1.25:e.y-d.r*2.1; /* the dragon's bar goes under its jaw */
-  if(e.burn>0){ctx.fillStyle='rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
+  if(e.burn>0){ctx.fillStyle=e.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
  }}));
@@ -3358,7 +3359,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=20; /* 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=21; /* 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3611,7 +3612,7 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4],x:'n',y:'n',k:[0,1,2,3],t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
-const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i'};
+const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i'};
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
 const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(64,-1e9,1e9)};

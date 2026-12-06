@@ -333,6 +333,15 @@ function check(name, ok, detail) {
   check('Spirit guardian, cleric and beast: the cleric heals you and the guardian draws a foe', fol.every(Boolean), fol);
   await ev("F = []; E = []; G.lv.summ = 1; P.kit = mkKit(); toTown()");
 
+  // 5b9. The Elder Dragon's weapons: the sword makes foes bleed, the bow and staff set them on fire, for heavy damage over time
+  const dw = await ev(`(() => { cur = 0; reset('run'); const r = []; for (const s of ['melee', 'ranged', 'magic']) { G.lv[s] = 99; G.eq[s] = 7; G.style = s; P.kit = mkKit(); P.style = s;
+      const e = { id: NID++, t: 'goblin', x: P.x + 30, y: P.y, hp: 5000, max: 5000, cd: 9, flash: 0, wob: 0, dir: 1 }; E = [e]; dmgE(e, s, 5, P);
+      r.push(e.burn === 4 && e.bd >= Math.round(P.kit.base[s] * .25) && e.bk === (s === 'melee' ? 1 : 0)) }
+    for (const s of ['melee', 'ranged', 'magic']) { G.eq[s] = 0; G.lv[s] = 1 } G.style = 'melee'; P.kit = mkKit(); E = [];
+    return r.concat([BOSSDROP.dragon.length === 6, PETS.every(q => q.k)]); })()`);
+  check("the Elder Dragon's weapons make foes bleed or burn; every pet has a bonus", dw.every(Boolean), dw);
+  await ev("toTown()");
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 
@@ -354,7 +363,7 @@ function check(name, ok, detail) {
   check('old saves grow to ten dungeons', await ev("(() => { const s = { kc: [1, 2, 3], clr: [1, 0, 0] }; fixG(s); return s.kc.length === 10 && s.clr.length === 10 && s.kc[2] === 3; })()"));
   const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
   check("the Dragon's Lair boss is the Elder Dragon, ten times the Storm Giant", await until("E.some(e => e.t === 'dragon')", 5000) &&
-    await ev("T.dragon.hp === 10 * T.stormg.hp && T.dragon.d === 2 * T.stormg.d && BOSSDROP.dragon.length === 3"));
+    await ev("T.dragon.hp === 10 * T.stormg.hp && T.dragon.d === 2 * T.stormg.d && BOSSDROP.dragon.length === 6"));
   // the breath: stand in front of it and get burnt; step out during the warning and it misses
   const breath = async (dodge) => {
     await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99;

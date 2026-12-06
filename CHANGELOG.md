@@ -4,6 +4,19 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Melee is stronger and tankier
+- Melee attacks do 25% more damage.
+- Every melee armour set (Iron, Mithril, Rune and Goblin Warlord) now also cuts the damage you take by 15% and raises your max HP by 15% when you wear the whole set. Each piece gives its share, like the set's other bonuses. Melee fighters stand right next to their foes, so they get hit more.
+
+### Three new followers
+- **Spirit guardian** (Summoning 45): tough, and nearby foes go for it before you.
+- **Spirit cleric** (Summoning 60): doesn't fight. It stays by you and heals you every few seconds.
+- **Spirit beast** (Summoning 75): a spirit wolf that hits very hard.
+- The Summoning tab now fits all six followers.
+
+### Online fix
+- Online, a game can be repaired again after it drifts out of step during a fight in one of the deeper dungeons or with the new followers. A world copy used to refuse anything past the third dungeon.
+
 ### Special attack
 - The special attack (Space) now works while you're holding the mouse to attack. Before, it only went off in the short moment between two normal attacks, so it often did nothing.
 

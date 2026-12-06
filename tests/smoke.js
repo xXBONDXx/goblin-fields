@@ -320,6 +320,19 @@ function check(name, ok, detail) {
   check('the special fires while your normal attack is cooling down', await ev('P.spec < 100'), await ev('P.spec'));
   await ev("toTown()");
 
+  // 5b7. Melee: +25% damage; melee armour takes 15% off damage and adds 15% HP (shared over the pieces)
+  const mel = await ev(`(() => { const w0 = G.wr.slice(); G.wr = [-1, -1, -1]; const k0 = mkKit(), h0 = maxHp(); G.wr = [0, 0, 0]; const k1 = mkKit(), h1 = maxHp(); G.wr = [3, 3, 3]; const k2 = mkKit(); G.wr = w0;
+    return [Math.abs(k0.dm.melee - k0.dm.ranged - .25) < 1e-9, Math.abs(k1.tk - .15) < 1e-9, h1 === Math.round(h0 / 1 * 1.15) || h1 > h0, k2.tk === 0]; })()`);
+  check('melee hits 25% harder, and melee armour means less damage taken and more HP', mel.every(Boolean), mel);
+  // 5b8. The new followers: a guardian draws foes, a cleric heals you, a beast hits hard
+  const fol = await ev(`(() => { cur = 0; reset('run'); G.lv.summ = 99; P.kit = mkKit(); P.pr = P.prMax = 500; for (const i of [3, 4, 5]) summon(P, i);
+    const g = F.find(f => f.k === 3), c = F.find(f => f.k === 4), b = F.find(f => f.k === 5); P.hp = 1;
+    E = [{ id: NID++, t: 'goblin', x: P.x + 60, y: P.y, hp: 50, max: 50, cd: 9, flash: 0, wob: 0, dir: 1 }]; g.x = P.x + 120; g.y = P.y; c.cd = 0; b.x = 700; b.y = 500;
+    for (let i = 0; i < 6; i++) step();
+    return [!!g && !!c && !!b, P.hp > 1, FOLS[5].mh > FOLS[0].mh, Math.hypot(E[0].x - P.x, E[0].y - P.y) > 60 || E[0].x > P.x + 60]; })()`);
+  check('Spirit guardian, cleric and beast: the cleric heals you and the guardian draws a foe', fol.every(Boolean), fol);
+  await ev("F = []; E = []; G.lv.summ = 1; P.kit = mkKit(); toTown()");
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

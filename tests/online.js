@@ -164,6 +164,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       state = 'won'; P = PL[ME]; __turn([]); const b = state === 'town' && P === PL[ME]; loadWorld(w0); return [a, b] })()`);
     check(name + ': nobody is left stuck on the fight-over screen', stuck.every(Boolean), JSON.stringify(stuck));
     // after a win the team comes out in front of the dungeon keep; after a loss, in the town square
+    // a world copy holds every dungeon (deep ones too) and every follower kind
+    const deep = await ev(`(() => { const w0 = saveWorld(__n), o = JSON.parse(w0); o.F = [{ id: 1, o: 0, k: FOLS.length - 1, x: 1, y: 1, hp: 5, max: 5, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 }];
+      o.E = [{ id: 2, t: 'dragon', x: 1, y: 1, hp: 5, max: 5, sc: 1, cd: 0, flash: 0, wob: 0, dir: 1, ai: AREAS.length - 1 }]; const ok = loadWorld(JSON.stringify(o)); const r = [ok !== false, F.length === 1, E.length === 1 && E[0].ai === AREAS.length - 1]; loadWorld(w0); return r })()`);
+    check(name + ': a world copy keeps deep-dungeon foes and every kind of follower', deep.every(Boolean), JSON.stringify(deep));
     const out = await ev(`(() => { const w0 = saveWorld(__n), r = []; for (const o of ['won', 'lost']) { WP = 'fight'; OVER = o; for (const q of PL) if (q) { q.tw = false; q.left = false; q.zn = 0 } backToTown(); r.push(PL[ME].zn) } loadWorld(w0); return r })()`);
     check(name + ': a team that wins comes out in front of the keep, a team that loses in town', out[0] === 5 && out[1] === 0, JSON.stringify(out));
     // a long backlog (joining or rejoining) shows the catching-up screen instead of the replay, and it goes once live

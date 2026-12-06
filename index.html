@@ -78,9 +78,9 @@ const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,c
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
- {s:'melee',n:'Iron plate',req:1,cost:500,dmg:.1,mv:.1,df:'ranged',dv:.15,sp:'blood',d:'Kills heal 2 HP'},
- {s:'melee',n:'Mithril plate',req:10,cost:5000,dmg:.18,as:.15,df:'ranged',dv:.25,sp:'thorn',d:'Reflects damage to attackers'},
- {s:'melee',n:'Rune plate',req:18,cost:27000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
+ {s:'melee',tk:.15,hpb:.15,n:'Iron plate',req:1,cost:500,dmg:.1,mv:.1,df:'ranged',dv:.15,sp:'blood',d:'Kills heal 2 HP'},
+ {s:'melee',tk:.15,hpb:.15,n:'Mithril plate',req:10,cost:5000,dmg:.18,as:.15,df:'ranged',dv:.25,sp:'thorn',d:'Reflects damage to attackers'},
+ {s:'melee',tk:.15,hpb:.15,n:'Rune plate',req:18,cost:27000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
  {s:'ranged',n:'Leather armour',req:1,cost:500,dmg:.1,df:'magic',dv:.15,sp:'pierce',d:'Arrows pierce one extra foe'},
  {s:'ranged',n:'Green dragonhide',req:10,cost:5000,dmg:.18,df:'magic',dv:.25,sp:'multi',d:'Shots fire 2 arrows'},
  {s:'ranged',n:'Black dragonhide',req:18,cost:27000,dmg:.25,df:'magic',dv:.35,sp:'crit',d:'20% chance of 2x damage'},
@@ -88,13 +88,16 @@ const ARMS=[
  {s:'magic',n:'Mystic robes',req:10,cost:5000,dmg:.2,sp:'slow',d:'Spells slow foes 50%'},
  {s:'magic',n:'Infinity robes',req:18,cost:27000,dmg:.3,sp:'exec',d:'+40% dmg vs foes under half HP'},
  /* boss sets: only drop from bosses */
- {s:'melee',n:'Goblin Warlord',req:10,cost:7500,dmg:.22,mv:.08,as:.1,df:'ranged',dv:.3,sp:'rage',d:'Below half HP: +30% dmg & attack speed',boss:'gking',col:'#5a8a3a'},
+ {s:'melee',tk:.15,hpb:.15,n:'Goblin Warlord',req:10,cost:7500,dmg:.22,mv:.08,as:.1,df:'ranged',dv:.3,sp:'rage',d:'Below half HP: +30% dmg & attack speed',boss:'gking',col:'#5a8a3a'},
  {s:'magic',n:'Gravewoven',req:18,cost:15000,dmg:.32,df:'melee',dv:.2,sp:'soul',d:'Kills restore 2 prayer points',boss:'lich',col:'#3a2a5a'},
  {s:'ranged',n:'Drakescale',req:25,cost:25000,dmg:.34,df:'magic',dv:.4,sp:'burn',d:'Arrows set foes on fire',boss:'drake',col:'#b02a1a'},
  /* the dragon's set: counts for every combat style (all), worn at level 85 in any of them */
  {s:'melee',all:1,n:'Dragonbane',req:85,cost:500000,dmg:.45,df:'all',dv:.3,sp:'dragon',d:'Every style: +50% damage, and you take 40% less damage',boss:'dragon',col:'#5a1010'}
 ];
 const FR=[.25,.45,.3]; /* share of a set's bonus from hat / body / legs */
+/* melee is the close-up style (it2, 2026-12-06): +25% damage, and every melee armour set (not the all-style Dragonbane)
+   gives tk = less damage taken and hpb = more max HP, both shared out over the pieces like the set's other bonuses */
+const MELEE_UP=.25;
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs']];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
@@ -145,7 +148,11 @@ const BONEXP=[8,16,30],BIGXP=[40,80,150]; /* prayer xp per bone, by dungeon */
 const FOLS=[
  {s:'melee',n:'Spirit warrior',lv:1,cost:10,hp:12,hpl:2,mh:2,mhl:.35,cd:1,rng:0,col:'#c8d0e0'},
  {s:'ranged',n:'Spirit archer',lv:15,cost:15,hp:9,hpl:1.5,mh:2,mhl:.3,cd:1.3,rng:170,col:'#8ae080'},
- {s:'magic',n:'Spirit mage',lv:30,cost:20,hp:8,hpl:1.3,mh:2,mhl:.3,cd:1.8,rng:190,col:'#8ab0ff'}
+ {s:'magic',n:'Spirit mage',lv:30,cost:20,hp:8,hpl:1.3,mh:2,mhl:.3,cd:1.8,rng:190,col:'#8ab0ff'},
+ /* it2, 2026-12-06. role tank: foes go for it first; heal: stays by you and heals you (hl + hll per level) every cd seconds; beast: big hits */
+ {s:'melee',n:'Spirit guardian',lv:45,cost:25,hp:40,hpl:4,mh:1,mhl:.2,cd:1.2,rng:0,col:'#e0c060',role:'tank'},
+ {s:'magic',n:'Spirit cleric',lv:60,cost:30,hp:14,hpl:1.6,mh:0,mhl:0,cd:3,rng:0,col:'#f4f0c0',role:'heal',hl:3,hll:.12},
+ {s:'melee',n:'Spirit beast',lv:75,cost:40,hp:24,hpl:2.4,mh:6,mhl:.8,cd:1.4,rng:0,col:'#c06030',role:'beast'}
 ];
 const FOLCAP=[1,10,25,40]; /* Summoning levels that allow 1, 2, 3, 4 followers at once */
 
@@ -534,10 +541,10 @@ const full=()=>{const a=G.wr[0];return a>=0&&G.wr[1]===a&&G.wr[2]===a?ARMS[a]:nu
 const sum=(k,f)=>{let t=0;for(let j=0;j<3;j++){const a=G.wr[j]>=0?ARMS[G.wr[j]]:null;if(a&&(!f||f(a)))t+=(a[k]||0)*FR[j]}return t};
 function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s===s),r=sum('dv',a=>a.df==='ranged'),g=sum('dv',a=>a.df==='magic'),me=sum('dv',a=>a.df==='melee');
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
-function bonus(a){return '+'+Math.round(a.dmg*100)+'% dmg'+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
+function bonus(a){return '+'+Math.round(a.dmg*100)+'% dmg'+(a.tk?' -'+Math.round(a.tk*100)+'% dmg taken +'+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
-const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')));
+const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')));
 const prMaxF=()=>15+3*G.lv.pray+5*G.pp;
 const pA=id=>!!(P&&P.pray&&P.prayer===id);
 const curPray=()=>PRAY.find(p=>p.id===G.prayer)||PRAY[0];
@@ -711,10 +718,10 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),tk:sum('tk'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:G.lv.summ,hlv:G.lv.hunt,free:invFree(),pet:G.pet,
   un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
- for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+(wpn(s)?wpn(s)[2]:0);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+aSum('dmg');k.as[s]=sum('as',a=>a.s===s);k.dv[s]=sum('dv',a=>a.df===s||a.df==='all');k.w[s]=wsp(s)||0}
+ for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+(wpn(s)?wpn(s)[2]:0);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+aSum('dmg')+(s==='melee'?MELEE_UP:0);k.as[s]=sum('as',a=>a.s===s);k.dv[s]=sum('dv',a=>a.df===s||a.df==='all');k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
@@ -732,6 +739,7 @@ function cleanKit(k){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
   o.base[s]=k.base[s];o.dm[s]=k.dm[s];o.as[s]=k.as[s];o.dv[s]=k.dv[s];o.eq[s]=isI(k.eq[s],-1,ITEMS[s].length-1)?k.eq[s]:0;o.w[s]=own(WSP,k.w[s])?k.w[s]:0}
  if(Array.isArray(k.wr))for(let j=0;j<3;j++)if(isI(k.wr[j],-1,ARMS.length-1))o.wr[j]=k.wr[j];
+ o.tk=fin(k.tk,0,.5)?k.tk:0;
  for(const [f,a,b] of [['mv',0,3],['rg',0,50],['prg',0,50],['coin',0,10]]){if(!fin(k[f],a,b))return null;o[f]=k[f]}
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
@@ -961,7 +969,7 @@ function fire(p,spec){
 function hurtPlayer(p,n,kind,src){
  if(!p||p.ghost||p.left||OVER)return;
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);
- n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
+ n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
  p.hp-=n;p.flash=0.12;if(n>0&&p===P)sfx('hurt',120);
  splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
@@ -1025,6 +1033,12 @@ function updateFol(dt){
  for(const f of F){
   const d=FOLS[f.k],ow=PL[f.o];f.cd-=dt;f.flash-=dt;f.sw-=dt;f.wob+=dt*6;
   let t=null,td=1e9,gx=null,gy=null;
+  if(d.role==='heal'){
+   if(ow&&dist(ow.x,ow.y,f.x,f.y)>45){gx=ow.x-30;gy=ow.y+10}
+   if(f.cd<=0&&ow&&inF(ow)&&!ow.ghost&&ow.hp<ow.max){f.cd=d.cd;const h=Math.round(d.hl+d.hll*ow.kit.slv);ow.hp=Math.min(ow.max,ow.hp+h);f.sw=.4;
+    splat(ow.x,ow.y-40,'+'+h,'#7fe07f');FX.push({x:ow.x,y:ow.y,r:26,t:.3,col:'#bfffb0'})}
+   if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
+   f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);continue}
   for(const e of E){const q=dist(e.x,e.y,f.x,f.y);if(q<td){td=q;t=e}}
   if(t){
    const [ux,uy]=unit(t.x-f.x,t.y-f.y);
@@ -1089,7 +1103,8 @@ function step(){
   /* each foe goes for whoever is closest: a player or a follower */
   const d=T[e.t];let tg=null,dd=1e9;if(d.fixed){e.x=FIXX;e.y=FIXY}
   for(const p of PL){if(!inF(p)||p.ghost||p.away)continue;const q=dist(p.x,p.y,e.x,e.y);if(q<dd){dd=q;tg=p}}
-  for(const f of F){const q=dist(f.x,f.y,e.x,e.y);if(q<dd){dd=q;tg=f}}
+  for(const f of F){let q=dist(f.x,f.y,e.x,e.y);if(FOLS[f.k].role==='tank'&&q<260)q*=.3; /* a guardian draws foes to it */if(q<dd){dd=q;tg=f}}
+  if(tg&&!tg.kit)dd=dist(tg.x,tg.y,e.x,e.y);
   const [ux,uy]=tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
@@ -1555,8 +1570,15 @@ function petFollow(p,list){
 /* a follower: a glowing spirit dressed for its combat style */
 function drawFol(f){
  const d=FOLS[f.k],x=f.x,y=f.y,b=Math.sin(f.wob)*1.5,fl=f.flash>0;
- ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,10,4,0,0,7);ctx.fill();
- ctx.globalAlpha=.18+.06*Math.sin(f.wob*.7);ctx.fillStyle=d.col;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,d.role==='beast'?16:10,4,0,0,7);ctx.fill();
+ ctx.globalAlpha=.18+.06*Math.sin(f.wob*.7);ctx.fillStyle=d.col;ctx.beginPath();ctx.arc(x,y,d.role==='tank'?21:17,0,7);ctx.fill();ctx.globalAlpha=1;
+ if(d.role==='beast'){const c=fl?'#fff':d.col,dk=fl?'#fff':'#7a3a18',bb=Math.sin(f.wob*1.4)*1.5; /* a spirit wolf-beast on all fours */
+  ctx.fillStyle=dk;ctx.fillRect(x-12,y+2+bb,4,10);ctx.fillRect(x+8,y+2-bb,4,10);ctx.fillRect(x-6,y+3-bb,4,9);ctx.fillRect(x+3,y+3+bb,4,9);
+  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,15,9,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-14,y-2);ctx.lineTo(x-24,y-8+b);ctx.lineTo(x-14,y+3);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+15,y-5+b,8,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x+11,y-10+b);ctx.lineTo(x+13,y-18+b);ctx.lineTo(x+16,y-10+b);ctx.fill();ctx.beginPath();ctx.moveTo(x+17,y-10+b);ctx.lineTo(x+20,y-17+b);ctx.lineTo(x+21,y-9+b);ctx.fill();
+  if(!fl){ctx.fillStyle='#fff6a0';ctx.fillRect(x+16,y-7+b,3,2);ctx.fillStyle='#fff';ctx.fillRect(x+20,y-2+b,2,3);ctx.fillRect(x+17,y-1+b,2,3)}
+  if(f.sw>0){ctx.save();ctx.translate(x,y);ctx.rotate(f.sa);ctx.strokeStyle='rgba(255,230,200,.8)';ctx.lineWidth=2;for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(18,k*6-5);ctx.lineTo(30,k*6+3);ctx.stroke()}ctx.restore()}
+  return}
  ctx.fillStyle=fl?'#fff':d.col;ctx.fillRect(x-7,y-3+b,14,13);ctx.beginPath();ctx.arc(x,y-8+b,6,0,7);ctx.fill();
  if(!fl){
   ctx.fillStyle='#fff';ctx.fillRect(x-3,y-9+b,2,2);ctx.fillRect(x+1,y-9+b,2,2);
@@ -1564,9 +1586,13 @@ function drawFol(f){
    ctx.save();ctx.translate(x,y+b);ctx.rotate(f.sw>0?f.sa:-0.9);ctx.fillStyle='#e8f0ff';ctx.fillRect(8,-1.5,15,3);ctx.fillStyle='#e8c040';ctx.fillRect(6,-3.5,3,7);ctx.restore()}
   else if(d.s==='ranged'){ctx.fillStyle='#3a7a3a';ctx.beginPath();ctx.moveTo(x-7,y-7+b);ctx.lineTo(x,y-18+b);ctx.lineTo(x+7,y-7+b);ctx.fill();
    ctx.save();ctx.translate(x,y+b);ctx.rotate(f.sa);ctx.strokeStyle='#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(6,0,11,-1.2,1.2);ctx.stroke();ctx.restore()}
+  else if(d.role==='heal'){ctx.fillStyle='#e8e0b0';ctx.beginPath();ctx.moveTo(x-8,y-2+b);ctx.lineTo(x+8,y-2+b);ctx.lineTo(x+10,y+12+b);ctx.lineTo(x-10,y+12+b);ctx.fill();ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y+b,2,9);ctx.fillRect(x-4,y+3+b,8,2)}
   else{ctx.fillStyle='#3a4ab8';ctx.beginPath();ctx.moveTo(x-8,y-9+b);ctx.lineTo(x+1,y-24+b);ctx.lineTo(x+8,y-9+b);ctx.fill();
    ctx.fillStyle='#8b5a2b';ctx.fillRect(x+9,y-12+b,2,22);ctx.fillStyle='#cfe0ff';ctx.beginPath();ctx.arc(x+10,y-14+b,3.5,0,7);ctx.fill()}
  }
+ if(!fl&&d.role==='tank'){ctx.fillStyle='#b08a30';ctx.fillRect(x-15,y-6+b,9,14);ctx.fillStyle='#f0d060';ctx.fillRect(x-14,y-5+b,7,12);ctx.fillStyle='#b08a30';ctx.fillRect(x-11,y-5+b,1,12);ctx.fillRect(x-14,y+0+b,7,1)}
+ if(!fl&&d.role==='heal'){ctx.strokeStyle='rgba(255,240,140,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-17+b,6,2,0,0,7);ctx.stroke();
+  if(f.sw>0){ctx.strokeStyle='rgba(160,255,150,'+(f.sw*2)+')';ctx.beginPath();ctx.arc(x,y,22-f.sw*20,0,7);ctx.stroke()}}
  if(f.sw>0&&d.s==='melee'){ctx.save();ctx.translate(x,y);ctx.rotate(f.sa);ctx.fillStyle='rgba(220,235,255,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,26,-.9,.9);ctx.fill();ctx.restore()}
  if(f.hp<f.max){ctx.fillStyle='#c00';ctx.fillRect(x-12,y-30,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(x-12,y-30,24*f.hp/f.max,3)}
 }
@@ -1845,16 +1871,16 @@ function pPray(x){
 function pSumm(x){
  const inF=state==='play';
  tx('Summoning '+G.lv.summ+' · followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',10,'center');
- FOLS.forEach((f,i)=>{const y=126+i*76,lock=G.lv.summ<f.lv,hov=inR(x+7,y,186,72);
-  const sel=G.fsel===i;inset(x+7,y,186,72,sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');ctx.fillStyle=COL[f.s];ctx.fillRect(x+7,y,4,72);if(sel){ctx.strokeStyle='#ffd860';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,70)}
-  tx((sel?'► ':'')+f.n,x+16,y+16,lock?'#777':sel?'#ffd860':'#fff',12);tx('Lv '+f.lv,x+188,y+16,lock?'#f88':'#9d9',10,'right');
-  tx('HP '+folHp(f)+' · max hit '+folMh(f)+' · '+SNAME[f.s],x+16,y+32,lock?'#666':'#ddd',9);
-  tx(f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe',x+16,y+46,lock?'#666':'#aaa',9);
-  tx(lock?'Locked':'Costs '+f.cost+' prayer points',x+16,y+62,lock?'#666':'#5ac8e8',9);
-  BT.push({x:x+7,y,w:186,h:72,fn:()=>{if(lock)return note('You need Summoning level '+f.lv+' for the '+f.n+'.');G.fsel=i;save()}});
+ const what=f=>f.role==='tank'?'Foes go for it first':f.role==='heal'?'Heals you '+Math.round(f.hl+f.hll*G.lv.summ)+' HP every '+f.cd+'s':f.role==='beast'?'A big hitter':f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe';
+ FOLS.forEach((f,i)=>{const y=124+i*50,lock=G.lv.summ<f.lv,hov=inR(x+7,y,186,47);
+  const sel=G.fsel===i;inset(x+7,y,186,47,sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');ctx.fillStyle=f.role==='heal'?'#7fe07f':COL[f.s];ctx.fillRect(x+7,y,4,47);if(sel){ctx.strokeStyle='#ffd860';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,45)}
+  tx((sel?'► ':'')+f.n,x+16,y+14,lock?'#777':sel?'#ffd860':'#fff',11);tx('Lv '+f.lv,x+188,y+14,lock?'#f88':'#9d9',10,'right');
+  tx('HP '+folHp(f)+(f.role==='heal'?'':' · max hit '+folMh(f))+' · '+f.cost+' pp',x+16,y+28,lock?'#666':'#ddd',9);
+  tx(what(f),x+16,y+41,lock?'#666':'#aaa',9);
+  BT.push({x:x+7,y,w:186,h:47,fn:()=>{if(lock)return note('You need Summoning level '+f.lv+' for the '+f.n+'.');G.fsel=i;save()}});
   if(hov)tip=[f.n,lock?'Unlocks at Summoning level '+f.lv:sel?'Chosen: press 4 in a fight to summon it':'Click to choose it, then press 4 in a fight to summon','Costs '+f.cost+' prayer points. Stays until it dies.'];
  });
- ['Click one to choose it. In a fight:','press 4 or Summon to call it.','Followers fight until they die.','More at Summoning 10, 25, 40.'].forEach((l,i)=>tx(l,x+100,372+i*14,'#aaa',9,'center'));
+ ['Click one, then press 4 in a fight.','More at once at Summoning 10, 25, 40.'].forEach((l,i)=>tx(l,x+100,434+i*13,'#aaa',9,'center'));
 }
 function drawTip(){
  if(!tip||menu)return;const L=[];tip.forEach((l,i)=>wrap(l,i?36:30).forEach(w=>L.push([w,i])));
@@ -3324,7 +3350,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=18; /* 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=19; /* 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3569,7 +3595,7 @@ const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','ki
 function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
-const MODES=['run','boss','mayhem'],AI=[0,1,2];
+const MODES=['run','boss','mayhem'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
@@ -3581,7 +3607,7 @@ const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',fla
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
 const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(64,-1e9,1e9)};
-const FSCH={id:'i',o:'i',k:AI,x:'n',y:'n',hp:'n',max:'n',cd:'n',flash:'n',wob:'n',sw:'n',sa:'n',mh:'n'};
+const FSCH={id:'i',o:'i',k:FI,x:'n',y:'n',hp:'n',max:'n',cd:'n',flash:'n',wob:'n',sw:'n',sa:'n',mh:'n'};
 const GSCH={t:'i',a:AI,m:MODES,mb:arrI(AREAS.length,0,AREAS.length-1),by:'i',in:arrI(16,0,15)};
 function cobj(s,sch){if(!s||typeof s!=='object'||Array.isArray(s))return null;const o={};
  for(const k in sch){const v=s[k],t=sch[k];if(v===undefined)continue;

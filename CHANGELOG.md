@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fishing spots run out:** after about 30 fish a spot is fished out and you'll need to move to another. It fills up again after 2 minutes (a timer shows when you're near).
 - **Sacks:** right-click a sack and pick "View inside" to see what's in it.
 - **Easier to get through gaps:** the paths between areas let you through even if you're a little off to the side, and you cross sooner. The dungeon's exit portal and the mine's ladders also work from further away.
 - **Sacks are real items now.** Each sack sits in your bag as a pouch with its skill's mark and shows how much is inside. A sack holds 100 things of its kind in all, in any mix (say 40 trout and 60 salmon), and upgrades raise that total. Whatever you catch, cook, chop, mine or pick up goes straight in while the sack is in your bag. Shops, cooking, hand-ins, Tobias's contracts and the bank's "Deposit all" all take from your sacks. Click a sack to see inside and take things out (food has to come out before you can eat it). Players who already had sacks find them in their bag, with what they were carrying packed inside.

@@ -128,6 +128,11 @@ function check(name, ok, detail) {
   check('fishing needs bait', await ev('window._nb'), await ev('tmsg'));
   check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && (G.xp.fish > 0 || G.lv.fish > 1) && baitN() < 10"), await ev('[G.xp.fish, tmsg]'));
   check('bait stacks in one slot', await ev('window._st'), await ev('G.inv'));
+  const dep = await ev(`(() => { const f = FSPOT[0], R0 = Math.random, r = []; Math.random = () => .5; G.inv[G.inv.indexOf(null)] = 'b:0:5'; f.cap = 2; f.n = 1; f.rt = 0;
+      P.x = f.x - 20; P.y = f.y; FSH = { f, w: 0 }; for (let i = 0; i < 10 && FSH; i++) fishUpdate(1); r.push(fOut(f) && !FSH);  /* the 2nd fish empties it */
+      startFish(f); r.push(!FSH && /fished out/.test(tmsg)); r.push(!fOut(FSPOT[1]));                                           /* this one rests, the others don't */
+      f.rt = Date.now() - 1; r.push(!fOut(f)); Math.random = R0; return r })()`);
+  check('a fishing spot runs out after about 30 fish and comes back after 2 minutes', dep.every(Boolean), dep);
   await ev("FSH = null; startFish(FSPOT.find(f => f.at === 'jetty'))");
   check('the jetty needs Fishing 30', await ev('FSH === null && /Fishing level 30/.test(tmsg)'), await ev('tmsg'));
   await ev("G.lv.cook = 20; P.x = CAMP.x + 30; P.y = CAMP.y + 10; startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)");

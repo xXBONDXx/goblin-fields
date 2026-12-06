@@ -4124,6 +4124,8 @@ const hasTools=()=>G.inv.some(v=>v&&v[0]==='t'&&works(v));
 const FSPOT=[[Math.PI,'shore'],[Math.PI*.7,'shore'],[Math.PI*.25,'shore'],[-Math.PI*.3,'shore'],[-Math.PI*.75,'shore']].map(([a,at])=>({z:1,x:Math.round(LAKE.x+Math.cos(a)*(LAKE.rx-16)),y:Math.round(LAKE.y+Math.sin(a)*(LAKE.ry-12)),at}))
  .concat([{z:1,x:JETTY[0]+JETTY[2]/2,y:JETTY[1]-14,at:'jetty'},{z:6,x:132,y:522,at:'jetty'},{z:6,x:400,y:522,at:'deep'},{z:8,x:128,y:356,at:'isle'},{z:8,x:672,y:356,at:'isle'},{z:8,x:236,y:466,at:'isle'},{z:8,x:566,y:466,at:'isle'}]);
 let FSH=null;
+/* it2: a spot runs out after about 30 fish (25-35), then needs 2 minutes to fill up again. Each player's own (not shared online) */
+const FDEP=[25,35],FREF=120000,fOut=f=>!!f.rt&&Date.now()<f.rt,fLeft=f=>{const s=Math.max(0,Math.ceil((f.rt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hasRod=()=>G.inv.some(v=>v&&v[0]==='o'&&works(v));
 function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=52;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;b=f}}return b}
 const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
@@ -4132,6 +4134,7 @@ function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));
  if(!hasRod())return note('You need a fishing rod in your bag. Pip sells them.');
  if(!baitN())return note('You need fishing bait. Pip sells it.');
  if(!invFree()&&skRoom(G,'fish')<1)return note('Your inventory is full!');
+ if(fOut(f))return note('This spot is fished out. Try another one (back in '+fLeft(f)+').',3);
  FSH={f,w:0};note('You cast your line.',1.5)}
 function fishUpdate(dt){if(!FSH)return;
  const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
@@ -4143,6 +4146,7 @@ function fishUpdate(dt){if(!FSH)return;
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<.01){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
   if(rb)wear('o:'+ro);G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
+  {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF;note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */
 const PBG=document.createElement('canvas');PBG.width=W;PBG.height=H;
@@ -4191,6 +4195,7 @@ function drawSwim(x,y,a,len,col,al){ctx.save();ctx.translate(x,y);ctx.rotate(a);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(len/4)-1,-1,2,2);ctx.restore()}
 function drawSpots(){const t=performance.now()/1000;
  for(const f of FSPOT){if(f.z!==P.zn)continue;
+  if(fOut(f)){ctx.strokeStyle='rgba(200,220,235,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(f.x,f.y,20,9,0,0,7);ctx.stroke();if(Math.hypot(f.x-P.x,f.y-P.y)<90)tx('Fished out ('+fLeft(f)+')',f.x,f.y-18,'#9fd0e8',9,'center');continue} /* resting: no glow, no fish */
   /* a lighter patch of water and a slow glow ring, so the spot stands out */
   const pu=.5+.5*Math.sin(t*2+f.x*.05);ctx.fillStyle='rgba(170,225,255,'+(.16+.08*pu)+')';ctx.beginPath();ctx.ellipse(f.x,f.y,26,13,0,0,7);ctx.fill();
   ctx.strokeStyle='rgba(255,240,150,'+(.35+.3*pu)+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,24,12,0,0,7);ctx.stroke();

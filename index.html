@@ -1595,7 +1595,7 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0&&mode!=='chaos'){LOSTP=G.purse;G.purse=0}else LOSTP=0; /* Chaos always ends in death: you keep your pouch */
+  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse;G.purse=0}else LOSTP=0; /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='chaos'){newBest=mS>(G.cbest||0);G.cbest=Math.max(G.cbest||0,mS)}
   if(mode==='mayhem'){newBest=mS>(G.mbest||0);G.mbest=Math.max(G.mbest||0,mS);mayhemPay()}
@@ -4407,7 +4407,7 @@ function overlay(){
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
   tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
-  tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
+  tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
   tx(LOSTP>0?'Your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
   tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}

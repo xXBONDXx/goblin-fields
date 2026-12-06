@@ -313,10 +313,11 @@ function check(name, ok, detail) {
   check('mayhem boss kill scores', await ev('mS > 0 && mK === 1'), await ev('mS'));
   check('no coins drop in mayhem', await ev("!D.some(d => d.k === 'coin')"));
   await wait(1200);
-  await ev("window._mb = G.bank; hurtPlayer(P, 9999, 'melee')");
+  await ev("window._mb = G.bank; G.purse = 321; hurtPlayer(P, 9999, 'melee')");
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
   check('mayhem pays a reward for kills and time, into the bank', await ev("MREW > 0 && mE > 1 && mC >= 320 && G.bank === window._mb + MREW && MREW === mC + Math.floor(mE)"), await ev('[MREW, mS, mE, G.bank - window._mb]'));
-  await ev("cur = 0; reset('run')");
+  check('mayhem keeps your pouch when you die', await ev('G.purse === 321'), await ev('G.purse'));
+  await ev("G.purse = 0; cur = 0; reset('run')");
 
   // 5b2. The economy: the clear bonus is paid once; skilling sells well; Olwen sells only weaker food, dearly
   const eco = await ev(`(() => { cur = 0; reset('run'); G.clr[0] = 0; const b0 = G.bank; state = 'play'; OVER = 'won'; mode = 'run'; fightEnd(); const first = G.bank - b0;

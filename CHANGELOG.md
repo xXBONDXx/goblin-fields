@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Boss Mayhem keeps your pouch:** Mayhem always ends when you fall, so you no longer lose the coins in your pouch there (like Chaos).
 - **New: Chaos mode.** From Captain Garrick, next to Boss Mayhem, once you've cleared a dungeon. You face endless waves of monsters from every dungeon you've cleared, with no bosses but a mini-boss every 5th wave. Each wave is bigger and stronger. Kills score points (deeper dungeons and later waves score more), and coins, bones and XP come as usual. It always ends when you fall, so you keep your pouch. Your best Chaos score is saved, and teams can play it online.
 - **Traps:** the "too close" ring is twice as big, and it counts any player, not just you. While someone is in the ring, any animal inside it runs off and none come to the trap.
 - **Sacks stay shut in dungeons:** you can't take anything out of a sack during a fight, so take the food you want before you go in. Food that drops in a fight goes into your bag (if there's room) so you can eat it.

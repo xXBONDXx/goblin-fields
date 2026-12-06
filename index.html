@@ -3085,7 +3085,13 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
 let SCL=1;
 function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
-function draw(){if(rollOK()){PD=null;LMV.length=0;rollDraw();return}
+function drawCatch(){
+ ctx.fillStyle='#1a120a';ctx.fillRect(0,0,W,H);card(W/2-200,H/2-70,400,140);
+ tx('Catching up with the game...',W/2,H/2-26,'#ffd860',16,'center');
+ const f=CATCH.max>0?Math.max(0,Math.min(1,1-NQ.length/CATCH.max)):0;inset(W/2-150,H/2-6,300,16);ctx.fillStyle='#4ab04a';ctx.fillRect(W/2-148,H/2-4,Math.round(296*f),12);
+ tx('About '+Math.max(1,Math.ceil(NQ.length*TPT*TK))+' s of play to catch up',W/2,H/2+34,'#bbb',11,'center');panel()}
+function draw(){if(ONLINE&&CATCH&&['town','play','won','dead'].includes(state)){drawCatch();drawNet();return}
+ if(rollOK()){PD=null;LMV.length=0;rollDraw();return}
  predPos(Math.min(.05,pNow()-(draw.t||pNow())));draw.t=pNow();
  smoothOn(Math.min(.05,pNow()-(draw.s||pNow())));draw.s=pNow();
  try{if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}finally{smoothOff()}}
@@ -3194,7 +3200,7 @@ function reloadOk(){let r;try{r=JSON.parse(sessionStorage.getItem('gf.rejoin')||
  r.push(now);try{sessionStorage.setItem('gf.rejoin',JSON.stringify(r))}catch(e){}return true}
 const hostSlot=()=>{const h=ROOM&&ROOM.players.find(p=>p.host);return h?h.slot:null};
 function leaveOnline(msg){
- const r=ROOM,was=ONLINE;ROOM=null;ONLINE=false;SRV=null;ACP=new Set();MYGO=false;MYPTY=-1;OLDV=false;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
+ const r=ROOM,was=ONLINE;ROOM=null;ONLINE=false;SRV=null;ACP=new Set();MYGO=false;MYPTY=-1;CATCH=null;OLDV=false;NQ=[];curTicks=0;WV=0;NMS={};GO=null;leaveAsk=false;wantFix=false;pendLeave=null;
  if(r&&!r.closed)r.leave();svRefresh();
  RWD=LIVE=true;reset();lsDel('gf.online');
  /* left a game that had started: back to the title (D). Never got in: back to the lobby */
@@ -3325,9 +3331,11 @@ function backToTown(){
  townSpots(back);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }
 /* run the turns that have arrived, at the game's own pace (faster while catching up) */
+var CATCH=null; /* {max}: the backlog we are replaying, for the progress bar */
 function netFrame(dt){
  if(!ROOM||!ONLINE)return;
  if(PL[ME]&&PL[ME]===P)localInput();
+ if(NQ.length>15){if(!CATCH)CATCH={max:NQ.length,t:pNow()};CATCH.max=Math.max(CATCH.max,NQ.length);CATCH.t=Math.max(CATCH.t,pNow()-.3)}
  /* A: turns play as they come. A turn or two waiting speeds the world up a little (no reserve kept); more than 3 catch up at once */
  nAcc=Math.min(nAcc+dt*(NQ.length>=2?1.6:NQ.length===1?1.2:1),.25);
  const t0=performance.now(),budget=NQ.length>20?40:8;let n=0;
@@ -3341,6 +3349,8 @@ function netFrame(dt){
   if(pendLeave!==null||!ROOM)break;
  }
  quiet=false;
+ /* catching up (joining or rejoining replays the game so far at speed): hide it behind a calm screen until we are live */
+ if(CATCH&&NQ.length<=2&&pNow()-CATCH.t>.6)CATCH=null; /* shown at least 0.6 s: no one-frame flicker */
  if(pendLeave!==null||!ROOM)return; /* update() leaves the game at the start of the next frame */
  /* back to the normal queue: tell the server we have caught up (it answers false while turns are still coming) */
  if(ROOM&&NQ.length<=2)ROOM.caughtUp();

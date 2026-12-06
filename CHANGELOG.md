@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Joining online
+- Joining or rejoining a game no longer shows a flashing fast-forward of everything you missed: a calm **Catching up** screen with a progress bar shows until you're live.
+
 ### A nicer house
 - Your house's inside is redrawn to match the town: plaster walls with timber beams and wood panelling, proper floorboards, slate, checker or mossy stone floors, a real front door, and new-look furniture (the fireplace now lights up the room).
 

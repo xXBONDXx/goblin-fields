@@ -163,6 +163,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       fightEnd = () => { throw new Error('boom') }; let a; try { worldStep(); a = WP === 'town' } finally { fightEnd = fe }
       state = 'won'; P = PL[ME]; __turn([]); const b = state === 'town' && P === PL[ME]; loadWorld(w0); return [a, b] })()`);
     check(name + ': nobody is left stuck on the fight-over screen', stuck.every(Boolean), JSON.stringify(stuck));
+    // a long backlog (joining or rejoining) shows the catching-up screen instead of the replay, and it goes once live
+    const cu = await ev(`(async () => { const st = state; state = 'town'; CATCH = null; for (let k = 0; k < 40; k++) NQ.push({ n: __n++, orders: [] }); netFrame(.016); const a = !!CATCH;
+      for (let k = 0; k < 200 && NQ.length; k++) netFrame(.05); await new Promise(r => setTimeout(r, 700)); netFrame(.016); const b = !CATCH; state = st; return [a, b] })()`);
+    check(name + ': joining shows "Catching up" instead of a fast replay', cu.every(Boolean), JSON.stringify(cu));
     // rollback (test): drawing a run-ahead copy never changes the real world, the save or what is sent
     const roll = await ev(`(() => { const h0 = simHash(), g0 = JSON.stringify(G), n0 = __sent.length; SET.roll = 1; ROLLX = ''; PEND = [{ s: JSON.stringify({ k: 'in', x: 1, y: 0, d: 1, tx: 500, ty: 300 }), t: pNow() - .1 }]; LAT = .3; LSTEP = pNow();
       const sn = S.length, qn = QD.length, st = state; state = 'town'; P = PL[ME]; try { rollDraw() } catch (e) { /* drawing needs the arcade's kit here */ } state = st; SET.roll = 0; PEND = []; return [simHash() === h0, JSON.stringify(G) === g0, __sent.length === n0, ROLLX === '', S.length === sn && QD.length === qn] })()`);

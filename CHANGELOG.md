@@ -4,6 +4,17 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Trading
+- Online, right-click another player in town and pick **Trade**. You both put items and coins in the trade window and press **Accept**, then check it all once more and press **Confirm**. Esc or Cancel stops it at any time.
+- Boss drops can be traded. Pets and the Elder Dragon's gear can't.
+- If your bag fills up during a trade, Captain Garrick holds the rest for you.
+
+### Double XP for fishing and hunting
+- Every fish and every animal gives twice as much XP as before. Deer were giving far too much for their level, so they now give 70 instead of 130.
+
+### House teleporter
+- Barnaby Deeds sells a **Teleporter** (5,000 gp): a brick box with a green fire. Step into it in your house and press E to travel to the town square or the Lakeside. More places will come later. You can move it in build mode like any other furniture.
+
 ### Move your furniture
 - Right-click your house door in town and pick **Enter in build mode**. Drag any piece of furniture where you like, and right-click a piece to turn it round or store it. Stored pieces can be placed again from the bar at the bottom.
 - Furniture can't overlap (anything can stand on the rug), and the door, storage chest and pet house always stay clear. Press **Reset** to put everything back, and **Done** or Esc to finish.

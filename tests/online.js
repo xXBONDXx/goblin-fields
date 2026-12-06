@@ -153,6 +153,19 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const ok = loadWorld(JSON.stringify(o)); return new Promise(r => setTimeout(() => { const left = __sent.slice(s0).some(x => x.k === 'pl'); loadWorld(w0);
       const pv = PL[1].v; PL[1].v = GF_SIM - 1; const old = oldHere(); PL[1].v = pv; r([ok, left, old, !oldHere()]) }, 10)) })()`);
     check(name + ': a world copy cannot put us in a party; an older page here is spotted', blob.every(Boolean), JSON.stringify(blob));
+    // trading: ask, accept, offers (pets and dragon gear refused), Accept and Confirm from both, then the items and coins change hands once
+    const trd = await ev(`(() => { const w0 = saveWorld(__n), inv0 = G.inv.slice(), b0 = G.bank, p0 = G.purse; WP = 'town'; GO = null; RWD = true; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0 }
+      TRD = null; TRQ = TRO = -1; G.inv = Array(INV).fill(null); G.inv[3] = 'f:trout'; G.bank = 1000; G.purse = 0; tradeAsk(PL[1]); const a = TRO === 1;
+      worldOrder(1, { k: 'xa', s: 0 }); const b = !!TRD && TRD.w === 1;
+      worldOrder(0, { k: 'xo', it: [[3, 'f:trout']], c: 300 }); worldOrder(1, { k: 'xo', it: [[0, 'w:melee:3'], [1, 'e:0'], [2, 'a:12:0'], [3, 'w:magic:7']], c: 50 });
+      const c = TRD.th.join() === 'w:melee:3' && TRD.tc === 50 && TRD.mc === 300;
+      worldOrder(2, { k: 'xx' }); const d = !!TRD; /* a third player can't touch our trade */
+      worldOrder(0, { k: 'xk' }); worldOrder(1, { k: 'xc' }); const e = TRD.st === 1; worldOrder(1, { k: 'xk' }); const f = TRD.st === 2;
+      worldOrder(0, { k: 'xc' }); worldOrder(1, { k: 'xc' });
+      const g = !TRD && !G.inv.includes('f:trout') && G.inv.includes('w:melee:3') && G.bank + G.purse === 1000 - 300 + 50;
+      const inv1 = G.inv.join(); worldOrder(0, { k: 'xc' }); const h = G.inv.join() === inv1; /* nothing happens twice */
+      G.inv = inv0; G.bank = b0; G.purse = p0; loadWorld(w0); return [a, b, c, d, e, f, g, h] })()`);
+    check(name + ': trading: ask, accept, offers, accept and confirm, and the swap happens once', trd.every(Boolean), JSON.stringify(trd));
     // home teleport: an order takes a player out of the fight and back to the town square
     const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
       worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);

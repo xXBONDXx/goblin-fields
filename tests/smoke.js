@@ -87,10 +87,10 @@ function check(name, ok, detail) {
     for (let t = 0; t < 60 * 120 && !(TR[0] && TR[0].c); t++) { P.x = TR.length ? TR[0].x + 200 : P.x; townUpdate(1 / 60); if (TR[0] && TR[0].t > 4 && TR[0].a < 0 && !TR[0].c) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead && a.lure < 0); if (a) { a.x = TR[0].x + 30; a.y = TR[0].y } } }
     const q = TR[0]; P.x = q.x + 20; P.y = q.y; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)`);
   check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
-  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.xp.hunt; P.x = q.x + 150; walkTrap(q, true); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
-  check('right-click Collect takes the catch and leaves the trap set', await ev("TR.length === 1 && !TR[0].c && G.xp.hunt > window._x"), await ev('[JSON.stringify(TR), G.xp.hunt]'));
-  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.xp.hunt; P.x = q.x + 150; walkTrap(q); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
-  check('right-click Pick up walks to your trap, collects the catch and takes the trap', await ev('TR.length === 0 && G.xp.hunt > window._x'), await ev('[JSON.stringify(TR), P.x, G.xp.hunt]'));
+  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.lv.hunt * 1e6 + G.xp.hunt; P.x = q.x + 150; walkTrap(q, true); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
+  check('right-click Collect takes the catch and leaves the trap set', await ev("TR.length === 1 && !TR[0].c && G.lv.hunt * 1e6 + G.xp.hunt > window._x"), await ev('[JSON.stringify(TR), G.xp.hunt]'));
+  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.lv.hunt * 1e6 + G.xp.hunt; P.x = q.x + 150; walkTrap(q); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
+  check('right-click Pick up walks to your trap, collects the catch and takes the trap', await ev('TR.length === 0 && G.lv.hunt * 1e6 + G.xp.hunt > window._x'), await ev('[JSON.stringify(TR), P.x, G.xp.hunt]'));
   await ev(`P.zn = 3; const w = A.find(a => a.t === 'wolf'); w.hp = ANI.wolf.hp; for (let t = 0; t < 120; t++) { P.x = w.x - 30; P.y = w.y; P.hp = P.max; mx = w.x; my = w.y; down = true; townUpdate(1 / 60) } down = false`);
   check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
@@ -126,7 +126,7 @@ function check(name, ok, detail) {
   await ev(`toTown(); G.lv.fish = 1; G.xp.fish = 0; G.bank += 100; buy('o:0'); G.inv = G.inv.map(v => v && v[0] === 'b' ? null : v); startFish(FSPOT[0]); window._nb = FSH === null && /bait/.test(tmsg); G.bank += 10; buy('b:0', 10); window._st = G.inv.filter(v => v && v[0] === 'b').length === 1 && baitN() === 10; P.zn = 1; const f = FSPOT[0]; P.x = f.x - 20; P.y = f.y; startFish(f);
     for (let i = 0; i < 200 && !G.inv.includes('q:shrimp'); i++) { P.x = f.x - 20; P.y = f.y; fishUpdate(0.5) }`);
   check('fishing needs bait', await ev('window._nb'), await ev('tmsg'));
-  check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && G.xp.fish > 0 && baitN() < 10"), await ev('[G.xp.fish, tmsg]'));
+  check('fishing at the lake catches shrimp', await ev("G.inv.includes('q:shrimp') && (G.xp.fish > 0 || G.lv.fish > 1) && baitN() < 10"), await ev('[G.xp.fish, tmsg]'));
   check('bait stacks in one slot', await ev('window._st'), await ev('G.inv'));
   await ev("FSH = null; startFish(FSPOT.find(f => f.at === 'jetty'))");
   check('the jetty needs Fishing 30', await ev('FSH === null && /Fishing level 30/.test(tmsg)'), await ev('tmsg'));
@@ -354,6 +354,13 @@ function check(name, ok, detail) {
       startCook(); r.push(!!CKP); cookUpdate(1.5); r.push(G.inv[0] === 'f:shrimp');
       CKP = null; Object.assign(h, JSON.parse(keep)); G.inv = inv; G.lv.cook = lv; state = 'town'; return r; })()`);
   check('furniture moves only where it fits, and the fireplace cooks', hb.every(Boolean), hb);
+
+  // 5c1. The house teleporter takes you to the Lakeside; fishing and hunting give double XP
+  const tl = await ev(`(() => { const h = G.house, keep = JSON.stringify(h); h.own = 1; h.it = [0, 0, 0, 0, 0, 0, 1]; h.fp = []; state = 'house'; const p = fPos(6); P.x = p[0] + 36; P.y = p[1] + 60;
+      const r = [nearTele()]; teleGo(1); r.push(state === 'town' && P.zn === 1 && !lakeBlock(P.x, P.y - 12));
+      r.push(FISH.shrimp.xp === 40 && ANI.rabbit.xp === 20 && ANI.deer.xp === 70);
+      Object.assign(h, JSON.parse(keep)); P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('the house teleporter goes to the Lakeside; double fishing and hunting XP', tl.every(Boolean), tl);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));

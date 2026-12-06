@@ -228,8 +228,8 @@ const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full he
  ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"]];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
  frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7','d:b:0']};
-/* boss capes have their own, much rarer roll (it2: 'should be hard to get, special'): 1 in 500 a kill (1 in 1000 in Boss Mayhem), never from the normal drop */
-const BCDROP={dragon:'d:b:0'},BCRATE=1/500;
+/* boss capes (it2): guaranteed from their boss until you own one, never from the normal drop roll. The Elder Dragon was made much harder for it */
+const BCDROP={dragon:'d:b:0'};
 const DROP_RATE=1/20; /* chance per boss kill of one rare item */
 /* boss pets (item id e:<i>): one per boss and mini-boss. k / v: a small bonus, counted like an artifact's (some have
    none yet, for skills to come). a: the dungeon, which sets the drop chance (PET_RATE) */
@@ -334,7 +334,7 @@ const T={
  wyvern:{nm:'Wyvern',s:'melee',hp:2100,sp:58,d:50,r:30,c:'#5a7a2a',mini:1,a:'giant'},
  /* the last boss: ten times the Storm Giant's health, twice its damage, and fire breath (a cone: step out of it).
     fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle */
- dragon:{nm:'Elder Dragon',s:'magic',hp:33000,sp:50,d:112,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86}
+ dragon:{nm:'Elder Dragon',s:'magic',hp:99000,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1} /* it2 (2026-12-06): it guards the Infernal cape, so 3x the health, 1.5x the damage, attacks and breath much faster (rof, fb) */
 };
 const FINAL=10;
 const MPTS={gking:100,lich:250,drake:500,frostq:800,webq:1100,serpent:1500,pharaoh:2000,dknight:2700,stormg:3500,dragon:15000}; /* Boss Mayhem score per boss kill, before the toughness bonus */
@@ -831,7 +831,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
- if(t==='d'&&a==='b'){const c=BCAPE[+b];return [c.n,'An ultra rare drop from the '+T[c.boss].nm,'+'+Math.round(c.dmg*100)+'% damage in every style','-'+Math.round(c.dv*100)+'% damage taken from every style','+'+Math.round(c.hpb*100)+'% max HP, +'+c.pr+' prayer points','+'+c.sm+' Summoning levels for followers','Click it to wear it']}
+ if(t==='d'&&a==='b'){const c=BCAPE[+b];return [c.n,'Won by slaying the '+T[c.boss].nm,'+'+Math.round(c.dmg*100)+'% damage in every style','-'+Math.round(c.dv*100)+'% damage taken from every style','+'+Math.round(c.hpb*100)+'% max HP, +'+c.pr+' prayer points','+'+c.sm+' Summoning levels for followers','Click it to wear it']}
  if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
  if(t==='i')return [LANT[+a][0]+(qty(id)>1?' x'+qty(id):'')].concat(LANT[+a][1]);
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
@@ -1191,11 +1191,11 @@ function dmgE(e,s,base,p,nb,fol){
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
  if(!mine(q)){splat(e.x,e.y-70,pn(q)+': THE INFERNAL CAPE!','#ff9a20');sfx('drop');return}
- const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE INFERNAL CAPE!','#ff9a20');sfx('drop');say('ULTRA RARE DROP: '+iName(id)+'!',6);
+ const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE INFERNAL CAPE!','#ff9a20');sfx('drop');say('You claim the '+iName(id)+'!',6);
  if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
-  {const bc=BCDROP[e.t];if(bc&&rnd()<BCRATE*(rate/DROP_RATE)*taskUp(q,e)){capeDrop(q,e,bc);continue}}
+  {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)} /* guaranteed until you own it (only this computer's save decides: no roll) */
   if(rnd()>=rate*taskUp(q,e))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
@@ -1391,18 +1391,18 @@ function step(){
     const oy=e.y+d.r*(d.mo||0);
     for(const p of PL){if(!inF(p)||p.ghost||p.away||(e.bh>>p.slot&1))continue;const vx=p.x-e.x,vy=p.y-oy,q=Math.sqrt(vx*vx+vy*vy);
      if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
-   else{e.bc=(e.bc==null?4:e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=SR(5,8);e.bw=1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
+   else{e.bc=(e.bc==null?(d.fb?3:4):e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=d.fb?SR(3,5):SR(5,8);e.bw=d.fb?.85:1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
   if(brz){sp=0;e.cd=Math.max(e.cd,.6)}
   if(!tg||brz)sp=0;
   else if(d.s==='melee'){
-   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=e.t==='giant'?2:1.4}}
+   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1)}}
   }else{
    if(dd<150){sp=-d.sp;e.x+=-uy*e.dir*45*dt;e.y+=ux*e.dir*45*dt}
    else if(dd<220)sp=0;
    if(e.cd<=0&&(dd<460||d.fixed)){
     const v=d.s==='ranged'?300:230,by=e.y+d.r*(d.mo||0);
     B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:d.d,s:d.s});
-    e.cd=d.s==='ranged'?1.6:2.2;if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
+    e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
    }
   }
   e.x+=ux*sp*dt;e.y+=uy*sp*dt;
@@ -2833,7 +2833,7 @@ function shopArea(){
   BD.forEach((id,j)=>{const sx=x+12+j*st,sy=y+236+(48-z)/2,got=G.log[id];
    inset(sx,sy,z,z);ctx.strokeStyle=got?'#ffd84a':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(sx+.5,sy+.5,z-1,z-1);
    ctx.globalAlpha=got?1:.18;drawIcon(id,sx+2,sy+2,z-4);ctx.globalAlpha=1;if(!got)tx('?',sx+z/2,sy+z/2+6,'#888',16,'center');
-   if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Something burns in its hoard...','Ultra rare.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
+   if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Slay the '+T[a.boss].nm+' to claim it.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
   btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>{cur=i;reset('run')},null,lock);
   btn(x+130,y+316,115,32,'Fight boss',()=>{cur=i;reset('boss')},'#6a2a2a',!G.clr[i]);
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');

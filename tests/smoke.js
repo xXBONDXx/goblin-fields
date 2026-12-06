@@ -166,8 +166,9 @@ function check(name, ok, detail) {
 
   // 2b11. Stacks: hides stack in one slot; sell some of a stack
   check('without the hunter sack hides do not stack', await ev("(() => { const k = G.inv.slice(); G.sb = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); const n = G.inv.filter(v => v === 'h:wolf:1').length; G.inv = k; return n === 2 })()"));
-  await ev("toTown(); G.sb = { fur: 1 }; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
-  check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && cash() === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
+  await ev("toTown(); G.sb = { fur: 1 }; G.sk = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.inv[G.inv.indexOf(null)] = 's:fur'; invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(0, 1, 'fur')");
+  check('hides go in the fur sack, and you can sell some from it', await ev("!G.inv.some(v => v && v[0] === 'h') && JSON.stringify(G.sk.fur) === '[\"h:wolf:1:2\"]' && cash() === window._b + sellP('h:wolf:1')"), await ev('[G.inv, G.sk]'));
+  await ev("G.inv[G.inv.indexOf('s:fur')] = null; G.sk = {}; toTown()");
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
   // 2b14. Right-click Cook on the campfire walks you there and starts cooking
@@ -419,19 +420,28 @@ function check(name, ok, detail) {
       const k = JSON.parse(keep); [G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp] = k; return r; })()`);
   check('unique gear wears out and is repaired; the Lakeside bank chest unlocks', ugw.every(Boolean), ugw);
 
-  // 5c7. The sacks: 26 of an item for a sack, then raw fish (or meat and hides) stack up to 100
-  const sk2 = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sbp, G.lv]), r = [];
-      G.sb = {}; G.sbp = {}; G.inv = Array(INV).fill(null); for (let i = 0; i < 20; i++) G.inv[i] = 'q:shrimp';
+  // 5c7. The sacks (it2): 26 of an item for a sack, a bag item holding 100 of its kind in all (any mix); things go straight in,
+  //      and selling, cooking, hand-ins and the bank take from it
+  const sk2 = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sbp, G.lv, G.sk, G.stor, G.house]), r = [];
+      G.sb = {}; G.sbp = {}; G.sk = {}; G.inv = Array(INV).fill(null); for (let i = 0; i < 20; i++) G.inv[i] = 'q:shrimp';
       sackGive('fish'); r.push(!G.sb.fish && G.sbp.fish === 20 && !G.inv.some(Boolean));
       for (let i = 0; i < 8; i++) G.inv[i] = 'q:shrimp'; G.inv[9] = 'q:trout'; G.inv[10] = 'q:trout'; sackGive('fish');
-      r.push(G.sb.fish === 1 && G.inv.filter(v => v === 'q:shrimp:2').length === 1 && G.inv.includes('q:trout:2'));
-      G.inv = ['q:trout:99'].concat(Array(INV - 1).fill(null)); invAdd('q:trout:3'); r.push(G.inv[0] === 'q:trout:100' && G.inv[1] === 'q:trout:2');
-      G.lv.fish = 25; G.sbp = {}; G.inv = ['q:shrimp:100'].concat(Array(INV - 1).fill(null)); sackGive('fish'); r.push(G.sb.fish === 2 && sCap(G, 'q:trout') === 150);
-      G.lv.fish = 5; r.push(sCap(G, 'q:trout') === 100); G.sb.fish = SACKMAX; G.lv.fish = 99; r.push(sCap(G, 'q:trout') === 500);
-      G.sb = { cook: 1 }; G.inv = Array(INV).fill(null); invAdd('f:trout'); invAdd('f:trout'); r.push(G.inv[0] === 'f:trout:2' && SBK('h:fox:0') === 'meat' && SBK('h:fox:1') === 'fur');
-      state = 'play'; P.hp = 1; eatSlot(0); r.push(G.inv[0] === 'f:trout:2'); state = 'town'; P.hp = P.max; /* no eating from the food sack */
-      const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv] = k; return r; })()`);
-  check('the fish sack: hand in 26 shrimp, then raw fish stacks up to 100', sk2.every(Boolean), sk2);
+      r.push(G.sb.fish === 1 && G.inv.includes('s:fish') && G.inv.filter(Boolean).length === 1 && hasN('q:shrimp') === 2 && hasN('q:trout') === 2); /* the spares went in */
+      invAdd('q:salmon:60'); invAdd('q:trout:36'); r.push(skN(G, 'fish') === 100 && G.inv.filter(Boolean).length === 1);                  /* 100 in all, any mix */
+      invAdd('q:trout'); r.push(skN(G, 'fish') === 100 && G.inv.filter(v => v === 'q:trout').length === 1);                                  /* full: one per slot */
+      G.inv[G.inv.indexOf('s:fish')] = null; r.push(hasN('q:salmon') === 0 && skSize(G, 'fish') === 0); G.inv[0] = 's:fish';            /* only while it's in your bag */
+      G.lv.fish = 25; G.sbp = {}; sackGive('fish'); r.push(G.sb.fish === 1 && G.sbp.fish === 2 && hasN('q:shrimp') === 0);                 /* the upgrade takes 100 raw shrimp, also from the sack... */
+      G.sk = {}; G.sbp = {}; invAdd('q:shrimp:100'); sackGive('fish'); r.push(G.sb.fish === 2 && skSize(G, 'fish') === 150 && skN(G, 'fish') === 0); /* ...from the sack too */
+      G.lv.fish = 5; r.push(skSize(G, 'fish') === 100); G.sb.fish = SACKMAX; G.lv.fish = 99; r.push(skSize(G, 'fish') === 500);
+      G.sb = { cook: 1 }; G.sk = {}; G.inv = ['s:cook'].concat(Array(INV - 1).fill(null)); invAdd('f:trout'); invAdd('f:shark'); r.push(skN(G, 'cook') === 2 && !G.inv[1] && SBK('h:fox:0') === 'meat' && SBK('h:fox:1') === 'fur');
+      state = 'play'; P.hp = 1; eat(); r.push(skN(G, 'cook') === 2); state = 'town'; P.hp = P.max;                                       /* no eating from the food sack */
+      skOut('cook', 'f:shark'); r.push(G.inv[1] === 'f:shark' && skN(G, 'cook') === 1);                                                    /* take it out to eat it */
+      G.sb = { fish: 1, cook: 1 }; G.sk = { fish: ['q:shrimp:3'] }; G.inv = ['s:fish', 's:cook'].concat(Array(INV - 2).fill(null)); G.lv.cook = 50; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20;
+      const R0 = Math.random; Math.random = () => .99; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); Math.random = R0; CKP = null;
+      r.push(skN(G, 'fish') === 0 && hasN('f:shrimp') === 3 && skN(G, 'cook') === 3);                                                    /* cooks from the fish sack into the food sack */
+      G.house.chest = 1; G.stor = []; depositAll(); r.push(skN(G, 'cook') === 0 && G.stor.includes('f:shrimp:3') && G.inv[0] === 's:fish' && G.inv[1] === 's:cook'); /* deposit all empties the sacks */
+      const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv, G.sk, G.stor, G.house] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('the sacks: a bag item holding 100 of its kind in all, any mix; it fills itself, and selling, cooking, hand-ins and the bank use it', sk2.every(Boolean), sk2);
 
   // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
   const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];
@@ -449,10 +459,11 @@ function check(name, ok, detail) {
       SEA.t = 0.01; SEA.on = 1; SEA.hp = 50; huntStep(1 / 60); r.push(!SEA.on && SEA.cd > 0);   /* time runs out: it sinks */
       const i = G.inv.indexOf('z:0'); useItem(i); r.push(G.inv[i] === 'z:0');                  /* sacks not maxed: no bundling */
       G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; G.hs = { c: 3, on: [] };            /* it2: the stick carries 3 sacks, +1 per ironwood branch */
-      const c0 = sCap(G, 'q:shrimp'); for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 1);
-      r.push(G.hs.on.length === 3 && G.inv[i] === 'z:1' && sCap(G, 'q:shrimp') === c0 + 100 && !onStick(G, 'cook'));
+      for (const k of ['fish', 'meat', 'fur', 'cook']) G.inv[G.inv.indexOf(null)] = 's:' + k;
+      const c0 = skSize(G, 'fish'); for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 1);
+      r.push(G.hs.on.length === 3 && G.inv[i] === 'z:1' && skSize(G, 'fish') === c0 + 100 && !onStick(G, 'cook') && !G.inv.includes('s:fish') && G.inv.includes('s:cook'));
       G.inv[i + 1] = 'g:0'; useItem(i + 1); r.push(G.hs.c === 4 && !G.inv[i + 1]); stickSet('cook', 1); r.push(onStick(G, 'cook'));
-      for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 0); r.push(G.inv[i] === 'z:0' && sCap(G, 'q:shrimp') === c0);
+      for (const k of ['fish', 'meat', 'fur', 'cook']) stickSet(k, 0); r.push(G.inv[i] === 'z:0' && skSize(G, 'fish') === c0 && G.inv.includes('s:fish'));
       P.x = ISLE.bx; P.y = ISLE.by - 30; sail(6); r.push(P.zn === 6);
       const k = JSON.parse(window._sk); [G.inv, G.bank, G.seak, G.sb] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('sea monster isle: travel, rising, island fish hurt it, wins pay, the hobo stick on the 35th kill and its bundling', sea.every(Boolean) && sea2.every(Boolean) && sea3.every(Boolean), [sea, sea2, sea3]);

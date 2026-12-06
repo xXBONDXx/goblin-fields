@@ -374,6 +374,10 @@ function check(name, ok, detail) {
       Math.random = R0; const k = JSON.parse(keep); [G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay] = k; return r; })()`);
   check('merchant jobs drop and pay; investments pay back, or lose what they would have made', mj.every(Boolean), mj);
 
+  // 5c3. Every monster has a combat level, and each dungeon's boss outranks the last one's
+  const cl = await ev(`(() => [Object.keys(T).every(t => Number.isInteger(CL[t]) && CL[t] > 0), AREAS.every((a, i) => !i || CL[a.boss] > CL[AREAS[i - 1].boss]), AREAS.every(a => CL[a.boss] > CL[a.mini])])()`);
+  check('every monster has a combat level; bosses rise dungeon by dungeon', cl.every(Boolean), cl);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

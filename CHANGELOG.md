@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Monster combat levels
+- Every monster and boss now has a combat level. It shows next to its health bar in a fight, on the big boss bar, on Captain Garrick's dungeon cards and on your slayer task. Levels run from the Goblin (6) up to the Elder Dragon (255).
+
 ### Investments
 - Banker Hugo now takes investments: pick an amount (1,000 to 100,000 coins) and a length: 1 hour for +3%, 4 hours for +10%, 12 hours for +22%, or 24 hours for +40%. It's real time, so it keeps going while you're away. Come back and collect when it's ready.
 - It's a risk: 1 in 10 investments go badly and lose as much as they would have made. One investment at a time.

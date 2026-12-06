@@ -222,6 +222,11 @@ const AREAS=[
  {n:'Storm Peaks',rec:82,pool:[['stormimp',1],['stormimp',1],['skyarcher',2],['thunderer',3]],mini:'rocgiant',boss:'stormg',bonus:85000},
  {n:"The Dragon's Lair",rec:92,pool:[['drakeling',1],['drakeling',1],['firebow',2],['flamecaller',3]],mini:'wyvern',boss:'dragon',bonus:250000}
 ];
+/* every monster's combat level (it2, 2026-12-06), for show: from its health and damage. Mini-bosses are 1.5x and bosses 2x
+   their dungeon's average regular monster (the Elder Dragon 2.5x) */
+const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1;
+ AREAS.forEach(a=>{const K=[...new Set(a.pool.map(p=>p[0]))];let top=0;for(const t of K){CL[t]=reg(t);top+=CL[t]/K.length}CL[a.mini]=Math.round(top*1.5);CL[a.boss]=Math.round(top*(a.boss==='dragon'?2.5:2))});
+ for(const t in T)if(!CL[t])CL[t]=reg(t)}
 const QT={goblin:{p:'goblins',c:25,x:12,tiers:[5,10,20]},archer:{p:'skeleton archers',c:40,x:18,tiers:[4,8,16]},wizard:{p:'dark wizards',c:45,x:20,tiers:[4,8,15]},giant:{p:'hill giants',c:400,x:120,tiers:[1,2,3]},zombie:{p:'zombies',c:70,x:30,tiers:[5,10,18]},bonearcher:{p:'bone archers',c:80,x:34,tiers:[4,8,14]},necro:{p:'necromancers',c:85,x:36,tiers:[4,8,14]},imp:{p:'fire imps',c:140,x:55,tiers:[4,8,14]},golem:{p:'lava golems',c:160,x:62,tiers:[3,6,10]},ember:{p:'ember archers',c:150,x:58,tiers:[4,8,12]},
  colossus:{p:'bone colossi',c:600,x:200},brute:{p:'magma brutes',c:1000,x:340},gking:{p:'Goblin Kings',c:1200,x:400},lich:{p:'Lich Lords',c:2600,x:800},drake:{p:'Drake Lords',c:5200,x:1500}};
 /* boss slayer tasks unlock at these slayer levels */
@@ -1706,6 +1711,7 @@ function drawGame(){
   if(e.burn>0){ctx.fillStyle=e.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
+  tx('Lv '+CL[e.t],e.x+7,top-3,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',8); /* combat level */
  }}));
  for(const fo of F)all.push({y:fo.y,f:()=>drawFol(fo)});
  for(const p of PL)if(inF(p)&&p.pt){const q=p.pt;all.push({y:q.y,f:()=>drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)})}
@@ -1755,7 +1761,7 @@ function hud(){
  ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
  tx('SPEC [SPACE] '+Math.floor(P.spec)+'%',195,94,'#ddd',10,'center');
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
- const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm,W/2,50,'#fff',11,'center')}
+ const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Bosses slain '+mK+'   Next boss '+Math.max(0,Math.ceil(mT))+'s',W-14,90,'#fff',12,'right')}
  else{tx(mode==='boss'?'BOSS FIGHT':'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(AREAS[cur].n,W-14,52,'#ccc',11,'right');
@@ -2197,7 +2203,7 @@ function shopQuest(){
  const q=G.q;
  if(q){
   const x=245,y=112,done=q.k>=q.n,bt=T[q.t].boss||T[q.t].mini;card(x,y,310,200);
-  tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p,x+155,y+54,'#fff',16,'center');
+  tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+CL[q.t]+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
   tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
@@ -2249,9 +2255,9 @@ function shopArea(){
   tx(a.n,x+127,y+24,lock?'#888':'#ff0',16,'center');
   tx('Recommended level: '+a.rec+'+',x+127,y+44,best>=a.rec?'#9d9':'#f88',11,'center');
   tx('Enemies:',x+12,y+66,'#ddd',11);
-  [...new Set(a.pool.map(p=>p[0]))].forEach((k,j)=>tx('- '+T[k].nm+' ('+T[k].s+')',x+12,y+82+j*15,'#bbb',10));
-  tx('Mini boss (wave 5): '+T[a.mini].nm,x+12,y+136,'#e8a040',10);
-  tx('Boss (wave '+FINAL+'): '+T[a.boss].nm+' ('+T[a.boss].s+')',x+12,y+152,'#f66',10);
+  [...new Set(a.pool.map(p=>p[0]))].forEach((k,j)=>tx('- '+T[k].nm+' ('+T[k].s+', lv '+CL[k]+')',x+12,y+82+j*15,'#bbb',10));
+  tx('Mini boss (wave 5): '+T[a.mini].nm+', lv '+CL[a.mini],x+12,y+136,'#e8a040',10);
+  tx('Boss: '+T[a.boss].nm+' ('+T[a.boss].s+', lv '+CL[a.boss]+')',x+12,y+152,'#f66',10);
   tx(G.clr[i]?'Clear bonus: already paid':'First clear bonus: '+Math.round(a.bonus*3/CSLOW).toLocaleString(),x+12,y+168,G.clr[i]?'#aaa':'#e8c020',10);
   tx(lock?'Defeat the previous boss to unlock':G.clr[i]?'CLEARED':'Not yet cleared',x+127,y+190,lock?'#f88':G.clr[i]?'#8f8':'#aaa',11,'center');
   tx('Boss kills: '+G.kc[i]+'   ·   drop chance 1 in 20',x+127,y+208,'#ddd',10,'center');

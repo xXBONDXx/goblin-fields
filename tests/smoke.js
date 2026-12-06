@@ -530,6 +530,12 @@ function check(name, ok, detail) {
       G.inv = inv0; G.lh = {}; G.lamp = 0; toTown(); return r; })()`);
   check('the mine: bats, vampires up close, lantern parts, oil and hanging a lantern', ln.every(Boolean), ln);
 
+  // 5d6. Background music (it2): the right tune for the place, its own on/off and volume, saved in the settings
+  const mu = await ev(`(() => { toTown(); const r = [musPick() === 'chill']; P.zn = 9; r.push(musPick() === 'skill'); P.zn = 0;
+      SET.mus = 0; SET.mvol = .3; saveSettings(); const s = JSON.parse(localStorage.getItem('gf.settings')); r.push(s.mus === 0 && s.mvol === .3);
+      SET.mus = 1; SET.mvol = .6; saveSettings(); return r; })()`);
+  check('music: town and skilling tunes, music settings saved', mu.every(Boolean), mu);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

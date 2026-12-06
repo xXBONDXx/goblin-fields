@@ -447,8 +447,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1,kb:{}},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};
-function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb});if(MG)MG.gain.value=.25*SET.vol}
+const SET=Object.assign({mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};
+function saveSettings(){lsSet('gf.settings',{mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -634,6 +634,62 @@ function createChar(){
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
 /* browsers only allow sound after the player clicks or presses a key */
+/* ---- background music (it2, 2026-12-06): four original loops, written note by note and synthesized here on first use
+   (like the sound effects, no files). Town and indoors: chill; out skilling: skilling; dungeon waves: combat; a boss: boss ---- */
+let MUSG=null,MUSN=null,MUSK='',MUSB={},MUSR={};
+function musVol(){if(MUSG&&AC)MUSG.gain.setTargetAtTime(SET.mute||!SET.mus?0:.32*SET.mvol,AC.currentTime,.3)}
+const MUSIC=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),N=n=>{const m=/^([A-G])(#)?(\d)$/.exec(n);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)};
+ const env=(t,d,a,r)=>Math.min(1,t/a)*Math.min(1,Math.max(0,(d-t)/r)),tri=p=>1-4*Math.abs((p%1)-.5),sq=(p,du)=>(p%1)<du?1:-1;let sd=1;const nz=()=>{sd=(sd*16807)%2147483647;return sd/1073741823.5-1};
+ const I={pluck:f=>(t,d)=>tri(f*t)*Math.exp(-t*5)*env(t,d,.004,.05),
+  pad:f=>(t,d)=>(Math.sin(6.2832*f*t)+.5*Math.sin(6.2832*f*1.003*t)+.25*Math.sin(12.566*f*t))*env(t,d,.35,.5)*.5,
+  lead:f=>(t,d)=>tri(f*t+.002*Math.sin(34.56*t)*Math.min(1,t*3))*env(t,d,.02,.08)*(.75+.25*Math.exp(-t*4)),
+  flute:f=>(t,d)=>{const p=6.2832*f*(1+.004*Math.sin(31.4*t)*Math.min(1,t*2))*t;return (Math.sin(p)+.18*Math.sin(2*p)+.03*nz())*env(t,d,.04,.07)},
+  square:f=>{let lp=0;return (t,d)=>{lp+=(sq(f*t,.25)-lp)*.35;return lp*env(t,d,.006,.05)*(.7+.3*Math.exp(-t*6))}},
+  bass:f=>{let lp=0;return (t,d)=>{lp+=(sq(f*t,.5)-lp)*.12;return lp*env(t,d,.005,.03)}},
+  pbass:f=>(t,d)=>(Math.sin(6.2832*f*t)+.3*tri(f*t))*Math.exp(-t*3)*env(t,d,.004,.04),
+  saw:f=>(t,d)=>{let s=0;for(let h=1;h<=8;h++)s+=Math.sin(6.2832*f*h*t+h)/h;return s*.55*env(t,d,.06,.15)},
+  sub:f=>(t,d)=>Math.sin(6.2832*f*t)*env(t,d,.02,.1),
+  kick:()=>t=>Math.sin(6.2832*(45*t+2.5*(1-Math.exp(-t*30))))*Math.exp(-t*9),
+  snare:()=>{let lp=0;return t=>{lp+=(nz()-lp)*.5;return (lp*.8+.35*Math.sin(1162*t))*Math.exp(-t*18)}},
+  hat:()=>{let pv=0;return t=>{const n=nz(),h=n-pv;pv=n;return h*Math.exp(-t*70)}},
+  shaker:()=>{let pv=0;return t=>{const n=nz(),h=n-pv;pv=n;return h*Math.min(1,t*200)*Math.exp(-t*35)}},
+  tom:f=>t=>Math.sin(6.2832*f*t*(1+.5*Math.exp(-t*20)))*Math.exp(-t*7)};
+ /* each track: [bpm, bars, (S) => the notes]; S.n(beat, beats, voice, volume) */
+ const CHD=(S,CH,ins,v,o)=>CH.forEach((c,b)=>c.forEach(n=>S.n(b*4,3.92,ins(mtof(N(n)+(o||0))),v)));
+ const MEL=(S,ins,str,v)=>{let b=0;for(const tk of str.split(' ')){const [n,l]=tk.split(':');if(n!=='-')S.n(b,+l*.97,ins(mtof(N(n))),v);b+=+l}};
+ const T={
+  chill:[80,8,S=>{const CH=[['C4','E4','G4'],['A3','C4','E4'],['F3','A3','C4'],['G3','B3','D4']];const C=CH.concat(CH);CHD(S,C,I.pad,.09);
+   C.forEach((c,b)=>[0,1,2,1,0,1,2,1].forEach((k,j)=>S.n(b*4+j*.5,.5,I.pluck(mtof(N(c[k])+12)),.1)));C.forEach((c,b)=>S.n(b*4,3.5,I.pbass(mtof(N(c[0])-12)),.22));
+   MEL(S,I.lead,'E5:1 G5:1 A5:2 G5:1.5 E5:.5 D5:2 C5:1 D5:1 E5:1 G5:1 D5:4 E5:1 G5:1 C6:2 A5:1 G5:1 E5:2 D5:1 E5:1 G5:1 E5:1 D5:2 C5:2',.16)}],
+  skill:[100,8,S=>{const CH=[['G3','B3','D4'],['E3','G3','B3'],['C3','E3','G3'],['D3','F#3','A3']],C=CH.concat(CH);CHD(S,C,I.pad,.06,12);
+   C.forEach((c,b)=>[[0,0],[1.5,2],[2,1],[3,2]].forEach(([q,k])=>S.n(b*4+q,.9,I.pbass(mtof(N(c[k])-12)),.25)));
+   for(let b=0;b<32;b++){S.n(b+.5,.27,I.shaker(),.07);if(b%2)S.n(b+.75,.22,I.shaker(),.04)}for(let b=0;b<8;b++)[0,1.5,2.5].forEach(q=>S.n(b*4+q,.6,I.tom(110),.12));
+   MEL(S,I.flute,'B4:.5 D5:.5 G5:1 F#5:.5 E5:.5 D5:1 E5:1 G5:.5 E5:.5 B4:2 C5:.5 E5:.5 G5:.5 A5:.5 G5:1 E5:1 F#5:1 A5:1 D5:2 G5:.5 F#5:.5 G5:.5 A5:.5 B5:1 G5:1 E5:1 D5:.5 E5:.5 G5:2 A5:.5 G5:.5 E5:.5 C5:.5 D5:1 E5:1 D5:2 A4:1 C5:1',.17)}],
+  combat:[140,8,S=>{const CH=[['D3','F3','A3'],['A#2','D3','F3'],['C3','E3','G3'],['A2','C#3','E3']],C=CH.concat(CH);
+   C.forEach((c,b)=>{for(let j=0;j<8;j++)S.n(b*4+j*.5,.45,I.bass(mtof(N(c[0])-(j%4===3?0:12))),.3)});C.forEach((c,b)=>[0,1.5,3].forEach(q=>c.forEach(n=>S.n(b*4+q,.35,I.square(mtof(N(n)+12)),.05))));
+   for(let b=0;b<32;b++){if(b%2===0)S.n(b,.7,I.kick(),.55);else S.n(b,.6,I.snare(),.32);if(b%4===3)S.n(b+.5,.7,I.kick(),.4);S.n(b+.5,.14,I.hat(),.09);S.n(b,.14,I.hat(),.05)}
+   MEL(S,I.square,'D5:.5 D5:.5 F5:.5 A5:.5 G5:1 F5:1 F5:.5 E5:.5 D5:.5 F5:.5 A#4:2 C5:.5 E5:.5 G5:.5 C6:.5 A#5:1 G5:1 A5:1.5 G5:.5 F5:1 E5:1 D5:.5 F5:.5 A5:.5 D6:.5 C6:1 A5:1 A#5:1 A5:.5 G5:.5 F5:2 E5:.5 G5:.5 C6:.5 E6:.5 D6:1 C6:1 C#6:2 A5:2',.15)}],
+  boss:[176,8,S=>{const C=[['E2','G2','B2'],['C2','E2','G2'],['D2','F#2','A2'],['B1','D#2','F#2'],['E2','G2','B2'],['C2','E2','G2'],['A1','C2','E2'],['B1','D#2','F#2']],O=[0,0,12,0,0,1,0,12,0,0,3,0,1,0,12,7];
+   C.forEach((c,b)=>O.forEach((o,j)=>S.n(b*4+j*.25,.22,I.bass(mtof(N(c[0])+o)),.26)));C.forEach((c,b)=>S.n(b*4,3.92,I.sub(mtof(N(c[0])-12)),.34));CHD(S,C,I.saw,.085,12);
+   for(let b=0;b<32;b++){S.n(b,.9,I.kick(),.55);S.n(b+.5,.9,I.kick(),.35);if(b%2)S.n(b,.7,I.snare(),.3);for(const q of [0,.25,.5,.75])S.n(b+q,.15,I.hat(),q?.05:.08)}
+   for(let b=0;b<8;b++)[[2.5,110],[2.75,95],[3,80],[3.25,70],[3.5,60],[3.75,50]].forEach(([q,f])=>S.n(b*4+q,1,I.tom(f),.32));
+   const M='E4:1 F4:.5 E4:.5 B4:2 C5:1.5 B4:.5 G4:2 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D#4:2 B3:2 G4:1 F#4:.5 E4:.5 B4:1 E5:1 E5:1 D5:.5 C5:.5 G4:2 A4:1 C5:1 E5:1 F#5:1 D#5:3 B4:1';
+   MEL(S,I.saw,M,.24);MEL(S,I.saw,M.replace(/(\d):/g,(m,o)=>(o-1)+':'),.12)}]};
+ /* render a loop: notes into a buffer (in slices, so the game doesn't stutter), a light reverb wrapped round the loop's end */
+ async function render(k){const [bpm,bars,fn]=T[k],spb=60/bpm,L=Math.round(bars*4*spb*SR),len=L+Math.round(2.5*SR),buf=new Float32Array(len),notes=[];
+  fn({n:(b,d,g,v)=>notes.push([b*spb,d*spb,g,v])});
+  for(let i=0;i<notes.length;i++){const [t0,d,g,v]=notes[i],s0=Math.floor(t0*SR),n=Math.floor(d*SR);for(let j=0;j<n&&s0+j<len;j++)buf[s0+j]+=g(j/SR,d)*v;if(i%8===7)await new Promise(r=>setTimeout(r,0))}
+  const out=new Float32Array(len);for(const dl of [1116,1188,1277,1356].map(x=>Math.round(x*SR/44100))){const c=new Float32Array(dl);let q=0;for(let i=0;i<len;i++){const y=c[q];c[q]=buf[i]+y*.78;q=(q+1)%dl;out[i]+=y*.2}}
+  const lp=new Float32Array(L);let pk=0;for(let i=0;i<len;i++){const v=buf[i]*.8+out[i]*.35;lp[i%L]+=v}for(const v of lp)pk=Math.max(pk,Math.abs(v));for(let i=0;i<L;i++)lp[i]*=.89/pk;
+  const ab=AC.createBuffer(1,L,SR);ab.getChannelData(0).set(lp);return ab}
+ return {render}})();
+function musPick(){if(state==='play'||state==='dead'||state==='won')return E.some(e=>T[e.t]&&T[e.t].boss)||mode==='mayhem'?'boss':'combat';
+ if(state==='town'&&P){const z=P.zn;if(z===8)return SEA.on?'boss':'skill';if(z===0||z===5||z===7)return 'chill';return 'skill'}return 'chill'}
+function musUpdate(){if(!AC||!SET.mus||SET.mute)return;const k=musPick();if(k===MUSK)return;
+ if(!MUSB[k]){if(!MUSR[k])MUSR[k]=MUSIC.render(k).then(b=>{MUSB[k]=b}).catch(()=>{});return}
+ if(!MUSG){MUSG=AC.createGain();MUSG.gain.value=0;MUSG.connect(AC.destination);musVol()}
+ const t=AC.currentTime,old=MUSN;if(old){old.g.gain.setTargetAtTime(0,t,.5);try{old.s.stop(t+2.5)}catch(e){}}
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUSB[k];s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(1,t,.6);s.connect(g);g.connect(MUSG);s.start();MUSN={s,g};MUSK=k}
 function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.25*SET.vol;MG.connect(AC.destination)}catch(e){AC=null}}
 function tone(f0,f1,dur,type,vol,dl){const t=AC.currentTime+(dl||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,f,vol,dl,q){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -2117,8 +2173,10 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  [['set','Settings'],['ctl','Controls'],['ver','Version']].forEach(([k,l],i)=>btn(x+40+i*172,y+44,160,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
  if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*58;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
-  row(0,'Sound',SET.mute?'Off':'On',()=>{SET.mute=SET.mute?0:1;saveSettings()},'M also turns it on or off');
-  {const yy=y0+58;tx('Volume',L,yy+20,'#fff',13);btn(x+w-190,yy+2,40,32,'-',()=>{SET.vol=Math.max(0,SET.vol-.1);saveSettings()});tx(Math.round(SET.vol*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{SET.vol=Math.min(1,SET.vol+.1);saveSettings();sfx('coin')})}
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*58;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
+   btn(x+w-190,yy+2,40,32,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
+  vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
+  vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'Town, skilling, combat and boss tunes');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
   row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
   row(4,'Smooth online movement',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;saveSettings()},'Online: shows your own moves at once (test)');
@@ -4629,7 +4687,7 @@ addEventListener('keydown',e=>{
  if(OPT&&k==='escape'){OPT=0;KWAIT=null;return}
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
- if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
+ if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
  if(skInfo&&k==='escape'){skInfo=null;return}
@@ -4661,7 +4719,7 @@ reset();toTitle();
    lsDel('gf.online');await leaveChar('');return}}
  if(NET.linkCode())TMSG='Pick a character and press Online to join your friends.'})();
 /* the game loop: an error in one frame is logged once and never stops the game */
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -284,7 +284,7 @@ const PRAY=[
  {id:'iron',n:'Iron Skin',lv:30,dr:3.2,d:'Take 70% less damage'},
  {id:'wrath',n:'Wrath',lv:40,dr:3.4,d:'+30% dmg, +20% attack speed'}
 ];
-const BONEXP=[8,16,30],BIGXP=[40,80,150]; /* prayer xp per bone, by dungeon */
+const BONEXP=[8,16,30,48,70,96,126,160,200,250],BIGXP=[40,80,150,240,350,480,630,800,1000,1250]; /* prayer xp per bone, by dungeon (dungeons 4-9 added 2026-12-06: they gave NaN) */
 
 /* ================= summoning ================= */
 /* followers cost prayer points once and fight until they die or the run ends.
@@ -400,6 +400,7 @@ function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
+ for(const k in s.xp)if(typeof s.xp[k]!=='number'||!isFinite(s.xp[k]))s.xp[k]=0; /* bones in dungeons 4-9 gave NaN prayer xp (fixed 2026-12-06) */
  s.inv=blankInv(s.inv);if(!s.hs.on.length)s.inv=s.inv.map(v=>v==='z:1'?'z:0':v); /* the old 'loaded' stick: tie sacks on again */for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}
  if(!sk2)for(const k of SKEYS)skPack(s,k); /* the stacks you carried go into their sacks (2026-12-06) */return s}
@@ -1196,7 +1197,7 @@ function mayhemTick(dt){
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))}
 }
 function splat(x,y,n,col){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col})}
-function lvl(k){
+function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
   G.xp[k]-=need(G.lv[k],k);G.lv[k]++;if(G.lv[k]>=MAXLV)G.xp[k]=0;
@@ -4577,8 +4578,7 @@ function enterRoom(room){
   if(!o||!o.fix||!isI(o.n,0,1e9)||Math.abs(o.n-(ROOM.turn|0))>600||!loadWorld(b.text,true))return;
   wantFix=false;NQ=[];curTicks=0;ROOM.sync(o.n+1)}));
  room.on('desync',d=>{netDesyncs++;
-  if(d.odd){if(SRV){if(oldHere())OLDV=true;if(OLDV||!reloadOk()){pendLeave=OLDV?'Players here are on an older version of Goblin Fields: try again in a while.':'This server keeps going out of sync. Try again in a while.';return}
-   note('Out of sync with the server: rejoining...',3);netReload()}else{wantFix=true;note('Out of sync with the team: fixing it...',3)}}
+  if(d.odd){if(SRV){srvResync()}else{wantFix=true;note('Out of sync with the team: fixing it...',3)}}
   if(ROOM&&ROOM.host&&!SRV&&Array.isArray(d.slots))fixFor=d.slots.filter(s=>s!==ROOM.slot)});
  room.on('lost',()=>{pendLeave="This game can't be rejoined any more."});
  room.on('connection',c=>{netConn=c.connected;if(c.connected){lastIn='';lastKit=''}}); /* send our input and kit again */
@@ -4586,6 +4586,22 @@ function enterRoom(room){
  room.on('end',()=>{pendLeave='This game has ended.'});
  room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)}); /* our own Leave already ran leaveOnline: never twice */
 }
+/* a server's out-of-sync page rejoins: the replay of the server's turns puts it back in step */
+function srvResync(){if(FHGONE)return;FHGONE=true;if(oldHere())OLDV=true;
+ if(OLDV||!reloadOk()){pendLeave=OLDV?'Players here are on an older version of Goblin Fields: try again in a while.':'This server keeps going out of sync. Try again in a while.';return}
+ note('Out of sync with the server: rejoining...',3);netReload()}
+/* servers: the arcade only tells an odd page when 3 or more players vote, so 2 players (or a tie) that drift apart stayed
+   apart (it2, 2026-12-06: a Frost Queen dead on one screen, still fighting on the other). Every page also sends its own
+   fingerprint every 50 turns as an order ('fh'); 40 turns later it compares them. A page that isn't in a clear majority
+   (2 players that disagree: both) twice running rejoins. Nothing here changes the world */
+const FHN=new Map();let FHS=0,FHGONE=false,GOHIDE='';
+function fhMine(n,h){FHN.set(n,{me:h,o:{}});for(const k of FHN.keys())if(k<n-400)FHN.delete(k)}
+function fhHear(slot,o){if(!SRV||PRED||slot===ME||!isI(o.n,0,1e12)||typeof o.h!=='string'||o.h.length>16)return;const r=FHN.get(o.n);if(r)r.o[slot]=o.h}
+function fhJudge(n){const r=FHN.get(n);if(!r)return;const c={};let k=0;
+ for(const s in r.o){const q=PL[s];if(!q||q.left)continue;c[r.o[s]]=(c[r.o[s]]||0)+1;k++}
+ if(!k)return;const me=(c[r.me]||0)+1,top=Math.max(0,...Object.keys(c).filter(h=>h!==r.me).map(h=>c[h]));
+ if(!top||me>top){FHS=0;return}
+ if(++FHS>=2)srvResync()}
 /* rejoin as a reload does: the page comes back into the same game and replays it from the server's turns */
 function netReload(){setTimeout(()=>{try{location.reload()}catch(e){}},1200)}
 /* OLDV: a player on an older version was heard here, so being the odd one out is that version's doing: a reload would
@@ -4608,7 +4624,7 @@ function leaveOnline(msg){
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
- NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
+ NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
@@ -4718,6 +4734,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   if(o.v!==GF_SIM&&slot!==ME){p.left=true;F=F.filter(f=>f.o!==slot);goOut(slot);if(o.v<GF_SIM)OLDV=true;
    if(o.v>GF_SIM)note('Someone here has a newer version of Goblin Fields. If the game goes out of sync, reload the page.',4)}
   return}
+ if(o.k==='fh'){fhHear(slot,o);return} /* another page's fingerprint: compared, never changes the world */
  if(o.k==='busy'){p.busy=o.v?1:0;return}
  if(o.k==='ps'){if(WP==='town'||p.tw){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id}return}
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
@@ -4822,7 +4839,8 @@ function netFrame(dt){
 function turnDone(n){
  const live=NQ.length<=2;
  /* fingerprints only for live turns: catching up a long backlog must not flood the server */
- if((n+1)%50===0&&NQ.length<=20)ROOM.hash(n,simHash());
+ if((n+1)%50===0){const h=simHash();if(NQ.length<=20)ROOM.hash(n,h);if(SRV){fhMine(n,h);if(live&&PL[ME]&&!PL[ME].left)order({k:'fh',n,h})}}
+ if(SRV&&(n+1)%50===40&&live)fhJudge(n-40);
  /* the host's snapshots and repairs: private servers only, and only when caught up (never an old turn) */
  if(ROOM.host&&!SRV&&live){
   if(fixFor.length){const t=saveWorld(n,1);for(const s of fixFor)ROOM.blob(s,t);fixFor=[]}
@@ -4970,10 +4988,12 @@ function drawNet(){
   if(!leaveAsk)btn(W-126,fight?by-24:38,112,20,'Leave game',()=>{leaveAsk=true},'#5a2a2a');
   if(state==='town'){btn(W-126,62,112,20,'Rollback: '+(SET.roll?'ON':'off'),()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings();note(SET.roll?'Rollback test on: your side of the world reacts at once. Tell us how it feels!':'Rollback test off.',3)},SET.roll?'#2a6a3a':'#3a3020');
    if(inR(W-126,62,112,20))tip=['Rollback (test)','Shows the world as it will be once your key presses','arrive, so you, enemies and your shots react at once.','Only changes your own screen.']}}
- if(GO&&WP==='town'){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
+ if(!GO||WP!=='town')GOHIDE=''; /* a closed countdown box shows again for the next countdown */
+ if(GO&&WP==='town'&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
-  ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',13,'center');
-  if(state==='town'&&P&&!P.busy)btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30')}
+  ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',txt.length>64?11:13,'center');
+  if(state==='town'&&P&&!P.busy)btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');
+  btn(W/2+170,state==='town'?124:98,90,24,'Close',()=>{GOHIDE=g.by+':'+g.a+':'+g.m},'#4a3a2a')} /* it2: close the box (J still joins); a new countdown shows again */
  if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
  if(state==='play'&&P&&P.ghost&&!OVER){tx('You are down! You come back '+(mode==='mayhem'?'with the next boss':'next wave')+' if your team survives.',W/2,170,'#ddd',14,'center')}
  if((state==='won'||state==='dead')&&AFT>0)tx('Back to town in '+Math.ceil(AFT/60)+'...',W/2,state==='won'?458:460,'#ddd',13,'center');

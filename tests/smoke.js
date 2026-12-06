@@ -726,6 +726,9 @@ function check(name, ok, detail) {
   check('old weapons move into the inventory', await ev("G.inv.includes('w:melee:1') && G.eq.melee === 2"));
   check('the move happens only once', await ev("localStorage.getItem('gf2') !== null && JSON.parse(localStorage.getItem('gf.chars')).length === 1"));
 
+  // it2: bones in the later dungeons gave '+NaN xp'
+  check('bones give prayer xp in every dungeon', await ev("AREAS.every((a, i) => Number.isFinite(BONEXP[i]) && Number.isFinite(BIGXP[i]))"));
+  check('a save with NaN xp is repaired', await ev("(() => { const s = JSON.parse(JSON.stringify(G)); s.xp.pray = null; fixG(s); return s.xp.pray === 0 })()"));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

@@ -214,6 +214,16 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       P.zn = 0; o.zn = 2; o.ix = o.iy = 0; const n0 = S.length; hitAnimal(a, o, 3, 'melee'); const away = S.length === n0;
       P.zn = 2; hitAnimal(a, o, 3, 'melee'); const here = S.length > n0; state = st; loadWorld(snap); return [away, here] })()`);
     check(name + ": another area's fights show no hit numbers here; your own area's do", zq.every(Boolean), JSON.stringify(zq));
+    // it2: on a server, 2 players whose games split apart are put back in step (the arcade only tells 3 or more)
+    const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1';
+      FHN.clear(); FHS = 0; const r = [];
+      fhMine(49, 'aa'); fhHear(1, { n: 49, h: 'aa' }); fhJudge(49); r.push(n === 0);
+      fhMine(99, 'aa'); fhHear(1, { n: 99, h: 'bb' }); fhJudge(99); r.push(n === 0);
+      fhMine(149, 'aa'); fhHear(1, { n: 149, h: 'bb' }); fhJudge(149); r.push(n === 1);
+      FHS = 0; n = 0; fhMine(199, 'aa'); fhHear(1, { n: 199, h: 'bb' }); fhHear(2, { n: 199, h: 'aa' }); fhJudge(199); fhJudge(199); r.push(n === 0);
+      const h0 = simHash(); worldOrder(1, { k: 'fh', n: 249, h: 'zz' }); r.push(simHash() === h0);
+      SRV = sv; window.srvResync = rs; FHN.clear(); FHS = 0; return r })()`);
+    check(name + ': a server game that splits from the other player rejoins (twice running, not in a majority); the check never changes the world', fh.every(Boolean), JSON.stringify(fh));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 
     // hiding and showing the tab can't hold a fight: coming back only winds the away time down

@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fixed (online):** on a server with only 2 players, if the two games got out of step they stayed out of step (one of you could still be fighting a boss the other had already killed). The game now checks itself about every 5 seconds, and a game that has split off rejoins on its own to get back in step.
+- **Fixed:** bones in Frozen Caverns and the dungeons after it said "+NaN xp" and broke your Prayer XP. They now give proper Prayer XP (more in each deeper dungeon), and a Prayer XP bar that broke is reset to the start of your current level (you keep the level).
+- The "... leads a team into ..." box has a **Close** button. J still joins, and the next countdown shows the box again.
 - **Fixed (online):** you no longer see hit numbers or hear hits and sounds from other players fighting in a different area, or from a dungeon fight you're not in. Wave banners from someone else's dungeon fight no longer show either.
 **Released to the arcade** (arcade commit 684bd5d, OK'd by it2): Version 35. Everything below down to the eighth release: Chaos mode, Mayhem keeps your pouch, picking what to cook, the weapon put away while skilling, sacks shut in dungeons, the bigger trap ring, stronger followers, banking coins from the house chest.
 

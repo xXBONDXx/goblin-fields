@@ -433,6 +433,26 @@ function check(name, ok, detail) {
       const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv] = k; return r; })()`);
   check('the fish sack: hand in 26 shrimp, then raw fish stacks up to 100', sk2.every(Boolean), sk2);
 
+  // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
+  const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];
+      state = 'town'; P.zn = 6; sail(8); r.push(P.zn === 8 && isleOK(P.x, P.y));
+      SEA = newSea(); SEA.cd = 0; huntStep(1 / 60); r.push(SEA.on === 1 && SEA.max === SEAHP);
+      G.inv = ['f:trout', 'f:eel'].concat(Array(INV - 2).fill(null)); SEAT = 0; seaThrowMe(); return r; })()`);
+  await wait(200);
+  const sea2 = await ev(`(() => { const r = [];
+      r.push(SEA.hp === SEA.max - FOOD.eel.h * 3 && G.inv[0] === 'f:trout' && !G.inv[1]);   /* the eel went, the trout stays */
+      SEAT = 0; seaThrowMe(); r.push(G.inv[0] === 'f:trout');                                  /* trout isn't island fish */
+      G.seak = 34; G.inv = ['f:eel'].concat(Array(INV - 1).fill(null)); SEA.hp = 1; SEAT = 0; seaThrowMe(); return r; })()`);
+  await wait(200);
+  const sea3 = await ev(`(() => { const r = [];
+      r.push(!SEA.on && G.seak === 35 && G.inv.includes('z:0'));                                /* guaranteed on the 35th kill */
+      SEA.t = 0.01; SEA.on = 1; SEA.hp = 50; huntStep(1 / 60); r.push(!SEA.on && SEA.cd > 0);   /* time runs out: it sinks */
+      const i = G.inv.indexOf('z:0'); useItem(i); r.push(G.inv[i] === 'z:0');                  /* sacks not maxed: no bundling */
+      G.sb = { fish: SACKMAX, meat: SACKMAX, fur: SACKMAX, cook: SACKMAX }; useItem(i); r.push(G.inv[i] === 'z:1' && sCap(G, 'l:0') === 500);
+      P.x = ISLE.bx; P.y = ISLE.by - 30; sail(6); r.push(P.zn === 6);
+      const k = JSON.parse(window._sk); [G.inv, G.bank, G.seak, G.sb] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('sea monster isle: travel, rising, island fish hurt it, wins pay, the hobo stick on the 35th kill and its bundling', sea.every(Boolean) && sea2.every(Boolean) && sea3.every(Boolean), [sea, sea2, sea3]);
+
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
 

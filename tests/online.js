@@ -166,6 +166,16 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const inv1 = G.inv.join(); worldOrder(0, { k: 'xc' }); const h = G.inv.join() === inv1; /* nothing happens twice */
       G.inv = inv0; G.bank = b0; G.purse = p0; loadWorld(w0); return [a, b, c, d, e, f, g, h] })()`);
     check(name + ': trading: ask, accept, offers, accept and confirm, and the swap happens once', trd.every(Boolean), JSON.stringify(trd));
+    // the sea monster isle: a team sails out, shares the monster (more health, less time), island fish hurt it, the world copy keeps it
+    const sea = await ev(`(() => { const w0 = saveWorld(__n); WP = 'town'; GO = null; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.zn = 0 }
+      worldOrder(1, { k: 'tp', z: 8 }); const a = PL[1].zn === 0;                     /* only from the port */
+      PL[0].zn = 6; PL[1].zn = 6; worldOrder(0, { k: 'tp', z: 8 }); worldOrder(1, { k: 'tp', z: 8 }); const b = PL[0].zn === 8 && PL[1].zn === 8;
+      SEA = newSea(); SEA.cd = 0; huntStep(TK); const c = SEA.on === 1 && SEA.max === Math.round(SEAHP * 1.75) && SEA.t === 270;
+      worldOrder(1, { k: 'th', f: 'eel' }); worldOrder(0, { k: 'th', f: 'trout' }); const d = SEA.hp === SEA.max - FOOD.eel.h * 3;
+      const w1 = saveWorld(__n), hp = SEA.hp; SEA = newSea(); const e = loadWorld(w1) && SEA.on === 1 && SEA.hp === hp;
+      worldOrder(1, { k: 'tp', z: 6 }); const f = PL[1].zn === 6;
+      loadWorld(w0); return [a, b, c, d, e, f] })()`);
+    check(name + ': sea monster isle: sail from the port, a shared monster with more health and less time, island fish hurt it, the copy keeps it', sea.every(Boolean), JSON.stringify(sea));
     // home teleport: an order takes a player out of the fight and back to the town square
     const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
       worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);

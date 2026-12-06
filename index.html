@@ -143,7 +143,9 @@ const hasKnife=()=>G.inv.includes('k:0')&&G.lv.hunt>=KNIFE_LV;
 /* fishing: raw fish (q:<kind>), the Fishing level and XP, where they bite (shore or the jetty's end) and what Pip pays */
 const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{n:'Trout',lv:15,xp:80,at:'shore',p:35,col:'#8aa868'},
  salmon:{n:'Salmon',lv:30,xp:140,at:'jetty',p:70,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:200,at:'jetty',p:120,col:'#5b9ac8'},
- shark:{n:'Shark',lv:55,xp:260,at:'deep',p:200,col:'#7a8a9a'}};
+ shark:{n:'Shark',lv:55,xp:260,at:'deep',p:200,col:'#7a8a9a'},
+ /* only on the sea monster's island (it2): its cooked fish are what hurt the monster */
+ snapper:{n:'Reef snapper',lv:10,xp:90,at:'isle',p:40,col:'#e06a5a'},glowfin:{n:'Glowfin',lv:30,xp:170,at:'isle',p:90,col:'#5ae0c8'},eel:{n:'Abyssal eel',lv:50,xp:250,at:'isle',p:160,col:'#4a5a8a'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010']};
 const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:540,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
@@ -151,7 +153,8 @@ const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,c
  rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},
  boar:{n:'Roast boar',h:11,c:540,col:'#a0583a',m:1},wolf:{n:'Wolf steak',h:13,c:855,col:'#7a4a30',m:1},bear:{n:'Bear steak',h:17,c:1470,col:'#6a3a24',m:1},
  shrimp:{n:'Shrimps',h:3,c:54,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:315,col:'#e8906a'},shark:{n:'Shark',h:20,c:900,col:'#a8b4c0'},
- lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1}};
+ lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1},
+ snapper:{n:'Reef snapper',h:8,c:120,col:'#e06a5a'},glowfin:{n:'Glowfin',h:13,c:270,col:'#5ae0c8'},eel:{n:'Abyssal eel',h:19,c:480,col:'#4a5a8a'}};
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
@@ -347,17 +350,18 @@ function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  s.inv=blankInv(s.inv);for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
-const stk=id=>!!id&&(id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f');
-const bLen=id=>id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'?2:3; /* parts in a stackable item's id before its count */
+const stk=id=>!!id&&(id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f');
+const bLen=id=>id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
 /* it2: raw fish (Old Marlo's fish sack), raw meat, furs and hides (Tobias's hunter sack) stack only with their sack, up to 100 */
-const SBK=id=>id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]==='0'?'meat':'fur'):id[0]==='f'?'cook':null,SCAP=100;
+const SBK=id=>id[0]==='l'?'log':id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]==='0'?'meat':'fur'):id[0]==='f'?'cook':null,SCAP=100;
 /* sack upgrades (it2): each adds 50 (to 500 at most); sack level t (1 = the first sack) holds 100+50(t-1) and needs level 10(t-1) in its skill to use */
 const sackCap=t=>t>0?SCAP+50*(t-1):1,sackLv=t=>Math.max(1,10*(t-1)),SACKMAX=9;
 const sackUse=(g,k)=>{let t=g.sb&&g.sb[k]||0;while(t>1&&(g.lv?g.lv[SACK[k].sk]:1)<sackLv(t))t--;return t}; /* the biggest you have the level for */
-const sCap=(g,id)=>SBK(id)?sackCap(sackUse(g,SBK(id))):Infinity;
+const SKEYS=['fish','meat','fur','cook'],hobo=g=>!!g.inv&&g.inv.includes('z:1')&&!!g.sb&&SKEYS.every(k=>(g.sb[k]||0)>=SACKMAX);
+const sCap=(g,id)=>{const k=SBK(id);return !k?Infinity:k==='log'?(hobo(g)?sackCap(SACKMAX):1):sackCap(sackUse(g,k))};
 /* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
-function sackItem(k,t){const L=sackLv(t);if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L)b=f;return 'q:'+b}
+function sackItem(k,t){const L=sackLv(t);if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L&&FISH[f].at!=='isle')b=f;return 'q:'+b}
  if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a in ANI)if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
 function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id);let n=qty(id),room=0;
   for(const v of g.inv)room+=v===null?c:stk(v)&&sBase(v)===b?Math.max(0,c-qty(v)):0;if(room<n)return false;
@@ -676,8 +680,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
-function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
-function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
+function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iPrice(id){const [t,a,b]=ip(id);if(t==='z')return 0;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
@@ -722,6 +726,7 @@ function iTip(id){const [t,a,b]=ip(id);
  if(t==='j'){const r=TRAPS[+a];return [r.n,'Needs Hunter level '+r.lv,'Catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and '),'Click it in your bag out hunting to set it','Press E by it to collect a catch or pick it up']}
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
  if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
+ if(t==='z')return +a?['Hobo stick (loaded)','All four maxed sacks in one bundle','Logs stack up to 500 too','Keep it in your bag']:['Hobo stick','From the sea monster','Use it once your fish, meat, fur and food','sacks are all at '+sackCap(SACKMAX)+' to bundle them'];
  if(ugUniq(id))return [iName(id),'Unique ('+(t==='j'?'Tobias':t==='o'?'Old Marlo':'Pip')+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+(t==='j'?'Tobias':t==='o'?'Old Marlo':'Pip')+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
@@ -767,6 +772,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;const [t,a,b]=ip(id);
  else if(t==='x')return note('Keep your axe in your bag and press E next to a tree to chop it.');
  else if(t==='l')return lightFire(i);
  else if(t==='q')return nearFire()?startCook():note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
+ else if(t==='z'){if(+a)return note('Your loaded hobo stick: all your sacks in one, and logs stack to 500.',3);if(!SKEYS.every(k=>(G.sb[k]||0)>=SACKMAX))return note('Max out all four sacks (fish, meat, fur and food) first, then bundle them on the stick.',3.5);G.inv[i]='z:1';sfx('drop');burst(P.x,P.y-20,30,['#ffd84a','#c89a60'],160,1,60);return note('You tie all four sacks to the hobo stick! Logs now stack to 500 too.',4)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
  else if(t==='u')return homeTp(i);
  else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HZ(P.zn)))return note('Set traps out in the hunting grounds.');if(G.lv.hunt<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
@@ -935,6 +941,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
    p.ix=cl(o.x|0,-1,1);p.iy=cl(o.y|0,-1,1);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-50,W+50);p.ty=cl(o.ty|0,-50,H+50);break;
   case 'st':if(ST.includes(o.s))p.style=o.s;break;
+  case 'th':seaHit(p,o);break;
   case 'ts':{if(!inTown(p)||!HZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;
@@ -1330,10 +1337,10 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
- let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,SEA,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
- try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,G,ACP,TCP}=c);P=PL[ME];
+ try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,SEA,G,ACP,TCP}=c);P=PL[ME];
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
@@ -1346,7 +1353,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -1432,7 +1439,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town'){chopUpdate(dt);fishUpdate(dt)}cookUpdate(dt);trapSync();
+ if(state==='town'){chopUpdate(dt);fishUpdate(dt)}cookUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}
@@ -1971,6 +1978,10 @@ function drawIcon(id,x,y,s){
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
+ }else if(t==='z'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-6,4,28);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-5,2,26);
+  ctx.fillStyle=+a?'#c83a3a':'#b03030';ctx.beginPath();ctx.arc(0,-12,10,0,7);ctx.fill();ctx.fillStyle='#f0e8d8';for(const [dx,dy] of [[-5,-15],[3,-14],[-2,-8],[5,-8]]){ctx.beginPath();ctx.arc(dx,dy,1.6,0,7);ctx.fill()}
+  ctx.fillStyle='#7a2020';ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(3,-3);ctx.lineTo(6,1);ctx.lineTo(-6,1);ctx.fill();
+  if(+a){ctx.fillStyle='#e8c020';ctx.fillRect(7,-22,6,6);ctx.fillStyle='#5a6a3a';ctx.fillRect(-14,-20,6,6);ctx.fillStyle='#f4f4ee';ctx.fillRect(-12,-4,6,6)}
  }else if(t==='j'){const k=(+a)%4;
   if(k===0){ctx.strokeStyle='#c8b080';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,2,10,7,0,0,7);ctx.stroke();ctx.fillStyle='#6e4c2c';ctx.fillRect(-1,-13,3,10);ctx.strokeStyle='#a89060';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(0,-6);ctx.stroke()}
   else if(k===1){ctx.fillStyle='#8a6038';ctx.fillRect(-12,-8,24,18);ctx.fillStyle='#5e3e22';ctx.fillRect(-12,-8,24,3);ctx.fillRect(-12,2,24,2);ctx.fillStyle='#2a1a10';ctx.fillRect(-6,-3,12,10);ctx.fillStyle='#ccc';ctx.fillRect(-7,-12,14,3)}
@@ -2170,6 +2181,7 @@ function shop(){
   if(UGV&&(tab==='tr'||tab==='g'||tab==='mo'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if((tab==='tr'||tab==='g')&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
+ if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',()=>sail(8),'#2a4a8a');
  if(((tab==='tr'||tab==='g')&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
  if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
@@ -2966,6 +2978,7 @@ function zoneMove(p,dx,dy,ms,dt){
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
+ else if(z===8&&!isleOK(x,y)){if(isleOK(x,p.y))y=p.y;else if(isleOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===6&&!portOK(x,y)){if(portOK(x,p.y))y=p.y;else if(portOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===1&&lakeBlock(x,y)){if(!lakeBlock(x,p.y))y=p.y;else if(!lakeBlock(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  p.x=x;p.y=y;
@@ -3081,7 +3094,7 @@ function drawLake(){
 /* ---- hunting grounds: zn 2 North woods, 3 East plains, 4 South savanna, off the lakeside's north, east and south
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
-const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port'];
+const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle'];
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const ANI={
@@ -3095,6 +3108,81 @@ const ANI={
  rhino:{n:'Rhino',lv:50,xp:600,hp:320,d:24,sp:100,r:22,b:'agg',c:'#8a8a84',p:1500,hide:'hide'}
 };
 const ZTOP=50;
+/* ---- the sea monster isle (it2, 2026-12-06): Old Marlo sails you there. Catch the island's fish (or bring hunted meat), cook
+   it on the camp fire and throw it at the monster before time runs out. It never hurts you. A team shares its health
+   (+75% per extra player) and has less time (30 s less each, never under 3 minutes). Every win: coins and XP; the Hobo
+   stick drops 1 in 20, and for sure on your 35th kill if you haven't had one ---- */
+const ISLE={x:400,y:350,rx:300,ry:150,fx:400,fy:352,lx:400,ly:470,bx:400,by:516,mx:400,my:112},SEAHP=1000;
+const isleOK=(x,y)=>((x-ISLE.x)/ISLE.rx)**2+((y-ISLE.y)/ISLE.ry)**2<=1;
+const newSea=()=>({on:0,hp:0,max:0,t:0,cd:3,k:0});
+let SEA=newSea(),SEAT=0,SEAFX=[],SEAFL=0; /* SEAT: this computer's throw cooldown; SEAFX: food in flight (for show) */
+const seaDmg=f=>FISH[f]&&FISH[f].at==='isle'?FOOD[f].h*3:FOOD[f]&&FOOD[f].m?FOOD[f].h:0;
+function seaStep(dt){const ps=PL.filter(p=>inTown(p)&&p.zn===8),n=ps.length,here=!PRED&&P&&P.zn===8&&state==='town';
+ if(!SEA.on){if(!n){SEA.cd=Math.max(SEA.cd,3);return}SEA.cd-=dt;if(SEA.cd>0)return;
+  SEA.on=1;SEA.k++;SEA.max=Math.round(SEAHP*(1+.75*(n-1)));SEA.hp=SEA.max;SEA.t=Math.max(180,300-30*(n-1));
+  if(here){note('The sea monster rises! Throw cooked island fish or meat at it.',5);sfx('boss')}return}
+ if(!n){SEA.on=0;SEA.cd=3;return}
+ SEA.t-=dt;if(SEA.t<=0){SEA.on=0;SEA.cd=20;if(here)note('Time is up: the sea monster sinks back into the deep. It will rise again soon.',5)}}
+/* a throw (an order, so every computer agrees on the monster's health) */
+function seaHit(p,o){if(!inTown(p)||p.zn!==8||!SEA.on||!own(FOOD,o.f))return;const d=seaDmg(o.f);if(!d)return;
+ SEA.hp-=d;if(!PRED){SEAFL=.15;splat(ISLE.mx+R(-30,30),ISLE.my-10,d,'#ffd860');sfx('hit',60)}
+ if(SEA.hp>0)return;SEA.on=0;SEA.hp=0;SEA.cd=20;
+ for(const q of PL)if(inTown(q)&&q.zn===8&&q===P&&earn())seaWin();
+ if(!PRED&&P&&P.zn===8){fireworks(ISLE.x,ISLE.y,ISLE.mx,ISLE.my);sfx('win')}}
+function seaThrowMe(){if(!P||P.zn!==8||state!=='town')return;if(!SEA.on)return note('The sea monster is down in the deep. Wait for it to rise.',2);if(SEAT>0)return;
+ let bi=-1,bd=0;G.inv.forEach((v,i)=>{if(!v||v[0]!=='f'||qty(v)>1)return;const d=seaDmg(ip(v)[1]);if(d>bd){bd=d;bi=i}});
+ if(bi<0)return note('You have no food it hates. Cook the island\'s fish (or hunted meat) on the fire. Food in a stack must be taken out first.',3.5);
+ const f=ip(G.inv[bi])[1];G.inv[bi]=null;save();order({k:'th',f});SEAT=.45;SEAFX.push({x:P.x,y:P.y-20,t:0,f});sfx('swing')}
+function seaWin(){G.seak=(G.seak||0)+1;const c=2500+250*Math.min(20,G.seak);G.bank+=c;G.xp.fish+=1500;G.xp.cook+=1500;lvl('fish');lvl('cook');
+ let m='The sea monster is beaten! +'+c.toLocaleString()+' coins (in the bank), +1,500 Fishing and Cooking XP.';
+ if(!owned('z:0')&&!owned('z:1')&&(G.seak>=35||Math.random()<.05)){if(!invAdd('z:0'))G.claim.push('z:0');G.log['z:0']=1;m+=' It coughed up a Hobo stick!'}
+ note(m,7);save()}
+/* the isle's scenery, drawn once: open sea, a sandy island with palms, rocks and a camp ring; the waves, the monster and the boat animate */
+const IBG=document.createElement('canvas');IBG.width=W;IBG.height=H;
+(function(){const g=IBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#1e5a8a','#225e90','#1a5484','#26649a']));
+ for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const d=((x-ISLE.x)/(ISLE.rx+18))**2+((y-ISLE.y)/(ISLE.ry+14))**2;if(d<=1)px(x,y,4,4,d>.84?pick(['#7ac8d4','#8ad0da']):pick(['#e8d49c','#e0cc90','#d8c488','#ecd8a4']))}
+ for(let i=0;i<40;i++){const a=Math.random()*7,r=Math.random()*.8,x=ISLE.x+Math.cos(a)*ISLE.rx*r,y=ISLE.y+Math.sin(a)*ISLE.ry*r;px(x,y,3,2,'#c8b078')}
+ const palm=(x,y)=>{px(x-2,y-40,5,40,'#7a5a34');px(x-1,y-40,2,40,'#9a7444');for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g.fillStyle=k%2?'#3a8a3a':'#2e7a30';g.beginPath();g.ellipse(x+Math.cos(a)*14,y-42+Math.sin(a)*5,15,4,a,0,7);g.fill()}px(x-3,y-44,3,3,'#6a4a2a');px(x+1,y-43,3,3,'#6a4a2a')};
+ [[180,300],[630,290],[250,420],[560,410],[150,380]].forEach(([x,y])=>{px(x-8,y,18,4,'rgba(0,0,0,.2)');palm(x,y)});
+ for(const [x,y] of [[300,280],[520,300],[680,390],[110,330]]){px(x,y,14,9,'#8a8a82');px(x+2,y,10,3,'#a8a8a0')}
+ for(let k=0;k<10;k++){const a=k/10*Math.PI*2;px(ISLE.fx+Math.cos(a)*20-4,ISLE.fy+2+Math.sin(a)*8-3,8,6,k%2?'#7a7a7a':'#8e8e8e')}
+ /* Old Marlo's little jetty on the south shore */
+ px(ISLE.bx-14,ISLE.y+ISLE.ry-6,28,40,'#8a6038');for(let yy=ISLE.y+ISLE.ry-6;yy<ISLE.y+ISLE.ry+34;yy+=6)px(ISLE.bx-14,yy,28,1,'#5e3e22');
+})();
+function drawSerpent(t){const x=ISLE.mx,y=ISLE.my,up=SEA.on?1:0,fl=SEAFL>0;
+ for(let k=0;k<3;k++){const r=(t*30+k*24)%70;ctx.strokeStyle='rgba(220,240,255,'+(.4*(1-r/70))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+40,40+r*2,10+r/2,0,0,7);ctx.stroke()}
+ if(!up){ctx.fillStyle='rgba(10,30,50,.45)';ctx.beginPath();ctx.ellipse(x,y+40,90,20,0,0,7);ctx.fill();for(let k=0;k<5;k++){const b=(t*.8+k*.2)%1;ctx.fillStyle='rgba(220,240,255,'+(.6*(1-b))+')';ctx.beginPath();ctx.arc(x-40+k*20,y+40-b*20,2+b*2,0,7);ctx.fill()}return}
+ const body=fl?'#fff':'#2a6a6a',dark=fl?'#ddd':'#1a4a4e',belly=fl?'#fff':'#8ac8a8';
+ /* humps of its body in the waves, either side */
+ for(const [hx,s] of [[-150,.8],[-95,1],[110,1],[165,.8]]){const yy=y+44+Math.sin(t*2+hx)*3;ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(x+hx,yy,26*s,16*s,0,Math.PI,0);ctx.fill();ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(x+hx,yy-2,22*s,13*s,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#e8c040';for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x+hx+k*9-3,yy-12*s);ctx.lineTo(x+hx+k*9,yy-20*s);ctx.lineTo(x+hx+k*9+3,yy-12*s);ctx.fill()}}
+ /* tentacles, waving */
+ for(const s of [-1,1])for(let k=0;k<2;k++){const bx=x+s*(52+k*22),w=Math.sin(t*2.4+k+s)*14;ctx.strokeStyle=k?body:dark;ctx.lineWidth=9-k*2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx,y+44);ctx.quadraticCurveTo(bx+s*(18+w),y+8,bx+s*(8-w),y-26+k*10);ctx.stroke();ctx.lineCap='butt'}
+ /* the neck and head */
+ const sway=Math.sin(t*1.3)*6;ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(x-30,y+46);ctx.quadraticCurveTo(x-26+sway,y-10,x-18+sway,y-38);ctx.lineTo(x+18+sway,y-38);ctx.quadraticCurveTo(x+26+sway,y-10,x+30,y+46);ctx.fill();
+ ctx.fillStyle=belly;ctx.beginPath();ctx.moveTo(x-12,y+46);ctx.quadraticCurveTo(x-10+sway,y,x-6+sway,y-30);ctx.lineTo(x+6+sway,y-30);ctx.quadraticCurveTo(x+10+sway,y,x+12,y+46);ctx.fill();
+ const hx=x+sway,hy=y-52,jaw=Math.max(0,Math.sin(t*1.7))*6;ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(hx,hy,38,24,0,0,7);ctx.fill();ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(hx,hy-3,34,20,0,0,7);ctx.fill();
+ ctx.fillStyle='#3a0a0a';ctx.beginPath();ctx.ellipse(hx,hy+12+jaw/2,22,4+jaw,0,0,7);ctx.fill();ctx.fillStyle='#f0f0e0';for(let k=-3;k<=3;k++){ctx.beginPath();ctx.moveTo(hx+k*6-2,hy+9);ctx.lineTo(hx+k*6,hy+14);ctx.lineTo(hx+k*6+2,hy+9);ctx.fill()}
+ for(const s of [-1,1]){ctx.fillStyle='#ffd840';ctx.beginPath();ctx.ellipse(hx+s*15,hy-6,6,4,0,0,7);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(hx+s*15-1,hy-9,2,6);
+  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(hx+s*22,hy-14);ctx.lineTo(hx+s*44,hy-34);ctx.lineTo(hx+s*30,hy-10);ctx.fill()}
+ ctx.fillStyle='#e8c040';for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(hx+k*8-4,hy-20);ctx.lineTo(hx+k*8,hy-32+Math.abs(k)*3);ctx.lineTo(hx+k*8+4,hy-20);ctx.fill()}}
+function drawIsle(){const t=performance.now()/1000;ctx.drawImage(IBG,0,0);
+ for(let i=0;i<30;i++){const x=(i*97+t*12)%W,y=(i*61)%H;if(!isleOK(x,y)&&((x-ISLE.x)/(ISLE.rx+30))**2+((y-ISLE.y)/(ISLE.ry+26))**2>1){ctx.fillStyle='rgba(230,245,255,'+(.25+.25*Math.sin(t*2+i))+')';ctx.fillRect(Math.round(x),Math.round(y),6,1)}}
+ drawSerpent(t);drawSpots();drawFire(ISLE.fx,ISLE.fy,1.3);
+ {const b=Math.sin(t*1.4)*2,x=ISLE.bx,y=ISLE.by+b;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,30,7,0,0,7);ctx.fill();ctx.fillStyle='#6a4226';ctx.beginPath();ctx.moveTo(x-30,y);ctx.lineTo(x+30,y);ctx.lineTo(x+20,y+12);ctx.lineTo(x-22,y+12);ctx.fill();ctx.fillStyle='#8a5a32';ctx.fillRect(x-30,y-2,60,4);ctx.fillStyle='#5a3a1e';ctx.fillRect(x-4,y-4,8,3);
+  if(nearBoat()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+6,36,10,0,0,7);ctx.stroke()}tx("Marlo's boat",x,y-10,'#ff0',10,'center')}
+ const all=[];if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===8){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
+ all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t-Math.sin(s.t*Math.PI)*60;drawIcon('f:'+s.f,x-10,y-10,20)}
+ /* the monster's health and the time left */
+ if(SEA.on){const bw=360,bx=W/2-bw/2;inset(bx,10,bw,16);ctx.fillStyle='#c03a3a';ctx.fillRect(bx+1,11,(bw-2)*Math.max(0,SEA.hp/SEA.max),14);
+  tx('THE TIDEMAW  '+Math.max(0,Math.ceil(SEA.hp))+' / '+SEA.max,W/2,22,'#fff',10,'center');const s=Math.max(0,Math.ceil(SEA.t));inset(bx+bw+8,8,70,20);tx(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),bx+bw+43,23,s<30?'#f88':'#ffd860',13,'center')}
+ else tx('SEA MONSTER ISLE   ·   something stirs below'+(SEA.cd>0?' (rises in '+Math.ceil(SEA.cd)+' s)':''),W/2,20,'#f8e0a0',12,'center');
+ const sp=nearSpot();tx(FSH?'Fishing... (move to stop)':nearBoat()?'[E] sail back to the port':sp?'[E] fish here':nearFire()?'[E] cook your raw food':SEA.on?'Click the monster or press E to throw cooked island fish or hunted meat at it':'Catch and cook the island\'s fish while you wait. The boat (south) goes back.',W/2,H-16,'#ff0',12,'center')}
+const nearBoat=()=>!!P&&P.zn===8&&Math.hypot(ISLE.bx-P.x,ISLE.by-30-P.y)<60;
+function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
+ state='town';P.zn=z;if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(z===8?'Marlo rows you out. The boat takes you back.':'Back at the port.',3)}
 /* where each animal lives: [zone, kind, x, y] */
 const HUNT=[[2,'rabbit',420,420],[2,'rabbit',600,470],[2,'rabbit',560,200],[2,'fox',660,330],[2,'fox',300,190],[2,'deer',470,300],[2,'deer',700,170],
  [3,'rabbit',200,300],[3,'boar',320,240],[3,'boar',620,460],[3,'wolf',560,170],[3,'wolf',700,300],[3,'bear',660,520],
@@ -3108,7 +3196,7 @@ let A=mkAnimals(),HV=[],ACP=new Set(); /* ACP: animals that came from a private 
 const inTown=p=>!!p&&!p.left&&!p.away&&!p.busy&&(WP!=='fight'||!!p.tw);
 let huntMsg=0;
 function huntStep(dt){
- trapStep(dt);
+ trapStep(dt);seaStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;
   p.hp=Math.min(p.max,p.hp+(HZ(p.zn)?p.kit.rg+.2:3)*dt); /* slow healing out hunting, quick in town and at the lake */
@@ -3336,18 +3424,18 @@ for(const k in ANI)COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*6};
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');
  const id=G.inv[i],k=+ip(id)[1],x=cl(P.x+(faceX<0?-26:26),BX0+10,zW(P.zn)-28),y=P.y+4;
  if(P.zn===1&&lakeBlock(x,y-12))return note('You can\'t light a fire on the water.');
- G.inv[i]=null;FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:FIRET[k]||60});sfx('cast',60);note('You light a fire. Press E by it to cook.',2.5);save()}
+ takeN(G.inv,i,1);FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:FIRET[k]||60});sfx('cast',60);note('You light a fire. Press E by it to cook.',2.5);save()}
 const hasTools=()=>G.inv.some(v=>v&&v[0]==='t'&&works(v));
 /* the next raw item in your bag you can cook here, or why not */
 /* ---- fishing: spots where the fish bite (ripples), only on this computer like woodcutting ---- */
 const FSPOT=[[Math.PI,'shore'],[Math.PI*.7,'shore'],[Math.PI*.25,'shore'],[-Math.PI*.3,'shore'],[-Math.PI*.75,'shore']].map(([a,at])=>({z:1,x:Math.round(LAKE.x+Math.cos(a)*(LAKE.rx-16)),y:Math.round(LAKE.y+Math.sin(a)*(LAKE.ry-12)),at}))
- .concat([{z:1,x:JETTY[0]+JETTY[2]/2,y:JETTY[1]-14,at:'jetty'},{z:6,x:132,y:522,at:'jetty'},{z:6,x:400,y:522,at:'deep'}]);
+ .concat([{z:1,x:JETTY[0]+JETTY[2]/2,y:JETTY[1]-14,at:'jetty'},{z:6,x:132,y:522,at:'jetty'},{z:6,x:400,y:522,at:'deep'},{z:8,x:128,y:356,at:'isle'},{z:8,x:672,y:356,at:'isle'},{z:8,x:236,y:466,at:'isle'},{z:8,x:566,y:466,at:'isle'}]);
 let FSH=null;
 const hasRod=()=>G.inv.some(v=>v&&v[0]==='o'&&works(v));
 function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=52;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;b=f}}return b}
@@ -3534,7 +3622,7 @@ function drawNpc(n,hl){
  {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center')}
 }
 function drawTown(){
- if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}if(P.zn===7){drawBankSq();return}
+ if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}if(P.zn===8){drawIsle();return}if(P.zn===7){drawBankSq();return}
  ctx.drawImage(townBg,0,0);drawTownFx();
  tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center');
  const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
@@ -3703,7 +3791,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=24; /* 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=25; /* 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -3790,7 +3878,7 @@ function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
- wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;HV=[];SRV=s.open||null;
+ wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
  for(let i=0;i<PL.length;i++)PL[i]=PL[i]||null;
@@ -3813,6 +3901,7 @@ const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
 function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
+ if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sail(8))]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);
  if(MJN[n.id]){const j=G.mj[n.id];
   if(!j)L.push(['Take a job',()=>npcGo(n,()=>mjTake(n.id))]);
@@ -3902,7 +3991,8 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
   /* Home teleport: back to the town square; out of a fight you are in (kept out of it until it ends, like a player in town) */
  if(o.k==='tp'){if(WP==='fight'&&!p.tw){p.tw=true;p.ghost=false;p.pray=false;p.hp=p.max;F=F.filter(f=>f.o!==slot);if(p.pt)p.pt=null}
-  if(o.z===1){p.zn=1;p.x=150+(slot%4)*20;p.y=455}else{p.zn=0;p.x=400+(slot%4)*30-45;p.y=405}p.ix=p.iy=p.dn=0;
+  if(o.z===8){if(p.zn!==6)return;p.zn=8;p.x=ISLE.lx+(slot%4)*16-24;p.y=ISLE.ly}else if(o.z===6){if(p.zn!==8)return;p.zn=6;p.x=440+(slot%4)*20;p.y=250}
+  else if(o.z===1){p.zn=1;p.x=150+(slot%4)*20;p.y=455}else{p.zn=0;p.x=400+(slot%4)*30-45;p.y=405}p.ix=p.iy=p.dn=0;
   if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}
   return}
  if(TRK.includes(o.k)){if(!PRED)tradeOrder(slot,o);return}
@@ -4006,14 +4096,14 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
- tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
+ tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
@@ -4038,6 +4128,7 @@ function cleanWorld(o){
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,64,ASCH);w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
+ {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
  if(!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
  for(let i=0;i<w.PL.length;i++){const p=w.PL[i];if(p&&(p.slot!==i||!p.kit))return null}
@@ -4060,7 +4151,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,PL,E,D,B,PB,F,A,TR,TRN,SEA}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';
@@ -4193,6 +4284,7 @@ cv.addEventListener('mousedown',e=>{
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(leaveAsk||TRD)return;
  if((state==='play'||hunting())&&mx<W){down=true;return}
+ if(state==='town'&&P&&P.zn===8&&mx<W){if(SEA.on&&Math.abs(mx-ISLE.mx)<180&&my<ISLE.my+60)seaThrowMe();else if(nearBoat()&&Math.hypot(mx-ISLE.bx,my-ISLE.by)<40)sail(6);return}
  if(state==='town'){const n=near();if(n&&Math.hypot(n.x-mx,n.y-my)<34)open(n);return}
  if(state==='house'&&BUILD){buildDown();return}
  if(state==='house'&&nearChest()&&inR(555,90,100,62))openStor();
@@ -4219,7 +4311,7 @@ addEventListener('keydown',e=>{
  if(state==='make'){if(k==='escape')toTitle();return}
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
- if(state==='town'){if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
+ if(state==='town'){if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearPets())openPets();else if(nearFire())startCook()}return}
  if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}

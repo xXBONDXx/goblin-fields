@@ -6,7 +6,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ### Hunter and fish sacks
 - Raw fish, raw meat, furs and hides **no longer stack** on their own: each one takes a bag slot.
-- **Tobias** gives you a **Hunter sack** for 26 rabbit furs, and **Old Marlo** gives you a **Fish sack** for 26 raw shrimp. With a sack, those items stack up to 100 per slot.
+- Four sacks, each for 26 of an item: a **Fish sack** from Old Marlo (raw shrimp), a **Meat sack** and a **Fur sack** from Tobias (raw rabbit meat, rabbit furs), and a **Food sack** from Pip (cooked shrimp). With a sack, those items stack up to 100 per slot.
+- You can't eat from a stack of cooked food: right-click it and **Take one out** first.
 - **Upgrade the sacks** at the same NPCs. Each upgrade holds 50 more, up to 500. Pay with a full sack of the best catch for that size; each size needs a Hunter or Fishing level to use (150 at level 10, up to 500 at level 80).
 - The unique gear tasks now take items over several visits, so you can bring 30 salmon even if they don't all fit in your bag.
 

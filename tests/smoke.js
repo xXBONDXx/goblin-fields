@@ -33,7 +33,7 @@ function check(name, ok, detail) {
   await ev('makeChar()');
   await wait(150);
   check('making a character opens the makeover screen', await ev("state === 'make' && MAKING"));
-  await ev("LK.name = 'Grak'; createChar()");
+  await ev("LK.name = 'Grak'; createChar(); TBRK = [0, 0]"); // no random trap breaks in the tests
   await wait(150);
   check('the new character goes to town', await ev("state === 'town' && CH && G.look.name === 'Grak' && G.id === CH"));
   check('new character has 10 HP', await ev('maxHp()') === 10, await ev('maxHp()'));
@@ -166,7 +166,7 @@ function check(name, ok, detail) {
 
   // 2b11. Stacks: hides stack in one slot; sell some of a stack
   check('without the hunter sack hides do not stack', await ev("(() => { const k = G.inv.slice(); G.sb = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); const n = G.inv.filter(v => v === 'h:wolf:1').length; G.inv = k; return n === 2 })()"));
-  await ev("toTown(); G.sb = { hunt: 1 }; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
+  await ev("toTown(); G.sb = { fur: 1 }; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
   check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && cash() === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
@@ -428,6 +428,8 @@ function check(name, ok, detail) {
       G.inv = ['q:trout:99'].concat(Array(INV - 1).fill(null)); invAdd('q:trout:3'); r.push(G.inv[0] === 'q:trout:100' && G.inv[1] === 'q:trout:2');
       G.lv.fish = 25; G.sbp = {}; G.inv = ['q:shrimp:100'].concat(Array(INV - 1).fill(null)); sackGive('fish'); r.push(G.sb.fish === 2 && sCap(G, 'q:trout') === 150);
       G.lv.fish = 5; r.push(sCap(G, 'q:trout') === 100); G.sb.fish = SACKMAX; G.lv.fish = 99; r.push(sCap(G, 'q:trout') === 500);
+      G.sb = { cook: 1 }; G.inv = Array(INV).fill(null); invAdd('f:trout'); invAdd('f:trout'); r.push(G.inv[0] === 'f:trout:2' && SBK('h:fox:0') === 'meat' && SBK('h:fox:1') === 'fur');
+      state = 'play'; P.hp = 1; eatSlot(0); r.push(G.inv[0] === 'f:trout:2'); state = 'town'; P.hp = P.max; /* no eating from the food sack */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv] = k; return r; })()`);
   check('the fish sack: hand in 26 shrimp, then raw fish stacks up to 100', sk2.every(Boolean), sk2);
 

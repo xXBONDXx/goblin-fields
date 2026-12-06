@@ -655,7 +655,7 @@ function drinkSlot(i){
  if(P.ghost)return;if(P.pr>=P.prMax)return note('Your prayer is already full.',1.2);
  order({k:'dr',i})}
 function drink(){if(state!=='play')return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
-function sell(i,n){const id=G.inv[i];if(!id)return;if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const k=takeN(G.inv,i,n),c=sellP(id)*k;G.bank+=c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins');save()}
+function sell(i,n){const id=G.inv[i];if(!id)return;if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const k=takeN(G.inv,i,n),c=sellP(id)*k;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
 function deposit(i,n){const id=G.inv[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!storAdd(mkS(b,q)))return note('Your storage is full! Upgrade it at the land agent.');takeN(G.inv,i,q);save()}
 function withdraw(i,n){const id=G.stor[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!invAdd(mkS(b,q)))return note('Your inventory is full!');takeN(G.stor,i,q);save()}
 function depositAll(){for(let i=0;i<INV;i++)if(G.inv[i]&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v))note('Your storage is full!');save()}
@@ -1146,7 +1146,9 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  const ux=g.x-P.x,uy=g.y-P.y;if(Math.abs(ux)<10&&Math.abs(uy)<10){GOTO=null;g.fn();return [0,0]}
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 /* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
-function walkTrap(q){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
+/* walk to your trap, then pick it up (collecting any catch first), or with only=true just collect the catch and leave it set */
+function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
+ if(only){if(r.c)order({k:'tc',id:r.id});return}
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
 function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook();else note('You could not reach the fire.',2)}}}
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
@@ -3655,7 +3657,7 @@ cv.addEventListener('mousedown',e=>{
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)openMenu(f.n,[['Cook',()=>walkCook(f)],['Cancel',()=>{}]]);
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}
-   else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),[['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]])}}
+   else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),(q.c?[['Collect the '+ANI[q.c].n.toLowerCase(),()=>walkTrap(q,true)]]:[]).concat([['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]]))}}
   return}
  if(e.button!==0)return;
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}

@@ -87,14 +87,16 @@ function check(name, ok, detail) {
     for (let t = 0; t < 60 * 120 && !(TR[0] && TR[0].c); t++) { P.x = TR.length ? TR[0].x + 200 : P.x; townUpdate(1 / 60); if (TR[0] && TR[0].t > 4 && TR[0].a < 0 && !TR[0].c) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead && a.lure < 0); if (a) { a.x = TR[0].x + 30; a.y = TR[0].y } } }
     const q = TR[0]; P.x = q.x + 20; P.y = q.y; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)`);
   check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
+  await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.xp.hunt; P.x = q.x + 150; walkTrap(q, true); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
+  check('right-click Collect takes the catch and leaves the trap set', await ev("TR.length === 1 && !TR[0].c && G.xp.hunt > window._x"), await ev('[JSON.stringify(TR), G.xp.hunt]'));
   await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.xp.hunt; P.x = q.x + 150; walkTrap(q); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
   check('right-click Pick up walks to your trap, collects the catch and takes the trap', await ev('TR.length === 0 && G.xp.hunt > window._x'), await ev('[JSON.stringify(TR), P.x, G.xp.hunt]'));
   await ev(`P.zn = 3; const w = A.find(a => a.t === 'wolf'); w.hp = ANI.wolf.hp; for (let t = 0; t < 120; t++) { P.x = w.x - 30; P.y = w.y; P.hp = P.max; mx = w.x; my = w.y; down = true; townUpdate(1 / 60) } down = false`);
   check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
   check('knocked out by an animal: back in town at full HP', await ev('P.zn === 0 && P.hp === P.max'), await ev('[P.zn, P.hp]'));
-  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.findIndex(v => v && v.startsWith('h:rabbit:1')), 1)");
-  check('Pip buys hides', await ev('G.bank === window._b + ANI.rabbit.p'), await ev('[window._b, G.bank]'));
+  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; window._p = G.purse; sell(G.inv.findIndex(v => v && v.startsWith('h:rabbit:1')), 1)");
+  check('Pip buys hides, and the coins go into your pouch', await ev('G.purse === window._p + ANI.rabbit.p && G.bank === window._b'), await ev('[window._b, G.bank, window._p, G.purse]'));
   await ev('toTown()');
 
   // 2b3. Woodcutting: an axe from Smithy Brom, press E by a tree, logs and XP; oaks need level 15; moving stops you
@@ -103,8 +105,8 @@ function check(name, ok, detail) {
   check('chopping a tree gives logs and Woodcutting XP', await ev("G.inv.includes('l:0') && G.xp.wc > 0 && G.inv.includes('x:0')"), await ev('[G.xp.wc, G.inv]'));
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
-  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.indexOf('l:0'))");
-  check('Pip buys logs', await ev('G.bank === window._b + LOGS[0].p'), await ev('[window._b, G.bank]'));
+  await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
+  check('Pip buys logs', await ev('cash() === window._b + LOGS[0].p'), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
   // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
@@ -163,8 +165,8 @@ function check(name, ok, detail) {
   check('an emote shows over your head', await ev("!EMW && EMO[P.slot || 0] && EMO[P.slot || 0].e === 4"), await ev('JSON.stringify(EMO)'));
 
   // 2b11. Stacks: hides stack in one slot; sell some of a stack
-  await ev("toTown(); G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
-  check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && G.bank === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
+  await ev("toTown(); G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
+  check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && cash() === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
   // 2b14. Right-click Cook on the campfire walks you there and starts cooking
@@ -197,8 +199,8 @@ function check(name, ok, detail) {
   // 2b7. Hilda the butcher at the Lakeside: pays twice Pip's price for meat, not hides; her knife gives extra loot
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));
-  await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = G.bank; sell(24)");
-  check('Hilda pays twice what Pip pays for meat', await ev("G.bank === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[G.bank - window._b, ANI.deer.p]'));
+  await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = cash(); sell(24)");
+  check('Hilda pays twice what Pip pays for meat', await ev("cash() === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[cash() - window._b, ANI.deer.p]'));
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
     for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.filter(v => v && v[0] === 'h').length - 2 }`);
   await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); trapLoot(P, 'boar')`);
@@ -255,13 +257,13 @@ function check(name, ok, detail) {
 
   // 3b. Selling: only to the matching merchant, for a third of the price
   await ev("open(NPCS.find(n => n.id === 's'))");
-  const bank0 = await ev('G.bank');
+  const bank0 = await ev('cash()');
   await ev("sell(G.inv.indexOf('w:melee:1'))");
   check('Olwen will not buy weapons', await ev("G.inv.includes('w:melee:1')") && await ev('G.bank') === bank0);
   await ev("open(NPCS.find(n => n.id === 'w')); sellMode = true");
   await wait(120);
   await ev("sell(G.inv.indexOf('w:melee:1'))");
-  check('Smithy Brom buys weapons for a third', await ev('G.bank') === bank0 + 100, (await ev('G.bank')) - bank0);
+  check('Smithy Brom buys weapons for a third', await ev('cash()') === bank0 + 100, (await ev('cash()')) - bank0);
   await ev("buy('w:melee:1'); open(NPCS.find(n => n.id === 'g'))");
   await wait(120);
   check('general store opens', await ev("state === 'shop' && tab === 'g'") && errors.length === 0, errors[0]);

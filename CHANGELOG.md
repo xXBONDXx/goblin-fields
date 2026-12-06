@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Selling and traps
+- Coins from selling to a shop now go into your **pouch**, like coins you pick up. Take them to Banker Hugo to keep them safe.
+- Right-click a hunter trap that has caught something and choose **Collect** to take the catch and leave the trap set. **Pick up** still collects the catch and takes the trap too.
+
 ### Seven new dungeons
 - Captain Garrick now sends you to **ten dungeons**. After Ashen Forge come Frozen Caverns (recommended level 32), Webwood Hollow (42), Sunken Temple (52), Desert Tomb (62), Shadow Keep (72), Storm Peaks (82) and **The Dragon's Lair** (92). As before, beating a dungeon's boss opens the next one.
 - Each new dungeon has its own floor, three new enemies (one per combat style), a mini-boss on wave 5 and a boss on wave 10. Sir Aldric gives slayer tasks for all of them, including mini-boss and boss tasks.

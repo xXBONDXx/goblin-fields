@@ -716,7 +716,8 @@ function order(o){
  if(typeof netSend==='function'&&netSend(o))return;SQ.push([ME,o])}
 function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object')return;
  switch(o.k){
-  case 'in':p.ix=cl(o.x|0,-1,1);p.iy=cl(o.y|0,-1,1);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-50,W+50);p.ty=cl(o.ty|0,-50,H+50);break;
+  case 'in':if(slot===ME&&ONLINE&&SENT.length){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
+   p.ix=cl(o.x|0,-1,1);p.iy=cl(o.y|0,-1,1);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-50,W+50);p.ty=cl(o.ty|0,-50,H+50);break;
   case 'st':if(ST.includes(o.s))p.style=o.s;break;
   case 'ts':{if(!inTown(p)||!HZ(p.zn)||!isI(o.t,0,3)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
@@ -1067,6 +1068,20 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  const ux=g.x-P.x,uy=g.y-P.y;if(Math.abs(ux)<10&&Math.abs(uy)<10){GOTO=null;g.fn();return [0,0]}
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 function walkCook(f){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook();else note('You could not reach the fire.',2)}}}
+/* online: your own character is drawn where it will be once your latest key presses come back in a turn.
+   Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
+   takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */
+let LMV=[],LAT=.2,SENT=[],PD=null;
+const pNow=()=>performance.now()/1000;
+function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
+function predPos(dt){
+ if(!predOK()){PD=null;LMV=[];return}
+ const now=pNow(),c={x:P.x,y:P.y,zn:P.zn},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
+ for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;
+  if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);c.x=cl(c.x+m.dx/l*ms*m.dt,BX0,BX1);c.y=cl(c.y+m.dy/l*ms*m.dt,BY0,BY1)}
+  else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
+ if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
+ else{const k=Math.min(1,dt*18);PD.x+=(c.x-PD.x)*k;PD.y+=(c.y-PD.y)*k}}
 function localInput(){
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
@@ -1075,7 +1090,8 @@ function localInput(){
  const s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(mx/4)*4:faceX,ty:aim?Math.round(my/4)*4:0});
  /* back in town but the world still thinks we are in a shop (a reload or a repair while inside): say so again */
  if(ONLINE&&state==='town'&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
- if(s!==lastIn&&(typeof netReady!=='function'||netReady())){lastIn=s;order(JSON.parse(s))}
+ if(s!==lastIn&&(typeof netReady!=='function'||netReady())){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
+ if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt})}localInput.t=pNow();
  const kj=JSON.stringify(mkKit());if(kj!==lastKit){lastKit=kj;order({k:'kit',v:JSON.parse(kj)})}
 }
 /* the fight, solo: steps at a fixed rate, applying this computer's orders before each one */
@@ -2805,7 +2821,9 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
 let SCL=1;
 function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
-function draw(){
+function draw(){predPos(Math.min(.05,pNow()-(draw.t||pNow())));draw.t=pNow();
+ if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}
+function draw0(){
  fitCanvas();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
  if(!(state==='town'&&P&&HZ(P.zn)))CX=CY=0;
  BT=[];tip=null;

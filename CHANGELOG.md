@@ -7,6 +7,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ### A new look for the dragon gear
 - Dragonbane armour has its own look now: heavy red dragon-metal plate with dark trim, spiked shoulder plates and a horned great helm. Wear the whole set and it burns with flickering flames.
 - The Elder Dragon's weapons look much grander, in your hand and in your bag: a long serrated red blade, a spiked bow with a burning string, and a staff with a blazing orb.
+- Their attacks look the part: Dragonfang swings leave a blood-red slash, and the bow and staff fire flaming arrows and fireballs.
 - Every other boss weapon looks grander too: broader blades with gold guards, recurved bows, clawed staves, and a soft glow.
 
 ### The Elder Dragon's weapons

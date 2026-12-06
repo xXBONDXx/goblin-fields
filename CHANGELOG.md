@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+**Released to the arcade** (arcade commit `399bab0`, OK'd by it2): the bank square and coin pouch, Home teleport, Olwen's fish, the shark icon and the online fixes below.
+
 ### Online fixes
 - With the Rollback switch on, hit numbers no longer show up several times.
 - You can no longer get stuck on the win or lose screen after a dungeon online: once the team is back in town, so are you. A fault in your own rewards can no longer hold up the trip back to town.

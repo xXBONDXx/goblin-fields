@@ -435,6 +435,7 @@ function check(name, ok, detail) {
       G.lv.fish = 5; r.push(skSize(G, 'fish') === 100); G.sb.fish = SACKMAX; G.lv.fish = 99; r.push(skSize(G, 'fish') === 500);
       G.sb = { cook: 1 }; G.sk = {}; G.inv = ['s:cook'].concat(Array(INV - 1).fill(null)); invAdd('f:trout'); invAdd('f:shark'); r.push(skN(G, 'cook') === 2 && !G.inv[1] && SBK('h:fox:0') === 'meat' && SBK('h:fox:1') === 'fur');
       state = 'play'; P.hp = 1; eat(); r.push(skN(G, 'cook') === 2); state = 'town'; P.hp = P.max;                                       /* no eating from the food sack */
+      invMenu(0); r.push(!!menu && menu.opts[0][0].startsWith('View') && !menu.opts.some(o => /Drop/.test(o[0]))); menu.opts[0][1](); r.push(!!menu && /Food sack: 2/.test(menu.title)); menu = null; /* right-click: View */
       skOut('cook', 'f:shark'); r.push(G.inv[1] === 'f:shark' && skN(G, 'cook') === 1);                                                    /* take it out to eat it */
       G.sb = { fish: 1, cook: 1 }; G.sk = { fish: ['q:shrimp:3'] }; G.inv = ['s:fish', 's:cook'].concat(Array(INV - 2).fill(null)); G.lv.cook = 50; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20;
       const R0 = Math.random; Math.random = () => .99; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); Math.random = R0; CKP = null;
@@ -592,8 +593,8 @@ function check(name, ok, detail) {
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
-    G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd(o.id); for (let i = 1; i < o.n + 2; i++) invAdd(o.id);
-    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === 2 * o.n * Math.floor(iPrice(o.id) / 3), hcHave(o.id) === 2, o.coins > 0]; })()`);
+    G.inv = G.inv.map(v => v && (v[0] === 'h' || v[0] === 's') ? null : v); G.sb.fur = 1; G.sk = {}; G.inv[G.inv.indexOf(null)] = 's:fur'; for (let i = 0; i < o.n + 2; i++) invAdd(o.id); /* into the fur sack */
+    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === 2 * o.n * Math.floor(iPrice(o.id) / 3), hcHave(o.id) === 2, o.coins > 0, (G.inv[G.inv.indexOf('s:fur')] = null, G.sk = {}, true)]; })()`);
   check("Tobias's contract takes the hides and pays twice Pip's price into the pouch", hc.every(Boolean), hc);
   await ev("G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.lv.hunt = 1; toTown()");
 

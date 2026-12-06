@@ -978,12 +978,13 @@ function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.clai
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
 function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:[];
+ if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
  const q=qty(id),amts=q>1?[1,5,10].filter(n=>n<q).concat([0]):[0],al=n=>n?' '+n:q>1?' all ('+q+')':'';
  if(q>1&&SBK(id))o.unshift(['Take one out',()=>{const j=G.inv.indexOf(null);if(j<0)return note('You need a free bag slot.');takeN(G.inv,i,1);G.inv[j]=sBase(id);save()}]);
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
  if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
  if(canSell(id))for(const n of amts)o.push(['Sell'+al(n)+' for '+(sellP(id)*(n||q)).toLocaleString()+' gp',()=>sell(i,n)]);
- for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
+ if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
 function storMenu(i){const id=G.stor[i];if(!id)return;const q=qty(id);if(q<2)return;
  openMenu(iName(id)+' x'+q,[1,5,10].filter(n=>n<q).map(n=>['Take '+n,()=>withdraw(i,n)]).concat([['Take all ('+q+')',()=>withdraw(i)],['Cancel',()=>{}]]))}

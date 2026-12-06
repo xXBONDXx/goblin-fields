@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fixed:** right-clicking your house and choosing "Enter" or "Enter in build mode" did nothing (you walked into the wall). You now walk round to the door and go in.
 - **Golden items:** 1 in 50 fish, logs, ores and trap catches come out golden. A golden item is worth 10x at the usual buyer, takes its own bag slot (never stacks, never goes in a sack), and still works: golden raw fish or meat cooks into golden food that heals double and never burns, and golden logs make a fire that burns 3x as long. Players near you online see the "GOLDEN!" pop-up too. (Version 37)
 - **Released to the arcade** (arcade commit `a2c8981`, OK'd by it2): Version 36, with bad-luck protection for boss drops.
 - **Bad-luck protection for boss drops:** until you get your first rare drop from a boss, every kill after your 20th gets better odds: the 21st kill is 1 in 19, the 22nd 1 in 18, and so on, until a sure drop on the 39th. After your first drop it's back to 1 in 20. Captain Garrick's dungeon card shows your current chance. Players who already have 39+ kills and no drop get it on their next kill. (Version 36)

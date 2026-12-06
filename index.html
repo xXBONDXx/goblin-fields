@@ -1527,6 +1527,9 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 /* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
 /* walk to your trap, then pick it up (collecting any catch first), or with only=true just collect the catch and leave it set */
+/* walk a list of points in town one after the other, then fn. doorPath: from where you stand round the house to its door */
+function walkPath(L,fn){if(!L.length)return fn();const [x,y]=L[0];GOTO={x,y,z:0,t:10,fn:()=>walkPath(L.slice(1),fn)}}
+function doorPath(){const sx=P.x<400?284:516;if(P.y>=524)return [[400,532]];if(P.x>298&&P.x<502)return [[sx,Math.min(P.y,404)],[sx,534],[400,532]];return [[sx,534],[400,532]]}
 function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
  if(only){if(r.c)order({k:'tc',id:r.id});return}
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
@@ -5048,7 +5051,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}if(nearTele()){const r=fRect(6);if(inR(r[0],r[1],r[2],r[3])){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-mx,f.y-40-my)<60)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mx-CX,515-my-CY)<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');GOTO={x:400,y:500,z:0,t:10,fn:()=>{open(d);if(b&&state==='house')BUILD={}}}};
+  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mx-CX,515-my-CY)<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');walkPath(doorPath(),()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&!HZ(P.zn)){const wx=mx+CX,wy=my+CY,n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fixed (online):** you no longer see hit numbers or hear hits and sounds from other players fighting in a different area, or from a dungeon fight you're not in. Wave banners from someone else's dungeon fight no longer show either.
 **Released to the arcade** (arcade commit 684bd5d, OK'd by it2): Version 35. Everything below down to the eighth release: Chaos mode, Mayhem keeps your pouch, picking what to cook, the weapon put away while skilling, sacks shut in dungeons, the bigger trap ring, stronger followers, banking coins from the house chest.
 
 - **Bank coins from any chest:** your house's storage chest now has a "Bank coins" button that moves your pouch into the bank, like the Lakeside and keep chests. It also shows your pouch and bank.

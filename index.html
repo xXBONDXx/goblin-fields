@@ -760,7 +760,7 @@ function sfx(n,gap){if(!AC||SET.mute||quiet)return;const now=performance.now();i
 
 /* ================= particles ================= */
 const FWC=['#ff5ce0','#ffd84a','#5cf0ff','#7dff6a','#ff7a3a','#ffffff'];
-function burst(x,y,n,cols,spd,life,g){for(let i=0;i<n;i++){const a=Math.random()*7,v=spd*(.35+Math.random()*.65);PRT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(.7+Math.random()*.5),t0:life*1.2,col:cols[R(0,cols.length-1)],g:g||0,sz:R(3,4)})}}
+function burst(x,y,n,cols,spd,life,g){if(quiet)return;for(let i=0;i<n;i++){const a=Math.random()*7,v=spd*(.35+Math.random()*.65);PRT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(.7+Math.random()*.5),t0:life*1.2,col:cols[R(0,cols.length-1)],g:g||0,sz:R(3,4)})}}
 const later=(t,fn)=>QD.push({t,fn});
 /* magic special: a rocket streak to the target, then three firework bursts */
 function fireworks(x0,y0,x,y){
@@ -777,7 +777,7 @@ const pc=n=>Math.round(n*100)+'%';
 const SLOW=1.75,CSLOW=3;
 const need=(l,k)=>Math.round((20+l*l*3)*(k==='pray'?1:SLOW));
 const inR=(x,y,w,h)=>mx>=x&&mx<x+w&&my>=y&&my<y+h;
-function say(t,s){bannerTxt=t;bannerT=s}
+function say(t,s){if(quiet)return;bannerTxt=t;bannerT=s}
 /* the message box (bottom left): recent messages; a level you don't have yet shows there in red, not as a pop-up */
 const LOGM=[];
 function note(t,s){t=String(t);const red=/\blevel \d/i.test(t)&&/need|unlock/i.test(t);tmsg=t;tmT=s||2.5;
@@ -1195,7 +1195,7 @@ function mayhemTick(dt){
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))}
 }
-function splat(x,y,n,col){if(!SET.nums&&typeof n==='number')return;S.push({x,y,n,t:0.9,col})}
+function splat(x,y,n,col){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col})}
 function lvl(k){
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
@@ -3657,7 +3657,7 @@ function seaStep(dt){const ps=PL.filter(p=>inTown(p)&&p.zn===8),n=ps.length,here
  SEA.t-=dt;if(SEA.t<=0){SEA.on=0;SEA.cd=20;if(here)note('Time is up: the sea monster sinks back into the deep. It will rise again soon.',5)}}
 /* a throw (an order, so every computer agrees on the monster's health) */
 function seaHit(p,o){if(!inTown(p)||p.zn!==8||!SEA.on||!own(FOOD,o.f))return;const d=seaDmg(o.f);if(!d)return;
- SEA.hp-=d;if(!PRED){SEAFL=.15;splat(ISLE.mx+R(-30,30),ISLE.my-10,d,'#ffd860');sfx('hit',60)}
+ SEA.hp-=d;if(!PRED){SEAFL=.15;if(atMe(8)){splat(ISLE.mx+R(-30,30),ISLE.my-10,d,'#ffd860');sfx('hit',60)}}
  if(SEA.hp>0)return;SEA.on=0;SEA.hp=0;SEA.cd=20;
  for(const q of PL)if(inTown(q)&&q.zn===8&&q===P&&earn())seaWin();
  if(!PRED&&P&&P.zn===8){fireworks(ISLE.x,ISLE.y,ISLE.mx,ISLE.my);sfx('win')}}
@@ -3739,6 +3739,8 @@ let A=mkAnimals(),HV=[],ACP=new Set(); /* ACP: animals that came from a private 
 /* a player who is out and about: not in a fight, a shop, their house, or away */
 const inTown=p=>!!p&&!p.left&&!p.away&&!p.busy&&(WP!=='fight'||!!p.tw);
 let huntMsg=0;
+/* it2: hits, numbers and sounds from the wilds only where you are (another zone's fights stay there) */
+const atMe=z=>!!P&&!PRED&&inTown(P)&&state==='town'&&P.zn===z;
 function huntStep(dt){
  trapStep(dt);seaStep(dt);
  for(const p of PL){if(!inTown(p))continue;
@@ -3750,8 +3752,9 @@ function huntStep(dt){
    if(da<r+28&&dist(a.x,a.y,p.x,p.y)<rng+r&&da<td){td=da;t=a}}
   if(!t)continue;
   p.cd=CD[s]/kAtk(p,s);const [ux,uy]=unit(t.x-p.x,t.y-p.y);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
-  if(s==='melee'){p.swing=p.swT=.18;p.spec_=false;p.arc=Math.PI/3;p.rng=64;sfx('swing',60)}
-  else{if(HV.length<60)HV.push({x:p.x,y:p.y,tx:t.x,ty:t.y,t0:performance.now(),s});sfx(s==='ranged'?'bow':'cast',60)}
+  const here=atMe(p.zn);
+  if(s==='melee'){p.swing=p.swT=.18;p.spec_=false;p.arc=Math.PI/3;p.rng=64;if(here)sfx('swing',60)}
+  else if(here){if(HV.length<60)HV.push({x:p.x,y:p.y,tx:t.x,ty:t.y,t0:performance.now(),s});sfx(s==='ranged'?'bow':'cast',60)}
   hitAnimal(t,p,SR(0,kMh(p,s)),s);
  }
  for(const a of A){const d=ANI[a.t];a.flash-=dt;
@@ -3804,17 +3807,17 @@ function trapSync(){if(!G||!G.tset||!G.tset.length)return;const now=Date.now(),m
 const nearTrap=()=>state==='town'&&P&&HUNTZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&dist(q.x,q.y,P.x,P.y)<50)||null:null;
 function hitAnimal(a,p,n,s){
  const d=ANI[a.t],was=a.hp;if((p.kit.hlv||1)<d.lv){n=0;a.slow=3;if(p===P&&huntMsg<=0){huntMsg=3;note('You need Hunter level '+d.lv+' to hunt a '+d.n.toLowerCase()+'.',2.5)}}
- a.hp-=n;a.flash=.1;splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0');if(n>0)sfx('hit',60);
+ a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0');if(n>0)sfx('hit',60)}
  if(d.b==='flee'){a.fl=3;a.fx=p.x;a.fy=p.y}else a.tg=p.slot;
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp')}
- if(n>0&&a.hp<=0){a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;sfx('kill',60);
+ if(n>0&&a.hp<=0){a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);
   if(me)caveDrop(a.t);
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Fighting gives no hides or meat: use traps (Tobias at the Lakeside sells them).',3)}}
 }
 /* an animal bites: armour against melee helps. Knocked out = wake up in town, nothing lost */
 function biteP(p,n,a){
- n=Math.floor(n*(1-(p.kit.dv.melee||0)));p.hp-=n;p.flash=.12;splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
+ n=Math.floor(n*(1-(p.kit.dv.melee||0)));p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0){p.hp=p.max;p.zn=0;p.x=400;p.y=396;for(const o of A)if(o.tg===p.slot)o.tg=-1;
   if(p===P)note('You were knocked out by a '+ANI[a.t].n.toLowerCase()+' and woke up in town. Nothing was lost.',4)}
 }

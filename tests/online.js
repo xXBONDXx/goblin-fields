@@ -209,6 +209,11 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       SET.roll = 1; ROLLX = ''; PEND = []; LAT = .3; LSTEP = pNow(); state = 'play'; P = PL[ME]; try { rollDraw() } catch (e) {} const ok = EXT === 0 && OVER === '' && ROLLX === '';
       SET.roll = 0; state = st; loadWorld(snap); return ok })()`);
     check(name + ': the run-ahead never opens the exit or ends the fight in the real world', rx, String(rx));
+    // it2: another zone's hunting shows no hit numbers and plays no sounds here
+    const zq = await ev(`(() => { const snap = saveWorld(__n), st = state; state = 'town'; P = PL[ME]; const o = PL.find(q => q && q !== P), a = A.find(x => x.z === 2 && !(x.dead > 0));
+      P.zn = 0; o.zn = 2; o.ix = o.iy = 0; const n0 = S.length; hitAnimal(a, o, 3, 'melee'); const away = S.length === n0;
+      P.zn = 2; hitAnimal(a, o, 3, 'melee'); const here = S.length > n0; state = st; loadWorld(snap); return [away, here] })()`);
+    check(name + ": another area's fights show no hit numbers here; your own area's do", zq.every(Boolean), JSON.stringify(zq));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 
     // hiding and showing the tab can't hold a fight: coming back only winds the away time down

@@ -290,6 +290,31 @@ function check(name, ok, detail) {
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
   await ev("cur = 0; reset('run')");
 
+  // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
+  check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
+    a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&
+    BOSSDROP[a.boss] && PETS.some(q => q.t === a.boss) && MPTS[a.boss]) && PET_RATE.length === 10`));
+  check('old saves grow to ten dungeons', await ev("(() => { const s = { kc: [1, 2, 3], clr: [1, 0, 0] }; fixG(s); return s.kc.length === 10 && s.clr.length === 10 && s.kc[2] === 3; })()"));
+  const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
+  check("the Dragon's Lair boss is the Elder Dragon, ten times the Storm Giant", await until("E.some(e => e.t === 'dragon')", 5000) &&
+    await ev("T.dragon.hp === 10 * T.stormg.hp && T.dragon.d === 2 * T.stormg.d && BOSSDROP.dragon.length === 3"));
+  // the breath: stand in front of it and get burnt; step out during the warning and it misses
+  const breath = async (dodge) => {
+    await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99;
+      P.max = P.hp = 1e6; P.x = 400 + 200; P.y = 280; })()`);
+    await until('E[0].bw > 0', 3000);
+    await ev(`(() => { const d = E[0]; P.hp = 1e6; if (${dodge}) { P.x = d.x - d.bx * 200; P.y = d.y - d.by * 200; } })()`);
+    await until('E[0].bf > 0', 3000);
+    await until('!(E[0].bf > 0)', 3000);
+    return ev('!!(E[0].bh >> P.slot & 1)');
+  };
+  check('fire breath burns you if you stand in it', await breath(false));
+  check('fire breath misses if you step out of it', !(await breath(true)));
+  await ev("G.wr = [12, 12, 12]; G.lv.melee = 99");
+  check('the full Dragonbane set: +50% damage in every style, and less damage taken', await ev(`(() => { const k = mkKit(); P.kit = k; return k.full && k.full.sp === 'dragon' &&
+    ['melee', 'ranged', 'magic'].every(s => kMul(P, s) >= 1.9 && k.dv[s] > 0); })()`));
+  await ev("G.wr = [-1, -1, -1]; G.lv.melee = 1; G.clr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; P.kit = mkKit(); cur = 0; reset('run')");
+
   // 6. Prayers switch and drain
   await ev("G.lv.pray = 40; selPrayer(PRAY.find(p => p.id === 'wrath')); P.pray = true; P.pr = P.prMax");
   await wait(500);

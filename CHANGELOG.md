@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Seven new dungeons
+- Captain Garrick now sends you to **ten dungeons**. After Ashen Forge come Frozen Caverns (recommended level 32), Webwood Hollow (42), Sunken Temple (52), Desert Tomb (62), Shadow Keep (72), Storm Peaks (82) and **The Dragon's Lair** (92). As before, beating a dungeon's boss opens the next one.
+- Each new dungeon has its own floor, three new enemies (one per combat style), a mini-boss on wave 5 and a boss on wave 10. Sir Aldric gives slayer tasks for all of them, including mini-boss and boss tasks.
+- Every new boss has its own rare drop (Frostfang Staff, Silkstring Bow, Tidebreaker Trident, Sunscorch Sceptre, Duskblade, Thunderhead Crossbow) and its own pet.
+- The last boss is the **Elder Dragon**: ten times the Storm Giant's health and twice its damage. It also breathes fire. A red cone warns you where for about a second, so step out of it. It drops the pet Baby dragon and the **Dragonbane** set. Wear all three pieces for +50% damage in every combat style and 40% less damage taken.
+- Captain Garrick's list shows three dungeons at a time. Use **< Prev** and **Next >** to page through.
+
 ### Joining online
 - Joining or rejoining a game no longer shows a flashing fast-forward of everything you missed: a calm **Catching up** screen with a progress bar shows until you're live.
 

@@ -165,7 +165,8 @@ function check(name, ok, detail) {
   check('an emote shows over your head', await ev("!EMW && EMO[P.slot || 0] && EMO[P.slot || 0].e === 4"), await ev('JSON.stringify(EMO)'));
 
   // 2b11. Stacks: hides stack in one slot; sell some of a stack
-  await ev("toTown(); G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
+  check('without the hunter sack hides do not stack', await ev("(() => { const k = G.inv.slice(); G.sb = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); const n = G.inv.filter(v => v === 'h:wolf:1').length; G.inv = k; return n === 2 })()"));
+  await ev("toTown(); G.sb = { hunt: 1 }; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(G.inv.findIndex(v => v && v[0] === 'h'), 1)");
   check('hides stack and you can sell some of a stack', await ev("G.inv.filter(v => v && v[0] === 'h').length === 1 && G.inv.includes('h:wolf:1:2') && cash() === window._b + sellP('h:wolf:1')"), await ev('G.inv'));
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
@@ -384,7 +385,7 @@ function check(name, ok, detail) {
       ugTrade('fi', 1); r.push(!G.inv.includes('o:2'));                     /* not before the first one */
       ugTrade('fi', 0); r.push(G.inv.includes('o:1') && !G.inv.some(v => v && v.startsWith('q:salmon')) && G.bank === 1e6 - 5000 && G.ug.fi === 1);
       G.inv = ['f:salmon'].concat(Array(INV - 1).fill(null)); ugTrade('ck', 0); r.push(!G.inv.includes('t:1')); /* 1 cooked salmon isn't 15 */
-      G.inv = Array(INV).fill(null); for (let i = 0; i < 15; i++) G.inv[i] = 'f:salmon'; ugTrade('ck', 0); r.push(G.inv.includes('t:1') && !G.inv.includes('f:salmon'));
+      G.inv = Array(INV).fill(null); for (let i = 0; i < 15; i++) G.inv[i] = 'f:salmon'; ugTrade('ck', 0); r.push(G.inv.includes('t:1') && G.inv.filter(v => v === 'f:salmon').length === 1); /* 1 handed in earlier, 14 now */
       Math.random = () => 0; state = 'town'; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; G.inv[5] = 'q:shrimp'; startCook(); cookUpdate(1.2); r.push(G.inv[5] === 'f:shrimp'); /* faster, and never burnt */
       CKP = null; Math.random = R0; G.inv[9] = 'o:3'; r.push(!!TRAPS[4].u && TRAPS.length === 8 && hasRod() && hasTools() && bestOf('o') === 3 && iPrice('o:3') === 0);
       const k = JSON.parse(keep); [G.inv, G.bank, G.purse, G.lv, G.ug, G.xp] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
@@ -417,6 +418,18 @@ function check(name, ok, detail) {
       for (let i = 0; i < INV; i++) G.inv[i] = 'f:fox'; lcHand(); for (let i = 0; i < 72; i++) G.inv[i % INV] = 'f:fox', i % INV === INV - 1 && lcHand(); lcHand(); r.push(G.lch === 1);
       const k = JSON.parse(keep); [G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp] = k; return r; })()`);
   check('unique gear wears out and is repaired; the Lakeside bank chest unlocks', ugw.every(Boolean), ugw);
+
+  // 5c7. The sacks: 26 of an item for a sack, then raw fish (or meat and hides) stack up to 100
+  const sk2 = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sbp, G.lv]), r = [];
+      G.sb = {}; G.sbp = {}; G.inv = Array(INV).fill(null); for (let i = 0; i < 20; i++) G.inv[i] = 'q:shrimp';
+      sackGive('fish'); r.push(!G.sb.fish && G.sbp.fish === 20 && !G.inv.some(Boolean));
+      for (let i = 0; i < 8; i++) G.inv[i] = 'q:shrimp'; G.inv[9] = 'q:trout'; G.inv[10] = 'q:trout'; sackGive('fish');
+      r.push(G.sb.fish === 1 && G.inv.filter(v => v === 'q:shrimp:2').length === 1 && G.inv.includes('q:trout:2'));
+      G.inv = ['q:trout:99'].concat(Array(INV - 1).fill(null)); invAdd('q:trout:3'); r.push(G.inv[0] === 'q:trout:100' && G.inv[1] === 'q:trout:2');
+      G.lv.fish = 25; G.sbp = {}; G.inv = ['q:shrimp:100'].concat(Array(INV - 1).fill(null)); sackGive('fish'); r.push(G.sb.fish === 2 && sCap(G, 'q:trout') === 150);
+      G.lv.fish = 5; r.push(sCap(G, 'q:trout') === 100); G.sb.fish = SACKMAX; G.lv.fish = 99; r.push(sCap(G, 'q:trout') === 500);
+      const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv] = k; return r; })()`);
+  check('the fish sack: hand in 26 shrimp, then raw fish stacks up to 100', sk2.every(Boolean), sk2);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
   check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));

@@ -86,11 +86,31 @@ const ugCount=id=>G.inv.reduce((n,v)=>n+(v&&(v===id||(stk(v)&&sBase(v)===id))?qt
 function ugBuffs(id){const [t,a]=ip(id);if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
-function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];for(const [id,n] of s.need)L.push([n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+Math.min(n,ugCount(id))+')',ugCount(id)>=n]);L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
-function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||!ugReq(g,s).every(r=>r[1]))return;if(!invFree()&&!s.need.some(([id])=>ugCount(id)))return note('Your inventory is full!');
- for(const [id,n] of s.need){let k=n;for(let j=0;j<INV&&k>0;j++){const v=G.inv[j];if(v&&(v===id||(stk(v)&&sBase(v)===id)))k-=takeN(G.inv,j,k)}}
- spend(s.c);G.ug[g]=i+1;if(!invAdd(s.id))G.claim.push(s.id);G.log[s.id]=1;save();sfx('drop');burst(W/2,200,30,['#ffd84a','#fff2a0'],200,1,60);note(UGEAR[g].n+' hands you the '+iName(s.id)+'!',4)}
+const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */
+function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];s.need.forEach(([id,n],k)=>L.push([n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+ugIn(g,k)+' in, '+ugCount(id)+' in bag)',ugIn(g,k)+ugCount(id)>=n]));L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
+function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||G.lv[UGEAR[g].sk]<s.lv)return;const P_=G.ugp[g]=G.ugp[g]||[];let put=0;
+ s.need.forEach(([id,n],k)=>{let left=n-(P_[k]||0);for(let j=0;j<INV&&left>0;j++){const v=G.inv[j];if(v&&(v===id||(stk(v)&&sBase(v)===id))){const t=takeN(G.inv,j,left);left-=t;put+=t;P_[k]=(P_[k]||0)+t}}});
+ if(!s.need.every(([id,n],k)=>(P_[k]||0)>=n)){save();return note(put?'Handed in '+put+'. Bring the rest when you can.':'You have nothing '+UGEAR[g].n+' still needs.',3)}
+ if(cash()<s.c){save();return note('All handed in! Now you need '+s.c.toLocaleString()+' coins.',3)}
+ spend(s.c);G.ugp[g]=[];G.ug[g]=i+1;if(!invAdd(s.id))G.claim.push(s.id);G.log[s.id]=1;save();sfx('drop');burst(W/2,200,30,['#ffd84a','#fff2a0'],200,1,60);note(UGEAR[g].n+' hands you the '+iName(s.id)+'!',4)}
 let UGV=false;
+const SACK={hunt:{g:'tr',n:'Hunter sack',who:'Tobias',need:'h:rabbit:1',what:'Raw meat, furs and hides'},fish:{g:'fi',n:'Fish sack',who:'Old Marlo',need:'q:shrimp',what:'Raw fish'}},SACKN=26;
+function sackGive(k){const S=SACK[k],t=G.sb[k]||0;if(t>=SACKMAX)return;const need=t?sackItem(k,t+1):S.need,N=t?sackCap(t):SACKN;if(t&&G.lv[k]<sackLv(t+1))return note('You need '+SK[k]+' level '+sackLv(t+1)+' for that upgrade.');
+ let left=N-(G.sbp[k]||0);for(let j=0;j<INV&&left>0;j++){const v=G.inv[j];if(v&&(v===need||(stk(v)&&sBase(v)===need))){const t=takeN(G.inv,j,left);left-=t;G.sbp[k]=(G.sbp[k]||0)+t}}
+ if(left>0){save();return note('Handed in '+(G.sbp[k]||0)+' / '+N+'.',3)}
+ G.sbp[k]=0;if(t){G.sb[k]=t+1;for(let j=0;j<INV;j++){const v=G.inv[j];if(v&&SBK(v)===k){G.inv[j]=null;invAdd(v)}}sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('Your '+S.n+' now holds '+sackCap(t+1)+' of each!',4);save();return}
+ G.sb[k]=1;for(let j=0;j<INV;j++){const v=G.inv[j];if(v&&SBK(v)===k){G.inv[j]=null;invAdd(v)}} /* restack what you carry */
+ sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note(S.who+' hands you the '+S.n+'! '+S.what+' now stack up to '+SCAP+' in your bag.',5);save()}
+function shopSack(k){const S=SACK[k],x=W/2-230,y=110,got=G.sb[k],n=G.sbp[k]||0;card(x,y,460,300);
+ tx(S.n,W/2,y+32,got?'#8f8':'#ffd860',18,'center');tx(S.what+' stack up to '+(got?sackCap(sackUse(G,k)):SCAP)+' in one bag slot (upgrades to '+sackCap(SACKMAX)+').',W/2,y+58,'#9fe8ff',11,'center');tx('Without it, each one takes a slot.',W/2,y+76,'#aaa',10,'center');
+ slot(W/2-24,y+96,48,S.need,()=>{});
+ if(got){const t=G.sb[k],u=sackUse(G,k);tx('Yours: holds '+sackCap(u)+' of each'+(u<t?' (your level lets you use '+sackCap(u)+' of its '+sackCap(t)+')':''),W/2,y+160,'#8f8',12,'center');
+  if(t>=SACKMAX)tx('Fully upgraded!',W/2,y+200,'#ffd860',14,'center');
+  else{const it=sackItem(k,t+1),N=sackCap(t),ok=G.lv[k]>=sackLv(t+1);tx('Upgrade to '+sackCap(t+1)+' (needs '+SK[k]+' '+sackLv(t+1)+' to use): bring a full sack,',W/2,y+186,ok?'#ddd':'#f88',11,'center');
+   tx(N+' x '+iName(it).replace(/^Raw /,'raw ')+'   ('+(G.sbp[k]||0)+' handed in, '+ugCount(it)+' in your bag)',W/2,y+204,'#ddd',11,'center');
+   btn(W/2-100,y+230,200,40,'Hand in',()=>sackGive(k),'#3a6a30',!ok||!ugCount(it))}}
+ else{tx('Bring me '+SACKN+' x '+iName(S.need).replace(/^Raw /,'raw ')+'   ('+n+' handed in, '+ugCount(S.need)+' in your bag)',W/2,y+176,'#ddd',11,'center');
+  btn(W/2-100,y+230,200,40,'Hand in',()=>sackGive(k),'#3a6a30',!ugCount(S.need))}}
 /* skilling sets: the XP bonus from the pieces you wear, and the rare drop (1 in 1000 for the skill's first activity, 1 in 100 for its top one) */
 const SKSET={fish:13,hunt:14,cook:15}; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:COOKR).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
@@ -110,7 +130,7 @@ function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>3?182:230,gap=8,x0=W/2-(
   if(got&&owned(s.id)&&dur(s.id)<DURMAX){const f=ugFixCost(s.id);tx('Uses left: '+dur(s.id)+' / '+DURMAX,x+cw/2,y+266,dur(s.id)?'#e8c020':'#f88',10,'center');
    btn(x+8,y+278,cw-16,26,'Repair: '+f.c.toLocaleString()+' coins',()=>ugRepair(s.id,false),'#3a5a30',cash()<f.c);
    btn(x+8,y+308,cw-16,26,'Repair: '+f.need.map(([i,n])=>n+' '+iName(i).replace(/^Raw /,'raw ').toLowerCase()).join(', '),()=>ugRepair(s.id,true),'#3a5a30',!f.need.every(([i,n])=>ugCount(i)>=n))}
-  else if(got)tx('YOURS',x+cw/2,y+318,'#8f8',13,'center');else if(next)btn(x+14,y+296,cw-28,36,'Trade',()=>ugTrade(g,i),'#3a6a30',!ugReq(g,s).every(r=>r[1]));else tx('Get the one before first',x+cw/2,y+318,'#888',10,'center')})}
+  else if(got)tx('YOURS',x+cw/2,y+318,'#8f8',13,'center');else if(next){const done=s.need.every(([id,n],k)=>ugIn(g,k)>=n);btn(x+14,y+296,cw-28,36,done||ugReq(g,s).every(r=>r[1])?'Trade':'Hand in',()=>ugTrade(g,i),'#3a6a30',G.lv[UGEAR[g].sk]<s.lv||(!done&&!s.need.some(([id])=>ugCount(id)>0))||(done&&cash()<s.c))}else tx('Get the one before first',x+cw/2,y+318,'#888',10,'center')})}
 const TRAPMAX=lv=>1+Math.floor(lv/20); /* traps you can have set at once */
 const trapFail=(hlv,alv)=>Math.max(.05,Math.min(.6,.35-(hlv-alv)*.02)); /* chance a catch slips free */ /* people at the Lakeside */
 const KNIFE_LV=20; /* Hunter level to use the butchering knife */
@@ -315,7 +335,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{}}}
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{}}}
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
@@ -326,7 +346,19 @@ function fixG(s){const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
 const stk=id=>!!id&&(id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u');
 const bLen=id=>id[0]==='b'||id[0]==='q'||id[0]==='u'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
-function invAddTo(g,id){if(stk(id)){const b=sBase(id),j=g.inv.findIndex(v=>v&&stk(v)&&sBase(v)===b);if(j>=0){g.inv[j]=mkS(b,qty(g.inv[j])+qty(id));return true}}
+/* it2: raw fish (Old Marlo's fish sack), raw meat, furs and hides (Tobias's hunter sack) stack only with their sack, up to 100 */
+const SBK=id=>id[0]==='q'?'fish':id[0]==='h'?'hunt':null,SCAP=100;
+/* sack upgrades (it2): each adds 50 (to 500 at most); sack level t (1 = the first sack) holds 100+50(t-1) and needs level 10(t-1) in its skill to use */
+const sackCap=t=>t>0?SCAP+50*(t-1):1,sackLv=t=>Math.max(1,10*(t-1)),SACKMAX=9;
+const sackUse=(g,k)=>{let t=g.sb&&g.sb[k]||0;while(t>1&&(g.lv?g.lv[k]:1)<sackLv(t))t--;return t}; /* the biggest you have the level for */
+const sCap=(g,id)=>SBK(id)?sackCap(sackUse(g,SBK(id))):Infinity;
+/* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
+function sackItem(k,t){const L=sackLv(t);if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L)b=f;return 'q:'+b}let b='rabbit';for(const a in ANI)if(ANI[a].lv<=L)b=a;return 'h:'+b+':1'}
+function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id);let n=qty(id),room=0;
+  for(const v of g.inv)room+=v===null?c:stk(v)&&sBase(v)===b?Math.max(0,c-qty(v)):0;if(room<n)return false;
+  for(let j=0;j<g.inv.length&&n>0;j++){const v=g.inv[j];if(v&&stk(v)&&sBase(v)===b&&qty(v)<c){const k=Math.min(n,c-qty(v));g.inv[j]=mkS(b,qty(v)+k);n-=k}}
+  for(let j=0;j<g.inv.length&&n>0;j++)if(g.inv[j]===null){const k=Math.min(n,c);g.inv[j]=mkS(b,k);n-=k}return true}
+ if(stk(id)){const b=sBase(id),j=g.inv.findIndex(v=>v&&stk(v)&&sBase(v)===b);if(j>=0){g.inv[j]=mkS(b,qty(g.inv[j])+qty(id));return true}}
  const i=g.inv.indexOf(null);if(i<0)return false;g.inv[i]=id;return true}
 /* take up to n (default all) from slot i of a list; returns how many; storage lists close up their gaps */
 function takeN(L,i,n){const v=L[i];if(!v)return 0;const q=qty(v),k=Math.min(n||q,q);if(q-k>0)L[i]=mkS(sBase(v),q-k);else if(L===G.stor)L.splice(i,1);else L[i]=null;return k}
@@ -2128,10 +2160,11 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV&&(tab==='tr'||tab==='g'))shopUG(tab==='tr'?'tr':'ck');else if(sellMode&&BUYS[tab])shopSell();else({lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank})[tab]();
- if(UGV&&(tab==='tr'||tab==='g'))btn(12,H-54,200,38,'Back to the shop',()=>{UGV=false});
+ if(UGV===2&&(tab==='tr'||tab==='mo'))shopSack(tab==='tr'?'hunt':'fish');else if(UGV&&(tab==='tr'||tab==='g'))shopUG(tab==='tr'?'tr':'ck');else if(sellMode&&BUYS[tab])shopSell();else({lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank})[tab]();
+ if(UGV&&(tab==='tr'||tab==='g'||tab==='mo'))btn(12,H-54,200,38,tab==='mo'?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if((tab==='tr'||tab==='g')&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
+ if((tab==='tr'&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='tr'?300:12,H-54,74,38,'Sack',()=>{UGV=2},'#2a5a6a');
  btn(W/2-100,H-54,200,38,'Back to town',toTown);
  if(CHAT[tab]&&chatI<0)btn(W-152,H-54,140,38,'Chat',()=>{chatI=R(0,CHAT[tab].length-1)},'#2a4a6a');
  chatBox();
@@ -3773,6 +3806,7 @@ const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
 function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
+ if(n.id==='tr'||n.id==='mo')L.push([n.id==='tr'?'Hunter sack':'Fish sack',()=>npcGo(n,()=>{open(n);UGV=2})]);
  if(MJN[n.id]){const j=G.mj[n.id];
   if(!j)L.push(['Take a job',()=>npcGo(n,()=>mjTake(n.id))]);
   else if(mjHave(j)>=0)L.push(['Hand in '+mjWhat(j)+' ('+mjPay(j).toLocaleString()+' gp)',()=>npcGo(n,()=>mjHand(n.id))]);

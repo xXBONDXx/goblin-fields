@@ -4,10 +4,15 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+### Hunter and fish sacks
+- Raw fish, raw meat, furs and hides **no longer stack** on their own: each one takes a bag slot.
+- **Tobias** gives you a **Hunter sack** for 26 rabbit furs, and **Old Marlo** gives you a **Fish sack** for 26 raw shrimp. With a sack, those items stack up to 100 per slot.
+- **Upgrade the sacks** at the same NPCs. Each upgrade holds 50 more, up to 500. Pay with a full sack of the best catch for that size; each size needs a Hunter or Fishing level to use (150 at level 10, up to 500 at level 80).
+- The unique gear tasks now take items over several visits, so you can bring 30 salmon even if they don't all fit in your bag.
+
 ### Bank chest, gear wear, stacking meat
 - A **bank chest** at the Lakeside, by the path south of the lake. Unlock it once by handing in 100 fox furs, 100 raw trout and 100 cooked fox (a few at a time is fine). After that it opens your bank right there: coins, investments and storage.
 - **Unique gear wears down.** Tobias's traps, Old Marlo's rods and Pip's cookware last 500 uses each, shown by a small bar on the icon. At 0 a piece stops working until its maker repairs it, for 10% of its coin price or half the items it first cost.
-- **Raw meat stacks** in your bag, like fish and hides.
 
 ### Skilling sets
 - Three new outfits, worn in your armour slots. **Angler** (Fishing): a yellow sou'wester, an oilskin and waders. **Wildstalker** (Hunter): a fur hood and camo. **Master chef** (Cooking): a chef's hat, a jacket and checked trousers.

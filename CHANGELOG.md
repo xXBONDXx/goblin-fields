@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **More selling:** Pip also buys cooked food, but cheaply (less than Olwen pays). Old Marlo now buys raw and cooked fish for 1.5x the usual price: press Sell fish in his shop.
 - **Fixed:** online, with Smooth online movement on, the exit after a dungeon's last boss sometimes ended the fight straight away. It now stays open as it should.
 - **Shops have a coin limit:** each merchant pays you at most 10,000 coins, then needs 10 minutes to refill. The sell screen shows how much they can still pay.
 - **The keep chest:** a new chest by the dungeon keep opens your bank, like the Lakeside one. Sir Aldric holds the key: his one-time task is to slay 5 Web Queens (needs Slayer 45 and Webwood Hollow reached).

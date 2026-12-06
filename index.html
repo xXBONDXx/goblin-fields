@@ -793,10 +793,10 @@ const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.k
 /* it2: a merchant pays you at most SLIM coins, refilled every 10 minutes (per merchant, on this character) */
 const SLIM=10000,SLT=600000;
 const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?SLIM:Math.max(0,SLIM-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
-const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5}};
+const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][id[0]]||1)/3);
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'hqtoucln',bu:'hk',tr:'hj',lj:'lx',mn:'ny'}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'hqtouclnf',bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf'}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[
@@ -823,7 +823,7 @@ function mjHand(m){const j=G.mj[m],i=j?mjHave(j):-1;if(i<0)return;G.inv[i]=null;
 function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m];if(!j||j.k!=='u'||MJ[j.i][2]!==e.t||mjHave(j)>=0)continue;
   const td=T[e.t];if(Math.random()>=(td.mini||td.boss?.34:1/30))continue;
   const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
-const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&!(tab==='bu'&&id[0]==='h'&&ip(id)[2]!=='0')&&!(tab==='tr'&&id[0]==='h'&&ip(id)[2]!=='1')&&sellP(id)>0);
+const canSell=id=>!!(id&&state==='shop'&&BUYS[tab]&&BUYS[tab].includes(id[0])&&!(tab==='mo'&&id[0]==='f'&&!FISH[ip(id)[1]])&&!(tab==='bu'&&id[0]==='h'&&ip(id)[2]!=='0')&&!(tab==='tr'&&id[0]==='h'&&ip(id)[2]!=='1')&&sellP(id)>0);
 function iTip(id){const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
@@ -2606,11 +2606,11 @@ function shop(){
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
  if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(sellMode&&BUYS[tab])shopSell();else({kc:shopKChest,lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
- else if(BUYS[tab])btn(12,H-54,200,38,sellMode?'Back to buying':'Sell items',()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
+ else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
  if(UGS[tab]&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
- if(tab==='mo'&&!UGV)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
- if((UGS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
+ if(tab==='mo'&&!UGV&&!sellMode)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
+ if((UGS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV&&!sellMode))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(UGS[tab]&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
  {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV);if((CHAT[tab]||mc.length)&&chatI<0)btn(W-152,H-54,140,38,mc.length?'Chat / Cape':'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};
   if(!mc.length)return go();openMenu(NAME[tab].split(':')[0],(CHAT[tab]?[['Chat',go]]:[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
@@ -2619,8 +2619,8 @@ function shop(){
 /* the sell screen: everything in your bag this merchant buys */
 function shopSell(){
  const L=[];G.inv.forEach((id,i)=>{if(canSell(id))L.push(i)});
- tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: any raw meat, fish, hides, furs, logs or ore (specialists pay more)':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
- if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, fish, hides, furs, logs or ore',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: raw meat, fish, hides, furs, logs, ore, and cooked food (cheap). Specialists pay more':tab==='mo'?'SELL: raw and cooked fish, for 1.5x what Pip pays':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
+ if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, fish, hides, furs, logs, ore or cooked food',mo:'raw or cooked fish',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
  {const lf=slLeft(tab);tx(lf>0?'Coins I can still pay you: '+lf.toLocaleString()+(lf<SLIM?'  (full again in '+slWhen(tab)+')':''):'No coins left for now: come back in '+slWhen(tab),W/2,H-88,lf>0?'#e8c020':'#f88',11,'center')}
  L.forEach((i,k)=>{if(k>=28)return;const id=G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);

@@ -565,6 +565,11 @@ function check(name, ok, detail) {
       P.x = q.x + 300; trapStep(1 / 60); r.push(q.a >= 0);                                                        /* stepped back: an animal comes */
       P.x = q.x + 20; trapStep(1 / 60); r.push(q.a === -1);                                                       /* back too close: it runs off */
       TR = TR.filter(t => t !== q); for (const x of A) if (x.lure === 999) x.lure = -1; toTown(); return r; })()`);
+  const fs = await ev(`(() => { toTown(); state = 'shop'; const r = [];
+      tab = 'g'; r.push(canSell('f:trout') && sellP('f:trout') < Math.floor(iPrice('f:trout') / 3));                           /* Pip: cooked food, cheap */
+      tab = 'mo'; r.push(canSell('q:trout') && canSell('f:trout') && !canSell('f:bread') && sellP('q:trout') > Math.floor(iPrice('q:trout') / 3));  /* Marlo: fish, for more */
+      toTown(); return r; })()`);
+  check('Pip buys cooked food cheap; Old Marlo buys raw and cooked fish for more', fs.every(Boolean), fs);
   check('shops pay at most 10,000 coins per 10 minutes; the keep chest task; traps scare animals when you stand close', sb.every(Boolean), sb);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square

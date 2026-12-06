@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-05
 
+### Economy rework
+- Dungeons pay less the deeper you go. Coin drops in the first dungeon are the same, but the Dragon's Lair now drops about a quarter of what it did.
+- The clear bonus is paid once, for a dungeon's **first clear**. Clearing it again or fighting its boss again pays no bonus. Captain Garrick shows each dungeon's first-clear bonus, or "already paid".
+- Skills pay much better: logs, raw fish, hides and meat sell for about 4-5x what they did, and more for the higher tiers. Cooked food sells for more than raw.
+- Olwen now sells only bread, shrimps, trout and prayer potions, at higher prices. The best healing food (salmon, swordfish, shark and cooked meat) comes from fishing, hunting and cooking.
+- Coins you already have are untouched.
+
 **Released to the arcade** (arcade commit 7f97d2d, OK'd by it2): the seven new dungeons and the Elder Dragon, selling into the pouch, trap Collect, the house redraw, the catch-up screen, the party list in shops, no food drops, and the party sound fix.
 
 ### Selling and traps

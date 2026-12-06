@@ -292,6 +292,16 @@ function check(name, ok, detail) {
   check('mayhem best score is saved', await until("state === 'dead' && G.mbest === mS", 2000), await ev('G.mbest'));
   await ev("cur = 0; reset('run')");
 
+  // 5b2. The economy: the clear bonus is paid once; skilling sells well; Olwen sells only weaker food, dearly
+  const eco = await ev(`(() => { cur = 0; reset('run'); G.clr[0] = 0; const b0 = G.bank; state = 'play'; OVER = 'won'; mode = 'run'; fightEnd(); const first = G.bank - b0;
+    reset('run'); const b1 = G.bank; state = 'play'; OVER = 'won'; mode = 'run'; fightEnd(); const again = G.bank - b1;
+    reset('boss'); const b2 = G.bank; state = 'play'; OVER = 'won'; mode = 'boss'; fightEnd(); const boss = G.bank - b2; state = 'town'; OVER = false;
+    return [first, again, boss]; })()`);
+  check('the clear bonus is paid for the first clear only', eco[0] === await ev('Math.round(AREAS[0].bonus * 3 / CSLOW)') && eco[1] === 0 && eco[2] === 0, eco);
+  check('skilling sells well, and cooked food beats raw', await ev("sellP('l:2') === 150 && sellP('q:shark') === 200 && sellP('f:shark') > sellP('q:shark') && sellP('h:rhino:1') === 1500"));
+  check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
+  await ev("toTown(); cur = 0");
+
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
   check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
     a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&

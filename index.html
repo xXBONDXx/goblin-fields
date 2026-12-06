@@ -45,7 +45,7 @@ const WSP={cleave:'swings hit a wider arc and knock foes back',blast:'arrows exp
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000]];
 const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8'];
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0},oak:{n:'Oak',lv:15,xp:37.5,log:1},willow:{n:'Willow',lv:30,xp:67.5,log:2}};
-const LOGS=[{n:'Logs',p:4,c:'#a07848'},{n:'Oak logs',p:10,c:'#c89a60'},{n:'Willow logs',p:20,c:'#9aa860'}];
+const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'}];
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
 /* cooking: what each raw item becomes, the Cooking level, XP, and whether it needs cooking tools in your bag */
 const COOKR={};
@@ -64,17 +64,17 @@ const KNIFE_LV=20; /* Hunter level to use the butchering knife */
 const KNIFE_MEAT=10; /* animals above this Hunter level (boar and up) only give meat if you carry the knife */
 const hasKnife=()=>G.inv.includes('k:0')&&G.lv.hunt>=KNIFE_LV;
 /* fishing: raw fish (q:<kind>), the Fishing level and XP, where they bite (shore or the jetty's end) and what Pip pays */
-const FISH={shrimp:{n:'Shrimp',lv:1,xp:20,at:'shore',p:3,col:'#d89080'},trout:{n:'Trout',lv:15,xp:40,at:'shore',p:8,col:'#8aa868'},
- salmon:{n:'Salmon',lv:30,xp:70,at:'jetty',p:15,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:100,at:'jetty',p:25,col:'#5b9ac8'},
- shark:{n:'Shark',lv:55,xp:130,at:'deep',p:40,col:'#7a8a9a'}};
+const FISH={shrimp:{n:'Shrimp',lv:1,xp:20,at:'shore',p:12,col:'#d89080'},trout:{n:'Trout',lv:15,xp:40,at:'shore',p:35,col:'#8aa868'},
+ salmon:{n:'Salmon',lv:30,xp:70,at:'jetty',p:70,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:100,at:'jetty',p:120,col:'#5b9ac8'},
+ shark:{n:'Shark',lv:55,xp:130,at:'deep',p:200,col:'#7a8a9a'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020']};
-const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:20,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:45,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
+const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:540,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
  /* cooked on a fire from raw meat (m: cooked meat, never sold by Olwen) */
- rabbit:{n:'Cooked rabbit',h:3,c:6,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:12,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:24,col:'#8a4a2a',m:1},
- boar:{n:'Roast boar',h:11,c:36,col:'#a0583a',m:1},wolf:{n:'Wolf steak',h:13,c:50,col:'#7a4a30',m:1},bear:{n:'Bear steak',h:17,c:80,col:'#6a3a24',m:1},
- shrimp:{n:'Shrimps',h:3,c:5,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:32,col:'#e8906a'},shark:{n:'Shark',h:20,c:100,col:'#a8b4c0'},
- lion:{n:'Lion steak',h:21,c:110,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:150,col:'#7a5040',m:1}};
+ rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},
+ boar:{n:'Roast boar',h:11,c:540,col:'#a0583a',m:1},wolf:{n:'Wolf steak',h:13,c:855,col:'#7a4a30',m:1},bear:{n:'Bear steak',h:17,c:1470,col:'#6a3a24',m:1},
+ shrimp:{n:'Shrimps',h:3,c:54,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:315,col:'#e8906a'},shark:{n:'Shark',h:20,c:900,col:'#a8b4c0'},
+ lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1}};
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
@@ -562,8 +562,8 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 const ip=id=>id.split(':');
 function iName(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='o'?'Fishing rod':t==='k'?'Butchering knife':t==='t'?'Cooking tools':t==='x'?AXES[+a][0]:t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 function iPrice(id){const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?100:t==='k'?1500:t==='t'?2000:t==='x'?AXES[+a][3]:t==='l'?LOGS[+a].p*3:0}
-/* Olwen's stock costs OLWX times its base price to buy (what she pays you stays a third of the base) */
-const OLWS=['f:bread','f:shrimp','f:trout','f:salmon','f:sword','f:shark','p:pray'],OLWX=5,bPrice=id=>iPrice(id)*(OLWS.includes(id)?OLWX:1);
+/* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
+const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&tab==='bu'&&id[0]==='h'?2:state==='shop'&&tab==='tr'&&id[0]==='h'?1.25:1)/3); /* merchants pay a third of the buy price; Hilda pays double for meat */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
 const BUYS={w:'wx',a:'a',s:'fp',v:'r',g:'hlqtou',bu:'hk',tr:'hj'};
@@ -1038,7 +1038,7 @@ function updateFol(dt){
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up */
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*1.5)/CSLOW;
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW; /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);
@@ -1226,8 +1226,8 @@ function fightEnd(){
  down=false;
  if(OVER==='won'){
   state='won';sfx('win');if(!earn())return;
-  if(mode==='boss')wonBonus=Math.round(AREAS[cur].bonus/4/CSLOW);
-  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=Math.round(AREAS[cur].bonus*(first?3:1)/CSLOW);if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
+  if(mode==='boss')wonBonus=0; /* clear bonus: the first clear only (it2, 2026-12-05) */
+  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=first?Math.round(AREAS[cur].bonus*3/CSLOW):0;if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
@@ -2021,7 +2021,7 @@ function shopArea(){
   [...new Set(a.pool.map(p=>p[0]))].forEach((k,j)=>tx('- '+T[k].nm+' ('+T[k].s+')',x+12,y+82+j*15,'#bbb',10));
   tx('Mini boss (wave 5): '+T[a.mini].nm,x+12,y+136,'#e8a040',10);
   tx('Boss (wave '+FINAL+'): '+T[a.boss].nm+' ('+T[a.boss].s+')',x+12,y+152,'#f66',10);
-  tx('Clear bonus: '+a.bonus.toLocaleString()+' (x3 first time)',x+12,y+168,'#e8c020',10);
+  tx(G.clr[i]?'Clear bonus: already paid':'First clear bonus: '+Math.round(a.bonus*3/CSLOW).toLocaleString(),x+12,y+168,G.clr[i]?'#aaa':'#e8c020',10);
   tx(lock?'Defeat the previous boss to unlock':G.clr[i]?'CLEARED':'Not yet cleared',x+127,y+190,lock?'#f88':G.clr[i]?'#8f8':'#aaa',11,'center');
   tx('Boss kills: '+G.kc[i]+'   ·   drop chance 1 in 20',x+127,y+208,'#ddd',10,'center');
   tx('Boss drops collected:',x+12,y+228,'#ffd84a',10);
@@ -2645,14 +2645,14 @@ const ZONES=['Town square','The Lakeside','North woods','East plains','South sav
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const ANI={
- rabbit:{n:'Rabbit',lv:1,xp:10,hp:5,d:0,sp:120,r:7,b:'flee',c:'#a89878',p:8,hide:'fur'},
- fox:{n:'Fox',lv:5,xp:22,hp:12,d:2,sp:110,r:9,b:'def',c:'#d0702a',p:20,hide:'fur'},
- deer:{n:'Deer',lv:10,xp:35,hp:20,d:0,sp:130,r:13,b:'flee',c:'#9a6a3a',p:35,hide:'hide'},
- boar:{n:'Boar',lv:20,xp:55,hp:40,d:5,sp:95,r:13,b:'def',c:'#5a4030',p:60,hide:'hide'},
- wolf:{n:'Wolf',lv:22,xp:85,hp:55,d:7,sp:125,r:12,b:'agg',c:'#8a8a90',p:90,hide:'pelt'},
- bear:{n:'Bear',lv:30,xp:130,hp:120,d:12,sp:85,r:18,b:'agg',c:'#4a3020',p:160,hide:'pelt'},
- lion:{n:'Lion',lv:40,xp:190,hp:170,d:16,sp:120,r:16,b:'agg',c:'#d0a050',p:240,hide:'pelt'},
- rhino:{n:'Rhino',lv:50,xp:300,hp:320,d:24,sp:100,r:22,b:'agg',c:'#8a8a84',p:400,hide:'hide'}
+ rabbit:{n:'Rabbit',lv:1,xp:10,hp:5,d:0,sp:120,r:7,b:'flee',c:'#a89878',p:30,hide:'fur'},
+ fox:{n:'Fox',lv:5,xp:22,hp:12,d:2,sp:110,r:9,b:'def',c:'#d0702a',p:70,hide:'fur'},
+ deer:{n:'Deer',lv:10,xp:130,hp:20,d:0,sp:130,r:13,b:'flee',c:'#9a6a3a',p:130,hide:'hide'},
+ boar:{n:'Boar',lv:20,xp:55,hp:40,d:5,sp:95,r:13,b:'def',c:'#5a4030',p:240,hide:'hide'},
+ wolf:{n:'Wolf',lv:22,xp:85,hp:55,d:7,sp:125,r:12,b:'agg',c:'#8a8a90',p:380,hide:'pelt'},
+ bear:{n:'Bear',lv:30,xp:130,hp:120,d:12,sp:85,r:18,b:'agg',c:'#4a3020',p:650,hide:'pelt'},
+ lion:{n:'Lion',lv:40,xp:190,hp:170,d:16,sp:120,r:16,b:'agg',c:'#d0a050',p:950,hide:'pelt'},
+ rhino:{n:'Rhino',lv:50,xp:300,hp:320,d:24,sp:100,r:22,b:'agg',c:'#8a8a84',p:1500,hide:'hide'}
 };
 const ZTOP=50;
 /* where each animal lives: [zone, kind, x, y] */
@@ -3146,7 +3146,7 @@ function winScr(){
  const A=AREAS[cur];
  tx(mode==='boss'?'BOSS DEFEATED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
  tx(T[A.boss].nm+' has been defeated  (kill #'+G.kc[cur]+')',W/2,166,'#fff',14,'center');
- tx('Bonus: +'+wonBonus.toLocaleString()+' coins',W/2,194,'#e8c020',15,'center');
+ tx(wonBonus?'First clear bonus: +'+wonBonus.toLocaleString()+' coins':'No clear bonus (it is paid for the first clear only)',W/2,194,wonBonus?'#e8c020':'#bbb',wonBonus?15:12,'center');
  if(runDrops.length){
   tx('RARE DROP!',W/2,228,'#ffd84a',20,'center');
   runDrops.forEach((id,i)=>{const sx=W/2-26-(runDrops.length-1)*30+i*60;inset(sx,240,52,52);ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.strokeRect(sx,240,52,52);drawIcon(id,sx+4,244,44);if(inR(sx,240,52,52))tip=iTip(id)});
@@ -3240,7 +3240,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=12; /* 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=13; /* 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

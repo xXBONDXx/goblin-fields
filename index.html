@@ -4028,12 +4028,13 @@ const COAST=[[-820,2716],[-560,2726],[-300,2712],[-130,2664],[-30,2600],[40,2540
 const MTNE=[[-840,-420],[-640,-450],[-420,-520],[-200,-620],[0,-700],[280,-730],[560,-760],[620,-728],[820,-728],[880,-775],[1120,-775],[1400,-770],[1690,-760],[1800,-660],[2000,-580],[2250,-550],[2500,-570],[2700,-600],[2800,-600]];
 const mtnE=y=>{if(y<=MTNE[0][0])return MTNE[0][1];for(let i=1;i<MTNE.length;i++){const [a,b]=MTNE[i-1],[c,d]=MTNE[i];if(y<=c)return b+(d-b)*(y-a)/(c-a)}return MTNE[MTNE.length-1][1]};
 const seaY=x=>{if(x<COAST[0][0])return 1e9;for(let i=1;i<COAST.length;i++){const [a,b]=COAST[i-1],[c,d]=COAST[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return COAST[COAST.length-1][1]};
+const WGR=['#346a24','#3a7228','#417c2c','#488632','#509036','#589a3c']; /* the woods' floor: the same flowing grass as the areas, a shade darker (it2) */
 function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12;if(!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34)){if(ty+30<seaY(tx_)-40&&tx_>mtnE(ty)+34)FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}}
+ for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12,thin=r()<.5&&inArea(tx_,ty,110);if(!thin&&!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34)) /* fewer trees near the areas: the woods thicken gradually (it2) */{if(ty+30<seaY(tx_)-40&&tx_>mtnE(ty)+34)FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}}
  FOREST.sort((a,b)=>a[1]-b[1]);
  const c=document.createElement('canvas');c.width=(WX1-WX0)/4;c.height=(WY1-WY0)/4;const g=c.getContext('2d'),pk=a=>a[Math.floor(r()*a.length)];
  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const x=WX0+i*4+2,y=WY0+j*4+2,d=y-seaY(x)+(r()-.5)*3,m=x-mtnE(y)+(r()-.5)*8;
-  g.fillStyle=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?pk(['#2f5e22','#33642a','#2b5820','#376a2c']):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
+  g.fillStyle=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?WGR[Math.max(0,Math.min(5,Math.floor((ART.fbm(x/110,y/110,1)*1.25-.12+(r()-.5)*.22)*6)))]:d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
  FILL=c;mkMtn();for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
 let MTN=null; /* the mountain range drawn once: rock, then peaks from the back (north) to the front, the mine's mouth in the quarry */
 function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20),c=document.createElement('canvas');c.width=w;c.height=WY1-WY0;const g=c.getContext('2d'),pk=a=>a[Math.floor(Math.random()*a.length)];

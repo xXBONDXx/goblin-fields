@@ -870,8 +870,8 @@ function check(name, ok, detail) {
   check('town and the woods each take turns through 3 music loops', await ev(`(() => { const s = state, z = P.zn; state = 'town'; P.zn = 0; const a = musPick(); P.zn = 2; const b = musPick(); P.zn = 16; const c = musPick(); state = s; P.zn = z;
     return a === 'town' && b === 'woods' && c === 'woods' && MUSL.town.length === 3 && MUSL.woods.length === 3 })()`));
   // it2 (2026-12-07): a second click on your style puts your weapon away; fighting in the woods scares animals; the online check takes every area
-  check('same style again puts the weapon away, attacking takes it out', await ev(`(() => { const q = { style: 'melee', sh: 0 }; styleTo(q, 'melee', true); const a = q.sh === 1; styleTo(q, 'melee', true); const b = q.sh === 0;
-    styleTo(q, 'melee', true); styleTo(q, 'ranged', true); const c = q.sh === 0 && q.style === 'ranged'; styleTo(q, 'ranged', true); styleTo(q, 'ranged'); return a && b && c && q.sh === 0 })()`));
+  check('same style again puts the weapon away, and you cannot attack until a style is picked', await ev(`(() => { const q = { style: 'melee', sh: 0 }; styleTo(q, 'melee', true); const a = q.sh === 1; styleTo(q, 'melee', true); const b = q.sh === 0;
+    styleTo(q, 'melee', true); styleTo(q, 'ranged', true); const c = q.sh === 0 && q.style === 'ranged'; styleTo(q, 'ranged', true); styleTo(q, 'ranged'); const n = PB.length, o = { sh: 1, style: 'ranged', x: 100, y: 100, tx: 200, ty: 100 }; fire(o, false); fireA(o, false); return a && b && c && q.sh === 0 && PB.length === n })()`));
   check('fighting in the woods scares animals nearby (not the fierce ones)', await ev(`(() => { const a = A.find(a => a.z === 2 && ANI[a.t].b !== 'agg' && !(a.dead > 0)); if (!a) return false; a.tg = -1; a.lc = 0;
     const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));

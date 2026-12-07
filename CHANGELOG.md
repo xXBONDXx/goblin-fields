@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Settings page:** the server you're on, the Leave game button and the Rollback switch moved off the play screen and onto the Settings page (Esc).
+- **Weapon away means no attacking:** after clicking your combat style off, you can't attack or use a special until you pick a style again.
 - **Walk anywhere:** you no longer have to follow the roads between areas. Cross any edge, and wander into the woods between areas too; only buildings, fences, water and the sea stop you. Roads and paths make you walk 15% faster.
 - **A blended map:** where two areas meet, or an area meets the woods or the sea, their ground now fades into each other instead of stopping at a hard line.
 - **Fixed:** right-click Cook on a fire no longer leaves you walking back and forth around it online. You walk up, stop, and start cooking.

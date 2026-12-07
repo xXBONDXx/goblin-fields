@@ -2893,15 +2893,25 @@ function shqHand(m){const q=G.shq[m];if(!q)return;let n=0;
  const done=SHQ[m].every(([id,need],i)=>q.g[i]>=need)&&q.k>=SHQK;
  if(done){G.shu[m]=1;delete G.shq[m];sfx('win');fireworks(W/2,H/2,W/2,200);note('Order complete! My master stock is yours to buy.',4)}
  else if(n){sfx('coin');note('Handed in '+n+'. Bring me the rest!',2.5)}else note('You have nothing I still need.',2.5);save()}
+/* the levels you need to gather an order's line (it2) */
+function idReq(id){const [t,a,b]=ip(id),cl_=(k,v)=>[k,v];let L=[];
+ if(t==='l'){const k=Object.keys(TREES).find(q=>TREES[q].log===+a);if(k)L.push(cl_('wc',TREES[k].lv))}
+ if(t==='n'&&ORES[a])L.push(cl_('mine',ORES[a].lv));
+ if(t==='q'&&FISH[a])L.push(cl_('fish',FISH[a].lv));
+ if(t==='h'&&ANI[a])L.push(cl_('hunt',ANI[a].lv));
+ if(t==='f'){const r=Object.keys(COOKR).find(q=>COOKR[q].o===id);if(r){L.push(cl_('cook',COOKR[r].lv));L=L.concat(idReq(r))}}
+ return L}
 function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
  tx('MASTER STOCK',x+w/2,y+22,'#ffd860',14,'center');
  const what=m==='w'?'two new weapons for every style (Attack, Ranged and Magic levels 30 and 45)':m==='a'?'two new armour sets for every style (levels 28 and 40)':'three stronger artifacts';
  wrap('Fill my big order and I will sell you '+what+'.',62).forEach((l,i)=>tx(l,x+w/2,y+42+i*14,'#ddd',11,'center'));
  const q=G.shq[m];
  SHQ[m].forEach(([id,need],i)=>{const yy=y+74+i*40,g=q?q.g[i]:0,h=hasN(id);inset(x+16,yy,w-32,36);drawIcon(id,x+20,yy+2,32);
-  tx(need+' '+iName(id),x+60,yy+15,'#fff',12);tx(q?'handed in '+g+'/'+need+(g<need?'  ·  carrying '+h:''):'carrying '+h,x+60,yy+29,g>=need?'#8f8':'#bbb',10)});
+  tx(need+' '+iName(id),x+60,yy+15,'#fff',12);
+  {const rq=idReq(id),ok=rq.every(([k,v])=>G.lv[k]>=v);tx(rq.map(([k,v])=>SK[k]+' '+v).join(' + '),x+w-24,yy+15,ok?'#9d9':'#f88',10,'right')}tx(q?'handed in '+g+'/'+need+(g<need?'  ·  carrying '+h:''):'carrying '+h,x+60,yy+29,g>=need?'#8f8':'#bbb',10)});
  {const yy=y+74+SHQ[m].length*40;inset(x+16,yy,w-32,36);tx(SHQK+' '+SHQN[m].toLowerCase()+'s',x+24,yy+15,'#e0a0ff',12);
-  tx((q?q.k+'/'+SHQK+'  ·  ':'')+'from monsters in '+SHQA.map(a=>AREAS[a].n).join(', ')+' (while you have the order)',x+24,yy+29,q&&q.k>=SHQK?'#8f8':'#bbb',9)}
+  tx((q?q.k+'/'+SHQK+'  ·  ':'')+'kills in '+SHQA.map(a=>AREAS[a].n+' ('+AREAS[a].rec+')').join(', '),x+24,yy+29,q&&q.k>=SHQK?'#8f8':'#bbb',9);
+  tx('while you have the order · (rec. combat lvl)',x+w-24,yy+15,'#999',9,'right')}
  if(!q)btn(x+w/2-90,y+316,180,34,'Take the order',()=>{G.shq[m]={g:SHQ[m].map(()=>0),k:0};save();note('Good. Bring it all here, a bit at a time if you like.',3)},'#3a5a30');
  else btn(x+w/2-90,y+316,180,34,'Hand in what I have',()=>shqHand(m),'#3a5a30')}
 function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;

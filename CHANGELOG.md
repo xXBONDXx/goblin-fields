@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Mining looks quicker:** the pickaxe swings twice as fast, and the swing starts again with every ore.
 - **Skill master jobs:** open Chat / Job at Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and ask for a job. They want 50 of something you can gather at your level. They pay 20% more than the best price any merchant gives, plus 5x the XP of gathering it yourself. You can have a job from every master at once; items in your sacks count too.
 - **Chaos coins 2.5x bigger** than after the last cut.
 - **Boss special attacks** from the 4th dungeon's boss on. A red marker shows on the ground about a second before each one hits, so you can dodge. Frost Queen: an ice ring that slows you. Web Queen: a web that holds you in place. Tide Serpent: a poison pool. Sand Pharaoh: raises the dead. Shadow Knight: leaps onto you. Storm Giant: three lightning strikes. Elder Dragon: fire rain on top of its breath. The first three use one every 15-20 s, the last four every 5-8 s. In every mode. (Version 42)

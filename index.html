@@ -1791,8 +1791,11 @@ function step(){
 /* walking somewhere by itself (right-click Cook on a fire): {x, y, z, t (time left), fn (run on arrival)}. Any movement key stops it */
 let GOTO=null;
 function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
- if(dx||dy||state!=='town'||!P||P.zn!==g.z||(g.t-=dt)<0){GOTO=null;return null}
- const ux=g.x-P.x,uy=g.y-P.y;if(Math.abs(ux)<10&&Math.abs(uy)<10){GOTO=null;g.fn();return [0,0]}
+ if(!g.end)g.end=pNow()+g.t;if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
+ /* online the world's P is a moment behind your keys, so steer by where you'll be (PD), then wait for the world to catch up before acting:
+    steering by P overshot, turned back and overshot again (walking in circles, it2 2026-12-07) */
+ const q=ONLINE&&PD&&PD.zn===P.zn?PD:P,ux=g.x-q.x,uy=g.y-q.y;
+ if(g.at||(Math.abs(ux)<10&&Math.abs(uy)<10)){if(!g.at)g.at=pNow();if(!ONLINE||Math.hypot(g.x-P.x,g.y-P.y)<16||pNow()-g.at>1.5){GOTO=null;g.fn()}return [0,0]}
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 /* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
 /* walk to your trap, then pick it up (collecting any catch first), or with only=true just collect the catch and leave it set */
@@ -1802,7 +1805,7 @@ function doorPath(){const sx=P.x<400?284:516;if(P.y>=524)return [[400,532]];if(P
 function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
  if(only){if(r.c)order({k:'tc',id:r.id});return}
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
-function walkCook(f,b){GOTO={x:f.x+(P.x<f.x?-30:30),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook(b);else note('You could not reach the fire.',2)}}}
+function walkCook(f,b){GOTO={x:f.x+(P.x<f.x?-26:26),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook(b);else note('You could not reach the fire.',2)}}}
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */

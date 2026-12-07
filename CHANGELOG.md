@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Fixed:** right-click Cook on a fire no longer leaves you walking back and forth around it online. You walk up, stop, and start cooking.
 - **The sea:** the world now has a coastline. South of the port the land gives way to a sandy shore and open sea, from the far south-west round to the east, past the port's beach. It shows on the minimap and the big map too.
 - **The port is another half chunk further south**, and the river at the bottom of the savanna is gone. It's open land all the way down the coast road, from the savanna's grass through the dunes to the port's beach.
 - **Released to the arcade (Version 53):** one world map with the south trail and coast road, the sheep pen in the North woods with a gate, golden food changes, more music, slower traps that tire, the Box trap at Hunter 15, trap squeals, animals scared by fighting, putting your weapon away, and the online fix for the forge and workshop.

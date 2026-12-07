@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Released Version 66 to the arcade** (arcade commit `dddd547`, OK'd by it2): the Dark Oak Forest, steel bars and dark oaks, the old shaft and Durrik, the old keep maze.
 - **The old keep's chests each get their own room:** every chest sits in its own room with its own guardian (2 chest rooms on floor 1, up to 6 on floor 5), and the stairs have a room of their own. Doors no longer slam shut: you can run past monsters or back out, and any you leave behind stay in their room.
 - **The old keep is now a maze, 5 floors high:** each floor is a maze of rooms, from 3x3 on floor 1 to 10x10 on floor 5, and harder the higher you climb (Webwood Hollow's creatures on floor 1, The Dragon's Lair's on floor 5). Every room has monsters, and some wander from room to room. A room's doors slam shut until it's cleared. A mini-boss guards each floor's chest room, with more and better chests the higher you go. Find the stairs up, and on floor 5 the way out. A small map (top right) shows the rooms you've seen.
 - **The old shaft is 3x bigger:** it now scrolls with you, with three times the big rocks (24, two of them gem rocks), monsters (15) and torches.

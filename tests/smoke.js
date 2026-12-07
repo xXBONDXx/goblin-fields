@@ -80,7 +80,7 @@ function check(name, ok, detail) {
   await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05); const viaTrail = P.zn === 16; for (let i = 0; i < 40 && P.zn === 16; i++) zoneMove(P, 0, 1, 200, 0.05); window._vt = viaTrail');
   check('south trail leads through the south trail to the South savanna', await ev('P.zn === 4 && window._vt'), await ev('[P.zn, P.x, P.y]'));
   await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.xp.melee = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
-    const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); for (let t = 0; t < 1200 && !(a.dead > 0); t++) { P.x = a.x - 30; P.y = a.y; P.hp = P.max; mx = a.x - CX; my = a.y - CY; down = true; townUpdate(1 / 60); }
+    const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); for (let t = 0; t < 1200 && !(a.dead > 0); t++) { P.x = a.x - 30; P.y = a.y; P.hp = P.max; [mx, my] = w2s(WO[a.z][0] + a.x, WO[a.z][1] + a.y); down = true; townUpdate(1 / 60); }
     down = false`);
   check('killing a rabbit gives combat XP but no Hunter XP or loot', await ev("(G.xp.melee > 0 || G.lv.melee > 1) && !G.xp.hunt && !G.inv.some(v => v && v[0] === 'h')"), await ev('[G.xp.melee, G.lv.melee, G.xp.hunt, G.inv]'));
   await ev(`G.bank += 50; buy('j:0'); const r = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); P.x = r.x + 60; P.y = r.y - 14; useItem(G.inv.indexOf('j:0'));

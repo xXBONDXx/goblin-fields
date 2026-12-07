@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D, part 6 (not released yet):** the town and the world outside it use the 3D camera too: turn it with Z and X, zoom with the wheel, and WASD follows the screen. The town square stands up in 3D: the Weapons and Armour shops, your house, the town wall and gate towers, Pip's stall, Shifty Sid's cart, the fountain, lamps, benches, barrels, signposts, bushes and trees (chopped trees leave a stump).
 - **3D, part 5 (not released yet):** in fights you can turn the camera all the way round with Z and X (you can change the keys in Options) and zoom with the mouse wheel. WASD always moves you the way the screen shows.
 - **3D, part 4 (not released yet):** every dungeon arena has a 3D wall round its edge (a wooden fence, stone, rough rock, ice or roots) and 3D props: trees, gravestones, glowing lava rocks, ice crystals, dead trees, pillars, obelisks, braziers, snowy rocks and bone spikes.
 - **3D, part 3 (not released yet):** every mini-boss and boss is 3D, from the Bone colossus, crab and sphinx to the Tide Serpent, the Web Queen on her spider and the Elder Dragon. Your summoned spirits and your pet are 3D in fights too.

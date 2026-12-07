@@ -1957,9 +1957,10 @@ function predPos(dt){
  else{const k=Math.min(1,dt*18);PD.x+=(c.x-PD.x)*k;PD.y+=(c.y-PD.y)*k}}
 function localInput(){
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if(dx)faceX=dx;const w3=state==='play'||state==='town'&&P&&inWorld(P.zn);
+ if(w3&&(dx||dy)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=Math.round(wx/l*8);dy=Math.round(wy/l*8)} /* the screen's way, in the world */
  if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
- const pl=state==='play',fr=(state==='town'&&!TRD)||pl,aim=pl||hunting();if(dx)faceX=dx;
- if(pl&&(dx||dy)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=Math.round(wx/l*8);dy=Math.round(wy/l*8)} /* the screen's way, in the world */
+ const pl=state==='play',fr=(state==='town'&&!TRD)||pl,aim=pl||hunting();
  /* in town only which way you face matters, so moving the mouse sends nothing; in a fight the aim is rounded to 4 px */
  const [amx,amy]=aimW(),s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(amx/4)*4:faceX,ty:aim?Math.round(amy/4)*4:0});
  /* back in town but the world still thinks we are in a shop (a reload or a repair while inside): say so again */
@@ -2650,6 +2651,7 @@ function drawExit(){const t=performance.now()/1000,x=EXX,y=EXY;
  tx('EXIT',x,y-46,'#ffd860',12,'center');
  const me=P&&P.ex;tx(me?'Waiting for team ('+Math.ceil(EXT)+'s)':'Walk in to leave ('+Math.ceil(EXT)+'s)',x,y+40,me?'#8f8':'#fff2a0',10,'center')}
 function drawPlayer(p,name){
+ if(V3W){const o=WO[DZ]||[0,0],q=p||P;UP3.push({wx:o[0]+q.x,wy:o[1]+q.y,f:()=>{OX3=o[0];OY3=o[1];drawPlayer3(q,name);if(q.busy&&q!==P&&ONLINE){U1(q.x,q.y);tx('...',q.x,q.y-70,'#fff',14,'center')}}});return}
  if(p&&(p.sl>0||p.rt>0)&&state==='play'){ctx.strokeStyle=p.rt>0?'rgba(240,235,250,.85)':'rgba(140,210,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+12,18,6,0,0,7);ctx.stroke(); /* slowed (ice) or rooted (web) */
   if(p.rt>0)for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(p.x-18+i*12,p.y+12);ctx.lineTo(p.x-14+i*9,p.y-6);ctx.stroke()}}
  p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
@@ -2675,6 +2677,7 @@ function drawPlayer(p,name){
 }
 /* a pet: a little version of its boss */
 function drawPet(x,y,i,w,sw,sa){
+ if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa)}});return}
  const t=PETS[i].t;
  if(V3ON&&MON3[t]){let tr=TR3['p'+i+'_'+Math.round(x/400)];const S=MON3[t];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
   ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
@@ -2736,17 +2739,17 @@ function camKeys(dt){if(keys.z)CAMYAW-=CAMSP*dt;if(keys.x)CAMYAW+=CAMSP*dt;CAMYA
 /* the camera's angle in steps, for the pictures of things that don't turn (walls, props) */
 const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>Math.round(ZM*4)/4;
 const LT3=(()=>{const l=[-.5,.7,.55],m=Math.hypot(...l);return l.map(v=>v/m)})();
-let V3ON=false,GT=[1,0,0,1,0,0],CAM3=null;
+let V3ON=false,V3W=false,UP3=[],OX3=0,OY3=0,GT=[1,0,0,1,0,0],CAM3=null; /* V3W: drawing the world's areas flat, with standing things saved in UP3 for later; OX3/OY3: the area's place in the world */
 /* the camera: world point (cx, cy) at the middle of the play area, a little low so you see more ahead */
 function camSet(cx,cy,ox,oy){const c=Math.cos(CAMYAW),s=Math.sin(CAMYAW),a=ZM*c,b=-ZM*SP3*s,cc=ZM*s,d=ZM*SP3*c,X0=W/2+(ox||0),Y0=H*.56+(oy||0);GT=[a,b,cc,d,X0-(a*cx+cc*cy),Y0-(b*cx+d*cy)]}
 const w2s=(x,y)=>[GT[0]*x+GT[2]*y+GT[4],GT[1]*x+GT[3]*y+GT[5]];
 function s2w(sx,sy){const [a,b,c,d,e,f]=GT,det=a*d-b*c,x=sx-e,y=sy-f;return [(d*x-c*y)/det,(-b*x+a*y)/det]}
 /* draw on the ground (world units, turned and squashed), or standing up at a world spot (world units, ZM times bigger) */
-function G3(){ctx.setTransform(SCL,0,0,SCL,0,0);ctx.transform(GT[0],GT[1],GT[2],GT[3],GT[4],GT[5])}
-function U3(x,y){const [sx,sy]=w2s(x,y);ctx.setTransform(SCL*ZM,0,0,SCL*ZM,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
+function G3(){ctx.setTransform(SCL,0,0,SCL,0,0);ctx.transform(GT[0],GT[1],GT[2],GT[3],GT[4],GT[5]);if(OX3||OY3)ctx.translate(OX3,OY3)}
+function U3(x,y){const [sx,sy]=w2s(x+OX3,y+OY3);ctx.setTransform(SCL*ZM,0,0,SCL*ZM,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
 function S3S(){ctx.setTransform(SCL,0,0,SCL,0,0)}
 /* standing up at a world spot, at normal size (for labels and bars) */
-function U1(x,y){const [sx,sy]=w2s(x,y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
+function U1(x,y){const [sx,sy]=w2s(x+OX3,y+OY3);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
 /* the facing to draw for a world direction (dx, dy) */
 const yaw3=(dx,dy)=>Math.atan2(dx,dy)+CAMYAW;
 /* ---- shapes: a part is a list of faces {p: points, c: colour, e: glows (no shading)} ---- */
@@ -3065,6 +3068,7 @@ function drawFol3(f){const d=FOLS[f.k],S=FOL3[f.k];if(!S){drawFol(f);return}let 
  U3(f.x,f.y);sh3(f.x,f.y,7);ctx.globalAlpha=.9;m3('fol:'+f.k,po=>S.quad?qd3(S,po):hum3(S,po),f.x,f.y,tr.yw,f.sw>0?9:fr3(tr.mv>0,tr.wk),f.flash>0);ctx.globalAlpha=1;
  if(f.hp<f.max){U1(f.x,f.y);ctx.fillStyle='#c00';ctx.fillRect(f.x-12,f.y-50,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(f.x-12,f.y-50,24*f.hp/f.max,3)}}
 /* ---- the arenas: a wall round the edge and props where the old pictures had them ---- */
+const pine3=k=>[].concat(lat3(0,0,0,2*k,1.6*k,8*k,6,'#5a3d22'),lat3(0,7*k,0,10*k,0,14*k,8,'#2e5e2a'),lat3(0,15*k,0,8*k,0,12*k,8,'#367034'),lat3(0,23*k,0,5.5*k,0,10*k,8,'#3e7a3a'));
 const tree3=k=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,'#5a3d22'),sph3(0,22*k,0,11*k,'#3f7a2e',{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,'#4a8a34',{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,'#376a28',{n:7,m:5}),sph3(k,29*k,k,6.5*k,'#56963c',{n:7,m:5}));
 const dtree3=k=>[].concat(lat3(0,0,0,2.8*k,1.6*k,20*k,7,'#3a2a1a'),grp3({y:12*k,rz:.9},lat3(0,0,0,1.2*k,.4*k,9*k,5,'#3a2a1a')),grp3({y:16*k,rz:-.8,ry:.5},lat3(0,0,0,1*k,.3*k,8*k,5,'#3a2a1a')),grp3({y:19*k,rx:.7},lat3(0,0,0,.9*k,.3*k,7*k,5,'#3a2a1a')));
 const rock3=(c,k)=>[].concat(sph3(0,2*k,0,6*k,c,{sy:.6,n:7,m:4}),sph3(3*k,1.5*k,2*k,4*k,shade(c,10),{sy:.6,n:6,m:4}));
@@ -3093,6 +3097,57 @@ const ARN3=[{w:'fence',c:'#8a6444',p:[['tree',60,140],['tree',740,170],['tree',9
 const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
 const PROP3={tree:()=>tree3(1.1),tomb:()=>tomb3('#8a8a98'),lrock:()=>[].concat(rock3('#2a1a16',1.6),box3(-3,2.5,3.2,3,3.1,3.8,'#ff7a20',1),box3(2,1.2,4.4,4,1.8,5,'#ffb030',1)),crys:()=>cry3('#c8ecff',1.3),dtree:()=>dtree3(1.2),
  pil:()=>pil3('#8a9a90',24),obl:()=>obl3('#d8b878'),brz:()=>brz3(),srock:()=>[].concat(rock3('#5a6068',1.7),sph3(0,5,0,6,'#f4f8fc',{sy:.35,n:7,m:3})),spk:()=>spk3('#e8dcc8')};
+/* ---- the town square in 3D (phase 2): shops, the house, the wall and gate, Pip's stall, Sid's cart, lamps, trees ---- */
+function bld3(w,d,o){const x0=-w/2,x1=w/2,z0=-d/2,z1=d/2,Hh=40,bm=o.beam,F=[],a=(...q)=>{for(const L of q)F.push(...L)},rh=d*.42;
+ a(box3(x0-2,0,z0-2,x1+2,7,z1+2,'#7d776b'),box3(x0,7,z0,x1,Hh,z1,o.wall));
+ for(const bx of [x0+2.5,x0+w*.3,x0+w*.7,x1-2.5])a(box3(bx-2.5,7,z1-.2,bx+2.5,Hh,z1+1,bm),box3(bx-2.5,7,z0-1,bx+2.5,Hh,z0+.2,bm));
+ for(const bz of [z0,z1])a(box3(x0-.5,Hh-3,bz-1,x1+.5,Hh,bz+1,bm),box3(x0-.5,7,bz-1,x1+.5,10,bz+1,bm));
+ a(box3(-13,7,z1,13,33,z1+1.2,'#2e1c10'),box3(-11,7,z1+.2,11,31,z1+1.6,o.door),box3(6,18,z1+1.6,8,20,z1+2.2,'#e8c040'));
+ for(const wx of [x0+w*.15,x1-w*.15])a(box3(wx-13,17,z1,wx+13,35,z1+1,'#2e1c10'),box3(wx-11,19,z1+.3,wx+11,33,z1+1.3,'#f0c860',1),box3(wx-13,13,z1,wx+13,16,z1+5,'#6a4426'),
+  box3(wx-11,16,z1+1,wx-7,19,z1+4,'#e04848'),box3(wx-3,16,z1+1,wx+1,19,z1+4,'#f0d040'),box3(wx+5,16,z1+1,wx+9,19,z1+4,'#e070c0'));
+ a(pri3(x0-9,Hh,z0-10,x1+9,z1+10,rh,o.roof));
+ if(o.chim!=null)a(box3(o.chim-8,Hh,-6,o.chim+8,Hh+rh+12,6,'#7a4a3a'),box3(o.chim-9.5,Hh+rh+12,-7.5,o.chim+9.5,Hh+rh+15,7.5,'#4a2c22'));
+ return F}
+const T3M={
+ bw:()=>bld3(200,84,{wall:'#b49a76',beam:'#4a2e1a',roof:'#8a3a2a',door:'#6a4226',chim:50}),
+ ba:()=>bld3(200,84,{wall:'#c8c2b4',beam:'#34344a',roof:'#46587a',door:'#4a4a5e',chim:-60}),
+ bh:()=>bld3(180,72,{wall:'#e4d6b8',beam:'#5a3a22',roof:'#7a4a3a',door:'#7a2e2a',chim:40}),
+ tower:()=>{const F=box3(-13,0,-13,13,56,13,'#5c5c66');for(const x of[-13,7])for(const z of[-13,7])F.push(...box3(x,56,z,x+6,62,z+6,'#6e6e78'));F.push(...box3(-14,52,-14,14,56,14,'#4a4a54'));return F},
+ barrel:()=>[].concat(lat3(0,0,0,6,6.6,7,10,'#7a4e2a'),lat3(0,7,0,6.6,6,7,10,'#7a4e2a'),lat3(0,2.5,0,6.4,6.4,1.4,10,'#3a3a3a'),lat3(0,11,0,6.4,6.4,1.4,10,'#3a3a3a')),
+ crate:()=>[].concat(box3(-7,0,-7,7,13,7,'#a07840'),box3(-7.4,6,-7.4,7.4,7,7.4,'#6e5028')),
+ crates:()=>[].concat(box3(-7,0,-7,7,13,7,'#a07840'),box3(-6,13,-5,7,25,8,'#b08850'),box3(-7.4,6,-7.4,7.4,7,7.4,'#6e5028')),
+ sack:()=>[].concat(sph3(0,5,0,6,'#c8b080',{sy:.9,n:8,m:5}),lat3(0,9.5,0,2,1.4,3,6,'#a89060')),
+ bench:()=>[].concat(box3(-18,6,-4,18,8,4,'#8a6038'),box3(-16,0,-3,-13,6,3,'#5e3e22'),box3(13,0,-3,16,6,3,'#5e3e22'),box3(-18,8,-4.5,18,16,-3,'#7a5030')),
+ lamp:()=>[].concat(box3(-4,0,-4,4,4,4,'#3a3a40'),box3(-1.5,4,-1.5,1.5,32,1.5,'#2a2a30'),box3(-5,32,-5,5,34,5,'#2a2a30'),box3(-4,34,-4,4,43,4,'#f0c860',1),box3(-6,43,-6,6,46,6,'#3a3a40'),lat3(0,46,0,4,0,4,4,'#3a3a40',{a0:Math.PI/4})),
+ bush:()=>[].concat(sph3(0,6,0,9,'#3f7a2e',{n:8,m:5,sy:.75}),sph3(-6,5,3,6,'#4a8a34',{n:7,m:4}),sph3(6,5,-2,6.5,'#376a28',{n:7,m:4})),
+ stump:()=>[].concat(lat3(0,0,0,3.6,3.2,4,7,'#5a3d22'),lat3(0,4,0,3.2,3.2,.3,7,'#c8a070')),
+ sign:()=>[].concat(box3(-1.5,0,-1.5,1.5,24,1.5,'#5e3e22'),box3(-22,15,-1,22,27,1,'#7a5634'),box3(-23,26,-1.3,23,27.5,1.3,'#3a2414')),
+ fount:()=>{const F=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;F.push(...grp3({x:Math.cos(a)*45,z:Math.sin(a)*45,ry:-a-Math.PI/2},box3(-19,0,-3.5,19,8,3.5,i%2?'#a4a4ae':'#9a9aa4')))}
+  return F.concat(lat3(0,0,0,5,4,20,8,'#8a8a94'),lat3(0,20,0,4,13,4,8,'#9a9aa4'),lat3(0,24,0,2,1.5,6,6,'#a8a8b2'))},
+ stall:()=>{const F=[].concat(box3(-48,0,-7,48,14,7,'#8a6038'),box3(-49,14,-8,49,15.5,8,'#a87a4a'));
+  for(const x of[-46,46])for(const z of[-9,9])F.push(...box3(x-1.8,0,z-1.8,x+1.8,36,z+1.8,'#5e3e22'));
+  for(let i=0;i<7;i++)F.push(...box3(-56+i*16,36,-15,-40+i*16,38,15,i%2?'#ece4cc':'#3a7ab0'),...box3(-56+i*16,31,14,-40+i*16,38,15.5,i%2?'#ece4cc':'#3a7ab0'));
+  return F.concat(sph3(-34,19,0,4,'#d04030',{n:7,m:4}),sph3(-26,19,2,4,'#e05040',{n:7,m:4}),box3(-14,15.5,-4,0,22,4,'#c8964a'),box3(8,15.5,-2,13,27,2,'#b8d8f0'),box3(18,15.5,-2,23,25,2,'#f0b878'),box3(30,15.5,-4,42,21,4,'#8a6a3a'))},
+ cart:()=>[].concat(box3(-44,9,-14,44,22,14,'#6a4226'),box3(-44,20,-14.4,44,22,14.4,'#8a5a32'),box3(44,12,-2,62,14,2,'#5a3d22'),
+  grp3({y:22,rz:Math.PI/2},lat3(0,-46,0,14.5,14.5,92,10,'#4a3a5a')),
+  ...[-28,28].map(x=>grp3({x,y:9,z:15,rx:Math.PI/2},lat3(0,-1.5,0,9,9,3,10,'#3a2414'))),...[-28,28].map(x=>grp3({x,y:9,z:-15,rx:Math.PI/2},lat3(0,-1.5,0,9,9,3,10,'#3a2414'))))};
+let TOWN3=null;
+function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{}));
+ put('bw',150,106,{lab:'WEAPONS',lh:62,ly:148});put('ba',650,106,{lab:'ARMOUR',lh:62,ly:148});put('bh',400,490,{house:1,lh:62,ly:526});
+ put('tower',360,26);put('tower',440,26);
+ for(let x=20;x<=340;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});for(let x=460;x<=780;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});
+ put('stall',510,210);put('cart',114,380);
+ for(const [x,y] of [[67,182],[83,190],[43,536]])put('barrel',x,y);for(const [x,y] of [[240,180],[264,502]])put('crate',x,y);put('crates',738,180);put('sack',268,480);put('sack',278,490);
+ for(const [x,y] of [[336,398],[466,398],[348,242]])put('bench',x,y);
+ for(const [x,y] of TLAMP)put('lamp',x,y+2,{sh:5});
+ for(const [x,y] of [[40,172],[262,176],[536,176],[762,176],[30,412],[22,470],[520,446],[480,540],[180,540],[690,516],[702,262]])put('bush',x,y+4,{sh:9});
+ put('sign',298,130,{lab:'^ DUNGEON',lh:20});put('sign',31,256,{lab:'< BANK',lh:20});put('sign',769,408,{lab:'LAKE >',lh:20});
+ put('fount',400,322);
+ return L}
+function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=TOWN3.slice();
+ for(const t of CHOPT[0]||[])L.push({k:t.dt>0?'stump':'tree',x:t.x,y:t.y+26,sh:t.dt>0?0:12,mk:t.dt>0?T3M.stump:PROP3.tree});
+ for(const q of L){const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
+  const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];
  for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
@@ -3103,7 +3158,8 @@ function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||A
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
 
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
-function aimW(){if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
+function mwl(){if(state==='town'&&P&&inWorld(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
+function aimW(){if(state==='town'&&P&&inWorld(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
 /* a monster in 3D: it walks when it moves and faces the nearest player */
@@ -3119,7 +3175,9 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  if(p.sl>0||p.rt>0){ctx.strokeStyle=p.rt>0?'rgba(240,235,250,.85)':'rgba(140,210,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,16,0,7);ctx.stroke()}
  if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,20,0,7);ctx.stroke()}
  const mel=p.swing>0&&p.style==='melee',sw=p.swT||.18,pr=mel?1-Math.max(0,p.swing)/sw:0,arc=p.arc||Math.PI/3;
- let wa;if(p.swing>0)wa=p.sa;else if(me){const [x,y]=aimW();wa=Math.atan2(y-p.y,x-p.x)}else wa=Math.atan2(p.ty-p.y,p.tx-p.x);
+ let wa;const fight=state==='play'||HUNTZ(p.zn);
+ if(!fight){let tr=TR3['pl'+(p.slot||0)];if(!tr||Math.abs(tr.x-p.x)+Math.abs(tr.y-p.y)>80)tr=TR3['pl'+(p.slot||0)]={x:p.x,y:p.y,a:Math.PI/2};const dx=p.x-tr.x,dy=p.y-tr.y;if(Math.abs(dx)+Math.abs(dy)>.3)tr.a=Math.atan2(dy,dx);tr.x=p.x;tr.y=p.y;wa=tr.a}
+ else if(p.swing>0)wa=p.sa;else if(me){const [x,y]=aimW();wa=Math.atan2(y-p.y,x-p.x)}else wa=Math.atan2(p.ty-p.y,p.tx-p.x);
  const face=wa;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  if(mel){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2),bl_=!p.spec_&&p.kit&&p.kit.w.melee==='bleed';
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
@@ -4462,7 +4520,7 @@ const ART=(()=>{
  const SEA=['#1e5a86','#245f8c','#286a98','#2e74a4','#3680b0','#3e8cba','#4a9cc4','#5aaccc'];
  function sea(x,y,d,r){const t=1-Math.min(1,d/260)+(fbm(x/120,y/60,41)-.5)*.35+(r-.5)*.1;return SEA[Math.max(0,Math.min(7,Math.floor(t*8)))]}
  return {bio,gcol,tree,sea,hash,vn,fbm,ground,tufts,oak,pine,bush,acacia,path,cobble,GRASS,get}})();
-const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;
+const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;let TGR0=null; /* TGR0: the town's ground only, for 3D (the buildings and props stand up instead) */
 const TLAMP=[[240,318],[566,250],[238,398],[548,402]]; /* lantern posts (base point) */
 const TTORCH=[[358,50],[442,50]];                      /* the north gate's torches */
 const NTORCH=[[344,96],[456,96]];                      /* the dungeon keep's torches, on the north road */
@@ -4504,6 +4562,7 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(404,330,52,46,0,0,7);g.fill();
  const oct=(r,col,dy)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;g.lineTo(400+Math.cos(a)*r,322+(dy||0)+Math.sin(a)*r)}g.fill()};
  oct(50,'#6e6e78',2);oct(48,'#9a9aa4');oct(44,'#b4b4bc');oct(40,'#2e5e90');
+ TGR0=document.createElement('canvas');TGR0.width=W;TGR0.height=H;TGR0.getContext('2d').drawImage(townBg,0,0);
  /* town wall along the top, with a sign board for the title */
  px(0,0,372,34,'#5a564e');px(428,0,W-428,34,'#5a564e');for(let y=0;y<34;y+=8)for(let x=-((y/8)%2)*10;x<W;x+=20){if(x+20>372&&x<428)continue;px(x+1,y+1,18,6,pick(['#6e6a60','#76726a','#686459']));px(x+1,y+1,18,1,'rgba(255,255,255,.12)')}
  px(0,34,372,4,'rgba(0,0,0,.3)');px(428,34,W-428,4,'rgba(0,0,0,.3)');px(156,1,148,23,'#3a2414');px(158,3,144,19,'#7a5634');px(158,3,144,2,'#9a7650');
@@ -4701,7 +4760,7 @@ function drawTownFx(){
  ctx.fillStyle='#3672b0';ctx.fillRect(358,280,84,84);ctx.fillStyle='rgba(120,180,230,.35)';ctx.fillRect(358,280,84,30);
  for(let i=0;i<3;i++){const r=(t*12+i*13)%38;ctx.strokeStyle='rgba(210,235,255,'+(.55*(1-r/38))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(400,322,r,0,7);ctx.stroke()}
  for(let i=0;i<5;i++){const a=t*.6+i*1.3;ctx.fillStyle='rgba(255,255,255,'+(.4+.4*Math.sin(t*3+i))+')';ctx.fillRect(400+Math.cos(a)*(14+i*4),322+Math.sin(a)*(10+i*3),2,1)}
- ctx.restore();
+ ctx.restore();if(V3W)return; /* 3D: the fountain, lamps, chimneys stand up as models */
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(402,324,9,4,0,0,7);ctx.fill();
  ctx.fillStyle='#8a8a94';ctx.fillRect(396,298,8,24);ctx.fillStyle='#a8a8b2';ctx.fillRect(396,298,3,24);
  ctx.fillStyle='#9a9aa4';ctx.beginPath();ctx.ellipse(400,298,13,5,0,0,7);ctx.fill();ctx.fillStyle='#4a86c0';ctx.beginPath();ctx.ellipse(400,297,10,3,0,0,7);ctx.fill();
@@ -4729,7 +4788,7 @@ function townUpdate(dt){
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
- if(HUNTZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;P.tx=Math.round(mx+CX);P.ty=Math.round(my+CY)}else{P.dn=0;P.tx=faceX}
+ if(HUNTZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=mwl();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}
  PL=[P];huntStep(dt);
 }
 /* ---- the lakeside: a second outdoor zone east of town (a player's zn: 0 town, 1 lakeside). Walking off the
@@ -4807,7 +4866,24 @@ function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((W
  g.fillStyle='#1a3a16';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,Math.max(2,Math.round(40*k)),Math.max(2,Math.round(40*k)));
  for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}if(MTN)g.drawImage(MTN,0,0,Math.round(MTN.width*k),Math.round(MTN.height*k));return c}
 function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16||z===17)drawTrail(z)}
-function drawWorld(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
+function drawWorld(){drawWorld3()}
+/* the world in 3D: the ground of every area near you flat, then everything standing (players, villagers, pets, trees) upright */
+function drawWorld3(){if(!FOREST)mkForest();const o=WO[P.zn],px=o[0]+P.x,py=o[1]+P.y;V3ON=true;
+ {const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawWorld3.t||t)));drawWorld3.t=t}
+ if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
+ const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
+ ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,W,H);OX3=OY3=0;G3();
+ ctx.drawImage(FILL,0,0,FILL.width,FILL.height,WX0,WY0,WX1-WX0,WY1-WY0);
+ {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
+ UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
+ V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z)}}finally{V3W=false}DZ=P.zn;
+ OX3=OY3=0;G3();ctx.drawImage(MTN,WX0,WY0);
+ for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,pn?9:12);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1})}});
+ UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
+ ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
+ drawFog(cx,cy);
+ for(const f of UIQ)f();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
+function drawWorld2(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */
  ctx.drawImage(FILL,(cx-WX0)/4,(cy-WY0)/4,W/4,H/4,0,0,W,H);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(x>cx&&x<cx+W&&y>cy&&y<cy+H){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x-cx,y-cy,6,1)}} /* the sea glints */
@@ -6173,6 +6249,7 @@ function npcFig(n,x,y){const ctx=HX;
  else{ctx.fillStyle='#aaa';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#d03030';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+13,y-30,3,46);ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(x+11,y-30);ctx.lineTo(x+14.5,y-40);ctx.lineTo(x+18,y-30);ctx.fill()}
 }
 function drawNpc(n,hl){
+ if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+n.x,wy:o[1]+n.y,f:()=>{OX3=o[0];OY3=o[1];U3(n.x,n.y);ctx.translate(0,-14);drawNpc(n,hl)}});return}
  const x=n.x,y=n.y;if(n.id==='hd')return;
  if(n.id==='lb'){ /* a notice board: two posts, a roof, pinned scores */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,24,5,0,0,7);ctx.fill();
@@ -6201,7 +6278,7 @@ function drawNpc(n,hl){
 function drawTown(){DZ=P.zn;
  if(inWorld(P.zn)){drawWorld();return}if((P.zn>=10&&P.zn<=13)||P.zn===19){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
 function drawTown0(){
- ctx.drawImage(townBg,0,0);drawTownFx();drawFelled(0);drawGsp(0);
+ ctx.drawImage(V3W&&TGR0?TGR0:townBg,0,0);drawTownFx();if(V3W)town3();else drawFelled(0);drawGsp(0);
  zt(()=>tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center'));
  const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
@@ -6210,7 +6287,7 @@ function drawTown0(){
  zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
  if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20');
  suggestBtn(W-264,8)});
- tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
+ if(!V3W)tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
 /* ================= overlays ================= */
@@ -6875,7 +6952,7 @@ function netGo(m){
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(state!=='play'&&!(state==='town'&&P&&inWorld(P.zn)))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
@@ -6889,11 +6966,11 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}if(nearTele()){const r=fRect(6);if(inR(r[0],r[1],r[2],r[3])){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-mx,f.y-40-my)<60)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mx-CX,515-my-CY)<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');walkPath(doorPath(),()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
+  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');walkPath(doorPath(),()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const wx=mx+CX,wy=my+CY,n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
+  if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
-  if(state==='town'&&P&&mx<W){const wx=mx+CX,wy=my+CY,L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}

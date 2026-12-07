@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Released Version 67 to the arcade** (arcade commit `c94aaf2`, OK'd by it2): keep relic tasks from Sir Aldric.
 - **Keep relic tasks from Sir Aldric:** the third task on his first page is now a keep task: bring back a lost relic from the old keep: an old signet ring, a tarnished necklace, a broken fabled sword, a cracked crown or a faded war banner, from a chest on a given floor. Any chest on that floor might hold it, and the floor's last chest always does. Higher floors pay more Slayer XP and coins; floors 2-5 open at Slayer 15, 30, 45 and 60. The relics only turn up on these tasks.
 - **Released Version 66 to the arcade** (arcade commit `dddd547`, OK'd by it2): the Dark Oak Forest, steel bars and dark oaks, the old shaft and Durrik, the old keep maze.
 - **The old keep's chests each get their own room:** every chest sits in its own room with its own guardian (2 chest rooms on floor 1, up to 6 on floor 5), and the stairs have a room of their own. Doors no longer slam shut: you can run past monsters or back out, and any you leave behind stay in their room.

@@ -1960,7 +1960,7 @@ function localInput(){
  if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
  const pl=state==='play',fr=(state==='town'&&!TRD)||pl,aim=pl||hunting();if(dx)faceX=dx;
  /* in town only which way you face matters, so moving the mouse sends nothing; in a fight the aim is rounded to 4 px */
- const s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(mx/4)*4:faceX,ty:aim?Math.round(my/4)*4:0});
+ const [amx,amy]=aimW(),s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(amx/4)*4:faceX,ty:aim?Math.round(amy/4)*4:0});
  /* back in town but the world still thinks we are in a shop (a reload or a repair while inside): say so again */
  if(ONLINE&&state==='town'&&!TRD&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
  const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.d!==(down&&aim?1:0)})();
@@ -2716,9 +2716,214 @@ function drawFol(f){
  if(f.sw>0&&d.s==='melee'){ctx.save();ctx.translate(x,y);ctx.rotate(f.sa);ctx.fillStyle='rgba(220,235,255,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,26,-.9,.9);ctx.fill();ctx.restore()}
  if(f.hp<f.max){ctx.fillStyle='#c00';ctx.fillRect(x-12,y-30,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(x-12,y-30,24*f.hp/f.max,3)}
 }
-function drawGame(){
- ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
- if(shake>0&&SET.shake)ctx.translate(R(-shake,shake)/2,R(-shake,shake)/2);
+/* ================= 3D =================
+   it2 (2026-12-07): the game goes 3D. Things standing up (people, monsters, later buildings and trees) are low-poly
+   models built in code from boxes, spheres and lathes, lit from the top left and outlined in dark brown like the old art.
+   The ground (backgrounds, drops, markers, projectiles) is drawn flat through one canvas transform: the camera is
+   turned by CAMYAW, looks down at PIT, and shows the world at ZM times its size, following you. Each model is drawn
+   once per facing (16), walk frame (8), idle and attack, and kept (S3), so a frame only copies pictures.
+   All of this is for show: it never touches the fight (lockstep), so it may use Math.random, sin, atan2 and the rest. */
+const ZM=2,CAMYAW=-.55,PIT=36*Math.PI/180,CP3=Math.cos(PIT),SP3=Math.sin(PIT);
+const LT3=(()=>{const l=[-.5,.7,.55],m=Math.hypot(...l);return l.map(v=>v/m)})();
+let V3ON=false,GT=[1,0,0,1,0,0],CAM3=null;
+/* the camera: world point (cx, cy) at the middle of the play area, a little low so you see more ahead */
+function camSet(cx,cy,ox,oy){const c=Math.cos(CAMYAW),s=Math.sin(CAMYAW),a=ZM*c,b=-ZM*SP3*s,cc=ZM*s,d=ZM*SP3*c,X0=W/2+(ox||0),Y0=H*.56+(oy||0);GT=[a,b,cc,d,X0-(a*cx+cc*cy),Y0-(b*cx+d*cy)]}
+const w2s=(x,y)=>[GT[0]*x+GT[2]*y+GT[4],GT[1]*x+GT[3]*y+GT[5]];
+function s2w(sx,sy){const [a,b,c,d,e,f]=GT,det=a*d-b*c,x=sx-e,y=sy-f;return [(d*x-c*y)/det,(-b*x+a*y)/det]}
+/* draw on the ground (world units, turned and squashed), or standing up at a world spot (world units, ZM times bigger) */
+function G3(){ctx.setTransform(SCL,0,0,SCL,0,0);ctx.transform(GT[0],GT[1],GT[2],GT[3],GT[4],GT[5])}
+function U3(x,y){const [sx,sy]=w2s(x,y);ctx.setTransform(SCL*ZM,0,0,SCL*ZM,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
+function S3S(){ctx.setTransform(SCL,0,0,SCL,0,0)}
+/* standing up at a world spot, at normal size (for labels and bars) */
+function U1(x,y){const [sx,sy]=w2s(x,y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-x,-y)}
+/* the facing to draw for a world direction (dx, dy) */
+const yaw3=(dx,dy)=>Math.atan2(dx,dy)+CAMYAW;
+/* ---- shapes: a part is a list of faces {p: points, c: colour, e: glows (no shading)} ---- */
+const v3s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v3x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],v3d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const v3c=f=>{let x=0,y=0,z=0;for(const p of f){x+=p[0];y+=p[1];z+=p[2]}return [x/f.length,y/f.length,z/f.length]};
+function out3(F,m,c,e){return F.map(f=>{const n=v3x(v3s(f[1],f[0]),v3s(f[2],f[0]));if(v3d(n,v3s(v3c(f),m))<0)f=f.slice().reverse();return {p:f,c,e}})}
+function box3(x0,y0,z0,x1,y1,z1,c,e){const P=(x,y,z)=>[x,y,z];
+ return out3([[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],[P(x0,y0,z0),P(x0,y1,z0),P(x1,y1,z0),P(x1,y0,z0)],[P(x0,y0,z0),P(x0,y0,z1),P(x0,y1,z1),P(x0,y1,z0)],[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],[P(x0,y1,z0),P(x0,y1,z1),P(x1,y1,z1),P(x1,y1,z0)],[P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)]],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],c,e)}
+function sph3(x,y,z,r,c,o){o=o||{};const N=o.n||10,M=o.m||7,sx=o.sx||1,sy=o.sy||1,sz=o.sz||1,F=[];
+ const pt=(i,j)=>{const t=Math.PI*j/M,ph=2*Math.PI*i/N;return [x+r*sx*Math.sin(t)*Math.cos(ph),y+r*sy*Math.cos(t),z+r*sz*Math.sin(t)*Math.sin(ph)]};
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){const f=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];F.push(j===0?[f[0],f[2],f[3]]:j===M-1?[f[0],f[1],f[2]]:f)}
+ return out3(F,[x,y,z],c,o.e)}
+/* a lathe: radius r1 at y, r2 at y + h, n sides (r2 = 0 makes a cone) */
+function lat3(x,y,z,r1,r2,h,n,c,o){o=o||{};const F=[],a0=o.a0||0,P=(r,yy,i)=>{const a=a0+2*Math.PI*i/n;return [x+r*Math.cos(a)*(o.sx||1),yy,z+r*Math.sin(a)*(o.sz||1)]};
+ for(let i=0;i<n;i++){if(r2>0)F.push([P(r1,y,i),P(r1,y,i+1),P(r2,y+h,i+1),P(r2,y+h,i)]);else F.push([P(r1,y,i),P(r1,y,i+1),[x,y+h,z]])}
+ if(r1>0)F.push(Array.from({length:n},(_,i)=>P(r1,y,i)));if(r2>0)F.push(Array.from({length:n},(_,i)=>P(r2,y+h,i)));
+ return out3(F,[x,y+h/2,z],c,o.e)}
+/* a roof-like prism: ridge along x at height h over the middle of z0..z1 */
+function pri3(x0,y0,z0,x1,z1,h,c){const m=(z0+z1)/2,P=(x,y,z)=>[x,y,z];
+ return out3([[P(x0,y0,z1),P(x1,y0,z1),P(x1,y0+h,m),P(x0,y0+h,m)],[P(x0,y0,z0),P(x0,y0+h,m),P(x1,y0+h,m),P(x1,y0,z0)],[P(x0,y0,z0),P(x0,y0,z1),P(x0,y0+h,m)],[P(x1,y0,z0),P(x1,y0+h,m),P(x1,y0,z1)],[P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)]],[(x0+x1)/2,y0+h/3,m],c)}
+function rot3(p,o){let [x,y,z]=p;const rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1;x*=k;y*=k;z*=k;
+ if(rz){const c=Math.cos(rz),s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c]}
+ if(rx){const c=Math.cos(rx),s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c]}
+ if(ry){const c=Math.cos(ry),s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c]}
+ return [x+(o.x||0),y+(o.y||0),z+(o.z||0)]}
+/* a group: parts moved, turned (about the group's own origin) and scaled (k) together */
+function grp3(o,...parts){const r=[];for(const P of parts)for(const f of P)r.push({p:f.p.map(q=>rot3(q,o)),c:f.c,e:f.e});return r}
+/* ---- drawing a model to a picture ---- */
+const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]);
+function pic3(faces,yaw,k,ow,flash){const c=Math.cos(yaw),sn=Math.sin(yaw),fs=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(const f of faces){const v=f.p.map(([x,y,z])=>{const X=x*c+z*sn,Z=-x*sn+z*c;return [X,y*CP3-Z*SP3,Z*CP3+y*SP3]});
+  const n=v3x(v3s(v[1],v[0]),v3s(v[2],v[0])),ml=Math.hypot(n[0],n[1],n[2])||1;if(n[2]/ml<=.001)continue;
+  const sv=v.map(q=>[q[0]*k,-q[1]*k]);for(const q of sv){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
+  fs.push({v:sv,d:v3c(v)[2],l:(n[0]*LT3[0]+n[1]*LT3[1]+n[2]*LT3[2])/ml,c:f.c,e:f.e})}
+ if(!fs.length)return null;
+ fs.sort((a,b)=>a.d-b.d);const pad=Math.ceil(ow)+2,w=Math.ceil(x1-x0)+pad*2,h=Math.ceil(y1-y0)+pad*2,ax=pad-x0,ay=pad-y0;
+ const m=document.createElement('canvas');m.width=w;m.height=h;const g=m.getContext('2d');
+ for(const f of fs){let col;if(flash)col='#ffffff';else{const [r,gg,b]=rgb3(f.c),q=f.e?1:.5+.62*Math.max(0,f.l);col='rgb('+Math.min(255,r*q|0)+','+Math.min(255,gg*q|0)+','+Math.min(255,b*q|0)+')'}
+  g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.8;g.lineJoin='round';g.beginPath();f.v.forEach(([x,y],i)=>i?g.lineTo(x+ax,y+ay):g.moveTo(x+ax,y+ay));g.closePath();g.fill();g.stroke()}
+ const o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d');
+ if(ow>0){const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');tg.drawImage(m,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle='rgba(18,10,4,.92)';tg.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++)og.drawImage(t,Math.cos(i*Math.PI/4)*ow,Math.sin(i*Math.PI/4)*ow)}
+ og.drawImage(m,0,0);return {cv:o,ax,ay,w,h}}
+/* the picture store: one per model look, facing, frame, flash and size. Kept small by forgetting the oldest */
+const S3=new Map();let S3K=0;
+function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
+/* draw model `key` (built by mk(pose)) standing at world (x, y), facing world yaw `yw`, frame fr (0-7 walking, 8 idle, 9 attacking).
+   Call it inside U3(x, y). sc scales the model */
+function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),k=ZM*q*(o.sc||1),db=((Math.round(yw/(Math.PI/8))%16)+16)%16,K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k;
+ let s=S3.get(K);if(!s){s=pic3(mk(pose3(fr)),db*Math.PI/8,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};S3.set(K,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}
+ if(!s.cv)return;const z=ZM*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
+/* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
+function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
+/* the walk frame for a walk phase, or idle */
+const fr3=(mv,wk)=>mv?(Math.floor(((wk||0)/(Math.PI*2))*8)%8+8)%8:8;
+
+/* ---- people: one builder for every two-legged figure. S: the look; po: the pose ----
+   sizes are in world pixels for a figure of normal size (k scales it): legs to 12, body to 22, head at about 27 */
+function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k=S.th||1,sk=S.sk||'#e8c0a0',top=S.top||'#8a5a34',bot=S.bot||top,bt=S.boot||'#3a2614',arm=S.arm||top;
+ const L=12*(S.lg||1),T0=L-1,T1=L+10*(S.tl||1),hs=S.hs||1,HR=5.4*hs,HY=T1+4.4*hs+(S.neck||0),sx=S.fem?.92:1;
+ const add=a=>{for(const f of a)F.push(f)};
+ /* legs, or a robe */
+ if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k,7.3*k,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
+ else if(S.bone){for(const d of[-1,1])add(grp3({x:d*2.3*k,y:L,rx:d*sw},box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)))}
+ else for(const d of[-1,1])add(grp3({x:d*2.5*k,y:L,rx:d*sw},box3(-1.75*k,-L+3,-1.9*k,1.75*k,0,1.9*k,bot),box3(-2*k,-L,-2.3*k,2*k,-L+3,3*k,bt)));
+ /* body */
+ if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
+ else if(S.robe)add(lat3(0,L+4,0,4.6*k,4.2*k,T1-L-4,10,top));
+ else{add(box3(-5.6*k*sx,T0,-3*k,5.6*k*sx,T1,3*k,top));if(S.belly)add(sph3(0,T0+4,2.2*k,4.2*k,S.belly,{sz:.6,n:8,m:5}))}
+ if(S.belt)add(box3(-5.8*k*sx,T0+.4,-3.2*k,5.8*k*sx,T0+2.6,3.2*k,S.belt));
+ if(S.body)add(S.body(k,L,T0,T1));
+ /* arms: they swing as you walk; the weapon arm comes forward to attack */
+ const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx),aw=S.bone?.7:1.7*k,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k,S.bone?top:sk,{n:8,m:5});
+ const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
+ const lrx=ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
+ const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},armB(),hand,S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]));
+ add(grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[]));
+ /* head */
+ const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg;
+ if(hd==='skull'){add(sph3(0,HY,.3,HR*.82,top,{n:9,m:6}));add(box3(-2.4,HY-3.8,1,2.4,HY-2.2,3.9,top));add(box3(-2.7,HY-.4,3.5,-.7,HY+1.6,4.5,'#101010'));add(box3(.7,HY-.4,3.5,2.7,HY+1.6,4.5,'#101010'));
+  add(box3(-2.1,HY+.2,4.3,-1.3,HY+1,4.7,ey,eg));add(box3(1.3,HY+.2,4.3,2.1,HY+1,4.7,ey,eg));add(box3(-.5,HY-1.8,3.9,.5,HY-.8,4.5,'#202020'))}
+ else{const gob=hd==='gob';add(sph3(0,HY,gob?.5:0,HR,sk,{sy:gob?.9:1}));
+  if(gob){for(const d of[-1,1])add(grp3({x:d*HR*.86,y:HY+1,rz:-d*1.35},lat3(0,0,0,1.9*hs,0,8*hs,4,sk,{sz:.45})));add(grp3({y:HY-.7,z:HR*.92,rx:Math.PI/2},lat3(0,0,0,1.1*hs,0,3.4*hs,5,S.nose||shade(sk,-20))));
+   add(box3(-3*hs,HY+.5,HR*.8,-1*hs,HY+2.3,HR*.8+1,ey,eg));add(box3(1*hs,HY+.5,HR*.8,3*hs,HY+2.3,HR*.8+1,ey,eg));add(box3(-2.3*hs,HY+.7,HR*.8+.9,-1.6*hs,HY+1.9,HR*.8+1.2,'#201000'));add(box3(1.6*hs,HY+.7,HR*.8+.9,2.3*hs,HY+1.9,HR*.8+1.2,'#201000'));
+   add(box3(-2.4*hs,HY-3.2,HR*.8,2.4*hs,HY-2.5,HR*.8+.7,'#2a1a10'));add(box3(-1.6*hs,HY-2.6,HR*.8+.2,-.9*hs,HY-1.7,HR*.8+.7,'#f0f0e0'));add(box3(.9*hs,HY-2.6,HR*.8+.2,1.6*hs,HY-1.7,HR*.8+.7,'#f0f0e0'))}
+  else{const z=HR*.86;add(box3(-2.6*hs,HY-.6,z,-1.1*hs,HY+1,z+.8,ey,eg));add(box3(1.1*hs,HY-.6,z,2.6*hs,HY+1,z+.8,ey,eg));
+   if(!S.noNose)add(box3(-.7,HY-2.4,z+.3,.7,HY-.4,z+1.4,shade(sk,-14)));add(box3(-1.6,HY-3.8,z-.2,1.6,HY-3.2,z+.5,S.fem?'#c0505a':shade(sk,-45)))}}
+ if(S.beard)add(grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs,8,S.beard,{sz:.5})));
+ if(S.hair)add(hair3(S.hair,HY,HR,S.fem));
+ if(S.hood)add(sph3(0,HY+.6,-.9,HR*1.08,S.hood,{m:6}));
+ if(S.helm)add(helm3(S.helm,HY,HR));
+ if(S.hat){add(lat3(0,HY+HR*.45,0,HR*1.55,HR*1.5,1,14,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:HY+HR*.55,rx:-.25},lat3(0,0,0,HR*.9,0,13*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*.92,HR*.9,1.5,12,S.hat.band):[]))}
+ if(S.crown){add(lat3(0,HY+HR*.6,0,HR*1.02,HR*1.02,2.4,12,'#e8c040'));for(let i=0;i<6;i++)add(lat3(Math.cos(i*Math.PI/3)*HR*.85,HY+HR*.6+2.4,Math.sin(i*Math.PI/3)*HR*.85,1.3,0,3.4,4,'#f0d050'));add(sph3(0,HY+HR*.6+1.2,HR*1.02,1,'#e83030',{e:1,n:6,m:4}))}
+ if(S.cape)add(box3(-5.4*k,T0-4,-3.9*k,5.4*k,T1,-3.1*k,S.cape));
+ if(S.extra)add(S.extra(k,L,T0,T1,HY,HR,po));
+ return S.h&&S.h!==1?grp3({k:S.h},F):F}
+/* a hand weapon, in the hand's own space (the hand is at y = -al - 1) */
+function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1;
+ if(w==='sword'||w==='gsword')return grp3({y,rx:-.85},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
+ if(w==='dagger')return grp3({y,rx:-.9},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
+ if(w==='club')return grp3({y,rx:-.9},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
+ if(w==='spear')return grp3({y,rx:-1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
+ if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='fist')return [];
+ return []}
+/* a bow held out in front (in the bow hand's space): a curved stave and its string */
+function bow3(al,c){const y=-al-1,P=[];for(let i=0;i<9;i++){const a=-1.05+i*.2625,R=9;P.push(grp3({y:y+(1-Math.cos(a))*R*.7,z:Math.sin(a)*R,rx:a},box3(-.6,-.6,-1.1,.6,.6,1.1,c)))}
+ return [].concat(...P,box3(-.12,y+2.9,-8,.12,y+3.2,8,'#f0ead8'))}
+/* hair styles (Madame Fenwick's): 0 bald, 1 short, 2 spiky, 3 long, 4 ponytail, 5 mohawk, 6 bun, 7 braids */
+function hair3(H,HY,HR,fem){const c=H.c,s=H.s,F=[],add=a=>{for(const f of a)F.push(f)};if(s===0)return F;
+ if(s===5){add(box3(-1.2,HY+1,-HR-.4,1.2,HY+HR+2.6,HR*.6,c));return F}
+ add(sph3(0,HY+1.2,-.9,HR*1.04,c,{m:6}));add(box3(-HR*.98,HY-3.4,-HR,HR*.98,HY+1.6,-1.2,c));
+ if(s===2)for(let i=0;i<5;i++)add(grp3({x:(i-2)*1.9,y:HY+HR-.3,z:-.6,rz:(i-2)*.32},lat3(0,0,0,1.5,0,4,4,c)));
+ if(s===3||fem&&s===1)add(box3(-HR*1.02,HY-8,-HR*.95,HR*1.02,HY-1,-.4,c));
+ if(s===4){add(sph3(0,HY+1,-HR-1.2,2,c,{n:7,m:5}));add(box3(-1,HY-7,-HR-2.4,1,HY,-HR-.8,c))}
+ if(s===6)add(sph3(0,HY+HR+.6,-1.8,2.6,c,{n:8,m:6}));
+ if(s===7)for(const d of[-1,1])add(box3(d*HR*.9-1,HY-9,-.6,d*HR*.9+1,HY-1,1.4,c));
+ return F}
+/* a helmet: a cap with a nose guard (boss sets get a crest) */
+function helm3(H,HY,HR){const c=H.c;return [].concat(sph3(0,HY+.9,-.3,HR*1.1,c,{m:6}),box3(-HR*1.1,HY-1,-HR*1.05,HR*1.1,HY+1.4,-HR*.2,c),box3(-.6,HY-2.6,HR*.95,.6,HY+1.2,HR*1.2,shade(c,-25)),
+ box3(-HR*1.12,HY+.6,-HR*.4,HR*1.12,HY+1.6,HR*.95,shade(c,25)),H.boss?box3(-.8,HY+HR*.9,-HR,.8,HY+HR*1.5+2,HR*.5,H.g||'#e8c040'):[])}
+
+/* ---- the player: built from your Madame Fenwick look, your worn armour, cape and weapon ---- */
+function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0&&ARMS[i]?armCol(i):null,hc=ac(wr&&wr[0]),bc=ac(wr&&wr[1]),lc=ac(wr&&wr[2]);
+ const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
+ if(hc!=null){S.helm={c:hc,boss:ARMS[wr[0]].boss};S.hair=null}
+ if(bc!=null)S.body=(k,Lg,T0,T1)=>[].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20)),ARMS[wr[1]].boss?box3(-1.2,T0+3,3,1.2,T1-2,3.5,'#e8c040'):[]);
+ if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
+ if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
+ const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword'}
+ else if(s==='ranged'){S.wp='bow';S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}
+ else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
+ return S}
+const hero3=(p,fr,yw,fl)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,p.sh?null:wr,p.sh?'none':s,w);if(p.sh)S.wp=null;
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0]);m3(key,po=>hum3(S,po),p.x,p.y+14,yw,fr,fl,{ow:(L.body|0)===3?2:null})};
+
+/* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
+const BONE='#e8e4d0';
+const MON3={
+ goblin:{h:.78,sk:'#5aa83a',top:'#6a4a2a',bot:'#5aa83a',boot:'#3a2814',belt:'#3a2614',head:'gob',eye:'#ffd030',eg:1,wp:'dagger',hs:1.05,lg:.75,
+  body:(k,L,T0)=>sph3(0,T0+3,1.6,3.4,'#6a4a2a',{sz:.6,n:8,m:5}),extra:(k,L,T0,T1,HY,HR)=>sph3(0,HY+HR*.72,-.6,HR*.8,'#3a2a1a',{sy:.45,n:8,m:5})},
+ archer:{h:.95,bone:1,top:BONE,bot:BONE,boot:BONE,arm:BONE,head:'skull',eye:'#60ff90',eg:1,wp:'bow',hood:'#3e5a24',
+  extra:(k,L,T0,T1)=>[].concat(box3(-5,T0-1,-3.4,5,T1,-2.4,'#3e5a24'),grp3({x:2.5,y:T1-4,z:-3.6,rz:-.4},box3(-1.4,-8,-1.4,1.4,2,1.4,'#7a4a20'),box3(-.3,2,-.3,.3,5,.3,'#c8b070'),box3(-1,4.2,-.2,-.2,5.6,.2,'#e84030'),box3(.2,4.6,-.2,1,6,.2,'#e84030')))},
+ wizard:{h:1,robe:'#3a1a60',trim:'#c8a040',top:'#4a2580',arm:'#4a2580',sk:'#d8c0a8',beard:'#b8b8c0',eye:'#ff3030',eg:1,noNose:1,wp:'staff',orb:'#c090ff',hat:{c:'#4a2580',b:'#2a1050',band:'#c8a040'},
+  hem:(k,L)=>box3(-.9,1.4,5.7*k,.9,L+4,6.6*k,'#c8a040')},
+ giant:{h:1.9,th:1.25,sk:'#c8986a',top:'#c8986a',arm:'#c8986a',bot:'#c8986a',boot:'#5a3a1a',belly:'#c8986a',wp:'club',lg:.9,hs:.85,eye:'#1a1008',
+  body:(k,L,T0)=>[].concat(lat3(0,T0-2,0,7.6,8,4.4,12,'#6b4a28'),box3(-2.6,T0-7,3.6,2.6,T0+1,4.6,'#6b4a28')),extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.85,HY+1.2,HR*.62,HR*.85,HY+2.6,HR*.95,'#8a5a30')},
+ gking:{h:1.55,th:1.15,robe:'#9a1a1a',trim:'#e8c040',top:'#b02020',arm:'#9a1a1a',sk:'#4a9a32',head:'gob',eye:'#ffd030',eg:1,crown:1,cape:'#6a0e0e',wp:'gsword',wc:'#d8dce4',hs:1.15,
+  body:(k,L,T0,T1)=>lat3(0,T1-1.5,0,5.6*k,5.4*k,2.4,12,'#f0ece0'),hem:(k,L)=>box3(-1,4,6.6*k,1,L+4,7.4*k,'#e8c040')}};
+/* every monster's 3D look, or null to draw its old picture standing up */
+const mon3=(t,po)=>hum3(MON3[t],po);
+
+/* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
+function aimW(){if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
+ for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
+ return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
+/* a monster in 3D: it walks when it moves and faces the nearest player */
+const TR3={};
+function drawMon3(e){const d=T[e.t];let tr=TR3[e.id];if(!tr||Math.abs(tr.x-e.x)+Math.abs(tr.y-e.y)>80)tr=TR3[e.id]={x:e.x,y:e.y,wk:0,mv:0,yw:0};
+ const dx=e.x-tr.x,dy=e.y-tr.y,m=Math.hypot(dx,dy);tr.mv=m>.05?.25:Math.max(0,tr.mv-.016);tr.wk+=m*.22;tr.x=e.x;tr.y=e.y;
+ let t=null,td=1e9;for(const p of PL){if(!inF(p)||p.ghost)continue;const q=Math.hypot(p.x-e.x,p.y-e.y);if(q<td){td=q;t=p}}
+ const ty=t?yaw3(t.x-e.x,t.y-e.y):tr.yw;tr.yw=ty;const S=MON3[e.t],r=d.r/11;
+ sh3(e.x,e.y,9*(S.h||1)*(S.th||1));m3('mon:'+e.t,po=>mon3(e.t,po),e.x,e.y,ty,fr3(tr.mv>0,tr.wk),e.flash>0)}
+/* the player in a fight, in 3D: rings and the sword's sweep on the ground, then the figure */
+function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.flash>0;
+ G3();
+ if(p.sl>0||p.rt>0){ctx.strokeStyle=p.rt>0?'rgba(240,235,250,.85)':'rgba(140,210,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,16,0,7);ctx.stroke()}
+ if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,20,0,7);ctx.stroke()}
+ const mel=p.swing>0&&p.style==='melee',sw=p.swT||.18,pr=mel?1-Math.max(0,p.swing)/sw:0,arc=p.arc||Math.PI/3;
+ let wa;if(p.swing>0)wa=p.sa;else if(me){const [x,y]=aimW();wa=Math.atan2(y-p.y,x-p.x)}else wa=Math.atan2(p.ty-p.y,p.tx-p.x);
+ const face=wa;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
+ if(mel){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2),bl_=!p.spec_&&p.kit&&p.kit.w.melee==='bleed';
+  ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
+  ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
+  ctx.strokeStyle=p.spec_?'rgba(255,248,210,'+.9*al+')':bl_?'rgba(255,120,90,'+.9*al+')':'rgba(255,255,255,'+.7*al+')';ctx.lineWidth=p.spec_?3:2;ctx.beginPath();ctx.arc(0,0,r+(p.spec_?9:6),Math.max(a0,wa-1.1),wa);ctx.stroke();ctx.restore()}
+ U3(p.x,p.y);if(look.cp>=200&&!p.ghost)fireTrail(p,!!p.mv);if(p.ghost)ctx.globalAlpha=.4;
+ sh3(p.x,p.y,8);hero3(p,p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl);
+ drawEmo(p);
+ if(name){U1(p.x,p.y);tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
+ ctx.globalAlpha=1}
+function drawGame(){V3ON=true;try{drawGame3()}finally{V3ON=false}}
+function drawGame3(){
+ ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,W,H);
+ /* the camera follows you (where you are drawn), smoothly */
+ const fx=P?P.x:W/2,fy=P?P.y:H/2;if(!CAM3||Math.abs(CAM3.x-fx)+Math.abs(CAM3.y-fy)>300)CAM3={x:fx,y:fy};CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
+ const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
+ G3();
  ctx.drawImage(mode==='mayhem'?MBG:mode==='keep'?KEEPBG[KM?KM.at%2:0]:BGS[cur],0,0);
  if(mode==='keep'&&KM&&KM.r){const R=KM.r[KM.at],shut=false,t=performance.now(),DR=[[W/2-30,BY0-36,60,40],[BX1-4,H/2-34,W-BX1+4,68],[W/2-30,BY1-4,60,H-BY1+4],[0,H/2-34,BX0+4,68]];
   for(let k=0;k<4;k++){if(!(R.w&KDIR[k][2]))continue;const [x,y,w,h]=DR[k];ctx.fillStyle=shut?'#3a2a1a':'#120c08';ctx.fillRect(x,y,w,h);
@@ -2751,19 +2956,20 @@ function drawGame(){
   if(warn){ctx.strokeStyle='rgba(255,80,60,'+(.5+.4*Math.sin(performance.now()/50))+')';ctx.lineWidth=2;ctx.stroke()}
   else for(let k=0;k<18;k++){const r=R(30,390),q=R(-.55,.55);ctx.fillStyle=Math.random()<.5?'#ffd040':'#ff6a1a';ctx.fillRect(Math.cos(q)*r,Math.sin(q)*r,6,6)}
   ctx.restore()}
- const all=E.map(e=>({y:e.y,f:()=>{
-  const d=T[e.t];if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y,d.r,d.c,e.flash>0,e.t,e.wob);
-  const w=d.r*2.4,top=d.fixed?e.y+d.r*1.25:e.y-d.r*2.1; /* the dragon's bar goes under its jaw */
+ const all=E.map(e=>({x:e.x,y:e.y,f:()=>{
+  const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
+  U1(e.x,e.y);const w=Math.min(60,d.r*2.4),top=d.fixed?e.y+d.r*2.5:e.y-(m3d?54*(MON3[e.t].h||1)+4:d.r*4.6); /* bars and labels at normal size, over the head (the dragon's under its jaw) */
   if(e.burn>0){ctx.fillStyle=e.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
-  tx('Lv '+CL[e.t],e.x+7,top-3,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',8); /* combat level */
+  tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
  }}));
  if(EXT>0)drawExit();
- for(const fo of F)all.push({y:fo.y,f:()=>drawFol(fo)});
- for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({y:q.y,f:()=>drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)})}
- for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({y:p.y,f:()=>drawPlayer(p,PL.length>1&&p!==P)});
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>{U3(fo.x,fo.y);ctx.translate(0,-10);drawFol(fo)}});
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
+ /* nearer the camera = drawn later */
+ all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  for(const b of PB){
   const sh=PL[b.o],df=!b.fol&&sh&&sh.kit&&sh.kit.w[b.s]==='dfire';
   if(df&&!b.sp){const tl=b.s==='ranged'?.05:.06;ctx.strokeStyle='rgba(255,90,20,.5)';ctx.lineWidth=b.s==='ranged'?7:12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl,b.y-b.vy*tl);ctx.stroke();
@@ -2789,6 +2995,7 @@ function drawGame(){
  for(const p of PRT){ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}
  ctx.globalAlpha=1;
  for(const s of S){
+  {const [sx,sy]=w2s(s.x,s.y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-s.x,-s.y)}
   ctx.globalAlpha=Math.min(1,s.t*2);
   if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}
   else tx(s.n,s.x,s.y,s.col,13,'center');

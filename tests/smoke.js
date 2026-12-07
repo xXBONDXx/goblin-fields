@@ -638,7 +638,7 @@ function check(name, ok, detail) {
     const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; return got && n1 === 1 && n2 === 1; })()`));
   // the breath: stand in front of it and get burnt; step out during the warning and it misses
   const breath = async (dodge) => {
-    await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99;
+    await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99; d.intro = 0;
       P.max = P.hp = 1e6; P.x = 400 + 200; P.y = 280; })()`);
     await until('E[0].bw > 0', 3000);
     await ev(`(() => { const d = E[0]; P.hp = 1e6; if (${dodge}) { P.x = d.x - d.bx * 200; P.y = d.y - d.by * 200; } })()`);
@@ -876,6 +876,11 @@ function check(name, ok, detail) {
     return melee.every(t => ['tank','fast'].includes(T[t].role)) && Object.keys(ROLEOF).filter(t => T[t].s !== 'melee').every(t => ['heavy','quick'].includes(T[t].role))
       && CL.goblin <= 6 && CL.dragon === 210 && AREAS.every(a => [...new Set(a.pool.map(q => q[0]))].every(t => Math.abs(CL[t] - (recCmb(a.rec) + 5)) <= (recCmb(a.rec) + 5) * .3)) })()`));
   // it2: 3D camera: Z / X turn it, the wheel zooms, WASD goes the way the screen shows (finer steps, -8 to 8)
+  // it2: the Elder Dragon waits, and can't be hurt, through its 6 s entrance
+  check('the Elder Dragon waits, immune, until its entrance is over', await ev(`(() => { const g = JSON.stringify(G); G.lv.hp = 99; cur = AREAS.findIndex(a => a.boss === 'dragon'); reset('run'); E.length = 0; spawning = 0; P.x = 400; P.y = 230;
+    const e = addEnemy('dragon', 1), h0 = e.hp, p0 = P.max; dmgE(e, 'magic', 500, P); const imm = e.hp === h0; let hurt = 0;
+    for (let i = 0; i < 350; i++) { P.hp = p0; step(); if (P.hp < p0) hurt++ } for (let i = 0; i < 30; i++) step(); dmgE(e, 'magic', 500, P);
+    const ok = imm && !hurt && e.hp < h0; G = JSON.parse(g); toTown(); return ok })()`));
   check('3D camera turns and walking follows the screen', await ev(`(() => { reset('run'); const y0 = CAMYAW; keys.x = true; camKeys(.5); keys.x = false; const turned = Math.abs(CAMYAW - y0) > .5;
     camSet(400, 300); const [a, b, c, d] = GT, det = a * d - b * c, wx = (-c * -1) / det, wy = (a * -1) / det, l = Math.hypot(wx, wy); applyOrder(P.slot || 0, { k: 'in', x: Math.round(wx / l * 8), y: Math.round(wy / l * 8), d: 0, tx: 400, ty: 300 });
     const s0 = w2s(P.x, P.y); for (let i = 0; i < 30; i++) step(); const s1 = w2s(P.x, P.y); CAMYAW = y0; toTown();

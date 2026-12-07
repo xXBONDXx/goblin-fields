@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The sheep pen has moved to the North woods**, just up the path from the Lakeside. Shear the sheep there for wool. The fence is solid now, so you walk round it.
 - **Released to the arcade (Version 46):** Crafting and the workshop, gems, herbs, the ammo slot, Smithing and the forge, falling trees, crosshair settings, leaderboards, the axe swing, and dev mode sliders.
 
 ## 2026-12-06

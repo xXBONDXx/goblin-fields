@@ -856,6 +856,8 @@ function check(name, ok, detail) {
     const picked = hasN('F:flax') === 3; const ess = Object.keys(ORES)[0] === 'ess';
     G = fixG(g); toTown(); return [st, spun, noTool, cut, am, used, notMagic, jw, sid, ns, picked, ess] })()`);
     check('crafting: spin, cut, ammo, jewellery, gathering', R.every(Boolean), R.every(Boolean) ? undefined : JSON.stringify(R)) }
+  check('sheep pen in the North woods: shear wool, the fence is solid', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.inv = Array(INV).fill(null); toTown(); P.zn = 2; P.x = PEN[0] + 80; P.y = PEN[1] + PEN[3] + 20;
+    const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = inPen(PEN[0] + 50, PEN[1] + 50); G = fixG(g); toTown(); return n && w && fence })()`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

@@ -88,7 +88,7 @@ const SMR=[];
 [[0,20,'iron','deer'],[1,60,'mithril','bear'],[2,88,'rune','rhino']].forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
 /* crafting (it2, 2026-12-06): materials (F:<k>), gems (G uncut, in the ore sack; K cut), herbs (E:<tier>, kept for Herblore),
    ammo (A:<k>, worn in the ammo slot) and tools (C: 0 chisel, 1 needle, 2-4 Aurelia's unique artisan kits) */
-const CRM={flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep at the workshop'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
+const CRM={flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep in the North woods'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
  linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for mystic robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for infinity robes'},
  star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for ancestral robes'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
  upot:{n:'Unfired pot',p:8,d:'Fire it in the kiln'},ujug:{n:'Unfired jug',p:16,d:'Fire it in the kiln'},pot:{n:'Pot',p:30,d:'Fired clay: for plants, and soon for cooking'},jug:{n:'Jug',p:60,d:'Fired clay: soon for cooking'},
@@ -3970,6 +3970,7 @@ function zoneMove(p,dx,dy,ms,dt){
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
+ else if(z===2&&inPen(x,y)){if(!inPen(x,p.y))y=p.y;else if(!inPen(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===15&&!workOK(x,y)){if(workOK(x,p.y))y=p.y;else if(workOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===14&&!forgeOK(x,y)){if(forgeOK(x,p.y))y=p.y;else if(forgeOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===9&&!quarryOK(x,y)){if(quarryOK(x,p.y))y=p.y;else if(quarryOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
@@ -4319,6 +4320,13 @@ function biteP(p,n,a){
   if(p===P)note('You were knocked out by a '+ANI[a.t].n.toLowerCase()+' and woke up in town. Nothing was lost.',4)}
 }
 /* ---- drawing the hunting grounds ---- */
+const GSPN={flax:'Flax',herb:'A picked herb patch',clay:'Clay',sand:'Sand'},GSP=[];
+{const S=(z,k,L,t)=>{GSP[z]=(GSP[z]||[]).concat(L.map(([x,y])=>({k,x,y,t:t||0,n:k==='flax'?3:1,dt:0})))};
+ S(0,'flax',[[96,508],[712,500]]);S(0,'herb',[[688,300]],0);S(1,'flax',[[248,332],[664,452],[296,484]]);S(1,'herb',[[328,180],[704,204]],1);
+ S(5,'flax',[[136,340],[688,284]]);S(5,'herb',[[624,436]],1);S(2,'herb',[[320,340],[1248,500]],2);S(2,'flax',[[712,476]]);
+ S(3,'herb',[[504,404],[1296,292]],3);S(3,'flax',[[896,500]]);S(4,'herb',[[408,500],[1248,596]],4);S(9,'clay',[[262,478]]);S(6,'sand',[[620,80],[170,84]])}
+/* the sheep pen, in the North woods (zn 2; it2, 2026-12-07): four sheep, each with wool to shear every 30 s */
+const PEN=[370,600,170,110],inPen=(x,y)=>x>PEN[0]-8&&x<PEN[0]+PEN[2]+8&&y>PEN[1]-4&&y<PEN[1]+PEN[3]+8,SHEEP=[0,1,2,3].map(i=>({x:PEN[0]+30+i*36,y:PEN[1]+40+(i%2)*40,w:1,rt:0,tx:0,ty:0,f:1}));
 const HBG=[];
 (function(){
  for(const z of [2,3,4]){const W=HW,H=HH;
@@ -4337,6 +4345,7 @@ const HBG=[];
   const DIRT=z===4?['#8a7048','#80683f','#947a50']:['#7d6444','#735a3a','#866c4a'];
   for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const a=onPath(x+2,y+2),edge=a&&(!onPath(x-4,y+2)||!onPath(x+8,y+2)||!onPath(x+2,y-4)||!onPath(x+2,y+8));if(a&&!(edge&&Math.random()<.4))px(x,y,4,4,pick(DIRT))}
   const spots=HUNT.filter(h=>h[0]===z).map(h=>[h[2],h[3]]),used=[];
+  for(const q of GSP[z]||[])used.push([q.x,q.y-10,30]);if(z===2)for(let y=PEN[1]-50;y<=PEN[1]+PEN[3]+60;y+=24)for(let x=PEN[0]-20;x<=PEN[0]+PEN[2]+20;x+=24)used.push([x,y,20]);
   const bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||spots.some(([u,v])=>Math.hypot(u-x,v-y)<40+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||y<36||y>(z===4?H-80:H-20);
   const place=(r,n,fn,keep)=>{n*=3;let k=0;for(let i=0;i<n*12&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));if(keep)used.push([x,y,r]);k++}}};
   /* small things on the ground */
@@ -4466,6 +4475,9 @@ function drawHunt(){
  const all=fireList(z);
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
+ if(z===2){drawPen();const t=performance.now()/1000;for(const s of SHEEP)all.push({y:s.y,f:()=>{const {x,y}=s,b=Math.sin(t*3+x)*.6;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,13,4,0,0,7);ctx.fill();
+  ctx.fillStyle='#2a2420';ctx.fillRect(x-8,y+2,3,7);ctx.fillRect(x+5,y+2,3,7);ctx.fillStyle=s.w?'#f4f0e8':'#e0c8b8';ctx.beginPath();if(s.w){for(const [dx,dy] of [[-6,-2],[0,-5],[6,-2],[-3,2],[4,2]])ctx.arc(x+dx,y+dy+b,7,0,7)}else ctx.ellipse(x,y+b,10,6,0,0,7);ctx.fill();
+  ctx.fillStyle='#3a3028';ctx.beginPath();ctx.ellipse(x+s.f*12,y-4+b,5,4,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+s.f*13,y-5+b,1,1)}});}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
@@ -4683,22 +4695,20 @@ function crDrop(e){if(!earn())return;const td=T[e.t],ai=e.ai!=null?e.ai:cur;
  if(!td.boss&&!td.mini&&Math.random()<1/20){const id='E:'+Math.min(5,Math.floor(ai*.6));if(invAdd(id)){G.log[id]=1;splat(e.x,e.y-60,HERBS[+id.slice(2)].n,'#9d9')}}
  if((td.boss||td.mini)&&ai>=4&&Math.random()<.25&&invAdd('F:dhide')){G.log['F:dhide']=1;splat(e.x,e.y-76,'Dragonhide!','#e05030')}}
 /* gathering spots (local to you): flax and herbs regrow, clay and sand never run out. GSP[zone] = [{k, x, y, t: herb tier, n: picks left, dt: regrow}] */
-const GSPN={flax:'Flax',herb:'A picked herb patch',clay:'Clay',sand:'Sand'},GSP=[];
-{const S=(z,k,L,t)=>{GSP[z]=(GSP[z]||[]).concat(L.map(([x,y])=>({k,x,y,t:t||0,n:k==='flax'?3:1,dt:0})))};
- S(0,'flax',[[96,508],[712,500]]);S(0,'herb',[[688,300]],0);S(1,'flax',[[248,332],[664,452],[296,484]]);S(1,'herb',[[328,180],[704,204]],1);
- S(5,'flax',[[136,340],[688,284]]);S(5,'herb',[[624,436]],1);S(2,'herb',[[320,340],[1248,500]],2);S(2,'flax',[[712,476]]);
- S(3,'herb',[[504,404],[1296,292]],3);S(3,'flax',[[896,500]]);S(4,'herb',[[408,500],[1248,596]],4);S(9,'clay',[[262,478]]);S(6,'sand',[[620,80],[170,84]])}
+function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,w,h);ctx.fillStyle='#6e9a3a';for(let i=0;i<w;i+=16)for(let j=(i/16%2)*8;j<h;j+=16)ctx.fillRect(x+i+4,y+j+3,4,4);
+ ctx.fillStyle='#c8b878';ctx.fillRect(x+w-34,y+h-26,26,18);ctx.fillStyle='#a89858';ctx.fillRect(x+w-34,y+h-26,26,3); /* hay */
+ ctx.strokeStyle='#6a4424';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+ ctx.fillStyle='#5a3a1e';for(let i=0;i<=w;i+=17){ctx.fillRect(x+i-2,y-5,4,10);ctx.fillRect(x+i-2,y+h-5,4,10)}for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
+ tx('SHEEP',x+w/2,y-10,'#f8e0a0',10,'center')}
 function nearGsp(){if(state!=='town'||!P||!GSP[P.zn])return null;let b=null,bd=40;for(const g of GSP[P.zn]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
 function startGather(g){if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 const crB=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
 const hasTool=c=>G.inv.some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
-/* the sheep pen: four sheep, each with wool to shear every 30 s */
-const PEN=[600,150,170,116],SHEEP=[0,1,2,3].map(i=>({x:630+i*36,y:190+(i%2)*40,w:1,rt:0,tx:0,ty:0,f:1}));
-const nearPen=()=>state==='town'&&P&&P.zn===15&&P.x>PEN[0]-10&&P.x<PEN[0]+PEN[2]+10&&P.y>PEN[1]+PEN[3]-4&&P.y<PEN[1]+PEN[3]+44;
+const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-10&&P.x<PEN[0]+PEN[2]+10&&P.y>PEN[1]+PEN[3]-4&&P.y<PEN[1]+PEN[3]+44;
 function startShear(){if(!SHEEP.some(s=>s.w))return note('The sheep need time to grow their wool back.',2.5);GTH={g:'pen',w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 function nearStation(){if(state!=='town'||!P||P.zn!==15)return null;for(const k in WST){const s=WST[k];if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
-const workOK=(x,y)=>{if(y<206)return false;if(x>PEN[0]-4&&x<PEN[0]+PEN[2]+4&&y<PEN[1]+PEN[3]+8)return false;for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
+const workOK=(x,y)=>{if(y<206)return false;for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
 const crCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const crName=r=>r.f!=null?FURN[r.f][0]+' (furniture)':(r.n>1?r.n+' ':'')+iName(r.id);
 function stationMenu(k){const S=WST[k],L=CRR.map((r,i)=>[r,i]).filter(([r])=>r.st===k);if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
@@ -4750,7 +4760,7 @@ function shopCraft(){itemCard(12,96,380,'C:0');itemCard(12,158,380,'C:1');
  {const x=12,y=222,w=380;card(x,y,w,240);tx('MY BENCHES',x+w/2,y+20,'#ffd860',12,'center');
   [['Spinning wheel','flax into bowstrings'],['Loom','linen, woollen cloth, runecloth, starweave'],['Sewing bench (needle)','leather and dragonhide armour, robes'],['Fletching bench','bows, staves, arrows'],["Jeweller's bench (chisel)",'cut gems, rings, amulets'],["Potter's wheel and kiln",'pots, jugs, glass, vials, lantern glass'],['Woodworking bench','traps, a knife, furniture'],['Rune obelisk','runes from rune essence']].forEach(([a,b],i)=>{tx(a,x+12,y+42+i*24,'#fff',10);tx(b,x+w-12,y+42+i*24,'#aaa',9,'right')})}
  const x=404,y=96,w=384;card(x,y,w,366);tx('WHERE TO FIND THINGS',x+w/2,y+22,'#ffd860',12,'center');
- [['F:flax','Flax: the green places round town, the Lakeside, the north road, the woods'],['F:wool','Wool: shear my sheep, just there in the pen'],['F:clay','Clay: the pit in the quarry'],['F:sand','Sand: the beach at the port'],
+ [['F:flax','Flax: the green places round town, the Lakeside, the north road, the woods'],['F:wool','Wool: shear the sheep in the pen in the North woods'],['F:clay','Clay: the pit in the quarry'],['F:sand','Sand: the beach at the port'],
   ['G:ruby','Gems: a rare find while mining (more at higher levels)'],['n:ess','Rune essence: the first level of the mine'],['E:2','Herbs: wild patches, and common dungeon monsters'],['F:dhide','Dragonhide: big monsters in the deeper dungeons']]
   .forEach(([id,l],i)=>{const ry=y+36+i*40;inset(x+10,ry,w-20,36);drawIcon(id,x+14,ry+3,30);wrap(l,44).forEach((q,j,A)=>tx(q,x+50,ry+16+j*12-(A.length>1?5:0),'#ddd',10))})}
 /* the workshop (zn 15), east of the forge: a long hall, the benches in the yard, a sheep pen and the rune obelisk */
@@ -4781,11 +4791,8 @@ const WBG=document.createElement('canvas');WBG.width=W;WBG.height=H;
  s=S.obelisk;px(s.x-24,s.y-10,48,10,'#8a8478');px(s.x-20,s.y-14,40,6,'#a8a294');g.fillStyle='#5a5a6a';g.beginPath();g.moveTo(s.x-14,s.y-14);g.lineTo(s.x-10,s.y-104);g.lineTo(s.x+10,s.y-104);g.lineTo(s.x+14,s.y-14);g.fill();
   g.fillStyle='#7a7a8a';g.beginPath();g.moveTo(s.x-10,s.y-104);g.lineTo(s.x,s.y-120);g.lineTo(s.x+10,s.y-104);g.fill();px(s.x-10,s.y-104,4,90,'#6a6a7a');
  /* the sheep pen */
- g.strokeStyle='#6a4424';g.lineWidth=3;g.strokeRect(PEN[0],PEN[1],PEN[2],PEN[3]);for(let x=PEN[0];x<=PEN[0]+PEN[2];x+=17){px(x-2,PEN[1]-4,4,10,'#5a3a1e');px(x-2,PEN[1]+PEN[3]-4,4,10,'#5a3a1e')}
- for(let y=PEN[1]+6;y<PEN[1]+PEN[3];y+=8)for(let x=PEN[0]+4;x<PEN[0]+PEN[2]-4;x+=8)if(Math.random()<.4)px(x,y,4,4,pick(['#6a9a3a','#5a8a32','#7aaa44']));
  /* labels */
  g.font='bold 9px "Courier New",monospace';for(const k in S){const q=S[k],ly=k==='obelisk'?q.y-126:k==='loom'?q.y-66:k==='spin'?q.y-54:k==='kiln'?q.y-64:q.y-52;g.fillStyle='#000';g.fillText(q.n.toUpperCase(),q.x+1,ly+1);g.fillStyle='#f8e0a0';g.fillText(q.n.toUpperCase(),q.x,ly)}
- g.fillStyle='#000';g.fillText('SHEEP',PEN[0]+PEN[2]/2+1,PEN[1]-7);g.fillStyle='#f8e0a0';g.fillText('SHEEP',PEN[0]+PEN[2]/2,PEN[1]-7);
  px(20,350,4,22,'#5e3e22');px(4,340,62,15,'#3a2414');px(5,341,60,13,'#7a5634');g.fillStyle='#000';g.fillText('< FORGE',36,351);g.fillStyle='#f8e0a0';g.fillText('< FORGE',35,350);
 })();
 function drawWork(){const t=performance.now()/1000;ctx.drawImage(WBG,0,0);
@@ -4795,14 +4802,11 @@ function drawWork(){const t=performance.now()/1000;ctx.drawImage(WBG,0,0);
   ctx.fillStyle='rgba(170,230,255,'+(.5+.5*g)+')';for(const [dy,w] of [[-90,8],[-74,10],[-58,8],[-42,10],[-26,8]])ctx.fillRect(s.x-w/2,s.y+dy,w,2);
   for(let k=0;k<3;k++){const ph=(t*.5+k*.33)%1;ctx.fillStyle='rgba(190,240,255,'+(1-ph)+')';ctx.fillRect(s.x-12+k*12+Math.sin(ph*7+k)*4,s.y-20-ph*90,2,2)}}
  const nr=near(),all=NPCS.filter(n=>n.z===15).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
- for(const s of SHEEP)all.push({y:s.y,f:()=>{const {x,y}=s,b=Math.sin(t*3+x)*.6;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,13,4,0,0,7);ctx.fill();
-  ctx.fillStyle='#2a2420';ctx.fillRect(x-8,y+2,3,7);ctx.fillRect(x+5,y+2,3,7);ctx.fillStyle=s.w?'#f4f0e8':'#e0c8b8';ctx.beginPath();if(s.w){for(const [dx,dy] of [[-6,-2],[0,-5],[6,-2],[-3,2],[4,2]])ctx.arc(x+dx,y+dy+b,7,0,7)}else ctx.ellipse(x,y+b,10,6,0,0,7);ctx.fill();
-  ctx.fillStyle='#3a3028';ctx.beginPath();ctx.ellipse(x+s.f*12,y-4+b,5,4,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+s.f*13,y-5+b,1,1)}});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===15){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  tx('THE WORKSHOP',620,64,'#f8e0a0',14,'center');
- tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Craft at the benches, shear the sheep, make runes at the obelisk. The forge is west.',W/2,H-16,'#ff0',12,'center')}
+ tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Craft at the benches and make runes at the obelisk. The forge is west.',W/2,H-16,'#ff0',12,'center')}
 /* the forge (zn 14), drawn once: a Roman courtyard of pale paving and a mosaic, a portico with a brick furnace, the anvil and trough, Marcus's stall */
 const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
 (function(){const g=FBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -5306,7 +5310,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=46; /* 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=47; /* 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

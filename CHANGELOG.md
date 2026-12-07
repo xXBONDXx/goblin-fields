@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The old keep's outer wall:** a crumbling stone wall now runs from the old keep west to the road and south to the edge of the Dark Oak Forest, with gaps where it has fallen down that you can walk through. The bank building is smaller, and the world map no longer labels the bank square or the north road.
 - **Map labels:** the world map now shows smaller labels for the old keep, the old shaft and the mine. Sir Aldric's keep task card is teal so it stands out.
 - **Released Version 67 to the arcade** (arcade commit `c94aaf2`, OK'd by it2): keep relic tasks from Sir Aldric.
 - **Keep relic tasks from Sir Aldric:** the third task on his first page is now a keep task: bring back a lost relic from the old keep: an old signet ring, a tarnished necklace, a broken fabled sword, a cracked crown or a faded war banner, from a chest on a given floor. Any chest on that floor might hold it, and the floor's last chest always does. Higher floors pay more Slayer XP and coins; floors 2-5 open at Slayer 15, 30, 45 and 60. The relics only turn up on these tasks.

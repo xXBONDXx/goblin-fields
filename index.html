@@ -2873,6 +2873,10 @@ function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1;
  if(w==='club')return grp3({y,rx:-.9},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
  if(w==='spear')return grp3({y,rx:-1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
  if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='hammer')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
+ if(w==='axe')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,'#e8e8f0'));
+ if(w==='pick')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-6,-.6,-.6,6,.6,.6,'#8a8a94'),lat3(-6,0,0,.6,0,2,4,'#8a8a94'),lat3(6,0,0,.6,0,2,4,'#8a8a94')));
+ if(w==='cleaver')return grp3({y,rx:-.85},box3(-.5,-1.5,-.5,.5,2,.5,'#4a2a10'),box3(-.3,2,-.3,.3,10,4,'#d0d0d8'));
  if(w==='fist')return [];
  return []}
 /* a bow held out in front (in the bow hand's space): a curved stave and its string */
@@ -3155,6 +3159,47 @@ function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=TOWN3.slice();
  for(const t of CHOPT[0]||[])L.push({k:t.dt>0?'stump':'tree',x:t.x,y:t.y+26,sh:t.dt>0?0:12,mk:t.dt>0?T3M.stump:PROP3.tree});
  for(const q of L){const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
   const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}
+/* ---- the villagers in 3D (phase 2): each one built like the player, from their old look ---- */
+const hatTop=(c,b)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.55,0,HR*1.6,HR*1.6,.8,12,b||c),lat3(0,HY+HR*.6,0,HR*.95,HR*.95,9,12,c),lat3(0,HY+HR*.6+.8,0,HR*.97,HR*.97,1.2,12,'#8a2020'));
+const hatBowl=c=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.5,0,HR*1.45,HR*1.45,.7,12,c),sph3(0,HY+HR*.55,0,HR*1.02,c,{sy:.75,n:10,m:5}));
+const hatWide=(c,b,band)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.45,0,HR*2,HR*1.9,.7,14,b||c),lat3(0,HY+HR*.5,0,HR*1,HR*.85,4.5,12,c),band?lat3(0,HY+HR*.5,0,HR*1.02,HR*1,1.4,12,band):[]);
+const souw=(k,L,T0,T1,HY,HR)=>[].concat(sph3(0,HY+1,-.3,HR*1.12,'#e8c020',{m:6}),grp3({y:HY,z:-1,rx:-.3},lat3(0,0,0,HR*1.45,HR*1.35,.8,14,'#d8b018',{sz:1.1})),box3(.8,HY-2.6,HR*.9,4.4,HY-1.9,HR*.9+.8,'#5a3a1e'),box3(3.8,HY-2.6,HR*.9+.2,5,HY-.6,HR*.9+1,'#5a3a1e'));
+const band3=c=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+1.6,0,HR*1.04,HR*1,1.8,12,c),box3(-1,HY+.2,-HR-1.5,1,HY+2.2,-HR+.4,c));
+const apron=c=>(k,L,T0,T1)=>box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,c);
+const NPC3={
+ w:{top:'#7a4a2a',bot:'#4a3020',sk:SKIN[2],beard:'#3a2414',hair:{s:1,c:'#3a2414'},wp:'hammer',body:apron('#4a3a2a'),extra:band3('#c03030')},
+ a:{top:'#6a6a88',bot:'#4a4a60',sk:SKIN[1],fem:1,helm:{c:'#aab0c0'},wp:'sword',wc:'#c8ccd8',off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040'))},
+ s:{top:'#3a8a4a',bot:'#2a5a34',sk:SKIN[1],fem:1,hair:{s:3,c:'#8a5a2a'},body:apron('#eeeeee'),extra:hatWide('#2a6a3a'),off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5}))},
+ d:{top:'#a03030',bot:'#5a2020',sk:SKIN[3],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'sword',wc:'#d8dce8'},
+ q:{top:'#3a5ab0',bot:'#2a3a70',sk:SKIN[2],helm:{c:'#b0b4c4'},cape:'#2a3a80',wp:'sword',wc:'#e8ecf8',body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-4,3,4.6,T1-.5,3.4,'#eeeeee'),box3(-.8,T0-2,3.4,.8,T1-2,3.7,'#e8c040'),box3(-3,T1-6,3.4,3,T1-4.6,3.7,'#e8c040')),
+  extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0'))},
+ v:{top:'#4a3a5a',bot:'#2a2236',sk:SKIN[3],hood:'#2a1f3a',cape:'#2a1f3a',wp:'dagger',extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.95,HY-.4,HR*.55,HR*.95,HY+1.6,HR*.98,'#0a0a0a')},
+ h:{top:'#3a3a48',bot:'#24242e',sk:SKIN[0],hair:{s:1,c:'#7a7a7a'},extra:hatTop('#1e1e22'),body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee'))},
+ c:{top:'#9a3a7a',sk:SKIN[0],fem:1,robe:'#b04a8a',trim:'#e070b0',hair:{s:6,c:'#e070b0'},off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd')))},
+ g:{top:'#8a6a3a',bot:'#5a4426',sk:SKIN[2],hair:{s:1,c:'#c89050'},body:apron('#eee8d8'),extra:hatWide('#d0b070','#c8a860','#3a7ab0')},
+ bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],extra:hatBowl('#1e1e26'),body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a'))},
+ mo:{top:'#2a4a6a',bot:'#22384e',sk:SKIN[3],beard:'#e8e4dc',extra:souw,boot:'#1a1a1a'},
+ lj:{top:'#8a2a2a',bot:'#3a4a6a',sk:SKIN[3],beard:'#5a3a1e',hair:{s:1,c:'#5a3a1e'},wp:'axe',body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat()},
+ mn:{top:'#5a5a6a',bot:'#3a3a44',sk:SKIN[2],beard:'#4a3020',helm:{c:'#d8b030'},wp:'pick',extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1)},
+ mb:{top:'#4a4a40',bot:'#34342c',sk:SKIN[2],beard:'#c8c8c0',helm:{c:'#8a7a40'},wp:'pick',extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1)},
+ sm:{top:'#8a3a1a',bot:'#3a2a1a',sk:SKIN[3],hair:{s:0},beard:'#2a1a10',wp:'hammer',body:apron('#3a2a1e'),al:1.05},
+ cr:{top:'#7a3a8a',bot:'#4a2a5a',sk:SKIN[1],fem:1,hair:{s:3,c:'#a0402a'},extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0'))},
+ bu:{top:'#8a3a3a',bot:'#4a2a2a',sk:SKIN[2],fem:1,hair:{s:4,c:'#6a3a1a'},wp:'cleaver',body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030'))},
+ tr:{top:'#5a6a2a',bot:'#4a3a24',sk:SKIN[3],beard:'#6a4a2a',cape:'#6a4a2a',wp:'spear',extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e'))}};
+function npcSpec(n){const b=npcBody(n),S=Object.assign({},NPC3[n.id]);if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;return S}
+const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,20,30,1.5,'#4a2e18'),box3(-22,12,-1,22,38,1,'#7a4e2a'),box3(-18,16,1,-2,34,1.4,'#efe6cc'),box3(2,16,1,18,34,1.4,'#efe6cc'),pri3(-26,38,-6,26,6,10,'#6a2a1a'));
+const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
+/* a villager in 3D: faces you when you're close, otherwise looks south */
+function npc3(n,hl){const x=n.x,y=n.y;
+ if(hl){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke()}
+ U3(x,y+10);
+ if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?G.lch:G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
+  U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
+ const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,a=near_?Math.atan2(dy,dx):Math.PI/2;
+ sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),8,false);
+ const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
+ if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
+ tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center')}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];
  for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
@@ -6264,7 +6309,7 @@ function npcFig(n,x,y){const ctx=HX;
  else{ctx.fillStyle='#aaa';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#d03030';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+13,y-30,3,46);ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(x+11,y-30);ctx.lineTo(x+14.5,y-40);ctx.lineTo(x+18,y-30);ctx.fill()}
 }
 function drawNpc(n,hl){
- if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+n.x,wy:o[1]+n.y,f:()=>{OX3=o[0];OY3=o[1];U3(n.x,n.y);ctx.translate(0,-14);drawNpc(n,hl)}});return}
+ if(V3W){if(n.id==='hd')return;const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+n.x,wy:o[1]+n.y+10,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;npc3(n,hl);DZ=d}});return}
  const x=n.x,y=n.y;if(n.id==='hd')return;
  if(n.id==='lb'){ /* a notice board: two posts, a roof, pinned scores */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,24,5,0,0,7);ctx.fill();

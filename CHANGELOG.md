@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The old shaft is 3x bigger:** it now scrolls with you, with three times the big rocks (24, two of them gem rocks), monsters (15) and torches.
 - **The old keep:** a new dungeon in the Dark Oak Forest with no waves. Clear it room by room (10 rooms), from Webwood Hollow's creatures in the first rooms to The Dragon's Lair's in the last, with no bosses. A cleared room shows its chests (coins, gems, bars and prayer potions for the whole team, better the deeper you go) and opens the door north. A guard holds the last room. Clear it alone or with a team online, and come out at the keep's gate.
 - **The old shaft and Durrik:** Dorrin's brother Durrik now lives by the old shaft in the Dark Oak Forest. He gives the quest The old shaft (Mining 30) and has the unique pickaxes above level 50 (Deepdelver and Runebreaker). Once the quest is done, climb down into the shaft. Its big rocks (coal to runite) give twice the ore before they're spent. A gem rock gives any gem your Mining level allows. Level 80 ghouls, wraiths and a cave troll attack if you come close and drop lamp oil and the odd gem.
 - **The Dark Oak Forest:** the North woods' road now runs on north into a new foggy forest of swaying dark oaks, with wolves and bears. The overgrown road forks west to a boarded-up old shaft (Dorrin's quest) and east to a ruined keep (both coming next). The fog thickens the deeper you go.

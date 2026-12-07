@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-07
+
+- **Released to the arcade (Version 46):** Crafting and the workshop, gems, herbs, the ammo slot, Smithing and the forge, falling trees, crosshair settings, leaderboards, the axe swing, and dev mode sliders.
+
 ## 2026-12-06
 
 - **New skill: Crafting.** A new area, **the workshop**, lies east of the forge. It has a bench for every craft, a sheep pen, a glowing **rune obelisk**, and Aurelia the crafter.

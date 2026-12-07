@@ -875,6 +875,11 @@ function check(name, ok, detail) {
   check('monster roles and levels on the combat scale', await ev(`(() => { const melee = ['goblin','zombie','frostling','spiderling','merfolk','mummy','shade','stormimp','drakeling'];
     return melee.every(t => ['tank','fast'].includes(T[t].role)) && Object.keys(ROLEOF).filter(t => T[t].s !== 'melee').every(t => ['heavy','quick'].includes(T[t].role))
       && CL.goblin <= 6 && CL.dragon === 210 && AREAS.every(a => [...new Set(a.pool.map(q => q[0]))].every(t => Math.abs(CL[t] - (recCmb(a.rec) + 5)) <= (recCmb(a.rec) + 5) * .3)) })()`));
+  // it2: 3D camera: Z / X turn it, the wheel zooms, WASD goes the way the screen shows (finer steps, -8 to 8)
+  check('3D camera turns and walking follows the screen', await ev(`(() => { reset('run'); const y0 = CAMYAW; keys.x = true; camKeys(.5); keys.x = false; const turned = Math.abs(CAMYAW - y0) > .5;
+    camSet(400, 300); const [a, b, c, d] = GT, det = a * d - b * c, wx = (-c * -1) / det, wy = (a * -1) / det, l = Math.hypot(wx, wy); applyOrder(P.slot || 0, { k: 'in', x: Math.round(wx / l * 8), y: Math.round(wy / l * 8), d: 0, tx: 400, ty: 300 });
+    const s0 = w2s(P.x, P.y); for (let i = 0; i < 30; i++) step(); const s1 = w2s(P.x, P.y); CAMYAW = y0; toTown();
+    return turned && s1[1] < s0[1] - 10 && Math.abs(s1[0] - s0[0]) < (s0[1] - s1[1]) * .25 && MON3.goblin && Object.keys(MON3).length >= 50 })()`));
   check('every regular monster has its own look', await ev(`AREAS.every(a => a.pool.every(q => q[0] === 'golem' || FOE[q[0]]))`));
   check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && (() => { const o = G.oq; G.oq = 0; const ok = CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock()); G.oq = o; return ok })()`));
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));

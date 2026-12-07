@@ -3171,6 +3171,7 @@ const T3M={
  bush:()=>[].concat(sph3(0,6,0,9,'#3f7a2e',{n:8,m:5,sy:.75}),sph3(-6,5,3,6,'#4a8a34',{n:7,m:4}),sph3(6,5,-2,6.5,'#376a28',{n:7,m:4})),
  stump:()=>[].concat(lat3(0,0,0,3.6,3.2,4,7,'#5a3d22'),lat3(0,4,0,3.2,3.2,.3,7,'#c8a070')),
  sign:()=>[].concat(box3(-1.5,0,-1.5,1.5,24,1.5,'#5e3e22'),box3(-22,15,-1,22,27,1,'#7a5634'),box3(-23,26,-1.3,23,27.5,1.3,'#3a2414')),
+ sign3:()=>[].concat(box3(-1.5,0,-1.5,1.5,30,1.5,'#5e3e22'),box3(-24,6,-1,24,33,1,'#7a5634'),box3(-25,32,-1.3,25,33.5,1.3,'#3a2414')),
  fount:()=>{const F=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;F.push(...grp3({x:Math.cos(a)*45,z:Math.sin(a)*45,ry:-a-Math.PI/2},box3(-19,0,-3.5,19,8,3.5,i%2?'#a4a4ae':'#9a9aa4')))}
   return F.concat(lat3(0,0,0,5,4,20,8,'#8a8a94'),lat3(0,20,0,4,13,4,8,'#9a9aa4'),lat3(0,24,0,2,1.5,6,6,'#a8a8b2'))},
  stall:()=>stall3('#3a7ab0'),stallG:()=>stall3('#3a8a4a'),
@@ -3245,11 +3246,12 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
  put('fount',400,322);
  return L}
 /* it2: the signposts that were painted on the ground, standing up in 3D */
-const SG3={1:[{x:30,y:406,lab:'< TOWN'},{x:266,y:182,lab:'^ WOODS'},{x:740,y:484,lab:'PLAINS >'},{x:690,y:552,lab:'v SAVANNA'}],16:[{x:678,y:142,lab:'LAKE ^',lab2:'SAVANNA v'}],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],
- 6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[{x:48,y:556,lab:'< LAKE'}],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
-for(const z in SG3)SG3[z].forEach(q=>{q.k='sign';q.lh=q.lab2?26:20});
+const SG3={1:[{x:30,y:406,lab:'< TOWN'},{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SAVANNA',lab3:'< LAKE'}],16:[],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],
+ 6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
+for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
 function stand3(z,L){const o=WO[z];for(const q of L){const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
- if(q.lab){U1(x,q.ly||y);tx(q.lab,x,(q.ly||y)-q.lh*ZM,'#f8e0a0',q.lh>30?13:10,'center');if(q.lab2)tx(q.lab2,x,(q.ly||y)-q.lh*ZM+12,'#f8e0a0',10,'center')}if(q.fx){U3(x,y);q.fx(x,y)}}})}}
+ if(q.lab3){U1(x,y);const c=y-19.5*ZM*CP3+4;tx(q.lab,x,c-11,'#f8e0a0',10,'center');tx(q.lab2,x,c,'#f8e0a0',10,'center');tx(q.lab3,x,c+11,'#f8e0a0',10,'center')} /* three lines, on the board */
+ else if(q.lab){U1(x,q.ly||y);tx(q.lab,x,(q.ly||y)-q.lh*ZM,'#f8e0a0',q.lh>30&&!q.lab3?13:10,'center');if(q.lab2)tx(q.lab2,x,(q.ly||y)-q.lh*ZM+12,'#f8e0a0',10,'center');if(q.lab3)tx(q.lab3,x,(q.ly||y)-q.lh*ZM+24,'#f8e0a0',10,'center')}if(q.fx){U3(x,y);q.fx(x,y)}}})}}
 const boat3=(L,sc)=>{const h=L/2,w=L*.1;return [].concat(ext3([-h,7,h+6,7,h-8,-2,-h+6,-2],-w,w,'#6a4226'),box3(-h+2,6,-w+1.5,h+2,7.4,w-1.5,'#8a5a32'),box3(-h,6.6,-w-.4,h+5,8.4,-w+1,'#4a3018'),box3(-h,6.6,w-1,h+5,8.4,w+.4,'#4a3018'),
  lat3(0,7,0,1.2,.9,L*.62,6,'#4a3018'),ext3([3,L*.6,3,15,L*.34,15],-.3,.3,sc),box3(-h+4,7.4,-3,-h+12,11,3,'#7a5230'))};
 /* it2: the port in 3D: the dock and piers stand on posts over the water, with crates, barrels, a coil of rope and a net */

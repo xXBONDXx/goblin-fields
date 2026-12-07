@@ -106,11 +106,12 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
 
     // the old keep as a team fight: anyone may lead it, the rooms come one by one, and the team comes out by the keep's gate
     await ev(`(() => { backToTown(); __turn([[0, { k: 'go', a: 4, m: 'keep', mb: [] }]]); for (let i = 0; i < 160; i++) __turn([]); })()`);
-    const kIn = await ev(`WP === 'fight' && mode === 'keep' && wave === 1 && cur === 4 && E.length >= 4`);
-    await ev(`(() => { E = []; for (let i = 0; i < 30; i++) __turn([]); PL[0].x = KDX; PL[0].y = KDY + 10; for (let i = 0; i < 5; i++) __turn([]); })()`);
-    const kNext = await ev(`wave === 2 && cur === 5`);
+    const kIn = await ev(`WP === 'fight' && mode === 'keep' && !!KM && KM.f === 1 && cur === 4`);
+    const kSnap = await ev(`KM.K = []; loadWorld(saveWorld(1, false)) && !!KM && KM.f === 1`);
+    await ev(`(() => { E = []; for (let i = 0; i < 30; i++) __turn([]); const k = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]); window.__a0 = KM.at; PL[0].x = KDOOR[k][0]; PL[0].y = KDOOR[k][1]; for (let i = 0; i < 5; i++) __turn([]); })()`);
+    const kNext = kSnap && await ev(`KM.at !== window.__a0 && KM.r[KM.at].v === 1`);
     await ev(`(() => { OVER = 'won'; for (let i = 0; i < 80; i++) __turn([]); })()`);
-    check(name + ': the old keep: a team fight, room by room, out by the keep', kIn && kNext && await ev(`WP === 'town' && PL[0].zn === 18`), JSON.stringify([kIn, kNext]));
+    check(name + ': the old keep: a team fight through the maze, a world copy, out by the keep', kIn && kNext && await ev(`WP === 'town' && PL[0].zn === 18`), JSON.stringify([kIn, kNext]));
     // everyone in a fight is away: the fight waits, then the team retreats so the server's next fight isn't held up
     await ev(`(() => { backToTown(); __turn([[0, { k: 'go', a: 0, m: 'run', mb: [] }]]); for (let i = 0; i < 105; i++) __turn([]); })()`);
     const inFight = await ev(`WP === 'fight' && inF(PL[0]) && !inF(PL[1])`);

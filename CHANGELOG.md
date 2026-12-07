@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D cave monsters (not released yet):** tree ents (with leafy crowns and glowing green eyes), werewolves, wraiths, cave trolls with their clubs, and bats are 3D models. The ents in the Dark Oak Forest already show them; the caves themselves are still to be turned 3D.
 - **3D Dark Oak Forest (not released yet):** the forest's dark oaks are 3D and still sway in the wind. Any tree that stands between you and the camera turns see-through, so the big trees never hide you.
 - **Bigger trees (not released yet):** trees in the world and in the dungeon arenas are now 1.6 times as big.
 - **3D forge and workshop (not released yet):** the forge has a 3D portico with marble columns, a red tiled roof, a glowing furnace and a smoking chimney, plus the anvil, the quenching trough, the blade rack, the shield, Marcus's striped stall, the coal and ore heaps, the amphorae and the cypress trees. The workshop's hall, shelves of goods and every bench stand up in 3D: the spinning wheel, loom, sewing, fletching, jeweller's and woodworking benches, the potter's wheel, the kiln and the glowing rune obelisk.

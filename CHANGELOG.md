@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Weapons face forward (not released yet):** swords, spears, axes, clubs, hammers, picks, daggers and staffs now point the way their holder is looking, for you and for every villager and guard (they used to lean backwards). When you attack, the blade swings out in front of you.
+- **Middle-mouse camera (not released yet):** hold the middle mouse button and drag left or right to turn the camera (Z and X still work).
+- **Compass (not released yet):** a compass in the bottom-right corner of the map shows which way north is as you turn the camera.
+- **Slayer task dungeon (not released yet):** Captain Garrick's dungeon list highlights the dungeon your slayer task's monster lives in, with a TASK tag, and opens on its page.
+- **3D exit (not released yet):** the way out of a cleared dungeon is a 3D stone arch filled with light.
+- **Suggest button (not released yet):** it moved from the town screen into Options.
 - **3D house (not released yet):** your house uses the 3D camera, so you can turn and zoom there too. Every piece of furniture is a 3D model: the bed, bookshelf, fireplace with its fire, trophy, plant, teleporter with its green flames, forge, anvil, throne, crystal lamp, storage chest, pet house and the door. Build mode still shows the room from above, so moving furniture works as before. The pet house stands a little further into the room.
 - **3D Sea Monster Isle (not released yet):** the isle uses the 3D camera, so you can turn and zoom there too. The palm trees, campfire and Marlo's boat stand up in 3D, the sea stretches to the horizon, and the Tidemaw rises out of the waves behind the island.
 - **Released to the arcade (Version 74, fourth update):** the 3D old keep.

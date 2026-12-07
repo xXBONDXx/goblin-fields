@@ -2651,6 +2651,14 @@ function drawWeapon(x,y,a,sc,p){
 }
 /* a player: this computer's (P, drawn from the save so it is always up to date) or a teammate's (from their kit) */
 const myLook=()=>G.cape?Object.assign({},G.look,{cp:capeCode(G.cape)}):G.look;
+/* it2: the way out of a cleared dungeon is a 3D stone arch full of light */
+const exit3=()=>[].concat(box3(-42,0,-12,42,3,12,'#5a5048'),box3(-36,3,-8,-22,58,8,'#4a4038'),box3(22,3,-8,36,58,8,'#4a4038'),box3(-40,56,-10,40,68,10,'#6a5e50'),box3(-6,68,-4,6,76,4,'#6a5e50'),
+ sph3(-29,62,9,2.5,'#ffd060',{e:1,n:5,m:3}),sph3(29,62,9,2.5,'#ffd060',{e:1,n:5,m:3}));
+function drawExit3(){const t=performance.now()/1000,x=EXX,y=EXY+22;U3(x,y);sh3(x,y,40);m3('exit3',exit3,x,y,CAMYAW,8,false,{st:1});
+ const g=ctx.createRadialGradient(x,y-30,2,x,y-30,34),a=.8+.15*Math.sin(t*3);g.addColorStop(0,'rgba(255,250,210,'+a+')');g.addColorStop(.5,'rgba(255,220,120,'+(a*.6)+')');g.addColorStop(1,'rgba(255,200,80,0)');
+ const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-24,y-62,48,62);ctx.globalCompositeOperation=o;
+ for(let i=0;i<6;i++){const q=(t*.7+i/6)%1;ctx.fillStyle='rgba(255,240,180,'+(1-q)+')';ctx.fillRect(x-18+i*7,y-4-q*54,2,2)}
+ U1(x,y);tx('EXIT',x,y-82*ZM,'#ffd860',12,'center');const me=P&&P.ex;tx(me?'Waiting for team ('+Math.ceil(EXT)+'s)':'Walk in to leave ('+Math.ceil(EXT)+'s)',x,y+18,me?'#8f8':'#fff2a0',10,'center')}
 function drawExit(){const t=performance.now()/1000,x=EXX,y=EXY;
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+22,34,9,0,0,7);ctx.fill();
  ctx.fillStyle='#4a4038';ctx.fillRect(x-34,y-34,12,56);ctx.fillRect(x+22,y-34,12,56);ctx.fillRect(x-38,y-42,76,12);ctx.fillStyle='#6a5e50';ctx.fillRect(x-34,y-34,3,56);ctx.fillRect(x+22,y-34,3,56);ctx.fillRect(x-38,y-42,76,3);
@@ -2868,16 +2876,16 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.extra)add(S.extra(k,L,T0,T1,HY,HR,po));
  return S.h&&S.h!==1?grp3({k:S.h},F):F}
 /* a hand weapon, in the hand's own space (the hand is at y = -al - 1) */
-function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1;
- if(w==='sword'||w==='gsword')return grp3({y,rx:-.85},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
- if(w==='dagger')return grp3({y,rx:-.9},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
- if(w==='club')return grp3({y,rx:-.9},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
- if(w==='spear')return grp3({y,rx:-1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
- if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
- if(w==='hammer')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
- if(w==='axe')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,'#e8e8f0'));
- if(w==='pick')return grp3({y,rx:-.85},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-6,-.6,-.6,6,.6,.6,'#8a8a94'),lat3(-6,0,0,.6,0,2,4,'#8a8a94'),lat3(6,0,0,.6,0,2,4,'#8a8a94')));
- if(w==='cleaver')return grp3({y,rx:-.85},box3(-.5,-1.5,-.5,.5,2,.5,'#4a2a10'),box3(-.3,2,-.3,.3,10,4,'#d0d0d8'));
+function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=at?2.6:.85; /* it2: blades point forward, the way the face looks (they used to lean backwards) */
+ if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
+ if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
+ if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
+ if(w==='spear')return grp3({y,rx:at?2.6:1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
+ if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='hammer')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
+ if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,'#e8e8f0'));
+ if(w==='pick')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-6,-.6,-.6,6,.6,.6,'#8a8a94'),lat3(-6,0,0,.6,0,2,4,'#8a8a94'),lat3(6,0,0,.6,0,2,4,'#8a8a94')));
+ if(w==='cleaver')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,2,.5,'#4a2a10'),box3(-.3,2,-.3,.3,10,4,'#d0d0d8'));
  if(w==='fist')return [];
  return []}
 /* a bow held out in front (in the bow hand's space): a curved stave and its string */
@@ -3461,7 +3469,7 @@ function drawGame3(){
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
   tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
  }}));
- if(EXT>0)drawExit();
+ if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
@@ -3762,7 +3770,7 @@ function crossAt(x,y,s,c,z){const k=[.7,1,1.4][z],o=chDark()?'rgba(255,255,255,.
  ctx.lineCap='butt'}
 function drawCross(){const over=MIN&&mx>=0&&mx<W&&my>=0&&my<H;cv.style.cursor=over?'none':'default';if(over)crossAt(mx,my,SET.chs|0,chCol(),SET.chz|0)}
 function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
- tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');
+ tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
  if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*44;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
@@ -4313,14 +4321,17 @@ function shopArt(){
 }
 /* Captain Garrick shows three dungeons at a time: AP is the page (starts on the newest one you've reached) */
 let AP=-1;
+/* it2: the dungeon your slayer task's monster lives in */
+const taskIn=i=>{const q=G.q,a=AREAS[i];if(!q||q.rl||!a)return false;return a.pool.some(p=>p[0]===q.t)||a.mini===q.t||a.boss===q.t};
 function shopArea(){
- const NPG=Math.ceil(AREAS.length/3);if(AP<0||AP>=NPG)AP=Math.min(NPG-1,Math.floor(G.un/3));
+ const NPG=Math.ceil(AREAS.length/3);if(AP<0||AP>=NPG){const ti=AREAS.findIndex((a,i)=>taskIn(i)&&i<=G.un);AP=Math.min(NPG-1,Math.floor((ti>=0?ti:G.un)/3))}
  const best=Math.max(G.lv.melee,G.lv.ranged,G.lv.magic);
  tx('Your combat level: '+cmbLv(G)+'   ·   Dungeons '+(AP*3+1)+'-'+Math.min(AREAS.length,AP*3+3)+' of '+AREAS.length,W/2,95,'#ddd',12,'center');
  btn(12,80,70,22,'< Prev',()=>{AP--},null,AP<=0);btn(W-82,80,70,22,'Next >',()=>{AP++},null,AP>=NPG-1);
+ {const ti=AREAS.findIndex((a,i)=>taskIn(i));if(ti>=0&&Math.floor(ti/3)!==AP)tx('TASK: '+AREAS[ti].n+(ti<AP*3?' <':' >'),ti<AP*3?88:W-88,96,'#5aff7a',10,ti<AP*3?'left':'right')}
  AREAS.forEach((a,i)=>{
   if(i<AP*3||i>=AP*3+3)return;const x=12+(i-AP*3)*262,y=104,lock=i>G.un;
-  card(x,y,255,360,false,lock);
+  const tk=taskIn(i);card(x,y,255,360,tk,lock);if(tk){ctx.strokeStyle='#5aff7a';ctx.lineWidth=3;ctx.strokeRect(x+1.5,y+1.5,252,357);ctx.fillStyle='#1e6a2e';ctx.fillRect(x+195,y-8,56,18);ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.strokeRect(x+195.5,y-7.5,55,17);tx('TASK',x+223,y+5,'#c8ffd0',12,'center')}
   tx(a.n,x+127,y+24,lock?'#888':'#ff0',16,'center');
   {const rc=recCmb(a.rec);tx('Recommended combat: '+rc+'+',x+127,y+44,cmbLv(G)>=rc?'#9d9':'#f88',11,'center')}
   tx('Enemies:',x+12,y+66,'#ddd',11);
@@ -5174,6 +5185,11 @@ if(cx<MTN.width+WX0)ctx.drawImage(MTN,WX0-cx,WY0-cy);
 function drawMini(cx,cy){const k=.04;if(!MMC)MMC=mkMap(k);const mw=MMC.width,mh=MMC.height,x0=W-mw-10,y0=P.zn===0?40:10;
  ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(x0-3,y0-3,mw+6,mh+6);ctx.drawImage(MMC,x0,y0);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(Math.round(x0+(cx-WX0)*k)+.5,Math.round(y0+(cy-WY0)*k)+.5,Math.round(W*k),Math.round(H*k));
+ {const r=13,qx=x0+mw-r-4,qy=y0+mh-r-4,[,,c,d]=GT,l=Math.hypot(c,d)||1,nx=-c/l,ny=-d/l; /* it2: a compass in the map's corner, N points to the world's north */
+  ctx.fillStyle='rgba(16,10,4,.85)';ctx.beginPath();ctx.arc(qx,qy,r,0,7);ctx.fill();ctx.strokeStyle='#a8843c';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#d83a2a';ctx.beginPath();ctx.moveTo(qx+nx*(r-3),qy+ny*(r-3));ctx.lineTo(qx-ny*3.5,qy+nx*3.5);ctx.lineTo(qx+ny*3.5,qy-nx*3.5);ctx.fill();
+  ctx.fillStyle='#e8e0d0';ctx.beginPath();ctx.moveTo(qx-nx*(r-3),qy-ny*(r-3));ctx.lineTo(qx-ny*3.5,qy+nx*3.5);ctx.lineTo(qx+ny*3.5,qy-nx*3.5);ctx.fill();
+  tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))dot(p,'#60b0ff',3);dot(P,'#fff',3);
  BT.push({x:x0,y:y0,w:mw,h:mh,fn:()=>{MAPBIG=true}});if(inR(x0,y0,mw,mh))tip=['The world map','Click to see it big']}
@@ -6602,8 +6618,7 @@ function drawTown0(){
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
- if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20');
- suggestBtn(W-264,8)});
+ if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20')}); /* it2: Suggest moved to Options */
  if(!V3W)tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
@@ -7270,14 +7285,16 @@ function netGo(m){
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
 cv.addEventListener('wheel',e=>{if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
-cv.addEventListener('mousemove',e=>{MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
+cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;CAMYAW=((CAMYAW+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
 function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
  if(!d.on){sfx('click');d.fn();return}
  const b=BT.find(b=>b.iv!=null&&inR(b.x,b.y,b.w,b.h));if(!b||b.iv===d.i)return;
  const j=b.iv;[G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
+let MMDR=null; /* it2: hold the middle mouse button and drag to turn the camera */
 cv.addEventListener('mousedown',e=>{
+ if(e.button===1){e.preventDefault();MMDR={x:e.clientX};return}
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
  if(menu){menuClick();return}
  if(e.button===2&&TRD)return;
@@ -7303,7 +7320,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='house'&&nearChest()&&inR(555,90,100,62))openStor();
  else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
 });
-addEventListener('mouseup',e=>{down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
+addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();

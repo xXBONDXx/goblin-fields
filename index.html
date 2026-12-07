@@ -953,6 +953,10 @@ function owned(id){if(G.inv.includes(id)||G.stor.includes(id)||G.claim.includes(
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
+/* dev sliders (it2): kept in G.dev.t, so leaving dev mode resets them. dv: your own rewards (online too); dvs: the fight itself, solo only */
+const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0};
+const dv=k=>G&&G.dev&&G.dev.t&&G.dev.t[k]!=null?G.dev.t[k]:DVD[k],dvs=k=>ONLINE?DVD[k]:dv(k);
+const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1]];
 const DEVH='9e1b9c06252216f8c92700203e428448dc8ac0f8d14a6a9dc285adb467cd414e';let devEdit=false,devTxt='',devMsg='',DEVC='w',DEVPG=0;
 async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-dev:'+t)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -961,7 +965,7 @@ async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
 function devOn(){if(!G||G.dev)return;const bak=JSON.stringify(G);G.dev={bak};save();OPT=0;sfx('summon');note('Dev mode on. Turn it off in Options to put this character back as it was.',4);devOpen()}
 function devOff(){if(!G||!G.dev)return;let o;try{o=JSON.parse(G.dev.bak)}catch(e){return note('The saved copy is broken: dev mode stays on.',4)}
  const nt=G.nt,id=G.id;G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
-function devOpen(){if(!G.dev)return;if(state==='play'||state==='dead'||state==='won')return note('Open it in town.',2);if(state!=='town')toTown();open({id:'dev'})}
+function devOpen(){if(!G.dev)return;DEVP=false;if(state==='play'||state==='dead'||state==='won')return note('Open it in town.',2);if(state!=='town')toTown();open({id:'dev'})}
 /* every item the game has, by kind, for the Dev screen */
 const DEVK=[['w','Weapon'],['a','Armour'],['r','Artif.'],['f','Food'],['s','Skill'],['t','Tools'],['o','Other']];
 function devItems(c){const L=[],ok=id=>{try{const n=iName(id);return !!n&&!/undefined|NaN/.test(n)}catch(e){return false}},add=id=>{if(ok(id))L.push(id)};
@@ -976,7 +980,20 @@ function devItems(c){const L=[],ok=id=>{try{const n=iName(id);return !!n&&!/unde
  return L}
 function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.push(mkS(id,n-i));break}}else for(let i=0;i<n;i++)giveItem(id);G.log[id]=1;save();sfx('coin');note('Gave '+(n>1?n+'x ':'')+iName(id)+'.',1.5)}
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}
-function shopDev(){
+let DEVP=false,DEVDR=null;
+function devTune(){if(!G.dev.t)G.dev.t={};const T_=G.dev.t,x=40,w=720;card(24,90,752,374);tx('TUNING (only while dev mode is on)',W/2,112,'#ffd860',13,'center');
+ DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=128+i*44,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
+  tx(l,x,y+18,solo&&ONLINE?'#777':'#fff',12);if(solo)tx(ONLINE?'solo only: off online':'solo only',x,y+32,'#999',9);
+  inset(bx,y+8,bw,12);ctx.fillStyle=solo&&ONLINE?'#555':'#c8a028';ctx.fillRect(bx+1,y+9,Math.max(0,Math.min(1,f))*(bw-2),10);
+  const one=(0-lg(lo))/(lg(hi)-lg(lo));ctx.fillStyle='#fff';ctx.fillRect(bx+one*bw-1,y+4,2,20);
+  const set=()=>{const q=cl((mx-bx)/bw,0,1),r=Math.exp(lg(lo)+q*(lg(hi)-lg(lo)));T_[k]=Math.abs(r-1)<.06?1:Math.round(r*100)/100};
+  if(down&&my>=y&&my<=y+28&&mx>=bx-6&&mx<=bx+bw+6){set();DEVDR=1}BT.push({x:bx-6,y,w:bw+12,h:28,fn:set});
+  tx('x'+v,bx+bw+16,y+19,'#ffd860',12);btn(bx+bw+70,y+4,50,22,'Reset',()=>{T_[k]=1})});
+ {const y=128+DVS.length*44;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
+  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null)}
+ if(!down&&DEVDR){DEVDR=null;save()}
+ tx('Coins and respawn are your own, so they work online too.',W/2,446,'#bbb',10,'center')}
+function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')||btn(218,H-54,80,38,'Items',()=>{DEVP=false},'#5a3a6a');
  /* levels */
  card(12,90,286,374);tx('LEVELS',155,110,'#ffd860',13,'center');
  Object.keys(SK).forEach((k,i)=>{const y=118+i*28;tx(SK[k],22,y+18,COL[k]||'#ddd',11);tx(String(G.lv[k]),128,y+18,'#fff',12,'right');
@@ -989,7 +1006,7 @@ function shopDev(){
  if(pages>1){btn(420,346,80,24,'< Prev',()=>{DEVPG=Math.max(0,DEVPG-1)},null,DEVPG===0);tx((DEVPG+1)+' / '+pages,547,363,'#ddd',11,'center');btn(594,346,80,24,'Next >',()=>{DEVPG=Math.min(pages-1,DEVPG+1)},null,DEVPG>=pages-1)}
  btn(330,388,150,30,'+100,000 coins',()=>{G.bank+=100000;save();sfx('coin')},'#6a5a20');btn(490,388,150,30,'+1,000,000 coins',()=>{G.bank+=1e6;save();sfx('coin')},'#6a5a20');
  tx('Dev mode: Leave it to put this character back as it was before.',547,440,'#f8a',10,'center');
- btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')}
+ btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a');btn(218,H-54,80,38,DEVP?'Items':'Tuning',()=>{DEVP=!DEVP},'#5a3a6a')}
 /* leaderboards (it2, 2026-12-06): Mayhem and Chaos, on the board by Captain Garrick. No arcade server keeps scores yet, so the board
    lists your own characters and everyone you've played online with (their bests travel in their kit, under their server-checked
    name), kept on this device in SET.lb: { name: [Mayhem score, bosses beaten, Chaos score, wave, when seen] } */
@@ -1293,7 +1310,7 @@ function addEnemy(t,sc){
  if(side===0){x=SR(BX0,BX1);y=inside?BY0:-o}else if(side===1){x=SR(BX0,BX1);y=inside?BY1:H+o}
  else if(side===2){x=inside?BX0:-o;y=SR(BY0,BY1)}else{x=inside?BX1:W+o;y=SR(BY0,BY1)}
  if(d.fixed){x=FIXX;y=FIXY}
- let hp=Math.ceil(d.hp*sc);if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
+ let hp=Math.ceil(d.hp*sc*dvs('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};E.push(e);return e;
 }
 /* Chaos (it2, 2026-12-06): endless waves of monsters (no bosses) from every dungeon you have cleared; each wave bigger and
@@ -1314,7 +1331,7 @@ function spawnMayhem(){
 function mayhemTick(dt){
  mT-=dt;mE+=dt;
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
- if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))}
+ if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*dvs('spawn')}
 }
 function splat(x,y,n,col){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col})}
 function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
@@ -1378,7 +1395,7 @@ function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)} /* guaranteed until you own it (only this computer's save decides: no roll) */
-  if(rnd()>=rate*taskUp(q,e)*20/((q.kit.dc||[])[e.ai!=null?e.ai:cur]||20))continue;
+  if(rnd()>=rate*taskUp(q,e)*20/((q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*dvs('drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P)splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');continue}
@@ -1428,6 +1445,7 @@ function hurtPlayer(p,n,kind,src){
  if(!p||p.ghost||p.left||OVER)return;
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
+ if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
  p.hp-=n;p.flash=0.12;if(n>0&&p===P)sfx('hurt',120);
  splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
@@ -1522,7 +1540,7 @@ const CHAOSC=24; /* Chaos coins: was 60x lower, now 24x (it2: 2.5x bigger) */
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
  if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
-  for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
+  for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n*(mine(q)?dv('gold'):1)));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);
   for(const q of team){if(!q.ghost)q.pr=Math.min(q.prMax,q.pr+pts);if(mine(q)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}}
@@ -1657,7 +1675,7 @@ function step(){
   return}
  if(E.length===0){
   if(!spawning){spawning=true;timer=3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
-  timer-=dt;if(timer<=0){spawning=false;spawnWave()}
+  timer-=dt/(mode==='chaos'?dvs('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
  }
 }
 /* this computer's input, sent as orders when it changes */
@@ -1749,7 +1767,7 @@ function fightUpdate(dt){
 /* Boss Mayhem's reward (it2, 2026-12-05/06): no coins drop during it; at the end you get coins for every kill (mC: a boss
    is worth 8 of its dungeon's coin drops, any other monster 1, scaled like the dungeons' drops so it fits the economy)
    plus 1 per second survived. It goes straight into the bank, so dying doesn't lose it. Every player gets the whole reward. */
-const mayhemReward=()=>Math.round((mC+Math.floor(mE))*(1+(P&&P.kit?P.kit.coin:0)));
+const mayhemReward=()=>Math.round((mC+Math.floor(mE))*(1+(P&&P.kit?P.kit.coin:0))*dv('gold'));
 function mayhemPay(){MREW=mayhemReward();G.bank+=MREW}
 function fightEnd(){
  if(state!=='play'||!OVER)return;
@@ -4097,7 +4115,7 @@ function huntStep(dt){
 const SCARE=160,scared=q=>PL.some(p=>p&&!p.left&&inTown(p)&&p.zn===q.z&&dist(p.x,p.y,q.x,q.y)<SCARE);
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<4*(1-(r.sp||0))||scared(q))continue;const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
+ for(const q of TR){q.t+=dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<4*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
   for(const a of A){if(a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
  for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
@@ -4315,7 +4333,7 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
   G.log[id]=1;G.xp.wc+=k.xp*n;lvl('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
-  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>TVEIN&&Math.random()<veinChT(k)){t.dt=TREG[k.log]||20;t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
+  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>TVEIN&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
@@ -4352,7 +4370,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&P.zn>=10&&lit())G.lam
  skDrop('mine',o.lv,x);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
- const r=MNP.r;r.n=(r.n||0)+1;if(r.n>VEIN&&Math.random()<veinCh(o)){r.dt=o.t;r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
+ const r=MNP.r;r.n=(r.n||0)+1;if(r.n>VEIN&&Math.random()<veinCh(o)){r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
 const VEIN=5,mSetN=()=>G.wr.filter(w=>w>=0&&ARMS[w].s==='mine').length;
 const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,G.lv.mine-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
 function drawRock(r){const o=ORES[r.k],e=r.dt>0,x=r.x,y=r.y;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,27,7,0,0,7);ctx.fill();
@@ -4496,7 +4514,7 @@ function fishUpdate(dt){if(!FSH)return;
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<.01){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
   if(rb)wear('o:'+ro);G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
-  {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF;note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
+  {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF*dv('res');note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */
 const PBG=document.createElement('canvas');PBG.width=W;PBG.height=H;

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Dev mode tuning page** (dev mode > Tuning): sliders for boss drop chance, coins and rewards, rock/tree/fish respawn, Chaos and Mayhem spawn timers, trap catch time and enemy difficulty, plus god mode. Coins and respawn work online too; the others are solo only, because every player's game has to run the fight the same way. Leaving dev mode resets them all.
 - **Crosshair settings** (⚙ Options > Crosshair): 5 styles (cross, dot, circle, gap + dot, X), any colour with hue and light sliders, and 3 sizes. The game draws it over the play area in place of the mouse pointer.
 - **Trees fall:** like ore veins, a tree gives 5 logs, then each log may fell it (25% at its level, down to 8% when you're 50+ levels above). It topples over, leaves a stump, and grows back after a while (8 s for a plain tree, up to 90 s for a magic tree).
 - **Woodcutting looks quicker,** like mining: the axe swings twice as fast, and the swing starts again with every log.

@@ -817,6 +817,10 @@ function check(name, ok, detail) {
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);
     const ok = st.chs === 4 && st.chh === 200 && st.chl === 40 && st.chz === 2 && CHS.length === 5 && chCol() === 'hsl(200,100%,40%)';
     Object.assign(SET, JSON.parse(s0)); saveSettings(); return ok })()`));
+  // it2: dev tuning sliders (kept in G.dev, so leaving dev mode resets them); god mode takes no damage (solo)
+  check('dev tuning sliders and god mode', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown(); devOn(); G.dev.t = { god: 1, gold: 3, diff: 2 };
+    reset('wave'); const h = P.hp; hurtPlayer(P, 5, 'melee'); const god = P.hp === h; const e = addEnemy(AREAS[0].pool[0][0], 1), hard = e.hp === Math.ceil(T[e.t].hp * 2);
+    const gold = dv('gold') === 3; toTown(); devOff(); const off = dv('god') === 0 && dv('gold') === 1; G = fixG(g); toTown(); return god && hard && gold && off })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

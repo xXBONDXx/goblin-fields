@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Leaderboards:** a notice board by Captain Garrick shows the top 10 Boss Mayhem and Chaos runs: score, and how far they got (bosses beaten, or the wave). It lists your own characters and everyone you've played online with. (Version 44)
 - **Released to the arcade (Version 43):** boss special attacks, master stock with its big orders, skill master jobs, the cleric healing summons, drops always in reach, first clears 10x smaller, set tooltips, Chaos coins 2.5x, faster mining swing, and dev mode for testers.
 - **Master stock orders show the levels you need** for each line (e.g. "Cooking 55 + Fishing 55"), and the recommended combat level of each dungeon the kill components drop in.
 - Behind the scenes: a **dev mode** for testers, behind a secret code (⚙ Options > Version). It gives any item and sets any level, and leaving it puts the character back exactly as it was.

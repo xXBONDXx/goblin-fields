@@ -615,7 +615,7 @@ function check(name, ok, detail) {
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
-  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc' && n.id !== 'lb').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
@@ -800,6 +800,12 @@ function check(name, ok, detail) {
     devLv('fish', 100); devGive('w:melee:7', 1); devGive('n:rune', 20); G.bank += 1e6; const changed = G.lv.fish === 100 && hasN('n:rune') === 20;
     devOff(); const strip = o => JSON.stringify(Object.assign({}, o, { dev: null, id: 0, nt: 0 })), back = !G.dev && strip(G) === strip(JSON.parse(before));
     G = fixG(g); toTown(); window.__dv = [refused, on, changed, back]; return [refused, on, changed, back].every(Boolean) })()`), await ev('JSON.stringify(window.__dv)'));
+  // it2: Mayhem and Chaos leaderboards: your characters and everyone met online (their bests ride in the kit), top 10
+  check('leaderboards keep the best runs and show the top 10', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), lb0 = SET.lb; SET.lb = {}; G = newG(); G.look.name = 'Me'; toTown();
+    mode = 'chaos'; mS = 500; wave = 9; lbBest(); mS = 300; wave = 20; lbBest(); mode = 'mayhem'; mS = 900; mK = 4; lbBest(); mode = 'run';
+    for (let i = 0; i < 12; i++) lbPut('P' + i, [i * 100, i, 0, 0]); const k = cleanKit(mkKit()).lb, top = lbTop(0);
+    const ok = JSON.stringify(SET.lb.Me.slice(0, 4)) === '[900,4,500,9]' && JSON.stringify(k) === '[900,4,500,9]' && top.length === 10 && top[0][0] === 'P11' && lbTop(2).length === 1;
+    SET.lb = lb0; G = fixG(g); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

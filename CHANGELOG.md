@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D forge and workshop (not released yet):** the forge has a 3D portico with marble columns, a red tiled roof, a glowing furnace and a smoking chimney, plus the anvil, the quenching trough, the blade rack, the shield, Marcus's striped stall, the coal and ore heaps, the amphorae and the cypress trees. The workshop's hall, shelves of goods and every bench stand up in 3D: the spinning wheel, loom, sewing, fletching, jeweller's and woodworking benches, the potter's wheel, the kiln and the glowing rune obelisk.
 - **3D boats (not released yet):** the port's three sailing boats are 3D and bob on the water between the piers.
 - **3D north road and bank square (not released yet):** the dungeon keep stands up in 3D, with battlements, a portcullis gate, red banners and burning torches. So do Olwen's green stall, the fences and the guards on patrol. The bank square has a 3D bank with columns, a pediment and its gold coin, plus lamps, benches and signposts.
 - **3D trees and animals (not released yet):** every choppable tree in every area now stands up in 3D: oaks, pines, willows, maples, yews, magic trees and the savanna's acacias. A chopped tree leaves a stump. The hunting animals (rabbits, foxes, deer, boars, wolves, bears, lions and rhinos) are 3D too, and they walk and turn the way they're going.

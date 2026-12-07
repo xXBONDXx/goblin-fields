@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Walk anywhere:** you no longer have to follow the roads between areas. Cross any edge, and wander into the woods between areas too; only buildings, fences, water and the sea stop you. Roads and paths make you walk 15% faster.
+- **A blended map:** where two areas meet, or an area meets the woods or the sea, their ground now fades into each other instead of stopping at a hard line.
 - **Fixed:** right-click Cook on a fire no longer leaves you walking back and forth around it online. You walk up, stop, and start cooking.
 - **The sea:** the world now has a coastline. South of the port the land gives way to a sandy shore and open sea, from the far south-west round to the east, past the port's beach. It shows on the minimap and the big map too.
 - **The port is another half chunk further south**, and the river at the bottom of the savanna is gone. It's open land all the way down the coast road, from the savanna's grass through the dunes to the port's beach.

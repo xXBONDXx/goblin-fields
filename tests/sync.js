@@ -34,7 +34,7 @@ const MATCH = `(() => {
     if (t % 100 === 99) out.push(simHash());
   }
   out.push('hunt: end ' + A.filter(a => a.dead > 0).length + ' down ' + PL.map(p => p.zn).join('') + ' ' + simHash());
-  for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]]]) {
+  for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]], ['keep', 4, []]]) {
     PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
     for (let t = 0; t < 7200 && !OVER; t++) {
       if (t % 6 === 0) PL.forEach((p, i) => {

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D, part 3 (not released yet):** every mini-boss and boss is 3D, from the Bone colossus, crab and sphinx to the Tide Serpent, the Web Queen on her spider and the Elder Dragon. Your summoned spirits and your pet are 3D in fights too.
 - **3D, part 2 (not released yet):** all 30 regular monsters are 3D now, from zombies and lava golems to spiders, scorpions, jackal-headed priests, winged sky archers and drakelings with shields.
 - **3D, part 1 (not released yet):** fights are now 3D. The camera is turned and zoomed in 2x, and it follows you. Your character and the Goblin Fields monsters are 3D models (your look, armour, cape and weapon show), and you aim where the mouse points on the ground. Monsters without a 3D model yet stand up as their old pictures for now.
 - **Released Version 73 to the arcade** (arcade commit `19ca60d`, OK'd by it2): monster roles and levels on the combat scale, new looks for every regular monster, and mini-boss specials.

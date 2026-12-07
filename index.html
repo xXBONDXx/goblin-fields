@@ -504,11 +504,9 @@ const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1,rc=r=>Mat
 const QT={goblin:{p:'goblins',c:25,x:12,tiers:[5,10,20]},archer:{p:'skeleton archers',c:40,x:18,tiers:[4,8,16]},wizard:{p:'dark wizards',c:45,x:20,tiers:[4,8,15]},giant:{p:'hill giants',c:400,x:120,tiers:[1,2,3]},zombie:{p:'zombies',c:70,x:30,tiers:[5,10,18]},bonearcher:{p:'bone archers',c:80,x:34,tiers:[4,8,14]},necro:{p:'necromancers',c:85,x:36,tiers:[4,8,14]},imp:{p:'fire imps',c:140,x:55,tiers:[4,8,14]},golem:{p:'lava golems',c:160,x:62,tiers:[3,6,10]},ember:{p:'ember archers',c:150,x:58,tiers:[4,8,12]},
  colossus:{p:'bone colossi',c:600,x:200},brute:{p:'magma brutes',c:1000,x:340},gking:{p:'Goblin Kings',c:1200,x:400},lich:{p:'Lich Lords',c:2600,x:800},drake:{p:'Drake Lords',c:5200,x:1500}};
 /* boss slayer tasks unlock at these slayer levels */
-const BOSSQ=[
+const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
  {t:'gking',slay:8,ok:()=>G.clr[0],why:'clear Goblin Fields'},
- {t:'colossus',slay:10,ok:()=>G.un>=1,why:'unlock Haunted Crypt'},
  {t:'lich',slay:15,ok:()=>G.clr[1],why:'clear Haunted Crypt'},
- {t:'brute',slay:18,ok:()=>G.un>=2,why:'unlock Ashen Forge'},
  {t:'drake',slay:25,ok:()=>G.clr[2],why:'clear Ashen Forge'}
 ];
 /* the deeper dungeons' slayer tasks: what each kill pays follows the foe's health; mini-boss and boss tasks unlock
@@ -522,7 +520,7 @@ const BOSSQ=[
   for(const [t] of a.pool)if(!QT[t])QT[t]={p:PLU[t],c:Math.round(60+T[t].hp*1.2),x:Math.round(20+T[t].hp*.45),tiers:[4,8,14]};
   QT[a.mini]={p:PLU[a.mini],c:Math.round(T[a.mini].hp*3.5),x:Math.round(T[a.mini].hp*1.2)};
   QT[a.boss]={p:PLU[a.boss],c:Math.min(60000,Math.round(T[a.boss].hp*7)),x:Math.min(20000,Math.round(T[a.boss].hp*2))};
-  BOSSQ.push({t:a.mini,slay:a.rec-2,ok:()=>G.un>=i,why:'unlock '+a.n},{t:a.boss,slay:a.rec+3,ok:()=>G.clr[i],why:'clear '+a.n})})}
+  BOSSQ.push({t:a.boss,slay:a.rec+3,ok:()=>G.clr[i],why:'clear '+a.n})})}
 
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
@@ -3286,7 +3284,11 @@ function work3(t){if(!WORK3){const L=WORK3=[];for(let i=0;i<5;i++)L.push({k:'hal
    fx:k==='kiln'?(x,y)=>flame(x,y+22,performance.now()/1000,.9):k==='obelisk'?(x,y)=>{const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba(190,240,255,'+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,2,2)}}:0})}}
  stand3(15,WORK3)}
 let QUARRY3=null;
-function quarry3(){if(!QUARRY3)QUARRY3=[{k:'cart2',x:640,y:310},{k:'block',x:271,y:338},{k:'logs',x:252,y:358},{k:'sign',x:486,y:44,lab:'BANK ^',lab2:'QUARRY v',lh:26},
+/* it2: the quarry's mine mouth in 3D: a rocky face, a timber frame round a dark opening, rails running out (front = +z) */
+const mine3=()=>{const F=[].concat(sph3(0,0,-34,40,'#3e3a35',{sy:1.1,n:9,m:6}),sph3(-30,0,-26,26,'#4a4640',{sy:1.3,n:8,m:5}),sph3(30,0,-28,28,'#45413b',{sy:1.2,n:8,m:5}),
+ box3(-26,0,-14,26,44,0,'#5a544c'),box3(-15,0,.2,15,32,1.2,'#120c08'),box3(-20,0,0,-15,36,5,'#5a3a1e'),box3(15,0,0,20,36,5,'#5a3a1e'),box3(-24,34,-1,24,41,6,'#6a4426'),box3(-24,40.5,-1,24,41.5,6,'#8a5e34'),
+ box3(-9,0,1,-7,1.2,44,'#8a8a90'),box3(7,0,1,9,1.2,44,'#8a8a90'));for(let z=6;z<44;z+=8)F.push(...box3(-12,0,z,12,.8,z+3,'#5a3a1e'));return F};
+function quarry3(){if(!QUARRY3)QUARRY3=[{k:'cart2',x:640,y:310},{k:'mine9',x:MINEX+10,y:MINEY-6,mk:()=>grp3({ry:Math.PI/2},mine3()),lab:'MINE',lh:62},{k:'block',x:271,y:338},{k:'logs',x:252,y:358},{k:'sign',x:486,y:44,lab:'BANK ^',lab2:'QUARRY v',lh:26},
   ...[[720,260,14],[760,420,18],[540,470,12],[330,500,16],[620,520,10],[470,420,9]].map(([x,y,s])=>({k:'rock',x,y:y+4,mk:()=>grp3({k:s/12},T3M.rock()),sz:s}))];
  stand3(9,QUARRY3.map(q=>q.sz?Object.assign({},q,{k:'rock'+q.sz}):q))}
 /* the Dark Oak Forest in 3D (it2): the old shaft's rocky mouth, the ruined keep, its worn outer wall, rubble, fallen logs and signposts */
@@ -4309,8 +4311,8 @@ function shopSup(){
 }
 let QK=null; /* the keep task on offer */
 function genQ(){
- const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.best>=5)pool.push('giant');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
- QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=d.tiers[i],m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
+ const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
+ QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=[R(8,12),R(10,20),R(20,60)][i]*5, /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
  {const f=R(1,rlMax());QK={ri:R(RL0,RL0+4),f,coins:rlCo(f),xp:rlXP(f)}}
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*1.5/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Slayer XP */
@@ -5203,11 +5205,7 @@ function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20)
  /* the mine's mouth, in the mountainside at the quarry's north-west corner */
  /* it2: turned a quarter to the left, so its mouth faces east into the quarry where you walk in. Drawn upright round (0, 0) = the middle of
     the mouth, then rotated; the label stays level */
- const q=WO[9],fx=q[0]+MINEX+18-x0,fy=q[1]+MINEY-8-WY0;g.save();g.translate(fx,fy);g.rotate(-Math.PI/2);const mx=12,my=0;g.fillStyle='#4a423c';g.fillRect(mx-46,my-74,70,78);
- g.fillStyle='#120c08';g.beginPath();g.moveTo(mx-34,my);g.lineTo(mx-34,my-40);g.quadraticCurveTo(mx-12,my-66,mx+10,my-40);g.lineTo(mx+10,my);g.fill();
- g.fillStyle='#5a3a1e';g.fillRect(mx-40,my-52,8,54);g.fillRect(mx+8,my-52,8,54);g.fillRect(mx-46,my-60,68,10);g.fillStyle='#7a5430';g.fillRect(mx-40,my-52,3,54);g.fillRect(mx-46,my-60,68,3);
- for(let y=my+2;y<my+40;y+=10)g.fillStyle='#5a3a1e',g.fillRect(mx-24,y,26,3);g.fillStyle='#8a8a90';g.fillRect(mx-22,my,3,40);g.fillRect(mx-3,my,3,40);g.restore();
- g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('MINE',fx-29,fy-39);g.fillStyle='#ffd860';g.fillText('MINE',fx-30,fy-40);
+ /* (the mouth itself is a 3D model now: mine3, in quarry3) */
  MTN=c}
 function fTree(x,y,pine){if(ART){(pine?ART.pine:ART.oak)(ctx,x,y);return}if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-14,y+20,32,7);ctx.fillStyle='#5a3d22';ctx.fillRect(x-3,y+6,7,18);
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}

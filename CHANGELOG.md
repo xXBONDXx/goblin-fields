@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D mine entrance (not released yet):** the quarry's mine mouth is now 3D: a timber frame in a rocky face, with rails running out.
+- **Longer slayer tasks (not released yet):** Sir Aldric's short tasks are about 50 monsters, standard 50-100 and long 100-300. Hill giants are no longer a normal task.
+- **Boss tasks are bosses only (not released yet):** boss slayer tasks no longer include mini-bosses.
 - **Bank road joined up (not released yet):** the dirt road from the quarry now runs all the way up to the bank's square.
 - **Released as Version 78** (arcade commit `d0cd549`): everything below down to Version 77.
 - **End screen stays up:** online, after a dungeon fight the results card (boss defeated, drops, or the death screen) now stays over the town until you click OK (or press Esc or Enter).

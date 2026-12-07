@@ -332,6 +332,8 @@ function check(name, ok, detail) {
   await ev("toTown(); cur = 0");
 
   // 5b3. Slayer: a repeat task pays a third of the coins; a boss task raises that boss's drop and pet odds
+  check('slayer tasks: short ~50, standard 50-100, long 100-300; boss tasks only bosses', await ev(`(() => { let ok = true; for (let k = 0; k < 40; k++) { QO = null; genQ(); const [a, b, c] = QO.map(o => o.n); ok = ok && a >= 40 && a <= 60 && b >= 50 && b <= 100 && c >= 100 && c <= 300 }
+    return ok && BOSSQ.every(q => !AREAS.some(a => a.mini === q.t)) && BOSSQ.some(q => q.t === 'gking') })()`));
   check('a repeat slayer task pays a third of the coins', await ev(`(() => { G.sd = {}; QO = null; genQ(); const o = QO[0], d = QT[o.t];
     const full = o.coins === Math.max(5, Math.round(o.n * d.c / CSLOW / 5) * 5);
     G.q = { t: o.t, n: 1, k: 1, coins: 0, xp: 0 }; claimTask();

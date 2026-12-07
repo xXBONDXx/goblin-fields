@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The sheep pen has a gate.** Walk in through the gap in the middle of the bottom fence, and shear the sheep from inside or outside the pen.
 - **Golden food** now heals 1.5x as much as the normal food (was double). It also gives +0.5 HP and +0.5 prayer a second for 5 seconds after you eat it.
 - **The sheep pen has moved to the North woods**, just up the path from the Lakeside. Shear the sheep there for wool. The fence is solid now, so you walk round it.
 - **Released to the arcade (Version 46):** Crafting and the workshop, gems, herbs, the ammo slot, Smithing and the forge, falling trees, crosshair settings, leaderboards, the axe swing, and dev mode sliders.

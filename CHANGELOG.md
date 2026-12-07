@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D Sea Monster Isle (not released yet):** the isle uses the 3D camera, so you can turn and zoom there too. The palm trees, campfire and Marlo's boat stand up in 3D, the sea stretches to the horizon, and the Tidemaw rises out of the waves behind the island.
 - **Released to the arcade (Version 74, fourth update):** the 3D old keep.
 - **3D old keep:** the ruined keep in the Dark Oak Forest stands up in 3D, with broken battlements, two towers, ivy, a rusted portcullis and rubble. So do its worn outer wall, the old shaft's rocky boarded-up mouth, the fallen logs and the signposts. Inside the keep, every doorway has a stone frame, the stairs up are a real 3D staircase with torches, and the loot chest is 3D.
 - **Released to the arcade (Version 74, third update):** the 3D mines and old shaft.

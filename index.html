@@ -3373,7 +3373,7 @@ function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||A
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
 
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
-const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19; /* areas drawn with the 3D camera: the world and the mines */
+const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19||z===8; /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
 function aimW(){if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
@@ -5376,17 +5376,22 @@ function seaWin(){G.seak=(G.seak||0)+1;const c=2500+250*Math.min(20,G.seak);G.ba
  if(!owned('z:0')&&!owned('z:1')&&(G.seak>=35||Math.random()<.05)){if(!invAdd('z:0'))G.claim.push('z:0');G.log['z:0']=1;m+=' It coughed up a Hobo stick!'}
  note(m,7);save()}
 /* the isle's scenery, drawn once: open sea, a sandy island with palms, rocks and a camp ring; the waves, the monster and the boat animate */
-const IBG=document.createElement('canvas');IBG.width=W;IBG.height=H;
+const IBG=document.createElement('canvas');IBG.width=W;IBG.height=H;let IBG0=null;
+const IPALM=[[180,300],[630,290],[250,420],[560,410],[150,380]];
+const palm3=()=>{const F=[];for(let i=0;i<8;i++)F.push(...lat3(i*.9,i*6,0,2.2-i*.1,2.2-i*.1,6.4,6,i%2?'#9a7444':'#7a5a34'));
+ for(let k=0;k<7;k++)F.push(...grp3({x:7,y:48,ry:k/7*Math.PI*2},grp3({rz:-.35},box3(0,-.4,-2.6,18,.4,2.6,k%2?'#3a8a3a':'#2e7a30'))));
+ for(const [x,z] of [[6,2],[8,-2],[5,-1]])F.push(...sph3(x,45,z,1.6,'#6a4a22',{n:5,m:3}));return F};
 (function(){const g=IBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#1e5a8a','#225e90','#1a5484','#26649a']));
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const d=((x-ISLE.x)/(ISLE.rx+18))**2+((y-ISLE.y)/(ISLE.ry+14))**2;if(d<=1)px(x,y,4,4,d>.84?pick(['#7ac8d4','#8ad0da']):pick(['#e8d49c','#e0cc90','#d8c488','#ecd8a4']))}
  for(let i=0;i<40;i++){const a=Math.random()*7,r=Math.random()*.8,x=ISLE.x+Math.cos(a)*ISLE.rx*r,y=ISLE.y+Math.sin(a)*ISLE.ry*r;px(x,y,3,2,'#c8b078')}
  const palm=(x,y)=>{px(x-2,y-40,5,40,'#7a5a34');px(x-1,y-40,2,40,'#9a7444');for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g.fillStyle=k%2?'#3a8a3a':'#2e7a30';g.beginPath();g.ellipse(x+Math.cos(a)*14,y-42+Math.sin(a)*5,15,4,a,0,7);g.fill()}px(x-3,y-44,3,3,'#6a4a2a');px(x+1,y-43,3,3,'#6a4a2a')};
- [[180,300],[630,290],[250,420],[560,410],[150,380]].forEach(([x,y])=>{px(x-8,y,18,4,'rgba(0,0,0,.2)');palm(x,y)});
  for(const [x,y] of [[300,280],[520,300],[680,390],[110,330]]){px(x,y,14,9,'#8a8a82');px(x+2,y,10,3,'#a8a8a0')}
  for(let k=0;k<10;k++){const a=k/10*Math.PI*2;px(ISLE.fx+Math.cos(a)*20-4,ISLE.fy+2+Math.sin(a)*8-3,8,6,k%2?'#7a7a7a':'#8e8e8e')}
  /* Old Marlo's little jetty on the south shore */
  px(ISLE.bx-14,ISLE.y+ISLE.ry-6,28,40,'#8a6038');for(let yy=ISLE.y+ISLE.ry-6;yy<ISLE.y+ISLE.ry+34;yy+=6)px(ISLE.bx-14,yy,28,1,'#5e3e22');
+ IBG0=document.createElement('canvas');IBG0.width=W;IBG0.height=H;IBG0.getContext('2d').drawImage(IBG,0,0); /* 3D: the isle without its palms */
+ [[180,300],[630,290],[250,420],[560,410],[150,380]].forEach(([x,y])=>{px(x-8,y,18,4,'rgba(0,0,0,.2)');palm(x,y)});
 })();
 function drawSerpent(t){const x=ISLE.mx,y=ISLE.my,up=SEA.on?1:0,fl=SEAFL>0;
  for(let k=0;k<3;k++){const r=(t*30+k*24)%70;ctx.strokeStyle='rgba(220,240,255,'+(.4*(1-r/70))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+40,40+r*2,10+r/2,0,0,7);ctx.stroke()}
@@ -5405,18 +5410,26 @@ function drawSerpent(t){const x=ISLE.mx,y=ISLE.my,up=SEA.on?1:0,fl=SEAFL>0;
  for(const s of [-1,1]){ctx.fillStyle='#ffd840';ctx.beginPath();ctx.ellipse(hx+s*15,hy-6,6,4,0,0,7);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(hx+s*15-1,hy-9,2,6);
   ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(hx+s*22,hy-14);ctx.lineTo(hx+s*44,hy-34);ctx.lineTo(hx+s*30,hy-10);ctx.fill()}
  ctx.fillStyle='#e8c040';for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(hx+k*8-4,hy-20);ctx.lineTo(hx+k*8,hy-32+Math.abs(k)*3);ctx.lineTo(hx+k*8+4,hy-20);ctx.fill()}}
-function drawIsle(){const t=performance.now()/1000;ctx.drawImage(IBG,0,0);huntMsg-=1/60;
+function drawIsle(){const t=performance.now()/1000;huntMsg-=1/60;V3ON=true;CX=CY=0;
+ {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawIsle.t||t2)));drawIsle.t=t2}
+ if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
+ OX3=OY3=0;G3();ctx.fillStyle='#1e5a8a';ctx.fillRect(-1200,-1000,3200,2600);ctx.drawImage(IBG0||IBG,0,0);UP3=[];DZ=8;
  for(let i=0;i<30;i++){const x=(i*97+t*12)%W,y=(i*61)%H;if(!isleOK(x,y)&&((x-ISLE.x)/(ISLE.rx+30))**2+((y-ISLE.y)/(ISLE.ry+26))**2>1){ctx.fillStyle='rgba(230,245,255,'+(.25+.25*Math.sin(t*2+i))+')';ctx.fillRect(Math.round(x),Math.round(y),6,1)}}
- drawSerpent(t);drawSpots();drawFire(ISLE.fx,ISLE.fy,1.3);
- {const b=Math.sin(t*1.4)*2,x=ISLE.bx,y=ISLE.by+b;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,30,7,0,0,7);ctx.fill();ctx.fillStyle='#6a4226';ctx.beginPath();ctx.moveTo(x-30,y);ctx.lineTo(x+30,y);ctx.lineTo(x+20,y+12);ctx.lineTo(x-22,y+12);ctx.fill();ctx.fillStyle='#8a5a32';ctx.fillRect(x-30,y-2,60,4);ctx.fillStyle='#5a3a1e';ctx.fillRect(x-4,y-4,8,3);
+ drawSpots();UP3.push({wx:ISLE.mx,wy:ISLE.my+44,f:()=>{U3(ISLE.mx,ISLE.my+44);drawSerpent(t)}},{wx:ISLE.fx,wy:ISLE.fy,f:()=>{U3(ISLE.fx,ISLE.fy);drawFire(ISLE.fx,ISLE.fy,1.3)}});
+ for(const [x,y] of IPALM)UP3.push({wx:x,wy:y,f:()=>{U3(x,y);sh3(x+8,y,12);m3('palm',palm3,x,y,CAMYAW,8,false,{st:1,sc:1.3})}});
+ if(nearBoat()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ISLE.bx,ISLE.by+12,40,14,0,0,7);ctx.stroke()}
+ UP3.push({wx:ISLE.bx,wy:ISLE.by+12,f:()=>{const b=Math.sin(t*1.4)*1.5;U3(ISLE.bx,ISLE.by+12);ctx.translate(0,b);m3('iboat',()=>boat3(54,'#e8e0d0'),ISLE.bx,ISLE.by+12,CAMYAW,8,false,{st:1});U1(ISLE.bx,ISLE.by+12);tx("Marlo's boat",ISLE.bx,ISLE.by+12-44*ZM,'#ff0',10,'center')}});
+ if(0){const b=Math.sin(t*1.4)*2,x=ISLE.bx,y=ISLE.by+b;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+12,30,7,0,0,7);ctx.fill();ctx.fillStyle='#6a4226';ctx.beginPath();ctx.moveTo(x-30,y);ctx.lineTo(x+30,y);ctx.lineTo(x+20,y+12);ctx.lineTo(x-22,y+12);ctx.fill();ctx.fillStyle='#8a5a32';ctx.fillRect(x-30,y-2,60,4);ctx.fillStyle='#5a3a1e';ctx.fillRect(x-4,y-4,8,3);
   if(nearBoat()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+6,36,10,0,0,7);ctx.stroke()}tx("Marlo's boat",x,y-10,'#ff0',10,'center')}
  const all=[];for(const a of A)if(a.z===8&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});for(const q of TR)if(q.z===8)all.push({y:q.y-6,f:()=>drawTrap(q)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===8){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ V3W=true;try{all.forEach(o=>o.f())}finally{V3W=false}
+ UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;G3();
  {const now=performance.now();HV=HV.filter(h=>now-h.t0<220);for(const h of HV){const k=(now-h.t0)/220;ctx.fillStyle=h.s==='ranged'?'#e8d8a0':'#59f';ctx.beginPath();ctx.arc(h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k,3,0,7);ctx.fill()}}
- for(const s of S){ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
+ for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
+ ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
  inset(12,56,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRect(16,60,152,18);ctx.fillStyle='#c83030';ctx.fillRect(16,60,152*Math.max(0,P.hp)/P.max,18);tx('HP '+Math.ceil(P.hp)+' / '+P.max,92,73,'#fff',11,'center');
- for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t-Math.sin(s.t*Math.PI)*60;drawIcon('f:'+s.f,x-10,y-10,20)}
+ for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t;U1(x,y);drawIcon('f:'+s.f,x-10,y-10-Math.sin(s.t*Math.PI)*60*ZM,20)}ctx.setTransform(SCL,0,0,SCL,0,0);
  /* the monster's health and the time left */
  if(SEA.on){const bw=360,bx=W/2-bw/2;inset(bx,10,bw,16);ctx.fillStyle='#c03a3a';ctx.fillRect(bx+1,11,(bw-2)*Math.max(0,SEA.hp/SEA.max),14);
   tx('THE TIDEMAW  '+Math.max(0,Math.ceil(SEA.hp))+' / '+SEA.max,W/2,22,'#fff',10,'center');const s=Math.max(0,Math.ceil(SEA.t));inset(bx+bw+8,8,70,20);tx(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),bx+bw+43,23,s<30?'#f88':'#ffd860',13,'center')}
@@ -7235,7 +7248,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button!==0)return;
  for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(leaveAsk||TRD||OPT)return;
- if(state==='town'&&P&&P.zn===8&&mx<W){if(SEA.on&&Math.abs(mx-ISLE.mx)<180&&my<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(mx-ISLE.bx,my-ISLE.by)<40)return sail(6)}
+ if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town'){const n=near();if(n&&Math.hypot(n.x-mx,n.y-my)<34)open(n);return}
  if(state==='house'&&BUILD){buildDown();return}

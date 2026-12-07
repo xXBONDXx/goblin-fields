@@ -821,11 +821,15 @@ function check(name, ok, detail) {
     const ok = JSON.stringify(SET.lb.Me.slice(0, 4)) === '[900,4,500,9]' && JSON.stringify(k) === '[900,4,500,9]' && top.length === 10 && top[0][0] === 'P11' && lbTop(2).length === 1;
     SET.lb = lb0; G = fixG(g); return ok })()`));
   // it2: trees fall like ore veins (5 logs, then a chance), leave a stump, and grow back
-  check('trees fall after 5 logs and grow back', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 99; G.inv = Array(INV).fill(null); G.inv[0] = 'x:0'; toTown();
+  check('trees fall after their log count (maple 15) and grow back', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 99; G.inv = Array(INV).fill(null); G.inv[0] = 'x:0'; toTown();
     const t = CHOPT[9].find(q => q.k === 'maple'); t.dt = 0; t.n = 0; P.zn = 9; P.x = t.x; P.y = t.y + 26; const rnd = Math.random; Math.random = () => .05;
     startChop(t); let logs = 0; for (let i = 0; i < 200 && CHP; i++) { chopUpdate(.5); logs = hasN('l:3') } Math.random = rnd;
-    const fell = t.dt > 0 && logs === 6 && !!TCAP['9:' + t.x + ':' + t.y]; startChop(t); const blocked = !CHP; chopUpdate(200); const back = t.dt === 0;
+    const fell = t.dt > 0 && logs === TREES.maple.v && TREES.maple.v === 15 && TREES.tree.v === 1 && TREES.doak.v === 100 && !!TCAP['9:' + t.x + ':' + t.y]; startChop(t); const blocked = !CHP; chopUpdate(200); const back = t.dt === 0;
     G = fixG(g); return fell && blocked && back })()`));
+  // it2: everything stacks in storage, even items that don't stack in the bag
+  check('storage stacks every item', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.stor = []; G.house.own = 1; G.house.chest = 1;
+    for (let i = 0; i < 3; i++) storAdd('w:melee:1'); const a = G.stor.length === 1 && sq(G.stor[0]) === 3; withdraw(0); const b = sq(G.stor[0]) === 2 && G.inv.includes('w:melee:1');
+    withdraw(0, 5); const c = G.stor.length === 0 && owned('w:melee:1'); G = fixG(g); return a && b && c })()`));
   // it2: crosshair settings: 5 styles, any colour (hue + lightness), 3 sizes, saved in gf.settings
   check('crosshair settings', await ev(`(() => { const s0 = JSON.stringify(SET); SET.chs = 4; SET.chh = 200; SET.chl = 40; SET.chz = 2; saveSettings();
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);

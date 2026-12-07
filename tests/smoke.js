@@ -847,12 +847,20 @@ function check(name, ok, detail) {
     const k = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]), a0 = KM.at; P.x = KDOOR[k][0]; P.y = KDOOR[k][1]; await w8(300);
     const moved = KM.at !== a0 && KM.r[KM.at].v === 1 && E.length > 0, a1 = KM.at, nE = E.length; P.x = W / 2; P.y = H / 2; await w8(100); const b = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]); P.x = KDOOR[b][0]; P.y = KDOOR[b][1]; await w8(300);
     const ranPast = KM.at !== a1 && KM.r[a1].m.length >= Math.min(nE, 12); E = []; await w8(300);
-    kEnter(KM.ch[0], -1); await w8(150); const guard = E.filter(e => e.t === AREAS[cur].mini).length === 1; E = []; await w8(300); const ch = D.filter(d => d.k === 'chest').length === 1 && KM.cn.join() === '1,1';
+    if (KM.r[KM.ch[0]].v) KM.r[KM.ch[0]].m = [AREAS[cur].mini]; kEnter(KM.ch[0], -1); await w8(150); const guard = E.filter(e => e.t === AREAS[cur].mini).length === 1; E = []; await w8(300); const ch = D.filter(d => d.k === 'chest').length === 1 && KM.cn.join() === '1,1';
     const c = D.find(d => d.k === 'chest'); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn.join() === '0,1';
     kEnter(KM.st, -1); await w8(150); E = []; await w8(400); const f2 = KM.f === 2 && KM.n === 5 && cur === 5 && KM.ch.length === 3;
     keepFloor(5); KM.K = []; E = []; await w8(200); const big = KM.n === 10 && cur === 9; kEnter(KM.st, -1); await w8(150); E = []; await w8(700);
     const won = state === 'won'; toTown(true); return [f1, all, moved, ranPast, guard, ch, looted, f2, big, won, P.zn === 18].join() })()`);
   check('the old keep: maze floors, open doors, guarded chest rooms, stairs up, out by the forest', !kr.includes('false'), kr)}
+  {const rr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 99; G.xp.hp = 1e9; toTown(); QO = null; genQ(); const offer = !!QK && QK.f >= 1 && QK.f <= 5 && QK.xp > 0;
+    const x1 = rlXP(1), x5 = rlXP(5); G.q = { t: 'relic', rl: 1, ri: 7, f: 1, n: 1, k: 0, coins: rlCo(1), xp: x1 }; const kitOk = mkKit().slay === null;
+    P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms)); await w8(2600); KM.K = [];
+    for (const c of KM.ch) { if (G.q.k) break; kEnter(c, -1); await w8(150); E = []; await w8(300); const d = D.find(d => d.k === 'chest'); P.x = d.x; P.y = d.y; await w8(300) }
+    const found = G.q.k === 1 && G.inv.some(v => v && sBase(v) === 'i:7') && iName('i:7') === 'Broken fabled sword'; toTown(true); await w8(100);
+    const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
+    return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);
+  check('keep relic tasks: offered by Sir Aldric, found in a chest on the floor, handed in for more XP on higher floors', !rr.includes('false'), rr)}
   check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && (() => { const o = G.oq; G.oq = 0; const ok = CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock()); G.oq = o; return ok })()`));
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));

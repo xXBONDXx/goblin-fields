@@ -1281,7 +1281,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),tk:sum('tk'),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
-  slay:G.q&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:G.lv.hunt,free:invFree(),pet:G.pet,
+  slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:G.lv.hunt,free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+(wpn(s)?wpn(s)[2]:0)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+aSum('dmg')+bcB('dmg')+(s==='melee'?MELEE_UP:0);k.as[s]=sum('as',a=>a.s===s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv'));k.w[s]=wsp(s)||0}
  return k}
@@ -1721,10 +1721,11 @@ function updateFol(dt){
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up. Chaos coins are 60x lower (it2, 2026-12-06) */
 const CHAOSC=24; /* Chaos coins: was 60x lower, now 24x (it2: 2.5x bigger) */
 /* a keep chest: coins for everyone, and maybe a gem, bars or a prayer potion, better the deeper the room (rolled once, the same for all) */
-function keepLoot(team){const f=KM?KM.f:1,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM){const j=KM.ch.indexOf(KM.at);if(j>=0)KM.cn[j]=0}
+function keepLoot(team){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM){const j=KM.ch.indexOf(KM.at);if(j>=0)KM.cn[j]=0}
  const L=[];if(rnd()<.3+f*.1)L.push('G:'+GEMK[gi]);if(rnd()<.3+f*.08)L.push(mkS('B:'+bar,1+Math.floor(f/2)));if(rnd()<.3)L.push('p:pray');
  for(const q of team){if(!mine(q))continue;const cc=Math.max(1,Math.round(c*(1+q.kit.coin)*dv('gold')));G.purse=(G.purse||0)+cc;run+=cc;splat(P.x,P.y-34,'+'+cc+' coins','#e8c020');
-  for(const id of L){if(!invAdd(id))G.claim.push(sBase(id));G.log[sBase(id)]=1;splat(P.x,P.y-52,iName(id),'#ffd84a')}if(L.length)save()}}
+  for(const id of L){if(!invAdd(id))G.claim.push(sBase(id));G.log[sBase(id)]=1;splat(P.x,P.y-52,iName(id),'#ffd84a')}if(L.length)save();
+  const t=G.q;if(t&&t.rl&&!t.k&&f===t.f&&Math.random()*left<1){const id='i:'+t.ri;if(!invAdd(id))G.claim.push(id);G.log[id]=1;t.k=1;say('You found the '+LANT[t.ri][0].toLowerCase()+'! Take it to Sir Aldric.',4);sfx('drop');save()}}}
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
  if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
@@ -2707,7 +2708,7 @@ function hud(){
  else if(mode==='chaos'){tx('CHAOS  wave '+wave,W-14,70,'#f86',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.cbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}
  else{if(mode==='keep')keepMap();tx(mode==='keep'?'Floor '+wave+'/'+KF:mode==='boss'?'BOSS FIGHT':'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(mode==='keep'?'The old keep':AREAS[cur].n,W-14,52,'#ccc',11,'right');
-  tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}if(G.q)tx('Task: '+G.q.k+'/'+G.q.n+' '+QT[G.q.t].p,W-14,108,'#b070d0',12,'right');
+  tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}if(G.q)tx('Task: '+qShort(G.q),W-14,108,'#b070d0',12,'right');
  tx(SNAME[P.style].toUpperCase()+': '+wName(P.style),14,H-12,COL[P.style],13);
  const nf=invCount('f'),np=invCount('p'),bx=W/2-82;
  card(bx,H-60,164,44);
@@ -2816,6 +2817,11 @@ function drawIcon(id,x,y,s){
   else if(k===1){ctx.fillStyle='rgba(180,220,255,.55)';ctx.fillRect(-9,-12,18,24);ctx.strokeStyle='#d8f0ff';ctx.lineWidth=2;ctx.strokeRect(-9,-12,18,24);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-6,-9,3,14)}
   else if(k===2){ctx.strokeStyle='#4a4a52';ctx.lineWidth=3;ctx.strokeRect(-10,-10,20,22);ctx.beginPath();ctx.moveTo(-10,-10);ctx.lineTo(0,-18);ctx.lineTo(10,-10);ctx.stroke();ctx.beginPath();ctx.arc(0,-20,4,0,7);ctx.stroke()}
   else if(k===3)lantIcon(0,0,1);
+  else if(k===5){ctx.strokeStyle='#e8c020';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,4,10,0,7);ctx.stroke();ctx.fillStyle='#a01818';ctx.fillRect(-5,-12,10,8);ctx.fillStyle='#e85050';ctx.fillRect(-3,-10,3,3)} /* the relics */
+  else if(k===6){ctx.strokeStyle='#9a8a5a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-8,12,.2,Math.PI-.2);ctx.stroke();ctx.fillStyle='#7a6a3a';ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(7,10);ctx.lineTo(0,17);ctx.lineTo(-7,10);ctx.fill();ctx.fillStyle='#4a9a8a';ctx.fillRect(-2,8,4,4)}
+  else if(k===7){ctx.rotate(-Math.PI/4);ctx.fillStyle='#c8ccd4';ctx.beginPath();ctx.moveTo(-3,-4);ctx.lineTo(-3,-14);ctx.lineTo(0,-11);ctx.lineTo(3,-16);ctx.lineTo(3,-4);ctx.fill();ctx.fillStyle='#e8c020';ctx.fillRect(-9,-4,18,4);ctx.fillStyle='#5a3a1a';ctx.fillRect(-2,0,4,12);ctx.fillStyle='#e8c020';ctx.fillRect(-3,12,6,4)}
+  else if(k===8){ctx.fillStyle='#c8a030';ctx.beginPath();ctx.moveTo(-14,10);ctx.lineTo(-14,-6);ctx.lineTo(-7,2);ctx.lineTo(0,-10);ctx.lineTo(7,2);ctx.lineTo(14,-6);ctx.lineTo(14,10);ctx.fill();ctx.strokeStyle='#3a2a10';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(2,-6);ctx.lineTo(-2,2);ctx.lineTo(3,10);ctx.stroke();ctx.fillStyle='#4a7ad0';ctx.fillRect(-9,3,4,4);ctx.fillRect(5,3,4,4)}
+  else if(k===9){ctx.fillStyle='#5a3a1a';ctx.fillRect(-12,-18,3,36);ctx.fillStyle='#8a5a5a';ctx.beginPath();ctx.moveTo(-9,-16);ctx.lineTo(12,-14);ctx.lineTo(8,-4);ctx.lineTo(13,6);ctx.lineTo(-9,4);ctx.fill();ctx.fillStyle='#c8b888';ctx.fillRect(-2,-10,6,8)}
   else{ctx.fillStyle='#3a5a2a';ctx.fillRect(-8,-6,16,20);ctx.fillStyle='#5a8a3a';ctx.fillRect(-6,-4,4,16);ctx.fillStyle='#8a6a2a';ctx.fillRect(-4,-12,8,7);ctx.fillStyle='#e8c040';ctx.fillRect(-6,2,12,5)}
  }else if(t==='g'){ctx.rotate(-Math.PI/5);ctx.fillStyle='#3a2a1a';ctx.fillRect(-3,-20,7,40);ctx.fillStyle='#6a5034';ctx.fillRect(-2,-19,4,38);ctx.fillStyle='#3a2a1a';ctx.fillRect(1,-6,10,4);ctx.fillRect(-10,6,9,4);
   ctx.fillStyle='#4a8a3a';for(const [dx,dy] of [[12,-8],[-12,5],[2,-22]]){ctx.beginPath();ctx.ellipse(dx,dy,5,3,.6,0,7);ctx.fill()}ctx.fillStyle='#c8c8d0';for(const yy of [-12,0,12])ctx.fillRect(-2,yy,4,1)
@@ -3032,7 +3038,7 @@ function pStats(x){
  tx('Armour: '+(full()?full().n+' set':wc?wc+'/3 pieces':'none'),x+100,462,'#fa4',10,'center');
  if(wc)wrap(abonus(curStyle()),34).forEach((l,i)=>tx(l,x+100,476+i*12,'#9d9',9,'center'));
  tx('Artifacts worn '+G.ae.length+'/2',x+100,508,'#b070d0',10,'center');
- tx('Task: '+(G.q?G.q.k+'/'+G.q.n+' '+QT[G.q.t].p:'none'),x+100,524,'#b070d0',10,'center');
+ tx('Task: '+(G.q?qShort(G.q):'none'),x+100,524,'#b070d0',10,'center');
  tx('Prayer: '+curPray().n+(P&&P.pray?' (on)':''),x+100,540,'#5ac8e8',10,'center');
 }
 function pInv(x){
@@ -3401,13 +3407,15 @@ function shopSup(){
  });
  tx('Food and potions each take an inventory slot. F eats the best-fitting food, E drinks a prayer potion. Right-click Buy to buy more.',W/2,H-72,'#aaa',10,'center');
 }
+let QK=null; /* the keep task on offer */
 function genQ(){
  const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.best>=5)pool.push('giant');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
  QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=d.tiers[i],m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
+ {const f=R(1,rlMax());QK={ri:R(RL0,RL0+4),f,coins:rlCo(f),xp:rlXP(f)}}
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x/SLOW)}}else QB=null;
 }
-function claimTask(){const q=G.q;if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc)G.sd[q.t]=1;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
+function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
 function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
@@ -3423,7 +3431,13 @@ function shopQuest(){
  if(!QO)genQ();
  tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
  const q=G.q;
- if(q){
+ if(q&&q.rl){const x=245,y=112,done=q.k>=1;card(x,y,310,200);
+  tx('Current KEEP task',x+155,y+24,'#ffd860',14,'center');inset(x+20,y+38,44,44);drawIcon('i:'+q.ri,x+22,y+40,40);tx('Find the '+LANT[q.ri][0].toLowerCase(),x+190,y+56,'#fff',13,'center');tx('in a chest on floor '+q.f+' of the old keep',x+190,y+74,'#ddd',11,'center');
+  tx(done?'Found! Hand it over.':'Not found yet',x+155,y+100,done?'#8f8':'#aaa',12,'center');
+  tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+120,'#e8c020',13,'center');tx('+'+q.xp.toLocaleString()+' Slayer XP',x+155,y+140,'#b070d0',13,'center');
+  btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
+  tx('The old keep is in the Dark Oak Forest, north of the North woods.',W/2,y+226,'#aaa',10,'center');tx('Any chest on that floor might hold it, and the last one always does.',W/2,y+242,'#aaa',10,'center')}
+ else if(q){
   const x=245,y=112,done=q.k>=q.n,bt=T[q.t].boss||T[q.t].mini;card(x,y,310,200);
   tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+CL[q.t]+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
@@ -3448,8 +3462,11 @@ function shopQuest(){
    tx('Slayer '+(b.slay<10?' ':'')+b.slay+': '+T[b.t].nm,432,yy,ok?'#8f8':G.lv.slay>=b.slay?'#fa4':'#888',11);
    tx(ok?'unlocked':G.lv.slay<b.slay?'locked':'needs: '+b.why,778,yy,ok?'#8f8':'#888',9,'right')});
  }
- if(!G.kch&&!q){const ok=kcOK();btn(W/2-170,452,340,24,ok?'Keep chest task: slay '+KCN+' Web Queens':'Keep chest task: needs '+kcWhy(),()=>{G.q={t:'webq',n:KCN,k:0,coins:0,xp:QT.webq.x*KCN,kc:1};QO=null;save();note('Slay '+KCN+' Web Queens, then come back to me for the keep chest.',3.5)},ok?'#6a4a20':null,!ok);
-  if(inR(W/2-170,452,340,24))tip=['The keep chest task','Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP']}
+ if(!G.kch&&!q){const ok=kcOK();btn(W/2-380,452,370,24,ok?'Keep chest: slay '+KCN+' Web Queens':'Keep chest task (locked)',()=>{G.q={t:'webq',n:KCN,k:0,coins:0,xp:QT.webq.x*KCN,kc:1};QO=null;save();note('Slay '+KCN+' Web Queens, then come back to me for the keep chest.',3.5)},ok?'#6a4a20':null,!ok);
+  if(inR(W/2-380,452,370,24))tip=['The keep chest task'].concat(ok?[]:['Needs: '+kcWhy()],['Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP'])}
+ if(!q&&QK){const bx=G.kch?W/2-185:W/2+10,bw=370,lb='Relic: '+LANT[QK.ri][0].toLowerCase()+', floor '+QK.f;
+  btn(bx,452,bw,24,lb,()=>{G.q={t:'relic',rl:1,ri:QK.ri,f:QK.f,n:1,k:0,coins:QK.coins,xp:QK.xp};QK=null;QO=null;save();note('Find it in a chest on floor '+G.q.f+' of the old keep, then bring it to me.',4)},'#4a3a60');
+  if(inR(bx,452,bw,24))tip=['Keep task','Find the '+LANT[QK.ri][0].toLowerCase()+' in a chest on floor '+QK.f+' of the old keep','Reward: '+QK.coins.toLocaleString()+' coins','+'+QK.xp.toLocaleString()+' Slayer XP','Higher floors pay more (floor 2 at Slayer 15, 3 at 30, 4 at 45, 5 at 60)']}
  tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
 }
 function shopArt(){
@@ -5007,14 +5024,23 @@ function drawRock(r){if(r.big){ctx.save();ctx.translate(r.x,r.y+14);ctx.scale(1.
    good with no oil; the 2 posts by the mine's mouth give +5% Mining XP each. Only on this computer, like the ropes */
 const LANT=[['Lantern wick',['From bats in the mine','Wick, glass and frame make a lantern']],['Lantern glass',['From vampires in the mine','Wick, glass and frame make a lantern']],
  ['Lantern frame',['From werewolves in the mine','Wick, glass and frame make a lantern']],['Lantern',['Fill it with lamp oil: it lights the mine around you','Or hang it on a hook in the mine (press E there)','for light there for good']],
- ['Lamp oil',['Click it to fill your lantern: 5 minutes of light','Dropped by the mine\'s creatures']]],OILT=300;
+ ['Lamp oil',['Click it to fill your lantern: 5 minutes of light','Dropped by the mine\'s creatures']],
+ ['Old signet ring',['A relic from the old keep','Take it to Sir Aldric for your task']],['Tarnished necklace',['A relic from the old keep','Take it to Sir Aldric for your task']],
+ ['Broken fabled sword',['A fabled blade, long since broken','Take it to Sir Aldric for your task']],['Cracked crown',['A relic from the old keep','Take it to Sir Aldric for your task']],
+ ['Faded war banner',['A relic from the old keep','Take it to Sir Aldric for your task']]],OILT=300;
+/* keep relic tasks (it2, 2026-12-07): Sir Aldric asks for one of these relics (i:5-9), found in a chest on a given floor of the old keep.
+   Each chest there has a 1 in (chests left) chance, so the floor's last chest always has it. Floors open with Slayer level (RLV);
+   the reward grows with the floor: the floor's guardian's task reward, x (1 + floor/2) in XP */
+const RL0=5,RLV=[1,15,30,45,60],rlMax=()=>RLV.filter(v=>G.lv.slay>=v).length;
+const rlXP=f=>Math.round(QT[AREAS[keepD(f)].mini].x*(1+f/2)/SLOW),rlCo=f=>Math.round(QT[AREAS[keepD(f)].mini].c/CSLOW/5)*5;
+const qShort=q=>q.rl?'keep relic, floor '+q.f+(q.k?' (found)':''):q.k+'/'+q.n+' '+QT[q.t].p;
 const HOOKS={19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
 const hung=(z,i)=>!!G.lh[z+':'+i],hungN=z=>(HOOKS[z]||[]).filter((h,i)=>hung(z,i)).length,lampXP=()=>1+.05*hungN(9);
 const lit=()=>G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3');
 function nearHook(){if(state!=='town'||!P||!HOOKS[P.zn])return -1;let b=-1,bd=56;HOOKS[P.zn].forEach(([x,y],i)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&!hung(P.zn,i)){bd=d;b=i}});return b}
 function hangLamp(i){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:3');if(j<0)return note('You need a lantern: a wick, glass and frame from the mine\'s creatures.',3.5);takeN(G.inv,j,1);G.lh[P.zn+':'+i]=1;sfx('drop');burst(HOOKS[P.zn][i][0],HOOKS[P.zn][i][1],20,['#ffd860','#fff2a0'],120,1,60);
  note(P.zn===9?'You hang the lantern by the mine: +5% Mining XP for good.':'You hang the lantern. This level is brighter for good ('+hungN(P.zn)+' / 3).',3.5);save()}
-function lantUse(i,k){if(k<3){const has=[0,1,2].every(j=>G.inv.some(v=>v&&sBase(v)==='i:'+j));if(!has)return note('A lantern needs a wick (bats), glass (vampires) and a frame (werewolves).',3.5);
+function lantUse(i,k){if(k>=RL0)return note(G.q&&G.q.rl&&G.q.ri===k?'Take it to Sir Aldric in town.':'An old relic from the keep. Sir Aldric may want one some day.',3);if(k<3){const has=[0,1,2].every(j=>G.inv.some(v=>v&&sBase(v)==='i:'+j));if(!has)return note('A lantern needs a wick (bats), glass (vampires) and a frame (werewolves).',3.5);
   for(const j of [0,1,2])takeN(G.inv,G.inv.findIndex(v=>v&&sBase(v)==='i:'+j),1);invAdd('i:3');G.log['i:3']=1;sfx('drop');save();return note('You put together a lantern! Fill it with lamp oil, or hang it on a hook in the mine.',4)}
  if(k===3){const h=nearHook();if(h>=0)return hangLamp(h);return note(G.lamp>0?'Your lantern has '+Math.ceil(G.lamp/60)+' min of oil left. It lights up the mine.':'Your lantern is empty. Click some lamp oil to fill it.',3)}
  if(!G.inv.some(v=>v&&sBase(v)==='i:3'))return note('You need a lantern to fill.',2.5);takeN(G.inv,i,1);G.lamp+=OILT;save();note('You fill your lantern: '+Math.ceil(G.lamp/60)+' min of light.',2.5)}
@@ -5780,7 +5806,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=66; /* 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=67; /* 67: keep relic tasks from Sir Aldric (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

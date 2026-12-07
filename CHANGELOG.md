@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Campfire in the clear (not released yet):** no tree stands over the Lakeside campfire any more.
 - **One signpost at the fork (not released yet):** the signs east of the lake are now one signpost at the fork in the road: Plains, Savanna and Lake.
 - **3D herbs and flax (not released yet):** herb and flax patches now stand up in 3D. Picked ones are small and dull until they regrow.
 - **Your traps on the map (not released yet):** the minimap and the world map show your traps as orange marks, which turn green when something is caught.

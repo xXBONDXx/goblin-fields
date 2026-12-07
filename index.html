@@ -5390,7 +5390,7 @@ const LPAD=[],LSHINE=[];
  const TR=[],PN=[];
  for(let x=10;x<W;x+=34+Math.random()*16)(Math.random()<.5?TR:PN).push([x,60+Math.random()*60]);
  [[760,190],[778,250],[748,520],[784,446],[700,520],[620,536],[40,520],[120,540],[34,440],[60,200],[24,150],[150,150],[770,330]].forEach((q,i)=>(i%2?TR:PN).push(q));
- for(const L of [TR,PN])for(let i=L.length-1;i>=0;i--){const [x,y]=L[i];if([[0,0],[0,28],[-24,0],[24,0],[0,-24]].some(([u,v])=>onPath(x+u,y+v))||Math.hypot(x-CAMP.x,y+20-CAMP.y)<60)L.splice(i,1)}
+ for(const L of [TR,PN])for(let i=L.length-1;i>=0;i--){const [x,y]=L[i];if([[0,0],[0,28],[-24,0],[24,0],[0,-24]].some(([u,v])=>onPath(x+u,y+v))||Math.hypot(x-CAMP.x,y+20-CAMP.y)<100)L.splice(i,1)} /* it2: no tree standing over the campfire */
  const bad=(x,y,r)=>onPath(x,y)||inLake(x,y-4)||lakeD(x,y,14+r)<1||
   TR.concat(PN).some(([u,v])=>Math.hypot(u-x,v-y)<24+r)||Math.hypot(x-CAMP.x,y-CAMP.y)<34+r||y<40||y>H-24||(x<40&&y>GY0-10&&y<GY1+10);
  const spot=(r,n,fn)=>{let k=0;for(let i=0;i<n*10&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));k++}}};

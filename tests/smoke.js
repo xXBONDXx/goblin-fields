@@ -763,6 +763,12 @@ function check(name, ok, detail) {
     r.push(HD.length === 0 || HD.every(d => d.k === 'bone' || d.k === 'bbone'));
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
+  // it2: combat works everywhere outside the dungeons: attacking, the special and eating in the town square
+  check('you can attack, use the special and eat in the town square', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    G = newG(); toTown(); P.zn = 0; P.x = 400; P.y = 330; G.style = 'magic'; P.style = 'magic'; P.kit = mkKit(); PA = []; P.cd = 0; P.dn = 1; P.tx = 600; P.ty = 330;
+    huntStep(1 / 60); r.push(PA.length > 0); P.dn = 0;
+    P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50 && hunting());
+    G = fixG(g); return r.every(Boolean) })()`));
   // it2: animals drop only bones (big ones big bones), hits are weaker below their Hunter level, the Swiftsnare lures only foxes
   check('animals drop bones; weaker hits below their level; Swiftsnare foxes only', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); toTown(); P.kit = mkKit(); HD = []; const w = A.find(x => x.t === 'wolf'), rb = A.find(x => x.t === 'rabbit'); w.dead = rb.dead = 0;

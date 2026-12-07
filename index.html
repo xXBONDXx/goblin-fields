@@ -5000,6 +5000,8 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mq=mc.getContext('2d');mq.fillStyle=mq.strokeStyle='#000';
  mq.beginPath();mq.ellipse(400,262,196,74,0,0,7);mq.fill();mq.lineCap='round';mq.lineWidth=40;mq.beginPath();mq.moveTo(420,250);mq.lineTo(620,214);mq.lineTo(830,206);mq.stroke();
  sq.globalCompositeOperation='destination-in';sq.drawImage(mc,0,0);g.drawImage(sc,0,0);
+ /* the road south to the quarry (it2), under the square so they join; in the 3D ground too */
+ g.fillStyle='#7d6444';g.fillRect(376,300,48,H-300);for(let y=332;y<H;y+=4)for(let x=380;x<420;x+=4)if(Math.random()<.5)px(x,y,4,4,pick(['#836a48','#76603f','#8a7150']));
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(KBG,0,0);TGRZ[7]=c} /* 3D: the ground before the bank */
  /* the bank: stone walls, a pediment, four columns, a big door, steps and a gold sign; 70% of its old size (it2, 2026-12-07) */
  g.save();g.translate(400,192);g.scale(.7,.7);g.translate(-400,-192);
@@ -5022,7 +5024,6 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  for(let i=0;i<70;i++){const x=10+Math.random()*780,y=200+Math.random()*340;if(Math.hypot((x-400)/210,(y-262)/88)<1||(x>560&&y>180&&y<236)||KTREE.some(([a,b])=>Math.hypot(a-x,b-y)<34))continue;
   const c=pick(['#e84848','#f0d040','#e070c0','#ffffff','#8ab0ff']);px(x,y,3,3,c);px(x+1,y+1,1,1,'#ffe060');px(x+1,y+3,1,3,'#2e6a22')}
  /* the road south to the quarry (it2), and its sign */
- g.fillStyle='#7d6444';g.fillRect(376,330,48,H-330);for(let y=330;y<H;y+=4)for(let x=380;x<420;x+=4)if(Math.random()<.5)px(x,y,4,4,pick(['#836a48','#76603f','#8a7150']));
  px(441,470,4,22,'#5e3e22');px(418,460,56,15,'#3a2414');px(419,461,54,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('QUARRY v',447,471);g.fillStyle='#f8e0a0';g.fillText('QUARRY v',446,470);
  /* signpost back to town */
  px(767,236,4,22,'#5e3e22');px(744,226,52,15,'#3a2414');px(745,227,50,13,'#7a5634');px(745,227,50,1,'#9a7650');

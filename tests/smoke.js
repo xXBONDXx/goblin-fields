@@ -764,9 +764,10 @@ function check(name, ok, detail) {
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: combat works everywhere outside the dungeons: attacking, the special and eating in the town square
-  check('you can attack, use the special and eat in the town square', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+  check('you can attack, pray, drink and use the special in the town square', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); toTown(); P.zn = 0; P.x = 400; P.y = 330; G.style = 'magic'; P.style = 'magic'; P.kit = mkKit(); PA = []; P.cd = 0; P.dn = 1; P.tx = 600; P.ty = 330;
     huntStep(1 / 60); r.push(PA.length > 0); P.dn = 0;
+    P.pr = 10; P.pray = false; P.prayer = 'prot'; applyOrder(P.slot || 0, { k: 'pr', id: 'prot' }); r.push(P.pray === true); G.inv[3] = 'p:pray'; P.pr = 1; applyOrder(P.slot || 0, { k: 'dr', i: 3 }); r.push(P.pr > 1);
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50 && hunting());
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: a golden item swaps for 10 normal ones at its skill's villager, only there, and only with room

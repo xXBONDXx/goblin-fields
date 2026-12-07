@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Prayers outside the dungeons (not released yet):** Q, the Pray tab and prayer potions now work everywhere outside the dungeons too. Before, prayers couldn't be turned on there. E drinks a potion when there's nothing near to use.
+- **Quick camera turning setting (not released yet):** Options, Settings, Quick camera turning: for slower computers, the camera turns in bigger steps with less detail while you turn, and sharpens when you stop. Off unless you turn it on.
+- **Boss slayer tasks pay more (not released yet):** boss tasks from Sir Aldric now give 1.5x the Slayer XP.
 - **Turning the camera in town keeps up (not released yet):** the view now turns while you hold the key, instead of waiting until you let go. Things far off the screen are no longer drawn, and the view turns one step at a time.
 - **Released as Version 77** (arcade commit `dd40bc6`): everything below down to Version 76.
 - **Reset camera:** press C (or Options, Controls, Reset camera) to put the camera back to its starting angle, zoom and tilt. C can be changed like the other keys, and the Controls list now fits its box.

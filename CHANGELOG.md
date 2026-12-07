@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Released to the arcade (Version 43):** boss special attacks, master stock with its big orders, skill master jobs, the cleric healing summons, drops always in reach, first clears 10x smaller, set tooltips, Chaos coins 2.5x, faster mining swing, and dev mode for testers.
 - **Master stock orders show the levels you need** for each line (e.g. "Cooking 55 + Fishing 55"), and the recommended combat level of each dungeon the kill components drop in.
 - Behind the scenes: a **dev mode** for testers, behind a secret code (⚙ Options > Version). It gives any item and sets any level, and leaving it puts the character back exactly as it was.
 - **Master stock:** Smithy Brom, Elda and Shifty Sid each have a **Tier 2** page. Fill their big order (250 things from every skill, handed in bit by bit, plus 10 kill components that drop in dungeons 5-7 while you have the order) to unlock it. Brom: 2 new weapons per style (levels 30 and 45). Elda: 2 new armour sets per style (levels 28 and 40). Sid: 3 stronger artifacts. (Version 43)

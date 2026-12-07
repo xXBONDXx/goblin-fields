@@ -6640,10 +6640,13 @@ const jetty3=()=>{const [,,jw,jh]=JETTY,w=jw/2,h=jh/2,F=[];for(let i=0;i<jh/6;i+
  for(const x of [-w-1.5,w+1.5])F.push(...box3(x-2,0,-h-1,x+2,12,-h+3,'#4a3018'));F.push(...box3(-w+3,4,-h+6,-w+11,9,-h+12,'#7a5a30'),...box3(-w+3,9,-h+6,-w+11,9.6,-h+12,'#9a7a48'));return F};
 const fire3=big=>{const F=[];if(big)for(let k=0;k<10;k++){const a=k/10*Math.PI*2;F.push(...grp3({x:Math.cos(a)*19,z:Math.sin(a)*19,ry:-a},box3(-4,0,-3,4,5+(k%3),3,k%2?'#7a7a7a':'#8e8e8e')))}
  for(let i=0;i<4;i++)F.push(...grp3({ry:i*Math.PI/4+.3,y:2},grp3({rz:Math.PI/2},lat3(0,-12,0,1.8,1.8,24,6,i%2?'#5a3d22':'#6e4c2c'))));F.push(...sph3(0,1,0,7,'#2a1a10',{sy:.25,n:8,m:4}));return F};
+/* it2: the flames are 3D too: three nested cones that flicker through 4 shapes */
+const flame3=f=>{const w=[[0,1.5,-.8],[.8,-1,.6],[-.6,.8,1],[.4,0,-1.2]][f],F=[];
+ for(const [x,z,r,h,c] of [[0,0,6,38,'#f07a18'],[-5,-1,4.5,24,'#d83a10'],[5,1,4.5,27,'#d83a10'],[0,-5,4.5,21,'#e85a14'],[0,4.5,3.6,18,'#ffd860'],[1.5,4,2.4,12,'#fff0a0']])
+  F.push(...grp3({x,z,rz:w[0]*.12-x*.03,rx:w[2]*.12+z*.03},lat3(0,.5,0,r,.15,h+w[1]*h/8,6,c)));return F};
 function drawFire(x,y,sz,left){const t=performance.now()/1000;
- if(V3ON){m3('fire3'+(sz>1?1:0),()=>fire3(sz>1),x,y,CAMYAW,8,false,{st:1,sc:sz>1?1:.8});const fade=left===undefined?1:Math.min(1,left/8);
-  for(let k=0;k<3;k++){const h=(14+6*Math.sin(t*9+k*2))*sz*fade,w=(6-k)*sz*fade,yy=y-3;ctx.fillStyle=['#e84a10','#f8a020','#ffe070'][k];
-   ctx.beginPath();ctx.moveTo(x-w,yy);ctx.quadraticCurveTo(x-w*.6,yy-h*.6,x+Math.sin(t*7+k)*2,yy-h);ctx.quadraticCurveTo(x+w*.6,yy-h*.6,x+w,yy);ctx.fill()}
+ if(V3ON){m3('fire3'+(sz>1?1:0),()=>fire3(sz>1),x,y,CAMYAW,8,false,{st:1,sc:sz>1?1:.8});const fade=left===undefined?1:Math.min(1,left/8),fq=Math.max(.25,Math.ceil(fade*4)/4),f=Math.floor(t*8+x)%4;
+  m3('flame'+f,()=>flame3(f),x,y-1,CAMYAW,8,false,{st:1,sc:(sz>1?1.1:.85)*fq,ow:.8});
   const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,150,60,'+(.12+.05*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-8,30*sz,0,7);ctx.fill();ctx.globalCompositeOperation=o;return}
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+6,16*sz,5*sz,0,0,7);ctx.fill();
  if(sz>1){for(let k=0;k<10;k++){const a=k/10*Math.PI*2;ctx.fillStyle=k%2?'#7a7a7a':'#8e8e8e';ctx.fillRect(Math.round(x+Math.cos(a)*20-4),Math.round(y+2+Math.sin(a)*8-3),8,6)}}

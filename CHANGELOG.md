@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D trees and animals (not released yet):** every choppable tree in every area now stands up in 3D: oaks, pines, willows, maples, yews, magic trees and the savanna's acacias. A chopped tree leaves a stump. The hunting animals (rabbits, foxes, deer, boars, wolves, bears, lions and rhinos) are 3D too, and they walk and turn the way they're going.
 - **3D villagers (not released yet):** every villager is now a 3D figure that turns to face you when you come close. Smithy Brom has his bandana and hammer, the knights their helmets and capes, Old Marlo his yellow sou'wester and pipe, the miners their lamp helmets and picks, and so on. The leaderboard and the bank chests are 3D too.
 - **Released to the arcade as Version 74:** 3D fights and the 3D town square, the turning camera, and the Elder Dragon's entrance and music (arcade commit f83c839, OK'd by it2).
 - **The Elder Dragon's entrance** when the Elder Dragon arrives, black bars slide in, the screen rumbles, and the camera drifts over to it while it slowly pulls back. "THE ELDER DRAGON awakens" fades in, and the view ends zoomed out so the whole dragon fits. You can zoom back in with the wheel. The dragon doesn't attack and can't be hurt until its entrance is over. The fight also has its own dark, pounding boss music.

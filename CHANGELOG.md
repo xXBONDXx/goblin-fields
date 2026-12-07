@@ -4,7 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **3D old keep (not released yet):** the ruined keep in the Dark Oak Forest stands up in 3D, with broken battlements, two towers, ivy, a rusted portcullis and rubble. So do its worn outer wall, the old shaft's rocky boarded-up mouth, the fallen logs and the signposts. Inside the keep, every doorway has a stone frame, the stairs up are a real 3D staircase with torches, and the loot chest is 3D.
+- **Released to the arcade (Version 74, fourth update):** the 3D old keep.
+- **3D old keep:** the ruined keep in the Dark Oak Forest stands up in 3D, with broken battlements, two towers, ivy, a rusted portcullis and rubble. So do its worn outer wall, the old shaft's rocky boarded-up mouth, the fallen logs and the signposts. Inside the keep, every doorway has a stone frame, the stairs up are a real 3D staircase with torches, and the loot chest is 3D.
 - **Released to the arcade (Version 74, third update):** the 3D mines and old shaft.
 - **3D mines:** all four mine levels and the old shaft use the 3D camera, so you can turn and zoom there too. The cave walls rise up round the edge, the ore rocks are 3D with ore glinting in them (rune, adamant, mithril and gem rocks glow), and the torches, ladder, ropes and lantern hooks stand up. Lanterns and torches still light up the dark.
 - **Released to the arcade (Version 74, second update):** the 3D villagers, buildings, trees, animals, cave monsters and areas below, the bigger trees and the new magic tree.

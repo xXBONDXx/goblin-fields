@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Armour stays on (not released yet):** putting your weapon away (clicking your combat style off) no longer makes your armour disappear.
+- **Progress bars over your head (not released yet):** every action's progress bar (fishing, cooking, smithing, chopping, mining, gathering, crafting) floats over your head, in the house and on the isle too.
+- **More of the world in 3D (not released yet):** the Lakeside campfire, the lake's jetty, the trees along the South trail, and the signposts at the Lakeside, the South trail, the Coast road, the port and the hunting grounds.
+- **Dorrin moved (not released yet):** Dorrin the miner now stands by the mine's mouth in the quarry.
 - **Chopping, mining and smithing stance (not released yet):** while you chop, mine or hammer you stand still facing your work and keep swinging a 3D axe, pickaxe or hammer (in its metal's colour) until you stop. The progress bar floats over your head.
 - **3D traps (not released yet):** snares, box traps, nets and pit traps are 3D, with gold fittings on Tobias's unique ones, and a caught animal sits in the trap.
 - **3D sheep pen and lake (not released yet):** the sheep pen in the North woods has a 3D fence, gate and hay bale, and its sheep are 3D (woolly or shorn). The fish at the fishing spots, the fish that jump and the ducks on the lake are 3D.

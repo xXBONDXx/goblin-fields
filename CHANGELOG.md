@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Turning the camera in town keeps up (not released yet):** the view now turns while you hold the key, instead of waiting until you let go. Things far off the screen are no longer drawn, and the view turns one step at a time.
 - **Released as Version 77** (arcade commit `dd40bc6`): everything below down to Version 76.
 - **Reset camera:** press C (or Options, Controls, Reset camera) to put the camera back to its starting angle, zoom and tilt. C can be changed like the other keys, and the Controls list now fits its box.
 - **Campfire in the clear:** no tree stands over the Lakeside campfire any more.

@@ -2769,8 +2769,9 @@ const CAMSP=1.8,ZMIN=1.25,ZMAX=3;
 /* it2: buildings seemed to turn with the camera: they are pictures made at 64 angles while the ground turned smoothly.
    Now the view turns in those same steps (CAMYAW), toward where you are turning it (CAMT), and only once every
    building in view has its picture at the next step: so nothing ever stands at the wrong angle. */
-function camTurn(){const st=Math.PI/32,t=Math.round(CAMT/st)*st;if(Math.abs(t-CAMYAW)<1e-6)return;
- const L=M3S;M3S=[];M3T=Math.max(M3T,performance.now()+4);let miss=0;
+function camTurn(){const st=Math.PI/32,T=Math.round(CAMT/st)*st;let d=T-CAMYAW;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1e-6)return;
+ const t=Math.abs(d)<=st*1.01?T:Math.round(((CAMYAW+Math.sign(d)*st+Math.PI*3)%(Math.PI*2)-Math.PI)/st)*st; /* one step at a time toward where you're turning, so no picture made is wasted */
+ const L=M3S;M3S=[];M3T=Math.max(M3T,performance.now()+6);let miss=0;
  for(const [key,mk,yw,fr,fl,o] of L){const ow=CAMYAW;CAMYAW=t;const s=m3(key,mk,0,0,yw-ow+t,fr,fl,Object.assign({},o,{cy:t}));CAMYAW=ow;if(!s)miss++}
  if(!miss)CAMYAW=t}
 function camKeys(dt){if(keys.z)CAMT-=CAMSP*dt;if(keys.x)CAMT+=CAMSP*dt;CAMT=((CAMT+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
@@ -2841,6 +2842,8 @@ function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
    at the camera's own angle, in 64 steps */
 let M3T=0,M3S=[];const M3L=new Map(); /* M3S: the still models drawn this frame (camTurn makes their next angle first) */ /* M3T: until when this frame may make new model pictures; M3L: each model's last picture */
 function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),zq=ZQ(),k=zq*q*(o.sc||1);let db,ry;
+ if(o.cy==null){const L=M3L.get(key+'|'+fr+'|'+(fl?1:0));if(L&&L.cv){const m=ctx.getTransform(),sx=(m.a*x+m.c*y+m.e)/SCL,sy=(m.b*x+m.d*y+m.f)/SCL,r=Math.max(L.w,L.h)/(L.z||1)*Math.hypot(m.a,m.b)/SCL+30;
+  if(sx<-r||sx>W+r||sy<-r*.5-30||sy>H+r)return}} /* it2: town lag: a model nowhere near the screen isn't drawn (or remade when the camera turns) */
  if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;

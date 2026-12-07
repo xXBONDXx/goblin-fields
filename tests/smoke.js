@@ -522,7 +522,7 @@ function check(name, ok, detail) {
       G.inv = Array(INV).fill(null); G.inv[0] = 'y:0'; G.rope = {};
       P.x = 640; P.y = 230; caveUse(nearCave()); r.push(P.zn === 10);                                                         /* into the mine */
       const k = ROCKS[10].find(q => q.k === 'copper'); k.dt = 0; P.x = k.x; P.y = k.y + 16; startMine(k);
-      const rnd = Math.random; Math.random = () => .2; for (let i = 0; i < 20 && MNP; i++) mineUpdate(.5); Math.random = rnd;
+      const rnd = Math.random; Math.random = () => .2; for (let i = 0; i < 400 && MNP; i++) mineUpdate(.5); Math.random = rnd; r[r.length] = (k.n || 0) === 0;
       r.push(G.inv.includes('n:copper') && G.xp.mine > 0 && k.dt > 0);                                                         /* ore, XP, and the rock is empty */
       startMine(k); r.push(MNP === null); mineUpdate(5); r.push(k.dt === 0);                                                   /* empty until it comes back */
       P.x = 680; P.y = 440; caveUse('dn'); r.push(P.zn === 10 && !G.rope[1]);                                                   /* no rope: can't go down */
@@ -762,6 +762,10 @@ function check(name, ok, detail) {
       let hit = false; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); hit = a.hp < 1e6 } r.push(hit) }
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
+  // it2: a vein gives 5 ore, then 25% (8% 50+ levels above), the mining set takes up to 30% off
+  check('ore veins: chance to empty by level and mining set', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.mine = 1; G.wr = [-1, -1, -1];
+    const a = Math.abs(veinCh(ORES.copper) - .25) < 1e-9; G.lv.mine = 99; const b = Math.abs(veinCh(ORES.copper) - .08) < 1e-9;
+    const s = ARMS.findIndex(x => x.s === 'mine'); G.wr = [s, s, s]; const c = Math.abs(veinCh(ORES.copper) - .056) < 1e-9; G = fixG(g); return a && b && c && VEIN === 5 })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

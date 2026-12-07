@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Ore veins:** a rock now gives 5 ores before it can run out, and you keep mining it. After that each ore has a 25% chance to empty it at the ore's own level, falling to 8% when you're 50+ levels above it. The mining outfit takes 5% a piece off that chance (30% for the full set).
 - **Fighting in the mine and the hunting grounds now works like a dungeon:** melee swings hit everything in their arc, arrows and spells go where you aim (and can miss), spells and blast arrows hit an area, every boss weapon's own attack works, and **Space** does your special out there too (it refills as you go). (Version 38)
 - **Fixed (online):** another player's special attacks, eating and summoning in a fight you're not in (or in another area) no longer put damage numbers, "Weak!" and other text on your screen.
 - **Chaos mode** coin drops are 60x lower (they paid far too much at high waves). Your score, XP and kills are unchanged.

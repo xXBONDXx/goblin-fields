@@ -4113,7 +4113,12 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&P.zn>=10&&lit())G.lam
  const id='n:'+MNP.r.k;if(!gotIt(id)){note('Your inventory is full!');MNP=null;return}
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
  G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+o.n.toLowerCase(),o.c==='#262626'?'#bbb':o.c);
- MNP.r.dt=o.t;MNP=null;skDrop('mine',o.lv,x);save()}
+ skDrop('mine',o.lv,x);save();
+ /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
+    takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
+ const r=MNP.r;r.n=(r.n||0)+1;if(r.n>VEIN&&Math.random()<veinCh(o)){r.dt=o.t;r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
+const VEIN=5,mSetN=()=>G.wr.filter(w=>w>=0&&ARMS[w].s==='mine').length;
+const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,G.lv.mine-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
 function drawRock(r){const o=ORES[r.k],e=r.dt>0,x=r.x,y=r.y;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,27,7,0,0,7);ctx.fill();
  ctx.fillStyle=e?'#3e3a38':'#56524e';ctx.beginPath();ctx.moveTo(x-25,y+14);ctx.lineTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+25,y+2);ctx.lineTo(x+21,y+14);ctx.fill();
  ctx.fillStyle=e?'#4c4846':'#6e6a64';ctx.beginPath();ctx.moveTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+4,y-4);ctx.lineTo(x-12,y-2);ctx.fill();

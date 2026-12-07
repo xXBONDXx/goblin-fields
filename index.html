@@ -1669,7 +1669,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town'){chopUpdate(dt);fishUpdate(dt)}mineUpdate(dt);cookUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
+ if(state==='town'){chopUpdate(dt);fishUpdate(dt)}doorWalk();mineUpdate(dt);cookUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}
@@ -3057,6 +3057,16 @@ function shopStyle(){
 /* ================= house ================= */
 const nearChest=()=>!!(G.house.chest&&Math.abs(P.x-605)<75&&P.y<225);
 function openStor(){state='stor';ptab='inv';menu=null}
+/* it2: walk into your house's door, the quarry's mine mouth, or a mine level's ladder or hole, as you walk into another area.
+   DOORARM: you have stepped away since the last one, so standing in a doorway after arriving doesn't send you straight back */
+let DOORARM=false;
+function doorWalk(){if(!P||menu||BUILD)return;const up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown,mv=up||down||keys.a||keys.d||keys.arrowleft||keys.arrowright;
+ if(state==='house'){if(P.y>=516&&Math.abs(P.x-400)<60){if(DOORARM&&down){DOORARM=false;if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}}else DOORARM=true;return}
+ if(state!=='town'||GOTO)return;
+ if(P.zn===0){if(!(Math.abs(P.x-400)<22&&P.y>=512&&P.y<=532)){DOORARM=true;return}
+  if(DOORARM&&up){DOORARM=false;if(G.house.own)open(NPCS.find(n=>n.id==='hd'));else note('The house is for sale. Ask Barnaby Deeds, the land agent!',2.5)}return}
+ const c=CAVE[P.zn];if(!c){DOORARM=true;return}let k=null;for(const q of ['up','dn'])if(c[q]&&Math.hypot(c[q][0]-P.x,c[q][1]-P.y)<34)k=q;
+ if(!k){DOORARM=true;return}if(DOORARM&&mv){DOORARM=false;caveUse(k)}}
 function houseUpdate(dt){
  const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),l=Math.hypot(dx,dy)||1,ms=moveSpd();
  P.x=cl(P.x+dx/l*ms*dt,30,W-30);P.y=cl(P.y+dy/l*ms*dt,170,520);walk(dx,dy,dt);

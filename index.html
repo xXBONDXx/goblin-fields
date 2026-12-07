@@ -775,7 +775,7 @@ function sfx(n,gap){if(!AC||SET.mute||quiet)return;const now=performance.now();i
 /* ================= particles ================= */
 const FWC=['#ff5ce0','#ffd84a','#5cf0ff','#7dff6a','#ff7a3a','#ffffff'];
 function burst(x,y,n,cols,spd,life,g){if(quiet)return;for(let i=0;i<n;i++){const a=Math.random()*7,v=spd*(.35+Math.random()*.65);PRT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(.7+Math.random()*.5),t0:life*1.2,col:cols[R(0,cols.length-1)],g:g||0,sz:R(3,4)})}}
-const later=(t,fn)=>QD.push({t,fn});
+const later=(t,fn)=>{if(!quiet)QD.push({t,fn})}; /* an effect for later: none from another place (quiet) */
 /* magic special: a rocket streak to the target, then three firework bursts */
 function fireworks(x0,y0,x,y){
  for(let i=0;i<14;i++){const k=i/14;PRT.push({x:x0+(x-x0)*k+R(-3,3),y:y0+(y-y0)*k+R(-3,3),vx:R(-20,20),vy:R(-20,20),t:.25+k*.2,t0:.45,col:'#fff2a0',g:0,sz:2})}
@@ -4817,7 +4817,9 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='gj'){if(WP!=='town'||!GO||p.busy)return;
   if(GO.in.includes(slot))goOut(slot);else if(canGo(p.kit,GO.m,GO.a,GO.mb))GO.in.push(slot);return}
  if(['sp','eat','dr','sm','pr'].includes(o.k)&&(WP!=='fight'||p.tw)&&!(o.k==='eat'&&HUNTZ(p.zn)))return;
- applyOrder(slot,o);
+ /* it2: a player's special, eating or summoning somewhere else (the fight when you're in town, another area) shows no numbers or text here */
+ const q0=quiet,me=PL[ME],at=q=>WP==='fight'&&inF(q)?'fight':'zone'+(q.zn||0),away=!me||me.left||at(p)!==at(me);
+ quiet=q0||away;try{applyOrder(slot,o)}finally{quiet=q0}
 }
 /* a turn: its orders, then TPT steps. Rewards (coins, XP, drops) only count once on this computer, even when a
    reload replays the match from the start (G.nt remembers the last turn they were given for). Every order is checked;

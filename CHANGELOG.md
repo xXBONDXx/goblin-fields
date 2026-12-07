@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Fixed (online):** another player's special attacks, eating and summoning in a fight you're not in (or in another area) no longer put damage numbers, "Weak!" and other text on your screen.
 - **Chaos mode** coin drops are 60x lower (they paid far too much at high waves). Your score, XP and kills are unchanged.
 - **Released to the arcade** (arcade commit `87b73d8`, OK'd by it2): Version 37, with golden items, a unique attack for every boss weapon, and the house enter fix.
 - **Every boss weapon has its own attack**, on top of its bonus, and stays about as strong as before overall:

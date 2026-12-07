@@ -214,6 +214,13 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       P.zn = 0; o.zn = 2; o.ix = o.iy = 0; const n0 = S.length; hitAnimal(a, o, 3, 'melee'); const away = S.length === n0;
       P.zn = 2; hitAnimal(a, o, 3, 'melee'); const here = S.length > n0; state = st; loadWorld(snap); return [away, here] })()`);
     check(name + ": another area's fights show no hit numbers here; your own area's do", zq.every(Boolean), JSON.stringify(zq));
+    // it2: another player's special, eating or summoning in a fight you're not in shows no numbers here
+    const oq = await ev(`(() => { const snap = saveWorld(__n), st = state, r = []; const o = PL.find(q => q && q !== PL[ME]);
+      WP = 'fight'; o.tw = false; o.ghost = false; o.spec = 100; o.hp = 1; o.max = 999; PL[ME].tw = true; PL[ME].zn = 0; quiet = false;
+      let n0 = S.length; worldOrder(o.slot, { k: 'eat', f: 'trout', i: 0 }); r.push(S.length === n0 && o.hp > 1);
+      PL[ME].tw = false; o.hp = 1; o.eat = 0; n0 = S.length; worldOrder(o.slot, { k: 'eat', f: 'trout', i: 0 }); r.push(S.length > n0);
+      state = st; loadWorld(snap); return r })()`);
+    check(name + ": a fight you're not in shows no numbers from other players' orders; your own fight still does", oq.every(Boolean), JSON.stringify(oq));
     // it2: on a server, 2 players whose games split apart are put back in step (the arcade only tells 3 or more)
     const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1';
       FHN.clear(); FHS = 0; const r = [];

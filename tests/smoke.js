@@ -806,6 +806,12 @@ function check(name, ok, detail) {
     for (let i = 0; i < 12; i++) lbPut('P' + i, [i * 100, i, 0, 0]); const k = cleanKit(mkKit()).lb, top = lbTop(0);
     const ok = JSON.stringify(SET.lb.Me.slice(0, 4)) === '[900,4,500,9]' && JSON.stringify(k) === '[900,4,500,9]' && top.length === 10 && top[0][0] === 'P11' && lbTop(2).length === 1;
     SET.lb = lb0; G = fixG(g); return ok })()`));
+  // it2: trees fall like ore veins (5 logs, then a chance), leave a stump, and grow back
+  check('trees fall after 5 logs and grow back', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 99; G.inv = Array(INV).fill(null); G.inv[0] = 'x:0'; toTown();
+    const t = CHOPT[9].find(q => q.k === 'maple'); t.dt = 0; t.n = 0; P.zn = 9; P.x = t.x; P.y = t.y + 26; const rnd = Math.random; Math.random = () => .05;
+    startChop(t); let logs = 0; for (let i = 0; i < 200 && CHP; i++) { chopUpdate(.5); logs = hasN('l:3') } Math.random = rnd;
+    const fell = t.dt > 0 && logs === 6 && !!TCAP['9:' + t.x + ':' + t.y]; startChop(t); const blocked = !CHP; chopUpdate(200); const back = t.dt === 0;
+    G = fixG(g); return fell && blocked && back })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

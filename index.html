@@ -70,6 +70,18 @@ const ORES={copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#d07a3a',L:1},t
  mithril:{n:'Mithril ore',lv:55,xp:80,p:250,t:60,pk:3,c:'#5a6ae0',L:3},adamant:{n:'Adamantite ore',lv:70,xp:95,p:500,t:120,pk:3,c:'#3aa060',L:3},
  rune:{n:'Runite ore',lv:85,xp:125,p:1200,t:180,pk:4,c:'#45d0e8',L:4}};
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
+/* trees fall (it2, 2026-12-06), like ore veins: 5 logs, then each log may fell it (TVEIN, veinChT); it grows back after TREG[log tier] s.
+   The scenery has the trees baked in, so tcap keeps the ground under each one (copied before the trees are drawn) to paint over it */
+const TCAP={},TBG={},TVEIN=5,TREG=[8,15,25,40,60,90],TFT=.9;
+function tcap(g,z,L,dy){TBG[z]=g.canvas;for(const q of L){const x=Math.round(q[0]),y=Math.round(q[1]+(dy||0)),c=document.createElement('canvas');c.width=110;c.height=150;
+ c.getContext('2d').drawImage(g.canvas,x-55,y-110,110,150,0,0,110,150);TCAP[z+':'+x+':'+y]=c}}
+const veinChT=k=>.25-.17*Math.min(50,Math.max(0,G.lv.wc-k.lv))/50;
+function drawFelled(z){const L=CHOPT[z];if(!L)return;for(const t of L){if(!(t.dt>0))continue;const c=TCAP[z+':'+Math.round(t.x)+':'+Math.round(t.y)];if(!c)continue;
+ ctx.save();ctx.beginPath();ctx.ellipse(t.x,t.y-22,46,72,0,0,7);ctx.clip();ctx.drawImage(c,t.x-55,t.y-110);ctx.restore(); /* the ground where it stood */
+ if(t.ft>0&&TBG[z]){const k=1-t.ft/TFT,a=k*k*1.5*(t.x%2?1:-1); /* falling over */
+  ctx.save();ctx.globalAlpha=Math.min(1,t.ft*3);ctx.translate(t.x,t.y+26);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,-48,46,72,0,0,7);ctx.clip();ctx.drawImage(TBG[z],t.x-55,t.y-110,110,150,-55,-136,110,150);ctx.restore()}
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(t.x,t.y+28,14,4,0,0,7);ctx.fill(); /* the stump */
+ ctx.fillStyle='#5a3d22';ctx.fillRect(t.x-7,t.y+16,14,12);ctx.fillStyle='#c8a070';ctx.beginPath();ctx.ellipse(t.x,t.y+16,7,3,0,0,7);ctx.fill();ctx.strokeStyle='#8a6038';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(t.x,t.y+16,4,1.6,0,0,7);ctx.stroke()}}
 /* cooking: what each raw item becomes, the Cooking level, XP, and whether it needs cooking tools in your bag */
 const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
@@ -3552,7 +3564,7 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
  /* signpost to the lakeside, by the east path */
  px(767,384,4,24,'#5e3e22');px(744,374,52,15,'#3a2414');px(745,375,50,13,'#7a5634');px(745,375,50,1,'#9a7650');
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('LAKE >',771,385);g.fillStyle='#f8e0a0';g.fillText('LAKE >',770,384);
- TTREE.forEach(([x,y])=>{px(x-18,y+22,40,8,'rgba(0,0,0,.25)');px(x-5,y,10,28,'#5a3d22');px(x-5,y,3,28,'#6e4c2c');px(x-8,y+24,16,4,'#4a3218');
+ tcap(g,0,TTREE);TTREE.forEach(([x,y])=>{px(x-18,y+22,40,8,'rgba(0,0,0,.25)');px(x-5,y,10,28,'#5a3d22');px(x-5,y,3,28,'#6e4c2c');px(x-8,y+24,16,4,'#4a3218');
   g.fillStyle='#24601e';g.beginPath();g.arc(x,y-6,26,0,7);g.fill();g.fillStyle='#2e7426';g.beginPath();g.arc(x-6,y-12,18,0,7);g.arc(x+9,y-4,15,0,7);g.fill();
   g.fillStyle='#3c8a30';g.beginPath();g.arc(x-9,y-17,9,0,7);g.arc(x+4,y-14,7,0,7);g.fill();for(let k=0;k<6;k++)px(x-16+Math.random()*28,y-26+Math.random()*24,2,2,'#58a842')});
 })();
@@ -3592,7 +3604,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  /* lamp posts, benches, trees and flowers */
  for(const [x,y] of KLAMP){px(x-2,y-34,4,34,'#2e2e34');px(x-6,y-40,12,8,'#3a3a44');px(x-4,y-38,8,4,'#ffd880');px(x-5,y-2,10,3,'#2e2e34')}
  for(const [x,y] of [[226,316],[574,316]]){px(x-22,y,44,6,'#7a5634');px(x-22,y-8,44,3,'#7a5634');px(x-20,y+6,3,6,'#4a3018');px(x+17,y+6,3,6,'#4a3018')}
- KTREE.forEach(([x,y])=>{px(x-18,y+22,40,8,'rgba(0,0,0,.25)');px(x-5,y,10,28,'#5a3d22');px(x-5,y,3,28,'#6e4c2c');px(x-8,y+24,16,4,'#4a3218');
+ tcap(g,7,KTREE);KTREE.forEach(([x,y])=>{px(x-18,y+22,40,8,'rgba(0,0,0,.25)');px(x-5,y,10,28,'#5a3d22');px(x-5,y,3,28,'#6e4c2c');px(x-8,y+24,16,4,'#4a3218');
   g.fillStyle='#24601e';g.beginPath();g.arc(x,y-6,26,0,7);g.fill();g.fillStyle='#2e7426';g.beginPath();g.arc(x-6,y-12,18,0,7);g.arc(x+9,y-4,15,0,7);g.fill();
   g.fillStyle='#3c8a30';g.beginPath();g.arc(x-9,y-17,9,0,7);g.arc(x+4,y-14,7,0,7);g.fill();for(let k=0;k<6;k++)px(x-16+Math.random()*28,y-26+Math.random()*24,2,2,'#58a842')});
  for(let i=0;i<70;i++){const x=10+Math.random()*780,y=200+Math.random()*340;if(Math.hypot((x-400)/210,(y-262)/88)<1||(x>560&&y>180&&y<236)||KTREE.some(([a,b])=>Math.hypot(a-x,b-y)<34))continue;
@@ -3605,7 +3617,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('TOWN >',771,237);g.fillStyle='#f8e0a0';g.fillText('TOWN >',770,236);
 })();
 function drawBankSq(){
- ctx.drawImage(KBG,0,0);const t=performance.now()/1000;for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
+ ctx.drawImage(KBG,0,0);drawFelled(7);;const t=performance.now()/1000;for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
  const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else{all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
@@ -3660,7 +3672,7 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;g.fillStyle='#173f1f';g.beginPath();g.moveTo(x-w-1,ty+2);g.lineTo(x,ty-20);g.lineTo(x+w+1,ty+2);g.fill();
    g.fillStyle=k%2?'#1f5a2a':'#256a30';g.beginPath();g.moveTo(x-w,ty);g.lineTo(x,ty-18);g.lineTo(x+w,ty);g.fill()}};
  const NP_=[[60,60],[130,40],[200,70],[600,50],[680,80],[750,40],[40,150],[760,160],[560,120]],NO_=[[80,350],[190,410],[90,480],[250,500],[610,350],[700,420],[570,490],[730,500],[300,360]];
- for(const [x,y] of NP_)pine(x,y);for(const [x,y] of NO_)oak(x,y);
+ tcap(g,5,NP_,-4);tcap(g,5,NO_);for(const [x,y] of NP_)pine(x,y);for(const [x,y] of NO_)oak(x,y);
  CHOPT[5]=NP_.filter(([x,y])=>y>=120).map(([x,y])=>({x,y:y-4,k:'tree'})) /* the pines up by the keep wall are out of reach */.concat(NO_.map(([x,y])=>({x,y,k:'oak'})));
  for(let i=0;i<40;i++){const x=Math.random()*W,y=290+Math.random()*250;if(Math.abs(x-400)>40&&Math.abs(x-470)>30)px(x,y,3,3,pick(['#e84848','#f0d040','#ffffff','#8ab0ff']))}
  px(342,470,4,24,'#5e3e22');px(318,460,52,15,'#3a2414');px(319,461,50,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v TOWN',345,471);g.fillStyle='#f8e0a0';g.fillText('v TOWN',344,470);
@@ -3674,7 +3686,7 @@ function drawGuard(g,t){const an={mv:g.mv,wk:t*9};ctx.save();ctx.translate(g.x,g
  drawHero(0,0,GLOOK,false,an,[0,0,0]);
  ctx.fillStyle='#5a3d22';ctx.fillRect(10,-30,2,44);ctx.fillStyle='#c8c8d0';ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(11,-38);ctx.lineTo(14,-30);ctx.fill();ctx.restore()}
 function drawNorth(){
- ctx.drawImage(NBG,0,0);const t=performance.now()/1000;for(const [x,y] of NTORCH)flame(x,y-3,t,1);
+ ctx.drawImage(NBG,0,0);drawFelled(5);;const t=performance.now()/1000;for(const [x,y] of NTORCH)flame(x,y-3,t,1);
  tx('THE NORTH ROAD',W/2,20,'#f8e0a0',13,'center');
  const nr=near(),all=NPCS.filter(n=>n.z===5).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  for(const g of guards(t))all.push({y:g.y,f:()=>drawGuard(g,t)});
@@ -3835,7 +3847,7 @@ const LPAD=[],LSHINE=[];
   for(let k=-26;k<=26;k+=3){const h=10+Math.random()*16;px(x+k,y-10+Math.abs(k)*.2,2,h,Math.random()<.5?'#5e9238':'#6ea844')}};
  const WL=[];for(const [x,y] of [[256,226],[752,262],[284,446],[716,430],[400,150],[612,148]])if(!bad(x,y,20)&&!WL.some(([u,v])=>Math.hypot(u-x,v-y)<60))WL.push([x,y]);
  CHOPT[1]=TR.map(([x,y])=>({x,y,k:'oak'})).concat(PN.map(([x,y])=>({x,y,k:'tree'})),WL.map(([x,y])=>({x,y,k:'willow'})));
- TR.map(q=>[q,oak]).concat(PN.map(q=>[q,pine]),WL.map(q=>[q,willow])).sort((a,b)=>a[0][1]-b[0][1]).forEach(([[x,y],f])=>f(x,y));
+ tcap(g,1,TR);tcap(g,1,PN);tcap(g,1,WL);TR.map(q=>[q,oak]).concat(PN.map(q=>[q,pine]),WL.map(q=>[q,willow])).sort((a,b)=>a[0][1]-b[0][1]).forEach(([[x,y],f])=>f(x,y));
 })();
 /* the moving parts of the lakeside: sparkles, jumping fish, ducks */
 function drawLakeFx(){
@@ -3856,7 +3868,7 @@ function drawLakeFx(){
   ctx.fillStyle=i?'#2e6a3a':'#f0ece0';ctx.fillRect(Math.round(x+f*5-3),y-9+bob,6,7);ctx.fillStyle='#e8902a';ctx.fillRect(Math.round(x+f*9-(f<0?3:0)),y-6+bob,4,2);ctx.fillStyle='#111';ctx.fillRect(Math.round(x+f*6),y-7+bob,1,1)}
 }
 function drawLake(){
- ctx.drawImage(lakeBg,0,0);drawLakeFx();drawSpots();
+ ctx.drawImage(lakeBg,0,0);drawFelled(1);;drawLakeFx();drawSpots();
  tx('THE LAKESIDE',W/2,20,'#f8e0a0',14,'center');
  const nr=near(),all=fireList(1);for(const n of LNPC){if(n.id!=='lc')all.push({y:n.y-1,f:()=>n.id==='tr'?drawTent(n):drawStall(n)});all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&p.zn===1){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
@@ -4144,7 +4156,7 @@ const HBG=[];
   const T_=[];const tries=z===2?120:z===3?30:27;
   for(let i=0;i<tries*15&&T_.length<tries;i++){const x=10+Math.random()*(W-20),y=40+Math.random()*(H-60);if(!bad(x,y,24)){T_.push([x,y]);used.push([x,y,26])}}
   T_.sort((a,b)=>a[1]-b[1]);CHOPT[z]=T_.map(([x,y],i)=>({x:Math.round(x),y:Math.round(y),k:z===4||(z===2&&i%2)?'tree':'oak'}));
-  T_.forEach(([x,y],i)=>z===4?acacia(x,y):z===2&&i%2?pine(x,y):oak(x,y,z===3?'#3a6a22':'#24601e',z===3?'#4a7a28':'#2e7426',z===3?'#5a8a30':'#3c8a30'));
+  tcap(g,z,T_);T_.forEach(([x,y],i)=>z===4?acacia(x,y):z===2&&i%2?pine(x,y):oak(x,y,z===3?'#3a6a22':'#24601e',z===3?'#4a7a28':'#2e7426',z===3?'#5a8a30':'#3c8a30'));
   /* the savanna's south edge: sand, the sea, and the port just in view where the path meets the water */
   if(z===4){
    for(let x=0;x<W;x+=4){const sh=H-54+Math.round(Math.sin(x*.03)*5+Math.sin(x*.011)*4);
@@ -4241,7 +4253,7 @@ function huntHp(x=12,y=56){inset(x,y,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRec
 }
 function drawHunt(){
  const z=P.zn;CX=Math.round(cl(P.x-W/2,0,zW(z)-W));CY=Math.round(cl(P.y-H/2,0,zH(z)-H));huntMsg-=1/60;
- ctx.save();ctx.translate(-CX,-CY);ctx.drawImage(HBG[z],0,0);
+ ctx.save();ctx.translate(-CX,-CY);ctx.drawImage(HBG[z],0,0);drawFelled(z);;
  const all=fireList(z);
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
@@ -4260,19 +4272,21 @@ const bestAxe=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='x'&&works(v)){con
 function nearTree(){if(state!=='town'||!P||!CHOPT[P.zn])return null;let b=null,bd=46;for(const t of CHOPT[P.zn]){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}return b}
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
+ if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
  if(G.lv.wc<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)}
-function chopUpdate(dt){if(!CHP)return;
+function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
- if(mv||state!=='town'||!P||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
+ if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
  CHP.w+=dt;if(CHP.w<AXES[CHP.a][2])return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
  const k=TREES[CHP.t.k];
  if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
   G.log[id]=1;G.xp.wc+=k.xp*n;lvl('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>TVEIN&&Math.random()<veinChT(k)){t.dt=TREG[k.log]||20;t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
@@ -4365,7 +4379,7 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
  /* Jack's chopping block and log pile */
  px(258,326,26,16,'#6a4424');px(260,322,22,6,'#c89a60');for(const [ox,oy] of [[230,350],[246,350],[262,350],[238,340],[254,340]]){px(ox,oy,16,10,'#7a5634');px(ox+12,oy+1,4,8,'#e8d0a0')}
  /* the high-tier trees */
- for(const [x,y,k] of QTREE){px(x-20,y+22,44,8,'rgba(0,0,0,.25)');
+ tcap(g,9,QTREE);for(const [x,y,k] of QTREE){px(x-20,y+22,44,8,'rgba(0,0,0,.25)');
   if(k==='maple'){px(x-5,y,10,28,'#5a3a22');g.fillStyle='#9a3a1a';g.beginPath();g.arc(x,y-8,27,0,7);g.fill();g.fillStyle='#c8541e';g.beginPath();g.arc(x-7,y-14,18,0,7);g.arc(x+9,y-6,15,0,7);g.fill();g.fillStyle='#e8803a';g.beginPath();g.arc(x-9,y-19,8,0,7);g.arc(x+5,y-15,6,0,7);g.fill()}
   else if(k==='yew'){px(x-5,y,10,28,'#3a2414');for(let i=0;i<4;i++){g.fillStyle=['#1a3a1e','#20482a','#285632','#30623a'][i];g.beginPath();g.moveTo(x-28+i*4,y+4-i*12);g.lineTo(x,y-30-i*12);g.lineTo(x+28-i*4,y+4-i*12);g.fill()}}
   else{px(x-4,y,8,28,'#b8b8c8');px(x-4,y,3,28,'#d8d8e8');g.fillStyle='#3a2a8a';g.beginPath();g.arc(x,y-8,26,0,7);g.fill();g.fillStyle='#5a4ac8';g.beginPath();g.arc(x-7,y-13,17,0,7);g.arc(x+9,y-5,14,0,7);g.fill();g.fillStyle='#8a7ae8';g.beginPath();g.arc(x-9,y-18,7,0,7);g.fill()}}
@@ -4373,7 +4387,7 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
  for(const [x,y,s] of [[720,260,14],[760,420,18],[540,470,12],[330,500,16],[620,520,10],[470,420,9]]){g.fillStyle='#5e5a56';g.beginPath();g.ellipse(x,y,s,s*.7,0,0,7);g.fill();g.fillStyle='#7a7670';g.beginPath();g.ellipse(x-s*.25,y-s*.25,s*.55,s*.35,0,0,7);g.fill()}
  px(445,40,4,22,'#5e3e22');px(422,30,56,15,'#3a2414');px(423,31,54,13,'#7a5634');g.fillStyle='#000';g.fillText('BANK ^',451,41);g.fillStyle='#f8e0a0';g.fillText('BANK ^',450,40);
 })();
-function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(QBG,0,0);
+function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(QBG,0,0);drawFelled(9);;
  for(const [x,y,k] of QTREE)if(k==='magic')for(let i=0;i<3;i++){const a=t*1.5+i*2.1+x;ctx.fillStyle='rgba(200,190,255,'+(.5+.5*Math.sin(a*2))+')';ctx.fillRect(x+Math.cos(a)*18,y-10+Math.sin(a*1.3)*16,2,2)}
  const nr=near(),all=NPCS.filter(n=>n.z===9).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===9){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
@@ -4578,7 +4592,7 @@ function drawChop(){if(!P||state!=='town')return;
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+ORES[r.k].n.toLowerCase()+(G.lv.mine<ORES[r.k].lv?' (needs Mining '+ORES[r.k].lv+')':''));return}}
  const fs=nearSpot();if(fs){hint('[E] fish here');return}
- const t=nearTree();if(t)hint('[E] chop '+aTree(t.k));
+ const t=nearTree();if(t)hint(t.dt>0?'A stump: the tree will grow back soon':'[E] chop '+aTree(t.k));
 }
 /* each villager's body style: the knights are tall heroes, everyone else gets one of the five, fixed by their name */
 const KNIGHTS=['q','d'];
@@ -4643,7 +4657,7 @@ function drawNpc(n,hl){
 function drawTown(){
  if(P.zn===9){drawQuarry();return}if(P.zn>=10){drawCave(P.zn);return}
  if(HZ(P.zn)){drawHunt();return}if(P.zn===1){drawLake();return}if(P.zn===5){drawNorth();return}if(P.zn===6){drawPort();return}if(P.zn===8){drawIsle();return}if(P.zn===7){drawBankSq();return}
- ctx.drawImage(townBg,0,0);drawTownFx();
+ ctx.drawImage(townBg,0,0);drawTownFx();drawFelled(0);
  tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center');
  const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}

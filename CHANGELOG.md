@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Dungeon drops always land where you can walk:** coins and bones from a monster killed at or past the edge of the arena now drop just inside it. (Version 40)
+- Behind the scenes: three shop and hunting tests no longer fail by chance (golden catches, coins in the pouch).
 - **Released to the arcade (Version 39):** mine and wilds combat like a dungeon, ore veins, walk-through doors, the Fury Surge prayer, lower Chaos coins, and no numbers from fights you're not in.
 - **New prayer: Fury Surge** (Prayer level 25). While it's on, your special attack refills twice as fast. It drains 2.4 prayer points a second. (Version 39)
 - **Walk through doors:** walk up into your house's door to go in, and down through the doorway to come back out. Walk into the quarry's mine mouth, a mine level's hole or its ladder to change level. E still works too. You won't be sent straight back if you arrive standing in a doorway.

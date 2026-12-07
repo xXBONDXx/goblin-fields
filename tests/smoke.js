@@ -86,7 +86,7 @@ function check(name, ok, detail) {
   await ev(`G.bank += 50; buy('j:0'); const r = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); P.x = r.x + 60; P.y = r.y - 14; useItem(G.inv.indexOf('j:0'));
     for (let t = 0; t < 60 * 120 && !(TR[0] && TR[0].c); t++) { P.x = TR.length ? TR[0].x + 200 : P.x; townUpdate(1 / 60); if (TR[0] && TR[0].t > 4 && TR[0].a < 0 && !TR[0].c) { const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead && a.lure < 0); if (a) { a.x = TR[0].x + 30; a.y = TR[0].y } } }
     const q = TR[0]; P.x = q.x + 20; P.y = q.y; order({ k: 'tc', id: q.id }); townUpdate(1 / 60); townUpdate(1 / 60)`);
-  check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.includes('h:rabbit:0') && G.inv.includes('h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
+  check('a snare catches a rabbit: Hunter XP, raw meat and fur', await ev("G.xp.hunt > 0 && G.inv.some(v => v && gB(v) === 'h:rabbit:0') && G.inv.some(v => v && gB(v) === 'h:rabbit:1')"), await ev('[G.xp.hunt, JSON.stringify(TR), G.inv]'));
   await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.lv.hunt * 1e6 + G.xp.hunt; P.x = q.x + 150; walkTrap(q, true); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
   check('right-click Collect takes the catch and leaves the trap set', await ev("TR.length === 1 && !TR[0].c && G.lv.hunt * 1e6 + G.xp.hunt > window._x"), await ev('[JSON.stringify(TR), G.xp.hunt]'));
   await ev("const q = TR[0]; q.c = 'rabbit'; window._x = G.lv.hunt * 1e6 + G.xp.hunt; P.x = q.x + 150; walkTrap(q); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60); townUpdate(1 / 60); townUpdate(1 / 60)");
@@ -269,13 +269,13 @@ function check(name, ok, detail) {
 
   // 3b. Selling: only to the matching merchant, for a third of the price
   await ev("open(NPCS.find(n => n.id === 's'))");
-  const bank0 = await ev('cash()');
+  const bank0 = await ev('G.bank');
   await ev("sell(G.inv.indexOf('w:melee:1'))");
-  check('Olwen will not buy weapons', await ev("G.inv.includes('w:melee:1')") && await ev('G.bank') === bank0);
+  check('Olwen will not buy weapons', await ev("G.inv.includes('w:melee:1')") && await ev('G.bank') === bank0, await ev("JSON.stringify([G.inv.includes('w:melee:1'), G.bank, state, tab])") + ' ' + bank0);
   await ev("open(NPCS.find(n => n.id === 'w')); sellMode = true");
   await wait(120);
-  await ev("sell(G.inv.indexOf('w:melee:1'))");
-  check('Smithy Brom buys weapons for a third', await ev('cash()') === bank0 + 100, (await ev('cash()')) - bank0);
+  const sold = await ev("(() => { const c = cash(); sell(G.inv.indexOf('w:melee:1')); return cash() - c })()");
+  check('Smithy Brom buys weapons for a third', sold === 100, sold);
   await ev("buy('w:melee:1'); open(NPCS.find(n => n.id === 'g'))");
   await wait(120);
   check('general store opens', await ev("state === 'shop' && tab === 'g'") && errors.length === 0, errors[0]);
@@ -769,6 +769,10 @@ function check(name, ok, detail) {
   // it2: Fury Surge (Prayer 25) refills the special twice as fast
   check('Fury Surge doubles special regen', await ev(`(() => { const q = PRAY.find(x => x.id === 'fury'); const p = { pray: true, prayer: 'fury' };
     return !!q && q.lv === 25 && q.dr === 2.4 && kPA(p, 'fury') && !kPA({ pray: false, prayer: 'fury' }, 'fury') })()`));
+  // it2: nothing drops where you can't walk in a dungeon
+  check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
+    const e = { id: 9999, t, x: -40, y: H + 30, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
+    const ok = D.length > 0 && D.every(d => d.x >= BX0 && d.x <= BX1 && d.y >= BY0 && d.y <= BY1); G = fixG(g); toTown(); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

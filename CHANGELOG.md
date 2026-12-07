@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Chopping, mining and smithing stance (not released yet):** while you chop, mine or hammer you stand still facing your work and keep swinging a 3D axe, pickaxe or hammer (in its metal's colour) until you stop. The progress bar floats over your head.
+- **3D traps (not released yet):** snares, box traps, nets and pit traps are 3D, with gold fittings on Tobias's unique ones, and a caught animal sits in the trap.
+- **3D sheep pen and lake (not released yet):** the sheep pen in the North woods has a 3D fence, gate and hay bale, and its sheep are 3D (woolly or shorn). The fish at the fishing spots, the fish that jump and the ducks on the lake are 3D.
+- **Camera tilt (not released yet):** dragging with the middle mouse button now tilts the camera up and down too, as well as turning it.
+- **Exit arch turned (not released yet):** the 3D exit arch in a cleared dungeon faces into the arena.
 - **Weapons face forward (not released yet):** swords, spears, axes, clubs, hammers, picks, daggers and staffs now point the way their holder is looking, for you and for every villager and guard (they used to lean backwards). When you attack, the blade swings out in front of you.
 - **Middle-mouse camera (not released yet):** hold the middle mouse button and drag left or right to turn the camera (Z and X still work).
 - **Compass (not released yet):** a compass in the bottom-right corner of the map shows which way north is as you turn the camera.

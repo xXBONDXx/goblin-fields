@@ -838,9 +838,25 @@ function check(name, ok, detail) {
   // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Prospector set, both quarry lanterns)
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && o.ore.every(([q]) => ORES[q.split(':')[1]].lv >= o.lv || q === 'n:coal'))`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 9 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 11 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
+  // it2 (2026-12-06): Crafting. Benches at the workshop, gems, ammo, jewellery, gathering, furniture
+  { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.craft = 99; G.inv = Array(INV).fill(null);
+    toTown(); P.zn = 15; const S = WST.spin; P.x = S.x; P.y = S.y + 18; const st = nearStation() === 'spin';
+    invAdd(mkS('F:flax', 3)); const ri = CRR.findIndex(r => r.id === 'F:string'); startCraft(ri); for (let i = 0; i < 4; i++) craftUpdate(.5);
+    const spun = hasN('F:string') === 1 && hasN('F:flax') === 2 && G.xp.craft > 0;
+    const noTool = (() => { const J = WST.jewel; P.x = J.x; P.y = J.y + 18; invAdd('G:ruby'); const c0 = CRR.findIndex(r => r.id === 'K:ruby'); startCraft(c0); for (let i = 0; i < 4; i++) craftUpdate(.5); return hasN('K:ruby') === 0 })();
+    invAdd('C:0'); startCraft(CRR.findIndex(r => r.id === 'K:ruby')); for (let i = 0; i < 4; i++) craftUpdate(.5); const cut = hasN('K:ruby') === 1;
+    const b0 = mkKit().base.ranged; invAdd(mkS('A:a2', 3)); useItem(G.inv.findIndex(v => v && v[0] === 'A')); const am = G.ammo && mkKit().base.ranged === b0 + 3;
+    ammoUse('ranged'); const used = qty(G.ammo) === 2; ammoUse('magic'); const notMagic = qty(G.ammo) === 2;
+    const jw = ARTS.filter(a => a.jw).length === 10 && CRR.some(r => r.id[0] === 'r');
+    const sid = !ARTS.some((a, i) => a.jw && ARTS.indexOf(a) < 0);
+    P.zn = 0; const f = GSP[0].find(q => q.k === 'flax'); P.x = f.x; P.y = f.y + 6; const ns = nearGsp() === f; startGather(f); for (let i = 0; i < 4; i++) craftUpdate(.5);
+    const picked = hasN('F:flax') === 3; const ess = Object.keys(ORES)[0] === 'ess';
+    G = fixG(g); toTown(); return [st, spun, noTool, cut, am, used, notMagic, jw, sid, ns, picked, ess] })()`);
+    check('crafting: spin, cut, ammo, jewellery, gathering', R.every(Boolean), R.every(Boolean) ? undefined : JSON.stringify(R)) }
+  check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

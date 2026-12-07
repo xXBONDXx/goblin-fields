@@ -4,6 +4,20 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **New skill: Crafting.** A new area, **the workshop**, lies east of the forge. It has a bench for every craft, a sheep pen, a glowing **rune obelisk**, and Aurelia the crafter.
+  - **Gather:** pick **flax** and **herbs** in the green places (town, the Lakeside, the north road, the hunting grounds). Dig **clay** in the quarry and **sand** on the beach at the port. **Shear the sheep** for wool. Patches grow back after a while.
+  - **Spinning wheel:** flax into bowstrings. **Loom:** linen, woollen cloth, runecloth and starweave.
+  - **Sewing bench** (needle): leather and dragonhide armour from hides, and wizard, mystic, infinity, ancestral and elder robes from cloth.
+  - **Fletching bench:** bows from logs and bowstrings (the better bows also need furs), staves from logs and cut gems, and arrows, 15 at a time.
+  - **Jeweller's bench** (chisel): cut gems, then make rings and amulets from gold bars and gems. Jewellery is worn in your 2 artifact slots, and you can only get it by crafting it.
+  - **Potter's wheel and kiln:** pots, jugs, molten glass, vials and lantern glass.
+  - **Woodworking bench:** traps, a butchering knife and house furniture, including two pieces you can only craft: the **Gilded throne** and the **Crystal lamp**.
+  - **Rune obelisk:** turn **rune essence** into air, water, earth and fire runes. Rune essence is mined on the first level of the mine.
+- **New: the ammo slot** (Gear tab). Put arrows or runes in it. With a bow, arrows add to your max hit; with a staff, runes do. Each shot uses one. With none, you fight just as before.
+- **Gems:** the rare golden ore is now a **gem** (sapphire, emerald, ruby, diamond, dragonstone). Better rocks give better gems. You find them more often at higher Mining levels and with Prospector pieces on, and they stack in the ore sack. Golden ore you already have stays.
+- **Herbs** also drop from common dungeon monsters, with better herbs in deeper dungeons. Keep them: Herblore is coming. The big monsters of the deeper dungeons sometimes drop **dragonhide**.
+- **Aurelia** sells a chisel and a needle and buys crafting materials, gems and herbs. She also has a **crafting sack**, Crafting jobs, three **unique artisan kits** (craft faster, and sometimes save your materials), the **Artisan set** (+15% Crafting XP) and the Crafting cape.
+- Hide armour is now made at the sewing bench instead of the anvil.
 - **Smithing XP raised:** smelting a bar now gives 1.4x the Mining XP of its ore and coal (bronze and iron 50, gold 165, mithril 255, adamantite 345, runite 460). Smelt everything you mine and Smithing always stays ahead of Mining, even with the Prospector set and the quarry lanterns. The anvil gives half the bars' smelting XP on top.
 - **New skill: Smithing.** A new area, **the forge**, lies south of the quarry: a Roman courtyard with a brick furnace, an anvil and Marcus the blacksmith.
   - **Smelt** ore into bars at the furnace (press E): bronze (copper + tin), iron, gold, mithril, adamantite and runite. Bars above iron need coal (1 for gold up to 4 for runite).

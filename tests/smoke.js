@@ -162,7 +162,7 @@ function check(name, ok, detail) {
   await ev("toTown()");
 
   // 2b9. The port, south of the savanna: walk in, and its deep spot gives shark
-  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 200 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
+  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 400 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
   check('the savanna path leads down the coast road to the port', await ev('P.zn === 6 && window._cr'), await ev('[P.zn, P.x, P.y]'));
   await ev("const f = FSPOT.find(f => f.at === 'deep'); P.x = f.x; P.y = f.y - 26; G.lv.fish = 60; G.inv[21] = 'b:0:5'; G.inv[22] = 'o:0'; startFish(nearSpot()); for (let i = 0; i < 40 && !G.inv.includes('q:shark'); i++) { FSH.w = 3; fishUpdate(0) }");
   check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));

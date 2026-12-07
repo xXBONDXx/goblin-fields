@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Reset camera (not released yet):** press C (or Options, Controls, Reset camera) to put the camera back to its starting angle, zoom and tilt. C can be changed like the other keys, and the Controls list now fits its box.
 - **Campfire in the clear (not released yet):** no tree stands over the Lakeside campfire any more.
 - **One signpost at the fork (not released yet):** the signs east of the lake are now one signpost at the fork in the road: Plains, Savanna and Lake.
 - **3D herbs and flax (not released yet):** herb and flax patches now stand up in 3D. Picked ones are small and dull until they regrow.

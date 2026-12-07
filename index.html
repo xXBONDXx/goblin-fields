@@ -4568,7 +4568,7 @@ function drawChop(){if(!P||state!=='town')return;
  if(FSH){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#4ab0d0';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,FSH.w/(2.5*(1-(RODB[bestOf('o')]||{sp:0}).sp))),4);return}
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4);return}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
- if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],sw_=k<.75?-1.6+k*1.2:-.7+(k-.75)*6;
+ if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#7aa83a';ctx.fillRect(P.x-19,P.y-63,38*k,4);return}
  if(MNP){const f=MNP.r.x<P.x?-1:1,k=MNP.w/PICKS[MNP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: two swings per try (2x as fast); it starts again with each try */

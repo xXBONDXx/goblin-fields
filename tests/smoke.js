@@ -861,6 +861,8 @@ function check(name, ok, detail) {
     const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
     return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);
   check('keep relic tasks: offered by Sir Aldric, found in a chest on the floor, handed in for more XP on higher floors', !rr.includes('false'), rr)}
+  check('combat level: 1 new, 99 maxed, on the kit and through the online check', await ev(`(() => { const g = newG(), m = newG(); for (const k in m.lv) m.lv[k] = 99; const t = newG(); t.lv.melee = 60; t.lv.hp = 55; t.lv.pray = 40; t.lv.summ = 20;
+    return cmbLv(g) === 1 && cmbLv(m) === 99 && cmbLv(t) === 51 && cleanKit(mkKit()).cl === cmbLv(G) })()`));
   check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && (() => { const o = G.oq; G.oq = 0; const ok = CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock()); G.oq = o; return ok })()`));
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));

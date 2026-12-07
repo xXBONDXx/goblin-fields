@@ -3784,7 +3784,8 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
-const GF_DATE='2026-12-06'; /* the release this page is from: change it with GF_SIM */
+const GF_DATE='2026-12-07'; /* the release this page is from: change it with GF_SIM */
+const GF_PT=1,GF_VER=()=>GF_SIM+(GF_PT?'.'+GF_PT:''); /* it2: a release that keeps GF_SIM shows 76.1, 76.2...: add 1 to GF_PT; set it back to 0 when GF_SIM goes up */
 let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
@@ -3845,7 +3846,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
   tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
   btn(W/2-80,y0+262,160,26,'Reset keys',()=>{SET.kb={};KWAIT=null;saveSettings()},null,!Object.keys(SET.kb).length)}
- else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_SIM+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
+ else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_VER()+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
   tx('Every change is listed in #change-log on the Goblin Dev Discord.',W/2,y0+100,'#ddd',11,'center');tx(ONLINE?'Online: everyone in your world plays version '+GF_SIM+'.':'Playing solo.',W/2,y0+122,'#9fe8ff',11,'center');tx('The game keeps going while this menu is open.',W/2,y0+150,'#aaa',10,'center');
   if(G){if(G.dev){btn(W/2-170,y0+190,160,32,'Dev screen',devOpen,'#5a3a6a');btn(W/2+10,y0+190,160,32,'Leave dev mode',devOff,'#7a2a2a')}
    else if(devEdit){inset(W/2-150,y0+186,300,34);tx('Code: '+devTxt+(Math.floor(performance.now()/400)%2?'_':''),W/2,y0+208,'#ffd860',13,'center');tx('Type the dev code, then Enter (Esc cancels)',W/2,y0+236,'#aaa',10,'center')}
@@ -6737,7 +6738,7 @@ function drawTown0(){
 /* the Suggest button: opens the arcade's Talk board (players post there under their account, with the arcade's
    moderation). The game never sends anything a player types anywhere. */
 const TALK='https://sidequestarcade.games/talk/';
-function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{window.open(TALK,'_blank','noopener')}catch(e){}},'#2a4a6a');
+function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.createElement('a');a.href=TALK;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}},'#2a4a6a'); /* not window.open: the game's own open() (talk to a villager) replaces it, which opened an empty shop */
  if(inR(x,y,124,24))tip=['Got an idea for the game?','Post it on the Side Quest Talk board','(opens in a new tab)']}
 function drawTitle(){
  ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Suggest button fixed (not released yet):** the Suggest button (title screen and Options) opens the Side Quest Talk board again. It was opening an empty shop instead.
+- **Point versions (not released yet):** an update that doesn't change the game's rules now shows as 76.1, 76.2 and so on (Options, Version).
 - **Released as Version 76** (arcade commit `b0daf42`): everything below down to Version 75.
 - **Smoother camera:** turning, tilting or zooming the camera no longer makes the game stutter. Models redraw a few at a time instead of all at once.
 - **W walks up the screen:** in single player, W (and A, S, D) now always move you the way the screen shows, whichever way the camera faces. Online already worked that way.

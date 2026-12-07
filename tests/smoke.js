@@ -836,7 +836,9 @@ function check(name, ok, detail) {
     sqNew('sm'); const job = G.sq.sm && G.sq.sm.id[0] === 'B';
     G = fixG(g); toTown(); return walked && bars && coal && noHam && axe && paid && got && sack && job })()`));
   // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Prospector set, both quarry lanterns)
-  check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && o.ore.every(([q]) => ORES[q.split(':')[1]].lv >= o.lv || q === 'n:coal'))`));
+  check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock())`));
+  check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
+  check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
     const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 11 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Steel bars, dark oaks and Dorrin's quest:** smelt steel bars at Smithing 30 (iron ore and coal). Dark oak trees (Woodcutting 60) need a rune axe or one of Jack's unique axes, take twice as long to cut and give 2.5x a yew's XP. At Mining 30 Dorrin offers a quest, The old shaft: bring him 10 support beams (a willow log and a steel bar each at the woodworking bench, Crafting 30), 8 lanterns and 300 lamp oil.
 - **Released Version 59 to the arcade** (arcade commit `075472e`, OK'd by it2): the map art redo, walking anywhere, the mountains and the new mine, the settings page, smooth blending and the new lake.
 - **Map art, last pieces:** the port's beach is now a narrow strip like the rest of the coast (the coast road is savanna grass all the way down); the sea goes from shallow turquoise at the shore to deep blue; the quarry's maples, yews and magic trees and the lake's willows are redrawn in the new shaded style; the road into the forge has ragged edges and wears away into the paving.
 - **The mine's entrance faces the quarry:** it's turned so its mouth and rails open east, towards where you walk up to it.

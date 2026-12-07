@@ -57,8 +57,10 @@ const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,150
 const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a','#a060e0'];
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0},oak:{n:'Oak',lv:15,xp:37.5,log:1},willow:{n:'Willow',lv:30,xp:67.5,log:2},
  /* the quarry's high-tier trees (it2) */
- maple:{n:'Maple',lv:45,xp:100,log:3},yew:{n:'Yew',lv:60,xp:175,log:4},magic:{n:'Magic tree',lv:75,xp:250,log:5}};
-const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'}];
+ maple:{n:'Maple',lv:45,xp:100,log:3},yew:{n:'Yew',lv:60,xp:175,log:4},magic:{n:'Magic tree',lv:75,xp:250,log:5},
+ /* the Dark Oak Forest's trees (it2, 2026-12-07): very hard wood, twice as long to cut (sl), 2.5x a yew's XP, a rune axe or better (ax) */
+ doak:{n:'Dark oak',lv:60,xp:437.5,log:6,sl:2,ax:4}};
+const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
 const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
  ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2]];
@@ -73,7 +75,7 @@ const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper
    iron need coal. Smith tools, weapons and armour from bars at an anvil, with a hammer in your bag; tools need logs, armour hides */
 /* it2: smelting XP is 1.4x the Mining XP of the bar's ore and coal (more than the best Mining boosts, 1.15 x 1.1), and every bar
    needs the same level as its ore: smelt all you mine and Smithing stays ahead of Mining (checked by the smoke test) */
-const BARS={bronze:{n:'Bronze bar',lv:1,xp:50,p:40,ore:[['n:copper',1],['n:tin',1]],c:'#c08040'},iron:{n:'Iron bar',lv:15,xp:50,p:55,ore:[['n:iron',1]],c:'#8a8a92'},
+const BARS={bronze:{n:'Bronze bar',lv:1,xp:50,p:40,ore:[['n:copper',1],['n:tin',1]],c:'#c08040'},iron:{n:'Iron bar',lv:15,xp:50,p:55,ore:[['n:iron',1]],c:'#8a8a92'},steel:{n:'Steel bar',lv:30,xp:119,p:110,ore:[['n:iron',1],['n:coal',1]],c:'#b8c4cc'},
  gold:{n:'Gold bar',lv:40,xp:165,p:260,ore:[['n:gold',1],['n:coal',1]],c:'#f0c828'},mithril:{n:'Mithril bar',lv:55,xp:255,p:440,ore:[['n:mithril',1],['n:coal',2]],c:'#6070e0'},
  adamant:{n:'Adamantite bar',lv:70,xp:345,p:800,ore:[['n:adamant',1],['n:coal',3]],c:'#3aa060'},rune:{n:'Runite bar',lv:85,xp:460,p:1650,ore:[['n:rune',1],['n:coal',4]],c:'#45d0e8'}};
 /* hammers (H:<i>): a plain one from Marcus; 1-3 are his unique ones (faster, and sometimes save your bars or ore) */
@@ -93,6 +95,7 @@ const CRM={flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8
  star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for ancestral robes'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
  upot:{n:'Unfired pot',p:8,d:'Fire it in the kiln'},ujug:{n:'Unfired jug',p:16,d:'Fire it in the kiln'},pot:{n:'Pot',p:30,d:'Fired clay: for plants, and soon for cooking'},jug:{n:'Jug',p:60,d:'Fired clay: soon for cooking'},
  glass:{n:'Molten glass',p:30,d:'Sand melted in the kiln: blow it into vials'},vial:{n:'Vial',p:50,d:'For potions, when Herblore comes'},
+ beam:{n:'Support beam',p:300,d:'Willow and steel: Dorrin needs them to shore up the old shaft'},
  dhide:{n:'Dragonhide',p:1500,d:'From the big monsters of the deeper dungeons: for red and royal dragonhide'}};
 const GEMS={sapphire:{n:'Sapphire',lv:10,c:'#3a6ae8',p:150},emerald:{n:'Emerald',lv:25,c:'#2ab05a',p:300},ruby:{n:'Ruby',lv:40,c:'#e0283a',p:600},
  diamond:{n:'Diamond',lv:60,c:'#e8f4ff',p:1500},dragonstone:{n:'Dragonstone',lv:80,c:'#b040e0',p:4000}},GEMK=Object.keys(GEMS);
@@ -124,6 +127,7 @@ function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  R({id:'F:glass',lv:15,need:[['F:sand',1]],st:'kiln',gl:'Molten glass',job:1,xp:16});R({id:'F:vial',lv:20,need:[['F:glass',1]],st:'kiln',gl:'Vials',job:1,xp:22});
  R({id:'i:1',lv:30,need:[['F:glass',2]],st:'kiln',gl:'Lantern glass',xp:50});
  [[0,5,[['l:0',1],['F:string',1]]],[1,20,[['l:1',3],['B:iron',1]]],[2,35,[['F:string',4],['l:2',2]]],[3,50,[['l:3',4],['c:0',2]]]].forEach(([i,lv,need])=>R({id:'j:'+i,lv,need,st:'wood',gl:TRAPS[i].n+'s',m:1.5}));
+ R({id:'F:beam',lv:30,need:[['l:2',1],['B:steel',1]],st:'wood',gl:'Support beams',m:1.5,lock:()=>G.oq>=1}); /* unlocked by Dorrin's quest (it2) */
  R({id:'k:0',lv:25,need:[['B:iron',1],['l:1',1]],st:'wood',gl:'Butchering knife',m:1.5});
  [[0,20,[['l:1',4],['F:wcloth',2]]],[1,30,[['l:2',6]]],[3,50,[['B:gold',2],['l:3',2]]],[4,35,[['F:wcloth',4]]],[5,15,[['F:pot',1],['E:0',2]]],[9,70,[['l:4',4],['B:gold',4],['K:ruby',1]]],[10,80,[['F:glass',3],['K:diamond',1],['B:mithril',1]]]]
   .forEach(([f,lv,need])=>R({id:'f'+f,f,lv,need,st:'wood',gl:f>=9?FURN[f][0]:'Furniture',m:4}));
@@ -132,7 +136,7 @@ const smrXp=r=>Math.round(r.need.reduce((s,[id,n])=>s+(id[0]==='B'?BARS[id.split
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
 /* trees fall (it2, 2026-12-06), like ore veins: 5 logs, then each log may fell it (TVEIN, veinChT); it grows back after TREG[log tier] s.
    The scenery has the trees baked in, so tcap keeps the ground under each one (copied before the trees are drawn) to paint over it */
-const TCAP={},TBG={},TVEIN=5,TREG=[8,15,25,40,60,90],TFT=.9;
+const TCAP={},TBG={},TVEIN=5,TREG=[8,15,25,40,60,90,75],TFT=.9;
 function tcap(g,z,L,dy){TBG[z]=g.canvas;for(const q of L){const x=Math.round(q[0]),y=Math.round(q[1]+(dy||0)),c=document.createElement('canvas');c.width=110;c.height=150;
  c.getContext('2d').drawImage(g.canvas,x-55,y-110,110,150,0,0,110,150);TCAP[z+':'+x+':'+y]=c}}
 const veinChT=k=>.25-.17*Math.min(50,Math.max(0,G.lv.wc-k.lv))/50;
@@ -513,7 +517,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
@@ -3062,7 +3066,7 @@ function shop(){
  if((UGS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV&&!sellMode))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(UGS[tab]&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
  {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV),jb=!!SQM[tab];if((CHAT[tab]||mc.length||jb)&&chatI<0)btn(W-152,H-54,140,38,mc.length?'Chat / Cape':jb?(G.sq&&G.sq[tab]?'Chat / Job *':'Chat / Job'):'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};
-  if(!mc.length&&!jb)return go();openMenu(NAME[tab].split(':')[0],(CHAT[tab]?[['Chat',go]]:[]).concat(jb?sqMenu(tab):[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
+  if(!mc.length&&!jb)return go();openMenu(NAME[tab].split(':')[0],(CHAT[tab]?[['Chat',go]]:[]).concat(jb?sqMenu(tab):[]).concat(tab==='mn'?oqMenu():[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
  chatBox();
 }
 /* the sell screen: everything in your bag this merchant buys */
@@ -3167,9 +3171,26 @@ function toolList(L,c,sk){L.forEach((r,i)=>{if(i>=5)return;const id=c+':'+i,y=96
 function shopLumber(){toolList(AXES,'x','wc');
  const x=404,y=96;card(x,y,384,320);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center');
  Object.values(TREES).forEach((t,i)=>{const id='l:'+t.log,ry=y+40+i*40;inset(x+12,ry,360,36);drawIcon(id,x+16,ry+4,28);
-  tx(t.n+' (level '+t.lv+')',x+50,ry+15,G.lv.wc>=t.lv?'#fff':'#f88',11);tx(t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
+  tx(t.n+' (level '+t.lv+')',x+50,ry+15,G.lv.wc>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
   tx(sellP(id)+' gp',x+364,ry+22,'#e8c020',11,'right')});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center')}
+/* Dorrin's quest, The old shaft (it2, 2026-12-07): at Mining 30 he asks for OQN support beams (which you can make once you have
+   the quest, at Crafting 30), OQL lanterns and OQO lamp oil, to open the boarded-up shaft in the Dark Oak Forest. G.oq: 0 not
+   started, 1 started, 2 done (the shaft is open) */
+const OQN=10,OQL=8,OQO=300,OQNEED=[['F:beam',OQN],['i:3',OQL],['i:4',OQO]];
+function oqMenu(){if(G.lv.mine<30)return [];
+ if(G.oq>=2)return [['The old shaft (done)',()=>note('Dorrin: the old shaft in the Dark Oak Forest is open for you. Mind the things down there.',4)]];
+ if(G.oq===1)return [['The old shaft: hand in ('+OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n).join(', ')+')',oqHand]];
+ return [['Quest: The old shaft',()=>openMenu('The old shaft',[
+  ['Dorrin: "There is an old shaft in the Dark Oak Forest, boarded up years ago."',()=>{}],
+  ['"I will open it for you: '+OQN+' support beams, '+OQL+' lanterns and '+OQO+' lamp oil."',()=>{}],
+  ['Take the quest',()=>{if(G.lv.craft<30)return note('Dorrin: you will need Crafting level 30 to make the support beams. Come back then.',4);G.oq=1;save();sfx('drop');
+   note('Quest started! Make support beams at the woodworking bench (a willow log + a steel bar each), and bring them with '+OQL+' lanterns and '+OQO+' lamp oil.',7)}],
+  ['Not now',()=>{}]])]]}
+function oqHand(){const miss=OQNEED.filter(([id,n])=>hasN(id)<n);
+ if(miss.length)return note('Dorrin: I still need '+miss.map(([id,n])=>(n-hasN(id))+' '+iName(id).toLowerCase()+(id==='i:4'?'':'s')).join(', ')+'.',4);
+ for(const [id,n] of OQNEED)takeId(id,n);G.oq=2;G.xp.mine+=5000;lvl('mine');save();sfx('win');
+ note('Quest complete: The old shaft! Dorrin opens the boarded shaft in the Dark Oak Forest for you. +5,000 Mining XP.',7)}
 function shopMiner(){toolList(PICKS,'y','mine');
  const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
  Object.keys(ORES).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
@@ -4720,16 +4741,17 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
  if(G.lv.wc<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
+ if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)}
 function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
- CHP.w+=dt;if(CHP.w<AXES[CHP.a][2])return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
+ CHP.w+=dt;if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
  const k=TREES[CHP.t.k];
  if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
-  if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
+  if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
   G.log[id]=1;G.xp.wc+=k.xp*n;lvl('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>TVEIN&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
@@ -4934,11 +4956,11 @@ function nearStation(){if(state!=='town'||!P||P.zn!==15)return null;for(const k 
 const workOK=(x,y)=>{if(y<206)return false;for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
 const crCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const crName=r=>r.f!=null?FURN[r.f][0]+' (furniture)':(r.n>1?r.n+' ':'')+iName(r.id);
-function stationMenu(k){const S=WST[k],L=CRR.map((r,i)=>[r,i]).filter(([r])=>r.st===k);if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
+function stationMenu(k){const S=WST[k],L=CRR.map((r,i)=>[r,i]).filter(([r])=>r.st===k&&(!r.lock||r.lock()));if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
  const line=([r,i])=>[crName(r)+(G.lv.craft<r.lv?'  (Crafting '+r.lv+')':r.f!=null?'':'  x'+crCan(r))+'  ·  '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + '),()=>startCraft(i)];
  if(L.length<=12)return openMenu(S.n,L.map(line).concat([['Cancel',()=>{}]]));
  const gs=[...new Set(L.map(([r])=>r.gl))];openMenu(S.n,gs.map(g=>[g,()=>openMenu(g,L.filter(([r])=>r.gl===g).map(line).concat([['Back',()=>stationMenu(k)]]))]).concat([['Cancel',()=>{}]]))}
-function startCraft(i){const r=CRR[i];if(G.lv.craft<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
+function startCraft(i){const r=CRR[i];if(r.lock&&!r.lock())return;if(G.lv.craft<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
  if(crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+'.',3);CRP={r:i,w:0};CHP=FSH=MNP=CKP=SMP=GTH=null}
 const crT=()=>1.8*(1-crB().sp);
@@ -5548,7 +5570,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=59; /* 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=60; /* 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The quarry fades into the grass:** instead of a square of dirt, the quarry's gravel now thins out into grass around its north, east and south sides, with a ragged, natural edge.
 - **New map art, part 3:** shaded acacias on the savanna and the coast road, dirt paths with worn edges and pebbles, a richer quarry floor, and the coast road's grass fading into the dunes.
 - **Softer edges into the woods:** the woods' ground is now the same flowing grass, just a shade darker, and the trees thin out near the areas, so walking out of town into the woods is a gentle change instead of a sudden dark wall.
 - **New map art, part 2:** the lakeside, the north road, the bank square, the three hunting grounds and the south trail get the new grass, shaded trees and bushes. Each hunting ground keeps its own colours (deep forest, plains, savanna).

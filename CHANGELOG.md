@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Smithing XP raised:** smelting a bar now gives 1.4x the Mining XP of its ore and coal (bronze and iron 50, gold 165, mithril 255, adamantite 345, runite 460). Smelt everything you mine and Smithing always stays ahead of Mining, even with the Prospector set and the quarry lanterns. The anvil gives half the bars' smelting XP on top.
 - **New skill: Smithing.** A new area, **the forge**, lies south of the quarry: a Roman courtyard with a brick furnace, an anvil and Marcus the blacksmith.
   - **Smelt** ore into bars at the furnace (press E): bronze (copper + tin), iron, gold, mithril, adamantite and runite. Bars above iron need coal (1 for gold up to 4 for runite).
   - **Smith** at the anvil with a hammer in your bag: axes and pickaxes (bars and logs), melee weapons (bars and logs), plate armour and hide armour (bars and hides), each by tier.

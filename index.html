@@ -71,9 +71,11 @@ const ORES={copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#d07a3a',L:1},t
  rune:{n:'Runite ore',lv:85,xp:125,p:1200,t:180,pk:4,c:'#45d0e8',L:4}};
 /* smithing (it2, 2026-12-06): smelt ores into bars at a forge (Marcus's, south of the quarry, or your own at home); bars above
    iron need coal. Smith tools, weapons and armour from bars at an anvil, with a hammer in your bag; tools need logs, armour hides */
-const BARS={bronze:{n:'Bronze bar',lv:1,xp:12,p:40,ore:[['n:copper',1],['n:tin',1]],c:'#c08040'},iron:{n:'Iron bar',lv:15,xp:25,p:55,ore:[['n:iron',1]],c:'#8a8a92'},
- gold:{n:'Gold bar',lv:40,xp:45,p:260,ore:[['n:gold',1],['n:coal',1]],c:'#f0c828'},mithril:{n:'Mithril bar',lv:55,xp:60,p:440,ore:[['n:mithril',1],['n:coal',2]],c:'#6070e0'},
- adamant:{n:'Adamantite bar',lv:70,xp:75,p:800,ore:[['n:adamant',1],['n:coal',3]],c:'#3aa060'},rune:{n:'Runite bar',lv:85,xp:100,p:1650,ore:[['n:rune',1],['n:coal',4]],c:'#45d0e8'}};
+/* it2: smelting XP is 1.4x the Mining XP of the bar's ore and coal (more than the best Mining boosts, 1.15 x 1.1), and every bar
+   needs the same level as its ore: smelt all you mine and Smithing stays ahead of Mining (checked by the smoke test) */
+const BARS={bronze:{n:'Bronze bar',lv:1,xp:50,p:40,ore:[['n:copper',1],['n:tin',1]],c:'#c08040'},iron:{n:'Iron bar',lv:15,xp:50,p:55,ore:[['n:iron',1]],c:'#8a8a92'},
+ gold:{n:'Gold bar',lv:40,xp:165,p:260,ore:[['n:gold',1],['n:coal',1]],c:'#f0c828'},mithril:{n:'Mithril bar',lv:55,xp:255,p:440,ore:[['n:mithril',1],['n:coal',2]],c:'#6070e0'},
+ adamant:{n:'Adamantite bar',lv:70,xp:345,p:800,ore:[['n:adamant',1],['n:coal',3]],c:'#3aa060'},rune:{n:'Runite bar',lv:85,xp:460,p:1650,ore:[['n:rune',1],['n:coal',4]],c:'#45d0e8'}};
 /* hammers (H:<i>): a plain one from Marcus; 1-3 are his unique ones (faster, and sometimes save your bars or ore) */
 const HAMN=['Hammer','Tempered hammer','Stormforged hammer','Runic hammer'],HAMB=[null,{sp:.2,nb:.1},{sp:.3,nb:.15},{sp:.4,nb:.2}],HAMC=['#8a8a92','#e8c020','#6070e0','#45d0e8'];
 /* the anvil's recipes: what it makes, the Smithing level, what it takes, its group in the anvil's menu (SMG) */
@@ -84,7 +86,7 @@ const SMR=[];
 [[1,30,'iron',2,'l:1',2],[2,55,'mithril',2,'l:2',2],[3,85,'rune',2,'l:4',2]].forEach(([i,lv,b,n,l,k])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,n]].concat(i===1?[['n:coal',2]]:[],[[l,k]]),g:1}));
 [[0,20,'iron','deer'],[1,60,'mithril','bear'],[2,88,'rune','rhino']].forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
 [[3,10,'bronze','fox'],[4,45,'gold','wolf'],[5,75,'adamant','lion']].forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,1],['h:'+h+':1',[1,3,2][k]]],g:3})));
-const smrXp=r=>Math.round(r.need.reduce((s,[id,n])=>s+(id[0]==='B'?BARS[id.split(':')[1]].xp*n:0),0)*1.5);
+const smrXp=r=>Math.round(r.need.reduce((s,[id,n])=>s+(id[0]==='B'?BARS[id.split(':')[1]].xp*n:0),0)*.5); /* the anvil: half the bars' smelting XP, on top */
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
 /* trees fall (it2, 2026-12-06), like ore veins: 5 logs, then each log may fell it (TVEIN, veinChT); it grows back after TREG[log tier] s.
    The scenery has the trees baked in, so tcap keeps the ground under each one (copied before the trees are drawn) to paint over it */

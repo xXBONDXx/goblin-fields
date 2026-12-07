@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Tree ents and thicker fog:** six level 30 tree ents now wander the Dark Oak Forest. They're slow, attack if you come close, and sometimes drop a dark oak log. The forest's fog is thicker, with a haze over everything.
 - **The old keep's outer wall:** a crumbling stone wall now runs from the old keep west to the road and south to the edge of the Dark Oak Forest, with gaps where it has fallen down that you can walk through. The bank building is smaller, and the world map no longer labels the bank square or the north road.
 - **Map labels:** the world map now shows smaller labels for the old keep, the old shaft and the mine. Sir Aldric's keep task card is teal so it stands out.
 - **Released Version 67 to the arcade** (arcade commit `c94aaf2`, OK'd by it2): keep relic tasks from Sir Aldric.

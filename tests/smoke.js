@@ -216,7 +216,7 @@ function check(name, ok, detail) {
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
     for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.reduce((n, v) => n + (v && v[0] === 'h' ? qty(v) : 0), 0) - 2 }`);
   await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); trapLoot(P, 'boar')`);
-  check('a boar gives no meat without the knife', await ev("G.inv.includes('h:boar:1') && !G.inv.includes('h:boar:0')"), await ev('G.inv'));
+  check('a boar gives no meat without the knife', await ev("(() => { const b = G.inv.map(v => v && v.replace(/^v:/, '')); return b.includes('h:boar:1') && !b.includes('h:boar:0') })()"), await ev('G.inv')); // (a golden roll, v:, counts the same)
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
   await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");
 
@@ -757,7 +757,7 @@ function check(name, ok, detail) {
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
-    G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); P.zn = a.z; P.x = 300; P.y = 300;
+    G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); for (const o of A) if (o !== a && o.z === a.z) o.dead = 99; P.zn = a.z; P.x = 300; P.y = 300; /* nothing else in the way (an ent stands near) */
     for (const s of ['melee', 'ranged', 'magic']) { G.style = s; P.kit = mkKit(); P.style = s; a.dead = 0; a.x = s === 'melee' ? 330 : 480; a.y = 300; a.hp = 1e6; P.tx = a.x; P.ty = a.y;
       let hit = false; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); hit = a.hp < 1e6 } r.push(hit) }
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);

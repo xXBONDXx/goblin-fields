@@ -782,6 +782,11 @@ function check(name, ok, detail) {
     let i = 0; while (!E.some(e => e.t === 'frostq') && i < 600) { step(); i++ } const e = E.find(e => e.t === 'frostq'); if (!e) return false; e.zc = .02; let warned = false;
     for (let k = 0; k < 120; k++) { P.hp = P.max; if (e.zw > 0) { warned = true; P.x = e.zx; P.y = e.zy } step() }
     const ok = warned && P.sl > 0 && !ZSP.gking && !ZSP.lich && !ZSP.drake; G = fixG(g); toTown(); return ok })()`));
+  // it2: skill master jobs: 50 of something, 20% over its worth and 5x the XP, several masters at once
+  check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
+    sqNew('lj'); sqNew('mn'); const q = G.sq.lj, ok1 = !!q && !!G.sq.mn && q.n === 50 && q.c === Math.round(sqMV(q.id) * 60) && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
+    G.inv[0] = mkS(q.id, 30); sqHand('lj'); const ok2 = !!G.sq.lj; G.inv[1] = mkS(q.id, 25); const x0 = G.xp.wc, p0 = G.purse || 0; sqHand('lj');
+    const ok3 = !G.sq.lj && G.purse - p0 === q.c && tmsg.includes(q.xp.toLocaleString() + ' Woodcutting XP') && hasN(q.id) === 5; G = fixG(g); return ok1 && ok2 && ok3 })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

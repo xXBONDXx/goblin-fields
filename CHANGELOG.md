@@ -4,7 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **Combat levels:** every player now has a combat level from 1 to 99: half your best attack style (Attack, Ranged or Magic), plus a quarter of Hitpoints + half Prayer + half Summoning. It shows next to everyone's name and at the top of your Stats tab.
+- **Combat levels:** every player now has a combat level from 1 to 99: (Attack + Ranged + Magic) / 6, plus a quarter of Hitpoints + half Prayer + half Summoning, so all three styles count. It shows next to everyone's name and at the top of your Stats tab.
 - **Tree ents and thicker fog:** six level 30 tree ents now wander the Dark Oak Forest. They're slow, attack if you come close, and sometimes drop a dark oak log. The forest's fog is thicker, with a haze over everything.
 - **The old keep's outer wall:** a crumbling stone wall now runs from the old keep west to the road and south to the edge of the Dark Oak Forest, with gaps where it has fallen down that you can walk through. The bank building is smaller, and the world map no longer labels the bank square or the north road.
 - **Map labels:** the world map now shows smaller labels for the old keep, the old shaft and the mine. Sir Aldric's keep task card is teal so it stands out.

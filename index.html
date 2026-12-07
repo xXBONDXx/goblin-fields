@@ -3016,9 +3016,9 @@ function panel(){
   tx(l,bx+bw/2,by+15,on?'#ff0':'#ddd',10,'center');BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>{ptab=k}})});
  ({stats:pStats,inv:pInv,gear:pGear,pray:pPray,summ:pSumm})[ptab](x);
 }
-/* combat level (it2, 2026-12-07): half your best attack style (Attack, Ranged or Magic), plus a quarter of Hitpoints + half Prayer
+/* combat level (it2, 2026-12-07): all three styles count the same (the combat triangle): (Attack + Ranged + Magic) / 6, plus a quarter of Hitpoints + half Prayer
    + half Summoning. 1 for a new character, 99 with all six at 99 */
-const cmbLv=g=>Math.max(1,Math.floor(Math.max(g.lv.melee,g.lv.ranged,g.lv.magic)/2+(g.lv.hp+g.lv.pray/2+g.lv.summ/2)/4));
+const cmbLv=g=>Math.max(1,Math.floor((g.lv.melee+g.lv.ranged+g.lv.magic)/6+(g.lv.hp+g.lv.pray/2+g.lv.summ/2)/4));
 function pStats(x){
  tx(G.look.name+'  ·  combat '+cmbLv(G),x+100,117,'#fff',11,'center');
  /* every skill in a two-column grid: name, level and progress; hover for the details */

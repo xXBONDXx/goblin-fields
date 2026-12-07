@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The port has moved half a map chunk south.** A new **coast road** of sandy dunes runs from the savanna's shore down to the port's beach.
+- **Fighting in the hunting grounds scares animals off.** Every attack makes the calmer animals nearby run away. Animals already fighting you, and fierce ones like wolves, don't run.
+- **Put your weapon away:** click the combat style you're already using (or press its number) and your character puts their weapon away. Attack, or pick another style, to take it out again.
+- **Fixed (online):** a player standing in the forge or the workshop could stop the world loading for someone joining a server.
 - **Box trap** (and the unique Ironjaw box) now needs Hunter level 15 (was 10).
 - **Traps squeal:** you hear a small squeal when one of your traps catches an animal.
 - **More music:** four new tunes. Town (and indoors) now takes turns through three loops: the old town tune, "Market" and "Evening". The Lakeside, the hunting grounds and the south trail take turns through "Forest", the skilling tune and "Glade". Each plays for about a minute and a half before the next fades in.

@@ -149,7 +149,7 @@ const CAMP={x:120,y:470}; /* the campfire at the Lakeside */
 const HZ=z=>z>=2&&z<=4;
 const HUNTZ=z=>HZ(z)||z===8||(z>=10&&z<=13); /* + the mine's levels: bats, vampires, werewolves */
 const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
-const HW=1600,HH=840,zW=z=>HZ(z)?HW:W,zH=z=>HZ(z)?HH:z===16?280:H; /* map size per zone: the hunting grounds scroll */
+const HW=1600,HH=840,zW=z=>HZ(z)?HW:W,zH=z=>HZ(z)?HH:z===16||z===17?280:H; /* map size per zone: the hunting grounds scroll */
 let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
 const LNPC=[{id:'bu',x:330,y:505,n:'Hilda',r:'Butcher',c:'#8a3a3a'},{id:'tr',x:126,y:262,n:'Tobias',r:'Trapper',c:'#5a6a2a'},
  {id:'lc',x:580,y:432,n:'Bank chest',r:'Your bank',c:'#6a4a2a'}]; /* it2: a chest linked to the bank, unlocked with LCNEED */
@@ -955,7 +955,8 @@ const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
 const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));
 /* walk cycle: phase advances while moving */
 function walk(dx,dy,dt){P.mv=!!(dx||dy);if(P.mv)P.wk=(P.wk||0)+dt*11}
-function setStyle(s){G.style=s;save();if(state==='play'||ONLINE)order({k:'st',s});else if(P)P.style=s}
+function setStyle(s,tog){G.style=s;save();if(state==='play'||ONLINE)order(tog?{k:'st',s,t:1}:{k:'st',s});else if(P)styleTo(P,s,tog)}
+const styleTo=(p,s,tog)=>{if(tog&&p.style===s)p.sh=p.sh?0:1;else{p.style=s;p.sh=0}};
 function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit does this */
  P.max=maxHp();P.hp=Math.min(P.hp,P.max);P.prMax=prMaxF();P.pr=Math.min(P.pr,P.prMax)}
 
@@ -1353,7 +1354,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  switch(o.k){
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
    p.ix=cl(o.x|0,-1,1);p.iy=cl(o.y|0,-1,1);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-50,W+50);p.ty=cl(o.ty|0,-50,H+50);break;
-  case 'st':if(ST.includes(o.s))p.style=o.s;break;
+  case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
   case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
@@ -1522,7 +1523,7 @@ function arrowBlast(x,y,e0,p){
  for(const o of E.slice())if(o!==e0&&dist(o.x,o.y,x,y)<42+T[o.t].r)dmgE(o,'ranged',SR(0,Math.ceil(kMh(p,'ranged')/2)),p);
 }
 function fire(p,spec){
- const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
+ p.sh=0;const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  if(s!=='melee'&&mine(p))ammoUse(s); /* your own save only: the shot already has its damage from your kit */
  if(s==='melee'){
   const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ca=wk===5?.75:cv_?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
@@ -2465,7 +2466,7 @@ function drawPlayer(p,name){
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
   ctx.strokeStyle=p.spec_?'rgba(255,248,210,'+.9*al+')':bl_?'rgba(255,120,90,'+.9*al+')':'rgba(255,255,255,'+.7*al+')';ctx.lineWidth=p.spec_?3:2;ctx.beginPath();ctx.arc(0,0,r+(p.spec_?9:6),Math.max(a0,wa-1.1),wa);ctx.stroke();
   ctx.restore()}
- if(!(p===P&&(FSH||CHP||MNP||CKP)))drawWeapon(p.x,p.y,wa,mel&&p.spec_?1.6:1,p); /* it2: no weapon while you fish, chop, mine or cook */
+ if(!(p===P&&(FSH||CHP||MNP||CKP))&&!p.sh)drawWeapon(p.x,p.y,wa,mel&&p.spec_?1.6:1,p); /* it2: no weapon while you fish, chop, mine or cook */
  if(name)tx(me?look.name:pn(p),p.x,p.y-34,me?'#fff':'#9fe8ff',10,'center');
  ctx.globalAlpha=1;
 }
@@ -2898,7 +2899,7 @@ function panel(){
   tx(SNAME[s],bx+bw/2,by+37,act?'#ff0':'#ddd',10,'center');
   tx('max '+mh(s),bx+bw/2,by+47,'#9d9',9,'center');
   ctx.strokeStyle=act?'#ffd860':hov?'#a8843c':'#3e2e1c';ctx.lineWidth=act?2:1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1)
-  BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>setStyle(s)});
+  BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>setStyle(s,1)});
   if(hov)tip=[SNAME[s]+': '+wName(s),'Max hit '+mh(s)+'  ('+SK[s]+' level '+G.lv[s]+')','Strong against '+SNAME[s==='melee'?'ranged':s==='ranged'?'magic':'melee']+' foes','Click or press '+(i+1)+' to use'];
  });
  {const f=FOLS[G.fsel]||FOLS[0],bx=x+6+3*47,by=21,bw=44,bh=50,lock=sLv()<f.lv,hov=inR(bx,by,bw,bh),can=state==='play'&&!lock;
@@ -3970,7 +3971,7 @@ const inLake=(x,y)=>{const a=(x-LAKE.x)/LAKE.rx,b=(y-LAKE.y)/LAKE.ry;return a*a+
 const lakeBlock=(x,y)=>inLake(x,y+12)&&!(x>=JETTY[0]+4&&x<=JETTY[0]+JETTY[2]-4&&y+12>=JETTY[1]&&y<=JETTY[1]+JETTY[3]);
 /* the gates between the outdoor zones: [from zone, to zone, side of `from`, lo, hi]. Side n/s: lo..hi is x; e/w: y */
 const GM=24,GE=12; /* how far either side of a gate's path still lets you through, and how near the edge you cross */
-const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,16,'s',610,650],[16,1,'n',610,650],[16,4,'s',610,650],[4,16,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,6,'s',284,316],[6,4,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1],[7,9,'s',380,420],[9,7,'n',380,420],[9,14,'s',380,420],[14,9,'n',380,420],[14,15,'e',380,420],[15,14,'w',380,420]];
+const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,16,'s',610,650],[16,1,'n',610,650],[16,4,'s',610,650],[4,16,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,17,'s',284,316],[17,4,'n',284,316],[17,6,'s',284,316],[6,17,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1],[7,9,'s',380,420],[9,7,'n',380,420],[9,14,'s',380,420],[14,9,'n',380,420],[14,15,'e',380,420],[15,14,'w',380,420]];
 /* the port (zn 6): a sandy shore along the top, a big wooden dock, and three piers out into the sea */
 const PDOCK=[70,110,660,300],PIERS=[[110,410,44,92],[378,410,44,92],[640,410,44,96]];
 const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
@@ -3983,8 +3984,8 @@ const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522; /* the house in town (feet), do
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows
    you across them, and walking out of an exit carries you straight on into the next area. The mine, the isle, your house
    and the dungeons stay their own screens. Each area is still drawn by its own function, in its own coordinates. ---- */
-const WO={0:[0,0],1:[800,0],2:[800,-840],3:[1600,0],16:[800,560],4:[800,840],6:[800,1680],5:[0,-560],7:[-800,0],9:[-800,560],14:[-800,1120],15:[0,1120]};
-const WX0=-800,WY0=-840,WX1=3200,WY1=2240,inWorld=z=>WO[z]!=null;
+const WO={0:[0,0],1:[800,0],2:[800,-840],3:[1600,0],16:[800,560],4:[800,840],17:[800,1680],6:[800,1960],5:[0,-560],7:[-800,0],9:[-800,560],14:[-800,1120],15:[0,1120]};
+const WX0=-800,WY0=-840,WX1=3200,WY1=2520,inWorld=z=>WO[z]!=null;
 let DZ=0,UIQ=[],MAPBIG=false; /* DZ: the area being drawn; UIQ: its words and buttons, drawn on the screen afterwards (yours only) */
 const zt=f=>{if(DZ===P.zn)UIQ.push(f)};
 const inArea=(x,y,m)=>{for(const z in WO){const o=WO[z];if(x>o[0]-m&&x<o[0]+zW(+z)+m&&y>o[1]-m&&y<o[1]+zH(+z)+m)return true}return false};
@@ -3997,12 +3998,12 @@ function fTree(x,y,pine){if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}
  else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-18,y+22,40,8);ctx.fillStyle='#5a3d22';ctx.fillRect(x-5,y,10,28);ctx.fillStyle='#24601e';ctx.beginPath();ctx.arc(x,y-6,26,0,7);ctx.fill();
   ctx.fillStyle='#2e7426';ctx.beginPath();ctx.arc(x-6,y-12,18,0,7);ctx.arc(x+9,y-4,15,0,7);ctx.fill();ctx.fillStyle='#3c8a30';ctx.beginPath();ctx.arc(x-9,y-17,9,0,7);ctx.arc(x+4,y-14,7,0,7);ctx.fill()}}
-const ZBG=z=>z===0?townBg:z===1?lakeBg:HZ(z)?HBG[z]:z===5?NBG:z===6?PBG:z===7?KBG:z===9?QBG:z===14?FBG:z===15?WBG:TRBG;
+const ZBG=z=>z===0?townBg:z===1?lakeBg:HZ(z)?HBG[z]:z===5?NBG:z===6?PBG:z===7?KBG:z===9?QBG:z===14?FBG:z===15?WBG:z===17?CRBG:TRBG;
 let MMC=null,MMB=null; /* the world drawn small, once: for the minimap (k .04) and the big map */
 function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((WX1-WX0)*k);c.height=Math.round((WY1-WY0)*k);const g=c.getContext('2d');g.fillStyle='#24481c';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#1a3a16';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,Math.max(2,Math.round(40*k)),Math.max(2,Math.round(40*k)));
  for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}return c}
-function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16)drawTrail()}
+function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16||z===17)drawTrail(z)}
 function drawWorld(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */
  ctx.save();ctx.translate(-cx,-cy);ctx.fillStyle=FGR;ctx.fillRect(cx,cy,W,H);ctx.restore();
@@ -4033,9 +4034,17 @@ const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;
  const T=[];for(let i=0;i<400&&T.length<34;i++){const x=20+Math.random()*760,y=30+Math.random()*230;if(Math.abs(x-630)<70)continue;if(T.some(([a,b])=>Math.hypot(a-x,b-y)<52))continue;T.push([x,y])}
  T.sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>oak(Math.round(x),Math.round(y)));
  px(676,120,4,22,'#5e3e22');px(658,104,58,28,'#3a2414');px(659,105,56,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('LAKE ^',687,116);g.fillText('SAVANNA v',687,128)})();
-function drawTrail(){ctx.drawImage(TRBG,0,0);const all=[];
- if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===16){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===16){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
- all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawChop();zt(()=>tx('THE SOUTH TRAIL',W/2,20,'#f8e0a0',14,'center'));zt(()=>tx('The lakeside is north, the savanna south.',W/2,H-16,'#ff0',13,'center'))}
+function drawTrail(z){ctx.drawImage(z===17?CRBG:TRBG,0,0);const all=[];
+ if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===z){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
+ all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawChop();zt(()=>tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center'));zt(()=>tx(z===17?'The port is south, the savanna north.':'The lakeside is north, the savanna south.',W/2,H-16,'#ff0',13,'center'))}
+/* the coast road (zn 17): sandy dunes and grass between the savanna's shore and the port */
+const CRBG=document.createElement('canvas');CRBG.width=W;CRBG.height=280;
+(function(){const g=CRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ for(let y=0;y<280;y+=4)for(let x=0;x<W;x+=4){const s=Math.abs(y-140)/140+(Math.random()-.5)*.5;px(x,y,4,4,s>.55?pick(['#e8d8a8','#e0d0a0','#ecdcb0','#d8c898']):pick(['#a8b458','#9aa848','#b4bc60','#c8c078']))}
+ for(let i=0;i<60;i++){const x=Math.random()*W,y=20+Math.random()*240;if(Math.abs(x-300)<50)continue;g.strokeStyle=pick(['#7a8a3a','#8a9a40','#6a7a30']);g.lineWidth=1;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x+k*2,y);g.lineTo(x+k*2-3+k*1.5,y-8-Math.random()*6);g.stroke()}}
+ for(let y=0;y<280;y+=4)for(let x=268;x<332;x+=4){const e=x<276||x>320;if(!(e&&Math.random()<.5))px(x,y,4,4,pick(['#a8885a','#9a7a50','#b0905e']))}
+ for(const [x,y] of [[120,90],[560,200],[690,70],[40,220],[470,60]]){px(x-14,y+14,30,5,'rgba(0,0,0,.2)');px(x-10,y,22,14,'#8a8478');px(x-8,y-2,18,4,'#a8a294')} /* rocks */
+ px(346,120,4,22,'#5e3e22');px(328,104,60,28,'#3a2414');px(329,105,58,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('SAVANNA ^',358,116);g.fillText('PORT v',358,128)})();
 function zoneMove(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
@@ -4043,7 +4052,7 @@ function zoneMove(p,dx,dy,ms,dt){
  const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1)||(z===4&&p.y>zH(4)-64);
  let x0=BX0,x1=zW(z)-18,y0=top,y1=z===4?zH(4)-64:zH(z)-18;
  for(const g of G_){if(!on(g,nx,ny)&&!(deep&&g[2]==='n')&&!(deepS&&g[2]==='s'))continue;if(g[2]==='e')x1=zW(z)+2;else if(g[2]==='w')x0=-2;else if(g[2]==='n')y0=-2;else y1=zH(z)+2}
- let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===4&&y>zH(4)-64)x=cl(x,284,316);if(z===6&&y<BY0)x=cl(x,284,316);if(z===16)x=cl(x,612,648);
+ let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===4&&y>zH(4)-64)x=cl(x,284,316);if(z===6&&y<BY0)x=cl(x,284,316);if(z===16)x=cl(x,612,648);if(z===17)x=cl(x,286,314);
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
@@ -4164,7 +4173,7 @@ function drawLake(){
 /* ---- hunting grounds: zn 2 North woods, 3 East plains, 4 South savanna, off the lakeside's north, east and south
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
-const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail'];
+const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road'];
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const ANI={
@@ -4286,7 +4295,10 @@ let huntMsg=0;
 const atMe=z=>!!P&&!PRED&&inTown(P)&&state==='town'&&P.zn===z;
 /* an attack out in the wilds or the mine, as in a dungeon (it2, 2026-12-06): melee arcs, arrows and spells along your aim (they hit at
    once; the shot you see is for show), blasts, every boss weapon's own attack and the special (Space). Shared: SR only */
-function fireA(p,spec){if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
+const SCR=240;
+function scareNear(p){if(!HZ(p.zn))return;for(const a of A){if(a.z!==p.zn||a.dead>0||a.tg>=0||ANI[a.t].mon||ANI[a.t].b==='agg'||dist(a.x,a.y,p.x,p.y)>=SCR)continue;
+ if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=p.x;a.fy=p.y}}
+function fireA(p,spec){p.sh=0;scareNear(p);if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
  p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  const vis=(x,y,tx,ty,c,w,ln)=>{if(here&&HV.length<80)HV.push({x,y,tx,ty,t0:now,s,c,w,ln})},ring=(x,y,r,c)=>{if(here&&HV.length<80)HV.push({x,y,tx:x,ty:y,t0:now,s,c,ring:r})};
  const ray=(ox,oy,dx,dy,len)=>L.map(a=>{const vx=a.x-ox,vy=a.y-oy,t=vx*dx+vy*dy,px=vx-dx*t,py=vy-dy*t;return [a,t,Math.sqrt(px*px+py*py)]}).filter(([a,t,d])=>t>0&&t<len&&d<ar(a)+6).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
@@ -5390,7 +5402,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=52; /* 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=53; /* 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -5724,9 +5736,9 @@ const MODES=['run','boss','mayhem','chaos'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
- tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
+ tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:ZONES.map((q,i)=>i),gr:'n',sh:[0,1],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
-const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
+const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
 const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n'};
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
@@ -5938,7 +5950,7 @@ addEventListener('keydown',e=>{
  if(state==='shop'&&chatI>=0&&k==='escape'){chatI=-1;return}
  if(state==='title'){if(k==='escape')TDEL=null;return}
  if(state==='make'){if(k==='escape')toTitle();return}
- if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
+ if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1],1);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&HUNTZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}

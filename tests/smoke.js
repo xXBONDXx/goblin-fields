@@ -162,8 +162,8 @@ function check(name, ok, detail) {
   await ev("toTown()");
 
   // 2b9. The port, south of the savanna: walk in, and its deep spot gives shark
-  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
-  check('the savanna path leads to the port', await ev('P.zn === 6'), await ev('[P.zn, P.x, P.y]'));
+  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 200 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
+  check('the savanna path leads down the coast road to the port', await ev('P.zn === 6 && window._cr'), await ev('[P.zn, P.x, P.y]'));
   await ev("const f = FSPOT.find(f => f.at === 'deep'); P.x = f.x; P.y = f.y - 26; G.lv.fish = 60; G.inv[21] = 'b:0:5'; G.inv[22] = 'o:0'; startFish(nearSpot()); for (let i = 0; i < 40 && !G.inv.includes('q:shark'); i++) { FSH.w = 3; fishUpdate(0) }");
   check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));
   await ev("G.inv = G.inv.map(v => v === 'q:shark' || v === 'o:0' || (v && v[0] === 'b') ? null : v); G.lv.fish = 1; FSH = null; toTown()");
@@ -869,6 +869,12 @@ function check(name, ok, detail) {
   check('traps wait longer, and a used spot draws less', await ev(`(() => { const q = { n: 0, ag: 0 }, fresh = trapTire(q); q.n = 3; q.ag = 360; return TRW === 6 && fresh === 0 && trapTire(q) === 5 && 1 / (1 + .3 * trapTire(q)) < .5 })()`));
   check('town and the woods each take turns through 3 music loops', await ev(`(() => { const s = state, z = P.zn; state = 'town'; P.zn = 0; const a = musPick(); P.zn = 2; const b = musPick(); P.zn = 16; const c = musPick(); state = s; P.zn = z;
     return a === 'town' && b === 'woods' && c === 'woods' && MUSL.town.length === 3 && MUSL.woods.length === 3 })()`));
+  // it2 (2026-12-07): a second click on your style puts your weapon away; fighting in the woods scares animals; the online check takes every area
+  check('same style again puts the weapon away, attacking takes it out', await ev(`(() => { const q = { style: 'melee', sh: 0 }; styleTo(q, 'melee', true); const a = q.sh === 1; styleTo(q, 'melee', true); const b = q.sh === 0;
+    styleTo(q, 'melee', true); styleTo(q, 'ranged', true); const c = q.sh === 0 && q.style === 'ranged'; styleTo(q, 'ranged', true); styleTo(q, 'ranged'); return a && b && c && q.sh === 0 })()`));
+  check('fighting in the woods scares animals nearby (not the fierce ones)', await ev(`(() => { const a = A.find(a => a.z === 2 && ANI[a.t].b !== 'agg' && !(a.dead > 0)); if (!a) return false; a.tg = -1; a.lc = 0;
+    const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
+  check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

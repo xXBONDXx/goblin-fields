@@ -3989,24 +3989,31 @@ const WX0=-800,WY0=-840,WX1=3200,WY1=2800,inWorld=z=>WO[z]!=null;
 let DZ=0,UIQ=[],MAPBIG=false; /* DZ: the area being drawn; UIQ: its words and buttons, drawn on the screen afterwards (yours only) */
 const zt=f=>{if(DZ===P.zn)UIQ.push(f)};
 const inArea=(x,y,m)=>{for(const z in WO){const o=WO[z];if(x>o[0]-m&&x<o[0]+zW(+z)+m&&y>o[1]-m&&y<o[1]+zH(+z)+m)return true}return false};
-let FOREST=null,FGR=null; /* the woods between areas: trees on a 56 px grid, made once (for show) */
+let FOREST=null,FILL=null,SPK=[]; /* the land between areas: trees on a grid, and the ground and the sea in 4 px blocks (FILL, a pixel per block), made once (for show) */
+/* the coast (it2's red line, 2026-12-07): the sea lies south of it. World x, y; it meets the port's own shore at its edges */
+const COAST=[[-40,2800],[-20,2680],[40,2540],[140,2420],[320,2350],[560,2322],[800,2336],[1600,2336],[1700,2250],[1800,2140],[2000,2080],[2160,2000],[2280,1880],[2360,1760],[2420,1700],[2600,1644],[2900,1624],[3240,1600]];
+const seaY=x=>{if(x<COAST[0][0])return 1e9;for(let i=1;i<COAST.length;i++){const [a,b]=COAST[i-1],[c,d]=COAST[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return COAST[COAST.length-1][1]};
 function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12;if(!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34))FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}
+ for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12;if(!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34)){if(ty+30<seaY(tx_)-40)FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}}
  FOREST.sort((a,b)=>a[1]-b[1]);
- const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){g.fillStyle=['#2f5e22','#33642a','#2b5820','#376a2c'][(x*7+y*13+x*y)%4];g.fillRect(x,y,4,4)}FGR=ctx.createPattern(c,'repeat')}
+ const c=document.createElement('canvas');c.width=(WX1-WX0)/4;c.height=(WY1-WY0)/4;const g=c.getContext('2d'),pk=a=>a[Math.floor(r()*a.length)];
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const x=WX0+i*4+2,y=WY0+j*4+2,d=y-seaY(x)+(r()-.5)*3;
+  g.fillStyle=d<-34?pk(['#2f5e22','#33642a','#2b5820','#376a2c']):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
+ FILL=c;for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
 function fTree(x,y,pine){if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-14,y+20,32,7);ctx.fillStyle='#5a3d22';ctx.fillRect(x-3,y+6,7,18);
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}
  else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-18,y+22,40,8);ctx.fillStyle='#5a3d22';ctx.fillRect(x-5,y,10,28);ctx.fillStyle='#24601e';ctx.beginPath();ctx.arc(x,y-6,26,0,7);ctx.fill();
   ctx.fillStyle='#2e7426';ctx.beginPath();ctx.arc(x-6,y-12,18,0,7);ctx.arc(x+9,y-4,15,0,7);ctx.fill();ctx.fillStyle='#3c8a30';ctx.beginPath();ctx.arc(x-9,y-17,9,0,7);ctx.arc(x+4,y-14,7,0,7);ctx.fill()}}
 const ZBG=z=>z===0?townBg:z===1?lakeBg:HZ(z)?HBG[z]:z===5?NBG:z===6?PBG:z===7?KBG:z===9?QBG:z===14?FBG:z===15?WBG:z===17?CRBG:TRBG;
 let MMC=null,MMB=null; /* the world drawn small, once: for the minimap (k .04) and the big map */
-function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((WX1-WX0)*k);c.height=Math.round((WY1-WY0)*k);const g=c.getContext('2d');g.fillStyle='#24481c';g.fillRect(0,0,c.width,c.height);
+function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((WX1-WX0)*k);c.height=Math.round((WY1-WY0)*k);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(FILL,0,0,c.width,c.height);
  g.fillStyle='#1a3a16';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,Math.max(2,Math.round(40*k)),Math.max(2,Math.round(40*k)));
  for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}return c}
 function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16||z===17)drawTrail(z)}
 function drawWorld(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */
- ctx.save();ctx.translate(-cx,-cy);ctx.fillStyle=FGR;ctx.fillRect(cx,cy,W,H);ctx.restore();
+ ctx.drawImage(FILL,(cx-WX0)/4,(cy-WY0)/4,W/4,H/4,0,0,W,H);
+ {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(x>cx&&x<cx+W&&y>cy&&y<cy+H){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x-cx,y-cy,6,1)}} /* the sea glints */
  UIQ=[];const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return q[0]<cx+W&&q[0]+zW(z)>cx&&q[1]<cy+H&&q[1]+zH(z)>cy}).sort((a,b)=>(a===P.zn)-(b===P.zn));
  for(const z of vis){const q=WO[z];DZ=z;ctx.save();ctx.translate(q[0]-cx,q[1]-cy);drawZone(z);ctx.restore()}DZ=P.zn;
  for(const [x,y,pn] of FOREST)if(x>cx-40&&x<cx+W+40&&y>cy-30&&y<cy+H+80)fTree(x-cx,y-cy,pn);

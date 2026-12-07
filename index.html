@@ -2788,8 +2788,8 @@ const S3=new Map();let S3K=0;
 function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
 /* draw model `key` (built by mk(pose)) standing at world (x, y), facing world yaw `yw`, frame fr (0-7 walking, 8 idle, 9 attacking).
    Call it inside U3(x, y). sc scales the model */
-function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),k=ZM*q*(o.sc||1),db=((Math.round(yw/(Math.PI/8))%16)+16)%16,K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k;
- let s=S3.get(K);if(!s){s=pic3(mk(pose3(fr)),db*Math.PI/8,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};S3.set(K,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}
+function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),k=ZM*q*(o.sc||1),db=((Math.round((yw-CAMYAW)/(Math.PI/8))%16)+16)%16,K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k;
+ let s=S3.get(K);if(!s){s=pic3(mk(pose3(fr)),db*Math.PI/8+CAMYAW,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};S3.set(K,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}
  if(!s.cv)return;const z=ZM*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
@@ -3052,6 +3052,41 @@ function drawFol3(f){const d=FOLS[f.k],S=FOL3[f.k];if(!S){drawFol(f);return}let 
  G3();ctx.globalAlpha=.16+.06*Math.sin(f.wob*.7);ctx.fillStyle=d.col;ctx.beginPath();ctx.arc(f.x,f.y,d.role==='tank'?20:16,0,7);ctx.fill();ctx.globalAlpha=1; /* its glow, on the ground */
  U3(f.x,f.y);sh3(f.x,f.y,7);ctx.globalAlpha=.9;m3('fol:'+f.k,po=>S.quad?qd3(S,po):hum3(S,po),f.x,f.y,tr.yw,f.sw>0?9:fr3(tr.mv>0,tr.wk),f.flash>0);ctx.globalAlpha=1;
  if(f.hp<f.max){U1(f.x,f.y);ctx.fillStyle='#c00';ctx.fillRect(f.x-12,f.y-50,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(f.x-12,f.y-50,24*f.hp/f.max,3)}}
+/* ---- the arenas: a wall round the edge and props where the old pictures had them ---- */
+const tree3=k=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,'#5a3d22'),sph3(0,22*k,0,11*k,'#3f7a2e',{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,'#4a8a34',{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,'#376a28',{n:7,m:5}),sph3(k,29*k,k,6.5*k,'#56963c',{n:7,m:5}));
+const dtree3=k=>[].concat(lat3(0,0,0,2.8*k,1.6*k,20*k,7,'#3a2a1a'),grp3({y:12*k,rz:.9},lat3(0,0,0,1.2*k,.4*k,9*k,5,'#3a2a1a')),grp3({y:16*k,rz:-.8,ry:.5},lat3(0,0,0,1*k,.3*k,8*k,5,'#3a2a1a')),grp3({y:19*k,rx:.7},lat3(0,0,0,.9*k,.3*k,7*k,5,'#3a2a1a')));
+const rock3=(c,k)=>[].concat(sph3(0,2*k,0,6*k,c,{sy:.6,n:7,m:4}),sph3(3*k,1.5*k,2*k,4*k,shade(c,10),{sy:.6,n:6,m:4}));
+const pil3=(c,h,cap)=>[].concat(box3(-6,0,-6,6,3,6,shade(c,-15)),lat3(0,3,0,4,3.6,h,8,c),box3(-5.6,3+h,-5.6,5.6,6+h,5.6,cap||shade(c,-15)));
+const tomb3=c=>[].concat(box3(-7,0,-4,7,2,4,shade(c,-20)),box3(-5,2,-1.6,5,14,1.6,c),grp3({y:14,rx:Math.PI/2},lat3(0,-1.6,0,5,5,3.2,10,c)),box3(-.6,6,1.5,.6,12,1.9,shade(c,-30)),box3(-2.6,9.4,1.5,2.6,10.4,1.9,shade(c,-30)));
+const cry3=(c,k)=>[].concat(...[[0,0,0,13],[-3,2,.3,9],[3,-2,-.35,10],[1,3,.25,7]].map(([x,z,r,h])=>grp3({x,z,rz:r,rx:-r*.5},lat3(0,0,0,2.4*k,0,h*k,6,c))));
+const obl3=c=>[].concat(box3(-5,0,-5,5,3,5,shade(c,-20)),lat3(0,3,0,3.6,2.4,26,4,c,{a0:Math.PI/4}),lat3(0,29,0,2.4,0,4,4,'#e8c040',{a0:Math.PI/4}));
+const brz3=()=>[].concat(lat3(0,0,0,1.6,1.2,14,6,'#2a2a30'),lat3(0,14,0,2,4.4,3,8,'#3a3a44'),...[[0,0],[1.6,1],[-1.6,.6],[.4,-1.6]].map(([x,z])=>lat3(x,16,z,1.6,0,4+Math.abs(x),4,'#ff9a30',{e:1})));
+const spk3=c=>[].concat(...[[0,0,0,14],[-4,2,.4,9],[4,-1,-.4,10],[1,4,.2,7]].map(([x,z,r,h])=>grp3({x,z,rz:r},lat3(0,0,0,2.2,0,h,6,c))));
+/* wall kinds: fence, stone (blocks), rock (rough), ice, roots */
+function wall3(kd,c){const c2=shade(c,-22);if(kd==='fence')return [].concat(box3(-20,0,-1.2,-17.6,12,1.2,c2),box3(-20,5,-.7,20,6.6,.7,c),box3(-20,9.4,-.7,20,11,.7,c));
+ if(kd==='rock')return [].concat(...[-14,-2,10].map((x,i)=>sph3(x,4,0,8+(i%2)*2,i%2?c:c2,{sy:.9,sz:.7,n:7,m:4})));
+ if(kd==='ice')return [].concat(...[-14,-4,6,15].map((x,i)=>lat3(x,0,0,4,0,10+((i*5)%4)*3,5,i%2?c:shade(c,12))));
+ if(kd==='roots')return [].concat(box3(-20,0,-3,20,6,3,c2),...[-12,2,14].map((x,i)=>grp3({x,y:5,rz:(i-1)*.5},lat3(0,0,0,1.6,.5,9,5,c))));
+ return [].concat(box3(-20,0,-4,20,13,4,c),box3(-20.4,13,-4.4,20.4,15,4.4,shade(c,12)),box3(-20.1,4.4,4,20.1,5,4.2,c2),box3(-20.1,9,4,20.1,9.6,4.2,c2),box3(-.3,0,4,.3,4.4,4.2,c2),box3(9.7,4.4,4,10.3,9,4.2,c2),box3(-10.3,4.4,4,-9.7,9,4.2,c2))}
+const ARN3=[{w:'fence',c:'#8a6444',p:[['tree',60,140],['tree',740,170],['tree',90,490],['tree',720,500],['tree',400,540],['tree',250,110]]},
+ {w:'stone',c:'#6a6a78',p:[['tomb',60,130],['tomb',740,130],['tomb',60,480],['tomb',740,480]]},
+ {w:'rock',c:'#3a2a26',p:[['lrock',60,300],['lrock',740,300],['lrock',400,62],['lrock',260,540]]},
+ {w:'ice',c:'#a8d8f0',p:[['crys',70,125],['crys',730,135],['crys',80,485],['crys',720,495]]},
+ {w:'roots',c:'#4a3a22',p:[['dtree',40,70],['dtree',760,70],['dtree',40,530],['dtree',760,530]]},
+ {w:'stone',c:'#5a7a78',p:[['pil',60,100],['pil',740,100],['pil',60,490],['pil',740,310]]},
+ {w:'stone',c:'#c8a868',p:[['obl',80,110],['obl',720,120],['obl',90,490],['obl',710,480]]},
+ {w:'stone',c:'#2a2a34',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},
+ {w:'rock',c:'#6a7078',p:[['srock',50,110],['srock',750,120],['srock',60,490],['srock',740,480]]},
+ {w:'rock',c:'#4a1a14',p:[['spk',100,120],['spk',700,490],['spk',700,110],['spk',100,490]]}];
+const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
+const PROP3={tree:()=>tree3(1.1),tomb:()=>tomb3('#8a8a98'),lrock:()=>[].concat(rock3('#2a1a16',1.6),box3(-3,2.5,3.2,3,3.1,3.8,'#ff7a20',1),box3(2,1.2,4.4,4,1.8,5,'#ffb030',1)),crys:()=>cry3('#c8ecff',1.3),dtree:()=>dtree3(1.2),
+ pil:()=>pil3('#8a9a90',24),obl:()=>obl3('#d8b878'),brz:()=>brz3(),srock:()=>[].concat(rock3('#5a6068',1.7),sph3(0,5,0,6,'#f4f8fc',{sy:.35,n:7,m:3})),spk:()=>spk3('#e8dcc8')};
+/* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
+function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];
+ for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
+ for(let y=BY0+4;y<BY1+10;y+=40)for(const x of[BX0-14,BX1+14]){if(mode==='keep'&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW+Math.PI/2})}
+ for(const [k,x,y] of A.p)L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0});
+ return L}
 /* every monster's 3D look */
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
 
@@ -3134,6 +3169,7 @@ function drawGame3(){
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
+ for(const o of arena3())all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh);m3(o.k,o.mk,o.x,o.y,o.yw,8,false)}});
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  for(const b of PB){

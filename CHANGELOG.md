@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Monster roles and levels:** every monster's level is now on the same scale as your combat level, so a dungeon's monsters sit a little above its recommended combat. Regular monsters also fight differently: melee ones are slow tanks or fast strikers, and ranged and magic ones fire heavy, slow shots or quick, weaker ones. Each dungeon has a mix, and they're about as tough overall.
 - **Released Version 71 to the arcade** (arcade commit `666dcee`, OK'd by it2): the keep's outer wall, a smaller bank, map labels, tree ents and thicker fog, combat levels, recommended combat on the dungeon cards, longer-lasting drops that pets and summons pick up.
 - **Recommended combat levels, longer-lasting drops, helpful pets:** Captain Garrick's dungeon cards now show a recommended combat level (1, 10, 19, 27, 36, 44, 53, 62, 70, 79), green once yours reaches it. Coins and bones stay on the ground twice as long, and your pet and summons pick them up for you.
 - **Combat levels:** every player now has a combat level from 1 to 99: (Attack + Ranged + Magic) / 6, plus a quarter of Hitpoints + half Prayer + half Summoning, so all three styles count. It shows next to everyone's name and at the top of your Stats tab.

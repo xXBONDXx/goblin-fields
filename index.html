@@ -4087,11 +4087,13 @@ function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20)
   g.fillStyle='#463f3a';g.beginPath();g.moveTo(X+bw*.18,Y);g.lineTo(X,Y-hh);g.lineTo(X+bw/2,Y);g.fill();
   if(hh>120){const s=.28;g.fillStyle='#eef0f2';g.beginPath();g.moveTo(X-bw/2*s,Y-hh*(1-s));g.lineTo(X,Y-hh);g.lineTo(X+bw/2*s,Y-hh*(1-s));g.lineTo(X+bw*.06,Y-hh*(1-s)+6);g.lineTo(X-bw*.1,Y-hh*(1-s)+3);g.fill()}}
  /* the mine's mouth, in the mountainside at the quarry's north-west corner */
- const q=WO[9],mx=q[0]+MINEX-x0,my=q[1]+MINEY-WY0;g.fillStyle='#4a423c';g.fillRect(mx-46,my-74,70,78);
+ /* it2: turned a quarter to the left, so its mouth faces east into the quarry where you walk in. Drawn upright round (0, 0) = the middle of
+    the mouth, then rotated; the label stays level */
+ const q=WO[9],fx=q[0]+MINEX+18-x0,fy=q[1]+MINEY-8-WY0;g.save();g.translate(fx,fy);g.rotate(-Math.PI/2);const mx=12,my=0;g.fillStyle='#4a423c';g.fillRect(mx-46,my-74,70,78);
  g.fillStyle='#120c08';g.beginPath();g.moveTo(mx-34,my);g.lineTo(mx-34,my-40);g.quadraticCurveTo(mx-12,my-66,mx+10,my-40);g.lineTo(mx+10,my);g.fill();
  g.fillStyle='#5a3a1e';g.fillRect(mx-40,my-52,8,54);g.fillRect(mx+8,my-52,8,54);g.fillRect(mx-46,my-60,68,10);g.fillStyle='#7a5430';g.fillRect(mx-40,my-52,3,54);g.fillRect(mx-46,my-60,68,3);
- g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#ffd860';g.fillText('MINE',mx-12,my-52);
- for(let y=my+2;y<my+40;y+=10)g.fillStyle='#5a3a1e',g.fillRect(mx-24,y,26,3);g.fillStyle='#8a8a90';g.fillRect(mx-22,my,3,40);g.fillRect(mx-3,my,3,40);
+ for(let y=my+2;y<my+40;y+=10)g.fillStyle='#5a3a1e',g.fillRect(mx-24,y,26,3);g.fillStyle='#8a8a90';g.fillRect(mx-22,my,3,40);g.fillRect(mx-3,my,3,40);g.restore();
+ g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('MINE',fx-29,fy-39);g.fillStyle='#ffd860';g.fillText('MINE',fx-30,fy-40);
  MTN=c}
 function fTree(x,y,pine){if(ART){(pine?ART.pine:ART.oak)(ctx,x,y);return}if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-14,y+20,32,7);ctx.fillStyle='#5a3d22';ctx.fillRect(x-3,y+6,7,18);
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}

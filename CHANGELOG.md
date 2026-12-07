@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The mine's entrance faces the quarry:** it's turned so its mouth and rails open east, towards where you walk up to it.
 - **Smoother blending everywhere:** the ground now truly blends colour from one area to the next (no straight seams or blocky patches), the woods thicken gradually as you leave an area, and the forge's and workshop's paving breaks up into gravel before it meets the grass.
 - **The lake has a new shape:** less round, reaching out to the north-east, with fishing spots moved to its new shore.
 - **The quarry's old cliff is gone:** where the mine used to be is now ordinary quarry ground. Lantern hooks moved next to the new mine.

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D house (not released yet):** your house uses the 3D camera, so you can turn and zoom there too. Every piece of furniture is a 3D model: the bed, bookshelf, fireplace with its fire, trophy, plant, teleporter with its green flames, forge, anvil, throne, crystal lamp, storage chest, pet house and the door. Build mode still shows the room from above, so moving furniture works as before. The pet house stands a little further into the room.
 - **3D Sea Monster Isle (not released yet):** the isle uses the 3D camera, so you can turn and zoom there too. The palm trees, campfire and Marlo's boat stand up in 3D, the sea stretches to the horizon, and the Tidemaw rises out of the waves behind the island.
 - **Released to the arcade (Version 74, fourth update):** the 3D old keep.
 - **3D old keep:** the ruined keep in the Dark Oak Forest stands up in 3D, with broken battlements, two towers, ivy, a rusted portcullis and rubble. So do its worn outer wall, the old shaft's rocky boarded-up mouth, the fallen logs and the signposts. Inside the keep, every doorway has a stone frame, the stairs up are a real 3D staircase with torches, and the loot chest is 3D.

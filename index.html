@@ -293,6 +293,7 @@ const PRAY=[
  {id:'swift',n:'Swift Feet',lv:5,dr:1.2,d:'+25% movement speed'},
  {id:'heal',n:'Rapid Heal',lv:10,dr:1.6,d:'Regenerate 1.5 HP a second'},
  {id:'focus',n:'Battle Focus',lv:20,dr:2,d:'+20% damage, all styles'},
+ {id:'fury',n:'Fury Surge',lv:25,dr:2.4,d:'Special attack refills 2x as fast'}, /* it2, 2026-12-06 */
  {id:'iron',n:'Iron Skin',lv:30,dr:3.2,d:'Take 70% less damage'},
  {id:'wrath',n:'Wrath',lv:40,dr:3.4,d:'+30% dmg, +20% attack speed'}
 ];
@@ -1445,7 +1446,7 @@ function step(){
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;
-  p.spec=Math.min(100,p.spec+4*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);
+  p.spec=Math.min(100,p.spec+(kPA(p,'fury')?8:4)*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);
   if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
@@ -2639,15 +2640,15 @@ function pGear(x){
 }
 function pPray(x){
  tx('Prayer '+G.lv.pray+'  ·  '+(P?Math.ceil(P.pr)+'/'+P.prMax:prMaxF())+' points',x+100,118,'#5ac8e8',11,'center');
- PRAY.forEach((p,i)=>{const y=126+i*56,lock=G.lv.pray<p.lv,sel=G.prayer===p.id,on=sel&&P&&P.pray,hov=inR(x+7,y,186,52);
-  inset(x+7,y,186,52,on?'#1e4652':sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');
-  if(sel){ctx.strokeStyle=on?'#4cf':'#ff0';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,50)}
+ PRAY.forEach((p,i)=>{const y=126+i*50,lock=G.lv.pray<p.lv,sel=G.prayer===p.id,on=sel&&P&&P.pray,hov=inR(x+7,y,186,48);
+  inset(x+7,y,186,48,on?'#1e4652':sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');
+  if(sel){ctx.strokeStyle=on?'#4cf':'#ff0';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,46)}
   tx(p.n,x+14,y+16,lock?'#777':'#fff',12);tx('Lv '+p.lv,x+186,y+16,lock?'#f88':'#9d9',10,'right');
-  tx(p.d,x+14,y+31,lock?'#666':'#ddd',9);
-  tx(lock?'Locked':'Drains '+p.dr+'/s'+(on?'  - ACTIVE':sel?'  - selected':''),x+14,y+45,lock?'#666':on?'#4cf':'#aaa',9);
-  BT.push({x:x+7,y,w:186,h:52,fn:()=>selPrayer(p)});
+  tx(p.d,x+14,y+30,lock?'#666':'#ddd',9);
+  tx(lock?'Locked':'Drains '+p.dr+'/s'+(on?'  - ACTIVE':sel?'  - selected':''),x+14,y+43,lock?'#666':on?'#4cf':'#aaa',9);
+  BT.push({x:x+7,y,w:186,h:48,fn:()=>selPrayer(p)});
  });
- ['Click a prayer to select it.','Q turns it on and off in a fight.','Bones give Prayer XP.'].forEach((l,i)=>tx(l,x+100,480+i*14,'#aaa',9,'center'));
+ ['Click a prayer to select it.','Q turns it on and off in a fight.','Bones give Prayer XP.'].forEach((l,i)=>tx(l,x+100,488+i*14,'#aaa',9,'center'));
 }
 function pSumm(x){
  const inF=state==='play';
@@ -3846,7 +3847,7 @@ function huntStep(dt){
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;
   p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt); /* slow healing out hunting, quick in town and at the lake */
-  if(HUNTZ(p.zn))p.spec=Math.min(100,(p.spec||0)+4*dt); /* the special refills out here too */
+  if(HUNTZ(p.zn))p.spec=Math.min(100,(p.spec||0)+(kPA(p,'fury')?8:4)*dt); /* the special refills out here too */
   if(!(HUNTZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
  }
@@ -4623,7 +4624,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=38; /* 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=39; /* 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

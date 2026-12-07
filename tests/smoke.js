@@ -766,6 +766,9 @@ function check(name, ok, detail) {
   check('ore veins: chance to empty by level and mining set', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.mine = 1; G.wr = [-1, -1, -1];
     const a = Math.abs(veinCh(ORES.copper) - .25) < 1e-9; G.lv.mine = 99; const b = Math.abs(veinCh(ORES.copper) - .08) < 1e-9;
     const s = ARMS.findIndex(x => x.s === 'mine'); G.wr = [s, s, s]; const c = Math.abs(veinCh(ORES.copper) - .056) < 1e-9; G = fixG(g); return a && b && c && VEIN === 5 })()`));
+  // it2: Fury Surge (Prayer 25) refills the special twice as fast
+  check('Fury Surge doubles special regen', await ev(`(() => { const q = PRAY.find(x => x.id === 'fury'); const p = { pray: true, prayer: 'fury' };
+    return !!q && q.lv === 25 && q.dr === 2.4 && kPA(p, 'fury') && !kPA({ pray: false, prayer: 'fury' }, 'fury') })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

@@ -4,14 +4,15 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **Smoother camera (not released yet):** turning, tilting or zooming the camera no longer makes the game stutter. Models redraw a few at a time instead of all at once.
-- **W walks up the screen (not released yet):** in single player, W (and A, S, D) now always move you the way the screen shows, whichever way the camera faces. Online already worked that way.
-- **A real sword swing (not released yet):** a melee attack now swings the weapon you're holding through the arc, with your arm out, instead of a white slash. The special spins you round with your weapon out.
-- **Trees give more logs (not released yet):** each tree gives a set number of logs before it may fall: normal trees 1, oaks 5, willows 30, maples 15, yews 45, magic trees 10, dark oaks 100. New levels: maples need Woodcutting 40, dark oaks 70, magic trees 80.
-- **Everything stacks in your storage (not released yet):** weapons, armour, potions and anything else now stack in the storage chest (and the bank chest), so each kind takes one slot.
-- **Walls fixed (not released yet):** the invisible wall east of the forge is gone (only Marcus's stall blocks you now), and you can walk under the workshop halls' roofs.
-- **Quarry signs (not released yet):** the two pairs of signs standing in the path to the quarry are now one sign each, beside the path.
-- **The port in 3D (not released yet):** the dock and piers stand on posts with wooden sides, and the crates, barrels and rope are 3D. The acacias on the Coast road are 3D too.
+- **Released as Version 76** (arcade commit `b0daf42`): everything below down to Version 75.
+- **Smoother camera:** turning, tilting or zooming the camera no longer makes the game stutter. Models redraw a few at a time instead of all at once.
+- **W walks up the screen:** in single player, W (and A, S, D) now always move you the way the screen shows, whichever way the camera faces. Online already worked that way.
+- **A real sword swing:** a melee attack now swings the weapon you're holding through the arc, with your arm out, instead of a white slash. The special spins you round with your weapon out.
+- **Trees give more logs:** each tree gives a set number of logs before it may fall: normal trees 1, oaks 5, willows 30, maples 15, yews 45, magic trees 10, dark oaks 100. New levels: maples need Woodcutting 40, dark oaks 70, magic trees 80.
+- **Everything stacks in your storage:** weapons, armour, potions and anything else now stack in the storage chest (and the bank chest), so each kind takes one slot.
+- **Walls fixed:** the invisible wall east of the forge is gone (only Marcus's stall blocks you now), and you can walk under the workshop halls' roofs.
+- **Quarry signs:** the two pairs of signs standing in the path to the quarry are now one sign each, beside the path.
+- **The port in 3D:** the dock and piers stand on posts with wooden sides, and the crates, barrels and rope are 3D. The acacias on the Coast road are 3D too.
 - **Released as Version 75** (arcade commit `c77b138`): everything below down to the Version 74 fourth update.
 - **Fighting in the wilds works like a dungeon:** out hunting and in the mine, arrows and spells really fly (and can miss), melee knocks animals back, every weapon's own attack works, and prayers work (they drain prayer points and give Prayer XP). Followers stay in dungeons.
 - **Animals drop bones:** any animal you kill drops bones; boars, wolves, bears, lions and rhinos drop big bones. Walk over them for Prayer XP and prayer points. Hides and meat still come only from traps.

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The old keep's chests each get their own room:** every chest sits in its own room with its own guardian (2 chest rooms on floor 1, up to 6 on floor 5), and the stairs have a room of their own. Doors no longer slam shut: you can run past monsters or back out, and any you leave behind stay in their room.
 - **The old keep is now a maze, 5 floors high:** each floor is a maze of rooms, from 3x3 on floor 1 to 10x10 on floor 5, and harder the higher you climb (Webwood Hollow's creatures on floor 1, The Dragon's Lair's on floor 5). Every room has monsters, and some wander from room to room. A room's doors slam shut until it's cleared. A mini-boss guards each floor's chest room, with more and better chests the higher you go. Find the stairs up, and on floor 5 the way out. A small map (top right) shows the rooms you've seen.
 - **The old shaft is 3x bigger:** it now scrolls with you, with three times the big rocks (24, two of them gem rocks), monsters (15) and torches.
 - **The old keep:** a new dungeon in the Dark Oak Forest with no waves. Clear it room by room (10 rooms), from Webwood Hollow's creatures in the first rooms to The Dragon's Lair's in the last, with no bosses. A cleared room shows its chests (coins, gems, bars and prayer potions for the whole team, better the deeper you go) and opens the door north. A guard holds the last room. Clear it alone or with a team online, and come out at the keep's gate.

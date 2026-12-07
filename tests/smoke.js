@@ -843,15 +843,16 @@ function check(name, ok, detail) {
   check('Durrik by the shaft gives the quest and the pickaxes above level 50', await ev(`NPCS.some(n => n.id === 'mb' && n.z === 18) && UGEAR.mb.L.every(u => PICKS[+u.id.split(':')[1]][1] > 50) && UGEAR.mn.L.every(u => PICKS[+u.id.split(':')[1]][1] <= 50) && typeof shopBrother === 'function'`));
   {const kr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 90; G.xp.hp = 1e9; toTown(); P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms));
     await w8(2600); const f1 = mode === 'keep' && !!KM && KM.f === 1 && KM.n === 3 && cur === 4 && E.length === 0 && KM.r[KM.at].w > 0; KM.K = [];
-    const all = kDist(KM.r, KM.n, KM.at).every(d => d >= 0) && KM.st !== KM.at && KM.ch !== KM.st && KM.ch !== KM.at;
+    const all = kDist(KM.r, KM.n, KM.at).every(d => d >= 0) && KM.st !== KM.at && KM.ch.length === 2 && KM.ch[0] !== KM.ch[1] && !KM.ch.includes(KM.st) && !KM.ch.includes(KM.at);
     const k = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]), a0 = KM.at; P.x = KDOOR[k][0]; P.y = KDOOR[k][1]; await w8(300);
-    const moved = KM.at !== a0 && KM.r[KM.at].v === 1 && (KM.at === KM.ch || KM.at === KM.st || E.length > 0) && KM.lk === (E.length ? 1 : 0); E = []; await w8(300);
-    kEnter(KM.ch, -1); await w8(150); const guard = E.some(e => e.t === AREAS[cur].mini); E = []; await w8(300); const ch = D.filter(d => d.k === 'chest').length === 2 && KM.cn === 2;
-    const c = D.find(d => d.k === 'chest'); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn === 1;
-    kEnter(KM.st, -1); await w8(150); E = []; await w8(400); const f2 = KM.f === 2 && KM.n === 5 && cur === 5;
+    const moved = KM.at !== a0 && KM.r[KM.at].v === 1 && E.length > 0, a1 = KM.at, nE = E.length; P.x = W / 2; P.y = H / 2; await w8(100); const b = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]); P.x = KDOOR[b][0]; P.y = KDOOR[b][1]; await w8(300);
+    const ranPast = KM.at !== a1 && KM.r[a1].m.length >= Math.min(nE, 12); E = []; await w8(300);
+    kEnter(KM.ch[0], -1); await w8(150); const guard = E.filter(e => e.t === AREAS[cur].mini).length === 1; E = []; await w8(300); const ch = D.filter(d => d.k === 'chest').length === 1 && KM.cn.join() === '1,1';
+    const c = D.find(d => d.k === 'chest'); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn.join() === '0,1';
+    kEnter(KM.st, -1); await w8(150); E = []; await w8(400); const f2 = KM.f === 2 && KM.n === 5 && cur === 5 && KM.ch.length === 3;
     keepFloor(5); KM.K = []; E = []; await w8(200); const big = KM.n === 10 && cur === 9; kEnter(KM.st, -1); await w8(150); E = []; await w8(700);
-    const won = state === 'won'; toTown(true); return [f1, all, moved, guard, ch, looted, f2, big, won, P.zn === 18].join() })()`);
-  check('the old keep: maze floors, shut doors, the guarded chest room, stairs up, out by the forest', !kr.includes('false'), kr)}
+    const won = state === 'won'; toTown(true); return [f1, all, moved, ranPast, guard, ch, looted, f2, big, won, P.zn === 18].join() })()`);
+  check('the old keep: maze floors, open doors, guarded chest rooms, stairs up, out by the forest', !kr.includes('false'), kr)}
   check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && (() => { const o = G.oq; G.oq = 0; const ok = CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock()); G.oq = o; return ok })()`));
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));

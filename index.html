@@ -1417,9 +1417,9 @@ const KEEPBG=[0,1].map(v=>{const c=document.createElement('canvas');c.width=W;c.
  return c});
 /* the old keep as a maze (it2, 2026-12-07): KF floors, each a maze of rooms (KS[f-1] x KS[f-1]), harder the higher you climb:
    floor 1 has dungeon 5's monsters (Webwood Hollow), floor 5 dungeon 10's (The Dragon's Lair), no bosses. Every room but the first
-   has monsters, and some wander from room to room. A mini-boss guards the chest room (more chests, and better, the higher the floor);
-   the stairs up are in the room furthest from the start. A room's doors stay shut while it has monsters; walk into an open door and
-   the team goes through. Climb the stairs on the top floor to win */
+   has monsters, and some wander from room to room. Each chest has its own room and its own guardian (a mini-boss; 1 + floor chests,
+   better the higher the floor); the stairs up are in their own room, the furthest from the start (usable once it's clear). Doors
+   never shut: walk into one and the team goes through; monsters left behind stay in their room. Climb the stairs on the top floor to win */
 const KF=5,KS=[3,5,7,8,10],keepD=f=>4+Math.round((f-1)*5/(KF-1));
 const KDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]],KDOOR=[[W/2,BY0+6],[BX1-6,H/2],[W/2,BY1-6],[BX0+6,H/2]];
 let KM=null; /* the floor: {f, n, at (the team's room), st (stairs), ch (chests), cn (chests left), lk (doors shut), wt (wander timer),
@@ -1435,35 +1435,36 @@ function keepFloor(f){revive();wave=f;cur=keepD(f);const n=KS[f-1],N=n*n,A=AREAS
   if(!o.length){stk.pop();continue}const d=o[SR(0,o.length-1)],j=(y+KDIR[d][1])*n+x+KDIR[d][0];r[c].w|=KDIR[d][2];r[j].w|=KDIR[(d+2)%4][2];sn[j]=true;stk.push(j)}
  for(let k=0;k<Math.floor(N/8);k++){const c=SR(0,N-1),x=c%n,y=(c-x)/n,d=SR(0,3),nx=x+KDIR[d][0],ny=y+KDIR[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n){r[c].w|=KDIR[d][2];r[ny*n+nx].w|=KDIR[(d+2)%4][2]}}
  const s0=SR(0,N-1),dd=kDist(r,n,s0);let st=s0;for(let i=0;i<N;i++)if(dd[i]>dd[st])st=i;
- let ch=s0;for(let t=0;t<50&&(ch===st||ch===s0);t++)ch=SR(0,N-1);if(ch===st||ch===s0)for(let i=0;i<N;i++)if(i!==st&&i!==s0){ch=i;break}
- KM={f,n,at:s0,st,ch,cn:1+f,lk:0,wt:6,r,K:[]};const u=kPool();
+ const ch=[];for(let j=0;j<1+f;j++){let c=SR(0,N-1);for(let t=0;t<50&&(c===st||c===s0||ch.includes(c));t++)c=SR(0,N-1);if(c===st||c===s0||ch.includes(c))for(let i=0;i<N;i++)if(i!==st&&i!==s0&&!ch.includes(i)){c=i;break}ch.push(c)}
+ KM={f,n,at:s0,st,ch,cn:ch.map(()=>1),lk:0,wt:6,r,K:[]};const u=kPool();
  for(let i=0;i<N;i++){if(i===s0)continue;const k=SR(1,2)+(f>=3)+(f>=5);for(let j=0;j<k;j++)r[i].m.push(u[SR(0,u.length-1)][0])}
- r[ch].m.push(A.mini);
+ for(const c of ch)r[c].m.push(A.mini); /* each chest has its own guardian */
  for(let i=0;i<n;i++){let c=SR(0,N-1);if(c===s0)c=st;KM.K.push([c,u[SR(0,u.length-1)][0]])}
  E=[];kEnter(s0,-1);
  say(f===1?'THE OLD KEEP, floor 1 of '+KF+': find the stairs up!':'Floor '+f+' of '+KF+': a bigger maze, and '+A.n.replace(/^The /,'')+' creatures',3)}
 /* the team goes into room i, by the door opposite side d (d -1: the middle, at the start of a floor) */
-function kEnter(i,d){const n=KM.n,R=KM.r[i],x=i%n,y=(i-x)/n;KM.at=i;R.v=1;R.s=1;D=[];B=[];PB=[];
+function kEnter(i,d){if(E.length&&KM.r[KM.at])KM.r[KM.at].m=KM.r[KM.at].m.concat(E.filter(e=>!T[e.t].fixed).map(e=>e.t)).slice(0,12);E=[];
+ const n=KM.n,R=KM.r[i],x=i%n,y=(i-x)/n;KM.at=i;R.v=1;R.s=1;D=[];B=[];PB=[];
  for(let k=0;k<4;k++)if(R.w&KDIR[k][2])KM.r[(y+KDIR[k][1])*n+x+KDIR[k][0]].s=1;
  const L=PL.filter(inF),o=(d+2)%4,ax=d<0?W/2:KDOOR[o][0]-KDIR[o][0]*80,ay=d<0?H/2:KDOOR[o][1]-KDIR[o][1]*80,v=d===1||d===3;
  L.forEach((p,j)=>{const q=(j-(L.length-1)/2)*30;p.x=ax+(v?0:q);p.y=ay+(v?q:0)});
  const sc=kSc(),m=R.m.concat(KM.K.filter(w=>w[0]===i).map(w=>w[1]));KM.K=KM.K.filter(w=>w[0]!==i);R.m=[];
  for(const t of m){const e=addEnemy(t,sc);if(T[e.t].fixed)continue;let ex=0,ey=0;for(let k=0;k<6;k++){ex=SR(BX0+60,BX1-60);ey=SR(BY0+60,BY1-60);if(dist(ex,ey,ax,ay)>220)break}
   e.x=ex;e.y=ey;if(t===AREAS[cur].mini){e.x=W/2;e.y=H/2}}
- KM.lk=E.length?1:0;if(KM.lk)say(i===KM.ch?T[AREAS[cur].mini].nm+' guards the treasure: the doors slam shut!':'Monsters! The doors slam shut.',2)}
+ KM.lk=E.length?1:0;if(KM.ch.includes(i)&&KM.lk)say(T[AREAS[cur].mini].nm+' guards a chest here!',2)}
 /* one step of the keep: wanderers move on every few seconds (one that comes into your room walks in by its door), then the doors, the chests and the stairs */
 function keepStep(dt){
  if(!KM||!KM.r){if(E.length===0){timer-=dt;if(timer<=0)keepFloor(1)}return}
  KM.wt-=dt;if(KM.wt<=0){KM.wt=6;const n=KM.n,sc=kSc();
   for(const w of KM.K.slice()){if(SR(0,1))continue;const c=w[0],x=c%n,y=(c-x)/n,o=[];for(let k=0;k<4;k++)if(KM.r[c].w&KDIR[k][2])o.push(k);if(!o.length)continue;
    const k=o[SR(0,o.length-1)],j=(y+KDIR[k][1])*n+x+KDIR[k][0];
-   if(j===KM.at){const e=addEnemy(w[1],sc),dk=(k+2)%4;e.x=KDOOR[dk][0];e.y=KDOOR[dk][1];KM.K.splice(KM.K.indexOf(w),1);if(!KM.lk){KM.lk=1;say('Something wanders in: the doors slam shut!',2.5)}}else w[0]=j}}
- if(E.length)return;
- if(KM.lk){KM.lk=0;revive();for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.1));p.pr=Math.min(p.prMax,p.pr+4)}
-  say(KM.at===KM.ch?'The guard is down! Loot the chests.':KM.at===KM.st?(KM.f>=KF?'Room cleared: the way out is free!':'Room cleared: the stairs up are free!'):'Room cleared: the doors open.',2.5);save()}
- if(KM.at===KM.ch&&KM.cn>0&&!D.some(d=>d.k==='chest'))for(let i=0;i<KM.cn;i++)D.push({id:NID++,x:W/2-(KM.cn-1)*30+i*60,y:H/2+70,k:'chest',life:1e6});
+   if(j===KM.at){const e=addEnemy(w[1],sc),dk=(k+2)%4;e.x=KDOOR[dk][0];e.y=KDOOR[dk][1];KM.K.splice(KM.K.indexOf(w),1);if(!KM.lk){KM.lk=1;say('Something wanders in!',2)}}else w[0]=j}}
  const go=PL.filter(p=>inF(p)&&!p.ghost&&!p.away);
- if(KM.at===KM.st&&go.some(p=>dist(p.x,p.y,W/2,H/2)<26)){if(KM.f>=KF)OVER='won';else keepFloor(KM.f+1);return}
+ if(!E.length){
+ if(KM.lk){KM.lk=0;revive();for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.1));p.pr=Math.min(p.prMax,p.pr+4)}
+  say(KM.ch.includes(KM.at)&&KM.cn[KM.ch.indexOf(KM.at)]?'The guardian is down! Loot the chest.':KM.at===KM.st?(KM.f>=KF?'Room cleared: the way out is free!':'Room cleared: the stairs up are free!'):'Room cleared.',2);save()}
+ {const j=KM.ch.indexOf(KM.at);if(j>=0&&KM.cn[j]&&!D.some(d=>d.k==='chest'))D.push({id:NID++,x:W/2,y:H/2+40,k:'chest',life:1e6})}
+ if(KM.at===KM.st&&go.some(p=>dist(p.x,p.y,W/2,H/2)<26)){if(KM.f>=KF)OVER='won';else keepFloor(KM.f+1);return}}
  const n=KM.n,c=KM.at,x=c%n,y=(c-x)/n;
  for(let k=0;k<4;k++)if(KM.r[c].w&KDIR[k][2]&&go.some(p=>dist(p.x,p.y,KDOOR[k][0],KDOOR[k][1])<36)){kEnter((y+KDIR[k][1])*n+x+KDIR[k][0],k);return}}
 /* the map of the floor, top right: rooms you've seen, the ones you've been in, you, the stairs and the chests */
@@ -1472,7 +1473,7 @@ function keepMap(){if(!KM||!KM.r)return;const n=KM.n,s=Math.floor(Math.min(14,11
  for(let i=0;i<n*n;i++){const R=KM.r[i];if(!R.s)continue;const x=x0+(i%n)*s,y=y0+Math.floor(i/n)*s,col=R.v?'#9a8a62':'#4a4030';
   ctx.fillStyle=i===KM.at?'#ffd860':col;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=col;
   if(R.w&2)ctx.fillRect(x+s-1,y+s/2-1,2,2);if(R.w&4)ctx.fillRect(x+s/2-1,y+s-1,2,2);if(R.w&1)ctx.fillRect(x+s/2-1,y-1,2,2);if(R.w&8)ctx.fillRect(x-1,y+s/2-1,2,2);
-  if(i===KM.st){ctx.fillStyle='#6cf';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}if(i===KM.ch&&KM.cn>0){ctx.fillStyle='#e87020';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}}}
+  if(i===KM.st){ctx.fillStyle='#6cf';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}if(KM.ch.includes(i)&&KM.cn[KM.ch.indexOf(i)]){ctx.fillStyle='#e87020';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}}}
 function spawnWave(){
  if(mode==='chaos')return spawnChaos();
  const A=AREAS[cur];
@@ -1720,7 +1721,7 @@ function updateFol(dt){
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up. Chaos coins are 60x lower (it2, 2026-12-06) */
 const CHAOSC=24; /* Chaos coins: was 60x lower, now 24x (it2: 2.5x bigger) */
 /* a keep chest: coins for everyone, and maybe a gem, bars or a prayer potion, better the deeper the room (rolled once, the same for all) */
-function keepLoot(team){const f=KM?KM.f:1,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM)KM.cn=Math.max(0,KM.cn-1);
+function keepLoot(team){const f=KM?KM.f:1,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM){const j=KM.ch.indexOf(KM.at);if(j>=0)KM.cn[j]=0}
  const L=[];if(rnd()<.3+f*.1)L.push('G:'+GEMK[gi]);if(rnd()<.3+f*.08)L.push(mkS('B:'+bar,1+Math.floor(f/2)));if(rnd()<.3)L.push('p:pray');
  for(const q of team){if(!mine(q))continue;const cc=Math.max(1,Math.round(c*(1+q.kit.coin)*dv('gold')));G.purse=(G.purse||0)+cc;run+=cc;splat(P.x,P.y-34,'+'+cc+' coins','#e8c020');
   for(const id of L){if(!invAdd(id))G.claim.push(sBase(id));G.log[sBase(id)]=1;splat(P.x,P.y-52,iName(id),'#ffd84a')}if(L.length)save()}}
@@ -1984,7 +1985,7 @@ function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*10
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
  add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
- if(KM&&KM.r){add(KM.f);add(KM.at);add(KM.cn);add(KM.lk);add(KM.wt);for(const w of KM.K){add(w[0]);word(w[1])}}
+ if(KM&&KM.r){add(KM.f);add(KM.at);for(const c of KM.cn)add(c);add(KM.lk);add(KM.wt);for(const w of KM.K){add(w[0]);word(w[1])}}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
@@ -2603,12 +2604,12 @@ function drawGame(){
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
  if(shake>0&&SET.shake)ctx.translate(R(-shake,shake)/2,R(-shake,shake)/2);
  ctx.drawImage(mode==='mayhem'?MBG:mode==='keep'?KEEPBG[KM?KM.at%2:0]:BGS[cur],0,0);
- if(mode==='keep'&&KM&&KM.r){const R=KM.r[KM.at],shut=E.length>0,t=performance.now(),DR=[[W/2-30,BY0-36,60,40],[BX1-4,H/2-34,W-BX1+4,68],[W/2-30,BY1-4,60,H-BY1+4],[0,H/2-34,BX0+4,68]];
+ if(mode==='keep'&&KM&&KM.r){const R=KM.r[KM.at],shut=false,t=performance.now(),DR=[[W/2-30,BY0-36,60,40],[BX1-4,H/2-34,W-BX1+4,68],[W/2-30,BY1-4,60,H-BY1+4],[0,H/2-34,BX0+4,68]];
   for(let k=0;k<4;k++){if(!(R.w&KDIR[k][2]))continue;const [x,y,w,h]=DR[k];ctx.fillStyle=shut?'#3a2a1a':'#120c08';ctx.fillRect(x,y,w,h);
    if(shut){ctx.fillStyle='#8a8a92';if(k%2===0)for(let q=4;q<w;q+=10)ctx.fillRect(x+q,y,3,h);else for(let q=4;q<h;q+=10)ctx.fillRect(x,y+q,w,3)}
    else{ctx.strokeStyle='rgba(255,216,96,'+(.35+.25*Math.sin(t/200))+')';ctx.lineWidth=2;ctx.strokeRect(x-1,y-1,w+2,h+2)}}
   if(KM.at===KM.st){for(let q=0;q<5;q++){ctx.fillStyle=['#5a5a5e','#6a6a6e','#7a7a7e','#8a8a8e','#9a9aa0'][q];ctx.fillRect(W/2-30+q*3,H/2+16-q*8,60-q*6,8)}ctx.fillStyle='#120c08';ctx.fillRect(W/2-15,H/2-32,30,10);
-   if(!shut)tx(KM.f>=KF?'WAY OUT':'STAIRS UP',W/2,H/2+40,'#ffd860',10,'center')}}
+   if(!E.length)tx(KM.f>=KF?'WAY OUT':'STAIRS UP',W/2,H/2+40,'#ffd860',10,'center')}}
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -5779,7 +5780,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=65; /* 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=66; /* 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -6136,10 +6137,10 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 const isT=t=>typeof t==='string'&&Object.prototype.hasOwnProperty.call(T,t);
 function cleanKM(k,m){if(k===null||k===undefined)return null;if(m!=='keep'||typeof k!=='object')return undefined;
  if(!isI(k.f,1,KF)||k.n!==KS[k.f-1])return undefined;const N=k.n*k.n;
- if(!isI(k.at,0,N-1)||!isI(k.st,0,N-1)||!isI(k.ch,0,N-1)||!isI(k.cn,0,KF+1)||![0,1].includes(k.lk)||!fin(k.wt,-100,100)||!Array.isArray(k.r)||k.r.length!==N||!Array.isArray(k.K)||k.K.length>20)return undefined;
- const r=[];for(const q of k.r){if(!q||!isI(q.w,0,15)||![0,1].includes(q.v)||![0,1].includes(q.s)||!Array.isArray(q.m)||q.m.length>8||!q.m.every(isT))return undefined;r.push({w:q.w,m:q.m.slice(),v:q.v,s:q.s})}
+ if(!isI(k.at,0,N-1)||!isI(k.st,0,N-1)||!arrI(KF+1,0,N-1)(k.ch)||!arrI(KF+1,0,1)(k.cn)||k.ch.length!==k.cn.length||![0,1].includes(k.lk)||!fin(k.wt,-100,100)||!Array.isArray(k.r)||k.r.length!==N||!Array.isArray(k.K)||k.K.length>20)return undefined;
+ const r=[];for(const q of k.r){if(!q||!isI(q.w,0,15)||![0,1].includes(q.v)||![0,1].includes(q.s)||!Array.isArray(q.m)||q.m.length>12||!q.m.every(isT))return undefined;r.push({w:q.w,m:q.m.slice(),v:q.v,s:q.s})}
  const K=[];for(const w of k.K){if(!Array.isArray(w)||!isI(w[0],0,N-1)||!isT(w[1]))return undefined;K.push([w[0],w[1]])}
- return {f:k.f,n:k.n,at:k.at,st:k.st,ch:k.ch,cn:k.cn,lk:k.lk,wt:k.wt,r,K}}
+ return {f:k.f,n:k.n,at:k.at,st:k.st,ch:k.ch.slice(),cn:k.cn.slice(),lk:k.lk,wt:k.wt,r,K}}
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||

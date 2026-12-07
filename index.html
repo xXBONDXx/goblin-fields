@@ -3173,6 +3173,14 @@ const T3M={
  kiln:()=>[].concat(sph3(0,0,0,28,'#9a4a32',{sy:1.4,n:12,m:8}),box3(-9,0,24,9,18,28,'#140a06'),box3(-7,0,27.6,7,7,28.4,'#ff8a20',1),lat3(0,34,0,5,4.4,12,8,'#7a3a22')),
  obelisk:()=>[].concat(box3(-24,0,-24,24,8,24,'#8a8478'),box3(-20,8,-20,20,12,20,'#a8a294'),lat3(0,12,0,14,10,90,4,'#5a5a6a',{a0:Math.PI/4}),lat3(0,102,0,10,0,16,4,'#7a7a8a',{a0:Math.PI/4}),
   [20,36,52,68,84].map((y,i)=>box3(-(i%2?5:4),y,10.2-y*.04,(i%2?5:4),y+2,10.8-y*.04,'#aae6ff',1)).flat()),
+ tent:()=>[].concat(grp3({ry:Math.PI/2},pri3(-24,0,-30,24,30,34,'#8e7c48')),box3(-6,0,24.2,6,22,24.8,'#2a1e10'),box3(-1,34,-1,1,42,1,'#5e3e22'),box3(-50,0,4,-38,16,16,'#a87a48'),box3(38,0,-4,48,12,6,'#8a8a90')),
+ mstand:()=>{const F=[].concat(box3(-34,0,-9,34,16,9,'#6e4c2c'),box3(-35,16,-10,35,18,10,'#8a6038'),box3(-8,18,-4,8,20,4,'#e8e0d0'),box3(-32,0,-12,-28,46,-8,'#5a3d22'),box3(28,0,-12,32,46,-8,'#5a3d22'),box3(-32,44,-12,32,48,-8,'#5a3d22'));
+  ['#b04a4a','#a03a3a','#c05a50','#983838'].forEach((c,k)=>F.push(...box3(-20+k*13-.3,38,-10.3,-20+k*13+.3,44,-9.7,'#dddddd'),...sph3(-20+k*13,32,-10,5,c,{sy:1.4,n:7,m:5})));return F},
+ cart2:()=>[].concat(box3(-26,6,-12,26,20,12,'#4a3a2a'),box3(-27,18,-13,27,20,13,'#6a5a4a'),[0,1,2,3].map(i=>sph3(-14+i*9,22,-2+(i%2)*4,4,['#d07a3a','#a85a40','#c8c8c0','#262626'][i],{n:6,m:4})).flat(),
+  ...[-16,16].map(x=>[-13,13].map(z=>grp3({x,y:6,z,rx:Math.PI/2},lat3(0,-1,0,6,6,2,8,'#222222'))).flat())),
+ block:()=>[].concat(lat3(0,0,0,11,11,12,10,'#6a4424'),lat3(0,12,0,11,11,.5,10,'#c89a60'),grp3({y:13,rz:.6},box3(-.6,0,-.6,.6,12,.6,'#7a5230'),box3(-.5,9,-.3,3.8,12.5,.3,'#c8c8d0'))),
+ logs:()=>[[0,0],[16,0],[32,0],[8,10],[24,10]].map(([x,y])=>grp3({x:x-16,y:y+5,rx:Math.PI/2},lat3(0,-14,0,5,5,28,8,'#7a5634'),lat3(0,14,0,5,5,.4,8,'#e8d0a0'))).flat(),
+ rock:()=>[].concat(sph3(0,4,0,12,'#5e5a56',{sy:.6,n:8,m:5}),sph3(-4,7,-3,7,'#7a7670',{sy:.6,n:7,m:4})),
  keep:()=>{const c='#5c5c66',F=[].concat(box3(-74,0,-50,74,70,50,c),box3(-75,66,-51,75,70,51,'#4a4a54'));
   for(let x=-74;x<74;x+=20)F.push(...box3(x,70,42,x+12,79,50,'#6a6a74'),...box3(x,70,-50,x+12,79,-42,'#6a6a74'));for(let z=-30;z<42;z+=20)F.push(...box3(-74,70,z,-66,79,z+12,'#6a6a74'),...box3(66,70,z,74,79,z+12,'#6a6a74'));
   F.push(...box3(-31,0,50,31,58,50.6,'#0c0a0e'),...box3(-40,0,50,-31,64,53,'#7a7a84'),...box3(31,0,50,40,64,53,'#7a7a84'),...box3(-40,58,50,40,68,53,'#7a7a84'));
@@ -3214,6 +3222,10 @@ function work3(t){if(!WORK3){const L=WORK3=[];for(let i=0;i<5;i++)L.push({k:'hal
   for(const k in WST){const q=WST[k];L.push({k:T3M[k]?k:'wbench',x:q.x,y:q.y,lab:q.n.toUpperCase(),lh:k==='obelisk'?128:k==='loom'?64:k==='kiln'?50:40,ly:q.y,
    fx:k==='kiln'?(x,y)=>flame(x,y+22,performance.now()/1000,.9):k==='obelisk'?(x,y)=>{const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba(190,240,255,'+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,2,2)}}:0})}}
  stand3(15,WORK3)}
+let QUARRY3=null;
+function quarry3(){if(!QUARRY3)QUARRY3=[{k:'cart2',x:640,y:310},{k:'block',x:271,y:338},{k:'logs',x:252,y:358},{k:'sign',x:447,y:62,lab:'BANK ^',lh:20},{k:'sign',x:443,y:516,lab:'FORGE v',lh:20},
+  ...[[720,260,14],[760,420,18],[540,470,12],[330,500,16],[620,520,10],[470,420,9]].map(([x,y,s])=>({k:'rock',x,y:y+4,mk:()=>grp3({k:s/12},T3M.rock()),sz:s}))];
+ stand3(9,QUARRY3.map(q=>q.sz?Object.assign({},q,{k:'rock'+q.sz}):q))}
 let BANK3=null;
 function bank3(){if(!BANK3)BANK3=[{k:'bank',x:400,y:130,lab:'BANK',lh:50,ly:192},{k:'sign',x:443,y:492,lab:'QUARRY v',lh:20},{k:'sign',x:769,y:258,lab:'TOWN >',lh:20},
   ...KLAMP.map(([x,y])=>({k:'lamp',x,y:y+2,sh:5})),{k:'bench',x:226,y:322},{k:'bench',x:574,y:322}];stand3(7,BANK3)}
@@ -5900,6 +5912,7 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
  /* the road on south to the forge (it2) */
  for(let y=330;y<H;y+=4)for(let x=376;x<424;x+=4)px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']));
  px(441,494,4,22,'#5e3e22');px(418,484,56,15,'#3a2414');px(419,485,54,13,'#7a5634');
+ {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(QBG,0,0);TGRZ[9]=c} /* 3D: the quarry ground before its props */
  /* the old cliff (the mine's first home) is plain quarry ground now (it2) */
  px(612,290,56,26,'#4a3a2a');px(614,292,52,6,'#6a5a4a');for(const [ox,oy,c] of [[620,284,'#d07a3a'],[634,280,'#a85a40'],[648,284,'#c8c8c0'],[640,288,'#262626']])px(ox,oy,10,8,c);px(616,316,10,10,'#222');px(654,316,10,10,'#222');
  /* Jack's chopping block and log pile */
@@ -5910,7 +5923,7 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
  for(const [x,y,s] of [[720,260,14],[760,420,18],[540,470,12],[330,500,16],[620,520,10],[470,420,9]]){g.fillStyle='#5e5a56';g.beginPath();g.ellipse(x,y,s,s*.7,0,0,7);g.fill();g.fillStyle='#7a7670';g.beginPath();g.ellipse(x-s*.25,y-s*.25,s*.55,s*.35,0,0,7);g.fill()}
  px(445,40,4,22,'#5e3e22');px(422,30,56,15,'#3a2414');px(423,31,54,13,'#7a5634');g.fillStyle='#000';g.fillText('BANK ^',451,41);g.fillStyle='#f8e0a0';g.fillText('BANK ^',450,40);g.fillStyle='#000';g.fillText('FORGE v',447,495);g.fillStyle='#f8e0a0';g.fillText('FORGE v',446,494);
 })();
-function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(bgz(QBG,9),0,0);drawFelled(9);drawGsp(9);;
+function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(bgz(QBG,9),0,0);drawFelled(9);drawGsp(9);if(V3W)quarry3();
  for(const [x,y,k] of QTREE)if(k==='magic')for(let i=0;i<3;i++){const a=t*1.5+i*2.1+x;ctx.fillStyle='rgba(200,190,255,'+(.5+.5*Math.sin(a*2))+')';ctx.fillRect(x+Math.cos(a)*18,y-10+Math.sin(a*1.3)*16,2,2)}
  const nr=near(),all=NPCS.filter(n=>n.z===9).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===9){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
@@ -6358,11 +6371,11 @@ function drawFire(x,y,sz,left){const t=performance.now()/1000;
 function fireList(z){const L=[];if(z===1)L.push({y:CAMP.y,f:()=>drawFire(CAMP.x,CAMP.y,1.3)});for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>drawFire(f.x,f.y,1,f.t)});return L}
 /* the chopping hero's axe and progress, or a hint by a tree */
 /* Hilda's stall: a counter with meat hanging from a rail */
-function drawTent(n){const x=n.x-58,y=n.y-40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-4,y+40,70,6);
+function drawTent(n){if(V3W){stand3(1,[{k:'tent',x:n.x-28,y:n.y-6,sh:20}]);return}const x=n.x-58,y=n.y-40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-4,y+40,70,6);
  ctx.fillStyle='#7a6a3a';ctx.beginPath();ctx.moveTo(x,y+42);ctx.lineTo(x+30,y);ctx.lineTo(x+60,y+42);ctx.fill();ctx.fillStyle='#8e7c48';ctx.beginPath();ctx.moveTo(x+30,y);ctx.lineTo(x+60,y+42);ctx.lineTo(x+40,y+42);ctx.fill();
  ctx.fillStyle='#2a1e10';ctx.beginPath();ctx.moveTo(x+24,y+42);ctx.lineTo(x+30,y+20);ctx.lineTo(x+36,y+42);ctx.fill();ctx.fillStyle='#5e3e22';ctx.fillRect(x+29,y-6,2,8);
  ctx.fillStyle='#a87a48';ctx.fillRect(x-14,y+18,12,16);ctx.fillStyle='#c8b080';ctx.fillRect(x-12,y+20,8,12);ctx.fillStyle='#8a8a90';ctx.fillRect(x+64,y+24,10,12)}
-function drawStall(n){const x=n.x-52,y=n.y-6;
+function drawStall(n){if(V3W){stand3(1,[{k:'mstand',x:n.x-52,y:n.y+4}]);return}const x=n.x-52,y=n.y-6;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-34,y+20,72,6);ctx.fillStyle='#5a3d22';ctx.fillRect(x-32,y-26,4,44);ctx.fillRect(x+28,y-26,4,44);ctx.fillRect(x-32,y-28,64,4);
  for(let k=0;k<4;k++){const mx_=x-20+k*13;ctx.fillStyle='#ddd';ctx.fillRect(mx_,y-24,1,5);ctx.fillStyle=['#b04a4a','#a03a3a','#c05a50','#983838'][k];ctx.beginPath();ctx.ellipse(mx_,y-13,5,7,0,0,7);ctx.fill();ctx.fillStyle='#f0d8c8';ctx.fillRect(mx_-1,y-20,2,3)}
  ctx.fillStyle='#6e4c2c';ctx.fillRect(x-34,y+4,68,16);ctx.fillStyle='#8a6038';ctx.fillRect(x-34,y+4,68,3);ctx.fillStyle='#e8e0d0';ctx.fillRect(x-8,y+1,16,4)}

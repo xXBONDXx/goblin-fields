@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Fighting in the wilds works like a dungeon (not released yet):** out hunting and in the mine, arrows and spells really fly (and can miss), melee knocks animals back, every weapon's own attack works, and prayers work (they drain prayer points and give Prayer XP). Followers stay in dungeons.
+- **Animals drop bones (not released yet):** any animal you kill drops bones; boars, wolves, bears, lions and rhinos drop big bones. Walk over them for Prayer XP and prayer points. Hides and meat still come only from traps.
+- **Any animal can be fought (not released yet):** animals above your Hunter level no longer take 0 damage. Your hits are 5% weaker for each level you're below theirs, down to 10%.
+- **Swiftsnare (not released yet):** Tobias's Swiftsnare now lures only foxes.
+- **Where to find things (not released yet):** on a skill's page (click a skill in the Stats tab), hover an unlock to see where to get it.
 - **Armour stays on (not released yet):** putting your weapon away (clicking your combat style off) no longer makes your armour disappear.
 - **Progress bars over your head (not released yet):** every action's progress bar (fishing, cooking, smithing, chopping, mining, gathering, crafting) floats over your head, in the house and on the isle too.
 - **More of the world in 3D (not released yet):** the Lakeside campfire, the lake's jetty, the trees along the South trail, and the signposts at the Lakeside, the South trail, the Coast road, the port and the hunting grounds.

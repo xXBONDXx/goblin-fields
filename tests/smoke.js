@@ -759,9 +759,17 @@ function check(name, ok, detail) {
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); for (const o of A) if (o !== a && o.z === a.z) o.dead = 99; P.zn = a.z; P.x = 300; P.y = 300; /* nothing else in the way (an ent stands near) */
     for (const s of ['melee', 'ranged', 'magic']) { G.style = s; P.kit = mkKit(); P.style = s; a.dead = 0; a.x = s === 'melee' ? 330 : 480; a.y = 300; a.hp = 1e6; P.tx = a.x; P.ty = a.y;
-      let hit = false; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); hit = a.hp < 1e6 } r.push(hit) }
+      let hit = false; PA = []; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); for (let k = 0; k < 90 && a.hp >= 1e6; k++) shotStep(1 / 60); hit = a.hp < 1e6 } r.push(hit) } /* shots fly now (it2) */
+    r.push(HD.length === 0 || HD.every(d => d.k === 'bone' || d.k === 'bbone'));
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
+  // it2: animals drop only bones (big ones big bones), hits are weaker below their Hunter level, the Swiftsnare lures only foxes
+  check('animals drop bones; weaker hits below their level; Swiftsnare foxes only', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    G = newG(); toTown(); P.kit = mkKit(); HD = []; const w = A.find(x => x.t === 'wolf'), rb = A.find(x => x.t === 'rabbit'); w.dead = rb.dead = 0;
+    const h = w.hp; hitAnimal(w, P, 20, 'melee'); r.push(h - w.hp === Math.floor(20 * Math.max(10, 100 - 5 * (ANI.wolf.lv - 1)) / 100));
+    w.hp = 1; hitAnimal(w, P, 20, 'melee'); rb.hp = 1; hitAnimal(rb, P, 5, 'melee'); r.push(HD.length === 2 && HD[0].k === 'bbone' && HD[1].k === 'bone');
+    r.push(TRAPS.find(t => t.n === 'Swiftsnare').a.join() === 'fox' && TRAPS.find(t => t.n === 'Snare').a.length === 2);
+    HD = []; G = fixG(g); return r.every(Boolean) })()`));
   // it2: a vein gives 5 ore, then 25% (8% 50+ levels above), the mining set takes up to 30% off
   check('ore veins: chance to empty by level and mining set', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.mine = 1; G.wr = [-1, -1, -1];
     const a = Math.abs(veinCh(ORES.copper) - .25) < 1e-9; G.lv.mine = 99; const b = Math.abs(veinCh(ORES.copper) - .08) < 1e-9;

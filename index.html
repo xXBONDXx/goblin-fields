@@ -3308,17 +3308,17 @@ function drawAnimal3(a){const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t]||CAVE3[a
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-d.r,top+4,d.r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-d.r,top+4,d.r*2*Math.max(0,a.hp)/d.hp,3)}
  tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}
 /* ---- the choppable trees of every area in 3D (their ground comes from TGRZ) ---- */
-const crown3=(C,k,tr)=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,tr||'#5a3d22'),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
-const TSC=1.6; /* it2: trees out in the world are drawn this much bigger */
+const crown3=(C,k,tr,tw,te)=>[].concat(lat3(0,0,0,2.6*k*(tw||1),2*k*(tw||1),12*k,7,tr||'#5a3d22',{e:te}),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
+const TSC=2.56; /* it2: trees out in the world are drawn this much bigger */
 /* a tree in front of you goes see-through, so the big trees never hide you (drawing only) */
 function tfade(wx,wy,h){if(!P||!WO[P.zn])return;const o=WO[P.zn],px=o[0]+P.x,py=o[1]+P.y;if(GT[1]*wx+GT[3]*wy<=GT[1]*px+GT[3]*py)return;
  const [tx_,ty_]=w2s(wx,wy),[sx,sy]=w2s(px,py);if(Math.abs(sx-tx_)<16*ZM*TSC&&sy<ty_+4&&sy>ty_-h*ZM*TSC)ctx.globalAlpha=.35}
 const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
- acacia:()=>[].concat(grp3({rz:.12},lat3(0,0,0,2.2,1.4,24,6,'#6a4a2a')),sph3(3,25,0,19,'#5a7a24',{sy:.28,n:10,m:4}),sph3(-6,23,4,12,'#6a8a2c',{sy:.3,n:8,m:4})),
+ acacia:()=>[].concat(grp3({rz:.1},lat3(0,0,0,2.4,1.5,40,6,'#6a4a2a')),grp3({x:2,y:26,rz:-.7},lat3(0,0,0,1.2,.8,12,5,'#6a4a2a')),sph3(5,41,0,19,'#5a7a24',{sy:.28,n:10,m:4}),sph3(-5,38,4,12,'#6a8a2c',{sy:.3,n:8,m:4}),sph3(12,34,-3,9,'#6a8a2c',{sy:.3,n:8,m:4})),
  willow:()=>{const C=['','#2a5018','#3a6a22','#4a802c','#5e9638'],F=crown3(C,1.15);for(let i=0;i<10;i++){const a=i*Math.PI/5;F.push(...box3(Math.cos(a)*11-1,8,Math.sin(a)*11-1,Math.cos(a)*11+1,24,Math.sin(a)*11+1,i%2?'#5e9638':'#4a802c'))}return F},
  maple:()=>crown3(['','#7a2410','#a8381a','#c8541e','#e07830'],1.1),yew:()=>crown3(['','#10301a','#183e22','#204c2a','#2a5c32'],1.2,'#3a2414'),
- magic:()=>[].concat(crown3(['','#2a1c7a','#3a2a9a','#5244c0','#6e60dc'],1.15,'#4a3a5a'),sph3(-4,30,6,1.4,'#c8c0ff',{e:1,n:5,m:3}),sph3(7,22,-4,1.4,'#c8c0ff',{e:1,n:5,m:3})),
- doak:()=>crown3(['','#0f1c12','#152418','#1b2e1e','#223826'],1.35,'#2a1e14')};
+ magic:()=>[].concat(crown3(['','#2a1c7a','#3a2a9a','#5244c0','#6e60dc'],1.15,'#7a60e0',1,1),lat3(0,0,0,1.4,.9,13,6,'#c8b8ff',{e:1}),sph3(-6,14,5,1.2,'#d8d0ff',{e:1,n:5,m:3}),sph3(-4,30,6,1.4,'#c8c0ff',{e:1,n:5,m:3}),sph3(7,22,-4,1.4,'#c8c0ff',{e:1,n:5,m:3})),
+ doak:()=>[].concat(crown3(['','#0f1c12','#152418','#1b2e1e','#223826'],1.35,'#2a1e14',2),[0,1,2,3,4].map(i=>grp3({ry:i*1.26,rz:.9},lat3(0,-1,0,2.2,0,9,5,'#2a1e14'))).flat())};
 function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':z===4&&t.k==='tree'?'acacia':TREE3[t.k]?t.k:'oak';
  UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);m3('tr3:'+k,k==='stump'?T3M.stump:TREE3[k],x,y,CAMYAW,8,false,{st:1,sc:k==='stump'?1.3:TSC});ctx.globalAlpha=1}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */

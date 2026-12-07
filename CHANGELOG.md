@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Even bigger trees (not released yet):** trees in the world are another 1.6x bigger. The dark oak has a thick trunk with roots, the acacia is much taller with a branch, and the magic tree's trunk is a glowing purple to match its leaves.
 - **3D quarry and lakeside (not released yet):** the quarry's ore cart, Jack's chopping block and log pile, the boulders and signposts are 3D. So are Tobias's tent and Hilda's butcher stand with its hanging meat at the lakeside.
 - **3D cave monsters (not released yet):** tree ents (with leafy crowns and glowing green eyes), werewolves, wraiths, cave trolls with their clubs, and bats are 3D models. The ents in the Dark Oak Forest already show them; the caves themselves are still to be turned 3D.
 - **3D Dark Oak Forest (not released yet):** the forest's dark oaks are 3D and still sway in the wind. Any tree that stands between you and the camera turns see-through, so the big trees never hide you.

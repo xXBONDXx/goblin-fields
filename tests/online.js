@@ -217,6 +217,10 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       SET.roll = 1; ROLLX = ''; PEND = []; LAT = .3; LSTEP = pNow(); state = 'play'; P = PL[ME]; try { rollDraw() } catch (e) {} const ok = EXT === 0 && OVER === '' && ROLLX === '';
       SET.roll = 0; state = st; loadWorld(snap); return ok })()`);
     check(name + ': the run-ahead never opens the exit or ends the fight in the real world', rx, String(rx));
+    // it2: after a fight the end screen stays over the town until you close it
+    const rs = await ev(`(() => { const snap = saveWorld(__n), st = state; WP = 'fight'; for (const p of PL) if (p) p.tw = false; state = 'won'; P = PL[ME]; RESC = null; backToTown();
+      const up = !!RESC && state === 'town'; try { draw() } catch (e) {} const ok = BT.some(b => b.x < W && /OK/.test(b.t || b.l || '') ) || BT.filter(b => b.x < W).length === 1; RESC = null; state = st; loadWorld(snap); return [up, ok] })()`);
+    check(name + ': the end screen stays over the town until you click OK', rs.every(Boolean), JSON.stringify(rs));
     // it2: another zone's hunting shows no hit numbers and plays no sounds here
     const zq = await ev(`(() => { const snap = saveWorld(__n), st = state; state = 'town'; P = PL[ME]; const o = PL.find(q => q && q !== P), a = A.find(x => x.z === 2 && !(x.dead > 0));
       P.zn = 0; o.zn = 2; o.ix = o.iy = 0; const n0 = S.length; hitAnimal(a, o, 3, 'melee'); const away = S.length === n0;

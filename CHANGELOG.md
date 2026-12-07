@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **End screen stays up (not released yet):** online, after a dungeon fight the results card (boss defeated, drops, or the death screen) now stays over the town until you click OK (or press Esc or Enter).
 - **Prayers outside the dungeons (not released yet):** Q, the Pray tab and prayer potions now work everywhere outside the dungeons too. Before, prayers couldn't be turned on there. E drinks a potion when there's nothing near to use.
 - **Quick camera turning setting (not released yet):** Options, Settings, Quick camera turning: for slower computers, the camera turns in bigger steps with less detail while you turn, and sharpens when you stop. Off unless you turn it on.
 - **Boss slayer tasks pay more (not released yet):** boss tasks from Sir Aldric now give 1.5x the Slayer XP.

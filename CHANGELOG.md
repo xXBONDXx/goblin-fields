@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **The western mountains:** a snowy mountain range runs down the west side of the map, from the top to the sea, which now reaches round the bottom-left to meet it. You can't climb them.
+- **The mine moved** into the mountainside at the quarry's north-west corner. The quarry's cliff is just rock now, and two of its trees moved out of the mountains' way.
 - **Settings page:** the server you're on, the Leave game button and the Rollback switch moved off the play screen and onto the Settings page (Esc).
 - **Weapon away means no attacking:** after clicking your combat style off, you can't attack or use a special until you pick a style again.
 - **Walk anywhere:** you no longer have to follow the roads between areas. Cross any edge, and wander into the woods between areas too; only buildings, fences, water and the sea stop you. Roads and paths make you walk 15% faster.

@@ -877,9 +877,11 @@ function check(name, ok, detail) {
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 250 }; for (let i = 0; i < 20; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1;
-    const w = { zn: 7, x: 100, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0;
+    const w = { zn: 7, x: 200, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0;
     const s = { zn: 17, x: 760, y: 400 }; for (let i = 0; i < 200; i++) zoneMove(s, 1, 1, 100, .05); const c = WO[17][1] + s.y < seaY(WO[17][0] + s.x);
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
+  check('the mountains are solid, and the mine is in them by the quarry', await ev(`(() => { const q = { zn: 9, x: 120, y: 240 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const w = WO[9][0] + q.x;
+    return w >= mtnE(WO[9][1] + q.y) && CAVE[9].dn[0] < 100 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

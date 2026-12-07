@@ -3995,15 +3995,33 @@ const zt=f=>{if(DZ===P.zn)UIQ.push(f)};
 const inArea=(x,y,m)=>{for(const z in WO){const o=WO[z];if(x>o[0]-m&&x<o[0]+zW(+z)+m&&y>o[1]-m&&y<o[1]+zH(+z)+m)return true}return false};
 let FOREST=null,FILL=null,SPK=[]; /* the land between areas: trees on a grid, and the ground and the sea in 4 px blocks (FILL, a pixel per block), made once (for show) */
 /* the coast (it2's red line, 2026-12-07): the sea lies south of it. World x, y; it meets the port's own shore at its edges */
-const COAST=[[-40,2800],[-20,2680],[40,2540],[140,2420],[320,2350],[560,2322],[800,2336],[1600,2336],[1700,2250],[1800,2140],[2000,2080],[2160,2000],[2280,1880],[2360,1760],[2420,1700],[2600,1644],[2900,1624],[3240,1600]];
+const COAST=[[-820,2716],[-560,2726],[-300,2712],[-130,2664],[-30,2600],[40,2540],[140,2420],[320,2350],[560,2322],[800,2336],[1600,2336],[1700,2250],[1800,2140],[2000,2080],[2160,2000],[2280,1880],[2360,1760],[2420,1700],[2600,1644],[2900,1624],[3240,1600]];
+/* the western mountains (it2, 2026-12-07): from the top of the map down its west side to the sea. MTNE: their east foot, world [y, x] */
+const MTNE=[[-840,-420],[-640,-450],[-420,-520],[-200,-620],[0,-700],[280,-730],[560,-760],[620,-728],[820,-728],[880,-775],[1120,-775],[1400,-770],[1690,-760],[1800,-660],[2000,-580],[2250,-550],[2500,-570],[2700,-600],[2800,-600]];
+const mtnE=y=>{if(y<=MTNE[0][0])return MTNE[0][1];for(let i=1;i<MTNE.length;i++){const [a,b]=MTNE[i-1],[c,d]=MTNE[i];if(y<=c)return b+(d-b)*(y-a)/(c-a)}return MTNE[MTNE.length-1][1]};
 const seaY=x=>{if(x<COAST[0][0])return 1e9;for(let i=1;i<COAST.length;i++){const [a,b]=COAST[i-1],[c,d]=COAST[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return COAST[COAST.length-1][1]};
 function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12;if(!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34)){if(ty+30<seaY(tx_)-40)FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}}
+ for(let y=WY0+20;y<WY1+60;y+=46)for(let x=WX0+10;x<WX1;x+=50){const tx_=x+r()*30-15,ty=y+r()*24-12;if(!inArea(tx_,ty,34)&&!inArea(tx_,ty-40,34)){if(ty+30<seaY(tx_)-40&&tx_>mtnE(ty)+34)FOREST.push([Math.round(tx_),Math.round(ty),r()<.45?1:0])}}
  FOREST.sort((a,b)=>a[1]-b[1]);
  const c=document.createElement('canvas');c.width=(WX1-WX0)/4;c.height=(WY1-WY0)/4;const g=c.getContext('2d'),pk=a=>a[Math.floor(r()*a.length)];
- for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const x=WX0+i*4+2,y=WY0+j*4+2,d=y-seaY(x)+(r()-.5)*3;
-  g.fillStyle=d<-34?pk(['#2f5e22','#33642a','#2b5820','#376a2c']):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
- FILL=c;for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const x=WX0+i*4+2,y=WY0+j*4+2,d=y-seaY(x)+(r()-.5)*3,m=x-mtnE(y)+(r()-.5)*8;
+  g.fillStyle=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?pk(['#2f5e22','#33642a','#2b5820','#376a2c']):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
+ FILL=c;mkMtn();for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
+let MTN=null; /* the mountain range drawn once: rock, then peaks from the back (north) to the front, the mine's mouth in the quarry */
+function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20),c=document.createElement('canvas');c.width=w;c.height=WY1-WY0;const g=c.getContext('2d'),pk=a=>a[Math.floor(Math.random()*a.length)];
+ for(let y=WY0;y<WY1;y+=4){const e=mtnE(y);for(let x=x0;x<e+8;x+=4){const m=x-e+(Math.random()-.5)*10;if(m<0){g.fillStyle=pk(['#6e6660','#78706a','#645c56','#5e5650','#726a64']);g.fillRect(x-x0,y-WY0,4,4)}}}
+ for(let y=WY0+40;y<WY1+60;y+=34)for(let k=0;k<3;k++){const e=mtnE(Math.min(y,WY1-1)),bw=90+Math.random()*90,hh=80+Math.random()*100,cx=x0-70+Math.random()*(e-x0+70-bw/2);if(cx+bw/2>Math.min(e,mtnE(y-hh*.6))+6)continue;
+  const X=cx-x0,Y=y-WY0+Math.random()*16;g.fillStyle='#5a524c';g.beginPath();g.moveTo(X-bw/2,Y);g.lineTo(X,Y-hh);g.lineTo(X+bw/2,Y);g.fill();
+  g.fillStyle='#8a827a';g.beginPath();g.moveTo(X-bw/2,Y);g.lineTo(X,Y-hh);g.lineTo(X-bw*.08,Y);g.fill();
+  g.fillStyle='#463f3a';g.beginPath();g.moveTo(X+bw*.18,Y);g.lineTo(X,Y-hh);g.lineTo(X+bw/2,Y);g.fill();
+  if(hh>120){const s=.28;g.fillStyle='#eef0f2';g.beginPath();g.moveTo(X-bw/2*s,Y-hh*(1-s));g.lineTo(X,Y-hh);g.lineTo(X+bw/2*s,Y-hh*(1-s));g.lineTo(X+bw*.06,Y-hh*(1-s)+6);g.lineTo(X-bw*.1,Y-hh*(1-s)+3);g.fill()}}
+ /* the mine's mouth, in the mountainside at the quarry's north-west corner */
+ const q=WO[9],mx=q[0]+MINEX-x0,my=q[1]+MINEY-WY0;g.fillStyle='#4a423c';g.fillRect(mx-46,my-74,70,78);
+ g.fillStyle='#120c08';g.beginPath();g.moveTo(mx-34,my);g.lineTo(mx-34,my-40);g.quadraticCurveTo(mx-12,my-66,mx+10,my-40);g.lineTo(mx+10,my);g.fill();
+ g.fillStyle='#5a3a1e';g.fillRect(mx-40,my-52,8,54);g.fillRect(mx+8,my-52,8,54);g.fillRect(mx-46,my-60,68,10);g.fillStyle='#7a5430';g.fillRect(mx-40,my-52,3,54);g.fillRect(mx-46,my-60,68,3);
+ g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#ffd860';g.fillText('MINE',mx-12,my-52);
+ for(let y=my+2;y<my+40;y+=10)g.fillStyle='#5a3a1e',g.fillRect(mx-24,y,26,3);g.fillStyle='#8a8a90';g.fillRect(mx-22,my,3,40);g.fillRect(mx-3,my,3,40);
+ MTN=c}
 function fTree(x,y,pine){if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-14,y+20,32,7);ctx.fillStyle='#5a3d22';ctx.fillRect(x-3,y+6,7,18);
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}
  else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-18,y+22,40,8);ctx.fillStyle='#5a3d22';ctx.fillRect(x-5,y,10,28);ctx.fillStyle='#24601e';ctx.beginPath();ctx.arc(x,y-6,26,0,7);ctx.fill();
@@ -4012,7 +4030,7 @@ const ZBG=z=>z===0?townBg:z===1?lakeBg:HZ(z)?HBG[z]:z===5?NBG:z===6?PBG:z===7?KB
 let MMC=null,MMB=null; /* the world drawn small, once: for the minimap (k .04) and the big map */
 function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((WX1-WX0)*k);c.height=Math.round((WY1-WY0)*k);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(FILL,0,0,c.width,c.height);
  g.fillStyle='#1a3a16';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,Math.max(2,Math.round(40*k)),Math.max(2,Math.round(40*k)));
- for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}return c}
+ for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}if(MTN)g.drawImage(MTN,0,0,Math.round(MTN.width*k),Math.round(MTN.height*k));return c}
 function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16||z===17)drawTrail(z)}
 /* it2: blend the areas into each other: near an edge, some 4 px blocks take the colour from across it (the next area, the woods or the sea), more of them the closer to the edge. Once, for show */
 function blendEdges(){const src={};for(const z of WZ){const c=ZBG(z);if(!c)return;src[z]=c.getContext('2d').getImageData(0,0,c.width,c.height)}
@@ -4029,6 +4047,7 @@ function drawWorld(){if(!FOREST){mkForest();blendEdges()}const o=WO[P.zn],cx=Mat
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(x>cx&&x<cx+W&&y>cy&&y<cy+H){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x-cx,y-cy,6,1)}} /* the sea glints */
  UIQ=[];const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<cx+W&&q[0]+zW(z)>cx&&q[1]<cy+H&&q[1]+zH(z)>cy)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left&&q[0]+p.x>cx-60&&q[0]+p.x<cx+W+60&&q[1]+p.y>cy-60&&q[1]+p.y<cy+H+60)}) /* and the areas of anyone out in the woods on screen */.sort((a,b)=>(a===P.zn)-(b===P.zn));
  for(const z of vis){const q=WO[z];DZ=z;ctx.save();ctx.translate(q[0]-cx,q[1]-cy);drawZone(z);ctx.restore()}DZ=P.zn;
+if(cx<MTN.width+WX0)ctx.drawImage(MTN,WX0-cx,WY0-cy);
  {const L=[];for(const [x,y,pn] of FOREST)if(x>cx-40&&x<cx+W+40&&y>cy-30&&y<cy+H+80)L.push([y+18,()=>fTree(x-cx,y-cy,pn)]);
   /* anyone out in the woods is drawn again among the trees, in front of the ones behind them */
   for(const p of (ONLINE?PL.filter(p=>p&&!p.left&&inTown(p)):[P]))if(p&&WO[p.zn]){const q=WO[p.zn],wx=q[0]+p.x,wy=q[1]+p.y;if(zAt(wx,wy)<0&&wx>cx-40&&wx<cx+W+40&&wy>cy-40&&wy<cy+H+60)L.push([wy,()=>{ctx.save();ctx.translate(q[0]-cx,q[1]-cy);drawPlayer(p,true);ctx.restore()}])}
@@ -4085,7 +4104,7 @@ function onRoad(z,x,y){const L=ROADS[z];if(!L)return false;for(const r of L){if(
 const WZ=Object.keys(WO).map(Number);
 function zAt(wx,wy){for(const z of WZ){const o=WO[z];if(wx>=o[0]&&wx<o[0]+zW(z)&&wy>=o[1]&&wy<o[1]+zH(z))return z}return -1}
 /* can you stand here (world x, y)? p0: where you were, in area z0's terms (the pen's gate needs it) */
-function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10)return false;const z=zAt(wx,wy);if(z<0)return wy<seaY(wx)-6;
+function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<mtnE(wy)+4)return false;const z=zAt(wx,wy);if(z<0)return wy<seaY(wx)-6;
  const o=WO[z],x=wx-o[0],y=wy-o[1];
  if(z===0)return !(y<168&&(x<380||x>420))&&!inHouse(x,y);
  if(z===7)return !(x>240&&x<560&&y<196);
@@ -4649,8 +4668,9 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
-const CAVE={9:{dn:[640,190]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110]}};
-const caveAt=(z,up)=>z===9?[640,236]:up?[CAVE[z].dn[0]-64,CAVE[z].dn[1]-10]:[CAVE[z].up[0]+56,CAVE[z].up[1]+40]; /* where you arrive: from below (up) or above */
+const MINEX=58,MINEY=196; /* the mine's mouth in the quarry (it2 moved it into the mountains, 2026-12-07) */
+const CAVE={9:{dn:[MINEX+20,MINEY+6]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110]}};
+const caveAt=(z,up)=>z===9?[MINEX+70,MINEY+44]:up?[CAVE[z].dn[0]-64,CAVE[z].dn[1]-10]:[CAVE[z].up[0]+56,CAVE[z].up[1]+40]; /* where you arrive: from below (up) or above */
 const ROCKS=[];
 (function(){const L={10:['copper','tin','iron','tin','ess','iron','copper','ess','iron'],11:['coal','gold','coal','iron','gold','coal','gold','coal'],
   12:['mithril','adamant','coal','mithril','adamant','gold','mithril','adamant'],13:['rune','adamant','rune','mithril','rune','adamant','rune']};
@@ -4717,7 +4737,7 @@ function drawHooks(z){const t=performance.now()/1000;(HOOKS[z]||[]).forEach(([x,
  if(on){const gx=z===9?x+10:x+6,gy=z===9?y-18:y+6;const g=ctx.createRadialGradient(gx,gy,2,gx,gy,40+Math.sin(t*6+i)*2);g.addColorStop(0,'rgba(255,220,140,.45)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(gx-44,gy-44,88,88);lantIcon(gx,gy,.75)}})}
 const DKC=document.createElement('canvas');DKC.width=W;DKC.height=H;const DKX=DKC.getContext('2d');
 /* the quarry (zn 9): south of the bank square. Dusty ground, a cliff with the mine's mouth, Jack's high-tier trees on the west */
-const QTREE=[[80,120,'maple'],[196,92,'maple'],[90,262,'yew'],[206,232,'yew'],[84,414,'magic'],[206,392,'magic']];
+const QTREE=[[300,132,'maple'],[196,92,'maple'],[150,312,'yew'],[206,232,'yew'],[84,414,'magic'],[206,392,'magic']];
 CHOPT[9]=QTREE.map(([x,y,k])=>({x,y,k}));
 const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
 (function(){const g=QBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -4732,11 +4752,6 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
  px(441,494,4,22,'#5e3e22');px(418,484,56,15,'#3a2414');px(419,485,54,13,'#7a5634');
  for(let x=456;x<W;x+=4){const h=170+Math.sin(x*.05)*12+Math.sin(x*.13)*6;for(let y=0;y<h;y+=4)px(x,y,4,4,y>h-12?'#4a4034':pick(y%40<20?['#7a6a58','#74644f','#806e5a']:['#6a5c4a','#665846','#70604c']))}
  for(let i=0;i<40;i++){const x=470+Math.random()*320,y=10+Math.random()*140;px(x,y,10,3,'rgba(0,0,0,.18)');px(x,y-2,8,2,'rgba(255,255,255,.08)')}
- g.fillStyle='#120c08';g.beginPath();g.moveTo(600,192);g.lineTo(600,140);g.quadraticCurveTo(640,104,680,140);g.lineTo(680,192);g.fill();
- g.fillStyle='#5a3a1e';g.fillRect(594,128,10,66);g.fillRect(676,128,10,66);g.fillRect(588,120,104,12);g.fillStyle='#7a5430';g.fillRect(594,128,3,66);g.fillRect(676,128,3,66);g.fillRect(588,120,104,3);
- g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#ffd860';g.fillText('MINE',640,130);
- /* rails out of the mine to Dorrin's ore cart */
- for(let y=196;y<300;y+=10){px(626,y,28,3,'#5a3a1e')}px(630,190,3,110,'#8a8a90');px(647,190,3,110,'#8a8a90');
  px(612,290,56,26,'#4a3a2a');px(614,292,52,6,'#6a5a4a');for(const [ox,oy,c] of [[620,284,'#d07a3a'],[634,280,'#a85a40'],[648,284,'#c8c8c0'],[640,288,'#262626']])px(ox,oy,10,8,c);px(616,316,10,10,'#222');px(654,316,10,10,'#222');
  /* Jack's chopping block and log pile */
  px(258,326,26,16,'#6a4424');px(260,322,22,6,'#c89a60');for(const [ox,oy] of [[230,350],[246,350],[262,350],[238,340],[254,340]]){px(ox,oy,16,10,'#7a5634');px(ox+12,oy+1,4,8,'#e8d0a0')}
@@ -4756,7 +4771,7 @@ function drawQuarry(){const t=performance.now()/1000;ctx.drawImage(QBG,0,0);draw
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  drawHooks(9);all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  zt(()=>tx('THE QUARRY',230,20,'#f8e0a0',14,'center'));
- zt(()=>tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'The mine is in the cliff. The bank square is north, the forge south.',W/2,H-16,'#ff0',13,'center'))}
+ zt(()=>tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'The mine is in the mountainside, west. The bank square is north, the forge south.',W/2,H-16,'#ff0',13,'center'))}
 /* ---- smithing (it2, 2026-12-06): the forge zone (zn 14), smelting, the anvil, and Marcus's smelting service ---- */
 let SMP=null,SMSEL='bronze'; /* SMP: smelting {k:'f', b} or smithing {k:'a', r: SMR index}, w = seconds into this one */
 const hamT=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
@@ -5450,7 +5465,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=56; /* 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=57; /* 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

@@ -797,7 +797,7 @@ function createChar(){
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
 /* browsers only allow sound after the player clicks or presses a key */
-/* ---- background music (it2, 2026-12-06): four original loops, written note by note and synthesized here on first use
+/* ---- background music (it2, 2026-12-06): eight original loops (four more on 2026-12-07: market, evening, forest, glade), written note by note and synthesized here on first use
    (like the sound effects, no files). Town and indoors: chill; out skilling: skilling; dungeon waves: combat; a boss: boss ---- */
 let MUSG=null,MUSN=null,MUSK='',MUSB={},MUSR={};
 function musVol(){if(MUSG&&AC)MUSG.gain.setTargetAtTime(SET.mute||!SET.mus?0:.32*SET.mvol,AC.currentTime,.3)}
@@ -837,7 +837,21 @@ const MUSIC=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),N=n=>{const m
    for(let b=0;b<32;b++){S.n(b,.9,I.kick(),.55);S.n(b+.5,.9,I.kick(),.35);if(b%2)S.n(b,.7,I.snare(),.3);for(const q of [0,.25,.5,.75])S.n(b+q,.15,I.hat(),q?.05:.08)}
    for(let b=0;b<8;b++)[[2.5,110],[2.75,95],[3,80],[3.25,70],[3.5,60],[3.75,50]].forEach(([q,f])=>S.n(b*4+q,1,I.tom(f),.32));
    const M='E4:1 F4:.5 E4:.5 B4:2 C5:1.5 B4:.5 G4:2 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D#4:2 B3:2 G4:1 F#4:.5 E4:.5 B4:1 E5:1 E5:1 D5:.5 C5:.5 G4:2 A4:1 C5:1 E5:1 F#5:1 D#5:3 B4:1';
-   MEL(S,I.saw,M,.24);MEL(S,I.saw,M.replace(/(\d):/g,(m,o)=>(o-1)+':'),.12)}]};
+   MEL(S,I.saw,M,.24);MEL(S,I.saw,M.replace(/(\d):/g,(m,o)=>(o-1)+':'),.12)}],
+  market:[96,8,S=>{const CH=[['F3','A3','C4'],['D3','F3','A3'],['A#2','D3','F3'],['C3','E3','G3']],C=CH.concat(CH);CHD(S,C,I.pad,.07);
+   C.forEach((c,b)=>[0,2,1,2,0,2,1,2].forEach((k,j)=>S.n(b*4+j*.5,.45,I.pluck(mtof(N(c[k])+12)),.09)));C.forEach((c,b)=>[[0,0],[2,2],[3,1]].forEach(([q,k])=>S.n(b*4+q,.9,I.pbass(mtof(N(c[k])-12)),.22)));
+   for(let b=0;b<32;b++){S.n(b+.5,.25,I.shaker(),.06)}
+   MEL(S,I.flute,'A4:1 C5:1 F5:1 E5:.5 D5:.5 C5:2 A4:1 C5:1 D5:1 F5:1 A5:2 G5:1 F5:1 D5:2 F5:1 D5:1 A#4:2 C5:1 D5:1 F5:1 E5:1 C5:2 G5:1 A5:1 G5:1 E5:1 F5:2',.16)}],
+  evening:[72,8,S=>{const CH=[['D3','F#3','A3'],['B2','D3','F#3'],['G2','B2','D3'],['A2','C#3','E3']],C=CH.concat(CH);CHD(S,C,I.pad,.1);
+   C.forEach((c,b)=>[0,1,2,1].forEach((k,j)=>S.n(b*4+j,.9,I.pluck(mtof(N(c[k])+12)),.08)));C.forEach((c,b)=>S.n(b*4,3.6,I.pbass(mtof(N(c[0])-12)),.2));
+   MEL(S,I.lead,'F#5:2 E5:1 D5:1 B4:3 A4:1 G4:1 B4:1 D5:1 G5:1 E5:4 F#5:1 A5:1 F#5:1 D5:1 B4:2 D5:2 B4:1 D5:1 G5:2 E5:1 C#5:1 D5:2',.15)}],
+  forest:[88,8,S=>{const CH=[['A2','C3','E3'],['G2','B2','D3'],['D3','F#3','A3'],['A2','C3','E3']],C=CH.concat(CH);CHD(S,C,I.pad,.08,12);
+   C.forEach((c,b)=>S.n(b*4,1.8,I.pbass(mtof(N(c[0])-12)),.24));for(let b=0;b<8;b++)[0,2.5].forEach(q=>S.n(b*4+q,.6,I.tom(90),.1));
+   for(let b=0;b<32;b++)if(b%2)S.n(b+.5,.2,I.shaker(),.04);
+   MEL(S,I.flute,'A4:1 C5:1 D5:1 E5:1 G5:1.5 E5:.5 D5:2 E5:1 D5:1 C5:1 B4:1 A4:4 C5:1 D5:1 E5:1 F#5:1 A5:2 G5:1 E5:1 D5:1.5 C5:.5 B4:1 G4:1 A4:4',.17)}],
+  glade:[92,8,S=>{const CH=[['E3','G3','B3'],['C3','E3','G3'],['G2','B2','D3'],['D3','F#3','A3']],C=CH.concat(CH);CHD(S,C,I.pad,.06,12);
+   C.forEach((c,b)=>[0,1,2,1,2,1,0,1].forEach((k,j)=>S.n(b*4+j*.5,.45,I.pluck(mtof(N(c[k]))),.08)));C.forEach((c,b)=>[[0,0],[1.5,0],[2,2]].forEach(([q,k])=>S.n(b*4+q,.8,I.pbass(mtof(N(c[k])-12)),.22)));
+   MEL(S,I.flute,'B4:.5 E5:.5 G5:1 F#5:.5 E5:.5 D5:1 B4:2 A4:1 B4:1 G5:1 A5:.5 G5:.5 E5:2 D5:1 E5:1 B4:1 D5:1 E5:2 G5:1 A5:1 B5:1 A5:.5 G5:.5 E5:2 D5:2 B4:1 A4:1 B4:4',.16)}]};
  /* render a loop: notes into a buffer (in slices, so the game doesn't stutter), a light reverb wrapped round the loop's end */
  async function render(k){const [bpm,bars,fn]=T[k],spb=60/bpm,L=Math.round(bars*4*spb*SR),len=L+Math.round(2.5*SR),buf=new Float32Array(len),notes=[];
   fn({n:(b,d,g,v)=>notes.push([b*spb,d*spb,g,v])});
@@ -846,13 +860,18 @@ const MUSIC=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),N=n=>{const m
   const lp=new Float32Array(L);let pk=0;for(let i=0;i<len;i++){const v=buf[i]*.8+out[i]*.35;lp[i%L]+=v}for(const v of lp)pk=Math.max(pk,Math.abs(v));for(let i=0;i<L;i++)lp[i]*=.89/pk;
   const ab=AC.createBuffer(1,L,SR);ab.getChannelData(0).set(lp);return ab}
  return {render}})();
+/* what plays where: town (and indoors) and the woods take turns through their loops, about every 90 s (it2) */
+const MUSL={town:['chill','market','evening'],woods:['forest','skill','glade']},MUSROT=90;let MUSC='',MUST=0,MUSI={};
 function musPick(){if(state==='play'||state==='dead'||state==='won')return E.some(e=>T[e.t]&&T[e.t].boss)||mode==='mayhem'?'boss':'combat';
- if(state==='town'&&P){const z=P.zn;if(z===8)return SEA.on?'boss':'skill';if(z===0||z===5||z===7)return 'chill';return 'skill'}return 'chill'}
-function musUpdate(){if(!AC||!SET.mus||SET.mute)return;const k=musPick();if(k===MUSK)return;
+ if(state==='town'&&P){const z=P.zn;if(z===8)return SEA.on?'boss':'skill';if(z===0||z===5||z===7)return 'town';if(z===1||HZ(z)||z===16)return 'woods';return 'skill'}return 'town'}
+function musUpdate(){if(!AC||!SET.mus||SET.mute)return;const c=musPick(),L=MUSL[c]||[c];let i=MUSI[c]||0;
+ if(c===MUSC&&L.length>1&&MUSK===L[i%L.length]&&AC.currentTime-MUST>=MUSROT)MUSI[c]=++i;
+ const k=L[i%L.length];if(k===MUSK){if(c!==MUSC){MUSC=c;MUST=AC.currentTime}return}
  if(!MUSB[k]){if(!MUSR[k])MUSR[k]=MUSIC.render(k).then(b=>{MUSB[k]=b}).catch(()=>{});return}
  if(!MUSG){MUSG=AC.createGain();MUSG.gain.value=0;MUSG.connect(AC.destination);musVol()}
  const t=AC.currentTime,old=MUSN;if(old){old.g.gain.setTargetAtTime(0,t,.5);try{old.s.stop(t+2.5)}catch(e){}}
- const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUSB[k];s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(1,t,.6);s.connect(g);g.connect(MUSG);s.start();MUSN={s,g};MUSK=k}
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUSB[k];s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(1,t,.6);s.connect(g);g.connect(MUSG);s.start();MUSN={s,g};MUSK=k;MUSC=c;MUST=t;
+ {const nx=L[(i+1)%L.length];if(!MUSB[nx]&&!MUSR[nx])MUSR[nx]=MUSIC.render(nx).then(b=>{MUSB[nx]=b}).catch(()=>{})}} /* get the next one ready */
 function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.25*SET.vol;MG.connect(AC.destination)}catch(e){AC=null}}
 function tone(f0,f1,dur,type,vol,dl){const t=AC.currentTime+(dl||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.02)}
 function noise(dur,f,vol,dl,q){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -4330,9 +4349,13 @@ function huntStep(dt){
    Below the animal's Hunter level your hits do nothing (but it still notices you) */
 /* it2: while any player stands within SCARE of a trap, animals won't come to it, and any animal inside that ring runs off */
 const SCARE=160,scared=q=>PL.some(p=>p&&!p.left&&inTown(p)&&p.zn===q.z&&dist(p.x,p.y,q.x,q.y)<SCARE);
+/* it2 (2026-12-07): a trap waits 6 s (was 4) before it can draw prey in, and a spot tires: every catch there, and every 3
+   minutes it has stood there, makes each try less likely (1 / (1 + .3 x tiredness)). Pick the trap up and set it somewhere new to start fresh */
+const TRW=6,trapTire=q=>(q.n||0)+(q.ag||0)/180;
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<4*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
+ for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;
+  if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
   for(const a of A){if(a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
  for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
@@ -4341,7 +4364,7 @@ function trapStep(dt){
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
    if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
     if(SR(0,999)<TBRK[0]){TR=TR.filter(r=>r!==q);if(p===P&&RWD)trapGone(q.k,ANI[a.t].n)}else if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
-   else{q.c=a.t;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
+   else{q.c=a.t;q.n=(q.n||0)+1;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
 /* a catch collected: Hunter XP, meat (past deer only with the knife) and the hide, on the trap owner's computer */
 function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp)}
  const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'],gd=!extra&&Math.random()<GOLD;let k=0;for(const id of L)if(gotIt(id,gd)){G.log[id]=1;k++}
@@ -5366,7 +5389,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=50; /* 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=51; /* 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

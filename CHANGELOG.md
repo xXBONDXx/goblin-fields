@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **More music:** four new tunes. Town (and indoors) now takes turns through three loops: the old town tune, "Market" and "Evening". The Lakeside, the hunting grounds and the south trail take turns through "Forest", the skilling tune and "Glade". Each plays for about a minute and a half before the next fades in.
+- **Traps are slower and like a fresh spot:** a trap now waits 6 seconds (was 4) before it can draw an animal in. A spot also tires: every catch there, and every 3 minutes the trap has stood there, makes each try less likely. Pick your trap up and set it somewhere new to start fresh.
 - **One big world.** Every area above ground is now joined into one map that scrolls as you walk. That covers the town square, the Lakeside, the north road, the bank square, the quarry, the forge, the workshop, the port and the three hunting grounds. Walk off the edge of one area and you carry straight on into the next, with no screen change. Thick woods fill the gaps between areas.
   - A new **south trail** runs through the woods from the Lakeside down to the South savanna.
   - The **minimap** in the corner now shows the whole world, with you, other players and where you are looking. **Click it for the big map**, with every area's name and the villagers marked. Esc or a click closes it.

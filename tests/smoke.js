@@ -568,7 +568,7 @@ function check(name, ok, detail) {
   check('the mine: bats, vampires up close, lantern parts, oil and hanging a lantern', ln.every(Boolean), ln);
 
   // 5d6. Background music (it2): the right tune for the place, its own on/off and volume, saved in the settings
-  const mu = await ev(`(() => { toTown(); const r = [musPick() === 'chill']; P.zn = 9; r.push(musPick() === 'skill'); P.zn = 0;
+  const mu = await ev(`(() => { toTown(); const r = [musPick() === 'town' && MUSL.town[0] === 'chill']; P.zn = 9; r.push(musPick() === 'skill'); P.zn = 0;
       SET.mus = 0; SET.mvol = .3; saveSettings(); const s = JSON.parse(localStorage.getItem('gf.settings')); r.push(s.mus === 0 && s.mvol === .3);
       SET.mus = 1; SET.mvol = .6; saveSettings(); return r; })()`);
   check('music: town and skilling tunes, music settings saved', mu.every(Boolean), mu);
@@ -865,6 +865,10 @@ function check(name, ok, detail) {
     const dx = d === 'e' ? 1 : d === 'w' ? -1 : 0, dy = d === 's' ? 1 : d === 'n' ? -1 : 0; for (let i = 0; i < 400; i++) { const w0 = [WO[q.zn][0] + q.x, WO[q.zn][1] + q.y]; zoneMove(q, dx, dy, 150, 1 / 60);
       if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n) return true } return false })`));
   check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
+  // it2 (2026-12-07): traps wait 6 s and a spot tires; more music for town and the woods
+  check('traps wait longer, and a used spot draws less', await ev(`(() => { const q = { n: 0, ag: 0 }, fresh = trapTire(q); q.n = 3; q.ag = 360; return TRW === 6 && fresh === 0 && trapTire(q) === 5 && 1 / (1 + .3 * trapTire(q)) < .5 })()`));
+  check('town and the woods each take turns through 3 music loops', await ev(`(() => { const s = state, z = P.zn; state = 'town'; P.zn = 0; const a = musPick(); P.zn = 2; const b = musPick(); P.zn = 16; const c = musPick(); state = s; P.zn = z;
+    return a === 'town' && b === 'woods' && c === 'woods' && MUSL.town.length === 3 && MUSL.woods.length === 3 })()`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

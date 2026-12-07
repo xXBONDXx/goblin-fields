@@ -326,7 +326,7 @@ function check(name, ok, detail) {
     reset('run'); const b1 = G.bank; state = 'play'; OVER = 'won'; mode = 'run'; fightEnd(); const again = G.bank - b1;
     reset('boss'); const b2 = G.bank; state = 'play'; OVER = 'won'; mode = 'boss'; fightEnd(); const boss = G.bank - b2; state = 'town'; OVER = false;
     return [first, again, boss]; })()`);
-  check('the clear bonus is paid for the first clear only', eco[0] === await ev('Math.round(AREAS[0].bonus * 3 / CSLOW)') && eco[1] === 0 && eco[2] === 0, eco);
+  check('the clear bonus is paid for the first clear only', eco[0] === await ev('Math.round(AREAS[0].bonus * .3 / CSLOW)') && eco[1] === 0 && eco[2] === 0, eco);
   check('skilling sells well, and cooked food beats raw', await ev("sellP('l:2') === 150 && sellP('q:shark') === 200 && sellP('f:shark') > sellP('q:shark') && sellP('h:rhino:1') === 1500"));
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
@@ -773,6 +773,10 @@ function check(name, ok, detail) {
   check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
     const e = { id: 9999, t, x: -40, y: H + 30, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
     const ok = D.length > 0 && D.every(d => d.x >= BX0 && d.x <= BX1 && d.y >= BY0 && d.y <= BY1); G = fixG(g); toTown(); return ok })()`));
+  // it2: the spirit cleric heals other summons near it too
+  check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
+    F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });
+    P.hp = P.max; E.length = 0; updateFol(1 / 60); const ok = F[1].hp > 5; F.length = 0; toTown(); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

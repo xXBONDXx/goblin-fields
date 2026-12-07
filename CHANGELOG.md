@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **The spirit cleric heals other summons** near it (yours and teammates'), as well as you. (Version 41)
+- **First-clear bonus is 10x smaller** (it was 3x the dungeon's bonus; it's now 0.3x).
+- **Armour tooltips say which style a set's damage is for** ("+25% melee dmg"), since it only counts for that style.
 - **Dungeon drops always land where you can walk:** coins and bones from a monster killed at or past the edge of the arena now drop just inside it. (Version 40)
 - Behind the scenes: three shop and hunting tests no longer fail by chance (golden catches, coins in the pouch).
 - **Released to the arcade (Version 39):** mine and wilds combat like a dungeon, ore veins, walk-through doors, the Fury Surge prayer, lower Chaos coins, and no numbers from fights you're not in.

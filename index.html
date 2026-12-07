@@ -806,7 +806,7 @@ const full=()=>{const a=G.wr[0];return a>=0&&G.wr[1]===a&&G.wr[2]===a?ARMS[a]:nu
 const sum=(k,f)=>{let t=0;for(let j=0;j<3;j++){const a=G.wr[j]>=0?ARMS[G.wr[j]]:null;if(a&&(!f||f(a)))t+=(a[k]||0)*FR[j]}return t};
 function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s===s),r=sum('dv',a=>a.df==='ranged'),g=sum('dv',a=>a.df==='magic'),me=sum('dv',a=>a.df==='melee');
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
-function bonus(a){if(a.skill)return '+2.5% '+SK[a.s]+' XP per piece';return '+'+Math.round(a.dmg*100)+'% dmg'+(a.tk?' -'+Math.round(a.tk*100)+'% dmg taken +'+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
+function bonus(a,sh){if(a.skill)return '+2.5% '+SK[a.s]+' XP per piece';return '+'+Math.round(a.dmg*100)+'% '+(sh?'':(a.all?'all-style':a.s)+' ')+'dmg'+(a.tk?' -'+Math.round(a.tk*100)+(sh?'% hurt +':'% dmg taken +')+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
 const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')+bcB('hpb')));
@@ -1396,14 +1396,18 @@ function hurtFol(f,n){
  if(f.hp<=0)return;f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
  if(f.hp<=0){FX.push({x:f.x,y:f.y,r:30,t:.3,col:FOLS[f.k].col});splat(f.x,f.y-34,FOLS[f.k].n+' fades','#aaa')}
 }
+const CLERR=160; /* the spirit cleric's reach for healing other summons */
 function updateFol(dt){
  for(const f of F){
   const d=FOLS[f.k],ow=PL[f.o];f.cd-=dt;f.flash-=dt;f.sw-=dt;f.wob+=dt*6;
   let t=null,td=1e9,gx=null,gy=null;
   if(d.role==='heal'){
    if(ow&&dist(ow.x,ow.y,f.x,f.y)>45){gx=ow.x-30;gy=ow.y+10}
-   if(f.cd<=0&&ow&&inF(ow)&&!ow.ghost&&ow.hp<ow.max){f.cd=d.cd;const h=Math.round(d.hl+d.hll*ow.kit.slv);ow.hp=Math.min(ow.max,ow.hp+h);f.sw=.4;
-    splat(ow.x,ow.y-40,'+'+h,'#7fe07f');FX.push({x:ow.x,y:ow.y,r:26,t:.3,col:'#bfffb0'})}
+   /* it2: it also heals every other summon (yours or a teammate's) within CLERR, the same amount */
+   if(f.cd<=0&&ow){const h=Math.round(d.hl+d.hll*ow.kit.slv),fs=F.filter(g=>g!==f&&g.hp>0&&g.hp<g.max&&dist(g.x,g.y,f.x,f.y)<CLERR),me=inF(ow)&&!ow.ghost&&ow.hp<ow.max;
+    if(me||fs.length){f.cd=d.cd;f.sw=.4;
+     if(me){ow.hp=Math.min(ow.max,ow.hp+h);splat(ow.x,ow.y-40,'+'+h,'#7fe07f');FX.push({x:ow.x,y:ow.y,r:26,t:.3,col:'#bfffb0'})}
+     for(const g of fs){g.hp=Math.min(g.max,g.hp+h);splat(g.x,g.y-30,'+'+h,'#7fe07f');FX.push({x:g.x,y:g.y,r:22,t:.3,col:'#bfffb0'})}}}
    if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
    f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);continue}
   for(const e of E){const q=dist(e.x,e.y,f.x,f.y);if(q<td){td=q;t=e}}
@@ -1636,7 +1640,7 @@ function fightEnd(){
  if(OVER==='won'){
   state='won';sfx('win');if(!earn())return;
   if(mode==='boss')wonBonus=0; /* clear bonus: the first clear only (it2, 2026-12-05) */
-  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=first?Math.round(AREAS[cur].bonus*3/CSLOW):0;if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
+  else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=first?Math.round(AREAS[cur].bonus*.3/CSLOW):0; /* it2: 10x less than before (was 3x the bonus) */if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
@@ -2655,7 +2659,7 @@ function pPray(x){
 function pSumm(x){
  const inF=state==='play';
  tx('Summoning '+G.lv.summ+' · followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',10,'center');
- const what=f=>f.role==='tank'?'Foes go for it first':f.role==='heal'?'Heals you '+Math.round(f.hl+f.hll*G.lv.summ)+' HP every '+f.cd+'s':f.role==='beast'?'A big hitter':f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe';
+ const what=f=>f.role==='tank'?'Foes go for it first':f.role==='heal'?'Heals you & near summons '+Math.round(f.hl+f.hll*G.lv.summ)+' HP':f.role==='beast'?'A big hitter':f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe';
  FOLS.forEach((f,i)=>{const y=124+i*50,lock=sLv()<f.lv,hov=inR(x+7,y,186,47);
   const sel=G.fsel===i;inset(x+7,y,186,47,sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');ctx.fillStyle=f.role==='heal'?'#7fe07f':COL[f.s];ctx.fillRect(x+7,y,4,47);if(sel){ctx.strokeStyle='#ffd860';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,45)}
   tx((sel?'► ':'')+f.n,x+16,y+14,lock?'#777':sel?'#ffd860':'#fff',11);tx('Lv '+f.lv,x+188,y+14,lock?'#f88':'#9d9',10,'right');
@@ -2875,7 +2879,7 @@ function shopArm(){
    const y=106+(i%3)*122;
    card(x,y,255,116,full()===a);
    tx(a.n,x+8,y+16,'#fff',13);tx('needs '+a.req,x+247,y+16,G.lv[s]>=a.req?'#9d9':'#f88',10,'right');
-   tx(bonus(a),x+8,y+31,'#9d9',10);tx('Set: '+a.d,x+8,y+44,'#fa4',9);
+   {const t=bonus(a,1);tx(t,x+8,y+31,'#9d9',t.length>40?8:10)} /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
    for(let j=0;j<3;j++){const py=y+52+j*21,id='a:'+i+':'+j,pr=iPrice(id),wn=G.wr[j]===i;
     tx(PN[i][j],x+8,py+14,wn?'#ff0':'#ddd',10);
     if(owned(id))tx(wn?'worn':'owned',x+150,py+14,wn?'#ff0':'#8a8',9,'right');
@@ -4626,7 +4630,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=40; /* 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=41; /* 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

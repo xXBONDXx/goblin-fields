@@ -853,6 +853,12 @@ const MUSIC=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),N=n=>{const m
    for(let b=0;b<8;b++)[[2.5,110],[2.75,95],[3,80],[3.25,70],[3.5,60],[3.75,50]].forEach(([q,f])=>S.n(b*4+q,1,I.tom(f),.32));
    const M='E4:1 F4:.5 E4:.5 B4:2 C5:1.5 B4:.5 G4:2 D5:1 C5:.5 B4:.5 A4:1 F#4:1 D#4:2 B3:2 G4:1 F#4:.5 E4:.5 B4:1 E5:1 E5:1 D5:.5 C5:.5 G4:2 A4:1 C5:1 E5:1 F#5:1 D#5:3 B4:1';
    MEL(S,I.saw,M,.24);MEL(S,I.saw,M.replace(/(\d):/g,(m,o)=>(o-1)+':'),.12)}],
+  dragon:[132,8,S=>{const C=[['D2','F2','A2'],['D2','F2','A2'],['A#1','D2','F2'],['C2','E2','G2'],['D2','F2','A2'],['D#2','G2','A#2'],['A#1','D2','F2'],['A1','C#2','E2']],O=[0,0,12,0,0,1,0,7];
+   C.forEach((c,b)=>{for(let j=0;j<8;j++)S.n(b*4+j*.5,.42,I.bass(mtof(N(c[0])+O[j])),.24);S.n(b*4,3.92,I.sub(mtof(N(c[0])-12)),.36)});CHD(S,C,I.pad,.13,12);CHD(S,C,I.saw,.05,24);
+   for(let b=0;b<8;b++){S.n(b*4,1.2,I.tom(55),.5);S.n(b*4+2.5,1,I.tom(60),.38);S.n(b*4,.9,I.kick(),.5);S.n(b*4+2,.9,I.kick(),.4);S.n(b*4+2,.8,I.snare(),.34);for(let q=0;q<8;q++)S.n(b*4+q*.5,.15,I.hat(),q%2?.03:.05)}
+   [[3,95],[3.25,85],[3.5,75],[3.75,62]].forEach(([q,f])=>S.n(28+q,1,I.tom(f),.36));
+   const M='D4:2 A4:2 D4:3 E4:.5 F4:.5 A#4:2 A4:1 G4:1 G4:1.5 A4:.5 E4:2 D5:2 C5:1 A4:1 A#4:1.5 A4:.5 G4:2 F4:1 G4:1 A4:1 A#4:1 A4:3 C#5:1';
+   MEL(S,I.saw,M,.22);MEL(S,I.saw,M.replace(/(\d):/g,(m,o)=>(+o+1)+':'),.08)}],
   market:[96,8,S=>{const CH=[['F3','A3','C4'],['D3','F3','A3'],['A#2','D3','F3'],['C3','E3','G3']],C=CH.concat(CH);CHD(S,C,I.pad,.07);
    C.forEach((c,b)=>[0,2,1,2,0,2,1,2].forEach((k,j)=>S.n(b*4+j*.5,.45,I.pluck(mtof(N(c[k])+12)),.09)));C.forEach((c,b)=>[[0,0],[2,2],[3,1]].forEach(([q,k])=>S.n(b*4+q,.9,I.pbass(mtof(N(c[k])-12)),.22)));
    for(let b=0;b<32;b++){S.n(b+.5,.25,I.shaker(),.06)}
@@ -877,7 +883,7 @@ const MUSIC=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),N=n=>{const m
  return {render}})();
 /* what plays where: town (and indoors) and the woods take turns through their loops, about every 90 s (it2) */
 const MUSL={town:['chill','market','evening'],woods:['forest','skill','glade']},MUSROT=90;let MUSC='',MUST=0,MUSI={};
-function musPick(){if(state==='play'||state==='dead'||state==='won')return E.some(e=>T[e.t]&&T[e.t].boss)||mode==='mayhem'?'boss':'combat';
+function musPick(){if(state==='play'||state==='dead'||state==='won')return E.some(e=>e.t==='dragon'&&!e.dead)?'dragon':E.some(e=>T[e.t]&&T[e.t].boss)||mode==='mayhem'?'boss':'combat';
  if(state==='town'&&P){const z=P.zn;if(z===8)return SEA.on?'boss':'skill';if(z===0||z===5||z===7)return 'town';if(z===1||HZ(z)||z===16)return 'woods';return 'skill'}return 'town'}
 function musUpdate(){if(!AC||!SET.mus||SET.mute)return;const c=musPick(),L=MUSL[c]||[c];let i=MUSI[c]||0;
  if(c===MUSC&&L.length>1&&MUSK===L[i%L.length]&&AC.currentTime-MUST>=MUSROT)MUSI[c]=++i;
@@ -3188,12 +3194,20 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  drawEmo(p);
  if(name){U1(p.x,p.y);tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
  ctx.globalAlpha=1}
-function drawGame(){V3ON=true;try{drawGame3()}finally{V3ON=false}}
+function drawGame(){V3ON=true;try{drawGame3()}finally{V3ON=false}drawCine()}
+let DRC={};const DRCT=6,DRCZ=1.3; /* the dragon's entrance: 6 s, ending zoomed out to 1.3x (you can zoom back in) */
+function drawCine(){if(!DRC.e||DRC.e.dead)return;const t=performance.now()/1000-DRC.t0;if(t>=DRCT)return;
+ const a=Math.min(1,t/.8,(DRCT-t)/.8),bh=Math.round(44*a);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);
+ const ta=Math.max(0,Math.min(1,(t-1.2)/1,(DRCT-.5-t)/1));if(ta>0){ctx.globalAlpha=ta;tx('THE ELDER DRAGON',W/2,H-96,'#ff8030',30,'center');tx('awakens',W/2,H-70,'#f0d0a0',14,'center');ctx.globalAlpha=1}}
 function drawGame3(){
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,W,H);
  /* the camera follows you (where you are drawn), smoothly */
  {const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawGame3.t||t)));drawGame3.t=t}
- const fx=P?P.x:W/2,fy=P?P.y:H/2;if(!CAM3||Math.abs(CAM3.x-fx)+Math.abs(CAM3.y-fy)>300)CAM3={x:fx,y:fy};CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
+ let fx=P?P.x:W/2,fy=P?P.y:H/2;if(!CAM3||Math.abs(CAM3.x-fx)+Math.abs(CAM3.y-fy)>300)CAM3={x:fx,y:fy};
+ /* it2: the Elder Dragon's entrance: the camera drifts over to it and slowly pulls back (drawing only) */
+ {const d=E.find(e=>e.t==='dragon'&&!e.dead);if(d&&DRC.e!==d){DRC={e:d,t0:performance.now()/1000,z0:ZM};sfx('boss')}
+  if(DRC.e&&DRC.e===d){const t=performance.now()/1000-DRC.t0;if(t<DRCT){const w=.85*Math.sin(Math.PI*Math.min(1,t/(DRCT-.6))),k=Math.min(1,t/(DRCT-1)),ez=k*k*(3-2*k);fx+=(d.x-fx)*w;fy+=(d.y-fy)*w;ZM=ZMT=DRC.z0+(DRCZ-DRC.z0)*ez;if(t<2.5)shake=Math.max(shake,1.5)}}}
+ CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
  ctx.drawImage(mode==='mayhem'?MBG:mode==='keep'?KEEPBG[KM?KM.at%2:0]:BGS[cur],0,0);

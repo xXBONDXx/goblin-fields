@@ -77,8 +77,8 @@ function check(name, ok, detail) {
   check('and back to the lakeside', await ev('P.zn === 1'), await ev('[P.zn, P.x, P.y]'));
   await ev('P.x = 740; P.y = 498; for (let i = 0; i < 20; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east trail leads to the East plains', await ev('P.zn === 3'), await ev('[P.zn, P.x, P.y]'));
-  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05)');
-  check('south trail leads to the South savanna', await ev('P.zn === 4'), await ev('[P.zn, P.x, P.y]'));
+  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05); const viaTrail = P.zn === 16; for (let i = 0; i < 40 && P.zn === 16; i++) zoneMove(P, 0, 1, 200, 0.05); window._vt = viaTrail');
+  check('south trail leads through the south trail to the South savanna', await ev('P.zn === 4 && window._vt'), await ev('[P.zn, P.x, P.y]'));
   await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.xp.melee = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
     const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); for (let t = 0; t < 1200 && !(a.dead > 0); t++) { P.x = a.x - 30; P.y = a.y; P.hp = P.max; mx = a.x - CX; my = a.y - CY; down = true; townUpdate(1 / 60); }
     down = false`);
@@ -860,6 +860,11 @@ function check(name, ok, detail) {
     const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = penBlock(PEN[0] - 20, PEN[1] + 50, PEN[0] + 10, PEN[1] + 50) && !penBlock(PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] + 20, PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] - 10); G = fixG(g); toTown(); return n && w && fence })()`));
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;
     for (let i = 0; i < 400; i++) goldB(p, 1 / 60); return h1 && Math.abs(p.hp - h1 * 0 - (10 + Math.floor(FOOD.trout.h * 1.5) + 2.5)) < .01 && Math.abs(p.pr - 2.5) < .01 && p.gr === 0 })()`));
+  // it2 (2026-12-07): one world map. Every exit carries you straight on, with no jump, into the next area
+  check('one world: every exit carries straight on into the next area', await ev(`GATES.every(([z, n, d, a, b]) => { const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
+    const dx = d === 'e' ? 1 : d === 'w' ? -1 : 0, dy = d === 's' ? 1 : d === 'n' ? -1 : 0; for (let i = 0; i < 400; i++) { const w0 = [WO[q.zn][0] + q.x, WO[q.zn][1] + q.y]; zoneMove(q, dx, dy, 150, 1 / 60);
+      if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n) return true } return false })`));
+  check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

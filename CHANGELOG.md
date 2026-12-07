@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **One big world.** Every area above ground is now joined into one map that scrolls as you walk. That covers the town square, the Lakeside, the north road, the bank square, the quarry, the forge, the workshop, the port and the three hunting grounds. Walk off the edge of one area and you carry straight on into the next, with no screen change. Thick woods fill the gaps between areas.
+  - A new **south trail** runs through the woods from the Lakeside down to the South savanna.
+  - The **minimap** in the corner now shows the whole world, with you, other players and where you are looking. **Click it for the big map**, with every area's name and the villagers marked. Esc or a click closes it.
+  - The mine, Sea monster isle, your house and the dungeons are still their own screens.
 - **The sheep pen has a gate.** Walk in through the gap in the middle of the bottom fence, and shear the sheep from inside or outside the pen.
 - **Golden food** now heals 1.5x as much as the normal food (was double). It also gives +0.5 HP and +0.5 prayer a second for 5 seconds after you eat it.
 - **The sheep pen has moved to the North woods**, just up the path from the Lakeside. Shear the sheep there for wool. The fence is solid now, so you walk round it.

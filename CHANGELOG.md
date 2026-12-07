@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D mines (not released yet):** all four mine levels and the old shaft use the 3D camera, so you can turn and zoom there too. The cave walls rise up round the edge, the ore rocks are 3D with ore glinting in them (rune, adamant, mithril and gem rocks glow), and the torches, ladder, ropes and lantern hooks stand up. Lanterns and torches still light up the dark.
 - **Released to the arcade (Version 74, second update):** the 3D villagers, buildings, trees, animals, cave monsters and areas below, the bigger trees and the new magic tree.
 - **A new magic tree:** bright violet leaves that slowly breathe with light, a dark trunk, and glowing tears running down it that harden into deep purple chunks at its roots.
 - **Even bigger trees:** trees in the world are another 1.6x bigger. The dark oak has a thick trunk with roots, the acacia is much taller with a branch, and the magic tree's trunk is a glowing purple to match its leaves.

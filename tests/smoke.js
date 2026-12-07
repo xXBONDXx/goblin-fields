@@ -812,6 +812,11 @@ function check(name, ok, detail) {
     startChop(t); let logs = 0; for (let i = 0; i < 200 && CHP; i++) { chopUpdate(.5); logs = hasN('l:3') } Math.random = rnd;
     const fell = t.dt > 0 && logs === 6 && !!TCAP['9:' + t.x + ':' + t.y]; startChop(t); const blocked = !CHP; chopUpdate(200); const back = t.dt === 0;
     G = fixG(g); return fell && blocked && back })()`));
+  // it2: crosshair settings: 5 styles, any colour (hue + lightness), 3 sizes, saved in gf.settings
+  check('crosshair settings', await ev(`(() => { const s0 = JSON.stringify(SET); SET.chs = 4; SET.chh = 200; SET.chl = 40; SET.chz = 2; saveSettings();
+    const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);
+    const ok = st.chs === 4 && st.chh === 200 && st.chl === 40 && st.chz === 2 && CHS.length === 5 && chCol() === 'hsl(200,100%,40%)';
+    Object.assign(SET, JSON.parse(s0)); saveSettings(); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D, part 2 (not released yet):** all 30 regular monsters are 3D now, from zombies and lava golems to spiders, scorpions, jackal-headed priests, winged sky archers and drakelings with shields.
 - **3D, part 1 (not released yet):** fights are now 3D. The camera is turned and zoomed in 2x, and it follows you. Your character and the Goblin Fields monsters are 3D models (your look, armour, cape and weapon show), and you aim where the mouse points on the ground. Monsters without a 3D model yet stand up as their old pictures for now.
 - **Released Version 73 to the arcade** (arcade commit `19ca60d`, OK'd by it2): monster roles and levels on the combat scale, new looks for every regular monster, and mini-boss specials.
 - **Mini-boss specials:** every mini-boss after the Hill giant now has a special attack once every 20 seconds, with the same red warning marker as the bosses: the Bone colossus calls up zombies, the Magma brute leaves a lava pool, the Yeti's avalanche slows you, the Giant spider's web roots you, the Crab colossus and Cloud giant slam the ground all around them, the Stone sphinx calls a sandstorm, the Hellhound pounces, and the Wyvern spits fire.

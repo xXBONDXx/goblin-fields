@@ -2753,12 +2753,19 @@ function drawFol(f){
    turned by CAMYAW, looks down at PIT, and shows the world at ZM times its size, following you. Each model is drawn
    once per facing (16), walk frame (8), idle and attack, and kept (S3), so a frame only copies pictures.
    All of this is for show: it never touches the fight (lockstep), so it may use Math.random, sin, atan2 and the rest. */
-let ZM=2,ZMT=2,CAMYAW=-.55,PIT=36*Math.PI/180,CP3=Math.cos(PIT),SP3=Math.sin(PIT),PITD=36;
+let ZM=2,ZMT=2,CAMYAW=-.55,CAMT=-.55,PIT=36*Math.PI/180,CP3=Math.cos(PIT),SP3=Math.sin(PIT),PITD=36;
 /* it2: the middle mouse tilts the camera too, in 2 degree steps (each step has its own model pictures) from 22 to 70 degrees */
 function setPit(d){d=Math.round(cl(d,22,70)/2)*2;if(d===PITD)return;PITD=d;PIT=d*Math.PI/180;CP3=Math.cos(PIT);SP3=Math.sin(PIT)}
 /* it2 (2026-12-07): Z and X turn the camera round, the mouse wheel zooms (1.25x to 3x); WASD always moves the way the screen shows */
 const CAMSP=1.8,ZMIN=1.25,ZMAX=3;
-function camKeys(dt){if(keys.z)CAMYAW-=CAMSP*dt;if(keys.x)CAMYAW+=CAMSP*dt;CAMYAW=((CAMYAW+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+/* it2: buildings seemed to turn with the camera: they are pictures made at 64 angles while the ground turned smoothly.
+   Now the view turns in those same steps (CAMYAW), toward where you are turning it (CAMT), and only once every
+   building in view has its picture at the next step: so nothing ever stands at the wrong angle. */
+function camTurn(){const st=Math.PI/32,t=Math.round(CAMT/st)*st;if(Math.abs(t-CAMYAW)<1e-6)return;
+ const L=M3S;M3S=[];M3T=Math.max(M3T,performance.now()+4);let miss=0;
+ for(const [key,mk,yw,fr,fl,o] of L){const ow=CAMYAW;CAMYAW=t;const s=m3(key,mk,0,0,yw-ow+t,fr,fl,Object.assign({},o,{cy:t}));CAMYAW=ow;if(!s)miss++}
+ if(!miss)CAMYAW=t}
+function camKeys(dt){if(keys.z)CAMT-=CAMSP*dt;if(keys.x)CAMT+=CAMSP*dt;CAMT=((CAMT+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
  ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
 /* the camera's angle in steps, for the pictures of things that don't turn (walls, props) */
 const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>Math.round(ZM*4)/4;
@@ -2824,14 +2831,14 @@ function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
    Call it inside U3(x, y). sc scales the model */
 /* things that move face one of 32 ways (so turning the camera reuses their pictures); things that don't (o.st) are drawn
    at the camera's own angle, in 64 steps */
-let M3T=0;const M3L=new Map(); /* M3T: until when this frame may make new model pictures; M3L: each model's last picture */
+let M3T=0,M3S=[];const M3L=new Map(); /* M3S: the still models drawn this frame (camTurn makes their next angle first) */ /* M3T: until when this frame may make new model pictures; M3L: each model's last picture */
 function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),zq=ZQ(),k=zq*q*(o.sc||1);let db,ry;
- if(o.st){const c=CAMQ();db='s'+Math.round(c/(Math.PI/32))+'_'+Math.round((yw-CAMYAW)/(Math.PI/2));ry=c+Math.round((yw-CAMYAW)/(Math.PI/2))*Math.PI/2}
+ if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;
- const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);
- if(!s){const old=M3L.get(LK);if(old&&performance.now()>M3T)s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
-  else{s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;S3.set(K,s);M3L.set(LK,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}}
+ const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);if(o.cy!=null){if(!s&&performance.now()<M3T){s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;s.db=db;S3.set(K,s)}return s}
+ if(!s){const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
+  else{s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;s.db=db;S3.set(K,s);M3L.set(LK,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}}
  if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
@@ -2930,7 +2937,7 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
 const hero3=(p,fr,yw,fl,tl,ms)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9}
  if(ms!=null){S.rax=-1.35;S.tr=3;S.ray=ms} /* it2: a melee swing is your own weapon sweeping round */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra]:0,ms==null?'':ms]);m3(key,po=>hum3(S,po),p.x,p.y+14,yw,fr,fl,{ow:(L.body|0)===3?2:null})};
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra]:0,ms==null?'':ms]);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null})};
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -7408,7 +7415,7 @@ function netGo(m){
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
 cv.addEventListener('wheel',e=>{if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
-cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMYAW=((CAMYAW+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
+cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
 function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
@@ -7493,7 +7500,7 @@ reset();toTitle();
    lsDel('gf.online');await leaveChar('');return}}
  if(NET.linkCode())TMSG='Pick a character and press Online to join your friends.'})();
 /* the game loop: an error in one frame is logged once and never stops the game */
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];try{draw()}catch(e){logOnce('frame (draw)',e)}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

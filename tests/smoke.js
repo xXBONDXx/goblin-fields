@@ -893,9 +893,9 @@ function check(name, ok, detail) {
     const e = addEnemy('dragon', 1), h0 = e.hp, p0 = P.max; dmgE(e, 'magic', 500, P); const imm = e.hp === h0; let hurt = 0;
     for (let i = 0; i < 350; i++) { P.hp = p0; step(); if (P.hp < p0) hurt++ } for (let i = 0; i < 30; i++) step(); dmgE(e, 'magic', 500, P);
     const ok = imm && !hurt && e.hp < h0; G = JSON.parse(g); toTown(); return ok })()`));
-  check('3D camera turns and walking follows the screen', await ev(`(() => { reset('run'); const y0 = CAMYAW; keys.x = true; camKeys(.5); keys.x = false; const turned = Math.abs(CAMYAW - y0) > .5;
+  check('3D camera turns and walking follows the screen', await ev(`(() => { reset('run'); const y0 = CAMYAW; keys.x = true; camKeys(.5); keys.x = false; for (let i = 0; i < 200 && Math.abs(CAMYAW - CAMT) > 1e-3; i++) camTurn(); const turned = Math.abs(CAMYAW - y0) > .5;
     camSet(400, 300); const [a, b, c, d] = GT, det = a * d - b * c, wx = (-c * -1) / det, wy = (a * -1) / det, l = Math.hypot(wx, wy); applyOrder(P.slot || 0, { k: 'in', x: Math.round(wx / l * 8), y: Math.round(wy / l * 8), d: 0, tx: 400, ty: 300 });
-    const s0 = w2s(P.x, P.y); for (let i = 0; i < 30; i++) step(); const s1 = w2s(P.x, P.y); CAMYAW = y0; toTown();
+    const s0 = w2s(P.x, P.y); for (let i = 0; i < 30; i++) step(); const s1 = w2s(P.x, P.y); CAMYAW = CAMT = y0; toTown();
     return turned && s1[1] < s0[1] - 10 && Math.abs(s1[0] - s0[0]) < (s0[1] - s1[1]) * .25 && MON3.goblin && Object.keys(MON3).length >= 50 })()`));
   check('every regular monster has its own look', await ev(`AREAS.every(a => a.pool.every(q => q[0] === 'golem' || FOE[q[0]]))`));
   check('steel bars, dark oaks and support beams exist', await ev(`BARS.steel.lv === 30 && TREES.doak.ax === 4 && TREES.doak.xp === 2.5 * TREES.yew.xp && LOGS[6].n === 'Dark oak logs' && (() => { const o = G.oq; G.oq = 0; const ok = CRR.some(r => r.id === 'F:beam' && r.lock && !r.lock()); G.oq = o; return ok })()`));

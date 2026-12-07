@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Camera turns cleanly (not released yet):** buildings and other still objects no longer look like they turn with the camera. The view now turns in small steps, and every building moves to the new angle at the same moment as the ground.
+- **Camera turns round you (not released yet):** your character now stands right on the spot the camera turns round, so you stay put and the world turns round your feet.
 - **Suggest button fixed (not released yet):** the Suggest button (title screen and Options) opens the Side Quest Talk board again. It was opening an empty shop instead.
 - **Point versions (not released yet):** an update that doesn't change the game's rules now shows as 76.1, 76.2 and so on (Options, Version).
 - **Released as Version 76** (arcade commit `b0daf42`): everything below down to Version 75.

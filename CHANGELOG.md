@@ -4,28 +4,29 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **Fighting in the wilds works like a dungeon (not released yet):** out hunting and in the mine, arrows and spells really fly (and can miss), melee knocks animals back, every weapon's own attack works, and prayers work (they drain prayer points and give Prayer XP). Followers stay in dungeons.
-- **Animals drop bones (not released yet):** any animal you kill drops bones; boars, wolves, bears, lions and rhinos drop big bones. Walk over them for Prayer XP and prayer points. Hides and meat still come only from traps.
-- **Any animal can be fought (not released yet):** animals above your Hunter level no longer take 0 damage. Your hits are 5% weaker for each level you're below theirs, down to 10%.
-- **Swiftsnare (not released yet):** Tobias's Swiftsnare now lures only foxes.
-- **Where to find things (not released yet):** on a skill's page (click a skill in the Stats tab), hover an unlock to see where to get it.
-- **Armour stays on (not released yet):** putting your weapon away (clicking your combat style off) no longer makes your armour disappear.
-- **Progress bars over your head (not released yet):** every action's progress bar (fishing, cooking, smithing, chopping, mining, gathering, crafting) floats over your head, in the house and on the isle too.
-- **More of the world in 3D (not released yet):** the Lakeside campfire, the lake's jetty, the trees along the South trail, and the signposts at the Lakeside, the South trail, the Coast road, the port and the hunting grounds.
-- **Dorrin moved (not released yet):** Dorrin the miner now stands by the mine's mouth in the quarry.
-- **Chopping, mining and smithing stance (not released yet):** while you chop, mine or hammer you stand still facing your work and keep swinging a 3D axe, pickaxe or hammer (in its metal's colour) until you stop. The progress bar floats over your head.
-- **3D traps (not released yet):** snares, box traps, nets and pit traps are 3D, with gold fittings on Tobias's unique ones, and a caught animal sits in the trap.
-- **3D sheep pen and lake (not released yet):** the sheep pen in the North woods has a 3D fence, gate and hay bale, and its sheep are 3D (woolly or shorn). The fish at the fishing spots, the fish that jump and the ducks on the lake are 3D.
-- **Camera tilt (not released yet):** dragging with the middle mouse button now tilts the camera up and down too, as well as turning it.
-- **Exit arch turned (not released yet):** the 3D exit arch in a cleared dungeon faces into the arena.
-- **Weapons face forward (not released yet):** swords, spears, axes, clubs, hammers, picks, daggers and staffs now point the way their holder is looking, for you and for every villager and guard (they used to lean backwards). When you attack, the blade swings out in front of you.
-- **Middle-mouse camera (not released yet):** hold the middle mouse button and drag left or right to turn the camera (Z and X still work).
-- **Compass (not released yet):** a compass in the bottom-right corner of the map shows which way north is as you turn the camera.
-- **Slayer task dungeon (not released yet):** Captain Garrick's dungeon list highlights the dungeon your slayer task's monster lives in, with a TASK tag, and opens on its page.
-- **3D exit (not released yet):** the way out of a cleared dungeon is a 3D stone arch filled with light.
-- **Suggest button (not released yet):** it moved from the town screen into Options.
-- **3D house (not released yet):** your house uses the 3D camera, so you can turn and zoom there too. Every piece of furniture is a 3D model: the bed, bookshelf, fireplace with its fire, trophy, plant, teleporter with its green flames, forge, anvil, throne, crystal lamp, storage chest, pet house and the door. Build mode still shows the room from above, so moving furniture works as before. The pet house stands a little further into the room.
-- **3D Sea Monster Isle (not released yet):** the isle uses the 3D camera, so you can turn and zoom there too. The palm trees, campfire and Marlo's boat stand up in 3D, the sea stretches to the horizon, and the Tidemaw rises out of the waves behind the island.
+- **Released as Version 75** (arcade commit `c77b138`): everything below down to the Version 74 fourth update.
+- **Fighting in the wilds works like a dungeon:** out hunting and in the mine, arrows and spells really fly (and can miss), melee knocks animals back, every weapon's own attack works, and prayers work (they drain prayer points and give Prayer XP). Followers stay in dungeons.
+- **Animals drop bones:** any animal you kill drops bones; boars, wolves, bears, lions and rhinos drop big bones. Walk over them for Prayer XP and prayer points. Hides and meat still come only from traps.
+- **Any animal can be fought:** animals above your Hunter level no longer take 0 damage. Your hits are 5% weaker for each level you're below theirs, down to 10%.
+- **Swiftsnare:** Tobias's Swiftsnare now lures only foxes.
+- **Where to find things:** on a skill's page (click a skill in the Stats tab), hover an unlock to see where to get it.
+- **Armour stays on:** putting your weapon away (clicking your combat style off) no longer makes your armour disappear.
+- **Progress bars over your head:** every action's progress bar (fishing, cooking, smithing, chopping, mining, gathering, crafting) floats over your head, in the house and on the isle too.
+- **More of the world in 3D:** the Lakeside campfire, the lake's jetty, the trees along the South trail, and the signposts at the Lakeside, the South trail, the Coast road, the port and the hunting grounds.
+- **Dorrin moved:** Dorrin the miner now stands by the mine's mouth in the quarry.
+- **Chopping, mining and smithing stance:** while you chop, mine or hammer you stand still facing your work and keep swinging a 3D axe, pickaxe or hammer (in its metal's colour) until you stop. The progress bar floats over your head.
+- **3D traps:** snares, box traps, nets and pit traps are 3D, with gold fittings on Tobias's unique ones, and a caught animal sits in the trap.
+- **3D sheep pen and lake:** the sheep pen in the North woods has a 3D fence, gate and hay bale, and its sheep are 3D (woolly or shorn). The fish at the fishing spots, the fish that jump and the ducks on the lake are 3D.
+- **Camera tilt:** dragging with the middle mouse button now tilts the camera up and down too, as well as turning it.
+- **Exit arch turned:** the 3D exit arch in a cleared dungeon faces into the arena.
+- **Weapons face forward:** swords, spears, axes, clubs, hammers, picks, daggers and staffs now point the way their holder is looking, for you and for every villager and guard (they used to lean backwards). When you attack, the blade swings out in front of you.
+- **Middle-mouse camera:** hold the middle mouse button and drag left or right to turn the camera (Z and X still work).
+- **Compass:** a compass in the bottom-right corner of the map shows which way north is as you turn the camera.
+- **Slayer task dungeon:** Captain Garrick's dungeon list highlights the dungeon your slayer task's monster lives in, with a TASK tag, and opens on its page.
+- **3D exit:** the way out of a cleared dungeon is a 3D stone arch filled with light.
+- **Suggest button:** it moved from the town screen into Options.
+- **3D house:** your house uses the 3D camera, so you can turn and zoom there too. Every piece of furniture is a 3D model: the bed, bookshelf, fireplace with its fire, trophy, plant, teleporter with its green flames, forge, anvil, throne, crystal lamp, storage chest, pet house and the door. Build mode still shows the room from above, so moving furniture works as before. The pet house stands a little further into the room.
+- **3D Sea Monster Isle:** the isle uses the 3D camera, so you can turn and zoom there too. The palm trees, campfire and Marlo's boat stand up in 3D, the sea stretches to the horizon, and the Tidemaw rises out of the waves behind the island.
 - **Released to the arcade (Version 74, fourth update):** the 3D old keep.
 - **3D old keep:** the ruined keep in the Dark Oak Forest stands up in 3D, with broken battlements, two towers, ivy, a rusted portcullis and rubble. So do its worn outer wall, the old shaft's rocky boarded-up mouth, the fallen logs and the signposts. Inside the keep, every doorway has a stone frame, the stairs up are a real 3D staircase with torches, and the loot chest is 3D.
 - **Released to the arcade (Version 74, third update):** the 3D mines and old shaft.

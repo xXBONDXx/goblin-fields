@@ -4,17 +4,18 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **Reset camera (not released yet):** press C (or Options, Controls, Reset camera) to put the camera back to its starting angle, zoom and tilt. C can be changed like the other keys, and the Controls list now fits its box.
-- **Campfire in the clear (not released yet):** no tree stands over the Lakeside campfire any more.
-- **One signpost at the fork (not released yet):** the signs east of the lake are now one signpost at the fork in the road: Plains, Savanna and Lake.
-- **3D herbs and flax (not released yet):** herb and flax patches now stand up in 3D. Picked ones are small and dull until they regrow.
-- **Your traps on the map (not released yet):** the minimap and the world map show your traps as orange marks, which turn green when something is caught.
-- **Swap golden items (not released yet):** right-click a golden item while talking to that skill's villager to swap it for 10 normal ones (golden logs at Jack, golden fish at Old Marlo, golden hides and meat at Tobias or Hilda, and so on). Its tooltip says where.
-- **Fight anywhere (not released yet):** combat now works the same as in a dungeon everywhere outside the dungeons, the town square included. Hold left click to attack in any style, use your special, eat and pray. Clicking right on a villager still talks to them.
-- **Camera turns cleanly (not released yet):** buildings and other still objects no longer look like they turn with the camera. The view now turns in small steps, and every building moves to the new angle at the same moment as the ground.
-- **Camera turns round you (not released yet):** your character now stands right on the spot the camera turns round, so you stay put and the world turns round your feet.
-- **Suggest button fixed (not released yet):** the Suggest button (title screen and Options) opens the Side Quest Talk board again. It was opening an empty shop instead.
-- **Point versions (not released yet):** an update that doesn't change the game's rules now shows as 76.1, 76.2 and so on (Options, Version).
+- **Released as Version 77** (arcade commit `dd40bc6`): everything below down to Version 76.
+- **Reset camera:** press C (or Options, Controls, Reset camera) to put the camera back to its starting angle, zoom and tilt. C can be changed like the other keys, and the Controls list now fits its box.
+- **Campfire in the clear:** no tree stands over the Lakeside campfire any more.
+- **One signpost at the fork:** the signs east of the lake are now one signpost at the fork in the road: Plains, Savanna and Lake.
+- **3D herbs and flax:** herb and flax patches now stand up in 3D. Picked ones are small and dull until they regrow.
+- **Your traps on the map:** the minimap and the world map show your traps as orange marks, which turn green when something is caught.
+- **Swap golden items:** right-click a golden item while talking to that skill's villager to swap it for 10 normal ones (golden logs at Jack, golden fish at Old Marlo, golden hides and meat at Tobias or Hilda, and so on). Its tooltip says where.
+- **Fight anywhere:** combat now works the same as in a dungeon everywhere outside the dungeons, the town square included. Hold left click to attack in any style, use your special, eat and pray. Clicking right on a villager still talks to them.
+- **Camera turns cleanly:** buildings and other still objects no longer look like they turn with the camera. The view now turns in small steps, and every building moves to the new angle at the same moment as the ground.
+- **Camera turns round you:** your character now stands right on the spot the camera turns round, so you stay put and the world turns round your feet.
+- **Suggest button fixed:** the Suggest button (title screen and Options) opens the Side Quest Talk board again. It was opening an empty shop instead.
+- **Point versions:** an update that doesn't change the game's rules now shows as 76.1, 76.2 and so on (Options, Version).
 - **Released as Version 76** (arcade commit `b0daf42`): everything below down to Version 75.
 - **Smoother camera:** turning, tilting or zooming the camera no longer makes the game stutter. Models redraw a few at a time instead of all at once.
 - **W walks up the screen:** in single player, W (and A, S, D) now always move you the way the screen shows, whichever way the camera faces. Online already worked that way.

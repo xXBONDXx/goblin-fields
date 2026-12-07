@@ -821,6 +821,24 @@ function check(name, ok, detail) {
   check('dev tuning sliders and god mode', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown(); devOn(); G.dev.t = { god: 1, gold: 3, diff: 2 };
     reset('wave'); const h = P.hp; hurtPlayer(P, 5, 'melee'); const god = P.hp === h; const e = addEnemy(AREAS[0].pool[0][0], 1), hard = e.hp === Math.ceil(T[e.t].hp * 2);
     const gold = dv('gold') === 3; toTown(); devOff(); const off = dv('god') === 0 && dv('gold') === 1; G = fixG(g); toTown(); return god && hard && gold && off })()`));
+  // it2: Smithing: the forge south of the quarry smelts bars (coal above iron), the anvil smiths with a hammer, Marcus smelts for a fee
+  check('smithing: smelt, smith, pay Marcus, bar sack', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.bank = 100000; toTown();
+    P.zn = 9; P.x = 400; P.y = 600; zoneMove(P, 0, 1, 200, .2); const walked = P.zn === 14;
+    P.x = FORGE.x; P.y = FORGE.y; for (let i = 0; i < 3; i++) { invAdd('n:copper'); invAdd('n:tin') } invAdd('n:gold');
+    startSmelt('bronze'); for (let i = 0; i < 20 && SMP; i++) smithUpdate(1); const bars = hasN('B:bronze') === 3 && G.xp.smith > 0;
+    G.lv.smith = 99; startSmelt('gold'); const coal = !SMP;
+    P.x = ANVIL.x; P.y = ANVIL.y + 22; invAdd('l:0'); invAdd('l:0'); const r = SMR.findIndex(q => q.id === 'x:0');
+    startSmith(r); for (let i = 0; i < 4 && SMP; i++) smithUpdate(3); const noHam = !G.inv.includes('x:0');
+    invAdd('H:0'); startSmith(r); for (let i = 0; i < 4 && SMP; i++) smithUpdate(3); const axe = G.inv.includes('x:0') && hasN('B:bronze') === 2;
+    for (let i = 0; i < 2; i++) { invAdd('n:copper'); invAdd('n:tin') } smoStart('bronze'); const paid = G.smo && G.smo.n === 2 && G.bank < 100000 && !hasN('n:copper');
+    G.smo.t = 0; smoCollect(); const got = hasN('B:bronze') === 4 && !G.smo;
+    G.inv = Array(INV).fill(null); G.inv[0] = 's:bar'; G.sb.bar = 1; for (let i = 0; i < 30; i++) invAdd('B:iron'); const sack = skN(G, 'bar') === 30;
+    sqNew('sm'); const job = G.sq.sm && G.sq.sm.id[0] === 'B';
+    G = fixG(g); toTown(); return walked && bars && coal && noHam && axe && paid && got && sack && job })()`));
+  check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 9 && f.house.flo[0] === 1;
+    G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
+    const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

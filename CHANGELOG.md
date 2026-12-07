@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D boats (not released yet):** the port's three sailing boats are 3D and bob on the water between the piers.
 - **3D north road and bank square (not released yet):** the dungeon keep stands up in 3D, with battlements, a portcullis gate, red banners and burning torches. So do Olwen's green stall, the fences and the guards on patrol. The bank square has a 3D bank with columns, a pediment and its gold coin, plus lamps, benches and signposts.
 - **3D trees and animals (not released yet):** every choppable tree in every area now stands up in 3D: oaks, pines, willows, maples, yews, magic trees and the savanna's acacias. A chopped tree leaves a stump. The hunting animals (rabbits, foxes, deer, boars, wolves, bears, lions and rhinos) are 3D too, and they walk and turn the way they're going.
 - **3D villagers (not released yet):** every villager is now a 3D figure that turns to face you when you come close. Smithy Brom has his bandana and hammer, the knights their helmets and capes, Old Marlo his yellow sou'wester and pipe, the miners their lamp helmets and picks, and so on. The leaderboard and the bank chests are 3D too.

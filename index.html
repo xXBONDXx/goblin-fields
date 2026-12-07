@@ -3170,6 +3170,9 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
  return L}
 function stand3(z,L){const o=WO[z];for(const q of L){const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
  if(q.lab){U1(x,q.ly||y);tx(q.lab,x,(q.ly||y)-q.lh*ZM,'#f8e0a0',q.lh>30?13:10,'center')}if(q.fx){U3(x,y);q.fx(x,y)}}})}}
+const boat3=(L,sc)=>{const h=L/2,w=L*.1;return [].concat(ext3([-h,7,h+6,7,h-8,-2,-h+6,-2],-w,w,'#6a4226'),box3(-h+2,6,-w+1.5,h+2,7.4,w-1.5,'#8a5a32'),box3(-h,6.6,-w-.4,h+5,8.4,-w+1,'#4a3018'),box3(-h,6.6,w-1,h+5,8.4,w+.4,'#4a3018'),
+ lat3(0,7,0,1.2,.9,L*.62,6,'#4a3018'),ext3([3,L*.6,3,15,L*.34,15],-.3,.3,sc),box3(-h+4,7.4,-3,-h+12,11,3,'#7a5230'))};
+function port3(t){const o=WO[6];for(const [bx,by,L,sc] of BOATS){const y=by+14,b=Math.sin(t*1.2+bx)*2;UP3.push({wx:o[0]+bx,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(bx,y);m3('boat'+L+sc,()=>boat3(L,sc),bx,y,CAMYAW,8,false,{st:1,dy:b})}})}}
 let BANK3=null;
 function bank3(){if(!BANK3)BANK3=[{k:'bank',x:400,y:130,lab:'BANK',lh:50,ly:192},{k:'sign',x:443,y:492,lab:'QUARRY v',lh:20},{k:'sign',x:769,y:258,lab:'TOWN >',lh:20},
   ...KLAMP.map(([x,y])=>({k:'lamp',x,y:y+2,sh:5})),{k:'bench',x:226,y:322},{k:'bench',x:574,y:322}];stand3(7,BANK3)}
@@ -6225,7 +6228,7 @@ const BOATS=[[230,470,110,'#ece4cc'],[520,480,130,'#c84a3a'],[740,430,90,'#ece4c
 function drawPort(){
  ctx.drawImage(PBG,0,0);drawGsp(6);const t=performance.now()/1000;
  for(let i=0;i<24;i++){const x=(i*97+t*14)%W,y=130+((i*53)%420);if(y>110&&!portOK(x,y)){ctx.fillStyle='rgba(230,245,255,'+(.3+.3*Math.sin(t*2+i))+')';ctx.fillRect(Math.round(x),Math.round(y),6,1)}}
- for(const [bx,by,L,sc] of BOATS){const b=Math.sin(t*1.2+bx)*2,y=by+b;
+ if(V3W)port3(t);else for(const [bx,by,L,sc] of BOATS){const b=Math.sin(t*1.2+bx)*2,y=by+b;
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(bx,y+14,L/2+4,10,0,0,7);ctx.fill();
   ctx.fillStyle='#6a4226';ctx.beginPath();ctx.moveTo(bx-L/2,y);ctx.lineTo(bx+L/2,y);ctx.lineTo(bx+L/2-14,y+16);ctx.lineTo(bx-L/2+10,y+16);ctx.fill();
   ctx.fillStyle='#8a5a32';ctx.fillRect(bx-L/2,y-2,L,4);ctx.fillStyle='#4a3018';ctx.fillRect(bx-2,y-L*.6,4,L*.6);

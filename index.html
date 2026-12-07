@@ -3780,6 +3780,11 @@ function drawIcon(id,x,y,s){
   ctx.fillStyle=shade(c,40);ctx.fillRect(-9,-4,18,3);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-7,-3,6,1);ctx.fillStyle=shade(c,-20);ctx.fillRect(-15,6,30,2);
  }else if(t==='H'){const c=HAMC[+a]||HAMC[0];ctx.rotate(-Math.PI/4);ctx.fillStyle='#3a2414';ctx.fillRect(-3,-6,6,26);ctx.fillStyle='#8a5a30';ctx.fillRect(-2,-5,4,24);
   ctx.fillStyle=shade(c,-50);ctx.fillRect(-13,-17,26,12);ctx.fillStyle=c;ctx.fillRect(-12,-16,24,10);ctx.fillStyle=shade(c,45);ctx.fillRect(-12,-16,24,2);ctx.fillStyle=shade(c,-30);ctx.fillRect(-14,-15,3,8);
+ }else if(t==='n'&&a==='ess'){ /* it2: rune essence is a smooth grey rune-stone tile, blank (the runes' symbols come later) */
+  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.fill()};
+  ctx.fillStyle='rgba(0,0,0,.3)';rr(-11,-13,26,31,6);ctx.fillStyle='#5e5c60';rr(-13,-16,26,31,6);ctx.fillStyle='#9a989e';rr(-12,-15,24,28,5);
+  ctx.fillStyle='#b8b6bc';rr(-10,-13,20,22,4);ctx.strokeStyle='rgba(90,88,94,.45)';ctx.lineWidth=1;for(const [y0,d] of [[-9,2],[-4,-2],[1,1.5],[5,-1]]){ctx.beginPath();ctx.moveTo(-9,y0);ctx.quadraticCurveTo(0,y0+d,9,y0-d*.5);ctx.stroke()}
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(-9,-12,10,1.5)
  }else if(t==='n'){const c=ORES[a].c;ctx.fillStyle='#4a4644';ctx.beginPath();ctx.moveTo(-16,8);ctx.lineTo(-12,-8);ctx.lineTo(0,-14);ctx.lineTo(13,-9);ctx.lineTo(17,6);ctx.lineTo(6,14);ctx.lineTo(-9,14);ctx.fill();
   ctx.fillStyle='#6a6662';ctx.beginPath();ctx.moveTo(-12,-8);ctx.lineTo(0,-14);ctx.lineTo(13,-9);ctx.lineTo(4,-2);ctx.lineTo(-8,0);ctx.fill();
   for(const [ox,oy,s] of [[-8,2,5],[3,-6,4],[7,5,5],[-2,8,3],[-5,-6,3]]){ctx.fillStyle=shade(c,-30);ctx.fillRect(ox-1,oy-1,s+2,s+2);ctx.fillStyle=c;ctx.fillRect(ox,oy,s,s);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(ox,oy,1,1)}
@@ -6470,6 +6475,10 @@ for(const z of [10,11,12,13,19]){const W=zW(z),H=zH(z),CTORCH=ctor(z),c=CBG[z]=d
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';g.fillText(z===10||z===19?'OUT':'UP',120,140);if(z<13)g.fillText('DOWN',680,508);
 }
 /* 3D mines (it2): the same camera as the world. The cave floor lies flat, its walls, rocks, torches, monsters and people stand up */
+/* it2: the essence rock glows like the magic trees and cries: pale glowing streams run down it and pool at its foot */
+const ess3=e=>{if(e)return orock3('',e,false);const F=[].concat(sph3(0,6,0,15,'#8e8a9c',{sy:.75,n:8,m:5}),sph3(-5,10,3,9,'#aaa6ba',{sy:.7,n:7,m:4}),sph3(6,9,-4,7,'#9c98ae',{sy:.7,n:6,m:4}));const rad=y=>15*Math.sqrt(Math.max(0,1-((y-6)/11.25)**2))+.35;
+ for(const [a,top] of [[-.9,14],[-.35,16],[.2,15],[.75,15.5],[1.3,13],[2.6,12]]){for(let y=1.5;y<top;y+=1.5){const r=rad(y+.75),x=Math.sin(a)*r,z=Math.cos(a)*r;F.push(...box3(x-.32,y,z-.22,x+.32,y+1.6,z+.22,'#e0c8ff',{e:1}))}
+  F.push(...sph3(Math.sin(a)*14.6,.4,Math.cos(a)*14.6,1.6,'#b89cff',{sy:.3,n:6,m:3,e:1}))}return F};
 const orock3=(c,e,gem)=>[].concat(sph3(0,6,0,15,e?'#3e3a38':'#56524e',{sy:.75,n:8,m:5}),sph3(-5,10,3,9,e?'#4c4846':'#6e6a64',{sy:.7,n:7,m:4}),
  e?[]:[[-9,7,9],[4,14,5],[10,8,6],[-2,4,12],[7,11,-7],[-10,10,-3]].map(([x,y,z],i)=>sph3(x,y,z,3.2,gem?['#3a6ae8','#2ab05a','#e0283a','#e8f4ff','#b040e0','#3a6ae8'][i]:c,{e:1,n:5,m:3})).flat());
 function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z),C=CPAL[z],w=zW(z),h=zH(z);V3ON=true;
@@ -6488,7 +6497,9 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
  else UP3.push({wx:120,wy:118,f:()=>{U3(120,118);m3('crope',()=>[].concat(lat3(0,0,0,.8,.8,60,5,'#c8a060'),...[10,24,38,52].map(y=>box3(-2.5,y,-.6,2.5,y+1.4,.6,'#a88040'))),120,118,CAMYAW,8,false,{st:1})}});
  if(dn&&G.rope[lv])UP3.push({wx:dn[0]-37,wy:dn[1]-4,f:()=>{U3(dn[0]-37,dn[1]-4);m3('cpost',()=>[].concat(box3(-1.5,0,-1.5,1.5,14,1.5,'#5a3a1a'),grp3({x:1,y:12,rz:-1.1},lat3(0,0,0,.6,.6,26,5,'#c8a060'))),dn[0]-37,dn[1]-4,CAMYAW,8,false,{st:1})}});
  for(const r of ROCKS[z])if(nearP(r.x,r.y)){const e=r.dt>0,o=rockO(r),y=r.y+12;UP3.push({wx:r.x,wy:y,f:()=>{U3(r.x,y);sh3(r.x,y,(r.big?24:16));
-  m3('ore:'+(e?'x':r.k),()=>orock3(o.c,e,r.k==='gem'),r.x,y,CAMYAW,8,false,{st:1,sc:r.big?1.5:1});
+  m3('ore:'+(e?'x':r.k),()=>r.k==='ess'?ess3(e):orock3(o.c,e,r.k==='gem'),r.x,y,CAMYAW,8,false,{st:1,sc:r.big?1.5:1});
+  if(!e&&r.k==='ess'){const b=.5+.5*Math.sin(t*1.4+r.x*.05),R=34+5*b,g=ctx.createRadialGradient(r.x,y-14,2,r.x,y-14,R);g.addColorStop(0,'rgba(245,240,255,'+(.4+.4*b)+')');g.addColorStop(.55,'rgba(190,170,255,'+(.2+.25*b)+')');g.addColorStop(1,'rgba(160,140,255,0)');
+   const oc=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(r.x-R,y-14-R,R*2,R*2);ctx.globalCompositeOperation=oc}
   if(!e&&(r.k==='rune'||r.k==='adamant'||r.k==='mithril'||r.k==='gem')){const a=.2+.15*Math.sin(t*3.3+r.x),g=ctx.createRadialGradient(r.x,y-12,2,r.x,y-12,30);g.addColorStop(0,o.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(r.x-30,y-42,60,60);ctx.globalAlpha=1}}})}
  (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));
  const all=[];for(const a of A)if(a.z===z&&a.dead<=0)all.push({f:()=>drawAnimal(a)});

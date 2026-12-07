@@ -1440,6 +1440,30 @@ function pickUp(d,p){
  else if(p===P&&fullT<=0){splat(P.x,P.y-34,'Inventory full','#f88');fullT=1.5}
 }
 /* one fixed step of the fight */
+/* boss special attacks (it2, 2026-12-06), from the 4th dungeon's boss on: a red marker on the ground for ZWARN s, then it hits.
+   [kind, seconds between specials]. The first three bosses with one wait 15-20 s, the later ones 5-8 s. Kept on the boss (zk...) */
+const ZSP={frostq:[1,15,20],webq:[2,15,20],serpent:[3,15,20],pharaoh:[4,5,8],dknight:[5,5,8],stormg:[6,5,8],dragon:[7,5,8]},ZWARN=1;
+const ZN=['','Ice ring','Web','Poison pool','Raise the dead','Shadow leap','Lightning','Fire rain'];
+/* the spots a special hits: [x, y, radius] */
+function zSpots(e){const x=e.zx,y=e.zy;switch(e.zk){case 1:return [[x,y,110]];case 2:return [[x,y,80]];case 3:return [[x,y,90]];case 4:return [[x,y,60]];case 5:return [[x,y,90]];
+ case 6:return [[x,y,55],[x-110,y+30,55],[x+110,y-30,55]];case 7:return [[x,y,60],[x-100,y-60,60],[x+100,y-60,60],[x-100,y+60,60],[x+100,y+60,60]]}return []}
+const inZ=(e,p)=>zSpots(e).some(([x,y,r])=>dist(p.x,p.y,x,y)<r);
+function bossSp(e,d,tg,dt){const z=ZSP[e.t];
+ if(e.zw>0){e.zw-=dt;if(e.zw<=0){e.zh=0;
+   if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),BX0,BX1),y:cl(e.zy+SR(-40,40),BY0,BY1),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}
+   else if(e.zk===3){e.zt=4;e.zq=0}
+   else{if(e.zk===5&&!d.fixed){e.x=e.zx;e.y=e.zy}const mul=[0,1,.6,0,0,1.2,1.3,.9][e.zk];
+    for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(d.d*mul*.6),Math.round(d.d*mul)),d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
+    e.zt=.35}
+   if(!quiet)sfx('boss')}
+  return}
+ if(e.zt>0){e.zt-=dt;
+  if(e.zk===3){e.zq-=dt;if(e.zq<=0){e.zq=.5;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&inZ(e,p))hurtPlayer(p,SR(1,Math.max(1,Math.round(d.d*.25))),d.s,e)}}
+  if(e.zt<=0)e.zk=0;return}
+ e.zc=(e.zc==null?6:e.zc)-dt;if(e.zc>0)return;
+ e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;e.zx=cl(tg.x,BX0+30,BX1-30);e.zy=cl(tg.y,BY0+30,BY1-30);
+ if(e.zk===4){e.zx=cl(e.x,BX0+30,BX1-30);e.zy=cl(e.y+40,BY0+30,BY1-30)}
+ say(T[e.t].nm+': '+ZN[e.zk]+'!',1.5)}
 function step(){
  const dt=TK;
  /* everyone still standing is away (a hidden tab, a reload): the fight waits for them, for up to AWMAX steps (12 s).
@@ -1448,7 +1472,8 @@ function step(){
  if(PL.some(p=>inF(p)&&!p.ghost)&&PL.every(p=>!inF(p)||p.ghost||p.away)){if(++AWS>=AWMAX)retreat();return}
  if(AWS>0)AWS--; /* back: the away time winds down as long as it took, so hiding and showing the tab can't reset it */
  for(const p of PL){if(!inF(p))continue;
-  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p);p.x=cl(p.x+dx/l*ms*dt,BX0,BX1);p.y=cl(p.y+dy/l*ms*dt,BY0,BY1);p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
+  if(p.sl>0)p.sl-=dt;if(p.rt>0)p.rt-=dt; /* slowed (ice) or rooted (web) by a boss special */
+  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);p.x=cl(p.x+dx/l*ms*dt,BX0,BX1);p.y=cl(p.y+dy/l*ms*dt,BY0,BY1);p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;
@@ -1496,6 +1521,7 @@ function step(){
     for(const p of PL){if(!inF(p)||p.ghost||p.away||(e.bh>>p.slot&1))continue;const vx=p.x-e.x,vy=p.y-oy,q=Math.sqrt(vx*vx+vy*vy);
      if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
    else{e.bc=(e.bc==null?(d.fb?3:4):e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=d.fb?SR(3,5):SR(5,8);e.bw=d.fb?.85:1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
+  if(ZSP[e.t]&&tg)bossSp(e,d,tg,dt);
   if(brz){sp=0;e.cd=Math.max(e.cd,.6)}
   if(!tg||brz)sp=0;
   else if(d.s==='melee'){
@@ -2200,6 +2226,8 @@ function drawExit(){const t=performance.now()/1000,x=EXX,y=EXY;
  tx('EXIT',x,y-46,'#ffd860',12,'center');
  const me=P&&P.ex;tx(me?'Waiting for team ('+Math.ceil(EXT)+'s)':'Walk in to leave ('+Math.ceil(EXT)+'s)',x,y+40,me?'#8f8':'#fff2a0',10,'center')}
 function drawPlayer(p,name){
+ if(p&&(p.sl>0||p.rt>0)&&state==='play'){ctx.strokeStyle=p.rt>0?'rgba(240,235,250,.85)':'rgba(140,210,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+12,18,6,0,0,7);ctx.stroke(); /* slowed (ice) or rooted (web) */
+  if(p.rt>0)for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(p.x-18+i*12,p.y+12);ctx.lineTo(p.x-14+i*9,p.y-6);ctx.stroke()}}
  p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
  if(look.cp>=200&&!p.ghost)fireTrail(p,!!p.mv);
@@ -2277,6 +2305,15 @@ function drawGame(){
   else if(d.k==='bbone'){ctx.fillStyle='#fff6d8';ctx.fillRect(d.x-11,d.y-3,22,6);ctx.fillRect(d.x-13,d.y-6,6,12);ctx.fillRect(d.x+7,d.y-6,6,12)}
   else drawIcon('f:'+d.f,d.x-14,d.y-14,28);
  }
+ for(const e of E)if(e.zk>0&&(e.zw>0||e.zt>0)){const warn=e.zw>0,k=e.zk,now=performance.now(); /* a boss special: red marker, then the hit */
+  for(const [x,y,r] of zSpots(e)){
+   if(warn){const f=1-e.zw/ZWARN;ctx.fillStyle='rgba(255,40,30,'+(.12+.18*f)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,70,50,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+    ctx.strokeStyle='rgba(255,200,180,.7)';ctx.beginPath();ctx.arc(x,y,r*f,0,7);ctx.stroke()}
+   else if(k===3){ctx.fillStyle='rgba(90,200,60,'+(.28+.08*Math.sin(now/120))+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(170,255,120,.5)';for(let i=0;i<6;i++){const a=i*1.05+now/700;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.5,4,0,7);ctx.fill()}}
+   else{const c=['','#bfefff','#e8e0f0','','#e8c040','#a060ff','#fff8a0','#ff8030'][k],a=Math.max(0,e.zt/.35);ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    if(k===6){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-300);ctx.lineTo(x+12,y-150);ctx.lineTo(x-10,y-80);ctx.lineTo(x,y);ctx.stroke()}
+    if(k===2){ctx.strokeStyle='#fff';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(i*.785)*r,y+Math.sin(i*.785)*r);ctx.stroke()}}
+    ctx.globalAlpha=1}}}
  for(const e of E)if(e.bw>0||e.bf>0){const a=Math.atan2(e.by,e.bx),warn=e.bw>0; /* the breath cone, under everyone */
   ctx.save();ctx.translate(e.x,e.y+T[e.t].r*(T[e.t].mo||0));ctx.rotate(a);const g=ctx.createRadialGradient(0,0,10,0,0,400);
   if(warn){g.addColorStop(0,'rgba(255,60,40,.35)');g.addColorStop(1,'rgba(255,60,40,.08)')}else{g.addColorStop(0,'rgba(255,250,200,.9)');g.addColorStop(.35,'rgba(255,170,40,.75)');g.addColorStop(1,'rgba(200,40,10,.15)')}
@@ -4630,7 +4667,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=41; /* 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=42; /* 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4964,11 +5001,11 @@ const MODES=['run','boss','mayhem','chaos'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-1,0,1],iy:[-1,0,1],dn:[0,1],
- tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined};
+ tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:[0,1,2,3,4,5,6,7,8,9,10,11,12,13],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
-const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i'};
+const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n'};
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food'],f:Object.keys(FOOD)};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
 const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',vk:['','flame','silk','bolt','skull','ice','beam']};

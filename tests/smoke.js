@@ -777,6 +777,11 @@ function check(name, ok, detail) {
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });
     P.hp = P.max; E.length = 0; updateFol(1 / 60); const ok = F[1].hp > 5; F.length = 0; toTown(); return ok })()`));
+  // it2: bosses from the 4th dungeon on have special attacks: a red marker, then it hits (Frost Queen's ice ring slows you)
+  check('boss specials warn, then hit', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.hp = 99; G.clr = G.clr.map(() => 1); G.un = 9; cur = 3; reset('boss');
+    let i = 0; while (!E.some(e => e.t === 'frostq') && i < 600) { step(); i++ } const e = E.find(e => e.t === 'frostq'); if (!e) return false; e.zc = .02; let warned = false;
+    for (let k = 0; k < 120; k++) { P.hp = P.max; if (e.zw > 0) { warned = true; P.x = e.zx; P.y = e.zy } step() }
+    const ok = warned && P.sl > 0 && !ZSP.gking && !ZSP.lich && !ZSP.drake; G = fixG(g); toTown(); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

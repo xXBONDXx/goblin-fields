@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Map art, last pieces:** the port's beach is now a narrow strip like the rest of the coast (the coast road is savanna grass all the way down); the sea goes from shallow turquoise at the shore to deep blue; the quarry's maples, yews and magic trees and the lake's willows are redrawn in the new shaded style; the road into the forge has ragged edges and wears away into the paving.
 - **The mine's entrance faces the quarry:** it's turned so its mouth and rails open east, towards where you walk up to it.
 - **Smoother blending everywhere:** the ground now truly blends colour from one area to the next (no straight seams or blocky patches), the woods thicken gradually as you leave an area, and the forge's and workshop's paving breaks up into gravel before it meets the grass.
 - **The lake has a new shape:** less round, reaching out to the north-east, with fishing spots moved to its new shore.

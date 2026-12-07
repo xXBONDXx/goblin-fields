@@ -3689,7 +3689,17 @@ const ART=(()=>{
  const R=Math.random,pk=a=>a[Math.floor(R()*a.length)];
  const GRASS=['#3c7428','#44802e','#4c8a33','#549438','#5c9e3e','#66a845'];
  /* fill w x h with ground: ramp dark..light, noise at world offset (ox, oy) */
- function ground(g,w,h,ramp,ox,oy,sc,seed){ramp=ramp||GRASS;sc=sc||110;for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const t=fbm((x+ox)/sc,(y+oy)/sc,seed||1)*1.25-.12+(R()-.5)*.22;g.fillStyle=ramp[Math.max(0,Math.min(ramp.length-1,Math.floor(t*ramp.length)))];g.fillRect(x,y,4,4)}}
+ /* it2: every area's ground merges gradually into its neighbours and the woods. Each world point picks a ramp: its own area's, or,
+    within BIOB of an edge, the other side's, along a ragged noisy line. Areas (copied from WO, which comes later): [x, y, w, h, kind] */
+ const ZR={0:[0,0,800,560,'g'],1:[800,0,800,560,'g'],2:[800,-840,1600,840,'f'],3:[1600,0,1600,840,'p'],16:[800,560,800,280,'g'],4:[800,840,1600,840,'s'],17:[800,1680,800,560,'s'],6:[800,2240,800,560,'s'],5:[0,-560,800,560,'g'],7:[-800,0,800,560,'g'],9:[-800,560,800,560,'g'],14:[-800,1120,800,560,'g'],15:[0,1120,800,560,'g']};
+ const RAMPS={g:GRASS,w:['#346a24','#3a7228','#417c2c','#488632','#509036','#589a3c'],f:['#2c5e20','#336a24','#3a7428','#41802d','#4a8a33','#559a3c'],p:['#66862e','#708f34','#7a9a3a','#84a442','#90ae4a','#9cba56'],s:['#8a9a40','#94a244','#9eac4c','#a8b458','#b4bc62','#c2c470']},BIOB=150;
+ const zoneOf=(x,y)=>{for(const k in ZR){const [a,b,w,h]=ZR[k];if(x>=a&&x<a+w&&y>=b&&y<b+h)return +k}return -1};
+ const kindAt=(x,y)=>{const z=zoneOf(x,y);return z<0?'w':ZR[z][4]};
+ function bio(x,y){const z=zoneOf(x,y),base=z<0?'w':ZR[z][4];let best=null,bd=1e9;
+  if(z>=0){const [a,b,w,h]=ZR[z];for(const [d,nx,ny] of [[x-a,a-2,y],[a+w-x,a+w+2,y],[y-b,x,b-2],[b+h-y,x,b+h+2]]){if(d>=bd)continue;const k=kindAt(nx,ny);if(k!==base){bd=d;best=k}}}
+  else for(const k in ZR){const [a,b,w,h]=ZR[k];if(ZR[k][4]===base)continue;const dx=Math.max(a-x,0,x-a-w),dy=Math.max(b-y,0,y-b-h),d=Math.sqrt(dx*dx+dy*dy);if(d<bd){bd=d;best=ZR[k][4]}}
+  if(best&&bd<BIOB&&bd/BIOB+(fbm(x/70,y/70,21)-.5)*.9+(R()-.5)*.14<.5)return RAMPS[best];return RAMPS[base]}
+ function ground(g,w,h,ramp,ox,oy,sc,seed){ramp=ramp||GRASS;sc=sc||110;for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){const t=fbm((x+ox)/sc,(y+oy)/sc,seed||1)*1.25-.12+(R()-.5)*.22,rp=ramp==='bio'?bio(x+ox+2,y+oy+2):ramp;g.fillStyle=rp[Math.max(0,Math.min(rp.length-1,Math.floor(t*rp.length)))];g.fillRect(x,y,4,4)}}
  /* grass tufts and little flowers where ok(x, y) */
  function tufts(g,w,h,n,ok,flowers){for(let i=0;i<n;i++){const x=R()*w|0,y=R()*h|0;if(ok&&!ok(x,y))continue;
    if(flowers&&R()<.08){const c=pk(['#f0e070','#ffffff','#e86a8a','#a8b8ff','#f0a040']);g.fillStyle='#2e6422';g.fillRect(x+1,y+2,1,3);g.fillStyle=c;g.fillRect(x,y,3,3);g.fillStyle='#fff6c0';g.fillRect(x+1,y+1,1,1);continue}
@@ -3737,7 +3747,7 @@ const ART=(()=>{
    const edge=!on(x-4,y+2)||!on(x+8,y+2)||!on(x+2,y-4)||!on(x+2,y+8);if(edge&&R()<.35)continue;let t=fbm((x+ox)/40,(y+oy)/40,3)+(R()-.5)*.3;if(edge)t-=.35;
    g.fillStyle=ramp[Math.max(0,Math.min(ramp.length-1,Math.floor(t*ramp.length)))];g.fillRect(x,y,4,4)}
   for(let i=0;i<w*h/500;i++){const x=R()*w|0,y=R()*h|0;if(!on(x,y))continue;g.fillStyle=pk(['#9a8a70','#a89a80','#5a4630']);g.fillRect(x,y,2,2);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y,1,1)}}
- return {hash,vn,fbm,ground,tufts,oak,pine,bush,acacia,path,cobble,GRASS,get}})();
+ return {bio,hash,vn,fbm,ground,tufts,oak,pine,bush,acacia,path,cobble,GRASS,get}})();
 const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;
 const TLAMP=[[240,318],[566,250],[238,398],[548,402]]; /* lantern posts (base point) */
 const TTORCH=[[358,50],[442,50]];                      /* the north gate's torches */
@@ -3750,7 +3760,7 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
  /* grass in 4 px blocks, with lighter and darker patches */
- ART.ground(g,W,H,null,0,0); /* the town is at the world's 0, 0 */
+ ART.ground(g,W,H,'bio',0,0); /* the town is at the world's 0, 0 */
  /* cobbled plaza and paths, with a ragged dirt edge */
  const PATHS=[[[400,330],[300,272],[195,216],[150,196]],[[400,330],[400,0]],[[400,330],[500,272],[608,216],[650,196]],
   [[400,330],[270,362],[190,370],[150,372]],[[400,330],[540,392],[640,446]],[[400,330],[400,436]],[[400,330],[300,300],[220,292]],[[400,330],[520,250],[508,240]],[[560,346],[680,347],[830,347]],[[150,196],[70,204],[-30,206]]];
@@ -3857,7 +3867,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
 (function(){
  const g=KBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- ART.ground(g,W,H,null,-800,0); /* the new grass, lined up with the world */
+ ART.ground(g,W,H,'bio',-800,0); /* the new grass, lined up with the world */
  /* the road in from town (east edge) and a cobbled square before the bank */
  const shape=ex=>{g.beginPath();g.ellipse(400,262,196+ex,74+ex,0,0,7);g.fill();g.lineCap='round';g.lineWidth=40+ex*2;g.beginPath();g.moveTo(420,250);g.lineTo(620,214);g.lineTo(830,206);g.stroke()};
  g.fillStyle=g.strokeStyle='#7d6444';shape(9);
@@ -3908,7 +3918,7 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
 (function(){
  const g=NBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- ART.ground(g,W,H,null,0,-560); /* the new grass, lined up with the world */
+ ART.ground(g,W,H,'bio',0,-560); /* the new grass, lined up with the world */
  /* the road: a dirt edge, then cobbles; a small square in front of the keep */
  const road=(ex,col)=>{g.fillStyle=g.strokeStyle=col;g.lineCap='round';g.beginPath();g.ellipse(400,214,150+ex,44+ex,0,0,7);g.fill();g.lineWidth=40+ex*2;g.beginPath();g.moveTo(400,214);g.lineTo(400,H+20);g.stroke()};
  road(8,'#7d6444');
@@ -4047,7 +4057,7 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
  FOREST.sort((a,b)=>a[1]-b[1]);
  const c=document.createElement('canvas');c.width=(WX1-WX0)/4;c.height=(WY1-WY0)/4;const g=c.getContext('2d'),pk=a=>a[Math.floor(r()*a.length)];
  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const x=WX0+i*4+2,y=WY0+j*4+2,d=y-seaY(x)+(r()-.5)*3,m=x-mtnE(y)+(r()-.5)*8;
-  g.fillStyle=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?WGR[Math.max(0,Math.min(5,Math.floor((ART.fbm(x/110,y/110,1)*1.25-.12+(r()-.5)*.22)*6)))]:d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
+  g.fillStyle=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?(q=>q[Math.max(0,Math.min(5,Math.floor((ART.fbm(x/110,y/110,1)*1.25-.12+(r()-.5)*.22)*6)))])(ART.bio(x,y)):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':d<60?pk(['#3278aa','#3a82b0','#367ca8']):pk(['#2a6e9c','#3278aa','#2a6898']);g.fillRect(i,j,1,1)}
  FILL=c;mkMtn();for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
 let MTN=null; /* the mountain range drawn once: rock, then peaks from the back (north) to the front, the mine's mouth in the quarry */
 function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20),c=document.createElement('canvas');c.width=w;c.height=WY1-WY0;const g=c.getContext('2d'),pk=a=>a[Math.floor(Math.random()*a.length)];
@@ -4074,6 +4084,7 @@ function mkMap(k){const c=document.createElement('canvas');c.width=Math.round((W
  g.fillStyle='#1a3a16';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,Math.max(2,Math.round(40*k)),Math.max(2,Math.round(40*k)));
  for(const z in WO){const o=WO[z];g.drawImage(ZBG(+z),Math.round((o[0]-WX0)*k),Math.round((o[1]-WY0)*k),Math.round(zW(+z)*k),Math.round(zH(+z)*k))}if(MTN)g.drawImage(MTN,0,0,Math.round(MTN.width*k),Math.round(MTN.height*k));return c}
 function drawZone(z){if(z===0)drawTown0();else if(z===1)drawLake();else if(HZ(z))drawHunt(z);else if(z===5)drawNorth();else if(z===6)drawPort();else if(z===7)drawBankSq();else if(z===9)drawQuarry();else if(z===14)drawForgeZ();else if(z===15)drawWork();else if(z===16||z===17)drawTrail(z)}
+/* it2: blend the areas into each other: near an edge, some 4 px blocks take the colour from across it (the next area, the woods or the sea), more of them the closer to the edge. Once, for show */
 /* it2: blend the areas into each other: near an edge, some 4 px blocks take the colour from across it (the next area, the woods or the sea), more of them the closer to the edge. Once, for show */
 function blendEdges(){const src={};for(const z of WZ){const c=ZBG(z);if(!c)return;src[z]=c.getContext('2d').getImageData(0,0,c.width,c.height)}
  const fd=FILL.getContext('2d').getImageData(0,0,FILL.width,FILL.height).data;
@@ -4112,7 +4123,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;
 (function(){const g=TRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- for(let y=0;y<280;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,Math.random()*280>y?pick(['#3f7a2c','#437e30','#3b742a','#46822f']):pick(['#9aa848','#a2ae50','#94a244','#a8b458'])); /* woods green fading into savanna */
+ ART.ground(g,W,280,'bio',800,560); /* woods green into savanna, by the biome */
  for(let y=0;y<280;y+=4)for(let x=604;x<656;x+=4){const e=x<612||x>644;if(!(e&&Math.random()<.5))px(x,y,4,4,pick(['#7d6444','#735a3a','#866c4a']))}
  const oak=(x,y)=>ART.oak(g,x,y);
  const T=[];for(let i=0;i<400&&T.length<34;i++){const x=20+Math.random()*760,y=30+Math.random()*230;if(Math.abs(x-630)<70)continue;if(T.some(([a,b])=>Math.hypot(a-x,b-y)<52))continue;T.push([x,y])}
@@ -4187,7 +4198,7 @@ const LPAD=[],LSHINE=[];
 (function(){
  const g=lakeBg.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- ART.ground(g,W,H,null,800,0); /* the new grass, lined up with the world */
+ ART.ground(g,W,H,'bio',800,0); /* the new grass, lined up with the world */
  /* dirt path from the town gate down to the jetty, with a ragged edge */
  const PTS=[[-20,347],[110,352],[230,410],[360,452],[486,448],[500,436]];
  const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
@@ -4533,7 +4544,7 @@ const HBG=[];
   const GRS={2:['#3f7a2c','#437e30','#3b742a','#46822f'],3:['#7a9a3a','#82a240','#76963a','#8aa848'],4:['#9aa848','#a2ae50','#94a244','#a8b458']}[z];
   const PAT={2:['#5a9a40','#2f6a22'],3:['#94b04a','#6a8a32'],4:['#b4bc60','#86963a']}[z];
   {const RMP={2:['#2c5e20','#336a24','#3a7428','#41802d','#4a8a33','#559a3c'],3:['#66862e','#708f34','#7a9a3a','#84a442','#90ae4a','#9cba56'],4:['#8a9a40','#94a244','#9eac4c','#a8b458','#b4bc62','#c2c470']}[z],O={2:[800,-840],3:[1600,0],4:[800,840]}[z];
-   ART.ground(g,W,H,RMP,O[0],O[1],140,z)}
+   ART.ground(g,W,H,'bio',O[0],O[1],140,z)}
   /* the dirt path in from the lakeside */
   const PTS={2:[[206,H+20],[214,700],[260,560],[360,460],[520,400],[800,380],[1100,300],[1380,240]],3:[[-20,498],[120,492],[240,450],[360,390],[560,350],[900,420],[1200,360],[1450,300]],4:[[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,H+20]]}[z];
   const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
@@ -4957,6 +4968,11 @@ const WBG=document.createElement('canvas');WBG.width=W;WBG.height=H;
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#c09a70','#b8926a','#c6a078','#b48e66']));
  for(let y=200;y<H;y+=32)px(0,y,W,2,'rgba(110,70,40,.3)');for(let y=200;y<H;y+=32)for(let x=(y/32%2)*24;x<W;x+=48)px(x,y,2,32,'rgba(110,70,40,.3)');
  for(let y=380;y<420;y+=4)for(let x=0;x<120;x+=4)px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']));
+ /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
+ const fade=(ox,oy,keep,sides)=>{for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){let d=1e9;if(sides.includes('n'))d=Math.min(d,y);if(sides.includes('s'))d=Math.min(d,H-4-y);if(sides.includes('e'))d=Math.min(d,W-4-x);if(sides.includes('w'))d=Math.min(d,x);
+   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9+(Math.random()-.5)*.14;
+   if(v<.5){const rp=ART.bio(ox+x+2,oy+y+2),t=ART.fbm((x+ox)/110,(y+oy)/110,1)*1.25-.12+(Math.random()-.5)*.22;px(x,y,4,4,rp[Math.max(0,Math.min(5,Math.floor(t*6)))])}else if(v<.6&&Math.random()<.4)px(x,y,4,4,pick(['#9a8a64','#8a7a58','#6e8a44']))}};
+ fade(0,1120,[[0,0,800,215]],'nse');
  /* the hall: plastered walls, shelves of goods, columns and a tiled roof */
  px(0,44,W,156,'#e0d0b0');px(0,44,W,4,'#c8b898');for(let x=20;x<W;x+=140){px(x,90,100,4,'#6a4424');px(x,140,100,4,'#6a4424');
   for(let k=0;k<6;k++){px(x+6+k*16,76,10,14,pick(['#a85a32','#c8a060','#6a8ae8','#e8e0c0','#7a4a8a']));px(x+6+k*16,126,10,14,pick(['#a85a32','#8a5a3a','#d8d8f0','#2ab05a','#e0283a']))}}
@@ -5000,6 +5016,11 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#c8b48c','#c2ae86','#ccb892','#bea880','#c6b28a']));
  for(let y=0;y<H;y+=36)px(0,y,W,2,'rgba(120,96,60,.35)');for(let y=0;y<H;y+=36)for(let x=(y/36%2)*28;x<W;x+=56)px(x,y,2,36,'rgba(120,96,60,.35)');
  for(let i=0;i<160;i++)px(Math.random()*W,Math.random()*H,4,4,pick(['#a89470','#d8c8a0','#b8a47c']));
+ /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
+ const fade=(ox,oy,keep,sides)=>{for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){let d=1e9;if(sides.includes('n'))d=Math.min(d,y);if(sides.includes('s'))d=Math.min(d,H-4-y);if(sides.includes('e'))d=Math.min(d,W-4-x);if(sides.includes('w'))d=Math.min(d,x);
+   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9+(Math.random()-.5)*.14;
+   if(v<.5){const rp=ART.bio(ox+x+2,oy+y+2),t=ART.fbm((x+ox)/110,(y+oy)/110,1)*1.25-.12+(Math.random()-.5)*.22;px(x,y,4,4,rp[Math.max(0,Math.min(5,Math.floor(t*6)))])}else if(v<.6&&Math.random()<.4)px(x,y,4,4,pick(['#9a8a64','#8a7a58','#6e8a44']))}};
+ fade(-800,1120,[[40,0,330,260],[540,0,260,250]],'ns');
  /* the road in from the quarry */
  for(let y=0;y<120;y+=4)for(let x=376;x<424;x+=4)px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']));
  /* a mosaic in the middle of the courtyard: rings of red, white and black tesserae */

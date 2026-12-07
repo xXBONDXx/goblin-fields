@@ -252,7 +252,7 @@ function check(name, ok, detail) {
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
   await ev("G.lv.summ = 60; G.pets = []; PETS.forEach((q, i) => { if (q.t === 'gking') PET_RATE[q.a] = 1 }); reset('boss')");
-  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; mx = e.x; my = e.y; down = true } }), G.pets.length > 0)", 15000);
+  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), G.pets.length > 0)", 15000);
   await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
   await ev("PET_RATE[0] = 1 / 100; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
@@ -286,7 +286,7 @@ function check(name, ok, detail) {
   let killed = false;
   for (let i = 0; i < 150 && !killed; i++) {
     killed = await ev(`(() => { if (state !== 'play') return false; P.hp = P.max; const e = E[0];
-      if (e) { mx = e.x; my = e.y; down = true; } return kills > 0; })()`);
+      if (e) { [mx, my] = w2s(e.x, e.y); down = true; } return kills > 0; })()`); /* the camera is 3D: aim at where the enemy is on screen */
     await wait(100);
   }
   check('wave run plays and enemies die', killed && errors.length === 0, `wave ${await ev('wave')}, kills ${await ev('kills')}`);

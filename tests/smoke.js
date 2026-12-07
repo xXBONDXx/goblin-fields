@@ -782,6 +782,12 @@ function check(name, ok, detail) {
     let i = 0; while (!E.some(e => e.t === 'frostq') && i < 600) { step(); i++ } const e = E.find(e => e.t === 'frostq'); if (!e) return false; e.zc = .02; let warned = false;
     for (let k = 0; k < 120; k++) { P.hp = P.max; if (e.zw > 0) { warned = true; P.x = e.zx; P.y = e.zy } step() }
     const ok = warned && P.sl > 0 && !ZSP.gking && !ZSP.lich && !ZSP.drake; G = fixG(g); toTown(); return ok })()`));
+  // it2: every mini-boss after the first has a special every 20 s (the Crab colossus slams all around itself)
+  check('mini-boss specials every 20 s', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.hp = 99; reset('run'); E.length = 0; B.length = 0;
+    const e = { id: 9998, t: 'crabking', x: 400, y: 300, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1, sc: 1, zc: .02 }; E.push(e); P.x = 420; P.y = 300; let warned = false, hit = false;
+    for (let k = 0; k < 120; k++) { P.x = 420; P.y = 300; if (e.zw > 0) { warned = true; P.hp = P.max } const h = P.hp; step(); if (warned && P.hp < h) hit = true }
+    const mins = AREAS.slice(1).every(a => ZSP[a.mini] && ZSP[a.mini][1] === 20 && ZSP[a.mini][2] === 20);
+    const ok = warned && hit && e.zc > 15 && mins && !ZSP.giant; E.length = 0; G = fixG(g); toTown(); return ok })()`));
   // it2: skill master jobs: 50 of something, 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
     sqNew('lj'); sqNew('mn'); const q = G.sq.lj, ok1 = !!q && !!G.sq.mn && q.n === 50 && q.c === Math.round(sqMV(q.id) * 60) && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;

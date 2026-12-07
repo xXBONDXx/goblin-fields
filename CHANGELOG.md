@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Mini-boss specials:** every mini-boss after the Hill giant now has a special attack once every 20 seconds, with the same red warning marker as the bosses: the Bone colossus calls up zombies, the Magma brute leaves a lava pool, the Yeti's avalanche slows you, the Giant spider's web roots you, the Crab colossus and Cloud giant slam the ground all around them, the Stone sphinx calls a sandstorm, the Hellhound pounces, and the Wyvern spits fire.
 - **New monster looks:** all the regular monsters now look like they belong in their dungeon: goblins with daggers, horned skeleton crossbowmen, glowing-eyed necromancers, winged fire imps, crystal-crowned frostlings, spiders, fish-folk, mummies, giant scorpions, jackal priests, shades, winged sky archers, horned drakelings and more.
 - **Monster roles and levels:** every monster's level is now on the same scale as your combat level, so a dungeon's monsters sit a little above its recommended combat. Regular monsters also fight differently: melee ones are slow tanks or fast strikers, and ranged and magic ones fire heavy, slow shots or quick, weaker ones. Each dungeon has a mix, and they're about as tough overall.
 - **Released Version 71 to the arcade** (arcade commit `666dcee`, OK'd by it2): the keep's outer wall, a smaller bank, map labels, tree ents and thicker fog, combat levels, recommended combat on the dungeon cards, longer-lasting drops that pets and summons pick up.

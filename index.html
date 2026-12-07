@@ -1147,7 +1147,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
     if(!TRAPS[q.k].u&&SR(0,999)<TBRK[1]){TCP.delete(q.id);TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapGone(q.k);break}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapBack(q.k)}break}
   case 'em':if(isI(o.e,0,EMOS.length-1))EMO[slot]={e:o.e,t:performance.now()};break;
   case 'pr':prayOrder(p,o.id);break;
-  case 'sp':if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
+  case 'sp':if(inTown(p)&&HUNTZ(p.zn)){if(!p.ghost&&p.spec>=50){p.spec-=50;fireA(p,true);p.cd=Math.max(p.cd||0,.4)}}else if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
   case 'eat':eatOrder(p,o);break;
   case 'dr':drinkOrder(p,o);break;
   case 'sm':summon(p,o.i|0);break;
@@ -3795,21 +3795,50 @@ const inTown=p=>!!p&&!p.left&&!p.away&&!p.busy&&(WP!=='fight'||!!p.tw);
 let huntMsg=0;
 /* it2: hits, numbers and sounds from the wilds only where you are (another zone's fights stay there) */
 const atMe=z=>!!P&&!PRED&&inTown(P)&&state==='town'&&P.zn===z;
+/* an attack out in the wilds or the mine, as in a dungeon (it2, 2026-12-06): melee arcs, arrows and spells along your aim (they hit at
+   once; the shot you see is for show), blasts, every boss weapon's own attack and the special (Space). Shared: SR only */
+function fireA(p,spec){const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
+ p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
+ const vis=(x,y,tx,ty,c,w,ln)=>{if(here&&HV.length<80)HV.push({x,y,tx,ty,t0:now,s,c,w,ln})},ring=(x,y,r,c)=>{if(here&&HV.length<80)HV.push({x,y,tx:x,ty:y,t0:now,s,c,ring:r})};
+ const ray=(ox,oy,dx,dy,len)=>L.map(a=>{const vx=a.x-ox,vy=a.y-oy,t=vx*dx+vy*dy,px=vx-dx*t,py=vy-dy*t;return [a,t,Math.sqrt(px*px+py*py)]}).filter(([a,t,d])=>t>0&&t<len&&d<ar(a)+6).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
+ const hit=(a,n)=>{if(!(a.dead>0))hitAnimal(a,p,n,s)};
+ if(s==='melee'){
+  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ca=wk===5?.75:cv_?0:.5,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':'swing',60);
+  for(const a of L){const dx=a.x-p.x,dy=a.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
+   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id)}}
+  if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
+  if(spec)ring(p.x,p.y,range,'#ffd84a');return}
+ if(s==='ranged'){
+  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast',mh=Math.max(1,Math.round(m*(wa.dm||1)));
+  const col=spec?'#ff9cf0':wk===4?'#ffa040':wk===5?'#f4f0ff':wk===6?'#e8f8ff':p.kit.w.ranged==='dfire'?'#ffb040':'#e8d8a0';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,dx=ux*c-uy*sn,dy=ux*sn+uy*c,ox=p.x-uy*off,oy=p.y+ux*off;
+   const H=ray(ox,oy,dx,dy,420).slice(0,1+(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0));let ex=ox+dx*420,ey=oy+dy*420;
+   for(const a of H){hit(a,SR(0,mh));ex=a.x;ey=a.y;
+    if(bl){ring(a.x,a.y,42,'#f80');for(const b of L)if(b!==a&&dist(b.x,b.y,a.x,a.y)<42+ar(b))hit(b,SR(0,Math.ceil(m/2)))}
+    if(wk===6)for(const b of L.filter(b=>b!==a&&!H.includes(b)&&dist(b.x,b.y,a.x,a.y)<130).sort((u,v)=>dist(u.x,u.y,a.x,a.y)-dist(v.x,v.y,a.x,a.y)).slice(0,2)){vis(a.x,a.y,b.x,b.y,'#9ce8ff',2,1);hit(b,SR(0,Math.max(1,Math.round(mh*.5))))}}
+   vis(ox,oy-14,ex,ey,col,wk===4||wk===6?3:2)}
+  if(here)sfx(spec?'specr':'bow',60);return}
+ /* magic */
+ if(spec){const d=Math.min(380,dist(p.tx,p.ty,p.x,p.y)),x=p.x+ux*d,y=p.y+uy*d;ring(x,y,100,'#8cf');vis(p.x,p.y-14,x,y,'#8cf',7);
+  for(const a of L)if(dist(a.x,a.y,x,y)<100+ar(a))hit(a,SR(Math.floor(m*.4),Math.ceil(m*1.2)));if(here)sfx('firework',60);return}
+ const wk=p.kit.eq.magic,mm=wDm(p,'magic',m),dr=p.kit.w.magic==='drain'&&!p.ghost;let x=p.x+ux*380,y=p.y+uy*380,hits=0;
+ if(wk===6){const H=ray(p.x,p.y,ux,uy,320);for(const a of H){hit(a,SR(0,mm));hits++}vis(p.x,p.y-14,p.x+ux*320,p.y+uy*320,'#fff6c0',5,1)}
+ else{let t=null;
+  if(wk===4){let td=1e9;for(const a of L){const q=dist(a.x,a.y,p.tx,p.ty);if(q<td&&dist(a.x,a.y,p.x,p.y)<380+ar(a)){td=q;t=a}}}else t=ray(p.x,p.y,ux,uy,380)[0]||null;
+  if(t){x=t.x;y=t.y}const r=wk===7?70:kHas(p,'magic','wide')?64:40,c=wk===4?'#c8ffc8':wk===5?'#c8f0ff':p.kit.w.magic==='dfire'?'#ff6020':'#59f';
+  vis(p.x,p.y-14,x,y,c,wk===7?7:5);ring(x,y,r,c);
+  for(const a of L)if(dist(a.x,a.y,x,y)<r+ar(a)){hit(a,SR(0,mm));hits++;if(wk===5)a.slow=2.5}}
+ if(hits&&dr){const h=Math.min(3,hits,Math.ceil(p.max-p.hp));if(h>0)p.hp+=h}
+ if(here)sfx('cast',60)}
 function huntStep(dt){
  trapStep(dt);seaStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;
   p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt); /* slow healing out hunting, quick in town and at the lake */
+  if(HUNTZ(p.zn))p.spec=Math.min(100,(p.spec||0)+4*dt); /* the special refills out here too */
   if(!(HUNTZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
-  const s=p.style,rng=s==='melee'?64:s==='ranged'?320:280;let t=null,td=1e9;
-  for(const a of A){if(a.dead>0||a.z!==p.zn)continue;const r=ANI[a.t].r,da=dist(a.x,a.y,p.tx,p.ty);
-   if(da<r+28&&dist(a.x,a.y,p.x,p.y)<rng+r&&da<td){td=da;t=a}}
-  if(!t)continue;
-  p.cd=CD[s]/kAtk(p,s);const [ux,uy]=unit(t.x-p.x,t.y-p.y);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
-  const here=atMe(p.zn);
-  if(s==='melee'){p.swing=p.swT=.18;p.spec_=false;p.arc=Math.PI/3;p.rng=64;if(here)sfx('swing',60)}
-  else if(here){if(HV.length<60)HV.push({x:p.x,y:p.y,tx:t.x,ty:t.y,t0:performance.now(),s});sfx(s==='ranged'?'bow':'cast',60)}
-  hitAnimal(t,p,SR(0,kMh(p,s)),s);
+  p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
  }
  for(const a of A){const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;ACP.delete(a.id)}continue}
@@ -4006,8 +4035,10 @@ function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0
 /* shots flying at animals, and hit numbers; then your health bar (animals bite). Out hunting and in the mine */
 function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);
  for(const h of HV){const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
-  if(h.s==='ranged'){ctx.strokeStyle='#e8d8a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(h.tx-h.x)*.08,y-(h.ty-h.y)*.08);ctx.stroke()}
-  else{ctx.fillStyle='#59f';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#cdf';ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill()}}
+  if(h.ring){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.ring*(.4+.6*k),0,7);ctx.stroke();ctx.globalAlpha=1}
+  else if(h.ln){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=h.w||3;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(h.tx,h.ty);ctx.stroke();ctx.globalAlpha=1}
+  else if(h.s==='ranged'){ctx.strokeStyle=h.c||'#e8d8a0';ctx.lineWidth=h.w||2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(h.tx-h.x)*.08,y-(h.ty-h.y)*.08);ctx.stroke()}
+  else{const r=h.w||5;ctx.fillStyle=h.c||'#59f';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(x,y,r/2,0,7);ctx.fill();ctx.globalAlpha=1}}
  for(const s of S){ctx.globalAlpha=Math.min(1,s.t*2);
   if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
@@ -4577,7 +4608,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=37; /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=38; /* 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -4816,7 +4847,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   return}
  if(o.k==='gj'){if(WP!=='town'||!GO||p.busy)return;
   if(GO.in.includes(slot))goOut(slot);else if(canGo(p.kit,GO.m,GO.a,GO.mb))GO.in.push(slot);return}
- if(['sp','eat','dr','sm','pr'].includes(o.k)&&(WP!=='fight'||p.tw)&&!(o.k==='eat'&&HUNTZ(p.zn)))return;
+ if(['sp','eat','dr','sm','pr'].includes(o.k)&&(WP!=='fight'||p.tw)&&!((o.k==='eat'||o.k==='sp')&&HUNTZ(p.zn)))return;
  /* it2: a player's special, eating or summoning somewhere else (the fight when you're in town, another area) shows no numbers or text here */
  const q0=quiet,me=PL[ME],at=q=>WP==='fight'&&inF(q)?'fight':'zone'+(q.zn||0),away=!me||me.left||at(p)!==at(me);
  quiet=q0||away;try{applyOrder(slot,o)}finally{quiet=q0}
@@ -5125,6 +5156,7 @@ addEventListener('keydown',e=>{
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1]);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
+ if(state==='town'&&k===' '&&P&&HUNTZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
  if(state==='town'){if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t)}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearPets())openPets();else if(nearFire())startCook()}return}

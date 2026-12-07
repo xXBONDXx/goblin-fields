@@ -755,6 +755,13 @@ function check(name, ok, detail) {
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
     r.push(Object.keys(WATK).length === 12 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
+  // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
+  check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); P.zn = a.z; P.x = 300; P.y = 300;
+    for (const s of ['melee', 'ranged', 'magic']) { G.style = s; P.kit = mkKit(); P.style = s; a.dead = 0; a.x = s === 'melee' ? 330 : 480; a.y = 300; a.hp = 1e6; P.tx = a.x; P.ty = a.y;
+      let hit = false; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); hit = a.hp < 1e6 } r.push(hit) }
+    P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
+    G = fixG(g); return r.every(Boolean) })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

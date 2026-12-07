@@ -3164,11 +3164,11 @@ const T3M={
   for(let i=0;i<12;i++){const a=i*Math.PI/6;F.push(...grp3({x:-2+Math.cos(a)*13,y:30+Math.sin(a)*13,rz:a},box3(-.8,-3.4,-.8,.8,3.4,.8,'#5a3a1e')))}F.push(...box3(-3,14,-1,-1,30,1,'#5a3a1e'));return F},
  loom:()=>[].concat(box3(-30,0,-3,-24,56,3,'#6a4424'),box3(24,0,-3,30,56,3,'#6a4424'),box3(-30,52,-4,30,58,4,'#8a5e34'),box3(-30,8,-4,30,13,4,'#8a5e34'),
   [0,1,2,3,4,5,6,7,8,9,10].map(i=>box3(-22+i*4.4,13,-.3,-21.4+i*4.4,52,.3,'#e8e0c8')).flat(),box3(-24,16,-.6,24,38,.6,'#c8b0a0')),
- bench:()=>[].concat(box3(-32,14,-9,32,18,9,'#8a5e34'),[-30,26].map(x=>[-7,4].map(z=>box3(x,0,z,x+4,14,z+3,'#5a3a1e')).flat()).flat()),
- sew:()=>[].concat(T3M.bench(),box3(-24,18,-6,0,24,6,'#8a2a1e'),box3(4,18,-5,24,22,5,'#e8e0c8'),lat3(18,22,0,2.4,2.4,5,8,'#c83a8a')),
- fletch:()=>[].concat(T3M.bench(),[0,1,2,3,4].map(k=>box3(10+k*3,18,-.5,11+k*3,36,.5,'#c8a070')).flat(),grp3({x:-8,y:26},...[0,1,2,3,4,5].map(i=>grp3({y:Math.sin(-2.3+i*.3)*12,x:Math.cos(-2.3+i*.3)*12},box3(-1,-1,-1,1,1,1,'#7a5430'))))),
- jewel:()=>[].concat(T3M.bench(),box3(-20,18,-5,20,21,5,'#2a2030'),['#3a6ae8','#2ab05a','#e0283a','#e8f4ff'].map((c,i)=>box3(-15+i*8,21,-1.5,-12+i*8,24,1.5,c,1)).flat()),
- wood:()=>[].concat(T3M.bench(),[0,1,2].map(k=>box3(-28,18+k*4,-5,12,21.6+k*4,5,['#c89a60','#b88a50','#d8aa70'][k])).flat(),box3(16,18,-1,19,30,1,'#8a8a92')),
+ wbench:()=>[].concat(box3(-32,14,-9,32,18,9,'#8a5e34'),[-30,26].map(x=>[-7,4].map(z=>box3(x,0,z,x+4,14,z+3,'#5a3a1e')).flat()).flat()),
+ sew:()=>[].concat(T3M.wbench(),box3(-24,18,-6,0,24,6,'#8a2a1e'),box3(4,18,-5,24,22,5,'#e8e0c8'),lat3(18,22,0,2.4,2.4,5,8,'#c83a8a')),
+ fletch:()=>[].concat(T3M.wbench(),[0,1,2,3,4].map(k=>box3(10+k*3,18,-.5,11+k*3,36,.5,'#c8a070')).flat(),grp3({x:-8,y:26},...[0,1,2,3,4,5].map(i=>grp3({y:Math.sin(-2.3+i*.3)*12,x:Math.cos(-2.3+i*.3)*12},box3(-1,-1,-1,1,1,1,'#7a5430'))))),
+ jewel:()=>[].concat(T3M.wbench(),box3(-20,18,-5,20,21,5,'#2a2030'),['#3a6ae8','#2ab05a','#e0283a','#e8f4ff'].map((c,i)=>box3(-15+i*8,21,-1.5,-12+i*8,24,1.5,c,1)).flat()),
+ wood:()=>[].concat(T3M.wbench(),[0,1,2].map(k=>box3(-28,18+k*4,-5,12,21.6+k*4,5,['#c89a60','#b88a50','#d8aa70'][k])).flat(),box3(16,18,-1,19,30,1,'#8a8a92')),
  potter:()=>[].concat(lat3(0,0,0,20,18,8,14,'#6a5a4a'),lat3(0,8,0,16,15,2,14,'#8a7a6a'),lat3(0,10,0,5,8,7,10,'#9a6a4a'),lat3(0,17,0,8,4,6,10,'#9a6a4a'),lat3(0,23,0,4,5,2,10,'#b08060')),
  kiln:()=>[].concat(sph3(0,0,0,28,'#9a4a32',{sy:1.4,n:12,m:8}),box3(-9,0,24,9,18,28,'#140a06'),box3(-7,0,27.6,7,7,28.4,'#ff8a20',1),lat3(0,34,0,5,4.4,12,8,'#7a3a22')),
  obelisk:()=>[].concat(box3(-24,0,-24,24,8,24,'#8a8478'),box3(-20,8,-20,20,12,20,'#a8a294'),lat3(0,12,0,14,10,90,4,'#5a5a6a',{a0:Math.PI/4}),lat3(0,102,0,10,0,16,4,'#7a7a8a',{a0:Math.PI/4}),
@@ -3211,7 +3211,7 @@ function forge3(t){if(!FORGE3)FORGE3=[{k:'forge',x:206,y:170,lab:'FABRICA',lh:96
   ...[[40,330],[44,450],[760,470],[640,520],[150,520]].map(([x,y])=>({k:'cyp',x,y:y+28,sh:9}))];stand3(14,FORGE3)}
 let WORK3=null;
 function work3(t){if(!WORK3){const L=WORK3=[];for(let i=0;i<5;i++)L.push({k:'hall',x:80+i*160,y:132,lab:i===2?'OFFICINA':0,lh:70,ly:200});L.push({k:'sign',x:22,y:372,lab:'< FORGE',lh:20});
-  for(const k in WST){const q=WST[k];L.push({k:T3M[k]?k:'bench',x:q.x,y:q.y,lab:q.n.toUpperCase(),lh:k==='obelisk'?128:k==='loom'?64:k==='kiln'?50:40,ly:q.y,
+  for(const k in WST){const q=WST[k];L.push({k:T3M[k]?k:'wbench',x:q.x,y:q.y,lab:q.n.toUpperCase(),lh:k==='obelisk'?128:k==='loom'?64:k==='kiln'?50:40,ly:q.y,
    fx:k==='kiln'?(x,y)=>flame(x,y+22,performance.now()/1000,.9):k==='obelisk'?(x,y)=>{const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba(190,240,255,'+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,2,2)}}:0})}}
  stand3(15,WORK3)}
 let BANK3=null;
@@ -3289,6 +3289,7 @@ function drawAnimal3(a){const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t],K='an'+a
  tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}
 /* ---- the choppable trees of every area in 3D (their ground comes from TGRZ) ---- */
 const crown3=(C,k,tr)=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,tr||'#5a3d22'),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
+const TSC=1.6; /* it2: trees out in the world are drawn this much bigger */
 const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
  acacia:()=>[].concat(grp3({rz:.12},lat3(0,0,0,2.2,1.4,24,6,'#6a4a2a')),sph3(3,25,0,19,'#5a7a24',{sy:.28,n:10,m:4}),sph3(-6,23,4,12,'#6a8a2c',{sy:.3,n:8,m:4})),
  willow:()=>{const C=['','#2a5018','#3a6a22','#4a802c','#5e9638'],F=crown3(C,1.15);for(let i=0;i<10;i++){const a=i*Math.PI/5;F.push(...box3(Math.cos(a)*11-1,8,Math.sin(a)*11-1,Math.cos(a)*11+1,24,Math.sin(a)*11+1,i%2?'#5e9638':'#4a802c'))}return F},
@@ -3296,7 +3297,7 @@ const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
  magic:()=>[].concat(crown3(['','#2a1c7a','#3a2a9a','#5244c0','#6e60dc'],1.15,'#4a3a5a'),sph3(-4,30,6,1.4,'#c8c0ff',{e:1,n:5,m:3}),sph3(7,22,-4,1.4,'#c8c0ff',{e:1,n:5,m:3})),
  doak:()=>crown3(['','#0f1c12','#152418','#1b2e1e','#223826'],1.35,'#2a1e14')};
 function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':z===4&&t.k==='tree'?'acacia':TREE3[t.k]?t.k:'oak';
- UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(k!=='stump')sh3(x,y,k==='acacia'?16:12);m3('tr3:'+k,k==='stump'?T3M.stump:TREE3[k],x,y,CAMYAW,8,false,{st:1})}})}}
+ UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC);m3('tr3:'+k,k==='stump'?T3M.stump:TREE3[k],x,y,CAMYAW,8,false,{st:1,sc:k==='stump'?1.3:TSC})}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];
  for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
@@ -3397,7 +3398,7 @@ function drawGame3(){
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
- for(const o of arena3())all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh);m3(o.k,o.mk,o.x,o.y,o.yw,8,false,{st:1})}});
+ for(const o of arena3()){const sc=o.k==='prop:tree'||o.k==='prop:dtree'?TSC:1;all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh*sc);m3(o.k,o.mk,o.x,o.y,o.yw,8,false,{st:1,sc})}})}
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  for(const b of PB){
@@ -5037,7 +5038,7 @@ function drawWorld3(){if(!FOREST)mkForest();const o=WO[P.zn],px=o[0]+P.x,py=o[1]
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z)}}finally{V3W=false}DZ=P.zn;
  OX3=OY3=0;G3();ctx.drawImage(MTN,WX0,WY0);
- for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,pn?9:12);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1})}});
+ for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,(pn?9:12)*TSC);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC})}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
  drawFog(cx,cy);

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Empty sacks (not released yet):** your chest has an Empty sacks button that puts everything in your sacks into the chest. The sacks stay in your bag.
+- **Mini-boss tasks (not released yet):** Sir Aldric's short task is sometimes a few (3 to 8) of a dungeon's mini-boss you have reached.
 - **3D flames (not released yet):** campfires and the fires you light now have flickering 3D flames instead of flat ones.
 - **3D mine entrance (not released yet):** the quarry's mine mouth is now 3D: a timber frame in a rocky face, with rails running out.
 - **Longer slayer tasks (not released yet):** Sir Aldric's short tasks are about 50 monsters, standard 50-100 and long 100-300. Hill giants are no longer a normal task.

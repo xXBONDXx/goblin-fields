@@ -1244,6 +1244,9 @@ function deposit(i,n){const id=G.inv[i];if(!id)return;const b=stk(id)?sBase(id):
 function withdraw(i,n){const id=G.stor[i];if(!id)return;
  if(!stk(id)){const b=sid(id),have=sq(id),c=Math.min(n||1,have);let k=0;while(k<c&&invAdd(b))k++;if(!k)return note('Your inventory is full!');const left=have-k;if(left>1)G.stor[i]=b+'*'+left;else if(left===1)G.stor[i]=b;else G.stor.splice(i,1);save();return}
  const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!invAdd(mkS(b,q)))return note('Your inventory is full!');takeN(G.stor,i,q);save()}
+/* it2: empty every sack into the chest (the sacks stay in your bag) */
+function emptySacks(){let n=0,full=false;for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-1;j>=0;j--){const q=qty(L[j]);if(storAdd(L[j])){L.splice(j,1);n+=q}else full=true}}
+ note(n?'You empty your sacks: '+n.toLocaleString()+' items into the chest.'+(full?' The chest is full!':''):full?'Your storage is full! Upgrade it at the land agent.':'Your sacks are empty.',2.5);if(n)sfx('drop');save()}
 function depositAll(){for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-1;j>=0;j--)if(storAdd(L[j]))L.splice(j,1)} /* it2: empties your sacks too; the sacks stay in your bag */
  for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]!=='s'&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v&&v[0]!=='s')||SKEYS.some(k=>skL(G,k).length))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
@@ -4312,7 +4315,8 @@ function shopSup(){
 let QK=null; /* the keep task on offer */
 function genQ(){
  const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
- QO=[0,1,2].map(i=>{const t=pool[R(0,pool.length-1)],d=QT[t],n=[R(8,12),R(10,20),R(20,60)][i]*5, /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
+ const mp=AREAS.map((a,i)=>i<=G.un&&(i>0||G.best>=5)&&QT[a.mini]?a.mini:null).filter(Boolean); /* it2: mini-bosses come up as short tasks only, a few at a time */
+ QO=[0,1,2].map(i=>{const mt=i===0&&mp.length&&R(1,4)===1,t=mt?mp[R(0,mp.length-1)]:pool[R(0,pool.length-1)],d=QT[t],n=mt?R(3,8):[R(8,12),R(10,20),R(20,60)][i]*5, /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
  {const f=R(1,rlMax());QK={ri:R(RL0,RL0+4),f,coins:rlCo(f),xp:rlXP(f)}}
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*1.5/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Slayer XP */
@@ -4739,12 +4743,13 @@ function drawStorage(){
  tx(CHEST[G.house.chest-1].n.toUpperCase()+'  ('+G.stor.length+'/'+cap+')',W/2,48,'#ff0',18,'center');
  tx('Click an item here to take it. Click an item in your inventory to store it.',W/2,72,'#bbb',11,'center');
  for(let i=0;i<cap;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.stor[i],()=>withdraw(i),()=>storMenu(i));
- btn(W/2-310,H-70,140,38,'Store all',depositAll);
- btn(W/2-150,H-70,140,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
- btn(W/2+10,H-70,140,38,'Bank coins',depositCoins,'#3a6a30',!(G.purse>0)); /* it2: coins into the bank from any chest */
- if(inR(W/2+10,H-70,140,38))tip=['Bank coins','Put the '+(G.purse||0).toLocaleString()+' coins in your pouch into the bank, where they are safe.'];
+ btn(W/2-320,H-70,120,38,'Store all',depositAll);
+ btn(W/2-190,H-70,120,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
+ btn(W/2-60,H-70,120,38,'Empty sacks',emptySacks,null,!SKEYS.some(k=>skN(G,k)>0));if(inR(W/2-60,H-70,120,38))tip=['Empty sacks','Put everything in your sacks into the chest. The sacks stay in your bag.'];
+ btn(W/2+70,H-70,120,38,'Bank coins',depositCoins,'#3a6a30',!(G.purse>0)); /* it2: coins into the bank from any chest */
+ if(inR(W/2+70,H-70,120,38))tip=['Bank coins','Put the '+(G.purse||0).toLocaleString()+' coins in your pouch into the bank, where they are safe.'];
  tx('Pouch: '+(G.purse||0).toLocaleString()+'  ·  Bank: '+G.bank.toLocaleString(),W/2,H-104,'#e8c020',11,'center');
- btn(W/2+170,H-70,140,38,'Close [E]',storBack);
+ btn(W/2+200,H-70,120,38,'Close [E]',storBack);
 }
 
 /* ================= town ================= */

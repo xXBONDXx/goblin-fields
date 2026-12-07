@@ -3432,7 +3432,7 @@ function shopQuest(){
  tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
  const q=G.q;
  if(q&&q.rl){const x=245,y=112,done=q.k>=1;card(x,y,310,200);
-  tx('Current KEEP task',x+155,y+24,'#ffd860',14,'center');inset(x+20,y+38,44,44);drawIcon('i:'+q.ri,x+22,y+40,40);tx('Find the '+LANT[q.ri][0].toLowerCase(),x+190,y+56,'#fff',13,'center');tx('in a chest on floor '+q.f+' of the old keep',x+190,y+74,'#ddd',11,'center');
+  tx('Current KEEP task',x+155,y+24,'#6ee0d0',14,'center');inset(x+20,y+38,44,44);drawIcon('i:'+q.ri,x+22,y+40,40);tx('Find the '+LANT[q.ri][0].toLowerCase(),x+190,y+56,'#fff',13,'center');tx('in a chest on floor '+q.f+' of the old keep',x+190,y+74,'#ddd',11,'center');
   tx(done?'Found! Hand it over.':'Not found yet',x+155,y+100,done?'#8f8':'#aaa',12,'center');
   tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+120,'#e8c020',13,'center');tx('+'+q.xp.toLocaleString()+' Slayer XP',x+155,y+140,'#b070d0',13,'center');
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
@@ -3445,9 +3445,9 @@ function shopQuest(){
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
   if(bt&&!done)tx(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.',W/2,y+232,'#aaa',10,'center');
  }else{
-  if(QK){const x=12+2*262,y=108;card(x,y,255,168);
-   tx('Keep task (floor '+QK.f+')',x+127,y+24,'#ffd860',13,'center');inset(x+12,y+36,36,36);drawIcon('i:'+QK.ri,x+14,y+38,32);
-   tx('Find the',x+150,y+48,'#fff',12,'center');tx(LANT[QK.ri][0].toLowerCase(),x+150,y+64,'#fff',12,'center');
+  if(QK){const x=12+2*262,y=108,KC='#6ee0d0';card(x,y,255,168);ctx.strokeStyle=KC;ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,245,158); /* teal, to tell it apart (it2) */
+   tx('Keep task (floor '+QK.f+')',x+127,y+24,KC,13,'center');inset(x+12,y+36,36,36);drawIcon('i:'+QK.ri,x+14,y+38,32);
+   tx('Find the',x+150,y+48,KC,12,'center');tx(LANT[QK.ri][0].toLowerCase(),x+150,y+64,KC,12,'center');
    tx('Reward: '+QK.coins.toLocaleString()+' coins',x+127,y+86,'#e8c020',12,'center');tx('+'+QK.xp.toLocaleString()+' Slayer XP',x+127,y+106,'#b070d0',12,'center');
    btn(x+65,y+124,125,30,'Accept',()=>{G.q={t:'relic',rl:1,ri:QK.ri,f:QK.f,n:1,k:0,coins:QK.coins,xp:QK.xp};QK=null;QO=null;save();note('Find it in a chest on floor '+G.q.f+' of the old keep, then bring it to me.',4)});
    if(inR(x,y,255,120))tip=['Keep task','Find the '+LANT[QK.ri][0].toLowerCase()+' in a chest on floor '+QK.f+' of the old keep','(the Dark Oak Forest, north of the North woods)','Any chest on that floor might hold it; the last one always does','Higher floors pay more (floor 2 at Slayer 15, 3 at 30, 4 at 45, 5 at 60)']}

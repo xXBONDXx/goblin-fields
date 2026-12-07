@@ -1038,7 +1038,7 @@ function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m]
   const td=T[e.t];if(Math.random()>=(td.mini||td.boss?.34:1/30))continue;
   const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
 const canSell=id=>{if(!id)return false;const b=gB(id);return !!(state==='shop'&&BUYS[tab]&&BUYS[tab].includes(b[0])&&!(tab==='mo'&&b[0]==='f'&&!FISH[ip(b)[1]])&&!(tab==='bu'&&b[0]==='h'&&ip(b)[2]!=='0')&&!(tab==='tr'&&b[0]==='h'&&ip(b)[2]!=='1')&&sellP(id)>0)};
-function iTip(id){if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'])}const [t,a,b]=ip(id);
+function iTip(id){if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'],gxWho(id)?['Swap it for 10 normal ones at '+gxWho(id)]:[])}const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
@@ -1251,7 +1251,14 @@ function depositAll(){for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
 function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
+/* it2: a golden item can be swapped for 10 of its normal version at that skill's villager (the one who buys that kind) */
+const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
+ gxWho=id=>{const L=GXN.filter(t=>gxOK(t,id)).map(t=>{const n=NPCS.concat(LNPC).find(n=>n.id===t);return n&&n.n}).filter(Boolean);return L.join(' or ')};
+function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab,v))return;const b=sBase(gB(v));takeN(G.inv,i,1);
+ if(!invAdd(mkS(b,10))){G.inv[i]=v;return note('You need room in your bag for 10 '+iName(b).toLowerCase()+'.',2.5)}
+ G.log[b]=1;sfx('coin');note('Swapped: 10 '+iName(b).toLowerCase()+'.',2.5);save()}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:[];
+ if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
  const q=qty(id),amts=q>1?[1,5,10].filter(n=>n<q).concat([0]):[0],al=n=>n?' '+n:q>1?' all ('+q+')':'';
  if(q>1&&SBK(id))o.unshift(['Take one out',()=>{const j=G.inv.indexOf(null);if(j<0)return note('You need a free bag slot.');takeN(G.inv,i,1);G.inv[j]=sBase(id);save()}]);
@@ -5242,6 +5249,7 @@ function drawMini(cx,cy){const k=.04;if(!MMC)MMC=mkMap(k);const mw=MMC.width,mh=
   ctx.fillStyle='#e8e0d0';ctx.beginPath();ctx.moveTo(qx-nx*(r-3),qy-ny*(r-3));ctx.lineTo(qx-ny*3.5,qy+nx*3.5);ctx.lineTo(qx+ny*3.5,qy-nx*3.5);ctx.fill();
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
+ for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))dot(p,'#60b0ff',3);dot(P,'#fff',3);
  BT.push({x:x0,y:y0,w:mw,h:mh,fn:()=>{MAPBIG=true}});if(inR(x0,y0,mw,mh))tip=['The world map','Click to see it big']}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0));if(!MMB)MMB=mkMap(k);const mw=MMB.width,mh=MMB.height,x0=Math.round((W-mw)/2),y0=34;
@@ -5251,8 +5259,9 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  for(const [z,px,py,n] of [[18,KEEPG.x,KEEPG.y-34,'Old keep'],[18,SHAFT.x,SHAFT.y-30,'Old shaft'],[9,MINEX,MINEY-26,'Mine']]){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
  for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
+ for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))me(p,'#60b0ff');me(P,'#fff');
- tx('You are the white square. Yellow dots are villagers. Click anywhere or press Esc to close.',W/2,y0+mh+13,'#ddd',10,'center');
+ tx('White: you. Yellow: villagers. Orange: your traps (green: caught something). Click or Esc to close.',W/2,y0+mh+13,'#ddd',10,'center');
  BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const TR16=[];
@@ -6281,7 +6290,13 @@ function barK(){if(!P)return null;const k=FSH?FSH.w/(2.5*(1-(RODB[bestOf('o')]||
 function headBar(){const b=barK();if(!b)return;const o=WO[DZ]||[0,0],[sx,sy]=w2s(o[0]+P.x,o[1]+P.y),y=Math.round(sy-26*ZM-22),x=Math.round(sx);inset(x-20,y,40,6);ctx.fillStyle=b[1];ctx.fillRect(x-19,y+1,38*b[0],4)}
 function crDraw(){if(!P)return;const k=GTH?Math.min(1,GTH.w/1.4):Math.min(1,CRP.w/crT());inset(P.x-20,P.y-64,40,6);ctx.fillStyle=COL.craft;ctx.fillRect(P.x-19,P.y-63,38*k,4)}
 /* gathering spots on a zone's scenery (in its own coordinates; the hunting grounds' camera is already applied) */
+/* it2: herb and flax patches stand up in 3D (picked ones are small and dull) */
+const herb3=(t,dn)=>{const k=dn?.5:1,lf=dn?'#5a6a3a':'#3a7a2a',F=[];for(const [x,z,r] of [[-6,1,7],[6,1,7],[0,-5,8],[0,5,6]])F.push(...sph3(x,r*.55*k,z,r*k,lf,{n:7,m:4,sy:.7}));
+ if(!dn)for(const [x,y,z] of [[-5,8,-2],[4,10,-4],[7,7,2],[-1,9,4]])F.push(...sph3(x,y,z,2.4,HERBS[t].c,{n:6,m:3}));return F};
+const flax3=dn=>{const F=[];for(let i=0;i<9;i++){const x=-14+i*3.5,z=((i*5)%7)-3,h=dn?4:20+(i%3)*5;F.push(...box3(x-.6,0,z-.6,x+.6,h,z+.6,'#5a8a2a'));if(!dn)F.push(...box3(x-1.4,h,z-1.4,x+1.4,h+2.8,z+1.4,'#6a8ae8'))}return F};
 function drawGsp(z){const L=GSP[z];if(!L)return;const t=performance.now()/1000;for(const g of L){const {x,y}=g;
+ if(V3W&&(g.k==='flax'||g.k==='herb')){const o=WO[z]||[0,0],dn=g.dt>0?1:0;ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();
+  UP3.push({wx:o[0]+x,wy:o[1]+y+4,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+4);g.k==='herb'?m3('herb'+g.t+dn,()=>herb3(g.t,dn),x,y+4,CAMYAW,8,false,{st:1}):m3('flax'+dn,()=>flax3(dn),x,y+4,CAMYAW,8,false,{st:1})}});continue}
  if(g.k==='flax'||g.k==='herb'){ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();if(!(g.dt>0)){const sp=(t*1.3+x*.01)%3;if(sp<.5){ctx.fillStyle='rgba(255,255,220,'+(1-sp*2)+')';ctx.fillRect(x-1+((x*7)%13)-6,y-22+sp*6,2,2)}}}
  if(g.k==='flax'){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,16,4,0,0,7);ctx.fill();
   for(let i=0;i<9;i++){const sx=x-16+i*4,h=g.dt>0?4:22+(i%3)*5,sw=Math.sin(t*1.5+i)*1.5;ctx.strokeStyle='#5a8a2a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,y+8);ctx.lineTo(sx+sw,y+8-h);ctx.stroke();if(!(g.dt>0)){ctx.fillStyle='#6a8ae8';ctx.fillRect(sx+sw-1.5,y+6-h,3,3)}}}

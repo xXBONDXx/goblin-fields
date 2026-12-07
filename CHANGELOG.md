@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **3D herbs and flax (not released yet):** herb and flax patches now stand up in 3D. Picked ones are small and dull until they regrow.
+- **Your traps on the map (not released yet):** the minimap and the world map show your traps as orange marks, which turn green when something is caught.
+- **Swap golden items (not released yet):** right-click a golden item while talking to that skill's villager to swap it for 10 normal ones (golden logs at Jack, golden fish at Old Marlo, golden hides and meat at Tobias or Hilda, and so on). Its tooltip says where.
 - **Fight anywhere (not released yet):** combat now works the same as in a dungeon everywhere outside the dungeons, the town square included. Hold left click to attack in any style, use your special, eat and pray. Clicking right on a villager still talks to them.
 - **Camera turns cleanly (not released yet):** buildings and other still objects no longer look like they turn with the camera. The view now turns in small steps, and every building moves to the new angle at the same moment as the ground.
 - **Camera turns round you (not released yet):** your character now stands right on the spot the camera turns round, so you stay put and the world turns round your feet.

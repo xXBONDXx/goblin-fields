@@ -769,6 +769,13 @@ function check(name, ok, detail) {
     huntStep(1 / 60); r.push(PA.length > 0); P.dn = 0;
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50 && hunting());
     G = fixG(g); return r.every(Boolean) })()`));
+  // it2: a golden item swaps for 10 normal ones at its skill's villager, only there, and only with room
+  check('golden items swap for 10 normal ones at the skill villager', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), st = state, tb = tab, r = [];
+    G = newG(); G.inv = Array(28).fill(null); G.inv[0] = 'v:l:3'; G.inv[1] = 'v:h:fox:1'; state = 'shop'; tab = 'mo'; gxSwap(0); r.push(G.inv[0] === 'v:l:3');
+    tab = 'lj'; gxSwap(0); r.push(G.inv.filter(v => v && v.startsWith('l:3')).reduce((a, v) => a + qty(v), 0) === 10 && !G.inv.includes('v:l:3'));
+    tab = 'tr'; gxSwap(1); r.push(G.inv.filter(v => v && v.startsWith('h:fox:1')).reduce((a, v) => a + qty(v), 0) === 10);
+    G.inv = Array(28).fill('f:bread'); G.inv[0] = 'v:l:3'; tab = 'lj'; gxSwap(0); r.push(G.inv[0] === 'v:l:3');
+    state = st; tab = tb; G = fixG(g); return r.every(Boolean) })()`));
   // it2: animals drop only bones (big ones big bones), hits are weaker below their Hunter level, the Swiftsnare lures only foxes
   check('animals drop bones; weaker hits below their level; Swiftsnare foxes only', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); toTown(); P.kit = mkKit(); HD = []; const w = A.find(x => x.t === 'wolf'), rb = A.find(x => x.t === 'rabbit'); w.dead = rb.dead = 0;

@@ -942,9 +942,9 @@ function fixHp(){if(!P||state==='play'||ONLINE)return; /* in a fight a new kit d
 /* ================= inventory ================= */
 const ip=id=>id.split(':');
 /* golden items (it2, 2026-12-06): 1 in 50 fish, logs, ore and trap catches come golden: v:<the normal id>. Worth 10x, never stack
-   or go in a sack (a bag slot each), and still usable: a golden raw fish or meat cooks into golden food that heals double (never
+   or go in a sack (a bag slot each), and still usable: a golden raw fish or meat cooks into golden food that heals 1.5x and gives +0.5 HP and prayer a second for 5 s (it2, 2026-12-07; never
    burns), golden logs make a fire that lasts 3x as long */
-const GOLD=1/50,GOLDX=10,GOLDH=2,gB=id=>id&&id[0]==='v'?id.slice(2):id,isGold=id=>!!id&&id[0]==='v';
+const GOLD=1/50,GOLDX=10,GOLDH=1.5,GOLDT=5,gB=id=>id&&id[0]==='v'?id.slice(2):id,isGold=id=>!!id&&id[0]==='v';
 function goldGet(g){G.log[g]=1;const inBag=invAdd(g);if(!inBag)G.claim.push(g);
  splat(P.x,P.y-80,'GOLDEN '+iName(gB(g)).replace(/^Raw /,'').toUpperCase()+'!','#ffd84a');burst(P.x,P.y-30,40,['#ffd84a','#fff2a0','#e8a820'],200,1.1,60);sfx('drop');
  note('A golden '+iName(gB(g)).toLowerCase()+'! Worth '+GOLDX+'x.'+(inBag?'':' Your bag is full: Captain Garrick is holding it.'),3.5);if(ONLINE)order({k:'gold',t:g})}
@@ -990,7 +990,7 @@ function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m]
   const td=T[e.t];if(Math.random()>=(td.mini||td.boss?.34:1/30))continue;
   const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
 const canSell=id=>{if(!id)return false;const b=gB(id);return !!(state==='shop'&&BUYS[tab]&&BUYS[tab].includes(b[0])&&!(tab==='mo'&&b[0]==='f'&&!FISH[ip(b)[1]])&&!(tab==='bu'&&b[0]==='h'&&ip(b)[2]!=='0')&&!(tab==='tr'&&b[0]==='h'&&ip(b)[2]!=='1')&&sellP(id)>0)};
-function iTip(id){if(isGold(id)){const L=iTip(gB(id))||[];return [iName(id)].concat(L.slice(1),['Golden: worth '+GOLDX+'x the normal one'])}const [t,a,b]=ip(id);
+function iTip(id){if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'])}const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
  if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
@@ -1294,7 +1294,7 @@ function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')
 const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0));
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
-function mkPlayer(slot,kit){return{slot,kit,pty:-1,piv:-1,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:kit.pm,prMax:kit.pm,spec:100,cd:0,swing:0,sa:0,eat:0,
+function mkPlayer(slot,kit){return{slot,kit,pty:-1,piv:-1,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:kit.pm,prMax:kit.pm,spec:100,cd:0,swing:0,sa:0,eat:0,gr:0,
  pray:false,prayer:kit.pid||'prot',flash:0,style:ST.includes(kit.st)?kit.st:'melee',ghost:false,away:false,left:false,ix:0,iy:0,dn:0,tx:W/2,ty:H/2,qc:0,zn:0}}
 /* a new kit: more max HP or prayer (a level up, an artifact) also tops those up by the same amount */
 function setKit(p,k){k=cleanKit(k);if(!k)return;p.kit=k;
@@ -1350,8 +1350,9 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  }}
 function prayOrder(p,id){const q=PRAY.find(x=>x.id===id);if(!q||p.kit.plv<q.lv||p.ghost)return;
  if(p.prayer===id)p.pray=!p.pray&&p.pr>0;else{p.prayer=id;p.pray=p.pr>0}}
+function goldB(p,dt){if(!(p.gr>0))return;const d=Math.min(dt,p.gr);p.gr-=d;p.hp=Math.min(p.max,p.hp+.5*d);p.pr=Math.min(p.prMax,p.pr+.5*d)}
 function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return;const f=FOOD[o.f];if(p.ghost||p.eat>0||p.hp>=p.max)return;
- const h=Math.min(f.h*(o.g?GOLDH:1),p.max-p.hp);p.hp+=h;p.eat=.6;p.cd=Math.max(p.cd,.6);splat(p.x,p.y-34,'+'+h,'#4c4');
+ const h=Math.min(Math.floor(f.h*(o.g?GOLDH:1)),p.max-p.hp);p.hp+=h;if(o.g)p.gr=GOLDT; /* golden: a boost for 5 s */p.eat=.6;p.cd=Math.max(p.cd,.6);splat(p.x,p.y-34,'+'+h,'#4c4');
  if(p===P&&RWD){const id=(o.g?'v:':'')+'f:'+o.f,j=G.inv[o.i]===id?o.i:G.inv.indexOf(id);if(j>=0)G.inv[j]=null;sfx('eat');save()}}
 function drinkOrder(p,o){if(p.ghost||p.pr>=p.prMax)return;const r=POT.pray.r;p.pr=Math.min(p.prMax,p.pr+r);splat(p.x,p.y-34,'+'+r+' prayer','#5ac8e8');
  if(mine(p)){const j=G.inv[o.i]==='p:pray'?o.i:G.inv.indexOf('p:pray');if(j>=0)G.inv[j]=null;save()}}
@@ -1367,7 +1368,7 @@ function reset(m){
 function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
- live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
+ live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
  mS=mN=mK=0;mE=0;mC=0;MREW=0;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
@@ -1673,7 +1674,7 @@ function step(){
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;
-  p.spec=Math.min(100,p.spec+(kPA(p,'fury')?8:4)*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);
+  p.spec=Math.min(100,p.spec+(kPA(p,'fury')?8:4)*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);goldB(p,dt);
   if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
@@ -4250,7 +4251,7 @@ function huntStep(dt){
  trapStep(dt);seaStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;
-  p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt); /* slow healing out hunting, quick in town and at the lake */
+  p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* slow healing out hunting, quick in town and at the lake */
   if(HUNTZ(p.zn))p.spec=Math.min(100,(p.spec||0)+(kPA(p,'fury')?8:4)*dt); /* the special refills out here too */
   if(!(HUNTZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
@@ -5310,7 +5311,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=47; /* 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=48; /* 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -5596,7 +5597,7 @@ function retreat(){
 function backToTown(){
  const back=PL.filter(inF),wasIn=inF(PL[ME]),out=OVER==='won'; /* a team that won comes out in front of the keep */
  WP='town';OVER='';EXT=0;AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
- for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,ex:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0});
+ for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,ex:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0,gr:0});
  for(const p of PL)if(p)p.tw=false;
  townSpots(back,out);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }

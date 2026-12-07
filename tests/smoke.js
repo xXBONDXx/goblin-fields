@@ -737,13 +737,13 @@ function check(name, ok, detail) {
     G.log = {}; G.kc[3] = 19; r.push(dryOf(3) === 20); G.kc[3] = 20; r.push(dryOf(3) === 19); G.kc[3] = 21; r.push(dryOf(3) === 18); G.kc[3] = 60; r.push(dryOf(3) === 1);
     r.push(mkKit().dc[3] === 1 && cleanKit(mkKit()).dc[3] === 1); G.log['w:magic:5'] = 1; r.push(dryOf(3) === 20);
     G = fixG(g); return r.every(Boolean) })()`));
-  // it2: golden catches (1 in 50): worth 10x, a bag slot each, cook into golden food that heals double, golden logs burn 3x
-  check('golden items: a bag slot each, 10x price, cook golden, heal double', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+  // it2: golden catches (1 in 50): worth 10x, a bag slot each, cook into golden food that heals 1.5x (it2, 2026-12-07), golden logs burn 3x
+  check('golden items: a bag slot each, 10x price, cook golden, heal 1.5x', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G.inv = Array(28).fill(null); G.lv.cook = 99; G.sb = {}; gotIt('q:trout', true); gotIt('q:trout', true); r.push(G.inv.filter(v => v === 'v:q:trout').length === 2);
     r.push(iPrice('v:q:trout') === iPrice('q:trout') * 10 && iName('v:q:trout') === 'Golden raw trout' && useLabel('v:q:trout') === 'Cook');
     const n = nextCook('v:q:trout'); r.push(!n.why && n.i === G.inv.indexOf('v:q:trout'));
     r.push(ckR('v:q:trout') === ckR('q:trout'));
-    G.inv[5] = 'v:f:trout'; const p = P; p.max = 100; p.hp = 10; p.eat = 0; p.ghost = false; eatOrder(p, { f: 'trout', i: 5, g: 1 }); r.push(p.hp === 10 + FOOD.trout.h * 2 && G.inv[5] === null);
+    G.inv[5] = 'v:f:trout'; const p = P; p.max = 100; p.hp = 10; p.eat = 0; p.ghost = false; eatOrder(p, { f: 'trout', i: 5, g: 1 }); r.push(p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && G.inv[5] === null); p.gr = 0;
     r.push(gotIt('l:0', false) && G.inv.includes('l:0'));
     G = fixG(g); return r })()`).then(r => r.every(Boolean)));
   // it2: every boss weapon has its own attack (12 of them)
@@ -858,6 +858,8 @@ function check(name, ok, detail) {
     check('crafting: spin, cut, ammo, jewellery, gathering', R.every(Boolean), R.every(Boolean) ? undefined : JSON.stringify(R)) }
   check('sheep pen in the North woods: shear wool, the fence is solid', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.inv = Array(INV).fill(null); toTown(); P.zn = 2; P.x = PEN[0] + 80; P.y = PEN[1] + PEN[3] + 20;
     const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = inPen(PEN[0] + 50, PEN[1] + 50); G = fixG(g); toTown(); return n && w && fence })()`));
+  check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;
+    for (let i = 0; i < 400; i++) goldB(p, 1 / 60); return h1 && Math.abs(p.hp - h1 * 0 - (10 + Math.floor(FOOD.trout.h * 1.5) + 2.5)) < .01 && Math.abs(p.pr - 2.5) < .01 && p.gr === 0 })()`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

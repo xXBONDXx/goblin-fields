@@ -1427,7 +1427,7 @@ function updateFol(dt){
  }
 }
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up. Chaos coins are 60x lower (it2, 2026-12-06) */
-const CHAOSC=60;
+const CHAOSC=24; /* Chaos coins: was 60x lower, now 24x (it2: 2.5x bigger) */
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
  if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Chaos coins 2.5x bigger** than after the last cut.
 - **Boss special attacks** from the 4th dungeon's boss on. A red marker shows on the ground about a second before each one hits, so you can dodge. Frost Queen: an ice ring that slows you. Web Queen: a web that holds you in place. Tide Serpent: a poison pool. Sand Pharaoh: raises the dead. Shadow Knight: leaps onto you. Storm Giant: three lightning strikes. Elder Dragon: fire rain on top of its breath. The first three use one every 15-20 s, the last four every 5-8 s. In every mode. (Version 42)
 - **The spirit cleric heals other summons** near it (yours and teammates'), as well as you. (Version 41)
 - **First-clear bonus is 10x smaller** (it was 3x the dungeon's bonus; it's now 0.3x).

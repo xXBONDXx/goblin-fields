@@ -794,6 +794,12 @@ function check(name, ok, detail) {
     G.inv = Array(INV).fill(null); G.shq.w = { g: SHQ.w.map(() => 0), k: 0 }; SHQ.w.forEach(([id, n], i) => { G.inv[i] = mkS(id, n) });
     const rnd = Math.random; Math.random = () => 0; cur = 4; const e = { t: AREAS[4].pool[0][0], x: 100, y: 100 }; for (let i = 0; i < 10; i++) shqDrop(e); Math.random = rnd;
     shqHand('w'); const ok = names && stock && G.shu.w === 1 && !G.shq.w && G.inv.every(v => v === null); G = fixG(g); return ok })()`));
+  // it2: dev mode (behind a secret code) gives items and sets levels; leaving puts the character back exactly
+  check('dev mode: give and set, then leave restores the character', await ev(`(async () => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.bank = 321; G.lv.fish = 9; toTown();
+    devTxt = 'NOT-THE-CODE'; await devTry(); const refused = !G.dev; const before = JSON.stringify(G); devOn(); const on = !!G.dev && state === 'shop' && tab === 'dev';
+    devLv('fish', 100); devGive('w:melee:7', 1); devGive('n:rune', 20); G.bank += 1e6; const changed = G.lv.fish === 100 && hasN('n:rune') === 20;
+    devOff(); const strip = o => JSON.stringify(Object.assign({}, o, { dev: null, id: 0, nt: 0 })), back = !G.dev && strip(G) === strip(JSON.parse(before));
+    G = fixG(g); toTown(); window.__dv = [refused, on, changed, back]; return [refused, on, changed, back].every(Boolean) })()`), await ev('JSON.stringify(window.__dv)'));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

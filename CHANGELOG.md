@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-06
 
+- **Master stock:** Smithy Brom, Elda and Shifty Sid each have a **Tier 2** page. Fill their big order (250 things from every skill, handed in bit by bit, plus 10 kill components that drop in dungeons 5-7 while you have the order) to unlock it. Brom: 2 new weapons per style (levels 30 and 45). Elda: 2 new armour sets per style (levels 28 and 40). Sid: 3 stronger artifacts. (Version 43)
 - **Mining looks quicker:** the pickaxe swings twice as fast, and the swing starts again with every ore.
 - **Skill master jobs:** open Chat / Job at Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and ask for a job. They want 50 of something you can gather at your level. They pay 20% more than the best price any merchant gives, plus 5x the XP of gathering it yourself. You can have a job from every master at once; items in your sacks count too.
 - **Chaos coins 2.5x bigger** than after the last cut.

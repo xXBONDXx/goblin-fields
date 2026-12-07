@@ -36,9 +36,9 @@ const CD={melee:.5,ranged:.6,magic:.9};
 /* ================= items ================= */
 /* weapons: [name, level needed, max-hit bonus, price, special]. Slot 4 of each style is a boss drop and is never sold in shops. */
 const ITEMS={
- melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed']],
- ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire']],
- magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire']]
+ melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Dragon scimitar',30,14,60000],['Obsidian greatsword',45,20,150000]],
+ ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Dragonhunter crossbow',45,20,150000]],
+ magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Ancient staff',30,14,60000],['Staff of the void',45,20,150000]]
 };
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
    dm: damage per hit, so the weapon stays about as strong as before overall */
@@ -122,6 +122,12 @@ function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||G.lv[UGEAR[g].s
  if(cash()<s.c){save();return note('All handed in! Now you need '+s.c.toLocaleString()+' coins.',3)}
  spend(s.c);G.ugp[g]=[];G.ug[g]=i+1;if(!invAdd(s.id))G.claim.push(s.id);G.log[s.id]=1;save();sfx('drop');burst(W/2,200,30,['#ffd84a','#fff2a0'],200,1,60);note(UGEAR[g].n+' hands you the '+iName(s.id)+'!',4)}
 let UGV=false;
+/* each fighting shop's master stock (it2, 2026-12-06): Brom, Elda and Sid show a Tier 2 page, unlocked with one big order (5x a skill
+   master's job): SHQ's things from every skill, handed in bit by bit, plus SHQK kill components that drop in dungeons 5-7 (SHQA) while
+   the order is taken (1 in 12 kills there; mini-bosses and bosses always). G.shu[m]: unlocked. G.shq[m]={g:[handed in per line],k} */
+let T2V=false;
+const SHQ={w:[['l:3',50],['n:iron',60],['n:coal',50],['h:wolf:1',40],['f:salmon',50]],a:[['l:2',50],['n:gold',50],['h:bear:1',60],['h:boar:1',40],['f:trout',50]],
+ v:[['l:4',40],['n:mithril',40],['q:shark',50],['h:lion:1',50],['f:shark',70]]},SHQK=10,SHQA=[4,5,6],SHQN={w:'Cursed forge-ember',a:'Ghost-silk thread',v:'Whispering shard'};
 /* the four sacks (it2): raw fish (Old Marlo), raw meat and furs / hides (Tobias), cooked food (Pip). Cooked food in a stack can't be eaten: take one out first */
 const SACK={fish:{n:'Fish sack',who:'Old Marlo',sk:'fish',need:'q:shrimp',what:'Raw fish'},meat:{n:'Meat sack',who:'Tobias',sk:'hunt',need:'h:rabbit:0',what:'Raw meat'},
  fur:{n:'Fur sack',who:'Tobias',sk:'hunt',need:'h:rabbit:1',what:'Furs, hides and pelts'},cook:{n:'Food sack',who:'Pip',sk:'cook',need:'f:shrimp',what:'Cooked food'},
@@ -204,7 +210,8 @@ const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{
  /* only on the sea monster's island (it2): its cooked fish are what hurt the monster */
  snapper:{n:'Reef snapper',lv:10,xp:90,at:'isle',p:40,col:'#e06a5a'},glowfin:{n:'Glowfin',lv:30,xp:170,at:'isle',p:90,col:'#5ae0c8'},eel:{n:'Abyssal eel',lv:50,xp:250,at:'isle',p:160,col:'#4a5a8a'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
-const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010']};
+const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020','#d02a2a','#2a2a3a'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10','#7a5a2a','#c83030'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010','#3ac0a0','#6a2ac8']};
+const bossW=w=>w>=4&&w<=7; /* tiers 4-7 are boss weapons; 8 and 9 are the shops' master stock */
 const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,col:'#8aa868'},sword:{n:'Swordfish',h:14,c:540,col:'#5b9ac8'},catfish:{n:'Giant catfish',h:20,c:90,col:'#8a7aa8'},
  /* cooked on a fire from raw meat (m: cooked meat, never sold by Olwen) */
  rabbit:{n:'Cooked rabbit',h:3,c:75,col:'#b07040',m:1},fox:{n:'Cooked fox',h:5,c:165,col:'#a86838',m:1},deer:{n:'Venison',h:8,c:300,col:'#8a4a2a',m:1},bat:{n:'Cooked bat',h:10,c:540,col:'#6a4a4a',m:1},
@@ -234,7 +241,14 @@ const ARMS=[
  {s:'fish',skill:1,n:'Angler',req:1,cost:3000,d:'+15% Fishing XP',col:'#e8c020'},
  {s:'hunt',skill:1,n:'Wildstalker',req:1,cost:3000,d:'+15% Hunter XP',col:'#5a6a3a'},
  {s:'cook',skill:1,n:'Master chef',req:1,cost:3000,d:'+15% Cooking XP',col:'#f0f0ea'},
- {s:'mine',skill:1,n:'Prospector',req:1,cost:3000,d:'+15% Mining XP',col:'#c89a3a'}
+ {s:'mine',skill:1,n:'Prospector',req:1,cost:3000,d:'+15% Mining XP',col:'#c89a3a'},
+ /* master stock (it2, 2026-12-06): unlocked with Elda's big order */
+ {s:'melee',t2:1,tk:.15,hpb:.15,n:'Dragon plate',req:28,cost:80000,dmg:.32,mv:.1,df:'ranged',dv:.4,sp:'quake',d:'Every 4th swing: shockwave',col:'#a82a2a'},
+ {s:'melee',t2:1,tk:.15,hpb:.15,n:'Obsidian plate',req:40,cost:200000,dmg:.4,as:.12,df:'ranged',dv:.45,sp:'rage',d:'Below half HP: +30% dmg & attack speed',col:'#2a2a34'},
+ {s:'ranged',t2:1,n:'Red dragonhide',req:28,cost:80000,dmg:.32,df:'magic',dv:.4,sp:'crit',d:'20% chance of 2x damage',col:'#9a2a2a'},
+ {s:'ranged',t2:1,n:'Royal dragonhide',req:40,cost:200000,dmg:.4,df:'magic',dv:.45,sp:'burn',d:'Arrows set foes on fire',col:'#3a2a6a'},
+ {s:'magic',t2:1,n:'Ancestral robes',req:28,cost:80000,dmg:.36,df:'melee',dv:.2,sp:'exec',d:'+40% dmg vs foes under half HP',col:'#4a3a2a'},
+ {s:'magic',t2:1,n:'Elder robes',req:40,cost:200000,dmg:.45,df:'melee',dv:.25,sp:'soul',d:'Kills restore 2 prayer points',col:'#2a6a5a'}
 ];
 const FR=[.25,.45,.3]; /* share of a set's bonus from hat / body / legs */
 /* melee is the close-up style (it2, 2026-12-06): +25% damage, and every melee armour set (not the all-style Dragonbane)
@@ -242,7 +256,9 @@ const FR=[.25,.45,.3]; /* share of a set's bonus from hat / body / legs */
 const MELEE_UP=.25;
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs'],
- ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"]];
+ ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"],
+ ['Dragon full helm','Dragon platebody','Dragon platelegs'],['Obsidian helm','Obsidian platebody','Obsidian platelegs'],['Red dhide coif','Red dhide body','Red dhide chaps'],
+ ['Royal dhide coif','Royal dhide body','Royal dhide chaps'],['Ancestral hat','Ancestral robe top','Ancestral robe bottom'],['Elder hood','Elder robe top','Elder robe bottom']];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
  frostq:['w:magic:5'],webq:['w:ranged:5'],serpent:['w:melee:5'],pharaoh:['w:magic:6'],dknight:['w:melee:6'],stormg:['w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7','d:b:0']};
 /* boss capes (it2): guaranteed from their boss until you own one, never from the normal drop roll. The Elder Dragon was made much harder for it */
@@ -283,7 +299,11 @@ const ARTS=[
  {n:'Dented Rune of Fury',cost:9000,d:'+12% damage, all styles',k:'dmg',v:.12,q:'Do not ask where it is from.'},
  {n:'Lucky Coin (probably)',cost:6000,d:'+25% coins from drops',k:'coin',v:.25,q:'Heads I win, tails you lose.'},
  {n:'Idol of Vigour',cost:10500,d:'+20% max HP',k:'mhp',v:.2,q:'Hot. I mean warm. Warm!'},
- {n:'Skull of the Hunter',cost:7500,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'Previous owner left in a hurry.'}
+ {n:'Skull of the Hunter',cost:7500,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'Previous owner left in a hurry.'},
+ /* master stock (it2, 2026-12-06): unlocked with Sid's big order */
+ {n:'Greater Rune of Fury',cost:45000,d:'+20% damage, all styles',k:'dmg',v:.2,q:'Not dented. I checked twice.',t2:1},
+ {n:'Heart of the Mountain',cost:40000,d:'+35% max HP',k:'mhp',v:.35,q:'Still beating. That is normal.',t2:1},
+ {n:"Saint's Reliquary",cost:35000,d:'+1.2 prayer per second',k:'pr',v:1.2,q:'The saint will not miss it.',t2:1}
 ];
 const CHEST=[{n:'Storage chest',cap:20,c:2000},{n:'Large chest',cap:40,c:6000},{n:'Treasure vault',cap:80,c:15000}];
 
@@ -408,7 +428,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,sq:{}}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0],chest:0,fp:[]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,sq:{},shu:{},shq:{}}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
@@ -1273,7 +1293,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
-  mjDrop(e);
+  mjDrop(e);shqDrop(e);
   E.splice(E.indexOf(e),1);
  }
 }
@@ -2190,23 +2210,23 @@ function styleDraw(x,y,b,at){
 function drawWeapon(x,y,a,sc,p){
  p=p||P;const me=p===P,s=p.style,w=(me?G.eq:p.kit.eq)[s],c=w>=0?TIERC[s][w]:null,sk=SKIN[(me?G.look:p.kit.look).skin];
  ctx.save();ctx.translate(x,y);ctx.rotate(a);if(sc)ctx.scale(sc,sc);
- if(w>=4){ctx.shadowColor=c;ctx.shadowBlur=w===7?10:6} /* boss weapons glow */
+ if(bossW(w)){ctx.shadowColor=c;ctx.shadowBlur=w===7?10:6} /* boss weapons glow */
  if(s==='melee'){if(w<0){ctx.fillStyle=sk;ctx.fillRect(10,-3,6,6)}else if(w===7){ /* Dragonfang: a long serrated red blade, dark spine, winged gold guard */
    ctx.fillStyle='#3a0808';ctx.beginPath();ctx.moveTo(13,-4);ctx.lineTo(40,-3);ctx.lineTo(46,0);ctx.lineTo(40,3);ctx.lineTo(13,4);ctx.fill();
    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(13,-3);for(let k=0;k<6;k++){ctx.lineTo(16+k*4.5,-5);ctx.lineTo(18+k*4.5,-3)}ctx.lineTo(44,0);ctx.lineTo(13,1);ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(14,0,26,1);
    ctx.fillStyle='#e8b030';ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(14,-2);ctx.lineTo(14,2);ctx.lineTo(12,8);ctx.lineTo(10,2);ctx.lineTo(10,-2);ctx.fill();ctx.fillStyle='#3a1a10';ctx.fillRect(3,-1.5,8,3);ctx.fillStyle='#ff5020';ctx.beginPath();ctx.arc(3,0,2.2,0,7);ctx.fill()}
-  else if(w>=4){ /* boss blades: broad, with a fuller, a gold guard and a pommel */
+  else if(bossW(w)){ /* boss blades: broad, with a fuller, a gold guard and a pommel */
    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(13,-5);ctx.lineTo(34,-5);ctx.lineTo(39,0);ctx.lineTo(34,5);ctx.lineTo(13,5);ctx.fill();ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(14,-1,20,2);
    ctx.fillStyle='#e8c040';ctx.fillRect(10,-8,3,16);ctx.fillStyle='#5a3a1a';ctx.fillRect(4,-2,7,4);ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(4,0,2.5,0,7);ctx.fill()}else{ctx.fillStyle=c;ctx.fillRect(10,-2,22,4);ctx.fillStyle='#8b5a2b';ctx.fillRect(6,-4,5,8)}}
  else if(s==='ranged'){if(w<0){ctx.fillStyle='#888';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}
-  else if(w>=4){const R2=w===7?23:20; /* boss bows: recurved limbs, a string, a gold grip; the dragon's has spikes and a burning string */
+  else if(bossW(w)){const R2=w===7?23:20; /* boss bows: recurved limbs, a string, a gold grip; the dragon's has spikes and a burning string */
    ctx.strokeStyle=w===7?'#3a0808':shade(c,-50);ctx.lineWidth=6;ctx.beginPath();ctx.arc(6,0,R2,-1.25,1.25);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.stroke();
    const ex=6+R2*Math.cos(1.25),ey=R2*Math.sin(1.25);ctx.strokeStyle=c;ctx.lineWidth=3;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(ex,s2*ey);ctx.lineTo(ex-5,s2*(ey+3));ctx.stroke()}
    ctx.strokeStyle=w===7?'#ffb040':'#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex-5,-ey-3);ctx.lineTo(ex-5,ey+3);ctx.stroke();ctx.fillStyle='#e8c040';ctx.fillRect(6+R2-3,-4,5,8);
    if(w===7){ctx.fillStyle='#e8dcc0';for(const a2 of[-.8,-.4,.4,.8]){const px=6+R2*Math.cos(a2),py=R2*Math.sin(a2);ctx.beginPath();ctx.moveTo(px,py-2);ctx.lineTo(px+6,py*1.15);ctx.lineTo(px,py+2);ctx.fill()}}}
   else{ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(8,0,16,-1.2,1.2);ctx.stroke()}}
  else{if(w<0){ctx.fillStyle='#8cf';ctx.beginPath();ctx.arc(13,0,3,0,7);ctx.fill()}
-  else if(w>=4){const L2=w===7?32:28; /* boss staves: a dark shaft with gold bands, claws holding a glowing orb; the dragon's orb is on fire */
+  else if(bossW(w)){const L2=w===7?32:28; /* boss staves: a dark shaft with gold bands, claws holding a glowing orb; the dragon's orb is on fire */
    ctx.fillStyle=w===7?'#2a0a0a':'#3a2a3a';ctx.fillRect(4,-2,L2,4);ctx.fillStyle='#e8c040';ctx.fillRect(10,-2.5,2,5);ctx.fillRect(L2-4,-2.5,2,5);
    ctx.strokeStyle=w===7?'#e8dcc0':'#e8c040';ctx.lineWidth=2;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(L2,s2*2);ctx.quadraticCurveTo(L2+4,s2*9,L2+10,s2*6);ctx.stroke()}
    ctx.fillStyle=c;ctx.beginPath();ctx.arc(L2+8,0,w===7?6.5:5.5,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(L2+5,-3,2,2);
@@ -2423,7 +2443,7 @@ function drawIcon(id,x,y,s){
  if(t==='m'){const r=MJ[+a],c={w:'#a8a8b8',a:'#a87848',s:'#6ab04a',v:'#a060d0',g:'#d0a040'}[r[0]];ctx.fillStyle='rgba(255,230,120,.25)';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
   ctx.fillStyle=shade(c,-40);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(13,-2);ctx.lineTo(7,14);ctx.lineTo(-7,14);ctx.lineTo(-13,-2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,-2);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-10,-2);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-5,-6,3,8);ctx.fillStyle='#ffe070';ctx.fillRect(8,-14,3,3)}
- else if(t==='w'){const c=TIERC[a][+b],boss=+b>=4;
+ else if(t==='w'){const c=TIERC[a][+b],boss=bossW(+b);
   if(a==='melee'){ctx.rotate(Math.PI/4);
    if(+b===7){ctx.fillStyle='#3a0808';ctx.beginPath();ctx.moveTo(-6,4);ctx.lineTo(-6,-16);ctx.lineTo(0,-23);ctx.lineTo(6,-16);ctx.lineTo(6,4);ctx.fill();
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-5,4);for(let k=0;k<5;k++){ctx.lineTo(-7,2-k*4);ctx.lineTo(-5,0-k*4)}ctx.lineTo(0,-21);ctx.lineTo(1,4);ctx.fill();ctx.fillStyle='#ffd0a0';ctx.fillRect(-1,-17,1,20)}
@@ -2469,7 +2489,10 @@ function drawIcon(id,x,y,s){
    if(a==='catfish'){ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-L,2);ctx.lineTo(-L-6,6);ctx.moveTo(-L,3);ctx.lineTo(-L-5,9);ctx.stroke()}}
  }else if(t==='p'){ctx.fillStyle='#ccd';ctx.fillRect(-4,-17,8,8);ctx.fillStyle='#8b5a2b';ctx.fillRect(-5,-20,10,4);ctx.fillStyle='rgba(220,230,255,.45)';ctx.beginPath();ctx.arc(0,4,13,0,7);ctx.fill();ctx.fillStyle=POT[a].col;ctx.beginPath();ctx.arc(0,6,10,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-7,-2,3,4)}
  else if(t==='r'){const i=+a;
-  if(i===0){ctx.strokeStyle='#e8c040';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-1);ctx.arc(0,-6,11,Math.PI*.85,Math.PI*.15);ctx.lineTo(0,6);ctx.closePath();ctx.stroke();ctx.fillStyle='#a050e0';ctx.beginPath();ctx.arc(0,9,7,0,7);ctx.fill()}
+  if(i===6){ctx.fillStyle='#3a1a1a';ctx.fillRect(-13,-13,26,26);ctx.fillStyle='#e8c040';ctx.fillRect(-13,-13,26,3);ctx.fillRect(-13,10,26,3);ctx.strokeStyle='#ff4020';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(0,6);ctx.lineTo(7,-6);ctx.stroke();ctx.shadowColor='#ff4020';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0} /* Greater Rune of Fury */
+  else if(i===7){ctx.fillStyle='#7a6a5a';ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(0,-14);ctx.lineTo(14,12);ctx.fill();ctx.fillStyle='#d03040';ctx.beginPath();ctx.arc(-3,3,4.5,0,7);ctx.arc(3,3,4.5,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-7.5,4);ctx.lineTo(0,12);ctx.lineTo(7.5,4);ctx.fill()} /* Heart of the Mountain */
+  else if(i===8){ctx.fillStyle='#c8a030';ctx.fillRect(-11,-6,22,18);ctx.fillStyle='#f0d060';ctx.fillRect(-11,-6,22,3);ctx.beginPath();ctx.moveTo(-12,-6);ctx.lineTo(0,-15);ctx.lineTo(12,-6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-1.5,-2,3,12);ctx.fillRect(-5,1,10,3)} /* Saint's Reliquary */
+  else if(i===0){ctx.strokeStyle='#e8c040';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-1);ctx.arc(0,-6,11,Math.PI*.85,Math.PI*.15);ctx.lineTo(0,6);ctx.closePath();ctx.stroke();ctx.fillStyle='#a050e0';ctx.beginPath();ctx.arc(0,9,7,0,7);ctx.fill()}
   else if(i===1){ctx.strokeStyle='#e8c040';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,5,10,0,7);ctx.stroke();ctx.fillStyle='#40c060';ctx.beginPath();ctx.arc(0,-6,5,0,7);ctx.fill()}
   else if(i===2){ctx.fillStyle='#8a8a94';ctx.fillRect(-13,-13,26,26);ctx.fillStyle='#6a6a74';ctx.fillRect(-13,9,26,4);ctx.strokeStyle='#e04040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-7);ctx.lineTo(4,0);ctx.lineTo(-6,7);ctx.stroke()}
   else if(i===3){ctx.fillStyle='#c89a20';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#f0c840';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(-2,-6,4,12)}
@@ -2759,10 +2782,11 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(sellMode&&BUYS[tab])shopSell();else({kc:shopKChest,lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
+ if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else({kc:shopKChest,lc:shopLChest,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner})[tab]();
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
+ if(SHQ[tab]&&!sellMode)btn(218,H-54,80,38,T2V?'Tier 1':'Tier 2',()=>{T2V=!T2V},T2V?null:'#5a3a6a');
  if(UGS[tab]&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
  if(tab==='mo'&&!UGV&&!sellMode)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
  if((UGS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV&&!sellMode))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
@@ -2817,6 +2841,25 @@ function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasN(q.id);if(h<q.
  note('Job done! +'+q.c.toLocaleString()+' coins (into your pouch) and +'+q.xp.toLocaleString()+' '+SK[SQM[m]]+' XP.',4);save()}
 const sqMenu=m=>{const q=G.sq&&G.sq[m];if(!q)return [['Ask for a job',()=>sqNew(m)]];const h=Math.min(hasN(q.id),q.n);
  return [['Job: '+q.n+' '+iName(q.id).toLowerCase()+' ('+h+'/'+q.n+')'+(h>=q.n?': hand in':''),()=>sqHand(m)],['Give up the job',()=>{delete G.sq[m];save();note('Fair enough. Ask again any time.',2)}]]};
+function shqDrop(e){if(!earn()||!G.shq)return;const ai=e.ai!=null?e.ai:cur,td=T[e.t];if(!SHQA.includes(ai))return;
+ for(const m in G.shq){const q=G.shq[m];if(!SHQ[m]||q.k>=SHQK||Math.random()>=(td.boss||td.mini?1:1/12))continue;q.k++;
+  splat(e.x,e.y-70,SHQN[m]+' '+q.k+'/'+SHQK,'#e0a0ff');if(q.k>=SHQK)say('All '+SHQK+' '+SHQN[m].toLowerCase()+'s! Take them to '+MJN[m]+'.',3.5);save()}}
+function shqHand(m){const q=G.shq[m];if(!q)return;let n=0;
+ SHQ[m].forEach(([id,need],i)=>{const t=takeId(id,Math.min(hasN(id),need-q.g[i]));q.g[i]+=t;n+=t});
+ const done=SHQ[m].every(([id,need],i)=>q.g[i]>=need)&&q.k>=SHQK;
+ if(done){G.shu[m]=1;delete G.shq[m];sfx('win');fireworks(W/2,H/2,W/2,200);note('Order complete! My master stock is yours to buy.',4)}
+ else if(n){sfx('coin');note('Handed in '+n+'. Bring me the rest!',2.5)}else note('You have nothing I still need.',2.5);save()}
+function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
+ tx('MASTER STOCK',x+w/2,y+22,'#ffd860',14,'center');
+ const what=m==='w'?'two new weapons for every style (Attack, Ranged and Magic levels 30 and 45)':m==='a'?'two new armour sets for every style (levels 28 and 40)':'three stronger artifacts';
+ wrap('Fill my big order and I will sell you '+what+'.',62).forEach((l,i)=>tx(l,x+w/2,y+42+i*14,'#ddd',11,'center'));
+ const q=G.shq[m];
+ SHQ[m].forEach(([id,need],i)=>{const yy=y+74+i*40,g=q?q.g[i]:0,h=hasN(id);inset(x+16,yy,w-32,36);drawIcon(id,x+20,yy+2,32);
+  tx(need+' '+iName(id),x+60,yy+15,'#fff',12);tx(q?'handed in '+g+'/'+need+(g<need?'  ·  carrying '+h:''):'carrying '+h,x+60,yy+29,g>=need?'#8f8':'#bbb',10)});
+ {const yy=y+74+SHQ[m].length*40;inset(x+16,yy,w-32,36);tx(SHQK+' '+SHQN[m].toLowerCase()+'s',x+24,yy+15,'#e0a0ff',12);
+  tx((q?q.k+'/'+SHQK+'  ·  ':'')+'from monsters in '+SHQA.map(a=>AREAS[a].n).join(', ')+' (while you have the order)',x+24,yy+29,q&&q.k>=SHQK?'#8f8':'#bbb',9)}
+ if(!q)btn(x+w/2-90,y+316,180,34,'Take the order',()=>{G.shq[m]={g:SHQ[m].map(()=>0),k:0};save();note('Good. Bring it all here, a bit at a time if you like.',3)},'#3a5a30');
+ else btn(x+w/2-90,y+316,180,34,'Hand in what I have',()=>shqHand(m),'#3a5a30')}
 function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;
  need-=takeId(c.id,need);
  G.purse=(G.purse||0)+c.coins;sfx('coin');note('Contract done! +'+c.coins.toLocaleString()+' coins (into your pouch)',3);G.hc=null;HCO=null;save()}
@@ -2920,22 +2963,22 @@ function shopW(){
  ST.forEach((s,ci)=>{
   const x=12+ci*262;
   tx(SK[s].toUpperCase()+' (level '+G.lv[s]+')',x+127,98,COL[s],13,'center');
-  for(let i=0;i<4;i++){const it=ITEMS[s][i],y=108+i*90,id='w:'+s+':'+i,eq=G.eq[s]===i,have=owned(id),ok=G.lv[s]>=it[1];
+  (T2V?[8,9]:[0,1,2,3]).forEach((i,row)=>{const it=ITEMS[s][i],y=108+row*90,id='w:'+s+':'+i,eq=G.eq[s]===i,have=owned(id),ok=G.lv[s]>=it[1];
    card(x,y,255,84,eq);drawIcon(id,x+6,y+6,40);
    tx(it[0],x+52,y+22,'#fff',13);
    tx('+'+it[2]+' max hit · needs '+it[1],x+52,y+40,ok?'#9d9':'#f88',11);
    if(eq)tx('EQUIPPED',x+10,y+72,'#ff0',11);else if(have)tx('owned',x+10,y+72,'#8a8',11);
    btn(x+130,y+52,115,26,!invFree()?'Bag full':it[3]?'Buy '+it[3].toLocaleString():'Take (free)',()=>buy(id),null,cash()<it[3]||!invFree());
-  }
+  });
  });
- tx('Axes are sold by Jack the lumberjack now: the quarry, south of the bank square.',W/2,480,'#bbb',11,'center');
+ tx(T2V?'Master stock: unlocked with my big order.':'Axes are sold by Jack the lumberjack now: the quarry, south of the bank square.',W/2,480,'#bbb',11,'center');
 }
 function shopArm(){
  ST.forEach((s,ci)=>{
   const x=12+ci*262;
   tx(SK[s].toUpperCase()+' ARMOUR (lvl '+G.lv[s]+')',x+127,98,COL[s],12,'center');
-  ARMS.forEach((a,i)=>{if(a.s!==s||a.boss)return;
-   const y=106+(i%3)*122;
+  let row=0;ARMS.forEach((a,i)=>{if(a.s!==s||a.boss||!!a.t2!==T2V)return;
+   const y=106+(row++)*122;
    card(x,y,255,116,full()===a);
    tx(a.n,x+8,y+16,'#fff',13);tx('needs '+a.req,x+247,y+16,G.lv[s]>=a.req?'#9d9':'#f88',10,'right');
    {const t=bonus(a,1);tx(t,x+8,y+31,'#9d9',t.length>40?8:10)} /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
@@ -3010,7 +3053,7 @@ function shopQuest(){
 }
 function shopArt(){
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
- ARTS.forEach((a,i)=>{const x=12+(i%3)*262,y=108+Math.floor(i/3)*178,id='r:'+i,wear=G.ae.includes(i);
+ let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V)return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
   card(x,y,255,168,wear);drawIcon(id,x+8,y+8,40);
   wrap(a.n,24).forEach((l,k)=>tx(l,x+56,y+24+k*16,'#fff',12));
   tx(a.d,x+12,y+70,'#9d9',11);wrap('"'+a.q+'"',38).forEach((l,k)=>tx(l,x+12,y+92+k*14,'#aaa',10));
@@ -3589,7 +3632,7 @@ function drawTownFx(){
   ctx.fillStyle=c;ctx.fillRect(x-(f?4:2),y-2,f?3:2,f?3:2);ctx.fillRect(x+1,y-2,f?3:2,f?3:2);ctx.fillStyle='#333';ctx.fillRect(x-.5,y-2,1,3)});
 }
 function near(){if(HZ(P.zn))return null;let b=null,bd=75;for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
-function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;
+function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q')qGuide=true;
@@ -4689,7 +4732,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=42; /* 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=43; /* 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

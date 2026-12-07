@@ -787,6 +787,13 @@ function check(name, ok, detail) {
     sqNew('lj'); sqNew('mn'); const q = G.sq.lj, ok1 = !!q && !!G.sq.mn && q.n === 50 && q.c === Math.round(sqMV(q.id) * 60) && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
     G.inv[0] = mkS(q.id, 30); sqHand('lj'); const ok2 = !!G.sq.lj; G.inv[1] = mkS(q.id, 25); const x0 = G.xp.wc, p0 = G.purse || 0; sqHand('lj');
     const ok3 = !G.sq.lj && G.purse - p0 === q.c && tmsg.includes(q.xp.toLocaleString() + ' Woodcutting XP') && hasN(q.id) === 5; G = fixG(g); return ok1 && ok2 && ok3 })()`));
+  // it2: master stock: 2 weapons and 2 armour sets per style and 3 artifacts, unlocked with a big order (+ kill components from dungeons 5-7)
+  check('master stock and its big order', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown();
+    const names = ['w', 'a', 'v'].every(m => SHQ[m].every(([id]) => iName(id) && !/undefined/.test(iName(id))) && SHQ[m].reduce((t, r) => t + r[1], 0) === 250);
+    const stock = ST.every(s => ITEMS[s][8] && ITEMS[s][9] && !bossW(8) && ARMS.filter(a => a.t2 && a.s === s).length === 2) && ARTS.filter(a => a.t2).length === 3 && PN.length === ARMS.length;
+    G.inv = Array(INV).fill(null); G.shq.w = { g: SHQ.w.map(() => 0), k: 0 }; SHQ.w.forEach(([id, n], i) => { G.inv[i] = mkS(id, n) });
+    const rnd = Math.random; Math.random = () => 0; cur = 4; const e = { t: AREAS[4].pool[0][0], x: 100, y: 100 }; for (let i = 0; i < 10; i++) shqDrop(e); Math.random = rnd;
+    shqHand('w'); const ok = names && stock && G.shu.w === 1 && !G.shq.w && G.inv.every(v => v === null); G = fixG(g); return ok })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

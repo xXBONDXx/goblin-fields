@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Smoother camera (not released yet):** turning, tilting or zooming the camera no longer makes the game stutter. Models redraw a few at a time instead of all at once.
+- **W walks up the screen (not released yet):** in single player, W (and A, S, D) now always move you the way the screen shows, whichever way the camera faces. Online already worked that way.
 - **A real sword swing (not released yet):** a melee attack now swings the weapon you're holding through the arc, with your arm out, instead of a white slash. The special spins you round with your weapon out.
 - **Trees give more logs (not released yet):** each tree gives a set number of logs before it may fall: normal trees 1, oaks 5, willows 30, maples 15, yews 45, magic trees 10, dark oaks 100. New levels: maples need Woodcutting 40, dark oaks 70, magic trees 80.
 - **Everything stacks in your storage (not released yet):** weapons, armour, potions and anything else now stack in the storage chest (and the bank chest), so each kind takes one slot.

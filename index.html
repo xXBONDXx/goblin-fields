@@ -2824,12 +2824,15 @@ function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
    Call it inside U3(x, y). sc scales the model */
 /* things that move face one of 32 ways (so turning the camera reuses their pictures); things that don't (o.st) are drawn
    at the camera's own angle, in 64 steps */
+let M3T=0;const M3L=new Map(); /* M3T: until when this frame may make new model pictures; M3L: each model's last picture */
 function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2)),zq=ZQ(),k=zq*q*(o.sc||1);let db,ry;
  if(o.st){const c=CAMQ();db='s'+Math.round(c/(Math.PI/32))+'_'+Math.round((yw-CAMYAW)/(Math.PI/2));ry=c+Math.round((yw-CAMYAW)/(Math.PI/2))*Math.PI/2}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;
- let s=S3.get(K);if(!s){s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};S3.set(K,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}
- if(!s.cv)return;const z=zq*q/(o.sc||1)*(o.sc||1);ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
+ const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);
+ if(!s){const old=M3L.get(LK);if(old&&performance.now()>M3T)s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
+  else{s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;S3.set(K,s);M3L.set(LK,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}}
+ if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
 /* the walk frame for a walk phase, or idle */
@@ -5107,7 +5110,8 @@ function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;cons
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
@@ -7488,7 +7492,7 @@ reset();toTitle();
    lsDel('gf.online');await leaveChar('');return}}
  if(NET.linkCode())TMSG='Pick a character and press Online to join your friends.'})();
 /* the game loop: an error in one frame is logged once and never stops the game */
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;try{draw()}catch(e){logOnce('frame (draw)',e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

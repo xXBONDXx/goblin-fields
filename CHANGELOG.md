@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Entwood staff (not released yet):** a new staff you can only craft, between the Staff of earth and the Staff of fire: +7 max hit, Magic level 14. Make it at the fletching bench (Crafting 45) from 1 ent limb, 2 willow logs and 25 earth runes. Tree ents in the Dark Oak Forest drop an ent limb 1 in 15 kills.
 - **Released as Version 80.3** (arcade commit `5931252`): everything below down to Version 80.2.
 - **Phone buttons where you want them:** Options, Controls, "Phone buttons" lets you drag every phone button (Attack, Spec, Eat, Pray, Drink, Map, Panel, Full) anywhere on the screen; RESET puts them back. ATTACK now only aims where you drag it (no more aiming by itself; held still, it keeps the way you last aimed), and a FULL button tries full screen again if your browser didn't allow it.
 - **Aim with ATTACK on phones:** the ATTACK button is now an aiming stick too. Drag from it to shoot or swing that way.

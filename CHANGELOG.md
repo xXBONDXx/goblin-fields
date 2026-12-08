@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Day and night (not released yet):** outside, a day now lasts 20 minutes: 15 minutes of daylight and 5 of night, with a short orange dusk and dawn. At night the world goes dark blue and lamp posts, house windows and campfires glow. The Dark Oak Forest is always at twilight. Dungeons, mines and houses don't change. Everyone online shares the same time of day.
 - **Silkweaver's cape (not released yet):** the Web Queen (Webwood Hollow) now has a 1 in 10 chance per kill to drop her boss cape, if you don't have one: +5% damage in every style, 4% less damage taken, +5% max HP, +5 prayer points and +4 Summoning levels for followers.
 - **(g) gear (not released yet):** a golden log, fur or bar can go into a weapon or piece of armour you craft or smith, and it comes out as a (g) version with a golden trim that follows the item's outline. (g) gear gives +10% to its bonuses, and a whole (g) set adds +5% damage and 5% less damage taken. Golden ore at the forge makes a golden bar. Only gear, never things you use up.
 - **Cook finds its way (not released yet):** right-clicking Cook on a fire now walks you round the lake and anything else in the way, from wherever you can click it.

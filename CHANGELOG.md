@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Your arrows and spells fly through the air (not released yet):** your shots now travel at chest height with a small shadow on the ground below, instead of sliding along the floor. Magic orbs are round. This is in fights, out in the world and in the mines.
 - **Hit numbers stand up outside dungeons (not released yet):** out in the world and in the mines, damage numbers now float upright facing you, like in the dungeons, instead of lying flat on the ground.
 - **Released as Version 82.3** (arcade commit `711f5e1`): everything below down to Version 82.2.
 - **Paste codes:** you can paste (Ctrl+V) into the dev code box and the room code box instead of typing.

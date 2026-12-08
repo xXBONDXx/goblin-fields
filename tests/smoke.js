@@ -337,6 +337,15 @@ function check(name, ok, detail) {
   check('slayer tasks: short ~50 (or a few mini-bosses), standard 50-100, long 100-300; boss tasks only bosses', await ev(`(() => { let ok = true; for (let k = 0; k < 40; k++) { QO = null; genQ(); const [a, b, c] = QO.map(o => o.n), mini = AREAS.some(x => x.mini === QO[0].t); ok = ok && (mini ? a >= 3 && a <= 8 : a >= 40 && a <= 60) && !AREAS.some(x => x.mini === QO[1].t || x.mini === QO[2].t) && b >= 50 && b <= 100 && c >= 100 && c <= 300 }
     return ok && BOSSQ.every(q => !AREAS.some(a => a.mini === q.t)) && BOSSQ.some(q => q.t === 'gking') })()`));
   check('dungeons 7-9 bosses drop their armour sets', await ev(`['pharaoh','dknight','stormg'].every((b, i) => BOSSDROP[b].includes('a:' + (25 + i) + ':1') && ARMS[25 + i].boss === b && ARMS[25 + i].req < 85) && ARMS[25].s === 'magic' && ARMS[26].s === 'melee' && ARMS[27].s === 'ranged'`));
+  check('(g) gear: a golden log makes a (g) bow, worn it adds 10%; a whole (g) set adds its bonus', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); const r = [];
+    const i = CRR.findIndex(c => c.id === 'w:ranged:1'); G.lv.craft = 99; G.lv.ranged = 99; G.inv = Array(INV).fill(null); G.inv[0] = 'v:l:1'; G.inv[1] = 'l:1'; G.inv[2] = 'F:string';
+    r.push(!!gIng(CRR[i].need, CRR[i].id)); r.push(!gIng([['F:flax', 1]], 'F:string'));
+    const q = gIng(CRR[i].need, CRR[i].id); gTake(CRR[i].need, q); r.push(G.inv.every(v => v === null)); G.inv[0] = 'v:' + CRR[i].id;
+    r.push(iName(G.inv[0]) === '(g) ' + iName(CRR[i].id)); G.eq.ranged = -1; const m0 = gwDm('ranged'); G.eq.ranged = 1; const m1 = gwDm('ranged'); G.eq.ranged = -1;
+    useItem(0); r.push(G.eq.ranged === 1 && G.eg.ranged === 1 && gwDm('ranged') === Math.round(ITEMS.ranged[1][2] * 1.1));
+    unequip('w', 'ranged'); r.push(G.inv.includes('v:w:ranged:1') && !G.eg.ranged);
+    G.lv.melee = 99; G.wr = [0, 0, 0]; G.wg = [1, 1, 1]; r.push(gSet() && mkKit().tk >= .05); G.wg = [1, 1, 0]; r.push(!gSet());
+    G = fixG(g); window.__gg = r; return r.every(Boolean) })()`), await ev('window.__gg'));
   check('the Quests tab lists the slayer task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
     const L = questList(), ok = L.length === 2 && L[0].d && !L[1].d; ptab = 'quest'; draw(); ptab = 'stats'; G = fixG(g); return ok })()`));
   check('Empty sacks puts what is in your sacks into the chest', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1; G.sk = { log: ['l:3:12'], fish: ['q:shrimp:5'] }; G.stor = [];

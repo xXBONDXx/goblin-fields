@@ -1450,6 +1450,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'kit':setKit(p,o.v);break;
  }}
 function prayOrder(p,id){const q=PRAY.find(x=>x.id===id);if(!q||p.kit.plv<q.lv||p.ghost)return;
+ if(inTown(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note('Prayers only work in dungeons.',2);return} /* it2 (2026-12-08): no prayers out in the world */
  if(p.prayer===id)p.pray=!p.pray&&p.pr>0;else{p.prayer=id;p.pray=p.pr>0}}
 function goldB(p,dt){if(!(p.gr>0))return;const d=Math.min(dt,p.gr);p.gr-=d;p.hp=Math.min(p.max,p.hp+.5*d);p.pr=Math.min(p.prMax,p.pr+.5*d)}
 function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return;const f=FOOD[o.f];if(p.ghost||p.eat>0||p.hp>=p.max)return;
@@ -2955,6 +2956,10 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  else if(hd==='block'){add(box3(-HR*.8,HY-HR*.7,-HR*.8,HR*.8,HY+HR*.7,HR*.8,sk));add(box3(-3,HY,HR*.8,-1,HY+1.4,HR*.8+.5,ey,eg));add(box3(1,HY,HR*.8,3,HY+1.4,HR*.8+.5,ey,eg))}
  else if(hd==='jackal'){add(sph3(0,HY,0,HR*.9,sk,{n:9,m:6}));add(grp3({y:HY-1.2,z:HR*.6,rx:Math.PI/2},lat3(0,0,0,2.2,1,6,6,sk)));for(const d of[-1,1])add(grp3({x:d*2.6,y:HY+HR*.6,z:-.5,rz:-d*.2},lat3(0,0,0,1.8,0,8,4,sk,{sz:.5})));
   add(box3(-2.4,HY+.6,HR*.75,-1,HY+1.4,HR*.75+.6,ey,eg));add(box3(1,HY+.6,HR*.75,2.4,HY+1.4,HR*.75+.6,ey,eg))}
+ else if(hd==='pig'){add(sph3(0,HY,.3,HR,sk,{sy:.92,n:9,m:6}));const ze=HR*.78+2.6; /* it2 (2026-12-08): orcs have pig heads: a flat snout, tusks, small ears */
+  add(grp3({y:HY-1.2,z:HR*.78,rx:Math.PI/2},lat3(0,0,0,2.5*hs,2.3*hs,2.6,8,S.snout||shade(sk,-12))));add(box3(-1.3*hs,HY-1.9,ze,-.5*hs,HY-.7,ze+.3,'#5a2a2a'));add(box3(.5*hs,HY-1.9,ze,1.3*hs,HY-.7,ze+.3,'#5a2a2a'));
+  for(const d of[-1,1]){add(grp3({x:d*HR*.62,y:HY+HR*.72,z:.6,rx:.7,rz:-d*.45},lat3(0,0,0,1.7*hs,0,3.6*hs,4,sk,{sz:.45})));add(box3(d*2.6*hs-.35,HY-3.4,ze-1.6,d*2.6*hs+.35,HY-1.2,ze-1.1,'#f0ecd8'))}
+  add(box3(-2.6*hs,HY+.9,HR*.8,-1.2*hs,HY+2,HR*.8+.8,ey,eg));add(box3(1.2*hs,HY+.9,HR*.8,2.6*hs,HY+2,HR*.8+.8,ey,eg))}
  else if(hd==='drake'){add(sph3(0,HY,0,HR*.9,sk,{n:9,m:6}));add(box3(-2.2,HY-2.6,HR*.5,2.2,HY+.2,HR*.5+4.2,sk));for(const d of[-1,1])add(grp3({x:d*2.6,y:HY+HR*.5,z:-1,rx:-.6,rz:-d*.3},lat3(0,0,0,1.3,0,6,5,S.horn||'#e8d0a0')));
   add(box3(-2.8,HY+.3,HR*.62,-1.2,HY+1.5,HR*.62+.8,ey,eg));add(box3(1.2,HY+.3,HR*.62,2.8,HY+1.5,HR*.62+.8,ey,eg))}
  else{const gob=hd==='gob';add(sph3(0,HY,gob?.5:0,HR,sk,{sy:gob?.9:1}));
@@ -3462,9 +3467,9 @@ const CAVE3={
  troll:{hum:1,h:2.1,th:1.45,sk:'#6a5e4a',top:'#5a4a34',bot:'#4a3a2a',arm:'#6a5e4a',boot:'#3a2e20',head:'gob',earc:'#6a5e4a',eye:'#ffe060',wp:'club',belly:'#7a6e5a'},
  bat:{bat:1,h:1},
  gob5:{...MON3.goblin,hum:1},goba:{...MON3.goblin,hum:1,wp:'bow',hood:'#3e5a24',top:'#4a5a2a'},gobr:{...MON3.goblin,hum:1,h:1.75,th:1.45,sk:'#3a6a2a',bot:'#3a6a2a',top:'#6a1a14',wp:'club',belly:'#4a7a34'},gob10:{...MON3.goblin,hum:1,h:.86,top:'#7a7a84',belt:'#4a4a50'},gob20:{...MON3.goblin,hum:1,h:.92,top:'#8a2a1a',sk:'#4a9a3a',bot:'#4a3020'},
- orc:{hum:1,h:1.3,th:1.25,sk:'#6a8a4a',top:'#5a4a3a',bot:'#4a3a2a',arm:'#6a8a4a',boot:'#2a2018',head:'gob',earc:'#6a8a4a',eye:'#ff4020',wp:'club',belly:'#7a9a5a'},
- orca:{hum:1,h:1.2,th:1.1,sk:'#7a9a5a',top:'#4a5a2a',bot:'#3a3020',arm:'#7a9a5a',boot:'#2a2018',head:'gob',earc:'#7a9a5a',eye:'#ffb020',wp:'bow',hood:'#3a4a22'},
- orcw:{hum:1,h:1.75,th:1.45,sk:'#4a6a3a',top:'#5a5a62',bot:'#3a2a1a',arm:'#4a6a3a',boot:'#1a1410',head:'gob',earc:'#4a6a3a',eye:'#ff2010',wp:'club',belly:'#7a7a84'},
+ orc:{hum:1,h:1.3,th:1.25,sk:'#ecbcb2',top:'#5a4a3a',bot:'#4a3a2a',arm:'#ecbcb2',boot:'#2a2018',head:'pig',eye:'#2a1010',wp:'club',belly:'#e0aca2'},
+ orca:{hum:1,h:1.2,th:1.1,sk:'#f0c4ba',top:'#4a5a2a',bot:'#3a3020',arm:'#f0c4ba',boot:'#2a2018',head:'pig',eye:'#2a1010',wp:'bow'},
+ orcw:{hum:1,h:1.75,th:1.45,sk:'#e4aea4',top:'#5a5a62',bot:'#3a2a1a',arm:'#e4aea4',boot:'#1a1410',head:'pig',eye:'#c01010',eg:1,wp:'club',belly:'#7a7a84'},
  gob30:{...MON3.goblin,hum:1,h:1.45,th:1.35,sk:'#3a7a2a',bot:'#3a7a2a',top:'#5a3a1a',wp:'club',belly:'#4a8a34'}};
 const bat3=po=>{const w=Math.sin((po.w||0)*2)*.6;return [].concat(sph3(0,14,0,3,'#4a3a4a',{n:8,m:5}),sph3(0,17,1.6,2,'#4a3a4a',{n:7,m:4}),[-1,1].map(d=>grp3({x:d*2,y:15,rz:d*w},ext3([0,0,d*10,3,d*12,-1,d*8,-2,d*5,0,d*3,-2],-.3,.3,'#3a2a3a'))).flat(),sph3(-.8,17.6,3.4,.5,'#ff4040',{e:1,n:4,m:3}),sph3(.8,17.6,3.4,.5,'#ff4040',{e:1,n:4,m:3}))};
 function drawAnimal3(a){const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t]||CAVE3[a.t],K='an'+a.z+':'+a.id,now=performance.now()/1000;
@@ -5677,9 +5682,9 @@ const ANI={
  gobr:{n:'Goblin ravager (lvl 20)',lv:1,xp:0,hp:650,d:15,sp:90,r:20,b:'agg',c:'#3a6a2a',p:0,hide:'ear',mon:1,gob:1,cl:20,mb:1},
  /* orcs (it2, 2026-12-08): the orc lands. Orcs and orc archers (who shoot from range: rng) lvl 20, and the orc warlord, a lvl 45 mini-boss (mb) who
     always attacks and comes back 2 minutes after he falls. Coins and bones; teeth, bowstrings and hearts (orcDrop) */
- orc:{n:'Orc (lvl 20)',lv:1,xp:0,hp:190,d:12,sp:90,r:14,b:'semi',c:'#6a8a4a',p:0,hide:'tooth',mon:1,orc:1,cl:20},
- orca:{n:'Orc archer (lvl 20)',lv:1,xp:0,hp:150,d:10,sp:90,r:13,b:'semi',c:'#7a9a5a',p:0,hide:'tooth',mon:1,orc:1,cl:20,rng:170},
- orcw:{n:'Orc warlord (lvl 45)',lv:1,xp:0,hp:1400,d:28,sp:85,r:20,b:'agg',c:'#4a6a3a',p:0,hide:'tooth',mon:1,orc:1,cl:45,mb:1}
+ orc:{n:'Orc (lvl 20)',lv:1,xp:0,hp:190,d:12,sp:90,r:14,b:'semi',c:'#ecbcb2',p:0,hide:'tooth',mon:1,orc:1,cl:20},
+ orca:{n:'Orc archer (lvl 20)',lv:1,xp:0,hp:150,d:10,sp:90,r:13,b:'semi',c:'#f0c4ba',p:0,hide:'tooth',mon:1,orc:1,cl:20,rng:170},
+ orcw:{n:'Orc warlord (lvl 45)',lv:1,xp:0,hp:1400,d:28,sp:85,r:20,b:'agg',c:'#e4aea4',p:0,hide:'tooth',mon:1,orc:1,cl:45,mb:1}
 };
 const ZTOP=50;
 /* ---- the sea monster isle (it2, 2026-12-06): Old Marlo sails you there. Catch the island's fish (or bring hunted meat), cook
@@ -5858,8 +5863,8 @@ function huntStep(dt){
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;
   p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* slow healing out hunting, quick in town and at the lake */
   if(CBZ(p.zn))p.spec=Math.min(100,(p.spec||0)+(kPA(p,'fury')?8:4)*dt); /* the special refills out here too */
-  if(CBZ(p.zn)){p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);if(kPA(p,'heal'))p.hp=Math.min(p.max,p.hp+1.5*dt); /* it2: prayers work out hunting, as in a dungeon */
-   if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}}}
+  if(CBZ(p.zn)){p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);if(kPA(p,'heal'))p.hp=Math.min(p.max,p.hp+1.5*dt); /* prayer points refill out here, but prayers stay off (it2, 2026-12-08) */
+   p.pray=false}
   if(!(CBZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
  }

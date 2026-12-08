@@ -368,6 +368,7 @@ function check(name, ok, detail) {
   check('goblin archers drop vine strings, every goblin full bladders, and the ravager is a camp mini-boss', await ev(`(() => { const r = Math.random; Math.random = () => .15; const v0 = hasN('F:vine'), b0 = hasN('F:bladder'); caveDrop('goba'); const none = hasN('F:vine') === v0; caveDrop('gobr'); Math.random = () => .05; caveDrop('goba'); Math.random = r;
   return none && hasN('F:vine') === v0 + 2 && hasN('F:bladder') === b0 + 2 && ANI.gobr.mb && A.some(a => a.t === 'gobr' && a.z === 21) && A.filter(a => a.t === 'goba').length >= 6 && ['F:gear', 'F:vine', 'F:bladder'].every(id => (takeId(id, 99), true)); })()`));
   check('the Vine bow and the Goblin shaman staff: crafted from vine strings and full bladders', await ev(`(() => ITEMS.ranged[11][0] === 'Vine bow' && ITEMS.magic[13][0] === 'Goblin shaman staff' && CRR.some(r => r.id === 'w:ranged:11' && r.need[0][0] === 'F:vine') && CRR.some(r => r.id === 'w:magic:13' && r.need[0][0] === 'F:bladder') && ANI.gobr.cl === 20)()`));
+  check('prayers stay off out in the world', await ev(`(() => { const p = { kit: { plv: 99 }, pr: 10, ghost: false, prayer: '', pray: false, left: false, away: false, busy: false, tw: true }; const w = WP; WP = 'town'; prayOrder(p, PRAY[0].id); WP = w; return p.pray === false && p.prayer === PRAY[0].id; })()`));
   check('goblins: the woodlands and the goblin camp, coins and the odd ear, ears handed in to Sir Aldric', await ev(`(() => { const ok1 = ZONES[20] === 'The woodlands' && ZONES[21] === 'Goblin camp' && A.filter(a => a.z === 20).length >= 8 && A.filter(a => a.z === 21).length >= 8 && A.every(a => a.z < 20 || a.z > 21 || ANI[a.t].gob);
   const o = WO[20], free = FREE(o[0] + 300, o[1] + 120); const p0 = G.purse || 0, r = Math.random; Math.random = () => .05; caveDrop('gob10'); Math.random = r; const got = (G.purse || 0) > p0 && hasN('F:gear') === 1;
   const s0 = G.xp.slay; earsIn(); return ok1 && free && got && hasN('F:gear') === 0 && G.xp.slay > s0; })()`));
@@ -807,10 +808,10 @@ function check(name, ok, detail) {
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: combat works everywhere outside the dungeons: attacking, the special and eating in the town square
-  check('you can attack, pray, drink and use the special in the town square', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+  check('you can attack, drink and use the special in the town square, but not pray', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); toTown(); P.zn = 0; P.x = 400; P.y = 330; G.style = 'magic'; P.style = 'magic'; P.kit = mkKit(); PA = []; P.cd = 0; P.dn = 1; P.tx = 600; P.ty = 330;
     huntStep(1 / 60); r.push(PA.length > 0); P.dn = 0;
-    P.pr = 10; P.pray = false; P.prayer = 'prot'; applyOrder(P.slot || 0, { k: 'pr', id: 'prot' }); r.push(P.pray === true); G.inv[3] = 'p:pray'; P.pr = 1; applyOrder(P.slot || 0, { k: 'dr', i: 3 }); r.push(P.pr > 1);
+    P.pr = 10; P.pray = false; P.prayer = 'prot'; applyOrder(P.slot || 0, { k: 'pr', id: 'prot' }); r.push(P.pray === false); /* it2: no prayers out in the world */ G.inv[3] = 'p:pray'; P.pr = 1; applyOrder(P.slot || 0, { k: 'dr', i: 3 }); r.push(P.pr > 1);
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50 && hunting());
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: a golden item swaps for 10 normal ones at its skill's villager, only there, and only with room

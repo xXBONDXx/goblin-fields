@@ -11,7 +11,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Courier New",monospace}
 canvas{width:min(calc(100vw - 16px),calc((100vh - 52px) * 1000 / 560));height:auto;aspect-ratio:1000/560;border:4px solid #5a4630;cursor:crosshair;touch-action:none}
 p{margin:8px;font-size:13px;opacity:.8;text-align:center}
-body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch p{display:none}body.touch canvas{width:min(100vw,100dvh * 1000 / 560);border:0} /* phones: the game fills the screen, no key list */
+body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch p{display:none}body.touch canvas{width:min(100vw,100dvh * 1000 / 560);border:0}body.touch.nopanel canvas{clip-path:inset(0 20% 0 0);transform:translateX(10%)} /* it2: the side panel hidden until PANEL */ /* phones: the game fills the screen, no key list */
 </style>
 </head>
 <body>
@@ -7675,8 +7675,8 @@ reset();toTitle();
    Drawing and input only: what you do still goes out as the same orders as keys and mouse */
 /* the big panel (it2: 2a): a PANEL button slides the side panel in at 1.6x over the right of the game, so it can be read and tapped;
    slide a finger up and down on it to see the rest. Taps on it go to the panel's own buttons (bpPt turns its spots back) */
-const BPK=1.6;let BIGP=null; /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
-const bpX0=()=>CW-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
+const BPK=1.6;let BIGP=null,TNP=false; /* TNP: the side panel is hidden (phones, in the game); the big panel then slides over the play area */ /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
+const bpX0=()=>(TNP?W:CW)-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
 function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+x*(cv.clientWidth||CW)/CW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
@@ -7695,7 +7695,7 @@ function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[]
  return L}
 const tPanelBtn=()=>BIGP?null:['PANEL',W-34,state==='town'?H-286:H-236,20,()=>{BIGP={oy:0,sl:0}}];
 function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
-cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
   if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
@@ -7737,11 +7737,15 @@ function touchTick(){if(!TOUCH)return;tKeyboard();
  if(BIGP)BIGP.sl=Math.min(1,BIGP.sl+.2);
  for(const id in TCH){const p=TCH[id];if(p.m&&!p.bp&&!p.dn&&!p.rc&&!TPN&&Math.hypot(p.x-p.x0,p.y-p.y0)>12){p.dn=1;tMouse('mousedown',p.x0,p.y0,0)}}
  if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn&&!p.scr){p.rc=1;let [ux,uy]=[TLP.x,TLP.y];if(p.bp&&BIGP){const [cx,cy]=tCanvas({clientX:ux,clientY:uy});[ux,uy]=tClient(...bpPt(cx,cy))}tMouse('mousedown',ux,uy,2);tMouse('mouseup',ux,uy,2);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
-function drawTouch(){if(!TOUCH){BIGP=null;return}ctx.setTransform(SCL,0,0,SCL,0,0);
+/* it2: no address bar: the first touch asks the browser for full screen (and sideways); browsers that can't just carry on */
+function tFull(){try{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+function drawTouch(){if(!TOUCH){BIGP=null;return}
+ {const np=['town','play','house','shop','stor','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
+ ctx.setTransform(SCL,0,0,SCL,0,0);
  if(BIGP&&(state==='title'||state==='make'||OPT))BIGP=null;
  if(BIGP){const x0=bpX0();ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,x0,H);
   ctx.drawImage(cv,W*SCL,BIGP.oy*SCL,200*SCL,(H/BPK)*SCL,x0,0,200*BPK,H);ctx.fillStyle='#3a2a18';ctx.fillRect(x0-4,0,4,H);
-  ctx.fillStyle='rgba(255,220,140,.5)';ctx.fillRect(CW-5,BIGP.oy,4,H/BPK); /* where you are in the panel */
+  ctx.fillStyle='rgba(255,220,140,.5)';ctx.fillRect(x0+200*BPK-5,BIGP.oy,4,H/BPK); /* where you are in the panel */
   ctx.fillStyle='rgba(30,22,14,.8)';ctx.beginPath();ctx.arc(x0-26,H/2,20,0,7);ctx.fill();ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.stroke();tx('>',x0-26,H/2+6,'#fff3d0',16,'center');ctx.restore()}
  if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,CW,H);tx('Turn your phone sideways',CW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',CW/2,H/2+24,'#e8dcc0',16,'center');return}
  ctx.save();ctx.globalAlpha=.85;

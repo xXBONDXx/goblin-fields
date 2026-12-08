@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Cook finds its way (not released yet):** right-clicking Cook on a fire now walks you round the lake and anything else in the way, from wherever you can click it.
 - **New rune icons (not released yet):** air, water, earth and fire runes now look like the grey essence stone with their own symbol: a red flame, a brown square with grass on top, a blue cloud and a blue wave.
 - **Released as Version 79.1** (arcade commit `5c052a7`): everything below down to Version 79.
 - **Fires stand up properly:** campfires and the fires you light no longer turn upside down when you turn the camera, and their stones and flames now stand up in 3D. The campfire's spit is bigger and easier to see.

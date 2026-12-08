@@ -1936,7 +1936,10 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  if(!g.end)g.end=pNow()+g.t;if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
  /* online the world's P is a moment behind your keys, so steer by where you'll be (PD), then wait for the world to catch up before acting:
     steering by P overshot, turned back and overshot again (walking in circles, it2 2026-12-07) */
- const q=ONLINE&&PD&&PD.zn===P.zn?PD:P,ux=g.x-q.x,uy=g.y-q.y;
+ const q=ONLINE&&PD&&PD.zn===P.zn?PD:P;
+ while(g.path&&g.path.length&&Math.abs(g.path[0][0]-q.x)<7&&Math.abs(g.path[0][1]-q.y)<7)g.path.shift(); /* the found way's turns, one by one */
+ if(g.path&&g.path.length){const ux=g.path[0][0]-q.x,uy=g.path[0][1]-q.y;return [Math.abs(ux)<4?0:Math.sign(ux),Math.abs(uy)<4?0:Math.sign(uy)]}
+ const ux=g.x-q.x,uy=g.y-q.y;
  if(g.at||(Math.abs(ux)<10&&Math.abs(uy)<10)){if(!g.at)g.at=pNow();if(!ONLINE||Math.hypot(g.x-P.x,g.y-P.y)<16||pNow()-g.at>1.5){GOTO=null;g.fn()}return [0,0]}
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 /* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
@@ -1947,7 +1950,21 @@ function doorPath(){const sx=P.x<400?284:516;if(P.y>=524)return [[400,532]];if(P
 function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
  if(only){if(r.c)order({k:'tc',id:r.id});return}
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
-function walkCook(f,b){GOTO={x:f.x+(P.x<f.x?-26:26),y:f.y+10,z:P.zn,t:10,fn:()=>{if(nearFire())startCook(b);else note('You could not reach the fire.',2)}}}
+/* it2: right-click walking finds its way round the lake and anything else in the way (a grid search over where you can stand, freeAt).
+   Returns the turns of the way in the zone's own coordinates, or null (no way, or not a world zone) */
+function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
+  X0=Math.min(sx,ex)-M,Y0=Math.min(sy,ey)-M,nx=Math.ceil((Math.max(sx,ex)+M-X0)/C),ny=Math.ceil((Math.max(sy,ey)+M-Y0)/C);if(nx*ny>90000)return null;
+ const cx=i=>X0+(i%nx)*C+C/2,cy=i=>Y0+Math.floor(i/nx)*C+C/2,id=(x,y)=>Math.floor((y-Y0)/C)*nx+Math.floor((x-X0)/C),from=new Int32Array(nx*ny).fill(-1),s0=id(sx,sy);
+ let goal=-1,best=1e9;const Q=[s0];from[s0]=s0;
+ for(let h=0;h<Q.length;h++){const i=Q[h],x=cx(i),y=cy(i),d=Math.hypot(x-ex,y-ey);if(d<best){best=d;goal=i}if(d<C)break;
+  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const gx=i%nx+u,gy=Math.floor(i/nx)+v;if(gx<0||gy<0||gx>=nx||gy>=ny)continue;const j=gy*nx+gx;
+   if(from[j]>=0)continue;const px=cx(j),py=cy(j);if(!freeAt(px,py,x,y)||(u&&v&&(!freeAt(x+u*C,y,x,y)||!freeAt(x,y+v*C,x,y))))continue;from[j]=i;Q.push(j)}}
+ if(goal<0||best>40)return null;const L=[];for(let i=goal;i!==s0;i=from[i])L.push([cx(i)-o[0],cy(i)-o[1]]);L.reverse();
+ const T=[];for(let k=0;k<L.length;k++){const a=L[k-1]||[P.x,P.y],b=L[k],c=L[k+1];if(!c||Math.sign(b[0]-a[0])!==Math.sign(c[0]-b[0])||Math.sign(b[1]-a[1])!==Math.sign(c[1]-b[1]))T.push(b)}return T}
+/* walk to x,y (in your zone), then fn: along a found way when there is one */
+function goWay(x,y,fn){const W_=findWay(P.zn,x,y),n=W_?W_.reduce((t,q,i)=>t+Math.hypot(q[0]-(i?W_[i-1][0]:P.x),q[1]-(i?W_[i-1][1]:P.y)),0):0;
+ GOTO={x,y,z:P.zn,t:Math.max(10,4+n/50),fn,path:W_&&W_.length>1?W_.slice(0,-1):null}}
+function walkCook(f,b){goWay(f.x+(P.x<f.x?-26:26),f.y+10,()=>{if(nearFire())startCook(b);else note('You could not reach the fire.',2)})}
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */

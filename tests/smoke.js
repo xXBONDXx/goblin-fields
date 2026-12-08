@@ -184,6 +184,8 @@ function check(name, ok, detail) {
   // 2b14. Right-click Cook on the campfire walks you there and starts cooking
   await ev("toTown(); P.zn = 1; P.x = 150; P.y = 430; CKP = null; G.inv[20] = 'h:rabbit:0'; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
   check('right-click Cook walks to the campfire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
+  await ev("CKP = null; P.zn = 1; P.x = 640; P.y = 470; GOTO = null; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 1800 && GOTO; i++) townUpdate(1 / 60)");
+  check('right-click Cook finds its way round the lake from the far side', await ev('!!CKP'), await ev('[P.x, P.y]'));
   await ev('CKP = null; toTown()');
 
   // 2b15. Drag a bag item onto another slot to swap them

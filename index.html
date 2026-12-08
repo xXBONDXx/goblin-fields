@@ -3956,7 +3956,7 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
 const GF_DATE='2026-12-08'; /* the release this page is from: change it with GF_SIM */
-const GF_PT=1,GF_VER=()=>GF_SIM+(GF_PT?'.'+GF_PT:''); /* it2: a release that keeps GF_SIM shows 76.1, 76.2...: add 1 to GF_PT; set it back to 0 when GF_SIM goes up */
+const GF_PT=2,GF_VER=()=>GF_SIM+(GF_PT?'.'+GF_PT:''); /* it2: a release that keeps GF_SIM shows 76.1, 76.2...: add 1 to GF_PT; set it back to 0 when GF_SIM goes up */
 let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */

@@ -1450,7 +1450,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'kit':setKit(p,o.v);break;
  }}
 function prayOrder(p,id){const q=PRAY.find(x=>x.id===id);if(!q||p.kit.plv<q.lv||p.ghost)return;
- if(inTown(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note('Prayers only work in dungeons.',2);return} /* it2 (2026-12-08): no prayers out in the world */
+ if(inTown(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note('Prayers only work in dungeons until you receive the blessing.',2.5);return} /* it2 (2026-12-08): no prayers out in the world */
  if(p.prayer===id)p.pray=!p.pray&&p.pr>0;else{p.prayer=id;p.pray=p.pr>0}}
 function goldB(p,dt){if(!(p.gr>0))return;const d=Math.min(dt,p.gr);p.gr-=d;p.hp=Math.min(p.max,p.hp+.5*d);p.pr=Math.min(p.prMax,p.pr+.5*d)}
 function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return;const f=FOOD[o.f];if(p.ghost||p.eat>0||p.hp>=p.max)return;
@@ -3935,7 +3935,7 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
-const GF_DATE='2026-12-08'; /* the release this page is from: change it with GF_SIM */
+const GF_DATE='$(date +%F)'; /* the release this page is from: change it with GF_SIM */
 const GF_PT=0,GF_VER=()=>GF_SIM+(GF_PT?'.'+GF_PT:''); /* it2: a release that keeps GF_SIM shows 76.1, 76.2...: add 1 to GF_PT; set it back to 0 when GF_SIM goes up */
 let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's

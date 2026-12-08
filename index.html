@@ -1953,15 +1953,12 @@ function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
  return [Math.abs(ux)<6?0:Math.sign(ux),Math.abs(uy)<6?0:Math.sign(uy)]}
 /* right-click Pick up on your trap: walk to it, collect any catch and take the trap (two 'tc' orders, played in order) */
 /* walk to your trap, then pick it up (collecting any catch first), or with only=true just collect the catch and leave it set */
-/* walk a list of points in town one after the other, then fn. doorPath: from where you stand round the house to its door */
-function walkPath(L,fn){if(!L.length)return fn();const [x,y]=L[0];GOTO={x,y,z:0,t:10,fn:()=>walkPath(L.slice(1),fn)}}
-function doorPath(){const sx=P.x<400?284:516;if(P.y>=524)return [[400,532]];if(P.x>298&&P.x<502)return [[sx,Math.min(P.y,404)],[sx,534],[400,532]];return [[sx,534],[400,532]]}
-function walkTrap(q,only){GOTO={x:q.x+(P.x<q.x?-24:24),y:q.y+4,z:P.zn,t:10,fn:()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
+function walkTrap(q,only){goWay(q.x+(P.x<q.x?-24:24),q.y+4,()=>{const r=TR.find(r=>r.id===q.id);if(!r)return;if(Math.hypot(r.x-P.x,r.y-P.y)>60)return note('You could not reach your trap.',2);
  if(only){if(r.c)order({k:'tc',id:r.id});return}
- if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)}}}
+ if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)})}
 /* it2: right-click walking finds its way round the lake and anything else in the way (a grid search over where you can stand, freeAt).
    Returns the turns of the way in the zone's own coordinates, or null (no way, or not a world zone) */
-function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
+function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>FREE(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62; /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
   X0=Math.min(sx,ex)-M,Y0=Math.min(sy,ey)-M,nx=Math.ceil((Math.max(sx,ex)+M-X0)/C),ny=Math.ceil((Math.max(sy,ey)+M-Y0)/C);if(nx*ny>90000)return null;
  const cx=i=>X0+(i%nx)*C+C/2,cy=i=>Y0+Math.floor(i/nx)*C+C/2,id=(x,y)=>Math.floor((y-Y0)/C)*nx+Math.floor((x-X0)/C),from=new Int32Array(nx*ny).fill(-1),s0=id(sx,sy);
  let goal=-1,best=1e9;const Q=[s0];from[s0]=s0;
@@ -5425,6 +5422,7 @@ function onRoad(z,x,y){const L=ROADS[z];if(!L)return false;for(const r of L){if(
 const WZ=Object.keys(WO).map(Number);
 function zAt(wx,wy){for(const z of WZ){const o=WO[z];if(wx>=o[0]&&wx<o[0]+zW(z)&&wy>=o[1]&&wy<o[1]+zH(z))return z}return -1}
 /* can you stand here (world x, y)? p0: where you were, in area z0's terms (the pen's gate needs it) */
+const FREE=(...a)=>freeAt(...a);
 function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<mtnE(wy)+4)return false;const z=zAt(wx,wy);if(z<0)return wy<seaY(wx)-6;
  const o=WO[z],x=wx-o[0],y=wy-o[1];
  if(z===0)return !(y<168&&(x<380||x>420))&&!inHouse(x,y);
@@ -7184,7 +7182,7 @@ const noTrade=id=>id[0]==='e'||/^a:12:/.test(id)||/^w:[a-z]+:7$/.test(id);
 const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return false;try{return !!iName(id)&&(!stk(id)||qty(id)<1e7)}catch(e){return false}};
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
-function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else GOTO={x:n.x,y:n.y+44,z:P.zn,t:10,fn}}
+function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
 function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
@@ -7580,7 +7578,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');walkPath(doorPath(),()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
+  if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}

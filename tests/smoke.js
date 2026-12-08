@@ -346,6 +346,7 @@ function check(name, ok, detail) {
     unequip('w', 'ranged'); r.push(G.inv.includes('v:w:ranged:1') && !G.eg.ranged);
     G.lv.melee = 99; G.wr = [0, 0, 0]; G.wg = [1, 1, 1]; r.push(gSet() && mkKit().tk >= .05); G.wg = [1, 1, 0]; r.push(!gSet());
     G = fixG(g); window.__gg = r; return r.every(Boolean) })()`), await ev('window.__gg'));
+  check("the Web Queen's cape: 1 in 10, a boss cape with its own bonuses", await ev(`BCROLL.webq[0] === 'd:b:1' && BCROLL.webq[1] === .1 && BCAPE[1].boss === 'webq' && iName('d:b:1') === "Silkweaver's cape" && BCAPE[1].dmg < BCAPE[0].dmg && iPrice('d:b:1') > 0`));
   check('the Quests tab lists the slayer task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
     const L = questList(), ok = L.length === 2 && L[0].d && !L[1].d; ptab = 'quest'; draw(); ptab = 'stats'; G = fixG(g); return ok })()`));
   check('Empty sacks puts what is in your sacks into the chest', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1; G.sk = { log: ['l:3:12'], fish: ['q:shrimp:5'] }; G.stor = [];

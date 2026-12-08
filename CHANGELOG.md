@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Smith your own swords (not released yet):** at an anvil (with a hammer), every sword is now made from its own bars and the matching wood. Bronze sword: 2 bronze bars + 2 logs (Smithing 1). The new **Iron sword** (+1 max hit, Attack 3): 2 iron bars + 2 oak logs (Smithing 15). Steel scimitar: 2 steel bars + 2 willow logs (Smithing 30). Mithril sword: 2 mithril bars + 2 maple logs (Smithing 55). Rune scimitar: 2 runite bars + 2 yew logs (Smithing 85). Smithy Brom still sells all but the iron sword.
 - **Released as Version 81** (arcade commit `a26cd25`): everything below down to Version 80.3. Out in the world, the prayer message now says prayers only work in dungeons until you receive the blessing.
 - **Orcs look like orcs:** orcs, orc archers and the orc warlord now have pale pink skin and pig heads, with a flat snout, tusks and small ears, so they don't look like goblins.
 - **No prayers outside dungeons:** prayers now only work in dungeon fights. Out in the town and the wilds they stay off (your prayer points still refill there).

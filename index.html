@@ -637,7 +637,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const SET=Object.assign({lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -3910,8 +3910,8 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*38;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*38;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
+ if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
    btn(x+w-190,yy+2,40,32,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'Town, skilling, combat and boss tunes');
@@ -3920,7 +3920,8 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
-  {const yy=y0+270;if(ONLINE&&ROOM){const n=PL.filter(p=>p&&!p.left).length;tx('Server: '+(SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),L,yy+20,'#9fe8ff',13);tx(n+' player'+(n>1?'s':'')+' here',L,yy+36,'#999',9);
+  row(7,'Detail',['Auto','High','Low'][SET.dq|0]+(SET.dq?'':DQA?' (lower)':''),()=>{SET.dq=((SET.dq|0)+1)%3;DQA=0;saveSettings()},'Auto lowers the detail by itself if the game stutters');
+  {const yy=y0+276;if(ONLINE&&ROOM){const n=PL.filter(p=>p&&!p.left).length;tx('Server: '+(SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),L,yy+20,'#9fe8ff',13);tx(n+' player'+(n>1?'s':'')+' here',L,yy+36,'#999',9);
     btn(x+w-190,yy+2,140,32,'Leave game',()=>{OPT=0;leaveAsk=true},'#5a2a2a')}else{tx('Server',L,yy+20,'#fff',13);tx('Not online: you are playing solo',L,yy+36,'#999',9)}}}
  else if(OPTT==='ch'){
   tx('STYLE',L,y0+4,'#ffd860',12);CHS.forEach((n,i)=>{const bx=L+i*98,by=y0+12;btn(bx,by,90,74,'',()=>{SET.chs=i;saveSettings()},SET.chs===i?'#6a5028':null);crossAt(bx+45,by+30,i,chCol(),SET.chz|0);tx(n,bx+45,by+66,'#ddd',10,'center')});
@@ -7024,7 +7025,14 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
 /* the canvas fills the window (CSS); its backing store matches the shown size so text and pixels stay sharp.
    All drawing still uses the 1000 x 560 game coordinates: draw() scales by SCL. */
 let SCL=1;
-function fitCanvas(){const k=Math.max(1,Math.min(4,(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
+/* detail (it2, 2026-12-08: 4a): SET.dq 0 = Auto, 1 = High, 2 = Low. Auto lowers the picture's sharpness by itself, a step at a time,
+   when the game runs under about 40 frames a second for a few seconds in town or a fight (it never goes back up on its own: no flicker) */
+let DQA=0;const DQCAP=[4,1.5,1],dqCap=()=>SET.dq===1?4:SET.dq===2?1:DQCAP[DQA];
+const DQM={n:0,s:0,t0:0};
+function dqWatch(dt){if(SET.dq||DQA>=2||document.hidden||!(state==='town'||state==='play')){DQM.n=DQM.s=0;return}
+ if(!DQM.t0)DQM.t0=performance.now()+6000;if(performance.now()<DQM.t0)return; /* not while it's starting up */
+ DQM.n++;DQM.s+=dt;if(DQM.s<4)return;const fps=DQM.n/DQM.s;DQM.n=DQM.s=0;if(fps<40&&SCL>DQCAP[DQA+1]+.01){DQA++;DQM.t0=performance.now()+3000;note('Lower detail, to keep the game smooth (Options to change).',3)}}
+function fitCanvas(){const k=Math.max(1,Math.min(dqCap(),(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
  if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
 function drawCatch(){
  ctx.fillStyle='#1a120a';ctx.fillRect(0,0,W,H);card(W/2-200,H/2-70,400,140);
@@ -7730,7 +7738,7 @@ function drawTouch(){if(!TOUCH)return;ctx.setTransform(SCL,0,0,SCL,0,0);
  if((state==='play'||(state==='town'&&hunting()))&&P){const t=TATK||TGT?tTarget():null;if(t){const [sx,sy]=tScr(t.x,t.y),k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(sx,sy,22*ZM/2,10*ZM/2,0,k%6.28,k%6.28+4.7);ctx.stroke()}}
  ctx.restore()}
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -4,10 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Keep half your pouch (not released yet):** dying in a dungeon now loses only half the coins in your pouch instead of all of them. The bank is still always safe.
-- **Minimap settings (not released yet):** Options has a Minimap row: turn it off, or make it smaller or bigger (60% to 160%). With it off, a small Map button still opens the world map. The Server line moved to the Version tab to make room.
-- **Phones fill the screen (not released yet):** on a phone, the game now stretches across the whole screen left and right, showing more of the world at the sides (nothing is squashed). The buttons and minimap sit at the screen's edges. You can also walk around your house with the joystick.
-- **Phones: full screen, panel closed (not released yet):** on a phone, the first touch asks the browser for full screen, so the address bar goes away where the browser allows it. In the game, the side panel stays closed until you press PANEL.
+- **Released as Version 80.2** (arcade commit `a1ba37e`): everything below down to Version 80.1.
+- **Keep half your pouch:** dying in a dungeon now loses only half the coins in your pouch instead of all of them. The bank is still always safe.
+- **Minimap settings:** Options has a Minimap row: turn it off, or make it smaller or bigger (60% to 160%). With it off, a small Map button still opens the world map. The Server line moved to the Version tab to make room.
+- **Phones fill the screen:** on a phone, the game now stretches across the whole screen left and right, showing more of the world at the sides (nothing is squashed). The buttons and minimap sit at the screen's edges. You can also walk around your house with the joystick.
+- **Phones: full screen, panel closed:** on a phone, the first touch asks the browser for full screen, so the address bar goes away where the browser allows it. In the game, the side panel stays closed until you press PANEL.
 - **Released as Version 80.1** (arcade commit `7cc9b58`): everything below down to Version 80.
 - **Phone controls, part 2:** on a phone, the PANEL button slides in a big, easy-to-read side panel over the right of the game. Tap its tabs, items and buttons, press and hold for more options, slide a finger up and down to see the rest, and tap the game to close it.
 - **Detail setting:** Options has a new Detail setting: Auto, High or Low. On Auto, if the game stutters for a few seconds it lowers the picture's sharpness by itself to keep things smooth (mostly matters on phones and slower computers).

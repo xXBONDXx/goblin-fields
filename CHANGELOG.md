@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Aim with ATTACK on phones (not released yet):** the ATTACK button is now an aiming stick too. Drag from it to shoot or swing that way; hold it without dragging and it still aims at the nearest foe by itself.
 - **Released as Version 80.2** (arcade commit `a1ba37e`): everything below down to Version 80.1.
 - **Keep half your pouch:** dying in a dungeon now loses only half the coins in your pouch instead of all of them. The bank is still always safe.
 - **Minimap settings:** Options has a Minimap row: turn it off, or make it smaller or bigger (60% to 160%). With it off, a small Map button still opens the world map. The Server line moved to the Version tab to make room.

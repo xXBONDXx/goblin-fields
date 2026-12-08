@@ -3496,7 +3496,7 @@ const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
 const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19||z===8; /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
-function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){const t=tTarget();if(t)return [t.x,t.y];if(TATK)return [P.x+(faceX||1)*80,P.y]} /* phones: aim at the target */
+function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;return [P.x+wx/l*160,P.y+wy/l*160]}const t=tTarget();if(t)return [t.x,t.y];if(TATK)return [P.x+(faceX||1)*80,P.y]} /* phones: aim at the target */
  if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
@@ -7696,6 +7696,7 @@ reset();toTitle();
 const BPK=1.6;let BIGP=null,TNP=false; /* TNP: the side panel is hidden (phones, in the game); the big panel then slides over the play area */ /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
 const bpX0=()=>FW-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
 function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+(x+VX)*(cv.clientWidth||FW)/FW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
+let TAJ=null; /* it2: ATTACK is an aiming stick too: drag from it to aim that way; held still, it aims at the target by itself */
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
 const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
@@ -7719,7 +7720,7 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;do
   if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
   if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
-  if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
+  if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true;TAJ={id:t.identifier,cx:bt[1],cy:bt[2],x:0,y:0}}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
   if(tWorld()&&!JOY&&x<FW*.4&&y>H*.38&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
   if(state==='play'&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){const [wx,wy]=(mx=x-VX,my=y,s2w(x-VX,y));let b=null,bd=70;for(const f of tFoes()){const d=Math.hypot(f.x-wx,f.y-wy);if(d<bd){bd=d;b=f}}if(b){TGT=b;TCH[t.identifier].tg=1;continue}}
   TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};}
@@ -7728,6 +7729,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
  for(const t of e.changedTouches){const p=TCH[t.identifier];if(!p)continue;p.x=t.clientX;p.y=t.clientY;
   if(TLP&&TLP.id===t.identifier&&Math.hypot(p.x-p.x0,p.y-p.y0)>12)TLP=null;
   if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
+  if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
   else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
  if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
@@ -7736,7 +7738,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
 function tEnd(e){e.preventDefault();
  for(const t of e.changedTouches){const p=TCH[t.identifier];delete TCH[t.identifier];if(!p)continue;
   if(JOY&&JOY.id===t.identifier){JOY=null;continue}
-  if(p.b){if(p.b[4]==='atk'){TATK=false;down=false}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
+  if(p.b){if(p.b[4]==='atk'){TATK=false;down=false;TAJ=null}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
   if(TLP&&TLP.id===t.identifier)TLP=null;
   if(p.bp){if(!p.scr&&!p.rc&&BIGP){const [cx,cy]=tCanvas({clientX:p.x0,clientY:p.y0}),[px,py]=bpPt(cx,cy),[ux,uy]=tClient(px,py);PTAP=true;try{tMouse('mousedown',ux,uy,0);tMouse('mouseup',ux,uy,0)}finally{PTAP=false}}continue}
   if(p.gone)continue;
@@ -7772,8 +7774,9 @@ function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,
  else if(tWorld()){ctx.globalAlpha=.35;ctx.strokeStyle='#ffdc8c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(110,H-110,56,0,7);ctx.stroke();ctx.globalAlpha=.85}
  for(const b of tButtons()){const on=Object.values(TCH).some(p=>p.b&&p.b[0]===b[0]),atk=b[4]==='atk';
   ctx.fillStyle=on?'rgba(255,200,90,.55)':atk?'rgba(120,30,20,.55)':'rgba(30,22,14,.55)';ctx.strokeStyle=atk?'#ffb070':'#e8c070';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[1],b[2],b[3],0,7);ctx.fill();ctx.stroke();
+  if(atk&&TAJ&&(TAJ.x||TAJ.y)){ctx.fillStyle='rgba(255,220,140,.75)';ctx.beginPath();ctx.arc(b[1]+TAJ.x*b[3],b[2]+TAJ.y*b[3],18,0,7);ctx.fill()}
   tx(b[0],b[1],b[2]+4,'#fff3d0',atk?14:10,'center')}
- if((state==='play'||(state==='town'&&hunting()))&&P){const t=TATK||TGT?tTarget():null;if(t){const [sx0,sy]=tScr(t.x,t.y),sx=sx0+VX,k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
+ if((state==='play'||(state==='town'&&hunting()))&&P){const t=(TATK||TGT)&&!(TAJ&&(TAJ.x||TAJ.y))?tTarget():null;if(t){const [sx0,sy]=tScr(t.x,t.y),sx=sx0+VX,k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(sx,sy,22*ZM/2,10*ZM/2,0,k%6.28,k%6.28+4.7);ctx.stroke()}}
  ctx.restore()}
 function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}

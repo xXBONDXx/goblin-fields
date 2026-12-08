@@ -4,8 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Paste codes (not released yet):** you can paste (Ctrl+V) into the dev code box and the room code box instead of typing.
-- **Welcome screen (not released yet):** the game now opens on the SHED picture, fading in from black over 3 seconds before the title screen. It plays a short chime as it fades in (if your browser hasn't allowed sound yet, it first asks you to click to start). Click or press any key to skip it.
+- **Released as Version 82.3** (arcade commit `711f5e1`): everything below down to Version 82.2.
+- **Paste codes:** you can paste (Ctrl+V) into the dev code box and the room code box instead of typing.
+- **Welcome screen:** the game now opens on the SHED picture, fading in from black over 3 seconds before the title screen. It plays a short chime as it fades in (if your browser hasn't allowed sound yet, it first asks you to click to start). Click or press any key to skip it.
 - **Released as Version 82.2** (arcade commit `cc33296`): everything below down to Version 82.1.
 - **Weapons line up with armour:** each style's five main weapons now match its five armour tiers. Made at level 7 / 30 / 45 / 60 / 70, used at 1 / 25 / 40 / 55 / 65 (the same as wearing the matching armour), with max hits +2 / +6 / +10 / +15 / +20. Swords: iron, mithril, rune, obsidian, dragon. Bows: oak, maple, yew, magic, dragonhunter (the yew longbow now comes before the magic shortbow). Staves: water, earth, fire, ancient, void. The other weapons (bronze, steel and the ones made from monster parts) are unchanged for now.
 - **Make the top weapons:** every craftable armour tier now has a weapon you can make. At the anvil: the obsidian greatsword (Smithing 60: 3 runite bars + 2 adamantite bars) and the dragon scimitar (Smithing 70: 3 runite bars + 2 dragonhide). At the fletching bench: the dragonhunter crossbow (Crafting 70: 2 magic logs + 2 dragonhide + 2 bowstrings) and the staff of the void (Crafting 70: 2 magic logs + a dragonstone). The dragon scimitar is now the stronger sword (+20, Attack 45) and the obsidian greatsword the weaker (+14, Attack 30), like their armour. Smithy Brom's master stock still sells all four.

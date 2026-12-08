@@ -182,7 +182,7 @@ function check(name, ok, detail) {
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
   // 2b14. Right-click Cook on the campfire walks you there and starts cooking
-  await ev("toTown(); P.zn = 1; P.x = 640; P.y = 470; CKP = null; G.inv[20] = 'h:rabbit:0'; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
+  await ev("toTown(); P.zn = 1; P.x = 150; P.y = 430; CKP = null; G.inv[20] = 'h:rabbit:0'; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
   check('right-click Cook walks to the campfire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
   await ev('CKP = null; toTown()');
 

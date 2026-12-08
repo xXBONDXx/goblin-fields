@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Armour you can make now needs a level close to its making level (not released yet):** Attack to wear iron plate 10, mithril 35, rune 55 (dragon plate 55, obsidian 65). Ranged: green d'hide 25, black 40, red 55, royal 65. Magic: mystic 20, infinity 37, ancestral 55, elder 65. Leather and wizard robes stay at 1. Armour you're already wearing stays on.
 - **Released as Version 82** (arcade commit `8cf37b0`): everything below down to Version 81.
 - **Lower levels to make gear:** at the anvil, tools now need Smithing 10 (iron), 20 (steel), 35 (mithril) and 50 (rune); plate armour 15 (iron), 40 (mithril) and 60 (rune). Ranged armour at the sewing bench: leather 7, green d'hide 30, black 45, red 60, royal 70. Magic robes: wizard 6, mystic 25, infinity 42, ancestral 60, elder 70. Their cloth too: woollen cloth 18, runecloth 38, starweave 55.
 - **Easier smelting:** bars need lower Smithing levels at the forge: iron 10 (was 15), steel 20 (30), gold 25 (40), mithril 35 (55), adamantite 42 (70), runite 50 (85). Bronze is still 1.

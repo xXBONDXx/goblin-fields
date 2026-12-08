@@ -366,6 +366,11 @@ const FR=[.25,.45,.3]; /* share of a set's bonus from hat / body / legs */
 /* melee is the close-up style (it2, 2026-12-06): +25% damage, and every melee armour set (not the all-style Dragonbane)
    gives tk = less damage taken and hpb = more max HP, both shared out over the pieces like the set's other bonuses */
 const MELEE_UP=.25;
+/* wear levels close to the making level (it2, 2026-12-08): 5 under the Crafting or Smithing level; dragon and obsidian plate
+   follow their red/royal d'hide peers. r0 keeps the old level, which picks the set's colours */
+ARMS.forEach(A=>A.r0=A.req);
+{const WL={'Iron plate':10,'Mithril plate':35,'Rune plate':55,'Green dragonhide':25,'Black dragonhide':40,'Mystic robes':20,'Infinity robes':37,
+ 'Red dragonhide':55,'Royal dragonhide':65,'Ancestral robes':55,'Elder robes':65,'Dragon plate':55,'Obsidian plate':65};ARMS.forEach(A=>{if(WL[A.n])A.req=WL[A.n]})}
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs'],
  ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"],
@@ -2551,7 +2556,7 @@ function drawChar(x,y,r,col,flash,t,w){if(t==='dragon')return drawDragon(x,y,r,f
  }
 }
 const TC={melee:['#9a9aa6','#4a6ad0','#45d0e8'],ranged:['#8a5a2b','#2e9a40','#2a2a30'],magic:['#3a4ab8','#8a3ac8','#d84a4a']};
-const armCol=i=>ARMS[i].col||TC[ARMS[i].s][ARMS[i].req>=18?2:ARMS[i].req>=10?1:0];
+const armCol=i=>ARMS[i].col||TC[ARMS[i].s][ARMS[i].r0>=18?2:ARMS[i].r0>=10?1:0];
 /* the player's character, using their chosen look. It is drawn in parts (body, then head), so each body style
    (Madame Fenwick: classic, chibi, tall heroic, bold cartoon, retro micro) can reshape them; armour goes on each part */
 const BODY=['Classic','Chibi','Tall heroic','Bold cartoon','Retro micro'];
@@ -2647,7 +2652,7 @@ function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
  if(h>=0){const s=ARMS[h].s;ctx.fillStyle=tc(h);
   if(s==='melee'){ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,3);ctx.fillStyle='#111';ctx.fillRect(x-5,y-9,10,2);if(ARMS[h].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-22,2,6)}}
   else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
-  else{ctx.beginPath();ctx.ellipse(x,y-15,13,3.5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-9,y-15);ctx.lineTo(x+1,y-34);ctx.lineTo(x+9,y-15);ctx.fill();if(ARMS[h].req>=10){ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(x,y-21,2,0,7);ctx.fill()}}}}
+  else{ctx.beginPath();ctx.ellipse(x,y-15,13,3.5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-9,y-15);ctx.lineTo(x+1,y-34);ctx.lineTo(x+9,y-15);ctx.fill();if(ARMS[h].r0>=10){ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(x,y-21,2,0,7);ctx.fill()}}}}
 /* one character in a style b, on canvas c: the body scales about the feet, the head about its own centre */
 const sT=(c,t,f)=>{c.save();c.translate(t[4],t[5]);c.scale(t[0],t[1]);c.translate(-t[2],-t[3]);f();c.restore()};
 const bodyT=(b,x,y)=>b===1?[.85,.65,x,y+14,x,y+14]:b===2?[.95,1.5,x,y+14,x,y+14]:[1,1,x,y+14,x,y+14];

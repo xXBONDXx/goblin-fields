@@ -371,6 +371,9 @@ const MELEE_UP=.25;
 /* wear levels close to the making level (it2, 2026-12-08): 5 under the Crafting or Smithing level; dragon and obsidian plate
    follow their red/royal d'hide peers. r0 keeps the old level, which picks the set's colours */
 ARMS.forEach(A=>A.r0=A.req);
+/* craftable sets (it2, 2026-12-08, "1a"): the full-set special becomes extra damage for the set's style, +5% a tier up to +25%.
+   The specials are kept for unique drops and unique crafts */
+[[0,1,2,18,17],[3,4,5,19,20],[6,7,8,21,22]].forEach(L=>L.forEach((i,t)=>{const A=ARMS[i];A.fb=(t+1)*.05;delete A.sp;A.d='+'+(t+1)*5+'% '+SK[A.s]+' damage'}));
 {const WL={'Mithril plate':25,'Rune plate':40,'Green dragonhide':25,'Black dragonhide':40,'Mystic robes':20,'Infinity robes':37,
  'Red dragonhide':55,'Royal dragonhide':65,'Ancestral robes':55,'Elder robes':65,'Obsidian plate':55,'Dragon plate':65};ARMS.forEach(A=>{if(WL[A.n])A.req=WL[A.n]})}
 const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
@@ -998,6 +1001,7 @@ const sum=(k,f)=>{let t=0;for(let j=0;j<3;j++){const a=G.wr[j]>=0?ARMS[G.wr[j]]:
 function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s===s),r=sum('dv',a=>a.df==='ranged'),g=sum('dv',a=>a.df==='magic'),me=sum('dv',a=>a.df==='melee');
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
 function bonus(a,sh){if(a.skill)return '+2.5% '+SK[a.s]+' XP per piece';return '+'+Math.round(a.dmg*100)+'% '+(sh?'':(a.all?'all-style':a.s)+' ')+'dmg'+(a.tk?' -'+Math.round(a.tk*100)+(sh?'% hurt +':'% dmg taken +')+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
+const fbB=s=>{const a=full();return a&&a.fb&&a.s===s?a.fb:0}; /* a craftable full set's extra damage */
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
 const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')+bcB('hpb')));
@@ -1009,7 +1013,7 @@ const wpn=s=>G.eq[s]>=0?ITEMS[s][G.eq[s]]:null;
 const wName=s=>wpn(s)?wpn(s)[0]:UNARMED[s];
 const wsp=s=>{const w=wpn(s);return w?w[4]:null};
 const low=()=>!!(P&&P.hp<P.max/2);
-function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
+function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+gwDm(s))*dmgMul(s)));
 function atkSpd(s){let a=sum('as',x=>x.s===s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
 const moveSpd=()=>155*(1+sum('mv')+(pA('swift')?.25:0));
@@ -1366,7 +1370,7 @@ function mkKit(){
   base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),tk:sum('tk')+(gSet()?GSETB:0),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:G.lv.hunt,free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
- for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0);k.as[s]=sum('as',a=>a.s===s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv'));k.w[s]=wsp(s)||0}
+ for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0);k.as[s]=sum('as',a=>a.s===s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv'));k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Phone controls, part 2 (not released yet):** on a phone, the PANEL button slides in a big, easy-to-read side panel over the right of the game. Tap its tabs, items and buttons, press and hold for more options, slide a finger up and down to see the rest, and tap the game to close it.
 - **Detail setting (not released yet):** Options has a new Detail setting: Auto, High or Low. On Auto, if the game stutters for a few seconds it lowers the picture's sharpness by itself to keep things smooth (mostly matters on phones and slower computers).
 - **Phone controls, part 1 (not released yet):** on a phone, touch the screen and the game fills it, with a thumb joystick (bottom left) to walk, an Attack button that aims at the nearest foe by itself (tap a foe to pick it instead), and buttons for special, eat, drink, prayer, use and the map. Tap to click, press and hold for the right-click menu, pinch to zoom and slide two fingers to turn the camera. Typing a name brings up the phone's keyboard. Hold your phone sideways. On a computer nothing changes.
 ## 2026-12-07

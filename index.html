@@ -7673,6 +7673,11 @@ reset();toTitle();
    (tap a foe to pick it instead), buttons for the keys, a tap = a left click, press and hold = a right click,
    two fingers pinch to zoom and drag sideways to turn the camera. Sideways only: upright shows a "turn your phone" note.
    Drawing and input only: what you do still goes out as the same orders as keys and mouse */
+/* the big panel (it2: 2a): a PANEL button slides the side panel in at 1.6x over the right of the game, so it can be read and tapped;
+   slide a finger up and down on it to see the rest. Taps on it go to the panel's own buttons (bpPt turns its spots back) */
+const BPK=1.6;let BIGP=null; /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
+const bpX0=()=>CW-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
+function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+x*(cv.clientWidth||CW)/CW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
 const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
@@ -7682,17 +7687,19 @@ function tTarget(){const L=tFoes();if(TGT&&L.includes(TGT)&&Math.hypot(TGT.x-P.x
  for(const e of L){const d=Math.hypot(e.x-P.x,e.y-P.y),m=state==='play'||ANI[e.t].mon||ANI[e.t].b==='agg'?0:120;if(d+m<bd){bd=d+m;b=e}}return b} /* monsters before animals */
 function tScr(x,y){if(state==='town'){const o=WO[P.zn]||[0,0];return w2s(o[0]+x,o[1]+y)}return w2s(x,y)}
 /* the buttons on the play area, in canvas pixels: [label, x, y, radius, key or fn, show?] */
-function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[];if(!tWorld())return L;
+function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[];{const pb=tPanelBtn();if(pb&&!OPT&&!MAPBIG&&state!=='title'&&state!=='make')L.push(pb)}if(!tWorld()||BIGP)return L;
  if(fight)L.push(['ATTACK',W-78,H-86,46,'atk']);
  if(fight)L.push(['SPEC',W-158,H-48,26,' '],['EAT',W-170,H-118,24,'f'],['PRAY',W-122,H-170,24,'q'],['DRINK',W-46,H-178,24,'e']);
  else L.push(['USE',W-70,H-80,34,'e']);
  if(state==='town')L.push(['MAP',W-34,H-236,20,()=>{MAPBIG=!MAPBIG}]);
  return L}
+const tPanelBtn=()=>BIGP?null:['PANEL',W-34,state==='town'?H-286:H-236,20,()=>{BIGP={oy:0,sl:0}}];
 function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
   if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
+  if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}if(x<W){BIGP=null;TCH[t.identifier].gone=1;continue}}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
   if(tWorld()&&!JOY&&x<W*.42&&y>H*.38&&!BT.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
@@ -7702,6 +7709,7 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;do
 cv.addEventListener('touchmove',e=>{e.preventDefault();
  for(const t of e.changedTouches){const p=TCH[t.identifier];if(!p)continue;p.x=t.clientX;p.y=t.clientY;
   if(TLP&&TLP.id===t.identifier&&Math.hypot(p.x-p.x0,p.y-p.y0)>12)TLP=null;
+  if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
   else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
  if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
@@ -7712,6 +7720,8 @@ function tEnd(e){e.preventDefault();
   if(JOY&&JOY.id===t.identifier){JOY=null;continue}
   if(p.b){if(p.b[4]==='atk'){TATK=false;down=false}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
   if(TLP&&TLP.id===t.identifier)TLP=null;
+  if(p.bp){if(!p.scr&&!p.rc&&BIGP){const [cx,cy]=tCanvas({clientX:p.x0,clientY:p.y0}),[px,py]=bpPt(cx,cy),[ux,uy]=tClient(px,py);tMouse('mousedown',ux,uy,0);tMouse('mouseup',ux,uy,0)}continue}
+  if(p.gone)continue;
   if(p.m&&!TPN&&!p.rc){if(!p.dn)tMouse('mousedown',p.x,p.y,0);tMouse('mouseup',p.x,p.y,0);tKeyboard()}} /* still in the tap: phones only open the keyboard then */
  if(Object.keys(TCH).length<2)TPN=null}
 cv.addEventListener('touchend',tEnd,{passive:false});cv.addEventListener('touchcancel',tEnd,{passive:false});
@@ -7724,9 +7734,15 @@ function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit;
   TKB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Backspace'&&!TKB.value){e.preventDefault();tKey(e.key)}});TKB.addEventListener('keyup',e=>e.stopPropagation());TKB.focus()}
  else if(!want&&TKB){TKB.blur();TKB.remove();TKB=null}}
 function touchTick(){if(!TOUCH)return;tKeyboard();
- for(const id in TCH){const p=TCH[id];if(p.m&&!p.dn&&!p.rc&&!TPN&&Math.hypot(p.x-p.x0,p.y-p.y0)>12){p.dn=1;tMouse('mousedown',p.x0,p.y0,0)}}
- if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn){p.rc=1;tMouse('mousedown',TLP.x,TLP.y,2);tMouse('mouseup',TLP.x,TLP.y,2);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
-function drawTouch(){if(!TOUCH)return;ctx.setTransform(SCL,0,0,SCL,0,0);
+ if(BIGP)BIGP.sl=Math.min(1,BIGP.sl+.2);
+ for(const id in TCH){const p=TCH[id];if(p.m&&!p.bp&&!p.dn&&!p.rc&&!TPN&&Math.hypot(p.x-p.x0,p.y-p.y0)>12){p.dn=1;tMouse('mousedown',p.x0,p.y0,0)}}
+ if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn&&!p.scr){p.rc=1;let [ux,uy]=[TLP.x,TLP.y];if(p.bp&&BIGP){const [cx,cy]=tCanvas({clientX:ux,clientY:uy});[ux,uy]=tClient(...bpPt(cx,cy))}tMouse('mousedown',ux,uy,2);tMouse('mouseup',ux,uy,2);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
+function drawTouch(){if(!TOUCH){BIGP=null;return}ctx.setTransform(SCL,0,0,SCL,0,0);
+ if(BIGP&&(state==='title'||state==='make'||OPT))BIGP=null;
+ if(BIGP){const x0=bpX0();ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,x0,H);
+  ctx.drawImage(cv,W*SCL,BIGP.oy*SCL,200*SCL,(H/BPK)*SCL,x0,0,200*BPK,H);ctx.fillStyle='#3a2a18';ctx.fillRect(x0-4,0,4,H);
+  ctx.fillStyle='rgba(255,220,140,.5)';ctx.fillRect(CW-5,BIGP.oy,4,H/BPK); /* where you are in the panel */
+  ctx.fillStyle='rgba(30,22,14,.8)';ctx.beginPath();ctx.arc(x0-26,H/2,20,0,7);ctx.fill();ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.stroke();tx('>',x0-26,H/2+6,'#fff3d0',16,'center');ctx.restore()}
  if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,CW,H);tx('Turn your phone sideways',CW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',CW/2,H/2+24,'#e8dcc0',16,'center');return}
  ctx.save();ctx.globalAlpha=.85;
  if(JOY){ctx.fillStyle='rgba(20,14,8,.35)';ctx.strokeStyle='rgba(255,220,140,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(JOY.cx,JOY.cy,56,0,7);ctx.fill();ctx.stroke();

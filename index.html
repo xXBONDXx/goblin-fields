@@ -151,7 +151,7 @@ function drawFelled(z){const L=CHOPT[z];if(!L)return;if(V3W){trees3(z);return}fo
 /* cooking: what each raw item becomes, the Cooking level, XP, and whether it needs cooking tools in your bag */
 const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
-const CAMP={x:120,y:470}; /* where the Lakeside campfire was (it2 had it removed, 2026-12-07): the clearing stays free of trees */
+const CAMP={x:215,y:385}; /* the campfire at the Lakeside, with a spit (it2, 2026-12-07: south of Tobias, west of Hilda, by the lake) */
 const HZ=z=>(z>=2&&z<=4)||z===18; /* + the Dark Oak Forest (it2) */
 const HUNTZ=z=>HZ(z)||z===8||(z>=10&&z<=13)||z===19; /* + the mine's levels: bats, vampires, werewolves */
 const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the dungeons (town too); HUNTZ is still where traps go and healing is slow */
@@ -257,7 +257,7 @@ const CAPEC=[['Red','#a82a2a'],['Blue','#2a4aa8'],['Green','#2a7a3a'],['Purple',
 const CMASTER={melee:'w',ranged:'w',magic:'w',hp:'s',pray:'s',slay:'q',summ:'q',hunt:'tr',wc:'lj',cook:'g',fish:'mo',mine:'mn',smith:'sm',craft:'cr'};
 /* where each mastery cape takes you: [zone, x, y, the place's name] */
 const CTP={melee:[5,400,250,'the dungeon keep'],ranged:[5,400,250,'the dungeon keep'],magic:[5,400,250,'the dungeon keep'],hp:[5,330,280,'Olwen on the north road'],pray:[5,330,280,'Olwen on the north road'],
- slay:[0,452,205,'Sir Aldric'],summ:[0,452,205,'Sir Aldric'],hunt:[1,170,300,'Tobias at the Lakeside'],wc:[9,150,340,'the quarry\'s trees'],cook:[1,170,455,'the Lakeside (light a fire from logs)'],fish:[6,440,250,'the port'],mine:[9,640,236,'the mine'],smith:[14,205,290,'the forge'],craft:[15,400,340,'the workshop']};
+ slay:[0,452,205,'Sir Aldric'],summ:[0,452,205,'Sir Aldric'],hunt:[1,170,300,'Tobias at the Lakeside'],wc:[9,150,340,'the quarry\'s trees'],cook:[1,170,455,'the Lakeside campfire'],fish:[6,440,250,'the port'],mine:[9,640,236,'the mine'],smith:[14,205,290,'the forge'],craft:[15,400,340,'the workshop']};
 const capeCode=id=>{if(!id)return 0;const [,k,a]=ip(id);return k==='b'?200+(+a):k==='m'?100+CSK.indexOf(a):1+(+a)}; /* for the kit, so others see it */
 /* boss capes (it2, 2026-12-06): d:b:<i>, a rare boss drop worn in the cape slot with bonuses to every combat stat.
    dmg: +damage in every style, dv: less damage taken from every style, hpb: +max HP, pr: +prayer points, sm: + Summoning levels for followers */
@@ -1193,7 +1193,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;if(isGold(id))return useGold
  else if(t==='n')return note('Dorrin the miner in the quarry buys ore.');
  else if(t==='c')return note('Press E at a hole in the mine to tie your rope and climb down.',3);
  else if(t==='l')return lightFire(i);
- else if(t==='q')return nearFire()?startCook(sBase(id)):note('Cook raw fish on a fire: light one from logs.',3);
+ else if(t==='q')return nearFire()?startCook(sBase(id)):note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
  else if(t==='s')return sackMenu(a);
  else if(t==='z')return stickMenu();
  else if(t==='i')return lantUse(i,+a);
@@ -1208,7 +1208,7 @@ function useItem(i){const id=G.inv[i];if(!id)return;if(isGold(id))return useGold
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
  else if(t==='k')return note(G.lv.hunt<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
  else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
- else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
+ else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
  else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
  save()}
 function useGold(i){const id=G.inv[i],b=gB(id),[t,,c]=ip(b);
@@ -3815,7 +3815,7 @@ function drawIcon(id,x,y,s){
 }
 
 /* ================= side panel: combat style buttons + tabs ================= */
-const SKH={fish:'Gain XP by fishing at the lake (a fishing rod in your bag, press E by the ripples)',cook:'Gain XP by cooking raw meat on a fire (light one from logs)',wc:'Gain XP by chopping trees at the Lakeside and in the North woods (press E by a tree)',hunt:'Gain XP by catching animals in traps (Tobias at the Lakeside sells them)',melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
+const SKH={fish:'Gain XP by fishing at the lake (a fishing rod in your bag, press E by the ripples)',cook:'Gain XP by cooking raw meat on a fire (the campfire by the lake, or light one from logs)',wc:'Gain XP by chopping trees at the Lakeside and in the North woods (press E by a tree)',hunt:'Gain XP by catching animals in traps (Tobias at the Lakeside sells them)',melee:'Gain XP by hitting foes with melee',ranged:'Gain XP by hitting foes with ranged',magic:'Gain XP by hitting foes with magic',hp:'Gain XP by dealing any damage',pray:'Gain XP by picking up bones',slay:'Gain XP from Sir Aldric\'s tasks',summ:'Gain XP by summoning followers and from the damage they deal'};
 function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn=sq(id);id=sid(id)}
  const hov=inR(x,y,s,s);if(iv!=null&&DRAG&&DRAG.on&&DRAG.i===iv)id=null;
  inset(x,y,s,s,hl?'#4a3620':hov?'#33261a':'#1c140c');
@@ -6546,7 +6546,7 @@ for(const k of hAni())COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');
@@ -6684,9 +6684,13 @@ const fire3=big=>{const F=[];if(big)for(let k=0;k<10;k++){const a=k/10*Math.PI*2
 const flame3=f=>{const w=[[0,1.5,-.8],[.8,-1,.6],[-.6,.8,1],[.4,0,-1.2]][f],F=[];
  for(const [x,z,r,h,c] of [[0,0,6,38,'#f07a18'],[-5,-1,4.5,24,'#d83a10'],[5,1,4.5,27,'#d83a10'],[0,-5,4.5,21,'#e85a14'],[0,4.5,3.6,18,'#ffd860'],[1.5,4,2.4,12,'#fff0a0']])
   F.push(...grp3({x,z,rz:w[0]*.12-x*.03,rx:w[2]*.12+z*.03},lat3(0,.5,0,r,.15,h+w[1]*h/8,6,c)));return F};
-function drawFire(x,y,sz,left){const t=performance.now()/1000;
+/* it2: the Lakeside campfire's spit: forked posts, a rod and a joint of meat that turns slowly (f = 0..2) */
+const spit3=f=>{const W='#5a3a1a',F=[];for(const sx of [-17,17]){F.push(...lat3(sx,0,0,1.1,.8,29,5,W));for(const r of [-.5,.5])F.push(...grp3({x:sx,y:28,rz:r},lat3(0,0,0,.6,.45,6,4,W)))}
+ F.push(...grp3({rz:Math.PI/2,y:31},lat3(0,-21,0,.6,.6,42,5,'#3a2a1a')),...grp3({rz:Math.PI/2,rx:f*Math.PI/9,y:31},lat3(0,-7,0,4.6,4.6,14,6,'#9a5228'),lat3(0,-8.2,0,3.4,4.6,1.2,6,'#7a3a18'),lat3(0,7,0,4.6,3.4,1.2,6,'#7a3a18')));return F};
+function drawFire(x,y,sz,left,spit){const t=performance.now()/1000;
  if(V3ON){m3('fire3'+(sz>1?1:0),()=>fire3(sz>1),x,y,CAMYAW,8,false,{st:1,sc:sz>1?1:.8});const fade=left===undefined?1:Math.min(1,left/8),fq=Math.max(.25,Math.ceil(fade*4)/4),f=Math.floor(t*8+x)%4;
-  m3('flame'+f,()=>flame3(f),x,y-1,CAMYAW,8,false,{st:1,sc:(sz>1?1.1:.85)*fq,ow:.8});
+  m3('flame'+f,()=>flame3(f),x,y-1,CAMYAW,8,false,{st:1,sc:(spit?.8:sz>1?1.1:.85)*fq,ow:.8});
+  if(spit){const g=Math.floor(t*1.5)%3;m3('spit'+g,()=>spit3(g),x,y,CAMYAW,8,false,{st:1,sc:1})}
   const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,150,60,'+(.12+.05*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-8,30*sz,0,7);ctx.fill();ctx.globalCompositeOperation=o;return}
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+6,16*sz,5*sz,0,0,7);ctx.fill();
  if(sz>1){for(let k=0;k<10;k++){const a=k/10*Math.PI*2;ctx.fillStyle=k%2?'#7a7a7a':'#8e8e8e';ctx.fillRect(Math.round(x+Math.cos(a)*20-4),Math.round(y+2+Math.sin(a)*8-3),8,6)}}
@@ -6696,7 +6700,7 @@ function drawFire(x,y,sz,left){const t=performance.now()/1000;
   ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.6,y-h*.6,x+Math.sin(t*7+k)*2,y-h);ctx.quadraticCurveTo(x+w*.6,y-h*.6,x+w,y);ctx.fill()}
  ctx.fillStyle='rgba(255,180,80,'+(.08+.04*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-6,34*sz,0,7);ctx.fill();
  if(Math.random()<.05*sz)burst(x,y-10,1,['#ffb040','#ff7020'],20,.8,-60)}
-function fireList(z){const L=[];for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>drawFire(f.x,f.y,1,f.t)});return L}
+function fireList(z){const L=[];if(z===1)L.push({y:CAMP.y,f:()=>drawFire(CAMP.x,CAMP.y,1.3,undefined,true)});for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>drawFire(f.x,f.y,1,f.t)});return L}
 /* the chopping hero's axe and progress, or a hint by a tree */
 /* Hilda's stall: a counter with meat hanging from a rail */
 function drawTent(n){if(V3W){stand3(1,[{k:'tent',x:n.x-28,y:n.y-6,sh:20}]);return}const x=n.x-58,y=n.y-40;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-4,y+40,70,6);
@@ -6908,7 +6912,7 @@ function skillUnlocks(k){let L=[];
  else if(k==='smith'){for(const b in BARS){const o=BARS[b];L.push([o.lv,o.n+'s: '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + '),'Smelt it at the forge, south of the quarry'])}
   const sn=new Set();SMR.forEach(r=>{const [t,a]=ip(r.id),k=t==='a'?'a'+a:t==='w'?r.id:'t'+a;if(sn.has(k))return;sn.add(k); /* one line per tool tier and armour set */
    L.push([r.lv,(t==='a'?ARMS[+a].n.replace(/ armour$/,'').replace('dragonhide','dhide'):t==='w'?iName(r.id):AXES[+a][0].replace(' axe','')+' axe, pickaxe')+' ('+r.need.map(([q])=>iName(q).toLowerCase().replace(/ (bar|hide|fur|pelt)$/,' $1s')).join(', ')+')','The anvil at the forge, south of the quarry (keep a hammer in your bag)'])});UGEAR.sm.L.forEach(s=>L.push([s.lv,iName(s.id)+' (unique, from Marcus)','Marcus the blacksmith makes it (his Unique page), at the forge']))}
- else if(k==='cook')Object.values(COOKR).forEach(r=>{const f=FOOD[ip(r.o)[1]];L.push([r.lv,f.n+' (heals '+f.h+')'+(r.lv>=TOOLS_LV?', needs cooking tools':''),'Any fire: light one from logs'+(r.lv>=TOOLS_LV?'. Pip sells cooking tools':'')])});
+ else if(k==='cook')Object.values(COOKR).forEach(r=>{const f=FOOD[ip(r.o)[1]];L.push([r.lv,f.n+' (heals '+f.h+')'+(r.lv>=TOOLS_LV?', needs cooking tools':''),'Any fire: the Lakeside campfire, or one you light from logs'+(r.lv>=TOOLS_LV?'. Pip sells cooking tools':'')])});
  else if(k==='fish')Object.values(FISH).forEach(f=>L.push([f.lv,f.n+(f.at==='jetty'?' (end of the jetty)':f.at==='deep'?' (deep water)':f.at==='isle'?' (the isle)':' (lake shore)'),FISHW[f.at]||'']));
  return L.sort((a,b)=>a[0]-b[0])}
 const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged foes.',ranged:'Hit foes with a bow. Ranged is strong against Magic foes.',
@@ -6919,7 +6923,7 @@ const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged
  hunt:'Set traps (from Tobias at the Lakeside) in the hunting grounds north, east and south of the lake. Animals come to them; collect a catch for Hunter XP, meat and a hide. Fighting animals gives combat XP and bones only.',
  wc:'Keep an axe in your bag (Jack the lumberjack sells them) and press E by a tree. Maples, yews and magic trees grow in the quarry, south of the bank square.',
  mine:'Keep a pickaxe in your bag (Dorrin sells them) and press E by a rock in the mine, under the quarry south of the bank square. Rocks empty and come back. Tie a rope (Pip sells them) at a hole to climb down to richer ore.',
- cook:'Press E by a fire with raw meat or fish in your bag: light one from logs. Low levels sometimes burn food.',
+ cook:'Press E by a fire with raw meat or fish in your bag: the Lakeside campfire, or one you light from logs. Low levels sometimes burn food.',
  smith:'Take ore to the forge south of the quarry and press E to smelt bars (above iron they need coal). With a hammer in your bag, press E at the anvil to make tools (bars and logs), weapons and armour (bars and hides). Or pay Marcus to smelt for you.',
  craft:'Pick flax and herbs in green places, dig clay (quarry) and sand (port), shear sheep, find gems while mining. At the workshop, east of the forge: spin, weave, sew, fletch, cut gems, make jewellery, pots, glass, traps and furniture, and runes at the obelisk.',
  fish:'Keep a fishing rod and some bait in your bag (Pip sells both), and press E by the ripples at the Lakeside or the port (south of the savanna). Each catch uses one bait.'};
@@ -7505,7 +7509,7 @@ cv.addEventListener('mousedown',e=>{
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
-  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=[].concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}

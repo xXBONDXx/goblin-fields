@@ -151,7 +151,7 @@ function drawFelled(z){const L=CHOPT[z];if(!L)return;if(V3W){trees3(z);return}fo
 /* cooking: what each raw item becomes, the Cooking level, XP, and whether it needs cooking tools in your bag */
 const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
-const CAMP={x:215,y:385}; /* the campfire at the Lakeside, with a spit (it2, 2026-12-07: south of Tobias, west of Hilda, by the lake) */
+const CAMP={x:212,y:300}; /* the campfire at the Lakeside, with a spit (it2, 2026-12-07: south of Tobias, west of Hilda, by the lake) */
 const HZ=z=>(z>=2&&z<=4)||z===18; /* + the Dark Oak Forest (it2) */
 const HUNTZ=z=>HZ(z)||z===8||(z>=10&&z<=13)||z===19; /* + the mine's levels: bats, vampires, werewolves */
 const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the dungeons (town too); HUNTZ is still where traps go and healing is slow */

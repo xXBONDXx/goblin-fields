@@ -1010,6 +1010,7 @@ function check(name, ok, detail) {
   check('the mountains are solid, and the mine is in them by the quarry', await ev(`(() => { const q = { zn: 9, x: 120, y: 240 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const w = WO[9][0] + q.x;
     return w >= mtnE(WO[9][1] + q.y) && CAVE[9].dn[0] < 100 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
   check('small scenery stands up in 3D: every area records its rocks, flowers and bushes, and each kind has a model', await ev(`[0, 1, 2, 3, 4, 5, 7, 18, 20, 21, 22].every(z => PROPS[z] && PROPS[z].length > 10) && Object.values(PROPS).every(L => L.every(q => typeof PRM[q.k] === 'function' && PRM[q.k](q).length > 0))`));
+  check('outside, the mouse on a monster body aims at its feet (as in the dungeons)', await ev(`(() => { toTown(); P.zn = 3; P.x = 600; P.y = 400; const a = A.find(a => a.z === 3); a.x = 680; a.y = 350; return new Promise(r => setTimeout(() => { const o = WO[3], [sx, sy] = w2s(a.x + o[0], a.y + o[1]); mx = sx; my = sy - 20 * ZM * CP3; const q = aimW(), g = s2w(mx, my); toTown(); r(q[0] === a.x && q[1] === a.y && Math.abs(g[0] - o[0] - a.x) + Math.abs(g[1] - o[1] - a.y) > 10) }, 300)) })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

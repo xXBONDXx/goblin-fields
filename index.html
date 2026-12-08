@@ -3546,8 +3546,15 @@ const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
 const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19||z===8; /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
+/* it2 (2026-12-08): monsters stand up in 3D, so the mouse is usually over a body, not the feet. The ground under the mouse is then
+   behind the monster and shots fly past it. With the mouse on a monster's body, aim at its feet (dungeons and outside alike) */
+function aimSnap(){if(!P||!V3ON&&!(state==='town'&&w3z(P.zn))&&state!=='play')return null;const fight=state==='play',o=fight?[0,0]:(WO[P.zn]||[0,0]);
+ const L=fight?E.map(e=>[e.x,e.y,T[e.t].r]):A.filter(a=>a.z===P.zn&&!(a.dead>0)).map(a=>[a.x,a.y,ANI[a.t].r]);let b=null,bd=1e9;
+ for(const [x,y,r] of L){const [sx,sy]=w2s(x+o[0],y+o[1]),h=(r*2.4+16)*ZM*CP3,w=Math.max(12,r*1.3)*ZM;
+  if(Math.abs(mx-sx)>w||my<sy-h||my>sy+6*ZM)continue;const d=Math.abs(mx-sx)+Math.abs(my-(sy-h/2));if(d<bd){bd=d;b=[x,y]}}
+ return b}
 function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
- if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
+ if(state==='town'&&P&&w3z(P.zn))return CBZ(P.zn)&&aimSnap()||mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=aimSnap()||s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
 /* a monster in 3D: it walks when it moves and faces the nearest player */
@@ -5360,7 +5367,7 @@ function townUpdate(dt){
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
- if(CBZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=mwl();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}
+ if(CBZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=aimW();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}
  PL=[P];huntStep(dt);
 }
 /* ---- the lakeside: a second outdoor zone east of town (a player's zn: 0 town, 1 lakeside). Walking off the
@@ -5465,6 +5472,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,(pn?9:12)*TSC);tfade(x,y+20,38);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
  if(PA.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawShots(PA.filter(b=>b.z===P.zn))} /* shots fly over everything */
+ if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
  if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
  drawFog(cx,cy);drawNight();
@@ -6174,14 +6182,18 @@ function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0
  ctx.fillStyle='#fff';ctx.fillRect(Math.round(x0+P.x*k)-2,Math.round(y0+P.y*k)-2,4,4)}
 /* shots flying at animals, and hit numbers; then your health bar (animals bite). Out hunting and in the mine */
 function huntBones(){for(const d of HD)if(d.z===P.zn&&!(d.life<3&&Math.floor(d.life*6)%2)){const b=d.k==='bbone'?1.4:1;ctx.fillStyle='#eee';ctx.fillRect(d.x-7*b,d.y-2*b,14*b,4*b);ctx.fillRect(d.x-8*b,d.y-4*b,4*b,8*b);ctx.fillRect(d.x+4*b,d.y-4*b,4*b,8*b)}}
-function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);huntBones();
- for(const h of HV){const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
+function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);huntBones();if(!V3W)drawHV()
+ if(!V3W)drawHits() /* the 3D world draws them itself, on top, at the end */
+}
+/* the outside fights' effects: blast rings on the ground, shots in the air. In 3D (it2, 2026-12-08) they're drawn over the trees,
+   and a shot flies at chest height (SHOTH) instead of the old flat 14 px up */
+function drawHV(){const now=performance.now(),m=ctx.getTransform(),d3=V3ON,lift=()=>{if(d3){ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL)}};
+ for(const h0 of HV){const h=d3&&!h0.ring&&!h0.ln?Object.assign({},h0,{y:h0.y+14,ty:h0.ty+14}):h0;ctx.setTransform(m);if(!h.ring)lift();const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
   if(h.ring){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.ring*(.4+.6*k),0,7);ctx.stroke();ctx.globalAlpha=1}
   else if(h.ln){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=h.w||3;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(h.tx,h.ty);ctx.stroke();ctx.globalAlpha=1}
   else if(h.s==='ranged'){ctx.strokeStyle=h.c||'#e8d8a0';ctx.lineWidth=h.w||2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(h.tx-h.x)*.08,y-(h.ty-h.y)*.08);ctx.stroke()}
   else{const r=h.w||5;ctx.fillStyle=h.c||'#59f';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(x,y,r/2,0,7);ctx.fill();ctx.globalAlpha=1}}
- if(!V3W)drawHits() /* the 3D world draws them itself, on top, at the end */
-}
+ ctx.setTransform(m)}
 /* hit numbers stand upright, facing the camera, like in the dungeons (it2, 2026-12-08): find each one's spot on the ground
    with the current transform, then draw it flat to the screen there */
 function drawHits(){const m0=ctx.getTransform();

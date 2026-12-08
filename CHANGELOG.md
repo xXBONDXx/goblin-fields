@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Tools in hand again (not released yet):** your axe, pickaxe and hammer show in your hands again while you chop, mine or smith outside the dungeons.
 - **Released as Version 79** (arcade commit `c831d94`): everything below down to Version 78.
 - **New boss armour:** the bosses of dungeons 7, 8 and 9 now drop armour sets as well as their weapons, at the same rate as the other boss sets. Each piece of the set can drop on its own.
   - **Pharaoh's Regalia:** magic armour from the Sand Pharaoh, Magic level 60. With all 3 pieces, your spells heal you for 10% of their damage.

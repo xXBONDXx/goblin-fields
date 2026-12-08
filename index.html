@@ -43,8 +43,8 @@ const CD={melee:.5,ranged:.6,magic:.9};
 const ITEMS={
  melee:[['Bronze sword',1,0,0],['Steel scimitar',5,2,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Dragon scimitar',30,14,60000],['Obsidian greatsword',45,20,150000]],
  ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Dragonhunter crossbow',45,20,150000]],
- magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',18,9,18000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Ancient staff',30,14,60000],['Staff of the void',45,20,150000],
-  ['Entwood staff',14,7,9000]] /* 10: it2 (2026-12-08): crafted only, between earth and fire: an ent limb, willow logs and earth runes */
+ magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',14,7,9000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Ancient staff',30,14,60000],['Staff of the void',45,20,150000],
+  ['Entwood staff',18,9,18000]] /* 10: it2 (2026-12-08): crafted only (an ent limb, willow logs, earth runes); it took the Staff of fire's place, and fire its */
 };
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
    dm: damage per hit, so the weapon stays about as strong as before overall */
@@ -125,8 +125,8 @@ function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  [[3,10,'h:fox:1'],[4,40,'h:wolf:1'],[5,65,'h:lion:1'],[19,80,'F:dhide'],[20,92,'F:dhide']].forEach(([s,lv,h])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[h,[1,3,2][k]],['F:string',[1,2,1][k]]],st:'sew',gl:ARMS[s].n.replace(/ armour$/,'')+(h[0]==='h'?' ('+h.split(':')[1]+')':''),m:[1,2.5,1.8][k]})));
  [[6,8,'F:linen'],[7,35,'F:wcloth'],[8,60,'F:rcloth'],[21,85,'F:star'],[22,95,'F:star']].forEach(([s,lv,c])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[c,[1,3,2][k]]],st:'sew',gl:ARMS[s].n,m:[1,2.5,1.8][k]})));
  [[1,10,[['l:1',2],['F:string',1]]],[2,45,[['l:3',2],['F:string',1],['h:fox:1',1]]],[8,60,[['l:4',3],['F:string',2],['h:wolf:1',1]]],[3,75,[['l:5',2],['F:string',2],['h:bear:1',1]]]].forEach(([i,lv,need])=>R({id:'w:ranged:'+i,lv,need,st:'fletch',gl:lv>=45?'Bows (with furs)':'Bows',m:2}));
- [[1,15,'l:1','sapphire'],[2,35,'l:2','emerald'],[3,55,'l:3','ruby'],[8,75,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
- R({id:'w:magic:10',lv:45,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
+ [[1,15,'l:1','sapphire'],[2,35,'l:2','emerald'],[3,45,'l:3','ruby'],[8,75,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
+ R({id:'w:magic:10',lv:55,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
  [['a0',5,'bronze','l:0'],['a1',20,'iron','l:0'],['a2',45,'mithril','l:2'],['a3',65,'adamant','l:3'],['a4',85,'rune','l:4']].forEach(([a,lv,b,l])=>R({id:'A:'+a,n:15,lv,need:[['B:'+b,1],[l,1]],st:'fletch',gl:'Arrows, 15 at a time',m:1.2}));
  GEMK.forEach(g=>R({id:'K:'+g,lv:GEMS[g].lv,need:[['G:'+g,1]],st:'jewel',gl:'Cut gems',job:1}));
  ARTS.forEach((A,i)=>{if(!A.jw)return;const lv={sapphire:15,emerald:30,ruby:45,diamond:65,dragonstone:85}[A.g]+(A.jw==='a'?5:0);

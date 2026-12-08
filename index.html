@@ -116,7 +116,8 @@ const AMMO={a0:{n:'Bronze arrows',s:'ranged',b:1,c:'#c08040',p:2},a1:{n:'Iron ar
 const CTN=['Chisel','Needle',"Artisan's kit","Master artisan's kit","Grand artisan's kit"],CTB=[null,null,{sp:.2,nb:.1},{sp:.3,nb:.15},{sp:.4,nb:.2}];
 /* the workshop's benches: where you stand (x, y), and what needs a tool there (n: a needle, c: a chisel) */
 const WST={spin:{n:'Spinning wheel',x:90,y:250},loom:{n:'Loom',x:200,y:250},sew:{n:'Sewing bench',x:310,y:250,tool:'n'},fletch:{n:'Fletching bench',x:420,y:250},
- jewel:{n:"Jeweller's bench",x:110,y:490,tool:'c'},potter:{n:"Potter's wheel",x:230,y:490},kiln:{n:'Kiln',x:350,y:490},wood:{n:'Woodworking bench',x:470,y:490},obelisk:{n:'Rune obelisk',x:690,y:450}};
+ jewel:{n:"Jeweller's bench",x:110,y:490,tool:'c'},potter:{n:"Potter's wheel",x:230,y:490},kiln:{n:'Kiln',x:350,y:490},wood:{n:'Woodworking bench',x:470,y:490},obelisk:{n:'Rune obelisk',x:690,y:450},
+ eob:{n:'Earth obelisk',x:1170,y:740,z:18}}; /* it2 (2026-12-08): in the Dark Oak Forest (z), by the way in: blank runes into earth runes */
 /* the recipes: what you get (id, n of them), the Crafting level, what it takes, the bench (st), its line in the skill guide (gl);
    job: Aurelia may ask for it; f: a piece of house furniture (FURN index) instead of an item */
 const CRR=[],crx=(lv,m)=>Math.round((6+lv*1.4)*(m||1));
@@ -143,7 +144,8 @@ function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  R({id:'k:0',lv:25,need:[['B:iron',1],['l:1',1]],st:'wood',gl:'Butchering knife',m:1.5});
  [[0,20,[['l:1',4],['F:wcloth',2]]],[1,30,[['l:2',6]]],[3,50,[['B:gold',2],['l:3',2]]],[4,35,[['F:wcloth',4]]],[5,15,[['F:pot',1],['E:0',2]]],[9,70,[['l:4',4],['B:gold',4],['K:ruby',1]]],[10,80,[['F:glass',3],['K:diamond',1],['B:mithril',1]]]]
   .forEach(([f,lv,need])=>R({id:'f'+f,f,lv,need,st:'wood',gl:f>=9?FURN[f][0]:'Furniture',m:4}));
- [['air',1,5],['water',15,7],['earth',30,9],['fire',50,12]].forEach(([k,lv,xp])=>R({id:'A:'+k,n:5,lv,need:[['n:ess',1]],st:'obelisk',gl:AMMO[k].n+'s',xp}))}
+ [['air',1,5],['water',15,7],['earth',30,9],['fire',50,12]].forEach(([k,lv,xp])=>R({id:'A:'+k,n:5,lv,need:[['n:ess',1]],st:'obelisk',gl:AMMO[k].n+'s',xp}));
+ R({id:'A:earth',n:5,lv:30,need:[['n:ess',1]],st:'eob',gl:'Earth runes',xp:9})}
 const smrXp=r=>Math.round(r.need.reduce((s,[id,n])=>s+(id[0]==='B'?BARS[id.split(':')[1]].xp*n:0),0)*.5); /* the anvil: half the bars' smelting XP, on top */
 const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26) */
 /* trees fall (it2, 2026-12-06), like ore veins: 5 logs, then each log may fell it (TVEIN, veinChT); it grows back after TREG[log tier] s.
@@ -3271,8 +3273,9 @@ const T3M={
  wood:()=>[].concat(T3M.wbench(),[0,1,2].map(k=>box3(-28,18+k*4,-5,12,21.6+k*4,5,['#c89a60','#b88a50','#d8aa70'][k])).flat(),box3(16,18,-1,19,30,1,'#8a8a92')),
  potter:()=>[].concat(lat3(0,0,0,20,18,8,14,'#6a5a4a'),lat3(0,8,0,16,15,2,14,'#8a7a6a'),lat3(0,10,0,5,8,7,10,'#9a6a4a'),lat3(0,17,0,8,4,6,10,'#9a6a4a'),lat3(0,23,0,4,5,2,10,'#b08060')),
  kiln:()=>[].concat(sph3(0,0,0,28,'#9a4a32',{sy:1.4,n:12,m:8}),box3(-9,0,24,9,18,28,'#140a06'),box3(-7,0,27.6,7,7,28.4,'#ff8a20',1),lat3(0,34,0,5,4.4,12,8,'#7a3a22')),
- obelisk:()=>[].concat(box3(-24,0,-24,24,8,24,'#8a8478'),box3(-20,8,-20,20,12,20,'#a8a294'),lat3(0,12,0,14,10,90,4,'#5a5a6a',{a0:Math.PI/4}),lat3(0,102,0,10,0,16,4,'#7a7a8a',{a0:Math.PI/4}),
-  [20,36,52,68,84].map((y,i)=>box3(-(i%2?5:4),y,10.2-y*.04,(i%2?5:4),y+2,10.8-y*.04,'#aae6ff',1)).flat()),
+ obelisk:()=>T3M.obl(),obl:(gc,st)=>[].concat(box3(-24,0,-24,24,8,24,'#8a8478'),box3(-20,8,-20,20,12,20,'#a8a294'),lat3(0,12,0,14,10,90,4,st||'#5a5a6a',{a0:Math.PI/4}),lat3(0,102,0,10,0,16,4,'#7a7a8a',{a0:Math.PI/4}),
+  [20,36,52,68,84].map((y,i)=>box3(-(i%2?5:4),y,10.2-y*.04,(i%2?5:4),y+2,10.8-y*.04,gc||'#aae6ff',1)).flat()),
+ eob:()=>T3M.obl('#a8e060','#5a5248'), /* the earth obelisk: brown-grey stone, green runes */
  tent:()=>[].concat(grp3({ry:Math.PI/2},pri3(-24,0,-30,24,30,34,'#8e7c48')),box3(-6,0,24.2,6,22,24.8,'#2a1e10'),box3(-1,34,-1,1,42,1,'#5e3e22'),box3(-50,0,4,-38,16,16,'#a87a48'),box3(38,0,-4,48,12,6,'#8a8a90')),
  mstand:()=>{const F=[].concat(box3(-34,0,-9,34,16,9,'#6e4c2c'),box3(-35,16,-10,35,18,10,'#8a6038'),box3(-8,18,-4,8,20,4,'#e8e0d0'),box3(-32,0,-12,-28,46,-8,'#5a3d22'),box3(28,0,-12,32,46,-8,'#5a3d22'),box3(-32,44,-12,32,48,-8,'#5a3d22'));
   ['#b04a4a','#a03a3a','#c05a50','#983838'].forEach((c,k)=>F.push(...box3(-20+k*13-.3,38,-10.3,-20+k*13+.3,44,-9.7,'#dddddd'),...sph3(-20+k*13,32,-10,5,c,{sy:1.4,n:7,m:5})));return F},
@@ -3342,7 +3345,7 @@ function forge3(t){if(!FORGE3)FORGE3=[{k:'forge',x:206,y:170,lab:'FABRICA',lh:96
   ...[[40,330],[44,450],[760,470],[640,520],[150,520]].map(([x,y])=>({k:'cyp',x,y:y+28,sh:9}))];stand3(14,FORGE3)}
 let WORK3=null;
 function work3(t){if(!WORK3){const L=WORK3=[];for(let i=0;i<5;i++)L.push({k:'hall',x:80+i*160,y:132,lab:i===2?'OFFICINA':0,lh:70,ly:200});L.push({k:'sign',x:22,y:372,lab:'< FORGE',lh:20});
-  for(const k in WST){const q=WST[k];L.push({k:T3M[k]?k:'wbench',x:q.x,y:q.y,lab:q.n.toUpperCase(),lh:k==='obelisk'?128:k==='loom'?64:k==='kiln'?50:40,ly:q.y,
+  for(const k in WST){const q=WST[k];if(q.z)continue;L.push({k:T3M[k]?k:'wbench',x:q.x,y:q.y,lab:q.n.toUpperCase(),lh:k==='obelisk'?128:k==='loom'?64:k==='kiln'?50:40,ly:q.y,
    fx:k==='kiln'?(x,y)=>flame(x,y+22,performance.now()/1000,.9):k==='obelisk'?(x,y)=>{const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba(190,240,255,'+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,2,2)}}:0})}}
  stand3(15,WORK3)}
 let QUARRY3=null;
@@ -5407,7 +5410,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');ctx.drawImage(MMB,x0,y0);ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  for(const z in WO){if(z==='5'||z==='7')continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*6+8;ctx.fillRect(Math.round(x-w/2),Math.round(y-9),w,13);tx(n,x,y+1,'#f8e0a0',10,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
- for(const [z,px,py,n] of [[18,KEEPG.x,KEEPG.y-34,'Old keep'],[18,SHAFT.x,SHAFT.y-30,'Old shaft'],[9,MINEX,MINEY-26,'Mine']]){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
+ for(const [z,px,py,n] of [[18,KEEPG.x,KEEPG.y-34,'Old keep'],[18,SHAFT.x,SHAFT.y-30,'Old shaft'],[18,WST.eob.x,WST.eob.y-30,'Earth obelisk'],[9,MINEX,MINEY-26,'Mine']]){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
  for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
@@ -5454,7 +5457,7 @@ const DWALL=(()=>{const L=[];for(let i=0;i<11;i++)if(i!==3&&i!==7)L.push([1256-i
  for(let i=0;i<15;i++)if(i!==4&&i!==9&&i!==12)L.push([1532,238+i*40,18,40,i%3===2?1:0]);return L})(),
  DWGAP=[[1256-3*40,126,40,18],[1256-7*40,126,40,18],[1532,238+4*40,18,40],[1532,238+9*40,18,40],[1532,238+12*40,18,40]];
 const dwHit=(x,y)=>DWALL.some(([a,b,w,h])=>x>a-6&&x<a+w+6&&y>b-4&&y<b+h+6);
-const dofOK=(x,y)=>!dwHit(x,y)&&!((x>318&&x<452&&y>446&&y<536)||(x>1296&&x<1576&&y>30&&y<238&&!(x>1404&&x<1456&&y>190))||(y<60&&x>730&&x<860));
+const dofOK=(x,y)=>!dwHit(x,y)&&!(Math.abs(x-WST.eob.x)<20&&y>WST.eob.y-26&&y<WST.eob.y+6)&&!((x>318&&x<452&&y>446&&y<536)||(x>1296&&x<1576&&y>30&&y<238&&!(x>1404&&x<1456&&y>190))||(y<60&&x>730&&x<860));
 const ROADS={0:[['e',400,330,172,104],['l',19,[400,330],[300,272],[195,216],[150,196],[70,204],[-30,206]],['l',19,[400,330],[400,0]],['l',19,[400,330],[500,272],[608,216],[650,196]],
   ['l',19,[400,330],[270,362],[190,370],[150,372]],['l',19,[400,330],[540,392],[640,446]],['l',19,[400,330],[400,436]],['l',19,[400,330],[300,300],[220,292]],['l',19,[560,346],[680,347],[830,347]]],
  7:[['e',400,262,196,74],['l',20,[420,250],[620,214],[830,206]],['l',24,[400,330],[400,580]]],5:[['e',400,214,150,44],['l',20,[400,214],[400,580]]],
@@ -6084,7 +6087,7 @@ let SHAFTB=null,SHAFTO=null;
  /* overgrown: grass and moss creeping over the road, roots across it, last year's leaves */
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){if(!onPath(x+2,y+2))continue;const r=Math.random();if(r<.16)px(x,y,4,4,pick(['#223a22','#1e3420','#2a4426']));else if(r<.2)px(x,y,2,2,pick(['#6a4a22','#7a3a1a','#5a5a22']))}
  for(let i=0;i<70;i++){const x=Math.random()*W,y=Math.random()*H;if(!onPath(x,y))continue;g.strokeStyle='#2a1e14';g.lineWidth=2;g.beginPath();g.moveTo(x-14,y-3);g.quadraticCurveTo(x,y+4,x+16,y-1);g.stroke()}
- const used=[[SHAFT.x,SHAFT.y-60,110],[KEEPG.x,140,200],[800,40,90]],bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||HUNT.some(h=>h[0]===18&&Math.hypot(h[2]-x,h[3]-y)<40+r);
+ const used=[[SHAFT.x,SHAFT.y-60,110],[KEEPG.x,140,200],[800,40,90],[WST.eob.x,WST.eob.y-20,70]],bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||HUNT.some(h=>h[0]===18&&Math.hypot(h[2]-x,h[3]-y)<40+r);
  const place=(r,n,fn,keep)=>{let k=0;for(let i=0;i<n*14&&k<n;i++){const x=10+Math.random()*(W-20),y=10+Math.random()*(H-20);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));if(keep)used.push([x,y,r]);k++}}};
  place(2,700,(x,y)=>{const col=pick(['#1e3a1e','#2a4a26','#183018']);px(x,y,1,4,col);px(x+2,y-1,1,5,col)});
  place(9,60,(x,y)=>{for(let k=0;k<5;k++){g.fillStyle=k%2?'#244a22':'#1c3c1c';g.beginPath();g.ellipse(x+(k-2)*5,y-5,3,10,(k-2)*.4,0,7);g.fill()}},1); /* ferns */
@@ -6152,6 +6155,7 @@ function drawDoak(t,ts){if(V3W){const o=WO[18],x=t.x,y=t.y+26;UP3.push({wx:o[0]+
 function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  ctx.drawImage(bgz(HBG[z],z),0,0);if(V3W&&z===18)dof3();if(!V3W&&z===18&&G.oq>=2&&SHAFTO)ctx.drawImage(SHAFTO,SHAFT.x-35,SHAFT.y-62);if(z!==18)drawFelled(z);drawGsp(z);;
  const all=fireList(z);
+ if(z===18){const q=WST.eob;stand3(18,[{k:'eob',x:q.x,y:q.y,sh:24,lab:'EARTH OBELISK',lh:128,ly:q.y,fx:(x,y)=>{litW(q.x,q.y,60,110,'150,210,90');const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba('+(j%2?'150,220,90,':'200,150,80,')+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,3,3)}}}])}
  if(z===18){const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===18)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});const ts=performance.now()/1000;for(const t of CHOPT[18])if(V3W&&Math.abs(t.x-P.x)+Math.abs(t.y-P.y)<1400||t.x>CX-60&&t.x<CX+W+60&&t.y>CY-40&&t.y<CY+H+100)all.push({y:t.y+20,f:()=>drawDoak(t,ts)})}
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
@@ -6424,8 +6428,8 @@ const crB=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='C'&&works(v))b=Math.m
 const hasTool=c=>G.inv.some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
 function startShear(){if(!SHEEP.some(s=>s.w))return note('The sheep need time to grow their wool back.',2.5);GTH={g:'pen',w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
-function nearStation(){if(state!=='town'||!P||P.zn!==15)return null;for(const k in WST){const s=WST[k];if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
-const workOK=(x,y)=>{if(y<140)return false;for(let i=0;i<5;i++){const cx=80+i*160-72;if(Math.abs(x-cx)<9&&y>188&&y<212)return false} /* it2: walk under the halls' roofs, round their columns */for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
+function nearStation(){if(state!=='town'||!P)return null;for(const k in WST){const s=WST[k];if((s.z||15)!==P.zn)continue;if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
+const workOK=(x,y)=>{if(y<140)return false;for(let i=0;i<5;i++){const cx=80+i*160-72;if(Math.abs(x-cx)<9&&y>188&&y<212)return false} /* it2: walk under the halls' roofs, round their columns */for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(s.z)continue;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
 const crCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 /* (g) crafting and smithing (it2, 2026-12-08): weapons and armour (never consumables) from a recipe that takes logs, furs or bars can use one
    golden one of them in place of a normal one, and come out (g). Smelting takes golden ore the same way and gives a golden bar */
@@ -6532,7 +6536,7 @@ const WBG=document.createElement('canvas');WBG.width=W;WBG.height=H;
   g.fillStyle='#7a7a8a';g.beginPath();g.moveTo(s.x-10,s.y-104);g.lineTo(s.x,s.y-120);g.lineTo(s.x+10,s.y-104);g.fill();px(s.x-10,s.y-104,4,90,'#6a6a7a');
  /* the sheep pen */
  /* labels */
- g.font='bold 9px "Courier New",monospace';for(const k in S){const q=S[k],ly=k==='obelisk'?q.y-126:k==='loom'?q.y-66:k==='spin'?q.y-54:k==='kiln'?q.y-64:q.y-52;g.fillStyle='#000';g.fillText(q.n.toUpperCase(),q.x+1,ly+1);g.fillStyle='#f8e0a0';g.fillText(q.n.toUpperCase(),q.x,ly)}
+ g.font='bold 9px "Courier New",monospace';for(const k in S){if(S[k].z)continue;const q=S[k],ly=k==='obelisk'?q.y-126:k==='loom'?q.y-66:k==='spin'?q.y-54:k==='kiln'?q.y-64:q.y-52;g.fillStyle='#000';g.fillText(q.n.toUpperCase(),q.x+1,ly+1);g.fillStyle='#f8e0a0';g.fillText(q.n.toUpperCase(),q.x,ly)}
  px(20,350,4,22,'#5e3e22');px(4,340,62,15,'#3a2414');px(5,341,60,13,'#7a5634');g.fillStyle='#000';g.fillText('< FORGE',36,351);g.fillStyle='#f8e0a0';g.fillText('< FORGE',35,350);
 })();
 function drawWork(){const t=performance.now()/1000;ctx.drawImage(bgz(WBG,15),0,0);if(V3W)work3(t);else{

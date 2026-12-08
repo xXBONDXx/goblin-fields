@@ -4,8 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Phone buttons where you want them (not released yet):** Options, Controls, "Phone buttons" lets you drag every phone button (Attack, Spec, Eat, Pray, Drink, Map, Panel, Full) anywhere on the screen; RESET puts them back. ATTACK now only aims where you drag it (no more aiming by itself; held still, it keeps the way you last aimed), and a FULL button tries full screen again if your browser didn't allow it.
-- **Aim with ATTACK on phones (not released yet):** the ATTACK button is now an aiming stick too. Drag from it to shoot or swing that way.
+- **Released as Version 80.3** (arcade commit `5931252`): everything below down to Version 80.2.
+- **Phone buttons where you want them:** Options, Controls, "Phone buttons" lets you drag every phone button (Attack, Spec, Eat, Pray, Drink, Map, Panel, Full) anywhere on the screen; RESET puts them back. ATTACK now only aims where you drag it (no more aiming by itself; held still, it keeps the way you last aimed), and a FULL button tries full screen again if your browser didn't allow it.
+- **Aim with ATTACK on phones:** the ATTACK button is now an aiming stick too. Drag from it to shoot or swing that way.
 - **Released as Version 80.2** (arcade commit `a1ba37e`): everything below down to Version 80.1.
 - **Keep half your pouch:** dying in a dungeon now loses only half the coins in your pouch instead of all of them. The bank is still always safe.
 - **Minimap settings:** Options has a Minimap row: turn it off, or make it smaller or bigger (60% to 160%). With it off, a small Map button still opens the world map. The Server line moved to the Version tab to make room.

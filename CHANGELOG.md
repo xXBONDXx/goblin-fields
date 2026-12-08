@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Phones fill the screen (not released yet):** on a phone, the game now stretches across the whole screen left and right, showing more of the world at the sides (nothing is squashed). The buttons and minimap sit at the screen's edges. You can also walk around your house with the joystick.
 - **Phones: full screen, panel closed (not released yet):** on a phone, the first touch asks the browser for full screen, so the address bar goes away where the browser allows it. In the game, the side panel stays closed until you press PANEL.
 - **Released as Version 80.1** (arcade commit `7cc9b58`): everything below down to Version 80.
 - **Phone controls, part 2:** on a phone, the PANEL button slides in a big, easy-to-read side panel over the right of the game. Tap its tabs, items and buttons, press and hold for more options, slide a finger up and down to see the rest, and tap the game to close it.

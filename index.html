@@ -11,7 +11,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Courier New",monospace}
 canvas{width:min(calc(100vw - 16px),calc((100vh - 52px) * 1000 / 560));height:auto;aspect-ratio:1000/560;border:4px solid #5a4630;cursor:crosshair;touch-action:none}
 p{margin:8px;font-size:13px;opacity:.8;text-align:center}
-body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch p{display:none}body.touch canvas{width:min(100vw,100dvh * 1000 / 560);border:0}body.touch.nopanel canvas{clip-path:inset(0 20% 0 0);transform:translateX(10%)} /* it2: the side panel hidden until PANEL */ /* phones: the game fills the screen, no key list */
+body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch p{display:none}body.touch canvas{width:min(100vw,100dvh * 1000 / 560);border:0}body.touch.nopanel canvas{width:100vw;height:100dvh;aspect-ratio:auto} /* it2: the side panel hidden until PANEL */ /* phones: the game fills the screen, no key list */
 </style>
 </head>
 <body>
@@ -21,6 +21,10 @@ body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch 
 /* ================= core setup ================= */
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); /* let: ggIcon draws an icon into its own canvas for a moment */
 const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
+/* phones with the panel closed (it2: fill the screen left and right): the canvas is FW wide, as wide as the screen, and everything is
+   drawn VX further right so the 800-wide game sits in the middle with more of the world either side. On a computer FW=CW, VX=0 */
+let FW=CW,VX=0;const VWD=()=>VX?FW:W; /* how wide a full-screen fill must be (from -VX) */
+{const st=ctx.setTransform.bind(ctx);ctx.setTransform=function(a,b,c,d,e,f){if(typeof a!=='number')return st(a);return st(a,b,c,d,e+VX*SCL,f)};ctx.rawST=st}
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E=[],D=[],S=[],B=[],PB=[],FX=[],F=[],PRT=[],QD=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
 let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
@@ -1298,7 +1302,7 @@ function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)retu
 /* right-click on a Buy button: buy several */
 function buyMenu(id){openMenu('Buy '+iName(id),[1,5,10,50].map(n=>['Buy '+n+'  ('+(bPrice(id)*n).toLocaleString()+' gp)',()=>buy(id,n)]).concat([['Cancel',()=>{}]]))}
 const rcLast=fn=>{const b=BT[BT.length-1];if(b)b.rc=fn};
-function openMenu(title,opts){const w=Math.max(180,Math.max(title.length,...opts.map(o=>o[0].length))*7.4+18),h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts}}
+function openMenu(title,opts){const w=Math.max(180,Math.max(title.length,...opts.map(o=>o[0].length))*7.4+18),h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts,pn:typeof PTAP!=='undefined'&&PTAP}} /* pn: opened on the phone's big panel, drawn there */
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
 
 /* ================= combat =================
@@ -2172,7 +2176,7 @@ const UI={};
   return c};
  UI.panel=wood(200,H,'#33251a',25);
  UI.shop=wood(W,H,'#271b10',40);
- const g=UI.shop.getContext('2d'),vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ const g=UI.shop.getContext('2d'),vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(-VX,0,VWD(),H);
 })();
 /* lighten (+) or darken (-) a #rgb / #rrggbb colour */
 function shade(c,a){if(c[0]==='r'){const m=c.match(/\d+/g);c='#'+((1<<24)|(m[0]<<16)|(m[1]<<8)|(+m[2])).toString(16).slice(1)} /* shade of a shade */
@@ -2893,7 +2897,7 @@ let M3T=0,M3S=[];const M3L=new Map(); /* M3S: the still models drawn this frame 
 let LOT=0,CTT=0; /* it2's setting: low-detail pictures while the camera turns (LOT), sharp again 0.25 s after it stops */
 function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2))*(o.st&&LOT?.5:1),zq=ZQ(),k=zq*q*(o.sc||1);let db,ry;
  if(o.cy==null){const L=M3L.get(key+'|'+fr+'|'+(fl?1:0));if(L&&L.cv){const m=ctx.getTransform(),sx=(m.a*x+m.c*y+m.e)/SCL,sy=(m.b*x+m.d*y+m.f)/SCL,r=Math.max(L.w,L.h)/(L.z||1)*Math.hypot(m.a,m.b)/SCL+30;
-  if(sx<-r||sx>W+r||sy<-r*.5-30||sy>H+r)return}} /* it2: town lag: a model nowhere near the screen isn't drawn (or remade when the camera turns) */
+  if(sx<-r||sx>(VX?FW:W)+r||sy<-r*.5-30||sy>H+r)return}} /* it2: town lag: a model nowhere near the screen isn't drawn (or remade when the camera turns) */
  if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;
@@ -3553,7 +3557,7 @@ function drawCine(){if(!DRC.e||DRC.e.dead||!(DRC.e.intro>0))return;const t=DRCT-
  const a=Math.min(1,t/.8,(DRCT-t)/.8),bh=Math.round(44*a);ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);
  const ta=Math.max(0,Math.min(1,(t-1.2)/1,(DRCT-.5-t)/1));if(ta>0){ctx.globalAlpha=ta;tx('THE ELDER DRAGON',W/2,H-96,'#ff8030',30,'center');tx('awakens',W/2,H-70,'#f0d0a0',14,'center');ctx.globalAlpha=1}}
 function drawGame3(){
- ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.beginPath();ctx.rect(-VX,0,VWD(),H);ctx.clip();ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);
  /* the camera follows you (where you are drawn), smoothly */
  {const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawGame3.t||t)));drawGame3.t=t}
  let fx=P?P.x:W/2,fy=P?P.y:H/2;if(!CAM3||Math.abs(CAM3.x-fx)+Math.abs(CAM3.y-fy)>300)CAM3={x:fx,y:fy};
@@ -3906,7 +3910,7 @@ function crossAt(x,y,s,c,z){const k=[.7,1,1.4][z],o=chDark()?'rgba(255,255,255,.
  else{seg(x-L*.75,y-L*.75,x+L*.75,y+L*.75);seg(x-L*.75,y+L*.75,x+L*.75,y-L*.75)}
  ctx.lineCap='butt'}
 function drawCross(){const over=MIN&&mx>=0&&mx<W&&my>=0&&my<H;cv.style.cursor=over?'none':'default';if(over)crossAt(mx,my,SET.chs|0,chCol(),SET.chz|0)}
-function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
+function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
@@ -3949,7 +3953,11 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    else btn(W/2-70,y0+190,140,30,'Dev mode',()=>{devEdit=true;devTxt='';devMsg=''},'#3a3a4a');
    if(devMsg)tx(devMsg,W/2,y0+256,'#f88',11,'center')}}
  btn(W/2-90,y+h-46,180,34,'Close (Esc)',()=>{OPT=0;KWAIT=null});}
-function panel(){
+let PCV=null,PBT=[],PTAP=false; /* PBT: the panel's own buttons; PTAP: a tap on the big panel is being played (only they count) */
+function panel(){if(!(typeof TNP!=='undefined'&&TNP))return panel0();if(!BIGP)return; /* phones: the panel is drawn into PCV for the big view */
+ if(!PCV)PCV=document.createElement('canvas');const w=Math.round(CW*SCL),h=Math.round(H*SCL);if(PCV.width!==w||PCV.height!==h){PCV.width=w;PCV.height=h}
+ const c0=ctx,v=VX;ctx=PCV.getContext('2d');VX=0;try{ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(W,0,200,H);const n0=BT.length;panel0();PBT=BT.slice(n0);if(menu&&menu.pn)drawMenu()}finally{ctx=c0;VX=v}}
+function panel0(){
  const x=W;
  ctx.drawImage(UI.panel,x,0);frame(x,0,200,H);studs(x,0,200,H);
  ctx.fillStyle='#1a120a';ctx.fillRect(x+50,4,100,15);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x+50.5,4.5,99,14);
@@ -4089,7 +4097,7 @@ function drawTip(){
  ctx.fillStyle='rgba(20,14,8,.95)';ctx.fillRect(x,y,w,h);frame(x,y,w,h);
  L.forEach(([l,i],k)=>tx(l,x+8,y+18+k*14,i?'#ddd':'#ff0',i?10:12));
 }
-function drawMenu(){
+function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
  if(!menu)return;const m=menu;
  ctx.fillStyle='rgba(20,14,8,.97)';ctx.fillRect(m.x,m.y,m.w,m.h);frame(m.x,m.y,m.w,m.h);
  tx(m.title,m.x+8,m.y+16,'#ff0',11);
@@ -4127,7 +4135,7 @@ let chatI=-1; /* the line shown, or -1 when the chat box is closed */
 let chatS=-1; /* the line a chat started on: after every line once, the chat ends (it2: no endless Next) */
 function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=NPCS.concat(LNPC).find(q=>q.id===tab);if(chatS<0)chatS=chatI;const last=chatI-chatS>=L.length-1;
  for(let i=BT.length-1;i>=0;i--)if(BT[i].x<W)BT.splice(i,1); /* the box covers the shop: its buttons stop working until you close it */
- ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(0,0,W,H);const x=150,y=170,w=500,h=190;card(x,y,w,h,true);
+ ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(-VX,0,VWD(),H);const x=150,y=170,w=500,h=190;card(x,y,w,h,true);
  tx(n?n.n:'',x+w/2,y+30,'#ffd860',16,'center');
  wrap(L[chatI%L.length],56).forEach((l,i)=>tx(l,x+w/2,y+68+i*20,'#fff',13,'center'));
  tx((chatI-chatS+1)+' / '+L.length,x+w-16,y+22,'#999',10,'right');
@@ -4696,7 +4704,7 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
  const h=G.house,it=h.it,t=performance.now()/1000,bg=houseBg(h.wall,h.floor),hs=.6,dz=DZ;V3ON=true;
  {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawHouseScene.t||t2)));drawHouseScene.t=t2}
  if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
- ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#0c0806';ctx.fillRect(0,0,W,H);OX3=OY3=0;G3();ctx.drawImage(bg,0,154,W,H-154,0,154,W,H-154);
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#0c0806';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(bg,0,154,W,H-154,0,154,W,H-154);
  if(it[4]===1)fDraw(4,()=>{const px=(x,y,w,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,hh)};px(250,290,300,120,'#7a1e2a');px(256,296,288,108,'#a03040');px(262,302,276,96,'#7a1e2a');px(270,310,260,80,'#b04050');
   for(let x=280;x<520;x+=20){px(x,346,10,6,'#e8c040');px(x+5,342,2,14,'#e8c040')}px(256,296,288,2,'#e8c040');px(256,402,288,2,'#e8c040');px(256,296,2,108,'#e8c040');px(542,296,2,108,'#e8c040')});
  const ring=(x,y,r)=>{ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r,r*.6,0,0,7);ctx.stroke()};
@@ -4810,7 +4818,7 @@ function openPets(){state='pets';ptab='inv';menu=null}
 function petIn(i){const id=G.inv[i];if(!id||id[0]!=='e')return note('Only pets live in the pet house.');G.pets.push(id);G.inv[i]=null;save()}
 function petOut(i){const id=G.pets[i];if(!id)return;if(!invAdd(id))return note('Your inventory is full!');G.pets.splice(i,1);save()}
 function drawPetStor(){
- drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(0,0,W,H);
+ drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(-VX,0,VWD(),H);
  const cols=12,sz=44,gap=6,x0=W/2-(cols*(sz+gap)-gap)/2,y0=92,n=Math.max(24,Math.ceil((G.pets.length+1)/cols)*cols);
  card(16,16,768,528);
  tx('PET HOUSE  ('+G.pets.length+' pet'+(G.pets.length===1?'':'s')+')',W/2,48,'#ff0',18,'center');
@@ -4820,7 +4828,7 @@ function drawPetStor(){
  btn(W/2-70,H-70,140,38,'Close [E]',storBack);
 }
 function drawStorage(){
- drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(0,0,W,H);
+ drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(-VX,0,VWD(),H);
  const cap=chestCap(),cols=12,sz=44,gap=6,x0=W/2-(cols*(sz+gap)-gap)/2,y0=92;
  card(16,16,768,528);
  tx(CHEST[G.house.chest-1].n.toUpperCase()+'  ('+G.stor.length+'/'+cap+')',W/2,48,'#ff0',18,'center');
@@ -5083,7 +5091,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  /* the road in from town (east edge) and a cobbled square before the bank */
  const shape=ex=>{g.beginPath();g.ellipse(400,262,196+ex,74+ex,0,0,7);g.fill();g.lineCap='round';g.lineWidth=40+ex*2;g.beginPath();g.moveTo(420,250);g.lineTo(620,214);g.lineTo(830,206);g.stroke()};
  g.fillStyle=g.strokeStyle='#7d6444';shape(9);
- const sc=document.createElement('canvas');sc.width=W;sc.height=H;const sq=sc.getContext('2d');sq.fillStyle='#625e55';sq.fillRect(0,0,W,H);
+ const sc=document.createElement('canvas');sc.width=W;sc.height=H;const sq=sc.getContext('2d');sq.fillStyle='#625e55';sq.fillRect(-VX,0,VWD(),H);
  const STN=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888'];
  for(let y=0,r=0;y<H;y+=9,r++)for(let x=-(r%2)*7;x<W;){const w=9+Math.floor(Math.random()*6);sq.fillStyle=pick(STN);sq.fillRect(x+1,y+1,w-2,7);
   sq.fillStyle='rgba(255,255,255,.2)';sq.fillRect(x+1,y+1,w-2,1);sq.fillStyle='rgba(0,0,0,.22)';sq.fillRect(x+1,y+7,w-2,1);x+=w}
@@ -5139,7 +5147,7 @@ const NBG=document.createElement('canvas');NBG.width=W;NBG.height=H;
  road(8,'#7d6444');
  for(let i=0;i<900;i++){const x=Math.random()*W|0,y=Math.random()*H|0;if(g.getImageData(x,y,1,1).data[0]===125)px(x,y,2,2,pick(['#6e5638','#8f7650','#735a3a']))}
  const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mq=mc.getContext('2d');
- mq.fillStyle='#625e55';mq.fillRect(0,0,W,H);const STN=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888'];
+ mq.fillStyle='#625e55';mq.fillRect(-VX,0,VWD(),H);const STN=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888'];
  for(let y=0,r=0;y<H;y+=9,r++)for(let x=-(r%2)*7;x<W;){const w=9+Math.floor(Math.random()*6);mq.fillStyle=pick(STN);mq.fillRect(x+1,y+1,w-2,7);mq.fillStyle='rgba(0,0,0,.22)';mq.fillRect(x+1,y+7,w-2,1);x+=w}
  const kc=document.createElement('canvas');kc.width=W;kc.height=H;const kq=kc.getContext('2d');kq.fillStyle=kq.strokeStyle='#000';kq.lineCap='round';kq.beginPath();kq.ellipse(400,214,150,44,0,0,7);kq.fill();kq.lineWidth=40;kq.beginPath();kq.moveTo(400,214);kq.lineTo(400,H+20);kq.stroke();
  mq.globalCompositeOperation='destination-in';mq.drawImage(kc,0,0);
@@ -5315,19 +5323,19 @@ const dnPhase=()=>DNX!=null?DNX:(Date.now()/1000%DNL)/DNL;
 function dnDark(){const p=dnPhase(),q=p<.5?p+1:p;return q<.73?0:q<.77?(q-.73)/.04:q<.98?1:q<1.02?1-(q-.98)/.04:0}
 const isNight=()=>dnDark()>.5;
 function litW(wx,wy,h,r,c){if(LIT.length>160)return;const [sx,sy]=w2s(wx+OX3,wy+OY3);LIT.push({x:sx,y:sy-h*ZM*.85,r:r*ZM/2,c})} /* a light at a world spot, h up */
-function litHere(x,y,h,r,c){if(LIT.length>160)return;const m=ctx.getTransform();LIT.push({x:(m.a*x+m.c*y+m.e)/SCL,y:(m.b*x+m.d*y+m.f)/SCL-h*ZM*.85,r:r*ZM/2,c})} /* the same, inside U3 */
+function litHere(x,y,h,r,c){if(LIT.length>160)return;const m=ctx.getTransform();LIT.push({x:(m.a*x+m.c*y+m.e)/SCL-VX,y:(m.b*x+m.d*y+m.f)/SCL-h*ZM*.85,r:r*ZM/2,c})} /* the same, inside U3 */
 function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(d<=0)return;
- ctx.fillStyle='rgba(8,14,44,'+(.58*d)+')';ctx.fillRect(0,0,W,H);
- const p=dnPhase(),q=p<.5?p+1:p,warm=Math.max(0,1-Math.abs(q-.75)/.03,1-Math.abs(q-1)/.03);if(warm>0){ctx.fillStyle='rgba(255,120,50,'+(.1*warm)+')';ctx.fillRect(0,0,W,H)}
+ ctx.fillStyle='rgba(8,14,44,'+(.58*d)+')';ctx.fillRect(-VX,0,VWD(),H);
+ const p=dnPhase(),q=p<.5?p+1:p,warm=Math.max(0,1-Math.abs(q-.75)/.03,1-Math.abs(q-1)/.03);if(warm>0){ctx.fillStyle='rgba(255,120,50,'+(.1*warm)+')';ctx.fillRect(-VX,0,VWD(),H)}
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';const t=performance.now()/1000;
- for(const l of LIT){if(l.x<-l.r||l.x>W+l.r||l.y<-l.r||l.y>H+l.r)continue;const f=1+.06*Math.sin(t*7+l.x),g=ctx.createRadialGradient(l.x,l.y,1,l.x,l.y,l.r*f);
+ for(const l of LIT){if(l.x<-l.r-VX||l.x>VWD()-VX+l.r||l.y<-l.r||l.y>H+l.r)continue;const f=1+.06*Math.sin(t*7+l.x),g=ctx.createRadialGradient(l.x,l.y,1,l.x,l.y,l.r*f);
   g.addColorStop(0,'rgba('+l.c+','+(.55*d)+')');g.addColorStop(.4,'rgba('+l.c+','+(.2*d)+')');g.addColorStop(1,'rgba('+l.c+',0)');ctx.fillStyle=g;ctx.fillRect(l.x-l.r*f,l.y-l.r*f,l.r*2*f,l.r*2*f)}
  ctx.globalCompositeOperation=o}
 function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,py=o[1]+P.y;V3ON=true;
  {const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawWorld3.t||t)));drawWorld3.t=t}
  if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
  const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
- ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,W,H);OX3=OY3=0;G3();
+ ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();
  ctx.drawImage(FILL,0,0,FILL.width,FILL.height,WX0,WY0,WX1-WX0,WY1-WY0);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
@@ -5352,7 +5360,7 @@ if(cx<MTN.width+WX0)ctx.drawImage(MTN,WX0-cx,WY0-cy);
   L.sort((a,b)=>a[0]-b[0]);for(const [,f] of L)f()}
  drawFog(cx,cy);
  for(const f of UIQ)f();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
-function drawMini(cx,cy){const k=.04;if(!MMC)MMC=mkMap(k);const mw=MMC.width,mh=MMC.height,x0=W-mw-10,y0=P.zn===0?40:10;
+function drawMini(cx,cy){const k=.04;if(!MMC)MMC=mkMap(k);const mw=MMC.width,mh=MMC.height,x0=VWD()-VX-mw-10,y0=P.zn===0?40:10;
  ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(x0-3,y0-3,mw+6,mh+6);ctx.drawImage(MMC,x0,y0);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(Math.round(x0+(cx-WX0)*k)+.5,Math.round(y0+(cy-WY0)*k)+.5,Math.round(W*k),Math.round(H*k));
  {const r=13,qx=x0+mw-r-4,qy=y0+mh-r-4,[,,c,d]=GT,l=Math.hypot(c,d)||1,nx=-c/l,ny=-d/l; /* it2: a compass in the map's corner, N points to the world's north */
@@ -5365,7 +5373,7 @@ function drawMini(cx,cy){const k=.04;if(!MMC)MMC=mkMap(k);const mw=MMC.width,mh=
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))dot(p,'#60b0ff',3);dot(P,'#fff',3);
  BT.push({x:x0,y:y0,w:mw,h:mh,fn:()=>{MAPBIG=true}});if(inR(x0,y0,mw,mh))tip=['The world map','Click to see it big']}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0));if(!MMB)MMB=mkMap(k);const mw=MMB.width,mh=MMB.height,x0=Math.round((W-mw)/2),y0=34;
- ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');ctx.drawImage(MMB,x0,y0);ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');ctx.drawImage(MMB,x0,y0);ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  for(const z in WO){if(z==='5'||z==='7')continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*6+8;ctx.fillRect(Math.round(x-w/2),Math.round(y-9),w,13);tx(n,x,y+1,'#f8e0a0',10,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of [[18,KEEPG.x,KEEPG.y-34,'Old keep'],[18,SHAFT.x,SHAFT.y-30,'Old shaft'],[9,MINEX,MINEY-26,'Mine']]){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
@@ -6587,7 +6595,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
  {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawCave.t||t2)));drawCave.t=t2}
  if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
  CX=Math.round(cl(P.x-W/2,0,w-W));CY=Math.round(cl(P.y-H/2,0,h-H));
- ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#050403';ctx.fillRect(0,0,W,H);OX3=OY3=0;G3();ctx.drawImage(CBG[z],0,0);
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#050403';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(CBG[z],0,0);
  const lv=z===19?4:z-9,dn=CAVE[z].dn;
  UIQ=[];UP3=[];DZ=z;const nearP=(x,y)=>Math.abs(x-P.x)<760&&Math.abs(y-P.y)<640;
  for(const q of TR)if(q.z===z)drawTrap(q);
@@ -6612,7 +6620,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
  OX3=OY3=0;G3();huntFx();drawShots(PA.filter(b=>b.z===P.zn));drawChop();
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
  /* it's dark down here, darker on each level: your own light (more with a lit lantern), the lanterns you've hung and the torches */
- const hn=hungN(z),al=(.5+lv*.1)*(1-hn/3);if(al>.01){const L_=lit(),k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,'+al+')';DKX.fillRect(0,0,W,H);DKX.globalCompositeOperation='destination-out';
+ const hn=hungN(z),al=(.5+lv*.1)*(1-hn/3);if(al>.01){const L_=lit(),k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,'+al+')';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
   hole(P.x,P.y,L_?150:40,L_?380:190);HOOKS[z].forEach(([x,y],i)=>{if(hung(z,i))hole(x,y,60,300)});for(const [x,y] of TC)hole(x,y+30,10,90);ctx.drawImage(DKC,0,0)}
  for(const f of UIQ)f();
@@ -6887,7 +6895,7 @@ function drawTown0(){
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');
- if(!ONLINE)btn(W-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20')}); /* it2: Suggest moved to Options */
+ if(!ONLINE)btn(VWD()-VX-134,8,124,24,'Characters',()=>leaveChar(),'#5a4a20')}); /* it2: Suggest moved to Options */
  if(!V3W)tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
@@ -6899,7 +6907,7 @@ const TALK='https://sidequestarcade.games/talk/';
 function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.createElement('a');a.href=TALK;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}},'#2a4a6a'); /* not window.open: the game's own open() (talk to a villager) replaces it, which opened an empty shop */
  if(inR(x,y,124,24))tip=['Got an idea for the game?','Post it on the Side Quest Talk board','(opens in a new tab)']}
 function drawTitle(){
- ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
+ ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
  suggestBtn(W-134,8);
  const acct=!!SV&&SV.where()==='account',dis=busyT();
@@ -6920,7 +6928,7 @@ function drawTitle(){
  if(OPENING)tx('Opening…',W/2,H-62,'#fc8',13,'center');
  if(TMSG)wrap(TMSG,84).forEach((l,i)=>tx(l,W/2,H-44+i*15,'#fc8',12,'center'));
  if(TDEL){BT.length=0; /* only the question's buttons take clicks */
-  const g=TDEL.g;ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(0,0,W,H);card(W/2-230,H/2-90,460,180);
+  const g=TDEL.g;ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(-VX,0,VWD(),H);card(W/2-230,H/2-90,460,180);
   tx('Delete '+(g.look.name||'Adventurer')+"? This can't be undone here.",W/2,H/2-50,'#ff0',14,'center');
   if(acct)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
   btn(W/2-150,H/2+30,130,36,'Delete',()=>delChar(TDEL.id),'#5a2a2a',dis);btn(W/2+20,H/2+30,130,36,'Keep',()=>{TDEL=null},'#3a5a30')}
@@ -6935,7 +6943,7 @@ function drawMake(){ctx.drawImage(UI.shop,0,0);
  tx('Choose how you look and your name. Madame Fenwick can change them later.',W/2,62,'#bbb',11,'center');
  shopStyle();btn(W/2-100,H-54,200,38,'Back',()=>toTitle())}
 function overlay(){
- ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  card(120,70,560,410);frame(124,74,552,402);
  {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
@@ -6948,7 +6956,7 @@ function overlay(){
  }
 }
 function winScr(){
- ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  card(130,80,540,390);frame(134,84,532,382);
  const A=AREAS[cur];
  tx(mode==='keep'?'THE OLD KEEP IS CLEARED!':mode==='boss'?'BOSS DEFEATED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
@@ -7009,7 +7017,7 @@ const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged
  fish:'Keep a fishing rod and some bait in your bag (Pip sells both), and press E by the ripples at the Lakeside or the port (south of the savanna). Each catch uses one bait.'};
 function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k),nd=need(G.lv[k],k);
  BT=BT.filter(b=>b.x>=W);
- ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);card(x,y,w,h);
  ctx.fillStyle=COL[k];ctx.fillRect(x+20,y+18,14,14);tx(SK[k].toUpperCase(),x+42,y+31,'#ffd860',18);
  tx(G.lv[k]>=MAXLV?'Level '+MAXLV+'   ·   the highest level':'Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
  wrap(SKHOW[k],92).forEach((l,i)=>tx(l,x+20,y+56+i*14,'#bbb',11));
@@ -7032,10 +7040,11 @@ const DQM={n:0,s:0,t0:0};
 function dqWatch(dt){if(SET.dq||DQA>=2||document.hidden||!(state==='town'||state==='play')){DQM.n=DQM.s=0;return}
  if(!DQM.t0)DQM.t0=performance.now()+6000;if(performance.now()<DQM.t0)return; /* not while it's starting up */
  DQM.n++;DQM.s+=dt;if(DQM.s<4)return;const fps=DQM.n/DQM.s;DQM.n=DQM.s=0;if(fps<40&&SCL>DQCAP[DQA+1]+.01){DQA++;DQM.t0=performance.now()+3000;note('Lower detail, to keep the game smooth (Options to change).',3)}}
-function fitCanvas(){const k=Math.max(1,Math.min(dqCap(),(cv.clientWidth||CW)*(window.devicePixelRatio||1)/CW));
- if(Math.abs(k-SCL)>.01||cv.width!==Math.round(CW*k)){SCL=k;cv.width=Math.round(CW*k);cv.height=Math.round(H*k)}}
+function fitCanvas(){if(typeof TNP!=='undefined'&&TNP){FW=Math.max(CW,Math.min(1400,Math.round(H*innerWidth/Math.max(1,innerHeight))));VX=(FW-W)/2}else{FW=CW;VX=0}
+ const k=Math.max(1,Math.min(dqCap(),(cv.clientWidth||FW)*(window.devicePixelRatio||1)/FW));
+ if(Math.abs(k-SCL)>.01||cv.width!==Math.round(FW*k)){SCL=k;cv.width=Math.round(FW*k);cv.height=Math.round(H*k)}}
 function drawCatch(){
- ctx.fillStyle='#1a120a';ctx.fillRect(0,0,W,H);card(W/2-200,H/2-70,400,140);
+ ctx.fillStyle='#1a120a';ctx.fillRect(-VX,0,VWD(),H);card(W/2-200,H/2-70,400,140);
  tx('Catching up with the game...',W/2,H/2-26,'#ffd860',16,'center');
  const f=CATCH.max>0?Math.max(0,Math.min(1,1-NQ.length/CATCH.max)):0;inset(W/2-150,H/2-6,300,16);ctx.fillStyle='#4ab04a';ctx.fillRect(W/2-148,H/2-4,Math.round(296*f),12);
  tx('About '+Math.max(1,Math.ceil(NQ.length*TPT*TK))+' s of play to catch up',W/2,H/2+34,'#bbb',11,'center');panel()}
@@ -7045,7 +7054,8 @@ function draw(){if(ONLINE&&CATCH&&['town','play','won','dead'].includes(state)){
  smoothOn(Math.min(.05,pNow()-(draw.s||pNow())));draw.s=pNow();
  try{if(!PD){draw0();return}const sx=P.x,sy=P.y;P.x=PD.x;P.y=PD.y;try{draw0()}finally{P.x=sx;P.y=sy}}finally{smoothOff()}}
 function draw0(){
- fitCanvas();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
+ fitCanvas();if(VX){ctx.rawST(1,0,0,1,0,0);ctx.fillStyle='#0e0a07';ctx.fillRect(0,0,cv.width,cv.height)} /* phones: nothing left over at the sides */
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.imageSmoothingEnabled=false;
  if(!(state==='town'&&P&&w3z(P.zn)))CX=CY=0;
  BT=[];tip=null;if(state!=='house')BUILD=null;
  if(state==='title'){drawTitle();titlePanel()}
@@ -7232,7 +7242,7 @@ function trSend(my,c){order({k:'xo',it:my.map(e=>[e[0],e[1]]),c})}
 function trAdd(i){const id=G.inv[i];if(!TRD||!id)return;if(noTrade(id))return note(id[0]==='e'?'Pets can\'t be traded.':'The Elder Dragon\'s gear can\'t be traded.',2.5);
  if(TRD.my.some(e=>e[0]===i))return;if(TRD.my.length>=12)return note('You can offer up to 12 things.',2);trSend(TRD.my.concat([[i,id]]),TRD.mc)}
 function drawTrade(){const t=TRD,q=PL[t.w];if(!q||q.left||!trOn(P)||state!=='town'){order({k:'xx'});trClose('The trade was cancelled.');return}
- const x0=110,y0=70,w=580,h=400;ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(0,0,W,H);card(x0,y0,w,h);
+ const x0=110,y0=70,w=580,h=400;ctx.fillStyle='rgba(10,6,2,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0,y0,w,h);
  tx('TRADE WITH '+pn(q).toUpperCase(),W/2,y0+30,'#ff0',16,'center');
  tx(t.st===1?'Click items in your bag to offer them. Click your offer to take one back.':'Check the trade carefully, then Confirm.',W/2,y0+50,t.st===1?'#bbb':'#ffb040',11,'center');
  const grid=(gx,L,fn)=>{for(let k=0;k<12;k++)slot(gx+(k%4)*50,y0+92+Math.floor(k/4)*50,44,L[k]||null,L[k]?()=>fn(k):()=>{})};
@@ -7559,11 +7569,11 @@ function drawNet(){
  if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
  if(state==='play'&&P&&P.ghost&&!OVER){tx('You are down! You come back '+(mode==='mayhem'?'with the next boss':'next wave')+' if your team survives.',W/2,170,'#ddd',14,'center')}
  if((state==='won'||state==='dead')&&AFT>0)tx('Back to town in '+Math.ceil(AFT/60)+'...',W/2,state==='won'?458:460,'#ddd',13,'center');
- if(RESC&&state==='town'){BT=BT.filter(b=>b.x>=W);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.save();ctx.setTransform(1,0,0,1,0,0);const k=cv.width/CW;ctx.drawImage(RESC,128*k,78*k,544*k,394*k,128*k,78*k,544*k,394*k);ctx.restore();ctx.fillStyle='#3a2a18';ctx.fillRect(W/2-150,440,300,28);
+ if(RESC&&state==='town'){BT=BT.filter(b=>b.x>=W);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-VX,0,VWD(),H);ctx.save();ctx.setTransform(1,0,0,1,0,0);const k=cv.width/CW;ctx.drawImage(RESC,128*k,78*k,544*k,394*k,128*k,78*k,544*k,394*k);ctx.restore();ctx.fillStyle='#3a2a18';ctx.fillRect(W/2-150,440,300,28);
   btn(W/2-60,441,120,26,'OK',()=>{RESC=null},'#3a5a30')} /* just the card, over the town */else if(state!=='town')RESC=null;
  if(!netConn)tx('Reconnecting...',W/2,H/2,'#f88',18,'center');
  if(leaveAsk){BT.length=0; /* only this card's buttons take clicks */
-  ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(0,0,W,H);card(W/2-200,H/2-90,400,180);
+  ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(-VX,0,VWD(),H);card(W/2-200,H/2-90,400,180);
   tx('Leave this game?',W/2,H/2-56,'#ff0',18,'center');
   (SRV?['You can come back to '+svName(SRV)+' any time.']:["You can't come back into this private server once","you leave. (Closing the tab or reloading keeps your place.)"]).forEach((l,i)=>tx(l,W/2,H/2-26+i*16,'#ddd',11,'center'));
   btn(W/2-150,H/2+30,130,36,'Leave',()=>leaveOnline(''),'#5a2a2a');btn(W/2+20,H/2+30,130,36,'Stay',()=>{leaveAsk=false},'#3a5a30')}
@@ -7574,7 +7584,7 @@ function netGo(m){
  order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
 /* ================= input ================= */
-function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW);my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
+function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
 cv.addEventListener('wheel',e=>{if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
@@ -7590,7 +7600,7 @@ cv.addEventListener('mousedown',e=>{
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
  if(menu){menuClick();return}
  if(e.button===2&&TRD)return;
- if(e.button===2){for(const b of BT)if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}
+ if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();return}if(PTAP)return;
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
@@ -7603,7 +7613,7 @@ cv.addEventListener('mousedown',e=>{
    else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),(q.c?[['Collect the '+ANI[q.c].n.toLowerCase(),()=>walkTrap(q,true)]]:[]).concat([['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]]))}}
   return}
  if(e.button!==0)return;
- for(const b of BT)if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
+ for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
@@ -7676,34 +7686,34 @@ reset();toTitle();
 /* the big panel (it2: 2a): a PANEL button slides the side panel in at 1.6x over the right of the game, so it can be read and tapped;
    slide a finger up and down on it to see the rest. Taps on it go to the panel's own buttons (bpPt turns its spots back) */
 const BPK=1.6;let BIGP=null,TNP=false; /* TNP: the side panel is hidden (phones, in the game); the big panel then slides over the play area */ /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
-const bpX0=()=>(TNP?W:CW)-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
-function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+x*(cv.clientWidth||CW)/CW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
+const bpX0=()=>FW-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
+function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+(x+VX)*(cv.clientWidth||FW)/FW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
 const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
-const tWorld=()=>state==='play'||(state==='town'&&!!P&&w3z(P.zn)&&!TRD);
+const tWorld=()=>state==='play'||(state==='town'&&!!P&&w3z(P.zn)&&!TRD)||(state==='house'&&!BUILD);
 function tFoes(){if(!P)return [];if(state==='play')return E.filter(e=>!e.dead&&!(e.intro>0));if(state==='town'&&hunting())return A.filter(a=>a.z===P.zn&&!(a.dead>0)&&ANI[a.t]);return []}
 function tTarget(){const L=tFoes();if(TGT&&L.includes(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)<520)return TGT;TGT=null;let b=null,bd=420;
  for(const e of L){const d=Math.hypot(e.x-P.x,e.y-P.y),m=state==='play'||ANI[e.t].mon||ANI[e.t].b==='agg'?0:120;if(d+m<bd){bd=d+m;b=e}}return b} /* monsters before animals */
 function tScr(x,y){if(state==='town'){const o=WO[P.zn]||[0,0];return w2s(o[0]+x,o[1]+y)}return w2s(x,y)}
 /* the buttons on the play area, in canvas pixels: [label, x, y, radius, key or fn, show?] */
 function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[];{const pb=tPanelBtn();if(pb&&!OPT&&!MAPBIG&&state!=='title'&&state!=='make')L.push(pb)}if(!tWorld()||BIGP)return L;
- if(fight)L.push(['ATTACK',W-78,H-86,46,'atk']);
- if(fight)L.push(['SPEC',W-158,H-48,26,' '],['EAT',W-170,H-118,24,'f'],['PRAY',W-122,H-170,24,'q'],['DRINK',W-46,H-178,24,'e']);
- else L.push(['USE',W-70,H-80,34,'e']);
- if(state==='town')L.push(['MAP',W-34,H-236,20,()=>{MAPBIG=!MAPBIG}]);
+ if(fight)L.push(['ATTACK',FW-78,H-86,46,'atk']);
+ if(fight)L.push(['SPEC',FW-158,H-48,26,' '],['EAT',FW-170,H-118,24,'f'],['PRAY',FW-122,H-170,24,'q'],['DRINK',FW-46,H-178,24,'e']);
+ else L.push(['USE',FW-70,H-80,34,'e']);
+ if(state==='town')L.push(['MAP',FW-34,H-236,20,()=>{MAPBIG=!MAPBIG}]);
  return L}
-const tPanelBtn=()=>BIGP?null:['PANEL',W-34,state==='town'?H-286:H-236,20,()=>{BIGP={oy:0,sl:0}}];
-function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
+const tPanelBtn=()=>BIGP?null:['PANEL',FW-34,state==='town'?H-286:H-236,20,()=>{BIGP={oy:0,sl:0}}];
+function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
   if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
-  if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}if(x<W){BIGP=null;TCH[t.identifier].gone=1;continue}}
+  if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
-  if(tWorld()&&!JOY&&x<W*.42&&y>H*.38&&!BT.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
-  if(state==='play'&&x<W&&!BT.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){const [wx,wy]=(mx=x,my=y,s2w(x,y));let b=null,bd=70;for(const f of tFoes()){const d=Math.hypot(f.x-wx,f.y-wy);if(d<bd){bd=d;b=f}}if(b){TGT=b;TCH[t.identifier].tg=1;continue}}
+  if(tWorld()&&!JOY&&x<FW*.4&&y>H*.38&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
+  if(state==='play'&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){const [wx,wy]=(mx=x-VX,my=y,s2w(x-VX,y));let b=null,bd=70;for(const f of tFoes()){const d=Math.hypot(f.x-wx,f.y-wy);if(d<bd){bd=d;b=f}}if(b){TGT=b;TCH[t.identifier].tg=1;continue}}
   TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};}
 },{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();
@@ -7711,7 +7721,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   if(TLP&&TLP.id===t.identifier&&Math.hypot(p.x-p.x0,p.y-p.y0)>12)TLP=null;
   if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
-  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
+  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
  if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
@@ -7720,7 +7730,7 @@ function tEnd(e){e.preventDefault();
   if(JOY&&JOY.id===t.identifier){JOY=null;continue}
   if(p.b){if(p.b[4]==='atk'){TATK=false;down=false}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
   if(TLP&&TLP.id===t.identifier)TLP=null;
-  if(p.bp){if(!p.scr&&!p.rc&&BIGP){const [cx,cy]=tCanvas({clientX:p.x0,clientY:p.y0}),[px,py]=bpPt(cx,cy),[ux,uy]=tClient(px,py);tMouse('mousedown',ux,uy,0);tMouse('mouseup',ux,uy,0)}continue}
+  if(p.bp){if(!p.scr&&!p.rc&&BIGP){const [cx,cy]=tCanvas({clientX:p.x0,clientY:p.y0}),[px,py]=bpPt(cx,cy),[ux,uy]=tClient(px,py);PTAP=true;try{tMouse('mousedown',ux,uy,0);tMouse('mouseup',ux,uy,0)}finally{PTAP=false}}continue}
   if(p.gone)continue;
   if(p.m&&!TPN&&!p.rc){if(!p.dn)tMouse('mousedown',p.x,p.y,0);tMouse('mouseup',p.x,p.y,0);tKeyboard()}} /* still in the tap: phones only open the keyboard then */
  if(Object.keys(TCH).length<2)TPN=null}
@@ -7736,18 +7746,18 @@ function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit;
 function touchTick(){if(!TOUCH)return;tKeyboard();
  if(BIGP)BIGP.sl=Math.min(1,BIGP.sl+.2);
  for(const id in TCH){const p=TCH[id];if(p.m&&!p.bp&&!p.dn&&!p.rc&&!TPN&&Math.hypot(p.x-p.x0,p.y-p.y0)>12){p.dn=1;tMouse('mousedown',p.x0,p.y0,0)}}
- if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn&&!p.scr){p.rc=1;let [ux,uy]=[TLP.x,TLP.y];if(p.bp&&BIGP){const [cx,cy]=tCanvas({clientX:ux,clientY:uy});[ux,uy]=tClient(...bpPt(cx,cy))}tMouse('mousedown',ux,uy,2);tMouse('mouseup',ux,uy,2);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
+ if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn&&!p.scr){p.rc=1;let [ux,uy]=[TLP.x,TLP.y];if(p.bp&&BIGP){const [cx,cy]=tCanvas({clientX:ux,clientY:uy});[ux,uy]=tClient(...bpPt(cx,cy))}PTAP=!!p.bp;try{tMouse('mousedown',ux,uy,2);tMouse('mouseup',ux,uy,2)}finally{PTAP=false}if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
 /* it2: no address bar: the first touch asks the browser for full screen (and sideways); browsers that can't just carry on */
 function tFull(){try{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
-function drawTouch(){if(!TOUCH){BIGP=null;return}
+function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,SCL,0,0);
  {const np=['town','play','house','shop','stor','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
- ctx.setTransform(SCL,0,0,SCL,0,0);
+ ST();
  if(BIGP&&(state==='title'||state==='make'||OPT))BIGP=null;
  if(BIGP){const x0=bpX0();ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,x0,H);
-  ctx.drawImage(cv,W*SCL,BIGP.oy*SCL,200*SCL,(H/BPK)*SCL,x0,0,200*BPK,H);ctx.fillStyle='#3a2a18';ctx.fillRect(x0-4,0,4,H);
+  ctx.drawImage(TNP&&PCV?PCV:cv,W*SCL,BIGP.oy*SCL,200*SCL,(H/BPK)*SCL,x0,0,200*BPK,H);ctx.fillStyle='#3a2a18';ctx.fillRect(x0-4,0,4,H);
   ctx.fillStyle='rgba(255,220,140,.5)';ctx.fillRect(x0+200*BPK-5,BIGP.oy,4,H/BPK); /* where you are in the panel */
   ctx.fillStyle='rgba(30,22,14,.8)';ctx.beginPath();ctx.arc(x0-26,H/2,20,0,7);ctx.fill();ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.stroke();tx('>',x0-26,H/2+6,'#fff3d0',16,'center');ctx.restore()}
- if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,CW,H);tx('Turn your phone sideways',CW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',CW/2,H/2+24,'#e8dcc0',16,'center');return}
+ if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,FW,H);tx('Turn your phone sideways',FW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',FW/2,H/2+24,'#e8dcc0',16,'center');return}
  ctx.save();ctx.globalAlpha=.85;
  if(JOY){ctx.fillStyle='rgba(20,14,8,.35)';ctx.strokeStyle='rgba(255,220,140,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(JOY.cx,JOY.cy,56,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,220,140,.6)';ctx.beginPath();ctx.arc(JOY.cx+JOY.x*56,JOY.cy+JOY.y*56,24,0,7);ctx.fill()}
@@ -7755,7 +7765,7 @@ function drawTouch(){if(!TOUCH){BIGP=null;return}
  for(const b of tButtons()){const on=Object.values(TCH).some(p=>p.b&&p.b[0]===b[0]),atk=b[4]==='atk';
   ctx.fillStyle=on?'rgba(255,200,90,.55)':atk?'rgba(120,30,20,.55)':'rgba(30,22,14,.55)';ctx.strokeStyle=atk?'#ffb070':'#e8c070';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[1],b[2],b[3],0,7);ctx.fill();ctx.stroke();
   tx(b[0],b[1],b[2]+4,'#fff3d0',atk?14:10,'center')}
- if((state==='play'||(state==='town'&&hunting()))&&P){const t=TATK||TGT?tTarget():null;if(t){const [sx,sy]=tScr(t.x,t.y),k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
+ if((state==='play'||(state==='town'&&hunting()))&&P){const t=TATK||TGT?tTarget():null;if(t){const [sx0,sy]=tScr(t.x,t.y),sx=sx0+VX,k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(sx,sy,22*ZM/2,10*ZM/2,0,k%6.28,k%6.28+4.7);ctx.stroke()}}
  ctx.restore()}
 function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}

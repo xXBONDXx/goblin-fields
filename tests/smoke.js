@@ -1009,6 +1009,7 @@ function check(name, ok, detail) {
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
   check('the mountains are solid, and the mine is in them by the quarry', await ev(`(() => { const q = { zn: 9, x: 120, y: 240 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const w = WO[9][0] + q.x;
     return w >= mtnE(WO[9][1] + q.y) && CAVE[9].dn[0] < 100 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
+  check('small scenery stands up in 3D: every area records its rocks, flowers and bushes, and each kind has a model', await ev(`[0, 1, 2, 3, 4, 5, 7, 18, 20, 21, 22].every(z => PROPS[z] && PROPS[z].length > 10) && Object.values(PROPS).every(L => L.every(q => typeof PRM[q.k] === 'function' && PRM[q.k](q).length > 0))`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

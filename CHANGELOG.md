@@ -5,6 +5,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ## 2026-12-08
 
 - **3D scenery (not released yet):** rocks, flowers, mushrooms, ferns, tall grass, bushes, reeds and cattails, tree stumps, fallen logs, termite mounds and old bones now stand up as little 3D models by the lake and in the woods, plains, savanna, woodlands, goblin camp and orc lands, instead of being painted flat on the ground.
+- **More 3D scenery (not released yet):** the Dark Oak Forest's ferns, mossy rocks, glowing mushrooms and fallen logs, the town's flowers and pebbles, and the flowers by the bank and on the north road are 3D now too (the bank and north road flowers were missing in 3D before).
 - **3D coins and bones in the dungeons (not released yet):** coins drop as a little stack of gold that glints, and bones (and big bones) lie on the floor as real 3D bones, instead of flat shapes.
 - **Signposts are easier to read (not released yet):** the words now sit centred on the sign boards, sized to fit, instead of floating above them. Signs with two or three directions use the taller board.
 - **Your arrows and spells fly through the air (not released yet):** your shots now travel at chest height with a small shadow on the ground below, instead of sliding along the floor. Magic orbs are round. This is in fights, out in the world and in the mines.

@@ -3915,11 +3915,11 @@ function panel(){
   ctx.strokeStyle=hov?'#a8843c':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
   BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>summonKey(G.fsel)});
   if(hov)tip=['Summon: '+f.n,lock?'Unlocks at Summoning level '+f.lv:'Click or press 4 in a fight. Costs '+f.cost+' prayer points','Pick a different follower in the Summoning tab']}
- [['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ']].forEach(([k,l],i)=>{const bx=x+7+i*37,by=77,bw=35,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
+ [['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ'],['quest','Quest']].forEach(([k,l],i)=>{const bx=x+7+i*31,by=77,bw=30,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
   const gr=ctx.createLinearGradient(0,by,0,by+bh);gr.addColorStop(0,on?'#7a5a32':hov?'#4e3a24':'#3a2a1a');gr.addColorStop(1,on?'#5a4024':hov?'#3a2a1a':'#24180e');
   ctx.fillStyle=gr;ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='#120a04';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);ctx.strokeStyle=on?'#ffd860':'#6a5030';ctx.strokeRect(bx+1.5,by+1.5,bw-3,bh-3);
-  tx(l,bx+bw/2,by+15,on?'#ff0':'#ddd',10,'center');BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>{ptab=k}})});
- ({stats:pStats,inv:pInv,gear:pGear,pray:pPray,summ:pSumm})[ptab](x);
+  tx(l,bx+bw/2,by+15,on?'#ff0':'#ddd',9,'center');BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>{ptab=k}})});
+ ({stats:pStats,inv:pInv,gear:pGear,pray:pPray,summ:pSumm,quest:pQuest})[ptab](x);
 }
 /* combat level (it2, 2026-12-07): all three styles count the same (the combat triangle): (Attack + Ranged + Magic) / 6, plus a quarter of Hitpoints + half Prayer
    + half Summoning. 1 for a new character, 99 with all six at 99 */
@@ -3990,6 +3990,21 @@ function pPray(x){
  });
  ['Click a prayer to select it.','Q turns it on and off in a fight.','Bones give Prayer XP.'].forEach((l,i)=>tx(l,x+100,488+i*14,'#aaa',9,'center'));
 }
+/* it2: the Quests tab lists everything you are working on: the slayer task, Durrik's quest, merchant jobs, skill jobs and master orders */
+const npcNm=m=>(NAME[m]||m).split(':')[0].toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
+function questList(){const L=[];
+ if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Slayer task (Sir Aldric)',l:[qShort(G.q)],d,s:d?'Done: report to Sir Aldric':null})}
+ if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
+ for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}
+ for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasN(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
+ for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
+  L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
+ return L}
+function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ffd860',11,'center');
+ if(!L.length){wrap('No active quests. Sir Aldric gives slayer tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}
+ let y=128,more=0;for(const q of L){const lines=q.l.flatMap(t=>wrap(t,30)).concat(q.s?[q.s]:[]),h=20+lines.length*13;if(y+h>548){more++;continue}
+  inset(x+7,y,186,h,q.d?'#16220e':null);tx(q.h,x+13,y+14,q.d?'#8f8':'#ffd860',10);lines.forEach((t,i)=>tx(t,x+13,y+27+i*13,q.s&&i===lines.length-1?'#8f8':'#ddd',9));y+=h+5}
+ if(more)tx('+'+more+' more',x+100,552,'#bbb',9,'center')}
 function pSumm(x){
  const inF=state==='play';
  tx('Summoning '+G.lv.summ+' · followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',10,'center');

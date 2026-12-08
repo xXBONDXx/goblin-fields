@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Quests tab (not released yet):** a new Quest tab in the side panel lists everything you're working on: your slayer task, Durrik's old shaft quest, merchant and skill jobs, and master orders, with your progress.
 - **Rune essence (not released yet):** rune essence now looks like a blank grey rune stone in your bag, and the essence rocks in the mine glow like the magic trees, with glowing streams running down them.
 - **Empty sacks (not released yet):** your chest has an Empty sacks button that puts everything in your sacks into the chest. The sacks stay in your bag.
 - **Mini-boss tasks (not released yet):** Sir Aldric's short task is sometimes a few (3 to 8) of a dungeon's mini-boss you have reached.

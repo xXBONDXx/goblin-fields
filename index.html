@@ -92,11 +92,11 @@ const HAMN=['Hammer','Tempered hammer','Stormforged hammer','Runic hammer'],HAMB
 function iNm(id){const [t,a,b]=id.split(':');return t==='F'?CRM[a].n.toLowerCase():t==='h'?a+' '+(b==='1'?'hide':'meat'):id}
 const SMG=['Tools','Weapons','Plate armour'];
 const SMR=[];
-[[0,1,'bronze',1,'l:0',2],[1,15,'iron',2,'l:0',3],[2,30,'iron',2,'l:1',3],[3,55,'mithril',2,'l:2',3],[4,85,'rune',2,'l:4',3]].forEach(([i,lv,b,n,l,k])=>{
+[[0,1,'bronze',1,'l:0',2],[1,10,'iron',2,'l:0',3],[2,20,'iron',2,'l:1',3],[3,35,'mithril',2,'l:2',3],[4,50,'rune',2,'l:4',3]].forEach(([i,lv,b,n,l,k])=>{
  for(const c of ['x','y'])SMR.push({id:c+':'+i,lv,need:[['B:'+b,n]].concat(i===2?[['n:coal',2]]:[],[[l,k]]),g:0})});
 /* swords (it2, 2026-12-08): every metal from its own bars and the matching wood: bronze-plain, iron-oak, steel-willow, mithril-maple, rune-yew */
 [[0,1,'bronze','l:0'],[11,10,'iron','l:1'],[1,20,'steel','l:2'],[2,35,'mithril','l:3'],[3,50,'rune','l:4']] /* levels squeezed: rune at 50 (it2) */.forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
-[[0,20,'iron','deer'],[1,60,'mithril','bear'],[2,88,'rune','rhino']].forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
+[[0,15,'iron','deer'],[1,40,'mithril','bear'],[2,60,'rune','rhino']] /* levels squeezed: rune plate at 60 (it2, 2026-12-08) */.forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
 /* crafting (it2, 2026-12-06): materials (F:<k>), gems (G uncut, in the ore sack; K cut), herbs (E:<tier>, kept for Herblore),
    ammo (A:<k>, worn in the ammo slot) and tools (C: 0 chisel, 1 needle, 2-4 Aurelia's unique artisan kits) */
 const CRM={flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep in the North woods'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
@@ -127,10 +127,10 @@ const WST={spin:{n:'Spinning wheel',x:90,y:250},loom:{n:'Loom',x:200,y:250},sew:
 const CRR=[],crx=(lv,m)=>Math.round((6+lv*1.4)*(m||1));
 function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  R({id:'F:string',lv:1,need:[['F:flax',1]],st:'spin',gl:'Bowstrings',job:1,xp:6});
- R({id:'F:linen',lv:8,need:[['F:flax',2]],st:'loom',gl:'Linen',job:1,xp:12});R({id:'F:wcloth',lv:25,need:[['F:wool',2]],st:'loom',gl:'Woollen cloth',job:1,xp:30});
- R({id:'F:rcloth',lv:55,need:[['F:wcloth',1],['A:air',5]],st:'loom',gl:'Runecloth',job:1,xp:70});R({id:'F:star',lv:80,need:[['F:rcloth',1],['K:diamond',1]],st:'loom',gl:'Starweave',xp:160});
- [[3,10,'h:fox:1'],[4,40,'h:wolf:1'],[5,65,'h:lion:1'],[19,80,'F:dhide'],[20,92,'F:dhide']].forEach(([s,lv,h])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[h,[1,3,2][k]],['F:string',[1,2,1][k]]],st:'sew',gl:ARMS[s].n.replace(/ armour$/,'')+(h[0]==='h'?' ('+h.split(':')[1]+')':''),m:[1,2.5,1.8][k]})));
- [[6,8,'F:linen'],[7,35,'F:wcloth'],[8,60,'F:rcloth'],[21,85,'F:star'],[22,95,'F:star']].forEach(([s,lv,c])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[c,[1,3,2][k]]],st:'sew',gl:ARMS[s].n,m:[1,2.5,1.8][k]})));
+ R({id:'F:linen',lv:8,need:[['F:flax',2]],st:'loom',gl:'Linen',job:1,xp:12});R({id:'F:wcloth',lv:18,need:[['F:wool',2]],st:'loom',gl:'Woollen cloth',job:1,xp:30});
+ R({id:'F:rcloth',lv:38,need:[['F:wcloth',1],['A:air',5]],st:'loom',gl:'Runecloth',job:1,xp:70});R({id:'F:star',lv:55,need:[['F:rcloth',1],['K:diamond',1]],st:'loom',gl:'Starweave',xp:160});
+ [[3,7,'h:fox:1'],[4,30,'h:wolf:1'],[5,45,'h:lion:1'],[19,60,'F:dhide'],[20,70,'F:dhide']].forEach(([s,lv,h])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[h,[1,3,2][k]],['F:string',[1,2,1][k]]],st:'sew',gl:ARMS[s].n.replace(/ armour$/,'')+(h[0]==='h'?' ('+h.split(':')[1]+')':''),m:[1,2.5,1.8][k]})));
+ [[6,6,'F:linen'],[7,25,'F:wcloth'],[8,42,'F:rcloth'],[21,60,'F:star'],[22,70,'F:star']] /* squeezed: red d'hide and ancestral at 60 (it2, 2026-12-08) */.forEach(([s,lv,c])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[c,[1,3,2][k]]],st:'sew',gl:ARMS[s].n,m:[1,2.5,1.8][k]})));
  [[1,10,[['l:1',2],['F:string',1]]],[2,45,[['l:3',2],['F:string',1],['h:fox:1',1]]],[8,60,[['l:4',3],['F:string',2],['h:wolf:1',1]]],[3,75,[['l:5',2],['F:string',2],['h:bear:1',1]]]].forEach(([i,lv,need])=>R({id:'w:ranged:'+i,lv,need,st:'fletch',gl:lv>=45?'Bows (with furs)':'Bows',m:2}));
  [[1,15,'l:1','sapphire'],[2,35,'l:2','emerald'],[3,45,'l:3','ruby'],[8,75,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
  R({id:'w:melee:10',lv:45,need:[['F:otooth',5],['B:steel',2]],st:'wood',gl:'Razor tooth (orc teeth)',m:2});R({id:'w:ranged:10',lv:45,need:[['F:cstring',5],['l:3',2],['F:otooth',1]],st:'fletch',gl:'Composite bow (orc bowstrings)',m:2});

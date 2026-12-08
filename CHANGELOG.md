@@ -4,19 +4,20 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
-- **New boss armour (not released yet):** the bosses of dungeons 7, 8 and 9 now drop armour sets as well as their weapons, at the same rate as the other boss sets. Each piece of the set can drop on its own.
+- **Released as Version 79** (arcade commit `c831d94`): everything below down to Version 78.
+- **New boss armour:** the bosses of dungeons 7, 8 and 9 now drop armour sets as well as their weapons, at the same rate as the other boss sets. Each piece of the set can drop on its own.
   - **Pharaoh's Regalia:** magic armour from the Sand Pharaoh, Magic level 60. With all 3 pieces, your spells heal you for 10% of their damage.
   - **Shadowsteel:** melee armour from the Shadow Knight, Attack level 70. With all 3 pieces, 1 in 4 hits on you miss.
   - **Stormcaller:** ranged armour from the Storm Giant, Ranged level 80. With all 3 pieces, your arrows chain lightning to a nearby foe for half damage.
-- **Quests tab (not released yet):** a new Quest tab in the side panel lists everything you're working on: your slayer task, Durrik's old shaft quest, merchant and skill jobs, and master orders, with your progress.
-- **Rune essence (not released yet):** rune essence now looks like a blank grey rune stone in your bag, and the essence rocks in the mine glow like the magic trees, with glowing streams running down them.
-- **Empty sacks (not released yet):** your chest has an Empty sacks button that puts everything in your sacks into the chest. The sacks stay in your bag.
-- **Mini-boss tasks (not released yet):** Sir Aldric's short task is sometimes a few (3 to 8) of a dungeon's mini-boss you have reached.
-- **3D flames (not released yet):** campfires and the fires you light now have flickering 3D flames instead of flat ones.
-- **3D mine entrance (not released yet):** the quarry's mine mouth is now 3D: a timber frame in a rocky face, with rails running out.
-- **Longer slayer tasks (not released yet):** Sir Aldric's short tasks are about 50 monsters, standard 50-100 and long 100-300. Hill giants are no longer a normal task.
-- **Boss tasks are bosses only (not released yet):** boss slayer tasks no longer include mini-bosses.
-- **Bank road joined up (not released yet):** the dirt road from the quarry now runs all the way up to the bank's square.
+- **Quests tab:** a new Quest tab in the side panel lists everything you're working on: your slayer task, Durrik's old shaft quest, merchant and skill jobs, and master orders, with your progress.
+- **Rune essence:** rune essence now looks like a blank grey rune stone in your bag, and the essence rocks in the mine glow like the magic trees, with glowing streams running down them.
+- **Empty sacks:** your chest has an Empty sacks button that puts everything in your sacks into the chest. The sacks stay in your bag.
+- **Mini-boss tasks:** Sir Aldric's short task is sometimes a few (3 to 8) of a dungeon's mini-boss you have reached.
+- **3D flames:** campfires and the fires you light now have flickering 3D flames instead of flat ones.
+- **3D mine entrance:** the quarry's mine mouth is now 3D: a timber frame in a rocky face, with rails running out.
+- **Longer slayer tasks:** Sir Aldric's short tasks are about 50 monsters, standard 50-100 and long 100-300. Hill giants are no longer a normal task.
+- **Boss tasks are bosses only:** boss slayer tasks no longer include mini-bosses.
+- **Bank road joined up:** the dirt road from the quarry now runs all the way up to the bank's square.
 - **Released as Version 78** (arcade commit `d0cd549`): everything below down to Version 77.
 - **End screen stays up:** online, after a dungeon fight the results card (boss defeated, drops, or the death screen) now stays over the town until you click OK (or press Esc or Enter).
 - **Prayers outside the dungeons:** Q, the Pray tab and prayer potions now work everywhere outside the dungeons too. Before, prayers couldn't be turned on there. E drinks a potion when there's nothing near to use.

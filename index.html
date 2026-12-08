@@ -47,6 +47,10 @@ const ITEMS={
   ['Entwood staff',18,9,18000],['Goblin staff',7,3,1200],['Orc staff',25,12,24000],['Goblin shaman staff',12,6,6000]] /* 10 (melee, ranged), 12 (magic): crafted from orc drops (it2, 2026-12-08) */ /* 10: it2 (2026-12-08): crafted only (an ent limb, willow logs, earth runes); it took the Staff of fire's place, and fire its.
   11: the Goblin staff (it2, 2026-12-08): crafted only, between water and earth, with goblin ears */
 };
+/* the main weapon tiers (it2, 2026-12-08, "1a 2a 4b 5b"): one per armour tier in each style, made at the armour's levels (7/30/45/60/70),
+   used 5 under (1/25/40/55/65), max hits +2/+6/+10/+15/+20. Bows: the yew longbow comes before the magic shortbow (and takes its price) */
+{const ML={melee:[11,2,3,9,8],ranged:[1,2,8,3,9],magic:[1,2,3,8,9]},U=[1,25,40,55,65],M=[2,6,10,15,20];
+ for(const s in ML)ML[s].forEach((i,t)=>{ITEMS[s][i][1]=U[t];ITEMS[s][i][2]=M[t]});const y=ITEMS.ranged[8][3];ITEMS.ranged[8][3]=ITEMS.ranged[3][3];ITEMS.ranged[3][3]=y}
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
    dm: damage per hit, so the weapon stays about as strong as before overall */
 const WATK={'melee:4':{sp:.8,d:'slow, heavy swings that also send out a shockwave'},'melee:5':{d:'a long thrust that reaches much further'},
@@ -97,7 +101,7 @@ const SMR=[];
 /* the top two (it2, 2026-12-08): obsidian greatsword and dragon scimitar, from runite bars with adamantite bars or dragonhide */
 [[9,60,'B:adamant'],[8,70,'F:dhide']].forEach(([i,lv,x])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:rune',3],[x,2]],g:1}));
 /* swords (it2, 2026-12-08): every metal from its own bars and the matching wood: bronze-plain, iron-oak, steel-willow, mithril-maple, rune-yew */
-[[0,1,'bronze','l:0'],[11,10,'iron','l:1'],[1,20,'steel','l:2'],[2,35,'mithril','l:3'],[3,50,'rune','l:4']] /* levels squeezed: rune at 50 (it2) */.forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
+[[0,1,'bronze','l:0'],[11,7,'iron','l:1'],[1,20,'steel','l:2'],[2,30,'mithril','l:3'],[3,45,'rune','l:4']] /* levels squeezed: rune at 50 (it2) */.forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
 [[0,7,'iron','deer'],[1,30,'mithril','bear'],[2,45,'rune','rhino']] /* squeezed to match the other armours (it2, 2026-12-08) */.forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
 /* obsidian (60) and dragon (70) plate (it2, 2026-12-08): runite bars with adamantite bars, or with dragonhide */
 [[18,60,['B:adamant',[1,2,1]]],[17,70,['F:dhide',[1,3,2]]]].forEach(([s,lv,[x,n]])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:rune',[2,4,3][k]],[x,n[k]]],g:2})));
@@ -135,8 +139,8 @@ function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  R({id:'F:rcloth',lv:38,need:[['F:wcloth',1],['A:air',5]],st:'loom',gl:'Runecloth',job:1,xp:70});R({id:'F:star',lv:55,need:[['F:rcloth',1],['K:diamond',1]],st:'loom',gl:'Starweave',xp:160});
  [[3,7,'h:fox:1'],[4,30,'h:wolf:1'],[5,45,'h:lion:1'],[19,60,'F:dhide'],[20,70,'F:dhide']].forEach(([s,lv,h])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[h,[1,3,2][k]],['F:string',[1,2,1][k]]],st:'sew',gl:ARMS[s].n.replace(/ armour$/,'')+(h[0]==='h'?' ('+h.split(':')[1]+')':''),m:[1,2.5,1.8][k]})));
  [[6,6,'F:linen'],[7,25,'F:wcloth'],[8,42,'F:rcloth'],[21,60,'F:star'],[22,70,'F:star']] /* squeezed: red d'hide and ancestral at 60 (it2, 2026-12-08) */.forEach(([s,lv,c])=>[0,1,2].forEach(k=>R({id:'a:'+s+':'+k,lv,need:[[c,[1,3,2][k]]],st:'sew',gl:ARMS[s].n,m:[1,2.5,1.8][k]})));
- [[1,10,[['l:1',2],['F:string',1]]],[2,45,[['l:3',2],['F:string',1],['h:fox:1',1]]],[8,60,[['l:4',3],['F:string',2],['h:wolf:1',1]]],[3,75,[['l:5',2],['F:string',2],['h:bear:1',1]]]].forEach(([i,lv,need])=>R({id:'w:ranged:'+i,lv,need,st:'fletch',gl:lv>=45?'Bows (with furs)':'Bows',m:2}));
- [[1,15,'l:1','sapphire'],[2,35,'l:2','emerald'],[3,45,'l:3','ruby'],[8,75,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
+ [[1,7,[['l:1',2],['F:string',1]]],[2,30,[['l:3',2],['F:string',1],['h:fox:1',1]]],[8,45,[['l:4',3],['F:string',2],['h:wolf:1',1]]],[3,60,[['l:5',2],['F:string',2],['h:bear:1',1]]]].forEach(([i,lv,need])=>R({id:'w:ranged:'+i,lv,need,st:'fletch',gl:need.length>2?'Bows (with furs)':'Bows',m:2}));
+ [[1,7,'l:1','sapphire'],[2,30,'l:2','emerald'],[3,45,'l:3','ruby'],[8,60,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
  R({id:'w:melee:10',lv:45,need:[['F:otooth',5],['B:steel',2]],st:'wood',gl:'Razor tooth (orc teeth)',m:2});R({id:'w:ranged:10',lv:45,need:[['F:cstring',5],['l:3',2],['F:otooth',1]],st:'fletch',gl:'Composite bow (orc bowstrings)',m:2});
  /* the top bow and staff (it2, 2026-12-08): magic logs with dragonhide, or with a dragonstone */
 R({id:'w:ranged:9',lv:70,need:[['l:5',2],['F:dhide',2],['F:string',2]],st:'fletch',gl:'Dragonhunter crossbow (dragonhide)',m:2});R({id:'w:magic:9',lv:70,need:[['l:5',2],['K:dragonstone',1]],st:'fletch',gl:'Staves (logs, gems)',m:2});

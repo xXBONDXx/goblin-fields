@@ -109,10 +109,10 @@ function check(name, ok, detail) {
   check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + sellP('l:0') && sellP('l:0') > Math.floor(iPrice('l:0') / 3) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
-  // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
-  await ev(`toTown(); G.lv.cook = 1; G.xp.cook = 0; G.inv[20] = 'h:rabbit:0'; G.inv[21] = 'h:wolf:0'; G.inv[22] = 'l:0'; P.zn = 1; P.x = CAMP.x + 30; P.y = CAMP.y + 10;
+  // 2b4. Cooking: raw meat on a lit fire (the Lakeside campfire is gone); wolf needs Cooking 22 and cooking tools; logs light a fire
+  await ev(`toTown(); G.lv.cook = 1; G.xp.cook = 0; G.inv[20] = 'h:rabbit:0'; G.inv[21] = 'h:wolf:0'; G.inv[22] = 'l:0'; P.zn = 1; P.x = CAMP.x + 30; P.y = CAMP.y + 10; FIRES.push({ z: 1, x: CAMP.x, y: CAMP.y, t: 600 });
     startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)`);
-  check('cooking raw meat on the campfire', await ev("G.inv[20] !== 'h:rabbit:0' && (G.inv[20] === null || G.inv[20] === 'f:rabbit')"), await ev('[G.inv[20], G.xp.cook]'));
+  check('cooking raw meat on a fire', await ev("G.inv[20] !== 'h:rabbit:0' && (G.inv[20] === null || G.inv[20] === 'f:rabbit')"), await ev('[G.inv[20], G.xp.cook]'));
   check('a wolf needs a higher Cooking level', await ev("G.inv[21] === 'h:wolf:0'"), await ev('G.inv[21]'));
   await ev("G.lv.cook = 60; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
   check('and cooking tools', await ev("G.inv[21] === 'h:wolf:0' && /cooking tools/.test(tmsg)"), await ev('[G.inv[21], tmsg]'));
@@ -140,7 +140,7 @@ function check(name, ok, detail) {
   check('a fishing spot runs out after about 30 fish and comes back after 2 minutes', dep.every(Boolean), dep);
   await ev("FSH = null; startFish(FSPOT.find(f => f.at === 'jetty'))");
   check('the jetty needs Fishing 30', await ev('FSH === null && /Fishing level 30/.test(tmsg)'), await ev('tmsg'));
-  await ev("G.lv.cook = 20; P.x = CAMP.x + 30; P.y = CAMP.y + 10; startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)");
+  await ev("G.lv.cook = 20; P.x = CAMP.x + 30; P.y = CAMP.y + 10; FIRES.push({ z: 1, x: CAMP.x, y: CAMP.y, t: 600 }); startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)");
   check('raw shrimp cooks into Shrimps', await ev("!G.inv.includes('q:shrimp') && G.inv.includes('f:shrimp')"), await ev('G.inv'));
   await ev("G.lv.cook = 1; G.inv = G.inv.map(v => v === 'f:shrimp' || v === 'o:0' ? null : v); toTown()");
 
@@ -181,10 +181,10 @@ function check(name, ok, detail) {
   await ev("G.inv[G.inv.indexOf('s:fur')] = null; G.sk = {}; toTown()");
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
-  // 2b14. Right-click Cook on the campfire walks you there and starts cooking
-  await ev("toTown(); P.zn = 1; P.x = 640; P.y = 470; CKP = null; G.inv[20] = 'h:rabbit:0'; walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
-  check('right-click Cook walks to the campfire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
-  await ev('CKP = null; toTown()');
+  // 2b14. Right-click Cook on a fire walks you there and starts cooking
+  await ev("toTown(); P.zn = 1; P.x = 640; P.y = 470; CKP = null; G.inv[20] = 'h:rabbit:0'; FIRES.push({ z: 1, x: CAMP.x, y: CAMP.y, t: 600 }); walkCook({ x: CAMP.x, y: CAMP.y }); for (let i = 0; i < 900 && GOTO; i++) townUpdate(1 / 60)");
+  check('right-click Cook walks to a fire and starts cooking', await ev('!!CKP'), await ev('[P.x, P.y]'));
+  await ev('CKP = null; FIRES.length = 0; toTown()');
 
   // 2b15. Drag a bag item onto another slot to swap them
   check('dragging a bag item swaps slots', await ev("(() => { const a = G.inv[0], b = G.inv[9]; DRAG = { i: 0, x: 0, y: 0, on: true, fn() {} }; BT = [{ x: 0, y: 0, w: 10, h: 10, iv: 9, fn() {} }]; mx = 5; my = 5; dragEnd(); const ok = G.inv[9] === a && G.inv[0] === b; [G.inv[0], G.inv[9]] = [a, b]; return ok })()"), '');
@@ -418,7 +418,7 @@ function check(name, ok, detail) {
       ugTrade('fi', 0); r.push(G.inv.includes('o:1') && !G.inv.some(v => v && v.startsWith('q:salmon')) && G.bank === 1e6 - 5000 && G.ug.fi === 1);
       G.inv = ['f:salmon'].concat(Array(INV - 1).fill(null)); ugTrade('ck', 0); r.push(!G.inv.includes('t:1')); /* 1 cooked salmon isn't 15 */
       G.inv = Array(INV).fill(null); for (let i = 0; i < 15; i++) G.inv[i] = 'f:salmon'; ugTrade('ck', 0); r.push(G.inv.includes('t:1') && G.inv.filter(v => v === 'f:salmon').length === 1); /* 1 handed in earlier, 14 now */
-      Math.random = () => 0; state = 'town'; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; G.inv[5] = 'q:shrimp'; startCook(); cookUpdate(1.2); r.push(G.inv[5] === 'f:shrimp'); /* faster, and never burnt */
+      Math.random = () => 0; state = 'town'; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; FIRES.push({ z: 1, x: CAMP.x, y: CAMP.y, t: 600 }); G.inv[5] = 'q:shrimp'; startCook(); cookUpdate(1.2); r.push(G.inv[5] === 'f:shrimp'); /* faster, and never burnt */
       CKP = null; Math.random = R0; G.inv[9] = 'o:3'; r.push(!!TRAPS[4].u && TRAPS.length === 8 && hasRod() && hasTools() && bestOf('o') === 3 && iPrice('o:3') === 0);
       const k = JSON.parse(keep); [G.inv, G.bank, G.purse, G.lv, G.ug, G.xp] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('unique skilling gear: trade for it in order, then it cooks faster and never burns', ug.every(Boolean), ug);
@@ -469,7 +469,7 @@ function check(name, ok, detail) {
       invMenu(0); r.push(!!menu && menu.opts[0][0].startsWith('View') && !menu.opts.some(o => /Drop/.test(o[0]))); menu.opts[0][1](); r.push(!!menu && /Food sack: 2/.test(menu.title)); menu = null; /* right-click: View */
       state = 'play'; skOut('cook', 'f:shark'); r.push(skN(G, 'cook') === 2 && !G.inv[1]); invAdd('f:trout'); r.push(G.inv[1] === 'f:trout' && skN(G, 'cook') === 2); G.inv[1] = null; state = 'town'; /* locked in a dungeon; fight food goes in the bag */
       skOut('cook', 'f:shark'); r.push(G.inv[1] === 'f:shark' && skN(G, 'cook') === 1);                                                    /* take it out to eat it */
-      G.sb = { fish: 1, cook: 1 }; G.sk = { fish: ['q:shrimp:3'] }; G.inv = ['s:fish', 's:cook'].concat(Array(INV - 2).fill(null)); G.lv.cook = 50; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20;
+      G.sb = { fish: 1, cook: 1 }; G.sk = { fish: ['q:shrimp:3'] }; G.inv = ['s:fish', 's:cook'].concat(Array(INV - 2).fill(null)); G.lv.cook = 50; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; FIRES.push({ z: 1, x: CAMP.x, y: CAMP.y, t: 600 }); 
       const R0 = Math.random; Math.random = () => .99; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); Math.random = R0; CKP = null;
       r.push(skN(G, 'fish') === 0 && hasN('f:shrimp') === 3 && skN(G, 'cook') === 3);                                                    /* cooks from the fish sack into the food sack */
       G.house.chest = 1; G.stor = []; depositAll(); r.push(skN(G, 'cook') === 0 && G.stor.includes('f:shrimp:3') && G.inv[0] === 's:fish' && G.inv[1] === 's:cook'); /* deposit all empties the sacks */

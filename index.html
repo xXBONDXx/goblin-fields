@@ -11,6 +11,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Courier New",monospace}
 canvas{width:min(calc(100vw - 16px),calc((100vh - 52px) * 1000 / 560));height:auto;aspect-ratio:1000/560;border:4px solid #5a4630;cursor:crosshair;touch-action:none}
 p{margin:8px;font-size:13px;opacity:.8;text-align:center}
+body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch p{display:none}body.touch canvas{width:min(100vw,100dvh * 1000 / 560);border:0} /* phones: the game fills the screen, no key list */
 </style>
 </head>
 <body>
@@ -2021,8 +2022,12 @@ function predPos(dt){
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
  else{const k=Math.min(1,dt*18);PD.x+=(c.x-PD.x)*k;PD.y+=(c.y-PD.y)*k}}
+/* which way you're steering: the keys, or the phone's joystick (analog; whole steps where the world is flat 2D) */
+const JMV=()=>!!(typeof JOY!=='undefined'&&JOY&&(JOY.x||JOY.y));
+function kAx(){const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy||!JMV())return [dx,dy];
+ const w3=state==='play'||(state==='town'&&P&&w3z(P.zn))||(state==='house'&&!BUILD);return w3?[JOY.x,JOY.y]:[Math.abs(JOY.x)>.38?Math.sign(JOY.x):0,Math.abs(JOY.y)>.38?Math.sign(JOY.y):0]}
 function localInput(){
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let [dx,dy]=kAx();
  if(dx)faceX=dx;const w3=state==='play'||state==='town'&&P&&w3z(P.zn);
  if(w3&&(dx||dy)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=Math.round(wx/l*8);dy=Math.round(wy/l*8)} /* the screen's way, in the world */
  if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
@@ -3487,7 +3492,8 @@ const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
 const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19||z===8; /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
-function aimW(){if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
+function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){const t=tTarget();if(t)return [t.x,t.y];if(TATK)return [P.x+(faceX||1)*80,P.y]} /* phones: aim at the target */
+ if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
 /* a monster in 3D: it walks when it moves and faces the nearest player */
@@ -4582,7 +4588,7 @@ function openStor(){state='stor';ptab='inv';menu=null}
 /* it2: walk into your house's door, the quarry's mine mouth, or a mine level's ladder or hole, as you walk into another area.
    DOORARM: you have stepped away since the last one, so standing in a doorway after arriving doesn't send you straight back */
 let DOORARM=false;
-function doorWalk(){if(!P||menu||BUILD)return;const up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown,mv=up||down||keys.a||keys.d||keys.arrowleft||keys.arrowright;
+function doorWalk(){if(!P||menu||BUILD)return;const up=keys.w||keys.arrowup||(JOY&&JOY.y<-.38),down=keys.s||keys.arrowdown||(JOY&&JOY.y>.38),mv=up||down||JMV()||keys.a||keys.d||keys.arrowleft||keys.arrowright;
  if(state==='house'){if(P.y>=516&&Math.abs(P.x-400)<60){if(DOORARM&&down){DOORARM=false;if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}}else DOORARM=true;return}
  if(state!=='town'||GOTO)return;
  if(P.zn===0){if(!(Math.abs(P.x-400)<22&&P.y>=512&&P.y<=532)){DOORARM=true;return}
@@ -4590,7 +4596,7 @@ function doorWalk(){if(!P||menu||BUILD)return;const up=keys.w||keys.arrowup,down
  const c=CAVE[P.zn];if(!c){DOORARM=true;return}let k=null;for(const q of ['up','dn'])if(c[q]&&Math.hypot(c[q][0]-P.x,c[q][1]-P.y)<34)k=q;
  if(!k){DOORARM=true;return}if(DOORARM&&mv){DOORARM=false;caveUse(k)}}
 function houseUpdate(dt){
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let [dx,dy]=kAx();
  if(!BUILD&&(dx||dy)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,q=Math.hypot(wx,wy)||1;dx=wx/q;dy=wy/q} /* 3D: the screen's way, in the room */
  const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  P.x=cl(P.x+dx/l*ms*dt,30,W-30);P.y=cl(P.y+dy/l*ms*dt,170,520);walk(dx,dy,dt);
@@ -5219,7 +5225,7 @@ function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;cons
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
@@ -6119,7 +6125,7 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)}
 function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
- const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
  CHP.w+=dt;if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
  const k=TREES[CHP.t.k];
@@ -6161,7 +6167,7 @@ function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  const id=r.k==='gem'?'G:sapphire':'n:'+r.k;if(!invFree()&&skRoom(G,'ore')<1)return note('Your inventory is full!');
  MNP={r,a,w:0};note('You swing your pickaxe at the rock.',1.5)}
 function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&((P.zn>=10&&P.zn<=13)||P.zn===19)&&lit())G.lamp=Math.max(0,G.lamp-dt);for(const z in ROCKS)for(const r of ROCKS[z])if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
- if(!MNP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(!MNP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
  MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
  if(Math.random()>=Math.min(.9,.5+(G.lv.mine-o.lv)*.02))return;
@@ -6279,7 +6285,7 @@ function anvilList(g){const L=SMR.map((r,i)=>[r,i]).filter(([r])=>r.g===g);
 function startSmith(i,g){const r=SMR[i];if(G.lv.smith<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
  if(g?!gIng(r.need,r.id):smCan(r)<1)return note('You need '+needTxt(r.need)+(g?', one of them golden':'')+'.',3);SMP={k:'a',r:i,w:0,g:g?1:0};CHP=FSH=MNP=CKP=null}
 const smT=()=>(SMP&&SMP.k==='f'?1.8:2.4)*(1-smB().sp);
-function smithUpdate(dt){if(!SMP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!(SMP.k==='f'?nearForge():nearAnvil())){SMP=null;return}
  if(SMP.k==='a'&&hamT()<0){note('You need a hammer in your bag.',2.5);SMP=null;return}
  SMP.w+=dt;if(SMP.w<smT())return;SMP.w=0;
@@ -6380,7 +6386,7 @@ function startCraft(i,g){const r=CRR[i];if(r.lock&&!r.lock())return;if(G.lv.craf
 const crT=()=>1.8*(1-crB().sp);
 function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
  for(const s of SHEEP){if(s.rt>0){s.rt-=dt;if(s.rt<=0)s.w=1}if(!s.tx||Math.hypot(s.tx-s.x,s.ty-s.y)<3){if(Math.random()<dt*.3){s.tx=PEN[0]+20+Math.random()*(PEN[2]-40);s.ty=PEN[1]+24+Math.random()*(PEN[3]-40)}}else{const d=Math.hypot(s.tx-s.x,s.ty-s.y);s.f=s.tx<s.x?-1:1;s.x+=(s.tx-s.x)/d*14*dt;s.y+=(s.ty-s.y)/d*14*dt}}
- if(!GTH&&!CRP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(!GTH&&!CRP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(GTH){if(mv||state!=='town'||(GTH.g==='pen'?!nearPen():nearGsp()!==GTH.g)){GTH=null;return}GTH.w+=dt;if(GTH.w<1.4)return;GTH.w=0;
   if(GTH.g==='pen'){const s=SHEEP.find(q=>q.w);if(!s){note('All the sheep are shorn. Their wool grows back in a bit.',2.5);GTH=null;return}if(!invAdd('F:wool')){note('Your inventory is full!');GTH=null;return}
    s.w=0;s.rt=30;G.log['F:wool']=1;G.xp.craft+=sxp('craft',3);lvl('craft');splat(P.x,P.y-48,'+1 wool','#fff');sfx('click');save();return}
@@ -6644,7 +6650,7 @@ function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));
  if(fOut(f))return note('This spot is fished out. Try another one (back in '+fLeft(f)+').',3);
  FSH={f,w:0};note('You cast your line.',1.5)}
 function fishUpdate(dt){if(!FSH)return;
- const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==FSH.f.z||Math.hypot(FSH.f.x-P.x,FSH.f.y-P.y)>70){FSH=null;return}
  const ro=bestOf('o'),rb=RODB[ro];FSH.w+=dt;if(FSH.w<2.5*(1-(rb?rb.sp:0)))return;FSH.w=0;
  const ok=spotFish(FSH.f).filter(k=>FISH[k].lv<=G.lv.fish),k=ok[ok.length>1&&Math.random()<.4?ok.length-2:ok.length-1],f=FISH[k];
@@ -6734,7 +6740,7 @@ function cookMenu(title,go){const L=cookList();if(!L.length)return note('You hav
  openMenu(title,L.slice(0,12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(G.lv.cook<r.lv?' - Cooking '+r.lv:''),()=>go(b)]}).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],[['Cancel',()=>{}]]))}
 function cookUpdate(dt){
  for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
- if(!CKP)return;const mv=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(!CKP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!nearFire()){CKP=null;return}
  const to=bestOf('t'),tb=TOOLB[to];CKP.w+=dt;if(CKP.w<1.4*(1-(tb?tb.sp:0)))return;CKP.w=0;
  const n=nextCook(CKP.only);if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
@@ -7653,7 +7659,78 @@ reset();toTitle();
    lsDel('gf.online');await leaveChar('');return}}
  if(NET.linkCode())TMSG='Pick a character and press Online to join your friends.'})();
 /* the game loop: an error in one frame is logged once and never stops the game */
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw()}catch(e){logOnce('frame (draw)',e)}camTurn();requestAnimationFrame(loop)}
+/* ================= phones (it2, 2026-12-08: 1a 2a 3a 4a) =================
+   Touch controls on top of the mouse and keys (desktop is unchanged; none of this shows until the screen is touched):
+   a thumb joystick (bottom left, wherever your thumb lands), an Attack button that aims at the nearest foe by itself
+   (tap a foe to pick it instead), buttons for the keys, a tap = a left click, press and hold = a right click,
+   two fingers pinch to zoom and drag sideways to turn the camera. Sideways only: upright shows a "turn your phone" note.
+   Drawing and input only: what you do still goes out as the same orders as keys and mouse */
+let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
+const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
+const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
+const tWorld=()=>state==='play'||(state==='town'&&!!P&&w3z(P.zn)&&!TRD);
+function tFoes(){if(!P)return [];if(state==='play')return E.filter(e=>!e.dead&&!(e.intro>0));if(state==='town'&&hunting())return A.filter(a=>a.z===P.zn&&!(a.dead>0)&&ANI[a.t]);return []}
+function tTarget(){const L=tFoes();if(TGT&&L.includes(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)<520)return TGT;TGT=null;let b=null,bd=420;
+ for(const e of L){const d=Math.hypot(e.x-P.x,e.y-P.y),m=state==='play'||ANI[e.t].mon||ANI[e.t].b==='agg'?0:120;if(d+m<bd){bd=d+m;b=e}}return b} /* monsters before animals */
+function tScr(x,y){if(state==='town'){const o=WO[P.zn]||[0,0];return w2s(o[0]+x,o[1]+y)}return w2s(x,y)}
+/* the buttons on the play area, in canvas pixels: [label, x, y, radius, key or fn, show?] */
+function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[];if(!tWorld())return L;
+ if(fight)L.push(['ATTACK',W-78,H-86,46,'atk']);
+ if(fight)L.push(['SPEC',W-158,H-48,26,' '],['EAT',W-170,H-118,24,'f'],['PRAY',W-122,H-170,24,'q'],['DRINK',W-46,H-178,24,'e']);
+ else L.push(['USE',W-70,H-80,34,'e']);
+ if(state==='town')L.push(['MAP',W-34,H-236,20,()=>{MAPBIG=!MAPBIG}]);
+ return L}
+function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*CW/(cv.clientWidth||CW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
+ for(const t of e.changedTouches){const [x,y]=tCanvas(t);TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
+  const n=Object.keys(TCH).length;
+  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
+  const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
+  if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
+  if(tWorld()&&!JOY&&x<W*.42&&y>H*.38&&!BT.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
+  if(state==='play'&&x<W&&!BT.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){const [wx,wy]=(mx=x,my=y,s2w(x,y));let b=null,bd=70;for(const f of tFoes()){const d=Math.hypot(f.x-wx,f.y-wy);if(d<bd){bd=d;b=f}}if(b){TGT=b;TCH[t.identifier].tg=1;continue}}
+  TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};}
+},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();
+ for(const t of e.changedTouches){const p=TCH[t.identifier];if(!p)continue;p.x=t.clientX;p.y=t.clientY;
+  if(TLP&&TLP.id===t.identifier&&Math.hypot(p.x-p.x0,p.y-p.y0)>12)TLP=null;
+  if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
+  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
+ if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
+  CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
+},{passive:false});
+function tEnd(e){e.preventDefault();
+ for(const t of e.changedTouches){const p=TCH[t.identifier];delete TCH[t.identifier];if(!p)continue;
+  if(JOY&&JOY.id===t.identifier){JOY=null;continue}
+  if(p.b){if(p.b[4]==='atk'){TATK=false;down=false}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
+  if(TLP&&TLP.id===t.identifier)TLP=null;
+  if(p.m&&!TPN&&!p.rc){if(!p.dn)tMouse('mousedown',p.x,p.y,0);tMouse('mouseup',p.x,p.y,0);tKeyboard()}} /* still in the tap: phones only open the keyboard then */
+ if(Object.keys(TCH).length<2)TPN=null}
+cv.addEventListener('touchend',tEnd,{passive:false});cv.addEventListener('touchcancel',tEnd,{passive:false});
+/* a held finger: a drag in the bag or build mode starts as a mouse press; held still for a moment, it's a right click */
+/* typing on a phone (a name, a room code): a hidden text box brings up the phone's keyboard, and each letter goes in as a key press */
+let TKB=null;
+function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit;
+ if(want&&!TKB){TKB=document.createElement('input');TKB.setAttribute('autocapitalize','off');TKB.setAttribute('autocomplete','off');TKB.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(TKB);
+  TKB.addEventListener('input',e=>{const v=TKB.value;TKB.value='';if(e.inputType==='deleteContentBackward')tKey('Backspace');else for(const ch of v)tKey(ch)});
+  TKB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Backspace'&&!TKB.value){e.preventDefault();tKey(e.key)}});TKB.addEventListener('keyup',e=>e.stopPropagation());TKB.focus()}
+ else if(!want&&TKB){TKB.blur();TKB.remove();TKB=null}}
+function touchTick(){if(!TOUCH)return;tKeyboard();
+ for(const id in TCH){const p=TCH[id];if(p.m&&!p.dn&&!p.rc&&!TPN&&Math.hypot(p.x-p.x0,p.y-p.y0)>12){p.dn=1;tMouse('mousedown',p.x0,p.y0,0)}}
+ if(TLP&&performance.now()>TLP.at){const p=TCH[TLP.id];if(p&&!p.dn){p.rc=1;tMouse('mousedown',TLP.x,TLP.y,2);tMouse('mouseup',TLP.x,TLP.y,2);if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}TLP=null}}
+function drawTouch(){if(!TOUCH)return;ctx.setTransform(SCL,0,0,SCL,0,0);
+ if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,CW,H);tx('Turn your phone sideways',CW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',CW/2,H/2+24,'#e8dcc0',16,'center');return}
+ ctx.save();ctx.globalAlpha=.85;
+ if(JOY){ctx.fillStyle='rgba(20,14,8,.35)';ctx.strokeStyle='rgba(255,220,140,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(JOY.cx,JOY.cy,56,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,220,140,.6)';ctx.beginPath();ctx.arc(JOY.cx+JOY.x*56,JOY.cy+JOY.y*56,24,0,7);ctx.fill()}
+ else if(tWorld()){ctx.globalAlpha=.35;ctx.strokeStyle='#ffdc8c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(110,H-110,56,0,7);ctx.stroke();ctx.globalAlpha=.85}
+ for(const b of tButtons()){const on=Object.values(TCH).some(p=>p.b&&p.b[0]===b[0]),atk=b[4]==='atk';
+  ctx.fillStyle=on?'rgba(255,200,90,.55)':atk?'rgba(120,30,20,.55)':'rgba(30,22,14,.55)';ctx.strokeStyle=atk?'#ffb070':'#e8c070';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[1],b[2],b[3],0,7);ctx.fill();ctx.stroke();
+  tx(b[0],b[1],b[2]+4,'#fff3d0',atk?14:10,'center')}
+ if((state==='play'||(state==='town'&&hunting()))&&P){const t=TATK||TGT?tTarget():null;if(t){const [sx,sy]=tScr(t.x,t.y),k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(sx,sy,22*ZM/2,10*ZM/2,0,k%6.28,k%6.28+4.7);ctx.stroke()}}
+ ctx.restore()}
+function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

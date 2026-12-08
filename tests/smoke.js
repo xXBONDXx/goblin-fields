@@ -350,6 +350,7 @@ function check(name, ok, detail) {
     G = fixG(g); window.__gg = r; return r.every(Boolean) })()`), await ev('window.__gg'));
   check("the Web Queen's cape: 1 in 10, a boss cape with its own bonuses", await ev(`BCROLL.webq[0] === 'd:b:1' && BCROLL.webq[1] === .1 && BCAPE[1].boss === 'webq' && iName('d:b:1') === "Silkweaver's cape" && BCAPE[1].dmg < BCAPE[0].dmg && iPrice('d:b:1') > 0`));
   check('day and night: 15 min day, 5 min night, lights saved while drawing', await ev(`DNL === 1200 && (DNX = .3, dnDark() === 0) && (DNX = .85, dnDark() === 1) && (DNX = .95, dnDark() === 1) && (DNX = .1, dnDark() === 0) && (DNX = .5, dnDark() === 0) && (DNX = null, true)`));
+  check('phones: off until the screen is touched; the joystick steers like the keys', await ev(`!TOUCH && (JOY = { x: 1, y: 0 }, keys = {}, JSON.stringify(kAx()) === '[1,0]') && (JOY = null, kAx()[0] === 0)`));
   check('the Quests tab lists the slayer task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
     const L = questList(), ok = L.length === 2 && L[0].d && !L[1].d; ptab = 'quest'; draw(); ptab = 'stats'; G = fixG(g); return ok })()`));
   check('Empty sacks puts what is in your sacks into the chest', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1; G.sk = { log: ['l:3:12'], fish: ['q:shrimp:5'] }; G.stor = [];

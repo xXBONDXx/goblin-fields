@@ -2,6 +2,13 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-08
+
+- **New boss armour (not released yet):** the bosses of dungeons 7, 8 and 9 now drop armour sets as well as their weapons, at the same rate as the other boss sets. Each piece of the set can drop on its own.
+  - **Pharaoh's Regalia:** magic armour from the Sand Pharaoh, Magic level 60. With all 3 pieces, your spells heal you for 10% of their damage.
+  - **Shadowsteel:** melee armour from the Shadow Knight, Attack level 70. With all 3 pieces, 1 in 4 hits on you miss.
+  - **Stormcaller:** ranged armour from the Storm Giant, Ranged level 80. With all 3 pieces, your arrows chain lightning to a nearby foe for half damage.
+
 ## 2026-12-07
 
 - **Quests tab (not released yet):** a new Quest tab in the side panel lists everything you're working on: your slayer task, Durrik's old shaft quest, merchant and skill jobs, and master orders, with your progress.

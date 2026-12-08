@@ -5909,8 +5909,7 @@ const GCAMP=[{x:270,y:300},{x:545,y:285},{x:410,y:505},{x:150,y:420},{x:650,y:52
   const PTS={2:[[206,H+20],[214,700],[260,560],[360,460],[520,400],[800,380],[1100,300],[1380,240],[1410,140],[1420,40],[1420,-20]],3:[[-20,498],[120,492],[240,450],[360,390],[560,350],[900,420],[1200,360],[1450,300]],4:[[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,H+20]],
    20:[[280,-20],[300,120],[420,240],[640,300],[900,330],[1100,320],[1340,300]],21:[[-20,300],[200,330],[400,370],[420,200],[330,60],[300,-20]]}[z];
   const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
-  pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=34;pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke();
-  if(z===20){pq.beginPath();for(const [x,y,i] of [[900,-20,0],[880,150,1],[760,300,1]])i?pq.lineTo(x,y):pq.moveTo(x,y);pq.stroke()}if(z===21){pq.beginPath();pq.ellipse(400,370,150,110,0,0,7);pq.fill()} /* the camp's trampled clearing */
+  pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=34;if(z!==20){pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke()} /* it2: no paths in the woodlands */if(z===21){pq.beginPath();pq.ellipse(400,370,150,110,0,0,7);pq.fill()} /* the camp's trampled clearing */
   const pm=pq.getImageData(0,0,W,H).data,onPath=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&pm[((y|0)*W+(x|0))*4+3]>0;
   const DIRT=z===4?['#8a7048','#80683f','#947a50']:['#7d6444','#735a3a','#866c4a'];
   ART.path(g,W,H,onPath,z===4?['#6e5838','#7a6240','#8a7048','#947a50','#a08658']:null,0,0);

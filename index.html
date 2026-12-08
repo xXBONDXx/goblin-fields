@@ -1198,7 +1198,7 @@ function homeTp(i){if(!['town','play'].includes(state))return note('You can only
 var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played */
 function goHome(){if(G.house.own)open({id:'hd'});else note('Home! (Buy the house from Barnaby Deeds to arrive inside it.)',3)}
 function takeOne(i){const id=G.inv[i];if(!id)return false;const n=qty(id);G.inv[i]=n>1?mkS(sBase(id),n-1):null;return true}
-/* money: coins you pick up go in your pouch (G.purse) and are lost if you die; the bank (G.bank) is safe. Deposit the
+/* money: coins you pick up go in your pouch (G.purse) and half are lost if you die in a dungeon; the bank (G.bank) is safe. Deposit the
    pouch with Banker Hugo, west of town. Shops take the pouch first, then the bank */
 const cash=()=>G.bank+(G.purse||0);
 function spend(c){const a=Math.min(G.purse||0,c);G.purse=(G.purse||0)-a;G.bank-=c-a}
@@ -2068,7 +2068,7 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse;G.purse=0}else LOSTP=0; /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
+  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0; /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='chaos'||mode==='mayhem'){newBest=mS>((mode==='chaos'?G.cbest:G.mbest)||0);lbBest()}
   if(mode==='mayhem')mayhemPay();
@@ -4112,7 +4112,7 @@ function drawToast(){
 
 /* ================= shops ================= */
 const NAME={mb:'DURRIK: OLD MINER',cr:'AURELIA: CRAFTER',sm:'MARCUS: BLACKSMITH',lb:'LEADERBOARDS',dev:'DEV MODE',kc:'KEEP CHEST',lj:'JACK: LUMBERJACK',mn:'DORRIN: MINER',lc:'BANK CHEST',mo:'OLD MARLO: FISHERMAN',bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={mb:'Dorrin\'s my little brother. He minds the quarry; I mind this old shaft, and the things in it.',cr:'Every bench here is yours to use. Bring flax, wool, hides, gems and logs, and make something fine.',sm:'Smelt your ore at my forge and beat it into shape on my anvil. Or pay me, and I smelt it for you.',lb:'The best Mayhem and Chaos runs: score, and how far they got.',dev:'Give yourself anything and set any level. Leaving puts you back as you were.',kc:'An iron-bound chest by the keep, linked to the vault of Banker Hugo.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Hugo.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
+const GREET={mb:'Dorrin\'s my little brother. He minds the quarry; I mind this old shaft, and the things in it.',cr:'Every bench here is yours to use. Bring flax, wool, hides, gems and logs, and make something fine.',sm:'Smelt your ore at my forge and beat it into shape on my anvil. Or pay me, and I smelt it for you.',lb:'The best Mayhem and Chaos runs: score, and how far they got.',dev:'Give yourself anything and set any level. Leaving puts you back as you were.',kc:'An iron-bound chest by the keep, linked to the vault of Banker Hugo.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Hugo.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
 /* chatting with a merchant (it2, 2026-12-05): the Chat button opens a speech box; Next goes through their lines */
 const CHAT={
  cr:["Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.","Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.","Gems turn up while you mine. Cut them with a chisel, then set them in gold.","The obelisk hums with old magic. Bring it rune essence from the mine, and it gives you runes."],
@@ -4130,7 +4130,7 @@ const CHAT={
  c:["Darling, you look marvellous. But you could look MORE marvellous.","Hair, skin, outfit, even your shape. I can change it all.","The first makeover is free. After that, beauty has a price.","Is that... mud? Sit down, we're starting from scratch."],
  g:["I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.","Need a rod, an axe, or a way home? I've got it.","Home teleports are my best seller. Nobody likes the long walk back.","Willow logs sell well these days. Very well."],
  mo:["Sixty years I've fished these piers. Bring me a fine catch and I'll give you a rod worth having.","Salmon off the jetty, swordfish further out, sharks in the deep. Each one earns you a better rod.","A good rod bites faster and wastes less bait. Ask me about my rods.","Tobias makes traps, Pip has pans. Me? Rods. The best in the land."],
- bk:["Coins in your pouch are lost if you fall. Coins in my vault are safe for ever.","Deposit before every dungeon, that's my advice.","Your storage chest is linked to my vault, if you own a house.","I count every coin twice. Then once more, for luck."],
+ bk:["Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.","Deposit before every dungeon, that's my advice.","Your storage chest is linked to my vault, if you own a house.","I count every coin twice. Then once more, for luck."],
  bu:["Fresh meat? I pay double what Pip does.","Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.","Cooked meat heals more than you'd think. Rhino steak is a whole meal.","Hides go to Pip or Tobias, mind. I only want the meat."],
  tr:["Traps catch what blades can't. Set one, step back, and let the animal come to you.","I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.","The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.","A better hunter loses fewer catches. Practice makes perfect."]};
 let chatI=-1; /* the line shown, or -1 when the chat box is closed */
@@ -4328,7 +4328,7 @@ function shopBank(){
  const x=20,y=100;card(x,y,500,330);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
- tx('In your pouch (lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
+ tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
  btn(x+150,y+110,200,36,'Deposit all',depositCoins,'#3a6a30',!(G.purse>0));
  tx('Coins you pick up go in your pouch. Shops use the pouch first.',x+250,y+168,'#aaa',10,'center');
  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
@@ -6958,7 +6958,7 @@ function overlay(){
   tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'?'Boss fight lost':'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
   tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
-  tx(LOSTP>0?'Your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
+  tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
   tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
  }

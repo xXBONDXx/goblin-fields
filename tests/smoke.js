@@ -249,7 +249,7 @@ function check(name, ok, detail) {
   check('bank storage closes back to the bank', await ev("state === 'shop' && tab === 'bk'"), await ev('[state, tab]'));
   await ev(`G.house = ${house0}; toTown(); P.zn = 0; G.purse = 77; reset('run')`); await wait(300);
   await ev("P.hp = 0; OVER = 'dead'; fightEnd()");
-  check('dying loses the coin pouch but not the bank', await ev("state === 'dead' && G.purse === 0 && LOSTP === 77 && G.bank === 120"), await ev('[state, G.purse, LOSTP, G.bank]'));
+  check('dying in a dungeon loses half the coin pouch (rounded up), not the bank', await ev("state === 'dead' && G.purse === 38 && LOSTP === 39 && G.bank === 120"), await ev('[state, G.purse, LOSTP, G.bank]'));
   await ev(`toTown(); G.bank = ${coins0}; G.purse = 0`); await wait(150);
 
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house

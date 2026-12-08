@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Keep half your pouch (not released yet):** dying in a dungeon now loses only half the coins in your pouch instead of all of them. The bank is still always safe.
 - **Minimap settings (not released yet):** Options has a Minimap row: turn it off, or make it smaller or bigger (60% to 160%). With it off, a small Map button still opens the world map. The Server line moved to the Version tab to make room.
 - **Phones fill the screen (not released yet):** on a phone, the game now stretches across the whole screen left and right, showing more of the world at the sides (nothing is squashed). The buttons and minimap sit at the screen's edges. You can also walk around your house with the joystick.
 - **Phones: full screen, panel closed (not released yet):** on a phone, the first touch asks the browser for full screen, so the address bar goes away where the browser allows it. In the game, the side panel stays closed until you press PANEL.

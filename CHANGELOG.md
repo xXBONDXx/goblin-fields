@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Bars a little easier again (not released yet):** smelting mithril bars now needs Smithing 30 (was 35), adamantite 38 (42), runite 45 (50), so you can smelt the bars for mithril and rune plate at the level you can smith them.
 - **Armour you can make now needs a level close to its making level (not released yet):** Attack to wear mithril plate 25, rune 40, obsidian 55, dragon 65 (iron plate stays 1). Ranged: green d'hide 25, black 40, red 55, royal 65. Magic: mystic 20, infinity 37, ancestral 55, elder 65. Leather and wizard robes stay at 1. Armour you're already wearing stays on.
 - **Smith obsidian and dragon plate (not released yet):** at the anvil, obsidian plate (Smithing 60) takes runite and adamantite bars, and dragon plate (Smithing 70) takes runite bars and dragonhide. Dragon plate is now the stronger of the two: it took obsidian's stats and special, and obsidian took dragon's. Plate is easier to smith too: iron 7, mithril 30, rune 45, matching the ranged and magic armour.
 - **Released as Version 82** (arcade commit `8cf37b0`): everything below down to Version 81.

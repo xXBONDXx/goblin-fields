@@ -5425,6 +5425,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,(pn?9:12)*TSC);tfade(x,y+20,38);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
  if(PA.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawShots(PA.filter(b=>b.z===P.zn))} /* shots fly over everything */
+ if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
  drawFog(cx,cy);drawNight();
  for(const f of UIQ)f();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
@@ -6137,10 +6138,16 @@ function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);hunt
   else if(h.ln){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=h.w||3;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(h.tx,h.ty);ctx.stroke();ctx.globalAlpha=1}
   else if(h.s==='ranged'){ctx.strokeStyle=h.c||'#e8d8a0';ctx.lineWidth=h.w||2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-(h.tx-h.x)*.08,y-(h.ty-h.y)*.08);ctx.stroke()}
   else{const r=h.w||5;ctx.fillStyle=h.c||'#59f';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(x,y,r/2,0,7);ctx.fill();ctx.globalAlpha=1}}
- for(const s of S){ctx.globalAlpha=Math.min(1,s.t*2);
+ if(!V3W)drawHits() /* the 3D world draws them itself, on top, at the end */
+}
+/* hit numbers stand upright, facing the camera, like in the dungeons (it2, 2026-12-08): find each one's spot on the ground
+   with the current transform, then draw it flat to the screen there */
+function drawHits(){const m0=ctx.getTransform();
+ for(const s of S){const q=m0.transformPoint({x:s.x,y:s.y});ctx.setTransform(SCL,0,0,SCL,q.x,q.y);ctx.translate(-s.x,-s.y);
+  ctx.globalAlpha=Math.min(1,s.t*2);
   if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
-}
+ ctx.setTransform(m0)}
 function huntHp(x=12,y=56){inset(x,y,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRect(x+4,y+4,152,18);ctx.fillStyle='#c83030';ctx.fillRect(x+4,y+4,152*Math.max(0,P.hp)/P.max,18);
  tx('HP '+Math.ceil(P.hp)+' / '+P.max,x+80,y+17,'#fff',11,'center');
 }

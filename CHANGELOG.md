@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Hit numbers stand up outside dungeons (not released yet):** out in the world and in the mines, damage numbers now float upright facing you, like in the dungeons, instead of lying flat on the ground.
 - **Released as Version 82.3** (arcade commit `711f5e1`): everything below down to Version 82.2.
 - **Paste codes:** you can paste (Ctrl+V) into the dev code box and the room code box instead of typing.
 - **Welcome screen:** the game now opens on the SHED picture, fading in from black over 3 seconds before the title screen. It plays a short chime as it fades in (if your browser hasn't allowed sound yet, it first asks you to click to start). Click or press any key to skip it.

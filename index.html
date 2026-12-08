@@ -95,7 +95,7 @@ const SMR=[];
 [[0,1,'bronze',1,'l:0',2],[1,15,'iron',2,'l:0',3],[2,30,'iron',2,'l:1',3],[3,55,'mithril',2,'l:2',3],[4,85,'rune',2,'l:4',3]].forEach(([i,lv,b,n,l,k])=>{
  for(const c of ['x','y'])SMR.push({id:c+':'+i,lv,need:[['B:'+b,n]].concat(i===2?[['n:coal',2]]:[],[[l,k]]),g:0})});
 /* swords (it2, 2026-12-08): every metal from its own bars and the matching wood: bronze-plain, iron-oak, steel-willow, mithril-maple, rune-yew */
-[[0,1,'bronze','l:0'],[11,15,'iron','l:1'],[1,30,'steel','l:2'],[2,55,'mithril','l:3'],[3,85,'rune','l:4']].forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
+[[0,1,'bronze','l:0'],[11,10,'iron','l:1'],[1,20,'steel','l:2'],[2,35,'mithril','l:3'],[3,50,'rune','l:4']] /* levels squeezed: rune at 50 (it2) */.forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
 [[0,20,'iron','deer'],[1,60,'mithril','bear'],[2,88,'rune','rhino']].forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
 /* crafting (it2, 2026-12-06): materials (F:<k>), gems (G uncut, in the ore sack; K cut), herbs (E:<tier>, kept for Herblore),
    ammo (A:<k>, worn in the ammo slot) and tools (C: 0 chisel, 1 needle, 2-4 Aurelia's unique artisan kits) */

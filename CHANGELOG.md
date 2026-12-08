@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-07
 
+- **Fires stand up properly (not released yet):** campfires and the fires you light no longer turn upside down when you turn the camera, and their stones and flames now stand up in 3D. The campfire's spit is bigger and easier to see.
 - **The Lakeside campfire has moved (not released yet):** it now sits by the lake, south of Tobias and west of Hilda, in 3D with a spit and a joint of meat turning over the flames. Cook on it as before.
 - **Tools in hand again (not released yet):** your axe, pickaxe and hammer show in your hands again while you chop, mine or smith outside the dungeons.
 - **Released as Version 79** (arcade commit `c831d94`): everything below down to Version 78.

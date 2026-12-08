@@ -355,6 +355,7 @@ function check(name, ok, detail) {
   check('phones: the big panel maps its spots back to the side panel', await ev(`(BIGP = { oy: 100, sl: 1 }, JSON.stringify(bpPt(CW - 320, 160)) === JSON.stringify([W, 200])) && (BIGP = null, FW === CW && VX === 0)`));
   check('the minimap can be turned off and resized in Options', await ev(`(SET.mm = 0, SET.mms = 1.4, true) && SET.mm === 0 && (SET.mm = 1, SET.mms = 1, true)`));
   check('phones: dragging from ATTACK aims that way', await ev(`(() => { const t = TOUCH, j = TAJ; TOUCH = true; TAJ = { x: 1, y: 0 }; const a = aimW(), b = (TAJ = { x: -1, y: 0 }, aimW()); TOUCH = t; TAJ = j; return a[0] !== b[0] || a[1] !== b[1]; })()`));
+  check('phones: buttons can be moved and saved (Options, Controls)', await ev(`(() => { const o = SET.tl; SET.tl = { ATTACK: [.5, .5] }; const b = tB('ATTACK'), ok = b[1] === FW / 2 && b[2] === H / 2; SET.tl = o || {}; return ok && tB('ATTACK')[1] === FW - 78; })()`));
   check('the Quests tab lists the slayer task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
     const L = questList(), ok = L.length === 2 && L[0].d && !L[1].d; ptab = 'quest'; draw(); ptab = 'stats'; G = fixG(g); return ok })()`));
   check('Empty sacks puts what is in your sacks into the chest', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1; G.sk = { log: ['l:3:12'], fish: ['q:shrimp:5'] }; G.stor = [];

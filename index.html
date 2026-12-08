@@ -641,7 +641,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const SET=Object.assign({mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6)});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -3496,7 +3496,7 @@ const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
 const w3z=z=>inWorld(z)||(z>=10&&z<=13)||z===19||z===8; /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
-function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;return [P.x+wx/l*160,P.y+wy/l*160]}const t=tTarget();if(t)return [t.x,t.y];if(TATK)return [P.x+(faceX||1)*80,P.y]} /* phones: aim at the target */
+function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
  if(state==='town'&&P&&w3z(P.zn))return mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
@@ -3945,7 +3945,8 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    btn(cx+108,yy,66,24,KWAIT===a?'Press a key':kName(kOf(a)),()=>{KWAIT=KWAIT===a?null:a},KWAIT===a?'#8a6a20':SET.kb[a]?'#3a5a30':null)});
   tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
   tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
-  btn(W/2-170,y0+262,160,26,'Reset keys',()=>{SET.kb={};KWAIT=null;saveSettings()},null,!Object.keys(SET.kb).length);btn(W/2+10,y0+262,160,26,'Reset camera',camReset)}
+  btn(W/2-245,y0+262,150,26,'Reset keys',()=>{SET.kb={};KWAIT=null;saveSettings()},null,!Object.keys(SET.kb).length);btn(W/2-75,y0+262,150,26,'Reset camera',camReset);
+  btn(W/2+95,y0+262,150,26,'Phone buttons',()=>{if(!TOUCH)return note('Touch the screen on a phone or tablet to move its buttons.',3);OPT=0;TLE=true},'#3a4a6a')}
  else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_VER()+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
   tx('Every change is listed in #change-log on the Goblin Dev Discord.',W/2,y0+100,'#ddd',11,'center');tx(ONLINE?'Online: everyone in your world plays version '+GF_SIM+'.':'Playing solo.',W/2,y0+122,'#9fe8ff',11,'center');tx('The game keeps going while this menu is open.',W/2,y0+150,'#aaa',10,'center');
   if(G){if(G.dev){btn(W/2-170,y0+190,160,32,'Dev screen',devOpen,'#5a3a6a');btn(W/2+10,y0+190,160,32,'Leave dev mode',devOff,'#7a2a2a')}
@@ -7696,7 +7697,7 @@ reset();toTitle();
 const BPK=1.6;let BIGP=null,TNP=false; /* TNP: the side panel is hidden (phones, in the game); the big panel then slides over the play area */ /* {oy: scrolled down (panel pixels), sl: 0..1 how far in} */
 const bpX0=()=>FW-200*BPK*(BIGP?BIGP.sl:0),bpIn=(x,y)=>!!BIGP&&x>=bpX0(),bpPt=(x,y)=>[W+(x-bpX0())/BPK,y/BPK+BIGP.oy];
 function tClient(x,y){const r=cv.getBoundingClientRect();return [r.left+cv.clientLeft+(x+VX)*(cv.clientWidth||FW)/FW,r.top+cv.clientTop+y*(cv.clientHeight||H)/H]}
-let TAJ=null; /* it2: ATTACK is an aiming stick too: drag from it to aim that way; held still, it aims at the target by itself */
+let TAJ=null,TAL=null,TLE=false,TLD=null; /* TAL: the last aim (world); TLE: moving the phone buttons (Options), TLD: the one being dragged */ /* it2: ATTACK is an aiming stick too: drag from it to aim that way; held still, it aims at the target by itself */
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
 const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
@@ -7706,27 +7707,40 @@ function tTarget(){const L=tFoes();if(TGT&&L.includes(TGT)&&Math.hypot(TGT.x-P.x
  for(const e of L){const d=Math.hypot(e.x-P.x,e.y-P.y),m=state==='play'||ANI[e.t].mon||ANI[e.t].b==='agg'?0:120;if(d+m<bd){bd=d+m;b=e}}return b} /* monsters before animals */
 function tScr(x,y){if(state==='town'){const o=WO[P.zn]||[0,0];return w2s(o[0]+x,o[1]+y)}return w2s(x,y)}
 /* the buttons on the play area, in canvas pixels: [label, x, y, radius, key or fn, show?] */
-function tButtons(){const fight=state==='play'||(state==='town'&&hunting()),L=[];{const pb=tPanelBtn();if(pb&&!OPT&&!MAPBIG&&state!=='title'&&state!=='make')L.push(pb)}if(!tWorld()||BIGP)return L;
- if(fight)L.push(['ATTACK',FW-78,H-86,46,'atk']);
- if(fight)L.push(['SPEC',FW-158,H-48,26,' '],['EAT',FW-170,H-118,24,'f'],['PRAY',FW-122,H-170,24,'q'],['DRINK',FW-46,H-178,24,'e']);
- else L.push(['USE',FW-70,H-80,34,'e']);
- if(state==='town')L.push(['MAP',FW-34,H-236,20,()=>{MAPBIG=!MAPBIG}]);
- return L}
-const tPanelBtn=()=>BIGP?null:['PANEL',FW-34,state==='town'?H-286:H-236,20,()=>{BIGP={oy:0,sl:0}}];
+/* the phone buttons: where they sit by default (from the bottom right), and where the player has moved them (SET.tl: name -> [x, y] as parts
+   of the screen's width and height). it2: "a layout option in the settings where people can place the buttons where they want" */
+const TDEF={ATTACK:[-78,-86,46,'atk'],SPEC:[-158,-48,26,' '],EAT:[-170,-118,24,'f'],PRAY:[-122,-170,24,'q'],DRINK:[-46,-178,24,'e'],USE:[-70,-80,34,'e'],
+ MAP:[-34,-236,20,()=>{MAPBIG=!MAPBIG}],PANEL:[-34,-286,20,()=>{BIGP={oy:0,sl:0}}],FULL:[-34,-336,20,()=>tFull()]};
+const canFull=()=>{try{return !!document.fullscreenEnabled&&!document.fullscreenElement}catch(e){return false}}; /* FULL shows until the game is full screen */
+function tB(n){const d=TDEF[n],c=SET.tl&&SET.tl[n];return [n,c?c[0]*FW:FW+d[0],c?c[1]*H:H+d[1],d[2],d[3]]}
+function tButtons(all){if(all)return Object.keys(TDEF).map(tB);const fight=state==='play'||(state==='town'&&hunting()),L=[];
+ if(!BIGP&&!OPT&&!MAPBIG&&state!=='title'&&state!=='make'){L.push(tB('PANEL'));if(canFull())L.push(tB('FULL'))}if(!tWorld()||BIGP)return L;
+ if(fight)L.push(tB('ATTACK'),tB('SPEC'),tB('EAT'),tB('PRAY'),tB('DRINK'));else L.push(tB('USE'));
+ if(state==='town')L.push(tB('MAP'));return L}
+const tPanelBtn=()=>BIGP?null:tB('PANEL');
+/* moving the buttons: every button shows; drag one to move it; DONE and RESET at the top */
+const TLB=()=>[[FW/2-130,14,120,34,'DONE',()=>{TLE=false;saveSettings()}],[FW/2+10,14,120,34,'RESET',()=>{SET.tl={};saveSettings()}]];
+function tLayoutStart(t,x,y){const b=TLB().find(b=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]);if(b){b[5]();return}
+ const q=tButtons(true).find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);if(q)TLD={id:t.identifier,n:q[0],dx:q[1]-x,dy:q[2]-y}}
+function tLayoutMove(t,x,y){if(!TLD||TLD.id!==t.identifier)return;const r=TDEF[TLD.n][2];if(!SET.tl||typeof SET.tl!=='object')SET.tl={};
+ SET.tl[TLD.n]=[cl(x+TLD.dx,r,FW-r)/FW,cl(y+TLD.dy,r,H-r)/H]}
+function drawLayout(){ctx.fillStyle='rgba(10,8,6,.55)';ctx.fillRect(0,0,FW,H);tx('Drag the buttons where you want them. The joystick appears wherever your left thumb lands.',FW/2,70,'#ffd84a',13,'center');
+ for(const b of TLB()){ctx.fillStyle=b[4]==='DONE'?'#3a5a30':'#5a2a2a';ctx.fillRect(b[0],b[1],b[2],b[3]);ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.strokeRect(b[0],b[1],b[2],b[3]);tx(b[4],b[0]+b[2]/2,b[1]+22,'#fff3d0',13,'center')}
+ for(const b of tButtons(true)){const on=TLD&&TLD.n===b[0];ctx.fillStyle=on?'rgba(255,200,90,.6)':'rgba(30,22,14,.7)';ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[1],b[2],b[3],0,7);ctx.fill();ctx.stroke();tx(b[0],b[1],b[2]+4,'#fff3d0',b[3]>40?14:10,'center')}}
 function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW),(t.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)]}
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
- for(const t of e.changedTouches){const [x,y]=tCanvas(t);TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
+ for(const t of e.changedTouches){const [x,y]=tCanvas(t);if(TLE){TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,lay:1};tLayoutStart(t,x,y);continue}TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
   if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
   if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true;TAJ={id:t.identifier,cx:bt[1],cy:bt[2],x:0,y:0}}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
   if(tWorld()&&!JOY&&x<FW*.4&&y>H*.38&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){JOY={id:t.identifier,cx:x,cy:y,x:0,y:0};continue}
-  if(state==='play'&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){const [wx,wy]=(mx=x-VX,my=y,s2w(x-VX,y));let b=null,bd=70;for(const f of tFoes()){const d=Math.hypot(f.x-wx,f.y-wy);if(d<bd){bd=d;b=f}}if(b){TGT=b;TCH[t.identifier].tg=1;continue}}
+  if(state==='play'&&!BT.some(b=>x-VX>=b.x&&x-VX<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)&&!menu){TCH[t.identifier].gone=1;continue} /* it2: in a fight you aim only with the ATTACK stick, so a tap on the ground does nothing */
   TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};}
 },{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();
- for(const t of e.changedTouches){const p=TCH[t.identifier];if(!p)continue;p.x=t.clientX;p.y=t.clientY;
+ for(const t of e.changedTouches){const p=TCH[t.identifier];if(!p)continue;p.x=t.clientX;p.y=t.clientY;if(p.lay){const [x,y]=tCanvas(t);tLayoutMove(t,x,y);continue}
   if(TLP&&TLP.id===t.identifier&&Math.hypot(p.x-p.x0,p.y-p.y0)>12)TLP=null;
   if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
   if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
@@ -7736,7 +7750,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
 function tEnd(e){e.preventDefault();
- for(const t of e.changedTouches){const p=TCH[t.identifier];delete TCH[t.identifier];if(!p)continue;
+ for(const t of e.changedTouches){const p=TCH[t.identifier];delete TCH[t.identifier];if(!p)continue;if(p.lay){if(TLD&&TLD.id===t.identifier){TLD=null;saveSettings()}continue}
   if(JOY&&JOY.id===t.identifier){JOY=null;continue}
   if(p.b){if(p.b[4]==='atk'){TATK=false;down=false;TAJ=null}else if(typeof p.b[4]!=='function')tKey(p.b[4],true);continue}
   if(TLP&&TLP.id===t.identifier)TLP=null;
@@ -7768,6 +7782,7 @@ function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,
   ctx.fillStyle='rgba(255,220,140,.5)';ctx.fillRect(x0+200*BPK-5,BIGP.oy,4,H/BPK); /* where you are in the panel */
   ctx.fillStyle='rgba(30,22,14,.8)';ctx.beginPath();ctx.arc(x0-26,H/2,20,0,7);ctx.fill();ctx.strokeStyle='#e8c070';ctx.lineWidth=2;ctx.stroke();tx('>',x0-26,H/2+6,'#fff3d0',16,'center');ctx.restore()}
  if(innerHeight>innerWidth*1.05){ctx.fillStyle='rgba(10,8,6,.94)';ctx.fillRect(0,0,FW,H);tx('Turn your phone sideways',FW/2,H/2-10,'#ffd84a',26,'center');tx('Goblin Fields plays in landscape.',FW/2,H/2+24,'#e8dcc0',16,'center');return}
+ if(TLE){if(state==='title'||state==='make')TLE=false;else{drawLayout();return}}
  ctx.save();ctx.globalAlpha=.85;
  if(JOY){ctx.fillStyle='rgba(20,14,8,.35)';ctx.strokeStyle='rgba(255,220,140,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(JOY.cx,JOY.cy,56,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,220,140,.6)';ctx.beginPath();ctx.arc(JOY.cx+JOY.x*56,JOY.cy+JOY.y*56,24,0,7);ctx.fill()}
@@ -7776,8 +7791,7 @@ function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,
   ctx.fillStyle=on?'rgba(255,200,90,.55)':atk?'rgba(120,30,20,.55)':'rgba(30,22,14,.55)';ctx.strokeStyle=atk?'#ffb070':'#e8c070';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[1],b[2],b[3],0,7);ctx.fill();ctx.stroke();
   if(atk&&TAJ&&(TAJ.x||TAJ.y)){ctx.fillStyle='rgba(255,220,140,.75)';ctx.beginPath();ctx.arc(b[1]+TAJ.x*b[3],b[2]+TAJ.y*b[3],18,0,7);ctx.fill()}
   tx(b[0],b[1],b[2]+4,'#fff3d0',atk?14:10,'center')}
- if((state==='play'||(state==='town'&&hunting()))&&P){const t=(TATK||TGT)&&!(TAJ&&(TAJ.x||TAJ.y))?tTarget():null;if(t){const [sx0,sy]=tScr(t.x,t.y),sx=sx0+VX,k=performance.now()/300;ctx.strokeStyle=TGT===t?'#ff5040':'#ffd84a';ctx.lineWidth=2;
-  ctx.beginPath();ctx.ellipse(sx,sy,22*ZM/2,10*ZM/2,0,k%6.28,k%6.28+4.7);ctx.stroke()}}
+
  ctx.restore()}
 function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

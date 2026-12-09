@@ -104,12 +104,12 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     await ev(`(() => { PL[2].left = false; __turn([[2, { k: 'v', v: 999 }], [1, { k: 'v', v: GF_SIM }]]); })()`);
     check(name + ': a fake version shuts out only its sender', await ev('PL[2].left === true && !PL[1].left && !PL[0].left && pendLeave === null && WV === GF_SIM'));
 
-    // the old keep as a team fight: anyone may lead it, the rooms come one by one, and the team comes out by the keep's gate
+    // the old keep as a team fight: anyone may lead it, the corridors, the stairs, and the team comes out by the keep's gate
     await ev(`(() => { backToTown(); __turn([[0, { k: 'go', a: 4, m: 'keep', mb: [] }]]); for (let i = 0; i < 160; i++) __turn([]); })()`);
     const kIn = await ev(`WP === 'fight' && mode === 'keep' && !!KM && KM.f === 1 && cur === 4`);
-    const kSnap = await ev(`KM.K = []; loadWorld(saveWorld(1, false)) && !!KM && KM.f === 1`);
-    await ev(`(() => { E = []; for (let i = 0; i < 30; i++) __turn([]); const k = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]); window.__a0 = KM.at; PL[0].ix = 0; PL[0].iy = 0; PL[0].x = KDOOR[k][0]; PL[0].y = KDOOR[k][1]; for (let i = 0; i < 5; i++) __turn([]); })()`);
-    const kNext = kSnap && await ev(`KM.at !== window.__a0 && KM.r[KM.at].v === 1`);
+    const kSnap = await ev(`loadWorld(saveWorld(1, false)) && KG() && KM.f === 1 && KM.g.length === 36 && E.some(e => e.gd != null)`);
+    await ev(`(() => { E = []; for (let i = 0; i < 30; i++) __turn([]); PL[0].ix = 0; PL[0].iy = 0; PL[0].x = kcx(KM.st); PL[0].y = kcy(KM.st); for (let i = 0; i < 5; i++) __turn([]); })()`);
+    const kNext = kSnap && await ev(`KM.f === 2 && KM.n === 8`);
     await ev(`(() => { OVER = 'won'; for (let i = 0; i < 80; i++) __turn([]); })()`);
     check(name + ': the old keep: a team fight through the maze, a world copy, out by the keep', kIn && kNext && await ev(`WP === 'town' && PL[0].zn === 18`), JSON.stringify([kIn, kNext]));
     // everyone in a fight is away: the fight waits, then the team retreats so the server's next fight isn't held up

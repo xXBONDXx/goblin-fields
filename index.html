@@ -1511,65 +1511,68 @@ const KEEPBG=[0,1].map(v=>{const c=document.createElement('canvas');c.width=W;c.
  for(let i=0;i<14;i++){const x=BX0+20+Math.random()*(W-80),y=BY1-30-Math.random()*30;if(Math.abs(x-W/2)<60)continue;px(x,y,10+Math.random()*10,6,pick(['#5a5a5e','#4a4a4e','#6a6a6e']))} /* rubble */
  for(const [x,y] of [[60,BY0+10],[W-60,BY0+10]]){px(x-3,y-14,6,14,'#4a3018');g.fillStyle='rgba(255,160,40,.18)';g.beginPath();g.arc(x,y-18,40,0,7);g.fill();px(x-3,y-22,6,8,'#ffb030');px(x-1,y-26,2,6,'#ffe070')} /* torches */
  return c});
-/* the old keep as a maze (it2, 2026-12-07): KF floors, each a maze of rooms (KS[f-1] x KS[f-1]), harder the higher you climb:
-   floor 1 has dungeon 5's monsters (Webwood Hollow), floor 5 dungeon 10's (The Dragon's Lair), no bosses. Every room but the first
-   has monsters, and some wander from room to room. Each chest has its own room and its own guardian (a mini-boss; 1 + floor chests,
-   better the higher the floor); the stairs up are in their own room, the furthest from the start (usable once it's clear). Doors
-   never shut: walk into one and the team goes through; monsters left behind stay in their room. Climb the stairs on the top floor to win */
-const KF=5,KS=[3,5,7,8,10],keepD=f=>4+Math.round((f-1)*5/(KF-1));
-const KDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]],KDOOR=[[W/2,BY0+6],[BX1-6,H/2],[W/2,BY1-6],[BX0+6,H/2]];
-let KM=null; /* the floor: {f, n, at (the team's room), st (stairs), ch (chests), cn (chests left), lk (doors shut), wt (wander timer),
-   r:[{w (open sides, bits), m (monsters waiting), v (visited), s (seen)}], K:[[room, monster]] (the wanderers)} */
+/* the old keep (it2, 2026-12-09): KF floors, each ONE maze of corridors you walk through (the camera follows you), harder the higher you
+   climb: floor 1 has dungeon 5's monsters (Webwood Hollow), floor 5 dungeon 10's (The Dragon's Lair), no bosses. The maze is a grid of
+   KC px cells (KS[f-1] a side) with walls on the closed sides (g: open sides as bits, 1 N 2 E 4 S 8 W). You start in the bottom row; the
+   stairs up are in the cell furthest from it. Every monster roams the maze and chases you when it sees you; each chest sits in a dead
+   end with a mini-boss that never leaves it. Climb the stairs on the top floor to win. It's dark: you see near you and by the torches */
+const KF=5,KS=[6,8,10,12,14],KC=220,KWT=12,keepD=f=>4+Math.round((f-1)*5/(KF-1));
+const KDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
+let KM=null; /* the floor: {f, n, g (open sides per cell), s0 (start), st (stairs), ch (chest cells), cn (chests left), v (cells visited), gl (guards alive)} */
+const KG=()=>mode==='keep'&&!!KM&&!!KM.g,ab=i=>KG()?(i%2?KM.n*KC:0):[BX0,BX1,BY0,BY1][i]; /* ab: the fight's bounds (0 x0, 1 x1, 2 y0, 3 y1) */
 const kSc=()=>1+(4+KM.f*1.2)*0.08,kPool=()=>{const w=Math.min(FINAL,3+KM.f*1.4);return AREAS[cur].pool.filter(p=>p[1]<=w)};
-function kDist(r,n,s){const d=new Array(n*n).fill(-1),q=[s];d[s]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%n,y=(c-x)/n;
- for(let k=0;k<4;k++)if(r[c].w&KDIR[k][2]){const j=(y+KDIR[k][1])*n+x+KDIR[k][0];if(d[j]<0){d[j]=d[c]+1;q.push(j)}}}return d}
-function keepFloor(f){revive();wave=f;cur=keepD(f);const n=KS[f-1],N=n*n,A=AREAS[cur],r=[];for(let i=0;i<N;i++)r.push({w:0,m:[],v:0,s:0});
+const kcell=(x,y)=>{const n=KM.n;let cx=Math.floor(x/KC),cy=Math.floor(y/KC);cx=cx<0?0:cx>=n?n-1:cx;cy=cy<0?0:cy>=n?n-1:cy;return cy*n+cx},kcx=c=>(c%KM.n+.5)*KC,kcy=c=>(Math.floor(c/KM.n)+.5)*KC;
+function kDist(g,n,s){const d=new Array(n*n).fill(-1),q=[s];d[s]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%n,y=(c-x)/n;
+ for(let k=0;k<4;k++)if(g[c]&KDIR[k][2]){const j=(y+KDIR[k][1])*n+x+KDIR[k][0];if(d[j]<0){d[j]=d[c]+1;q.push(j)}}}return d}
+const KBFW=new WeakMap();function kBF(c){let M=KBFW.get(KM);if(!M){M={};KBFW.set(KM,M)}return M[c]||(M[c]=kDist(KM.g,KM.n,c))} /* the way to cell c from everywhere (worked out once per floor) */
+/* moving from (ox, oy) to (x, y): walls on the closed sides of the cell you were in, and the posts at its corners, stop you (r: your size) */
+function kClamp(ox,oy,x,y,r){const n=KM.n,m=KWT+r,c=kcell(ox,oy),w=KM.g[c],x0=(c%n)*KC,y0=Math.floor(c/n)*KC,x1=x0+KC,y1=y0+KC;
+ if(!(w&8)&&x<x0+m)x=x0+m;if(!(w&2)&&x>x1-m)x=x1-m;if(!(w&1)&&y<y0+m)y=y0+m;if(!(w&4)&&y>y1-m)y=y1-m;
+ for(const [px,py] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const dx=x-px,dy=y-py,ax=dx<0?-dx:dx,ay=dy<0?-dy:dy;if(ax<m&&ay<m){if(ax>ay)x=px+(dx<0?-m:m);else y=py+(dy<0?-m:m)}}
+ return [cl(x,m,n*KC-m),cl(y,m,n*KC-m)]}
+/* a shot from (ox, oy) to (x, y) hits a wall */
+function kHit(ox,oy,x,y){const n=KM.n;if(x<0||y<0||x>=n*KC||y>=n*KC)return true;let ax=Math.floor(ox/KC),ay=Math.floor(oy/KC);const bx=Math.floor(x/KC),by=Math.floor(y/KC);if(ax<0||ay<0||ax>=n||ay>=n)return true;
+ if(bx!==ax){if(!(KM.g[ay*n+ax]&(bx>ax?2:8)))return true;ax=bx}if(by!==ay&&!(KM.g[ay*n+ax]&(by>ay?4:1)))return true;return false}
+function keepFloor(f){revive();wave=f;cur=keepD(f);const n=KS[f-1],N=n*n,A=AREAS[cur],g=new Array(N).fill(0);
  /* the maze: a random walk that never crosses itself, then a few extra openings so there are loops */
  const sn=new Array(N).fill(false),stk=[SR(0,N-1)];sn[stk[0]]=true;
  while(stk.length){const c=stk[stk.length-1],x=c%n,y=(c-x)/n,o=[];
   for(let d=0;d<4;d++){const nx=x+KDIR[d][0],ny=y+KDIR[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n&&!sn[ny*n+nx])o.push(d)}
-  if(!o.length){stk.pop();continue}const d=o[SR(0,o.length-1)],j=(y+KDIR[d][1])*n+x+KDIR[d][0];r[c].w|=KDIR[d][2];r[j].w|=KDIR[(d+2)%4][2];sn[j]=true;stk.push(j)}
- for(let k=0;k<Math.floor(N/8);k++){const c=SR(0,N-1),x=c%n,y=(c-x)/n,d=SR(0,3),nx=x+KDIR[d][0],ny=y+KDIR[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n){r[c].w|=KDIR[d][2];r[ny*n+nx].w|=KDIR[(d+2)%4][2]}}
- const s0=SR(0,N-1),dd=kDist(r,n,s0);let st=s0;for(let i=0;i<N;i++)if(dd[i]>dd[st])st=i;
- const ch=[];for(let j=0;j<1+f;j++){let c=SR(0,N-1);for(let t=0;t<50&&(c===st||c===s0||ch.includes(c));t++)c=SR(0,N-1);if(c===st||c===s0||ch.includes(c))for(let i=0;i<N;i++)if(i!==st&&i!==s0&&!ch.includes(i)){c=i;break}ch.push(c)}
- KM={f,n,at:s0,st,ch,cn:ch.map(()=>1),lk:0,wt:6,r,K:[]};const u=kPool();
- for(let i=0;i<N;i++){if(i===s0)continue;const k=SR(1,2)+(f>=3)+(f>=5);for(let j=0;j<k;j++)r[i].m.push(u[SR(0,u.length-1)][0])}
- for(const c of ch)r[c].m.push(A.mini); /* each chest has its own guardian */
- for(let i=0;i<n;i++){let c=SR(0,N-1);if(c===s0)c=st;KM.K.push([c,u[SR(0,u.length-1)][0]])}
- E=[];kEnter(s0,-1);
+  if(!o.length){stk.pop();continue}const d=o[SR(0,o.length-1)],j=(y+KDIR[d][1])*n+x+KDIR[d][0];g[c]|=KDIR[d][2];g[j]|=KDIR[(d+2)%4][2];sn[j]=true;stk.push(j)}
+ for(let k=0;k<Math.floor(N/10);k++){const c=SR(0,N-1),x=c%n,y=(c-x)/n,d=SR(0,3),nx=x+KDIR[d][0],ny=y+KDIR[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n){g[c]|=KDIR[d][2];g[ny*n+nx]|=KDIR[(d+2)%4][2]}}
+ const s0=(n-1)*n+SR(0,n-1),dd=kDist(g,n,s0);let st=s0;for(let i=0;i<N;i++)if(dd[i]>dd[st])st=i;
+ const pc=c=>(g[c]&1)+(g[c]>>1&1)+(g[c]>>2&1)+(g[c]>>3&1),de=[],de2=[];for(let i=0;i<N;i++)if(i!==s0&&i!==st&&pc(i)===1)(dd[i]>2?de:de2).push(i); /* dead ends: away from the start first */
+ const ch=[];for(let j=0;j<1+f;j++){let c=-1;if(de.length)c=de.splice(SR(0,de.length-1),1)[0];else if(de2.length)c=de2.splice(SR(0,de2.length-1),1)[0];else for(let t=0;t<60;t++){const q=SR(0,N-1);if(q!==s0&&q!==st&&!ch.includes(q)&&dd[q]>2){c=q;break}}if(c>=0)ch.push(c)}
+ KM={f,n,g,s0,st,ch,cn:ch.map(()=>1),v:new Array(N).fill(0),gl:ch.length};KM.v[s0]=1;
+ E=[];D=[];B=[];PB=[];const L=PL.filter(inF),sx=kcx(s0),sy=kcy(s0);L.forEach((p,j)=>{p.x=sx+(j-(L.length-1)/2)*26;p.y=sy+40});
+ const sc=kSc(),u=kPool(),nm=Math.min(60,Math.round(N*.35));
+ for(let i=0;i<nm;i++){let c=SR(0,N-1);for(let t=0;t<20&&dd[c]<3;t++)c=SR(0,N-1);if(dd[c]<3)continue;const e=addEnemy(u[SR(0,u.length-1)][0],sc);e.x=e.kx=kcx(c)+SR(-50,50);e.y=e.ky=kcy(c)+SR(-50,50);e.rw=c}
+ for(const c of ch){const e=addEnemy(A.mini,sc);e.x=e.kx=kcx(c);e.y=e.ky=kcy(c)-20;e.gd=c;D.push({id:NID++,x:kcx(c),y:kcy(c)+46,k:'chest',life:1e6,c})} /* each chest has its own guardian, who never leaves it */
  say(f===1?'THE OLD KEEP, floor 1 of '+KF+': find the stairs up!':'Floor '+f+' of '+KF+': a bigger maze, and '+A.n.replace(/^The /,'')+' creatures',3)}
-/* the team goes into room i, by the door opposite side d (d -1: the middle, at the start of a floor) */
-function kEnter(i,d){if(E.length&&KM.r[KM.at])KM.r[KM.at].m=KM.r[KM.at].m.concat(E.filter(e=>!T[e.t].fixed).map(e=>e.t)).slice(0,12);E=[];
- const n=KM.n,R=KM.r[i],x=i%n,y=(i-x)/n;KM.at=i;R.v=1;R.s=1;D=[];B=[];PB=[];
- for(let k=0;k<4;k++)if(R.w&KDIR[k][2])KM.r[(y+KDIR[k][1])*n+x+KDIR[k][0]].s=1;
- const L=PL.filter(inF),o=(d+2)%4,ax=d<0?W/2:KDOOR[o][0]-KDIR[o][0]*80,ay=d<0?H/2:KDOOR[o][1]-KDIR[o][1]*80,v=d===1||d===3;
- L.forEach((p,j)=>{const q=(j-(L.length-1)/2)*30;p.x=ax+(v?0:q);p.y=ay+(v?q:0)});
- const sc=kSc(),m=R.m.concat(KM.K.filter(w=>w[0]===i).map(w=>w[1]));KM.K=KM.K.filter(w=>w[0]!==i);R.m=[];
- for(const t of m){const e=addEnemy(t,sc);if(T[e.t].fixed)continue;let ex=0,ey=0;for(let k=0;k<6;k++){ex=SR(BX0+60,BX1-60);ey=SR(BY0+60,BY1-60);if(dist(ex,ey,ax,ay)>220)break}
-  e.x=ex;e.y=ey;if(t===AREAS[cur].mini){e.x=W/2;e.y=H/2}}
- KM.lk=E.length?1:0;if(KM.ch.includes(i)&&KM.lk)say(T[AREAS[cur].mini].nm+' guards a chest here!',2)}
-/* one step of the keep: wanderers move on every few seconds (one that comes into your room walks in by its door), then the doors, the chests and the stairs */
+/* a monster in the maze: guards stay by their chest; the rest roam from cell to cell, and chase a player they can see (up to 2 cells
+   away along the corridors), around the corners. Returns [target (null: don't attack), the point to walk to (or null), how (1 chase, 2 roam)] */
+function kAI(e,tg,dd){const ec=kcell(e.x,e.y),n=KM.n;
+ if(e.gd!=null){if(tg&&kcell(tg.x,tg.y)===e.gd)return [tg,null,0];const gx=kcx(e.gd),gy=kcy(e.gd)-20;return [null,dist(e.x,e.y,gx,gy)>8?[gx,gy]:null,2]}
+ if(tg){const tc=kcell(tg.x,tg.y),bf=kBF(tc),q=bf[ec];
+  if(q>=0&&q<=2&&dd<KC*2.4){if(tc===ec||(q===1&&dd<KC*.9))return [tg,null,0];
+   const x=ec%n,y=(ec-x)/n;let b=-1;for(let k=0;k<4;k++)if(KM.g[ec]&KDIR[k][2]){const j=(y+KDIR[k][1])*n+x+KDIR[k][0];if(bf[j]===q-1){b=j;break}}
+   if(b>=0)return [null,[kcx(b),kcy(b)],1]}}
+ if(e.rw==null||(kcell(e.x,e.y)===e.rw&&dist(e.x,e.y,kcx(e.rw),kcy(e.rw))<30)){const x=ec%n,y=(ec-x)/n,o=[];for(let k=0;k<4;k++)if(KM.g[ec]&KDIR[k][2])o.push((y+KDIR[k][1])*n+x+KDIR[k][0]);e.rw=o.length?o[SR(0,o.length-1)]:ec}
+ return [null,[kcx(e.rw),kcy(e.rw)],2]}
+/* one step of the keep: the map, the guards, and the stairs */
 function keepStep(dt){
- if(!KM||!KM.r){if(E.length===0){timer-=dt;if(timer<=0)keepFloor(1)}return}
- KM.wt-=dt;if(KM.wt<=0){KM.wt=6;const n=KM.n,sc=kSc();
-  for(const w of KM.K.slice()){if(SR(0,1))continue;const c=w[0],x=c%n,y=(c-x)/n,o=[];for(let k=0;k<4;k++)if(KM.r[c].w&KDIR[k][2])o.push(k);if(!o.length)continue;
-   const k=o[SR(0,o.length-1)],j=(y+KDIR[k][1])*n+x+KDIR[k][0];
-   if(j===KM.at){const e=addEnemy(w[1],sc),dk=(k+2)%4;e.x=KDOOR[dk][0];e.y=KDOOR[dk][1];KM.K.splice(KM.K.indexOf(w),1);if(!KM.lk){KM.lk=1;say('Something wanders in!',2)}}else w[0]=j}}
- const go=PL.filter(p=>inF(p)&&!p.ghost&&!p.away);
- if(!E.length){
- if(KM.lk){KM.lk=0;revive();for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.1));p.pr=Math.min(p.prMax,p.pr+4)}
-  say(KM.ch.includes(KM.at)&&KM.cn[KM.ch.indexOf(KM.at)]?'The guardian is down! Loot the chest.':KM.at===KM.st?(KM.f>=KF?'Room cleared: the way out is free!':'Room cleared: the stairs up are free!'):'Room cleared.',2);save()}
- {const j=KM.ch.indexOf(KM.at);if(j>=0&&KM.cn[j]&&!D.some(d=>d.k==='chest'))D.push({id:NID++,x:W/2,y:H/2+40,k:'chest',life:1e6})}
- if(KM.at===KM.st&&go.some(p=>dist(p.x,p.y,W/2,H/2)<26)){if(KM.f>=KF)OVER='won';else keepFloor(KM.f+1);return}}
- const n=KM.n,c=KM.at,x=c%n,y=(c-x)/n;
- for(let k=0;k<4;k++)if(KM.r[c].w&KDIR[k][2]&&go.some(p=>dist(p.x,p.y,KDOOR[k][0],KDOOR[k][1])<36)){kEnter((y+KDIR[k][1])*n+x+KDIR[k][0],k);return}}
-/* the map of the floor, top right: rooms you've seen, the ones you've been in, you, the stairs and the chests */
-function keepMap(){if(!KM||!KM.r)return;const n=KM.n,s=Math.floor(Math.min(14,110/n)),x0=W-16-n*s,y0=G.q?122:104; /* under the kills and the slayer task */
+ if(!KM||!KM.g){if(E.length===0){timer-=dt;if(timer<=0)keepFloor(1)}return}
+ const go=PL.filter(p=>inF(p)&&!p.ghost&&!p.away);for(const p of go)KM.v[kcell(p.x,p.y)]=1;
+ const gl=E.filter(e=>e.gd!=null).length;if(gl<KM.gl){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.1));p.pr=Math.min(p.prMax,p.pr+4)}say('The guardian is down! Loot the chest.',2);save()}KM.gl=gl;
+ if(go.some(p=>dist(p.x,p.y,kcx(KM.st),kcy(KM.st))<34)){if(KM.f>=KF)OVER='won';else keepFloor(KM.f+1)}}
+/* the map of the floor, top right: the corridors you've been in and the ones you've seen, you, the stairs and the chests */
+function keepMap(){if(!KG())return;const n=KM.n,s=Math.floor(Math.min(14,112/n)),x0=W-16-n*s,y0=G.q?122:104,me=P?kcell(P.x,P.y):-1; /* under the kills and the slayer task */
  ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(x0-4,y0-4,n*s+8,n*s+8);ctx.strokeStyle='#6a5030';ctx.lineWidth=1;ctx.strokeRect(x0-3.5,y0-3.5,n*s+7,n*s+7);
- for(let i=0;i<n*n;i++){const R=KM.r[i];if(!R.s)continue;const x=x0+(i%n)*s,y=y0+Math.floor(i/n)*s,col=R.v?'#9a8a62':'#4a4030';
-  ctx.fillStyle=i===KM.at?'#ffd860':col;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=col;
-  if(R.w&2)ctx.fillRect(x+s-1,y+s/2-1,2,2);if(R.w&4)ctx.fillRect(x+s/2-1,y+s-1,2,2);if(R.w&1)ctx.fillRect(x+s/2-1,y-1,2,2);if(R.w&8)ctx.fillRect(x-1,y+s/2-1,2,2);
-  if(i===KM.st){ctx.fillStyle='#6cf';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}if(KM.ch.includes(i)&&KM.cn[KM.ch.indexOf(i)]){ctx.fillStyle='#e87020';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}}}
+ const seen=i=>{if(KM.v[i])return 2;const x=i%n,y=(i-x)/n;for(let k=0;k<4;k++)if(KM.g[i]&KDIR[k][2]&&KM.v[(y+KDIR[k][1])*n+x+KDIR[k][0]])return 1;return 0};
+ for(let i=0;i<n*n;i++){const sv=seen(i);if(!sv)continue;const x=x0+(i%n)*s,y=y0+Math.floor(i/n)*s,w=KM.g[i],col=sv>1?'#9a8a62':'#4a4030',a=Math.max(1,Math.floor(s/4));
+  ctx.fillStyle=i===me?'#ffd860':col;ctx.fillRect(x+a,y+a,s-2*a,s-2*a);ctx.fillStyle=col;
+  if(w&2)ctx.fillRect(x+s-a,y+a,a,s-2*a);if(w&4)ctx.fillRect(x+a,y+s-a,s-2*a,a);if(w&1)ctx.fillRect(x+a,y,s-2*a,a);if(w&8)ctx.fillRect(x,y+a,a,s-2*a);
+  if(i===KM.st){ctx.fillStyle='#6cf';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}const j=KM.ch.indexOf(i);if(j>=0&&KM.cn[j]){ctx.fillStyle='#e87020';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}}}
 function spawnWave(){
  if(mode==='chaos')return spawnChaos();
  const A=AREAS[cur];
@@ -1652,7 +1655,7 @@ function dmgE(e,s,base,p,nb,fol){
   /* every player's own slayer task counts the team's kills */
   if(earn()&&G.q&&G.q.t===e.t&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n){say('Slayer task complete! Report to Sir Aldric',3.5);save()}}
   /* it2: drops land where you can walk (a foe killed off the edge drops just inside it) */
-  const dX=x=>cl(x,BX0+6,BX1-6),dY=y=>cl(y,BY0+6,BY1-6);
+  const dX=x=>cl(x,ab(0)+6,ab(1)-6),dY=y=>cl(y,ab(2)+6,ab(3)-6);
   if(mode!=='mayhem')D.push({id:NID++,x:dX(e.x),y:dY(e.y),k:'coin',life:28}); /* Mayhem pays at the end instead (mayhemPay) */
   if(td.boss||td.mini)D.push({id:NID++,x:dX(e.x+SR(-12,12)),y:dY(e.y+SR(-12,12)),k:'bbone',life:40});
   else if(rnd()<0.5)D.push({id:NID++,x:dX(e.x+SR(-12,12)),y:dY(e.y+SR(-12,12)),k:'bone',life:28});
@@ -1756,7 +1759,7 @@ function updatePets(dt){
    }
   }else if(dist(p.x,p.y,q.x,q.y)>44){gx=p.x-24;gy=p.y+10}
   if(gx!==null){const [ux,uy]=unit(gx-q.x,gy-q.y);q.x+=ux*170*dt;q.y+=uy*170*dt}
-  q.x=cl(q.x,BX0,BX1);q.y=cl(q.y,BY0,BY1);
+  q.x=cl(q.x,ab(0),ab(1));q.y=cl(q.y,ab(2),ab(3));
  }
 }
 /* a pet drop: every player rolls for their own. A pet you already have goes to the pet house in your home */
@@ -1781,7 +1784,7 @@ function summon(p,i){
  if(p.pr<f.cost)return me&&note('You need '+f.cost+' prayer points to summon a '+f.n+'.',2);
  if(me&&earn()){G.xp.pray+=Math.min(p.pr,f.cost)*PDXP;lvl('pray')}p.pr-=f.cost;if(p.pr<=0){p.pr=0;p.pray=false}
  const hp=Math.round(f.hp+f.hpl*p.kit.slv),a=rnd()*7;
- F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,BX0,BX1),y:cl(p.y+dsin(a)*30,BY0,BY1),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv))});
+ F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,ab(0),ab(1)),y:cl(p.y+dsin(a)*30,ab(2),ab(3)),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv))});
  FX.push({x:p.x,y:p.y,r:44,t:.3,col:f.col});splat(p.x,p.y-44,f.n+'!',f.col);sfx('summon');burst(p.x,p.y,18,[f.col,'#ffffff'],120,.5);
  if(me&&earn()){G.xp.summ+=f.cost/SLOW;lvl('summ');save()}
 }
@@ -1802,7 +1805,7 @@ function updateFol(dt){
      if(me){ow.hp=Math.min(ow.max,ow.hp+h);splat(ow.x,ow.y-40,'+'+h,'#7fe07f');FX.push({x:ow.x,y:ow.y,r:26,t:.3,col:'#bfffb0'})}
      for(const g of fs){g.hp=Math.min(g.max,g.hp+h);splat(g.x,g.y-30,'+'+h,'#7fe07f');FX.push({x:g.x,y:g.y,r:22,t:.3,col:'#bfffb0'})}}}
    if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
-   f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);continue}
+   f.x=cl(f.x,ab(0),ab(1));f.y=cl(f.y,ab(2),ab(3));continue}
   for(const e of E){const q=dist(e.x,e.y,f.x,f.y);if(q<td){td=q;t=e}}
   if(t){
    const [ux,uy]=unit(t.x-f.x,t.y-f.y);
@@ -1816,13 +1819,13 @@ function updateFol(dt){
   }else if(ow&&dist(ow.x,ow.y,f.x,f.y)>50){gx=ow.x;gy=ow.y}
   if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
   for(const o of F){if(o===f)continue;const ox=f.x-o.x,oy=f.y-o.y,od=Math.sqrt(ox*ox+oy*oy);if(od>0&&od<22){f.x+=ox/od*40*dt;f.y+=oy/od*40*dt}}
-  f.x=cl(f.x,BX0,BX1);f.y=cl(f.y,BY0,BY1);
+  f.x=cl(f.x,ab(0),ab(1));f.y=cl(f.y,ab(2),ab(3));
  }
 }
 /* coins and bones are shared evenly by the team; food goes to whoever picks it up. Chaos coins are 60x lower (it2, 2026-12-06) */
 const CHAOSC=24; /* Chaos coins: was 60x lower, now 24x (it2: 2.5x bigger) */
 /* a keep chest: coins for everyone, and maybe a gem, bars or a prayer potion, better the deeper the room (rolled once, the same for all) */
-function keepLoot(team){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM){const j=KM.ch.indexOf(KM.at);if(j>=0)KM.cn[j]=0}
+function keepLoot(team,d){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,c=Math.round(SR(250,450)*f*(1+cur*.35)/CSLOW),gi=Math.min(4,f-1),bar=['steel','mithril','adamant','rune','rune'][f-1];if(KM&&d){const j=KM.ch.indexOf(d.c);if(j>=0)KM.cn[j]=0}
  const L=[];if(rnd()<.3+f*.1)L.push('G:'+GEMK[gi]);if(rnd()<.3+f*.08)L.push(mkS('B:'+bar,1+Math.floor(f/2)));if(rnd()<.3)L.push('p:pray');
  for(const q of team){if(!mine(q))continue;const cc=Math.max(1,Math.round(c*(1+q.kit.coin)*dv('gold')));G.purse=(G.purse||0)+cc;run+=cc;splat(P.x,P.y-34,'+'+cc+' coins','#e8c020');
   for(const id of L){if(!invAdd(id))G.claim.push(sBase(id));G.log[sBase(id)]=1;splat(P.x,P.y-52,iName(id),'#ffd84a')}if(L.length)save();
@@ -1832,7 +1835,7 @@ function pickUp(d,p){
  if(d.k==='coin'){const raw=SR(8,40)*wave*(1+cur*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n*(mine(q)?dv('gold'):1)));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
- else if(d.k==='chest'){keepLoot(team);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
+ else if(d.k==='chest'){keepLoot(team,d);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[cur]/n),pts=Math.ceil((big?15:8)/n);
   for(const q of team){if(!q.ghost)q.pr=Math.min(q.prMax,q.pr+pts);if(mine(q)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}}
   d.life=0;sfx('bones',60)}
@@ -1853,7 +1856,7 @@ function zSpots(e){const x=e.zx,y=e.zy;switch(e.zk){case 1:return [[x,y,110]];ca
 const inZ=(e,p)=>zSpots(e).some(([x,y,r])=>dist(p.x,p.y,x,y)<r);
 function bossSp(e,d,tg,dt){const z=ZSP[e.t];
  if(e.zw>0){e.zw-=dt;if(e.zw<=0){e.zh=0;
-   if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),BX0,BX1),y:cl(e.zy+SR(-40,40),BY0,BY1),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}
+   if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),ab(0),ab(1)),y:cl(e.zy+SR(-40,40),ab(2),ab(3)),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}
    else if(e.zk===3){e.zt=4;e.zq=0}
    else{if(e.zk===5&&!d.fixed){e.x=e.zx;e.y=e.zy}const mul=[0,1,.6,0,0,1.2,1.3,.9,1.1][e.zk];
     for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(d.d*mul*.6),Math.round(d.d*mul)),d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
@@ -1864,8 +1867,8 @@ function bossSp(e,d,tg,dt){const z=ZSP[e.t];
   if(e.zk===3){e.zq-=dt;if(e.zq<=0){e.zq=.5;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&inZ(e,p))hurtPlayer(p,SR(1,Math.max(1,Math.round(d.d*.25))),d.s,e)}}
   if(e.zt<=0)e.zk=0;return}
  e.zc=(e.zc==null?(z[3]||6):e.zc)-dt;if(e.zc>0)return;
- e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;e.zx=cl(tg.x,BX0+30,BX1-30);e.zy=cl(tg.y,BY0+30,BY1-30);
- if(e.zk===4){e.zx=cl(e.x,BX0+30,BX1-30);e.zy=cl(e.y+40,BY0+30,BY1-30)}
+ e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;e.zx=cl(tg.x,ab(0)+30,ab(1)-30);e.zy=cl(tg.y,ab(2)+30,ab(3)-30);
+ if(e.zk===4){e.zx=cl(e.x,ab(0)+30,ab(1)-30);e.zy=cl(e.y+40,ab(2)+30,ab(3)-30)}
  if(e.zk===8){e.zx=e.x;e.zy=e.y} /* a slam all around itself: get away from it */
  say(T[e.t].nm+': '+(z[4]||ZN[e.zk])+'!',1.5)}
 function step(){
@@ -1877,7 +1880,7 @@ function step(){
  if(AWS>0)AWS--; /* back: the away time winds down as long as it took, so hiding and showing the tab can't reset it */
  for(const p of PL){if(!inF(p))continue;
   if(p.sl>0)p.sl-=dt;if(p.rt>0)p.rt-=dt; /* slowed (ice) or rooted (web) by a boss special */
-  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);p.x=cl(p.x+dx/l*ms*dt,BX0,BX1);p.y=cl(p.y+dy/l*ms*dt,BY0,BY1);p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
+  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);if(KG()){[p.x,p.y]=kClamp(p.x,p.y,p.x+dx/l*ms*dt,p.y+dy/l*ms*dt,10)}else{p.x=cl(p.x+dx/l*ms*dt,BX0,BX1);p.y=cl(p.y+dy/l*ms*dt,BY0,BY1)}p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;
@@ -1889,7 +1892,7 @@ function step(){
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
-  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const p=PL[b.o];
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const p=PL[b.o];if(KG()&&kHit(b.x-b.vx*dt,b.y-b.vy*dt,b.x,b.y)){b.life=0;continue} /* the keep's walls stop shots */
   if(b.sp)PRT.push({x:b.x,y:b.y,vx:R(-15,15),vy:R(-15,15),t:.25,t0:.25,col:Math.random()<.5?'#ff5ce0':'#ffffff',g:0,sz:2});
   for(const e of E){
    if(!b.hit.includes(e.id)&&dist(b.x,b.y,e.x,e.y)<T[e.t].r+5){
@@ -1903,7 +1906,7 @@ function step(){
    }
   }
  }
- PB=PB.filter(b=>b.life>0&&b.x>0&&b.x<W&&b.y>0&&b.y<H);
+ PB=PB.filter(b=>b.life>0&&b.x>ab(0)-18&&b.x<ab(1)+18&&b.y>ab(2)-44&&b.y<ab(3)+18);
  const burns=[];
  for(const e of E){
   /* each foe goes for whoever is closest: a player or a follower */
@@ -1912,7 +1915,8 @@ function step(){
   for(const p of PL){if(!inF(p)||p.ghost||p.away)continue;const q=dist(p.x,p.y,e.x,e.y);if(q<dd){dd=q;tg=p}}
   for(const f of F){let q=dist(f.x,f.y,e.x,e.y);if(FOLS[f.k].role==='tank'&&q<260)q*=.3; /* a guardian draws foes to it */if(q<dd){dd=q;tg=f}}
   if(tg&&!tg.kit)dd=dist(tg.x,tg.y,e.x,e.y);
-  const [ux,uy]=tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
+  let rm=0,wp=null;const kx=e.kx!=null?e.kx:e.x,ky=e.ky!=null?e.ky:e.y;if(KG()){const a=kAI(e,tg,dd);tg=a[0];wp=a[1];rm=a[2]} /* the keep's maze: roam, chase round corners, guard */
+  const [ux,uy]=wp?unit(wp[0]-e.x,wp[1]-e.y):tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.boss){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
@@ -1928,7 +1932,8 @@ function step(){
    else{e.bc=(e.bc==null?(d.fb?3:4):e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=d.fb?SR(3,5):SR(5,8);e.bw=d.fb?.85:1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
   if(ZSP[e.t]&&tg)bossSp(e,d,tg,dt);
   if(brz){sp=0;e.cd=Math.max(e.cd,.6)}
-  if(!tg||brz)sp=0;
+  if(brz)sp=0;else if(rm){if(!wp)sp=0;else if(rm===2)sp*=.45}
+  else if(!tg)sp=0;
   else if(d.s==='melee'){
    if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1)}}
   }else{
@@ -1943,19 +1948,21 @@ function step(){
   e.x+=ux*sp*dt;e.y+=uy*sp*dt;
   for(const o of E){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.sqrt(ox*ox+oy*oy);
    if(od>0&&od<d.r+T[o.t].r){e.x+=ox/od*40*dt;e.y+=oy/od*40*dt}}
-  if(d.s!=='melee'){e.x=cl(e.x,BX0,BX1);e.y=cl(e.y,BY0,BY1)} /* ranged + magic foes never leave the arena */
+  if(KG()){[e.x,e.y]=kClamp(kx,ky,e.x,e.y,Math.min(22,d.r*.7));e.kx=e.x;e.ky=e.y} /* the maze's walls (knock-backs too: from where it last stood) */
+  else if(d.s!=='melee'){e.x=cl(e.x,BX0,BX1);e.y=cl(e.y,BY0,BY1)} /* ranged + magic foes never leave the arena */
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
  for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);
  for(const b of B){
-  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;if(KG()&&kHit(b.x-b.vx*dt,b.y-b.vy*dt,b.x,b.y)){b.dead=true;continue}
   for(const p of PL)if(!b.dead&&inF(p)&&!p.ghost&&!p.away&&dist(b.x,b.y,p.x,p.y)<16){hurtPlayer(p,SR(0,b.d),b.s);b.dead=true}
   for(const f of F)if(!b.dead&&f.hp>0&&dist(b.x,b.y,f.x,f.y)<13){hurtFol(f,SR(0,b.d));b.dead=true}
-  if(b.x<-20||b.x>W+20||b.y<-20||b.y>H+20)b.dead=true;
+  if(b.x<ab(0)-38||b.x>ab(1)+38||b.y<ab(2)-64||b.y>ab(3)+38)b.dead=true;
  }
  B=B.filter(b=>!b.dead);F=F.filter(f=>f.hp>0);
  for(const d of D){
   d.life-=dt;
+  if(d.k==='chest'&&d.c!=null&&E.some(e=>e.gd===d.c))continue; /* the guardian still stands */
   for(const p of PL){if(d.life<=0)break;if(inF(p)&&!p.ghost&&!p.away&&!(EXT&&p.ex)&&dist(d.x,d.y,p.x,p.y)<22)pickUp(d,p)}
   if(d.life>0&&d.k!=='chest'){ /* pets and summons pick things up for their owner (it2, 2026-12-07) */
    for(const p of PL){if(d.life<=0)break;if(inF(p)&&!p.away&&p.pt&&dist(d.x,d.y,p.pt.x,p.pt.y)<22)pickUp(d,p)}
@@ -2057,7 +2064,7 @@ function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
  const now=pNow(),c={x:P.x,y:P.y,zn:P.zn},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
  for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;
-  if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);c.x=cl(c.x+m.dx/l*ms*m.dt,BX0,BX1);c.y=cl(c.y+m.dy/l*ms*m.dt,BY0,BY1)}
+  if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
  else{const k=Math.min(1,dt*18);PD.x+=(c.x-PD.x)*k;PD.y+=(c.y-PD.y)*k}}
@@ -2115,7 +2122,7 @@ function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*10
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
  add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
- if(KM&&KM.r){add(KM.f);add(KM.at);for(const c of KM.cn)add(c);add(KM.lk);add(KM.wt);for(const w of KM.K){add(w[0]);word(w[1])}}
+ if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
@@ -3533,13 +3540,33 @@ const kstairs3=()=>{const F=[];for(let q=0;q<6;q++)F.push(...box3(-26,0,-q*7+14,
  F.push(...box3(-32,0,-27,-26,44,21,'#4a4a52'),...box3(26,0,-27,32,44,21,'#4a4a52'),...box3(-32,40,-27,32,48,-21,'#55555d'),...box3(-26,36,-27,26,40,-24,'#0c0806'));
  for(const x of [-29,29])F.push(...box3(x-1,30,21,x+1,40,23,'#4a3018'),...sph3(x,42,22,2.2,'#ffb040',{e:1,n:5,m:3}));return F};
 const kchest3=()=>[].concat(box3(-14,0,-9,14,12,9,'#6a4424'),box3(-14.5,12,-9.5,14.5,16,9.5,'#8a5e34'),box3(-15,4,-9.6,15,6,9.6,'#c8a040'),box3(-2,6,9.2,2,11,9.8,'#e8c860'));
-function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];
+/* the keep's maze in 3D (it2, 2026-12-09): tall stone walls in 44 px pieces, posts where they meet, torches on some walls, a flagstone floor */
+const kwall3=()=>[].concat(box3(-23,0,-KWT,23,30,KWT,'#4e4e56'),box3(-23.5,30,-KWT-.6,23.5,34,KWT+.6,'#5e5e68'),box3(-23.2,10,KWT,23.2,11,KWT+.3,'#3e3e46'),box3(-23.2,21,KWT,23.2,22,KWT+.3,'#3e3e46'));
+const kpost3=()=>[].concat(box3(-KWT-3,0,-KWT-3,KWT+3,38,KWT+3,'#56565e'),box3(-KWT-4,38,-KWT-4,KWT+4,42,KWT+4,'#66666e'));
+const ktorch3=()=>[].concat(box3(-1.5,16,-1.5,1.5,28,1.5,'#4a3018'),box3(-3,26,-3,3,28,3,'#3a3a40'),sph3(0,31,0,2.8,'#ffb040',{e:1,n:5,m:3}));
+let KFLR=null;function kFloor(){if(KFLR)return KFLR;const c=document.createElement('canvas');c.width=c.height=KC;const g=c.getContext('2d');g.fillStyle='#2a2a2e';g.fillRect(0,0,KC,KC);
+ for(let y=0;y<KC;y+=22)for(let x=-((y/22)%2)*18;x<KC;x+=36){const v=Math.floor(Math.random()*4);g.fillStyle=['#3a3a40','#36363c','#404046','#34343a'][v];g.fillRect(x+1,y+1,34,20);if(Math.random()<.25){g.fillStyle='rgba(60,80,40,.35)';g.fillRect(x+4+Math.random()*20,y+4,8,4)}}
+ return KFLR=c}
+const KTW=new WeakMap();function kTorches(){let L=KTW.get(KM);if(L)return L;L=[];const n=KM.n;for(let i=0;i<n*n;i++)if(!(KM.g[i]&1)&&(i*37+KM.f*11)%3===0)L.push([kcx(i),Math.floor(i/n)*KC+KWT+4]);KTW.set(KM,L);return L} /* for show: torches on the north wall of every third cell */
+/* the maze's walls near the camera, as standing pieces */
+function kWalls(L){const n=KM.n,cx=Math.floor(CAM3.x/KC),cy=Math.floor(CAM3.y/KC),R=4,P_=[];
+ for(let y=Math.max(0,cy-R);y<=Math.min(n,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(n,cx+R);x++){const i=y*n+x,X=x*KC,Y=y*KC;
+  if(x<n&&(y===n||!(KM.g[i]&1)))for(let k=0;k<5;k++)L.push({x:X+22+k*44,y:Y,k:'kwall',mk:kwall3,yw:CAMYAW});
+  if(y<n&&(x===n||!(KM.g[i]&8)))for(let k=0;k<5;k++)L.push({x:X,y:Y+22+k*44,k:'kwall',mk:kwall3,yw:CAMYAW+Math.PI/2});
+  const open=(xx,yy,b)=>xx>=0&&yy>=0&&xx<n&&yy<n&&(KM.g[yy*n+xx]&b); /* a post where any wall meets */
+  if(!(open(x-1,y-1,4)&&open(x-1,y-1,2)&&open(x,y,1)&&open(x,y,8)))L.push({x:X,y:Y,k:'kpost',mk:kpost3,yw:CAMYAW})}
+ for(const [x,y] of kTorches())if(Math.abs(x-CAM3.x)<R*KC&&Math.abs(y-CAM3.y)<R*KC)L.push({x,y,k:'ktorch',mk:ktorch3,yw:CAMYAW});
+ L.push({x:kcx(KM.st),y:kcy(KM.st),k:'kstairs',mk:kstairs3,yw:CAMYAW})}
+/* the dark: you see near each player (more with a lit lantern), by the torches and the stairs */
+function kDark(){const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.88)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
+ const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
+ for(const p of PL)if(inF(p)&&!p.away)hole(p.x,p.y,p===P?70:40,p===P?(G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3')?340:250):150);
+ for(const [x,y] of kTorches())if(Math.abs(x-CAM3.x)<900&&Math.abs(y-CAM3.y)<900)hole(x,y+20,10,150);hole(kcx(KM.st),kcy(KM.st),20,160);
+ DKX.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.drawImage(DKC,0,0);ctx.restore()}
+function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];if(KG()){kWalls(L);return L}
  for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
  for(let y=BY0+4;y<BY1+10;y+=40)for(const x of[BX0-14,BX1+14]){if(mode==='keep'&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW+Math.PI/2})}
  for(const [k,x,y] of A.p)L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0});
- if(mode==='keep'&&KM&&KM.r){const R=KM.r[KM.at];
-  const DP=[[W/2,BY0-16,0],[BX1+14,H/2,1],[W/2,BY1+14,0],[BX0-14,H/2,1]];for(let k=0;k<4;k++)if(R.w&KDIR[k][2]){const [x,y,r]=DP[k];L.push({x,y,k:'kdoor',mk:kdoor3,yw:CAMYAW+r*Math.PI/2})}
-  if(KM.at===KM.st)L.push({x:W/2,y:H/2+20,k:'kstairs',mk:kstairs3,yw:CAMYAW})}
  return L}
 /* every monster's 3D look */
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
@@ -3637,13 +3664,8 @@ function drawGame3(){
  CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
- ctx.drawImage(mode==='mayhem'?MBG:mode==='keep'?KEEPBG[KM?KM.at%2:0]:BGS[cur],0,0);
- if(mode==='keep'&&KM&&KM.r){const R=KM.r[KM.at],shut=false,t=performance.now(),DR=[[W/2-30,BY0-36,60,40],[BX1-4,H/2-34,W-BX1+4,68],[W/2-30,BY1-4,60,H-BY1+4],[0,H/2-34,BX0+4,68]];
-  for(let k=0;k<4;k++){if(!(R.w&KDIR[k][2]))continue;const [x,y,w,h]=DR[k];ctx.fillStyle=shut?'#3a2a1a':'#120c08';if(!V3ON)ctx.fillRect(x,y,w,h);
-   if(shut){ctx.fillStyle='#8a8a92';if(k%2===0)for(let q=4;q<w;q+=10)ctx.fillRect(x+q,y,3,h);else for(let q=4;q<h;q+=10)ctx.fillRect(x,y+q,w,3)}
-   else{ctx.strokeStyle='rgba(255,216,96,'+(.35+.25*Math.sin(t/200))+')';ctx.lineWidth=2;ctx.strokeRect(x-1,y-1,w+2,h+2)}}
-  if(KM.at===KM.st){if(!V3ON)for(let q=0;q<5;q++){ctx.fillStyle=['#5a5a5e','#6a6a6e','#7a7a7e','#8a8a8e','#9a9aa0'][q];ctx.fillRect(W/2-30+q*3,H/2+16-q*8,60-q*6,8)}if(!V3ON){ctx.fillStyle='#120c08';ctx.fillRect(W/2-15,H/2-32,30,10)}
-   if(!E.length)tx(KM.f>=KF?'WAY OUT':'STAIRS UP',W/2,H/2+40,'#ffd860',10,'center')}}
+ if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:BGS[cur],0,0);
+ if(KG()&&dist(P.x,P.y,kcx(KM.st),kcy(KM.st))<260){U1(kcx(KM.st),kcy(KM.st)+40);tx(KM.f>=KF?'WAY OUT':'STAIRS UP',kcx(KM.st),kcy(KM.st)+40,'#ffd860',11,'center');G3()}
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -3685,7 +3707,9 @@ function drawGame3(){
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
- for(const o of arena3()){const sc=o.k==='prop:tree'||o.k==='prop:dtree'?TSC:1;all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh*sc);m3(o.k,o.mk,o.x,o.y,o.yw,8,false,{st:1,sc})}})}
+ for(const o of arena3()){const sc=o.k==='prop:tree'||o.k==='prop:dtree'?TSC:1;all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh*sc);
+  if(P&&(o.k==='kwall'||o.k==='kpost')){const [px,py]=w2s(P.x,P.y),[wx,wy]=w2s(o.x,o.y);if(wy>py-4*ZM&&wy-py<110*ZM&&Math.abs(wx-px)<80*ZM)ctx.globalAlpha=.35} /* the keep: a wall between you and the camera fades */
+  m3(o.k,o.mk,o.x,o.y,o.yw,8,false,{st:1,sc});ctx.globalAlpha=1}})}
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
@@ -3695,6 +3719,7 @@ function drawGame3(){
  }
  for(const p of PRT){ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}
  ctx.globalAlpha=1;
+ if(KG())kDark();
  for(const s of S){
   {const [sx,sy]=w2s(s.x,s.y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-s.x,-s.y)}
   ctx.globalAlpha=Math.min(1,s.t*2);
@@ -7298,7 +7323,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=83; /* 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=84; /* 84: the keep is one corridor maze per floor (it2, 2026-12-09). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -7638,8 +7663,8 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13,18,19,20,21,22],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n'}; /* an animal */
-const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n'};
-const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD)};
+const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n',kx:'n',ky:'n',rw:'i',gd:'i'}; /* kx ky rw gd: the keep's maze (last spot, roam cell, guarded chest) */
+const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD),c:'i'};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};
 const HZS=ZONES.map((q,i)=>i), /* any outdoor area: shots fly everywhere now (it2) */HDSCH={id:'i',z:HZS,x:'n',y:'n',k:['bone','bbone'],life:'n',lv:'n'};
 const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',vk:['','flame','silk','bolt','skull','ice','beam']};
@@ -7658,10 +7683,8 @@ function carr(a,n,sch,nulls){if(!Array.isArray(a)||a.length>n)return null;const 
 const isT=t=>typeof t==='string'&&Object.prototype.hasOwnProperty.call(T,t);
 function cleanKM(k,m){if(k===null||k===undefined)return null;if(m!=='keep'||typeof k!=='object')return undefined;
  if(!isI(k.f,1,KF)||k.n!==KS[k.f-1])return undefined;const N=k.n*k.n;
- if(!isI(k.at,0,N-1)||!isI(k.st,0,N-1)||!arrI(KF+1,0,N-1)(k.ch)||!arrI(KF+1,0,1)(k.cn)||k.ch.length!==k.cn.length||![0,1].includes(k.lk)||!fin(k.wt,-100,100)||!Array.isArray(k.r)||k.r.length!==N||!Array.isArray(k.K)||k.K.length>20)return undefined;
- const r=[];for(const q of k.r){if(!q||!isI(q.w,0,15)||![0,1].includes(q.v)||![0,1].includes(q.s)||!Array.isArray(q.m)||q.m.length>12||!q.m.every(isT))return undefined;r.push({w:q.w,m:q.m.slice(),v:q.v,s:q.s})}
- const K=[];for(const w of k.K){if(!Array.isArray(w)||!isI(w[0],0,N-1)||!isT(w[1]))return undefined;K.push([w[0],w[1]])}
- return {f:k.f,n:k.n,at:k.at,st:k.st,ch:k.ch.slice(),cn:k.cn.slice(),lk:k.lk,wt:k.wt,r,K}}
+ if(!isI(k.s0,0,N-1)||!isI(k.st,0,N-1)||!arrI(KF+1,0,N-1)(k.ch)||!arrI(KF+1,0,1)(k.cn)||k.ch.length!==k.cn.length||!isI(k.gl,0,KF+1)||!arrI(N,0,15)(k.g)||k.g.length!==N||!arrI(N,0,1)(k.v)||k.v.length!==N)return undefined;
+ return {f:k.f,n:k.n,g:k.g.slice(),s0:k.s0,st:k.st,ch:k.ch.slice(),cn:k.cn.slice(),v:k.v.slice(),gl:k.gl}}
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
  if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||

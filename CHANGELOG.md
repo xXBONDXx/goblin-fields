@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-09
+
+- **The old keep rebuilt (not released yet):** every floor is now one big maze of stone corridors that you walk through, instead of rooms one at a time. Floor 1 is 6x6 and each floor is bigger, up to 14x14 on floor 5. You start at one edge and the stairs up are at the far end. Every monster roams the maze and chases you round corners when it sees you. Each chest sits in a dead end with a mini-boss that never leaves it, and the chest opens once the guard is down (beating one heals the team a little). It's dark: you see near you, by the wall torches and by the stairs, and the map fills in as you explore. Walls block shots, and walls between you and the camera fade.
+
 ## 2026-12-08
 
 - **Released as Version 83** (arcade commit `23284ad`): everything below down to Version 82.3.

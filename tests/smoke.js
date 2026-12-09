@@ -923,21 +923,26 @@ function check(name, ok, detail) {
     G.lv.mine = 20; const gems = new Set(); for (let i = 0; i < 300; i++) gems.add(gemRock()); return shut && down && up && ROCKS[19].every(r => r.big) && ROCKS[19].some(r => r.k === 'gem') && [...gems].every(g => GEMS[g.split(':')[1]].lv <= 20) && HUNT.filter(h => h[0] === 19).length === 15 && zW(19) === 1600 })()`));
   check('Durrik by the shaft gives the quest and the pickaxes above level 50', await ev(`NPCS.some(n => n.id === 'mb' && n.z === 18) && UGEAR.mb.L.every(u => PICKS[+u.id.split(':')[1]][1] > 50) && UGEAR.mn.L.every(u => PICKS[+u.id.split(':')[1]][1] <= 50) && typeof shopBrother === 'function'`));
   {const kr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 90; G.xp.hp = 1e9; toTown(); P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms));
-    await w8(2600); const f1 = mode === 'keep' && !!KM && KM.f === 1 && KM.n === 3 && cur === 4 && E.length === 0 && KM.r[KM.at].w > 0; KM.K = [];
-    const all = kDist(KM.r, KM.n, KM.at).every(d => d >= 0) && KM.st !== KM.at && KM.ch.length === 2 && KM.ch[0] !== KM.ch[1] && !KM.ch.includes(KM.st) && !KM.ch.includes(KM.at);
-    const k = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]), a0 = KM.at; P.x = KDOOR[k][0]; P.y = KDOOR[k][1]; await w8(300);
-    const moved = KM.at !== a0 && KM.r[KM.at].v === 1 && E.length > 0, a1 = KM.at, nE = E.length; P.x = W / 2; P.y = H / 2; await w8(100); const b = [0, 1, 2, 3].find(k => KM.r[KM.at].w & KDIR[k][2]); P.x = KDOOR[b][0]; P.y = KDOOR[b][1]; await w8(300);
-    const ranPast = KM.at !== a1 && KM.r[a1].m.length >= Math.min(nE, 12); E = []; await w8(300);
-    if (KM.r[KM.ch[0]].v) KM.r[KM.ch[0]].m = [AREAS[cur].mini]; kEnter(KM.ch[0], -1); await w8(150); const guard = E.filter(e => e.t === AREAS[cur].mini).length === 1; E = []; await w8(300); const ch = D.filter(d => d.k === 'chest').length === 1 && KM.cn.join() === '1,1';
-    const c = D.find(d => d.k === 'chest'); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn.join() === '0,1';
-    kEnter(KM.st, -1); await w8(150); E = []; await w8(400); const f2 = KM.f === 2 && KM.n === 5 && cur === 5 && KM.ch.length === 3;
-    keepFloor(5); KM.K = []; E = []; await w8(200); const big = KM.n === 10 && cur === 9; kEnter(KM.st, -1); await w8(150); E = []; await w8(700);
-    const won = state === 'won'; toTown(true); return [f1, all, moved, ranPast, guard, ch, looted, f2, big, won, P.zn === 18].join() })()`);
-  check('the old keep: maze floors, open doors, guarded chest rooms, stairs up, out by the forest', !kr.includes('false'), kr)}
+    await w8(2600); const n = KM.n, N = n * n, f1 = mode === 'keep' && KG() && KM.f === 1 && n === 6 && cur === 4 && KM.s0 >= (n - 1) * n;
+    const dd = kDist(KM.g, n, KM.s0), all = dd.every(d => d >= 0) && dd[KM.st] === Math.max(...dd) && KM.ch.length === 2 && KM.ch[0] !== KM.ch[1] && !KM.ch.includes(KM.st) && !KM.ch.includes(KM.s0);
+    const pc = c => (KM.g[c] & 1) + (KM.g[c] >> 1 & 1) + (KM.g[c] >> 2 & 1) + (KM.g[c] >> 3 & 1), dead = KM.ch.every(c => pc(c) === 1);
+    const guards = KM.ch.every(c => E.filter(e => e.gd === c && e.t === AREAS[cur].mini).length === 1) && E.filter(e => e.gd == null).length === Math.round(N * .35) && D.filter(d => d.k === 'chest').length === 2;
+    /* walls: walking into a closed side stops you, an open side lets you through */
+    const c0 = KM.s0, k = [0, 1, 2, 3].find(k => !(KM.g[c0] & KDIR[k][2])), o = [0, 1, 2, 3].find(k => KM.g[c0] & KDIR[k][2]);
+    let [x, y] = [kcx(c0), kcy(c0)]; for (let i = 0; i < 80; i++) [x, y] = kClamp(x, y, x + KDIR[k][0] * 4, y + KDIR[k][1] * 4, 10); const wall = kcell(x, y) === c0;
+    [x, y] = [kcx(c0), kcy(c0)]; for (let i = 0; i < 80; i++) [x, y] = kClamp(x, y, x + KDIR[o][0] * 4, y + KDIR[o][1] * 4, 10); const door = kcell(x, y) !== c0;
+    const shot = kHit(kcx(c0), kcy(c0), kcx(c0) + KDIR[k][0] * KC * .6, kcy(c0) + KDIR[k][1] * KC * .6) && !kHit(kcx(c0), kcy(c0), kcx(c0) + KDIR[o][0] * KC * .6, kcy(c0) + KDIR[o][1] * KC * .6);
+    /* a chest opens only once its guard is down */
+    E = E.filter(e => e.gd !== KM.ch[0] || (e.hp = 1e6, true)); for (const e of E) if (e.gd == null) { e.x = e.kx = 5; e.y = e.ky = 5 } const c = D.find(d => d.k === 'chest' && d.c === KM.ch[0]); P.x = c.x; P.y = c.y; await w8(300);
+    const shut = KM.cn.join() === '1,1'; E = E.filter(e => e.gd !== KM.ch[0]); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn.join() === '0,1';
+    E = []; P.x = kcx(KM.st); P.y = kcy(KM.st); await w8(300); const f2 = KM.f === 2 && KM.n === 8 && cur === 5 && KM.ch.length === 3;
+    keepFloor(5); E = []; await w8(200); const big = KM.n === 14 && cur === 9; P.x = kcx(KM.st); P.y = kcy(KM.st); await w8(500);
+    const won = state === 'won'; toTown(true); return [f1, all, dead, guards, wall, door, shot, shut, looted, f2, big, won, P.zn === 18].join() })()`);
+  check('the old keep: one corridor maze per floor, walls, roaming monsters, guarded chests in dead ends, stairs up, out by the forest', !kr.includes('false'), kr)}
   {const rr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 99; G.xp.hp = 1e9; toTown(); QO = null; genQ(); const offer = !!QK && QK.f >= 1 && QK.f <= 5 && QK.xp > 0;
     const x1 = rlXP(1), x5 = rlXP(5); G.q = { t: 'relic', rl: 1, ri: 7, f: 1, n: 1, k: 0, coins: rlCo(1), xp: x1 }; const kitOk = mkKit().slay === null;
     P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms)); await w8(2600); KM.K = [];
-    for (const c of KM.ch) { if (G.q.k) break; kEnter(c, -1); await w8(150); E = []; await w8(300); const d = D.find(d => d.k === 'chest'); P.x = d.x; P.y = d.y; await w8(300) }
+    E = []; for (const d of D.filter(d => d.k === 'chest')) { if (G.q.k) break; P.x = d.x; P.y = d.y; await w8(300) }
     const found = G.q.k === 1 && G.inv.some(v => v && sBase(v) === 'i:7') && iName('i:7') === 'Broken fabled sword'; toTown(true); await w8(100);
     const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
     return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);

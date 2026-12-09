@@ -618,11 +618,6 @@ function sackMenu(k){const S=SACK[k],L=skL(G,k);if(!L.length)return note('Your '
 /* take up to 5 of one item out of a sack, one per free bag slot (in the bag they don't stack) */
 /* put what you carry of a sack's kind into it, as far as it fits */
 function skPack(g,k){for(let j=0;j<g.inv.length;j++){const v=g.inv[j];if(!v||SBK(v)!==k||!stk(v))continue;const r=Math.min(qty(v),skRoom(g,k));if(r<1)break;skPut(g,k,sBase(v),r);g.inv[j]=qty(v)-r>0?mkS(sBase(v),qty(v)-r):null}}
-/* it2 (2026-12-09): put a bag slot's items back into their sack (all: every one of that item in the bag), as far as it fits */
-const skFor=id=>{const k=id&&SBK(id);return k&&SACK[k]&&sackOn(G,k)?k:null};
-function skIn(i,all){const id=G.inv[i],k=skFor(id);if(!k)return;const b=sBase(id),S=SACK[k];let n=0;
- for(let j=0;j<INV;j++){if(j!==i&&!all)continue;const v=G.inv[j];if(!isId(v,b))continue;const r=Math.min(qty(v),skRoom(G,k));if(r<1)break;skPut(G,k,b,r);G.inv[j]=qty(v)-r>0?mkS(b,qty(v)-r):null;n+=r}
- note(n?'You put '+(n>1?n+'x ':'')+iName(b)+' in your '+S.n.toLowerCase()+'.':'Your '+S.n.toLowerCase()+' is full!',2);if(n){sfx('click');save()}}
 const sackLock=()=>state==='play'||state==='dead'||state==='won'; /* it2: in a dungeon nothing comes out of a sack */
 function skOut(k,b){if(sackLock())return note('Sacks stay shut in a dungeon: take food out before you go in.',3);const L=skL(G,k);let j=L.findIndex(v=>sBase(v)===b),n=0;while(j>=0&&n<5){const s=G.inv.indexOf(null);if(s<0)break;skTake(G,k,j,1);G.inv[s]=b;n++;j=L.findIndex(v=>sBase(v)===b)}
  note(n?'You take out '+(n>1?n+'x ':'')+iName(b)+'.':'Your inventory is full!',2);save()}
@@ -1359,13 +1354,12 @@ function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:[];
  if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
- {const k=skFor(id);if(k){const b=sBase(id),many=G.inv.reduce((t,v)=>t+(isId(v,b)?qty(v):0),0);o.push(['Put in '+SACK[k].n.toLowerCase(),()=>skIn(i)]);if(many>qty(id))o.push(['Put all ('+many+') in '+SACK[k].n.toLowerCase(),()=>skIn(i,1)])}} /* it2 (2026-12-09) */
  const q=qty(id),amts=q>1?[1,5,10].filter(n=>n<q).concat([0]):[0],al=n=>n?' '+n:q>1?' all ('+q+')':'';
  if(q>1&&SBK(id))o.unshift(['Take one out',()=>{const j=G.inv.indexOf(null);if(j<0)return note('You need a free bag slot.');takeN(G.inv,i,1);G.inv[j]=sBase(id);save()}]);
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
  if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
  if(canSell(id))for(const n of amts)o.push(['Sell'+al(n)+' for '+(sellP(id)*(n||q)).toLocaleString()+' gp',()=>sell(i,n)]);
- if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);if(insL(id).length)o.push(['Inspect',()=>inspect(id)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
+ if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
 function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)return;
  openMenu(iName(sid(id))+' x'+q,[1,5,10].filter(n=>n<q).map(n=>['Take '+n,()=>withdraw(i,n)]).concat([['Take all ('+q+')',()=>withdraw(i)],['Cancel',()=>{}]]))}
@@ -1373,9 +1367,6 @@ function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)retu
 function buyMenu(id){openMenu('Buy '+iName(id),[1,5,10,50].map(n=>['Buy '+n+'  ('+(bPrice(id)*n).toLocaleString()+' gp)',()=>buy(id,n)]).concat([['Cancel',()=>{}]]))}
 const rcLast=fn=>{const b=BT[BT.length-1];if(b)b.rc=fn};
 function openMenu(title,opts){const w=Math.max(180,Math.max(title.length,...opts.map(o=>o[0].length))*7.4+18),h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts,pn:typeof PTAP!=='undefined'&&PTAP}} /* pn: opened on the phone's big panel, drawn there */
-/* it2 (2026-12-09): right-click Inspect: what an item is and does, in a menu that stays until you click */
-const insL=id=>{try{return (iTip(id)||[]).slice(1).filter(l=>l&&typeof l==='string')}catch(e){return []}};
-function inspect(id){const L=[].concat(...insL(id).map(l=>wrap(l,54)));if(!L.length)L.push('Nothing special about it.');openMenu(iName(id),L.map(l=>[l,()=>{}]).concat([['Close',()=>{}]]))}
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
 
 /* ================= combat =================
@@ -1451,8 +1442,7 @@ const kDragon=p=>!!(p.kit.full&&p.kit.full.sp==='dragon');
 function kMul(p,s){let m=p.kit.dm[s];if(kDragon(p))m+=.5;if(kPA(p,'focus'))m+=.2;if(kPA(p,'wrath'))m+=.3;if(kHas(p,s,'rage')&&kLow(p))m+=.3;return m}
 const kMh=(p,s)=>Math.max(1,Math.round(p.kit.base[s]*kMul(p,s)));
 function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return (1+a)*(WA(p,s).sp||1)}
-const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
-const IVS=Array.from({length:71},(v,i)=>100+i);
+const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0));
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
 function mkPlayer(slot,kit){return{slot,kit,pty:-1,piv:-1,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:kit.pm,prMax:kit.pm,spec:100,cd:0,swing:0,sa:0,eat:0,gr:0,
@@ -1493,7 +1483,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(slot===ME&&ONLINE&&!PRED&&PEND.length){const s=JSON.stringify(o),i=PEND.findIndex(e=>e.s===s);if(i>=0)PEND.splice(0,i+1)}
  switch(o.k){
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
-   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,4000);p.ty=cl(o.ty|0,-200,4000); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
+   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,4000);p.ty=cl(o.ty|0,-200,4000); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
   case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
   case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
@@ -2105,7 +2095,7 @@ function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='tow
 function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
  const now=pNow(),c={x:P.x,y:P.y,zn:P.zn},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
- for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;const ms=kMove(P)/(P.iv||100)*(m.v||100);
+ for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;
   if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
@@ -2119,15 +2109,14 @@ function localInput(){
  if(dx)faceX=dx;const w3=state==='play'||state==='town'&&P&&w3z(P.zn);
  if(w3&&(dx||dy)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=Math.round(wx/l*8);dy=Math.round(wy/l*8)} /* the screen's way, in the world */
  if(ONLINE){const a=autoWalk(dx,dy,1/60);if(a)[dx,dy]=a}
- let mv=100;if(w3&&(dx||dy)){const [a,b,c,d]=GT,sx=a*dx+c*dy,sy=b*dx+d*dy,sl=Math.sqrt(sx*sx+sy*sy);if(sl>0)mv=Math.round(cl(ZM*Math.sqrt(dx*dx+dy*dy)/sl,1,1.7)*100)} /* the screen's speed the same every way */
  const pl=state==='play',fr=(state==='town'&&!TRD)||pl,aim=pl||hunting();
  /* in town only which way you face matters, so moving the mouse sends nothing; in a fight the aim is rounded to 4 px */
- const [amx,amy]=aimW(),s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,v:fr&&(dx||dy)?mv:100,d:down&&aim?1:0,tx:aim?Math.round(amx/4)*4:faceX,ty:aim?Math.round(amy/4)*4:0});
+ const [amx,amy]=aimW(),s=JSON.stringify({k:'in',x:fr?dx:0,y:fr?dy:0,d:down&&aim?1:0,tx:aim?Math.round(amx/4)*4:faceX,ty:aim?Math.round(amy/4)*4:0});
  /* back in town but the world still thinks we are in a shop (a reload or a repair while inside): say so again */
  if(ONLINE&&state==='town'&&!TRD&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
- const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.v!==(fr&&(dx||dy)?mv:100)||a.d!==(down&&aim?1:0)})();
+ const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.d!==(down&&aim?1:0)})();
  if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
- if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt,v:mv})}localInput.t=pNow();
+ if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt})}localInput.t=pNow();
  const kj=JSON.stringify(mkKit());if(kj!==lastKit){lastKit=kj;order({k:'kit',v:JSON.parse(kj)})}
 }
 /* the fight, solo: steps at a fixed rate, applying this computer's orders before each one */
@@ -3289,7 +3278,6 @@ const ARN3=[{w:'fence',c:'#8a6444',p:[['tree',60,140],['tree',740,170],['tree',9
  {w:'rock',c:'#6a7078',p:[['srock',50,110],['srock',750,120],['srock',60,490],['srock',740,480]]},
  {w:'rock',c:'#4a1a14',p:[['spk',100,120],['spk',700,490],['spk',700,110],['spk',100,490]]}];
 const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
-const PINE3=()=>pine3(1.25);
 const PROP3={tree:()=>tree3(1.1),tomb:()=>tomb3('#8a8a98'),lrock:()=>[].concat(rock3('#2a1a16',1.6),box3(-3,2.5,3.2,3,3.1,3.8,'#ff7a20',1),box3(2,1.2,4.4,4,1.8,5,'#ffb030',1)),crys:()=>cry3('#c8ecff',1.3),dtree:()=>dtree3(1.2),
  pil:()=>pil3('#8a9a90',24),obl:()=>obl3('#d8b878'),brz:()=>brz3(),srock:()=>[].concat(rock3('#5a6068',1.7),sph3(0,5,0,6,'#f4f8fc',{sy:.35,n:7,m:3})),spk:()=>spk3('#e8dcc8')};
 /* ---- the town square in 3D (phase 2): shops, the house, the wall and gate, Pip's stall, Sid's cart, lamps, trees ---- */
@@ -3562,8 +3550,6 @@ function drawAnimal3(a){const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t]||CAVE3[a
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-d.r,top+4,d.r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-d.r,top+4,d.r*2*Math.max(0,a.hp)/d.hp,3)}
  tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}
 /* ---- the choppable trees of every area in 3D (their ground comes from TGRZ) ---- */
-/* a model stretched up (sy) and slimmed (sxz) */
-const tall3=(F,sy,sxz)=>F.map(f=>({p:f.p.map(([x,y,z])=>[x*sxz,y*sy,z*sxz]),c:f.c,e:f.e}));
 const crown3=(C,k,tr,tw,te)=>[].concat(lat3(0,0,0,2.6*k*(tw||1),2*k*(tw||1),12*k,7,tr||'#5a3d22',{e:te}),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
 const TSC=2.56; /* it2: trees out in the world are drawn this much bigger */
 /* a tree in front of you goes see-through, so the big trees never hide you (drawing only) */
@@ -3572,30 +3558,19 @@ function tfade(wx,wy,h){if(!P||!WO[P.zn])return;const o=WO[P.zn],px=o[0]+P.x,py=
 const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
  acacia:()=>[].concat(grp3({rz:.1},lat3(0,0,0,2.4,1.5,40,6,'#6a4a2a')),grp3({x:2,y:26,rz:-.7},lat3(0,0,0,1.2,.8,12,5,'#6a4a2a')),sph3(5,41,0,19,'#5a7a24',{sy:.28,n:10,m:4}),sph3(-5,38,4,12,'#6a8a2c',{sy:.3,n:8,m:4}),sph3(12,34,-3,9,'#6a8a2c',{sy:.3,n:8,m:4})),
  willow:()=>{const C=['','#2a5018','#3a6a22','#4a802c','#5e9638'],F=crown3(C,1.15);for(let i=0;i<10;i++){const a=i*Math.PI/5;F.push(...box3(Math.cos(a)*11-1,8,Math.sin(a)*11-1,Math.cos(a)*11+1,24,Math.sin(a)*11+1,i%2?'#5e9638':'#4a802c'))}return F},
- maple:()=>crown3(['','#7a2410','#a8381a','#c8541e','#e07830'],1.1),yew:()=>tall3(crown3(['','#10301a','#183e22','#204c2a','#2a5c32'],1.2,'#3a2414'),1.55,.92), /* it2 (2026-12-09): yews stand taller */
+ maple:()=>crown3(['','#7a2410','#a8381a','#c8541e','#e07830'],1.1),yew:()=>crown3(['','#10301a','#183e22','#204c2a','#2a5c32'],1.2,'#3a2414'),
  magic:()=>{const F=crown3(['','#5a1ee0','#7a2cff','#9e4cff','#c27aff'],1.15,'#1e1226',1.15);
   /* it2: the tree cries: thin glowing streams run down the dark trunk and harden into deeper chunks at its foot */
   for(const [x,z,w] of [[-1.4,2.5,.3],[1.6,2.3,-.25],[3.2,.2,.2],[-3,1,-.2],[.2,2.7,.15]]){F.push(...box3(x-.22,6,z-.15,x+.22,13.5,z+.15,'#d0a0ff',{e:1}),...box3(x+w-.22,.6,z-.15,x+w+.22,6.2,z+.15,'#d0a0ff',{e:1}));
    F.push(...sph3(x*1.5+w,.7,z*1.6,1.3,'#4a12b0',{sy:.6,n:6,m:4}),...sph3(x*1.9,.5,z*1.9+.6,.8,'#30087a',{sy:.7,n:5,m:3}))}
   return F.concat(sph3(-4,30,6,1.4,'#ffffff',{e:1,n:5,m:3}),sph3(7,22,-4,1.4,'#ffffff',{e:1,n:5,m:3}),sph3(2,33,-3,1.1,'#ffffff',{e:1,n:5,m:3}))},
  doak:()=>[].concat(crown3(['','#0f1c12','#152418','#1b2e1e','#223826'],1.35,'#2a1e14',2),[0,1,2,3,4].map(i=>grp3({ry:i*1.26,rz:.9},lat3(0,-1,0,2.2,0,9,5,'#2a1e14'))).flat())};
-/* it2 (2026-12-09): every tree has one of 3 looks, picked from its spot, so a forest isn't copy-pasted (drawing only):
-   s: size, sx / sy: wider and lower or narrower and taller, ry: turned, t: leaves a little darker or sunnier */
-const TVAR=[{s:1,sx:1,sy:1,ry:0,t:0},{s:.9,sx:1.12,sy:.88,ry:2.2,t:-.14},{s:1.1,sx:.9,sy:1.12,ry:4.1,t:.12}];
-const tvOf=(x,y)=>((Math.floor(x)*7+Math.floor(y)*13)%3+3)%3;
-function shade3(c,t){if(!t||typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=t>0?[236,222,120]:[0,16,0],a=Math.abs(t);
- return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*a).toString(16).padStart(2,'0')).join('')}
-const TVM=new Map();
-function tvMk(key,mk,v){if(!v)return mk;const K=key+':v'+v;let f=TVM.get(K);
- if(!f){const V=TVAR[v],c=Math.cos(V.ry),sn=Math.sin(V.ry);f=a=>mk(a).map(q=>({p:q.p.map(([x,y,z])=>[(x*c-z*sn)*V.sx,y*V.sy,(x*sn+z*c)*V.sx]),c:q.e?q.c:shade3(q.c,V.t),e:q.e}));TVM.set(K,f)}return f}
-/* draw a tree model in one of its looks (sc: its usual size) */
-function mTree(key,mk,x,y,sc,v){m3(key+(v?':v'+v:''),tvMk(key,mk,v),x,y,CAMYAW,8,false,{st:1,sc:sc*TVAR[v].s})}
 /* it2: the magic tree's leaves breathe with light (drawing only) */
 function mglow(x,y,sd){U3(x,y);const b=.5+.5*Math.sin(performance.now()/1000*1.4+sd*.05),cy=y-26*TSC,r=(17+3*b)*TSC,g=ctx.createRadialGradient(x,cy,2,x,cy,r);
  g.addColorStop(0,'rgba(235,210,255,'+(.45+.45*b)+')');g.addColorStop(.55,'rgba(180,110,255,'+(.25+.3*b)+')');g.addColorStop(1,'rgba(150,100,255,0)');
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,cy-r,r*2,r*2);ctx.globalCompositeOperation=o}
 function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':z===4&&t.k==='tree'?'acacia':TREE3[t.k]?t.k:'oak';
- UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(t.x,t.y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC*TVAR[v].s);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);if(k==='stump')m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.3});else mTree('tr3:'+k,TREE3[k],x,y,TSC,v);if(k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}}
+ UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);m3('tr3:'+k,k==='stump'?T3M.stump:TREE3[k],x,y,CAMYAW,8,false,{st:1,sc:k==='stump'?1.3:TSC});if(k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 /* the keep in 3D (it2): stone door frames, the stairs up (a stair with an arch at the top) and the loot chest */
 const kdoor3=()=>[].concat(box3(-40,0,-7,-30,34,7,'#5a5a62'),box3(30,0,-7,40,34,7,'#5a5a62'),box3(-42,32,-8,42,40,8,'#6a6a72'),box3(-30,0,-1,30,30,1,'#0c0806'),box3(-4,36,7.6,4,44,8.4,'#8a7a50'));
@@ -4074,7 +4049,6 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
  inset(x,y,s,s,hl?'#4a3620':hov?'#33261a':'#1c140c');
  ctx.strokeStyle=hov?'#ffd860':hl?'#c8a050':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,s-1,s-1);
  if(id){drawIcon(id,x,y,s);if(id[0]==='s'&&SACK[id.slice(2)]){const t=String(skN(G,id.slice(2)));ctx.font='bold 10px "Courier New",monospace';ctx.textAlign='right';ctx.fillStyle='#000';ctx.fillText(t,x+s-2,y+s-3);ctx.fillStyle='#9fe8ff';ctx.fillText(t,x+s-3,y+s-4);ctx.textAlign='left'}if((sn||qty(id))>1){const t=String(sn||qty(id));ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText(t,x+4,y+13);ctx.fillStyle='#ffe060';ctx.fillText(t,x+3,y+12)}if(hov)tip=iTip(id).concat((sn||qty(id))>1&&id[0]!=='b'?['x'+(sn||qty(id))+' in this stack']:[])}
- if(!rc&&id&&state!=='shop'&&insL(id).length){const q=id;rc=()=>inspect(q)} /* worn gear: right-click to inspect */
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
@@ -4544,9 +4518,9 @@ function ivPanel(x,y){const w=230,cx=x+w/2;card(x,y,w,345);tx('INVESTMENTS',cx,y
  row('Success chance',(100-ivRk)+'%','#8f8',0);row('If it works',(a+g).toLocaleString()+' (+'+g.toLocaleString()+')','#8f8',1);
  row('If it fails',Math.max(0,a-l).toLocaleString()+' (-'+l.toLocaleString()+')','#f88',2);row('On average',(a+e).toLocaleString(),e<0?'#f88':'#ffd860',3);
  btn(x+25,y+274,w-50,32,'Invest',invest,'#3a6a30',a<1||c<a||ivRk>=100);tx('Real time. Paid into your bank.',cx,y+322,'#999',10,'center');tx('One investment at a time.',cx,y+336,'#999',10,'center')}
-function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments there, only at the bank (it2, 2026-12-09) */
- if(ch!==1)ivPanel(540,100);
- const x=ch===1?W/2-250:20,y=100;card(x,y,500,330);
+function shopBank(){
+ ivPanel(540,100);
+ const x=20,y=100;card(x,y,500,330);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
  tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
@@ -4557,7 +4531,6 @@ function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments ther
  const c=G.house.chest>0;
  tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',x+250,y+238,c?'#ddd':'#f88',11,'center');
  btn(x+150,y+256,200,36,'Open storage',()=>{STORB=tab;openStor()},null,!c);
- if(ch===1)tx('Investments are only made at the bank in town.',x+250,y+316,'#999',10,'center');
 }
 var STORB=false; /* storage opened at the bank: closing it goes back to the bank, not the house */
 function storBack(){if(STORB){tab=STORB===true?'bk':STORB;STORB=false;state='shop'}else state='house'}
@@ -4567,14 +4540,14 @@ function lcHand(){let n=0;LCNEED.forEach(([id,need],k)=>{const t=takeId(id,need-
  if(!n)return note('You have nothing the chest still needs.');if(LCNEED.every(([id,need],k)=>(G.lcp[k]||0)>=need)){G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from the Lakeside.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
 const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Slayer '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
-function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y,500,230);
- tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
+function shopKChest(){if(G.kch)return shopBank();const x=W/2-250,y=120;card(x,y,500,230);
+ tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
  const q=G.q&&G.q.kc?G.q:null;
  tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
  tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
  tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
-function shopLChest(){if(G.lch)return shopBank(1);const x=W/2-250,y=100;card(x,y,500,330);
- tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right here.',W/2,y+52,'#bbb',10,'center');
+function shopLChest(){if(G.lch)return shopBank();const x=W/2-250,y=100;card(x,y,500,330);
+ tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
  LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=G.lcp[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});
   tx(need+' x '+iName(id).replace(/^Raw /,'raw '),x+120,yy+18,got>=need?'#8f8':'#fff',12);tx('Handed in: '+got+' / '+need+(got<need?'   (in your bag: '+bag+')':'   done'),x+120,yy+36,got>=need?'#8f8':'#bbb',10);
@@ -4819,10 +4792,7 @@ function shopStyle(){
 }
 
 /* ================= house ================= */
-/* it2 (2026-12-09): the storage chest moves in build mode too. G.house.cp = its spot's top-left [x, y] once moved (default 555, 88); CHD() = how far it moved */
-const CHB=()=>{const c=G.house.cp;return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)?c:[555,88]},CHD=()=>{const c=CHB();return [c[0]-555,c[1]-88]};
-const chR=c=>{c=c||CHB();return [c[0],c[1],100,64]};
-const nearChest=()=>{if(!G.house.chest)return false;const [dx,dy]=CHD();return Math.abs(P.x-605-dx)<75&&P.y<225+dy&&P.y>dy+40};
+const nearChest=()=>!!(G.house.chest&&Math.abs(P.x-605)<75&&P.y<225);
 function openStor(){state='stor';ptab='inv';menu=null}
 /* it2: walk into your house's door, the quarry's mine mouth, or a mine level's ladder or hole, as you walk into another area.
    DOORARM: you have stepped away since the last one, so standing in a doorway after arriving doesn't send you straight back */
@@ -4877,13 +4847,12 @@ function houseBg(wi,fi){const k=wi+'|'+fi;if(HBGC[k])return HBGC[k];
 /* furniture you can move (it2, 2026-12-06): each piece's footprint where it stands by default [x, y, w, h]; G.house.fp[i] = [x, y, turned] once moved.
    Pieces can't overlap each other (anything may stand on the rug) or cover the door, the storage chest or the pet house */
 const FBOX=[[48,58,98,90],[178,26,86,120],[298,30,124,116],[478,58,64,88],[246,290,308,120],[684,78,46,68],[690,296,72,100],[56,300,104,100],[600,440,70,56],[564,184,64,84],[206,176,40,92]];
-const HKEEP0=[[352,462,96,98],[555,88,100,64],[46,148,120,72]]; /* the door and the space in front of it, the chest (where it stands), the pet house */
-const hKeep=()=>[HKEEP0[0],chR(),HKEEP0[2]];
+const HKEEP=[[352,462,96,98],[555,88,100,64],[46,148,120,72]]; /* the door and the space in front of it, the chest, the pet house */
 const fPos=i=>(G.house.fp&&G.house.fp[i])||[FBOX[i][0],FBOX[i][1],0];
 const fRect=(i,p)=>{p=p||fPos(i);return [p[0],p[1],FBOX[i][2],FBOX[i][3]]};
 const rHit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
 function fFree(i,p){const r=fRect(i,p);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;
- for(const k of hKeep())if(rHit(r,k))return false;
+ for(const k of HKEEP)if(rHit(r,k))return false;
  if(i!==4)for(let j=0;j<FURN.length;j++)if(j!==i&&j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;
  return true}
 /* a free place for piece i: where it is, else the first free spot */
@@ -4902,26 +4871,21 @@ function teleGo(z){if(!nearTele())return note('Step into the teleporter first.',
 function homeFire(){if(G.house.it[2]!==1)return null;const p=fPos(2);return {x:p[0]+62,y:p[1]+FBOX[2][3]+24,home:1}}
 /* build mode: drag pieces about, right-click one to turn or store it */
 let BUILD=null;
-/* the chest's spot is free: in the room, off the door and the pet house, and off every piece but the rug */
-function chFree(c){const r=chR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||rHit(r,HKEEP0[2]))return false;
- for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
-function buildDown(){if(G.house.chest){const r=chR();if(inR(r[0],r[1],r[2],r[3])){const c=CHB();BUILD.drag={i:'c',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}
- const L=[0,1,2,3,5,6,7,8,9,10,4].filter(i=>G.house.it[i]===1);
+function buildDown(){const L=[0,1,2,3,5,6,7,8,9,10,4].filter(i=>G.house.it[i]===1);
  for(const i of L){const r=fRect(i);if(inR(r[0],r[1],r[2],r[3])){const p=fPos(i);BUILD.drag={i,dx:mx-p[0],dy:my-p[1],from:p.slice()};return true}}return false}
-function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;if(d.i==='c'){G.house.cp=[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4];return}const p=fPos(d.i);fSet(d.i,[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4,p[2]])}
-function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(d.i==='c'){if(!chFree()){G.house.cp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
+function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;const p=fPos(d.i);fSet(d.i,[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4,p[2]])}
+function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
 function buildMenu(){for(const i of [0,1,2,3,5,6,7,8,9,10,4]){if(G.house.it[i]!==1)continue;const r=fRect(i);if(!inR(r[0],r[1],r[2],r[3]))continue;
   openMenu(FURN[i][0],[['Turn it round',()=>{const p=fPos(i);fSet(i,[p[0],p[1],p[2]?0:1]);save()}],['Store it',()=>{G.house.it[i]=2;save()}],['Cancel',()=>{}]]);return true}return false}
 function drawBuild(){const h=G.house,d=BUILD.drag;
  for(let i=0;i<FURN.length;i++)if(h.it[i]===1){const r=fRect(i),bad=d&&d.i===i&&!fFree(i);ctx.strokeStyle=bad?'#ff4040':d&&d.i===i?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i===i?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
- ctx.fillStyle='rgba(255,60,60,.12)';hKeep().forEach((k,j)=>{if(j!==1||!h.chest)ctx.fillRect(k[0],k[1],k[2],k[3])});
- if(h.chest){const r=chR(),bad=d&&d.i==='c'&&!chFree();ctx.strokeStyle=bad?'#ff4040':d&&d.i==='c'?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i==='c'?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
+ ctx.fillStyle='rgba(255,60,60,.12)';for(const k of HKEEP)if(k!==HKEEP[1]||h.chest)ctx.fillRect(k[0],k[1],k[2],k[3]);
  ctx.fillStyle='rgba(20,12,4,.85)';ctx.fillRect(0,H-44,W,44);
- tx('BUILD MODE: drag furniture (and the chest) to move it. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
+ tx('BUILD MODE: drag furniture to move it. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
  const st=FURN.map((f,i)=>i).filter(i=>h.it[i]===2);
  tx(st.length?'Stored: click to place':'',12,H-10,'#aaa',10);let x=150;
  for(const i of st){const w=FURN[i][0].length*7+16;btn(x,H-22,w,18,FURN[i][0],()=>{h.it[i]=1;if(!fSpot(i)){h.it[i]=2;note('There is no room for that.',2)}save()});x+=w+4}
- btn(W-196,H-24,90,20,'Reset',()=>{h.fp=[];delete h.cp;for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&i!==4&&!fFree(i))fSpot(i);save()});
+ btn(W-196,H-24,90,20,'Reset',()=>{h.fp=[];for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&i!==4&&!fFree(i))fSpot(i);save()});
  btn(W-100,H-24,90,20,'Done [Esc]',()=>{BUILD=null})}
 /* the house in 3D (it2): the room on the 3D camera, real furniture models. Build mode keeps the flat plan view, so dragging stays exact */
 const HF3={0:()=>grp3({ry:Math.PI/2},[].concat(box3(-26,0,-36,26,10,36,'#6a4426'),box3(-27,0,-40,27,26,-35,'#5a3a1e'),box3(-25,10,-34,25,15,34,'#efe8dc'),box3(-20,15,-32,20,19,-22,'#ffffff'),box3(-25.5,15,-16,25.5,16.5,34.5,'#b83030'),...[-8,0,8,16,24].map(z=>box3(-25.6,16.4,z,25.6,16.8,z+2,'#d84848')).flat())),
@@ -4957,7 +4921,7 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
    :n===10?(X,Y)=>{const g=ctx.createRadialGradient(X,Y-58,2,X,Y-58,70),a=.35*(.6+.25*Math.sin(t*2));g.addColorStop(0,'rgba(200,240,255,'+a+')');g.addColorStop(1,'rgba(200,240,255,0)');ctx.fillStyle=g;ctx.fillRect(X-70,Y-128,140,140)}:null,
   lab:n===8?'ANVIL':null,lh:36});if(n===8&&nearAnvil()){OX3=OY3=0;G3();ring(x,y,40)}}
  if(it[7]===1){const [x,y]=at(7),L=FLOOK[h.fl|0]||FLOOK[0];add('hforge'+(h.fl|0),x,y,()=>forge3h(L),{sh:40,lab:L[0].toUpperCase()+' FORGE',lh:110,fx:(X,Y)=>{const on=SMP&&SMP.k==='f',g=ctx.createRadialGradient(X,Y-10,4,X,Y-10,on?130:100);g.addColorStop(0,'rgba('+L[5]+','+(on?.4:.25)+')');g.addColorStop(1,'rgba('+L[5]+',0)');ctx.fillStyle=g;ctx.fillRect(X-130,Y-140,260,260)}});if(nearForge()){G3();ring(x,y,60)}}
- if(h.chest){const [cdx,cdy]=CHD();add('hchest'+h.chest,605+cdx,190+cdy,()=>chest3h(h.chest),{sh:30,lab:CHEST[h.chest-1].n.toUpperCase(),lh:52});if(nearChest()){G3();ring(605+cdx,190+cdy,50)}}
+ if(h.chest){add('hchest'+h.chest,605,190,()=>chest3h(h.chest),{sh:30,lab:CHEST[h.chest-1].n.toUpperCase(),lh:52});if(nearChest()){G3();ring(605,190,50)}}
  add('hkennel',106,264,kennel3,{sh:30,lab:'PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),lh:48,c:'#9fe8ff'});if(nearPets()){G3();ring(106,264,56)}
  add('hdoor',400,552,()=>[].concat(box3(-40,0,-3,-34,80,3,'#3a2412'),box3(34,0,-3,40,80,3,'#3a2412'),box3(-40,76,-3,40,82,3,'#3a2412'),box3(-34,0,-2,34,76,-1,'#6a4424'),box3(18,36,-1,22,40,0,'#e8c040')),{sh:1,lab:'EXIT',lh:90,c:'#f8e0a0'});
  V3W=true;try{const L=[];petFollow(P,L);L.forEach(o=>o.f());drawPlayer(P,true)}finally{V3W=false}
@@ -5034,7 +4998,7 @@ function drawHouse2(){
  
  /* a potted plant: a terracotta pot and leafy fronds */
  
-  if(h.chest)DL.push({y:148+CHD()[1],f:()=>{const c=h.chest,cx=565+CHD()[0],cy=104+CHD()[1],wood=c===3?'#5a5a68':'#6a4426',hi=c===3?'#8a8a98':'#8a5e34',band=c>=2?'#e8c040':'#4a4a50';
+  if(h.chest)DL.push({y:148,f:()=>{const c=h.chest,cx=565,cy=104,wood=c===3?'#5a5a68':'#6a4426',hi=c===3?'#8a8a98':'#8a5e34',band=c>=2?'#e8c040':'#4a4a50';
   px(cx-4,cy+40,88,6,'rgba(0,0,0,.25)');px(cx,cy+14,80,30,wood);for(let y=cy+18;y<cy+44;y+=7)px(cx,y,80,1,shade(wood,-18));
   px(cx-2,cy,84,16,hi);px(cx-2,cy,84,2,shade(hi,20));px(cx+10,cy,6,44,band);px(cx+64,cy,6,44,band);px(cx+35,cy+11,10,12,band);px(cx+38,cy+15,4,4,'#2a1a10');
   tx(CHEST[c-1].n.toUpperCase(),cx+40,cy-6,'#fd8',10,'center');
@@ -5390,14 +5354,14 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
    One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
    fits. He says one at random every 8 to 14 seconds while you're on the bank square, and it stays up for 4 seconds. */
 const BEN_SAYS=[
- 'A penny saved is a penny earned!',
- 'Ooh, another one!',
- 'Who keeps dropping these?',
- 'Coins in the vault are safe for ever.',
+ 'give me your money... You wont regret it',
+ 'Sewer rat',
+ 'The goyim keep dropping these?',
+ 'Coins in the vault are safe with me',
  'Every coin counts.',
- 'Mind your pouch in the dungeons!',
+ 'PENNY',
  'Shiny!',
- 'Interest is calculated daily.',
+ 'Interest is calculated by the hour',
  'Into the vault you go.',
  'Business is good today.',
 ];
@@ -5565,8 +5529,7 @@ const quarryOK=(x,y)=>true; /* the cliff went with the mine (it2, 2026-12-07) */
 /* the forge (zn 14), south of the quarry (it2): the portico with the furnace, Marcus's stall, the anvil and the trough are solid */
 const FORGE={x:205,y:268},ANVIL={x:480,y:318};
 const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||(x>606&&x<730&&y>194&&y<228)|| /* Marcus's stall (it was a wall over the whole east side) */(x>452&&x<508&&y>300&&y<328)||(x>520&&x<578&&y>312&&y<342));
-const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522;
-const inTownBld=(x,y)=>y<150&&((x>34&&x<266)||(x>534&&x<766)); /* Smithy Brom's and Elda's buildings in town (feet) */ /* the house in town (feet), door at its front middle */
+const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522; /* the house in town (feet), door at its front middle */
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows
    you across them, and walking out of an exit carries you straight on into the next area. The mine, the isle, your house
    and the dungeons stay their own screens. Each area is still drawn by its own function, in its own coordinates. ---- */
@@ -5643,7 +5606,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);if(PROPS[z])props3(z,px,py)}}finally{V3W=false}DZ=P.zn;
  OX3=OY3=0;G3();ctx.drawImage(MTN,WX0,WY0);
- for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}});
+ for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,(pn?9:12)*TSC);tfade(x,y+20,38);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
  if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
@@ -5707,8 +5670,8 @@ const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const T
  T.sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>oak(Math.round(x),Math.round(y)));
  px(676,120,4,22,'#5e3e22');px(658,104,58,28,'#3a2414');px(659,105,56,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('LAKE ^',687,116);g.fillText('SAVANNA v',687,128)})();
 function drawTrail(z){ctx.drawImage(bgz(z===17?CRBG:TRBG,z),0,0);const all=[];
- if(V3W&&z===17){const o=WO[17];for(const [x,y0] of TR17){const y=y0+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(x,y0);sh3(x,y,16*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y,38);mTree('tr3:acacia',TREE3.acacia,x,y,TSC,v);ctx.globalAlpha=1}})}}
- if(V3W&&z===16){const o=WO[16];for(const [x,y] of TR16)UP3.push({wx:o[0]+x,wy:o[1]+y+20,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,12*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y+20,38);mTree('prop:tree',PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}})}
+ if(V3W&&z===17){const o=WO[17];for(const [x,y0] of TR17){const y=y0+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);sh3(x,y,16*TSC);tfade(o[0]+x,o[1]+y,38);m3('tr3:acacia',TREE3.acacia,x,y,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}})}}
+ if(V3W&&z===16){const o=WO[16];for(const [x,y] of TR16)UP3.push({wx:o[0]+x,wy:o[1]+y+20,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+20);sh3(x,y+20,12*TSC);tfade(o[0]+x,o[1]+y+20,38);m3('prop:tree',PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===z){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawChop();zt(()=>tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center'));zt(()=>tx(z===17?'The port is south, the savanna north.':'The lakeside is north, the savanna south.',W/2,H-16,'#ff0',13,'center'))}
 /* the coast road (zn 17): sandy dunes and grass between the savanna's shore and the port */
@@ -5753,7 +5716,7 @@ function zAt(wx,wy){for(const z of WZ){const o=WO[z];if(wx>=o[0]&&wx<o[0]+zW(z)&
 const FREE=(...a)=>freeAt(...a);
 function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<mtnE(wy)+4)return false;const z=zAt(wx,wy);if(z<0)return wy<seaY(wx)-6;
  const o=WO[z],x=wx-o[0],y=wy-o[1];
- if(z===0)return !(y<46&&(x<380||x>420))&&!inTownBld(x,y)&&!inHouse(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings */
+ if(z===0)return !(y<168&&(x<380||x>420))&&!inHouse(x,y);
  if(z===7)return !(x>272&&x<528&&y>54&&y<196);
  if(z===5)return !(x>320&&x<480&&y<184);
  if(z===2)return !penBlock(ox-o[0],oy-o[1],x,y);
@@ -6123,7 +6086,6 @@ function huntStep(dt){
    p.pray=false}
   if(!(CBZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
-  if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
  for(const a of A){const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
@@ -6480,28 +6442,18 @@ function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs supp
  if(d==='keep'){cur=4;reset('keep')}}
 function mkFog(){const c=document.createElement('canvas');c.width=400;c.height=300;const g=c.getContext('2d');
  for(let y=0;y<300;y+=4)for(let x=0;x<400;x+=4){const n=(ART.fbm(x/60,y/40,77)+ART.fbm((x-400)/60,y/40,77)*(x/400))/(1+x/400),a=Math.max(0,n-.38)*1.3;g.fillStyle='rgba(200,210,215,'+Math.min(.85,a).toFixed(3)+')';g.fillRect(x,y,4,4)}return c}
-/* it2 (2026-12-09): the fog is drawn on its own layer, then its edges fade out, so it blends in instead of ending in a hard square */
-let FOGL=null;
 function drawFog(cx,cy){const o=WO[18],t=performance.now()/1000;if(!FOGC)FOGC=mkFog();
  const x0=o[0]-180-cx,y0=o[1]-140-cy,x1=o[0]+HW+180-cx,y1=o[1]+HH+60-cy,sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(W,x1),ey=Math.min(H,y1);if(ex<=sx||ey<=sy)return;
- const fl=FOGL||(FOGL=document.createElement('canvas'));if(fl.width!==W||fl.height!==H){fl.width=W;fl.height=H}
- const c0=ctx;ctx=fl.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
- try{
  for(let y=sy;y<ey;y+=20)for(const [sp,sc,k] of [[14,2,0],[26,1.5,.35]]){const ly=y+cy-o[1],deep=Math.max(0,Math.min(1,1-ly/HH)),edgeY=Math.min(1,(ly+140)/200,(HH+60-ly)/160);
   const a=(.4+.55*deep)*Math.max(0,edgeY)*(k?.7:1); /* thicker (it2, 2026-12-07) */if(a<.02)continue;ctx.globalAlpha=a;
   const fw=400*sc,off=((t*sp+k*170+(y+cy)*.15)%fw+fw)%fw,ry=((((y+cy)/sc)%300)+300)%300;
   for(let x=sx-off-(((cx)%fw)+fw)%fw;x<ex;x+=fw){const dx=Math.max(x,sx),w=Math.min(x+fw,ex)-dx;if(w<=0)continue;ctx.drawImage(FOGC,(dx-x)/sc,ry,w/sc,Math.min(20/sc,300-ry),dx,y,w,20)}}
  ctx.globalAlpha=1;ctx.fillStyle='rgba(190,200,205,.14)';ctx.fillRect(sx,sy,ex-sx,ey-sy); /* a haze over everything */
- ctx.globalCompositeOperation='destination-in';
- for(const [a,b,f,hz] of [[x0,x1,220,1],[y0,y1,150,0]]){const g=hz?ctx.createLinearGradient(a,0,b,0):ctx.createLinearGradient(0,a,0,b),q=Math.min(.45,f/Math.max(1,b-a));
-  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(q,'#000');g.addColorStop(1-q,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
- }finally{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx=c0}
- ctx.drawImage(fl,0,0,W,H);
  for(let i=0;i<26;i++){const lx=((i*197+t*(70+i%5*12))%(W+120))-60,ly=((i*131+Math.sin(t*.9+i)*30)%H+H)%H,wx=lx+cx-o[0],wy=ly+cy-o[1];if(wx<-100||wx>HW+100||wy<-60||wy>HH)continue;
   ctx.save();ctx.translate(lx,ly);ctx.rotate(t*3+i);ctx.fillStyle=['#3a2a14','#5a3a1a','#2a3a1a'][i%3];ctx.fillRect(-3,-1,6,3);ctx.restore()}}
 /* a dark oak, swaying (or its stump once felled) */
 function drawDoak(t,ts){if(V3W){const o=WO[18],x=t.x,y=t.y+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(t.dt>0){m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.6});return}
-  const v=tvOf(t.x,t.y);sh3(x,y,14*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y,44);const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.05;ctx.translate(x,y);ctx.transform(1,0,-s,1,0,0);ctx.translate(-x,-y);mTree('tr3:doak',TREE3.doak,x,y,TSC,v);ctx.globalAlpha=1}});return}
+  sh3(x,y,14*TSC);tfade(o[0]+x,o[1]+y,44);const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.05;ctx.translate(x,y);ctx.transform(1,0,-s,1,0,0);ctx.translate(-x,-y);m3('tr3:doak',TREE3.doak,x,y,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});return}
  if(t.dt>0){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(t.x,t.y+28,14,4,0,0,7);ctx.fill();ctx.fillStyle='#2a2018';ctx.fillRect(t.x-7,t.y+16,14,12);ctx.fillStyle='#6a5034';ctx.beginPath();ctx.ellipse(t.x,t.y+16,7,3,0,0,7);ctx.fill();return}
  const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.035;ctx.save();ctx.translate(t.x,t.y+26);ctx.transform(1,0,-s,1,0,0);ctx.translate(-t.x,-(t.y+26));ART.tree(ctx,t.x,t.y,'doak');ctx.restore()}
 function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
@@ -6772,14 +6724,14 @@ const sheep3=w=>[].concat(...[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>box3(a*4
 function pen3(){const [x,y,w,h]=PEN,o=WO[2],put=(k,px,py,mk,yw)=>UP3.push({wx:o[0]+px,wy:o[1]+py,f:()=>{OX3=o[0];OY3=o[1];U3(px,py);m3(k,mk,px,py,yw,8,false,{st:1})}});
  put('penB',x+w/2,y,()=>fence3(w),CAMYAW);put('penF',x+w/2,y+h,()=>fence3(w,PGW),CAMYAW);put('penS',x,y+h/2,()=>fence3(h),CAMYAW+Math.PI/2);put('penS',x+w,y+h/2,()=>fence3(h),CAMYAW+Math.PI/2);
  put('hay',x+w-21,y+h-10,()=>[].concat(box3(-13,0,-8,13,12,8,'#c8b878'),box3(-13.2,4,-8.2,13.2,5,8.2,'#8a7a48'),box3(-13.2,8,-8.2,13.2,9,8.2,'#8a7a48')),CAMYAW);
-} /* it2 (2026-12-09): no 'SHEEP' sign: drawn here without the woods' offset it floated over the town */
+ U1(x+w/2,y);tx('SHEEP',x+w/2,y-26*ZM,'#f8e0a0',10,'center')}
 function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,w,h);ctx.fillStyle='#6e9a3a';for(let i=0;i<w;i+=16)for(let j=(i/16%2)*8;j<h;j+=16)ctx.fillRect(x+i+4,y+j+3,4,4);if(V3W){pen3();return}
  ctx.fillStyle='#c8b878';ctx.fillRect(x+w-34,y+h-26,26,18);ctx.fillStyle='#a89858';ctx.fillRect(x+w-34,y+h-26,26,3); /* hay */
  const g0=x+w/2-PGW/2,g1=x+w/2+PGW/2;ctx.strokeStyle='#6a4424';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g0,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(g1,y+h);ctx.stroke();
  ctx.fillStyle='#5a3a1e';for(let i=0;i<=w;i+=17){ctx.fillRect(x+i-2,y-5,4,10);if(x+i<g0-4||x+i>g1+4)ctx.fillRect(x+i-2,y+h-5,4,10)}
  ctx.fillRect(g0-3,y+h-8,6,14);ctx.fillRect(g1-3,y+h-8,6,14); /* gate posts, and the gate swung open inside */
  ctx.fillStyle='#8a5e34';ctx.fillRect(g1-5,y+h-PGW+4,4,PGW-8);ctx.fillRect(g1-9,y+h-PGW+6,4,PGW-12);ctx.fillStyle='#6a4424';ctx.fillRect(g1-9,y+h-PGW+10,8,2);ctx.fillRect(g1-9,y+h-14,8,2);for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
-}
+ tx('SHEEP',x+w/2,y-10,'#f8e0a0',10,'center')}
 function nearGsp(){if(state!=='town'||!P||!GSP[P.zn])return null;let b=null,bd=40;for(const g of GSP[P.zn]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
 function startGather(g){if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
@@ -7499,7 +7451,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=90; /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=88; /* 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -7834,7 +7786,7 @@ function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,
 const MODES=['run','boss','mayhem','chaos','keep'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
- pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,iv:IVS,ix:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],iy:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],dn:[0,1],
+ pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,ix:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],iy:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],dn:[0,1],
  tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:ZONES.map((q,i)=>i),gr:'n',sh:[0,1],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13,18,19,20,21,22],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
@@ -8006,9 +7958,7 @@ let DRAG=null;
 function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
  if(!d.on){sfx('click');d.fn();return}
  const b=BT.find(b=>b.iv!=null&&inR(b.x,b.y,b.w,b.h));if(!b||b.iv===d.i)return;
- const j=b.iv,to=G.inv[j],k=skFor(G.inv[d.i]); /* it2 (2026-12-09): dropped on its own sack (or the stick it's tied on): it goes in */
- if(k&&to&&(to==='s:'+k||(to[0]==='z'&&onStick(G,k))))return skIn(d.i);
- [G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
+ const j=b.iv;[G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
 let MMDR=null; /* it2: hold the middle mouse button and drag to turn the camera */
 /* paste (Ctrl+V) into the dev code box and the room code box (it2, 2026-12-08) */
 addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboardData||window.clipboardData).getData('text')||'');e.preventDefault();
@@ -8038,7 +7988,7 @@ cv.addEventListener('mousedown',e=>{
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town')return;
  if(state==='house'&&BUILD){buildDown();return}
- if(state==='house'&&nearChest()&&inR(CHB()[0],CHB()[1]+2,100,62))openStor();
+ if(state==='house'&&nearChest()&&inR(555,90,100,62))openStor();
  else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
 });
 addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
@@ -8075,7 +8025,7 @@ addEventListener('keydown',e=>{
  if(state==='town'){if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
- if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
+ if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
  if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearPets())openPets();else if(nearFire())startCook()}return}
  if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}
  if(state==='shop'){if(k==='escape')toTown();return}

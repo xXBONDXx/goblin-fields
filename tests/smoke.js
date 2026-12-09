@@ -259,7 +259,7 @@ function check(name, ok, detail) {
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
   await ev("G.lv.summ = 60; G.pets = []; PET_RATE[0] = 1; reset('boss')");
-  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), G.pets.length > 0)", 15000);
+  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), LBX.forEach(b => { if (!b.op) openBox(b) }), G.pets.length > 0)", 15000);
   await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
   await ev("PET_RATE[0] = 1 / 250; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
@@ -722,8 +722,8 @@ function check(name, ok, detail) {
     await ev("T.dragon.hp === 30 * T.stormg.hp && T.dragon.d === 3 * T.stormg.d && BOSSDROP.dragon.length === 7"));
   check('the Elder Dragon always gives the Infernal cape until you own one', await ev(`(() => { const e = E.find(q => q.t === 'dragon'), c0 = G.cape, s0 = G.stor.slice(), c1 = G.claim.slice();
     G.cape = null; const clr = v => v === 'd:b:0' ? null : v; G.inv = G.inv.map(clr); G.stor = G.stor.filter(v => v !== 'd:b:0'); G.claim = G.claim.filter(v => v !== 'd:b:0');
-    rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; rollDrops(e, 0);
-    const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; return got && n1 === 1 && n2 === 1; })()`));
+    G.lbx = []; rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.lbx.filter(v => v === 'd:b:0').length; rollDrops(e, 0); const n2b = G.lbx.filter(v => v === 'd:b:0').length; lootGive('d:b:0');
+    const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; LBX = []; return got && n1 === 1 && n2b === 1 && n2 === 1 && G.lbx.length === 0; })()`));
   // the breath: stand in front of it and get burnt; step out during the warning and it misses
   const breath = async (dodge) => {
     await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99; d.intro = 0;
@@ -896,6 +896,15 @@ function check(name, ok, detail) {
     const t = (k, lv) => { const a = A.find(a => a.t === k); if (!a) return null; a.dead = 0; a.hp = ANI[k].hp; P.zn = a.z; P.kit.hlv = lv; a.tg = -1; a.fl = 0; a.ff = 0; const h = a.hp; hitAnimal(a, P, 0, 'melee', true); const o = { run: a.fl > 0 && a.tg === -1, fight: a.tg === P.slot }; a.hp = h; a.tg = -1; a.fl = 0; a.ff = 0; return o };
     const f1 = t('fox', 99), f2 = t('fox', 1), g = A.find(a => ANI[a.t].mon) ? t(A.find(a => ANI[a.t].mon).t, 99) : { fight: true };
     P.kit.hlv = hl; return !!f1 && f1.run && f2.fight && g.fight })()`));
+  // it2 (2026-12-09, '4b'): a rare drop comes in a loot box; it's yours once you press E by it; boxes left behind go to Captain Garrick
+  check('loot boxes: E opens one, Captain Garrick hands over the ones left behind', await ev(`(() => { toTown(); G.lbx = []; reset('run'); const id = BOSSDROP.gking[0], inv0 = G.inv.filter(v => v === id).length;
+    lootAdd(id, P.x + 10, P.y); lootAdd(id, P.x + 300, P.y); const held = G.lbx.length === 2 && G.inv.filter(v => v === id).length === inv0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' })); const opened = G.lbx.length === 1 && G.inv.filter(v => v === id).length === inv0 + 1;
+    toTown(); const kept = G.lbx.length === 1 && LBX.length === 0; open(NPCS.find(n => n.id === 'd')); return held && opened && kept })()`));
+  await wait(200);
+  { const ok = await ev(`(() => { const b = BT.find(b => b.l === 'Open the box' || /Open the box/.test(b.t || '')); return !!b })()`); const id = await ev('BOSSDROP.gking[0]'); const n0 = await ev(`G.inv.filter(v => v === '${id}').length`);
+    await ev('lootGive(G.lbx[0]); BOXO = { id: BOSSDROP.gking[0], c: "#fff", at: performance.now() }'); await wait(150);
+    check('Captain Garrick opens a box left behind', await ev(`G.lbx.length === 0 && G.inv.filter(v => v === '${id}').length === ${n0} + 1`)); await ev('BOXO = null; G.inv = G.inv.map(v => v === BOSSDROP.gking[0] ? null : v); toTown()') }
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

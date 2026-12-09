@@ -575,7 +575,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,bank:0,purse:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -972,6 +972,12 @@ const SFX={
  firework:()=>{tone(400,1400,.2,'sine',.12);for(let i=0;i<3;i++){noise(.3,2500,.35,.2+i*.15,.7);tone(120,60,.15,'sine',.2,.2+i*.15)}},
  summon:()=>[392,523,659].forEach((f,i)=>tone(f,f*1.02,.4,'sine',.1,i*.05)),
  boss:()=>{tone(70,40,.8,'sawtooth',.2);noise(.6,200,.3)},
+ /* it2 (2026-12-09): opening a loot box: a rattle while it shakes, then each rarity colour's own sound as it bursts (at 0.6 s) */
+ box0:()=>{for(let i=0;i<5;i++)noise(.05,2400,.12,i*.11,3);noise(.25,300,.35,.6,.8);[[1047,0],[1319,.08],[1568,.16]].forEach(([f,d])=>tone(f,0,.5,'triangle',.12,.6+d))}, /* white: a bright chime */
+ box1:()=>{for(let i=0;i<5;i++)noise(.05,2400,.12,i*.11,3);noise(.3,300,.4,.6,.8);[[784,0],[988,.07],[1175,.14],[1568,.21]].forEach(([f,d])=>{tone(f,0,.6,'triangle',.12,.6+d);tone(f*2,0,.3,'sine',.04,.6+d)})}, /* green: a rising sparkle */
+ box2:()=>{for(let i=0;i<6;i++)noise(.05,1800,.14,i*.1,3);tone(110,220,.8,'sawtooth',.06,.3);noise(.4,200,.45,.6,.7);[[440,0],[523,.1],[659,.2],[880,.3],[1047,.4]].forEach(([f,d])=>{tone(f,0,.9,'triangle',.1,.6+d);tone(f*1.5,0,.9,'sine',.04,.6+d)})}, /* purple: a mystic swell */
+ box3:()=>{for(let i=0;i<6;i++)noise(.06,1500,.16,i*.1,3);noise(.5,120,.55,.6,.7);[[392,0],[523,.12],[659,.24]].forEach(([f,d])=>{tone(f,0,.18,'square',.07,.6+d);tone(f,0,.18,'triangle',.1,.6+d)});for(const f of [523,659,784,1047]){tone(f,0,1.3,'triangle',.1,.98);tone(f*1.005,0,1.3,'square',.03,.98)}}, /* orange: a fanfare */
+ box4:()=>{for(let i=0;i<5;i++)noise(.05,2600,.1,i*.11,3);noise(.2,400,.3,.6,.9);[[659,0],[880,.09],[784,.18],[1047,.27],[1319,.36]].forEach(([f,d])=>tone(f,f*1.2,.18,'sine',.16,.6+d))}, /* blue (pets): a happy chirp */
  rare:()=>{noise(.35,120,.5,0,.7);tone(110,55,.35,'sine',.4,0); /* it2's pick (fanfare C): a drum hit and a victory chord */
   [[392,.18],[392,.32]].forEach(([f,d])=>{tone(f,0,.12,'square',.08,d);tone(f,0,.12,'triangle',.12,d)});
   for(const [f,v] of [[523,.12],[659,.1],[784,.1],[1047,.07]]){tone(f,0,1.2,'triangle',v,.46);tone(f*1.005,0,1.2,'square',.03,.46)}noise(.5,120,.35,.46,.7);noise(.6,5000,.05,.46,2)},
@@ -1011,21 +1017,49 @@ function note(t,s){t=String(t);const red=/\blevel \d/i.test(t)&&/need|unlock/i.t
    1 in 20 white, 1 in 80 green, 1 in 120 purple, pets dark blue (capes stay orange). Everyone in the world gets a line in the log */
 let RAREP=null;
 function rareCol(id){if(id[0]==='e')return '#2850e0';if(id.startsWith('d:b'))return '#ff9a20';for(const t in BOSSDROP){const L=BOSSDROP[t].filter(x=>!x.startsWith('d:b'));if(L.includes(id)){const n=20*L.length;return n<=20?'#ffffff':n<=80?'#3ee05a':'#b04cff'}}return '#ffffff'}
-function rarePop(id,x,y){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare');if(x!=null)LBX.push({x,y,id,c:RAREP.c,at:RAREP.at})}
-/* it2 (2026-12-09): a unique drop also leaves a loot box where it fell, impossible to miss: it floats, turns slowly and pulses
-   in its rarity colour (rareCol), with a beam of light and the item's name over it. For show only (the item is already yours):
-   walk over the box to open it. A fight's boxes go when it ends. */
-let LBX=[];
+function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare')}
+/* it2 (2026-12-09, "4b"): a unique drop comes in a loot box where it fell: it floats, turns slowly and pulses in its rarity colour
+   (rareCol), with a beam of light and the item's name over it. The item is yours only once you open the box: walk up and press E.
+   It shakes, bursts open and the item rises in a beam of its colour, with that colour's own sound. Boxes not opened when the fight
+   ends stay in the save (G.lbx), and Captain Garrick hands them over next time you talk to him. Only this computer's save changes. */
+let LBX=[],BOXO=null;
+const LBXS={'#ffffff':0,'#3ee05a':1,'#b04cff':2,'#ff9a20':3,'#2850e0':4}; /* each colour's sound: box0..box4 */
+function lootAdd(id,x,y){G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,id,c:rareCol(id),at:performance.now()})}
+function lootGive(id){const k=G.lbx.indexOf(id);if(k<0)return false;G.lbx.splice(k,1);
+ if(id[0]==='e'){const i=+id.slice(2),dup=owned(id);G.log[id]=1;if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}else if(!giveItem(id))note('Inventory full! Collect your pet from Captain Garrick.',5)}
+ else if(!giveItem(id))note('Inventory full! Collect your drop from Captain Garrick.',5);save();return true}
+function boxSnd(c){sfx('box'+(LBXS[c]|0))}
+const nearBox=()=>P&&!P.ghost?LBX.find(b=>!b.op&&Math.hypot(P.x-b.x,P.y-b.y)<46):null;
+function openBox(b){if(!lootGive(b.id))return;b.op=performance.now();boxSnd(b.c);shake=Math.max(shake||0,2)}
 const lbox3=c=>()=>{const d=shade(c,-40),g='#f0c840';return [].concat(box3(-4.5,0,-4.5,4.5,7.5,4.5,c),box3(-5,7,-5,5,9.6,5,d),
  box3(-1,-.1,-4.8,1,7.6,4.8,g),box3(-4.8,-.1,-1,4.8,7.6,1,g),box3(-1,7,-5.2,1,9.8,5.2,g),box3(-5.2,7,-1,5.2,9.8,1,g),box3(-1.3,9.6,-1.3,1.3,10.9,1.3,g))};
-function drawLoot(){if(!LBX.length)return;const now=performance.now();
- for(let i=LBX.length-1;i>=0;i--){const b=LBX[i];if(P&&now-b.at>800&&Math.hypot(P.x-b.x,P.y-b.y)<24){LBX.splice(i,1);FX.push({x:b.x,y:b.y,r:70,t:.3,col:b.c});burst(b.x,b.y-14,45,[b.c,'#ffffff',b.c],200,1.1,60);sfx('drop')}}
- for(const b of LBX){const t=(now-b.at)/1000,p=.5+.5*Math.sin(t*3.2),h=18+4*Math.sin(t*2),x=b.x,y=b.y;U3(x,y);
-  ctx.globalAlpha=.35+.35*p;let g=ctx.createRadialGradient(x,y,0,x,y,40);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,40,40*SP3,0,0,7);ctx.fill(); /* glow on the ground */
-  g=ctx.createLinearGradient(0,y-170,0,y);g.addColorStop(0,b.c+'00');g.addColorStop(1,b.c);ctx.globalAlpha=.3+.3*p;ctx.fillStyle=g;ctx.fillRect(x-6,y-170,12,170);ctx.fillRect(x-2,y-170,4,170); /* a beam of light */
-  ctx.globalAlpha=1;sh3(x,y,12-1.5*Math.sin(t*2));m3('lootbox:'+b.c,lbox3(b.c),x,y,t*.9,8,false,{dy:-h,sc:1.7});
-  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+.35*p;const cy=y-h-10*CP3;g=ctx.createRadialGradient(x,cy,0,x,cy,24+8*p);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.fillRect(x-34,cy-34,68,68); /* the pulse */
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;U1(x,y);tx(iName(b.id),x,y-(h+19*CP3+12)*ZM,b.c,12,'center');G3()}}
+const lboxB3=c=>()=>{const g='#f0c840';return [].concat(box3(-4.5,0,-4.5,4.5,7.5,4.5,c),box3(-1,-.1,-4.8,1,7.6,4.8,g),box3(-4.8,-.1,-1,4.8,7.6,1,g))}; /* opened: no lid */
+function drawLoot(){if(!LBX.length)return;const now=performance.now(),nb=nearBox();LBX=LBX.filter(b=>!b.op||now-b.op<2600);
+ for(const b of LBX){const t=(now-b.at)/1000,o=b.op?(now-b.op)/1000:-1,p=.5+.5*Math.sin(t*3.2),x=b.x,y=b.y;let h=18+4*Math.sin(t*2),jx=0,yw=t*.9,big=1;
+  if(o>=0){if(o<.6){const k=o/.6;jx=Math.sin(o*70)*3*k;yw=b.yw0==null?(b.yw0=yw):b.yw0;h+=k*6}else{yw=b.yw0||0;h=24}big=o<.6?1+.15*o/.6:1}
+  const bst=o>=.6,fade=o>1.6?Math.max(0,1-(o-1.6)/1):1;U3(x,y);ctx.globalAlpha=(.35+.35*p)*fade;let g=ctx.createRadialGradient(x,y,0,x,y,40*(bst?1.5:1));g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,40*(bst?1.5:1),40*(bst?1.5:1)*SP3,0,0,7);ctx.fill(); /* glow on the ground */
+  const bh=bst?260:170,bw=bst?10+8*Math.max(0,1-(o-.6)*2):6;g=ctx.createLinearGradient(0,y-bh,0,y);g.addColorStop(0,b.c+'00');g.addColorStop(1,b.c);ctx.globalAlpha=(.3+.3*p)*fade+(bst&&o<1?.3:0);ctx.fillStyle=g;ctx.fillRect(x-bw,y-bh,bw*2,bh);ctx.fillRect(x-2,y-bh,4,bh); /* a beam of light */
+  ctx.globalAlpha=fade;sh3(x,y,12-1.5*Math.sin(t*2));m3((bst?'lootboxo:':'lootbox:')+b.c,(bst?lboxB3:lbox3)(b.c),x+jx,y,yw,8,false,{dy:-h,sc:1.7*big});ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.2+.35*p)*fade+(o>=.55&&o<.9?(1-(o-.55)/.35):0);const cy=y-h-10*CP3,R0=bst&&o<.9?40+120*(o-.6):24+8*p;g=ctx.createRadialGradient(x,cy,0,x,cy,R0);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.fillRect(x-R0,cy-R0,R0*2,R0*2); /* the pulse, and the flash as it bursts */
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;U1(x,y);
+  if(bst){const k=Math.min(1,(o-.6)/.7),iy=y-(h+14*CP3)*ZM-k*20*ZM;ctx.globalAlpha=fade;drawIcon(b.id,x-20,iy-20,40);tx(iName(b.id),x,iy-28,b.c,13,'center');ctx.globalAlpha=1} /* the item rises out of it */
+  else{tx(iName(b.id),x,y-(h+19*CP3+12)*ZM,b.c,12,'center');if(b===nb)tx('[E] open',x,y+18*ZM,'#fff',11,'center')}
+  G3();if(o>=.6&&!b.bu){b.bu=1;FX.push({x,y,r:90,t:.3,col:b.c});burst(x,y-h,70,[b.c,'#ffffff',b.c,'#ffd84a'],260,1.3,60)}}}
+/* Captain Garrick: boxes left behind in a dungeon. A box opens the same way on his screen, drawn flat */
+function boxOverlay(){if(!BOXO&&!(G.lbx&&G.lbx.length))return;const now=performance.now();
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,W+VX,H);const x=W/2-200,y=110,w=400,h=330;card(x,y,w,h);BT.length=0;
+ if(!BOXO){const id=G.lbx[0],c=rareCol(id);tx('CAPTAIN GARRICK',W/2,y+30,'#ffd860',16,'center');tx('"Hey, I found this. I think you left it."',W/2,y+56,'#e8dcc0',12,'center');
+  if(G.lbx.length>1)tx(G.lbx.length+' boxes are waiting for you.',W/2,y+76,'#bbb',11,'center');fBox(W/2,y+200,c,0,(now/1000));btn(W/2-80,y+h-56,160,36,'Open the box',()=>{const c2=rareCol(id);if(lootGive(id)){BOXO={id,c:c2,at:performance.now()};boxSnd(c2)}});return}
+ const o=(now-BOXO.at)/1000;fBox(W/2,y+200,BOXO.c,o,0);if(o>=.6){const k=Math.min(1,(o-.6)/.7);ctx.globalAlpha=Math.min(1,k*2);drawIcon(BOXO.id,W/2-24,y+150-k*60,48);tx(iName(BOXO.id),W/2,y+60,BOXO.c,16,'center');ctx.globalAlpha=1}
+ if(o>1.5)btn(W/2-80,y+h-56,160,36,G.lbx.length?'Next box':'Thank you',()=>{BOXO=null})}
+/* a flat loot box at (x, y) in colour c, o seconds into opening (-ish: shake, then burst and beam) */
+function fBox(x,y,c,o,t){const bst=o>=.6,jx=o>0&&o<.6?Math.sin(o*70)*4*(o/.6):0,bob=o>0?0:Math.sin(t*2)*4,d=shade(c,-40);
+ const g=ctx.createLinearGradient(0,y-200,0,y+30);g.addColorStop(0,c+'00');g.addColorStop(1,c);ctx.globalAlpha=bst?.7:.35+.2*Math.sin(t*3.2);ctx.fillStyle=g;ctx.fillRect(x-(bst?16:7),y-200,bst?32:14,230);ctx.globalAlpha=1;
+ if(bst&&o<1){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-(o-.6)/.4;const r=30+200*(o-.6),rg=ctx.createRadialGradient(x,y-20,0,x,y-20,r);rg.addColorStop(0,c);rg.addColorStop(1,c+'00');ctx.fillStyle=rg;ctx.fillRect(x-r,y-20-r,r*2,r*2);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+ const bx=x-30+jx,by=y-40+bob;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+26,40,9,0,0,7);ctx.fill();
+ ctx.fillStyle=c;ctx.fillRect(bx,by,60,52);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(bx+40,by,20,52);ctx.fillStyle='#f0c840';ctx.fillRect(bx+26,by,8,52);
+ if(!bst){ctx.fillStyle=d;ctx.fillRect(bx-4,by-14,68,16);ctx.fillStyle='#f0c840';ctx.fillRect(bx+26,by-14,8,16);ctx.fillRect(bx+22,by-20,16,6)}
+ else{const k=Math.min(1,(o-.6)/.4);ctx.save();ctx.translate(bx+30-k*50,by-14-k*60);ctx.rotate(-k*1.2);ctx.globalAlpha=Math.max(0,1-k);ctx.fillStyle=d;ctx.fillRect(-34,0,68,16);ctx.fillStyle='#f0c840';ctx.fillRect(-4,0,8,16);ctx.restore();ctx.globalAlpha=1}}
 function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#7a9cff':rareCol(id),at:performance.now()});if(LOGM.length>40)LOGM.shift()}
 /* it2 (2026-12-09): hold Tab to see who is online in this world: name, combat level, and where they are */
 let PLIST=false;
@@ -1193,7 +1227,7 @@ const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
@@ -1735,8 +1769,7 @@ function dmgE(e,s,base,p,nb,fol){
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
  if(!mine(q)){splat(e.x,e.y-70,pn(q)+': '+iName(id).toUpperCase()+'!','#ff9a20');rareLog(pn(q)+' got the '+iName(id)+'!',id);return}
- const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');rarePop(id,e.x,e.y);rareLog('You got the '+iName(id)+'!',id);
- if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);save()}
+ runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');lootAdd(id,e.x,e.y);rareLog('You got the '+iName(id)+'!',id);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)}
@@ -1745,9 +1778,8 @@ function rollDrops(e,rate){
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a '+iName(id)+'!',id)}continue}
-  const inBag=giveItem(id);runDrops.push(id);
-  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');rarePop(id,e.x,e.y);rareLog('You got a '+iName(id)+'!',id);
-  if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);
+  runDrops.push(id);
+  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');lootAdd(id,e.x,e.y);rareLog('You got a '+iName(id)+'!',id);
   save();
  }
 }
@@ -1832,10 +1864,8 @@ function rollPet(e){
   if(rnd()>=rate*taskUp(q,e))continue;
   FX.push({x:e.x,y:e.y,r:90,t:.3,col:'#9fe8ff'});burst(e.x,e.y,30,['#9fe8ff','#ffffff'],180,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');rareLog(pn(q)+' got a pet: '+PETS[i].n+'!','e:'+i)}continue}
-  const id='e:'+i,dup=owned(id);G.log[id]=1;runDrops.push(id);
-  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');rarePop(id,e.x,e.y);rareLog('You got a pet: '+PETS[i].n+'!',id);
-  if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}
-  else{const inBag=giveItem(id);if(!inBag)note('Inventory full! Collect your pet from Captain Garrick.',5)}
+  const id='e:'+i;runDrops.push(id);
+  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');lootAdd(id,e.x,e.y);rareLog('You got a pet: '+PETS[i].n+'!',id);
   save();
  }
 }
@@ -7668,7 +7698,7 @@ function draw0(){
  BT=[];ICN=[];tip=null;if(state!=='house')BUILD=null;
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
- else if(state==='shop'){shop();panel()}
+ else if(state==='shop'){shop();panel();if(tab==='d')boxOverlay()}
  else if(state==='town'){drawTown();panel();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
@@ -8278,7 +8308,7 @@ addEventListener('keydown',e=>{
  if(state!=='play'){if(k==='r'&&state==='dead'&&!ONLINE)reset(mode);return}
  if(k===' '&&P.spec>=50&&!P.ghost)order({k:'sp'});
  if(k==='f')eat();
- if(k==='e')drink();
+ if(k==='e'){const b=nearBox();if(b)openBox(b);else drink()}
  if(k==='q'&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer});
  if(k==='4')summonKey(G.fsel|0);
 });

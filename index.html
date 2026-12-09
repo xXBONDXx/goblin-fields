@@ -2962,7 +2962,7 @@ function pic3(faces,yaw,k,ow,flash){const c=Math.cos(yaw),sn=Math.sin(yaw),fs=[]
  og.drawImage(m,0,0);return {cv:o,ax,ay,w,h}}
 /* the picture store: one per model look, facing, frame, flash and size. Kept small by forgetting the oldest */
 const S3=new Map();let S3K=0;
-function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:{}}
+function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:fr===10?{pk:1}:{}} /* 10: bending to pick something up */
 /* draw model `key` (built by mk(pose)) standing at world (x, y), facing world yaw `yw`, frame fr (0-7 walking, 8 idle, 9 attacking).
    Call it inside U3(x, y). sc scales the model */
 /* things that move face one of 32 ways (so turning the camera reuses their pictures); things that don't (o.st) are drawn
@@ -3003,7 +3003,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  /* arms: they swing as you walk; the weapon arm comes forward to attack */
  const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx),aw=S.bone?.7:1.7*k,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k,S.bone?top:sk,{n:8,m:5});
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
- const lrx=ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
+ const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
  add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},armB(),hand,S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]));
  add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])); /* ray: the arm sweeps round (a melee swing) */
@@ -3511,11 +3511,11 @@ function npc3(n,hl){const x=n.x,y=n.y;
  U3(x,y+10);
  if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?G.lch:G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
- const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,a=near_?Math.atan2(dy,dx):Math.PI/2;
- sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),8,false);
+ const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
+ sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),w?w.pk?10:fr3(1,w.wk):8,false,w&&w.pk?{dy:1.5}:undefined);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
- tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center')}
+ tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center');if(n.say)sayBub(n.say,x,y+10-top-24)}
 /* ---- the hunting animals in 3D ---- */
 const ahd=(c,o)=>L=>{o=o||{};const sn=o.sn||shade(c,-15),y=L+(o.hy||5),z=o.hz||8.4,F=[sph3(0,y,z,o.hr||3.2,c,{n:9,m:6}),box3(-(o.mw||1.6),y-(o.md||2.2),z+1.6,o.mw||1.6,y+.4,z+(o.ml||5.6),sn),sph3(-1.3,y+.9,z+2.4,.55,'#111',{n:5,m:3}),sph3(1.3,y+.9,z+2.4,.55,'#111',{n:5,m:3})];
  if(o.ears)for(const d of[-1,1])F.push(...grp3({x:d*(o.ex||1.8),y:y+2,z:z-.6,rz:-d*.2},lat3(0,0,0,o.ew||1.1,o.round?o.ew||1.1:0,o.ears,5,o.ec||c,{sz:.6})));
@@ -5350,9 +5350,51 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  px(767,236,4,22,'#5e3e22');px(744,226,52,15,'#3a2414');px(745,227,50,13,'#7a5634');px(745,227,50,1,'#9a7650');
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('TOWN >',771,237);g.fillStyle='#f8e0a0';g.fillText('TOWN >',770,236);
 })();
-function drawBankSq(){
+/* ===== BANKER BEN N'S LINES: add, change or remove phrases here =====
+   One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
+   fits. He says one at random every 8 to 14 seconds while you're on the bank square, and it stays up for 4 seconds. */
+const BEN_SAYS=[
+ 'A penny saved is a penny earned!',
+ 'Ooh, another one!',
+ 'Who keeps dropping these?',
+ 'Coins in the vault are safe for ever.',
+ 'Every coin counts.',
+ 'Mind your pouch in the dungeons!',
+ 'Shiny!',
+ 'Interest is calculated daily.',
+ 'Into the vault you go.',
+ 'Business is good today.',
+];
+/* Banker Ben N walks the paved square picking up coins (for show only, on this screen: like the guards, never part of
+   the world or the fight). He stops and faces you when you come close, so you can still talk to him. */
+const BKC=k=>{const h=i=>{let v=Math.imul(k*2+i+1,0x9e3779b1)^0x5bd1e995;v=Math.imul(v^v>>>15,0x85ebca6b);v=Math.imul(v^v>>>13,0xc2b2ae35);return((v^v>>>16)>>>0)/4294967296};let a=h(1)*Math.PI*2,r=Math.sqrt(h(2))*.78,x=400+Math.cos(a)*196*r,y=262+Math.sin(a)*74*r;
+ if(y<222)y=222+(222-y)*.5;for(const [lx,ly] of KLAMP)if(Math.hypot(lx-x,ly-y)<22)x+=x<lx?-24:24;return [Math.round(x),Math.round(y)]};
+const BK={k:0,t:0,last:0};
+function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now(),dt=BK.last?Math.min(.1,(now-BK.last)/1000):0;BK.last=now;
+ const [ax,ay]=BK.k?BKC(BK.k-1):[400,222],[bx,by]=BKC(BK.k),d=Math.hypot(bx-ax,by-ay),wt=d/30,pt=1.5;
+ const close=P&&P.zn===7&&Math.hypot(P.x-n.x,P.y-n.y)<70;if(!close)BK.t+=dt;
+ if(BK.t>=wt+pt){BK.k++;BK.t=0;return bkStep()}
+ const f=Math.min(1,BK.t/Math.max(.01,wt));n.x=ax+(bx-ax)*f;n.y=ay+(by-ay)*f;n.bw=BK.t<wt&&!close?{fx:bx-ax,fy:by-ay,wk:BK.t*9}:BK.t>=wt&&BK.t<wt+1.1&&!close?{pk:1,fx:bx-ax,fy:by-ay}:null;
+ BK.got=BK.t>=wt+.55;BK.wt=wt;
+ if(!BK.sayAt)BK.sayAt=now+3000;if(now>=BK.sayAt){let i=Math.floor(Math.random()*BEN_SAYS.length);if(BEN_SAYS.length>1&&i===BK.si)i=(i+1)%BEN_SAYS.length;BK.si=i;BK.sayEnd=now+4000;BK.sayAt=now+8000+Math.random()*6000}
+ n.say=now<BK.sayEnd?BEN_SAYS[BK.si]:null;return n}
+/* a speech bubble with its tail at (x, y) */
+function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const w=Math.ceil(ctx.measureText(s).width)+12,h=18,l=Math.round(x-w/2),t=Math.round(y-h-6);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);
+ ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
+ ctx.fillStyle='#2a1a10';ctx.textAlign='center';ctx.fillText(s,x,t+13)}
+/* the coins on the square: the one he's going for (until he picks it up) and the next two */
+function bkCoins(all){const o=WO[7]||[0,0];
+ for(let i=0;i<3;i++){if(!i&&BK.got)continue;const [x,y]=BKC(BK.k+i),a=i===2?Math.min(1,BK.t/.6):1;
+  all.push({y,f:()=>{if(V3W){UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];ctx.globalAlpha=a;U3(x,y);sh3(x,y,5);m3('drop:coin',DROP3.coin,x,y,CAMYAW,8,false,{st:1});
+    const g=.35+.35*Math.sin(performance.now()/300+x);U1(x,y);ctx.fillStyle='rgba(255,240,160,'+g+')';ctx.fillRect(x+2,y-5*ZM*CP3,2,2);ctx.globalAlpha=1;G3()}})}
+   else{ctx.globalAlpha=a;ctx.fillStyle='#e8c020';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(x-1,y-2,2,4);ctx.globalAlpha=1}}})}
+ if(BK.got&&BK.t<BK.wt+1.5){const [x,y]=BKC(BK.k),r=(BK.t-BK.wt-.55)/.95; /* a little "+1" floats up from the coin he just picked up */
+  all.push({y:y+1,f:()=>{const g=()=>{ctx.globalAlpha=Math.max(0,1-r);tx('+1',x,y-(26+r*16)*(V3W?ZM*CP3:1),'#ffd860',11,'center');ctx.globalAlpha=1};
+   if(V3W){UP3.push({wx:o[0]+x,wy:o[1]+y+30,f:()=>{OX3=o[0];OY3=o[1];U1(x,y);g();G3()}})}else g()}})}}
+function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
- const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));bkCoins(all);
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
@@ -7205,11 +7247,11 @@ function drawNpc(n,hl){
   tx(n.n,x,y-30,'#ff0',11,'center');tx(op?n.r:'Locked',x,y-19,op?'#fff':'#f88',9,'center');return}
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,13,5,0,0,7);ctx.fill();
  if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+14,17,7,0,0,7);ctx.stroke()}
- ctx.save();ctx.translate(0,Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing */
+ ctx.save();ctx.translate(0,n.bw?(n.bw.pk?3:-Math.abs(Math.sin(n.bw.wk))*1.5):Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing; Ben N's walk and bend */
  const b=npcBody(n);styleDraw(x,y,b,(c,x,y,bb)=>{HX=c;sT(c,bodyT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-3.5,120,80);c.clip();npcFig(n,x,y)});sT(c,headT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-90,120,86.5);c.clip();npcFig(n,x,y)});HX=ctx});
  if(n.id==='c'&&!G.styled)tx('!',x,y-34-(b===2?10:b===1?6:0)+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  ctx.restore();
- {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center')}
+ {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center');if(n.say)sayBub(n.say,x,y-56-up)}
 }
 function drawTown(){DZ=P.zn;
  if(inWorld(P.zn)){drawWorld();return}if((P.zn>=10&&P.zn<=13)||P.zn===19){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}

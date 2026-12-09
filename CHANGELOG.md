@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Ben N gets to work (not released yet):** Banker Ben N now walks around the bank square picking up coins. He bends down for each one, and a little "+1" floats up. Every so often a speech bubble pops up with something he says. He stops and turns to you when you walk up, so you can still talk to him. His coins are just for show: players can't pick them up.
 - **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
 - **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.

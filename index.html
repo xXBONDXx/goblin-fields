@@ -1093,7 +1093,7 @@ const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?SLIM:Math.max(0,
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6},sm:{B:1.5},cr:{F:1.5,K:1.5,G:1.5}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
 const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/3);
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'hqtouclnfBFGKE',bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA'}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA'}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[
@@ -4324,8 +4324,8 @@ function shop(){
 /* the sell screen: everything in your bag this merchant buys */
 function shopSell(){
  const L=[];G.inv.forEach((id,i)=>{if(canSell(id)&&id[0]!=='s')L.push([i,null])});for(const k of SKEYS)if(sackOn(G,k))skL(G,k).forEach((id,i)=>{if(canSell(id))L.push([i,k])}); /* what's in your sacks too */
- tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: raw meat, fish, hides, furs, logs, ore, and cooked food (cheap). Specialists pay more':tab==='mo'?'SELL: raw and cooked fish, for 1.5x what Pip pays':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='cr'?'SELL: crafting materials, gems and herbs (1.5x what Pip pays), tools and ammo':tab==='sm'?'SELL: bars, for 1.5x what Pip pays, and hammers':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
- if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'raw meat, fish, hides, furs, logs, ore or cooked food',mo:'raw or cooked fish',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes',sm:'bars or hammers',cr:'crafting materials, gems, herbs, tools or ammo'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: anything, for a third of its price (cooked food cheap). Specialists pay more':tab==='mo'?'SELL: raw and cooked fish, for 1.5x what Pip pays':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='cr'?'SELL: crafting materials, gems and herbs (1.5x what Pip pays), tools and ammo':tab==='sm'?'SELL: bars, for 1.5x what Pip pays, and hammers':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
+ if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'anything with a price',mo:'raw or cooked fish',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes',sm:'bars or hammers',cr:'crafting materials, gems, herbs, tools or ammo'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
  {const lf=slLeft(tab);tx(lf>0?'Coins I can still pay you: '+lf.toLocaleString()+(lf<SLIM?'  (full again in '+slWhen(tab)+')':''):'No coins left for now: come back in '+slWhen(tab),W/2,H-88,lf>0?'#e8c020':'#f88',11,'center')}
  L.forEach(([i,sk],k)=>{if(k>=28)return;const id=sk?skL(G,sk)[i]:G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
@@ -4523,7 +4523,7 @@ function shopGen(){
  const x=200,y=100;card(x,y,400,384);
  itemCard(x+20,y+20,360,'t:0');itemCard(x+20,y+86,360,'o:0');
  itemCard(x+20,y+152,360,'b:0');itemCard(x+20,y+218,360,'u:0');itemCard(x+20,y+284,360,'c:0');
- tx('Pip also buys raw meat and fish, hides and furs: click Sell items.',x+200,y+364,'#e8c020',10,'center');
+ tx('Pip buys anything with a price: click Sell items.',x+200,y+364,'#e8c020',10,'center');
 }
 function shopW(){
  ST.forEach((s,ci)=>{

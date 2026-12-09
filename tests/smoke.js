@@ -921,6 +921,12 @@ function check(name, ok, detail) {
   { const ok = await ev(`(() => { const b = BT.find(b => b.l === 'Open the box' || /Open the box/.test(b.t || '')); return !!b })()`); const id = await ev('BOSSDROP.gking[0]'); const n0 = await ev(`G.inv.filter(v => v === '${id}').length`);
     await ev('lootGive(G.lbx[0]); BOXO = { id: BOSSDROP.gking[0], c: "#fff", at: performance.now() }'); await wait(150);
     check('Captain Garrick opens a box left behind', await ev(`G.lbx.length === 0 && G.inv.filter(v => v === '${id}').length === ${n0} + 1`)); await ev('BOXO = null; G.inv = G.inv.map(v => v === BOSSDROP.gking[0] ? null : v); toTown()') }
+  // it2 (2026-12-09, '1a'): the dev map editor moves, turns, removes and adds scenery; Done keeps it and downloads the layout
+  check('map editor: move, turn, remove, add, undo, done', await ev(`(() => { toTown(); const d0 = G.dev; if (!G.dev) devOn(); mapOn(); TOWN3 = null; town3(); const h = { z: 0, q: TOWN3.find(q => q.k === 'cart'), key: '0|cart|114|380' }; h.x = h.q.x; h.y = h.q.y;
+    MSEL = h; mapPush(); mapSet(h, 200, 300, 0); mapTurn(); const moved = mapQ(0, h.q).x === 200 && mapQ(0, h.q).r === 1;
+    mapDel(); const gone = mapQ(0, h.q) === null; mapUndo(); const back = mapQ(0, h.q).x === 200; mapAdd('barrel'); const added = mapAdds(0).length === 1;
+    const kept = SET.map.add[0].length === 1; MW.mv = {}; MW.add = {}; mapDone(); SET.map = undefined; saveSettings(); if (!d0) devOff(); toTown();
+    return moved && gone && back && added && kept && !MAPED && mapL() === MAPL })()`));
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

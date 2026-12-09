@@ -4,6 +4,14 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-09
 
+- **Walk into the shops and the bank:** Smithy Brom's weapons shop, Elda's armour shop and the bank are real buildings now. Walk through the door and you're inside, with no loading. Each shopkeeper stands behind a counter with their wares around them (sword racks and an anvil, armour stands and shields, a marble counter and a vault door). Talk to them as before. Version 94: everyone reloads.
+- **Loot boxes:** a rare drop now lands in a floating box in its rarity colour. Walk up and press E: it shakes, bursts open and the item rises in a beam of light, with its own sound for each colour. The item is only yours once the box is open. Leave one behind and Captain Garrick keeps it for you: "Hey, I found this. I think you left it."
+- **A wardrobe in your house:** build one in build mode for 5,000 coins. It has a slot for the hat, body and legs of every skilling set, doesn't use chest space, and a "Wear set" button puts a whole set on at once.
+- **Hit an animal and it reacts:** an animal you have the Hunter level for runs away. One above your Hunter level, or a monster, fights back.
+- **Inspect anywhere:** right-click any item you can see, in a shop, the bank, storage, the wardrobe or a reward screen, to inspect it.
+- **Madame Fenwick's makeovers show your 3D character**, turning slowly on a little stage, and it changes as you pick.
+- **Shifty Sid's cart** is turned a quarter turn.
+- **Map editor (dev mode):** move, turn, remove or add scenery anywhere in the world. Done saves a layout file; send it to G and it goes in the game for everyone.
 - **Bigger dungeon arenas:** every dungeon, boss rematch and Boss Mayhem is fought in an arena 1.5x bigger each way, with the walls, trees and pillars spread out to match. Monsters still come in from the edges, but walk in faster while they're far away, so waves keep their pace. Version 93: everyone reloads.
 - **3D enemy shots:** archers fire real 3D arrows, casters throw glowing orbs in their own colour, fire users hurl fire bolts, and each boss has its own shot: the Lich Lord's flying skulls, the Drake Lord's fire lances, the Frost Queen's ice shards, the Web Queen's venom stingers, the Sand Pharaoh's golden scarabs, the Storm Giant's thunder javelins and the Elder Dragon's fireballs.
 - **Melee monsters attack visibly:** they lunge at you and swing their weapon, fists or claws every time they attack.

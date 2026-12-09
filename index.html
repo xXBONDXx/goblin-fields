@@ -7184,7 +7184,7 @@ function drawTown0(){
 /* the title screen: your characters (up to 3), to play solo or take online */
 /* the Suggest button: opens the arcade's Talk board (players post there under their account, with the arcade's
    moderation). The game never sends anything a player types anywhere. */
-const TALK='https://sidequestarcade.games/talk/';
+const TALK='https://sidequestarcade.games/talk/?game=goblin-fields'; /* it2: straight to this game's page */
 function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.createElement('a');a.href=TALK;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}},'#2a4a6a'); /* not window.open: the game's own open() (talk to a villager) replaces it, which opened an empty shop */
  if(inR(x,y,124,24))tip=['Got an idea for the game?','Post it on the Side Quest Talk board','(opens in a new tab)']}
 function drawTitle(){

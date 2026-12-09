@@ -4,9 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Aiming close to yourself (not released yet):** with the mouse on or right next to your character, attacks and specials went in an almost random direction (often straight into a wall). Now they go the way the mouse points, however close it is.
-- **Special attack fixes (not released yet):** the ranged special's pink sparkle trail now follows the arrows in the air, instead of trailing along the floor beside them. In the keep, the magic special now explodes where you aim anywhere in the maze (it could land in the wrong spot further in).
-- **Leave game in single player (not released yet):** playing solo, the options now have a Leave game button at the bottom next to Close, the same spot as online. It takes you back to your characters, and replaces the Characters button in the town's top corner.
+- **Released as Version 86** (arcade commit `c6f1323`): everything below down to Version 85.
+- **Aiming close to yourself:** with the mouse on or right next to your character, attacks and specials went in an almost random direction (often straight into a wall). Now they go the way the mouse points, however close it is.
+- **Special attack fixes:** the ranged special's pink sparkle trail now follows the arrows in the air, instead of trailing along the floor beside them. In the keep, the magic special now explodes where you aim anywhere in the maze (it could land in the wrong spot further in).
+- **Leave game in single player:** playing solo, the options now have a Leave game button at the bottom next to Close, the same spot as online. It takes you back to your characters, and replaces the Characters button in the town's top corner.
 - **Released as Version 85** (arcade commit `a510e6a`): everything below down to Version 84.
 - **Rare drops stand out:** a rare drop now flashes a big bold RARE with a black outline for 3 seconds, coloured by how rare it is: white for the 1 in 20 weapons, green for the 1 in 80 set pieces and weapons, purple for the Elder Dragon's 1 in 120 items, dark blue for pets (capes in orange). It plays a new fanfare, and everyone in the world gets a line in their message log, like "Bob got a Warlord chestplate!".
 - **Pet chances evened out:** every boss's pet is now 1 in 250 and every mini-boss's pet 1 in 150, in every dungeon (before, they got rarer the deeper the dungeon, from 1 in 100 to 1 in 400).

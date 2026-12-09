@@ -217,6 +217,11 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       SET.roll = 1; ROLLX = ''; PEND = []; LAT = .3; LSTEP = pNow(); state = 'play'; P = PL[ME]; try { rollDraw() } catch (e) {} const ok = EXT === 0 && OVER === '' && ROLLX === '';
       SET.roll = 0; state = st; loadWorld(snap); return ok })()`);
     check(name + ': the run-ahead never opens the exit or ends the fight in the real world', rx, String(rx));
+    // it2's 'Floor 0' bug: the run-ahead building the keep's first floor must not leave that maze in the real world
+    const rk = await ev(`(() => { const snap = saveWorld(__n), st = state; WP = 'fight'; for (const p of PL) if (p) { p.tw = false; p.zn = 0 } mode = 'keep'; cur = 4; KM = null; E = []; wave = 0; timer = .05; OVER = '';
+      SET.roll = 1; ROLLX = ''; PEND = []; LAT = .3; LSTEP = pNow(); state = 'play'; P = PL[ME]; try { rollDraw() } catch (e) {} const ok = KM === null && wave === 0 && ROLLX === '';
+      SET.roll = 0; state = st; loadWorld(snap); return ok })()`);
+    check(name + ': the run-ahead never builds a keep floor in the real world', rk, String(rk));
     // it2: after a fight the end screen stays over the town until you close it
     const rs = await ev(`(() => { const snap = saveWorld(__n), st = state; WP = 'fight'; for (const p of PL) if (p) p.tw = false; state = 'won'; P = PL[ME]; RESC = null; backToTown();
       const up = !!RESC && state === 'town'; try { draw() } catch (e) {} const ok = BT.some(b => b.x < W && /OK/.test(b.t || b.l || '') ) || BT.filter(b => b.x < W).length === 1; RESC = null; state = st; loadWorld(snap); return [up, ok] })()`);

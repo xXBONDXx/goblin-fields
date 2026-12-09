@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Keep fixes (not released yet):** your attacks now go where you aim anywhere in the keep's maze (deeper in, shots went off in the wrong direction). Online with Rollback turned on, the keep could get stuck on "Floor 0" with no monsters; that's fixed.
 - **Released as Version 84** (arcade commit `8d2e05e`): everything below down to Version 83.
 - **3D bones outside:** bones and big bones dropped by monsters and animals outside the dungeons are now 3D, like the ones in the dungeons.
 - **Outside fight fixes:** online, bows and staves now shoot where you aim in the big areas (in the orc lands, aiming far right or low sent shots the wrong way). Attack rings (like the Warlord's Cleaver's shockwave) no longer stay on screen and grow forever in town and the forge. Monsters outside chase you much further, then give up and walk all the way back home before they'll fight again.

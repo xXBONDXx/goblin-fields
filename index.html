@@ -2032,10 +2032,10 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
- let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,G,ACP,TCP})}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,G,ACP,TCP}) /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
- try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,G,ACP,TCP}=c);P=PL[ME];
+ try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,G,ACP,TCP}=c);P=PL[ME];
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
@@ -2048,7 +2048,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -3583,7 +3583,7 @@ function aimSnap(){if(!P||!V3ON&&!(state==='town'&&w3z(P.zn))&&state!=='play')re
  return b}
 function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
  if(state==='town'&&P&&w3z(P.zn))return CBZ(P.zn)&&aimSnap()||mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=aimSnap()||s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
- for(const [v,lo,hi,o] of [[dx,-50,W+50,P.x],[dy,-50,H+50,P.y]]){if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
+ for(const [v,lo,hi,o] of [[dx,ab(0)-50,ab(1)+50,P.x],[dy,ab(2)-50,ab(3)+50,P.y]]) /* it2: the keep is bigger than an arena */{if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
 /* a monster in 3D: it walks when it moves and faces the nearest player */
 const TR3={};

@@ -443,9 +443,11 @@ function check(name, ok, detail) {
       Math.random = () => .99; mjTake('w'); const j = G.mj.w; r.push(!!j && j.k === 'u' && MJ[j.i][0] === 'w' && MJ[j.i][3] <= G.un);
       Math.random = () => 0; mjDrop({ t: 'nosuch' }); r.push(mjHave(j) < 0); mjDrop({ t: MJ[j.i][2] }); r.push(mjHave(j) >= 0);
       const b0 = G.bank; mjHand('w'); r.push(G.bank === b0 + mjPay(j) && !G.mj.w && !G.inv.includes('m:' + j.i));
-      ivA = 1; ivH = 0; Math.random = () => .5; invest(); r.push(G.bank === b0 + mjPay(j) - 5000 && !!G.iv && G.iv.w === 1);
+      ivAm = 5000; ivHr = 1; ivRk = 10; Math.random = () => .5; invest(); r.push(G.bank === b0 + mjPay(j) - 5000 && !!G.iv && G.iv.w === 1);
       const b1 = G.bank; ivCollect(); r.push(G.bank === b1 && !!G.iv); G.iv.t -= 3600001; ivCollect(); r.push(G.bank === b1 + 5150 && !G.iv);
       Math.random = () => .95; invest(); G.iv.t -= 3600001; const b2 = G.bank; ivCollect(); r.push(G.bank === b2 + 4850);
+      { const c = ivCalc(1000, 24, 30); r.push(c.g === 6480 && c.l === 1000); } /* it2's sheet: 1,000 for 24 h at 30% risk */
+      G.iv = { a: 1000, h: 1, r: .1, t: Date.now() - 3600001, w: 1 }; const b3 = G.bank; ivCollect(); r.push(G.bank === b3 + 1100); /* an old investment still pays */
       Math.random = R0; const k = JSON.parse(keep); [G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay] = k; return r; })()`);
   check('merchant jobs drop and pay; investments pay back, or lose what they would have made', mj.every(Boolean), mj);
 
@@ -565,6 +567,13 @@ function check(name, ok, detail) {
       const r = [n === L - 1, BT.some(b => b.fn.toString().includes('chatI=-1'))]; chatI = -1; draw(); toTown(); return r; })()`);
   check('NPC chat ends after every line once (no endless Next)', chat.every(Boolean), chat);
 
+  // the mine's ladder needs a deliberate walk in (it2): brushing past it doesn't take you out
+  const lad = await ev(`(() => { toTown(); const r = []; P.zn = 10; const [lx, ly] = CAVE[10].up; keys.a = true; DOORARM = true; DOORT = 0; DOORD = 1e9;
+      P.x = lx + 30; P.y = ly; doorWalk(); r.push(P.zn === 10);                     /* near, but not in it */
+      P.x = lx + 18; doorWalk(); P.x = lx + 16; doorWalk(); r.push(P.zn === 10);     /* one step in: not yet */
+      const pn0 = performance.now, t0 = pn0.call(performance); performance.now = () => t0 + 400; P.x = lx + 14; doorWalk(); performance.now = pn0; r.push(P.zn === 9);  /* kept walking in: out to the quarry */
+      keys.a = false; toTown(); return r; })()`);
+  check('the mine ladder: brushing past does nothing, walking into it takes you out', lad.every(Boolean), lad);
   // 5d2. Mining (it2): the quarry south of the bank square, the mine's levels by rope, ore, rocks that empty, the right pickaxe, Jack and Dorrin
   const mn = await ev(`(() => { toTown(); const r = []; const inv0 = G.inv.slice(), lv0 = Object.assign({}, G.lv);
       P.zn = 7; P.x = 400; P.y = H - 20; zoneMove(P, 0, 1, 200, .2); r.push(P.zn === 9);                                       /* the road south of the bank square */

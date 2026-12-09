@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Investments pay half (not released yet):** a successful investment now pays half as much profit as before. What you can lose is the same.
 - **New investments (not released yet):** at Banker Hugo, invest any amount for 1 hour up to 365 days, and pick your risk from 0% to 100%. More risk pays much more if it works, but you can lose more, and the chance it works is 100% minus the risk. The card shows what you get if it works, if it fails, and on average.
 - **Mine ladder (not released yet):** you no longer walk out of the mine by brushing past the ladder or a hole: walk right into it to use it. The ladder now leans against the wall.
 - **Softer rune essence glow (not released yet).**

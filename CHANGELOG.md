@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **No invisible wall north of the town square:** you can walk right up to the town wall between the gate and the Weapons and Armour buildings (past the DUNGEON sign). The two buildings are solid now.
+- **No stray "SHEEP" sign** floating over the town.
+- **Yew trees stand taller.**
 - **Trees look different from each other:** every kind of tree now comes in 3 looks (a little bigger or smaller, wider or taller, turned, and a darker or sunnier green), so a forest no longer looks copy-pasted. Nothing else about them changes.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.

@@ -891,6 +891,11 @@ function check(name, ok, detail) {
     if (p) { await page.mouse.click(p[0], p[1], { button: 'right' }); await wait(150) }
     check('right-click inspects an item on a shop card', !!p && await ev("!!menu && menu.title === iName('w:melee:1') && menu.opts.some(o => /max hit/.test(o[0]))"), await ev('menu && menu.title'));
     await ev('menu = null; toTown()') }
+  // it2 (2026-12-09, '5a'): hit an animal you have the Hunter level for and it runs; above your level, or a monster, it fights back
+  check('hit animals run if you have the Hunter level, else fight back; monsters always fight back', await ev(`(() => { toTown(); const r = [], hl = P.kit.hlv;
+    const t = (k, lv) => { const a = A.find(a => a.t === k); if (!a) return null; a.dead = 0; a.hp = ANI[k].hp; P.zn = a.z; P.kit.hlv = lv; a.tg = -1; a.fl = 0; a.ff = 0; const h = a.hp; hitAnimal(a, P, 0, 'melee', true); const o = { run: a.fl > 0 && a.tg === -1, fight: a.tg === P.slot }; a.hp = h; a.tg = -1; a.fl = 0; a.ff = 0; return o };
+    const f1 = t('fox', 99), f2 = t('fox', 1), g = A.find(a => ANI[a.t].mon) ? t(A.find(a => ANI[a.t].mon).t, 99) : { fight: true };
+    P.kit.hlv = hl; return !!f1 && f1.run && f2.fight && g.fight })()`));
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

@@ -939,6 +939,9 @@ function check(name, ok, detail) {
     keepFloor(5); E = []; await w8(200); const big = KM.n === 14 && cur === 9; P.x = kcx(KM.st); P.y = kcy(KM.st); await w8(500);
     const won = state === 'won'; toTown(true); return [f1, all, dead, guards, wall, door, shot, shut, looted, f2, big, won, P.zn === 18].join() })()`);
   check('the old keep: one corridor maze per floor, walls, roaming monsters, guarded chests in dead ends, stairs up, out by the forest', !kr.includes('false'), kr)}
+  check('the old keep: the door on floor 1 and the stairs down on later floors take you out, keeping your pouch, not counted as a clear', await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 90; G.xp.hp = 1e9; toTown(); P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms));
+    await w8(2600); E = []; await w8(300); const stay = state === 'play' && !KM.ex; keepFloor(3); E = []; G.purse = 700; const k0 = G.kpc | 0; P.x = kcx(KM.s0); P.y = kcy(KM.s0) + KOY; await w8(300); const wait = state === 'play' && KM.et > 0; await w8(1200);
+    const out = state === 'won' && KM.ex === 1 && (G.kpc | 0) === k0 && G.purse === 700; toTown(true); return stay && wait && out && P.zn === 18 })()`));
   {const rr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 99; G.xp.hp = 1e9; toTown(); QO = null; genQ(); const offer = !!QK && QK.f >= 1 && QK.f <= 5 && QK.xp > 0;
     const x1 = rlXP(1), x5 = rlXP(5); G.q = { t: 'relic', rl: 1, ri: 7, f: 1, n: 1, k: 0, coins: rlCo(1), xp: x1 }; const kitOk = mkKit().slay === null;
     P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms)); await w8(2600); KM.K = [];

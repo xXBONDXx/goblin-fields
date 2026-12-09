@@ -3501,8 +3501,8 @@ const NPC3={
  h:{top:'#3a3a48',bot:'#24242e',sk:SKIN[0],hair:{s:1,c:'#7a7a7a'},extra:hatTop('#1e1e22'),body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee'))},
  c:{top:'#9a3a7a',sk:SKIN[0],fem:1,robe:'#b04a8a',trim:'#e070b0',hair:{s:6,c:'#e070b0'},off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd')))},
  g:{top:'#8a6a3a',bot:'#5a4426',sk:SKIN[2],hair:{s:1,c:'#c89050'},body:apron('#eee8d8'),extra:hatWide('#d0b070','#c8a860','#3a7ab0')},
- bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],noNose:1,hair:{s:1,c:'#3a2414'},body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
-  extra:(k,L,T0,T1,HY,HR)=>{const z=HR*.86,nc=shade(SKIN[1],-12),F=[box3(-1.1,HY-2.8,z-.4,1.1,HY+.2,z+5.6,nc),box3(-.8,HY-.2,z-.4,.8,HY+.8,z+3,nc),sph3(0,HY-2.2,z+5.8,1.7,shade(SKIN[1],-6),{n:7,m:5}),box3(-.9,HY-3.4,z+4.6,-.2,HY-2.9,z+5.6,'#3a2018'),box3(.2,HY-3.4,z+4.6,.9,HY-2.9,z+5.6,'#3a2018'),grp3({y:HY+1.2,z:-.9,rx:-.35},sph3(0,HR*.9,0,HR*.72,'#1e2a5a',{sy:.42,n:10,m:5}),lat3(0,HR*.9-.4,0,HR*.73,HR*.73,.7,12,'#c8a030'))]; /* Ben N: a big long nose and a navy kippah with a gold rim */
+ bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],hair:{s:1,c:'#3a2414'},body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
+  extra:(k,L,T0,T1,HY,HR)=>{const F=[grp3({y:HY+1.2,z:-.9,rx:-.35},sph3(0,HR*.9,0,HR*.72,'#1e2a5a',{sy:.42,n:10,m:5}),lat3(0,HR*.9-.4,0,HR*.73,HR*.73,.7,12,'#c8a030'))]; /* Ben N: a navy kippah with a gold rim (his nose is the usual one) */
    for(const d of[-1,1]){for(let i=0;i<4;i++)F.push(sph3(d*(HR*.95+(i%2?.35:-.35)),HY-1-i*2.2,.4+i*.3,1.35,i%2?'#3a2414':'#4a2e1a',{n:6,m:4})); /* two short plaited braids */
     F.push(box3(d*HR*.95-1,HY-9.2,1.2,d*HR*.95+1,HY-8,2.4,'#c8a030'),sph3(d*HR*.95,HY-10.2,1.8,1,'#3a2414',{n:6,m:4}));
     for(const zz of[3.3,-3.3])for(let j=0;j<3;j++){const xx=d*(3.6+j*.6); /* tzitzit: white fringes at the four corners, one blue thread each */
@@ -5400,7 +5400,7 @@ const BEN_SAYS=[
  'Into the vault you go.',
  'Business is good today.',
 ];
-/* Banker Ben N walks the paved square picking up coins (for show only, on this screen: like the guards, never part of
+/* Banker Ben N strolls round the paved square, stopping now and then (for show only, on this screen: like the guards, never part of
    the world or the fight). He stops and faces you when you come close, so you can still talk to him. */
 const BKC=k=>{const h=i=>{let v=Math.imul(k*2+i+1,0x9e3779b1)^0x5bd1e995;v=Math.imul(v^v>>>15,0x85ebca6b);v=Math.imul(v^v>>>13,0xc2b2ae35);return((v^v>>>16)>>>0)/4294967296};let a=h(1)*Math.PI*2,r=Math.sqrt(h(2))*.78,x=400+Math.cos(a)*196*r,y=262+Math.sin(a)*74*r;
  if(y<222)y=222+(222-y)*.5;for(const [lx,ly] of KLAMP)if(Math.hypot(lx-x,ly-y)<22)x+=x<lx?-24:24;return [Math.round(x),Math.round(y)]};
@@ -5409,8 +5409,7 @@ function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=per
  const [ax,ay]=BK.k?BKC(BK.k-1):[400,222],[bx,by]=BKC(BK.k),d=Math.hypot(bx-ax,by-ay),wt=d/30,pt=1.5;
  const close=P&&P.zn===7&&Math.hypot(P.x-n.x,P.y-n.y)<70;if(!close)BK.t+=dt;
  if(BK.t>=wt+pt){BK.k++;BK.t=0;return bkStep()}
- const f=Math.min(1,BK.t/Math.max(.01,wt));n.x=ax+(bx-ax)*f;n.y=ay+(by-ay)*f;n.bw=BK.t<wt&&!close?{fx:bx-ax,fy:by-ay,wk:BK.t*9}:BK.t>=wt&&BK.t<wt+1.1&&!close?{pk:1,fx:bx-ax,fy:by-ay}:null;
- BK.got=BK.t>=wt+.55;BK.wt=wt;
+ const f=Math.min(1,BK.t/Math.max(.01,wt));n.x=ax+(bx-ax)*f;n.y=ay+(by-ay)*f;n.bw=BK.t<wt&&!close?{fx:bx-ax,fy:by-ay,wk:BK.t*9}:null;
  if(!BK.sayAt)BK.sayAt=now+3000;if(now>=BK.sayAt){let i=Math.floor(Math.random()*BEN_SAYS.length);if(BEN_SAYS.length>1&&i===BK.si)i=(i+1)%BEN_SAYS.length;BK.si=i;BK.sayEnd=now+4000;BK.sayAt=now+8000+Math.random()*6000}
  n.say=now<BK.sayEnd?BEN_SAYS[BK.si]:null;return n}
 /* a speech bubble with its tail at (x, y) */
@@ -5418,18 +5417,9 @@ function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace'
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);
  ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
  ctx.fillStyle='#2a1a10';ctx.textAlign='center';ctx.fillText(s,x,t+13)}
-/* the coins on the square: the one he's going for (until he picks it up) and the next two */
-function bkCoins(all){const o=WO[7]||[0,0];
- for(let i=0;i<3;i++){if(!i&&BK.got)continue;const [x,y]=BKC(BK.k+i),a=i===2?Math.min(1,BK.t/.6):1;
-  all.push({y,f:()=>{if(V3W){UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];ctx.globalAlpha=a;U3(x,y);sh3(x,y,5);m3('drop:coin',DROP3.coin,x,y,CAMYAW,8,false,{st:1});
-    const g=.35+.35*Math.sin(performance.now()/300+x);U1(x,y);ctx.fillStyle='rgba(255,240,160,'+g+')';ctx.fillRect(x+2,y-5*ZM*CP3,2,2);ctx.globalAlpha=1;G3()}})}
-   else{ctx.globalAlpha=a;ctx.fillStyle='#e8c020';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(x-1,y-2,2,4);ctx.globalAlpha=1}}})}
- if(BK.got&&BK.t<BK.wt+1.5){const [x,y]=BKC(BK.k),r=(BK.t-BK.wt-.55)/.95; /* a little "+1" floats up from the coin he just picked up */
-  all.push({y:y+1,f:()=>{const g=()=>{ctx.globalAlpha=Math.max(0,1-r);tx('+1',x,y-(26+r*16)*(V3W?ZM*CP3:1),'#ffd860',11,'center');ctx.globalAlpha=1};
-   if(V3W){UP3.push({wx:o[0]+x,wy:o[1]+y+30,f:()=>{OX3=o[0];OY3=o[1];U1(x,y);g();G3()}})}else g()}})}}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
- const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));bkCoins(all);
+ const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
@@ -7255,13 +7245,13 @@ function npcFig(n,x,y){const ctx=HX;
   ctx.fillStyle='#5a3a1e';ctx.fillRect(x+4,y-6,8,2);ctx.fillRect(x+11,y-9,3,4);ctx.fillStyle='rgba(220,220,220,.6)';ctx.fillRect(x+12,y-13-Math.round(Math.sin(performance.now()/300)*2),2,2)}
  else if(n.id==='a'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#4a6ad0';ctx.fillRect(x-17,y-3,8,12);ctx.fillStyle='#e8c040';ctx.fillRect(x-14,y-1,2,8)}
  else if(n.id==='h'){ctx.fillStyle='#222';ctx.fillRect(x-8,y-24,16,10);ctx.fillRect(x-11,y-15,22,3);ctx.fillStyle='#3a3a48';ctx.fillRect(x-9,y-5,18,18);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-3,2,10);ctx.fillStyle='#eee';ctx.fillRect(x+10,y,9,12);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+11,y+1,7,2)}
- else if(n.id==='bk'){ /* Banker Ben N: a kippah, short braids, tzitzit, a big long nose, a gold waistcoat and a ledger */
+ else if(n.id==='bk'){ /* Banker Ben N: a kippah, short braids, tzitzit, a gold waistcoat and a ledger */
   ctx.fillStyle='#3a2414';ctx.beginPath();ctx.arc(x,y-12,8.4,Math.PI,0);ctx.fill();ctx.fillRect(x-8,y-13,16,3);
   ctx.fillStyle='#1e2a5a';ctx.beginPath();ctx.ellipse(x,y-19,5.5,2.8,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-19,10,1); /* kippah */
   for(const d of[-1,1])for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#3a2414':'#4a2e1a';ctx.fillRect(x+d*9-2+(i%2?d:0),y-12+i*3,4,3)}
   ctx.fillStyle='#c8a030';ctx.fillRect(x-11,y,4,2);ctx.fillRect(x+7,y,4,2);
   for(const d of[-1,1])for(let j=0;j<3;j++){ctx.fillStyle=j===1?'#3a5ab0':'#f4f2ea';ctx.fillRect(x+d*(6+j*1.5)-.5,y+5,1,7-j)} /* tzitzit */
-  ctx.fillStyle=shade(sk,-14);ctx.fillRect(x-1,y-12,3,8);ctx.beginPath();ctx.ellipse(x+1,y-4,3,2.4,0,0,7);ctx.fill();ctx.fillStyle='#3a2018';ctx.fillRect(x-1,y-3,1,1);ctx.fillRect(x+2,y-3,1,1);
+  ctx.fillStyle=shade(sk,-14);ctx.fillRect(x-1,y-9,2,3);
   ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-1,10,7);ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,2,4);ctx.fillStyle='#2a2a2a';ctx.fillRect(x-1,y+2,2,1);
   ctx.fillStyle='#6a2a1a';ctx.fillRect(x+10,y-2,9,12);ctx.fillStyle='#e8d8b0';ctx.fillRect(x+11,y-1,7,10);ctx.fillStyle='#8a7a5a';ctx.fillRect(x+12,y+1,5,1);ctx.fillRect(x+12,y+4,5,1)}
  else if(n.id==='q'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,4);ctx.fillStyle='#111';ctx.fillRect(x-5,y-10,10,2);ctx.fillStyle='#3a5ab0';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-2,2,13);ctx.fillRect(x-5,y+2,10,2);ctx.fillStyle='#ccd';ctx.fillRect(x+12,y-14,3,24);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+10,y+4,7,3)}
@@ -7294,7 +7284,7 @@ function drawNpc(n,hl){
   tx(n.n,x,y-30,'#ff0',11,'center');tx(op?n.r:'Locked',x,y-19,op?'#fff':'#f88',9,'center');return}
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+14,13,5,0,0,7);ctx.fill();
  if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+14,17,7,0,0,7);ctx.stroke()}
- ctx.save();ctx.translate(0,n.bw?(n.bw.pk?3:-Math.abs(Math.sin(n.bw.wk))*1.5):Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing; Ben N's walk and bend */
+ ctx.save();ctx.translate(0,n.bw?(n.bw.pk?3:-Math.abs(Math.sin(n.bw.wk))*1.5):Math.round(Math.sin(performance.now()/450+n.x*.07)*1.2)); /* idle breathing; Ben N's walk */
  const b=npcBody(n);styleDraw(x,y,b,(c,x,y,bb)=>{HX=c;sT(c,bodyT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-3.5,120,80);c.clip();npcFig(n,x,y)});sT(c,headT(bb,x,y),()=>{c.beginPath();c.rect(x-60,y-90,120,86.5);c.clip();npcFig(n,x,y)});HX=ctx});
  if(n.id==='c'&&!G.styled)tx('!',x,y-34-(b===2?10:b===1?6:0)+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  ctx.restore();

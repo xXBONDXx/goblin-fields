@@ -5,7 +5,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ## 2026-12-09
 
 - **The extra weapons now sit between the main tiers** (level to use → max hit): Steel scimitar 12 → +4; Vine bow and Goblin staff 20 → +5; Goblin shaman staff 30 → +7; Razor tooth, Composite bow and Orc staff 45 → +12 (crafted at 50 now, was 45); Entwood staff 50 → +13. Before, the orc weapons and the Entwood staff beat the main line for a long stretch. Version 92: everyone reloads. [d1ab1ef](https://github.com/xXBONDXx/goblin-fields/commit/d1ab1eff213d8b2c68bae8c38de3c8bb21d1f70c)
-- **Banker Ben N** walks the bank square picking up coins, with speech bubbles. Some of his lines were taken out.
+- **Banker Ben N** strolls round the bank square, stopping now and then, with speech bubbles.
 - **Keep walls fade only up close:** a wall in the old keep goes see-through only when it's right between you and the camera.
 - **Pets in the keep stay with you:** they don't walk through walls, don't chase foes on the other side of a wall, and come back to you if they get left behind. Version 91: everyone reloads.
 

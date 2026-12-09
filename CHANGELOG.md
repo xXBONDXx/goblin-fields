@@ -2,6 +2,11 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-09
+
+- **Keep walls fade only up close:** a wall in the old keep goes see-through only when it's right between you and the camera.
+- **Pets in the keep stay with you:** they don't walk through walls, don't chase foes on the other side of a wall, and come back to you if they get left behind. Version 91: everyone reloads.
+
 ## 2026-12-08
 
 - **Move your storage chest:** in your house's build mode, drag the chest anywhere free, like the furniture. Reset puts it back.

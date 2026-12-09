@@ -2867,8 +2867,9 @@ function drawPet(x,y,i,w,sw,sa){
 const PETV={};
 function petFollow(p,list){
  const i=p===P?G.pet:p.kit&&p.kit.pet;if(!(i>=0&&i<PETS.length))return;
- const gx=p.x-24,gy=p.y+10;let v=PETV[p.slot];
- if(!v||Math.abs(v.x-gx)+Math.abs(v.y-gy)>260)v=PETV[p.slot]={x:gx,y:gy,w:0};
+ const ib=WO[p.zn]?ibAt(p.zn,p.x,p.y):null;let gx=p.x-24,gy=p.y+10;if(ib){gx=cl(gx,ib.x0+12,ib.x1-12);gy=cl(gy,ib.y0+16,ib.y1-8)} /* in a building it stays inside with you */
+ let v=PETV[p.slot];
+ if(!v||Math.abs(v.x-gx)+Math.abs(v.y-gy)>260||(WO[p.zn]&&ibAt(p.zn,v.x,v.y)!==ib))v=PETV[p.slot]={x:gx,y:gy,w:0}; /* and comes in or out through the door with you */
  const dx=gx-v.x,dy=gy-v.y,d=Math.hypot(dx,dy);if(d>8){const s=Math.min(d-8,d>60?5:2.6);v.x+=dx/d*s;v.y+=dy/d*s;v.w+=.3}
  list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w)});
 }
@@ -2970,7 +2971,7 @@ function pic3(faces,yaw,k,ow,flash){const c=Math.cos(yaw),sn=Math.sin(yaw),fs=[]
  for(const f of faces){const v=f.p.map(([x,y,z])=>{const X=x*c+z*sn,Z=-x*sn+z*c;return [X,y*CP3-Z*SP3,Z*CP3+y*SP3]});
   const n=v3x(v3s(v[1],v[0]),v3s(v[2],v[0])),ml=Math.hypot(n[0],n[1],n[2])||1;if(n[2]/ml<=.001)continue;
   const sv=v.map(q=>[q[0]*k,-q[1]*k]);for(const q of sv){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
-  fs.push({v:sv,d:v3c(v)[2],l:(n[0]*LT3[0]+n[1]*LT3[1]+n[2]*LT3[2])/ml,c:f.c,e:f.e})}
+  fs.push({v:sv,d:v3c(v)[2]+(f.b||0),l:(n[0]*LT3[0]+n[1]*LT3[1]+n[2]*LT3[2])/ml,c:f.c,e:f.e})}
  if(!fs.length)return null;
  fs.sort((a,b)=>a.d-b.d);const pad=Math.ceil(ow)+2,w=Math.ceil(x1-x0)+pad*2,h=Math.ceil(y1-y0)+pad*2,ax=pad-x0,ay=pad-y0;
  const m=document.createElement('canvas');m.width=w;m.height=h;const g=m.getContext('2d');
@@ -3314,8 +3315,6 @@ function bld3(w,d,o){const x0=-w/2,x1=w/2,z0=-d/2,z1=d/2,Hh=40,bm=o.beam,F=[],a=
  if(o.chim!=null)a(box3(o.chim-8,Hh,-6,o.chim+8,Hh+rh+12,6,'#7a4a3a'),box3(o.chim-9.5,Hh+rh+12,-7.5,o.chim+9.5,Hh+rh+15,7.5,'#4a2c22'));
  return F}
 const T3M={
- bw:()=>bld3(200,84,{wall:'#b49a76',beam:'#4a2e1a',roof:'#8a3a2a',door:'#6a4226',chim:50}),
- ba:()=>bld3(200,84,{wall:'#c8c2b4',beam:'#34344a',roof:'#46587a',door:'#4a4a5e',chim:-60}),
  bh:()=>bld3(180,72,{wall:'#e4d6b8',beam:'#5a3a22',roof:'#7a4a3a',door:'#7a2e2a',chim:40}),
  tower:()=>{const F=box3(-13,0,-13,13,56,13,'#5c5c66');for(const x of[-13,7])for(const z of[-13,7])F.push(...box3(x,56,z,x+6,62,z+6,'#6e6e78'));F.push(...box3(-14,52,-14,14,56,14,'#4a4a54'));return F},
  barrel:()=>[].concat(lat3(0,0,0,6,6.6,7,10,'#7a4e2a'),lat3(0,7,0,6.6,6,7,10,'#7a4e2a'),lat3(0,2.5,0,6.4,6.4,1.4,10,'#3a3a3a'),lat3(0,11,0,6.4,6.4,1.4,10,'#3a3a3a')),
@@ -3331,9 +3330,6 @@ const T3M={
  fount:()=>{const F=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;F.push(...grp3({x:Math.cos(a)*45,z:Math.sin(a)*45,ry:-a-Math.PI/2},box3(-19,0,-3.5,19,8,3.5,i%2?'#a4a4ae':'#9a9aa4')))}
   return F.concat(lat3(0,0,0,5,4,20,8,'#8a8a94'),lat3(0,20,0,4,13,4,8,'#9a9aa4'),lat3(0,24,0,2,1.5,6,6,'#a8a8b2'))},
  stall:()=>stall3('#3a7ab0'),stallG:()=>stall3('#3a8a4a'),
- bank:()=>{const F=[].concat(box3(-112,0,-44,112,5,62,'#a8a090'),box3(-60,0,62,60,3,70,'#988f80'),box3(-105,5,-40,105,50,40,'#b8b0a0'),box3(-22,5,40,22,42,41.5,'#4a3018'),box3(-19,5,41.5,19,39,42,'#6a4424'),box3(-1,5,42,1,39,42.4,'#3a2410'),
-  box3(-108,49,-44,108,56,60,'#c8c0b0'),grp3({ry:Math.PI/2},pri3(-60,56,-110,44,110,24,'#d0c8b8')),box3(-8,62,60.2,8,76,61.2,'#e8c020'),box3(-4,65,61.2,4,73,61.6,'#b8901a'));
-  for(const cx of[-89,-55,55,89])F.push(...lat3(cx,5,53,4.6,4,44,10,'#d8d0c0'),...box3(cx-6,47,47,cx+6,49.5,59,'#c8c0b0'),...box3(cx-6,5,47,cx+6,7,59,'#c8c0b0'));return F},
  forge:()=>{const F=[].concat(box3(-150,0,-50,150,4,74,'#d8ccb4'),box3(-146,0,70,146,2,78,'#b8ac94'),box3(-140,4,-50,140,74,-38,'#a8543a'),box3(-140,4,-38,-130,60,-10,'#a8543a'),box3(130,4,-38,140,60,-10,'#a8543a'),
   box3(-146,60,-56,146,66,-6,'#f0e8d8'),pri3(-152,66,-62,152,0,26,'#b84a2a'),
   sph3(0,4,8,38,'#8a3a22',{sz:.75,n:12,m:8}),box3(-15,4,33,15,30,37,'#140a06'),box3(-12,4,36.6,12,12,37.4,'#ff7a20',1),box3(-34,4,30,34,9,42,'#4a2a1a'),
@@ -3391,7 +3387,7 @@ const T3M={
   ...[-28,28].map(x=>grp3({x,y:9,z:15,rx:Math.PI/2},lat3(0,-1.5,0,9,9,3,10,'#3a2414'))),...[-28,28].map(x=>grp3({x,y:9,z:-15,rx:Math.PI/2},lat3(0,-1.5,0,9,9,3,10,'#3a2414'))))};
 let TOWN3=null;
 function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{}));
- put('bw',150,106,{lab:'WEAPONS',lh:62,ly:148});put('ba',650,106,{lab:'ARMOUR',lh:62,ly:148});put('bh',400,490,{house:1,lh:62,ly:526});
+ L.push({k:'ib',ib:'w',x:150,y:94},{k:'ib',ib:'a',x:650,y:94}); /* the shops you walk into (ibDraw) */put('bh',400,490,{house:1,lh:62,ly:526});
  put('tower',360,26);put('tower',440,26);
  for(let x=20;x<=340;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});for(let x=460;x<=780;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});
  put('stall',510,210);put('cart',114,380);
@@ -3406,7 +3402,7 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
 const SG3={1:[{x:30,y:406,lab:'< TOWN'},{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SAVANNA',lab3:'< LAKE'}],16:[],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],
  6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
 for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
-const BWIN={bw:[70,42],ba:[70,42],bh:[63,36]}; /* bld3 buildings: their two front windows (x either side, y in front) */
+const BWIN={bh:[63,36]}; /* bld3 buildings: their two front windows (x either side, y in front) */
 /* sign text sits on the board, centred, sized with the zoom (it2, 2026-12-08). The board turns to face the camera, so the text is flat to the screen.
    sign: board 15-27 high (centre 21); sign3: 6-33 (centre 19.5). Returns false for anything that isn't a signpost */
 function signText(q,x,y){if(q.k!=='sign'&&q.k!=='sign3')return false;if(q.k==='sign'&&q.lab2){q.k='sign3';return true} /* two lines need the tall board: from the next frame */const L=[q.lab,q.lab2,q.lab3].filter(Boolean);if(!L.length)return true;
@@ -3478,8 +3474,174 @@ function dof3(){if(!DOF3){const L=[];
  L.push({k:'keepR',x:KEEPG.x,y:238,mk:keepR3,lab:'THE OLD KEEP',lh:-6,ly:250});DOF3=L}
  const op=G.oq>=2;stand3(18,DOF3.concat([{k:op?'shaft1':'shaft0',x:SHAFT.x,y:SHAFT.y-6,mk:()=>shaft3(op),sh:0}]))}
 let BANK3=null;
-function bank3(){if(!BANK3)BANK3=[{k:'bank',x:400,y:130,lab:'BANK',lh:50,ly:192},{k:'none',x:0,y:0,mk:()=>[]},{k:'sign',x:769,y:258,lab:'TOWN >',lh:20},
-  ...KLAMP.map(([x,y])=>({k:'lamp',x,y:y+2,sh:5})),{k:'bench',x:226,y:322},{k:'bench',x:574,y:322}];stand3(7,BANK3)}
+function bank3(){if(!BANK3)BANK3=[{k:'none',x:0,y:0,mk:()=>[]},{k:'sign',x:769,y:258,lab:'TOWN >',lh:20},
+  ...KLAMP.map(([x,y])=>({k:'lamp',x,y:y+2,sh:5})),{k:'bench',x:226,y:322},{k:'bench',x:574,y:322}];stand3(7,BANK3);ibDraw(IBI.bk)}
+/* ---- buildings you walk into (it2, 2026-12-09, "3a"): Smithy Brom's weapons shop, Elda's armour shop and the bank are part of the
+   world, like the roads: walk through the doorway and you're inside (no loading, no screen of their own), walk out and you're back
+   on the street. The walls are solid, the doorway is open, and the shopkeeper (or Banker Ben N) stands behind a counter inside.
+   From outside a building is one closed model with its roof. While you're inside, the roof goes, the walls between you and the
+   camera drop to a low cut-away, and the walls behind you stand full height with their racks, shields or vault door.
+   Anyone inside a building is only drawn for players inside it too (you can't see through walls).
+   x0..x1, y0..y1: the outside of the walls, in the area's own coordinates; dx, dw: the doorway (middle, width) in the front (y1) wall.
+   so: furniture you can't walk through [x0, y0, x1, y1] (feet). Collision (ibWalk) runs in the online world: only < > tests. ---- */
+const IB=[
+ {id:'w',z:0,x0:50,y0:40,x1:250,y1:148,dx:150,dw:30,h:40,T:4,lab:'WEAPONS',lh:62,
+  so:[[92,66,208,94],[50,40,92,94],[208,40,250,94],[66,92,102,144],[224,90,250,146]]},
+ {id:'a',z:0,x0:550,y0:40,x1:750,y1:148,dx:650,dw:30,h:40,T:4,lab:'ARMOUR',lh:62,
+  so:[[592,66,708,94],[550,40,592,94],[708,40,750,94],[556,94,592,146],[712,94,750,146]]},
+ {id:'bk',z:7,x0:296,y0:66,x1:504,y1:170,dx:400,dw:30,h:48,T:5,lab:'BANK',lh:50,ly:192,
+  so:[[330,92,470,116],[296,66,336,116],[464,66,504,116],[306,142,328,164],[472,142,494,164]]}];
+const IBI={};for(const b of IB)IBI[b.id]=b;
+/* the building whose walls (x, y) is inside, in area z, or null */
+function ibAt(z,x,y){for(const b of IB)if(b.z===z&&x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b;return null}
+/* can you stand here (feet) in or at building b: in its room (less the furniture), or in its doorway */
+function ibWalk(b,x,y){if(x>b.dx-b.dw/2+5&&x<b.dx+b.dw/2-5&&y>b.y1-14&&y<b.y1+30)return true;
+ if(!(x>b.x0+10&&x<b.x1-10&&y>b.y0+14&&y<b.y1-10))return false;for(const r of b.so)if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return false;return true}
+/* the bank's porch under its columns (zn 7): you can walk under it, round the four columns */
+const bkPorch=(x,y)=>x>298&&x<502&&y>172&&y<196&&!(y<192&&[311,345,455,489].some(c=>x>c-8&&x<c+8));
+/* which building this computer's player is in (it decides what's drawn), and whether something at (x, y) in area z can be seen:
+   anything outside always; anything inside only from inside the same building */
+const ibMe=()=>P&&WO[P.zn]?ibAt(P.zn,P.x,P.y):null;
+function ibSee(z,x,y){const b=ibAt(z,x,y);return !b||b===ibMe()}
+const IBLOW=9; /* how high the cut-away walls are */
+/* a building's walls, roof and fittings: a list of boxes {s: side n/s/w/e, b: box (building-local: x, height, y), c, e: glows,
+   m: none = the wall itself, 'o' on its outside, 'i' on its inside, 'f' the door frame (through it), 'c' closed model only, 'L' cut-away only}
+   and parts {s, a: where along the side, f: faces, m}, in building-local coordinates
+   (x from the middle, y up, z = the area's y from the middle) */
+function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
+  bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
+  pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
+  st=bank?{wall:'#b8b0a0',beam:'#a8a090',door:'#6a4424',frame:'#4a3018',base:'#a8a090',trim:'#6a4424'}:b.id==='w'?{wall:'#b49a76',beam:'#4a2e1a',door:'#6a4226',frame:'#2e1c10',base:'#7d776b',trim:'#4a2e1a'}:{wall:'#c8c2b4',beam:'#34344a',door:'#4a4a5e',frame:'#2e1c10',base:'#7d776b',trim:'#34344a'};
+ /* the four walls (the front one round its doorway), a plinth outside, a skirting and top beam inside, and the cut-away's cap */
+ bx('n',X0,0,Z0,X1,H_,Z0+T,st.wall);bx('w',X0,0,Z0+T,X0+T,H_,Z1-T,st.wall);bx('e',X1-T,0,Z0+T,X1,H_,Z1-T,st.wall);
+ bx('s',X0,0,Z1-T,dl,H_,Z1,st.wall);bx('s',dr,0,Z1-T,X1,H_,Z1,st.wall);bx('s',dl,bank?36:31,Z1-T,dr,H_,Z1,st.wall);
+ o('n',X0-1.5,0,Z0-1.5,X1+1.5,3,Z0,st.base);o('w',X0-1.5,0,Z0,X0,3,Z1,st.base);o('e',X1,0,Z0,X1+1.5,3,Z1,st.base);o('s',X0-1.5,0,Z1,dl-2.5,3,Z1+1.5,st.base);o('s',dr+2.5,0,Z1,X1+1.5,3,Z1+1.5,st.base);
+ i('n',X0+T,0,Z0+T,X1-T,4,Z0+T+.8,st.trim);i('w',X0+T,0,Z0+T,X0+T+.8,4,Z1-T,st.trim);i('e',X1-T-.8,0,Z0+T,X1-T,4,Z1-T,st.trim);i('s',X0+T,0,Z1-T-.8,dl,4,Z1-T,st.trim);i('s',dr,0,Z1-T-.8,X1-T,4,Z1-T,st.trim);
+ i('n',X0+T,H_-4,Z0+T,X1-T,H_,Z0+T+1.2,st.trim);i('w',X0+T,H_-4,Z0+T,X0+T+1.2,H_,Z1-T,st.trim);i('e',X1-T-1.2,H_-4,Z0+T,X1-T,H_,Z1-T,st.trim);i('s',X0+T,H_-4,Z1-T-1.2,X1-T,H_,Z1-T,st.trim);
+ for(const [s,x0,z0,x1,z1] of [['n',X0,Z0,X1,Z0+T],['w',X0,Z0+T,X0+T,Z1-T],['e',X1-T,Z0+T,X1,Z1-T],['s',X0,Z1-T,dl,Z1],['s',dr,Z1-T,X1,Z1]])bx(s,x0-.3,IBLOW,z0-.3,x1+.3,IBLOW+1.4,z1+.3,st.trim,'L');
+ /* the doorway: a frame, the door standing open against the wall inside, and from outside a dark way in */
+ for(const q of [[dl-2.5,0,dl,bank?39:34],[dr,0,dr+2.5,bank?39:34],[dl-2.5,bank?36:31,dr+2.5,bank?39:34]])bx('s',q[0],q[1],Z1-T-.6,q[2],q[3],Z1+1.2,st.frame,'f');
+ if(bank){i('s',dl-14,0,Z1-T-1.6,dl-.5,35,Z1-T,st.door);i('s',dr+.5,0,Z1-T-1.6,dr+14,35,Z1-T,st.door);i('s',dl-3,15,Z1-T-2.2,dl-1.5,19,Z1-T-1.6,'#e8c020');i('s',dr+1.5,15,Z1-T-2.2,dr+3,19,Z1-T-1.6,'#e8c020')}
+ else{i('s',dl-b.dw+3,0,Z1-T-1.6,dl-.5,30,Z1-T,st.door);i('s',dl-b.dw+5,14,Z1-T-2.4,dl-b.dw+7,16,Z1-T-1.6,'#e8c040')}
+ bx('s',dl,0,Z1-T+.6,dr,bank?36:31,Z1-1,'#1a110a','c');
+ if(!bank){
+  /* timber framing outside, like the old shop fronts */
+  for(const q of [X0+2.5,X0+w*.3,X0+w*.7,X1-2.5]){o('s',q-2.5,3,Z1-.2,q+2.5,H_,Z1+1,st.beam);o('n',q-2.5,3,Z0-1,q+2.5,H_,Z0+.2,st.beam)}
+  for(const q of [Z0+2.5,0,Z1-2.5]){o('w',X0-1,3,q-2.5,X0+.2,H_,q+2.5,st.beam);o('e',X1-.2,3,q-2.5,X1+1,H_,q+2.5,st.beam)}
+  o('n',X0-.5,H_-3,Z0-1,X1+.5,H_,Z0+1,st.beam);o('n',X0-.5,3,Z0-1,X1+.5,6,Z0+1,st.beam);o('s',X0-.5,H_-3,Z1-1,X1+.5,H_,Z1+1,st.beam);
+  o('s',X0-.5,3,Z1-1,dl-2.5,6,Z1+1,st.beam);o('s',dr+2.5,3,Z1-1,X1+.5,6,Z1+1,st.beam);
+  o('w',X0-1,H_-3,Z0,X0+1,H_,Z1,st.beam);o('w',X0-1,3,Z0,X0+1,6,Z1,st.beam);o('e',X1-1,H_-3,Z0,X1+1,H_,Z1,st.beam);o('e',X1-1,3,Z0,X1+1,6,Z1,st.beam);
+  /* two front windows with flower boxes, lit inside too */
+  for(const q of [X0+w*.15,X1-w*.15]){o('s',q-13,17,Z1,q+13,35,Z1+1,'#2e1c10');o('s',q-11,19,Z1+.3,q+11,33,Z1+1.3,'#f0c860',1);o('s',q-13,13,Z1,q+13,16,Z1+5,'#6a4426');
+   o('s',q-11,16,Z1+1,q-7,19,Z1+4,'#e04848');o('s',q-3,16,Z1+1,q+1,19,Z1+4,'#f0d040');o('s',q+5,16,Z1+1,q+9,19,Z1+4,'#e070c0');
+   i('s',q-13,17,Z1-T-1,q+13,35,Z1-T,'#2e1c10');i('s',q-11,19,Z1-T-1.3,q+11,33,Z1-T-.3,'#f4e4b0',1);i('s',q-.6,19,Z1-T-1.6,q+.6,33,Z1-T-1,'#2e1c10');i('s',q-11,25.4,Z1-T-1.6,q+11,26.6,Z1-T-1,'#2e1c10')}
+  /* lanterns on the side walls inside */
+  for(const [s,x] of [['w',X0+T],['e',X1-T]]){const k=s==='w'?1:-1,m=x+k*3;i(s,Math.min(x,x+k*5),26,-1,Math.max(x,x+k*5),27.4,1,'#2a2a30');i(s,m-2,19,-2,m+2,25,2,'#ffd070',1);i(s,m-2.5,25,-2.5,m+2.5,26.4,2.5,'#2a2a30');i(s,m-2.5,17.6,-2.5,m+2.5,19,2.5,'#2a2a30')}
+ }else{
+  /* the bank: stone bands outside, dark wood panelling inside, a porch on four columns, and a vault door behind the counter */
+  for(const y of [16,32]){o('n',X0-.4,y,Z0-.4,X1+.4,y+1.2,Z0,'#a49c8c');o('w',X0-.4,y,Z0,X0,y+1.2,Z1,'#a49c8c');o('e',X1,y,Z0,X1+.4,y+1.2,Z1,'#a49c8c');o('s',X0-.4,y,Z1,dl-2.5,y+1.2,Z1+.4,'#a49c8c');o('s',dr+2.5,y,Z1,X1+.4,y+1.2,Z1+.4,'#a49c8c')}
+  i('n',X0+T,4,Z0+T,X1-T,15,Z0+T+.7,'#6a4424');i('w',X0+T,4,Z0+T,X0+T+.7,15,Z1-T,'#6a4424');i('e',X1-T-.7,4,Z0+T,X1-T,15,Z1-T,'#6a4424');i('s',X0+T,4,Z1-T-.7,dl-2.5,15,Z1-T,'#6a4424');i('s',dr+2.5,4,Z1-T-.7,X1-T,15,Z1-T,'#6a4424');
+  i('n',X0+T,15,Z0+T,X1-T,16.2,Z0+T+1,'#c8a030');i('w',X0+T,15,Z0+T,X0+T+1,16.2,Z1-T,'#c8a030');i('e',X1-T-1,15,Z0+T,X1-T,16.2,Z1-T,'#c8a030');i('s',X0+T,15,Z1-T-1,dl-2.5,16.2,Z1-T,'#c8a030');i('s',dr+2.5,15,Z1-T-1,X1-T,16.2,Z1-T,'#c8a030');
+  /* the porch: a floor, steps, four columns and the beam over them; the rim all round the top under the roof */
+  o('s',-112,0,Z1,112,2.5,Z1+22,'#a8a090');o('s',-64,0,Z1+22,64,1.4,Z1+29,'#988f80');
+  for(const c of [-89,-55,55,89]){o('s',c-6,2.5,Z1+7,c+6,4.5,Z1+19,'#c8c0b0');o('s',c-6,44.5,Z1+7,c+6,47,Z1+19,'#c8c0b0');pt('s',c,lat3(c,4.5,Z1+13,4.6,4,40,10,'#d8d0c0'),'o')}
+  o('s',-108,47,Z1,108,56,Z1+22,'#c8c0b0');bx('s',X0,48,Z1-T,X1,56,Z1,'#c8c0b0');bx('n',-108,48,Z0-4,108,56,Z0+T,'#c8c0b0');bx('w',-108,48,Z0,X0+T,56,Z1,'#c8c0b0');bx('e',X1-T,48,Z0,108,56,Z1,'#c8c0b0');
+  /* the vault door on the back wall, behind Ben; a lamp either side */
+  const zi=Z0+T;i('n',-21,0,zi,21,40,zi+1.2,'#5a5a62');i('n',-23,40,zi,23,43,zi+1.6,'#c8a030');
+  pt('n',0,grp3({y:21,z:zi+1.2,rx:Math.PI/2},lat3(0,0,0,17,17,2.4,18,'#8a8a94'),lat3(0,2.4,0,13,13,.8,18,'#a4a4ae'),lat3(0,3.2,0,4,4,2.6,10,'#c8a030')));
+  for(let k=0;k<4;k++)pt('n',0,grp3({y:21,z:zi+5.4,rz:k*Math.PI/4},box3(-12,-.8,-.6,12,.8,.6,'#c8a030')));
+  for(const q of [-15,-9,9,15])i('n',q-1.4,8,zi+1.2,q+1.4,10,zi+2.2,'#3a3a40');
+  for(const x of [-60,60]){i('n',x-1,22,zi,x+1,25,zi+4,'#2a2a30');i('n',x-2.5,25,zi+2,x+2.5,31,zi+6,'#ffd070',1);i('n',x-3,31,zi+1.5,x+3,32.5,zi+6.5,'#2a2a30')}
+ }
+ if(b.id==='w'){ /* Brom's back wall: swords on a rack either side, two crossed axes over him */
+  const zi=Z0+T;for(const x0 of [-80,24]){i('n',x0,13,zi,x0+56,15,zi+2.4,'#6a4424');i('n',x0,33,zi,x0+56,35,zi+2.4,'#6a4424');
+   for(let k=0;k<5;k++){const x=x0+6+k*11;i('n',x-.9,18,zi+.6,x+.9,36,zi+1.4,'#c8c8d0');i('n',x-3.4,16,zi+.4,x+3.4,17.6,zi+1.8,'#a88a30');i('n',x-.7,11,zi+.6,x+.7,16,zi+1.6,'#4a2e1a')}}
+  for(const d of [-1,1])pt('n',0,grp3({y:26,z:zi+1.5,rz:d*.75},box3(-.9,-14,-.6,.9,14,.6,'#6a4424'),box3(d>0?-1:-6,8,-.9,d>0?6:1,15,.9,'#9a9aa4')));
+  i('n',-6,20,zi+.2,6,32,zi+1.4,'#8a2020');i('n',-4,22,zi+1.4,4,30,zi+1.9,'#e8c040');
+ }
+ if(b.id==='a'){ /* Elda's back wall: kite shields in a row, and a shelf of helmets */
+  const zi=Z0+T,SH=[[-76,'#b02820'],[-52,'#3a5ab0'],[52,'#2a7a3a'],[76,'#e0b020']];
+  for(const [x,c] of SH){pt('n',x,grp3({x,y:26,z:zi},ext3([0,10,8,7,7,-3,0,-11,-7,-3,-8,7],0,1.4,c)));i('n',x-1,18,zi+1.4,x+1,34,zi+2,'#e8e0c8');i('n',x-6,28,zi+1.4,x+6,30,zi+2,'#e8e0c8')}
+  i('n',-30,30,zi,30,32,zi+6,'#4a4a5e');
+  for(const [x,c] of [[-20,'#aab0c0'],[0,'#c8904a'],[20,'#5a5a6a']]){pt('n',x,sph3(x,36,zi+3.4,4.4,c,{sy:1.05,n:10,m:6}));i('n',x-3,35,zi+7.6,x+3,36.2,zi+8,'#1a1a1a')}
+ }
+ return b.wl=L}
+/* the roof and chimney of a closed building (and the bank's gold sign) */
+function ibRoof(b){const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2;
+ if(b.id==='bk')return [].concat(grp3({ry:Math.PI/2},pri3(-(Z1+24),56,X0-8,-(Z0-6),X1+8,24,'#d0c8b8')),ibB(box3(-8,60,Z1+24.2,8,74,Z1+25.2,'#e8c020')),ibB(box3(-4,63,Z1+25.2,4,71,Z1+25.6,'#b8901a')));
+ const rf=b.id==='w'?'#8a3a2a':'#46587a',ch=b.id==='w'?50:-60,rh=36;
+ return [].concat(pri3(X0-9,b.h,Z0-10,X1+9,Z1+10,rh,rf),box3(ch-8,b.h,-6,ch+8,b.h+rh+12,6,'#7a4a3a'),box3(ch-9.5,b.h+rh+12,-7.5,ch+9.5,b.h+rh+15,7.5,'#4a2c22'))}
+/* each side cut into pieces about 44 long, so you and the furniture sort in front of or behind each piece */
+function ibSegs(b){if(b.sg)return b.sg;const w=b.x1-b.x0,d=b.y1-b.y0,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,S=[];
+ for(const s of ['n','s','w','e']){const ax=s==='n'||s==='s',L=ax?w:d,n=Math.ceil(L/44),A=-L/2;
+  for(let i=0;i<n;i++){const a=i?A+L*i/n:A-30,e=i<n-1?A+L*(i+1)/n:-A+30,m=(Math.max(a,A)+Math.min(e,-A))/2,lx=ax?m:s==='w'?-w/2+2:w/2-2,lz=ax?s==='n'?-d/2+2:d/2-2:m;
+   S.push({s,a,e,k:s+i,lx,lz,x:cx+lx,y:cy+lz,nx:s==='w'?-1:s==='e'?1:0,ny:s==='n'?-1:s==='s'?1:0})}}
+ return b.sg=S}
+/* things fixed on a wall are drawn after the wall face behind them (pic3 sorts faces by their middles, which put a window at the far
+   end of a long wall behind it): a nudge nearer, less than any wall's distance from another */
+const IBB=30,ibB=(F,k)=>{for(const f of F)f.b=k==null?IBB:k;return F};
+/* which of a building's boxes and parts are drawn: in the closed model (not the inside), in a full wall seen from inside (not the outside,
+   which faces away), in a cut-away wall (the outside and what's under the cut) */
+const ibUse=(m,v)=>v==='c'?m!=='i'&&m!=='L':v==='h'?m!=='o'&&m!=='L'&&m!=='c':m!=='i'&&m!=='c';
+/* one piece of wall, full height or cut away, built round its own middle */
+function ibSegM(b,g,low){const F=[],ax=g.s==='n'||g.s==='s';
+ for(const q of ibWalls(b)){if(q.s!==g.s||!ibUse(q.m,low?'l':'h'))continue;
+  if(q.f){if(low||q.a<g.a||q.a>=g.e)continue;F.push(...ibB(grp3({x:-g.lx,z:-g.lz},q.f)));continue}
+  let [x0,y0,z0,x1,y1,z1]=q.b;if(ax){x0=Math.max(x0,g.a);x1=Math.min(x1,g.e)}else{z0=Math.max(z0,g.a);z1=Math.min(z1,g.e)}
+  if(low&&q.m!=='L'){if(y0>=IBLOW)continue;y1=Math.min(y1,IBLOW)}if(x1<=x0||z1<=z0||y1<=y0)continue;
+  F.push(...ibB(box3(x0-g.lx,y0,z0-g.lz,x1-g.lx,y1,z1-g.lz,q.c,q.e),q.m?IBB:0))}
+ return F}
+function ibClosed(b){const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return F.concat(ibRoof(b))}
+/* ---- the furniture: [model, x, y] in the area's coordinates ---- */
+const IBM={
+ cnt:()=>{const F=[].concat(box3(-52,0,-7,52,14,7,'#6a4424'),box3(-54,14,-8,54,16.5,8,'#a87a4a'),ibB(box3(-52,0,6.6,52,1.6,7.4,'#3a2414'),10));for(let x=-44;x<=44;x+=11)F.push(...ibB(box3(x-.5,1.6,7,x+.5,14,7.5,'#4a2e1a'),10));return F},
+ cntW:()=>[].concat(IBM.cnt(),box3(-38,16.5,-1,-10,17.6,1,'#c8c8d0'),box3(-10,16.5,-3.4,-8,18.4,3.4,'#a88a30'),box3(-8,16.5,-.9,-2,18,.9,'#4a2e1a'),
+  box3(12,16.5,-.9,36,17.8,.9,'#6a4424'),box3(30,16.5,-5,36,18.6,1.4,'#8a8a92'),lat3(-46,16.5,2,3,3,2.6,8,'#e8c020'),lat3(-44,16.5,-3,3,3,1.6,8,'#d8b018')),
+ cntA:()=>[].concat(IBM.cnt(),sph3(-26,19.5,0,5.4,'#aab0c0',{sy:.95,n:10,m:6}),box3(-27,13,4.6,-25,20,5.6,'#8a8a96'),box3(4,16.5,-5,26,19,5,'#8a8a96'),box3(6,19,-4,24,20,4,'#9a9aa6'),
+  box3(32,16.5,-3,38,20,2,'#5a4a3a'),box3(40,16.5,-3,46,20,2,'#5a4a3a')),
+ cntB:()=>{const F=[].concat(box3(-64,0,-6,64,12,6,'#d8d0c0'),box3(-66,12,-7,66,14,7,'#f0ead8'),ibB(box3(-64,0,5.6,64,1.6,6.6,'#a8a090'),10),box3(-66,30,-1.2,-24,32.4,1.2,'#c8a030'),box3(24,30,-1.2,66,32.4,1.2,'#c8a030'),box3(-25.5,14,-1.4,-23,33,1.4,'#c8a030'),box3(23,14,-1.4,25.5,33,1.4,'#c8a030'));
+  for(let x=-58;x<=58;x+=26)F.push(...ibB(box3(x-8,3,6,x+8,10,6.6,'#c8c0b0'),10));
+  for(let x=-63;x<=63;x+=5.25)if(Math.abs(x)>26)F.push(...box3(x-.45,14,-.45,x+.45,30,.45,'#c8a030'));
+  return F.concat(lat3(-6,14,2,2.4,2.4,3,8,'#e8c020'),lat3(-1,14,3,2.4,2.4,1.6,8,'#d8b018'),lat3(5,14,1,2.4,2.4,4.4,8,'#e8c020'),box3(-12,14,-5,-8,15.5,-1,'#efe6cc'))},
+ grind:()=>[].concat(box3(-12,0,-5,-9,14,5,'#5a3a1e'),box3(9,0,-5,12,14,5,'#5a3a1e'),box3(-12,13,-.8,12,14.6,.8,'#3a2414'),grp3({y:16,rz:Math.PI/2},lat3(0,-3,0,11,11,6,14,'#8a8478')),box3(-14,0,-8,14,5,-5,'#5a3a1e')),
+ bsw:()=>{const F=T3M.barrel();for(let k=0;k<5;k++){const a=k*1.26,x=Math.cos(a)*3.2,z=Math.sin(a)*3.2;F.push(...grp3({x,z,rz:(k%2?.12:-.12)},box3(-.8,8,-.5,.8,24,.5,'#c8c8d0'),box3(-3,24,-.8,3,25.4,.8,'#a88a30'),box3(-.6,25.4,-.6,.6,30,.6,'#4a2e1a')))}return F},
+ crateX:()=>[].concat(T3M.crate(),grp3({y:13,rz:.3},box3(-1,0,-1,1,16,1,'#6a4424'),box3(-1,12,-4,4,17,1,'#8a8a92')),grp3({x:-3,y:13,rz:-.25},box3(-.8,0,-.8,.8,14,.8,'#6a4424'),sph3(0,15,0,2.8,'#5a5a62',{n:7,m:4}))),
+ anvil:()=>grp3({ry:Math.PI/2},T3M.anvil(),box3(-30,0,12,-18,9,20,'#3a3a3a'),box3(-29,9,13,-19,9.6,19,'#ff7a20',1)),
+ rackR:()=>{const F=[].concat(box3(-28,0,-2,-24,36,2,'#5a3a1e'),box3(24,0,-2,28,36,2,'#5a3a1e'),box3(-30,34,-3,30,38,3,'#6a4424'),box3(-30,2,-6,30,4,6,'#6a4424'));
+  for(let k=0;k<4;k++){const x=-18+k*12;if(k%2)F.push(...box3(x-.6,6,-.6,x+.6,32,.6,'#6a4424'),...box3(x-.6,24,-.9,x+4.4,31,.9,'#9a9aa4'));else F.push(...box3(x-.9,8,-.6,x+.9,30,.6,'#c8c8d0'),...box3(x-3.4,6,-1,x+3.4,8,1,'#a88a30'))}
+  return grp3({ry:Math.PI/2},F)},
+ mann:c=>{const k=c||'#aab0c0';return [].concat(box3(-6,0,-6,6,2,6,'#5a3a1e'),box3(-1,2,-1,1,12,1,'#5a3a1e'),box3(-5.5,9,-3.4,5.5,13,3.4,'#4a4a5a'),box3(-5,12,-3,5,23,3,k),box3(-7.5,20,-3.6,7.5,24.5,3.6,k),
+  box3(-7.5,14,-2,-5.5,21,2,k),box3(5.5,14,-2,7.5,21,2,k),lat3(0,24.5,0,1.6,1.6,1.4,6,'#5a3a1e'),sph3(0,28.6,0,4.2,k,{sy:1.1,n:10,m:6}),box3(-2.8,28,3.4,2.8,29,4.3,'#1a1a1a'),box3(-.6,23,3,.6,26,3.6,'#e8c040'))},
+ mannS:()=>IBM.mann('#aab0c0'),mannB:()=>IBM.mann('#c8904a'),mannD:()=>[].concat(IBM.mann('#4a4a5a'),box3(-6,6,-4.6,6,23,-3.6,'#7a2020')),mannC:()=>IBM.mann('#8a8a96'),
+ shStand:()=>{const F=[].concat(box3(-26,0,-6,26,3,6,'#5a3a1e'),box3(-26,3,-1.5,-23,24,1.5,'#5a3a1e'),box3(23,3,-1.5,26,24,1.5,'#5a3a1e'),box3(-26,22,-2,26,24.5,2,'#6a4424'));
+  [[-13,'#b02820'],[0,'#3a5ab0'],[13,'#c8904a']].forEach(([x,c])=>F.push(...grp3({x,y:13,z:2.2,rx:Math.PI/2+.25},lat3(0,0,0,7,7,1.4,12,c),lat3(0,1.4,0,2,2,1.2,8,'#e8c040'))));return grp3({ry:-Math.PI/2},F)},
+ chest:()=>CHEST3(false),chestO:()=>[].concat(CHEST3(true),sph3(0,18,0,9,'#e8c020',{sy:.4,n:9,m:4})),
+ coins:()=>[].concat(sph3(0,0,0,13,'#e8c020',{sy:.45,n:12,m:5}),sph3(-6,0,5,8,'#d8b018',{sy:.4,n:9,m:4}),lat3(9,0,-4,3,3,6,8,'#e8c020'),lat3(12,0,2,3,3,4,8,'#d8b018'),sph3(2,5.2,-1,1.6,'#e8f4ff',{n:6,m:4})),
+ bags:()=>[].concat(grp3({x:-6},T3M.sack()),grp3({x:6,z:3},T3M.sack()),grp3({z:-6},T3M.sack())).map(f=>({p:f.p,c:f.c==='#c8b080'?'#b89a5a':f.c})),
+ plant:()=>[].concat(lat3(0,0,0,5,6.5,9,10,'#9a5a3a'),lat3(0,9,0,6.4,6.4,1,10,'#7a4a2a'),sph3(0,16,0,7,'#3f7a2e',{n:8,m:5}),sph3(-3,20,2,4.6,'#4a8a34',{n:7,m:4}),sph3(3,19,-2,4.4,'#376a28',{n:7,m:4})),
+ bench:()=>T3M.bench()};
+/* where each building's furniture stands, and the lights inside at night ([x, y, height]) */
+const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['crateX',212,74],['anvil',84,118],['rackR',238,118]],
+ a:[['cntA',650,80],['mannB',570,64],['mannD',730,64],['mannS',574,108],['mannC',574,132],['shStand',732,120]],
+ bk:[['cntB',400,104],['chest',314,84],['chestO',318,104],['bags',486,80],['coins',482,102],['plant',317,153],['plant',483,153]]};
+const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]]};
+/* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
+function ibFloor(z){for(const b of IB)if(b.z===z){if(!b.fl)b.fl=ibFloorPic(b);ctx.drawImage(b.fl,b.x0,b.y0)}}
+function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
+ if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
+  const cx=b.dx-b.x0;px(cx-17,50,34,h-50,'#c8a030');px(cx-15,50,30,h-50,'#8a2020');for(let y=54;y<h;y+=8)px(cx-13,y,26,1,'#a02828');px(cx-1,50,2,h-50,'#a83030')}
+ else{const P_=b.id==='w'?['#8a6038','#7e5632','#94683e','#83592f']:['#7a6a58','#6e604e','#857462','#736452'];
+  for(let y=0;y<h;y+=6){let x=-Math.floor(R_()*30);while(x<w){const l=24+Math.floor(R_()*36);px(x,y,l,6,P_[Math.floor(R_()*P_.length)]);px(x,y+5,l,1,'rgba(0,0,0,.25)');px(x+l-1,y,1,6,'rgba(0,0,0,.35)');px(x+2,y+2,1,1,'rgba(0,0,0,.3)');x+=l}}
+  const cx=b.dx-b.x0,rc=b.id==='w'?['#8a3020','#c8a050']:['#2e4a7a','#c8c0a0'];px(cx-40,58,80,34,rc[1]);px(cx-38,60,76,30,rc[0]);for(let x=cx-34;x<cx+34;x+=8)px(x,64,4,22,'rgba(255,255,255,.12)')}
+ return c}
+/* draw a building: closed from outside; from inside, the cut-away walls, the furniture and the lights */
+function ibDraw(b){const o=WO[b.z],cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+ if(ibMe()!==b){UP3.push({wx:o[0]+cx,wy:o[1]+cy,f:()=>{OX3=o[0];OY3=o[1];if(b.id!=='bk'){litW(cx-70,b.y1,26,70,'255,190,90');litW(cx+70,b.y1,26,70,'255,190,90')}
+  U3(cx,cy);m3('ib:'+b.id,()=>ibClosed(b),cx,cy,CAMYAW,8,false,{st:1});const ly=b.ly||b.y1;U1(cx,ly);tx(b.lab,cx,ly-b.lh*ZM,'#f8e0a0',13,'center')}});return}
+ for(const g of ibSegs(b)){const low=g.nx*GT[1]+g.ny*GT[3]>0,k=low?4:30; /* walls facing the camera drop low; the ones behind sort behind everything inside */
+  UP3.push({wx:o[0]+g.x+g.nx*k,wy:o[1]+g.y+g.ny*k,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);m3('ibs:'+b.id+':'+g.k+(low?'l':'h'),()=>ibSegM(b,g,low),g.x,g.y,CAMYAW,8,false,{st:1})}})}
+ for(const [k,x,y] of IBP[b.id])UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);m3('ibp:'+k,IBM[k],x,y,CAMYAW,8,false,{st:1})}});
+ const ox=OX3,oy=OY3;OX3=o[0];OY3=o[1];for(const [x,y,h] of IBL[b.id])litW(x,y,h,80,'255,200,120');OX3=ox;OY3=oy}
 let NORTH3=null;
 function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'stallG',x:290,y:212},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
   for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});
@@ -3488,7 +3650,7 @@ function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEO
  for(const g of guards(t)){const a=g.mv?(g.f>0?0:Math.PI):Math.PI/2;UP3.push({wx:o[0]+g.x,wy:o[1]+g.y,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);sh3(g.x,g.y,8);m3('guard3',po=>hum3(GUARD3,po),g.x,g.y,yaw3(Math.cos(a),Math.sin(a)),g.mv?Math.floor(t*10)%8:8,false)}})}}
 const GUARD3={top:'#7a7a88',bot:'#4a4a58',arm:'#8a8a98',sk:SKIN[2],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'spear',h:1.12,lg:1.12};
 function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=TOWN3.slice();
- for(const q of L){const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
+ for(const q of L){if(q.ib){ibDraw(IBI[q.ib]);continue}const {x,y}=q;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,q.mk||T3M[q.k],x,y,CAMYAW,8,false,{st:1});
   const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(signText(q,x,y)){}else if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}
 /* ---- the villagers in 3D (phase 2): each one built like the player, from their old look ---- */
 const hatTop=(c,b)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.55,0,HR*1.6,HR*1.6,.8,12,b||c),lat3(0,HY+HR*.6,0,HR*.95,HR*.95,9,12,c),lat3(0,HY+HR*.6+.8,0,HR*.97,HR*.97,1.2,12,'#8a2020'));
@@ -5170,8 +5332,8 @@ function drawStorage(){
 
 /* ================= town ================= */
 const NPCS=[
- {id:'w',x:150,y:195,n:'Smithy Brom',r:'Weapons',c:'#7a4a2a'},
- {id:'a',x:650,y:195,n:'Elda',r:'Armour',c:'#6a6a88'},
+ {id:'w',x:150,y:50,n:'Smithy Brom',r:'Weapons',c:'#7a4a2a'},
+ {id:'a',x:650,y:50,n:'Elda',r:'Armour',c:'#6a6a88'},
  {id:'s',x:292,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
  {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'}, /* it2: the top 10 of Boss Mayhem and Chaos */
  {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'}, /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */
@@ -5182,7 +5344,7 @@ const NPCS=[
  {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
  {id:'g',x:508,y:238,n:'Pip',r:'General store',c:'#8a6a3a'},
  {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'},
- {id:'bk',x:400,y:222,z:7,n:'Banker Ben N',r:'Bank',c:'#2a4a7a'},
+ {id:'bk',x:400,y:82,z:7,n:'Banker Ben N',r:'Bank',c:'#2a4a7a'},
  {id:'mo',x:470,y:196,z:6,n:'Old Marlo',r:'Fisherman',c:'#2a4a6a'},
  {id:'lj',x:330,y:300,z:9,n:'Jack',r:'Lumberjack',c:'#8a2a2a'},
  {id:'mn',x:150,y:150,z:9, /* it2: by the mine's mouth */n:'Dorrin',r:'Miner',c:'#5a5a6a'},
@@ -5474,7 +5636,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
 })();
 /* ===== BANKER BEN N'S LINES: add, change or remove phrases here =====
    One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
-   fits. He says one at random every 8 to 14 seconds while you're on the bank square, and it stays up for 4 seconds. */
+   fits. He says one at random every 8 to 14 seconds (you see it inside the bank), and it stays up for 4 seconds. */
 const BEN_SAYS=[
  'Coins in the vault are safe with me',
  'Every coin counts.',
@@ -5484,16 +5646,10 @@ const BEN_SAYS=[
  'Into the vault you go.',
  'Business is good today.',
 ];
-/* Banker Ben N strolls round the paved square, stopping now and then (for show only, on this screen: like the guards, never part of
-   the world or the fight). He stops and faces you when you come close, so you can still talk to him. */
-const BKC=k=>{const h=i=>{let v=Math.imul(k*2+i+1,0x9e3779b1)^0x5bd1e995;v=Math.imul(v^v>>>15,0x85ebca6b);v=Math.imul(v^v>>>13,0xc2b2ae35);return((v^v>>>16)>>>0)/4294967296};let a=h(1)*Math.PI*2,r=Math.sqrt(h(2))*.78,x=400+Math.cos(a)*196*r,y=262+Math.sin(a)*74*r;
- if(y<222)y=222+(222-y)*.5;for(const [lx,ly] of KLAMP)if(Math.hypot(lx-x,ly-y)<22)x+=x<lx?-24:24;return [Math.round(x),Math.round(y)]};
-const BK={k:0,t:0,last:0};
-function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now(),dt=BK.last?Math.min(.1,(now-BK.last)/1000):0;BK.last=now;
- const [ax,ay]=BK.k?BKC(BK.k-1):[400,222],[bx,by]=BKC(BK.k),d=Math.hypot(bx-ax,by-ay),wt=d/30,pt=1.5;
- const close=P&&P.zn===7&&Math.hypot(P.x-n.x,P.y-n.y)<70;if(!close)BK.t+=dt;
- if(BK.t>=wt+pt){BK.k++;BK.t=0;return bkStep()}
- const f=Math.min(1,BK.t/Math.max(.01,wt));n.x=ax+(bx-ax)*f;n.y=ay+(by-ay)*f;n.bw=BK.t<wt&&!close?{fx:bx-ax,fy:by-ay,wk:BK.t*9}:null;
+/* Banker Ben N used to stroll round the paved square; since it2's 3a (2026-12-09) he stands behind his counter in the
+   bank and faces you when you come close. For show only, never part of the world or the fight. */
+const BK={};
+function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now();n.bw=null; /* it2 (2026-12-09, 3a): he works behind his counter inside the bank now */
  if(!BK.sayAt)BK.sayAt=now+3000;if(now>=BK.sayAt){let i=Math.floor(Math.random()*BEN_SAYS.length);if(BEN_SAYS.length>1&&i===BK.si)i=(i+1)%BEN_SAYS.length;BK.si=i;BK.sayEnd=now+4000;BK.sayAt=now+8000+Math.random()*6000}
  n.say=now<BK.sayEnd?BEN_SAYS[BK.si]:null;return n}
 /* a speech bubble with its tail at (x, y) */
@@ -5502,9 +5658,9 @@ function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace'
  ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
  ctx.fillStyle='#2a1a10';ctx.textAlign='center';ctx.fillText(s,x,t+13)}
 function drawBankSq(){bkStep();
- ctx.drawImage(bgz(KBG,7),0,0);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
- const nr=near(),all=NPCS.filter(n=>n.z===7).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
- if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
+ ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
+ const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7&&ibSee(7,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  zt(()=>tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Town is back east. The quarry is south.',W/2,H-16,'#ff0',13,'center'));
@@ -5596,7 +5752,7 @@ function drawTownFx(){
  [[120,300,'#ffffff'],[690,370,'#f8d040'],[600,530,'#f080c0']].forEach(([x0,y0,c],i)=>{const x=x0+Math.sin(t*.7+i)*40,y=y0+Math.sin(t*1.3+i*2)*18,f=Math.sin(t*20+i)>0;
   ctx.fillStyle=c;ctx.fillRect(x-(f?4:2),y-2,f?3:2,f?3:2);ctx.fillRect(x+1,y-2,f?3:2,f?3:2);ctx.fillStyle='#333';ctx.fillRect(x-.5,y-2,1,3)});
 }
-function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
+function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
@@ -5639,7 +5795,7 @@ const quarryOK=(x,y)=>true; /* the cliff went with the mine (it2, 2026-12-07) */
 const FORGE={x:205,y:268},ANVIL={x:480,y:318};
 const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||(x>606&&x<730&&y>194&&y<228)|| /* Marcus's stall (it was a wall over the whole east side) */(x>452&&x<508&&y>300&&y<328)||(x>520&&x<578&&y>312&&y<342));
 const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522;
-const inTownBld=(x,y)=>y<150&&((x>34&&x<266)||(x>534&&x<766)); /* Smithy Brom's and Elda's buildings in town (feet) */ /* the house in town (feet), door at its front middle */
+const inTownBld=(x,y)=>y<150&&((x>34&&x<266)||(x>534&&x<766)); /* Smithy Brom's and Elda's buildings in town (feet), and behind them; you walk in at their doors (ibWalk) */ /* the house in town (feet), door at its front middle */
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows
    you across them, and walking out of an exit carries you straight on into the next area. The mine, the isle, your house
    and the dungeons stay their own screens. Each area is still drawn by its own function, in its own coordinates. ---- */
@@ -5826,8 +5982,8 @@ function zAt(wx,wy){for(const z of WZ){const o=WO[z];if(wx>=o[0]&&wx<o[0]+zW(z)&
 const FREE=(...a)=>freeAt(...a);
 function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<mtnE(wy)+4)return false;const z=zAt(wx,wy);if(z<0)return wy<seaY(wx)-6;
  const o=WO[z],x=wx-o[0],y=wy-o[1];
- if(z===0)return !(y<46&&(x<380||x>420))&&!inTownBld(x,y)&&!inHouse(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings */
- if(z===7)return !(x>272&&x<528&&y>54&&y<196);
+ if(z===0)return !(y<46&&(x<380||x>420))&&!(inTownBld(x,y)&&!ibWalk(IB[0],x,y)&&!ibWalk(IB[1],x,y))&&!inHouse(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings (walk in at their doors) */
+ if(z===7)return !(x>272&&x<528&&y>54&&y<196)||ibWalk(IB[2],x,y)||bkPorch(x,y); /* the bank: in at its door, or under its porch */
  if(z===5)return !(x>320&&x<480&&y<184);
  if(z===2)return !penBlock(ox-o[0],oy-o[1],x,y);
  if(z===18)return dofOK(x,y);
@@ -5835,7 +5991,10 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<m
  if(z===22)return !(Math.abs(x-OCAMPF.x)<26&&Math.abs(y-OCAMPF.y)<20);
  if(z===15)return workOK(x,y);if(z===14)return forgeOK(x,y);if(z===9)return quarryOK(x,y);if(z===6)return portOK(x,y);if(z===1)return !lakeBlock(x,y);
  return true}
-function zoneMove(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
+/* a long step is taken in pieces of at most 9 px, so you can't step through a thin wall (the shops' and the bank's, it2 2026-12-09).
+   Online a step is never that long, so the world moves as before */
+function zoneMove(p,dx,dy,ms,dt){const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/9)):1;for(let i=0;i<n;i++)zoneMove1(p,dx,dy,ms,dt/n)}
+function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
  const z=p.zn||0,o=WO[z],l=Math.sqrt(dx*dx+dy*dy)||1,sp=ms*dt*(onRoad(z,p.x,p.y)?ROADX:1),ox=o[0]+p.x,oy=o[1]+p.y;
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
  if(!freeAt(wx,wy,ox,oy)){if(freeAt(wx,oy,ox,oy))wy=oy;else if(freeAt(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
@@ -7377,10 +7536,10 @@ function drawNpc(n,hl){
 function drawTown(){DZ=P.zn;
  if(inWorld(P.zn)){drawWorld();return}if((P.zn>=10&&P.zn<=13)||P.zn===19){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
 function drawTown0(){
- ctx.drawImage(V3W&&TGR0?TGR0:townBg,0,0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);
+ ctx.drawImage(V3W&&TGR0?TGR0:townBg,0,0);if(V3W)ibFloor(0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);
  zt(()=>tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center'));
- const nr=near(),all=NPCS.filter(n=>!n.z).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
- if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
+ const nr=near(),all=NPCS.filter(n=>!n.z&&ibSee(0,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn&&ibSee(0,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
  zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');}); /* it2: the Characters button is now Leave game in the options, as online */
@@ -7694,7 +7853,7 @@ const noTrade=id=>id[0]==='e'||/^a:12:/.test(id)||/^w:[a-z]+:7$/.test(id);
 const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return false;try{return !!iName(id)&&(!stk(id)||qty(id)<1e7)}catch(e){return false}};
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
-function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75)fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
+function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75&&ibAt(P.zn,n.x,n.y)===ibMe())fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
 function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
@@ -8095,7 +8254,7 @@ cv.addEventListener('mousedown',e=>{
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd')).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
+  if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));

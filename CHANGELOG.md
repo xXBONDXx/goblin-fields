@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Special attack fixes (not released yet):** the ranged special's pink sparkle trail now follows the arrows in the air, instead of trailing along the floor beside them. In the keep, the magic special now explodes where you aim anywhere in the maze (it could land in the wrong spot further in).
 - **Leave game in single player (not released yet):** playing solo, the options now have a Leave game button at the bottom next to Close, the same spot as online. It takes you back to your characters, and replaces the Characters button in the town's top corner.
 - **Released as Version 85** (arcade commit `a510e6a`): everything below down to Version 84.
 - **Rare drops stand out:** a rare drop now flashes a big bold RARE with a black outline for 3 seconds, coloured by how rare it is: white for the 1 in 20 weapons, green for the 1 in 80 set pieces and weapons, purple for the Elder Dragon's 1 in 120 items, dark blue for pets (capes in orange). It plays a new fanfare, and everyone in the world gets a line in their message log, like "Bob got a Warlord chestplate!".

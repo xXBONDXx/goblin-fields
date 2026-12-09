@@ -60,6 +60,25 @@ function check(name, ok, detail) {
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
   // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
+  check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
+  check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
+  // it2's 3a (2026-12-09): the weapons shop, the armour shop and the bank are buildings you walk into through their doors
+  for (const id of ['w', 'a', 'bk']) {
+    const r = await ev(`(() => { const b = IBI['${id}'], z = b.z, out = z === 7 ? 215 : 175, go = (x, y, dx, dy, n, ms) => { P.zn = z; P.x = x; P.y = y; for (let i = 0; i < n; i++) zoneMove(P, dx, dy, ms || 155, 0.05) };
+      toTown(); const r = {};
+      go(b.dx, out, 0, -1, 80); r.walkIn = ibAt(z, P.x, P.y) === b; r.counter = P.y > b.so[0][3] - 1;
+      const n = near(); r.talk = !!n && n.id === '${id}' && ibSee(z, n.x, n.y); if (n) open(n); r.shop = state === 'shop' && tab === '${id}'; toTown();
+      go(b.dx, b.so[0][3] + 4, 0, 1, 80); r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      const sh = NPCS.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
+      go(b.dx - 50, out, 0, -1, 80); r.frontWall = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      go(b.dx - 50, b.y1 + 1, 0, -1, 20, 450); r.noTunnel = !ibAt(z, P.x, P.y);
+      go(b.dx + 40, b.y1 - 20, 0, 1, 80); r.inFront = ibAt(z, P.x, P.y) === b;
+      go(b.dx, b.so[0][3] + 6, -1, 0, 80); r.inSide = ibAt(z, P.x, P.y) === b;
+      go(b.dx, b.so[0][3] + 6, 1, 0, 80); r.inSide2 = ibAt(z, P.x, P.y) === b;
+      toTown(); return r })()`);
+    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : 'bank'} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
+  }
+  check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
   await wait(120);
@@ -256,7 +275,7 @@ function check(name, ok, detail) {
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
   await ev("G.lv.summ = 60; G.pets = []; PET_RATE[0] = 1; reset('boss')");
-  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), G.pets.length > 0)", 15000);
+  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), LBX.forEach(b => { if (!b.op) openBox(b) }), G.pets.length > 0)", 15000);
   await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
   await ev("PET_RATE[0] = 1 / 250; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
@@ -437,7 +456,7 @@ function check(name, ok, detail) {
       Object.assign(h, JSON.parse(keep)); P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the house teleporter goes to the Lakeside; double fishing and hunting XP', tl.every(Boolean), tl);
 
-  // 5c2. Merchant jobs: take one, the right monster drops the piece, hand it in for coins; investments at Banker Hugo
+  // 5c2. Merchant jobs: take one, the right monster drops the piece, hand it in for coins; investments at Banker Ben N
   const mj = await ev(`(() => { const keep = JSON.stringify([G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay]), R0 = Math.random, r = [];
       G.mj = {}; G.iv = null; G.bank = 50000; G.purse = 0; G.inv = Array(INV).fill(null); G.un = Math.max(G.un, 0);
       Math.random = () => .99; mjTake('w'); const j = G.mj.w; r.push(!!j && j.k === 'u' && MJ[j.i][0] === 'w' && MJ[j.i][3] <= G.un);
@@ -519,6 +538,25 @@ function check(name, ok, detail) {
       G.house.chest = 1; G.stor = []; depositAll(); r.push(skN(G, 'cook') === 0 && G.stor.includes('f:shrimp:3') && G.inv[0] === 's:fish' && G.inv[1] === 's:cook'); /* deposit all empties the sacks */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv, G.sk, G.stor, G.house] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the sacks: a bag item holding 100 of its kind in all, any mix; it fills itself, and selling, cooking, hand-ins and the bank use it', sk2.every(Boolean), sk2);
+  // it2 (2026-12-09): put things back in their sack, by right-click or by dropping them on it
+  const skBack = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sk]), r = [];
+      G.sb = { fish: 1 }; G.sk = {}; G.inv = ['s:fish', 'q:trout', 'q:trout', 'q:shrimp', 'l:0'].concat(Array(INV - 5).fill(null));
+      invMenu(1); r.push(!!menu && menu.opts.some(o => o[0] === 'Put in fish sack') && menu.opts.some(o => o[0] === 'Put all (2) in fish sack')); menu = null;
+      invMenu(4); r.push(!menu.opts.some(o => /^Put/.test(o[0]))); menu = null;                         /* logs: no fish sack for them */
+      skIn(1); r.push(!G.inv[1] && G.inv[2] === 'q:trout' && skN(G, 'fish') === 1);
+      skIn(2, 1); r.push(!G.inv[2] && skN(G, 'fish') === 2);
+      BT = [{ x: 0, y: 0, w: 10, h: 10, iv: 0 }]; mx = 5; my = 5; DRAG = { i: 3, on: true }; dragEnd();  /* dropped on the sack */
+      r.push(!G.inv[3] && G.inv[0] === 's:fish' && skN(G, 'fish') === 3);
+      DRAG = { i: 4, on: true }; dragEnd(); r.push(G.inv[0] === 'l:0' && G.inv[4] === 's:fish');       /* logs on the fish sack just swap */
+      const k = JSON.parse(keep); [G.inv, G.sb, G.sk] = k; BT = []; return r; })()`);
+  check('build mode moves the storage chest, and the chest opens where it stands', await ev(`(() => { const h0 = JSON.stringify(G.house), s0 = state; G.house.own = 1; G.house.chest = 1; G.house.it = G.house.it.map(() => 0); delete G.house.cp; state = 'house'; BUILD = {};
+      mx = 600; my = 100; const a = buildDown(); mx = 300; my = 260; buildMove(); buildUp(); const c = CHB(), ok1 = a && c[0] === 256 && c[1] === 248;
+      P.x = 605; P.y = 200; const ok2 = !nearChest(); P.x = 306; P.y = 380; const ok3 = nearChest();
+      mx = 300; my = 260; buildDown(); mx = 400; my = 530; buildMove(); buildUp(); const ok4 = CHB()[0] === 256 && CHB()[1] === 248; /* not over the door */
+      BUILD = null; G.house = JSON.parse(h0); state = s0; return ok1 && ok2 && ok3 && ok4; })()`));
+  check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
+  check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
+  check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);
 
   // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
   const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];
@@ -700,8 +738,8 @@ function check(name, ok, detail) {
     await ev("T.dragon.hp === 30 * T.stormg.hp && T.dragon.d === 3 * T.stormg.d && BOSSDROP.dragon.length === 7"));
   check('the Elder Dragon always gives the Infernal cape until you own one', await ev(`(() => { const e = E.find(q => q.t === 'dragon'), c0 = G.cape, s0 = G.stor.slice(), c1 = G.claim.slice();
     G.cape = null; const clr = v => v === 'd:b:0' ? null : v; G.inv = G.inv.map(clr); G.stor = G.stor.filter(v => v !== 'd:b:0'); G.claim = G.claim.filter(v => v !== 'd:b:0');
-    rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; rollDrops(e, 0);
-    const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; return got && n1 === 1 && n2 === 1; })()`));
+    G.lbx = []; rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.lbx.filter(v => v === 'd:b:0').length; rollDrops(e, 0); const n2b = G.lbx.filter(v => v === 'd:b:0').length; lootGive('d:b:0');
+    const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; LBX = []; return got && n1 === 1 && n2b === 1 && n2 === 1 && G.lbx.length === 0; })()`));
   // the breath: stand in front of it and get burnt; step out during the warning and it misses
   const breath = async (dodge) => {
     await ev(`(() => { down = false; E = E.filter(e => e.t === 'dragon'); B = []; const d = E[0]; d.x = 400; d.y = 280; d.bw = 0; d.bf = 0; d.bc = 0.01; d.cd = 99; d.intro = 0;
@@ -859,8 +897,61 @@ function check(name, ok, detail) {
     return !!q && q.lv === 25 && q.dr === 2.4 && kPA(p, 'fury') && !kPA({ pray: false, prayer: 'fury' }, 'fury') })()`));
   // it2: nothing drops where you can't walk in a dungeon
   check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
-    const e = { id: 9999, t, x: -40, y: H + 30, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
-    const ok = D.length > 0 && D.every(d => d.x >= BX0 && d.x <= BX1 && d.y >= BY0 && d.y <= BY1); G = fixG(g); toTown(); return ok })()`));
+    const e = { id: 9999, t, x: -40, y: ab(3) + 48, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
+    const ok = D.length > 0 && D.every(d => d.x >= ab(0) && d.x <= ab(1) && d.y >= ab(2) && d.y <= ab(3)); G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-09): dungeon arenas are 1.5x bigger each way; you start in the middle; ranged foes stay inside
+  check('dungeon arenas are 1.5x bigger, and you start in the middle', await ev(`(() => { reset('run'); const ok = ab(1) === AW - 18 && ab(3) === AH - 18 && AW === W * 1.5 && BGS.every(c => c.width === AW && c.height === AH) && Math.abs(P.x - AW / 2) < 40 && Math.abs(P.y - AH / 2) < 1; toTown(); return ok })()`));
+  // it2 (2026-12-09): right-click Inspect works on any item shown on a screen, e.g. a shop's cards
+  await ev("toTown(); open(NPCS.find(n => n.id === 'w'))"); await wait(200);
+  { const p = await ev(`(() => { const c = ICN.find(c => c.id === 'w:melee:1'); if (!c) return null; const r = cv.getBoundingClientRect(); return [r.left + (c.x + c.s / 2 + VX) * r.width / FW, r.top + (c.y + c.s / 2) * r.height / H] })()`);
+    if (p) { await page.mouse.click(p[0], p[1], { button: 'right' }); await wait(150) }
+    check('right-click inspects an item on a shop card', !!p && await ev("!!menu && menu.title === iName('w:melee:1') && menu.opts.some(o => /max hit/.test(o[0]))"), await ev('menu && menu.title'));
+    await ev('menu = null; toTown()') }
+  // it2 (2026-12-09, '5a'): hit an animal you have the Hunter level for and it runs; above your level, or a monster, it fights back
+  check('hit animals run if you have the Hunter level, else fight back; monsters always fight back', await ev(`(() => { toTown(); const r = [], hl = P.kit.hlv;
+    const t = (k, lv) => { const a = A.find(a => a.t === k); if (!a) return null; a.dead = 0; a.hp = ANI[k].hp; P.zn = a.z; P.kit.hlv = lv; a.tg = -1; a.fl = 0; a.ff = 0; const h = a.hp; hitAnimal(a, P, 0, 'melee', true); const o = { run: a.fl > 0 && a.tg === -1, fight: a.tg === P.slot }; a.hp = h; a.tg = -1; a.fl = 0; a.ff = 0; return o };
+    const f1 = t('fox', 99), f2 = t('fox', 1), g = A.find(a => ANI[a.t].mon) ? t(A.find(a => ANI[a.t].mon).t, 99) : { fight: true };
+    P.kit.hlv = hl; return !!f1 && f1.run && f2.fight && g.fight })()`));
+  // it2 (2026-12-09, '4b'): a rare drop comes in a loot box; it's yours once you press E by it; boxes left behind go to Captain Garrick
+  check('loot boxes: E opens one, Captain Garrick hands over the ones left behind', await ev(`(() => { toTown(); G.lbx = []; reset('run'); const id = BOSSDROP.gking[0], inv0 = G.inv.filter(v => v === id).length;
+    lootAdd(id, P.x + 10, P.y); lootAdd(id, P.x + 300, P.y); const held = G.lbx.length === 2 && G.inv.filter(v => v === id).length === inv0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' })); const opened = G.lbx.length === 1 && G.inv.filter(v => v === id).length === inv0 + 1;
+    toTown(); const kept = G.lbx.length === 1 && LBX.length === 0; open(NPCS.find(n => n.id === 'd')); return held && opened && kept })()`));
+  await wait(200);
+  { const ok = await ev(`(() => { const b = BT.find(b => b.l === 'Open the box' || /Open the box/.test(b.t || '')); return !!b })()`); const id = await ev('BOSSDROP.gking[0]'); const n0 = await ev(`G.inv.filter(v => v === '${id}').length`);
+    await ev('lootGive(G.lbx[0]); BOXO = { id: BOSSDROP.gking[0], c: "#fff", at: performance.now() }'); await wait(150);
+    check('Captain Garrick opens a box left behind', await ev(`G.lbx.length === 0 && G.inv.filter(v => v === '${id}').length === ${n0} + 1`)); await ev('BOXO = null; G.inv = G.inv.map(v => v === BOSSDROP.gking[0] ? null : v); toTown()') }
+  // it2 (2026-12-09, '1a'): the dev map editor moves, turns, removes and adds scenery; Done keeps it and downloads the layout
+  check('map editor: move, turn, remove, add, undo, done', await ev(`(() => { toTown(); const d0 = G.dev; if (!G.dev) devOn(); mapOn(); TOWN3 = null; town3(); const h = { z: 0, q: TOWN3.find(q => q.k === 'cart'), key: '0|cart|114|380' }; h.x = h.q.x; h.y = h.q.y;
+    MSEL = h; mapPush(); mapSet(h, 200, 300, 0); mapTurn(); const moved = mapQ(0, h.q).x === 200 && mapQ(0, h.q).r === 1;
+    mapDel(); const gone = mapQ(0, h.q) === null; mapUndo(); const back = mapQ(0, h.q).x === 200; mapAdd('barrel'); const added = mapAdds(0).length === 1;
+    const kept = SET.map.add[0].length === 1; MW.mv = {}; MW.add = {}; mapDone(); SET.map = undefined; saveSettings(); if (!d0) devOff(); toTown();
+    return moved && gone && back && added && kept && !MAPED && mapL() === MAPL })()`));
+  // it2 (2026-12-09): in a solo dungeon, prayers come on, the special goes at the monsters (not the woods' animals), and you can walk to the far corner of the bigger arena
+  await ev("toTown(); G.lv.pray = Math.max(G.lv.pray, 1); reset('run'); P.pr = P.prMax = 30; P.pray = false; P.prayer = 'prot'"); await wait(200);
+  await page.keyboard.press('q'); await wait(200);
+  check('solo dungeon: Q turns your prayer on', await ev('P.pray === true'), await ev('[P.pray, P.pr, state]'));
+  check('solo dungeon: the special attack goes at the monsters', await ev(`(() => { let a = 0, f = 0; const fa = fireA, ff = fire; fireA = (...x) => { a++ }; fire = (...x) => { f++ }; P.spec = 100; P.sh = 0; applyOrder(P.slot, { k: 'sp' }); fireA = fa; fire = ff; return a === 0 && f === 1 })()`));
+  check('solo dungeon: you can walk to the far corner of the arena', await ev(`(() => { P.x = ab(1) - 30; P.y = ab(3) - 30; P.ix = 1; P.iy = 1; const x0 = P.x; for (let i = 0; i < 30; i++) step(); P.ix = P.iy = 0; return P.x > BX1 && P.y > BY1 && P.x <= ab(1) && P.y <= ab(3) })()`), await ev('[P.x, P.y, ab(1), ab(3)]'));
+  await ev('toTown()'); await wait(150);
+  // it2 (2026-12-09): signposts within about 7 player widths of each other are one signpost
+  { await ev("toTown(); window.__S = {}; MAPED = true; MW = { v: MAPV, mv: {}, add: {} }");
+    for (const z of await ev('Object.keys(WO).map(Number)')) { await ev(`P.zn = ${z}; P.x = 400; P.y = 280`); await wait(60);
+      await ev("for (const h of MAPH) if (h.q.k === 'sign' || h.q.k === 'sign3') __S[h.key] = [WO[h.z][0] + h.x, WO[h.z][1] + h.y, h.key]") }
+    const S = Object.values(await ev('__S')), close = []; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (Math.hypot(S[i][0] - S[j][0], S[i][1] - S[j][1]) < 130) close.push(S[i][2] + ' ~ ' + S[j][2]);
+    await ev('MAPED = false; MW = null; toTown()'); check('no two signposts stand within 7 player widths', S.length > 10 && close.length === 0, close.join(', ') || S.length) }
+  // it2 (2026-12-09): the pet house moves in build mode (not onto the door), and opens where it stands; the fence round the dungeon is solid
+  check('build mode moves the pet house', await ev(`(() => { toTown(); const o = G.house.own; G.house.own = 1; state = 'house'; BUILD = {}; const p0 = PHB().slice();
+    mx = 100; my = 185; buildDown(); mx = 320; my = 200; buildMove(); buildUp(); const p1 = PHB().slice(), moved = p1[0] > p0[0] + 200;
+    BUILD = {}; mx = 320; my = 200; buildDown(); mx = 380; my = 520; buildMove(); buildUp(); const stayed = PHB()[0] === p1[0] && PHB()[1] === p1[1]; /* not on the door */
+    BUILD = null; const [dx, dy] = PHD(); P.x = 106 + dx; P.y = 290 + dy; const near = nearPets(); P.x = 106; P.y = 290; const far = !nearPets();
+    delete G.house.pp; G.house.own = o; toTown(); return moved && stayed && near && far })()`));
+  check('the fence round the dungeon keep is solid, with a way in by the road', await ev(`(() => { const o = WO[5], f = (x, y) => freeAt(o[0] + x, o[1] + y); return !f(200, 304) && !f(600, 304) && f(405, 304) && !f(20, 200) && !f(780, 200) && f(200, 320) && f(200, 280) })()`));
+  // it2 (2026-12-09, '2a'): the workshop's obelisk is the Air obelisk: air runes only
+  check('the Air obelisk makes air runes only', await ev(`(() => { const L = CRR.filter(r => r.st === 'obelisk'); return WST.obelisk.n === 'Air obelisk' && L.length === 1 && L[0].id === 'A:air' })()`));
+  // it2 (2026-12-09, '5a'): the title screen's characters stand in 3D
+  { const st0 = await ev('state'); await ev("titleList(); state = 'title'"); await wait(300);
+    check('the title screen shows each character in 3D', await ev('TLIST.length > 0 && TLIST.every(c => TFIG[c.id] && TFIG[c.id].pic && TFIG[c.id].pic.cv)') && errors.length === 0); await ev(`state = '${st0}'`); await wait(100) }
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });
@@ -949,12 +1040,15 @@ function check(name, ok, detail) {
     let [x, y] = [kcx(c0), kcy(c0)]; for (let i = 0; i < 80; i++) [x, y] = kClamp(x, y, x + KDIR[k][0] * 4, y + KDIR[k][1] * 4, 10); const wall = kcell(x, y) === c0;
     [x, y] = [kcx(c0), kcy(c0)]; for (let i = 0; i < 80; i++) [x, y] = kClamp(x, y, x + KDIR[o][0] * 4, y + KDIR[o][1] * 4, 10); const door = kcell(x, y) !== c0;
     const shot = kHit(kcx(c0), kcy(c0), kcx(c0) + KDIR[k][0] * KC * .6, kcy(c0) + KDIR[k][1] * KC * .6) && !kHit(kcx(c0), kcy(c0), kcx(c0) + KDIR[o][0] * KC * .6, kcy(c0) + KDIR[o][1] * KC * .6);
+    /* it2 (2026-12-09): a pet in the keep comes back if left behind, and won't chase a foe through a wall */
+    const kp0 = P.kit.pet, E0 = E; P.kit.pet = 0; P.x = kcx(c0); P.y = kcy(c0); P.pt = { i: 0, x: P.x + 400, y: P.y, cd: 1, sw: 0, sa: 0, wob: 0 }; E = []; updatePets(TK); const leash = dist(P.pt.x, P.pt.y, P.x, P.y) < 40;
+    E = [{ ...E0[0], x: kcx(c0) + KDIR[k][0] * KC * .8, y: kcy(c0) + KDIR[k][1] * KC * .8, hp: 1e6 }]; for (let i = 0; i < 90; i++) updatePets(TK); const pwall = kcell(P.pt.x, P.pt.y) === c0; E = E0; P.kit.pet = kp0; P.pt = null;
     /* a chest opens only once its guard is down */
     E = E.filter(e => e.gd !== KM.ch[0] || (e.hp = 1e6, true)); for (const e of E) if (e.gd == null) { e.x = e.kx = 5; e.y = e.ky = 5 } const c = D.find(d => d.k === 'chest' && d.c === KM.ch[0]); P.x = c.x; P.y = c.y; await w8(300);
     const shut = KM.cn.join() === '1,1'; E = E.filter(e => e.gd !== KM.ch[0]); P.x = c.x; P.y = c.y; await w8(300); const looted = (G.purse || 0) > 0 && KM.cn.join() === '0,1';
     E = []; P.x = kcx(KM.st); P.y = kcy(KM.st); await w8(300); const f2 = KM.f === 2 && KM.n === 8 && cur === 5 && KM.ch.length === 3;
     keepFloor(5); E = []; await w8(200); const big = KM.n === 14 && cur === 9; P.x = kcx(KM.st); P.y = kcy(KM.st); await w8(500);
-    const won = state === 'won'; toTown(true); return [f1, all, dead, guards, wall, door, shot, shut, looted, f2, big, won, P.zn === 18].join() })()`);
+    const won = state === 'won'; toTown(true); return [f1, all, dead, guards, wall, door, shot, leash, pwall, shut, looted, f2, big, won, P.zn === 18].join() })()`);
   check('the old keep: one corridor maze per floor, walls, roaming monsters, guarded chests in dead ends, stairs up, out by the forest', !kr.includes('false'), kr)}
   check('the old keep: the door on floor 1 and the stairs down on later floors take you out, keeping your pouch, not counted as a clear', await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 90; G.xp.hp = 1e9; toTown(); P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms));
     await w8(2600); E = []; await w8(300); const stay = state === 'play' && !KM.ex; keepFloor(3); E = []; G.purse = 700; const k0 = G.kpc | 0; P.x = kcx(KM.s0); P.y = kcy(KM.s0) + KOY; await w8(300); const wait = state === 'play' && KM.et > 0; await w8(1200);
@@ -990,9 +1084,27 @@ function check(name, ok, detail) {
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 11 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 12 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
+  // it2 (2026-12-09, "2a"): the wardrobe, a slot for every skilling set piece
+  { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    const o = JSON.parse(JSON.stringify(newG())); delete o.ward; o.house.it = o.house.it.slice(0, 11); const f = fixG(o);
+    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 12 && f.house.it[11] === 0);                 /* an old save loads */
+    G = newG(); G.house.own = 1; G.bank = 6000; G.inv = Array(INV).fill(null); state = 'house'; BUILD = {}; draw(); wardBuild(); draw(); BUILD = null;
+    r.push(G.house.it[11] === 1 && G.bank === 1000 && fFree(11));                                                        /* built in build mode, 5,000 */
+    const fish = 'a:' + SKSET.fish + ':0', hunt = 'a:' + SKSET.hunt + ':1'; G.inv[0] = fish; G.inv[1] = 'a:0:0'; G.inv[2] = 'w:melee:1'; G.inv[3] = hunt;
+    const w = fRect(11); P.x = w[0] + w[2] / 2; P.y = w[1] + w[3] + 30; r.push(nearWard()); draw();
+    openWard(); draw(); r.push(state === 'ward');
+    invClick(0); r.push(!G.inv[0] && G.ward.includes(fish) && owned(fish));                                             /* stored, and still owned */
+    invClick(1); invClick(2); r.push(G.inv[1] === 'a:0:0' && G.inv[2] === 'w:melee:1' && G.ward.length === 1);         /* other items are refused */
+    invMenu(3); const m = menu.opts.find(x => x[0] === 'Store in wardrobe'); m[1](); menu = null; r.push(!G.inv[3] && G.ward.includes(hunt));
+    G.inv[4] = fish; invClick(4); r.push(G.inv[4] === fish && G.ward.length === 2); G.inv[4] = null;                      /* one of each piece */
+    wardOut(fish); r.push(G.inv.includes(fish) && !G.ward.includes(fish));                                              /* taken back to the bag */
+    G.ward = ['a:13:0', 'a:13:1', 'a:13:2'].map(v => v.replace('13', SKSET.fish)); G.inv = Array(INV).fill(null); G.wr = [0, -1, -1];
+    wardWear('fish'); r.push(G.wr.every(v => v === SKSET.fish) && !G.ward.length && G.inv.includes('a:0:0'));            /* wear the set: the old helm goes in the bag */
+    draw(); state = 'house'; draw(); G = fixG(g); toTown(); return r; })()`);
+    check('the wardrobe: built in build mode, holds skilling set pieces (still owned), refuses other items, wears a set, old saves load', R.every(Boolean), R); }
   // it2 (2026-12-06): Crafting. Benches at the workshop, gems, ammo, jewellery, gathering, furniture
   { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.craft = 99; G.inv = Array(INV).fill(null);
     toTown(); P.zn = 15; const S = WST.spin; P.x = S.x; P.y = S.y + 18; const st = nearStation() === 'spin';
@@ -1008,6 +1120,23 @@ function check(name, ok, detail) {
     const picked = hasN('F:flax') === 3; const ess = Object.keys(ORES)[0] === 'ess';
     G = fixG(g); toTown(); return [st, spun, noTool, cut, am, used, notMagic, jw, sid, ns, picked, ess] })()`);
     check('crafting: spin, cut, ammo, jewellery, gathering', R.every(Boolean), R.every(Boolean) ? undefined : JSON.stringify(R)) }
+  // it2 (2026-12-09, '3a'): every station opens the crafting screen: a grid of pictures with the cost under each. Click a tile with
+  // the real mouse: it makes one (not all). Right-click: Make all (only the counts you can afford). Esc closes it; so does walking away
+  { const XY = ([x, y]) => ev(`(() => { const r = cv.getBoundingClientRect(); return [r.left + (${x} + VX) * r.width / FW, r.top + (${y}) * r.height / H] })()`);
+    await ev(`(() => { window.__g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.craft = 99; G.inv = Array(INV).fill(null); invAdd(mkS('F:flax', 3));
+      toTown(); P.zn = 15; P.x = WST.spin.x; P.y = WST.spin.y + 18; stationMenu('spin') })()`); await wait(200);
+    const t = await ev("CUI && CUI.k === 'cr' && CUI.s === 'spin' && CUI.T.length && CUI.T[0].id === 'F:string' ? CUI.T[0] : null"), R = [!!t];
+    if (t) { const p = await XY([t.x + t.w / 2, t.y + 30]); await page.mouse.click(p[0], p[1]); await wait(100);
+      R.push(await ev('!CUI && !!CRP && CRP.c === 1'));
+      R.push(await until("hasN('F:string') === 1 && !CRP", 4000), await ev("hasN('F:flax') === 2"));                 /* one made, the rest left */
+      await ev("stationMenu('spin')"); await wait(200); const t2 = await ev('CUI.T[0]'), p2 = await XY([t2.x + t2.w / 2, t2.y + 30]);
+      await page.mouse.click(p2[0], p2[1], { button: 'right' }); await wait(100);
+      R.push(await ev("!!menu && menu.opts.some(o => o[0] === 'Make all (2)') && !menu.opts.some(o => o[0] === 'Make 5') && menu.opts.some(o => o[0] === 'Inspect')"));
+      await page.keyboard.press('Escape'); await wait(60); await page.keyboard.press('Escape'); await wait(100); R.push(await ev('!menu && !CUI && !OPT')); }
+    R.push(await ev(`(() => { G.lv.smith = 1; P.zn = 14; P.x = FORGE.x; P.y = FORGE.y + 30; forgeMenu(); draw(); const a = CUI && CUI.k === 'fo' && CUI.T.length === Object.keys(BARS).length;
+      invAdd('H:0'); P.x = ANVIL.x; P.y = ANVIL.y + 22; anvilMenu(); CUI.g = 2; draw(); const b = CUI && CUI.k === 'an' && CUI.T.length === SMR.filter(r => r.g === 2).length;
+      P.x += 300; draw(); const c = !CUI; G = fixG(window.__g); toTown(); return a && b && c })()`));
+    check('crafting screen: a real click makes one, right-click offers what you can afford, Esc closes; the forge and anvil use it too', R.every(Boolean), JSON.stringify(R)) }
   check('sheep pen in the North woods: shear wool, walk in through the gate, not the fence', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.inv = Array(INV).fill(null); toTown(); P.zn = 2; P.x = PEN[0] + 80; P.y = PEN[1] + PEN[3] + 20;
     const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = penBlock(PEN[0] - 20, PEN[1] + 50, PEN[0] + 10, PEN[1] + 50) && !penBlock(PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] + 20, PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] - 10); G = fixG(g); toTown(); return n && w && fence })()`));
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;

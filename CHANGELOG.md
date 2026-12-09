@@ -2,9 +2,49 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-09
+
+- **Released as Version 96** (arcade commit `f8e9adf`): everything below down to Version 94, including the prayer fix (Version 95). [df24c8c](https://github.com/xXBONDXx/goblin-fields/commit/df24c8c096c73ac3d1b91e0ba16da09c1e0e037e)
+- **Crafting screens with pictures:** every crafting bench, the obelisk, the forge and the anvil open a grid of what you can make, with the cost under each. Click to make one; right-click for 5, 10, all or Inspect. [36bfdc2](https://github.com/xXBONDXx/goblin-fields/commit/36bfdc25d29a1064e11bbf84fbf766519eb2347b)
+- **A nicer crafting area and forge:** brick halls with tiled roofs, paving, and a domed furnace with sparks and smoke. The old "OFFICINA" sign on the hall now says WORKSHOP. [c5f903b](https://github.com/xXBONDXx/goblin-fields/commit/c5f903bc9a45dc4493b6133c4dec5c30a559957e)
+- **The Air obelisk:** the obelisk by the forge glows pale blue and turns rune essence into air runes only. Water and fire runes can't be crafted until their own obelisks arrive (coming later). [ea0fc51](https://github.com/xXBONDXx/goblin-fields/commit/ea0fc51a88a0d872280c199a40acc34874412b2b)
+- **A real mountain range in the west:** one 3D range with snowy peaks instead of lots of separate spikes. The savanna's grass and rocks are 3D too, and the beach's sand pits are sunken pits with a spade. [ce5c5f9](https://github.com/xXBONDXx/goblin-fields/commit/ce5c5f9dae370abb73a484afbfa674bdb8a433c0)
+- **Your characters in 3D on the select screen**, each turning slowly on its card. [7de9eed](https://github.com/xXBONDXx/goblin-fields/commit/7de9eedf80f41004da488ef471384ecf9e52ea8e)
+- **Town tidy-up:** Olwen moved west, out of the way of the dungeon. The fence round the dungeon goes all the way round and can't be walked over. Signs that stood close together are merged into one. You can move the pet house in your house's build mode. Version 96: everyone reloads. [e91690c](https://github.com/xXBONDXx/goblin-fields/commit/e91690c65c010fbb0158fbf46b516852b0fe3365)
+- **Fixed: prayers didn't work in single-player dungeons** (since 2026-12-08): pressing Q or picking a prayer did nothing. They work again. The special attack had the same problem (it went at the animals out in the woods instead of the monsters) and is fixed too. [8795bca](https://github.com/xXBONDXx/goblin-fields/commit/8795bca2d404551cd1f298cea9cb17a71a586ee9)
+- **Fixed: blocked walking south and east in dungeons:** you were still held inside the old, smaller arena after the arenas grew. You can now walk right to the edges. Version 95: everyone reloads. [8795bca](https://github.com/xXBONDXx/goblin-fields/commit/8795bca2d404551cd1f298cea9cb17a71a586ee9)
+- **Walk into the shops and the bank:** Smithy Brom's weapons shop, Elda's armour shop and the bank are real buildings now. Walk through the door and you're inside, with no loading. Each shopkeeper stands behind a counter with their wares around them (sword racks and an anvil, armour stands and shields, a marble counter and a vault door). Talk to them as before. Version 94: everyone reloads. [59e1adb](https://github.com/xXBONDXx/goblin-fields/commit/59e1adb70be1e6f5314a5e6d7756fb77481948b3)
+- **Loot boxes:** a rare drop now lands in a floating box in its rarity colour. Walk up and press E: it shakes, bursts open and the item rises in a beam of light, with its own sound for each colour. The item is only yours once the box is open. Leave one behind and Captain Garrick keeps it for you: "Hey, I found this. I think you left it." [73a8694](https://github.com/xXBONDXx/goblin-fields/commit/73a869461c2405a402e47c17eb832e2b4c10b4e5)
+- **A wardrobe in your house:** build one in build mode for 5,000 coins. It has a slot for the hat, body and legs of every skilling set, doesn't use chest space, and a "Wear set" button puts a whole set on at once. [d86b1e1](https://github.com/xXBONDXx/goblin-fields/commit/d86b1e15b06851460df7a157b11a4ded8a8088c8)
+- **Hit an animal and it reacts:** an animal you have the Hunter level for runs away. One above your Hunter level, or a monster, fights back. [120088f](https://github.com/xXBONDXx/goblin-fields/commit/120088fdf8df8b0a6608695ab72fb1f5da857577)
+- **Inspect anywhere:** right-click any item you can see, in a shop, the bank, storage, the wardrobe or a reward screen, to inspect it. [ba30695](https://github.com/xXBONDXx/goblin-fields/commit/ba30695a6177b63f7396791abd0d433626bfb3af)
+- **Madame Fenwick's makeovers show your 3D character**, turning slowly on a little stage, and it changes as you pick. [173f1c0](https://github.com/xXBONDXx/goblin-fields/commit/173f1c0ba342094a9aa36d740b2136383bdbabdf)
+- **Shifty Sid's cart** is turned a quarter turn. [6c17056](https://github.com/xXBONDXx/goblin-fields/commit/6c17056d80405856341d9b12051e1cc733861e45)
+- **Map editor (dev mode):** move, turn, remove or add scenery anywhere in the world. Done saves a layout file; send it to G and it goes in the game for everyone. [21ef27e](https://github.com/xXBONDXx/goblin-fields/commit/21ef27e908e97e64457c828a7d8d58f7948995df)
+- **Bigger dungeon arenas:** every dungeon, boss rematch and Boss Mayhem is fought in an arena 1.5x bigger each way, with the walls, trees and pillars spread out to match. Monsters still come in from the edges, but walk in faster while they're far away, so waves keep their pace. Version 93: everyone reloads.
+- **3D enemy shots:** archers fire real 3D arrows, casters throw glowing orbs in their own colour, fire users hurl fire bolts, and each boss has its own shot: the Lich Lord's flying skulls, the Drake Lord's fire lances, the Frost Queen's ice shards, the Web Queen's venom stingers, the Sand Pharaoh's golden scarabs, the Storm Giant's thunder javelins and the Elder Dragon's fireballs.
+- **Melee monsters attack visibly:** they lunge at you and swing their weapon, fists or claws every time they attack.
+- **The extra weapons now sit between the main tiers** (level to use → max hit): Steel scimitar 12 → +4; Vine bow and Goblin staff 20 → +5; Goblin shaman staff 30 → +7; Razor tooth, Composite bow and Orc staff 45 → +12 (crafted at 50 now, was 45); Entwood staff 50 → +13. Before, the orc weapons and the Entwood staff beat the main line for a long stretch. Version 92: everyone reloads. [d1ab1ef](https://github.com/xXBONDXx/goblin-fields/commit/d1ab1eff213d8b2c68bae8c38de3c8bb21d1f70c)
+- **Banker Ben N** strolls round the bank square, stopping now and then, with speech bubbles.
+- **Keep walls fade only up close:** a wall in the old keep goes see-through only when it's right between you and the camera.
+- **Pets in the keep stay with you:** they don't walk through walls, don't chase foes on the other side of a wall, and come back to you if they get left behind. Version 91: everyone reloads.
+
 ## 2026-12-08
 
-- **Taller yew trees (not released yet):** yews are now tall, dark, layered trees on a thick trunk, well above the maples around them.
+- **Move your storage chest:** in your house's build mode, drag the chest anywhere free, like the furniture. Reset puts it back.
+- **Investments are made only at the bank in town.** The keep and Lakeside bank chests still hold your coins and storage.
+- **Inspect:** right-click an item in your bag (or something you're wearing on the Gear tab) and pick Inspect to see what it is and what it does.
+- **Attacking stops woodcutting, fishing, mining and gathering.**
+- **Walking up and down is as quick as walking left and right.** The camera's tilt made up/down (and diagonals) look slow; now you cover the screen at the same speed every way. Version 90: everyone reloads.
+- **Softer fog edge:** the Dark Oak Forest's fog fades out at its edges instead of stopping in a hard square.
+- **Put things back in their sack:** right-click a fish, log, ore, bar, food (and so on) in your bag and pick "Put in <sack>", or "Put all" for every one of them. Or just drag it onto its sack (or onto the hobo stick it's tied to).
+- **No invisible wall north of the town square:** you can walk right up to the town wall between the gate and the Weapons and Armour buildings (past the DUNGEON sign). The two buildings are solid now.
+- **No stray "SHEEP" sign** floating over the town.
+- **Yew trees stand taller.**
+- **Trees look different from each other:** every kind of tree now comes in 3 looks (a little bigger or smaller, wider or taller, turned, and a darker or sunnier green), so a forest no longer looks copy-pasted. Nothing else about them changes.
+- **Ben N gets to work (not released yet):** Banker Ben N now walks around the bank square picking up coins. He bends down for each one, and a little "+1" floats up. Every so often a speech bubble pops up with something he says. He stops and turns to you when you walk up, so you can still talk to him. His coins are just for show: players can't pick them up.
+- **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
+- **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.
 - **Clearer armour bonuses:** an armour piece's tooltip now says exactly what that piece gives ("This piece: +8% magic damage, 5% less melee damage taken"), what all 3 pieces give together, and the extra you get for wearing all 3, instead of "25% of set bonus".

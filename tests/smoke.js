@@ -934,6 +934,19 @@ function check(name, ok, detail) {
   check('solo dungeon: the special attack goes at the monsters', await ev(`(() => { let a = 0, f = 0; const fa = fireA, ff = fire; fireA = (...x) => { a++ }; fire = (...x) => { f++ }; P.spec = 100; P.sh = 0; applyOrder(P.slot, { k: 'sp' }); fireA = fa; fire = ff; return a === 0 && f === 1 })()`));
   check('solo dungeon: you can walk to the far corner of the arena', await ev(`(() => { P.x = ab(1) - 30; P.y = ab(3) - 30; P.ix = 1; P.iy = 1; const x0 = P.x; for (let i = 0; i < 30; i++) step(); P.ix = P.iy = 0; return P.x > BX1 && P.y > BY1 && P.x <= ab(1) && P.y <= ab(3) })()`), await ev('[P.x, P.y, ab(1), ab(3)]'));
   await ev('toTown()'); await wait(150);
+  // it2 (2026-12-09): signposts within about 7 player widths of each other are one signpost
+  { await ev("toTown(); window.__S = {}; MAPED = true; MW = { v: MAPV, mv: {}, add: {} }");
+    for (const z of await ev('Object.keys(WO).map(Number)')) { await ev(`P.zn = ${z}; P.x = 400; P.y = 280`); await wait(60);
+      await ev("for (const h of MAPH) if (h.q.k === 'sign' || h.q.k === 'sign3') __S[h.key] = [WO[h.z][0] + h.x, WO[h.z][1] + h.y, h.key]") }
+    const S = Object.values(await ev('__S')), close = []; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (Math.hypot(S[i][0] - S[j][0], S[i][1] - S[j][1]) < 130) close.push(S[i][2] + ' ~ ' + S[j][2]);
+    await ev('MAPED = false; MW = null; toTown()'); check('no two signposts stand within 7 player widths', S.length > 10 && close.length === 0, close.join(', ') || S.length) }
+  // it2 (2026-12-09): the pet house moves in build mode (not onto the door), and opens where it stands; the fence round the dungeon is solid
+  check('build mode moves the pet house', await ev(`(() => { toTown(); const o = G.house.own; G.house.own = 1; state = 'house'; BUILD = {}; const p0 = PHB().slice();
+    mx = 100; my = 185; buildDown(); mx = 320; my = 200; buildMove(); buildUp(); const p1 = PHB().slice(), moved = p1[0] > p0[0] + 200;
+    BUILD = {}; mx = 320; my = 200; buildDown(); mx = 380; my = 520; buildMove(); buildUp(); const stayed = PHB()[0] === p1[0] && PHB()[1] === p1[1]; /* not on the door */
+    BUILD = null; const [dx, dy] = PHD(); P.x = 106 + dx; P.y = 290 + dy; const near = nearPets(); P.x = 106; P.y = 290; const far = !nearPets();
+    delete G.house.pp; G.house.own = o; toTown(); return moved && stayed && near && far })()`));
+  check('the fence round the dungeon keep is solid, with a way in by the road', await ev(`(() => { const o = WO[5], f = (x, y) => freeAt(o[0] + x, o[1] + y); return !f(200, 304) && !f(600, 304) && f(405, 304) && !f(20, 200) && !f(780, 200) && f(200, 320) && f(200, 280) })()`));
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

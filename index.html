@@ -1292,7 +1292,7 @@ function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode'
    the town's buildings) and things you chop, mine or fish stay where they are. MAPV goes up each time a layout is baked in. */
 const MAPV=1,MAPL={v:1,mv:{},add:{}};
 let MAPED=false,MAPH=[],MSEL=null,MDRG=null,MPAL=false,MPG=0,MUND=[],MW=null;
-const mapK=(z,q)=>z+'|'+q.k+'|'+Math.round(q.x)+'|'+Math.round(q.y);
+const mapK=(z,q)=>z+'|'+(q.k==='sign3'?'sign':q.k)+'|'+Math.round(q.x)+'|'+Math.round(q.y); /* a two-line sign turns into sign3 when first drawn: one key for both */
 function mapL(){if(MW)return MW;const m=SET.map;return m&&m.v===MAPV&&m.mv?m:MAPL}
 const MAPM=k=>k.slice(0,2)==='p:'?(()=>PRM[k.slice(2)]({c:'#e84848'})):T3M[k];
 const MAPN={bh:'House',fount:'Fountain',stall:'Market stall',stallG:'Guard stall',stallX:'Striped stall',mstall:'Merchant stall',amph:'Amphora',cyp:'Cypress tree',hall:'Work hall',spin:'Spinning wheel',wbench:'Workbench',sew:'Sewing bench',fletch:'Fletching bench',jewel:'Jeweller bench',wood:'Wood pile',potter:'Potter wheel',eob:'Essence obelisk',mstand:'Market stand',cart2:'Mine cart',sign3:'Tall signpost',crates:'Crate stack',heap:'Scrap heap',block:'Stone block',logs:'Log pile',keep:'Keep',shield:'Shield rack',rack:'Weapon rack',cart:'Covered cart'};
@@ -3490,11 +3490,11 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
  for(const [x,y] of [[336,398],[466,398],[348,242]])put('bench',x,y);
  for(const [x,y] of TLAMP)put('lamp',x,y+2,{sh:5});
  for(const [x,y] of [[40,172],[262,176],[536,176],[762,176],[30,412],[22,470],[520,446],[480,540],[180,540],[690,516],[702,262]])put('bush',x,y+4,{sh:9});
- put('sign',298,130,{lab:'^ DUNGEON',lh:20});put('sign',31,256,{lab:'< BANK',lh:20});put('sign',769,408,{lab:'LAKE >',lh:20});
+ put('sign',298,130,{lab:'^ DUNGEON',lh:20});put('sign',31,256,{lab:'< BANK',lab2:'TOWN >',lh:26});put('sign',769,408,{lab:'LAKE >',lab2:'< TOWN',lh:26});
  put('fount',400,322);
  return L}
 /* it2: the signposts that were painted on the ground, standing up in 3D */
-const SG3={1:[{x:30,y:406,lab:'< TOWN'},{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SAVANNA',lab3:'< LAKE'}],16:[],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],
+const SG3={1:[{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SAVANNA',lab3:'< LAKE'}],16:[],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],
  6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
 for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
 const BWIN={bh:[63,36]}; /* bld3 buildings: their two front windows (x either side, y in front) */
@@ -3569,7 +3569,7 @@ function dof3(){if(!DOF3){const L=[];
  L.push({k:'keepR',x:KEEPG.x,y:238,mk:keepR3,lab:'THE OLD KEEP',lh:-6,ly:250});DOF3=L}
  const op=G.oq>=2;stand3(18,DOF3.concat([{k:op?'shaft1':'shaft0',x:SHAFT.x,y:SHAFT.y-6,mk:()=>shaft3(op),sh:0}]))}
 let BANK3=null;
-function bank3(){if(!BANK3)BANK3=[{k:'none',x:0,y:0,mk:()=>[]},{k:'sign',x:769,y:258,lab:'TOWN >',lh:20},
+function bank3(){if(!BANK3)BANK3=[{k:'none',x:0,y:0,mk:()=>[]},
   ...KLAMP.map(([x,y])=>({k:'lamp',x,y:y+2,sh:5})),{k:'bench',x:226,y:322},{k:'bench',x:574,y:322}];stand3(7,BANK3);ibDraw(IBI.bk)}
 /* ---- buildings you walk into (it2, 2026-12-09, "3a"): Smithy Brom's weapons shop, Elda's armour shop and the bank are part of the
    world, like the roads: walk through the doorway and you're inside (no loading, no screen of their own), walk out and you're back
@@ -3738,8 +3738,8 @@ function ibDraw(b){const o=WO[b.z],cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
  for(const [k,x,y] of IBP[b.id])UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);m3('ibp:'+k,IBM[k],x,y,CAMYAW,8,false,{st:1})}});
  const ox=OX3,oy=OY3;OX3=o[0];OY3=o[1];for(const [x,y,h] of IBL[b.id])litW(x,y,h,80,'255,200,120');OX3=ox;OY3=oy}
 let NORTH3=null;
-function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'stallG',x:290,y:212},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
-  for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});
+function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'stallG',x:202,y:212},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
+  for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let y=44;y<=284;y+=40)for(const x of [20,780])L.push({k:'fenceV',x,y,mk:()=>grp3({ry:Math.PI/2},wall3('fence','#8a6440'))}); /* it2 (2026-12-09): the fence goes round the dungeon */
   for(const tx_ of[344,456])L.push({k:'none',x:tx_,y:172,mk:()=>[],fx:(x,y)=>flame(x,y-50,performance.now()/1000,1)})}
  stand3(5,NORTH3);const o=WO[5];
  for(const g of guards(t)){const a=g.mv?(g.f>0?0:Math.PI):Math.PI/2;UP3.push({wx:o[0]+g.x,wy:o[1]+g.y,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);sh3(g.x,g.y,8);m3('guard3',po=>hum3(GUARD3,po),g.x,g.y,yaw3(Math.cos(a),Math.sin(a)),g.mv?Math.floor(t*10)%8:8,false)}})}}
@@ -5219,6 +5219,8 @@ function shopStyle(){
 /* it2 (2026-12-09): the storage chest moves in build mode too. G.house.cp = its spot's top-left [x, y] once moved (default 555, 88); CHD() = how far it moved */
 const CHB=()=>{const c=G.house.cp;return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)?c:[555,88]},CHD=()=>{const c=CHB();return [c[0]-555,c[1]-88]};
 const chR=c=>{c=c||CHB();return [c[0],c[1],100,64]};
+/* it2 (2026-12-09): the pet house moves in build mode too. G.house.pp = its box's top-left [x, y] once moved (default 46, 148); PHD() = how far it moved */
+const PHB=()=>{const c=G.house.pp;return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)?c:[46,148]},PHD=()=>{const c=PHB();return [c[0]-46,c[1]-148]},phR=c=>{c=c||PHB();return [c[0],c[1],120,72]};
 const nearChest=()=>{if(!G.house.chest)return false;const [dx,dy]=CHD();return Math.abs(P.x-605-dx)<75&&P.y<225+dy&&P.y>dy+40};
 function openStor(){state='stor';ptab='inv';menu=null}
 /* it2: walk into your house's door, the quarry's mine mouth, or a mine level's ladder or hole, as you walk into another area.
@@ -5275,7 +5277,7 @@ function houseBg(wi,fi){const k=wi+'|'+fi;if(HBGC[k])return HBGC[k];
    Pieces can't overlap each other (anything may stand on the rug) or cover the door, the storage chest or the pet house */
 const FBOX=[[48,58,98,90],[178,26,86,120],[298,30,124,116],[478,58,64,88],[246,290,308,120],[684,78,46,68],[690,296,72,100],[56,300,104,100],[600,440,70,56],[564,184,64,84],[206,176,40,92],[734,46,62,100]];
 const HKEEP0=[[352,462,96,98],[555,88,100,64],[46,148,120,72]]; /* the door and the space in front of it, the chest (where it stands), the pet house */
-const hKeep=()=>[HKEEP0[0],chR(),HKEEP0[2]];
+const hKeep=()=>[HKEEP0[0],chR(),phR()];
 const fPos=i=>(G.house.fp&&G.house.fp[i])||[FBOX[i][0],FBOX[i][1],0];
 const fRect=(i,p)=>{p=p||fPos(i);return [p[0],p[1],FBOX[i][2],FBOX[i][3]]};
 const rHit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
@@ -5300,13 +5302,15 @@ function homeFire(){if(G.house.it[2]!==1)return null;const p=fPos(2);return {x:p
 /* build mode: drag pieces about, right-click one to turn or store it */
 let BUILD=null;
 /* the chest's spot is free: in the room, off the door and the pet house, and off every piece but the rug */
-function chFree(c){const r=chR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||rHit(r,HKEEP0[2]))return false;
+function chFree(c){const r=chR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||rHit(r,phR()))return false;
  for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
-function buildDown(){if(G.house.chest){const r=chR();if(inR(r[0],r[1],r[2],r[3])){const c=CHB();BUILD.drag={i:'c',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}
+function phFree(c){const r=phR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||G.house.chest&&rHit(r,chR()))return false;
+ for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
+function buildDown(){{const r=phR();if(inR(r[0],r[1],r[2],r[3])){const c=PHB();BUILD.drag={i:'p',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}if(G.house.chest){const r=chR();if(inR(r[0],r[1],r[2],r[3])){const c=CHB();BUILD.drag={i:'c',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}
  const L=[0,1,2,3,5,6,7,8,9,10,11,4].filter(i=>G.house.it[i]===1);
  for(const i of L){const r=fRect(i);if(inR(r[0],r[1],r[2],r[3])){const p=fPos(i);BUILD.drag={i,dx:mx-p[0],dy:my-p[1],from:p.slice()};return true}}return false}
-function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;if(d.i==='c'){G.house.cp=[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4];return}const p=fPos(d.i);fSet(d.i,[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4,p[2]])}
-function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(d.i==='c'){if(!chFree()){G.house.cp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
+function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;if(d.i==='p'){G.house.pp=[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4];return}if(d.i==='c'){G.house.cp=[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4];return}const p=fPos(d.i);fSet(d.i,[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4,p[2]])}
+function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(d.i==='p'){if(!phFree()){G.house.pp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(d.i==='c'){if(!chFree()){G.house.cp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
 function buildMenu(){for(const i of [0,1,2,3,5,6,7,8,9,10,11,4]){if(G.house.it[i]!==1)continue;const r=fRect(i);if(!inR(r[0],r[1],r[2],r[3]))continue;
   openMenu(FURN[i][0],[['Turn it round',()=>{const p=fPos(i);fSet(i,[p[0],p[1],p[2]?0:1]);save()}],['Store it',()=>{G.house.it[i]=2;save()}],['Cancel',()=>{}]]);return true}return false}
 function drawBuild(){const h=G.house,d=BUILD.drag;
@@ -5314,12 +5318,12 @@ function drawBuild(){const h=G.house,d=BUILD.drag;
  ctx.fillStyle='rgba(255,60,60,.12)';hKeep().forEach((k,j)=>{if(j!==1||!h.chest)ctx.fillRect(k[0],k[1],k[2],k[3])});
  if(h.chest){const r=chR(),bad=d&&d.i==='c'&&!chFree();ctx.strokeStyle=bad?'#ff4040':d&&d.i==='c'?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i==='c'?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
  ctx.fillStyle='rgba(20,12,4,.85)';ctx.fillRect(0,H-44,W,44);
- tx('BUILD MODE: drag furniture (and the chest) to move it. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
+ tx('BUILD MODE: drag furniture, the chest and the pet house to move them. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
  const st=FURN.map((f,i)=>i).filter(i=>h.it[i]===2);
  tx(st.length?'Stored: click to place':'',12,H-10,'#aaa',10);let x=150;
  if(!h.it[11]){const w=200;btn(x,H-22,w,18,'Build a wardrobe: 5,000 gp',wardBuild,'#3a5a30',cash()<FURN[11][1]);if(inR(x,H-22,w,18))tip=['Wardrobe','A slot for every skilling set piece: a hat, body and legs for each skill. It doesn\'t use your storage chest\'s space.'];x+=w+4}
  for(const i of st){const w=FURN[i][0].length*7+16;btn(x,H-22,w,18,FURN[i][0],()=>{h.it[i]=1;if(!fSpot(i)){h.it[i]=2;note('There is no room for that.',2)}save()});x+=w+4}
- btn(W-196,H-24,90,20,'Reset',()=>{h.fp=[];delete h.cp;for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&i!==4&&!fFree(i))fSpot(i);save()});
+ btn(W-196,H-24,90,20,'Reset',()=>{h.fp=[];delete h.cp;delete h.pp;for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&i!==4&&!fFree(i))fSpot(i);save()});
  btn(W-100,H-24,90,20,'Done [Esc]',()=>{BUILD=null})}
 /* the house in 3D (it2): the room on the 3D camera, real furniture models. Build mode keeps the flat plan view, so dragging stays exact */
 const HF3={0:()=>grp3({ry:Math.PI/2},[].concat(box3(-26,0,-36,26,10,36,'#6a4426'),box3(-27,0,-40,27,26,-35,'#5a3a1e'),box3(-25,10,-34,25,15,34,'#efe8dc'),box3(-20,15,-32,20,19,-22,'#ffffff'),box3(-25.5,15,-16,25.5,16.5,34.5,'#b83030'),...[-8,0,8,16,24].map(z=>box3(-25.6,16.4,z,25.6,16.8,z+2,'#d84848')).flat())),
@@ -5361,7 +5365,7 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
   lab:n===8?'ANVIL':n===11?'WARDROBE':null,lh:n===11?104:36});if(n===8&&nearAnvil()||n===11&&nearWard()){OX3=OY3=0;G3();ring(x,y,n===11?44:40)}}
  if(it[7]===1){const [x,y]=at(7),L=FLOOK[h.fl|0]||FLOOK[0];add('hforge'+(h.fl|0),x,y,()=>forge3h(L),{sh:40,lab:L[0].toUpperCase()+' FORGE',lh:110,fx:(X,Y)=>{const on=SMP&&SMP.k==='f',g=ctx.createRadialGradient(X,Y-10,4,X,Y-10,on?130:100);g.addColorStop(0,'rgba('+L[5]+','+(on?.4:.25)+')');g.addColorStop(1,'rgba('+L[5]+',0)');ctx.fillStyle=g;ctx.fillRect(X-130,Y-140,260,260)}});if(nearForge()){G3();ring(x,y,60)}}
  if(h.chest){const [cdx,cdy]=CHD();add('hchest'+h.chest,605+cdx,190+cdy,()=>chest3h(h.chest),{sh:30,lab:CHEST[h.chest-1].n.toUpperCase(),lh:52});if(nearChest()){G3();ring(605+cdx,190+cdy,50)}}
- add('hkennel',106,264,kennel3,{sh:30,lab:'PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),lh:48,c:'#9fe8ff'});if(nearPets()){G3();ring(106,264,56)}
+ {const [pdx,pdy]=PHD();add('hkennel',106+pdx,264+pdy,kennel3,{sh:30,lab:'PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),lh:48,c:'#9fe8ff'});if(nearPets()){G3();ring(106+pdx,264+pdy,56)}}
  add('hdoor',400,552,()=>[].concat(box3(-40,0,-3,-34,80,3,'#3a2412'),box3(34,0,-3,40,80,3,'#3a2412'),box3(-40,76,-3,40,82,3,'#3a2412'),box3(-34,0,-2,34,76,-1,'#6a4424'),box3(18,36,-1,22,40,0,'#e8c040')),{sh:1,lab:'EXIT',lh:90,c:'#f8e0a0'});
  V3W=true;try{const L=[];petFollow(P,L);L.forEach(o=>o.f());drawPlayer(P,true)}finally{V3W=false}
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];DZ=dz;
@@ -5447,7 +5451,7 @@ function drawHouse2(){
   tx(CHEST[c-1].n.toUpperCase(),cx+40,cy-6,'#fd8',10,'center');
   if(nearChest()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.strokeRect(cx-5,cy-3,90,51)}}});
  /* the pet house: a little kennel on the floor by the left wall */
-  DL.push({y:216,f:()=>{const kx=60,ky=170;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(kx+4,ky+44,92,6);ctx.fillStyle='#8a5a32';ctx.fillRect(kx,ky+14,92,32);ctx.fillStyle='#6e4426';for(let i=0;i<5;i++)ctx.fillRect(kx,ky+18+i*6,92,1);
+  DL.push({y:216+PHD()[1],f:()=>{const kx=60+PHD()[0],ky=170+PHD()[1];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(kx+4,ky+44,92,6);ctx.fillStyle='#8a5a32';ctx.fillRect(kx,ky+14,92,32);ctx.fillStyle='#6e4426';for(let i=0;i<5;i++)ctx.fillRect(kx,ky+18+i*6,92,1);
   ctx.fillStyle='#a8402a';ctx.beginPath();ctx.moveTo(kx-6,ky+16);ctx.lineTo(kx+46,ky-10);ctx.lineTo(kx+98,ky+16);ctx.fill();ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.arc(kx+46,ky+36,13,Math.PI,0);ctx.fill();ctx.fillRect(kx+33,ky+36,26,10);
   tx('PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),kx+46,ky-16,'#9fe8ff',10,'center');if(nearPets()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.strokeRect(kx-9,ky-12,110,62)}}});
  DL.push({y:P.y+14,f:()=>{const L=[];petFollow(P,L);L.forEach(o=>o.f());drawPlayer(P,true)}});
@@ -5459,7 +5463,7 @@ function drawHouse2(){
  if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearWard()?'[E] or click: open your wardrobe':nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
 }
 /* the pet house: a kennel by the left wall that keeps spare pets (every duplicate pet drop lands here) */
-const nearPets=()=>P.x<210&&P.y<310; /* 3D: the kennel stands a little further into the room */
+const nearPets=()=>{const [dx,dy]=PHD();return P.x<210+dx&&P.x>dx-60&&P.y<310+dy&&P.y>dy+60}; /* 3D: the kennel stands a little further into the room */
 function openPets(){state='pets';ptab='inv';menu=null}
 function petIn(i){const id=G.inv[i];if(!id||id[0]!=='e')return note('Only pets live in the pet house.');G.pets.push(id);G.inv[i]=null;save()}
 function petOut(i){const id=G.pets[i];if(!id)return;if(!invAdd(id))return note('Your inventory is full!');G.pets.splice(i,1);save()}
@@ -5532,7 +5536,7 @@ function drawWard(){
 const NPCS=[
  {id:'w',x:150,y:50,n:'Smithy Brom',r:'Weapons',c:'#7a4a2a'},
  {id:'a',x:650,y:50,n:'Elda',r:'Armour',c:'#6a6a88'},
- {id:'s',x:292,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
+ {id:'s',x:204,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
  {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'}, /* it2: the top 10 of Boss Mayhem and Chaos */
  {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'}, /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */
  {id:'d',x:400,y:185,z:5,n:'Captain Garrick',r:'Dungeons & bosses',c:'#a03030'},
@@ -6182,7 +6186,7 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||wx<m
  const o=WO[z],x=wx-o[0],y=wy-o[1];
  if(z===0)return !(y<46&&(x<380||x>420))&&!(inTownBld(x,y)&&!ibWalk(IB[0],x,y)&&!ibWalk(IB[1],x,y))&&!inHouse(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings (walk in at their doors) */
  if(z===7)return !(x>272&&x<528&&y>54&&y<196)||ibWalk(IB[2],x,y)||bkPorch(x,y); /* the bank: in at its door, or under its porch */
- if(z===5)return !(x>320&&x<480&&y<184);
+ if(z===5)return !(x>320&&x<480&&y<184)&&!(Math.abs(y-304)<7&&(x<383||x>427))&&!(y<310&&(Math.abs(x-20)<7||Math.abs(x-780)<7)); /* it2 (2026-12-09): the fence round the dungeon is solid; in by the road */
  if(z===2)return !penBlock(ox-o[0],oy-o[1],x,y);
  if(z===18)return dofOK(x,y);
  if(z===20||z===21)return wy<seaY(wx)-6;
@@ -8476,7 +8480,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='town')return;
  if(state==='house'&&BUILD){buildDown();return}
  if(state==='house'&&nearChest()&&inR(CHB()[0],CHB()[1]+2,100,62))openStor();
- else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
+ else if(state==='house'&&nearPets()&&inR(PHB()[0]+4,PHB()[1]+7,112,70))openPets();
  else if(state==='house'&&nearWard()){const [hx,hy]=mwl(),r=fRect(11);if(hx>r[0]-14&&hx<r[0]+r[2]+14&&hy>r[1]-90&&hy<r[1]+r[3]+40)openWard()}
 });
 addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});

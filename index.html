@@ -5665,7 +5665,7 @@ const PRM={
  flower:q=>{const r=[];for(const [x,z,h] of [[0,0,6],[-2,1.5,4.5],[2,-1,5]])r.push(...box3(x-.3,0,z-.3,x+.3,h,z+.3,'#3e7a2a'),...sph3(x,h+.8,z,1.5,q.c,{n:6,m:4}),...sph3(x,h+1.2,z,.6,'#ffe060',{n:4,m:3}));return r},
  shroom:q=>[].concat(lat3(0,0,0,1.2,1,4,6,'#e8e0d0'),sph3(0,4.4,0,3.6,q.c||'#c83030',{n:8,m:4,sy:.55}),q.c&&q.c!=='#c83030'?[]:[].concat(sph3(1.5,5.7,1,.7,'#fff',{n:4,m:3}),sph3(-1.4,5.5,-.6,.6,'#fff',{n:4,m:3}))),
  fern:q=>{const r=[];for(let k=0;k<6;k++)r.push(...grp3({rz:.8,ry:k*Math.PI/3+.3},box3(0,-.2,-1.3,9,.2,1.3,k%2?(q.c||'#2e7a2a'):'#3a8a30')));return r},
- grass:q=>{const C=q.cs||['#4e8a32','#5ea040','#3e7a2a'],r=[];for(let k=0;k<7;k++){const a=k*.9,d=1.6;r.push(...grp3({rz:(k%3-1)*.22,ry:a,x:Math.cos(a)*d,z:Math.sin(a)*d},box3(-.4,0,-.4,.4,7+(k*37)%5,.4,C[k%3])))}return r},
+ grass:q=>{const C=q.cs||['#4e8a32','#5ea040','#3e7a2a'],r=[];for(let k=0;k<7;k++){const a=k*.9,d=1.6;r.push(...grp3({rz:(k%3-1)*.22,ry:a,x:Math.cos(a)*d,z:Math.sin(a)*d},box3(-.4,0,-.4,.4,7+(k*37)%5,.4,C[k%3])))}return q.s?grp3({k:q.s},r):r},
  bush:q=>[].concat(sph3(-4,5,0,6,'#3e7228',{n:7,m:5}),sph3(4,4.5,1,5.5,'#4a7a28',{n:7,m:5}),sph3(0,8,-1,5,'#5e9a34',{n:7,m:5}),q.b?[].concat(sph3(-3,7,5,.9,q.b,{n:4,m:3}),sph3(3,5,5.4,.9,q.b,{n:4,m:3})):[]),
  reed:q=>{const r=[];for(let k=0;k<6;k++){const x=(k%3-1)*2.2,z=(k/3|0)*2.4-1.2,h=10+(k*5)%7;r.push(...grp3({rz:(k%3-1)*.12},box3(x-.35,0,z-.35,x+.35,h,z+.35,k%2?'#4e8a32':'#5a9638')));if(k%2===0)r.push(...lat3(x+(k%3-1)*h*.12,h-1,z,.95,.95,3.6,6,'#6a4024'))}return r},
  stump:q=>[].concat(lat3(0,0,0,4.6,4,5,8,'#6e4c2c'),lat3(0,5,0,4,3.6,.25,8,'#c8a070')),
@@ -6023,18 +6023,70 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
   const col=m<0?pk(['#6e6660','#78706a','#645c56','#5e5650']):m<10?pk(['#5a6a3a','#4a5a32','#6e6660']):d<-34?ART.gcol(x,y,ART.fbm(x/110,y/110,1)*1.25-.12+(r()-.5)*.22):d<-26?pk(['#c8c078','#bcb868','#2f5e22']):d<0?pk(['#d8c488','#e0cc90','#e8d49c']):d<5?'#8ac8d4':ART.sea(x,y,d,r()),v=rgb(col),o=(j*c.width+i)*4;dd[o]=v[0];dd[o+1]=v[1];dd[o+2]=v[2];dd[o+3]=255}
  g.putImageData(id,0,0);FILL=c;mkMtn();for(let i=0;i<260;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0))SPK.push([Math.round(x),Math.round(y),r()*7])}}
 setTimeout(()=>{try{if(!FOREST)mkForest()}catch(e){}},300); /* build the world's woods, ground and mountains while the title shows, not on the first step into town */
-let MTN=null; /* the mountain range drawn once: rock, then peaks from the back (north) to the front, the mine's mouth in the quarry */
-function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20),c=document.createElement('canvas');c.width=w;c.height=WY1-WY0;const g=c.getContext('2d'),pk=a=>a[Math.floor(Math.random()*a.length)];
- for(let y=WY0;y<WY1;y+=4){const e=mtnE(y);for(let x=x0;x<e+8;x+=4){const m=x-e+(Math.random()-.5)*10;if(m<0){g.fillStyle=pk(['#6e6660','#78706a','#645c56','#5e5650','#726a64']);g.fillRect(x-x0,y-WY0,4,4)}}}
- for(let y=WY0+40;y<WY1+60;y+=34)for(let k=0;k<3;k++){const e=mtnE(Math.min(y,WY1-1)),bw=90+Math.random()*90,hh=80+Math.random()*100,cx=x0-70+Math.random()*(e-x0+70-bw/2);if(cx+bw/2>Math.min(e,mtnE(y-hh*.6))+6)continue;
-  const X=cx-x0,Y=y-WY0+Math.random()*16;g.fillStyle='#5a524c';g.beginPath();g.moveTo(X-bw/2,Y);g.lineTo(X,Y-hh);g.lineTo(X+bw/2,Y);g.fill();
-  g.fillStyle='#8a827a';g.beginPath();g.moveTo(X-bw/2,Y);g.lineTo(X,Y-hh);g.lineTo(X-bw*.08,Y);g.fill();
-  g.fillStyle='#463f3a';g.beginPath();g.moveTo(X+bw*.18,Y);g.lineTo(X,Y-hh);g.lineTo(X+bw/2,Y);g.fill();
-  if(hh>120){const s=.28;g.fillStyle='#eef0f2';g.beginPath();g.moveTo(X-bw/2*s,Y-hh*(1-s));g.lineTo(X,Y-hh);g.lineTo(X+bw/2*s,Y-hh*(1-s));g.lineTo(X+bw*.06,Y-hh*(1-s)+6);g.lineTo(X-bw*.1,Y-hh*(1-s)+3);g.fill()}}
- /* the mine's mouth, in the mountainside at the quarry's north-west corner */
- /* it2: turned a quarter to the left, so its mouth faces east into the quarry where you walk in. Drawn upright round (0, 0) = the middle of
-    the mouth, then rotated; the label stays level */
- /* (the mouth itself is a 3D model now: mine3, in quarry3) */
+let MTN=null; /* the mountain range seen from above (shaded by its heights), for the maps and the flat view; the 3D view stands it up (drawRng3) */
+/* the western mountains in 3D (it2, 2026-12-09: "make it look more like a mountain range"): one low-poly range of joined ridges,
+   foothills by the east foot, a few higher summits with snow, running past the world's west edge so the edge is mountains, not a void.
+   Heights come from rngH (for show only: never used by walking, which stops at mtnE). The mesh is made once (RNG3), and drawn
+   face by face each frame, nearest last, lit like the models */
+const RSUM=(()=>{const L=[],h=ART.hash;let i=0;for(let y=WY0-160;y<WY1+120;y+=210+h(i,1,71)*170,i++)L.push([y,130+h(i,2,71)*230,60+h(i,3,71)*110,100+h(i,4,71)*70]);return L})(); /* summits: [y, distance west of the foot, extra height, spread] */
+function rngH(x,y){const u=mtnE(y)-x;if(u<=0)return 0;const vn=ART.vn;
+ const U0=(130+100*vn(y/520,3.1,41))*(1-.55*Math.exp(-((y-756)/170)*((y-756)/170))),a=u/U0; /* steeper behind the mine's mouth */
+ const base=(118+70*vn(y/380,.5,43))*(a<1?a*a*(3-2*a):1-.22*Math.min(1,(a-1)/2.5)*(.4+vn(x/210,y/210,47)));
+ let s=0;for(const [sy,su,sh,sw] of RSUM){const dy=(y-sy)/sw,du=(u-su)/(sw*.9),q=dy*dy+du*du;if(q<8)s+=sh*Math.exp(-q)}
+ const rid=1-Math.abs(2*vn(x/120,y/150,53)-1),hill=a<.75?30*vn(x/64,y/64,59)*Math.sin(Math.PI*a/.75):0;
+ let h=base*(.74+.38*rid)+s*Math.min(1,a*1.4)+hill;const t=cl((y-2380)/460,0,1),um=mtnE(y)-WX0+460,w=cl((um-u)/(um*.28),0,1);return h*(1-.8*t*t*(3-2*t))*w*w*(3-2*w)} /* lower toward the sea, and down to the ground again at the far (west) side */
+/* the colour of the range at a height, for a slope (ny: 1 flat .. 0 a cliff) and a random r */
+function rngC(h,ny,r,x,y){const sn=178+40*ART.vn(x/150,y/150,61);
+ if(h>sn&&ny>.42)return r<.55?'#f2f4f6':'#e0e6ee';if(h>sn-28&&ny>.7&&r<.55)return '#e6eaf0';
+ if(h<12)return r<.5?'#5c6a3a':'#687444';if(h<60&&ny>.78&&r<.5)return r<.25?'#56683a':'#6a6c48';
+ if(ny<.55)return r<.5?'#6a625a':'#746b62';return ['#8a8076','#7e766c','#948a7e','#82786e'][r*4|0]}
+let RNG3=null;
+function mkRng3(){const NU=18,DY=40,hs=ART.hash,rows=[],PL_=[],PM=new Map(),pal=s=>{if(!PM.has(s)){PM.set(s,PL_.length);PL_.push(rgb3(s))}return PM.get(s)};let i=0;
+ for(let y0=WY0-240;y0<=WY1+120;y0+=DY,i++){const R_=[];for(let j=0;j<=NU;j++){const yy=y0+(j&&j<NU?(hs(i,j,81)-.5)*DY*.5:0),e=mtnE(yy),um=e-(WX0-460),t=Math.pow(j/NU,1.25),u=um*t+(j&&j<NU?(hs(i,j,83)-.5)*um/NU*.5:0),x=e-u;R_.push([x,yy,j?Math.max(0,rngH(x,yy)):0])}rows.push(R_)}
+ const nrm=t=>{const [p,q,r]=t,ux=q[0]-p[0],uy=q[2]-p[2],uz=q[1]-p[1],vx=r[0]-p[0],vy=r[2]-p[2],vz=r[1]-p[1];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const m=Math.hypot(nx,ny,nz)||1;return ny<0?[-nx/m,-ny/m,-nz/m]:[nx/m,ny/m,nz/m]};
+ const T=[];for(let i=0;i<rows.length-1;i++){const L=[];for(let j=0;j<NU;j++){const A=rows[i][j],B=rows[i][j+1],C=rows[i+1][j+1],D=rows[i+1][j];for(const t of (hs(i,j,87)<.5?[[A,B,C],[A,C,D]]:[[A,B,D],[B,C,D]])){
+  const [p,q,r]=t,h=(p[2]+q[2]+r[2])/3,n=nrm(t),cx=(p[0]+q[0]+r[0])/3,cy=(p[1]+q[1]+r[1])/3;if(Math.max(p[2],q[2],r[2])<1)continue; /* flat ground east of the foot: the ground shows */
+  L.push({v:t,n,ci:pal(rngC(h,n[1],hs(i*31+j,L.length,89),cx,cy))});
+  /* pines on the lower slopes: little cones standing on the face */
+  if(h>6&&h<100&&n[1]>.72&&hs(i*37+j,L.length,93)<.3){const k=.8+hs(i,j*7+L.length,95)*.5,rr=8*k,th=24*k,top=[cx,cy,h+th],c0=pal(hs(i,j,97)<.5?'#2c5a28':'#336430');
+   for(let a=0;a<6;a++){const a0=a*Math.PI/3+.3,a1=a0+Math.PI/3,f=[[cx+Math.cos(a0)*rr,cy+Math.sin(a0)*rr,h-1],[cx+Math.cos(a1)*rr,cy+Math.sin(a1)*rr,h-1],top];L.push({v:f,n:nrm(f),ci:c0})}}}}T.push({y:rows[i][0][1],L})}
+ RNG3={rows,T,pal:PL_,cs:new Map()}}
+/* paint the range's faces near world y py onto g, in screen units through the camera (GT), inside the screen box X0..X1, Y0..Y1:
+   back faces skipped, the rest nearest last, each lit as pic3 lights the models */
+function rngPaint(g,py,X0,Y0,X1,Y1){const [a,b,c,d,e,f]=GT,hz=ZM*CP3,cy=Math.cos(CAMYAW),sy=Math.sin(CAMYAW),F=[],cs=RNG3.cs,PAL=RNG3.pal,K=rngPaint.k=(rngPaint.k||0)+1;
+ for(const B of RNG3.T){if(Math.abs(B.y-py)>1400)continue;
+  for(const t of B.L){const [p,q,r]=t.v;for(const v of t.v){if(v.k!==K){v.k=K;const s=v.s||(v.s=[0,0]);s[0]=a*v[0]+c*v[1]+e;s[1]=b*v[0]+d*v[1]+f-v[2]*hz}}
+   const P=p.s,Q=q.s,Rr=r.s;if(Math.max(P[0],Q[0],Rr[0])<X0||Math.min(P[0],Q[0],Rr[0])>X1||Math.max(P[1],Q[1],Rr[1])<Y0||Math.min(P[1],Q[1],Rr[1])>Y1)continue;
+   const [nx,ny,nz]=t.n,X=nx*cy+nz*sy,Z=-nx*sy+nz*cy,Y=ny*CP3-Z*SP3,Zc=Z*CP3+ny*SP3;if(Zc<=.001)continue;
+   const l=X*LT3[0]+Y*LT3[1]+Zc*LT3[2],ql=Math.round((.58+.56*Math.max(0,l))*40),key=t.ci*64+ql;let col=cs.get(key);
+   if(!col){const qq=ql/40,C=PAL[t.ci];col='rgb('+Math.min(255,C[0]*qq|0)+','+Math.min(255,C[1]*qq|0)+','+Math.min(255,C[2]*qq|0)+')';cs.set(key,col)}
+   const cx_=(p[0]+q[0]+r[0])/3,cy_=(p[1]+q[1]+r[1])/3,ch=(p[2]+q[2]+r[2])/3;F.push({P,Q,R:Rr,col,dp:(-cx_*sy+cy_*cy)*CP3+ch*SP3})}}
+ if(!F.length)return;F.sort((u,v)=>u.dp-v.dp);
+ g.beginPath();for(const t of F){g.moveTo(t.P[0],t.P[1]);g.lineTo(t.Q[0],t.Q[1]);g.lineTo(t.R[0],t.R[1]);g.closePath()}g.fillStyle='#5e5750';g.fill(); /* one rock-coloured fill under the faces, so no gaps show between them */
+ let cur=null;for(const t of F){if(t.col!==cur){if(cur)g.fill();cur=g.fillStyle=t.col;g.beginPath()}g.moveTo(t.P[0],t.P[1]);g.lineTo(t.Q[0],t.Q[1]);g.lineTo(t.R[0],t.R[1]);g.closePath()}g.fill()} /* faces of one shade in a row: one fill */
+/* draw the range for a player at world (px, py). Its faces are painted into one picture a little bigger than the screen (RNGC), and
+   only painted again when the camera turns, tilts or zooms, or moves far enough to need more of it: walking just slides the picture.
+   While the camera turns it's painted at half size (quicker), then sharp again once it stops */
+let RNGC=null;
+function drawRng3(px,py){if(px-mtnE(py)>1500)return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
+ ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);
+ if(C){const [sx,sy]=w2s(C.a[0],C.a[1]),s=ZM/C.zm,x0=sx+s*(C.x0-C.s0[0]),y0=sy+s*(C.y0-C.s0[1]),w=C.w*s,h=C.h*s;
+  if(C.k===k&&Math.abs(s-1)<.08&&x0<=V0&&y0<=0&&x0+w>=V1&&y0+h>=H){rngPut(C.cv,x0,y0,w,h,px,py);ctx.restore();return}}
+ const M=200,x0=V0-M,y0=-M,w=V1-V0+2*M,h=H+2*M,rs=SCL*(lo?.5:1),cw=Math.ceil(w*rs),ch=Math.ceil(h*rs);let cv=C&&C.cv;
+ if(!cv||cv.width!==cw||cv.height!==ch){cv=document.createElement('canvas');cv.width=cw;cv.height=ch}
+ const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(rs,0,0,rs,-x0*rs,-y0*rs);rngPaint(g,py,x0,y0,x0+w,y0+h);
+ const a=[px,py];RNGC={cv,k,a,s0:w2s(a[0],a[1]),zm:ZM,x0,y0,w,h};rngPut(cv,x0,y0,w,h,px,py);
+ ctx.restore()}
+/* put the range's picture on the screen. Seen from the west it stands in front of you: then it's see-through round you, as trees are */
+function rngPut(cv,x,y,w,h,px,py){if(Math.sin(CAMYAW)<=.2){ctx.drawImage(cv,x,y,w,h);return}const [sx,sy]=w2s(px,py),r=70*ZM,cy=sy-14*ZM;
+ ctx.save();ctx.beginPath();ctx.rect(-VX,0,VWD(),H);ctx.arc(sx,cy,r,0,7,true);ctx.clip('evenodd');ctx.drawImage(cv,x,y,w,h);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(sx,cy,r,0,7);ctx.clip();ctx.globalAlpha=.3;ctx.drawImage(cv,x,y,w,h);ctx.restore()}
+function mkMtn(){const x0=WX0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-WX0+20),c=document.createElement('canvas');c.width=w;c.height=WY1-WY0;const g=c.getContext('2d');
+ const id=g.createImageData(c.width,c.height),D=id.data,nx=Math.ceil(w/4)+1,ny_=(WY1-WY0)/4+1,HG=new Float32Array(nx*ny_);for(let j=0;j<ny_;j++)for(let i=0;i<nx;i++)HG[j*nx+i]=rngH(x0+i*4+2,WY0+j*4+2); /* the heights once, every 4 px */
+ for(let j=0;j<ny_-1;j++)for(let i=0;i<nx-1;i++){const h=HG[j*nx+i];if(h<=0)continue;const x=x0+i*4,y=WY0+j*4,hx=HG[j*nx+i+1]-h,hy=HG[(j+1)*nx+i]-h,ny=1/Math.hypot(hx/4,hy/4,1),[r,gg,bb]=rgb3(rngC(h,ny,ART.hash(x,y,91),x,y)),q=cl(1+(hx+hy)*.05,.62,1.3); /* lit from the north-west */
+  const cr=Math.min(255,r*q|0),cg=Math.min(255,gg*q|0),cb=Math.min(255,bb*q|0);for(let v=0;v<4;v++)for(let u=0;u<4;u++){const X=i*4+u,Y=j*4+v;if(X>=c.width)continue;const o=(Y*c.width+X)*4;D[o]=cr;D[o+1]=cg;D[o+2]=cb;D[o+3]=255}}
+ g.putImageData(id,0,0);
+ /* (the mine's mouth is a 3D model: mine3, in quarry3) */
  MTN=c}
 function fTree(x,y,pine){if(ART){(pine?ART.pine:ART.oak)(ctx,x,y);return}if(pine){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-14,y+20,32,7);ctx.fillStyle='#5a3d22';ctx.fillRect(x-3,y+6,7,18);
   for(let k=0;k<4;k++){const w=24-k*5,ty=y+8-k*13;ctx.fillStyle='#173f1f';ctx.beginPath();ctx.moveTo(x-w-1,ty+2);ctx.lineTo(x,ty-20);ctx.lineTo(x+w+1,ty+2);ctx.fill();ctx.fillStyle=k%2?'#1f5a2a':'#256a30';ctx.beginPath();ctx.moveTo(x-w,ty);ctx.lineTo(x,ty-18);ctx.lineTo(x+w,ty);ctx.fill()}}
@@ -6073,9 +6125,9 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py)}}finally{V3W=false}DZ=P.zn;
- OX3=OY3=0;G3();ctx.drawImage(MTN,WX0,WY0);
+ const rAft=Math.sin(CAMYAW)>.2;if(!rAft)drawRng3(px,py); /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}});
- UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
+ UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;if(rAft)drawRng3(px,py);
  if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
  if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
@@ -6146,10 +6198,10 @@ function drawTrail(z){ctx.drawImage(bgz(z===17?CRBG:TRBG,z),0,0);const all=[];
 const TR17=[[90,160],[520,110],[700,230],[200,300],[560,360]];const CRBG=document.createElement('canvas');CRBG.width=W;CRBG.height=H; /* a whole chunk tall (it2) */
 (function(){const g=CRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,ART.gcol(800+x+2,1680+y+2,ART.fbm((x+800)/110,(y+1680)/110,1)*1.25-.12+(Math.random()-.5)*.22)); /* savanna grass all the way: the beach is a thin strip at the port, like the rest of the coast (it2) */
- for(let i=0;i<110;i++){const x=Math.random()*W,y=20+Math.random()*500;if(Math.abs(x-300)<50)continue;g.strokeStyle=pick(['#7a8a3a','#8a9a40','#6a7a30']);g.lineWidth=1;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x+k*2,y);g.lineTo(x+k*2-3+k*1.5,y-8-Math.random()*6);g.stroke()}}
  for(let y=0;y<H;y+=4)for(let x=268;x<332;x+=4){const e=x<276||x>320;if(!(e&&Math.random()<.5))px(x,y,4,4,pick(['#a8885a','#9a7a50','#b0905e']))}
- for(const [x,y] of [[120,90],[560,200],[690,70],[40,220],[470,60],[150,420],[620,470],[720,330]]){px(x-14,y+14,30,5,'rgba(0,0,0,.2)');px(x-10,y,22,14,'#8a8478');px(x-8,y-2,18,4,'#a8a294')} /* rocks */
- {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(CRBG,0,0);TGRZ[17]=c}
+ {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(CRBG,0,0);TGRZ[17]=c} /* 3D: the ground before its grass, rocks, acacias and sign (it2, 2026-12-09: they all stand up) */
+ for(let i=0;i<110;i++){const x=Math.random()*W,y=20+Math.random()*500;if(Math.abs(x-300)<50)continue;const C=['#7a8a3a','#8a9a40','#6a7a30'];prop(17,'grass',x+4,y,{cs:C});g.strokeStyle=pick(C);g.lineWidth=1;for(let k=0;k<5;k++){g.beginPath();g.moveTo(x+k*2,y);g.lineTo(x+k*2-3+k*1.5,y-8-Math.random()*6);g.stroke()}}
+ for(const [x,y] of [[120,90],[560,200],[690,70],[40,220],[470,60],[150,420],[620,470],[720,330]]){prop(17,'rock',x+1,y+9,{s:1.7,c:'#8a8478',c2:'#a8a294'});px(x-14,y+14,30,5,'rgba(0,0,0,.2)');px(x-10,y,22,14,'#8a8478');px(x-8,y-2,18,4,'#a8a294')} /* rocks */
  for(const [x,y] of TR17)ART.acacia(g,x,y); /* acacias (3D: standing up, after the ground snapshot) */
  px(346,260,4,22,'#5e3e22');px(328,244,60,28,'#3a2414');px(329,245,58,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('SAVANNA ^',358,256);g.fillText('PORT v',358,268)})();
 /* it2 (2026-12-07): walk anywhere on the world map, across any edge and through the woods between areas (not into the sea);
@@ -6690,8 +6742,10 @@ const OCAMP=[{x:470,y:380},{x:730,y:390},{x:600,y:580}],OCAMPF={x:600,y:470}; /*
   const bad=(x,y,r)=>onPath(x,y)||onPath(x,y+r)||spots.some(([u,v])=>Math.hypot(u-x,v-y)<40+r)||used.some(([u,v,q])=>Math.hypot(u-x,v-y)<q+r)||y<36||y>(z===4?H-80:H-20);
   const place=(r,n,fn,keep)=>{n*=3;let k=0;for(let i=0;i<n*12&&k<n;i++){const x=8+Math.random()*(W-16),y=8+Math.random()*(H-16);if(!bad(x,y,r)){fn(Math.round(x),Math.round(y));if(keep)used.push([x,y,r]);k++}}};
   /* small things on the ground */
-  place(2,240,(x,y)=>{const c=pick(z===4?['#7a9a38','#c8c070','#6a8a30']:['#2e6a22','#5ea040','#4e8a32']);px(x,y,1,4,c);px(x+2,y-1,1,5,c);px(x+4,y+1,1,3,c)});
+  const blades=()=>place(2,240,(x,y)=>{const c=pick(z===4?['#7a9a38','#c8c070','#6a8a30']:['#2e6a22','#5ea040','#4e8a32']);px(x,y,1,4,c);px(x+2,y-1,1,5,c);px(x+4,y+1,1,3,c)});
+  if(z!==4)blades();
   {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(cv_,0,0);TGRZ[z]=c} /* 3D: the ground before the props below (they stand up as models) */
+  if(z===4){blades();place(3,22,(x,y)=>prop(z,'grass',x+2,y+2,{s:.6,cs:['#9aae48','#c8c070','#7a9a38']}))} /* the savanna (it2, 2026-12-09: all 3D): its little grass blades stand up as small tufts in 3D */
   place(7,z===2?14:z===3?10:12,(x,y)=>{prop(z,'rock',x+6,y+4);px(x-2,y+6,16,3,'rgba(0,0,0,.25)');px(x,y,12,7,'#8a8a8a');px(x+2,y-2,8,3,'#9a9a9a');px(x+2,y-2,5,1,'#b8b8b8');px(x+8,y+3,3,3,'#6a6a6a')},1);
   if(z===2||z===20){
    place(4,40,(x,y)=>{const c=pick(['#e84848','#f0d040','#ffffff']);prop(z,'flower',x+1,y+5,{c});px(x,y,3,3,c);px(x+1,y+3,1,3,'#2e6a22')});
@@ -7272,7 +7326,22 @@ function crDraw(){if(!P)return;const k=GTH?Math.min(1,GTH.w/1.4):Math.min(1,CRP.
 const herb3=(t,dn)=>{const k=dn?.5:1,lf=dn?'#5a6a3a':'#3a7a2a',F=[];for(const [x,z,r] of [[-6,1,7],[6,1,7],[0,-5,8],[0,5,6]])F.push(...sph3(x,r*.55*k,z,r*k,lf,{n:7,m:4,sy:.7}));
  if(!dn)for(const [x,y,z] of [[-5,8,-2],[4,10,-4],[7,7,2],[-1,9,4]])F.push(...sph3(x,y,z,2.4,HERBS[t].c,{n:6,m:3}));return F};
 const flax3=dn=>{const F=[];for(let i=0;i<9;i++){const x=-14+i*3.5,z=((i*5)%7)-3,h=dn?4:20+(i%3)*5;F.push(...box3(x-.6,0,z-.6,x+.6,h,z+.6,'#5a8a2a'));if(!dn)F.push(...box3(x-1.4,h,z-1.4,x+1.4,h+2.8,z+1.4,'#6a8ae8'))}return F};
+/* it2 (2026-12-09): the sand pits on the beach (and the clay pit in the quarry) in 3D: a mound of sand round a sunken pit, its floor
+   below the ground, a little heap beside it (with a spade stuck in, for sand) */
+function pit3(sd){const [mo,rt,wl,fl,hp]=sd?['#d6bc86','#e6d4a2','#a8885a','#b89a68','#dcc690']:['#7a5236','#8e6242','#4e301e','#6e4228','#865a3a'],F=[],N=14,sx=1.25,
+  P=(r,h,i)=>{const a=2*Math.PI*i/N;return [Math.cos(a)*r*sx,h,Math.sin(a)*r]},ori=(f,d)=>v3d(v3x(v3s(f[1],f[0]),v3s(f[2],f[0])),d)<0?f.slice().reverse():f;
+ for(let i=0;i<N;i++){const a=2*Math.PI*(i+.5)/N,c=Math.cos(a),s=Math.sin(a);
+  F.push({p:ori([P(25,0,i),P(25,0,i+1),P(19,3.2,i+1),P(19,3.2,i)],[c,1.2,s]),c:mo}); /* the mound's outer slope */
+  F.push({p:ori([P(19,3.2,i),P(19,3.2,i+1),P(15.5,3.4,i+1),P(15.5,3.4,i)],[0,1,0]),c:rt}); /* its top */
+  F.push({p:ori([P(15.5,3.4,i),P(15.5,3.4,i+1),P(10.5,-6,i+1),P(10.5,-6,i)],[-c,.8,-s]),c:wl})} /* the inside wall, down into the ground */
+ F.push({p:ori(Array.from({length:N},(_,i)=>P(10.5,-6,i)),[0,1,0]),c:fl}); /* the floor */
+ F.push(...lat3(30,0,-12,8,4.6,3.6,9,hp),...lat3(30,3.6,-12,4.6,0,2.6,9,hp)); /* the heap dug out */
+ if(sd)F.push(...grp3({x:31,y:2,z:-12,rz:-.4},box3(-.6,0,-.6,.6,15,.6,'#6a4a2a'),box3(-2.2,15,-.7,2.2,16.4,.7,'#5a3a1e'),box3(-2.6,-5,-.35,2.6,1,.35,'#9a9aa8'))); /* a spade stuck in it */
+ else F.push(...sph3(-6,-5.2,3,2.4,'#a87050',{n:6,m:4,sy:.5}),...sph3(4,-5.3,-2,1.8,'#a87050',{n:6,m:4,sy:.5})); /* wet lumps of clay */
+ return grp3({k:.82},F)}
 function drawGsp(z){const L=GSP[z];if(!L)return;const t=performance.now()/1000;for(const g of L){const {x,y}=g;
+ if(V3W&&(g.k==='sand'||g.k==='clay')){const o=WO[z]||[0,0],sd=g.k==='sand';
+  UP3.push({wx:o[0]+x,wy:o[1]+y+2,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+2);m3('pit3'+g.k,()=>pit3(sd),x,y+2,CAMYAW,8,false,{st:1});U1(x,y+2);tx(sd?'SAND':'CLAY',x,y+2-24*ZM,sd?'#fff0c0':'#f0d8b0',10,'center')}});continue}
  if(V3W&&(g.k==='flax'||g.k==='herb')){const o=WO[z]||[0,0],dn=g.dt>0?1:0;ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();
   UP3.push({wx:o[0]+x,wy:o[1]+y+4,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+4);g.k==='herb'?m3('herb'+g.t+dn,()=>herb3(g.t,dn),x,y+4,CAMYAW,8,false,{st:1}):m3('flax'+dn,()=>flax3(dn),x,y+4,CAMYAW,8,false,{st:1})}});continue}
  if(g.k==='flax'||g.k==='herb'){ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();if(!(g.dt>0)){const sp=(t*1.3+x*.01)%3;if(sp<.5){ctx.fillStyle='rgba(255,255,220,'+(1-sp*2)+')';ctx.fillRect(x-1+((x*7)%13)-6,y-22+sp*6,2,2)}}}

@@ -927,6 +927,13 @@ function check(name, ok, detail) {
     mapDel(); const gone = mapQ(0, h.q) === null; mapUndo(); const back = mapQ(0, h.q).x === 200; mapAdd('barrel'); const added = mapAdds(0).length === 1;
     const kept = SET.map.add[0].length === 1; MW.mv = {}; MW.add = {}; mapDone(); SET.map = undefined; saveSettings(); if (!d0) devOff(); toTown();
     return moved && gone && back && added && kept && !MAPED && mapL() === MAPL })()`));
+  // it2 (2026-12-09): in a solo dungeon, prayers come on, the special goes at the monsters (not the woods' animals), and you can walk to the far corner of the bigger arena
+  await ev("toTown(); G.lv.pray = Math.max(G.lv.pray, 1); reset('run'); P.pr = P.prMax = 30; P.pray = false; P.prayer = 'prot'"); await wait(200);
+  await page.keyboard.press('q'); await wait(200);
+  check('solo dungeon: Q turns your prayer on', await ev('P.pray === true'), await ev('[P.pray, P.pr, state]'));
+  check('solo dungeon: the special attack goes at the monsters', await ev(`(() => { let a = 0, f = 0; const fa = fireA, ff = fire; fireA = (...x) => { a++ }; fire = (...x) => { f++ }; P.spec = 100; P.sh = 0; applyOrder(P.slot, { k: 'sp' }); fireA = fa; fire = ff; return a === 0 && f === 1 })()`));
+  check('solo dungeon: you can walk to the far corner of the arena', await ev(`(() => { P.x = ab(1) - 30; P.y = ab(3) - 30; P.ix = 1; P.iy = 1; const x0 = P.x; for (let i = 0; i < 30; i++) step(); P.ix = P.iy = 0; return P.x > BX1 && P.y > BY1 && P.x <= ab(1) && P.y <= ab(3) })()`), await ev('[P.x, P.y, ab(1), ab(3)]'));
+  await ev('toTown()'); await wait(150);
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

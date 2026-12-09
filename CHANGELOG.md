@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Move your storage chest:** in your house's build mode, drag the chest anywhere free, like the furniture. Reset puts it back.
 - **Investments are made only at the bank in town.** The keep and Lakeside bank chests still hold your coins and storage.
 - **Inspect:** right-click an item in your bag (or something you're wearing on the Gear tab) and pick Inspect to see what it is and what it does.
 - **Attacking stops woodcutting, fishing, mining and gathering.**

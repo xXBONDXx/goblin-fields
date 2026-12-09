@@ -533,6 +533,11 @@ function check(name, ok, detail) {
       r.push(!G.inv[3] && G.inv[0] === 's:fish' && skN(G, 'fish') === 3);
       DRAG = { i: 4, on: true }; dragEnd(); r.push(G.inv[0] === 'l:0' && G.inv[4] === 's:fish');       /* logs on the fish sack just swap */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sk] = k; BT = []; return r; })()`);
+  check('build mode moves the storage chest, and the chest opens where it stands', await ev(`(() => { const h0 = JSON.stringify(G.house), s0 = state; G.house.own = 1; G.house.chest = 1; G.house.it = G.house.it.map(() => 0); delete G.house.cp; state = 'house'; BUILD = {};
+      mx = 600; my = 100; const a = buildDown(); mx = 300; my = 260; buildMove(); buildUp(); const c = CHB(), ok1 = a && c[0] === 256 && c[1] === 248;
+      P.x = 605; P.y = 200; const ok2 = !nearChest(); P.x = 306; P.y = 380; const ok3 = nearChest();
+      mx = 300; my = 260; buildDown(); mx = 400; my = 530; buildMove(); buildUp(); const ok4 = CHB()[0] === 256 && CHB()[1] === 248; /* not over the door */
+      BUILD = null; G.house = JSON.parse(h0); state = s0; return ok1 && ok2 && ok3 && ok4; })()`));
   check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
   check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
   check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);

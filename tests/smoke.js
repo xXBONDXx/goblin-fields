@@ -1017,9 +1017,27 @@ function check(name, ok, detail) {
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 11 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 12 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
+  // it2 (2026-12-09, "2a"): the wardrobe, a slot for every skilling set piece
+  { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    const o = JSON.parse(JSON.stringify(newG())); delete o.ward; o.house.it = o.house.it.slice(0, 11); const f = fixG(o);
+    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 12 && f.house.it[11] === 0);                 /* an old save loads */
+    G = newG(); G.house.own = 1; G.bank = 6000; G.inv = Array(INV).fill(null); state = 'house'; BUILD = {}; draw(); wardBuild(); draw(); BUILD = null;
+    r.push(G.house.it[11] === 1 && G.bank === 1000 && fFree(11));                                                        /* built in build mode, 5,000 */
+    const fish = 'a:' + SKSET.fish + ':0', hunt = 'a:' + SKSET.hunt + ':1'; G.inv[0] = fish; G.inv[1] = 'a:0:0'; G.inv[2] = 'w:melee:1'; G.inv[3] = hunt;
+    const w = fRect(11); P.x = w[0] + w[2] / 2; P.y = w[1] + w[3] + 30; r.push(nearWard()); draw();
+    openWard(); draw(); r.push(state === 'ward');
+    invClick(0); r.push(!G.inv[0] && G.ward.includes(fish) && owned(fish));                                             /* stored, and still owned */
+    invClick(1); invClick(2); r.push(G.inv[1] === 'a:0:0' && G.inv[2] === 'w:melee:1' && G.ward.length === 1);         /* other items are refused */
+    invMenu(3); const m = menu.opts.find(x => x[0] === 'Store in wardrobe'); m[1](); menu = null; r.push(!G.inv[3] && G.ward.includes(hunt));
+    G.inv[4] = fish; invClick(4); r.push(G.inv[4] === fish && G.ward.length === 2); G.inv[4] = null;                      /* one of each piece */
+    wardOut(fish); r.push(G.inv.includes(fish) && !G.ward.includes(fish));                                              /* taken back to the bag */
+    G.ward = ['a:13:0', 'a:13:1', 'a:13:2'].map(v => v.replace('13', SKSET.fish)); G.inv = Array(INV).fill(null); G.wr = [0, -1, -1];
+    wardWear('fish'); r.push(G.wr.every(v => v === SKSET.fish) && !G.ward.length && G.inv.includes('a:0:0'));            /* wear the set: the old helm goes in the bag */
+    draw(); state = 'house'; draw(); G = fixG(g); toTown(); return r; })()`);
+    check('the wardrobe: built in build mode, holds skilling set pieces (still owned), refuses other items, wears a set, old saves load', R.every(Boolean), R); }
   // it2 (2026-12-06): Crafting. Benches at the workshop, gems, ammo, jewellery, gathering, furniture
   { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.craft = 99; G.inv = Array(INV).fill(null);
     toTown(); P.zn = 15; const S = WST.spin; P.x = S.x; P.y = S.y + 18; const st = nearStation() === 'spin';

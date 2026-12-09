@@ -577,13 +577,13 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
- if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<11)s.house.it.push(0);if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
+ if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<12)s.house.it.push(0);if(!Array.isArray(s.ward))s.ward=[]; /* the wardrobe (2026-12-09) */if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
  for(const k in s.xp)if(typeof s.xp[k]!=='number'||!isFinite(s.xp[k]))s.xp[k]=0; /* bones in dungeons 4-9 gave NaN prayer xp (fixed 2026-12-06) */
  s.inv=blankInv(s.inv);if(!s.hs.on.length)s.inv=s.inv.map(v=>v==='z:1'?'z:0':v); /* the old 'loaded' stick: tie sacks on again */for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}
@@ -1006,7 +1006,7 @@ function say(t,s){if(quiet)return;bannerTxt=t;bannerT=s}
 const LOGM=[];
 function note(t,s){t=String(t);const red=/\blevel \d/i.test(t)&&/need|unlock/i.test(t);tmsg=t;tmT=s||2.5;
  const L=LOGM[LOGM.length-1],now=performance.now();if(L&&L.t===t&&now-L.at<1500)L.at=now;else{LOGM.push({t,c:red?'#ff6a5a':'#e8dcc0',at:now});if(LOGM.length>40)LOGM.shift()}
- if(red&&state!=='shop'&&state!=='stor'&&state!=='pets')tmT=0}
+ if(red&&state!=='shop'&&state!=='stor'&&state!=='pets'&&state!=='ward')tmT=0}
 /* it2 (2026-12-08): a rare drop says RARE, big and bold with a black outline, for 3 s; the colour says how rare:
    1 in 20 white, 1 in 80 green, 1 in 120 purple, pets dark blue (capes stay orange). Everyone in the world gets a line in the log */
 let RAREP=null;
@@ -1017,7 +1017,7 @@ function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#
 let PLIST=false;
 function plWhere(p){if(p.away)return ['Away','#999'];if(WP==='fight'&&inF(p)){const w=mode==='keep'?'The old keep'+(KM?', floor '+KM.f:''):mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':(mode==='boss'?'Boss fight: ':'')+AREAS[cur].n;return [(p.ghost?'Down in ':'Fighting in ')+w,p.ghost?'#f88':'#ff9a60']}
  if(p.busy)return ['In a shop or their house','#bbb'];return [ZONES[p.zn]||'Town','#9fe8ff']}
-function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','shop'].includes(state))return;
+function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','ward','shop'].includes(state))return;
  const L=ONLINE?PL.filter(p=>p&&!p.left):P?[P]:[],w=440,h=64+Math.max(1,L.length)*24,x=W/2-w/2,y=Math.max(60,H/2-h/2);
  ctx.fillStyle='rgba(10,6,2,.82)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#c8a050';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
  tx(ONLINE&&ROOM?(SRV?svName(SRV):'Private server')+'  ·  '+L.length+' online':'Playing solo',W/2,y+24,'#ffd860',14,'center');
@@ -1179,7 +1179,7 @@ const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||G.stor.some(v=>sid(v)===id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
@@ -1352,7 +1352,7 @@ function depositAll(){for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-
  for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]!=='s'&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v&&v[0]!=='s')||SKEYS.some(k=>skL(G,k).length))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
-function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
+function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
 /* it2: a golden item can be swapped for 10 of its normal version at that skill's villager (the one who buys that kind) */
 const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
  gxWho=id=>{const L=GXN.filter(t=>gxOK(t,id)).map(t=>{const n=NPCS.concat(LNPC).find(n=>n.id===t);return n&&n.n}).filter(Boolean);return L.join(' or ')};
@@ -1367,6 +1367,7 @@ function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLa
  if(q>1&&SBK(id))o.unshift(['Take one out',()=>{const j=G.inv.indexOf(null);if(j<0)return note('You need a free bag slot.');takeN(G.inv,i,1);G.inv[j]=sBase(id);save()}]);
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
  if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
+ if(state==='ward'&&wardOK(id))o.push(['Store in wardrobe',()=>wardIn(i)]);
  if(canSell(id))for(const n of amts)o.push(['Sell'+al(n)+' for '+(sellP(id)*(n||q)).toLocaleString()+' gp',()=>sell(i,n)]);
  if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);if(insL(id).length)o.push(['Inspect',()=>inspect(id)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
@@ -4313,7 +4314,7 @@ function pInv(x){
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+(invCount('f')+G.inv.filter(v=>v&&v.startsWith('v:f:')).length)+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
- (state==='stor'?['Click: store in chest','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
+ (state==='stor'?['Click: store in chest','Right-click: more options']:state==='ward'?['Click a set piece: hang it up','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
  if(G.claim.length)tx(G.claim.length+' item(s) held by Captain Garrick',x+100,530,'#ffd84a',9,'center');
 }
 function pGear(x){
@@ -4391,7 +4392,7 @@ function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
 function drawToast(){
- if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'||state==='pets'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
+ if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'||state==='pets'||state==='ward'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
  ctx.globalAlpha=Math.min(1,tmT*2);ctx.fillStyle=sh?'#241a10':'rgba(20,12,6,.88)';ctx.fillRect(W/2-w/2,y-16,w,23);tx(tmsg,W/2,y,'#ffc0a8',13,'center');ctx.globalAlpha=1;
 }
 
@@ -4838,7 +4839,7 @@ function shopArea(){
 }
 const WALLS=[['Plain plaster','#c8b898',0],['Forest green','#4a7a52',300],['Royal blue','#46609a',300],['Crimson','#9a4646',300]];
 const FLOORS=[['Oak boards','#8a6a42',0],['Slate tiles','#6a6e78',300],['Checker tiles','#c8c0b0',500],['Mossy stone','#5a7058',300]];
-const FURN=[['Bed',400],['Bookshelf',500],['Fireplace',800],['Trophy stand',1000],['Fancy rug',350],['Potted plant',150],['Teleporter',5000],['Forge',15000],['Anvil',5000],['Gilded throne',0],['Crystal lamp',0]]; /* 9 and 10: only crafted (it2) */
+const FURN=[['Bed',400],['Bookshelf',500],['Fireplace',800],['Trophy stand',1000],['Fancy rug',350],['Potted plant',150],['Teleporter',5000],['Forge',15000],['Anvil',5000],['Gilded throne',0],['Crystal lamp',0],['Wardrobe',5000]]; /* 9 and 10: only crafted (it2); 11: the wardrobe for skilling sets (it2, 2026-12-09) */
 /* the house forge's looks (it2, 2026-12-06): [name, price, stone, dark, flame, glow] */
 const FLOOK=[['Roman',0,'#b0603a','#7a3a22','#ff8a20','255,150,60'],['Dwarven',8000,'#7a7a84','#46464e','#ffb030','255,190,90'],['Blackiron',15000,'#3c3c44','#1c1c22','#ff4020','255,80,40'],['Dragonfire',30000,'#5a2a6a','#2a1030','#c060ff','190,90,255']];
 function shopLand(){
@@ -4857,7 +4858,7 @@ function shopLand(){
    btn(x+36,y,219,34,w[0]+(on?' [in use]':O[i]?' [use]':' - '+w[2]+' gp'),()=>{if(!O[i]){spend(w[2]);O[i]=1}h[k]=i;save()},null,!O[i]&&cash()<w[2])});
  });
  tx('FURNITURE',536+127,116,'#ff0',13,'center');
- FURN.forEach((f,i)=>{const y=124+i*34,v=h.it[i];if(!v&&!f[1]){btn(536,y,255,30,f[0]+' - craft it',()=>note('Craft it at Aurelia\'s workshop, east of the forge.',3),'#4a3a5a');return}btn(536,y,255,30,v===1?f[0]+' [placed] - store':v===2?f[0]+' - place':f[0]+' - '+f[1]+' gp',()=>{if(!v){spend(f[1]);h.it[i]=1}else h.it[i]=v===1?2:1;if(h.it[i]===1&&!fSpot(i)){h.it[i]=2;note('There is no room for that in your house. Move things round in build mode.',3)}save()},null,!v&&cash()<f[1])});
+ FURN.forEach((f,i)=>{const y=124+i*31,v=h.it[i];if(!v&&!f[1]){btn(536,y,255,28,f[0]+' - craft it',()=>note('Craft it at Aurelia\'s workshop, east of the forge.',3),'#4a3a5a');return}btn(536,y,255,28,v===1?f[0]+' [placed] - store':v===2?f[0]+' - place':f[0]+' - '+f[1]+' gp',()=>{if(!v){spend(f[1]);h.it[i]=1}else h.it[i]=v===1?2:1;if(h.it[i]===1&&!fSpot(i)){h.it[i]=2;note('There is no room for that in your house. Move things round in build mode.',3)}save()},null,!v&&cash()<f[1])});
  const c=h.chest;
  tx('STORAGE',270,312,'#ff0',13,'center');
  if(c<3)btn(12,322,517,36,(c?'Upgrade to ':'Build a ')+CHEST[c].n+' ('+CHEST[c].cap+' slots) - '+CHEST[c].c.toLocaleString()+' gp',()=>{spend(CHEST[c].c);h.chest=c+1;save();note(CHEST[c].n+' built! Find it in your house.')},'#3a5a30',cash()<CHEST[c].c);
@@ -4962,7 +4963,7 @@ function houseBg(wi,fi){const k=wi+'|'+fi;if(HBGC[k])return HBGC[k];
  return HBGC[k]=c}
 /* furniture you can move (it2, 2026-12-06): each piece's footprint where it stands by default [x, y, w, h]; G.house.fp[i] = [x, y, turned] once moved.
    Pieces can't overlap each other (anything may stand on the rug) or cover the door, the storage chest or the pet house */
-const FBOX=[[48,58,98,90],[178,26,86,120],[298,30,124,116],[478,58,64,88],[246,290,308,120],[684,78,46,68],[690,296,72,100],[56,300,104,100],[600,440,70,56],[564,184,64,84],[206,176,40,92]];
+const FBOX=[[48,58,98,90],[178,26,86,120],[298,30,124,116],[478,58,64,88],[246,290,308,120],[684,78,46,68],[690,296,72,100],[56,300,104,100],[600,440,70,56],[564,184,64,84],[206,176,40,92],[734,46,62,100]];
 const HKEEP0=[[352,462,96,98],[555,88,100,64],[46,148,120,72]]; /* the door and the space in front of it, the chest (where it stands), the pet house */
 const hKeep=()=>[HKEEP0[0],chR(),HKEEP0[2]];
 const fPos=i=>(G.house.fp&&G.house.fp[i])||[FBOX[i][0],FBOX[i][1],0];
@@ -4992,11 +4993,11 @@ let BUILD=null;
 function chFree(c){const r=chR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||rHit(r,HKEEP0[2]))return false;
  for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
 function buildDown(){if(G.house.chest){const r=chR();if(inR(r[0],r[1],r[2],r[3])){const c=CHB();BUILD.drag={i:'c',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}
- const L=[0,1,2,3,5,6,7,8,9,10,4].filter(i=>G.house.it[i]===1);
+ const L=[0,1,2,3,5,6,7,8,9,10,11,4].filter(i=>G.house.it[i]===1);
  for(const i of L){const r=fRect(i);if(inR(r[0],r[1],r[2],r[3])){const p=fPos(i);BUILD.drag={i,dx:mx-p[0],dy:my-p[1],from:p.slice()};return true}}return false}
 function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;if(d.i==='c'){G.house.cp=[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4];return}const p=fPos(d.i);fSet(d.i,[Math.round((mx-d.dx)/4)*4,Math.round((my-d.dy)/4)*4,p[2]])}
 function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(d.i==='c'){if(!chFree()){G.house.cp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
-function buildMenu(){for(const i of [0,1,2,3,5,6,7,8,9,10,4]){if(G.house.it[i]!==1)continue;const r=fRect(i);if(!inR(r[0],r[1],r[2],r[3]))continue;
+function buildMenu(){for(const i of [0,1,2,3,5,6,7,8,9,10,11,4]){if(G.house.it[i]!==1)continue;const r=fRect(i);if(!inR(r[0],r[1],r[2],r[3]))continue;
   openMenu(FURN[i][0],[['Turn it round',()=>{const p=fPos(i);fSet(i,[p[0],p[1],p[2]?0:1]);save()}],['Store it',()=>{G.house.it[i]=2;save()}],['Cancel',()=>{}]]);return true}return false}
 function drawBuild(){const h=G.house,d=BUILD.drag;
  for(let i=0;i<FURN.length;i++)if(h.it[i]===1){const r=fRect(i),bad=d&&d.i===i&&!fFree(i);ctx.strokeStyle=bad?'#ff4040':d&&d.i===i?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i===i?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
@@ -5006,6 +5007,7 @@ function drawBuild(){const h=G.house,d=BUILD.drag;
  tx('BUILD MODE: drag furniture (and the chest) to move it. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
  const st=FURN.map((f,i)=>i).filter(i=>h.it[i]===2);
  tx(st.length?'Stored: click to place':'',12,H-10,'#aaa',10);let x=150;
+ if(!h.it[11]){const w=200;btn(x,H-22,w,18,'Build a wardrobe: 5,000 gp',wardBuild,'#3a5a30',cash()<FURN[11][1]);if(inR(x,H-22,w,18))tip=['Wardrobe','A slot for every skilling set piece: a hat, body and legs for each skill. It doesn\'t use your storage chest\'s space.'];x+=w+4}
  for(const i of st){const w=FURN[i][0].length*7+16;btn(x,H-22,w,18,FURN[i][0],()=>{h.it[i]=1;if(!fSpot(i)){h.it[i]=2;note('There is no room for that.',2)}save()});x+=w+4}
  btn(W-196,H-24,90,20,'Reset',()=>{h.fp=[];delete h.cp;for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&i!==4&&!fFree(i))fSpot(i);save()});
  btn(W-100,H-24,90,20,'Done [Esc]',()=>{BUILD=null})}
@@ -5021,11 +5023,16 @@ const HF3={0:()=>grp3({ry:Math.PI/2},[].concat(box3(-26,0,-36,26,10,36,'#6a4426'
   F.push(...box3(-38,60,-22,38,64,22,'#6a4628'),...box3(-26,0,-12,26,1,20,'#1a1612'),...sph3(-8,6,2,6,'#40e070',{e:1,sy:2,n:6,m:4}),...sph3(6,5,6,5,'#90ffb0',{e:1,sy:2,n:6,m:4}));return F},
  8:()=>T3M.anvil(),
  9:()=>[].concat(box3(-26,0,-18,26,20,14,'#a8801e'),box3(-22,20,-14,22,24,12,'#c83a2a'),box3(-26,20,-24,26,70,-16,'#e8c040'),box3(-20,28,-16.2,20,64,-15.5,'#a8281e'),box3(-30,20,-20,-24,38,14,'#a8801e'),box3(24,20,-20,30,38,14,'#a8801e'),sph3(0,72,-20,5,'#e04050',{n:6,m:4})),
- 10:()=>[].concat(lat3(0,0,0,8,8,4,8,'#a8801e'),lat3(0,4,0,2,2,44,6,'#c8a030'),box3(-8,46,-2,8,48,2,'#e8c040'),sph3(0,58,0,9,'#bef0ff',{e:1,sy:1.4,n:4,m:2}))};
+ 10:()=>[].concat(lat3(0,0,0,8,8,4,8,'#a8801e'),lat3(0,4,0,2,2,44,6,'#c8a030'),box3(-8,46,-2,8,48,2,'#e8c040'),sph3(0,58,0,9,'#bef0ff',{e:1,sy:1.4,n:4,m:2})),
+ /* the wardrobe: a tall oak cabinet on a plinth, a moulded top, two panelled doors and brass handles */
+ 11:()=>[].concat(box3(-30,0,-13,30,5,13,'#3a2412'),box3(-28,5,-12,28,88,12,'#5a3a1e'),box3(-32,88,-15,32,93,15,'#6a4628'),box3(-30,93,-13,30,96,13,'#7a5430'),
+  box3(-27,8,12,-0.8,84,13.5,'#7a5430'),box3(0.8,8,12,27,84,13.5,'#7a5430'),box3(-0.8,8,12,0.8,84,13.2,'#3a2412'),
+  ...[[-23,14,-5,44],[-23,50,-5,80],[5,14,23,44],[5,50,23,80]].map(([a,b,c,d])=>box3(a,b,13.5,c,d,14.3,'#8a6238')).flat(),
+  box3(-4.5,42,13.5,-2,54,16,'#e8c040'),box3(2,42,13.5,4.5,54,16,'#e8c040'))};
 const forge3h=L=>[].concat(box3(-52,0,-30,52,22,30,L[3]),sph3(0,22,0,46,L[2],{sy:1.1,n:10,m:6}).filter(f=>1),box3(14,30,-14,28,96,0,L[3]),box3(12,94,-16,30,100,2,shade(L[3],-10)),box3(-18,0,26,18,34,31,'#120a06'),sph3(0,10,26,10,L[4],{e:1,sy:1.6,n:6,m:4}));
 const chest3h=c=>{const wood=c===3?'#5a5a68':'#6a4426',hi=c===3?'#8a8a98':'#8a5e34',band=c>=2?'#e8c040':'#4a4a50';return [].concat(box3(-40,0,-14,40,28,14,wood),box3(-41,28,-15,41,40,15,hi),box3(-30,0,-15,-24,40,15.4,band),box3(24,0,-15,30,40,15.4,band),box3(-5,22,14.6,5,32,15.6,band))};
 const kennel3=()=>grp3({k:.72},[].concat(box3(-46,0,-24,46,32,24,'#8a5a32'),...[6,12,18,24].map(y=>box3(-46.2,y,-24.2,46.2,y+1,24.2,'#6e4426')).flat(),grp3({ry:Math.PI/2},pri3(-28,30,-50,28,52,50,'#a8402a')),box3(-13,0,24,13,22,24.6,'#2a1a10')));
-function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pets')return drawHouse2();
+function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pets'&&state!=='ward')return drawHouse2();
  const h=G.house,it=h.it,t=performance.now()/1000,bg=houseBg(h.wall,h.floor),hs=.6,dz=DZ;V3ON=true;
  {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawHouseScene.t||t2)));drawHouseScene.t=t2}
  if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
@@ -5036,12 +5043,12 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
  /* the back wall, a real upright plane (seen from the room's side only) */
  if(GT[3]>0){ctx.setTransform(SCL*GT[0],SCL*GT[1],0,SCL*ZM*hs,SCL*(GT[2]*154+GT[4]),SCL*(GT[3]*154+GT[5])-SCL*ZM*hs*154);ctx.drawImage(bg,0,0,W,154,0,0,W,154);OX3=OY3=0;G3()}
  UP3=[];DZ=-1;const add=(k,x,y,mk,o)=>UP3.push({wx:x,wy:y,f:()=>{U3(x,y);sh3(x,y,o&&o.sh||20);m3(k,mk,x,y,CAMYAW,8,false,{st:1});if(o&&o.fx){U3(x,y);o.fx(x,y)}if(o&&o.lab){U1(x,y);tx(o.lab,x,y-o.lh*ZM,o.c||'#fd8',10,'center')}}});
- const HDH=[28,10,16,14,0,11,22,30,10,24,8],at=i=>{const r=fRect(i);return [r[0]+r[2]/2,cl(r[1]+r[3]-14,158+HDH[i],520)]};
- for(const n of [0,1,2,3,5,6,8,9,10])if(it[n]===1){const [x,y]=at(n);add('hf'+n,x,y,HF3[n],{sh:n===5?10:24,
+ const HDH=[28,10,16,14,0,11,22,30,10,24,8,13],at=i=>{const r=fRect(i);return [r[0]+r[2]/2,cl(r[1]+r[3]-14,158+HDH[i],520)]};
+ for(const n of [0,1,2,3,5,6,8,9,10,11])if(it[n]===1){const [x,y]=at(n);add('hf'+n,x,y,HF3[n],{sh:n===5?10:24,
   fx:n===2?(X,Y)=>{const f=Math.sin(t*9)*.5+Math.sin(t*13.7)*.5,g=ctx.createRadialGradient(X,Y-14,4,X,Y-14,110);g.addColorStop(0,'rgba(255,170,70,'+(.22+.06*f)+')');g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.fillRect(X-110,Y-124,220,220)}
    :n===6?(X,Y)=>{const on=nearTele(),g=ctx.createRadialGradient(X,Y-10,2,X,Y-10,on?70:40);g.addColorStop(0,'rgba(90,255,140,'+(on?.55:.25)+')');g.addColorStop(1,'rgba(40,200,90,0)');ctx.fillStyle=g;ctx.fillRect(X-70,Y-80,140,140)}
    :n===10?(X,Y)=>{const g=ctx.createRadialGradient(X,Y-58,2,X,Y-58,70),a=.35*(.6+.25*Math.sin(t*2));g.addColorStop(0,'rgba(200,240,255,'+a+')');g.addColorStop(1,'rgba(200,240,255,0)');ctx.fillStyle=g;ctx.fillRect(X-70,Y-128,140,140)}:null,
-  lab:n===8?'ANVIL':null,lh:36});if(n===8&&nearAnvil()){OX3=OY3=0;G3();ring(x,y,40)}}
+  lab:n===8?'ANVIL':n===11?'WARDROBE':null,lh:n===11?104:36});if(n===8&&nearAnvil()||n===11&&nearWard()){OX3=OY3=0;G3();ring(x,y,n===11?44:40)}}
  if(it[7]===1){const [x,y]=at(7),L=FLOOK[h.fl|0]||FLOOK[0];add('hforge'+(h.fl|0),x,y,()=>forge3h(L),{sh:40,lab:L[0].toUpperCase()+' FORGE',lh:110,fx:(X,Y)=>{const on=SMP&&SMP.k==='f',g=ctx.createRadialGradient(X,Y-10,4,X,Y-10,on?130:100);g.addColorStop(0,'rgba('+L[5]+','+(on?.4:.25)+')');g.addColorStop(1,'rgba('+L[5]+',0)');ctx.fillStyle=g;ctx.fillRect(X-130,Y-140,260,260)}});if(nearForge()){G3();ring(x,y,60)}}
  if(h.chest){const [cdx,cdy]=CHD();add('hchest'+h.chest,605+cdx,190+cdy,()=>chest3h(h.chest),{sh:30,lab:CHEST[h.chest-1].n.toUpperCase(),lh:52});if(nearChest()){G3();ring(605+cdx,190+cdy,50)}}
  add('hkennel',106,264,kennel3,{sh:30,lab:'PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),lh:48,c:'#9fe8ff'});if(nearPets()){G3();ring(106,264,56)}
@@ -5051,7 +5058,7 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
  U1(P.x,P.y);ctx.translate(P.x,P.y);ctx.scale(ZM*.6,ZM*.6);ctx.translate(-P.x,-P.y);
  ctx.setTransform(SCL,0,0,SCL,0,0);{const d=DZ;DZ=-1;headBar();DZ=d}V3ON=false;OX3=OY3=0;
  const atDoor=P.y>480&&Math.abs(P.x-400)<70;
- if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
+ if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearWard()?'[E] or click: open your wardrobe':nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
 }
 function drawHouse2(){
  const h=G.house,it=h.it,t=performance.now()/1000;
@@ -5109,7 +5116,11 @@ function drawHouse2(){
   const gl=ctx.createRadialGradient(x+20,y+18,2,x+20,y+18,70);gl.addColorStop(0,'rgba(200,240,255,'+(.35*g)+')');gl.addColorStop(1,'rgba(200,240,255,0)');ctx.fillStyle=gl;ctx.fillRect(x-50,y-52,140,140);
   px(x+10,y+84,20,6,'rgba(0,0,0,.3)');px(x+12,y+80,16,8,'#a8801e');px(x+18,y+30,4,52,'#c8a030');px(x+12,y+30,16,4,'#e8c040');
   ctx.fillStyle='rgba(190,240,255,.95)';ctx.beginPath();ctx.moveTo(x+20,y+2);ctx.lineTo(x+32,y+16);ctx.lineTo(x+20,y+30);ctx.lineTo(x+8,y+16);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+16,y+10,3,3)};
- const DL=[];for(const n of [0,1,2,3,5,6,7,8,9,10])if(it[n]===1){const r=fRect(n);DL.push({y:n===6?r[1]+40:r[1]+r[3],f:()=>fDraw(n,FD[n])})}
+ FD[11]=()=>{const x=734,y=46; /* the wardrobe: two panelled doors with brass handles */
+  px(x+2,y+94,62,6,'rgba(0,0,0,.3)');px(x+2,y+8,58,90,'#3a2412');px(x,y,62,8,'#6a4628');px(x,y,62,2,'#8a6238');px(x+4,y+10,26,84,'#7a5430');px(x+32,y+10,26,84,'#7a5430');
+  for(const dx of [4,32])for(const [dy,hh] of [[6,32],[44,34]]){px(x+dx+4,y+10+dy,18,hh,'#6a4426');px(x+dx+4,y+10+dy,18,2,'#8a6238')}
+  px(x+25,y+48,3,12,'#e8c040');px(x+34,y+48,3,12,'#e8c040');tx('WARDROBE',x+31,y-4,'#fd8',9,'center');if(nearWard()){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.strokeRect(x-4,y-14,70,118)}};
+ const DL=[];for(const n of [0,1,2,3,5,6,7,8,9,10,11])if(it[n]===1){const r=fRect(n);DL.push({y:n===6?r[1]+40:r[1]+r[3],f:()=>fDraw(n,FD[n])})}
  /* a bed: a wooden frame, a pillow and a striped blanket */
  
  /* a bookshelf: three shelves of books of different heights and colours */
@@ -5135,7 +5146,7 @@ function drawHouse2(){
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4)}
  if(SMP)smDraw();
  const atDoor=P.y>480&&Math.abs(P.x-400)<70;
- if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
+ if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearWard()?'[E] or click: open your wardrobe':nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
 }
 /* the pet house: a kennel by the left wall that keeps spare pets (every duplicate pet drop lands here) */
 const nearPets=()=>P.x<210&&P.y<310; /* 3D: the kennel stands a little further into the room */
@@ -5166,6 +5177,45 @@ function drawStorage(){
  if(inR(W/2+70,H-70,120,38))tip=['Bank coins','Put the '+(G.purse||0).toLocaleString()+' coins in your pouch into the bank, where they are safe.'];
  tx('Pouch: '+(G.purse||0).toLocaleString()+'  ·  Bank: '+G.bank.toLocaleString(),W/2,H-104,'#e8c020',11,'center');
  btn(W/2+200,H-70,120,38,'Close [E]',storBack);
+}
+
+/* the wardrobe (it2, 2026-12-09, "2a"): furniture 11, built for 5,000 in build mode (or at Barnaby Deeds). One slot for every skilling
+   set piece: a hat, body and legs for each set in SKSET. G.ward = the pieces hung in it ('a:<set>:<piece>'); it doesn't use the chest's space */
+const wardOK=id=>{if(typeof id!=='string')return false;const q=ip(id);return q.length===3&&q[0]==='a'&&/^[012]$/.test(q[2])&&Object.values(SKSET).some(v=>String(v)===q[1])};
+const nearWard=()=>{if(!P||G.house.it[11]!==1)return false;const r=fRect(11);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<72};
+function openWard(){state='ward';ptab='inv';menu=null}
+function wardBuild(){const h=G.house;if(h.it[11])return;if(cash()<FURN[11][1])return note('A wardrobe costs '+FURN[11][1].toLocaleString()+' coins.',2);spend(FURN[11][1]);h.it[11]=1;
+ if(!fSpot(11)){h.it[11]=2;note('Wardrobe built, but there is no room for it: move things round, then place it from the bar below.',3.5)}else note('Wardrobe built! Hang your skilling sets in it.',3);sfx('coin');save()}
+function wardIn(i){const id=G.inv[i];if(!id)return;if(!wardOK(id))return note('Only skilling set pieces go in the wardrobe.',2.5);
+ if(G.ward.includes(id))return note('Your wardrobe already has a '+iName(id).toLowerCase()+'.',2.5);G.ward.push(id);G.inv[i]=null;sfx('click');save()}
+function wardOut(id){const j=G.ward.indexOf(id);if(j<0)return;if(!invAdd(id))return note('Your inventory is full!');G.ward.splice(j,1);sfx('click');save()}
+/* put on every piece of a set the wardrobe holds; what you wore there goes in its own wardrobe slot if it's a skilling piece, else in your bag */
+function wardWear(k){const S=SKSET[k],A=ARMS[S];if(G.lv[A.s]<A.req)return note('You need '+SK[A.s]+' level '+A.req+' to wear that.');if(!G.wg)G.wg=[0,0,0];let n=0;
+ for(let p=0;p<3;p++){const id='a:'+S+':'+p,j=G.ward.indexOf(id);if(j<0||G.wr[p]===S)continue;
+  const o=G.wr[p],oid=o>=0?(G.wg[p]?'v:':'')+'a:'+o+':'+p:null;G.ward.splice(j,1);
+  if(oid){if(wardOK(oid)&&!G.ward.includes(oid))G.ward.push(oid);else if(!invAdd(oid)){G.ward.push(id);note('Your inventory is full!');break}}
+  G.wr[p]=S;G.wg[p]=0;n++}
+ if(n){sfx('drop');note(full()===A?A.n+' set on! '+A.d+'.':'You put on '+n+' '+A.n.toLowerCase()+' piece'+(n>1?'s':'')+'.',3)}save()}
+function drawWard(){
+ drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(-VX,0,VWD(),H);
+ const K=Object.keys(SKSET),sz=50,gap=12,x0=300,y0=104,rh=60;
+ card(16,16,768,528);
+ tx('WARDROBE  ('+G.ward.length+'/'+K.length*3+')',W/2,48,'#ff0',18,'center');
+ tx('Click a piece here to take it. Click a skilling set piece in your inventory to hang it up.',W/2,72,'#bbb',11,'center');
+ ['Hat','Body','Legs'].forEach((l,p)=>tx(l,x0+p*(sz+gap)+sz/2,y0-6,'#c8a050',10,'center'));
+ K.forEach((k,r)=>{const S=SKSET[k],A=ARMS[S],y=y0+r*rh,worn=G.wr.filter(w=>w===S).length;
+  ctx.fillStyle=A.col||'#888';ctx.fillRect(44,y+8,6,sz-16);
+  tx(A.n+' set',60,y+22,'#ffd860',13);tx(A.d,60,y+40,'#aaa',10);
+  for(let p=0;p<3;p++){const id='a:'+S+':'+p,x=x0+p*(sz+gap);
+   if(G.ward.includes(id))slot(x,y,sz,id,()=>wardOut(id));
+   else{slot(x,y,sz,null);ctx.save();ctx.globalAlpha=.16;drawIcon(id,x,y,sz);ctx.restore();
+    ctx.strokeStyle='rgba(200,160,80,.35)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(x+3.5,y+3.5,sz-7,sz-7);ctx.setLineDash([]);
+    if(inR(x,y,sz,sz))tip=[iName(id),G.wr[p]===S?'You are wearing it.':owned(id)?'Click it in your bag to hang it here.':'Not found yet: a rare drop while training '+SK[A.s]+'.']}}
+  const can=[0,1,2].some(p=>G.ward.includes('a:'+S+':'+p)&&G.wr[p]!==S),bx=x0+3*(sz+gap)+8;
+  btn(bx,y+8,118,34,'Wear set',()=>wardWear(k),'#3a5a30',!can);
+  if(inR(bx,y+8,118,34))tip=['Wear set','Put on the '+A.n.toLowerCase()+' pieces in the wardrobe. What you wear now goes back in the wardrobe (or your bag).'];
+  tx(worn?'Wearing '+worn+'/3':'',bx+132,y+30,worn===3?'#8f8':'#ccc',11)});
+ btn(W/2-70,H-70,140,38,'Close [E]',storBack);
 }
 
 /* ================= town ================= */
@@ -7553,6 +7603,7 @@ function draw0(){
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='pets'){drawPetStor();panel()}
+ else if(state==='ward'){drawWard();panel()}
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
@@ -7957,7 +8008,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  const w=cleanWorld(o);if(!w){logOnce('world copy','it failed the checks');return false}
  /* what this computer knows best: whether we are in a shop or our house. A copy that has us fighting while we are
     in one is wrong, so it is refused; a countdown in a copy keeps only players who aren't busy and may go there */
- const busy=['shop','house','stor','pets'].includes(state),me=w.PL[ME];
+ const busy=['shop','house','stor','pets','ward'].includes(state),me=w.PL[ME];
  if(busy&&(!me||me.left)){logOnce('world copy','it has us gone while we are in a shop');return false}
  if(busy&&me&&!me.left&&w.WP==='fight'&&!me.tw){logOnce('world copy','it put us in a fight from a shop');return false}
  if(fix&&w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME); /* a repair can't sign us up for a team we didn't ask to join */
@@ -8028,7 +8079,7 @@ function leaveLobby(){netNameEdit=false;codeEdit=false;leaveChar('')}
 /* on top of the town and fights while online: the server, the countdown into a fight, connection trouble */
 function drawParty(){if(!ONLINE||!P)return;
  /* in a shop, the house or storage: a small list of your party at the top right (no buttons, so nothing to misclick) */
- if(['shop','house','stor','pets'].includes(state)){const L=party(PL[ME]||P);if(!L.length)return;const n=Math.min(L.length,4),x=W-158,y0=6;
+ if(['shop','house','stor','pets','ward'].includes(state)){const L=party(PL[ME]||P);if(!L.length)return;const n=Math.min(L.length,4),x=W-158,y0=6;
   ctx.fillStyle='rgba(20,14,8,.75)';ctx.fillRect(x,y0,150,16+n*15);tx('Party',x+6,y0+12,'#9fe8ff',10);
   L.slice(0,n).forEach((q,i)=>{const y=y0+16+i*15,f=q.max>0?Math.max(0,q.hp)/q.max:0;tx(pn(q).slice(0,12),x+6,y+9,q.ghost?'#888':'#fff',9);
    ctx.fillStyle='#300';ctx.fillRect(x+84,y+3,60,5);ctx.fillStyle=q.ghost?'#666':f>.5?'#4c4':f>.25?'#dc4':'#d44';ctx.fillRect(x+84,y+3,Math.round(60*f),5)});
@@ -8113,6 +8164,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='house'&&BUILD){buildDown();return}
  if(state==='house'&&nearChest()&&inR(CHB()[0],CHB()[1]+2,100,62))openStor();
  else if(state==='house'&&nearPets()&&inR(50,155,112,70))openPets();
+ else if(state==='house'&&nearWard()){const [hx,hy]=mwl(),r=fRect(11);if(hx>r[0]-14&&hx<r[0]+r[2]+14&&hy>r[1]-90&&hy<r[1]+r[3]+40)openWard()}
 });
 addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -8149,8 +8201,8 @@ addEventListener('keydown',e=>{
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}
- if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearPets())openPets();else if(nearFire())startCook()}return}
- if(state==='stor'||state==='pets'){if(k==='e'||k==='escape')storBack();return}
+ if(state==='house'){if(k==='e'){if(P.y>480&&Math.abs(P.x-400)<70){if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}}else if(BUILD)return;else if(nearTele())teleMenu();else if(nearChest())openStor();else if(nearWard())openWard();else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearPets())openPets();else if(nearFire())startCook()}return}
+ if(state==='stor'||state==='pets'||state==='ward'){if(k==='e'||k==='escape')storBack();return}
  if(state==='shop'){if(k==='escape')toTown();return}
  if(state!=='play'){if(k==='r'&&state==='dead'&&!ONLINE)reset(mode);return}
  if(k===' '&&P.spec>=50&&!P.ghost)order({k:'sp'});
@@ -8258,7 +8310,7 @@ function touchTick(){if(!TOUCH)return;tKeyboard();
 /* it2: no address bar: the first touch asks the browser for full screen (and sideways); browsers that can't just carry on */
 function tFull(){try{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
 function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,SCL,0,0);
- {const np=['town','play','house','shop','stor','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
+ {const np=['town','play','house','shop','stor','ward','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
  ST();
  if(BIGP&&(state==='title'||state==='make'||OPT))BIGP=null;
  if(BIGP){const x0=bpX0();ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,x0,H);

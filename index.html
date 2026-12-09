@@ -4874,38 +4874,88 @@ function shopLand(){
  tx(h.it[7]?'Your forge and anvil work just like Marcus\'s, south of the quarry.':'Build a forge (under Furniture) to smelt at home. An anvil too, to smith.',270,464,'#aaa',10,'center');
 }
 /* character customisation. LK is the look being edited, applied only when saved */
-function swatches(x,y,L,key){L.forEach((c,i)=>{const sx=x+i*30,on=LK[key]===i;ctx.fillStyle=c;ctx.fillRect(sx,y+2,26,26);ctx.strokeStyle=on?'#ff0':'#5a4630';ctx.lineWidth=on?3:1;ctx.strokeRect(sx,y+2,26,26);BT.push({x:sx,y:y+2,w:26,h:26,fn:()=>{LK[key]=i}})})}
+/* colour swatches (Madame Fenwick): small bevelled tiles, the chosen one ringed in gold */
+function swatches(x,y,L,key){L.forEach((c,i)=>{const sx=x+i*28,sy=y+3,on=LK[key]===i,hv=inR(sx-1,sy-1,26,26);
+ ctx.fillStyle='#120a04';ctx.fillRect(sx-1,sy-1,26,26);ctx.fillStyle=c;ctx.fillRect(sx+1,sy+1,22,22);
+ ctx.fillStyle='rgba(255,255,255,.24)';ctx.fillRect(sx+1,sy+1,22,2);ctx.fillRect(sx+1,sy+1,2,22);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(sx+1,sy+21,22,2);ctx.fillRect(sx+21,sy+1,2,22);
+ if(on||hv){ctx.strokeStyle=on?'#ffd860':'rgba(255,242,192,.7)';ctx.lineWidth=on?2:1;ctx.strokeRect(sx-2,sy-2,28,28)}
+ if(on){ctx.fillStyle='#ffd860';ctx.beginPath();ctx.moveTo(sx+8,sy+29);ctx.lineTo(sx+16,sy+29);ctx.lineTo(sx+12,sy+25);ctx.closePath();ctx.fill()}
+ BT.push({x:sx-1,y:sy-1,w:26,h:26,fn:()=>{LK[key]=i}})})}
 function picker(x,y,label,step){btn(x,y,30,30,'<',()=>step(-1));tx(label,x+110,y+20,'#fff',13,'center');btn(x+190,y,30,30,'>',()=>step(1))}
 function randLook(){LK.sex=R(0,1);LK.skin=R(0,SKIN.length-1);LK.hair=R(0,HAIR.length-1);LK.hc=R(0,HCOL.length-1);LK.shirt=R(0,OCOL.length-1);LK.legs=R(0,OCOL.length-1);LK.body=R(0,BODY.length-1)}
 function shopCapes(){tx('Capes, darling! Wear one in your Gear tab. Purely for looks.',W/2,100,'#ddd',11,'center');
  CAPEC.forEach((c,i)=>{const id='d:c:'+i;itemCard(30+(i%2)*380,116+(i>>1)*66,360,id)});
  tx('Reach level '+MAXLV+' in a skill and its master sells you a mastery cape, with a teleport.',W/2,390,'#e8c020',10,'center')}
+/* Madame Fenwick's preview (it2, 2026-12-09: fit the 3D style): your own 3D figure, built just as in the world (heroSpec + hum3),
+   standing on a round rug that turns slowly. < > turn it by an eighth and hold it there a moment. Drawing only: nothing here
+   touches the save or the fight. The figure is drawn from a slightly lower camera than the world's, so the face shows */
+const FEN={a:-.45,tg:-.45,t:0,hold:0,k:'',F:null,pk:'',pic:null},FENP=.42,FENL=(()=>{const l=[-.45,.5,.75],m=Math.hypot(...l);return l.map(v=>v/m)})();
+function fenTurn(d){FEN.tg+=d*Math.PI/4;FEN.hold=performance.now()+2500}
+function fenStage(x,y,w,h){const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
+ if(now>FEN.hold)FEN.tg+=dt*.5;FEN.a+=(FEN.tg-FEN.a)*Math.min(1,dt*8);
+ if(Math.abs(FEN.a)>Math.PI*8){const o=Math.round(FEN.a/(Math.PI*2))*Math.PI*2;FEN.a-=o;FEN.tg-=o}
+ const cx=x+w/2,cy=y+h-42,sp=Math.sin(FENP),a=FEN.a;
+ inset(x,y,w,h,'#140a0c');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-3,h-3);ctx.clip();
+ /* the backdrop: plum drapes in soft folds, a plank floor, a warm spotlight from above */
+ let g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#3a1834');g.addColorStop(.66,'#1e0e1a');g.addColorStop(1,'#120a08');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ const fw=w/7;for(let i=0;i<7;i++){const fx=x+i*fw;g=ctx.createLinearGradient(fx,0,fx+fw,0);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.5,'rgba(255,190,230,.07)');g.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=g;ctx.fillRect(fx,y,fw,h*.7)}
+ const fy=y+h*.7;g=ctx.createLinearGradient(0,fy,0,y+h);g.addColorStop(0,'#2e1c10');g.addColorStop(1,'#1a0f08');ctx.fillStyle=g;ctx.fillRect(x,fy,w,y+h-fy);
+ ctx.fillStyle='rgba(0,0,0,.3)';for(let i=1;i<5;i++)ctx.fillRect(x,fy+i*i*4,w,1);ctx.fillStyle='rgba(216,176,96,.35)';ctx.fillRect(x,fy,w,1);
+ g=ctx.createRadialGradient(cx,y+h*.42,8,cx,y+h*.42,h*.62);g.addColorStop(0,'rgba(255,226,170,.22)');g.addColorStop(1,'rgba(255,226,170,0)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ /* a valance across the top: scallops with a gold trim */
+ ctx.fillStyle='#5a1e4a';ctx.fillRect(x,y,w,9);for(let i=0;i<9;i++){ctx.beginPath();ctx.arc(x+(i+.5)*w/9,y+9,w/18,0,Math.PI);ctx.fill()}
+ ctx.strokeStyle='#d8b060';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<9;i++)ctx.arc(x+(i+.5)*w/9,y+9,w/18,0,Math.PI);ctx.stroke();
+ /* the turntable: a wooden disc with a rug on top, its pattern turning with you */
+ const R=88,ry=R*sp;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(cx,cy+14,R+8,ry+6,0,0,7);ctx.fill();
+ g=ctx.createLinearGradient(cx-R,0,cx+R,0);g.addColorStop(0,'#2a180c');g.addColorStop(.45,'#6a4428');g.addColorStop(1,'#2a180c');ctx.fillStyle=g;
+ ctx.beginPath();ctx.ellipse(cx,cy+10,R,ry,0,0,Math.PI);ctx.lineTo(cx-R,cy);ctx.ellipse(cx,cy,R,ry,0,Math.PI,0,true);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#5a3a20';ctx.beginPath();ctx.ellipse(cx,cy,R,ry,0,0,7);ctx.fill();ctx.strokeStyle='#a8843c';ctx.lineWidth=1.5;ctx.stroke();
+ const ring=(r,c,st)=>{ctx.beginPath();ctx.ellipse(cx,cy,r,r*sp,0,0,7);if(st){ctx.strokeStyle=c;ctx.lineWidth=st;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}};
+ ring(R-9,'#6e1a2a');ring(R-13,'#d8b060',1.5);ring(R-27,'#8a2a3a');ring(R-27,'#d8b060',1);ring(22,'#5a1424');ring(22,'#d8b060',1.5);
+ const at=(r,t)=>[cx+Math.cos(t-a)*r,cy+Math.sin(t-a)*r*sp];
+ for(let i=0;i<40;i++){const [px,py]=at(R-9,i*Math.PI/20);ctx.fillStyle='#efe2c0';ctx.fillRect(px-1,py-.5,2,1.5)}
+ ctx.fillStyle='#e8c060';for(let i=0;i<12;i++){const [px,py]=at(R-20,i*Math.PI/6);ctx.beginPath();ctx.moveTo(px,py-2.4);ctx.lineTo(px+3,py);ctx.lineTo(px,py+2.4);ctx.lineTo(px-3,py);ctx.closePath();ctx.fill()}
+ for(let i=0;i<6;i++){const [px,py]=at(38,i*Math.PI/3+Math.PI/6);ctx.fillStyle='#c8506a';ctx.beginPath();ctx.ellipse(px,py,4,4*sp,0,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(cx,cy,26,26*sp,0,0,7);ctx.fill();
+ /* the figure: your look with no armour and no weapon, made once per look and drawn again each time it turns a step */
+ const L=LK,S=heroSpec(L,[-1,-1,-1],'none',-1);S.wp=null;
+ const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0]);
+ if(FEN.k!==mk){FEN.k=mk;FEN.F=hum3(S,pose3(8));FEN.pk=''}
+ const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
+ if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */
+  try{FEN.pic=pic3(FEN.F,st*Math.PI*2/N,K,((L.body|0)===3?3:2)*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}FEN.pk=pk}
+ const p=FEN.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL);
+ ctx.restore()}
 function shopStyle(){
  if(!LK)LK=Object.assign({},G.look);
- card(16,92,250,380);
- tx(LK.name||'(no name)',141,124,'#fff',14,'center');
- ctx.save();ctx.translate(141,300);ctx.scale(5,5);drawHero(0,0,LK,false);ctx.restore();
- tx('(armour hidden)',141,456,'#888',10,'center');
- const X=290;let y=92;
- const row=l=>tx(l,X,y+20,'#ff0',12);
- row('Style');picker(X+130,y,BODY[LK.body|0],d=>{LK.body=((LK.body|0)+d+BODY.length)%BODY.length});y+=38;
- row('Body type');picker(X+130,y,['Male','Female'][LK.sex],()=>{LK.sex=1-LK.sex});y+=38;
- row('Skin tone');swatches(X+130,y,SKIN,'skin');y+=38;
- row('Hair style');picker(X+130,y,HAIR[LK.hair],d=>{LK.hair=(LK.hair+d+HAIR.length)%HAIR.length});y+=38;
- row('Hair colour');swatches(X+130,y,HCOL,'hc');y+=38;
- row('Shirt colour');swatches(X+130,y,OCOL,'shirt');y+=38;
- row('Trousers');swatches(X+130,y,OCOL,'legs');y+=38;
+ /* left: the preview */
+ card(16,88,268,400);
+ inset(30,100,240,26,'#1a120a');tx(LK.name||'(no name)',150,118,'#ffd860',14,'center');
+ fenStage(30,132,240,300);
+ btn(30,442,44,30,'<',()=>fenTurn(-1));btn(226,442,44,30,'>',()=>fenTurn(1));
+ tx('turn  ·  armour hidden',150,461,'#a89878',10,'center');
+ /* right: the choices, in three groups, then the name */
+ card(296,88,488,400);
+ const X=312,C=420;let y=100;
+ const row=l=>tx(l,X,y+20,'#ff0',12),div=()=>{ctx.fillStyle='rgba(168,132,60,.4)';ctx.fillRect(X,y+2,456,1);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(X,y+3,456,1);y+=12};
+ row('Style');picker(C,y,BODY[LK.body|0],d=>{LK.body=((LK.body|0)+d+BODY.length)%BODY.length});y+=34;
+ row('Body type');picker(C,y,['Male','Female'][LK.sex],()=>{LK.sex=1-LK.sex});y+=34;
+ row('Skin tone');swatches(C,y,SKIN,'skin');y+=34;div();
+ row('Hair style');picker(C,y,HAIR[LK.hair],d=>{LK.hair=(LK.hair+d+HAIR.length)%HAIR.length});y+=34;
+ row('Hair colour');swatches(C,y,HCOL,'hc');y+=34;div();
+ row('Shirt colour');swatches(C,y,OCOL,'shirt');y+=34;
+ row('Trousers');swatches(C,y,OCOL,'legs');y+=34;div();
  row('Name');
- ctx.fillStyle=nameEdit?'#1a140c':'#2a1f14';ctx.fillRect(X+130,y,220,30);ctx.strokeStyle=nameEdit?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(X+130,y,220,30);
- tx(LK.name+(nameEdit&&Math.floor(Date.now()/400)%2?'_':''),X+140,y+20,'#fff',13);
- if(!nameEdit)tx('click to type',X+340,y+20,'#777',9,'right');
- BT.push({x:X+130,y,w:220,h:30,fn:()=>{nameEdit=true}});
- btn(X+360,y,120,30,'Randomise',randLook);y+=48;
+ ctx.fillStyle=nameEdit?'#1a140c':'#2a1f14';ctx.fillRect(C,y,220,30);ctx.strokeStyle=nameEdit?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(C,y,220,30);
+ tx(LK.name+(nameEdit&&Math.floor(Date.now()/400)%2?'_':''),C+10,y+20,'#fff',13);
+ if(!nameEdit)tx('click to type',C+210,y+20,'#777',9,'right');
+ BT.push({x:C,y,w:220,h:30,fn:()=>{nameEdit=true}});
+ btn(C+230,y,120,30,'Randomise',randLook);y+=44;
  const free=!G.styled;
- if(MAKING){btn(X+130,y,220,38,'Create character',createChar,'#3a6a30');btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},LOOK0)});return}
- btn(X+130,y,220,38,free?'Save look (FREE)':'Save look ('+FEE.toLocaleString()+' gp)',()=>{if(!free)spend(FEE);LK.name=(LK.name||'').trim()||'Adventurer';G.look=Object.assign({},LK);G.styled=(G.styled||0)+1;save();note('Looking fabulous, '+G.look.name+'!')},'#3a6a30',!free&&cash()<FEE);
- btn(X+360,y,120,38,'Undo',()=>{LK=Object.assign({},G.look)});
- tx(free?'Your first makeover is free!':'Makeovers cost '+FEE.toLocaleString()+' coins. Leaving without saving is free.',X+130,y+56,free?'#8f8':'#aaa',10);
+ if(MAKING){btn(C,y,220,36,'Create character',createChar,'#3a6a30');btn(C+230,y,120,36,'Undo',()=>{LK=Object.assign({},LOOK0)});return}
+ btn(C,y,220,36,free?'Save look (FREE)':'Save look ('+FEE.toLocaleString()+' gp)',()=>{if(!free)spend(FEE);LK.name=(LK.name||'').trim()||'Adventurer';G.look=Object.assign({},LK);G.styled=(G.styled||0)+1;save();note('Looking fabulous, '+G.look.name+'!')},'#3a6a30',!free&&cash()<FEE);
+ btn(C+230,y,120,36,'Undo',()=>{LK=Object.assign({},G.look)});
+ tx(free?'Your first makeover is free!':'Makeovers cost '+FEE.toLocaleString()+' coins. Leaving without saving is free.',540,y+54,free?'#8f8':'#aaa',10,'center');
 }
 
 /* ================= house ================= */

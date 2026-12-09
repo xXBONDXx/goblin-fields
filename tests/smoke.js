@@ -567,6 +567,14 @@ function check(name, ok, detail) {
       const r = [n === L - 1, BT.some(b => b.fn.toString().includes('chatI=-1'))]; chatI = -1; draw(); toTown(); return r; })()`);
   check('NPC chat ends after every line once (no endless Next)', chat.every(Boolean), chat);
 
+  // shots fly on over an area's edge (it2): from the top of the North woods into the orc lands, and can hit an orc there
+  const sx = await ev(`(() => { toTown(); const r = []; PA = []; P.zn = 2; P.x = 300; P.y = 30; const o = A.find(a => a.t === 'orca'); const h0 = o.hp, ox = o.x, oy = o.y;
+      o.x = 300 + 800; o.y = 840 - 40; o.dead = 0; /* just over the line (the orc lands are 1200 wide, North woods start at x 800) */
+      PA.push({ id: 99999, z: 2, x: 300, y: 20, vx: 0, vy: -450, s: 'ranged', life: 1, o: P.slot || 0, hit: [] });
+      for (let i = 0; i < 30 && PA.length; i++) shotStep(1 / 60); r.push(o.hp < h0 || o.dead > 0 || o.tg >= 0);
+      PA.push({ id: 99998, z: 2, x: 300, y: 20, vx: 0, vy: -450, s: 'ranged', life: .2, o: P.slot || 0, hit: [] }); o.x = 100; shotStep(.06); r.push(PA.length === 1 && PA[0].z === 22 && PA[0].oz === 2);
+      o.x = ox; o.y = oy; o.hp = h0; o.tg = -1; o.rt = 0; PA = []; toTown(); return r; })()`);
+  check('shots fly on into the next area and can hit there', sx.every(Boolean), sx);
   // the mine's ladder needs a deliberate walk in (it2): brushing past it doesn't take you out
   const lad = await ev(`(() => { toTown(); const r = []; P.zn = 10; const [lx, ly] = CAVE[10].up; keys.a = true; DOORARM = true; DOORT = 0; DOORD = 1e9;
       P.x = lx + 30; P.y = ly; doorWalk(); r.push(P.zn === 10);                     /* near, but not in it */

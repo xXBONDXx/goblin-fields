@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Shots cross area edges (not released yet):** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.
 - **Clearer armour bonuses (not released yet):** an armour piece's tooltip now says exactly what that piece gives ("This piece: +8% magic damage, 5% less melee damage taken"), what all 3 pieces give together, and the extra you get for wearing all 3, instead of "25% of set bonus".
 - **Released as Version 87** (arcade commit `1c54388`): everything below down to Version 86.
 - **Investments pay half:** a successful investment now pays half as much profit as before. What you can lose is the same.

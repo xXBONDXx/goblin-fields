@@ -881,8 +881,10 @@ function check(name, ok, detail) {
     return !!q && q.lv === 25 && q.dr === 2.4 && kPA(p, 'fury') && !kPA({ pray: false, prayer: 'fury' }, 'fury') })()`));
   // it2: nothing drops where you can't walk in a dungeon
   check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
-    const e = { id: 9999, t, x: -40, y: H + 30, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
-    const ok = D.length > 0 && D.every(d => d.x >= BX0 && d.x <= BX1 && d.y >= BY0 && d.y <= BY1); G = fixG(g); toTown(); return ok })()`));
+    const e = { id: 9999, t, x: -40, y: ab(3) + 48, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
+    const ok = D.length > 0 && D.every(d => d.x >= ab(0) && d.x <= ab(1) && d.y >= ab(2) && d.y <= ab(3)); G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-09): dungeon arenas are 1.5x bigger each way; you start in the middle; ranged foes stay inside
+  check('dungeon arenas are 1.5x bigger, and you start in the middle', await ev(`(() => { reset('run'); const ok = ab(1) === AW - 18 && ab(3) === AH - 18 && AW === W * 1.5 && BGS.every(c => c.width === AW && c.height === AH) && Math.abs(P.x - AW / 2) < 40 && Math.abs(P.y - AH / 2) < 1; toTown(); return ok })()`));
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

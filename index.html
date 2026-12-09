@@ -21,6 +21,9 @@ body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch 
 /* ================= core setup ================= */
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); /* let: ggIcon draws an icon into its own canvas for a moment */
 const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
+/* it2 (2026-12-09, "1a 2a"): dungeon fights (waves, boss rematches, Mayhem) are 1.5x bigger each way than the screen: AW x AH,
+   bounds AX0-AX1 / AY0-AY1 (the keep keeps BX/BY). The camera follows you */
+const AK=1.5,AW=W*AK,AH=H*AK,AX0=BX0,AX1=AW-18,AY0=BY0,AY1=AH-18;
 /* phones with the panel closed (it2: fill the screen left and right): the canvas is FW wide, as wide as the screen, and everything is
    drawn VX further right so the 800-wide game sits in the middle with more of the world either side. On a computer FW=CW, VX=0 */
 let FW=CW,VX=0;const VWD=()=>VX?FW:W; /* how wide a full-screen fill must be (from -VX) */
@@ -1388,7 +1391,7 @@ function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;cons
 const TK=1/60;
 /* the dungeon's exit (.bond567, 2026-12-06): after the last boss an exit opens, so the team can pick up the loot first.
    EXT: seconds before it closes by itself (0 = shut); p.ex: that player has stepped through */
-let EXT=0;const EXX=BX0+90,EXY=H/2,EXTIME=60;
+let EXT=0;const EXX=AX0+90,EXY=AH/2,EXTIME=60;
 let PL=[],ME=0,RS=1,NID=1,OVER='',NP=1,MB=[],SQ=[],acc=0,lastIn='',lastKit='',newBest=false,RWD=true,LIVE=true,AWS=0;const AWMAX=12*60;
 /* earn(): rewards count here. RWD: the first time this part of the match is played on this computer (a reload replays
    it). LIVE: this computer ran this fight from its start, from the players' orders; a fight that was loaded from
@@ -1530,7 +1533,7 @@ function reset(m){
 function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
- live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:W/2+(i-(live.length-1)/2)*34,y:H/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
+ live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2,hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
  mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
@@ -1559,7 +1562,7 @@ const KEEPBG=[0,1].map(v=>{const c=document.createElement('canvas');c.width=W;c.
 const KF=5,KS=[6,8,10,12,14],KC=220,KWT=12,keepD=f=>4+Math.round((f-1)*5/(KF-1));
 const KDIR=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];
 let KM=null; /* the floor: {f, n, g (open sides per cell), s0 (start), st (stairs), ch (chest cells), cn (chests left), v (cells visited), gl (guards alive)} */
-const KG=()=>mode==='keep'&&!!KM&&!!KM.g,ab=i=>KG()?(i%2?KM.n*KC:0):[BX0,BX1,BY0,BY1][i]; /* ab: the fight's bounds (0 x0, 1 x1, 2 y0, 3 y1) */
+const KG=()=>mode==='keep'&&!!KM&&!!KM.g,ab=i=>KG()?(i%2?KM.n*KC:0):(mode==='keep'?[BX0,BX1,BY0,BY1]:[AX0,AX1,AY0,AY1])[i]; /* ab: the fight's bounds (0 x0, 1 x1, 2 y0, 3 y1) */
 const kSc=()=>1+(4+KM.f*1.2)*0.08,kPool=()=>{const w=Math.min(FINAL,3+KM.f*1.4);return AREAS[cur].pool.filter(p=>p[1]<=w)};
 const kcell=(x,y)=>{const n=KM.n;let cx=Math.floor(x/KC),cy=Math.floor(y/KC);cx=cx<0?0:cx>=n?n-1:cx;cy=cy<0?0:cy>=n?n-1:cy;return cy*n+cx},kcx=c=>(c%KM.n+.5)*KC,kcy=c=>(Math.floor(c/KM.n)+.5)*KC;
 function kDist(g,n,s){const d=new Array(n*n).fill(-1),q=[s];d[s]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%n,y=(c-x)/n;
@@ -1626,12 +1629,12 @@ function spawnWave(){
  say(wave===FINAL?'FINAL WAVE: '+T[A.boss].nm+' arrives!':wave%5===0?'Wave '+wave+': '+T[A.mini].nm+' approaches!':'Wave '+wave,2.5);
 }
 /* bosses get 75% more health for each extra player */
-const FIXX=W/2,FIXY=175;
+const FIXX=AW/2,FIXY=175;
 function addEnemy(t,sc){
  const side=SR(0,3),d=T[t],inside=d.s!=='melee',o=inside?0:22;
  let x,y;
- if(side===0){x=SR(BX0,BX1);y=inside?BY0:-o}else if(side===1){x=SR(BX0,BX1);y=inside?BY1:H+o}
- else if(side===2){x=inside?BX0:-o;y=SR(BY0,BY1)}else{x=inside?BX1:W+o;y=SR(BY0,BY1)}
+ if(side===0){x=SR(ab(0),ab(1));y=inside?ab(2):-o}else if(side===1){x=SR(ab(0),ab(1));y=inside?ab(3):ab(3)+18+o}
+ else if(side===2){x=inside?ab(0):-o;y=SR(ab(2),ab(3))}else{x=inside?ab(1):ab(1)+18+o;y=SR(ab(2),ab(3))}
  if(d.fixed){x=FIXX;y=FIXY}
  let hp=Math.ceil(d.hp*sc*dvs('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};if(t==='dragon')e.intro=DRCT;E.push(e);return e; /* it2: the dragon does nothing and can't be hurt during its entrance */
@@ -1989,11 +1992,12 @@ function step(){
     e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
    }
   }
+  if(sp>0&&dd>320&&!KG()&&mode!=='keep')sp*=1.5; /* it2 ("3b"): the arena is bigger, so foes far from everyone come in faster */
   e.x+=ux*sp*dt;e.y+=uy*sp*dt;
   for(const o of E){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.sqrt(ox*ox+oy*oy);
    if(od>0&&od<d.r+T[o.t].r){e.x+=ox/od*40*dt;e.y+=oy/od*40*dt}}
   if(KG()){[e.x,e.y]=kClamp(kx,ky,e.x,e.y,Math.min(22,d.r*.7));e.kx=e.x;e.ky=e.y} /* the maze's walls (knock-backs too: from where it last stood) */
-  else if(d.s!=='melee'){e.x=cl(e.x,BX0,BX1);e.y=cl(e.y,BY0,BY1)} /* ranged + magic foes never leave the arena */
+  else if(d.s!=='melee'){e.x=cl(e.x,ab(0),ab(1));e.y=cl(e.y,ab(2),ab(3))} /* ranged + magic foes never leave the arena */
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
  for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);
@@ -2197,59 +2201,60 @@ function update(dt){
 
 /* ================= drawing ================= */
 /* pixel-textured floor: 4 px blocks mixing two colours with light and dark specks */
-function texFloor(g,c1,c2){const L=[c1,c2,c1,c2,shade(c1,-10),shade(c2,10)];for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){g.fillStyle=L[Math.random()*L.length|0];g.fillRect(x,y,4,4)}}
-const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+const AKP=([x,y,...r])=>[x*AK,y*AK,...r],AKN=n=>Math.round(n*AK*AK); /* the arena floors: fixed spots move out with the walls, scattered things fill the bigger floor */
+function texFloor(g,c1,c2){const L=[c1,c2,c1,c2,shade(c1,-10),shade(c2,10)];for(let y=0;y<AH;y+=4)for(let x=0;x<AW;x+=4){g.fillStyle=L[Math.random()*L.length|0];g.fillRect(x,y,4,4)}}
+const bg=document.createElement('canvas');bg.width=AW;bg.height=AH;
 (function(){
  const g=bg.getContext('2d');
  texFloor(g,'#3f7a2c','#448030');
- for(let i=0;i<220;i++){g.fillStyle=Math.random()<.5?'#356b25':'#559a3c';g.fillRect(R(0,W),R(0,H),2,4)}
- g.fillStyle='#b8a070';g.beginPath();g.ellipse(W/2,H/2+10,260,170,0,0,7);g.fill();
- g.fillStyle='#a8905f';for(let i=0;i<260;i++){const a=Math.random()*7,r=Math.sqrt(Math.random());g.fillRect(W/2+Math.cos(a)*r*255,H/2+10+Math.sin(a)*r*165,3,3)}
- g.fillStyle='#5a4630';g.fillRect(0,28,W,6);
- for(let x=10;x<W;x+=40){g.fillStyle='#6e5638';g.fillRect(x,16,6,22)}
- [[60,120],[740,150],[90,470],[720,480],[400,520],[250,90]].forEach(([x,y])=>{
+ for(let i=0;i<AKN(220);i++){g.fillStyle=Math.random()<.5?'#356b25':'#559a3c';g.fillRect(R(0,AW),R(0,AH),2,4)}
+ g.fillStyle='#b8a070';g.beginPath();g.ellipse(AW/2,AH/2+10,260*AK,170*AK,0,0,7);g.fill();
+ g.fillStyle='#a8905f';for(let i=0;i<AKN(260);i++){const a=Math.random()*7,r=Math.sqrt(Math.random());g.fillRect(AW/2+Math.cos(a)*r*255*AK,AH/2+10+Math.sin(a)*r*165*AK,3,3)}
+ g.fillStyle='#5a4630';g.fillRect(0,28,AW,6);
+ for(let x=10;x<AW;x+=40){g.fillStyle='#6e5638';g.fillRect(x,16,6,22)}
+ [[60,120],[740,150],[90,470],[720,480],[400,520],[250,90]].map(AKP).forEach(([x,y])=>{
   g.fillStyle='#5a3d22';g.fillRect(x-5,y,10,26);g.fillStyle='#2b6a22';g.beginPath();g.arc(x,y-4,24,0,7);g.fill();
   g.fillStyle='#348029';g.beginPath();g.arc(x-6,y-10,14,0,7);g.fill()});
 })();
-function mkBg(c1,c2,top,deco){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');texFloor(g,c1,c2);g.fillStyle=top;g.fillRect(0,0,W,30);deco(g);return c}
+function mkBg(c1,c2,top,deco){const c=document.createElement('canvas');c.width=AW;c.height=AH;const g=c.getContext('2d');texFloor(g,c1,c2);g.fillStyle=top;g.fillRect(0,0,AW,30);deco(g);return c}
 const BGS=[bg,
- mkBg('#4a4a56','#42424e','#22222c',g=>{for(let i=0;i<50;i++){g.fillStyle='#ddd';g.fillRect(R(30,W-30),R(60,H-30),6,2)}for(let i=0;i<14;i++){g.fillStyle='#34343e';g.fillRect(R(0,W),R(30,H),R(10,40),1)}[[60,120],[740,120],[60,470],[740,470]].forEach(([x,y])=>{g.fillStyle='#6a6a78';g.fillRect(x-10,y-30,20,60);g.fillStyle='#6f6';g.beginPath();g.arc(x,y-34,6,0,7);g.fill()})}),
- mkBg('#3a2a2a','#322222','#1a1010',g=>{[[100,130,50,25],[700,150,60,30],[120,460,55,28],[690,470,50,26]].forEach(([x,y,a,b])=>{g.fillStyle='#e8601a';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();g.fillStyle='#ffb040';g.beginPath();g.ellipse(x,y,a*.55,b*.5,0,0,7);g.fill()});g.strokeStyle='#c8501a';g.lineWidth=2;for(let i=0;i<12;i++){g.beginPath();const x=R(40,W-40),y=R(50,H-40);g.moveTo(x,y);g.lineTo(x+R(-40,40),y+R(-30,30));g.stroke()}}),
+ mkBg('#4a4a56','#42424e','#22222c',g=>{for(let i=0;i<AKN(50);i++){g.fillStyle='#ddd';g.fillRect(R(30,AW-30),R(60,AH-30),6,2)}for(let i=0;i<AKN(14);i++){g.fillStyle='#34343e';g.fillRect(R(0,AW),R(30,AH),R(10,40),1)}[[60,120],[740,120],[60,470],[740,470]].map(AKP).forEach(([x,y])=>{g.fillStyle='#6a6a78';g.fillRect(x-10,y-30,20,60);g.fillStyle='#6f6';g.beginPath();g.arc(x,y-34,6,0,7);g.fill()})}),
+ mkBg('#3a2a2a','#322222','#1a1010',g=>{[[100,130,50,25],[700,150,60,30],[120,460,55,28],[690,470,50,26]].map(AKP).forEach(([x,y,a,b])=>{g.fillStyle='#e8601a';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();g.fillStyle='#ffb040';g.beginPath();g.ellipse(x,y,a*.55,b*.5,0,0,7);g.fill()});g.strokeStyle='#c8501a';g.lineWidth=2;for(let i=0;i<AKN(12);i++){g.beginPath();const x=R(40,AW-40),y=R(50,AH-40);g.moveTo(x,y);g.lineTo(x+R(-40,40),y+R(-30,30));g.stroke()}}),
  /* Frozen Caverns: blue ice, snow drifts, icicle clusters */
- mkBg('#8ab0c8','#94bad2','#2a4a6a',g=>{for(let i=0;i<40;i++){g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(R(20,W-20),R(50,H-20),R(14,40),R(5,12),0,0,7);g.fill()}
-  for(let i=0;i<20;i++){g.strokeStyle='rgba(60,100,140,.5)';g.lineWidth=1;g.beginPath();const x=R(0,W),y=R(40,H);g.moveTo(x,y);g.lineTo(x+R(-40,40),y+R(-20,20));g.stroke()}
-  [[70,110],[730,120],[80,470],[720,480]].forEach(([x,y])=>{for(let k=0;k<4;k++){g.fillStyle=k%2?'#d8f0ff':'#a8d8f0';g.beginPath();g.moveTo(x-18+k*10,y+20);g.lineTo(x-12+k*10,y-30+k%2*14);g.lineTo(x-6+k*10,y+20);g.fill()}})}),
+ mkBg('#8ab0c8','#94bad2','#2a4a6a',g=>{for(let i=0;i<AKN(40);i++){g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.ellipse(R(20,AW-20),R(50,AH-20),R(14,40),R(5,12),0,0,7);g.fill()}
+  for(let i=0;i<AKN(20);i++){g.strokeStyle='rgba(60,100,140,.5)';g.lineWidth=1;g.beginPath();const x=R(0,AW),y=R(40,AH);g.moveTo(x,y);g.lineTo(x+R(-40,40),y+R(-20,20));g.stroke()}
+  [[70,110],[730,120],[80,470],[720,480]].map(AKP).forEach(([x,y])=>{for(let k=0;k<4;k++){g.fillStyle=k%2?'#d8f0ff':'#a8d8f0';g.beginPath();g.moveTo(x-18+k*10,y+20);g.lineTo(x-12+k*10,y-30+k%2*14);g.lineTo(x-6+k*10,y+20);g.fill()}})}),
  /* Webwood Hollow: dark forest floor, roots, webs in the corners */
- mkBg('#2e3a22','#34401f','#141a0c',g=>{for(let i=0;i<30;i++){g.strokeStyle='#4a3a22';g.lineWidth=3;g.beginPath();const x=R(0,W),y=R(40,H);g.moveTo(x,y);g.quadraticCurveTo(x+R(-30,30),y+R(-30,30),x+R(-60,60),y+R(-20,20));g.stroke()}
-  g.strokeStyle='rgba(230,230,230,.45)';g.lineWidth=1;[[0,30,1,1],[W,30,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([x,y,sx,sy])=>{for(let k=0;k<6;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+sx*130*Math.cos(k*.3),y+sy*130*Math.sin(k*.3));g.stroke()}for(let r=25;r<130;r+=22){g.beginPath();g.arc(x,y,r,sx>0?(sy>0?0:-1.6):(sy>0?1.6:3.1),sx>0?(sy>0?1.6:0):(sy>0?3.1:4.7));g.stroke()}});
-  for(let i=0;i<12;i++){g.fillStyle='#e8e0d0';g.beginPath();g.ellipse(R(40,W-40),R(60,H-40),6,4,0,0,7);g.fill()}}),
+ mkBg('#2e3a22','#34401f','#141a0c',g=>{for(let i=0;i<AKN(30);i++){g.strokeStyle='#4a3a22';g.lineWidth=3;g.beginPath();const x=R(0,AW),y=R(40,AH);g.moveTo(x,y);g.quadraticCurveTo(x+R(-30,30),y+R(-30,30),x+R(-60,60),y+R(-20,20));g.stroke()}
+  g.strokeStyle='rgba(230,230,230,.45)';g.lineWidth=1;[[0,30,1,1],[AW,30,-1,1],[0,AH,1,-1],[AW,AH,-1,-1]].forEach(([x,y,sx,sy])=>{for(let k=0;k<6;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+sx*130*Math.cos(k*.3),y+sy*130*Math.sin(k*.3));g.stroke()}for(let r=25;r<130;r+=22){g.beginPath();g.arc(x,y,r,sx>0?(sy>0?0:-1.6):(sy>0?1.6:3.1),sx>0?(sy>0?1.6:0):(sy>0?3.1:4.7));g.stroke()}});
+  for(let i=0;i<AKN(12);i++){g.fillStyle='#e8e0d0';g.beginPath();g.ellipse(R(40,AW-40),R(60,AH-40),6,4,0,0,7);g.fill()}}),
  /* Sunken Temple: wet stone tiles, pools and broken pillars */
- mkBg('#3a5a5a','#345252','#122828',g=>{g.strokeStyle='rgba(10,30,30,.5)';g.lineWidth=2;for(let x=0;x<W;x+=48){g.beginPath();g.moveTo(x,30);g.lineTo(x,H);g.stroke()}for(let y=30;y<H;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
-  [[120,150,70,30],[680,420,80,34],[400,500,60,20]].forEach(([x,y,a,b])=>{g.fillStyle='#1a5a7a';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();g.fillStyle='rgba(140,220,240,.35)';g.beginPath();g.ellipse(x-a*.2,y-b*.2,a*.5,b*.4,0,0,7);g.fill()});
-  [[60,90],[740,90],[60,480],[740,300]].forEach(([x,y])=>{g.fillStyle='#8a9a90';g.fillRect(x-14,y-10,28,46);g.fillStyle='#6a7a70';g.fillRect(x-18,y+30,36,10);g.fillStyle='#2a8a5a';g.fillRect(x-14,y+10,6,14)})}),
+ mkBg('#3a5a5a','#345252','#122828',g=>{g.strokeStyle='rgba(10,30,30,.5)';g.lineWidth=2;for(let x=0;x<AW;x+=48){g.beginPath();g.moveTo(x,30);g.lineTo(x,AH);g.stroke()}for(let y=30;y<AH;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(AW,y);g.stroke()}
+  [[120,150,70,30],[680,420,80,34],[400,500,60,20]].map(AKP).forEach(([x,y,a,b])=>{g.fillStyle='#1a5a7a';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();g.fillStyle='rgba(140,220,240,.35)';g.beginPath();g.ellipse(x-a*.2,y-b*.2,a*.5,b*.4,0,0,7);g.fill()});
+  [[60,90],[740,90],[60,480],[740,300]].map(AKP).forEach(([x,y])=>{g.fillStyle='#8a9a90';g.fillRect(x-14,y-10,28,46);g.fillStyle='#6a7a70';g.fillRect(x-18,y+30,36,10);g.fillStyle='#2a8a5a';g.fillRect(x-14,y+10,6,14)})}),
  /* Desert Tomb: sand, sandstone slabs, scattered bones and urns */
- mkBg('#c8a868','#d0b070','#5a4020',g=>{for(let i=0;i<60;i++){g.fillStyle='rgba(160,120,60,.4)';g.fillRect(R(0,W),R(40,H),R(20,60),2)}
-  g.fillStyle='#a8885a';[[200,140],[600,140],[200,420],[600,420]].forEach(([x,y])=>{g.fillRect(x-30,y-30,60,60);g.fillStyle='#8a6a40';g.fillRect(x-26,y-2,52,4);g.fillStyle='#a8885a'});
-  [[80,100],[720,110],[90,480],[710,470]].forEach(([x,y])=>{g.fillStyle='#b05a2a';g.beginPath();g.ellipse(x,y,14,18,0,0,7);g.fill();g.fillStyle='#7a3a1a';g.fillRect(x-7,y-22,14,6)});
-  for(let i=0;i<14;i++){g.fillStyle='#eee8d8';g.fillRect(R(40,W-40),R(60,H-40),10,3)}}),
+ mkBg('#c8a868','#d0b070','#5a4020',g=>{for(let i=0;i<AKN(60);i++){g.fillStyle='rgba(160,120,60,.4)';g.fillRect(R(0,AW),R(40,AH),R(20,60),2)}
+  g.fillStyle='#a8885a';[[200,140],[600,140],[200,420],[600,420]].map(AKP).forEach(([x,y])=>{g.fillRect(x-30,y-30,60,60);g.fillStyle='#8a6a40';g.fillRect(x-26,y-2,52,4);g.fillStyle='#a8885a'});
+  [[80,100],[720,110],[90,480],[710,470]].map(AKP).forEach(([x,y])=>{g.fillStyle='#b05a2a';g.beginPath();g.ellipse(x,y,14,18,0,0,7);g.fill();g.fillStyle='#7a3a1a';g.fillRect(x-7,y-22,14,6)});
+  for(let i=0;i<AKN(14);i++){g.fillStyle='#eee8d8';g.fillRect(R(40,AW-40),R(60,AH-40),10,3)}}),
  /* Shadow Keep: black flagstones, purple runes, braziers */
- mkBg('#26242e','#2c2a34','#0c0a12',g=>{g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let y=30;y<H;y+=40)for(let x=(y/40%2)*30;x<W;x+=60){g.strokeRect(x,y,60,40)}
-  g.strokeStyle='rgba(160,80,220,.5)';g.lineWidth=3;g.beginPath();g.arc(W/2,H/2+10,150,0,7);g.stroke();for(let k=0;k<8;k++){const a=k*.785;g.fillStyle='rgba(180,100,240,.6)';g.fillRect(W/2+Math.cos(a)*150-5,H/2+10+Math.sin(a)*150-5,10,10)}
-  [[60,90],[740,90],[60,490],[740,490]].forEach(([x,y])=>{g.fillStyle='#3a3a44';g.fillRect(x-12,y,24,24);g.fillStyle='#8a4ae0';g.beginPath();g.arc(x,y-4,12,0,7);g.fill();g.fillStyle='#d8b0ff';g.beginPath();g.arc(x,y-6,5,0,7);g.fill()})}),
+ mkBg('#26242e','#2c2a34','#0c0a12',g=>{g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=2;for(let y=30;y<AH;y+=40)for(let x=(y/40%2)*30;x<AW;x+=60){g.strokeRect(x,y,60,40)}
+  g.strokeStyle='rgba(160,80,220,.5)';g.lineWidth=3;g.beginPath();g.arc(AW/2,AH/2+10,150*AK,0,7);g.stroke();for(let k=0;k<8;k++){const a=k*.785;g.fillStyle='rgba(180,100,240,.6)';g.fillRect(AW/2+Math.cos(a)*150*AK-5,AH/2+10+Math.sin(a)*150*AK-5,10,10)}
+  [[60,90],[740,90],[60,490],[740,490]].map(AKP).forEach(([x,y])=>{g.fillStyle='#3a3a44';g.fillRect(x-12,y,24,24);g.fillStyle='#8a4ae0';g.beginPath();g.arc(x,y-4,12,0,7);g.fill();g.fillStyle='#d8b0ff';g.beginPath();g.arc(x,y-6,5,0,7);g.fill()})}),
  /* Storm Peaks: grey rock, snow, cracks and lightning scorch marks */
- mkBg('#6a7078','#727880','#2a3038',g=>{for(let i=0;i<30;i++){g.fillStyle='rgba(240,244,250,.55)';g.beginPath();g.ellipse(R(0,W),R(40,H),R(20,50),R(6,14),0,0,7);g.fill()}
-  for(let i=0;i<8;i++){const x=R(60,W-60),y=R(70,H-40);g.fillStyle='rgba(20,20,30,.45)';g.beginPath();g.arc(x,y,R(14,26),0,7);g.fill();g.strokeStyle='rgba(240,230,120,.6)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-20,20),y+R(-20,20));g.lineTo(x+R(-30,30),y+R(-30,30));g.stroke()}
-  [[50,100],[750,110],[60,480],[740,470]].forEach(([x,y])=>{g.fillStyle='#4a5058';g.beginPath();g.moveTo(x-30,y+30);g.lineTo(x,y-30);g.lineTo(x+30,y+30);g.fill();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(x-10,y-10);g.lineTo(x,y-30);g.lineTo(x+10,y-10);g.fill()})}),
+ mkBg('#6a7078','#727880','#2a3038',g=>{for(let i=0;i<AKN(30);i++){g.fillStyle='rgba(240,244,250,.55)';g.beginPath();g.ellipse(R(0,AW),R(40,AH),R(20,50),R(6,14),0,0,7);g.fill()}
+  for(let i=0;i<AKN(8);i++){const x=R(60,AW-60),y=R(70,AH-40);g.fillStyle='rgba(20,20,30,.45)';g.beginPath();g.arc(x,y,R(14,26),0,7);g.fill();g.strokeStyle='rgba(240,230,120,.6)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-20,20),y+R(-20,20));g.lineTo(x+R(-30,30),y+R(-30,30));g.stroke()}
+  [[50,100],[750,110],[60,480],[740,470]].map(AKP).forEach(([x,y])=>{g.fillStyle='#4a5058';g.beginPath();g.moveTo(x-30,y+30);g.lineTo(x,y-30);g.lineTo(x+30,y+30);g.fill();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(x-10,y-10);g.lineTo(x,y-30);g.lineTo(x+10,y-10);g.fill()})}),
  /* The Dragon's Lair: scorched rock, lava cracks and a hoard of gold */
- mkBg('#3a1e18','#42221a','#140806',g=>{for(let i=0;i<18;i++){g.strokeStyle='#e8601a';g.lineWidth=3;g.beginPath();let x=R(0,W),y=R(40,H);g.moveTo(x,y);for(let k=0;k<4;k++){x+=R(-40,40);y+=R(-30,30);g.lineTo(x,y)}g.stroke();g.strokeStyle='rgba(255,200,80,.6)';g.lineWidth=1;g.stroke()}
-  [[100,110],[700,480]].forEach(([x,y])=>{for(let i=0;i<90;i++){const a=Math.random()*7,r=Math.sqrt(Math.random())*55;g.fillStyle=Math.random()<.7?'#e8c040':'#fff0a0';g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r*.6,4,3)}});
-  for(let i=0;i<10;i++){g.fillStyle='#e8e0cc';g.fillRect(R(40,W-40),R(60,H-40),14,3);g.fillRect(R(40,W-40),R(60,H-40),3,10)}})
+ mkBg('#3a1e18','#42221a','#140806',g=>{for(let i=0;i<AKN(18);i++){g.strokeStyle='#e8601a';g.lineWidth=3;g.beginPath();let x=R(0,AW),y=R(40,AH);g.moveTo(x,y);for(let k=0;k<4;k++){x+=R(-40,40);y+=R(-30,30);g.lineTo(x,y)}g.stroke();g.strokeStyle='rgba(255,200,80,.6)';g.lineWidth=1;g.stroke()}
+  [[100,110],[700,480]].map(AKP).forEach(([x,y])=>{for(let i=0;i<AKN(90);i++){const a=Math.random()*7,r=Math.sqrt(Math.random())*55;g.fillStyle=Math.random()<.7?'#e8c040':'#fff0a0';g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r*.6,4,3)}});
+  for(let i=0;i<AKN(10);i++){g.fillStyle='#e8e0cc';g.fillRect(R(40,AW-40),R(60,AH-40),14,3);g.fillRect(R(40,AW-40),R(60,AH-40),3,10)}})
 ];
 const MBG=mkBg('#3a2630','#33212a','#1a0c14',g=>{
- g.strokeStyle='#5a3040';g.lineWidth=3;g.beginPath();g.ellipse(W/2,H/2+10,300,190,0,0,7);g.stroke();g.beginPath();g.ellipse(W/2,H/2+10,180,110,0,0,7);g.stroke();
- for(let i=0;i<40;i++){g.fillStyle='#2a1820';g.fillRect(R(0,W),R(40,H),R(8,30),2)}
- [[60,90],[740,90],[60,500],[740,500]].forEach(([x,y])=>{g.fillStyle='#4a4048';g.fillRect(x-12,y-6,24,26);g.fillStyle='#e8601a';g.beginPath();g.arc(x,y-8,10,0,7);g.fill();g.fillStyle='#ffc040';g.beginPath();g.arc(x,y-10,5,0,7);g.fill()});
- for(let x=150;x<W-100;x+=125){g.fillStyle='#8a1a2a';g.fillRect(x,30,26,40);g.beginPath();g.moveTo(x,70);g.lineTo(x+13,80);g.lineTo(x+26,70);g.fill();g.fillStyle='#e8c040';g.fillRect(x+10,42,6,6)}
+ g.strokeStyle='#5a3040';g.lineWidth=3;g.beginPath();g.ellipse(AW/2,AH/2+10,300*AK,190*AK,0,0,7);g.stroke();g.beginPath();g.ellipse(AW/2,AH/2+10,180*AK,110*AK,0,0,7);g.stroke();
+ for(let i=0;i<AKN(40);i++){g.fillStyle='#2a1820';g.fillRect(R(0,AW),R(40,AH),R(8,30),2)}
+ [[60,90],[740,90],[60,500],[740,500]].map(AKP).forEach(([x,y])=>{g.fillStyle='#4a4048';g.fillRect(x-12,y-6,24,26);g.fillStyle='#e8601a';g.beginPath();g.arc(x,y-8,10,0,7);g.fill();g.fillStyle='#ffc040';g.beginPath();g.arc(x,y-10,5,0,7);g.fill()});
+ for(let x=150;x<AW-100;x+=125){g.fillStyle='#8a1a2a';g.fillRect(x,30,26,40);g.beginPath();g.moveTo(x,70);g.lineTo(x+13,80);g.lineTo(x+26,70);g.fill();g.fillStyle='#e8c040';g.fillRect(x+10,42,6,6)}
 });
 function tx(s,x,y,col,sz,al){if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5);ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
 /* ---- UI theme: dark wood, stone insets, gold trim ---- */
@@ -3631,9 +3636,10 @@ function kDark(){const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.c
  for(const [x,y] of kTorches())if(Math.abs(x-CAM3.x)<900&&Math.abs(y-CAM3.y)<900)hole(x,y+20,10,150);hole(kcx(KM.st),kcy(KM.st),20,160);hole(kcx(KM.s0),kcy(KM.s0)+KOY,16,130);
  DKX.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.drawImage(DKC,0,0);ctx.restore()}
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:ARN3[cur]||ARN3[0],L=[];if(KG()){kWalls(L);return L}
- for(let x=20;x<W;x+=40){for(const y of[BY0-16,BY1+14]){if(mode==='keep'&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
- for(let y=BY0+4;y<BY1+10;y+=40)for(const x of[BX0-14,BX1+14]){if(mode==='keep'&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW+Math.PI/2})}
- for(const [k,x,y] of A.p)L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0});
+ const kp=mode==='keep',aw=kp?W:AW,x0=ab(0),x1=ab(1),y0=ab(2),y1=ab(3),pk=kp?1:AK;
+ for(let x=20;x<aw;x+=40){for(const y of[y0-16,y1+14]){if(kp&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW})}}
+ for(let y=y0+4;y<y1+10;y+=40)for(const x of[x0-14,x1+14]){if(kp&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+A.w+A.c,mk:()=>wall3(A.w,A.c),yw:CAMYAW+Math.PI/2})}
+ for(const [k,x,y] of A.p)L.push({x:x*pk,y:y*pk,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0});
  return L}
 /* every monster's 3D look */
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
@@ -7488,7 +7494,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=92; /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=93; /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

@@ -1102,6 +1102,23 @@ function check(name, ok, detail) {
     const picked = hasN('F:flax') === 3; const ess = Object.keys(ORES)[0] === 'ess';
     G = fixG(g); toTown(); return [st, spun, noTool, cut, am, used, notMagic, jw, sid, ns, picked, ess] })()`);
     check('crafting: spin, cut, ammo, jewellery, gathering', R.every(Boolean), R.every(Boolean) ? undefined : JSON.stringify(R)) }
+  // it2 (2026-12-09, '3a'): every station opens the crafting screen: a grid of pictures with the cost under each. Click a tile with
+  // the real mouse: it makes one (not all). Right-click: Make all (only the counts you can afford). Esc closes it; so does walking away
+  { const XY = ([x, y]) => ev(`(() => { const r = cv.getBoundingClientRect(); return [r.left + (${x} + VX) * r.width / FW, r.top + (${y}) * r.height / H] })()`);
+    await ev(`(() => { window.__g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.craft = 99; G.inv = Array(INV).fill(null); invAdd(mkS('F:flax', 3));
+      toTown(); P.zn = 15; P.x = WST.spin.x; P.y = WST.spin.y + 18; stationMenu('spin') })()`); await wait(200);
+    const t = await ev("CUI && CUI.k === 'cr' && CUI.s === 'spin' && CUI.T.length && CUI.T[0].id === 'F:string' ? CUI.T[0] : null"), R = [!!t];
+    if (t) { const p = await XY([t.x + t.w / 2, t.y + 30]); await page.mouse.click(p[0], p[1]); await wait(100);
+      R.push(await ev('!CUI && !!CRP && CRP.c === 1'));
+      R.push(await until("hasN('F:string') === 1 && !CRP", 4000), await ev("hasN('F:flax') === 2"));                 /* one made, the rest left */
+      await ev("stationMenu('spin')"); await wait(200); const t2 = await ev('CUI.T[0]'), p2 = await XY([t2.x + t2.w / 2, t2.y + 30]);
+      await page.mouse.click(p2[0], p2[1], { button: 'right' }); await wait(100);
+      R.push(await ev("!!menu && menu.opts.some(o => o[0] === 'Make all (2)') && !menu.opts.some(o => o[0] === 'Make 5') && menu.opts.some(o => o[0] === 'Inspect')"));
+      await page.keyboard.press('Escape'); await wait(60); await page.keyboard.press('Escape'); await wait(100); R.push(await ev('!menu && !CUI && !OPT')); }
+    R.push(await ev(`(() => { G.lv.smith = 1; P.zn = 14; P.x = FORGE.x; P.y = FORGE.y + 30; forgeMenu(); draw(); const a = CUI && CUI.k === 'fo' && CUI.T.length === Object.keys(BARS).length;
+      invAdd('H:0'); P.x = ANVIL.x; P.y = ANVIL.y + 22; anvilMenu(); CUI.g = 2; draw(); const b = CUI && CUI.k === 'an' && CUI.T.length === SMR.filter(r => r.g === 2).length;
+      P.x += 300; draw(); const c = !CUI; G = fixG(window.__g); toTown(); return a && b && c })()`));
+    check('crafting screen: a real click makes one, right-click offers what you can afford, Esc closes; the forge and anvil use it too', R.every(Boolean), JSON.stringify(R)) }
   check('sheep pen in the North woods: shear wool, walk in through the gate, not the fence', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.inv = Array(INV).fill(null); toTown(); P.zn = 2; P.x = PEN[0] + 80; P.y = PEN[1] + PEN[3] + 20;
     const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = penBlock(PEN[0] - 20, PEN[1] + 50, PEN[0] + 10, PEN[1] + 50) && !penBlock(PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] + 20, PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] - 10); G = fixG(g); toTown(); return n && w && fence })()`));
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;

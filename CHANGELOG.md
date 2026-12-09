@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-09
 
+- **Bigger dungeon arenas:** every dungeon, boss rematch and Boss Mayhem is fought in an arena 1.5x bigger each way, with the walls, trees and pillars spread out to match. Monsters still come in from the edges, but walk in faster while they're far away, so waves keep their pace. Version 93: everyone reloads.
+- **3D enemy shots:** archers fire real 3D arrows, casters throw glowing orbs in their own colour, fire users hurl fire bolts, and each boss has its own shot: the Lich Lord's flying skulls, the Drake Lord's fire lances, the Frost Queen's ice shards, the Web Queen's venom stingers, the Sand Pharaoh's golden scarabs, the Storm Giant's thunder javelins and the Elder Dragon's fireballs.
+- **Melee monsters attack visibly:** they lunge at you and swing their weapon, fists or claws every time they attack.
 - **The extra weapons now sit between the main tiers** (level to use → max hit): Steel scimitar 12 → +4; Vine bow and Goblin staff 20 → +5; Goblin shaman staff 30 → +7; Razor tooth, Composite bow and Orc staff 45 → +12 (crafted at 50 now, was 45); Entwood staff 50 → +13. Before, the orc weapons and the Entwood staff beat the main line for a long stretch. Version 92: everyone reloads. [d1ab1ef](https://github.com/xXBONDXx/goblin-fields/commit/d1ab1eff213d8b2c68bae8c38de3c8bb21d1f70c)
 - **Banker Ben N** strolls round the bank square, stopping now and then, with speech bubbles.
 - **Keep walls fade only up close:** a wall in the old keep goes see-through only when it's right between you and the camera.

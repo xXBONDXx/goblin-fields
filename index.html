@@ -6234,7 +6234,11 @@ function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&p.zn===z){ctx.fillStyle='#60b0ff';ctx.fillRect(Math.round(x0+p.x*k)-1,Math.round(y0+p.y*k)-1,3,3)}
  ctx.fillStyle='#fff';ctx.fillRect(Math.round(x0+P.x*k)-2,Math.round(y0+P.y*k)-2,4,4)}
 /* shots flying at animals, and hit numbers; then your health bar (animals bite). Out hunting and in the mine */
-function huntBones(){for(const d of HD)if(d.z===P.zn&&!(d.life<3&&Math.floor(d.life*6)%2)){const b=d.k==='bbone'?1.4:1;ctx.fillStyle='#eee';ctx.fillRect(d.x-7*b,d.y-2*b,14*b,4*b);ctx.fillRect(d.x-8*b,d.y-4*b,4*b,8*b);ctx.fillRect(d.x+4*b,d.y-4*b,4*b,8*b)}}
+function huntBones(){
+ if(V3W||V3ON){const o=V3W?(WO[DZ]||[0,0]):[0,0]; /* it2: bones outside are 3D too, as in the dungeons */
+  for(const d of HD)if(d.z===P.zn&&!(d.life<3&&Math.floor(d.life*6)%2)){const k=d.k==='bbone'?'bbone':'bone',x=d.x,y=d.y,f=()=>{OX3=o[0];OY3=o[1];U3(x,y);sh3(x,y,k==='bbone'?11:8);m3('drop:'+k,DROP3[k],x,y,CAMYAW+.7,8,false,{st:1});OX3=OY3=0;G3()};
+   if(V3W)UP3.push({wx:o[0]+x,wy:o[1]+y,f});else f()}return}
+ for(const d of HD)if(d.z===P.zn&&!(d.life<3&&Math.floor(d.life*6)%2)){const b=d.k==='bbone'?1.4:1;ctx.fillStyle='#eee';ctx.fillRect(d.x-7*b,d.y-2*b,14*b,4*b);ctx.fillRect(d.x-8*b,d.y-4*b,4*b,8*b);ctx.fillRect(d.x+4*b,d.y-4*b,4*b,8*b)}}
 function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);huntBones();if(!V3W)drawHV()
  if(!V3W)drawHits() /* the 3D world draws them itself, on top, at the end */
 }

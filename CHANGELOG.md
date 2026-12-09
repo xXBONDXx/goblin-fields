@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-09
 
+- **3D bones outside (not released yet):** bones and big bones dropped by monsters and animals outside the dungeons are now 3D, like the ones in the dungeons.
 - **Outside fight fixes (not released yet):** online, bows and staves now shoot where you aim in the big areas (in the orc lands, aiming far right or low sent shots the wrong way). Attack rings (like the Warlord's Cleaver's shockwave) no longer stay on screen and grow forever in town and the forge. Monsters outside chase you much further, then give up and walk all the way back home before they'll fight again.
 - **The old keep rebuilt (not released yet):** every floor is now one big maze of stone corridors that you walk through, instead of rooms one at a time. Floor 1 is 6x6 and each floor is bigger, up to 14x14 on floor 5. You start at one edge and the stairs up are at the far end. Every monster roams the maze and chases you round corners when it sees you. Each chest sits in a dead end with a mini-boss that never leaves it, and the chest opens once the guard is down (beating one heals the team a little). It's dark: you see near you, by the wall torches and by the stairs, and the map fills in as you explore. Walls block shots, and walls between you and the camera fade.
 

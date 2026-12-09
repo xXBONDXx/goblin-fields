@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Aiming close to yourself (not released yet):** with the mouse on or right next to your character, attacks and specials went in an almost random direction (often straight into a wall). Now they go the way the mouse points, however close it is.
 - **Special attack fixes (not released yet):** the ranged special's pink sparkle trail now follows the arrows in the air, instead of trailing along the floor beside them. In the keep, the magic special now explodes where you aim anywhere in the maze (it could land in the wrong spot further in).
 - **Leave game in single player (not released yet):** playing solo, the options now have a Leave game button at the bottom next to Close, the same spot as online. It takes you back to your characters, and replaces the Characters button in the town's top corner.
 - **Released as Version 85** (arcade commit `a510e6a`): everything below down to Version 84.

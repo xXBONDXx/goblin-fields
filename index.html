@@ -3594,8 +3594,11 @@ function aimSnap(){if(!P||!V3ON&&!(state==='town'&&w3z(P.zn))&&state!=='play')re
  for(const [x,y,r] of L){const [sx,sy]=w2s(x+o[0],y+o[1]),h=(r*2.4+16)*ZM*CP3,w=Math.max(12,r*1.3)*ZM;
   if(Math.abs(mx-sx)>w||my<sy-h||my>sy+6*ZM)continue;const d=Math.abs(mx-sx)+Math.abs(my-(sy-h/2));if(d<bd){bd=d;b=[x,y]}}
  return b}
+/* it2 (2026-12-09): with the mouse on or next to your character, the way to the aim point was a few pixels (and online
+   it is rounded to 4 px), so shots flew any which way, often straight into a wall. Close aims are pushed out to 80 px, same way */
+function aimFar(x,y,px,py){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy);if(l>=80)return [x,y];if(l<.01){const a=P&&P.sa||0;return [px+Math.cos(a)*80,py+Math.sin(a)*80]}return [px+dx/l*80,py+dy/l*80]}
 function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
- if(state==='town'&&P&&w3z(P.zn))return CBZ(P.zn)&&aimSnap()||mwl();if(state!=='play'||!P)return [mx,my];const [x,y]=aimSnap()||s2w(mx,my),dx=x-P.x,dy=y-P.y;let t=1;
+ if(state==='town'&&P&&w3z(P.zn)){const a=CBZ(P.zn)&&aimSnap()||mwl();return aimFar(a[0],a[1],P.x,P.y)}if(state!=='play'||!P)return [mx,my];const [x,y]=aimFar(...(aimSnap()||s2w(mx,my)),P.x,P.y),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,ab(0)-50,ab(1)+50,P.x],[dy,ab(2)-50,ab(3)+50,P.y]]) /* it2: the keep is bigger than an arena */{if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
 /* a monster in 3D: it walks when it moves and faces the nearest player */

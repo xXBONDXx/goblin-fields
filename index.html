@@ -3394,7 +3394,7 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
  put('bw',150,106,{lab:'WEAPONS',lh:62,ly:148});put('ba',650,106,{lab:'ARMOUR',lh:62,ly:148});put('bh',400,490,{house:1,lh:62,ly:526});
  put('tower',360,26);put('tower',440,26);
  for(let x=20;x<=340;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});for(let x=460;x<=780;x+=40)L.push({k:'wall',x,y:14,mk:()=>wall3('stone','#6e6a60')});
- put('stall',510,210);put('cart',114,380);
+ put('stall',510,210);put('cart',114,380,{mk:()=>grp3({ry:Math.PI/2},T3M.cart())}); /* it2 (2026-12-09): Sid's cart turned 90 degrees anticlockwise */
  for(const [x,y] of [[67,182],[83,190],[43,536]])put('barrel',x,y);for(const [x,y] of [[240,180],[264,502]])put('crate',x,y);put('crates',738,180);put('sack',268,480);put('sack',278,490);
  for(const [x,y] of [[336,398],[466,398],[348,242]])put('bench',x,y);
  for(const [x,y] of TLAMP)put('lamp',x,y+2,{sh:5});

@@ -6061,6 +6061,7 @@ function huntStep(dt){
    p.pray=false}
   if(!(CBZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
+  if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
  for(const a of A){const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}

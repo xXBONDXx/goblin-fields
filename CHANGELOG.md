@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-09
 
+- **Released as Version 96.1** (arcade commit `4896dde`): everything below down to Version 96.
 - **Released as Version 96** (arcade commit `f8e9adf`): everything below down to Version 94, including the prayer fix (Version 95). [df24c8c](https://github.com/xXBONDXx/goblin-fields/commit/df24c8c096c73ac3d1b91e0ba16da09c1e0e037e)
 - **Crafting screens with pictures:** every crafting bench, the obelisk, the forge and the anvil open a grid of what you can make, with the cost under each. Click to make one; right-click for 5, 10, all or Inspect. [36bfdc2](https://github.com/xXBONDXx/goblin-fields/commit/36bfdc25d29a1064e11bbf84fbf766519eb2347b)
 - **A nicer crafting area and forge:** brick halls with tiled roofs, paving, and a domed furnace with sparks and smoke. The old "OFFICINA" sign on the hall now says WORKSHOP. [c5f903b](https://github.com/xXBONDXx/goblin-fields/commit/c5f903bc9a45dc4493b6133c4dec5c30a559957e)

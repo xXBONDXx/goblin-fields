@@ -1021,6 +1021,10 @@ function check(name, ok, detail) {
     hitAnimal(a, P, 10, 'melee'); const weak = 1e5 - a.hp; hitAnimal(m, P, 10, 'melee'); const plain = 1e5 - m.hp; m.hp = 1e5; hitAnimal(m, P, 10, 'ranged'); const bleeds = m.burn > 0 && m.bd === 5;
     P.kit = Object.assign({}, k0, { dv: { melee: 0, ranged: .5, magic: 0 }, tk: 0, full: null }); P.max = P.hp = 1000; biteP(P, 100, a); const ra = 1000 - P.hp; P.hp = 1000; biteP(P, 100, m); const me = 1000 - P.hp;
     P.kit = k0; toTown(); return weak === 15 && plain === 10 && bleeds && ra === 50 && me === 100 })()`));
+  check('monsters outside chase you a long way, then walk all the way home; an online aim can reach the far side of a big area', await ev(`(() => { toTown(); P.zn = 22; P.x = 300; P.y = 400; P.kit = mkKit(); const a = A.find(a => a.z === 22 && ANI[a.t].b === 'agg'); for (const o of A) if (o.z === 22 && o !== a) { o.x = o.hx = 5; o.y = o.hy = 5 }
+    PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; P.x = 900; P.y = 400; for (let i = 0; i < 30; i++) { P.hp = P.max; huntStep(1 / 60) } const chased = a.tg === P.slot && a.x > 360; /* 570 away: still after you (it gave up at 380 before) */
+    a.x = a.hx + 760; for (let i = 0; i < 2; i++) huntStep(1 / 60); const gave = a.rt === 1 && a.tg === -1; P.x = 1150; P.y = 800; for (let i = 0; i < 1200; i++) { P.hp = P.max; huntStep(1 / 60) } const home = dist(a.x, a.y, a.hx, a.hy) < 130 && !a.rt && a.tg === -1;
+    applyOrder(P.slot, { k: 'in', x: 0, y: 0, d: 0, tx: 1100, ty: 800 }); const aim = P.tx === 1100 && P.ty === 800; toTown(); return chased && gave && home && aim })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

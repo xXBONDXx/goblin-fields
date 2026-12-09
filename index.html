@@ -6415,13 +6415,23 @@ function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs supp
  if(d==='keep'){cur=4;reset('keep')}}
 function mkFog(){const c=document.createElement('canvas');c.width=400;c.height=300;const g=c.getContext('2d');
  for(let y=0;y<300;y+=4)for(let x=0;x<400;x+=4){const n=(ART.fbm(x/60,y/40,77)+ART.fbm((x-400)/60,y/40,77)*(x/400))/(1+x/400),a=Math.max(0,n-.38)*1.3;g.fillStyle='rgba(200,210,215,'+Math.min(.85,a).toFixed(3)+')';g.fillRect(x,y,4,4)}return c}
+/* it2 (2026-12-09): the fog is drawn on its own layer, then its edges fade out, so it blends in instead of ending in a hard square */
+let FOGL=null;
 function drawFog(cx,cy){const o=WO[18],t=performance.now()/1000;if(!FOGC)FOGC=mkFog();
  const x0=o[0]-180-cx,y0=o[1]-140-cy,x1=o[0]+HW+180-cx,y1=o[1]+HH+60-cy,sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(W,x1),ey=Math.min(H,y1);if(ex<=sx||ey<=sy)return;
+ const fl=FOGL||(FOGL=document.createElement('canvas'));if(fl.width!==W||fl.height!==H){fl.width=W;fl.height=H}
+ const c0=ctx;ctx=fl.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
+ try{
  for(let y=sy;y<ey;y+=20)for(const [sp,sc,k] of [[14,2,0],[26,1.5,.35]]){const ly=y+cy-o[1],deep=Math.max(0,Math.min(1,1-ly/HH)),edgeY=Math.min(1,(ly+140)/200,(HH+60-ly)/160);
   const a=(.4+.55*deep)*Math.max(0,edgeY)*(k?.7:1); /* thicker (it2, 2026-12-07) */if(a<.02)continue;ctx.globalAlpha=a;
   const fw=400*sc,off=((t*sp+k*170+(y+cy)*.15)%fw+fw)%fw,ry=((((y+cy)/sc)%300)+300)%300;
   for(let x=sx-off-(((cx)%fw)+fw)%fw;x<ex;x+=fw){const dx=Math.max(x,sx),w=Math.min(x+fw,ex)-dx;if(w<=0)continue;ctx.drawImage(FOGC,(dx-x)/sc,ry,w/sc,Math.min(20/sc,300-ry),dx,y,w,20)}}
  ctx.globalAlpha=1;ctx.fillStyle='rgba(190,200,205,.14)';ctx.fillRect(sx,sy,ex-sx,ey-sy); /* a haze over everything */
+ ctx.globalCompositeOperation='destination-in';
+ for(const [a,b,f,hz] of [[x0,x1,220,1],[y0,y1,150,0]]){const g=hz?ctx.createLinearGradient(a,0,b,0):ctx.createLinearGradient(0,a,0,b),q=Math.min(.45,f/Math.max(1,b-a));
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(q,'#000');g.addColorStop(1-q,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ }finally{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx=c0}
+ ctx.drawImage(fl,0,0,W,H);
  for(let i=0;i<26;i++){const lx=((i*197+t*(70+i%5*12))%(W+120))-60,ly=((i*131+Math.sin(t*.9+i)*30)%H+H)%H,wx=lx+cx-o[0],wy=ly+cy-o[1];if(wx<-100||wx>HW+100||wy<-60||wy>HH)continue;
   ctx.save();ctx.translate(lx,ly);ctx.rotate(t*3+i);ctx.fillStyle=['#3a2a14','#5a3a1a','#2a3a1a'][i%3];ctx.fillRect(-3,-1,6,3);ctx.restore()}}
 /* a dark oak, swaying (or its stump once felled) */

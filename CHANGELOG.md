@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
 - **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.

@@ -30,7 +30,7 @@ let FW=CW,VX=0;const VWD=()=>VX?FW:W; /* how wide a full-screen fill must be (fr
 {const st=ctx.setTransform.bind(ctx);ctx.setTransform=function(a,b,c,d,e,f){if(typeof a!=='number')return st(a);return st(a,b,c,d,e+VX*SCL,f)};ctx.rawST=st}
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E=[],D=[],S=[],B=[],PB=[],FX=[],F=[],PRT=[],QD=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;
-let mode='run',runDrops=[],menu=null,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
+let mode='run',runDrops=[],menu=null,CUI=null /* the crafting screen (drawCui) */,ptab='stats',tip=null,fullT=0,LK=null,nameEdit=false;
 let mS=0,mN=0,mK=0,mT=0,mE=0,mC=0,MREW=0; /* Boss Mayhem: score, bosses spawned, bosses killed, next boss timer, seconds survived, coins earned by kills; MREW = the reward shown */
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
@@ -1075,7 +1075,7 @@ function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','war
 function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
-function drawLog(){if(!['town','play','house'].includes(state))return;const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
+function drawLog(){if(!['town','play','house'].includes(state)||CUI)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
  const x=8,lh=15,y0=H-58-L.length*lh;ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,L.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,L.length*lh+7);
  L.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);const t=m.t.length>44?m.t.slice(0,43)+'…':m.t;tx(t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
 function wrap(t,n){const out=[];let l='';for(const w of String(t).split(' ')){if(l&&(l+' '+w).length>n){out.push(l);l=w}else l=l?l+' '+w:w}if(l)out.push(l);return out}
@@ -7366,15 +7366,13 @@ function nearAnvil(){if(!P)return null;if(state==='house'){if(G.house.it[8]!==1)
 const barCan=b=>Math.min(...BARS[b].ore.map(([id,n])=>Math.floor(hasN(id)/n)));
 const smCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const needTxt=L=>L.map(([q,n])=>n+' '+iName(q).replace(/ ore$/,'').toLowerCase()).join(' + ');
-function forgeMenu(){openMenu('Forge: smelt ore into bars',Object.keys(BARS).flatMap(b=>{const o=BARS[b],q=G.lv.smith>=o.lv&&gIng(o.ore,'',GOK),L=[[o.n+(G.lv.smith<o.lv?'  (Smithing '+o.lv+')':'  x'+barCan(b))+'  ·  '+needTxt(o.ore),()=>startSmelt(b)]];if(q)L.push(['Golden '+o.n.toLowerCase()+'  ·  uses 1 '+iName('v:'+q).toLowerCase(),()=>startSmelt(b,1)]);return L}).concat([['Cancel',()=>{}]]))}
-function startSmelt(b,g){const o=BARS[b];if(G.lv.smith<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
- if(g?!gIng(o.ore,'',GOK):barCan(b)<1)return note('You need '+needTxt(o.ore)+(g?', one golden':'')+' for a '+o.n.toLowerCase()+'.',3);SMP={k:'f',b,w:0,g:g?1:0};CHP=FSH=MNP=CKP=null}
+function forgeMenu(){menu=null;CUI={k:'fo',pg:0}} /* the crafting screen (drawCui) */
+function startSmelt(b,g,c){const o=BARS[b];if(G.lv.smith<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
+ if(g?!gIng(o.ore,'',GOK):barCan(b)<1)return note('You need '+needTxt(o.ore)+(g?', one golden':'')+' for a '+o.n.toLowerCase()+'.',3);SMP={k:'f',b,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
 function anvilMenu(){if(hamT()<0)return note('You need a hammer in your bag. Marcus sells them, at the forge south of the quarry.',3.5);
- openMenu('Anvil: what to make?',SMG.map((g,i)=>[g,()=>anvilList(i)]).concat([['Cancel',()=>{}]]))}
-function anvilList(g){const L=SMR.map((r,i)=>[r,i]).filter(([r])=>r.g===g);
- openMenu(SMG[g],L.flatMap(([r,i])=>{const q=G.lv.smith>=r.lv&&gIng(r.need,r.id),M=[[iName(r.id)+(G.lv.smith<r.lv?'  (Smithing '+r.lv+')':'  x'+smCan(r))+'  ·  '+needTxt(r.need),()=>startSmith(i)]];if(q)M.push(['(g) '+iName(r.id)+'  ·  uses 1 '+iName('v:'+q).toLowerCase(),()=>startSmith(i,1)]);return M}).concat([['Back',anvilMenu]]))}
-function startSmith(i,g){const r=SMR[i];if(G.lv.smith<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
- if(g?!gIng(r.need,r.id):smCan(r)<1)return note('You need '+needTxt(r.need)+(g?', one of them golden':'')+'.',3);SMP={k:'a',r:i,w:0,g:g?1:0};CHP=FSH=MNP=CKP=null}
+ menu=null;CUI={k:'an',g:CUI&&CUI.k==='an'?CUI.g:0,pg:0}} /* the crafting screen (drawCui), with a tab per group */
+function startSmith(i,g,c){const r=SMR[i];if(G.lv.smith<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
+ if(g?!gIng(r.need,r.id):smCan(r)<1)return note('You need '+needTxt(r.need)+(g?', one of them golden':'')+'.',3);SMP={k:'a',r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
 const smT=()=>(SMP&&SMP.k==='f'?1.8:2.4)*(1-smB().sp);
 function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!(SMP.k==='f'?nearForge():nearAnvil())){SMP=null;return}
@@ -7390,6 +7388,7 @@ function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||
  const x=sxp('smith',f?o.xp:smrXp(r));G.log[id]=1;G.xp.smith+=x;lvl('smith');skDrop('smith',lv,x);
  splat(P.x,P.y-48,'+1 '+iName(gq?'v:'+id:id).toLowerCase(),gq?'#ffd84a':f?o.c:'#d8d8e0');if(keep)splat(P.x,P.y-64,f?'Ore saved!':'Bars saved!','#9fe8ff');sfx('hit',50);
  if(!f){const a=nearAnvil(),ax=state==='house'?fRect(8)[0]+35:ANVIL.x,ay=state==='house'?fRect(8)[1]+8:ANVIL.y;burst(ax,ay,8,['#ffd060','#ff8a20','#fff'],120,.4,-40)}
+ if(SMP.c>0&&--SMP.c<=0)SMP=null; /* made as many as asked for (the crafting screen's Make 1 / 5 / 10; 0 = until you run out) */
  save()}
 /* the hammer or the glow while you work, and the progress bar */
 function smDraw(){if(!SMP||!P)return;const k=Math.min(1,SMP.w/smT());
@@ -7466,14 +7465,61 @@ const GGK=/^(l|h|B):/,GOK=/^n:/;
 function gIng(need,out,rx){if(!rx&&!/^[wa]:/.test(out))return null;for(const [q,n] of need){if(!(rx||GGK).test(q)||hasN('v:'+q)<1||hasN(q)<n-1)continue;if(need.every(([q2,n2])=>q2===q||hasN(q2)>=n2))return q}return null}
 function gTake(need,q){const T=[['v:'+q,takeId('v:'+q,1)]];for(const [q2,n2] of need){const k=q2===q?n2-1:n2;if(k>0)T.push([q2,takeId(q2,k)])}return T}
 const crName=r=>r.f!=null?FURN[r.f][0]+' (furniture)':(r.n>1?r.n+' ':'')+iName(r.id);
-function stationMenu(k){const S=WST[k],L=CRR.map((r,i)=>[r,i]).filter(([r])=>r.st===k&&(!r.lock||r.lock()));if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
- const line=([r,i])=>[crName(r)+(G.lv.craft<r.lv?'  (Crafting '+r.lv+')':r.f!=null?'':'  x'+crCan(r))+'  ·  '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + '),()=>startCraft(i)];
- const lines=e=>{const [r,i]=e,q=G.lv.craft>=r.lv&&gIng(r.need,r.id);return q?[line(e),['(g) '+crName(r)+'  ·  uses 1 '+iName('v:'+q).toLowerCase(),()=>startCraft(i,1)]]:[line(e)]};
- if(L.length<=12)return openMenu(S.n,L.flatMap(lines).concat([['Cancel',()=>{}]]));
- const gs=[...new Set(L.map(([r])=>r.gl))];openMenu(S.n,gs.map(g=>[g,()=>openMenu(g,L.filter(([r])=>r.gl===g).flatMap(lines).concat([['Back',()=>stationMenu(k)]]))]).concat([['Cancel',()=>{}]]))}
-function startCraft(i,g){const r=CRR[i];if(r.lock&&!r.lock())return;if(G.lv.craft<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
+function stationMenu(k){const S=WST[k];if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
+ menu=null;CUI={k:'cr',s:k,pg:0}} /* the crafting screen (drawCui) */
+/* the crafting screen (it2, 2026-12-09, '3a'): every bench, the forge and the anvil show a grid of what you can make, with the cost
+   under each as pictures and have / need (red when short). Click a tile: make one. Right-click: make 5, 10 or all, (g), or inspect.
+   Only the menu is new: making things is still startCraft / startSmelt / startSmith (c = how many, 0 = until you run out).
+   CUI (with the globals at the top) = {k: 'cr' a bench | 'fo' the forge | 'an' the anvil, s: the bench, g: the anvil's group (SMG), pg: page}. Your own screen only */
+const CUIR=[12,56,776,436],CUIP=18; /* the card (x, y, w, h: clear of the arcade's back tab and the toasts), tiles per page (6 x 3) */
+function cuiNear(){const c=CUI;if(!c||!P||(state!=='town'&&state!=='house'))return false;return c.k==='cr'?nearStation()===c.s:c.k==='fo'?!!nearForge():!!nearAnvil()}
+/* what the open screen offers: {id, nm, n made at a time, lv, low: level too low, need, can: how many you can make, gq: a golden one to use, f: furniture, go(n, g)} */
+function cuiList(){const c=CUI,L=[];
+ if(c.k==='cr')CRR.forEach((r,i)=>{if(r.st!==c.s||(r.lock&&!r.lock()))return;const low=G.lv.craft<r.lv,f=r.f;
+  L.push({id:r.id,nm:f!=null?FURN[f][0]:iName(r.id),n:r.n||1,lv:r.lv,low,need:r.need,f,has:f!=null&&!!G.house.it[f],
+   can:f!=null?(G.house.it[f]||!G.house.own?0:Math.min(1,crCan(r))):crCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startCraft(i,g,n)})});
+ else if(c.k==='fo')Object.keys(BARS).forEach(b=>{const o=BARS[b],low=G.lv.smith<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})});
+ else SMR.forEach((r,i)=>{if(r.g!==c.g)return;const low=G.lv.smith<r.lv;L.push({id:r.id,nm:iName(r.id),n:1,lv:r.lv,low,need:r.need,can:smCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startSmith(i,g,n)})});
+ return L}
+/* start it; the screen closes once you're working (a refusal leaves it open, with the reason in a toast) */
+function cuiGo(e,n,g){const a=CRP,b=SMP;e.go(n,g);if(CRP!==a||SMP!==b)CUI=null}
+function cuiMenu(e){const o=[],no=()=>{};
+ if(e.low)o.push(['You need '+(CUI.k==='cr'?'Crafting':'Smithing')+' level '+e.lv,no]);else if(e.has)o.push(['You already have one',no]);
+ else if(e.f!=null&&!G.house.own)o.push(['You need a house first',no]);else if(e.can<1)o.push(['Not enough materials',no]);
+ else{o.push(['Make 1',()=>cuiGo(e,1)]);if(e.f==null){for(const n of [5,10])if(e.can>=n)o.push(['Make '+n,()=>cuiGo(e,n)]);if(e.can>1)o.push(['Make all ('+e.can+')',()=>cuiGo(e,0)])}}
+ if(e.gq){const v='v:'+e.gq;o.push(['(g) Make 1, using 1 '+iName(v).toLowerCase(),()=>cuiGo(e,1,1)]);if(hasN(v)>1)o.push(['(g) Make all',()=>cuiGo(e,0,1)])}
+ if(e.f==null&&insL(e.id).length)o.push(['Inspect',()=>inspect(e.id)]);
+ o.push(['Cancel',no]);openMenu(e.nm+(e.n>1?' ('+e.n+' at a time)':''),o)}
+const cuiFit=(s,w,sz)=>{ctx.font='bold '+sz+'px "Courier New",monospace';if(ctx.measureText(s).width<=w)return s;while(s.length>1&&ctx.measureText(s+'..').width>w)s=s.slice(0,-1);return s+'..'};
+/* furniture has no item picture: a little wooden chair */
+function furnIcon(x,y,s){const u=s/36;ctx.fillStyle='#4a2e16';ctx.fillRect(x+9*u,y+4*u,4*u,28*u);ctx.fillRect(x+25*u,y+19*u,4*u,13*u);
+ ctx.fillStyle='#8a5a30';ctx.fillRect(x+9*u,y+4*u,4*u,15*u);ctx.fillRect(x+9*u,y+17*u,20*u,4*u);ctx.fillStyle='#b07a44';ctx.fillRect(x+9*u,y+17*u,20*u,1.5*u);ctx.fillRect(x+9*u,y+4*u,4*u,1.5*u)}
+function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
+ const [x,y,w,h]=CUIR,L=cuiList(),pgs=Math.max(1,Math.ceil(L.length/CUIP)),sk=c.k==='cr'?'craft':'smith';c.pgs=pgs;c.pg=Math.max(0,Math.min(c.pg|0,pgs-1));
+ BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null; /* the world's buttons under the card don't take clicks */
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
+ tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?'Forge':'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
+ tx((c.k==='fo'?'Smelt ore into bars.  ':'')+(sk==='craft'?'Crafting':'Smithing')+' level '+G.lv[sk]+'   ·   Click: make one   ·   Right-click: make 5, 10, all, inspect',x+16,y+44,'#c8b890',9);
+ if(c.k==='an'){let bx=x+150;SMG.forEach((g,i)=>{const bw=g.length*8+20;btn(bx,y+10,bw,22,g,()=>{c.g=i;c.pg=0},i===c.g?'#8a6a24':'#3a2a18');bx+=bw+6})}
+ if(pgs>1){const px=x+w-160;btn(px,y+10,28,22,'<',()=>{c.pg--},null,c.pg<1);tx('Page '+(c.pg+1)+'/'+pgs,px+64,y+25,'#e8d8b0',10,'center');btn(px+100,y+10,28,22,'>',()=>{c.pg++},null,c.pg>=pgs-1)}
+ btn(x+w-34,y+10,24,22,'X',()=>{CUI=null},'#6a2a1a');
+ if(!L.length)tx('Nothing to make here yet.',x+w/2,y+h/2,'#bbb',12,'center');
+ const tw=118,th=120,x0=x+14,y0=y+54;c.T=[];
+ L.slice(c.pg*CUIP,(c.pg+1)*CUIP).forEach((e,j)=>{const X=x0+(j%6)*(tw+8),Y=y0+Math.floor(j/6)*(th+6),hov=inR(X,Y,tw,th),ok=!e.low&&e.can>0;
+  inset(X,Y,tw,th,hov?'#3a2c1a':e.low?'#141010':'#1c140c');ctx.strokeStyle=hov?'#ffd860':ok?'#5a7a32':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(X+.5,Y+.5,tw-1,th-1);
+  if(e.low)ctx.globalAlpha=.35;if(e.f!=null)furnIcon(X+tw/2-18,Y+4,36);else drawIcon(e.id,X+tw/2-18,Y+4,36);ctx.globalAlpha=1;
+  if(e.n>1)tx('x'+e.n,X+tw-6,Y+16,'#ffe060',10,'right');if(e.gq)tx('(g)',X+5,Y+14,'#ffd84a',9);
+  tx(cuiFit(e.nm,tw-8,10),X+tw/2,Y+53,e.low?'#8a8070':'#fff',10,'center');
+  tx(e.low?'Needs level '+e.lv:e.has?'In your house':e.f!=null&&!G.house.own?'Needs a house':'Level '+e.lv+(e.can>0?' · make '+e.can:''),X+tw/2,Y+65,e.low?'#f07060':e.can>0?'#9d9':'#a09888',9,'center');
+  const st=e.need.length>3?12:16;e.need.forEach(([q,n],k)=>{const ry=Y+70+k*st,hv=hasN(q),sh=hv<n,t=hv+'/'+n;
+   drawIcon(q,X+5,ry,st-2);ctx.font='bold 9px "Courier New",monospace';const cw=ctx.measureText(t).width;tx(t,X+st+6,ry+st-5,sh?'#ff6a5a':'#bfe8a0',9);
+   tx(cuiFit(iName(q).toLowerCase(),tw-st-14-cw,8),X+st+10+cw,ry+st-5,'#a8a090',8);
+   if(inR(X,ry,tw,st))tip=[iName(q),'You have '+hv+', it takes '+n+(sh?' (short by '+(n-hv)+')':'')]});
+  if(hov&&!tip)tip=e.f!=null?[FURN[e.f][0],'Furniture for your house: place it in build mode']:(iTip(e.id)||[e.nm]);
+  c.T.push({x:X,y:Y,w:tw,h:th,id:e.id});BT.push({x:X,y:Y,w:tw,h:th,fn:()=>cuiGo(e,1),rc:()=>cuiMenu(e)})})}
+function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;if(G.lv.craft<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
- if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0};CHP=FSH=MNP=CKP=SMP=GTH=null}
+ if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=SMP=GTH=null}
 const crT=()=>1.8*(1-crB().sp);
 function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
  for(const s of SHEEP){if(s.rt>0){s.rt-=dt;if(s.rt<=0)s.w=1}if(!s.tx||Math.hypot(s.tx-s.x,s.ty-s.y)<3){if(Math.random()<dt*.3){s.tx=PEN[0]+20+Math.random()*(PEN[2]-40);s.ty=PEN[1]+24+Math.random()*(PEN[3]-40)}}else{const d=Math.hypot(s.tx-s.x,s.ty-s.y);s.f=s.tx<s.x?-1:1;s.x+=(s.tx-s.x)/d*14*dt;s.y+=(s.ty-s.y)/d*14*dt}}
@@ -7493,7 +7539,7 @@ function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.d
  else if(!invAdd(gq?'v:'+r.id:stk(r.id)?mkS(r.id,r.n||1):r.id)){for(const [q,n] of took)for(let i=0;i<n;i++)invAdd(q);note('Your inventory is full!');CRP=null;save();return}
  {const b=crB();for(const v of G.inv)if(v&&v[0]==='C'&&+ip(v)[1]>=2&&CTB[+ip(v)[1]]===b){wear(v);break}}
  const x=sxp('craft',r.xp);if(r.f==null)G.log[r.id]=1;G.xp.craft+=x;lvl('craft');skDrop('craft',r.lv,x);
- splat(P.x,P.y-48,'+'+(gq?'(g) ':'')+crName(r).toLowerCase(),gq?'#ffd84a':'#e0c0f0');if(keep)splat(P.x,P.y-64,'Materials saved!','#9fe8ff');sfx(r.st==='obelisk'?'cast':'click');save()}
+ splat(P.x,P.y-48,'+'+(gq?'(g) ':'')+crName(r).toLowerCase(),gq?'#ffd84a':'#e0c0f0');if(keep)splat(P.x,P.y-64,'Materials saved!','#9fe8ff');sfx(r.st==='obelisk'?'cast':'click');if(CRP&&CRP.c>0&&--CRP.c<=0)CRP=null;save()}
 /* it2: every action's progress bar floats over your head (3D) */
 function barK(){if(!P)return null;const k=FSH?FSH.w/(2.5*(1-(RODB[bestOf('o')]||{sp:0}).sp)):CKP?CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp)):SMP?SMP.w/smT():CHP?CHP.w/AXES[CHP.a][2]:MNP?MNP.w/PICKS[MNP.a][2]:GTH?GTH.w/1.4:CRP?CRP.w/crT():-1;
  if(k<0)return null;return [Math.min(1,k),FSH?'#4ab0d0':CKP?'#e07a30':SMP?(SMP.k==='f'?BARS[SMP.b].c:'#8a9ab8'):CHP?'#7aa83a':MNP?'#a0a0b0':COL.craft]}
@@ -8216,6 +8262,7 @@ function draw0(){
  else if(state==='ward'){drawWard();panel()}
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
+ if(CUI)drawCui(); /* the crafting screen, over the play area */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
  drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
@@ -8733,7 +8780,7 @@ function netGo(m){
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
@@ -8754,6 +8801,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
+  if(CUI)return;
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
@@ -8767,6 +8815,7 @@ cv.addEventListener('mousedown',e=>{
   return}
  if(e.button!==0)return;
  for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
+ if(CUI){if(mx<W&&!inR(...CUIR))CUI=null;return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(MAPED&&mapDown())return;
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
@@ -8801,6 +8850,7 @@ addEventListener('keydown',e=>{
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
+ if(CUI&&(k==='escape'||k==='e')){CUI=null;return}
  if(skInfo&&k==='escape'){skInfo=null;return}
  if(MAPBIG&&k==='escape'){MAPBIG=false;return}
  if(state==='shop'&&chatI>=0&&k==='escape'){chatI=-1;return}

@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-09
 
+- **Slayer reputation (not released yet):** every slayer task you finish gives reputation with Sir Aldric: short +1, standard +2, long +3, boss tasks +5. Spend it on his new Reputation page: **longer tasks** (3 levels, each +25% kills, coins and XP; 20 / 40 / 80 rep), **block a monster** so it's never offered (up to 4, 30 rep each, unblocking is free) and **reroll** the tasks on offer (3 rep).
+- **New slayer tasks out in the world (not released yet):** orcs (orc archers count too) from Slayer 15, tree ents in the Dark Oak Forest from Slayer 25, and the orc warlord as its own short task from Slayer 30. Wild goblins still count for goblin tasks.
+- **The dungeon exit is in the middle of the arena (not released yet).** If you're already standing there when it opens, step off and walk back in to leave. Version 97: everyone reloads.
 - **Released as Version 96.1** (arcade commit `4896dde`): everything below down to Version 96.
 - **Your Gear tab shows you in 3D:** the little figure next to your gear slots is now your 3D model, wearing your armour and holding your weapon, turning slowly. It used to be the old flat sprite. [5895c73](https://github.com/xXBONDXx/goblin-fields/commit/5895c73a20f497dbf168f43b0a8e34a7185002b5)
 - **Released as Version 96** (arcade commit `f8e9adf`): everything below down to Version 94, including the prayer fix (Version 95). [df24c8c](https://github.com/xXBONDXx/goblin-fields/commit/df24c8c096c73ac3d1b91e0ba16da09c1e0e037e)

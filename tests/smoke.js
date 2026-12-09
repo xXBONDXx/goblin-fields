@@ -688,7 +688,10 @@ function check(name, ok, detail) {
   await until("E.some(e => T[e.t].boss)", 5000);
   await ev("E = []; spawning = false; wave = FINAL"); await until("EXT > 0", 3000);
   const ex1 = await ev("({ st: state, ext: EXT > 0, over: OVER })");
-  await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
+  // the exit is in the middle (it2, 2026-12-09): standing on it when it opens doesn't count; walk away and back in
+  await ev("P.x = EXX; P.y = EXY"); await wait(300);
+  check('standing on the exit when it opens does not leave', await ev("!P.ex && state === 'play'"));
+  await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX + 120"); await wait(200); await ev("P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
   check('after the last boss an exit opens, and walking in wins', ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1));
   await ev("toTown(true)"); await wait(100);
 
@@ -1174,6 +1177,14 @@ function check(name, ok, detail) {
     PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; P.x = 900; P.y = 400; for (let i = 0; i < 30; i++) { P.hp = P.max; huntStep(1 / 60) } const chased = a.tg === P.slot && a.x > 360; /* 570 away: still after you (it gave up at 380 before) */
     a.x = a.hx + 760; for (let i = 0; i < 2; i++) huntStep(1 / 60); const gave = a.rt === 1 && a.tg === -1; P.x = 1150; P.y = 800; for (let i = 0; i < 1200; i++) { P.hp = P.max; huntStep(1 / 60) } const home = dist(a.x, a.y, a.hx, a.hy) < 130 && !a.rt && a.tg === -1;
     applyOrder(P.slot, { k: 'in', x: 0, y: 0, d: 0, tx: 1100, ty: 800 }); const aim = P.tx === 1100 && P.ty === 800; toTown(); return chased && gave && home && aim })()`));
+  // Slayer reputation (it2, 2026-12-09): finishing a task gives reputation; it buys longer tasks, blocks and rerolls
+  check('slayer reputation: tasks give it, it buys longer tasks, blocks and rerolls', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); toTown();
+    G.rep = {}; G.slup = { len: 0, blk: [] }; G.lv.slay = 30; G.q = { t: 'orc', n: 2, k: 0, coins: 10, xp: 10, sz: 3 };
+    wTask('orca'); wTask('orc'); const killed = G.q.k === 2; claimTask(); const r1 = rep() === 3;
+    G.rep.aldric = 200; repBuy('len'); QO = null; genQ(); const longer = G.slup.len === 1 && rep() === 180;
+    repBuy('blk', 'goblin'); for (let i = 0; i < 30; i++) { QO = null; genQ(); if (QO.some(o => o.t === 'goblin')) return 'blocked goblin offered' }
+    const blk = G.slup.blk.length === 1 && rep() === 150; const q0 = JSON.stringify(QO); repBuy('rr'); const rr = rep() === 147;
+    const ok = killed && r1 && longer && blk && rr && QT.ent && qPool().includes('ent'); G = fixG(g); QO = null; return ok || [killed, r1, longer, blk, rr].join() })()`) === true);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

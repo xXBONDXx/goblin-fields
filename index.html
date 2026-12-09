@@ -1128,7 +1128,10 @@ function iTip(id){if(isGG(id)){const L=iTip(gB(id))||[];return [iName(id)].conca
  if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'],gxWho(id)?['Swap it for 10 normal ones at '+gxWho(id)]:[])}const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
- if(t==='a'){const A=ARMS[+a];return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b]+' ('+pc(FR[+b])+' of set bonus)','Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'Set: '+bonus(A),'Full set: '+A.d]}
+ if(t==='a'){const A=ARMS[+a];/* it2: say what this piece gives, not "25% of set bonus" */
+  const k=FR[+b],one=A.skill?bonus(A):bonus(Object.assign({},A,{dmg:A.dmg*k,tk:A.tk*k,hpb:A.hpb*k,mv:A.mv*k,as:A.as*k,dv:A.dv*k}));
+  const nice=t=>t.replace(/(\d+)% (mag|rng|mel) def/,(m,n,q)=>n+'% less '+{mag:'magic',rng:'ranged',mel:'melee'}[q]+' damage taken').replace(' no def',', no defence').replace(/ dmg/g,' damage').replace(/ (\+|-|\d)/g,', $1').replace(/^, /,'');
+  return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b],'Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'This piece: '+nice(one),'All 3 pieces: '+nice(bonus(A)),'Wear all 3 for: '+A.d]}
  if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
  if(t==='r')return [ARTS[+a].n,ARTS[+a].d,'You can wear two artifacts'];

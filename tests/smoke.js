@@ -885,6 +885,12 @@ function check(name, ok, detail) {
     const ok = D.length > 0 && D.every(d => d.x >= ab(0) && d.x <= ab(1) && d.y >= ab(2) && d.y <= ab(3)); G = fixG(g); toTown(); return ok })()`));
   // it2 (2026-12-09): dungeon arenas are 1.5x bigger each way; you start in the middle; ranged foes stay inside
   check('dungeon arenas are 1.5x bigger, and you start in the middle', await ev(`(() => { reset('run'); const ok = ab(1) === AW - 18 && ab(3) === AH - 18 && AW === W * 1.5 && BGS.every(c => c.width === AW && c.height === AH) && Math.abs(P.x - AW / 2) < 40 && Math.abs(P.y - AH / 2) < 1; toTown(); return ok })()`));
+  // it2 (2026-12-09): right-click Inspect works on any item shown on a screen, e.g. a shop's cards
+  await ev("toTown(); open(NPCS.find(n => n.id === 'w'))"); await wait(200);
+  { const p = await ev(`(() => { const c = ICN.find(c => c.id === 'w:melee:1'); if (!c) return null; const r = cv.getBoundingClientRect(); return [r.left + (c.x + c.s / 2 + VX) * r.width / FW, r.top + (c.y + c.s / 2) * r.height / H] })()`);
+    if (p) { await page.mouse.click(p[0], p[1], { button: 'right' }); await wait(150) }
+    check('right-click inspects an item on a shop card', !!p && await ev("!!menu && menu.title === iName('w:melee:1') && menu.opts.some(o => /max hit/.test(o[0]))"), await ev('menu && menu.title'));
+    await ev('menu = null; toTown()') }
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

@@ -255,11 +255,11 @@ function check(name, ok, detail) {
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
-  await ev("G.lv.summ = 60; G.pets = []; PETS.forEach((q, i) => { if (q.t === 'gking') PET_RATE[q.a] = 1 }); reset('boss')");
+  await ev("G.lv.summ = 60; G.pets = []; PET_RATE[0] = 1; reset('boss')");
   const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), G.pets.length > 0)", 15000);
   await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
-  await ev("PET_RATE[0] = 1 / 100; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
+  await ev("PET_RATE[0] = 1 / 250; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
   await wait(150);
   await ev('petOut(0)');
   check('pet house: take a pet out', await ev("G.pets.length === 0 && G.inv.includes('e:1')") && errors.length === 0);
@@ -676,7 +676,7 @@ function check(name, ok, detail) {
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
   check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
     a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&
-    BOSSDROP[a.boss] && PETS.some(q => q.t === a.boss) && PETS.some(q => q.t === a.mini && q.a === AREAS.indexOf(a)) && MPTS[a.boss]) && PET_RATE.length === 10`));
+    BOSSDROP[a.boss] && PETS.some(q => q.t === a.boss) && PETS.some(q => q.t === a.mini && q.a === AREAS.indexOf(a)) && MPTS[a.boss]) && PET_RATE.length === 2 && AREAS.every(a => petRate(a.boss) === 1 / 250 && petRate(a.mini) === 1 / 150)`));
   check('old saves grow to ten dungeons', await ev("(() => { const s = { kc: [1, 2, 3], clr: [1, 0, 0] }; fixG(s); return s.kc.length === 10 && s.clr.length === 10 && s.kc[2] === 3; })()"));
   const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
   check("the Dragon's Lair boss is the Elder Dragon, thirty times the Storm Giant", await until("E.some(e => e.t === 'dragon')", 5000) &&

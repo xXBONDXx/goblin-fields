@@ -399,7 +399,7 @@ const DROP_RATE=1/20; /* chance per boss kill of one rare item */
    the 22nd 1 in 18 ... the 39th a sure drop. It rides in the kit (dc: the next kill's 1-in-N per dungeon) so every computer rolls alike */
 const dryOf=i=>{const a=AREAS[i],L=(BOSSDROP[a.boss]||[]).filter(id=>!id.startsWith('d:b'));return !L.length||L.some(id=>G.log[id])?20:Math.max(1,Math.min(20,39-(G.kc[i]|0)))};
 /* boss pets (item id e:<i>): one per boss and mini-boss. k / v: a small bonus, counted like an artifact's (some have
-   none yet, for skills to come). a: the dungeon, which sets the drop chance (PET_RATE) */
+   none yet, for skills to come). a: the dungeon */
 const PETS=[
  {t:'giant',n:'Mini hill giant',a:0,k:'mhp',v:.03,d:'+3% max HP'},
  {t:'gking',n:'Mini Goblin King',a:0,k:'coin',v:.05,d:'+5% coins from drops'},
@@ -423,7 +423,8 @@ const PETS=[
  {t:'rocgiant',n:'Mini cloud giant',a:8,k:'mhp',v:.05,d:'+5% max HP'},
  {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'}
 ];
-const PET_RATE=[1/100,1/150,1/200,1/220,1/250,1/280,1/320,1/360,1/400,1/300];
+const PET_RATE=[1/250,1/150]; /* it2 (2026-12-08): the same in every dungeon: a boss's pet 1 in 250, a mini-boss's 1 in 150 */
+const petRate=t=>PET_RATE[T[t].boss?0:1];
 const ARTS=[
  {n:'Cracked Amulet of Soul',cost:4500,d:'+0.6 prayer per second',k:'pr',v:.6,q:'Found it. Mostly legally.'},
  {n:'Mouldy Ring of Mending',cost:4500,d:'+0.5 HP per second',k:'rg',v:.5,q:'Slightly haunted. Works fine.'},
@@ -963,6 +964,9 @@ const SFX={
  firework:()=>{tone(400,1400,.2,'sine',.12);for(let i=0;i<3;i++){noise(.3,2500,.35,.2+i*.15,.7);tone(120,60,.15,'sine',.2,.2+i*.15)}},
  summon:()=>[392,523,659].forEach((f,i)=>tone(f,f*1.02,.4,'sine',.1,i*.05)),
  boss:()=>{tone(70,40,.8,'sawtooth',.2);noise(.6,200,.3)},
+ rare:()=>{noise(.35,120,.5,0,.7);tone(110,55,.35,'sine',.4,0); /* it2's pick (fanfare C): a drum hit and a victory chord */
+  [[392,.18],[392,.32]].forEach(([f,d])=>{tone(f,0,.12,'square',.08,d);tone(f,0,.12,'triangle',.12,d)});
+  for(const [f,v] of [[523,.12],[659,.1],[784,.1],[1047,.07]]){tone(f,0,1.2,'triangle',v,.46);tone(f*1.005,0,1.2,'square',.03,.46)}noise(.5,120,.35,.46,.7);noise(.6,5000,.05,.46,2)},
  click:()=>tone(900,0,.03,'square',.05),
  win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,0,.3,'square',.1,i*.12)),
  die:()=>[400,300,200,120].forEach((f,i)=>tone(f,f*.9,.25,'square',.1,i*.18))
@@ -995,6 +999,15 @@ const LOGM=[];
 function note(t,s){t=String(t);const red=/\blevel \d/i.test(t)&&/need|unlock/i.test(t);tmsg=t;tmT=s||2.5;
  const L=LOGM[LOGM.length-1],now=performance.now();if(L&&L.t===t&&now-L.at<1500)L.at=now;else{LOGM.push({t,c:red?'#ff6a5a':'#e8dcc0',at:now});if(LOGM.length>40)LOGM.shift()}
  if(red&&state!=='shop'&&state!=='stor'&&state!=='pets')tmT=0}
+/* it2 (2026-12-08): a rare drop says RARE, big and bold with a black outline, for 3 s; the colour says how rare:
+   1 in 20 white, 1 in 80 green, 1 in 120 purple, pets dark blue (capes stay orange). Everyone in the world gets a line in the log */
+let RAREP=null;
+function rareCol(id){if(id[0]==='e')return '#2850e0';if(id.startsWith('d:b'))return '#ff9a20';for(const t in BOSSDROP){const L=BOSSDROP[t].filter(x=>!x.startsWith('d:b'));if(L.includes(id)){const n=20*L.length;return n<=20?'#ffffff':n<=80?'#3ee05a':'#b04cff'}}return '#ffffff'}
+function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare')}
+function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#7a9cff':rareCol(id),at:performance.now()});if(LOGM.length>40)LOGM.shift()}
+function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
+ const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
+ ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
 function drawLog(){if(!['town','play','house'].includes(state))return;const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
  const x=8,lh=15,y0=H-58-L.length*lh;ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,L.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,L.length*lh+7);
  L.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);const t=m.t.length>44?m.t.slice(0,43)+'…':m.t;tx(t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
@@ -1673,8 +1686,8 @@ function dmgE(e,s,base,p,nb,fol){
 /* a player on a slayer task for this boss or mini-boss rolls at 1.25x the chance (it2, 2026-12-05) */
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
- if(!mine(q)){splat(e.x,e.y-70,pn(q)+': '+iName(id).toUpperCase()+'!','#ff9a20');sfx('drop');return}
- const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');sfx('drop');say('You claim the '+iName(id)+'!',6);
+ if(!mine(q)){splat(e.x,e.y-70,pn(q)+': '+iName(id).toUpperCase()+'!','#ff9a20');rareLog(pn(q)+' got the '+iName(id)+'!',id);return}
+ const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');rarePop(id);rareLog('You got the '+iName(id)+'!',id);
  if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
@@ -1683,9 +1696,9 @@ function rollDrops(e,rate){
   if(rnd()>=rate*taskUp(q,e)*20/((q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*dvs('drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
-  if(!mine(q)){if(q!==P)splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');continue}
+  if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a '+iName(id)+'!',id)}continue}
   const inBag=giveItem(id);runDrops.push(id);
-  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');sfx('drop');say('RARE DROP: '+iName(id)+'!',4);
+  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');rarePop(id);rareLog('You got a '+iName(id)+'!',id);
   if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);
   save();
  }
@@ -1764,15 +1777,15 @@ function updatePets(dt){
 }
 /* a pet drop: every player rolls for their own. A pet you already have goes to the pet house in your home */
 function rollPet(e){
- const i=PETS.findIndex(q=>q.t===e.t);if(i<0)return;const rate=PET_RATE[PETS[i].a];
+ const i=PETS.findIndex(q=>q.t===e.t);if(i<0)return;const rate=petRate(e.t);
  for(const q of PL){if(!inF(q)||q.away)continue;
   if(rnd()>=rate*taskUp(q,e))continue;
   FX.push({x:e.x,y:e.y,r:90,t:.3,col:'#9fe8ff'});burst(e.x,e.y,30,['#9fe8ff','#ffffff'],180,1,60);
-  if(!mine(q)){if(q!==P)splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');continue}
+  if(!mine(q)){if(q!==P){splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');rareLog(pn(q)+' got a pet: '+PETS[i].n+'!','e:'+i)}continue}
   const id='e:'+i,dup=owned(id);G.log[id]=1;runDrops.push(id);
-  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');sfx('drop');
-  if(dup){G.pets.push(id);say('PET DROP: another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}
-  else{const inBag=giveItem(id);say('PET DROP: '+PETS[i].n+'!',4);if(!inBag)note('Inventory full! Collect your pet from Captain Garrick.',5)}
+  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');rarePop(id);rareLog('You got a pet: '+PETS[i].n+'!',id);
+  if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}
+  else{const inBag=giveItem(id);if(!inBag)note('Inventory full! Collect your pet from Captain Garrick.',5)}
   save();
  }
 }
@@ -7316,7 +7329,7 @@ function draw0(){
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
- drawNet();drawLog();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
+ drawNet();drawLog();drawRare();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
 }
 
 /* ================= online co-op =================
@@ -7331,7 +7344,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=84; /* 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=85; /* 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

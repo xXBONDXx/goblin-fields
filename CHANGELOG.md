@@ -4,9 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Rare drops stand out (not released yet):** a rare drop now flashes a big bold RARE with a black outline for 3 seconds, coloured by how rare it is: white for the 1 in 20 weapons, green for the 1 in 80 set pieces and weapons, purple for the Elder Dragon's 1 in 120 items, dark blue for pets (capes in orange). It plays a new fanfare, and everyone in the world gets a line in their message log, like "Bob got a Warlord chestplate!".
-- **Pet chances evened out (not released yet):** every boss's pet is now 1 in 250 and every mini-boss's pet 1 in 150, in every dungeon (before, they got rarer the deeper the dungeon, from 1 in 100 to 1 in 400).
-- **Keep fixes (not released yet):** your attacks now go where you aim anywhere in the keep's maze (deeper in, shots went off in the wrong direction). Online with Rollback turned on, the keep could get stuck on "Floor 0" with no monsters; that's fixed.
+- **Released as Version 85** (arcade commit `a510e6a`): everything below down to Version 84.
+- **Rare drops stand out:** a rare drop now flashes a big bold RARE with a black outline for 3 seconds, coloured by how rare it is: white for the 1 in 20 weapons, green for the 1 in 80 set pieces and weapons, purple for the Elder Dragon's 1 in 120 items, dark blue for pets (capes in orange). It plays a new fanfare, and everyone in the world gets a line in their message log, like "Bob got a Warlord chestplate!".
+- **Pet chances evened out:** every boss's pet is now 1 in 250 and every mini-boss's pet 1 in 150, in every dungeon (before, they got rarer the deeper the dungeon, from 1 in 100 to 1 in 400).
+- **Keep fixes:** your attacks now go where you aim anywhere in the keep's maze (deeper in, shots went off in the wrong direction). Online with Rollback turned on, the keep could get stuck on "Floor 0" with no monsters; that's fixed.
 - **Released as Version 84** (arcade commit `8d2e05e`): everything below down to Version 83.
 - **3D bones outside:** bones and big bones dropped by monsters and animals outside the dungeons are now 3D, like the ones in the dungeons.
 - **Outside fight fixes:** online, bows and staves now shoot where you aim in the big areas (in the orc lands, aiming far right or low sent shots the wrong way). Attack rings (like the Warlord's Cleaver's shockwave) no longer stay on screen and grow forever in town and the forge. Monsters outside chase you much further, then give up and walk all the way back home before they'll fight again.

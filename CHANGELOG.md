@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **More things can be sold (not released yet):** unique skilling tools (30,000 / 60,000 / 120,000 by tier), the better traps, lantern parts, the ironwood branch, keep relics and job items now have prices, so Pip buys them for a third. Relics and job items are worth more handed in. Starter weapons, sacks, the hobo stick and pets still can't be sold.
 - **Pip buys everything (not released yet):** Pip's general store now buys anything that has a price (weapons, armour, artifacts, tools, traps, runes and more), for a third of its price. Specialists still pay more for their own goods.
 - **Suggest goes to Goblin Fields' page (not released yet):** the Suggest button in the options now opens the arcade's talk page for Goblin Fields directly.
 - **Who's online (not released yet):** hold Tab to see everyone in your world: their name, combat level, and where they are (which area, or which dungeon they're fighting in). On the maps, other players are now bigger blue dots with their names over them.

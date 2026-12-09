@@ -461,7 +461,7 @@ function check(name, ok, detail) {
       G.inv = ['f:salmon'].concat(Array(INV - 1).fill(null)); ugTrade('ck', 0); r.push(!G.inv.includes('t:1')); /* 1 cooked salmon isn't 15 */
       G.inv = Array(INV).fill(null); for (let i = 0; i < 15; i++) G.inv[i] = 'f:salmon'; ugTrade('ck', 0); r.push(G.inv.includes('t:1') && G.inv.filter(v => v === 'f:salmon').length === 1); /* 1 handed in earlier, 14 now */
       Math.random = () => 0; state = 'town'; P.zn = 1; P.x = CAMP.x; P.y = CAMP.y + 20; G.inv[5] = 'q:shrimp'; startCook(); cookUpdate(1.2); r.push(G.inv[5] === 'f:shrimp'); /* faster, and never burnt */
-      CKP = null; Math.random = R0; G.inv[9] = 'o:3'; r.push(!!TRAPS[4].u && TRAPS.length === 8 && hasRod() && hasTools() && bestOf('o') === 3 && iPrice('o:3') === 0);
+      CKP = null; Math.random = R0; G.inv[9] = 'o:3'; r.push(!!TRAPS[4].u && TRAPS.length === 8 && hasRod() && hasTools() && bestOf('o') === 3 && iPrice('o:3') === 120000 && iPrice('o:1') === 30000 && iPrice('w:melee:0') === 0 && iPrice('s:fish') === 0 && iPrice('e:0') === 0);
       const k = JSON.parse(keep); [G.inv, G.bank, G.purse, G.lv, G.ug, G.xp] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('unique skilling gear: trade for it in order, then it cooks faster and never burns', ug.every(Boolean), ug);
 

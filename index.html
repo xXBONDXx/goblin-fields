@@ -4757,7 +4757,7 @@ function pInv(x){
 }
 function pGear(x){
  inset(x+7,106,64,100);
- ctx.save();ctx.translate(x+39,178);ctx.scale(1.55,1.55);drawHero(0,0,myLook(),false,null,G.wr);ctx.restore();
+ gearFig(x+39,194); /* it2: the Gear tab shows your 3D model, not the old 2D sprite */
  /* every slot says what it is, inside it (it2): the name in the middle when empty, small along the bottom when worn */
  const lab=(sx,sy,l,id,col)=>{if(!id)tx(l,sx+22,sy+26,col||'#777',l.length>6?8:10,'center');else{ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx+2,sy+33,40,9);tx(l,sx+22,sy+41,col||'#ccc',7,'center')}};
  [['Hat',0],['Body',1],['Legs',2]].forEach(([l,j],k)=>{const sy=106+k*50,id=G.wr[j]>=0?(gdA(j)?'v:':'')+'a:'+G.wr[j]+':'+j:null;slot(x+80,sy,44,id,()=>unequip('a',j));lab(x+80,sy,l,id)});
@@ -8092,6 +8092,15 @@ function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.crea
 /* it2 (2026-12-09, "5a"): each character on the title screen stands in 3D, in their look, armour and weapon, turning slowly on a little rug.
    Made once per character (TFIG) and drawn again each time it turns a step; lit from the front like Madame Fenwick's stage */
 const TFIG={};
+/* the Gear tab's figure: you in 3D with your armour and weapon, turning slowly (made once per look and gear, drawn again each step it turns) */
+const GFIG={k:'',F:null,pk:'',pic:null};
+function gearFig(cx,cy){const L=myLook(),st0=ST.includes(G.style)?G.style:'melee',w=G.eq[st0],S=heroSpec(L,G.wr,st0,w);
+ const k=JSON.stringify([L,G.wr,st0,w]);if(GFIG.k!==k){GFIG.k=k;GFIG.F=hum3(S,pose3(8));GFIG.pk=''}
+ const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,20,20*sp,0,0,7);ctx.fill();
+ const N=72,a=-.45+performance.now()/1000*.4,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=1.75*SCL,pk=st+'|'+KK;
+ if(GFIG.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
+  try{GFIG.pic=pic3(GFIG.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}GFIG.pk=pk}
+ const p=GFIG.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
 function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',S=heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]);
  const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0]]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
  const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy+3,30,30*sp+2,0,0,7);ctx.fill();

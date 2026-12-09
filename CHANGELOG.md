@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Who's online (not released yet):** hold Tab to see everyone in your world: their name, combat level, and where they are (which area, or which dungeon they're fighting in). On the maps, other players are now bigger blue dots with their names over them.
 - **A way out of the keep (not released yet):** every floor of the old keep now has a way out where you start: a door on floor 1, and the stairs you came up on from floor 2. Stand on it for a second and the whole team leaves the keep, keeping everything in the pouch. It doesn't count as a clear.
 - **Released as Version 86** (arcade commit `c6f1323`): everything below down to Version 85.
 - **Aiming close to yourself:** with the mouse on or right next to your character, attacks and specials went in an almost random direction (often straight into a wall). Now they go the way the mouse points, however close it is.

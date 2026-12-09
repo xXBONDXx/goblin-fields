@@ -16,7 +16,7 @@ body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch 
 </head>
 <body>
 <canvas id="c" width="1000" height="560"></canvas>
-<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4 summon · T emotes · M sound · Right-click items for more</p>
+<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4 summon · T emotes · Tab players · M sound · Right-click items for more</p>
 <script>
 /* ================= core setup ================= */
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); /* let: ggIcon draws an icon into its own canvas for a moment */
@@ -1005,6 +1005,17 @@ let RAREP=null;
 function rareCol(id){if(id[0]==='e')return '#2850e0';if(id.startsWith('d:b'))return '#ff9a20';for(const t in BOSSDROP){const L=BOSSDROP[t].filter(x=>!x.startsWith('d:b'));if(L.includes(id)){const n=20*L.length;return n<=20?'#ffffff':n<=80?'#3ee05a':'#b04cff'}}return '#ffffff'}
 function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare')}
 function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#7a9cff':rareCol(id),at:performance.now()});if(LOGM.length>40)LOGM.shift()}
+/* it2 (2026-12-09): hold Tab to see who is online in this world: name, combat level, and where they are */
+let PLIST=false;
+function plWhere(p){if(p.away)return ['Away','#999'];if(WP==='fight'&&inF(p)){const w=mode==='keep'?'The old keep'+(KM?', floor '+KM.f:''):mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':(mode==='boss'?'Boss fight: ':'')+AREAS[cur].n;return [(p.ghost?'Down in ':'Fighting in ')+w,p.ghost?'#f88':'#ff9a60']}
+ if(p.busy)return ['In a shop or their house','#bbb'];return [ZONES[p.zn]||'Town','#9fe8ff']}
+function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','shop'].includes(state))return;
+ const L=ONLINE?PL.filter(p=>p&&!p.left):P?[P]:[],w=440,h=64+Math.max(1,L.length)*24,x=W/2-w/2,y=Math.max(60,H/2-h/2);
+ ctx.fillStyle='rgba(10,6,2,.82)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#c8a050';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
+ tx(ONLINE&&ROOM?(SRV?svName(SRV):'Private server')+'  ·  '+L.length+' online':'Playing solo',W/2,y+24,'#ffd860',14,'center');
+ tx('Name',x+16,y+46,'#998',10);tx('Combat',x+190,y+46,'#998',10);tx('Where',x+250,y+46,'#998',10);
+ L.forEach((p,i)=>{const yy=y+68+i*24,me=p===P,[wh,c]=plWhere(p);if(me){ctx.fillStyle='rgba(255,220,120,.08)';ctx.fillRect(x+6,yy-15,w-12,22)}
+  tx((me?(G.look&&G.look.name)||'You':pn(p)).slice(0,18),x+16,yy,me?'#fff':'#e8dcc0',12);tx(String(me&&G?cmbLv(G):p.kit&&p.kit.cl||1),x+190,yy,'#fff',12);tx(wh.length>26?wh.slice(0,25)+'…':wh,x+250,yy,c,11)})}
 function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
@@ -5538,6 +5549,9 @@ if(cx<MTN.width+WX0)ctx.drawImage(MTN,WX0-cx,WY0-cy);
  drawFog(cx,cy);
  for(const f of UIQ)f();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
 /* it2: the minimap can be turned off or resized in Options (SET.mm, SET.mms); off, a small Map button still opens the big map */
+/* another player on a map: a blue dot with a dark edge and their name over it */
+function mDot(x,y,n,fs,big){x=Math.round(x);y=Math.round(y);const r=big?4:3;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r+1.2,0,7);ctx.fill();ctx.fillStyle='#5ab8ff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ if(n){const t=String(n).slice(0,12),w=t.length*fs*.6+4;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-w/2,y-r-fs-3,w,fs+2);tx(t,x,y-r-3,'#bfe4ff',fs,'center')}}
 function drawMini(cx,cy){const sc=cl(+SET.mms||1,.6,1.6),R=VWD()-VX,Y=P.zn===0?40:10;
  if(!SET.mm){if(!TOUCH)btn(R-64,Y,54,22,'Map',()=>{MAPBIG=true});return}
  if(!MMC)MMC=mkMap(.04);const w=MMC.width*sc,X=R-w-10;ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);const b0=BT.length;try{drawMini0(cx,cy)}finally{ctx.restore()}
@@ -5553,7 +5567,7 @@ function drawMini0(cx,cy){const k=.04;const mw=MMC.width,mh=MMC.height,x0=0,y0=0
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
  for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))dot(p,'#60b0ff',3);dot(P,'#fff',3);
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);
  BT.push({x:x0,y:y0,w:mw,h:mh,fn:()=>{MAPBIG=true}})}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0));if(!MMB)MMB=mkMap(k);const mw=MMB.width,mh=MMB.height,x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');ctx.drawImage(MMB,x0,y0);ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
@@ -5563,8 +5577,8 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))me(p,'#60b0ff');me(P,'#fff');
- tx('White: you. Yellow: villagers. Orange: your traps (green: caught something). Click or Esc to close.',W/2,y0+mh+13,'#ddd',10,'center');
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn])mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
+ tx('White: you. Blue: other players. Yellow: villagers. Orange: your traps (green: caught something). Click or Esc to close.',W/2,y0+mh+13,'#ddd',10,'center');
  BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const TR16=[];
@@ -6252,7 +6266,7 @@ function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(x0+CX*k+.5,y0+CY*k+.5,W*k,H*k);
  for(const q of TR)if(q.z===z&&q.o===(P.slot||0)){ctx.fillStyle=q.c?'#ffd040':'#c8a060';ctx.fillRect(Math.round(x0+q.x*k)-2,Math.round(y0+q.y*k)-2,3,3)}
  for(const a of A)if(a.z===z&&!(a.dead>0)){ctx.fillStyle=ANI[a.t].lv>(G.lv.hunt||1)?'#e05040':'#f0d060';ctx.fillRect(Math.round(x0+a.x*k)-1,Math.round(y0+a.y*k)-1,2,2)}
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&p.zn===z){ctx.fillStyle='#60b0ff';ctx.fillRect(Math.round(x0+p.x*k)-1,Math.round(y0+p.y*k)-1,3,3)}
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&p.zn===z)mDot(x0+p.x*k,y0+p.y*k,pn(p),8);
  ctx.fillStyle='#fff';ctx.fillRect(Math.round(x0+P.x*k)-2,Math.round(y0+P.y*k)-2,4,4)}
 /* shots flying at animals, and hit numbers; then your health bar (animals bite). Out hunting and in the mine */
 function huntBones(){
@@ -7336,7 +7350,7 @@ function draw0(){
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
- drawNet();drawLog();drawRare();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
+ drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
 }
 
 /* ================= online co-op =================
@@ -7900,6 +7914,7 @@ addEventListener('keydown',e=>{
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}
  if(KWAIT){e.preventDefault();if(k!=='escape'&&k!=='tab'&&!k.startsWith('arrow')&&k.length<12)kSet(KWAIT,k);KWAIT=null;return}
+ if(k==='tab'){e.preventDefault();PLIST=true;return} /* it2: hold Tab for the player list */
  if(!(EMW&&/^[1-6]$/.test(k)))k=kMap(k); /* changeable keys */
  keys[k]=true;audioOn();
  if(e.repeat&&[' ','f','e','q','j','4'].includes(k))return; /* holding a key does it once */
@@ -7935,7 +7950,8 @@ addEventListener('keydown',e=>{
  if(k==='q'&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer});
  if(k==='4')summonKey(G.fsel|0);
 });
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;keys[kMap(k)]=false});
+addEventListener('blur',()=>{PLIST=false});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='tab')PLIST=false;keys[k]=false;keys[kMap(k)]=false});
 addEventListener('blur',()=>{keys={};down=false});
 reset();toTitle();
 /* a reload while playing online comes back into the same game, as the same character */

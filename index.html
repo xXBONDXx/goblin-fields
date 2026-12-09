@@ -1918,6 +1918,8 @@ function bossSp(e,d,tg,dt){const z=ZSP[e.t];
  if(e.zk===4){e.zx=cl(e.x,ab(0)+30,ab(1)-30);e.zy=cl(e.y+40,ab(2)+30,ab(3)-30)}
  if(e.zk===8){e.zx=e.x;e.zy=e.y} /* a slam all around itself: get away from it */
  say(T[e.t].nm+': '+(z[4]||ZN[e.zk])+'!',1.5)}
+/* it2 (5a): when a melee foe swings, and at whom (drawing only: the fight never reads it, so it can use the clock) */
+const MLG=new WeakMap();
 function step(){
  const dt=TK;
  /* everyone still standing is away (a hidden tab, a reload): the fight waits for them, for up to AWMAX steps (12 s).
@@ -1982,7 +1984,7 @@ function step(){
   if(brz)sp=0;else if(rm){if(!wp)sp=0;else if(rm===2)sp*=.45}
   else if(!tg)sp=0;
   else if(d.s==='melee'){
-   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1)}}
+   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1);if(!quiet)MLG.set(e,{t:performance.now(),g:tg})}}
   }else{
    if(dd<150){sp=-d.sp;e.x+=-uy*e.dir*45*dt;e.y+=ux*e.dir*45*dt}
    else if(dd<220)sp=0;
@@ -3666,8 +3668,26 @@ const TR3={};
 function drawMon3(e){const d=T[e.t];let tr=TR3[e.id];if(!tr||Math.abs(tr.x-e.x)+Math.abs(tr.y-e.y)>80)tr=TR3[e.id]={x:e.x,y:e.y,wk:0,mv:0,yw:0};
  const dx=e.x-tr.x,dy=e.y-tr.y,m=Math.hypot(dx,dy);tr.mv=m>.05?.25:Math.max(0,tr.mv-.016);tr.wk+=m*.22;tr.x=e.x;tr.y=e.y;
  let t=null,td=1e9;for(const p of PL){if(!inF(p)||p.ghost)continue;const q=Math.hypot(p.x-e.x,p.y-e.y);if(q<td){td=q;t=p}}
- const ty=t?yaw3(t.x-e.x,t.y-e.y):tr.yw;tr.yw=ty;const S=MON3[e.t],r=d.r/11;
- sh3(e.x,e.y,9*(S.h||1)*(S.th||1));m3('mon:'+e.t,po=>mon3(e.t,po),e.x,e.y,ty,fr3(tr.mv>0,tr.wk),e.flash>0)}
+ const at=mAtk(e),x=e.x+(at?at.ox:0),y=e.y+(at?at.oy:0); /* a melee attack: lunge at the target and face it */
+ const ty=at?yaw3(at.ux,at.uy):t?yaw3(t.x-e.x,t.y-e.y):tr.yw;tr.yw=ty;const S=MON3[e.t];
+ let key='mon:'+e.t,mk=po=>mon3(e.t,po),fr=fr3(tr.mv>0,tr.wk),sw=0;
+ if(at){const hum=!(S.spider||S.scorp||S.quad||S.drg||S.crab||S.serp||S.drider);
+  if(hum&&at.t<.24){const n=Math.min(4,Math.floor(at.t/.048)),ray=[1.15,.6,0,-.6,-1.15][n];key+='|sw'+n;fr=8;mk=po=>hum3(Object.assign({},S,{rax:-1.35,tr:3,ray}),po);sw=S.wp==='fist'?1:2} /* armed: the weapon arm sweeps round, like yours (with a faint trail); fists: an arm swipe */
+  else if(!hum){const n=Math.round(at.k*3);if(n){key+='|ln'+n;mk=po=>grp3({rx:n*(S.serp?.05:.09)},mon3(e.t,po))}sw=1}} /* beasts: lean (bite) forward */
+ if(key!=='mon:'+e.t&&performance.now()>M3T&&!M3L.has(key+'|'+fr+'|'+(e.flash>0?1:0))){key='mon:'+e.t;mk=po=>mon3(e.t,po);fr=fr3(tr.mv>0,tr.wk)} /* out of picture time this frame: the plain pose (it still lunges) */
+ U3(x,y);sh3(x,y,9*(S.h||1)*(S.th||1));m3(key,mk,x,y,ty,fr,e.flash>0);
+ if(sw)mSwipe(e,x,y,at,S.ht?S.ht*(S.h||1)*.6:(S.spider?7:18)*(S.h||1),sw===2)}
+/* the melee attack's timing (drawing only): MLT s long; out to the target in 0.1 s, back in the rest. k: how far out (0-1) */
+const MLT=.32;
+function mAtk(e){const a=MLG.get(e);if(!a)return null;const t=(performance.now()-a.t)/1000;if(t<0||t>MLT)return null;
+ const [ux,uy]=unit(a.g.x-e.x,a.g.y-e.y),L=Math.min(18,4+T[e.t].r*.4),q=Math.max(0,(t-.1)/(MLT-.1)),k=t<.1?Math.sin(t/.1*Math.PI/2):1-q*q*(3-2*q);
+ return {t,ux,uy,k,ox:ux*L*k,oy:uy*L*k}}
+/* a claw swipe: white arcs sweeping across in front of the foe at height h, then fading (soft: a weapon's faint trail) */
+function mSwipe(e,x,y,at,h,soft){const p=Math.min(1,at.t/.15),al=at.t<.15?1:Math.max(0,1-(at.t-.15)/(MLT-.15));if(al<=0)return;
+ G3();const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-h*ZM*CP3*SCL);
+ const a=Math.atan2(at.uy,at.ux),r=T[e.t].r*.8+10,a0=a-1.1,a1=a-1.1+2.2*p;ctx.lineCap='round';
+ for(const [dr,w,o] of soft?[[0,7,.14],[0,2,.5]]:[[0,8,.25],[-5,2,.9],[0,2.6,1],[5,2,.9]]){ctx.strokeStyle='rgba(255,255,255,'+o*al+')';ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r+dr,a0,a1);ctx.stroke()}
+ ctx.lineCap='butt';ctx.setTransform(m)}
 /* the player in a fight, in 3D: rings and the sword's sweep on the ground, then the figure */
 function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.flash>0;
  G3();

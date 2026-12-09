@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Leave game moved (not released yet):** when you're online, the Leave game button now sits at the bottom of the options next to Close, on every tab.
 - **Fights outside work like the dungeons (not released yet):** outside the dungeons, your gear now does everything it does in a dungeon: the combat triangle (archers are ranged foes, everything else melee), the Slayer task bonus, crits, execute, slowing, burning arrows, bleed and dragonfire, the Pharaoh's heal, Stormcaller and quake. Getting hit works the same too: ranged armour now helps against orc and goblin arrows, and the Dragon set, Shadowsteel's dodge, thorns and the tank bonus all work. Hard hits shake the screen. Prayers stay off outside until the blessing, and there are still no summons outside.
 - **Boss slayer tasks pay more (not released yet):** Sir Aldric's boss tasks now give 2.25x the normal Slayer XP (was 1.5x).
 - **Fighting outside the dungeons fixed (not released yet):** clicking on a monster's body now aims at the monster, so arrows and spells no longer fly past behind it (this works the same in the dungeons). Spell blasts and monster arrows outside now show on top of the trees and fly at chest height instead of along the ground.

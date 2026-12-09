@@ -4056,9 +4056,9 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    else if(devEdit){inset(W/2-150,y0+186,300,34);tx('Code: '+devTxt+(Math.floor(performance.now()/400)%2?'_':''),W/2,y0+208,'#ffd860',13,'center');tx('Type the dev code, then Enter (Esc cancels)',W/2,y0+236,'#aaa',10,'center')}
    else btn(W/2-70,y0+190,140,30,'Dev mode',()=>{devEdit=true;devTxt='';devMsg=''},'#3a3a4a');
    if(devMsg)tx(devMsg,W/2,y0+256,'#f88',11,'center')}
-  {const yy=y0+272;if(ONLINE&&ROOM){const n=PL.filter(p=>p&&!p.left).length;tx('Server: '+(SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),L,yy+20,'#9fe8ff',13);tx(n+' player'+(n>1?'s':'')+' here',L,yy+36,'#999',9);
-    btn(x+w-190,yy+2,140,32,'Leave game',()=>{OPT=0;leaveAsk=true},'#5a2a2a')}else{tx('Server',L,yy+20,'#fff',13);tx('Not online: you are playing solo',L,yy+36,'#999',9)}}}
- btn(W/2-90,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});}
+  {const yy=y0+272;if(ONLINE&&ROOM){const n=PL.filter(p=>p&&!p.left).length;tx('Server: '+(SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),L,yy+20,'#9fe8ff',13);tx(n+' player'+(n>1?'s':'')+' here',L,yy+36,'#999',9)}else{tx('Server',L,yy+20,'#fff',13);tx('Not online: you are playing solo',L,yy+36,'#999',9)}}}
+ if(ONLINE&&ROOM){btn(W/2-190,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});btn(W/2+10,y+h-38,180,30,'Leave game',()=>{OPT=0;leaveAsk=true},'#5a2a2a')} /* it2: at the bottom by Close, on every tab */
+ else btn(W/2-90,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});}
 let PCV=null,PBT=[],PTAP=false; /* PBT: the panel's own buttons; PTAP: a tap on the big panel is being played (only they count) */
 function panel(){if(!(typeof TNP!=='undefined'&&TNP))return panel0();if(!BIGP)return; /* phones: the panel is drawn into PCV for the big view */
  if(!PCV)PCV=document.createElement('canvas');const w=Math.round(CW*SCL),h=Math.round(H*SCL);if(PCV.width!==w||PCV.height!==h){PCV.width=w;PCV.height=h}

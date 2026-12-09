@@ -1011,7 +1011,21 @@ function note(t,s){t=String(t);const red=/\blevel \d/i.test(t)&&/need|unlock/i.t
    1 in 20 white, 1 in 80 green, 1 in 120 purple, pets dark blue (capes stay orange). Everyone in the world gets a line in the log */
 let RAREP=null;
 function rareCol(id){if(id[0]==='e')return '#2850e0';if(id.startsWith('d:b'))return '#ff9a20';for(const t in BOSSDROP){const L=BOSSDROP[t].filter(x=>!x.startsWith('d:b'));if(L.includes(id)){const n=20*L.length;return n<=20?'#ffffff':n<=80?'#3ee05a':'#b04cff'}}return '#ffffff'}
-function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare')}
+function rarePop(id,x,y){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};sfx('rare');if(x!=null)LBX.push({x,y,id,c:RAREP.c,at:RAREP.at})}
+/* it2 (2026-12-09): a unique drop also leaves a loot box where it fell, impossible to miss: it floats, turns slowly and pulses
+   in its rarity colour (rareCol), with a beam of light and the item's name over it. For show only (the item is already yours):
+   walk over the box to open it. A fight's boxes go when it ends. */
+let LBX=[];
+const lbox3=c=>()=>{const d=shade(c,-40),g='#f0c840';return [].concat(box3(-4.5,0,-4.5,4.5,7.5,4.5,c),box3(-5,7,-5,5,9.6,5,d),
+ box3(-1,-.1,-4.8,1,7.6,4.8,g),box3(-4.8,-.1,-1,4.8,7.6,1,g),box3(-1,7,-5.2,1,9.8,5.2,g),box3(-5.2,7,-1,5.2,9.8,1,g),box3(-1.3,9.6,-1.3,1.3,10.9,1.3,g))};
+function drawLoot(){if(!LBX.length)return;const now=performance.now();
+ for(let i=LBX.length-1;i>=0;i--){const b=LBX[i];if(P&&now-b.at>800&&Math.hypot(P.x-b.x,P.y-b.y)<24){LBX.splice(i,1);FX.push({x:b.x,y:b.y,r:70,t:.3,col:b.c});burst(b.x,b.y-14,45,[b.c,'#ffffff',b.c],200,1.1,60);sfx('drop')}}
+ for(const b of LBX){const t=(now-b.at)/1000,p=.5+.5*Math.sin(t*3.2),h=18+4*Math.sin(t*2),x=b.x,y=b.y;U3(x,y);
+  ctx.globalAlpha=.35+.35*p;let g=ctx.createRadialGradient(x,y,0,x,y,40);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,40,40*SP3,0,0,7);ctx.fill(); /* glow on the ground */
+  g=ctx.createLinearGradient(0,y-170,0,y);g.addColorStop(0,b.c+'00');g.addColorStop(1,b.c);ctx.globalAlpha=.3+.3*p;ctx.fillStyle=g;ctx.fillRect(x-6,y-170,12,170);ctx.fillRect(x-2,y-170,4,170); /* a beam of light */
+  ctx.globalAlpha=1;sh3(x,y,12-1.5*Math.sin(t*2));m3('lootbox:'+b.c,lbox3(b.c),x,y,t*.9,8,false,{dy:-h,sc:1.7});
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+.35*p;const cy=y-h-10*CP3;g=ctx.createRadialGradient(x,cy,0,x,cy,24+8*p);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.fillRect(x-34,cy-34,68,68); /* the pulse */
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;U1(x,y);tx(iName(b.id),x,y-(h+19*CP3+12)*ZM,b.c,12,'center');G3()}}
 function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#7a9cff':rareCol(id),at:performance.now()});if(LOGM.length>40)LOGM.shift()}
 /* it2 (2026-12-09): hold Tab to see who is online in this world: name, combat level, and where they are */
 let PLIST=false;
@@ -1539,7 +1553,7 @@ function startFight(m,area,mb,seed){
  mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
- S=[];FX=[];PRT=[];QD=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
+ S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
  P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
  say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
@@ -1721,7 +1735,7 @@ function dmgE(e,s,base,p,nb,fol){
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
  if(!mine(q)){splat(e.x,e.y-70,pn(q)+': '+iName(id).toUpperCase()+'!','#ff9a20');rareLog(pn(q)+' got the '+iName(id)+'!',id);return}
- const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');rarePop(id);rareLog('You got the '+iName(id)+'!',id);
+ const inBag=giveItem(id);runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');rarePop(id,e.x,e.y);rareLog('You got the '+iName(id)+'!',id);
  if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
@@ -1732,7 +1746,7 @@ function rollDrops(e,rate){
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a '+iName(id)+'!',id)}continue}
   const inBag=giveItem(id);runDrops.push(id);
-  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');rarePop(id);rareLog('You got a '+iName(id)+'!',id);
+  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');rarePop(id,e.x,e.y);rareLog('You got a '+iName(id)+'!',id);
   if(!inBag)note('Inventory full! Collect your drop from Captain Garrick.',5);
   save();
  }
@@ -1819,7 +1833,7 @@ function rollPet(e){
   FX.push({x:e.x,y:e.y,r:90,t:.3,col:'#9fe8ff'});burst(e.x,e.y,30,['#9fe8ff','#ffffff'],180,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');rareLog(pn(q)+' got a pet: '+PETS[i].n+'!','e:'+i)}continue}
   const id='e:'+i,dup=owned(id);G.log[id]=1;runDrops.push(id);
-  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');rarePop(id);rareLog('You got a pet: '+PETS[i].n+'!',id);
+  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');rarePop(id,e.x,e.y);rareLog('You got a pet: '+PETS[i].n+'!',id);
   if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}
   else{const inBag=giveItem(id);if(!inBag)note('Inventory full! Collect your pet from Captain Garrick.',5)}
   save();
@@ -3837,6 +3851,7 @@ function drawGame3(){
   else if(V3ON&&d.f){U1(d.x,d.y);drawIcon('f:'+d.f,d.x-12,d.y-22,24);G3()} /* food stands up too */
   else drawIcon('f:'+d.f,d.x-14,d.y-14,28);
  }
+ drawLoot();
  for(const e of E)if(e.zk>0&&(e.zw>0||e.zt>0)){const warn=e.zw>0,k=e.zk,now=performance.now(); /* a boss special: red marker, then the hit */
   for(const [x,y,r] of zSpots(e)){
    if(warn){const f=1-e.zw/ZWARN;ctx.fillStyle='rgba(255,40,30,'+(.12+.18*f)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,70,50,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
@@ -7964,7 +7979,7 @@ function retreat(){
  backToTown()}
 function backToTown(){
  const back=PL.filter(inF),wasIn=inF(PL[ME]),out=OVER==='won'; /* a team that won comes out in front of the keep */
- WP='town';OVER='';EXT=0;AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];
+ WP='town';OVER='';EXT=0;AFT=0;AWS=0;E=[];D=[];B=[];PB=[];F=[];LBX=[];
  for(const p of back)Object.assign(p,{hp:p.max,pr:p.prMax,spec:100,ghost:false,ex:false,pray:false,swing:0,dn:0,busy:0,cd:0,eat:0,gr:0});
  for(const p of PL)if(p)p.tw=false;
  if(wasIn&&PL[ME]&&(state==='won'||state==='dead')&&!quiet&&!CATCH){try{const c=document.createElement('canvas');c.width=Math.round(cv.width*W/CW);c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);RESC=c}catch(e){}} /* it2: the end screen stays until you close it */

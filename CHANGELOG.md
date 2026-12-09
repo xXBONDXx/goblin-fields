@@ -4,15 +4,16 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
-- **Investments pay half (not released yet):** a successful investment now pays half as much profit as before. What you can lose is the same.
-- **New investments (not released yet):** at Banker Hugo, invest any amount for 1 hour up to 365 days, and pick your risk from 0% to 100%. More risk pays much more if it works, but you can lose more, and the chance it works is 100% minus the risk. The card shows what you get if it works, if it fails, and on average.
-- **Mine ladder (not released yet):** you no longer walk out of the mine by brushing past the ladder or a hole: walk right into it to use it. The ladder now leans against the wall.
-- **Softer rune essence glow (not released yet).**
-- **More things can be sold (not released yet):** unique skilling tools (30,000 / 60,000 / 120,000 by tier), the better traps, lantern parts, the ironwood branch, keep relics and job items now have prices, so Pip buys them for a third. Relics and job items are worth more handed in. Starter weapons, sacks, the hobo stick and pets still can't be sold.
-- **Pip buys everything (not released yet):** Pip's general store now buys anything that has a price (weapons, armour, artifacts, tools, traps, runes and more), for a third of its price. Specialists still pay more for their own goods.
-- **Suggest goes to Goblin Fields' page (not released yet):** the Suggest button in the options now opens the arcade's talk page for Goblin Fields directly.
-- **Who's online (not released yet):** hold Tab to see everyone in your world: their name, combat level, and where they are (which area, or which dungeon they're fighting in). On the maps, other players are now bigger blue dots with their names over them.
-- **A way out of the keep (not released yet):** every floor of the old keep now has a way out where you start: a door on floor 1, and the stairs you came up on from floor 2. Stand on it for a second and the whole team leaves the keep, keeping everything in the pouch. It doesn't count as a clear.
+- **Released as Version 87** (arcade commit `1c54388`): everything below down to Version 86.
+- **Investments pay half:** a successful investment now pays half as much profit as before. What you can lose is the same.
+- **New investments:** at Banker Hugo, invest any amount for 1 hour up to 365 days, and pick your risk from 0% to 100%. More risk pays much more if it works, but you can lose more, and the chance it works is 100% minus the risk. The card shows what you get if it works, if it fails, and on average.
+- **Mine ladder:** you no longer walk out of the mine by brushing past the ladder or a hole: walk right into it to use it. The ladder now leans against the wall.
+- **Softer rune essence glow.**
+- **More things can be sold:** unique skilling tools (30,000 / 60,000 / 120,000 by tier), the better traps, lantern parts, the ironwood branch, keep relics and job items now have prices, so Pip buys them for a third. Relics and job items are worth more handed in. Starter weapons, sacks, the hobo stick and pets still can't be sold.
+- **Pip buys everything:** Pip's general store now buys anything that has a price (weapons, armour, artifacts, tools, traps, runes and more), for a third of its price. Specialists still pay more for their own goods.
+- **Suggest goes to Goblin Fields' page:** the Suggest button in the options now opens the arcade's talk page for Goblin Fields directly.
+- **Who's online:** hold Tab to see everyone in your world: their name, combat level, and where they are (which area, or which dungeon they're fighting in). On the maps, other players are now bigger blue dots with their names over them.
+- **A way out of the keep:** every floor of the old keep now has a way out where you start: a door on floor 1, and the stairs you came up on from floor 2. Stand on it for a second and the whole team leaves the keep, keeping everything in the pouch. It doesn't count as a clear.
 - **Released as Version 86** (arcade commit `c6f1323`): everything below down to Version 85.
 - **Aiming close to yourself:** with the mouse on or right next to your character, attacks and specials went in an almost random direction (often straight into a wall). Now they go the way the mouse points, however close it is.
 - **Special attack fixes:** the ranged special's pink sparkle trail now follows the arrows in the air, instead of trailing along the floor beside them. In the keep, the magic special now explodes where you aim anywhere in the maze (it could land in the wrong spot further in).

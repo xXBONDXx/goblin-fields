@@ -521,6 +521,18 @@ function check(name, ok, detail) {
       G.house.chest = 1; G.stor = []; depositAll(); r.push(skN(G, 'cook') === 0 && G.stor.includes('f:shrimp:3') && G.inv[0] === 's:fish' && G.inv[1] === 's:cook'); /* deposit all empties the sacks */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv, G.sk, G.stor, G.house] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the sacks: a bag item holding 100 of its kind in all, any mix; it fills itself, and selling, cooking, hand-ins and the bank use it', sk2.every(Boolean), sk2);
+  // it2 (2026-12-09): put things back in their sack, by right-click or by dropping them on it
+  const skBack = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sk]), r = [];
+      G.sb = { fish: 1 }; G.sk = {}; G.inv = ['s:fish', 'q:trout', 'q:trout', 'q:shrimp', 'l:0'].concat(Array(INV - 5).fill(null));
+      invMenu(1); r.push(!!menu && menu.opts.some(o => o[0] === 'Put in fish sack') && menu.opts.some(o => o[0] === 'Put all (2) in fish sack')); menu = null;
+      invMenu(4); r.push(!menu.opts.some(o => /^Put/.test(o[0]))); menu = null;                         /* logs: no fish sack for them */
+      skIn(1); r.push(!G.inv[1] && G.inv[2] === 'q:trout' && skN(G, 'fish') === 1);
+      skIn(2, 1); r.push(!G.inv[2] && skN(G, 'fish') === 2);
+      BT = [{ x: 0, y: 0, w: 10, h: 10, iv: 0 }]; mx = 5; my = 5; DRAG = { i: 3, on: true }; dragEnd();  /* dropped on the sack */
+      r.push(!G.inv[3] && G.inv[0] === 's:fish' && skN(G, 'fish') === 3);
+      DRAG = { i: 4, on: true }; dragEnd(); r.push(G.inv[0] === 'l:0' && G.inv[4] === 's:fish');       /* logs on the fish sack just swap */
+      const k = JSON.parse(keep); [G.inv, G.sb, G.sk] = k; BT = []; return r; })()`);
+  check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);
 
   // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
   const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];

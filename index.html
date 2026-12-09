@@ -618,6 +618,11 @@ function sackMenu(k){const S=SACK[k],L=skL(G,k);if(!L.length)return note('Your '
 /* take up to 5 of one item out of a sack, one per free bag slot (in the bag they don't stack) */
 /* put what you carry of a sack's kind into it, as far as it fits */
 function skPack(g,k){for(let j=0;j<g.inv.length;j++){const v=g.inv[j];if(!v||SBK(v)!==k||!stk(v))continue;const r=Math.min(qty(v),skRoom(g,k));if(r<1)break;skPut(g,k,sBase(v),r);g.inv[j]=qty(v)-r>0?mkS(sBase(v),qty(v)-r):null}}
+/* it2 (2026-12-09): put a bag slot's items back into their sack (all: every one of that item in the bag), as far as it fits */
+const skFor=id=>{const k=id&&SBK(id);return k&&SACK[k]&&sackOn(G,k)?k:null};
+function skIn(i,all){const id=G.inv[i],k=skFor(id);if(!k)return;const b=sBase(id),S=SACK[k];let n=0;
+ for(let j=0;j<INV;j++){if(j!==i&&!all)continue;const v=G.inv[j];if(!isId(v,b))continue;const r=Math.min(qty(v),skRoom(G,k));if(r<1)break;skPut(G,k,b,r);G.inv[j]=qty(v)-r>0?mkS(b,qty(v)-r):null;n+=r}
+ note(n?'You put '+(n>1?n+'x ':'')+iName(b)+' in your '+S.n.toLowerCase()+'.':'Your '+S.n.toLowerCase()+' is full!',2);if(n){sfx('click');save()}}
 const sackLock=()=>state==='play'||state==='dead'||state==='won'; /* it2: in a dungeon nothing comes out of a sack */
 function skOut(k,b){if(sackLock())return note('Sacks stay shut in a dungeon: take food out before you go in.',3);const L=skL(G,k);let j=L.findIndex(v=>sBase(v)===b),n=0;while(j>=0&&n<5){const s=G.inv.indexOf(null);if(s<0)break;skTake(G,k,j,1);G.inv[s]=b;n++;j=L.findIndex(v=>sBase(v)===b)}
  note(n?'You take out '+(n>1?n+'x ':'')+iName(b)+'.':'Your inventory is full!',2);save()}
@@ -1354,6 +1359,7 @@ function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:[];
  if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
+ {const k=skFor(id);if(k){const b=sBase(id),many=G.inv.reduce((t,v)=>t+(isId(v,b)?qty(v):0),0);o.push(['Put in '+SACK[k].n.toLowerCase(),()=>skIn(i)]);if(many>qty(id))o.push(['Put all ('+many+') in '+SACK[k].n.toLowerCase(),()=>skIn(i,1)])}} /* it2 (2026-12-09) */
  const q=qty(id),amts=q>1?[1,5,10].filter(n=>n<q).concat([0]):[0],al=n=>n?' '+n:q>1?' all ('+q+')':'';
  if(q>1&&SBK(id))o.unshift(['Take one out',()=>{const j=G.inv.indexOf(null);if(j<0)return note('You need a free bag slot.');takeN(G.inv,i,1);G.inv[j]=sBase(id);save()}]);
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
@@ -7921,7 +7927,9 @@ let DRAG=null;
 function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
  if(!d.on){sfx('click');d.fn();return}
  const b=BT.find(b=>b.iv!=null&&inR(b.x,b.y,b.w,b.h));if(!b||b.iv===d.i)return;
- const j=b.iv;[G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
+ const j=b.iv,to=G.inv[j],k=skFor(G.inv[d.i]); /* it2 (2026-12-09): dropped on its own sack (or the stick it's tied on): it goes in */
+ if(k&&to&&(to==='s:'+k||(to[0]==='z'&&onStick(G,k))))return skIn(d.i);
+ [G.inv[d.i],G.inv[j]]=[G.inv[j],G.inv[d.i]];sfx('click');save()}
 let MMDR=null; /* it2: hold the middle mouse button and drag to turn the camera */
 /* paste (Ctrl+V) into the dev code box and the room code box (it2, 2026-12-08) */
 addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboardData||window.clipboardData).getData('text')||'');e.preventDefault();

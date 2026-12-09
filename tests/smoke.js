@@ -437,7 +437,7 @@ function check(name, ok, detail) {
       Object.assign(h, JSON.parse(keep)); P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the house teleporter goes to the Lakeside; double fishing and hunting XP', tl.every(Boolean), tl);
 
-  // 5c2. Merchant jobs: take one, the right monster drops the piece, hand it in for coins; investments at Banker Hugo
+  // 5c2. Merchant jobs: take one, the right monster drops the piece, hand it in for coins; investments at Banker Ben N
   const mj = await ev(`(() => { const keep = JSON.stringify([G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay]), R0 = Math.random, r = [];
       G.mj = {}; G.iv = null; G.bank = 50000; G.purse = 0; G.inv = Array(INV).fill(null); G.un = Math.max(G.un, 0);
       Math.random = () => .99; mjTake('w'); const j = G.mj.w; r.push(!!j && j.k === 'u' && MJ[j.i][0] === 'w' && MJ[j.i][3] <= G.un);

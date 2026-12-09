@@ -1263,7 +1263,7 @@ var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played
 function goHome(){if(G.house.own)open({id:'hd'});else note('Home! (Buy the house from Barnaby Deeds to arrive inside it.)',3)}
 function takeOne(i){const id=G.inv[i];if(!id)return false;const n=qty(id);G.inv[i]=n>1?mkS(sBase(id),n-1):null;return true}
 /* money: coins you pick up go in your pouch (G.purse) and half are lost if you die in a dungeon; the bank (G.bank) is safe. Deposit the
-   pouch with Banker Hugo, west of town. Shops take the pouch first, then the bank */
+   pouch with Banker Ben N, west of town. Shops take the pouch first, then the bank */
 const cash=()=>G.bank+(G.purse||0);
 function spend(c){const a=Math.min(G.purse||0,c);G.purse=(G.purse||0)-a;G.bank-=c-a}
 function depositCoins(){const c=G.purse||0;if(c<=0)return note('Your coin pouch is empty.');G.bank+=c;G.purse=0;sfx('coin');note('You deposit '+c.toLocaleString()+' coins. They are safe in the bank.',3);save()}
@@ -3487,7 +3487,11 @@ const NPC3={
  h:{top:'#3a3a48',bot:'#24242e',sk:SKIN[0],hair:{s:1,c:'#7a7a7a'},extra:hatTop('#1e1e22'),body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee'))},
  c:{top:'#9a3a7a',sk:SKIN[0],fem:1,robe:'#b04a8a',trim:'#e070b0',hair:{s:6,c:'#e070b0'},off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd')))},
  g:{top:'#8a6a3a',bot:'#5a4426',sk:SKIN[2],hair:{s:1,c:'#c89050'},body:apron('#eee8d8'),extra:hatWide('#d0b070','#c8a860','#3a7ab0')},
- bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],extra:hatBowl('#1e1e26'),body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a'))},
+ bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],noNose:1,hair:{s:1,c:'#3a2414'},body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
+  extra:(k,L,T0,T1,HY,HR)=>{const z=HR*.86,nc=shade(SKIN[1],-12),F=[box3(-1.1,HY-2.8,z-.4,1.1,HY+.2,z+5.6,nc),box3(-.8,HY-.2,z-.4,.8,HY+.8,z+3,nc),sph3(0,HY-2.2,z+5.8,1.7,shade(SKIN[1],-6),{n:7,m:5}),box3(-.9,HY-3.4,z+4.6,-.2,HY-2.9,z+5.6,'#3a2018'),box3(.2,HY-3.4,z+4.6,.9,HY-2.9,z+5.6,'#3a2018')]; /* Ben N: a big long nose */
+   for(const d of[-1,1]){for(let i=0;i<8;i++)F.push(sph3(d*(HR*.95+(i%2?.35:-.35)),HY-1-i*2.2,.4+i*.35,1.35,i%2?'#3a2414':'#4a2e1a',{n:6,m:4})); /* two long plaited braids over the shoulders */
+    F.push(box3(d*HR*.95-1,HY-17.6,2.6,d*HR*.95+1,HY-16.4,3.8,'#c8a030'),sph3(d*HR*.95,HY-18.8,3.4,1,'#3a2414',{n:6,m:4}))}
+   return [].concat(...F)}},
  mo:{top:'#2a4a6a',bot:'#22384e',sk:SKIN[3],beard:'#e8e4dc',extra:souw,boot:'#1a1a1a'},
  lj:{top:'#8a2a2a',bot:'#3a4a6a',sk:SKIN[3],beard:'#5a3a1e',hair:{s:1,c:'#5a3a1e'},wp:'axe',body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat()},
  mn:{top:'#5a5a6a',bot:'#3a3a44',sk:SKIN[2],beard:'#4a3020',helm:{c:'#d8b030'},wp:'pick',extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1)},
@@ -4279,7 +4283,7 @@ function drawToast(){
 
 /* ================= shops ================= */
 const NAME={mb:'DURRIK: OLD MINER',cr:'AURELIA: CRAFTER',sm:'MARCUS: BLACKSMITH',lb:'LEADERBOARDS',dev:'DEV MODE',kc:'KEEP CHEST',lj:'JACK: LUMBERJACK',mn:'DORRIN: MINER',lc:'BANK CHEST',mo:'OLD MARLO: FISHERMAN',bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
-const GREET={mb:'Dorrin\'s my little brother. He minds the quarry; I mind this old shaft, and the things in it.',cr:'Every bench here is yours to use. Bring flax, wool, hides, gems and logs, and make something fine.',sm:'Smelt your ore at my forge and beat it into shape on my anvil. Or pay me, and I smelt it for you.',lb:'The best Mayhem and Chaos runs: score, and how far they got.',dev:'Give yourself anything and set any level. Leaving puts you back as you were.',kc:'An iron-bound chest by the keep, linked to the vault of Banker Hugo.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Hugo.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
+const GREET={mb:'Dorrin\'s my little brother. He minds the quarry; I mind this old shaft, and the things in it.',cr:'Every bench here is yours to use. Bring flax, wool, hides, gems and logs, and make something fine.',sm:'Smelt your ore at my forge and beat it into shape on my anvil. Or pay me, and I smelt it for you.',lb:'The best Mayhem and Chaos runs: score, and how far they got.',dev:'Give yourself anything and set any level. Leaving puts you back as you were.',kc:'An iron-bound chest by the keep, linked to the vault of Banker Ben N.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Ben N.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
 /* chatting with a merchant (it2, 2026-12-05): the Chat button opens a speech box; Next goes through their lines */
 const CHAT={
  cr:["Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.","Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.","Gems turn up while you mine. Cut them with a chisel, then set them in gold.","The obelisk hums with old magic. Bring it rune essence from the mine, and it gives you runes."],
@@ -4482,7 +4486,7 @@ const IVR=.03,IVG=.5; /* it2 (2026-12-09): rewards are half the sheet's; losses 
 const ivCalc=(a,h,rk)=>{const r=IVR*h,q=rk/10;return{g:Math.round(a*r*q*q*IVG),l:Math.round(a*Math.min(1,r*Math.pow(q,1.5)))}};
 const ivHrs=h=>h<24?h+' hour'+(h>1?'s':''):Math.floor(h/24)+' day'+(h>=48?'s':'')+(h%24?' '+h%24+'h':'');
 function invest(){const a=Math.floor(ivAm),h=ivHr,rk=ivRk;if(G.iv||a<1||cash()<a)return;const {g,l}=ivCalc(a,h,rk);spend(a);
- G.iv={a,h,p:rk,g,l,t:Date.now(),w:Math.random()<1-rk/100?1:0};save();sfx('coin');note('Hugo invests '+a.toLocaleString()+' coins for '+ivHrs(h)+' at '+rk+'% risk.',3)}
+ G.iv={a,h,p:rk,g,l,t:Date.now(),w:Math.random()<1-rk/100?1:0};save();sfx('coin');note('Ben N invests '+a.toLocaleString()+' coins for '+ivHrs(h)+' at '+rk+'% risk.',3)}
 const ivLeft=()=>G.iv?Math.max(0,G.iv.t+G.iv.h*3600000-Date.now()):0;
 function ivCollect(){const v=G.iv;if(!v||ivLeft()>0)return;const g=v.g!=null?v.g:Math.round(v.a*v.r),l=v.l!=null?v.l:Math.round(v.a*v.r),back=Math.max(0,v.w?v.a+g:v.a-l);
  G.bank+=back;G.iv=null;save();sfx(v.w?'coin':'hurt');
@@ -5054,7 +5058,7 @@ const NPCS=[
  {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
  {id:'g',x:508,y:238,n:'Pip',r:'General store',c:'#8a6a3a'},
  {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'},
- {id:'bk',x:400,y:222,z:7,n:'Banker Hugo',r:'Bank',c:'#2a4a7a'},
+ {id:'bk',x:400,y:222,z:7,n:'Banker Ben N',r:'Bank',c:'#2a4a7a'},
  {id:'mo',x:470,y:196,z:6,n:'Old Marlo',r:'Fisherman',c:'#2a4a6a'},
  {id:'lj',x:330,y:300,z:9,n:'Jack',r:'Lumberjack',c:'#8a2a2a'},
  {id:'mn',x:150,y:150,z:9, /* it2: by the mine's mouth */n:'Dorrin',r:'Miner',c:'#5a5a6a'},
@@ -5296,7 +5300,7 @@ CHOPT[0]=TTREE.map(([x,y])=>({x,y,k:'oak'}));
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('LAKE >',771,385);g.fillStyle='#f8e0a0';g.fillText('LAKE >',770,384);
  tcap(g,0,TTREE);TTREE.forEach(([x,y])=>ART.oak(g,x,y));
 })();
-/* ---- the bank square (zn 7): west of town along the road from the Smithy. A stone bank with columns, Banker Hugo
+/* ---- the bank square (zn 7): west of town along the road from the Smithy. A stone bank with columns, Banker Ben N
    in front of its steps, lamps, trees (choppable) and flowers. Drawn once into KBG; lamps animate in drawBankSq ---- */
 const KBG=document.createElement('canvas');KBG.width=W;KBG.height=H;
 const KLAMP=[[296,250],[504,250]],KTREE=[[60,110],[40,330],[110,470],[300,512],[540,512],[700,470],[760,96],[730,340],[180,300]];
@@ -7160,10 +7164,12 @@ function npcFig(n,x,y){const ctx=HX;
   ctx.fillStyle='#5a3a1e';ctx.fillRect(x+4,y-6,8,2);ctx.fillRect(x+11,y-9,3,4);ctx.fillStyle='rgba(220,220,220,.6)';ctx.fillRect(x+12,y-13-Math.round(Math.sin(performance.now()/300)*2),2,2)}
  else if(n.id==='a'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#4a6ad0';ctx.fillRect(x-17,y-3,8,12);ctx.fillStyle='#e8c040';ctx.fillRect(x-14,y-1,2,8)}
  else if(n.id==='h'){ctx.fillStyle='#222';ctx.fillRect(x-8,y-24,16,10);ctx.fillRect(x-11,y-15,22,3);ctx.fillStyle='#3a3a48';ctx.fillRect(x-9,y-5,18,18);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-3,2,10);ctx.fillStyle='#eee';ctx.fillRect(x+10,y,9,12);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+11,y+1,7,2)}
- else if(n.id==='bk'){ /* Banker Hugo: a bowler hat, a gold waistcoat, spectacles and a ledger */
-  ctx.fillStyle='#1e1e26';ctx.beginPath();ctx.arc(x,y-15,8,Math.PI,0);ctx.fill();ctx.fillRect(x-11,y-16,22,3);
-  ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-5,10,11);ctx.fillStyle='#fff';ctx.fillRect(x-1,y-5,2,4);ctx.fillStyle='#2a2a2a';ctx.fillRect(x-1,y-1,2,1);ctx.fillRect(x-1,y+2,2,1);
-  ctx.strokeStyle='#c8c8d0';ctx.lineWidth=1;ctx.strokeRect(x-6,y-12,4,3);ctx.strokeRect(x+2,y-12,4,3);
+ else if(n.id==='bk'){ /* Banker Ben N: braids, a big long nose, a gold waistcoat and a ledger */
+  ctx.fillStyle='#3a2414';ctx.beginPath();ctx.arc(x,y-12,8.4,Math.PI,0);ctx.fill();ctx.fillRect(x-8,y-13,16,3);
+  for(const d of[-1,1])for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#3a2414':'#4a2e1a';ctx.fillRect(x+d*9-2+(i%2?d:0),y-12+i*3,4,3)}
+  ctx.fillStyle='#c8a030';ctx.fillRect(x-11,y+9,4,2);ctx.fillRect(x+7,y+9,4,2);
+  ctx.fillStyle=shade(sk,-14);ctx.fillRect(x-1,y-12,3,8);ctx.beginPath();ctx.ellipse(x+1,y-4,3,2.4,0,0,7);ctx.fill();ctx.fillStyle='#3a2018';ctx.fillRect(x-1,y-3,1,1);ctx.fillRect(x+2,y-3,1,1);
+  ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-1,10,7);ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,2,4);ctx.fillStyle='#2a2a2a';ctx.fillRect(x-1,y+2,2,1);
   ctx.fillStyle='#6a2a1a';ctx.fillRect(x+10,y-2,9,12);ctx.fillStyle='#e8d8b0';ctx.fillRect(x+11,y-1,7,10);ctx.fillStyle='#8a7a5a';ctx.fillRect(x+12,y+1,5,1);ctx.fillRect(x+12,y+4,5,1)}
  else if(n.id==='q'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,4);ctx.fillStyle='#111';ctx.fillRect(x-5,y-10,10,2);ctx.fillStyle='#3a5ab0';ctx.fillRect(x-1,y-26,3,8);ctx.fillStyle='#eee';ctx.fillRect(x-6,y-3,12,15);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-2,2,13);ctx.fillRect(x-5,y+2,10,2);ctx.fillStyle='#ccd';ctx.fillRect(x+12,y-14,3,24);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+10,y+4,7,3)}
  else if(n.id==='v'){ctx.fillStyle='#2a1f3a';ctx.beginPath();ctx.arc(x,y-11,10,Math.PI,0);ctx.fill();ctx.fillRect(x-10,y-11,20,4);ctx.fillStyle='#000';ctx.fillRect(x-7,y-10,14,3);ctx.fillStyle='#e8c040';ctx.fillRect(x-5,y,3,3);ctx.fillStyle='#6f6';ctx.fillRect(x+1,y+3,3,3);ctx.fillStyle='#f66';ctx.fillRect(x-2,y+7,3,3)}

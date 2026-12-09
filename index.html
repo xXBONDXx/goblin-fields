@@ -1365,7 +1365,7 @@ function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLa
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
  if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
  if(canSell(id))for(const n of amts)o.push(['Sell'+al(n)+' for '+(sellP(id)*(n||q)).toLocaleString()+' gp',()=>sell(i,n)]);
- if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
+ if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);if(insL(id).length)o.push(['Inspect',()=>inspect(id)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
 function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)return;
  openMenu(iName(sid(id))+' x'+q,[1,5,10].filter(n=>n<q).map(n=>['Take '+n,()=>withdraw(i,n)]).concat([['Take all ('+q+')',()=>withdraw(i)],['Cancel',()=>{}]]))}
@@ -1373,6 +1373,9 @@ function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)retu
 function buyMenu(id){openMenu('Buy '+iName(id),[1,5,10,50].map(n=>['Buy '+n+'  ('+(bPrice(id)*n).toLocaleString()+' gp)',()=>buy(id,n)]).concat([['Cancel',()=>{}]]))}
 const rcLast=fn=>{const b=BT[BT.length-1];if(b)b.rc=fn};
 function openMenu(title,opts){const w=Math.max(180,Math.max(title.length,...opts.map(o=>o[0].length))*7.4+18),h=26+opts.length*20;menu={x:Math.min(mx,CW-w-2),y:Math.min(my,H-h-2),w,h,title,opts,pn:typeof PTAP!=='undefined'&&PTAP}} /* pn: opened on the phone's big panel, drawn there */
+/* it2 (2026-12-09): right-click Inspect: what an item is and does, in a menu that stays until you click */
+const insL=id=>{try{return (iTip(id)||[]).slice(1).filter(l=>l&&typeof l==='string')}catch(e){return []}};
+function inspect(id){const L=[].concat(...insL(id).map(l=>wrap(l,54)));if(!L.length)L.push('Nothing special about it.');openMenu(iName(id),L.map(l=>[l,()=>{}]).concat([['Close',()=>{}]]))}
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
 
 /* ================= combat =================
@@ -4065,6 +4068,7 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
  inset(x,y,s,s,hl?'#4a3620':hov?'#33261a':'#1c140c');
  ctx.strokeStyle=hov?'#ffd860':hl?'#c8a050':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,s-1,s-1);
  if(id){drawIcon(id,x,y,s);if(id[0]==='s'&&SACK[id.slice(2)]){const t=String(skN(G,id.slice(2)));ctx.font='bold 10px "Courier New",monospace';ctx.textAlign='right';ctx.fillStyle='#000';ctx.fillText(t,x+s-2,y+s-3);ctx.fillStyle='#9fe8ff';ctx.fillText(t,x+s-3,y+s-4);ctx.textAlign='left'}if((sn||qty(id))>1){const t=String(sn||qty(id));ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='left';ctx.fillStyle='#000';ctx.fillText(t,x+4,y+13);ctx.fillStyle='#ffe060';ctx.fillText(t,x+3,y+12)}if(hov)tip=iTip(id).concat((sn||qty(id))>1&&id[0]!=='b'?['x'+(sn||qty(id))+' in this stack']:[])}
+ if(!rc&&id&&state!=='shop'&&insL(id).length){const q=id;rc=()=>inspect(q)} /* worn gear: right-click to inspect */
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv});
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */

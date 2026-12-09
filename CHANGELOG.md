@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Inspect:** right-click an item in your bag (or something you're wearing on the Gear tab) and pick Inspect to see what it is and what it does.
 - **Attacking stops woodcutting, fishing, mining and gathering.**
 - **Walking up and down is as quick as walking left and right.** The camera's tilt made up/down (and diagonals) look slow; now you cover the screen at the same speed every way. Version 90: everyone reloads.
 - **Softer fog edge:** the Dark Oak Forest's fog fades out at its edges instead of stopping in a hard square.

@@ -3278,6 +3278,7 @@ const ARN3=[{w:'fence',c:'#8a6444',p:[['tree',60,140],['tree',740,170],['tree',9
  {w:'rock',c:'#6a7078',p:[['srock',50,110],['srock',750,120],['srock',60,490],['srock',740,480]]},
  {w:'rock',c:'#4a1a14',p:[['spk',100,120],['spk',700,490],['spk',700,110],['spk',100,490]]}];
 const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
+const PINE3=()=>pine3(1.25);
 const PROP3={tree:()=>tree3(1.1),tomb:()=>tomb3('#8a8a98'),lrock:()=>[].concat(rock3('#2a1a16',1.6),box3(-3,2.5,3.2,3,3.1,3.8,'#ff7a20',1),box3(2,1.2,4.4,4,1.8,5,'#ffb030',1)),crys:()=>cry3('#c8ecff',1.3),dtree:()=>dtree3(1.2),
  pil:()=>pil3('#8a9a90',24),obl:()=>obl3('#d8b878'),brz:()=>brz3(),srock:()=>[].concat(rock3('#5a6068',1.7),sph3(0,5,0,6,'#f4f8fc',{sy:.35,n:7,m:3})),spk:()=>spk3('#e8dcc8')};
 /* ---- the town square in 3D (phase 2): shops, the house, the wall and gate, Pip's stall, Sid's cart, lamps, trees ---- */
@@ -3559,12 +3560,23 @@ const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
    F.push(...sph3(x*1.5+w,.7,z*1.6,1.3,'#4a12b0',{sy:.6,n:6,m:4}),...sph3(x*1.9,.5,z*1.9+.6,.8,'#30087a',{sy:.7,n:5,m:3}))}
   return F.concat(sph3(-4,30,6,1.4,'#ffffff',{e:1,n:5,m:3}),sph3(7,22,-4,1.4,'#ffffff',{e:1,n:5,m:3}),sph3(2,33,-3,1.1,'#ffffff',{e:1,n:5,m:3}))},
  doak:()=>[].concat(crown3(['','#0f1c12','#152418','#1b2e1e','#223826'],1.35,'#2a1e14',2),[0,1,2,3,4].map(i=>grp3({ry:i*1.26,rz:.9},lat3(0,-1,0,2.2,0,9,5,'#2a1e14'))).flat())};
+/* it2 (2026-12-09): every tree has one of 3 looks, picked from its spot, so a forest isn't copy-pasted (drawing only):
+   s: size, sx / sy: wider and lower or narrower and taller, ry: turned, t: leaves a little darker or sunnier */
+const TVAR=[{s:1,sx:1,sy:1,ry:0,t:0},{s:.9,sx:1.12,sy:.88,ry:2.2,t:-.14},{s:1.1,sx:.9,sy:1.12,ry:4.1,t:.12}];
+const tvOf=(x,y)=>((Math.floor(x)*7+Math.floor(y)*13)%3+3)%3;
+function shade3(c,t){if(!t||typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=t>0?[236,222,120]:[0,16,0],a=Math.abs(t);
+ return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*a).toString(16).padStart(2,'0')).join('')}
+const TVM=new Map();
+function tvMk(key,mk,v){if(!v)return mk;const K=key+':v'+v;let f=TVM.get(K);
+ if(!f){const V=TVAR[v],c=Math.cos(V.ry),sn=Math.sin(V.ry);f=a=>mk(a).map(q=>({p:q.p.map(([x,y,z])=>[(x*c-z*sn)*V.sx,y*V.sy,(x*sn+z*c)*V.sx]),c:q.e?q.c:shade3(q.c,V.t),e:q.e}));TVM.set(K,f)}return f}
+/* draw a tree model in one of its looks (sc: its usual size) */
+function mTree(key,mk,x,y,sc,v){m3(key+(v?':v'+v:''),tvMk(key,mk,v),x,y,CAMYAW,8,false,{st:1,sc:sc*TVAR[v].s})}
 /* it2: the magic tree's leaves breathe with light (drawing only) */
 function mglow(x,y,sd){U3(x,y);const b=.5+.5*Math.sin(performance.now()/1000*1.4+sd*.05),cy=y-26*TSC,r=(17+3*b)*TSC,g=ctx.createRadialGradient(x,cy,2,x,cy,r);
  g.addColorStop(0,'rgba(235,210,255,'+(.45+.45*b)+')');g.addColorStop(.55,'rgba(180,110,255,'+(.25+.3*b)+')');g.addColorStop(1,'rgba(150,100,255,0)');
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,cy-r,r*2,r*2);ctx.globalCompositeOperation=o}
 function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':z===4&&t.k==='tree'?'acacia':TREE3[t.k]?t.k:'oak';
- UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);m3('tr3:'+k,k==='stump'?T3M.stump:TREE3[k],x,y,CAMYAW,8,false,{st:1,sc:k==='stump'?1.3:TSC});if(k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}}
+ UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(t.x,t.y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC*TVAR[v].s);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);if(k==='stump')m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.3});else mTree('tr3:'+k,TREE3[k],x,y,TSC,v);if(k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 /* the keep in 3D (it2): stone door frames, the stairs up (a stair with an arch at the top) and the loot chest */
 const kdoor3=()=>[].concat(box3(-40,0,-7,-30,34,7,'#5a5a62'),box3(30,0,-7,40,34,7,'#5a5a62'),box3(-42,32,-8,42,40,8,'#6a6a72'),box3(-30,0,-1,30,30,1,'#0c0806'),box3(-4,36,7.6,4,44,8.4,'#8a7a50'));
@@ -5558,7 +5570,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);if(PROPS[z])props3(z,px,py)}}finally{V3W=false}DZ=P.zn;
  OX3=OY3=0;G3();ctx.drawImage(MTN,WX0,WY0);
- for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);sh3(x,y+20,(pn?9:12)*TSC);tfade(x,y+20,38);m3(pn?'prop:pine':'prop:tree',pn?()=>pine3(1.25):PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});
+ for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;
  if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
@@ -5622,8 +5634,8 @@ const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const T
  T.sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>oak(Math.round(x),Math.round(y)));
  px(676,120,4,22,'#5e3e22');px(658,104,58,28,'#3a2414');px(659,105,56,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('LAKE ^',687,116);g.fillText('SAVANNA v',687,128)})();
 function drawTrail(z){ctx.drawImage(bgz(z===17?CRBG:TRBG,z),0,0);const all=[];
- if(V3W&&z===17){const o=WO[17];for(const [x,y0] of TR17){const y=y0+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);sh3(x,y,16*TSC);tfade(o[0]+x,o[1]+y,38);m3('tr3:acacia',TREE3.acacia,x,y,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}})}}
- if(V3W&&z===16){const o=WO[16];for(const [x,y] of TR16)UP3.push({wx:o[0]+x,wy:o[1]+y+20,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+20);sh3(x,y+20,12*TSC);tfade(o[0]+x,o[1]+y+20,38);m3('prop:tree',PROP3.tree,x,y+20,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}})}
+ if(V3W&&z===17){const o=WO[17];for(const [x,y0] of TR17){const y=y0+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(x,y0);sh3(x,y,16*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y,38);mTree('tr3:acacia',TREE3.acacia,x,y,TSC,v);ctx.globalAlpha=1}})}}
+ if(V3W&&z===16){const o=WO[16];for(const [x,y] of TR16)UP3.push({wx:o[0]+x,wy:o[1]+y+20,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,12*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y+20,38);mTree('prop:tree',PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===z){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawChop();zt(()=>tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center'));zt(()=>tx(z===17?'The port is south, the savanna north.':'The lakeside is north, the savanna south.',W/2,H-16,'#ff0',13,'center'))}
 /* the coast road (zn 17): sandy dunes and grass between the savanna's shore and the port */
@@ -6405,7 +6417,7 @@ function drawFog(cx,cy){const o=WO[18],t=performance.now()/1000;if(!FOGC)FOGC=mk
   ctx.save();ctx.translate(lx,ly);ctx.rotate(t*3+i);ctx.fillStyle=['#3a2a14','#5a3a1a','#2a3a1a'][i%3];ctx.fillRect(-3,-1,6,3);ctx.restore()}}
 /* a dark oak, swaying (or its stump once felled) */
 function drawDoak(t,ts){if(V3W){const o=WO[18],x=t.x,y=t.y+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(t.dt>0){m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.6});return}
-  sh3(x,y,14*TSC);tfade(o[0]+x,o[1]+y,44);const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.05;ctx.translate(x,y);ctx.transform(1,0,-s,1,0,0);ctx.translate(-x,-y);m3('tr3:doak',TREE3.doak,x,y,CAMYAW,8,false,{st:1,sc:TSC});ctx.globalAlpha=1}});return}
+  const v=tvOf(t.x,t.y);sh3(x,y,14*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y,44);const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.05;ctx.translate(x,y);ctx.transform(1,0,-s,1,0,0);ctx.translate(-x,-y);mTree('tr3:doak',TREE3.doak,x,y,TSC,v);ctx.globalAlpha=1}});return}
  if(t.dt>0){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(t.x,t.y+28,14,4,0,0,7);ctx.fill();ctx.fillStyle='#2a2018';ctx.fillRect(t.x-7,t.y+16,14,12);ctx.fillStyle='#6a5034';ctx.beginPath();ctx.ellipse(t.x,t.y+16,7,3,0,0,7);ctx.fill();return}
  const s=(Math.sin(ts*1.3+t.x*.013)+.5*Math.sin(ts*2.9+t.y*.02))*.035;ctx.save();ctx.translate(t.x,t.y+26);ctx.transform(1,0,-s,1,0,0);ctx.translate(-t.x,-(t.y+26));ART.tree(ctx,t.x,t.y,'doak');ctx.restore()}
 function drawHunt(z){if(z===P.zn)huntMsg-=1/60;

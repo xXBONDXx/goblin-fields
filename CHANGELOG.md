@@ -15,6 +15,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **No stray "SHEEP" sign** floating over the town.
 - **Yew trees stand taller.**
 - **Trees look different from each other:** every kind of tree now comes in 3 looks (a little bigger or smaller, wider or taller, turned, and a darker or sunnier green), so a forest no longer looks copy-pasted. Nothing else about them changes.
+- **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
+- **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.
 - **Clearer armour bonuses:** an armour piece's tooltip now says exactly what that piece gives ("This piece: +8% magic damage, 5% less melee damage taken"), what all 3 pieces give together, and the extra you get for wearing all 3, instead of "25% of set bonus".

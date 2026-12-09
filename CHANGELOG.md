@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Taller yew trees (not released yet):** yews are now tall, dark, layered trees on a thick trunk, well above the maples around them.
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.
 - **Clearer armour bonuses:** an armour piece's tooltip now says exactly what that piece gives ("This piece: +8% magic damage, 5% less melee damage taken"), what all 3 pieces give together, and the extra you get for wearing all 3, instead of "25% of set bonus".

@@ -62,6 +62,22 @@ function check(name, ok, detail) {
   // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
   check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
   check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
+  // it2's 3a (2026-12-09): the weapons shop, the armour shop and the bank are buildings you walk into through their doors
+  for (const id of ['w', 'a', 'bk']) {
+    const r = await ev(`(() => { const b = IBI['${id}'], z = b.z, out = z === 7 ? 215 : 175, go = (x, y, dx, dy, n, ms) => { P.zn = z; P.x = x; P.y = y; for (let i = 0; i < n; i++) zoneMove(P, dx, dy, ms || 155, 0.05) };
+      toTown(); const r = {};
+      go(b.dx, out, 0, -1, 80); r.walkIn = ibAt(z, P.x, P.y) === b; r.counter = P.y > b.so[0][3] - 1;
+      const n = near(); r.talk = !!n && n.id === '${id}' && ibSee(z, n.x, n.y); if (n) open(n); r.shop = state === 'shop' && tab === '${id}'; toTown();
+      go(b.dx, b.so[0][3] + 4, 0, 1, 80); r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      const sh = NPCS.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
+      go(b.dx - 50, out, 0, -1, 80); r.frontWall = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      go(b.dx - 50, b.y1 + 1, 0, -1, 20, 450); r.noTunnel = !ibAt(z, P.x, P.y);
+      go(b.dx + 40, b.y1 - 20, 0, 1, 80); r.inFront = ibAt(z, P.x, P.y) === b;
+      go(b.dx, b.so[0][3] + 6, -1, 0, 80); r.inSide = ibAt(z, P.x, P.y) === b;
+      go(b.dx, b.so[0][3] + 6, 1, 0, 80); r.inSide2 = ibAt(z, P.x, P.y) === b;
+      toTown(); return r })()`);
+    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : 'bank'} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
+  }
   check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));

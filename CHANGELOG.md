@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Walking up and down is as quick as walking left and right.** The camera's tilt made up/down (and diagonals) look slow; now you cover the screen at the same speed every way. Version 90: everyone reloads.
 - **Softer fog edge:** the Dark Oak Forest's fog fades out at its edges instead of stopping in a hard square.
 - **Put things back in their sack:** right-click a fish, log, ore, bar, food (and so on) in your bag and pick "Put in <sack>", or "Put all" for every one of them. Or just drag it onto its sack (or onto the hobo stick it's tied to).
 - **No invisible wall north of the town square:** you can walk right up to the town wall between the gate and the Weapons and Armour buildings (past the DUNGEON sign). The two buildings are solid now.

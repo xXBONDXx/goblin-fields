@@ -62,6 +62,7 @@ function check(name, ok, detail) {
   // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
   check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
   check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
+  check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
   await wait(120);

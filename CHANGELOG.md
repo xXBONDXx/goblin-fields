@@ -4,6 +4,17 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-08
 
+- **Move your storage chest:** in your house's build mode, drag the chest anywhere free, like the furniture. Reset puts it back.
+- **Investments are made only at the bank in town.** The keep and Lakeside bank chests still hold your coins and storage.
+- **Inspect:** right-click an item in your bag (or something you're wearing on the Gear tab) and pick Inspect to see what it is and what it does.
+- **Attacking stops woodcutting, fishing, mining and gathering.**
+- **Walking up and down is as quick as walking left and right.** The camera's tilt made up/down (and diagonals) look slow; now you cover the screen at the same speed every way. Version 90: everyone reloads.
+- **Softer fog edge:** the Dark Oak Forest's fog fades out at its edges instead of stopping in a hard square.
+- **Put things back in their sack:** right-click a fish, log, ore, bar, food (and so on) in your bag and pick "Put in <sack>", or "Put all" for every one of them. Or just drag it onto its sack (or onto the hobo stick it's tied to).
+- **No invisible wall north of the town square:** you can walk right up to the town wall between the gate and the Weapons and Armour buildings (past the DUNGEON sign). The two buildings are solid now.
+- **No stray "SHEEP" sign** floating over the town.
+- **Yew trees stand taller.**
+- **Trees look different from each other:** every kind of tree now comes in 3 looks (a little bigger or smaller, wider or taller, turned, and a darker or sunnier green), so a forest no longer looks copy-pasted. Nothing else about them changes.
 - **Ben N gets to work (not released yet):** Banker Ben N now walks around the bank square picking up coins. He bends down for each one, and a little "+1" floats up. Every so often a speech bubble pops up with something he says. He stops and turns to you when you walk up, so you can still talk to him. His coins are just for show: players can't pick them up.
 - **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
 - **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.

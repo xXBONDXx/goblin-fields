@@ -60,6 +60,9 @@ function check(name, ok, detail) {
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
   // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
+  check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
+  check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
+  check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
   await wait(120);
@@ -519,6 +522,25 @@ function check(name, ok, detail) {
       G.house.chest = 1; G.stor = []; depositAll(); r.push(skN(G, 'cook') === 0 && G.stor.includes('f:shrimp:3') && G.inv[0] === 's:fish' && G.inv[1] === 's:cook'); /* deposit all empties the sacks */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sbp, G.lv, G.sk, G.stor, G.house] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('the sacks: a bag item holding 100 of its kind in all, any mix; it fills itself, and selling, cooking, hand-ins and the bank use it', sk2.every(Boolean), sk2);
+  // it2 (2026-12-09): put things back in their sack, by right-click or by dropping them on it
+  const skBack = await ev(`(() => { const keep = JSON.stringify([G.inv, G.sb, G.sk]), r = [];
+      G.sb = { fish: 1 }; G.sk = {}; G.inv = ['s:fish', 'q:trout', 'q:trout', 'q:shrimp', 'l:0'].concat(Array(INV - 5).fill(null));
+      invMenu(1); r.push(!!menu && menu.opts.some(o => o[0] === 'Put in fish sack') && menu.opts.some(o => o[0] === 'Put all (2) in fish sack')); menu = null;
+      invMenu(4); r.push(!menu.opts.some(o => /^Put/.test(o[0]))); menu = null;                         /* logs: no fish sack for them */
+      skIn(1); r.push(!G.inv[1] && G.inv[2] === 'q:trout' && skN(G, 'fish') === 1);
+      skIn(2, 1); r.push(!G.inv[2] && skN(G, 'fish') === 2);
+      BT = [{ x: 0, y: 0, w: 10, h: 10, iv: 0 }]; mx = 5; my = 5; DRAG = { i: 3, on: true }; dragEnd();  /* dropped on the sack */
+      r.push(!G.inv[3] && G.inv[0] === 's:fish' && skN(G, 'fish') === 3);
+      DRAG = { i: 4, on: true }; dragEnd(); r.push(G.inv[0] === 'l:0' && G.inv[4] === 's:fish');       /* logs on the fish sack just swap */
+      const k = JSON.parse(keep); [G.inv, G.sb, G.sk] = k; BT = []; return r; })()`);
+  check('build mode moves the storage chest, and the chest opens where it stands', await ev(`(() => { const h0 = JSON.stringify(G.house), s0 = state; G.house.own = 1; G.house.chest = 1; G.house.it = G.house.it.map(() => 0); delete G.house.cp; state = 'house'; BUILD = {};
+      mx = 600; my = 100; const a = buildDown(); mx = 300; my = 260; buildMove(); buildUp(); const c = CHB(), ok1 = a && c[0] === 256 && c[1] === 248;
+      P.x = 605; P.y = 200; const ok2 = !nearChest(); P.x = 306; P.y = 380; const ok3 = nearChest();
+      mx = 300; my = 260; buildDown(); mx = 400; my = 530; buildMove(); buildUp(); const ok4 = CHB()[0] === 256 && CHB()[1] === 248; /* not over the door */
+      BUILD = null; G.house = JSON.parse(h0); state = s0; return ok1 && ok2 && ok3 && ok4; })()`));
+  check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
+  check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
+  check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);
 
   // 5c8. The sea monster isle: sail there, the monster rises, thrown island fish hurt it (mainland fish don't), a win pays; the hobo stick
   const sea = await ev(`(() => { window._sk = JSON.stringify([G.inv, G.bank, G.seak || 0, G.sb]); const r = [];

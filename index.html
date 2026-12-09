@@ -3724,6 +3724,67 @@ function drawShots0(L){
 const bone3=(s,c)=>[].concat(box3(-6*s,.8*s,-1.1*s,6*s,3*s,1.1*s,c),...[[-7,-1.5],[-7,1.5],[7,-1.5],[7,1.5]].map(([x,z])=>sph3(x*s,1.9*s,z*s,1.8*s,c,{n:7,m:5})));
 const DROP3={coin:()=>[].concat(lat3(0,0,0,4,4,1.2,10,'#c89a18'),lat3(.8,1.2,.4,4,4,1.2,10,'#e8c020'),lat3(-.4,2.4,-.2,4,4,1.2,10,'#f4d040')),
  bone:()=>bone3(1,'#ece8dc'),bbone:()=>bone3(1.45,'#fff4d0')};
+/* enemy shots in 3D (it2, 2026-12-09, "4a"): arrows, glowing magic orbs, fire bolts, and each boss its own bigger shot.
+   Drawing only: a shot (B) doesn't say who fired it, so the first time one is drawn the enemy it most likely came from is
+   picked (the one it flies straight away from) and remembered. Models point along +z (yaw3 turns them to the flight) */
+const fc3=(z,r,h,n,c,a0)=>grp3({rx:Math.PI/2,z},lat3(0,0,0,r,0,h,n,c,{a0:a0||0})), /* a cone pointing forwards */
+ bc3=(z,r,h,n,c)=>grp3({rx:-Math.PI/2,z},lat3(0,0,0,r,0,h,n,c)); /* ... and backwards */
+const arrow3=(fl,hd)=>()=>[].concat(box3(-.45,-.45,-9,.45,.45,5,'#7a5a32'),fc3(5,1.7,5,4,hd,Math.PI/4),box3(-.12,-2,-9.6,.12,2,-5.4,fl),box3(-2,-.12,-9.6,2,.12,-5.4,fl));
+const orb3=c=>()=>sph3(0,0,0,4.5,c,{n:12,m:8});
+const fbolt3=()=>[].concat(bc3(0,3,12,8,'#e8501a'),sph3(0,0,1.6,3.6,'#ffc040',{n:10,m:7,sz:1.25}));
+const lump3=(r,L)=>L.map(([x,y,z,c])=>{const q=Math.hypot(x,y,z)||1;return sph3(x/q*r,y/q*r,z/q*r,r*.36,c,{n:7,m:5})});
+const BSHOT={ /* the bosses' own shots */
+ lich:{mk:()=>[].concat(sph3(0,1,0,5,'#e8e4d8',{n:12,m:8}),box3(-3,-4,.5,3,-1.5,4.4,'#d0ccbc'),box3(-2.4,-2,4.3,2.4,-1.4,4.7,'#f4f0e4'),
+   box3(-3,0,3.6,-.6,2.5,5.05,'#1a1410'),box3(.6,0,3.6,3,2.5,5.05,'#1a1410'),box3(-2.3,.7,4.9,-1.3,1.7,5.4,'#80ff90',1),box3(1.3,.7,4.9,2.3,1.7,5.4,'#80ff90',1),box3(-.45,-1.2,4.4,.45,-.1,5.1,'#2a2418')),sc:1.5,gl:'#50ff70',gr:17,tr:'wisp',fc:1,tc:'#60ff80',sh:7}, /* a flying skull, green eyes (it turns its face to the camera as much as it can, so it reads as a skull) */
+ drake:{mk:()=>[].concat(fbolt3(),box3(-.2,-4.2,-9,.2,4.2,-4,'#8a1a10'),box3(-4.2,-.2,-9,4.2,.2,-4,'#8a1a10')),sc:1.5,gl:'#ff7020',gr:22,tr:'fire',sh:6}, /* a finned fire lance */
+ frostq:{mk:()=>[].concat(grp3({rx:Math.PI/2},sph3(0,0,0,3.6,'#d8f4ff',{n:6,m:2,sy:3.2})),grp3({rx:Math.PI/2,x:-2.6,y:.6,z:-3},sph3(0,0,0,1.8,'#9ad4ff',{n:5,m:2,sy:2.6})),grp3({rx:Math.PI/2,x:2.6,y:-.6,z:-3},sph3(0,0,0,1.8,'#9ad4ff',{n:5,m:2,sy:2.6}))),
+   sc:1.6,gl:'#a8e4ff',gr:20,tr:'ice',sh:6}, /* an ice shard with two splinters */
+ webq:{mk:()=>[].concat(fc3(2.5,2.4,8,6,'#2a1020'),sph3(0,0,-1.5,3.8,'#78d040',{n:10,m:7,sz:1.35}),grp3({rx:Math.PI/2,z:-1.5},lat3(0,-.6,0,3.95,3.95,1.2,10,'#2a1020'))),sc:1.5,gl:'#80e040',gr:18,tr:'venom',sh:6}, /* a venom stinger */
+ pharaoh:{mk:()=>[].concat(sph3(0,0,0,4.6,'#e8c040',{n:12,m:8,sx:.85,sz:1.25}),sph3(0,.3,5.4,2.3,'#9a7010',{n:8,m:6}),box3(-1.6,.6,7.1,-.6,1.4,7.8,'#60e0ff',1),box3(.6,.6,7.1,1.6,1.4,7.8,'#60e0ff',1),
+   ...[-2.5,0,2.5].flatMap(z=>[box3(3,-1.6,z-.35,6,-1,z+.35,'#6a4808'),box3(-6,-1.6,z-.35,-3,-1,z+.35,'#6a4808')])),sc:1.5,gl:'#ffd060',gr:20,tr:'gold',sh:6}, /* a golden scarab */
+ stormg:{mk:()=>[].concat(box3(-.6,-.6,-13,.6,.6,6,'#d8e4ff',1),fc3(6,2.4,7,4,'#fff6a0',Math.PI/4),box3(-.15,-2.6,3,.15,2.6,6.5,'#fff6a0'),box3(-2.6,-.15,3,2.6,.15,6.5,'#fff6a0')),sc:1.5,gl:'#bcd8ff',gr:22,tr:'zap',sh:5}, /* a thunder javelin */
+ dragon:{mk:()=>[].concat(bc3(-3,7,20,10,'#d83c10'),sph3(0,0,0,9,'#ff7a18',{n:14,m:10}),...lump3(8.4,[[1,1,.8,'#ffd040'],[-1,.6,.4,'#c83008'],[.4,-1,1,'#ffd040'],[-.6,-.8,-1,'#c83008'],[1,-.4,-.6,'#c83008'],[0,1,-.4,'#ffd040'],[-.8,.2,1,'#ffd040']])),
+   sc:1.6,gl:'#ff6010',gr:34,tr:'fire',tl:1.6,sh:12}}; /* a molten fireball */
+const FIREU={imp:1,ember:1,firebow:1,flamecaller:1};
+const ORBC={wizard:'#b070ff',necro:'#78e060',frostmage:'#9ad8ff',broodwitch:'#a0e050',seawitch:'#40d8c8',sandpriest:'#f0c860',voidcaller:'#c050ff',thunderer:'#fff070'};
+const AHC={icearcher:'#bfe8ff',skyarcher:'#e8f0ff',nightbow:'#b070ff',scorpio:'#3a2a10',harpooner:'#9ab0b8'};
+const SHL={};
+function shotLook(t,s){const id=(t||'?')+':'+s;if(SHL[id])return SHL[id];const d=t&&T[t];let l;
+ if(t&&BSHOT[t]&&T[t].s===s)l=Object.assign({key:'shot:'+t},BSHOT[t]);
+ else if(FIREU[t])l={key:'shot:fire',mk:fbolt3,sc:s==='ranged'?.85:1,gl:'#ff8a20',gr:14,tr:'fire',sh:4};
+ else if(s==='ranged')l={key:'shot:a:'+(t||'?'),mk:arrow3(d?d.c:'#e8e0d0',AHC[t]||'#c8ccd4'),sc:d&&d.boss?1.6:1,tr:'arrow',sh:3};
+ else{const c=ORBC[t]||'#b070ff';l={key:'shot:o:'+c,mk:orb3(c),sc:d&&d.boss?1.6:1,gl:c,gr:12,tr:'orb',tc:c,sh:4.5}}
+ return SHL[id]=l}
+const SHW=new WeakMap(); /* shot -> the enemy type that (most likely) fired it */
+function shotT(b){let t=SHW.get(b);if(t!==undefined)return t;let bs=1e9;t=null;const vl=Math.hypot(b.vx,b.vy)||1,ux=b.vx/vl,uy=b.vy/vl;
+ for(const e of E){const d=T[e.t];if(!d||d.s!==b.s)continue;const rx=b.x-e.x,ry=b.y-(e.y+d.r*(d.mo||0)),al=rx*ux+ry*uy,sc=Math.abs(rx*uy-ry*ux)+(al<0?-al*3:al*.05);if(sc<bs){bs=sc;t=e.t}}
+ if(bs>60)t=null;SHW.set(b,t);return t}
+const HALO3={},rgba3=(c,a)=>{const [r,g,b]=rgb3(c);return 'rgba('+r+','+g+','+b+','+a+')'};
+function halo3(c){if(HALO3[c])return HALO3[c];const m=document.createElement('canvas');m.width=m.height=64;const g=m.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,rgba3(c,.9));gr.addColorStop(.3,rgba3(c,.45));gr.addColorStop(1,rgba3(c,0));g.fillStyle=gr;g.fillRect(0,0,64,64);return HALO3[c]=m}
+/* a shot's trail, drawn on the lifted ground (adding light) */
+function trail3(b,l){const s=l.sc,tl=l.tl||1,st=(c,w,k)=>{ctx.strokeStyle=c;ctx.lineWidth=w*s;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*k*tl,b.y-b.vy*k*tl);ctx.stroke()},
+ sp=(c,n,k,j)=>{ctx.fillStyle=c;for(let i=0;i<n;i++){const f=Math.random()*k*tl;ctx.fillRect(b.x-b.vx*f+(Math.random()-.5)*j*s-1,b.y-b.vy*f+(Math.random()-.5)*j*s-1,2*s,2*s)}};
+ switch(l.tr){
+  case 'arrow':st('rgba(255,250,230,.16)',1.2,.035);break;
+  case 'orb':st(rgba3(l.tc,.3),6,.05);st(rgba3(l.tc,.5),2.5,.03);break;
+  case 'fire':st('rgba(255,70,10,.35)',9,.075);st('rgba(255,160,40,.55)',4.5,.05);st('rgba(255,240,170,.7)',1.8,.025);sp('rgba(255,150,40,.9)',3,.1,8);sp('rgba(255,230,120,.9)',2,.06,5);break;
+  case 'ice':st('rgba(170,225,255,.35)',7,.06);st('rgba(230,248,255,.5)',2.5,.035);sp('rgba(255,255,255,.9)',3,.09,9);break;
+  case 'wisp':st(rgba3(l.tc,.25),10,.07);st(rgba3(l.tc,.4),3,.045);sp(rgba3(l.tc,.8),3,.1,10);break;
+  case 'venom':st('rgba(110,220,60,.3)',7,.055);sp('rgba(150,240,80,.9)',3,.08,6);break;
+  case 'gold':st('rgba(255,200,70,.3)',8,.055);sp('rgba(255,240,160,.95)',3,.09,10);break;
+  case 'zap':st('rgba(160,200,255,.35)',8,.08);st('rgba(235,245,255,.6)',2.2,.06);break}}
+function drawEShots(){if(!B.length)return;const now=performance.now(),L=B.map(b=>[b,shotLook(shotT(b),b.s)]),lift=SHOTH*CP3;
+ G3();ctx.fillStyle='rgba(0,0,0,.22)';for(const [b,l] of L){ctx.beginPath();ctx.arc(b.x,b.y,l.sh*l.sc,0,7);ctx.fill()} /* shadows on the ground */
+ const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+ try{for(const [b,l] of L)trail3(b,l)}finally{ctx.globalCompositeOperation='source-over';ctx.lineCap='butt';ctx.setTransform(m)}
+ for(const [b,l] of L){U3(b.x,b.y);const y=b.y-lift,ph=now/90+b.x*.05+b.y*.03;
+  if(l.gl){const r=l.gr*(1+.12*Math.sin(ph));ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.7;ctx.drawImage(halo3(l.gl),b.x-r,y-r,2*r,2*r);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+  let yw=yaw3(b.vx,b.vy);if(l.fc){yw=Math.atan2(Math.sin(yw),Math.cos(yw));yw=Math.max(-.7,Math.min(.7,yw))}
+  m3(l.key,l.mk,b.x,b.y,yw,8,false,{dy:-lift,sc:l.sc});
+  if(l.gl){const r=l.gr*.5*(1+.3*Math.sin(ph*1.3));ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2;ctx.drawImage(halo3(l.gl),b.x-r,y-r,2*r,2*r);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'} /* a pulsing glow over it */
+  if(l.tr==='zap'){ctx.strokeStyle='#eef6ff';ctx.lineWidth=.9;for(let k=0;k<2;k++){let x=b.x,yy=y;ctx.beginPath();ctx.moveTo(x,yy);for(let i=0;i<4;i++){x+=(Math.random()-.5)*14;yy+=(Math.random()-.5)*14;ctx.lineTo(x,yy)}ctx.stroke()}}}
+ G3()}
 function drawGame(){V3ON=true;try{drawGame3()}finally{V3ON=false}drawCine()}
 let DRC={};const DRCT=6, /* DRCT is also the fight's: the dragon's e.intro, in seconds of steps */DRCZ=1.3; /* the dragon's entrance: 6 s, ending zoomed out to 1.3x (you can zoom back in) */
 function drawCine(){if(!DRC.e||DRC.e.dead||!(DRC.e.intro>0))return;const t=DRCT-DRC.e.intro;
@@ -3788,10 +3849,7 @@ function drawGame3(){
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
- for(const b of B){
-  if(b.s==='ranged'){ctx.strokeStyle='#8a6a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.04,b.y-b.vy*.04);ctx.stroke()}
-  else{ctx.fillStyle='#b070ff';ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}
- }
+ drawEShots();
  const pm=ctx.getTransform();for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */

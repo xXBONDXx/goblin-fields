@@ -3488,7 +3488,7 @@ const NPC3={
  c:{top:'#9a3a7a',sk:SKIN[0],fem:1,robe:'#b04a8a',trim:'#e070b0',hair:{s:6,c:'#e070b0'},off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd')))},
  g:{top:'#8a6a3a',bot:'#5a4426',sk:SKIN[2],hair:{s:1,c:'#c89050'},body:apron('#eee8d8'),extra:hatWide('#d0b070','#c8a860','#3a7ab0')},
  bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],noNose:1,hair:{s:1,c:'#3a2414'},body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
-  extra:(k,L,T0,T1,HY,HR)=>{const z=HR*.86,nc=shade(SKIN[1],-12),F=[box3(-1.1,HY-2.8,z-.4,1.1,HY+.2,z+5.6,nc),box3(-.8,HY-.2,z-.4,.8,HY+.8,z+3,nc),sph3(0,HY-2.2,z+5.8,1.7,shade(SKIN[1],-6),{n:7,m:5}),box3(-.9,HY-3.4,z+4.6,-.2,HY-2.9,z+5.6,'#3a2018'),box3(.2,HY-3.4,z+4.6,.9,HY-2.9,z+5.6,'#3a2018')]; /* Ben N: a big long nose */
+  extra:(k,L,T0,T1,HY,HR)=>{const z=HR*.86,nc=shade(SKIN[1],-12),F=[box3(-1.1,HY-2.8,z-.4,1.1,HY+.2,z+5.6,nc),box3(-.8,HY-.2,z-.4,.8,HY+.8,z+3,nc),sph3(0,HY-2.2,z+5.8,1.7,shade(SKIN[1],-6),{n:7,m:5}),box3(-.9,HY-3.4,z+4.6,-.2,HY-2.9,z+5.6,'#3a2018'),box3(.2,HY-3.4,z+4.6,.9,HY-2.9,z+5.6,'#3a2018'),grp3({y:HY+1.2,z:-.9,rx:-.35},sph3(0,HR*.9,0,HR*.72,'#1e2a5a',{sy:.42,n:10,m:5}),lat3(0,HR*.9-.4,0,HR*.73,HR*.73,.7,12,'#c8a030'))]; /* Ben N: a big long nose and a navy kippah with a gold rim */
    for(const d of[-1,1]){for(let i=0;i<8;i++)F.push(sph3(d*(HR*.95+(i%2?.35:-.35)),HY-1-i*2.2,.4+i*.35,1.35,i%2?'#3a2414':'#4a2e1a',{n:6,m:4})); /* two long plaited braids over the shoulders */
     F.push(box3(d*HR*.95-1,HY-17.6,2.6,d*HR*.95+1,HY-16.4,3.8,'#c8a030'),sph3(d*HR*.95,HY-18.8,3.4,1,'#3a2414',{n:6,m:4}))}
    return [].concat(...F)}},
@@ -7164,8 +7164,9 @@ function npcFig(n,x,y){const ctx=HX;
   ctx.fillStyle='#5a3a1e';ctx.fillRect(x+4,y-6,8,2);ctx.fillRect(x+11,y-9,3,4);ctx.fillStyle='rgba(220,220,220,.6)';ctx.fillRect(x+12,y-13-Math.round(Math.sin(performance.now()/300)*2),2,2)}
  else if(n.id==='a'){ctx.fillStyle='#aab';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillStyle='#4a6ad0';ctx.fillRect(x-17,y-3,8,12);ctx.fillStyle='#e8c040';ctx.fillRect(x-14,y-1,2,8)}
  else if(n.id==='h'){ctx.fillStyle='#222';ctx.fillRect(x-8,y-24,16,10);ctx.fillRect(x-11,y-15,22,3);ctx.fillStyle='#3a3a48';ctx.fillRect(x-9,y-5,18,18);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-3,2,10);ctx.fillStyle='#eee';ctx.fillRect(x+10,y,9,12);ctx.fillStyle='#8b5a2b';ctx.fillRect(x+11,y+1,7,2)}
- else if(n.id==='bk'){ /* Banker Ben N: braids, a big long nose, a gold waistcoat and a ledger */
+ else if(n.id==='bk'){ /* Banker Ben N: a kippah, braids, a big long nose, a gold waistcoat and a ledger */
   ctx.fillStyle='#3a2414';ctx.beginPath();ctx.arc(x,y-12,8.4,Math.PI,0);ctx.fill();ctx.fillRect(x-8,y-13,16,3);
+  ctx.fillStyle='#1e2a5a';ctx.beginPath();ctx.ellipse(x,y-19,5.5,2.8,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c8a030';ctx.fillRect(x-5,y-19,10,1); /* kippah */
   for(const d of[-1,1])for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#3a2414':'#4a2e1a';ctx.fillRect(x+d*9-2+(i%2?d:0),y-12+i*3,4,3)}
   ctx.fillStyle='#c8a030';ctx.fillRect(x-11,y+9,4,2);ctx.fillRect(x+7,y+9,4,2);
   ctx.fillStyle=shade(sk,-14);ctx.fillRect(x-1,y-12,3,8);ctx.beginPath();ctx.ellipse(x+1,y-4,3,2.4,0,0,7);ctx.fill();ctx.fillStyle='#3a2018';ctx.fillRect(x-1,y-3,1,1);ctx.fillRect(x+2,y-3,1,1);

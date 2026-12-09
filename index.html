@@ -4538,9 +4538,9 @@ function ivPanel(x,y){const w=230,cx=x+w/2;card(x,y,w,345);tx('INVESTMENTS',cx,y
  row('Success chance',(100-ivRk)+'%','#8f8',0);row('If it works',(a+g).toLocaleString()+' (+'+g.toLocaleString()+')','#8f8',1);
  row('If it fails',Math.max(0,a-l).toLocaleString()+' (-'+l.toLocaleString()+')','#f88',2);row('On average',(a+e).toLocaleString(),e<0?'#f88':'#ffd860',3);
  btn(x+25,y+274,w-50,32,'Invest',invest,'#3a6a30',a<1||c<a||ivRk>=100);tx('Real time. Paid into your bank.',cx,y+322,'#999',10,'center');tx('One investment at a time.',cx,y+336,'#999',10,'center')}
-function shopBank(){
- ivPanel(540,100);
- const x=20,y=100;card(x,y,500,330);
+function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments there, only at the bank (it2, 2026-12-09) */
+ if(ch!==1)ivPanel(540,100);
+ const x=ch===1?W/2-250:20,y=100;card(x,y,500,330);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
  tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
@@ -4551,6 +4551,7 @@ function shopBank(){
  const c=G.house.chest>0;
  tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',x+250,y+238,c?'#ddd':'#f88',11,'center');
  btn(x+150,y+256,200,36,'Open storage',()=>{STORB=tab;openStor()},null,!c);
+ if(ch===1)tx('Investments are only made at the bank in town.',x+250,y+316,'#999',10,'center');
 }
 var STORB=false; /* storage opened at the bank: closing it goes back to the bank, not the house */
 function storBack(){if(STORB){tab=STORB===true?'bk':STORB;STORB=false;state='shop'}else state='house'}
@@ -4560,14 +4561,14 @@ function lcHand(){let n=0;LCNEED.forEach(([id,need],k)=>{const t=takeId(id,need-
  if(!n)return note('You have nothing the chest still needs.');if(LCNEED.every(([id,need],k)=>(G.lcp[k]||0)>=need)){G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from the Lakeside.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
 const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Slayer '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
-function shopKChest(){if(G.kch)return shopBank();const x=W/2-250,y=120;card(x,y,500,230);
- tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
+function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y,500,230);
+ tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
  const q=G.q&&G.q.kc?G.q:null;
  tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
  tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
  tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
-function shopLChest(){if(G.lch)return shopBank();const x=W/2-250,y=100;card(x,y,500,330);
- tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins, investments and storage) right here.',W/2,y+52,'#bbb',10,'center');
+function shopLChest(){if(G.lch)return shopBank(1);const x=W/2-250,y=100;card(x,y,500,330);
+ tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
  LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=G.lcp[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});
   tx(need+' x '+iName(id).replace(/^Raw /,'raw '),x+120,yy+18,got>=need?'#8f8':'#fff',12);tx('Handed in: '+got+' / '+need+(got<need?'   (in your bag: '+bag+')':'   done'),x+120,yy+36,got>=need?'#8f8':'#bbb',10);

@@ -533,6 +533,7 @@ function check(name, ok, detail) {
       r.push(!G.inv[3] && G.inv[0] === 's:fish' && skN(G, 'fish') === 3);
       DRAG = { i: 4, on: true }; dragEnd(); r.push(G.inv[0] === 'l:0' && G.inv[4] === 's:fish');       /* logs on the fish sack just swap */
       const k = JSON.parse(keep); [G.inv, G.sb, G.sk] = k; BT = []; return r; })()`);
+  check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
   check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
   check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);
 

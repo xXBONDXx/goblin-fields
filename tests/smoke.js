@@ -949,6 +949,9 @@ function check(name, ok, detail) {
   check('the fence round the dungeon keep is solid, with a way in by the road', await ev(`(() => { const o = WO[5], f = (x, y) => freeAt(o[0] + x, o[1] + y); return !f(200, 304) && !f(600, 304) && f(405, 304) && !f(20, 200) && !f(780, 200) && f(200, 320) && f(200, 280) })()`));
   // it2 (2026-12-09, '2a'): the workshop's obelisk is the Air obelisk: air runes only
   check('the Air obelisk makes air runes only', await ev(`(() => { const L = CRR.filter(r => r.st === 'obelisk'); return WST.obelisk.n === 'Air obelisk' && L.length === 1 && L[0].id === 'A:air' })()`));
+  // it2 (2026-12-09, '5a'): the title screen's characters stand in 3D
+  { const st0 = await ev('state'); await ev("titleList(); state = 'title'"); await wait(300);
+    check('the title screen shows each character in 3D', await ev('TLIST.length > 0 && TLIST.every(c => TFIG[c.id] && TFIG[c.id].pic && TFIG[c.id].pic.cv)') && errors.length === 0); await ev(`state = '${st0}'`); await wait(100) }
   // it2: the spirit cleric heals other summons near it too
   check('the spirit cleric heals summons near it', await ev(`(() => { reset('run'); const ci = FOLS.findIndex(f => f.role === 'heal');
     F.length = 0; F.push({ id: 1, o: P.slot || 0, k: ci, x: 300, y: 300, hp: 10, max: 10, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 0 }, { id: 2, o: P.slot || 0, k: 0, x: 340, y: 300, hp: 5, max: 50, cd: 9, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 });

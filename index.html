@@ -7759,6 +7759,17 @@ function drawTown0(){
 const TALK='https://sidequestarcade.games/talk/?game=goblin-fields'; /* it2: straight to this game's page */
 function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.createElement('a');a.href=TALK;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}},'#2a4a6a'); /* not window.open: the game's own open() (talk to a villager) replaces it, which opened an empty shop */
  if(inR(x,y,124,24))tip=['Got an idea for the game?','Post it on the Side Quest Talk board','(opens in a new tab)']}
+/* it2 (2026-12-09, "5a"): each character on the title screen stands in 3D, in their look, armour and weapon, turning slowly on a little rug.
+   Made once per character (TFIG) and drawn again each time it turns a step; lit from the front like Madame Fenwick's stage */
+const TFIG={};
+function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',S=heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]);
+ const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0]]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
+ const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy+3,30,30*sp+2,0,0,7);ctx.fill();
+ ctx.fillStyle='#6e1a2a';ctx.beginPath();ctx.ellipse(cx,cy,28,28*sp,0,0,7);ctx.fill();ctx.strokeStyle='#d8b060';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,23,23*sp,0,0,7);ctx.stroke();
+ const N=72,a=-.45+performance.now()/1000*.5+ph,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=K*SCL,pk=st+'|'+KK;
+ if(f.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
+  try{f.pic=pic3(f.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}f.pk=pk}
+ const p=f.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
 function drawTitle(){
  ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
@@ -7768,7 +7779,7 @@ function drawTitle(){
  const n=TLIST.length,rh=n>3?80:96;
  TLIST.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
   card(x,y,540,rh);
-  const hs=rh<96?2:2.4;ctx.save();ctx.translate(x+44,y+rh/2+(rh<96?10:12));ctx.scale(hs,hs);drawHero(0,0,g.look,false);ctx.restore();
+  charFig(c,x+46,y+rh-14,rh<96?1.45:1.75,i*2.1);
   tx(g.look.name||'Adventurer',x+90,y+30,'#fff',17);
   tx('Total level '+totLv(g)+'  ·  '+SNAME[ST.includes(g.style)?g.style:'melee']+' style',x+90,y+52,'#ddd',12);
   tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);

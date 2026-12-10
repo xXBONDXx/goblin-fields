@@ -1272,7 +1272,7 @@ function check(name, ok, detail) {
     r.push(ITEMS.melee[ELW.melee][0] === 'Elven blade' && ITEMS.ranged[ELW.ranged][0] === 'Elven longbow' && ITEMS.magic[ELW.magic][0] === 'Elven crystal staff');
     for (const t of ['el', 'eh', 'e1', 'e2', 'e3']) { tab = t; state = 'shop'; BT = []; shop() } state = 'town';
     const ic = mapIcons(), ty = new Set(ic.map(q => q.t)); r.push(['camp', 'bank', 'boss', 'rock', 'tree', 'fish', 'dig', 'herb', 'spring'].every(t => ty.has(t)));
-    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(!!MBRD && MTIPS.length === ic.length); toTown(); return r })()`);
+    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(!!MBRD && mapBorder(MBRD, 0).width > 0 && MTIPS.length === ic.length); toTown(); return r })()`);
   check('the elven town: five villagers, solid houses, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
   check('Old Marlo sails you to Seafarer Isle and its boat brings you back; the volcano\'s lava burns', await ev(`(() => { toTown(); P.zn = 6; P.x = 440; P.y = 250; sail(31); const a = P.zn === 31 && freeAt(WO[31][0] + P.x, WO[31][1] + P.y); P.x = SFB.x; P.y = SFB.y + 40; const near_ = nearSfb(); sail(6); const b = P.zn === 6;
     P.zn = 30; P.x = CRATER[0] - WO[30][0]; P.y = CRATER[1] - WO[30][1] + 175; P.hp = P.max = 100; for (let i = 0; i < 60; i++) huntStep(1 / 60); const burnt = P.hp < 100; toTown(); return a && near_ && b && burnt })()`));

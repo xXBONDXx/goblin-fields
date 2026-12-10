@@ -6808,10 +6808,13 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
  BT.push({x:0,y:0,w:mw,h:mh,fn:()=>{MAPBIG=true}})}
 /* the big map's detail (it2, 2026-12-10): region borders, and icons for camps, banks, bosses and resources (hover one for its name) */
 let MBRD=null,MICO=null,MTIPS=[];
-function mapBorders(mw,mh,k){const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d'),S=3,nx=Math.ceil(mw/S)+1,ny=Math.ceil(mh/S)+1,A_=new Int8Array(nx*ny);
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)A_[j*nx+i]=regAt(WX0+i*S/k,WY0+j*S/k);const B=[];
- for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=A_[j*nx+i],r=A_[j*nx+i+1],d=A_[(j+1)*nx+i];if((a!==r&&(a>=0||r>=0))||(a!==d&&(a>=0||d>=0)))if((i+j)%4!==3)B.push([i*S,j*S])}
- g.fillStyle='rgba(0,0,0,.55)';for(const [x,y] of B)g.fillRect(x,y+1,3,3);g.fillStyle='#ffe28a';for(const [x,y] of B)g.fillRect(x,y,3,2);return c}
+/* it2 (2026-12-10): a region's border shows only while the mouse is over it. The grid of regions is worked out once; each
+   region's dotted border is drawn into its own picture the first time it's needed */
+function mapBorders(mw,mh,k){const S=3,nx=Math.ceil(mw/S)+1,ny=Math.ceil(mh/S)+1,A_=new Int8Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)A_[j*nx+i]=regAt(WX0+i*S/k,WY0+j*S/k);return {mw,mh,S,nx,ny,A_,c:{}}}
+function mapBorder(M,ri){if(M.c[ri])return M.c[ri];const c=document.createElement('canvas');c.width=M.mw;c.height=M.mh;const g=c.getContext('2d'),{S,nx,ny,A_}=M,B=[];
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=A_[j*nx+i],r=A_[j*nx+i+1],d=A_[(j+1)*nx+i];if(((a!==r)&&(a===ri||r===ri))||((a!==d)&&(a===ri||d===ri)))if((i+j)%4!==3)B.push([i*S,j*S])}
+ g.fillStyle='rgba(0,0,0,.55)';for(const [x,y] of B)g.fillRect(x,y+1,3,3);g.fillStyle='#ffe28a';for(const [x,y] of B)g.fillRect(x,y,3,2);return M.c[ri]=c}
 function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!q)return;const key=t+':'+z;(grp[key]=grp[key]||{t,z,xs:0,ys:0,c:0,n:new Set()});const g=grp[key];g.xs+=q[0]+x;g.ys+=q[1]+y;g.c++;g.n.add(n)};
  for(const z in RCAMP){const q=RCAMP[z],o=WO[z];if(o)L.push({t:'camp',x:o[0]+q.f[0],y:o[1]+q.f[1]-40,n:(+z===28?'The elven town':ZONES[z]+' camp')})}
  for(const n of NPCS)if((n.id==='lc'||n.id==='bk')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':'Bank chest'});
@@ -6839,7 +6842,7 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
  else if(t==='pl'){ctx.fillStyle='#4a8aff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
  else if(t==='npc'){ctx.fillStyle='#ffd040';ctx.fillRect(x-1,y-1,3,3)}
  ctx.globalAlpha=1}
-function mapDetail(x0,y0,k,mw,mh){if(!MBRD||MBRD.width!==mw)MBRD=mapBorders(mw,mh,k);ctx.drawImage(MBRD,x0,y0);if(!MICO)MICO=mapIcons();MTIPS=[];
+function mapDetail(x0,y0,k,mw,mh){if(!MBRD||MBRD.mw!==mw)MBRD=mapBorders(mw,mh,k);if(mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh){const ri=MBRD.A_[Math.floor((my-y0)/MBRD.S)*MBRD.nx+Math.floor((mx-x0)/MBRD.S)];if(ri>=0)ctx.drawImage(mapBorder(MBRD,ri),x0,y0)}if(!MICO)MICO=mapIcons();MTIPS=[];
  for(const q of MICO){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k,dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0;mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?' (back soon)':'')})}}
 function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['npc','People'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs']];
  let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx('Hover for names',x0+mw-2,y,'#aaa',9,'right')}

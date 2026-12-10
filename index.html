@@ -1076,8 +1076,9 @@ function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;c
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
 function drawLog(){if(!['town','play','house'].includes(state)||CUI)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
- const x=8,lh=15,y0=H-58-L.length*lh;ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,L.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,L.length*lh+7);
- L.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);const t=m.t.length>44?m.t.slice(0,43)+'…':m.t;tx(t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
+ const Q=L.flatMap(m=>wrap(m.t,42).map((t,j)=>({t:j?'  '+t:t,c:m.c,at:m.at}))).slice(-8); /* it2: long lines carry on below (they used to be cut off) */
+ const x=8,lh=15,y0=H-58-Q.length*lh-(tmT>0&&state==='town'?wrap(tmsg,94).length-1:0)*17; /* above a long message at the bottom */ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,Q.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,Q.length*lh+7);
+ Q.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);tx(m.t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
 function wrap(t,n){const out=[];let l='';for(const w of String(t).split(' ')){if(l&&(l+' '+w).length>n){out.push(l);l=w}else l=l?l+' '+w:w}if(l)out.push(l);return out}
 const full=()=>{const a=G.wr[0];return a>=0&&G.wr[1]===a&&G.wr[2]===a?ARMS[a]:null};
 /* (g) gear (it2, 2026-12-08): weapons and armour crafted or smithed with a golden log, fur or bar. +10% to their bonuses (GLDB);
@@ -4408,7 +4409,7 @@ function hud(){
  card(bx,H-60,164,44);
  drawIcon('f:sword',bx+3,H-57,36);tx('x'+nf,bx+40,H-36,nf?'#ff0':'#f66',15);tx('[F] eat',bx+40,H-22,'#ddd',9);
  drawIcon('p:pray',bx+84,H-57,36);tx('x'+np,bx+120,H-36,np?'#ff0':'#f66',15);tx('[E] drink',bx+118,H-22,'#ddd',9);
- if(bannerT>0&&state==='play'){ctx.globalAlpha=Math.min(1,bannerT);tx(bannerTxt,W/2,136,'#ff0',22,'center');ctx.globalAlpha=1}
+ if(bannerT>0&&state==='play'){ctx.globalAlpha=Math.min(1,bannerT);wrap(bannerTxt,56).forEach((l,i)=>tx(l,W/2,136+i*26,'#ff0',22,'center'));ctx.globalAlpha=1}
 }
 /* small pictures for every item, drawn inside an s x s box */
 function shrimpIcon(raw){ctx.strokeStyle=raw?'#c8a8a0':'#f08a70';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,2,10,-.4,Math.PI*1.1);ctx.stroke();ctx.lineCap='butt';
@@ -4929,8 +4930,9 @@ function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
 function drawToast(){
- if(tmT<=0)return;const sh=state==='shop',y=state==='play'?168:sh?74:state==='stor'||state==='pets'||state==='ward'?H-86:H-42,w=sh?W-24:Math.min(W-20,tmsg.length*7.9+24);
- ctx.globalAlpha=Math.min(1,tmT*2);ctx.fillStyle=sh?'#241a10':'rgba(20,12,6,.88)';ctx.fillRect(W/2-w/2,y-16,w,23);tx(tmsg,W/2,y,'#ffc0a8',13,'center');ctx.globalAlpha=1;
+ if(tmT<=0)return;const sh=state==='shop',L=wrap(tmsg,94),n=L.length,lh=17,y1=state==='play'?168+(bannerT>0?wrap(bannerTxt,56).length-1:0)*26:sh?74:state==='stor'||state==='pets'||state==='ward'?H-86:H-42,y=y1>H/2?y1-(n-1)*lh:y1, /* it2: a long message carries on onto the next line */
+  w=sh?W-24:Math.min(W-20,Math.max(...L.map(l=>l.length))*7.9+24);
+ ctx.globalAlpha=Math.min(1,tmT*2);ctx.fillStyle=sh?'#241a10':'rgba(20,12,6,.88)';ctx.fillRect(W/2-w/2,y-16,w,23+(n-1)*lh);L.forEach((l,i)=>tx(l,W/2,y+i*lh,'#ffc0a8',13,'center'));ctx.globalAlpha=1;
 }
 
 /* ================= shops ================= */

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Version 98.1 released** to the arcade: villagers talk, bosses taunt, villagers dress up and some walk around. It plays online with Version 98. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/689d33a45cba1527e159f2bc28221ef944574c17))
 - **Villagers on the move:** Captain Garrick now patrols the north road, and Sir Aldric and Jack stroll around near their spots. They stop and face you when you walk up to them. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/dc18854a9e01a8f1d976601fb0835d56fcf341b4))
 - **Villagers dress up:** the townsfolk got accessories: Barnaby's glasses and moustache, Shifty Sid's eyepatch, Durrik's lantern, Madame Fenwick's necklace and flower, soot on the smiths and miners, scarves, tool belts, satchels and more. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/8ceba9e4f1ddadccc280d7efc7dfea86f6139041))
 - **Bosses taunt:** every dungeon boss and mini-boss now talks trash in its own personality: when it arrives, when you first hit it, at half and a quarter health, when it starts a special attack, when it knocks you out, and with its last words. The Speech bubbles switch in Settings turns these off too. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/37affc041f5430115fdb9b08e5c568f3a6c4996d))

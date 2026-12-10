@@ -300,6 +300,9 @@ const bcB=k=>G&&G.cape&&G.cape[2]==='b'?(BCAPE[+G.cape.split(':')[2]]||{})[k]||0
 const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:k==='smith'?BARS:k==='craft'?Object.fromEntries(CRR.map((r,i)=>[i,r])):COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
+/* it2 (2026-12-10): skilling-set pieces also give a chance of twice the resource: 2.5% a piece, 10% for the whole set */
+const sk2x=k=>{const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.1:n*.025};
+function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}
 const sxp=(k,n)=>n*(1+skB(k)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].sk===k?PETS[G.pet].v:0)); /* + a skill pet's 3% */
 const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
 function skPet(k){if(Math.random()>=SKPET)return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;G.log[id]=1;wLoot(id);
@@ -6998,7 +7001,7 @@ function trapStep(dt){
    else{q.c=a.t;q.n=(q.n||0)+1;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P){sfx('squeal');}if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
 /* a catch collected: Hunter XP, meat (past deer only with the knife) and the hide, on the trap owner's computer */
 function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp)}
- const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'],gd=!extra&&Math.random()<GOLD;let k=0;for(const id of L)if(gotIt(id,gd)){G.log[id]=1;k++}
+ const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'],gd=!extra&&Math.random()<GOLD;let k=0;for(const id of L)if(gotIt(id,gd)){G.log[id]=1;k++;if(!extra&&!gd)skDbl('hunt',id)}
  if(!meat)splat(P.x,P.y-60,'No knife: no meat','#ccc');
  if(k===2&&hasKnife()){let x=0;for(const id of ['h:'+t+':0','h:'+t+':1'])if(Math.random()<.5&&invAdd(id))x++;if(x)splat(P.x,P.y-60,'Knife: +'+x,'#f0d8c8')}
  sfx('coin',60);note(!meat&&k?'A '+d.n.toLowerCase()+' '+d.hide+' is in your bag. You need a butchering knife (Hilda) to get its meat.':k===2?'Raw '+d.n.toLowerCase()+' meat and a '+d.n.toLowerCase()+' '+d.hide+' are in your bag.':k?'Your bag filled up: some loot was left behind.':'Your inventory is full! Sell some loot to Pip.',2.5);save()}
@@ -7427,7 +7430,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&((P.zn>=10&&P.zn<=13)
  const gr=MNP.r.k==='gem',id=gr?gemRock():'n:'+MNP.r.k;if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
  G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
- skDrop('mine',o.lv,x);save();
+ skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
  const r=MNP.r;r.n=(r.n||0)+1;if(r.n>VEIN*(r.big?2:1)&&Math.random()<veinCh(o)/(r.big?2:1)){r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
@@ -7557,7 +7560,7 @@ function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||
  if(!gq)for(const [q,n] of need){if(keep&&(f||q[0]==='B'))continue;took.push([q,takeId(q,n)])}
  if(!invAdd(gq?'v:'+id:id)){for(const [q,n] of took)for(let i=0;i<n;i++)invAdd(q);note('Your inventory is full!');SMP=null;save();return}
  if(hamT()>=1)wear('H:'+hamT());
- const x=sxp('smith',f?o.xp:smrXp(r));G.log[id]=1;G.xp.smith+=x;lvl('smith');skDrop('smith',lv,x);
+ const x=sxp('smith',f?o.xp:smrXp(r));G.log[id]=1;G.xp.smith+=x;lvl('smith');skDrop('smith',lv,x);if(!gq&&id[0]==='B')skDbl('smith',id);
  splat(P.x,P.y-48,'+1 '+iName(gq?'v:'+id:id).toLowerCase(),gq?'#ffd84a':f?o.c:'#d8d8e0');if(keep)splat(P.x,P.y-64,f?'Ore saved!':'Bars saved!','#9fe8ff');sfx('hit',50);
  if(!f){const a=nearAnvil(),ax=state==='house'?fRect(8)[0]+35:ANVIL.x,ay=state==='house'?fRect(8)[1]+8:ANVIL.y;burst(ax,ay,8,['#ffd060','#ff8a20','#fff'],120,.4,-40)}
  if(SMP.c>0&&--SMP.c<=0)SMP=null; /* made as many as asked for (the crafting screen's Make 1 / 5 / 10; 0 = until you run out) */
@@ -7710,7 +7713,7 @@ function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.d
  if(r.f!=null){G.house.it[r.f]=2;CRP=null;note('Your '+FURN[r.f][0].toLowerCase()+' is waiting in your house: place it in build mode.',3.5)}
  else if(!invAdd(gq?'v:'+r.id:stk(r.id)?mkS(r.id,r.n||1):r.id)){for(const [q,n] of took)for(let i=0;i<n;i++)invAdd(q);note('Your inventory is full!');CRP=null;save();return}
  {const b=crB();for(const v of G.inv)if(v&&v[0]==='C'&&+ip(v)[1]>=2&&CTB[+ip(v)[1]]===b){wear(v);break}}
- const x=sxp('craft',r.xp);if(r.f==null)G.log[r.id]=1;G.xp.craft+=x;lvl('craft');skDrop('craft',r.lv,x);
+ const x=sxp('craft',r.xp);if(r.f==null)G.log[r.id]=1;G.xp.craft+=x;lvl('craft');skDrop('craft',r.lv,x);if(r.f==null&&!gq&&stk(r.id))skDbl('craft',r.id,mkS(r.id,r.n||1));
  splat(P.x,P.y-48,'+'+(gq?'(g) ':'')+crName(r).toLowerCase(),gq?'#ffd84a':'#e0c0f0');if(keep)splat(P.x,P.y-64,'Materials saved!','#9fe8ff');sfx(r.st==='obelisk'?'cast':'click');if(CRP&&CRP.c>0&&--CRP.c<=0)CRP=null;save()}
 /* it2: every action's progress bar floats over your head (3D) */
 function barK(){if(!P)return null;const k=FSH?FSH.w/(2.5*(1-(RODB[bestOf('o')]||{sp:0}).sp)):CKP?CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp)):SMP?SMP.w/smT():CHP?CHP.w/AXES[CHP.a][2]:MNP?MNP.w/PICKS[MNP.a][2]:GTH?GTH.w/1.4:CRP?CRP.w/crT():-1;
@@ -8020,7 +8023,7 @@ function fishUpdate(dt){if(!FSH)return;
  if(Math.random()<Math.min(.85,.5+(G.lv.fish-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
-  if(rb)wear('o:'+ro);G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
+  if(rb)wear('o:'+ro);G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
   {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF*dv('res');note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */
@@ -8110,7 +8113,7 @@ function cookUpdate(dt){
  if(!one&&!invFree()&&skRoom(G,'cook')<1){note('Your inventory is full!');CKP=null;return}
  const take=()=>sk?skTake(G,sk,i,1):takeN(G.inv,i,1); /* from the bag, or from the fish / meat sack */
  if(Math.random()<burn){take();splat(P.x,P.y-48,'Burnt!','#888');sfx('hurt',60)}
- else{take();const o=gd?'v:'+r.o:r.o;if(gd||(one&&skRoom(G,'cook')<1))G.inv[i]=o;else invAdd(o); /* into the food sack if it's in your bag, else where the raw one was (golden: always there) */if(tb)wear('t:'+to);G.log[o]=1;G.xp.cook+=sxp('cook',r.xp);lvl('cook');skDrop('cook',r.lv,r.xp);splat(P.x,P.y-48,(gd?'Golden ':'')+FOOD[ip(r.o)[1]].n,gd?'#ffd84a':'#f0a050');sfx('eat',60)}
+ else{take();const o=gd?'v:'+r.o:r.o;if(gd||(one&&skRoom(G,'cook')<1))G.inv[i]=o;else{invAdd(o);skDbl('cook',o)} /* into the food sack if it's in your bag, else where the raw one was (golden: always there) */if(tb)wear('t:'+to);G.log[o]=1;G.xp.cook+=sxp('cook',r.xp);lvl('cook');skDrop('cook',r.lv,r.xp);splat(P.x,P.y-48,(gd?'Golden ':'')+FOOD[ip(r.o)[1]].n,gd?'#ffd84a':'#f0a050');sfx('eat',60)}
  save()}
 /* a fire: crossed logs and flickering flames (sz 1 = yours, bigger for the campfire) */
 /* it2: the lake's jetty in 3D: planks on a frame, posts into the water, mooring posts and a bait box at the far end */

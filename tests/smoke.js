@@ -516,6 +516,12 @@ function check(name, ok, detail) {
       r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
       LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
   check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+  const s2x = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr]), R0 = Math.random, r = [];
+      G.wr = [SKSET.mine, -1, -1]; r.push(sk2x('mine') === .025 && sk2x('fish') === 0); G.wr = [SKSET.mine, SKSET.mine, SKSET.mine]; r.push(sk2x('mine') === .1);
+      G.inv = Array(INV).fill(null); Math.random = () => .09; r.push(skDbl('mine', 'n:copper') && G.inv.includes('n:copper'));
+      Math.random = () => .11; r.push(!skDbl('mine', 'n:tin')); Math.random = R0;
+      const k = JSON.parse(keep); [G.inv, G.wr] = k; return r; })()`);
+  check('skilling sets: a chance of 2x the resource (2.5% a piece, 10% the whole set)', s2x.every(Boolean), s2x);
   const tun = await ev(`(() => { const s = [state, P.zn, P.x, P.y]; state = 'town'; P.zn = 11; P.x = 600; P.y = 420; let ok = true; try { draw() } catch (e) { ok = false }
       [state, P.zn, P.x, P.y] = s; return [ok, tunnel3('#888').length > 40]; })()`);
   check('the way down to the next mine floor is a 3D tunnel mouth', tun.every(Boolean), tun);

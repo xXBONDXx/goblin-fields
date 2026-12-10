@@ -688,8 +688,11 @@ function check(name, ok, detail) {
   await until("E.some(e => T[e.t].boss)", 5000);
   await ev("E = []; spawning = false; wave = FINAL"); await until("EXT > 0", 3000);
   const ex1 = await ev("({ st: state, ext: EXT > 0, over: OVER })");
+  // it2 (2026-12-10): the exit is in the middle, where you start; standing on it when it opens doesn't count until you step off
+  await ev("P.x = EXX; P.y = EXY"); await wait(300); const stay = await ev("state === 'play' && !P.ex && P.exo && EXX === AW / 2 && EXY === AH / 2");
+  await ev("P.x = EXX + 120; P.y = EXY"); await wait(200);
   await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
-  check('after the last boss an exit opens, and walking in wins', ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1));
+  check('after the last boss an exit opens in the middle; step off it, then walking in wins', stay && ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1) + ' ' + stay);
   await ev("toTown(true)"); await wait(100);
 
   // 5b7. it2's batch: shops pay at most 10,000 coins per 10 minutes; the keep chest and its task; traps scare animals when you stand by them
@@ -967,6 +970,10 @@ function check(name, ok, detail) {
     for (let k = 0; k < 120; k++) { P.x = 420; P.y = 300; if (e.zw > 0) { warned = true; P.hp = P.max } const h = P.hp; step(); if (warned && P.hp < h) hit = true }
     const mins = AREAS.slice(1).every(a => ZSP[a.mini] && ZSP[a.mini][1] === 20 && ZSP[a.mini][2] === 20);
     const ok = warned && hit && e.zc > 15 && mins && !ZSP.giant; E.length = 0; G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-10): boss specials in 3D: each hit leaves a standing-up effect (ice spikes, shadow, a bolt, a fire burst, rock spikes) that draws without errors
+  check('boss specials draw in 3D', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; ZFX.length = 0; const ks = [1, 5, 6, 7, 8];
+    E = ks.map((k, i) => ({ id: 9990 + i, t: ['frostq', 'dknight', 'stormg', 'dragon', 'crabking'][i], x: P.x + 200, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1, zk: k, zw: .5, zx: P.x, zy: P.y, zc: 99 }));
+    draw(); const warn = ZFX.length === 0; for (const e of E) { e.zw = 0; e.zt = .3 } draw(); draw(); const n = ZFX.length; E = []; toTown(); return warn && n === 5 })()`));
   // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
     const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * 1.2)) pay = false }

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Version 98 released** to the arcade: everything below since Version 97 (capes, message wrapping, skilling sets in loot boxes, skill pets, surface orbs, the mine tunnel, every tree choppable, set 2x, slayer reputation, fishing). It doesn't mix with Version 97 online.
 - **Fishing:** right-click a fishing spot to fish there (it tells you what you can catch). You now hold a 3D rod: you cast, hold it out with the line and float in the water, and it twitches when a fish bites. Walking off stops fishing. [e35869b](https://github.com/xXBONDXx/goblin-fields/commit/e35869b52503b4d103528c0c91db09792ec022f0)
 - **Slayer reputation:** every task Sir Aldric gives earns reputation with him (5, or 10 for a boss, mini-boss or keep task). Spend it on his new Reputation screen: longer tasks (+50% kills and pay, switch on or off), up to 4 block slots to keep monsters out of your tasks, and the slayer helm (+25% damage against your task). Goblins in the woodlands and goblin camp now count for goblin tasks, and there are new tasks for orcs (Slayer 15) and the orc warlord (Slayer 30). [5837024](https://github.com/xXBONDXx/goblin-fields/commit/58370248b70a8d8bd4cf39709f1955a94b0dbe55)
 - **Skilling sets give double resources:** each piece gives a 2.5% chance (the whole set 10%) of twice the fish, ore, catch, cooked food, bars or crafted materials. [200117f](https://github.com/xXBONDXx/goblin-fields/commit/200117f9a223db8a426f9bd423bf85201fdb7430)

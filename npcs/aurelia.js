@@ -17,6 +17,32 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),
     off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Ave, crafter!",
+      "Welcome to my workshop!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Every bench has its craft.",
+      "Spin, weave, sew. Repeat.",
+      "Gems shine brightest in gold.",
+      "Glass is just sand with ambition.",
+      "Fletch your own arrows. Save a fortune.",
+      "The Air obelisk hums today.",
+    ],
+    night: [  /* instead of a random line at night */
+      "I craft best by candlelight.",
+    ],
+    levelUp: [  /* after you level up */
+      "Wonderful! Your hands grow skilled.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Oh dear! Rest before you craft.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Craft yourself something nice.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.",
     "Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.",

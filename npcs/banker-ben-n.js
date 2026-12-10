@@ -21,6 +21,34 @@ NPC({
       F.push(box3(xx-.2,T0-6.5+j*.8,zz-.2,xx+.2,T0+1,zz+.2,j===1?'#3a5ab0':'#f4f2ea'))}}
       return [].concat(...F)},
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    every: [8, 14],        /* seconds between random lines (normally 20-40) */
+    greet: [  /* when you walk up to them */
+      "Welcome to the bank!",
+      "Deposits on the left, worries on the right.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Coins in the vault are safe with me",
+      "Every coin counts.",
+      "PENNY",
+      "Shiny!",
+      "Interest is calculated by the hour",
+      "Into the vault you go.",
+      "Business is good today.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The vault is locked tight at night. Mostly.",
+    ],
+    levelUp: [  /* after you level up */
+      "Congratulations! A fine time to save.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Deposit before you faint, please.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A task done means coins. Bring them to me!",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.",
     "Deposit before every dungeon, that's my advice.",

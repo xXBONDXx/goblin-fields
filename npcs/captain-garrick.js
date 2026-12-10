@@ -17,6 +17,32 @@ NPC({
     wp:'sword',
     wc:'#d8dce8',
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Adventurer! Ready for the depths?",
+      "Report, soldier. Where are we heading?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Ten dungeons. Each one harder than the last.",
+      "Beat the boss and the next gate opens.",
+      "I've lost good soldiers down there. Be careful.",
+      "A rematch pays less, but the drops are worth it.",
+      "Courage is not the absence of fear.",
+      "Every boss has a weakness. Find it.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The dungeons are darker at night. So are the bosses' moods.",
+    ],
+    levelUp: [  /* after you level up */
+      "Excellent! The bosses should fear you now.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're in no shape to fight. Heal up first!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task complete. The kingdom thanks you.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Ten dungeons, each harder than the last. Beat the boss to open the next.",
     "The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.",

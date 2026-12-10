@@ -17,6 +17,32 @@ NPC({
     wc:'#c8ccd8',
     off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Welcome! Mind the helmets, they bite.",
+      "Armour fitting? Step right up.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A matching set is worth more than its pieces.",
+      "Polished every plate this morning.",
+      "Helm, body, legs. Never leave home without all three.",
+      "Dragons hate a well-made shield.",
+      "I measure twice and hammer once.",
+      "Rust is my sworn enemy.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Late shoppers get the shiniest picks.",
+    ],
+    levelUp: [  /* after you level up */
+      "Look at you! Time for heavier armour?",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Those dents need more than polish. Eat something!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Your armour earned its keep.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Armour comes in three pieces, and the full set gives its special power.",
     "Mix and match if you like, but a matching set is where the magic is.",

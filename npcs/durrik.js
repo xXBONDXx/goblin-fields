@@ -18,6 +18,32 @@ NPC({
     wp:'pick',
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Who's there? Oh, an adventurer.",
+      "Careful round the shaft.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Sixty years I worked this shaft.",
+      "Something lives down there now.",
+      "We boarded it up and walked away.",
+      "My brother Dorrin's too soft.",
+      "I still hear the picks at night.",
+      "Rune ore. Deep down. I saw it once.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The shaft whispers at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "You're getting strong. You might survive the deep.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Turn back. The shaft will eat you like that.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Then you're ready for the deep.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Sixty years I worked this shaft, before the things came up out of the deep. We boarded it and walked away.",
     "Big rocks down there. Twice the ore before they're spent. And a gem rock, if you know how to read it.",

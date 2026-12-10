@@ -18,6 +18,32 @@ NPC({
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-4,3,4.6,T1-.5,3.4,'#eeeeee'),box3(-.8,T0-2,3.4,.8,T1-2,3.7,'#e8c040'),box3(-3,T1-6,3.4,3,T1-4.6,3.7,'#e8c040')),
     extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hail, slayer!",
+      "Ah, you again. Ready for another task?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A task finished is a kingdom safer.",
+      "Know your foe. Then end it.",
+      "Reputation is earned one task at a time.",
+      "Goblins first. Then the orcs. Then the dragons.",
+      "My helm has seen a hundred battles.",
+      "Honour lives in a clean finish.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Monsters grow bold at night. So should we.",
+    ],
+    levelUp: [  /* after you level up */
+      "Your skill grows. The monsters will notice.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "A wounded slayer is no slayer at all. Rest!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Your task is done! Come, collect your reward.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.",
     "The first task against each beast pays the most. After that it's just practice.",

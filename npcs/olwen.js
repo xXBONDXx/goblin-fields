@@ -17,6 +17,32 @@ NPC({
     extra:hatWide('#2a6a3a'),
     off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5})),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hungry? I've just the thing.",
+      "Hello, dear! Fresh bread today.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Trout keeps you going. Swordfish keeps you alive.",
+      "Never go into a dungeon on an empty stomach.",
+      "Prayer potions! Don't leave town without one.",
+      "The secret's in the butter. Lots of butter.",
+      "I can smell a burnt fish from here.",
+      "Pack more food than you think you need.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still open, dear. Dungeons don't keep hours.",
+    ],
+    levelUp: [  /* after you level up */
+      "Growing up so fast! Have a biscuit.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Oh dear, you look dreadful. Eat, eat!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Finished your task? That calls for a pie.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Bread and trout keep you going, but the best food you'll have to catch and cook yourself.",
     "Prayer potions! Don't go into a dungeon without a few.",

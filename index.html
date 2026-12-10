@@ -701,8 +701,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
+function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -1796,7 +1796,7 @@ function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='fish'){m='Fishing level '+G.lv.fish+'!';const u=Object.entries(FISH).find(([,f])=>f.lv===G.lv.fish);if(u)m+=' You can catch '+u[1].n.toLowerCase()+' now!'}
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
-  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);
+  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);talkEv('levelUp');
   fixHp();save();
  }
 }
@@ -3988,6 +3988,32 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),
     off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Ave, crafter!",
+      "Welcome to my workshop!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Every bench has its craft.",
+      "Spin, weave, sew. Repeat.",
+      "Gems shine brightest in gold.",
+      "Glass is just sand with ambition.",
+      "Fletch your own arrows. Save a fortune.",
+      "The Air obelisk hums today.",
+    ],
+    night: [  /* instead of a random line at night */
+      "I craft best by candlelight.",
+    ],
+    levelUp: [  /* after you level up */
+      "Wonderful! Your hands grow skilled.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Oh dear! Rest before you craft.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Craft yourself something nice.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.",
     "Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.",
@@ -4019,6 +4045,34 @@ NPC({
       F.push(box3(xx-.2,T0-6.5+j*.8,zz-.2,xx+.2,T0+1,zz+.2,j===1?'#3a5ab0':'#f4f2ea'))}}
       return [].concat(...F)},
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    every: [8, 14],        /* seconds between random lines (normally 20-40) */
+    greet: [  /* when you walk up to them */
+      "Welcome to the bank!",
+      "Deposits on the left, worries on the right.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Coins in the vault are safe with me",
+      "Every coin counts.",
+      "PENNY",
+      "Shiny!",
+      "Interest is calculated by the hour",
+      "Into the vault you go.",
+      "Business is good today.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The vault is locked tight at night. Mostly.",
+    ],
+    levelUp: [  /* after you level up */
+      "Congratulations! A fine time to save.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Deposit before you faint, please.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A task done means coins. Bring them to me!",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.",
     "Deposit before every dungeon, that's my advice.",
@@ -4044,6 +4098,32 @@ NPC({
     extra:hatTop('#1e1e22'),
     body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),
     off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee')),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Good day! Interested in property?",
+      "A fine day for a fine investment.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Location, location, location.",
+      "Houses don't build themselves. Well, mine do, for a fee.",
+      "A storage chest is a wise investment.",
+      "Every adventurer needs a home to come back to.",
+      "Prices are fair. Well, fair for me.",
+      "Sign here, here and... here.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Property never sleeps. Neither do my contracts.",
+    ],
+    levelUp: [  /* after you level up */
+      "Rising up in the world! Time for a bigger chest?",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You'd heal faster in your own house, you know.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Invest that reward wisely.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "A house of your own! Storage, decorations, and somewhere to keep your pets.",
@@ -4072,6 +4152,32 @@ NPC({
     wp:'sword',
     wc:'#d8dce8',
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Adventurer! Ready for the depths?",
+      "Report, soldier. Where are we heading?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Ten dungeons. Each one harder than the last.",
+      "Beat the boss and the next gate opens.",
+      "I've lost good soldiers down there. Be careful.",
+      "A rematch pays less, but the drops are worth it.",
+      "Courage is not the absence of fear.",
+      "Every boss has a weakness. Find it.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The dungeons are darker at night. So are the bosses' moods.",
+    ],
+    levelUp: [  /* after you level up */
+      "Excellent! The bosses should fear you now.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're in no shape to fight. Heal up first!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task complete. The kingdom thanks you.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Ten dungeons, each harder than the last. Beat the boss to open the next.",
     "The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.",
@@ -4098,6 +4204,32 @@ NPC({
     helm:{c:'#d8b030'},
     wp:'pick',
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hello there, miner!",
+      "Ah, a fellow digger.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Copper and tin make bronze.",
+      "Watch your head in the tunnels.",
+      "Deeper ore, better metal.",
+      "My brother Durrik lives by the old shaft.",
+      "Gems turn up when you least expect them.",
+      "Good pick, good luck.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Day or night, it's dark in the mine.",
+    ],
+    levelUp: [  /* after you level up */
+      "Strong arms! The deep ore awaits.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Don't go down the mine like that.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Time to dig.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).",
@@ -4128,6 +4260,32 @@ NPC({
     wp:'pick',
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Who's there? Oh, an adventurer.",
+      "Careful round the shaft.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Sixty years I worked this shaft.",
+      "Something lives down there now.",
+      "We boarded it up and walked away.",
+      "My brother Dorrin's too soft.",
+      "I still hear the picks at night.",
+      "Rune ore. Deep down. I saw it once.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The shaft whispers at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "You're getting strong. You might survive the deep.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Turn back. The shaft will eat you like that.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Then you're ready for the deep.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Sixty years I worked this shaft, before the things came up out of the deep. We boarded it and walked away.",
     "Big rocks down there. Twice the ore before they're spent. And a gem rock, if you know how to read it.",
@@ -4155,6 +4313,32 @@ NPC({
     wc:'#c8ccd8',
     off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Welcome! Mind the helmets, they bite.",
+      "Armour fitting? Step right up.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A matching set is worth more than its pieces.",
+      "Polished every plate this morning.",
+      "Helm, body, legs. Never leave home without all three.",
+      "Dragons hate a well-made shield.",
+      "I measure twice and hammer once.",
+      "Rust is my sworn enemy.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Late shoppers get the shiniest picks.",
+    ],
+    levelUp: [  /* after you level up */
+      "Look at you! Time for heavier armour?",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Those dents need more than polish. Eat something!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Your armour earned its keep.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Armour comes in three pieces, and the full set gives its special power.",
     "Mix and match if you like, but a matching set is where the magic is.",
@@ -4180,6 +4364,32 @@ NPC({
     hair:{s:4,c:'#6a3a1a'},
     wp:'cleaver',
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030')),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Fresh meat? I pay double what Pip does.",
+      "Hello, hunter!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Nothing goes to waste here.",
+      "Raw meat today, roast tomorrow.",
+      "A sharp knife is a kind knife.",
+      "Bring me deer, boar, anything!",
+      "The bigger the beast, the better the cut.",
+      "Hides to Tobias, meat to me.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still chopping, even at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Strong hunter! Bring me something big.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You need meat in you. Go cook something.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Celebrate with a steak.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Fresh meat? I pay double what Pip does.",
@@ -4207,6 +4417,32 @@ NPC({
     wp:'axe',
     body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Timber!",
+      "Howdy, friend. Need logs?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A sharper axe means fewer swings.",
+      "Maples, yews, magic trees. I chop 'em all.",
+      "The trees grow back. Mostly.",
+      "Watch out for falling branches.",
+      "Sawdust in my beard again.",
+      "Nothing beats the smell of fresh pine.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Hard to see the trees in the dark. I chop 'em anyway.",
+    ],
+    levelUp: [  /* after you level up */
+      "That's the spirit! Keep chopping.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look like a felled tree. Rest up.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Now come chop some trees.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.",
     "A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.",
@@ -4232,6 +4468,32 @@ NPC({
     trim:'#e070b0',
     hair:{s:6,c:'#e070b0'},
     off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'))),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Darling! You've come back!",
+      "Oh my, look who it is!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Darling, that hair. We need to talk.",
+      "Style is a weapon too.",
+      "Pink is always in fashion.",
+      "A new look, a new you!",
+      "Your armour is lovely. Your eyebrows less so.",
+      "Beauty is pain, darling. Mostly for me.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Moonlight is SO flattering, darling.",
+    ],
+    levelUp: [  /* after you level up */
+      "A new level deserves a new look!",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Darling, you're a MESS. Heal first, then hair.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A hero's job done! Now, about that fringe...",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Darling, you look marvellous. But you could look MORE marvellous.",
@@ -4261,6 +4523,32 @@ NPC({
     body:apron('#3a2a1e'),
     al:1.05,
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Salve, friend!",
+      "Ave! The forge is hot.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "This forge was built by the legions.",
+      "Bronze, iron, steel. Every bar tells a story.",
+      "Keep the fire hot and the hammer steady.",
+      "Strike while the iron is hot.",
+      "A good smith never wastes metal.",
+      "The legions marched on steel I forged.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The forge burns day and night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Optime! You grow stronger.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look like you've been through the fire. Rest.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A task done well. The gods smile on you.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Salve, friend! A forge like this was built by the legions. I keep it burning day and night.",
     "Bronze is copper and tin. Iron needs nothing but heat. Anything finer than iron needs coal, and plenty of it.",
@@ -4285,6 +4573,32 @@ NPC({
     beard:'#e8e4dc',
     extra:souw,
     boot:'#1a1a1a',
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Ahoy there, landlubber.",
+      "Mornin'. Fish are bitin'.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Sixty years on these piers.",
+      "Patience. That's the secret to fishin'.",
+      "The big ones always get away.",
+      "Smell that salt air.",
+      "Swordfish fight like demons.",
+      "I once caught a shark this long. Well, longer.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The best fish bite after dark.",
+    ],
+    levelUp: [  /* after you level up */
+      "Ha! You're learnin' fast.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look worse than a week-old fish.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Got your task done? Time for a spot of fishin'.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Sixty years I've fished these piers. Bring me a fine catch and I'll give you a rod worth having.",
@@ -4313,6 +4627,32 @@ NPC({
     extra:hatWide('#2a6a3a'),
     off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5})),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hungry? I've just the thing.",
+      "Hello, dear! Fresh bread today.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Trout keeps you going. Swordfish keeps you alive.",
+      "Never go into a dungeon on an empty stomach.",
+      "Prayer potions! Don't leave town without one.",
+      "The secret's in the butter. Lots of butter.",
+      "I can smell a burnt fish from here.",
+      "Pack more food than you think you need.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still open, dear. Dungeons don't keep hours.",
+    ],
+    levelUp: [  /* after you level up */
+      "Growing up so fast! Have a biscuit.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Oh dear, you look dreadful. Eat, eat!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Finished your task? That calls for a pie.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Bread and trout keep you going, but the best food you'll have to catch and cook yourself.",
     "Prayer potions! Don't go into a dungeon without a few.",
@@ -4337,6 +4677,32 @@ NPC({
     hair:{s:1,c:'#c89050'},
     body:apron('#eee8d8'),
     extra:hatWide('#d0b070','#c8a860','#3a7ab0'),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Pip's General Store! Always open!",
+      "Hello! Got anything to sell?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "I'll buy what you hunt, chop or catch.",
+      "Logs, furs, fish. I take it all!",
+      "Need a rod? An axe? I've got both!",
+      "Small shop, big heart.",
+      "Teleport scrolls! Get home quick!",
+      "Business is booming!",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still open! Pip never closes!",
+    ],
+    levelUp: [  /* after you level up */
+      "A new level! Need new tools?",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Ooh, you look poorly. Olwen's got food next door.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Spend your coin here!",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.",
@@ -4363,6 +4729,32 @@ NPC({
     cape:'#2a1f3a',
     wp:'dagger',
     extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.95,HY-.4,HR*.55,HR*.95,HY+1.6,HR*.98,'#0a0a0a'),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Psst. Over here.",
+      "Ah, a customer with taste. And coin?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Genuine artifacts. Mostly.",
+      "Don't ask where I got it.",
+      "This one glows. That's normal. Probably.",
+      "Prices are fixed. Fixed by me.",
+      "I never lie. I just remember creatively.",
+      "Two artifacts at once. Any more and you'll glow.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Business is best after dark.",
+    ],
+    levelUp: [  /* after you level up */
+      "Stronger, eh? Strong folk need shinier trinkets.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look like you need a lucky charm. Or a bandage.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Finished a job for the knight? Spend some of that coin here.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Everything here is one of a kind. Mostly.",
@@ -4392,6 +4784,32 @@ NPC({
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-4,3,4.6,T1-.5,3.4,'#eeeeee'),box3(-.8,T0-2,3.4,.8,T1-2,3.7,'#e8c040'),box3(-3,T1-6,3.4,3,T1-4.6,3.7,'#e8c040')),
     extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hail, slayer!",
+      "Ah, you again. Ready for another task?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A task finished is a kingdom safer.",
+      "Know your foe. Then end it.",
+      "Reputation is earned one task at a time.",
+      "Goblins first. Then the orcs. Then the dragons.",
+      "My helm has seen a hundred battles.",
+      "Honour lives in a clean finish.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Monsters grow bold at night. So should we.",
+    ],
+    levelUp: [  /* after you level up */
+      "Your skill grows. The monsters will notice.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "A wounded slayer is no slayer at all. Rest!",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Your task is done! Come, collect your reward.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.",
     "The first task against each beast pays the most. After that it's just practice.",
@@ -4419,6 +4837,33 @@ NPC({
     body:apron('#4a3a2a'),
     extra:band3('#c03030'),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Mind the sparks.",
+      "Back again? Good steel brings folk back.",
+      "Looking for an edge? I sell plenty.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Hmph. That edge could be sharper.",
+      "Bronze for beginners. Rune for the brave.",
+      "My apprentice bent another one. Third this week.",
+      "A blade's only as good as the arm swinging it.",
+      "Hot iron waits for no one.",
+      "Don't touch the anvil. It's still warm.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Forge never sleeps. Neither do I, apparently.",
+    ],
+    levelUp: [  /* after you level up */
+      "Getting stronger! Your sword had better keep up.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're bleeding on my floor. Go see Olwen.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Heard you finished Sir Aldric's job. Not bad.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.",
     "Steel beats bronze, mithril beats steel. Rune beats everything I can make.",
@@ -4444,6 +4889,32 @@ NPC({
     cape:'#6a4a2a',
     wp:'spear',
     extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e')),
+  },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Quiet. You'll scare the game.",
+      "Hunter, eh? Welcome.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Traps catch what blades can't.",
+      "Set one, step back, wait.",
+      "Furs fetch a fine price.",
+      "The fox is clever. I'm cleverer.",
+      "Patience fills the trap.",
+      "Tracks don't lie.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The best catches come at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Sharp eyes! You're getting good.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're limping. Rest before you hunt.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Now try catching something tricky.",
+    ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Traps catch what blades can't. Set one, step back, and let the animal come to you.",
@@ -5261,9 +5732,9 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
-   btn(x+w-190,yy+2,40,32,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
+ if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
+   btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'Town, skilling, combat and boss tunes');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
@@ -5272,8 +5743,9 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
   row(7,'Detail',['Auto','High','Low'][SET.dq|0]+(SET.dq?'':DQA?' (lower)':''),()=>{SET.dq=((SET.dq|0)+1)%3;DQA=0;saveSettings()},'Auto: less detail if it stutters');
-  {const yy=y0+8*34;tx('Minimap',L,yy+20,'#fff',13);tx('Turn it off, or make it smaller or bigger',L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
-   btn(x+w-190,yy+2,40,32,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}}
+  {const yy=y0+8*31;tx('Minimap',L,yy+18,'#fff',13);tx('Turn it off, or make it smaller or bigger',L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
+   btn(x+w-190,yy+2,40,29,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}
+  row(9,'Speech bubbles',SET.bub?'On':'Off',()=>{SET.bub=SET.bub?0:1;saveSettings()},'What the villagers say as you pass')}
  else if(OPTT==='ch'){
   tx('STYLE',L,y0+4,'#ffd860',12);CHS.forEach((n,i)=>{const bx=L+i*98,by=y0+12;btn(bx,by,90,74,'',()=>{SET.chs=i;saveSettings()},SET.chs===i?'#6a5028':null);crossAt(bx+45,by+30,i,chCol(),SET.chz|0);tx(n,bx+45,by+66,'#ddd',10,'center')});
   tx('COLOUR',L,y0+112,'#ffd860',12);
@@ -6643,26 +7115,16 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
 /* ===== BANKER BEN N'S LINES: add, change or remove phrases here =====
    One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
    fits. He says one at random every 8 to 14 seconds (you see it inside the bank), and it stays up for 4 seconds. */
-const BEN_SAYS=[
- 'Coins in the vault are safe with me',
- 'Every coin counts.',
- 'PENNY',
- 'Shiny!',
- 'Interest is calculated by the hour',
- 'Into the vault you go.',
- 'Business is good today.',
-];
 /* Banker Ben N used to stroll round the paved square; since it2's 3a (2026-12-09) he stands behind his counter in the
    bank and faces you when you come close. For show only, never part of the world or the fight. */
 const BK={};
 function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now();n.bw=null; /* it2 (2026-12-09, 3a): he works behind his counter inside the bank now */
- if(!BK.sayAt)BK.sayAt=now+3000;if(now>=BK.sayAt){let i=Math.floor(Math.random()*BEN_SAYS.length);if(BEN_SAYS.length>1&&i===BK.si)i=(i+1)%BEN_SAYS.length;BK.si=i;BK.sayEnd=now+4000;BK.sayAt=now+8000+Math.random()*6000}
- n.say=now<BK.sayEnd?BEN_SAYS[BK.si]:null;return n}
+return n} /* what he says comes from his file, npcs/banker-ben-n.js, like everyone else's */
 /* a speech bubble with its tail at (x, y) */
-function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const w=Math.ceil(ctx.measureText(s).width)+12,h=18,l=Math.round(x-w/2),t=Math.round(y-h-6);
+function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const LS=wrap(s,30),w=Math.ceil(Math.max(...LS.map(q=>ctx.measureText(q).width)))+12,h=5+13*LS.length,l=Math.round(x-w/2),t=Math.round(y-h-6); /* long lines wrap (it2) */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);
  ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
- ctx.fillStyle='#2a1a10';ctx.textAlign='center';ctx.fillText(s,x,t+13)}
+ ctx.fillStyle='#2a1a10';ctx.textAlign='center';LS.forEach((q,i)=>ctx.fillText(q,l+w/2,t+13+i*13))}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
  const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
@@ -6758,6 +7220,25 @@ function drawTownFx(){
  [[120,300,'#ffffff'],[690,370,'#f8d040'],[600,530,'#f080c0']].forEach(([x0,y0,c],i)=>{const x=x0+Math.sin(t*.7+i)*40,y=y0+Math.sin(t*1.3+i*2)*18,f=Math.sin(t*20+i)>0;
   ctx.fillStyle=c;ctx.fillRect(x-(f?4:2),y-2,f?3:2,f?3:2);ctx.fillRect(x+1,y-2,f?3:2,f?3:2);ctx.fillStyle='#333';ctx.fillRect(x-.5,y-2,1,3)});
 }
+/* ---- what the villagers say (.bond567's NPC files plan, 2026-12-10): lines come from each file's says. For show only:
+   every player sees their own (Math.random, never the fight's numbers), so nothing goes online. At most 2 bubbles at once. ---- */
+const NPCSAYS=npcTable('says'),NSAY={ev:'',at:-1e9};
+const talkEv=k=>{NSAY.ev=k;NSAY.at=performance.now()}; /* something just happened that villagers may mention: 'levelUp' */
+const pickL=(n,L)=>{if(!L||!L.length)return null;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===n.said)i=(i+1)%L.length;return L[i]};
+function npcSay(n,s,now){if(!s)return false;n.say=s;n.said=s;n.sayEnd=now+Math.max(4000,s.length*70);return true}
+function npcTalk(){const now=performance.now();if(!P||state!=='town')return;
+ const L=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)).filter(n=>NPCSAYS[n.id]);let on=0;
+ for(const n of L){if(n.say&&(now>n.sayEnd||!SET.bub))n.say=null;if(n.say)on++}
+ if(!SET.bub)return;
+ const lowHp=P.hp>0&&P.hp<maxHp()*.35,night=isNight(),task=G.q&&G.q.n&&G.q.k>=G.q.n,fresh=NSAY.ev&&now-NSAY.at<90000;
+ for(const n of L.map(n=>[n,Math.hypot(n.x-P.x,n.y-P.y)]).sort((a,b)=>a[1]-b[1])){const [q,d]=n,S=NPCSAYS[q.id],seen=ibSee(P.zn,q.x,q.y);
+  if(d>170||!seen)q.met=0;if(d>240||!seen){q.sayAt=0;continue}
+  if(!q.sayAt)q.sayAt=now+4000+Math.random()*6000;
+  let s=null;
+  if(d<110&&!q.met){q.met=1;s=fresh&&q.heard!==NSAY.at?(q.heard=NSAY.at,pickL(q,S[NSAY.ev])):null;s=s||pickL(q,S.greet)}
+  else if(now>=q.sayAt){const sit=[lowHp&&'lowHp',fresh&&q.heard!==NSAY.at&&NSAY.ev,task&&'taskDone',night&&'night'].filter(k=>k&&S[k]&&S[k].length);
+   const k=sit.length&&Math.random()<.6?sit[0]:'idle';if(k===NSAY.ev)q.heard=NSAY.at;s=pickL(q,S[k]);const e=S.every||[20,40];q.sayAt=now+(e[0]+Math.random()*(e[1]-e[0]))*1000}
+  if(s&&!q.say){if(on>=2){q.sayAt=now+3000;continue}if(npcSay(q,s,now))on++}}}
 function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
@@ -6769,7 +7250,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;const km=mode==='keep';
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
-function townUpdate(dt){
+function townUpdate(dt){npcTalk();
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);

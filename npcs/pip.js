@@ -15,6 +15,32 @@ NPC({
     body:apron('#eee8d8'),
     extra:hatWide('#d0b070','#c8a860','#3a7ab0'),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Pip's General Store! Always open!",
+      "Hello! Got anything to sell?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "I'll buy what you hunt, chop or catch.",
+      "Logs, furs, fish. I take it all!",
+      "Need a rod? An axe? I've got both!",
+      "Small shop, big heart.",
+      "Teleport scrolls! Get home quick!",
+      "Business is booming!",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still open! Pip never closes!",
+    ],
+    levelUp: [  /* after you level up */
+      "A new level! Need new tools?",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Ooh, you look poorly. Olwen's got food next door.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Spend your coin here!",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.",
     "Need a rod, an axe, or a way home? I've got it.",

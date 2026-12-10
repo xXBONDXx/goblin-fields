@@ -18,6 +18,32 @@ NPC({
     body:apron('#3a2a1e'),
     al:1.05,
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Salve, friend!",
+      "Ave! The forge is hot.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "This forge was built by the legions.",
+      "Bronze, iron, steel. Every bar tells a story.",
+      "Keep the fire hot and the hammer steady.",
+      "Strike while the iron is hot.",
+      "A good smith never wastes metal.",
+      "The legions marched on steel I forged.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The forge burns day and night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Optime! You grow stronger.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look like you've been through the fire. Rest.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A task done well. The gods smile on you.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Salve, friend! A forge like this was built by the legions. I keep it burning day and night.",
     "Bronze is copper and tin. Iron needs nothing but heat. Anything finer than iron needs coal, and plenty of it.",

@@ -16,6 +16,32 @@ NPC({
     wp:'cleaver',
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Fresh meat? I pay double what Pip does.",
+      "Hello, hunter!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Nothing goes to waste here.",
+      "Raw meat today, roast tomorrow.",
+      "A sharp knife is a kind knife.",
+      "Bring me deer, boar, anything!",
+      "The bigger the beast, the better the cut.",
+      "Hides to Tobias, meat to me.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Still chopping, even at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Strong hunter! Bring me something big.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You need meat in you. Go cook something.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Celebrate with a steak.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Fresh meat? I pay double what Pip does.",
     "Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.",

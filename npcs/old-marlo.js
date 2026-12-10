@@ -15,6 +15,32 @@ NPC({
     extra:souw,
     boot:'#1a1a1a',
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Ahoy there, landlubber.",
+      "Mornin'. Fish are bitin'.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Sixty years on these piers.",
+      "Patience. That's the secret to fishin'.",
+      "The big ones always get away.",
+      "Smell that salt air.",
+      "Swordfish fight like demons.",
+      "I once caught a shark this long. Well, longer.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The best fish bite after dark.",
+    ],
+    levelUp: [  /* after you level up */
+      "Ha! You're learnin' fast.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look worse than a week-old fish.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Got your task done? Time for a spot of fishin'.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Sixty years I've fished these piers. Bring me a fine catch and I'll give you a rod worth having.",
     "Salmon off the jetty, swordfish further out, sharks in the deep. Each one earns you a better rod.",

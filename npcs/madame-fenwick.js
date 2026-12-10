@@ -16,6 +16,32 @@ NPC({
     hair:{s:6,c:'#e070b0'},
     off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'))),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Darling! You've come back!",
+      "Oh my, look who it is!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Darling, that hair. We need to talk.",
+      "Style is a weapon too.",
+      "Pink is always in fashion.",
+      "A new look, a new you!",
+      "Your armour is lovely. Your eyebrows less so.",
+      "Beauty is pain, darling. Mostly for me.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Moonlight is SO flattering, darling.",
+    ],
+    levelUp: [  /* after you level up */
+      "A new level deserves a new look!",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Darling, you're a MESS. Heal first, then hair.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "A hero's job done! Now, about that fringe...",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Darling, you look marvellous. But you could look MORE marvellous.",
     "Hair, skin, outfit, even your shape. I can change it all.",

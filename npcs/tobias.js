@@ -16,6 +16,32 @@ NPC({
     wp:'spear',
     extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e')),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Quiet. You'll scare the game.",
+      "Hunter, eh? Welcome.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Traps catch what blades can't.",
+      "Set one, step back, wait.",
+      "Furs fetch a fine price.",
+      "The fox is clever. I'm cleverer.",
+      "Patience fills the trap.",
+      "Tracks don't lie.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The best catches come at night.",
+    ],
+    levelUp: [  /* after you level up */
+      "Sharp eyes! You're getting good.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're limping. Rest before you hunt.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Now try catching something tricky.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Traps catch what blades can't. Set one, step back, and let the animal come to you.",
     "I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.",

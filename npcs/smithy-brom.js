@@ -17,6 +17,33 @@ NPC({
     body:apron('#4a3a2a'),
     extra:band3('#c03030'),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Mind the sparks.",
+      "Back again? Good steel brings folk back.",
+      "Looking for an edge? I sell plenty.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Hmph. That edge could be sharper.",
+      "Bronze for beginners. Rune for the brave.",
+      "My apprentice bent another one. Third this week.",
+      "A blade's only as good as the arm swinging it.",
+      "Hot iron waits for no one.",
+      "Don't touch the anvil. It's still warm.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Forge never sleeps. Neither do I, apparently.",
+    ],
+    levelUp: [  /* after you level up */
+      "Getting stronger! Your sword had better keep up.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You're bleeding on my floor. Go see Olwen.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Heard you finished Sir Aldric's job. Not bad.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.",
     "Steel beats bronze, mithril beats steel. Rune beats everything I can make.",

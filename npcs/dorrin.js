@@ -17,6 +17,32 @@ NPC({
     wp:'pick',
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Hello there, miner!",
+      "Ah, a fellow digger.",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Copper and tin make bronze.",
+      "Watch your head in the tunnels.",
+      "Deeper ore, better metal.",
+      "My brother Durrik lives by the old shaft.",
+      "Gems turn up when you least expect them.",
+      "Good pick, good luck.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Day or night, it's dark in the mine.",
+    ],
+    levelUp: [  /* after you level up */
+      "Strong arms! The deep ore awaits.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "Don't go down the mine like that.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Time to dig.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).",
     "Copper, tin and iron up top. Coal and gold below. Mithril and adamant below that. And at the very bottom: runite.",

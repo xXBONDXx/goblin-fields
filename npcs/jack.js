@@ -16,6 +16,32 @@ NPC({
     wp:'axe',
     body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
   },
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Timber!",
+      "Howdy, friend. Need logs?",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "A sharper axe means fewer swings.",
+      "Maples, yews, magic trees. I chop 'em all.",
+      "The trees grow back. Mostly.",
+      "Watch out for falling branches.",
+      "Sawdust in my beard again.",
+      "Nothing beats the smell of fresh pine.",
+    ],
+    night: [  /* instead of a random line at night */
+      "Hard to see the trees in the dark. I chop 'em anyway.",
+    ],
+    levelUp: [  /* after you level up */
+      "That's the spirit! Keep chopping.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look like a felled tree. Rest up.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Now come chop some trees.",
+    ],
+  },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.",
     "A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.",

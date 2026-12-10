@@ -701,8 +701,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
+function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -1796,7 +1796,7 @@ function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='fish'){m='Fishing level '+G.lv.fish+'!';const u=Object.entries(FISH).find(([,f])=>f.lv===G.lv.fish);if(u)m+=' You can catch '+u[1].n.toLowerCase()+' now!'}
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
-  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);
+  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);talkEv('levelUp');
   fixHp();save();
  }
 }
@@ -4777,9 +4777,9 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-190,yy+2,140,32,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*34;tx(l,L,yy+20,'#fff',13);if(sub)tx(sub,L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,on?'On':'Off',tg,'#3a5a30');
-   btn(x+w-190,yy+2,40,32,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
+ if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
+   btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'Town, skilling, combat and boss tunes');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
@@ -4788,8 +4788,9 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
   row(7,'Detail',['Auto','High','Low'][SET.dq|0]+(SET.dq?'':DQA?' (lower)':''),()=>{SET.dq=((SET.dq|0)+1)%3;DQA=0;saveSettings()},'Auto: less detail if it stutters');
-  {const yy=y0+8*34;tx('Minimap',L,yy+20,'#fff',13);tx('Turn it off, or make it smaller or bigger',L,yy+36,'#999',9);btn(x+w-330,yy+2,110,32,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
-   btn(x+w-190,yy+2,40,32,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+23,'#ffd860',13,'center');btn(x+w-90,yy+2,40,32,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}}
+  {const yy=y0+8*31;tx('Minimap',L,yy+18,'#fff',13);tx('Turn it off, or make it smaller or bigger',L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
+   btn(x+w-190,yy+2,40,29,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}
+  row(9,'Speech bubbles',SET.bub?'On':'Off',()=>{SET.bub=SET.bub?0:1;saveSettings()},'What the villagers say as you pass')}
  else if(OPTT==='ch'){
   tx('STYLE',L,y0+4,'#ffd860',12);CHS.forEach((n,i)=>{const bx=L+i*98,by=y0+12;btn(bx,by,90,74,'',()=>{SET.chs=i;saveSettings()},SET.chs===i?'#6a5028':null);crossAt(bx+45,by+30,i,chCol(),SET.chz|0);tx(n,bx+45,by+66,'#ddd',10,'center')});
   tx('COLOUR',L,y0+112,'#ffd860',12);
@@ -6159,26 +6160,16 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
 /* ===== BANKER BEN N'S LINES: add, change or remove phrases here =====
    One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
    fits. He says one at random every 8 to 14 seconds (you see it inside the bank), and it stays up for 4 seconds. */
-const BEN_SAYS=[
- 'Coins in the vault are safe with me',
- 'Every coin counts.',
- 'PENNY',
- 'Shiny!',
- 'Interest is calculated by the hour',
- 'Into the vault you go.',
- 'Business is good today.',
-];
 /* Banker Ben N used to stroll round the paved square; since it2's 3a (2026-12-09) he stands behind his counter in the
    bank and faces you when you come close. For show only, never part of the world or the fight. */
 const BK={};
 function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now();n.bw=null; /* it2 (2026-12-09, 3a): he works behind his counter inside the bank now */
- if(!BK.sayAt)BK.sayAt=now+3000;if(now>=BK.sayAt){let i=Math.floor(Math.random()*BEN_SAYS.length);if(BEN_SAYS.length>1&&i===BK.si)i=(i+1)%BEN_SAYS.length;BK.si=i;BK.sayEnd=now+4000;BK.sayAt=now+8000+Math.random()*6000}
- n.say=now<BK.sayEnd?BEN_SAYS[BK.si]:null;return n}
+return n} /* what he says comes from his file, npcs/banker-ben-n.js, like everyone else's */
 /* a speech bubble with its tail at (x, y) */
-function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const w=Math.ceil(ctx.measureText(s).width)+12,h=18,l=Math.round(x-w/2),t=Math.round(y-h-6);
+function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const LS=wrap(s,30),w=Math.ceil(Math.max(...LS.map(q=>ctx.measureText(q).width)))+12,h=5+13*LS.length,l=Math.round(x-w/2),t=Math.round(y-h-6); /* long lines wrap (it2) */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);
  ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
- ctx.fillStyle='#2a1a10';ctx.textAlign='center';ctx.fillText(s,x,t+13)}
+ ctx.fillStyle='#2a1a10';ctx.textAlign='center';LS.forEach((q,i)=>ctx.fillText(q,l+w/2,t+13+i*13))}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
  const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
@@ -6274,6 +6265,25 @@ function drawTownFx(){
  [[120,300,'#ffffff'],[690,370,'#f8d040'],[600,530,'#f080c0']].forEach(([x0,y0,c],i)=>{const x=x0+Math.sin(t*.7+i)*40,y=y0+Math.sin(t*1.3+i*2)*18,f=Math.sin(t*20+i)>0;
   ctx.fillStyle=c;ctx.fillRect(x-(f?4:2),y-2,f?3:2,f?3:2);ctx.fillRect(x+1,y-2,f?3:2,f?3:2);ctx.fillStyle='#333';ctx.fillRect(x-.5,y-2,1,3)});
 }
+/* ---- what the villagers say (.bond567's NPC files plan, 2026-12-10): lines come from each file's says. For show only:
+   every player sees their own (Math.random, never the fight's numbers), so nothing goes online. At most 2 bubbles at once. ---- */
+const NPCSAYS=npcTable('says'),NSAY={ev:'',at:-1e9};
+const talkEv=k=>{NSAY.ev=k;NSAY.at=performance.now()}; /* something just happened that villagers may mention: 'levelUp' */
+const pickL=(n,L)=>{if(!L||!L.length)return null;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===n.said)i=(i+1)%L.length;return L[i]};
+function npcSay(n,s,now){if(!s)return false;n.say=s;n.said=s;n.sayEnd=now+Math.max(4000,s.length*70);return true}
+function npcTalk(){const now=performance.now();if(!P||state!=='town')return;
+ const L=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)).filter(n=>NPCSAYS[n.id]);let on=0;
+ for(const n of L){if(n.say&&(now>n.sayEnd||!SET.bub))n.say=null;if(n.say)on++}
+ if(!SET.bub)return;
+ const lowHp=P.hp>0&&P.hp<maxHp()*.35,night=isNight(),task=G.q&&G.q.n&&G.q.k>=G.q.n,fresh=NSAY.ev&&now-NSAY.at<90000;
+ for(const n of L.map(n=>[n,Math.hypot(n.x-P.x,n.y-P.y)]).sort((a,b)=>a[1]-b[1])){const [q,d]=n,S=NPCSAYS[q.id],seen=ibSee(P.zn,q.x,q.y);
+  if(d>170||!seen)q.met=0;if(d>240||!seen){q.sayAt=0;continue}
+  if(!q.sayAt)q.sayAt=now+4000+Math.random()*6000;
+  let s=null;
+  if(d<110&&!q.met){q.met=1;s=fresh&&q.heard!==NSAY.at?(q.heard=NSAY.at,pickL(q,S[NSAY.ev])):null;s=s||pickL(q,S.greet)}
+  else if(now>=q.sayAt){const sit=[lowHp&&'lowHp',fresh&&q.heard!==NSAY.at&&NSAY.ev,task&&'taskDone',night&&'night'].filter(k=>k&&S[k]&&S[k].length);
+   const k=sit.length&&Math.random()<.6?sit[0]:'idle';if(k===NSAY.ev)q.heard=NSAY.at;s=pickL(q,S[k]);const e=S.every||[20,40];q.sayAt=now+(e[0]+Math.random()*(e[1]-e[0]))*1000}
+  if(s&&!q.say){if(on>=2){q.sayAt=now+3000;continue}if(npcSay(q,s,now))on++}}}
 function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
@@ -6285,7 +6295,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;const km=mode==='keep';
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
-function townUpdate(dt){
+function townUpdate(dt){npcTalk();
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);

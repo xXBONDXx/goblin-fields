@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-10
+
+- **Skill masters' jobs vary in size:** Jack, Dorrin, Old Marlo, Tobias, Pip and the others now ask for anything from 9 to 300 of something instead of always 50. The coins and XP grow or shrink with the amount.
+
 ## 2026-12-09
 
 - **Released as Version 96.1** (arcade commit `4896dde`): everything below down to Version 96.

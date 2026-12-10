@@ -967,9 +967,12 @@ function check(name, ok, detail) {
     for (let k = 0; k < 120; k++) { P.x = 420; P.y = 300; if (e.zw > 0) { warned = true; P.hp = P.max } const h = P.hp; step(); if (warned && P.hp < h) hit = true }
     const mins = AREAS.slice(1).every(a => ZSP[a.mini] && ZSP[a.mini][1] === 20 && ZSP[a.mini][2] === 20);
     const ok = warned && hit && e.zc > 15 && mins && !ZSP.giant; E.length = 0; G = fixG(g); toTown(); return ok })()`));
-  // it2: skill master jobs: 50 of something, 20% over its worth and 5x the XP, several masters at once
+  // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
-    sqNew('lj'); sqNew('mn'); const q = G.sq.lj, ok1 = !!q && !!G.sq.mn && q.n === 50 && q.c === Math.round(sqMV(q.id) * 60) && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
+    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * 1.2)) pay = false }
+    const okN = pay && [...ns].every(n => n >= 9 && n <= 300 && n === Math.floor(n)) && ns.size > 100 && Math.min(...ns) < 40 && Math.max(...ns) > 260;
+    delete G.sq.lj; sqNew('lj'); sqNew('mn'); const q = G.sq.lj; q.n = 50; q.c = Math.round(sqMV(q.id) * 60);
+    const ok1 = okN && !!G.sq.mn && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
     G.inv[0] = mkS(q.id, 30); sqHand('lj'); const ok2 = !!G.sq.lj; G.inv[1] = mkS(q.id, 25); const x0 = G.xp.wc, p0 = G.purse || 0; sqHand('lj');
     const ok3 = !G.sq.lj && G.purse - p0 === q.c && tmsg.includes(q.xp.toLocaleString() + ' Woodcutting XP') && hasN(q.id) === 5; G = fixG(g); return ok1 && ok2 && ok3 })()`));
   // it2: master stock: 2 weapons and 2 armour sets per style and 3 artifacts, unlocked with a big order (+ kill components from dungeons 5-7)

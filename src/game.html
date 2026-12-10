@@ -7291,7 +7291,7 @@ function shotStep(dt){const now=performance.now();
    p.pr=Math.min(p.prMax,p.pr+(big?15:8));if(mine(p)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}if(atMe(d.z))sfx('bones',60);d.life=0;break}}
  HD=HD.filter(d=>d.life>0)}
 const LEASH=750;
-const HSPR=[820,620,46]; /* Frostpeak's hot spring by the camp: [x, y, radius] in the zone */
+const HSPR=[790,680,46]; /* Frostpeak's hot spring by the camp: [x, y, radius] in the zone */
 let LAVAN=0; /* (for show: how soon the lava warning may show again) */
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60};
 function huntStep(dt){LAVAN-=dt;

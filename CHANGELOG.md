@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **The bank square, the quarry, the forge and the workshop are back next to the town square**, as close as they were before the world doubled. Everything further out stays twice as far.
+
 - **Region bank chests are locked.** Each region camp's bank chest now has its own lock: bring it 10 of the region's monster drop and 30 of one of its resources (for example 10 moon dust and 30 moonstone at Moonshadow Lake; 40 ancient relics at the Ruins). Hand them in a bit at a time; the chest remembers. Unlocking the Lakeside chest no longer opens the region chests.
 
 - **Released to the arcade:** the twice-as-big world, the elven town and the more detailed map are now live.

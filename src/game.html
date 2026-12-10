@@ -622,7 +622,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
@@ -4048,7 +4048,7 @@ const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.
 function npc3(n,hl){const x=n.x,y=n.y;
  if(hl){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke()}
  U3(x,y+10);
- if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?G.lch:G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
+ if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
  sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),w?w.pk?10:fr3(1,w.wk):8,false,w&&w.pk?{dy:1.5}:undefined);
@@ -5345,8 +5345,13 @@ var STORB=false; /* storage opened at the bank: closing it goes back to the bank
 function storBack(){if(STORB){tab=STORB===true?'bk':STORB;STORB=false;state='shop'}else state='house'}
 /* the Lakeside bank chest: hand in 100 of each (any amount at a time; G.lcp keeps count), then it works as the bank */
 const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
-function lcHand(){let n=0;LCNEED.forEach(([id,need],k)=>{const t=takeId(id,need-(G.lcp[k]||0));n+=t;G.lcp[k]=(G.lcp[k]||0)+t});
- if(!n)return note('You have nothing the chest still needs.');if(LCNEED.every(([id,need],k)=>(G.lcp[k]||0)>=need)){G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from the Lakeside.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
+/* it2 (2026-12-10): each region camp's bank chest has its own lock: 10 of the region's monster drop and 30 of one of its own resources (the Ruins: 40 relics, which both give) */
+const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
+ 28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
+let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
+const lcOpen=n=>{const z=n&&n.z||1;return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
+ if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
 const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Slayer '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
 function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y,500,230);
@@ -5355,13 +5360,13 @@ function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y
  tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
  tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
  tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
-function shopLChest(){if(G.lch)return shopBank(1);const x=W/2-250,y=100;card(x,y,500,330);
+function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);const LCNEED=lcNeed(),Q=lcProg();const x=W/2-250,y=100;card(x,y,500,330);
  tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
- LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=G.lcp[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});
+ LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=Q[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});
   tx(need+' x '+iName(id).replace(/^Raw /,'raw '),x+120,yy+18,got>=need?'#8f8':'#fff',12);tx('Handed in: '+got+' / '+need+(got<need?'   (in your bag: '+bag+')':'   done'),x+120,yy+36,got>=need?'#8f8':'#bbb',10);
   inset(x+330,yy+12,120,10);ctx.fillStyle=got>=need?'#5ac85a':'#e8c020';ctx.fillRect(x+331,yy+13,118*Math.min(1,got/need),8)});
- btn(W/2-100,y+276,200,38,'Hand in',lcHand,'#3a6a30',!LCNEED.some(([id,need],k)=>(G.lcp[k]||0)<need&&ugCount(id)>0))}
+ btn(W/2-100,y+276,200,38,'Hand in',lcHand,'#3a6a30',!LCNEED.some(([id,need],k)=>(Q[k]||0)<need&&ugCount(id)>0))}
 function shopGen(){
  const x=200,y=100;card(x,y,400,384);
  itemCard(x+20,y+20,360,'t:0');itemCard(x+20,y+86,360,'o:0');
@@ -6439,7 +6444,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}
- tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
+ if(n.id==='lc')LCZ=n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;const km=mode==='keep';
@@ -8727,7 +8732,7 @@ function drawNpc(n,hl){
   ctx.fillStyle='#efe6cc';ctx.fillRect(x-18,y-26,16,18);ctx.fillRect(x+2,y-26,16,18);ctx.fillStyle='#f8a';ctx.fillRect(x-16,y-24,12,2);ctx.fillStyle='#f86';ctx.fillRect(x+4,y-24,12,2);
   ctx.fillStyle='#8a7a5a';for(let i=0;i<4;i++){ctx.fillRect(x-16,y-20+i*3,10-(i%2)*3,1);ctx.fillRect(x+4,y-20+i*3,10-(i%2)*3,1)}
   tx('Leaderboards',x,y-46,'#ffd860',11,'center');return}
- if(n.id==='lc'||n.id==='kc'){const op=n.id==='lc'?G.lch:G.kch; /* the Lakeside and keep bank chests: iron-bound, a gold lock (a padlock until it's unlocked) */
+ if(n.id==='lc'||n.id==='kc'){const op=n.id==='lc'?lcOpen(n):G.kch; /* the Lakeside and keep bank chests: iron-bound, a gold lock (a padlock until it's unlocked) */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,20,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,24,7,0,0,7);ctx.stroke()}
   ctx.fillStyle='#3a2414';ctx.fillRect(x-19,y-14,38,26);ctx.fillStyle='#7a4e2a';ctx.fillRect(x-17,y-4,34,14);ctx.fillStyle='#8e5e34';ctx.fillRect(x-17,y-12,34,7);
@@ -9086,7 +9091,7 @@ const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return fal
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75&&ibAt(P.zn,n.x,n.y)===ibMe())fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
-function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[G.lch?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
+function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[lcOpen(n)?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);

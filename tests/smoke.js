@@ -320,6 +320,10 @@ function check(name, ok, detail) {
   // 5. Boss rematch spawns the boss
   await ev("down = false; G.clr[0] = 1; reset('boss')");
   check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
+  await wait(200);
+  {const r = await ev(`(() => { const e = E.find(e => T[e.t].boss), m = BTK.get(e), sp = m && BOSSAYS[e.t].spawn.includes(m.say); const h = e.hp; e.hp = e.max * .4; bossTalk(); const half = BOSSAYS[e.t].half.includes(m.say); e.hp = h;
+     return [Object.keys(BOSSAYS).length, sp, half, AREAS.every(a => BOSSAYS[a.boss] && BOSSAYS[a.mini])] })()`);
+   check('bosses taunt from their files: on arrival and at half health, and every dungeon boss and mini-boss has a file', r[0] >= 20 && r[1] && r[2] && r[3], r)}
 
   // 5a9. Chaos (it2): endless waves of monsters from cleared dungeons, no bosses; kills score; you keep your pouch when you die
   const ch = await ev(`(() => { const keep = JSON.stringify([G.clr, G.purse, G.cbest, G.hs]), r = []; toTown(); G.clr[0] = 1; G.clr[1] = 1;

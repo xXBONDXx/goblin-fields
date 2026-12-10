@@ -1832,7 +1832,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
-  mjDrop(e);shqDrop(e);crDrop(e);
+  mjDrop(e);shqDrop(e);crDrop(e);bossDie(e); /* its last words: for show only */
   E.splice(E.indexOf(e),1);
  }
 }
@@ -3967,6 +3967,8 @@ const apron=c=>(k,L,T0,T1)=>box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,c);
 /* ---- the NPCs, one file each in npcs/: npm run build puts them in at the line below ---- */
 const NPCREG=[];
 function NPC(o){if(!o||!o.id||!o.name||!o.where)throw new Error('NPC file is missing id, name or where: '+JSON.stringify(o&&o.name));if(NPCREG.some(q=>q.id===o.id))throw new Error('Two NPC files use the id '+o.id);NPCREG.push(o)}
+const BOSSREG=[];
+function BOSS(o){if(!o||!o.t||!T[o.t])throw new Error('Boss file with an unknown monster code: '+JSON.stringify(o&&o.t));if(BOSSREG.some(q=>q.t===o.t))throw new Error('Two boss files for '+o.t);BOSSREG.push(o)}
 /* @@NPC_FILES@@ */
 const npcTable=k=>{const T={};for(const o of NPCREG)if(o[k]!=null)T[o.id]=o[k];return T};
 const npcObj=o=>{const n={id:o.id,x:o.where.x,y:o.where.y,n:o.name,r:o.role||'',c:o.colour||'#555',shape:o.shape};if(o.where.zone&&o.where.zone!==1)n.z=o.where.zone;return n};
@@ -4378,6 +4380,7 @@ function drawGame3(){
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
   tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
+  {const bm=BTK.get(e);if(bm){bm.top=top;if(bm.show)sayBub(bm.say,e.x,top-12)}} /* a boss taunt, over its level */
  }}));
  if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
  zfx3(all);
@@ -4418,6 +4421,25 @@ function orb(x,y,v,m,col,lab){
  ctx.strokeStyle=rg;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,23,0,7);ctx.stroke();ctx.strokeStyle='#120a04';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,25.5,0,7);ctx.stroke();
  tx(String(Math.ceil(v)),x,y+5,'#fff',14,'center');tx(lab,x,y+38,'#ddd',10,'center');
 }
+/* ---- boss taunts (.bond567's NPC files plan, 2026-12-10): the lines come from bosses/, one file each. For show only:
+   every player sees their own (Math.random, never the fight's numbers), and nothing here changes the fight. ---- */
+const BOSSAYS={};for(const o of BOSSREG)BOSSAYS[o.t]=o.taunts||{};
+const BTK=new Map(),BDIE=[];let BKO=false;
+const bPick=L=>L&&L.length?L[Math.floor(Math.random()*L.length)]:null;
+function bossLine(e,k,now,force){const m=BTK.get(e),s=bPick((BOSSAYS[e.t]||{})[k]);if(!m||!s||(!force&&now<m.next))return;m.say=s;m.end=now+Math.max(3500,s.length*70);m.next=now+6000}
+function bossDie(e){if(!BOSSAYS[e.t]||!SET.bub||state!=='play')return;const s=bPick(BOSSAYS[e.t].death);const m=BTK.get(e);if(s)BDIE.push({x:e.x,y:e.y,top:m&&m.top!=null?m.top:e.y-60,s,end:performance.now()+3500});BTK.delete(e)}
+function bossTalk(){const now=performance.now();if(state!=='play'||!SET.bub){BTK.clear();BDIE.length=0;return}
+ for(const e of E){if(!BOSSAYS[e.t])continue;let m=BTK.get(e);
+  if(!m){m={next:0};BTK.set(e,m);bossLine(e,'spawn',now,1);continue}
+  const f=e.hp/(e.max||1);
+  if(!m.hit&&f<1){m.hit=1;bossLine(e,'hit',now)}
+  if(!m.half&&f<=.5){m.half=1;bossLine(e,'half',now,1)}
+  if(!m.q&&f<=.25){m.q=1;bossLine(e,'quarter',now,1)}
+  const sp=e.zw>0||e.bw>0;if(sp&&!m.sp)bossLine(e,'special',now);m.sp=sp}
+ for(const e of [...BTK.keys()])if(!E.includes(e))BTK.delete(e);
+ const ko=!!(P&&(P.ghost||P.hp<=0));if(ko&&!BKO&&P){let b=null,bd=1e9;for(const e of BTK.keys()){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;b=e}}if(b)bossLine(b,'kill',now,1)}BKO=ko;
+ let n=0;for(const [e,m] of BTK){m.show=!!(m.say&&now<m.end&&n<2);if(m.show)n++} /* drawn over each boss's level label, at most 2 at once */
+ for(let i=BDIE.length-1;i>=0;i--){const b=BDIE[i];if(now>b.end){BDIE.splice(i,1);continue}if(n<2){n++;ctx.save();U1(b.x,b.y);sayBub(b.s,b.x,b.top-12);ctx.restore()}}}
 /* it2 (2026-12-10): a red arrow at the edge of the play area points to a boss you can't see */
 function bossArrows(){if(state!=='play')return;const now=performance.now(),L=30,Rr=W-30,Tp=64,Bt=H-40,cx=W/2,cy=(Tp+Bt)/2;
  for(const e of E){const d=T[e.t];if(!d||!d.boss)continue;const [sx,sy0]=V3ON?w2s(e.x+OX3,e.y+OY3):[e.x-CX,e.y-CY],sy=sy0-30;
@@ -4436,7 +4458,7 @@ function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP')
 function hud(){
  hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
- bossArrows();const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
+ bossArrows();bossTalk();const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Bosses slain '+mK+'   Next boss '+Math.max(0,Math.ceil(mT))+'s',W-14,90,'#fff',12,'right')}
  else if(mode==='chaos'){tx('CHAOS  wave '+wave,W-14,70,'#f86',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.cbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');

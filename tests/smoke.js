@@ -1064,6 +1064,11 @@ function check(name, ok, detail) {
     const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
     return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);
   check('keep relic tasks: offered by Sir Aldric, found in a chest on the floor, handed in for more XP on higher floors', !rr.includes('false'), rr)}
+  // it2 (2026-12-10): taking a keep task says where the keep is, and the Quests tab keeps saying it until you find the relic
+  check('a keep task tells you where the keep is', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.slay = 20; toTown(); G.q = null; QO = null; genQ(); open(NPCS.find(n => n.id === 'q')); qGuide = false; draw();
+    const b = BT.find(b => b.fn.toString().includes('rl:1')); if (!b) return 'no button'; b.fn();
+    const ok = !!G.q && G.q.rl === 1 && tmsg.includes('Dark Oak Forest') && tmsg.includes('North woods') && questList()[0].l.join(' ').includes('Dark Oak Forest');
+    G.q.k = 1; const gone = !questList()[0].l.join(' ').includes('Dark Oak'); toTown(); G = fixG(g); return ok && gone })()`));
   check('combat level: 1 new, 99 maxed, on the kit and through the online check', await ev(`(() => { const g = newG(), m = newG(); for (const k in m.lv) m.lv[k] = 99; const t = newG(); t.lv.melee = 60; t.lv.ranged = 30; t.lv.magic = 30; t.lv.hp = 55; t.lv.pray = 40; t.lv.summ = 20;
     return cmbLv(g) === 1 && cmbLv(m) === 99 && cmbLv(t) === 41 && cleanKit(mkKit()).cl === cmbLv(G) })()`));
   check('drops last twice as long; a summon picks up coins for its owner; dungeons show a recommended combat level', await ev(`(() => { G = newG(); cur = 0; reset('run'); const p = P; E = [];

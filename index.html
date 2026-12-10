@@ -4790,7 +4790,7 @@ function pPray(x){
 /* it2: the Quests tab lists everything you are working on: the slayer task, Durrik's quest, merchant jobs, skill jobs and master orders */
 const npcNm=m=>(NAME[m]||m).split(':')[0].toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
 function questList(){const L=[];
- if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Slayer task (Sir Aldric)',l:[qShort(G.q)],d,s:d?'Done: report to Sir Aldric':null})}
+ if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Slayer task (Sir Aldric)',l:[qShort(G.q)].concat(G.q.rl&&!d?['The old keep: Dark Oak Forest, north of the North woods']:[]),d,s:d?'Done: report to Sir Aldric':null})}
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasN(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
@@ -5198,7 +5198,7 @@ function shopQuest(){
    tx('Keep task (floor '+QK.f+')',x+127,y+24,KC,13,'center');inset(x+12,y+36,36,36);drawIcon('i:'+QK.ri,x+14,y+38,32);
    tx('Find the',x+150,y+48,KC,12,'center');tx(LANT[QK.ri][0].toLowerCase(),x+150,y+64,KC,12,'center');
    tx('Reward: '+QK.coins.toLocaleString()+' coins',x+127,y+86,'#e8c020',12,'center');tx('+'+QK.xp.toLocaleString()+' Slayer XP',x+127,y+106,'#b070d0',12,'center');
-   btn(x+65,y+124,125,30,'Accept',()=>{G.q={t:'relic',rl:1,ri:QK.ri,f:QK.f,n:1,k:0,coins:QK.coins,xp:QK.xp};QK=null;QO=null;save();note('Find it in a chest on floor '+G.q.f+' of the old keep, then bring it to me.',4)});
+   btn(x+65,y+124,125,30,'Accept',()=>{G.q={t:'relic',rl:1,ri:QK.ri,f:QK.f,n:1,k:0,coins:QK.coins,xp:QK.xp};QK=null;QO=null;save();note('Floor '+G.q.f+' of the old keep, in the Dark Oak Forest north of the North woods. Bring it to me.',6)});
    if(inR(x,y,255,120))tip=['Keep task','Find the '+LANT[QK.ri][0].toLowerCase()+' in a chest on floor '+QK.f+' of the old keep','(the Dark Oak Forest, north of the North woods)','Any chest on that floor might hold it; the last one always does','Higher floors pay more (floor 2 at Slayer 15, 3 at 30, 4 at 45, 5 at 60)']}
   QO.slice(0,QK?2:3).forEach((o,i)=>{const x=12+i*262,y=108;card(x,y,255,168);
    tx(['Short','Standard','Long'][i]+' task',x+127,y+24,'#ff0',13,'center');tx('Slay '+o.n+' '+QT[o.t].p,x+127,y+54,'#fff',14,'center');

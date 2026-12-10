@@ -539,6 +539,14 @@ function check(name, ok, detail) {
   check('the way down to the next mine floor is a 3D tunnel mouth', tun.every(Boolean), tun);
   const trz = await ev(`[2, 16, 17, 18, 20].map(z => (CHOPT[z] || []).length > 0 && CHOPT[z].every(t => TREES[t.k]))`);
   check('every tree can be chopped, the south trail and coast road too', trz.every(Boolean), trz);
+  const fsr = await ev(`(() => { const keep = JSON.stringify([G.inv, P.zn, P.x, P.y]), r = [];
+      r.push(wpn3({ wp: 'rod' }, 10, false).length > 0);
+      const f = FSPOT.find(s => s.at === 'shore'); state = 'town'; P.zn = f.z; P.x = f.x - 30; P.y = f.y + 20; G.inv[5] = 'o:0'; G.inv[6] = 'b:0*50';
+      startFish(f); r.push(!!FSH && typeof rodArm() === 'number'); draw();
+      GOTO = { x: 0, y: 0, z: P.zn, t: 9, fn: () => {} }; fishUpdate(.05); r.push(FSH === null); GOTO = null; /* walking stops fishing */
+      menu = null; const s = gsc(f.x, f.y); mx = s[0]; my = s[1]; r.push(gatherMenu() && !!menu); menu = null;
+      const k = JSON.parse(keep); [G.inv, P.zn, P.x, P.y] = k; return r; })()`);
+  check('fishing: right-click a spot, a 3D rod, walking off stops it', fsr.every(Boolean), fsr);
 
   // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
   const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];

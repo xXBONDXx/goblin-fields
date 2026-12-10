@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Capes hang down your back:** a worn cape now drapes from your shoulders to your ankles, flares out behind you and swings as you walk, with gold clasps at the front. Before, it was a thin patch on your back that was hard to see. [95e8ed9](https://github.com/xXBONDXx/goblin-fields/commit/95e8ed96a62a905821115222dd6c76a58637cfa8)
 - **Released as Version 97** (arcade commit `b9b00d1`): everything below down to Version 96.2. Everyone reloads. [1210a32](https://github.com/xXBONDXx/goblin-fields/commit/1210a32b3bbb98dae0cd7aca55071de24eaf7da1)
 - **More detailed gear icons:** swords have outlined blades with a groove and a glint, wrapped grips and round pommels; bows have leather grips; staffs have metal bands and prongs round a shiny orb; helmets have visor slits and rivets, platebodies bands and a belt, leather laces and stitching, wizard hats a star, and plate legs knee guards. [ec96120](https://github.com/xXBONDXx/goblin-fields/commit/ec961201feeb44dff57d4871c264ede63be63675)
 - **Copper ore has green flecks** (in the rock and in your bag), so it no longer looks like iron. [ec96120](https://github.com/xXBONDXx/goblin-fields/commit/ec961201feeb44dff57d4871c264ede63be63675)

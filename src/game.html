@@ -6443,18 +6443,24 @@ const RIV=[[3900,-6200],[4300,-5000],[3800,-3900],[3950,-2700],[4500,-1700],[420
 const BRG=[[3880,-3300,70],[4030,300,70],[4390,1250,70]];
 const LAVA=[[6000,1300],[6250,1800],[6500,2500],[6700,3300]],CRATER=[6000,1300,150];
 /* Frostpeak's foot [y, x]: west of it is mountain (none south of -1900) */
-const FPE=[[-6400,-1400],[-5000,-1500],[-4000,-1750],[-3000,-1950],[-2400,-2300],[-2100,-3400],[-1900,-4900]];
-/* a high valley inside Frostpeak (FPV), reached from the Icewind Wilderness by a pass (FPP, half width FPW) */
-const FPV=[-3500,-4200,850,1050],FPP=[[-1500,-4500],[-2100,-4350],[-2700,-4250]],FPW=85;
-const fpOpen=(x,y)=>inEl(x,y,FPV)||polyD(x,y,FPP)<FPW;
+const FPE=[[-6400,-1400],[-5700,-1620],[-5000,-1450],[-4500,-1820],[-4000,-1700],[-3500,-2080],[-3000,-1900],[-2700,-2250],[-2400,-2180],[-2200,-2700],[-2100,-3400],[-1950,-3900],[-2050,-4400],[-1800,-4900]]; /* it2: solid mountain for now */
 const fpE=y=>{if(y<=FPE[0][0])return FPE[0][1];for(let i=1;i<FPE.length;i++){const [a,b]=FPE[i-1],[c,d]=FPE[i];if(y<=c)return b+(d-b)*(y-a)/(c-a)}return -1e9};
-const inEl=(x,y,e,m)=>{const dx=(x-e[0])/(e[2]+(m||0)),dy=(y-e[1])/(e[3]+(m||0));return dx*dx+dy*dy<1};
+/* it2 (2026-12-10): "make every area less circular". Each shape's edge goes in and out with its direction: a few waves round it
+   (2 to 6 a turn), their sizes picked once from the shape's centre. Worked out with + - * / and sqrt only (no sin or atan2), so walking
+   on lakes' and islands' edges is the same in every browser. shpK: the waves; elQ: above 0 inside (1 at the centre), below 0 outside */
+const shpK=(x,y,a)=>{const h=ART.hash,X=Math.round(x),Y=Math.round(y),A=[.13,.13,.1,.1,.07,.07,.05,.05,.035,.035];return A.map((v,j)=>(h(X,Y,301+j)-.5)*2*v*a)};
+function elQ(x,y,cx,cy,rx,ry,k,m){const dx=(x-cx)/(rx+m),dy=(y-cy)/(ry+m),q=dx*dx+dy*dy;if(q<1e-9)return 1;const r=Math.sqrt(q),c=dx/r,sn=dy/r,
+ c2=c*c-sn*sn,s2=2*c*sn,c3=c2*c-s2*sn,s3=s2*c+c2*sn,c4=c3*c-s3*sn,s4=s3*c+c3*sn,c5=c4*c-s4*sn,s5=s4*c+c4*sn,c6=c5*c-s5*sn,s6=s5*c+c5*sn;
+ let w=1+k[0]*c2+k[1]*s2+k[2]*c3+k[3]*s3+k[4]*c4+k[5]*s4+k[6]*c5+k[7]*s5+k[8]*c6+k[9]*s6;if(w<.55)w=.55;const t=r/w;return 1-t*t}
+const eK=e=>e.k||(e.k=shpK(e[0],e[1],1.25)),rK=R_=>R_.k||(R_.k=shpK(R_[1],R_[2],1.9));
+const elIn=(x,y,e,m)=>elQ(x,y,e[0],e[1],e[2],e[3],eK(e),m||0);
+const inEl=(x,y,e,m)=>elIn(x,y,e,m)>0;
 const segD2=(x,y,ax,ay,bx,by)=>{const vx=bx-ax,vy=by-ay,q=vx*vx+vy*vy,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(q||1))),ex=ax+vx*t-x,ey=ay+vy*t-y;return ex*ex+ey*ey};
 const polyD=(x,y,L)=>{let b=1e18;for(let i=1;i<L.length;i++){const d=segD2(x,y,L[i-1][0],L[i-1][1],L[i][0],L[i][1]);if(d<b)b=d}return Math.sqrt(b)};
 const RIDN=-1300,RIDS=2650,RIDW=-1180,PASSY=1810,PASSH=145; /* the old ridge: walk-blocking from y RIDN to RIDS, east of RIDW, but not in the pass */
 const ridgeBlk=(x,y)=>x<mtnE(y)+4&&x>RIDW&&y>RIDN&&y<RIDS&&Math.abs(y-PASSY)>PASSH;
 /* out in the wild (not in an area, not the sea): mountains, lakes, the river (bar its bridges), the volcano */
-function wildBlk(x,y){if(x<fpE(y)&&!fpOpen(x,y))return true;
+function wildBlk(x,y){if(x<fpE(y))return true;
  for(const e of WLAKE)if(inEl(x,y,e,-6)){for(const q of WLKI)if(inEl(x,y,q,-6))return false;return true}
  if(polyD(x,y,RIV)<36){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2])return false}return true}
  {const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<CRATER[2]*CRATER[2])return true}
@@ -6464,30 +6470,30 @@ function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0
 const WROADS=[[[600,-1690],[300,-2600],[-200,-3600],[-300,-4300]],[[2000,-1690],[2200,-2800],[2300,-3900]],[[2300,-3900],[3000,-3400],[3880,-3300],[4800,-3500],[5900,-3800]],
  [[3200,300],[4030,300],[4800,0],[5400,-300],[5600,-1500],[5800,-2600],[5900,-3800]],[[5400,-300],[5400,600],[5600,1050]],[[3200,1200],[4390,1250],[5150,1350]],
  [[-650,1810],[-1300,1810],[-2200,1600],[-3200,1400],[-3100,2500],[-3100,3500]],[[-3200,1400],[-2500,300],[-2200,-500]],[[0,-1550],[-800,-1500],[-1650,-1150]],
- [[-1650,-1150],[-1700,-1900],[-1000,-3000],[-300,-4300]],[[-1000,-3000],[-1500,-4500]]].map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+ [[-1650,-1150],[-1700,-1900],[-1000,-3000],[-300,-4300]]].map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 function roadD(x,y){let b=1e9;for(const R_ of WROADS)if(x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}
 /* which region is at (x, y), or -1 (the nearest centre wins where two overlap) */
-function regAt(x,y){let b=-1,bw=0;for(let i=0;i<REG.length;i++){const r=REG[i],dx=(x-r[1])/r[3],dy=(y-r[2])/r[4],w=1-dx*dx-dy*dy;if(w>bw){bw=w;b=i}}return b}
+function regAt(x,y){let b=-1,bw=0;for(let i=0;i<REG.length;i++){const r=REG[i],w=elQ(x,y,r[1],r[2],r[3],r[4],rK(r),0);if(w>bw){bw=w;b=i}}return b}
 /* ---- how the wide world looks (for show only) ---- */
 const C3M=new Map();function C3(s){let v=C3M.get(s);if(!v){const q=C3.g||(C3.g=document.createElement('canvas').getContext('2d'));q.fillStyle=s;const h=q.fillStyle;v=h[0]==='#'?[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]:h.match(/\d+/g).slice(0,3).map(Number);if(C3M.size<20000)C3M.set(s,v)}return v}
 const WPAL={snow:['#e8eef4','#dde6ee','#f2f6fa','#d2dde8'],elder:['#1f2a1a','#262f1e','#2c2a32','#22261c','#2a2438'],desert:['#e2bc68','#d8b05c','#e8c878','#cfa452'],
  mire:['#4a5634','#3e4a2c','#56603a','#45502f','#3a4430'],volc:['#4a3e3a','#3e3430','#56484a','#5a4a40'],grove:['#3e9a5e','#48a868','#358a54','#52b070'],
  rock:['#6e6660','#78706a','#645c56','#5e5650'],stone:['#8a8a82','#7a7a74','#969690'],ice:['#bfe0f0','#cce8f4','#b2d6ea'],lava:['#ff6a1a','#e04010','#ffa030','#c83008']};
 /* Frostpeak's height (u: how far past its foot) */
-const fpHt=(x,y)=>{const u=fpE(y)-x;if(u<=0)return 0;const pd=polyD(x,y,FPP)-FPW,vx=(x-FPV[0])/FPV[2],vy=(y-FPV[1])/FPV[3],vd=(Math.sqrt(vx*vx+vy*vy)-1)*Math.min(FPV[2],FPV[3]),od=Math.min(pd,vd);if(od<0)return 0;const om=Math.min(1,od/260),of=om*om*(3-2*om);const vn=ART.vn,a=Math.min(1,u/520);return (a*a*(3-2*a)*(150+70*vn(x/420,y/420,51))+Math.min(1,u/260)*80*vn(x/150,y/150,53))*of};
+const fpHt=(x,y)=>{const u=fpE(y)-x;if(u<=0)return 0;const of=1;const vn=ART.vn,a=Math.min(1,u/520);return (a*a*(3-2*a)*(150+70*vn(x/420,y/420,51))+Math.min(1,u/260)*80*vn(x/150,y/150,53))*of};
 /* the ground's colour at world (x, y) as [r, g, b]; r is a random 0..1 */
 function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  if(x>-1260&&x<mtnE(y)+10&&y>-1450&&y<2860&&Math.abs(y-PASSY)>110){const m=x-mtnE(y)+(r-.5)*8;if(m<0)return pk(WPAL.rock);if(m<10)return pk(['#5a6a3a','#4a5a32','#6e6660'])} /* the old ridge's foot */
  {const u=fpE(y)-x+(r-.5)*10;if(u>-14){const h0=u>0?fpHt(x,y):0;if(u>0&&h0<=0)return pk(WPAL.snow);if(u>0&&h0<10)return pk(['#c8d0d8','#dde6ee','#a8b0b8']);if(u<=0)return pk(['#5a6a3a','#6a7258','#6e6660']);const h=fpHt(x,y),hx=fpHt(x+8,y)-h,hy=fpHt(x,y+8)-h,ny=1/Math.hypot(hx/8,hy/8,1),q=cl(1+(hx+hy)*.05,.62,1.3),c=C3(rngC(h,ny,r,x,y));return [Math.min(255,c[0]*q|0),Math.min(255,c[1]*q|0),Math.min(255,c[2]*q|0)]}}
- let d=y-seaY(x);{let b=-9,ir=0;for(const e of ISL){const dx=(x-e[0])/e[2],dy=(y-e[1])/e[3],q=1-dx*dx-dy*dy;if(q>b){b=q;ir=Math.min(e[2],e[3])}}if(b>-.3)d=Math.min(d,-b*ir/2)}
+ let d=y-seaY(x);{let b=-9,ir=0;for(const e of ISL){const q=elIn(x,y,e);if(q>b){b=q;ir=Math.min(e[2],e[3])}}if(b>-.3)d=Math.min(d,-b*ir/2)}
  d+=(r-.5)*3;
  if(d>-34){if(d<-26)return pk(['#c8c078','#bcb868','#2f5e22']);if(d<0)return pk(['#d8c488','#e0cc90','#e8d49c']);if(d<5)return C3('#8ac8d4');return C3(ART.sea(x,y,d,r))}
  for(const e of ICE)if(inEl(x,y,e))return pk(WPAL.ice);
- for(const e of WLAKE){const dx=(x-e[0])/e[2],dy=(y-e[1])/e[3],q=1-dx*dx-dy*dy;if(q>-.08){let isl=false;for(const k of WLKI)if(inEl(x,y,k,8))isl=true;if(isl)break;const ed=q*Math.min(e[2],e[3])/2+(r-.5)*3;if(ed<-2)return pk(['#c8c078','#bcb868']);if(ed<0)return pk(['#d8c488','#e0cc90']);if(ed<5)return C3('#8ac8d4');return C3(ART.sea(x,y,ed*1.6,r))}}
+ for(const e of WLAKE){const q=elIn(x,y,e);if(q>-.08){let isl=false;for(const k of WLKI)if(inEl(x,y,k,8))isl=true;if(isl)break;const ed=q*Math.min(e[2],e[3])/2+(r-.5)*3;if(ed<-2)return pk(['#c8c078','#bcb868']);if(ed<0)return pk(['#d8c488','#e0cc90']);if(ed<5)return C3('#8ac8d4');return C3(ART.sea(x,y,ed*1.6,r))}}
  {const rd=polyD(x,y,RIV)+(r-.5)*3;if(rd<46){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&rd<40)return C3(((Math.floor((x+y)/9))&1)?'#8a6a3a':'#7a5a30')}if(rd<30)return C3(ART.sea(x,y,40+rd,r));if(rd<36)return C3('#8ac8d4');return pk(['#b8a870','#a89860'])}}
  {const rd=roadD(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
  {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return pk(WPAL.lava);if(cd<CRATER[2]+30)return pk(['#2a201c','#3a2a24'])}
- const i=regAt(x,y);if(i>=0){const R_=REG[i],dx=(x-R_[1])/R_[3],dy=(y-R_[2])/R_[4],w=1-dx*dx-dy*dy+(ART.vn(x/180,y/180,57)-.5)*.35+(r-.5)*.12,b=R_[5];
+ const i=regAt(x,y);if(i>=0){const R_=REG[i],w=elQ(x,y,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(x/180,y/180,57)-.5)*.45+(r-.5)*.12,b=R_[5];
   if(w>.1){if(b==='ruins'){if(ART.hash(Math.floor(x/28),Math.floor(y/28),5)<.24)return pk(WPAL.stone)}
    else if(b==='desert'){const v=ART.vn(x/260,y/120,63);return pk(v<.35?['#d8b05c','#cfa452','#d4aa58']:v>.68?['#ecd086','#e8c878','#f0d48c']:WPAL.desert)}
    else if(WPAL[b])return pk(WPAL[b])}}
@@ -6529,7 +6535,7 @@ function fBucket(){FB=new Map();for(const t of FOREST){const k=Math.floor(t[0]/F
 function forNear(px,py,R,f){if(!FB)fBucket();for(let j=Math.floor((py-R)/FBK);j<=Math.floor((py+R)/FBK);j++)for(let i=Math.floor((px-R)/FBK);i<=Math.floor((px+R)/FBK);i++){const L=FB.get(i+','+j);if(L)for(const t of L)if(Math.abs(t[0]-px)<R&&Math.abs(t[1]-py)<R)f(t)}}
 /* the region you're in: its name shows when you walk into it */
 let WREG=-1;
-function regToast(){if(!P||!WO[P.zn]||state!=='town')return;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;let i=regAt(x,y);if(i>=0){const R_=REG[i],dx=(x-R_[1])/R_[3],dy=(y-R_[2])/R_[4];if(1-dx*dx-dy*dy<.15)i=-1}
+function regToast(){if(!P||!WO[P.zn]||state!=='town')return;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;let i=regAt(x,y);if(i>=0){const R_=REG[i];if(elQ(x,y,R_[1],R_[2],R_[3],R_[4],rK(R_),0)<.15)i=-1}
  if(i!==WREG){if(i>=0&&WREG!==-2)note(REG[i][0],2.6);WREG=i}}
 /* the world map, made a few rows at a time (one pixel per 25 world px): the minimap shows a window of it, the big map all of it */
 const MAPK=.04;let MAPR=null;
@@ -6548,7 +6554,7 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
   const thin=(q_<.85&&inArea(tx_,ty,70))||(q_<.6&&inArea(tx_,ty,150))||(q_<.3&&inArea(tx_,ty,250)); /* fewer trees near the areas: the woods thicken gradually (it2) */
   if(thin||inArea(tx_,ty,34)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
   if(old){FOREST.push([Math.round(tx_),Math.round(ty),q2<.45?1:0]);continue}
-  const i=regAt(tx_,ty),R_=i>=0?REG[i]:null,dx=R_?(tx_-R_[1])/R_[3]:0,dy=R_?(ty-R_[2])/R_[4]:0,inR=R_&&1-dx*dx-dy*dy>.08,T_=inR?WTREE[R_[5]]:[.55,[0,1,1,0,0]];
+  const i=regAt(tx_,ty),R_=i>=0?REG[i]:null,inR=R_&&elQ(tx_,ty,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(tx_/180,ty/180,57)-.5)*.45>.08,T_=inR?WTREE[R_[5]]:[.55,[0,1,1,0,0]];
   if(q3<T_[0])FOREST.push([Math.round(tx_),Math.round(ty),T_[1][Math.floor(q2*T_[1].length)]])}
  FOREST.sort((a,b)=>a[1]-b[1]);FB=null;FILL=true;mkMtn();
  for(let i=0;i<2400;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0)&&!ISL.some(e=>inEl(x,y,e,60)))SPK.push([Math.round(x),Math.round(y),r()*7])}

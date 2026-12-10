@@ -1265,6 +1265,15 @@ function check(name, ok, detail) {
     const pass = freeAt(-1700, -2150) && freeAt(-2500, -2350) && freeAt(-2150, -1700) && !freeAt(-2600, -1900) && !freeAt(-1700, -2500);
     const res = ROCKS[z].every(r => r.k === 'frost') && rockId(ROCKS[z][0]) === 'F:frore' && CHOPT[z].every(t => t.k === 'spine') && TREES.spine.lv === 85 && ANI.fwyrm.cl === 99 && ANI.fgiant.cl === 88;
     toTown(); P.zn = z; P.x = HSPR[0]; P.y = HSPR[1]; P.max = 100; P.hp = 50; for (let i = 0; i < 60; i++) huntStep(1 / 60); const healed = P.hp > 58; toTown(); return ok && pass && res && healed })()`));
+  const elt = await ev(`(() => { const o = WO[28], ids = NPCS.filter(n => n.z === 28).map(n => n.id), r = [];
+    r.push(['el', 'eh', 'e1', 'e2', 'e3', 'lc'].every(i => ids.includes(i)) && !freeAt(o[0] + ELH[0][0], o[1] + ELH[0][1]) && freeAt(o[0] + ELT.x, o[1] + ELT.y - 120));
+    toTown(); P.zn = 28; P.x = ELT.x; P.y = ELT.y + 90; r.push(calm(ANI.gboss, 28, P) && !HUNT.some(h => h[0] === 28 && inElfT(28, h[2], h[3])));
+    P.max = 100; P.hp = 10; P.pr = 0; healMe(); r.push(P.hp === P.max && P.pr === P.prMax);
+    r.push(ITEMS.melee[ELW.melee][0] === 'Elven blade' && ITEMS.ranged[ELW.ranged][0] === 'Elven longbow' && ITEMS.magic[ELW.magic][0] === 'Elven crystal staff');
+    for (const t of ['el', 'eh', 'e1', 'e2', 'e3']) { tab = t; state = 'shop'; BT = []; shop() } state = 'town';
+    const ic = mapIcons(), ty = new Set(ic.map(q => q.t)); r.push(['camp', 'bank', 'boss', 'rock', 'tree', 'fish', 'dig', 'herb', 'spring'].every(t => ty.has(t)));
+    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(!!MBRD && MTIPS.length === ic.length); toTown(); return r })()`);
+  check('the elven town: five villagers, solid houses, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
   check('Old Marlo sails you to Seafarer Isle and its boat brings you back; the volcano\'s lava burns', await ev(`(() => { toTown(); P.zn = 6; P.x = 440; P.y = 250; sail(31); const a = P.zn === 31 && freeAt(WO[31][0] + P.x, WO[31][1] + P.y); P.x = SFB.x; P.y = SFB.y + 40; const near_ = nearSfb(); sail(6); const b = P.zn === 6;
     P.zn = 30; P.x = CRATER[0] - WO[30][0]; P.y = CRATER[1] - WO[30][1] + 175; P.hp = P.max = 100; for (let i = 0; i < 60; i++) huntStep(1 / 60); const burnt = P.hp < 100; toTown(); return a && near_ && b && burnt })()`));
   check('a region monster drops coins (and its region material sometimes); a dig site gives old coins or a relic', await ev(`(() => { toTown(); const p0 = G.purse || 0; rgDrop('rskel', ANI.rskel); const c1 = (G.purse || 0) > p0; const g = GSP[23][0]; P.zn = 23; P.x = g.x; P.y = g.y + 4; const p1 = G.purse, r0 = invCount('F'); GTH = { g, w: 1.5 }; state = "town"; craftUpdate(.1); const dug = G.purse > p1 || invCount('F') > r0 || g.dt > 0; toTown(); return c1 && dug })()`));

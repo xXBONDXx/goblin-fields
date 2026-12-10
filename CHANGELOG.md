@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Released to the arcade:** the twice-as-big world, the elven town and the more detailed map are now live.
+
 - **The world is twice as big.** All the land between places has doubled, so journeys feel longer and the map feels bigger. Every town, dungeon area and building is the same size as before and keeps its layout; roads now run across the new land from one area to the next. The new regions are bigger inside too, with about twice as many monsters, rocks, trees and dig sites. Arrows and spells keep flying over the land between areas.
 
 - **The big map's region borders now show only for the region under your mouse**, so the map stays clean. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/958f677538fefcd646648ec2afac999dc0522df5))

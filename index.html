@@ -7240,6 +7240,16 @@ function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=cave
 function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z-1); /* (the old shaft, 19, comes up into the forest, 18) */if(z===9)return caveGo(10);const lv=z-9;
  if(!G.rope[lv]){const i=G.inv.findIndex(v=>v&&v[0]==='c');if(i<0)return note('You need a rope to climb down. Pip at the General store sells them.',3);takeN(G.inv,i,1);G.rope[lv]=1;save();note('You tie your rope. It will stay here for you.',2.5)}
  caveGo(z+1)}
+/* it2 (2026-12-10): right-click a tree or a rock for a Chop / Mine option that says what it is and what you get */
+const rockN=r=>r.k==='gem'?'Gem rock':rockO(r).n.replace(/ ore$/,'')+' rock';
+const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0];return w2s(x+o[0],y+o[1])}; /* where a spot is on the screen */
+const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0])<w&&my>s[1]-up&&my<s[1]+14?Math.hypot(mx-s[0],my-(s[1]-up/2)):1e9}}).filter(o=>o.d<1e9).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];
+function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's crown counts, whichever way the camera looks */
+ const t=gHit(CHOPT[P.zn]||[],40,150);
+ if(t){const k=TREES[t.k];openMenu(k.n+(t.dt>0?' (stump)':''),[['Chop '+k.n.toLowerCase()+' for '+iName('l:'+k.log).toLowerCase()+' (Woodcutting '+k.lv+')',()=>goWay(t.x+(P.x<t.x?-24:24),t.y+26,()=>{if(nearTree())startChop(t);else note('You could not reach the tree.',2)})],['Cancel',()=>{}]]);return true}
+ const r=gHit(ROCKS[P.zn]||[],28,44);
+ if(r){const o=rockO(r);openMenu(rockN(r)+(r.dt>0?' (empty)':''),[['Mine '+(r.k==='gem'?'gems':o.n.toLowerCase())+' (Mining '+o.lv+')',()=>goWay(r.x+(P.x<r.x?-22:22),r.y+16,()=>{if(nearRock())startMine(r);else note('You could not reach the rock.',2)})],['Cancel',()=>{}]]);return true}
+ return false}
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
  if(G.lv.mine<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
@@ -8816,6 +8826,7 @@ cv.addEventListener('mousedown',e=>{
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
+  if(state==='town'&&P&&mx<W&&gatherMenu())return;
   if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);

@@ -1064,6 +1064,15 @@ function check(name, ok, detail) {
     const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
     return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);
   check('keep relic tasks: offered by Sir Aldric, found in a chest on the floor, handed in for more XP on higher floors', !rr.includes('false'), rr)}
+  // it2 (2026-12-10): right-click a tree or rock: a Chop / Mine option that says what it is, and picking it walks you there and starts
+  check('right-click a tree or a rock to chop or mine it', await ev(`(async () => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown(); G.bank += 1000; buy('x:0'); buy('y:0'); const w8 = ms => new Promise(r => setTimeout(r, ms));
+    P.zn = 1; const t = CHOPT[1].find(t => t.k === 'tree'); P.x = t.x + 90; P.y = t.y + 70; await w8(150); let s = gsc(t.x, t.y); mx = s[0]; my = s[1] - 80; menu = null;
+    const okT = gatherMenu() && menu.title === 'Tree' && menu.opts[0][0] === 'Chop tree for logs (Woodcutting 1)'; menu.opts[0][1](); menu = null;
+    for (let i = 0; i < 40 && !CHP; i++) await w8(100); const chop = !!CHP && CHP.t === t; CHP = null;
+    P.zn = 10; const r = ROCKS[10].find(r => r.k === 'copper'); r.dt = 0; P.x = r.x - 80; P.y = r.y + 60; await w8(150); s = gsc(r.x, r.y); mx = s[0]; my = s[1] - 12;
+    const okR = gatherMenu() && menu.title === 'Copper rock' && menu.opts[0][0] === 'Mine copper ore (Mining 1)'; menu.opts[0][1](); menu = null;
+    for (let i = 0; i < 40 && !MNP; i++) await w8(100); const mine = !!MNP && MNP.r === r; MNP = null;
+    mx = 5; my = 5; const none = !gatherMenu(); toTown(); G = fixG(g); return [okT, chop, okR, mine, none].join() })()`) === 'true,true,true,true,true');
   // it2 (2026-12-10): taking a keep task says where the keep is, and the Quests tab keeps saying it until you find the relic
   check('a keep task tells you where the keep is', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.slay = 20; toTown(); G.q = null; QO = null; genQ(); open(NPCS.find(n => n.id === 'q')); qGuide = false; draw();
     const b = BT.find(b => b.fn.toString().includes('rl:1')); if (!b) return 'no button'; b.fn();

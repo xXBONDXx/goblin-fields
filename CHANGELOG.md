@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Boss special attacks in 3D:** ice spikes burst out of the ground (Ice ring, Avalanche), rock spikes and a dust ring for the slams, real lightning bolts come down from the sky, Shadow leap leaves a column of shadow, and Fire rain's fireballs drop from the sky during the warning and explode where they land. Webs, poison pools and the red warning circles stay on the ground. [6942842](https://github.com/xXBONDXx/goblin-fields/commit/69428420efe104185c5423c2c640a5f0c84b5afb)
+- **The dungeon exit opens in the middle of the arena** once you beat the last boss, instead of by the west wall. If you're standing on it when it opens, step off first and walk back in, so nobody leaves before grabbing the loot. Version 97: everyone reloads. [6942842](https://github.com/xXBONDXx/goblin-fields/commit/69428420efe104185c5423c2c640a5f0c84b5afb)
 - **Released as Version 96.2** (arcade commit `d442caf`): everything below down to Version 96.1. [226640c](https://github.com/xXBONDXx/goblin-fields/commit/226640c50e5cb35f387e997f99f247adef72b98f)
 - **Right-click a tree or a rock** to see what it is: "Chop oak for oak logs (Woodcutting 15)", "Mine copper ore (Mining 1)". Pick it and you walk over and start chopping or mining. [114d855](https://github.com/xXBONDXx/goblin-fields/commit/114d8559c224e6e9c4797a48c5dac6feffc255ad)
 - **Keep tasks tell you where to go:** when you take a keep task, Sir Aldric says the old keep is in the Dark Oak Forest, north of the North woods, and your Quests tab shows it until you find the relic. [a7de25e](https://github.com/xXBONDXx/goblin-fields/commit/a7de25ebdc238cf753b22b12b17982de28f5ed07)

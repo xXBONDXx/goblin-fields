@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Villagers talk:** every villager now says things in speech bubbles: they greet you when you walk up, chat every so often while you're near, and notice when it's night, when you're hurt, when you've just levelled up, or when your slayer task is done. Long lines wrap, no more than 2 talk at once, and there's a Speech bubbles switch in Settings. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/fd0dbcc9aaa12602447909ff6912389f7708e102))
 - **Behind the scenes:** each villager now has their own file (`npcs/`), ready for speech bubbles and new looks; the game is built from them with `npm run build`. Nothing changes in play. ([build step](https://github.com/xXBONDXx/goblin-fields/commit/63194f1), [NPC files](https://github.com/xXBONDXx/goblin-fields/commit/4b65f33ba7af8fb1d42d28927d9e08faa0040801))
 - **Version 98 released** to the arcade: everything below since Version 97 (capes, message wrapping, skilling sets in loot boxes, skill pets, surface orbs, the mine tunnel, every tree choppable, set 2x, slayer reputation, fishing). It doesn't mix with Version 97 online.
 - **Fishing:** right-click a fishing spot to fish there (it tells you what you can catch). You now hold a 3D rod: you cast, hold it out with the line and float in the water, and it twitches when a fish bites. Walking off stops fishing. [e35869b](https://github.com/xXBONDXx/goblin-fields/commit/e35869b52503b4d103528c0c91db09792ec022f0)

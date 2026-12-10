@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **More detailed gear icons:** swords have outlined blades with a groove and a glint, wrapped grips and round pommels; bows have leather grips; staffs have metal bands and prongs round a shiny orb; helmets have visor slits and rivets, platebodies bands and a belt, leather laces and stitching, wizard hats a star, and plate legs knee guards. [ec96120](https://github.com/xXBONDXx/goblin-fields/commit/ec961201feeb44dff57d4871c264ede63be63675)
+- **Copper ore has green flecks** (in the rock and in your bag), so it no longer looks like iron. [ec96120](https://github.com/xXBONDXx/goblin-fields/commit/ec961201feeb44dff57d4871c264ede63be63675)
+- **A red arrow points to the boss** when it's off your screen. [ec96120](https://github.com/xXBONDXx/goblin-fields/commit/ec961201feeb44dff57d4871c264ede63be63675)
 - **Boss special attacks in 3D:** ice spikes burst out of the ground (Ice ring, Avalanche), rock spikes and a dust ring for the slams, real lightning bolts come down from the sky, Shadow leap leaves a column of shadow, and Fire rain's fireballs drop from the sky during the warning and explode where they land. Webs, poison pools and the red warning circles stay on the ground. [6942842](https://github.com/xXBONDXx/goblin-fields/commit/69428420efe104185c5423c2c640a5f0c84b5afb)
 - **The dungeon exit opens in the middle of the arena** once you beat the last boss, instead of by the west wall. If you're standing on it when it opens, step off first and walk back in, so nobody leaves before grabbing the loot. Version 97: everyone reloads. [6942842](https://github.com/xXBONDXx/goblin-fields/commit/69428420efe104185c5423c2c640a5f0c84b5afb)
 - **Released as Version 96.2** (arcade commit `d442caf`): everything below down to Version 96.1. [226640c](https://github.com/xXBONDXx/goblin-fields/commit/226640c50e5cb35f387e997f99f247adef72b98f)

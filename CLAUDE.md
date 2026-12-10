@@ -456,6 +456,8 @@ This session is connected to the "Goblin Dev" Discord server as a bot named **G*
   G only if it mentions G itself. Anyone in #development can summon G. The access settings live in
   `~/.claude/channels/discord/access.json`, and only the owner changes them, with `/discord:access` in this
   terminal.
+- **Acknowledge right away.** (it2, 2026-12-10) As soon as a tagged message arrives, react 👀 to it and reply with a
+  one-line "got it" saying what you're about to do, before reading history or starting work. Then reply again when done.
 - **Read first.** When tagged, use `fetch_messages` on #development to read the recent history (the last 20 or so
   messages) before answering, so you know the context. Before acting on a request to change the game, also
   `git pull` (see "GitHub workflow").

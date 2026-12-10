@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-10
 
+- **Released as Version 96.2** (arcade commit `d442caf`): everything below down to Version 96.1. [226640c](https://github.com/xXBONDXx/goblin-fields/commit/226640c50e5cb35f387e997f99f247adef72b98f)
 - **Right-click a tree or a rock** to see what it is: "Chop oak for oak logs (Woodcutting 15)", "Mine copper ore (Mining 1)". Pick it and you walk over and start chopping or mining. [114d855](https://github.com/xXBONDXx/goblin-fields/commit/114d8559c224e6e9c4797a48c5dac6feffc255ad)
 - **Keep tasks tell you where to go:** when you take a keep task, Sir Aldric says the old keep is in the Dark Oak Forest, north of the North woods, and your Quests tab shows it until you find the relic. [a7de25e](https://github.com/xXBONDXx/goblin-fields/commit/a7de25ebdc238cf753b22b12b17982de28f5ed07)
 - **Skill masters' jobs vary in size:** Jack, Dorrin, Old Marlo, Tobias, Pip and the others now ask for anything from 9 to 300 of something instead of always 50. The coins and XP grow or shrink with the amount. [cc20d34](https://github.com/xXBONDXx/goblin-fields/commit/cc20d34347e84fea0318b92d229720715524a555)

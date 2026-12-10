@@ -33,7 +33,7 @@ function check(name, ok, detail) {
   await ev('makeChar()');
   await wait(150);
   check('making a character opens the makeover screen', await ev("state === 'make' && MAKING"));
-  await ev("LK.name = 'Grak'; createChar(); TBRK = [0, 0]"); // no random trap breaks in the tests
+  await ev("LK.name = 'Grak'; createChar(); TBRK = [0, 0]; RODBRK = 0"); // no random trap or rod breaks in the tests
   await wait(150);
   check('the new character goes to town', await ev("state === 'town' && CH && G.look.name === 'Grak' && G.id === CH"));
   check('new character has 10 HP', await ev('maxHp()') === 10, await ev('maxHp()'));
@@ -974,6 +974,10 @@ function check(name, ok, detail) {
   check('boss specials draw in 3D', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; ZFX.length = 0; const ks = [1, 5, 6, 7, 8];
     E = ks.map((k, i) => ({ id: 9990 + i, t: ['frostq', 'dknight', 'stormg', 'dragon', 'crabking'][i], x: P.x + 200, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1, zk: k, zw: .5, zx: P.x, zy: P.y, zc: 99 }));
     draw(); const warn = ZFX.length === 0; for (const e of E) { e.zw = 0; e.zt = .3 } draw(); draw(); const n = ZFX.length; E = []; toTown(); return warn && n === 5 })()`));
+  // it2 (2026-12-10): a red arrow points to a boss off the screen; copper ore has green flecks so it looks unlike iron
+  check('a boss off the screen gets an arrow; copper has green in it', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; const n0 = () => { let n = 0; const f = ctx.fill; ctx.fill = function () { n++; return f.apply(this, arguments) }; bossArrows(); ctx.fill = f; return n };
+    E = [{ id: 9999, t: 'gking', x: P.x, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1 }]; const on = n0(); E[0].x = AX1 - 20; E[0].y = AY1 - 20; P.x = AX0 + 40; P.y = AY0 + 40; draw(); const off = n0();
+    E = []; toTown(); return on === 0 && off > 0 && !!ORES.copper.c2 && ORES.copper.c2 !== ORES.iron.c })()`));
   // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
     const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * 1.2)) pay = false }

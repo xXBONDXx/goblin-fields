@@ -5,7 +5,9 @@ build tool), **2b** (data plus their own code), **3a** (greeting, random and sit
 lines, you edit them), **5a** (bubbles only on your own screen), **6a** (small hooks; shops stay in the main code), **7**
 (every NPC, plus all bosses and mini-bosses, who also taunt).
 
-Nothing is built yet. Each step below ships on its own and leaves the game working.
+**Status (2026-12-10): all six steps are built and pushed** (approved by it2). The files ended up a little different
+from the sketches below: see `npcs/README.md` for the real format. Not done: the world's Goblin ravager and Orc warlord
+don't taunt yet.
 
 ## What you'll edit
 

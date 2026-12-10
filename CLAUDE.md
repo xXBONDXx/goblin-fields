@@ -182,6 +182,9 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
 
 **Other files**
 - `README.md`: player-facing description, controls, features.
+- `npcs/` (one file per villager: name, spot, look, accessories, how they move, speech bubbles, Chat lines) and `bosses/`
+  (one file per dungeon boss and mini-boss: taunts). `npcs/README.md` explains them for the team. `tools/build.mjs` packs
+  them and `src/game.html` into `index.html`. Bubbles and walking are for show only (`Math.random`, never online).
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
 - `tests/smoke.js`: the automated test (below). `tests/online.js`: online rules (who fights, names, crafted worlds and
   orders, versions) in a pretend room, Chromium and WebKit. `tests/sync.js`: Chromium = WebKit fingerprints. `package.json`: its one dev dependency (Playwright) and `npm test`.

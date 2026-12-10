@@ -1,0 +1,27 @@
+/* Marcus (Blacksmith), The forge.
+   the forge, south of the quarry (it2) */
+NPC({
+  id: "sm",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Marcus",
+  role: "Blacksmith",
+  colour: "#8a3a1a",  /* their stall / map colour */
+  where: { zone: 14, x: 640, y: 300 },  /* zone 14 = The forge */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "MARCUS: BLACKSMITH",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a3a1a',
+    bot:'#3a2a1a',
+    sk:SKIN[3],
+    hair:{s:0},
+    beard:'#2a1a10',
+    wp:'hammer',
+    body:apron('#3a2a1e'),
+    al:1.05,
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Salve, friend! A forge like this was built by the legions. I keep it burning day and night.",
+    "Bronze is copper and tin. Iron needs nothing but heat. Anything finer than iron needs coal, and plenty of it.",
+    "A good blade needs a good handle: bring logs for tools and weapons, and hides for armour.",
+    "Too busy to smelt? Leave your ore with me. I'll have your bars in about a minute.",
+  ],
+});

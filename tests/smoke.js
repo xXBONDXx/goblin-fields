@@ -44,6 +44,7 @@ function check(name, ok, detail) {
   await ev('toTown()');
   await wait(300);
   check('town opens', await ev('state') === 'town');
+  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && n.x === o.where.x))"));
   for (const id of await ev('NPCS.map(n => n.id)')) {
     await ev(`open(NPCS.find(n => n.id === '${id}'))`);
     await wait(120);

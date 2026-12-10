@@ -191,8 +191,7 @@ const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the d
 const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
 const HW=1600,HH=840,ZSZ={20:[1320,620],21:[800,760],22:[1200,840]},zW=z=>ZSZ[z]?ZSZ[z][0]:HZ(z)||z===19?HW:W,zH=z=>ZSZ[z]?ZSZ[z][1]:HZ(z)||z===19?HH:z===16?280:H; /* map size per zone: the hunting grounds scroll */
 let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
-const LNPC=[{id:'bu',x:330,y:505,n:'Hilda',r:'Butcher',c:'#8a3a3a'},{id:'tr',x:126,y:262,n:'Tobias',r:'Trapper',c:'#5a6a2a'},
- {id:'lc',x:580,y:432,n:'Bank chest',r:'Your bank',c:'#6a4a2a'}]; /* it2: a chest linked to the bank, unlocked with LCNEED */
+/* LNPC (the Lakeside people and the bank chest) is made further down, from the files in npcs/ */
 /* traps (j:<kind>): Hunter XP, meat and hides only come from traps. Set one from your bag out hunting; after a short wait a
    nearby animal it can hold walks over to it, and is caught unless the trap fails (less often at higher Hunter levels) */
 const TRAPS=[{n:'Snare',lv:1,c:50,a:['rabbit','fox']},{n:'Box trap',lv:15,c:400,a:['deer','bat','boar']},{n:'Net trap',lv:22,c:1500,a:['wolf','bear']},{n:'Pit trap',lv:40,c:5000,a:['lion','rhino']},
@@ -3965,32 +3964,499 @@ const hatWide=(c,b,band)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.45,0,HR*2,H
 const souw=(k,L,T0,T1,HY,HR)=>[].concat(sph3(0,HY+1,-.3,HR*1.12,'#e8c020',{m:6}),grp3({y:HY,z:-1,rx:-.3},lat3(0,0,0,HR*1.45,HR*1.35,.8,14,'#d8b018',{sz:1.1})),box3(.8,HY-2.6,HR*.9,4.4,HY-1.9,HR*.9+.8,'#5a3a1e'),box3(3.8,HY-2.6,HR*.9+.2,5,HY-.6,HR*.9+1,'#5a3a1e'));
 const band3=c=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+1.6,0,HR*1.04,HR*1,1.8,12,c),box3(-1,HY+.2,-HR-1.5,1,HY+2.2,-HR+.4,c));
 const apron=c=>(k,L,T0,T1)=>box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,c);
-const NPC3={
- w:{top:'#7a4a2a',bot:'#4a3020',sk:SKIN[2],beard:'#3a2414',hair:{s:1,c:'#3a2414'},wp:'hammer',body:apron('#4a3a2a'),extra:band3('#c03030')},
- a:{top:'#6a6a88',bot:'#4a4a60',sk:SKIN[1],fem:1,helm:{c:'#aab0c0'},wp:'sword',wc:'#c8ccd8',off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040'))},
- s:{top:'#3a8a4a',bot:'#2a5a34',sk:SKIN[1],fem:1,hair:{s:3,c:'#8a5a2a'},body:apron('#eeeeee'),extra:hatWide('#2a6a3a'),off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5}))},
- d:{top:'#a03030',bot:'#5a2020',sk:SKIN[3],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'sword',wc:'#d8dce8'},
- q:{top:'#3a5ab0',bot:'#2a3a70',sk:SKIN[2],helm:{c:'#b0b4c4'},cape:'#2a3a80',wp:'sword',wc:'#e8ecf8',body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-4,3,4.6,T1-.5,3.4,'#eeeeee'),box3(-.8,T0-2,3.4,.8,T1-2,3.7,'#e8c040'),box3(-3,T1-6,3.4,3,T1-4.6,3.7,'#e8c040')),
-  extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0'))},
- v:{top:'#4a3a5a',bot:'#2a2236',sk:SKIN[3],hood:'#2a1f3a',cape:'#2a1f3a',wp:'dagger',extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.95,HY-.4,HR*.55,HR*.95,HY+1.6,HR*.98,'#0a0a0a')},
- h:{top:'#3a3a48',bot:'#24242e',sk:SKIN[0],hair:{s:1,c:'#7a7a7a'},extra:hatTop('#1e1e22'),body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee'))},
- c:{top:'#9a3a7a',sk:SKIN[0],fem:1,robe:'#b04a8a',trim:'#e070b0',hair:{s:6,c:'#e070b0'},off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd')))},
- g:{top:'#8a6a3a',bot:'#5a4426',sk:SKIN[2],hair:{s:1,c:'#c89050'},body:apron('#eee8d8'),extra:hatWide('#d0b070','#c8a860','#3a7ab0')},
- bk:{top:'#2a4a7a',bot:'#1e2a44',sk:SKIN[1],hair:{s:1,c:'#3a2414'},body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
-  extra:(k,L,T0,T1,HY,HR)=>{const F=[grp3({y:HY+1.2,z:-.9,rx:-.35},sph3(0,HR*.9,0,HR*.72,'#1e2a5a',{sy:.42,n:10,m:5}),lat3(0,HR*.9-.4,0,HR*.73,HR*.73,.7,12,'#c8a030'))]; /* Ben N: a navy kippah with a gold rim (his nose is the usual one) */
-   for(const d of[-1,1]){for(let i=0;i<4;i++)F.push(sph3(d*(HR*.95+(i%2?.35:-.35)),HY-1-i*2.2,.4+i*.3,1.35,i%2?'#3a2414':'#4a2e1a',{n:6,m:4})); /* two short plaited braids */
-    F.push(box3(d*HR*.95-1,HY-9.2,1.2,d*HR*.95+1,HY-8,2.4,'#c8a030'),sph3(d*HR*.95,HY-10.2,1.8,1,'#3a2414',{n:6,m:4}));
-    for(const zz of[3.3,-3.3])for(let j=0;j<3;j++){const xx=d*(3.6+j*.6); /* tzitzit: white fringes at the four corners, one blue thread each */
-     F.push(box3(xx-.2,T0-6.5+j*.8,zz-.2,xx+.2,T0+1,zz+.2,j===1?'#3a5ab0':'#f4f2ea'))}}
-   return [].concat(...F)}},
- mo:{top:'#2a4a6a',bot:'#22384e',sk:SKIN[3],beard:'#e8e4dc',extra:souw,boot:'#1a1a1a'},
- lj:{top:'#8a2a2a',bot:'#3a4a6a',sk:SKIN[3],beard:'#5a3a1e',hair:{s:1,c:'#5a3a1e'},wp:'axe',body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat()},
- mn:{top:'#5a5a6a',bot:'#3a3a44',sk:SKIN[2],beard:'#4a3020',helm:{c:'#d8b030'},wp:'pick',extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1)},
- mb:{top:'#4a4a40',bot:'#34342c',sk:SKIN[2],beard:'#c8c8c0',helm:{c:'#8a7a40'},wp:'pick',extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1)},
- sm:{top:'#8a3a1a',bot:'#3a2a1a',sk:SKIN[3],hair:{s:0},beard:'#2a1a10',wp:'hammer',body:apron('#3a2a1e'),al:1.05},
- cr:{top:'#7a3a8a',bot:'#4a2a5a',sk:SKIN[1],fem:1,hair:{s:3,c:'#a0402a'},extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0'))},
- bu:{top:'#8a3a3a',bot:'#4a2a2a',sk:SKIN[2],fem:1,hair:{s:4,c:'#6a3a1a'},wp:'cleaver',body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030'))},
- tr:{top:'#5a6a2a',bot:'#4a3a24',sk:SKIN[3],beard:'#6a4a2a',cape:'#6a4a2a',wp:'spear',extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e'))}};
+/* ---- the NPCs, one file each in npcs/: npm run build puts them in at the line below ---- */
+const NPCREG=[];
+function NPC(o){if(!o||!o.id||!o.name||!o.where)throw new Error('NPC file is missing id, name or where: '+JSON.stringify(o&&o.name));if(NPCREG.some(q=>q.id===o.id))throw new Error('Two NPC files use the id '+o.id);NPCREG.push(o)}
+/* @@NPC_FILES@@ */
+/* ---- npcs/aurelia.js ---- */
+/* Aurelia (Crafter), The workshop.
+   the workshop, east of the forge (it2) */
+NPC({
+  id: "cr",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Aurelia",
+  role: "Crafter",
+  colour: "#7a3a8a",  /* their stall / map colour */
+  where: { zone: 15, x: 560, y: 330 },  /* zone 15 = The workshop */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "AURELIA: CRAFTER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#7a3a8a',
+    bot:'#4a2a5a',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:3,c:'#a0402a'},
+    extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),
+    off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.",
+    "Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.",
+    "Gems turn up while you mine. Cut them with a chisel, then set them in gold.",
+    "The Air obelisk hums with old magic. Bring it rune essence from the mine, and it gives you air runes. Earth runes come from the obelisk in the Dark Oak Forest.",
+  ],
+});
+/* ---- npcs/banker-ben-n.js ---- */
+/* Banker Ben N (Bank), The bank square. */
+NPC({
+  id: "bk",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Banker Ben N",
+  role: "Bank",
+  colour: "#2a4a7a",  /* their stall / map colour */
+  where: { zone: 7, x: 400, y: 82 },  /* zone 7 = The bank square */
+  shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "BANKER HUGO: BANK",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#2a4a7a',
+    bot:'#1e2a44',
+    sk:SKIN[1],
+    hair:{s:1,c:'#3a2414'},
+    body:(k,L,T0,T1)=>[].concat(box3(-3.4,T0+1,3,3.4,T1-.5,3.5,'#c8a030'),box3(-.6,T0+3,3.5,.6,T1-1,3.8,'#ffffff')),
+    off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,1.4,'#6a2a1a')),
+    extra:(k,L,T0,T1,HY,HR)=>{const F=[grp3({y:HY+1.2,z:-.9,rx:-.35},sph3(0,HR*.9,0,HR*.72,'#1e2a5a',{sy:.42,n:10,m:5}),lat3(0,HR*.9-.4,0,HR*.73,HR*.73,.7,12,'#c8a030'))]; /* Ben N: a navy kippah with a gold rim (his nose is the usual one) */
+      for(const d of[-1,1]){for(let i=0;i<4;i++)F.push(sph3(d*(HR*.95+(i%2?.35:-.35)),HY-1-i*2.2,.4+i*.3,1.35,i%2?'#3a2414':'#4a2e1a',{n:6,m:4})); /* two short plaited braids */
+      F.push(box3(d*HR*.95-1,HY-9.2,1.2,d*HR*.95+1,HY-8,2.4,'#c8a030'),sph3(d*HR*.95,HY-10.2,1.8,1,'#3a2414',{n:6,m:4}));
+      for(const zz of[3.3,-3.3])for(let j=0;j<3;j++){const xx=d*(3.6+j*.6); /* tzitzit: white fringes at the four corners, one blue thread each */
+      F.push(box3(xx-.2,T0-6.5+j*.8,zz-.2,xx+.2,T0+1,zz+.2,j===1?'#3a5ab0':'#f4f2ea'))}}
+      return [].concat(...F)},
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.",
+    "Deposit before every dungeon, that's my advice.",
+    "Your storage chest is linked to my vault, if you own a house.",
+    "I count every coin twice. Then once more, for luck.",
+  ],
+});
+/* ---- npcs/barnaby-deeds.js ---- */
+/* Barnaby Deeds (Land agent), Town square. */
+NPC({
+  id: "h",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Barnaby Deeds",
+  role: "Land agent",
+  colour: "#3a3a48",  /* their stall / map colour */
+  where: { zone: 0, x: 290, y: 410 },  /* zone 0 = Town square */
+  shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "BARNABY DEEDS: LAND AGENT",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#3a3a48',
+    bot:'#24242e',
+    sk:SKIN[0],
+    hair:{s:1,c:'#7a7a7a'},
+    extra:hatTop('#1e1e22'),
+    body:(k,L,T0,T1)=>[].concat(box3(-.8,T0+2,3,.8,T1-.5,3.4,'#e8c040'),box3(-2.4,T1-2.6,3,2.4,T1-.2,3.3,'#eeeeee')),
+    off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "A house of your own! Storage, decorations, and somewhere to keep your pets.",
+    "Prices are fair. Well, fair for me.",
+    "Upgrade that chest and you'll never run out of room again. Probably.",
+    "Location, location, location. Yours is right next to the well.",
+  ],
+});
+/* ---- npcs/captain-garrick.js ---- */
+/* Captain Garrick (Dungeons & bosses), The north road. */
+NPC({
+  id: "d",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Captain Garrick",
+  role: "Dungeons & bosses",
+  colour: "#a03030",  /* their stall / map colour */
+  where: { zone: 5, x: 400, y: 185 },  /* zone 5 = The north road */
+  shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "CAPTAIN GARRICK: DUNGEONS",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#a03030',
+    bot:'#5a2020',
+    sk:SKIN[3],
+    helm:{c:'#9aa0b0'},
+    cape:'#7a2020',
+    belt:'#3a2614',
+    wp:'sword',
+    wc:'#d8dce8',
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Ten dungeons, each harder than the last. Beat the boss to open the next.",
+    "The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.",
+    "They say the Elder Dragon's breath can melt a castle wall. Watch for the red glow and get out of the way!",
+    "Boss Mayhem? Madness. Glorious madness. The longer you last, the more you earn.",
+  ],
+});
+/* ---- npcs/dorrin.js ---- */
+/* Dorrin (Miner), The quarry.
+   it2: by the mine's mouth */
+NPC({
+  id: "mn",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Dorrin",
+  role: "Miner",
+  colour: "#5a5a6a",  /* their stall / map colour */
+  where: { zone: 9, x: 150, y: 150 },  /* zone 9 = The quarry */
+  shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "DORRIN: MINER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#5a5a6a',
+    bot:'#3a3a44',
+    sk:SKIN[2],
+    beard:'#4a3020',
+    helm:{c:'#d8b030'},
+    wp:'pick',
+    extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).",
+    "Copper, tin and iron up top. Coal and gold below. Mithril and adamant below that. And at the very bottom: runite.",
+    "Each hole down needs a rope. Pip sells them. Tie it once and it stays tied for you.",
+    "A rock gives up its ore and needs a rest. Come back to it in a bit.",
+    "Bring me gold, mithril or adamant and I'll make you a pickaxe worth swinging.",
+  ],
+});
+/* ---- npcs/durrik.js ---- */
+/* Durrik (Old miner), The Dark Oak Forest.
+   by the old shaft in the Dark Oak Forest (it2)
+   the quarry (it2, 2026-12-06) */
+NPC({
+  id: "mb",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Durrik",
+  role: "Old miner",
+  colour: "#4a4a40",  /* their stall / map colour */
+  where: { zone: 18, x: 480, y: 600 },  /* zone 18 = The Dark Oak Forest */
+  shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "DURRIK: OLD MINER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#4a4a40',
+    bot:'#34342c',
+    sk:SKIN[2],
+    beard:'#c8c8c0',
+    helm:{c:'#8a7a40'},
+    wp:'pick',
+    extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Sixty years I worked this shaft, before the things came up out of the deep. We boarded it and walked away.",
+    "Big rocks down there. Twice the ore before they're spent. And a gem rock, if you know how to read it.",
+    "Ghouls, wraiths, and a cave troll the size of a cart. Bring food. Bring a lantern.",
+    "My brother Dorrin sells the small picks. The good ones, past level 50, I keep for those who've earned them.",
+  ],
+});
+/* ---- npcs/elda.js ---- */
+/* Elda (Armour), Town square. */
+NPC({
+  id: "a",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Elda",
+  role: "Armour",
+  colour: "#6a6a88",  /* their stall / map colour */
+  where: { zone: 0, x: 650, y: 50 },  /* zone 0 = Town square */
+  shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "ELDA THE ARMOURER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#6a6a88',
+    bot:'#4a4a60',
+    sk:SKIN[1],
+    fem:1,
+    helm:{c:'#aab0c0'},
+    wp:'sword',
+    wc:'#c8ccd8',
+    off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Armour comes in three pieces, and the full set gives its special power.",
+    "Mix and match if you like, but a matching set is where the magic is.",
+    "I hear the Elder Dragon's scales make the finest armour in the land. Nobody's come back with any yet.",
+    "Hold still, I'm measuring you. Hmm. Medium.",
+  ],
+});
+/* ---- npcs/hilda.js ---- */
+/* Hilda (Butcher), The Lakeside. */
+NPC({
+  id: "bu",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Hilda",
+  role: "Butcher",
+  colour: "#8a3a3a",  /* their stall / map colour */
+  where: { zone: 1, x: 330, y: 505 },  /* zone 1 = The Lakeside */
+  shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "HILDA: BUTCHER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a3a3a',
+    bot:'#4a2a2a',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:4,c:'#6a3a1a'},
+    wp:'cleaver',
+    body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Fresh meat? I pay double what Pip does.",
+    "Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.",
+    "Cooked meat heals more than you'd think. Rhino steak is a whole meal.",
+    "Hides go to Pip or Tobias, mind. I only want the meat.",
+  ],
+});
+/* ---- npcs/jack.js ---- */
+/* Jack (Lumberjack), The quarry. */
+NPC({
+  id: "lj",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Jack",
+  role: "Lumberjack",
+  colour: "#8a2a2a",  /* their stall / map colour */
+  where: { zone: 9, x: 330, y: 300 },  /* zone 9 = The quarry */
+  shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "JACK: LUMBERJACK",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a2a2a',
+    bot:'#3a4a6a',
+    sk:SKIN[3],
+    beard:'#5a3a1e',
+    hair:{s:1,c:'#5a3a1e'},
+    wp:'axe',
+    body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.",
+    "A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.",
+    "Bring me a full log sack and I'll stitch you a bigger one.",
+    "Mind the yew. It bites back. Not really. But it feels like it does.",
+  ],
+});
+/* ---- npcs/madame-fenwick.js ---- */
+/* Madame Fenwick (Makeovers), Town square. */
+NPC({
+  id: "c",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Madame Fenwick",
+  role: "Makeovers",
+  colour: "#9a3a7a",  /* their stall / map colour */
+  where: { zone: 0, x: 215, y: 282 },  /* zone 0 = Town square */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "MADAME FENWICK: MAKEOVERS",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#9a3a7a',
+    sk:SKIN[0],
+    fem:1,
+    robe:'#b04a8a',
+    trim:'#e070b0',
+    hair:{s:6,c:'#e070b0'},
+    off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'))),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Darling, you look marvellous. But you could look MORE marvellous.",
+    "Hair, skin, outfit, even your shape. I can change it all.",
+    "The first makeover is free. After that, beauty has a price.",
+    "Is that... mud? Sit down, we're starting from scratch.",
+  ],
+});
+/* ---- npcs/marcus.js ---- */
+/* Marcus (Blacksmith), The forge.
+   the forge, south of the quarry (it2) */
+NPC({
+  id: "sm",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Marcus",
+  role: "Blacksmith",
+  colour: "#8a3a1a",  /* their stall / map colour */
+  where: { zone: 14, x: 640, y: 300 },  /* zone 14 = The forge */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "MARCUS: BLACKSMITH",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a3a1a',
+    bot:'#3a2a1a',
+    sk:SKIN[3],
+    hair:{s:0},
+    beard:'#2a1a10',
+    wp:'hammer',
+    body:apron('#3a2a1e'),
+    al:1.05,
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Salve, friend! A forge like this was built by the legions. I keep it burning day and night.",
+    "Bronze is copper and tin. Iron needs nothing but heat. Anything finer than iron needs coal, and plenty of it.",
+    "A good blade needs a good handle: bring logs for tools and weapons, and hides for armour.",
+    "Too busy to smelt? Leave your ore with me. I'll have your bars in about a minute.",
+  ],
+});
+/* ---- npcs/old-marlo.js ---- */
+/* Old Marlo (Fisherman), The port. */
+NPC({
+  id: "mo",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Old Marlo",
+  role: "Fisherman",
+  colour: "#2a4a6a",  /* their stall / map colour */
+  where: { zone: 6, x: 470, y: 196 },  /* zone 6 = The port */
+  shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "OLD MARLO: FISHERMAN",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#2a4a6a',
+    bot:'#22384e',
+    sk:SKIN[3],
+    beard:'#e8e4dc',
+    extra:souw,
+    boot:'#1a1a1a',
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Sixty years I've fished these piers. Bring me a fine catch and I'll give you a rod worth having.",
+    "Salmon off the jetty, swordfish further out, sharks in the deep. Each one earns you a better rod.",
+    "A good rod bites faster and wastes less bait. Ask me about my rods.",
+    "Tobias makes traps, Pip has pans. Me? Rods. The best in the land.",
+  ],
+});
+/* ---- npcs/olwen.js ---- */
+/* Olwen (Supplies), The north road. */
+NPC({
+  id: "s",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Olwen",
+  role: "Supplies",
+  colour: "#3a8a4a",  /* their stall / map colour */
+  where: { zone: 5, x: 204, y: 238 },  /* zone 5 = The north road */
+  shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "OLWEN: SUPPLIES",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#3a8a4a',
+    bot:'#2a5a34',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:3,c:'#8a5a2a'},
+    body:apron('#eeeeee'),
+    extra:hatWide('#2a6a3a'),
+    off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5})),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Bread and trout keep you going, but the best food you'll have to catch and cook yourself.",
+    "Prayer potions! Don't go into a dungeon without a few.",
+    "Space in your bag is tight. Pack food first, then everything else.",
+    "The fishermen at the lake bring in salmon and swordfish. Sharks come from the deep water at the port.",
+  ],
+});
+/* ---- npcs/pip.js ---- */
+/* Pip (General store), Town square. */
+NPC({
+  id: "g",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Pip",
+  role: "General store",
+  colour: "#8a6a3a",  /* their stall / map colour */
+  where: { zone: 0, x: 508, y: 238 },  /* zone 0 = Town square */
+  shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "PIP: GENERAL STORE",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a6a3a',
+    bot:'#5a4426',
+    sk:SKIN[2],
+    hair:{s:1,c:'#c89050'},
+    body:apron('#eee8d8'),
+    extra:hatWide('#d0b070','#c8a860','#3a7ab0'),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.",
+    "Need a rod, an axe, or a way home? I've got it.",
+    "Home teleports are my best seller. Nobody likes the long walk back.",
+    "Willow logs sell well these days. Very well.",
+  ],
+});
+/* ---- npcs/shifty-sid.js ---- */
+/* Shifty Sid (Artifacts), Town square. */
+NPC({
+  id: "v",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Shifty Sid",
+  role: "Artifacts",
+  colour: "#4a3a5a",  /* their stall / map colour */
+  where: { zone: 0, x: 150, y: 365 },  /* zone 0 = Town square */
+  shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "SHIFTY SID: GENUINE ARTIFACTS",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#4a3a5a',
+    bot:'#2a2236',
+    sk:SKIN[3],
+    hood:'#2a1f3a',
+    cape:'#2a1f3a',
+    wp:'dagger',
+    extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.95,HY-.4,HR*.55,HR*.95,HY+1.6,HR*.98,'#0a0a0a'),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Everything here is one of a kind. Mostly.",
+    "Two artifacts at once is the limit. Any more and things start to glow.",
+    "Where do I get them? Here and there. Mostly there.",
+    "No refunds. No questions. No, that's not blood.",
+  ],
+});
+/* ---- npcs/sir-aldric.js ---- */
+/* Sir Aldric (Slayer tasks), Town square. */
+NPC({
+  id: "q",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Sir Aldric",
+  role: "Slayer tasks",
+  colour: "#3a5ab0",  /* their stall / map colour */
+  where: { zone: 0, x: 452, y: 150 },  /* zone 0 = Town square */
+  shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "SIR ALDRIC: KINGDOM QUESTS",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#3a5ab0',
+    bot:'#2a3a70',
+    sk:SKIN[2],
+    helm:{c:'#b0b4c4'},
+    cape:'#2a3a80',
+    wp:'sword',
+    wc:'#e8ecf8',
+    body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-4,3,4.6,T1-.5,3.4,'#eeeeee'),box3(-.8,T0-2,3.4,.8,T1-2,3.7,'#e8c040'),box3(-3,T1-6,3.4,3,T1-4.6,3.7,'#e8c040')),
+    extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.",
+    "The first task against each beast pays the most. After that it's just practice.",
+    "Hunting a boss on my orders? Fortune favours you: its treasures are a little easier to find.",
+    "Report back when you're done, and don't get eaten.",
+  ],
+});
+/* ---- npcs/smithy-brom.js ---- */
+/* Smithy Brom (Weapons), Town square. */
+NPC({
+  id: "w",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Smithy Brom",
+  role: "Weapons",
+  colour: "#7a4a2a",  /* their stall / map colour */
+  where: { zone: 0, x: 150, y: 50 },  /* zone 0 = Town square */
+  shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "SMITHY BROM: WEAPONS",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#7a4a2a',
+    bot:'#4a3020',
+    sk:SKIN[2],
+    beard:'#3a2414',
+    hair:{s:1,c:'#3a2414'},
+    wp:'hammer',
+    body:apron('#4a3a2a'),
+    extra:band3('#c03030'),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.",
+    "Steel beats bronze, mithril beats steel. Rune beats everything I can make.",
+    "The bosses carry weapons I'd give my hammer to study. Bring me news if you find one.",
+    "Melee foes fear magic, ranged foes fear a good sword. Pick the right tool!",
+  ],
+});
+/* ---- npcs/tobias.js ---- */
+/* Tobias (Trapper), The Lakeside. */
+NPC({
+  id: "tr",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Tobias",
+  role: "Trapper",
+  colour: "#5a6a2a",  /* their stall / map colour */
+  where: { zone: 1, x: 126, y: 262 },  /* zone 1 = The Lakeside */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "TOBIAS: TRAPPER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#5a6a2a',
+    bot:'#4a3a24',
+    sk:SKIN[3],
+    beard:'#6a4a2a',
+    cape:'#6a4a2a',
+    wp:'spear',
+    extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e')),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Traps catch what blades can't. Set one, step back, and let the animal come to you.",
+    "I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.",
+    "The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.",
+    "A better hunter loses fewer catches. Practice makes perfect.",
+  ],
+});
+const npcTable=k=>{const T={};for(const o of NPCREG)if(o[k]!=null)T[o.id]=o[k];return T};
+const npcObj=o=>{const n={id:o.id,x:o.where.x,y:o.where.y,n:o.name,r:o.role||'',c:o.colour||'#555',shape:o.shape};if(o.where.zone&&o.where.zone!==1)n.z=o.where.zone;return n};
+const npcList=zone=>NPCREG.filter(o=>(zone===1)===(o.where.zone===1)).map(npcObj);
+const LNPC=npcList(1).concat([{id:'lc',x:580,y:432,n:'Bank chest',r:'Your bank',c:'#6a4a2a'}]); /* the Lakeside's people (npcs/ files with zone 1), then the bank chest (it2: a chest linked to the bank, unlocked with LCNEED) */
+const NPC3=npcTable('look');
 function npcSpec(n){const b=npcBody(n),S=Object.assign({},NPC3[n.id]);if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;return S}
 const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,20,30,1.5,'#4a2e18'),box3(-22,12,-1,22,38,1,'#7a4e2a'),box3(-18,16,1,-2,34,1.4,'#efe6cc'),box3(2,16,1,18,34,1.4,'#efe6cc'),pri3(-26,38,-6,26,6,10,'#6a2a1a'));
 const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
@@ -4994,28 +5460,10 @@ function drawToast(){
 }
 
 /* ================= shops ================= */
-const NAME={mb:'DURRIK: OLD MINER',cr:'AURELIA: CRAFTER',sm:'MARCUS: BLACKSMITH',lb:'LEADERBOARDS',dev:'DEV MODE',kc:'KEEP CHEST',lj:'JACK: LUMBERJACK',mn:'DORRIN: MINER',lc:'BANK CHEST',mo:'OLD MARLO: FISHERMAN',bk:'BANKER HUGO: BANK',tr:'TOBIAS: TRAPPER',bu:'HILDA: BUTCHER',w:'SMITHY BROM: WEAPONS',a:'ELDA THE ARMOURER',s:'OLWEN: SUPPLIES',g:'PIP: GENERAL STORE',q:'SIR ALDRIC: KINGDOM QUESTS',v:'SHIFTY SID: GENUINE ARTIFACTS',d:'CAPTAIN GARRICK: DUNGEONS',h:'BARNABY DEEDS: LAND AGENT',c:'MADAME FENWICK: MAKEOVERS'};
+const NAME=Object.assign({lb:'LEADERBOARDS',dev:'DEV MODE',kc:'KEEP CHEST',lc:'BANK CHEST'},npcTable('title')) /* screen headings: the NPCs' come from their files */
 const GREET={mb:'Dorrin\'s my little brother. He minds the quarry; I mind this old shaft, and the things in it.',cr:'Every bench here is yours to use. Bring flax, wool, hides, gems and logs, and make something fine.',sm:'Smelt your ore at my forge and beat it into shape on my anvil. Or pay me, and I smelt it for you.',lb:'The best Mayhem and Chaos runs: score, and how far they got.',dev:'Give yourself anything and set any level. Leaving puts you back as you were.',kc:'An iron-bound chest by the keep, linked to the vault of Banker Ben N.',lj:'Axes, logs, and the finest trees in the kingdom right behind me.',mn:'The deeper you go, the richer the rock. Mind your rope.',lc:'A sturdy chest, linked to the vault of Banker Ben N.',mo:'Bring me a fine catch and I will make you a rod worth having.',bk:'Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.',tr:'Traps catch what blades can\'t. Set one, step back, and let the animal come to you.',bu:'Fresh meat? I pay double what Pip does. Hides go to Pip, mind.',w:'Fine blades, bows and staves for every adventurer!',a:'Armour piece by piece. Mix and match to suit you.',s:'Food and prayer potions, right by the dungeon. Pack wisely - space is tight!',q:'The Crown needs brave souls. Slay what we ask and be rewarded.',v:'Psst... found these. Totally legit. Do not ask where.',d:'Pick your battlefield. Beat a boss and you can come back for it any time.',h:'Location, location, location! A house of your very own.',c:'A new you, darling! The first makeover is on the house.',g:'Cooking tools and fishing rods! And I buy whatever you hunt or catch.'};
 /* chatting with a merchant (it2, 2026-12-05): the Chat button opens a speech box; Next goes through their lines */
-const CHAT={
- cr:["Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.","Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.","Gems turn up while you mine. Cut them with a chisel, then set them in gold.","The Air obelisk hums with old magic. Bring it rune essence from the mine, and it gives you air runes. Earth runes come from the obelisk in the Dark Oak Forest."],
- sm:["Salve, friend! A forge like this was built by the legions. I keep it burning day and night.","Bronze is copper and tin. Iron needs nothing but heat. Anything finer than iron needs coal, and plenty of it.","A good blade needs a good handle: bring logs for tools and weapons, and hides for armour.","Too busy to smelt? Leave your ore with me. I'll have your bars in about a minute."],
- lj:["Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.","A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.","Bring me a full log sack and I'll stitch you a bigger one.","Mind the yew. It bites back. Not really. But it feels like it does."],
- mb:["Sixty years I worked this shaft, before the things came up out of the deep. We boarded it and walked away.","Big rocks down there. Twice the ore before they're spent. And a gem rock, if you know how to read it.","Ghouls, wraiths, and a cave troll the size of a cart. Bring food. Bring a lantern.","My brother Dorrin sells the small picks. The good ones, past level 50, I keep for those who've earned them."],
- mn:["My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).","Copper, tin and iron up top. Coal and gold below. Mithril and adamant below that. And at the very bottom: runite.","Each hole down needs a rope. Pip sells them. Tie it once and it stays tied for you.","A rock gives up its ore and needs a rest. Come back to it in a bit.","Bring me gold, mithril or adamant and I'll make you a pickaxe worth swinging."],
- w:["Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.","Steel beats bronze, mithril beats steel. Rune beats everything I can make.","The bosses carry weapons I'd give my hammer to study. Bring me news if you find one.","Melee foes fear magic, ranged foes fear a good sword. Pick the right tool!"],
- a:["Armour comes in three pieces, and the full set gives its special power.","Mix and match if you like, but a matching set is where the magic is.","I hear the Elder Dragon's scales make the finest armour in the land. Nobody's come back with any yet.","Hold still, I'm measuring you. Hmm. Medium."],
- s:["Bread and trout keep you going, but the best food you'll have to catch and cook yourself.","Prayer potions! Don't go into a dungeon without a few.","Space in your bag is tight. Pack food first, then everything else.","The fishermen at the lake bring in salmon and swordfish. Sharks come from the deep water at the port."],
- d:["Ten dungeons, each harder than the last. Beat the boss to open the next.","The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.","They say the Elder Dragon's breath can melt a castle wall. Watch for the red glow and get out of the way!","Boss Mayhem? Madness. Glorious madness. The longer you last, the more you earn."],
- q:["Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.","The first task against each beast pays the most. After that it's just practice.","Hunting a boss on my orders? Fortune favours you: its treasures are a little easier to find.","Report back when you're done, and don't get eaten."],
- v:["Everything here is one of a kind. Mostly.","Two artifacts at once is the limit. Any more and things start to glow.","Where do I get them? Here and there. Mostly there.","No refunds. No questions. No, that's not blood."],
- h:["A house of your own! Storage, decorations, and somewhere to keep your pets.","Prices are fair. Well, fair for me.","Upgrade that chest and you'll never run out of room again. Probably.","Location, location, location. Yours is right next to the well."],
- c:["Darling, you look marvellous. But you could look MORE marvellous.","Hair, skin, outfit, even your shape. I can change it all.","The first makeover is free. After that, beauty has a price.","Is that... mud? Sit down, we're starting from scratch."],
- g:["I'll buy whatever you hunt, chop or catch. Raw meat, fish, hides, furs and logs.","Need a rod, an axe, or a way home? I've got it.","Home teleports are my best seller. Nobody likes the long walk back.","Willow logs sell well these days. Very well."],
- mo:["Sixty years I've fished these piers. Bring me a fine catch and I'll give you a rod worth having.","Salmon off the jetty, swordfish further out, sharks in the deep. Each one earns you a better rod.","A good rod bites faster and wastes less bait. Ask me about my rods.","Tobias makes traps, Pip has pans. Me? Rods. The best in the land."],
- bk:["Fall in a dungeon and you lose half your pouch. Coins in my vault are safe for ever.","Deposit before every dungeon, that's my advice.","Your storage chest is linked to my vault, if you own a house.","I count every coin twice. Then once more, for luck."],
- bu:["Fresh meat? I pay double what Pip does.","Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.","Cooked meat heals more than you'd think. Rhino steak is a whole meal.","Hides go to Pip or Tobias, mind. I only want the meat."],
- tr:["Traps catch what blades can't. Set one, step back, and let the animal come to you.","I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.","The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.","A better hunter loses fewer catches. Practice makes perfect."]};
+const CHAT=npcTable('chat') /* each NPC's Chat lines, from their file in npcs/ */
 let chatI=-1; /* the line shown, or -1 when the chat box is closed */
 let chatS=-1; /* the line a chat started on: after every line once, the chat ends (it2: no endless Next) */
 function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=NPCS.concat(LNPC).find(q=>q.id===tab);if(chatS<0)chatS=chatI;const last=chatI-chatS>=L.length-1;
@@ -5905,27 +6353,11 @@ function drawWard(){
 }
 
 /* ================= town ================= */
-const NPCS=[
- {id:'w',x:150,y:50,n:'Smithy Brom',r:'Weapons',c:'#7a4a2a'},
- {id:'a',x:650,y:50,n:'Elda',r:'Armour',c:'#6a6a88'},
- {id:'s',x:204,y:238,z:5,n:'Olwen',r:'Supplies',c:'#3a8a4a'},
- {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'}, /* it2: the top 10 of Boss Mayhem and Chaos */
- {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'}, /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */
- {id:'d',x:400,y:185,z:5,n:'Captain Garrick',r:'Dungeons & bosses',c:'#a03030'},
- {id:'q',x:452,y:150,n:'Sir Aldric',r:'Slayer tasks',c:'#3a5ab0'},
- {id:'v',x:150,y:365,n:'Shifty Sid',r:'Artifacts',c:'#4a3a5a'},
- {id:'h',x:290,y:410,n:'Barnaby Deeds',r:'Land agent',c:'#3a3a48'},
- {id:'c',x:215,y:282,n:'Madame Fenwick',r:'Makeovers',c:'#9a3a7a'},
- {id:'g',x:508,y:238,n:'Pip',r:'General store',c:'#8a6a3a'},
- {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'},
- {id:'bk',x:400,y:82,z:7,n:'Banker Ben N',r:'Bank',c:'#2a4a7a'},
- {id:'mo',x:470,y:196,z:6,n:'Old Marlo',r:'Fisherman',c:'#2a4a6a'},
- {id:'lj',x:330,y:300,z:9,n:'Jack',r:'Lumberjack',c:'#8a2a2a'},
- {id:'mn',x:150,y:150,z:9, /* it2: by the mine's mouth */n:'Dorrin',r:'Miner',c:'#5a5a6a'},
- {id:'mb',x:480,y:600,z:18,n:'Durrik',r:'Old miner',c:'#4a4a40'}, /* by the old shaft in the Dark Oak Forest (it2) */ /* the quarry (it2, 2026-12-06) */
- {id:'sm',x:640,y:300,z:14,n:'Marcus',r:'Blacksmith',c:'#8a3a1a'}, /* the forge, south of the quarry (it2) */
- {id:'cr',x:560,y:330,z:15,n:'Aurelia',r:'Crafter',c:'#7a3a8a'} /* the workshop, east of the forge (it2) */
-];
+const NPCS=npcList(0).concat([ /* the people come from npcs/ (one file each); these are things you walk up to */
+ {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'} /* it2: the top 10 of Boss Mayhem and Chaos */,
+ {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'} /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */,
+ {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'}
+]);
 /* ---- town scenery: drawn once into townBg. Lights, smoke, water and butterflies animate in drawTownFx ---- */
 /* ---- the art kit (it2, 2026-12-07: the map's art redone, sun from the top-left). All for show, made once.
    ground(): grass and earth from smooth noise in world coordinates, so neighbouring areas line up; sprites: shaded trees and bushes ---- */
@@ -8220,7 +8652,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
 }
 /* each villager's body style: the knights are tall heroes, everyone else gets one of the five, fixed by their name */
 const KNIGHTS=['q','d'];
-const npcBody=n=>KNIGHTS.includes(n.id)?2:[...n.n].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%BODY.length;
+const npcBody=n=>n.shape!=null?n.shape:KNIGHTS.includes(n.id)?2:[...n.n].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%BODY.length;
 /* a villager's own look, in classic shapes, drawn on HX */
 function npcFig(n,x,y){const ctx=HX;
  const c=n.c,sk=n.sk||'#e8c090';

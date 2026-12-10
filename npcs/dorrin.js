@@ -1,0 +1,27 @@
+/* Dorrin (Miner), The quarry.
+   it2: by the mine's mouth */
+NPC({
+  id: "mn",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Dorrin",
+  role: "Miner",
+  colour: "#5a5a6a",  /* their stall / map colour */
+  where: { zone: 9, x: 150, y: 150 },  /* zone 9 = The quarry */
+  shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "DORRIN: MINER",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#5a5a6a',
+    bot:'#3a3a44',
+    sk:SKIN[2],
+    beard:'#4a3020',
+    helm:{c:'#d8b030'},
+    wp:'pick',
+    extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1),
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).",
+    "Copper, tin and iron up top. Coal and gold below. Mithril and adamant below that. And at the very bottom: runite.",
+    "Each hole down needs a rope. Pip sells them. Tie it once and it stays tied for you.",
+    "A rock gives up its ore and needs a rest. Come back to it in a bit.",
+    "Bring me gold, mithril or adamant and I'll make you a pickaxe worth swinging.",
+  ],
+});

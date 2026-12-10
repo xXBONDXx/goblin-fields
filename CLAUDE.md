@@ -272,6 +272,7 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
+0. **Map expansion: PAUSED by it2 (2026-12-10) until they ask to pick it up again.** Done and pushed (not released; online Version 99): part 1, the land (9x world, ragged shapes, Frostpeak solid); part 2, the Ancient Ruins, Elder Woods and Icewind Wilderness (monsters, region bosses, resources, camps). Questions still open with it2: which regions next (suggested: Moonshadow Lake, The Mire, Elven Grove), and whether to release Version 99 now or wait. Don't start either until it2 asks.
 0. **Characters and online fixes (2026-12-04, branch `characters-online-fixes`):** the arcade website session's brief
    (Peter's must-haves, the review's blockers, characters with cloud saves). Merged to `main` (`8c3f7b7`, with bb's slower
    grind) and released 2026-12-05 (arcade commit `d327762`, OK'd by `.bond567`). The website session's check

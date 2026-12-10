@@ -4,7 +4,7 @@ NPC({
   name: "Nim",
   role: "Young elf",
   colour: "#e8a060",
-  where: { zone: 28, x: 470, y: 840 },  /* zone 28 = Elven Grove */
+  where: { zone: 28, x: 900, y: 1560 },  /* zone 28 = Elven Grove */
   shape: 1,
   title: "NIM",
   look: {

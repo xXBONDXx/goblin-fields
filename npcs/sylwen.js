@@ -5,7 +5,7 @@ NPC({
   name: "Sylwen",
   role: "Healer",
   colour: "#6ac0a0",
-  where: { zone: 28, x: 580, y: 650 },  /* zone 28 = Elven Grove */
+  where: { zone: 28, x: 1010, y: 1370 },  /* zone 28 = Elven Grove */
   shape: 2,
   title: "SYLWEN: HEALER",
   look: {

@@ -5,7 +5,7 @@ NPC({
   name: "Faelan",
   role: "Elven trader",
   colour: "#3a8a4a",  /* their stall / map colour */
-  where: { zone: 28, x: 280, y: 650 },  /* zone 28 = Elven Grove */
+  where: { zone: 28, x: 710, y: 1370 },  /* zone 28 = Elven Grove */
   shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "FAELAN: ELVEN TRADER",  /* the heading of their screen */
   look: {  /* how they look in 3D */

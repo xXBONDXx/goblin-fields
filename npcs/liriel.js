@@ -4,7 +4,7 @@ NPC({
   name: "Liriel",
   role: "Villager",
   colour: "#8ac868",
-  where: { zone: 28, x: 380, y: 800 },  /* zone 28 = Elven Grove */
+  where: { zone: 28, x: 810, y: 1520 },  /* zone 28 = Elven Grove */
   shape: 2,
   title: "LIRIEL",
   look: {

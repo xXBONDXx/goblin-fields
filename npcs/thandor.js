@@ -4,7 +4,7 @@ NPC({
   name: "Thandor",
   role: "Elder",
   colour: "#a89860",
-  where: { zone: 28, x: 500, y: 560 },  /* zone 28 = Elven Grove */
+  where: { zone: 28, x: 930, y: 1280 },  /* zone 28 = Elven Grove */
   shape: 2,
   title: "THANDOR",
   look: {

@@ -300,9 +300,11 @@ const bcB=k=>G&&G.cape&&G.cape[2]==='b'?(BCAPE[+G.cape.split(':')[2]]||{})[k]||0
 const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:k==='smith'?BARS:k==='craft'?Object.fromEntries(CRR.map((r,i)=>[i,r])):COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
-const sxp=(k,n)=>n*(1+skB(k));
+const sxp=(k,n)=>n*(1+skB(k)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].sk===k?PETS[G.pet].v:0)); /* + a skill pet's 3% */
 const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
-function skDrop(k,lv,xp){const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
+function skPet(k){if(Math.random()>=SKPET)return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;G.log[id]=1;wLoot(id);
+ note('A pet! A '+PETS[i].n.toLowerCase()+' wants to follow you. Press E to open the box.',6);splat(P.x,P.y-96,'PET DROP!','#9fe8ff');rareLog('You got a pet: '+PETS[i].n+'!',id);save();return true}
+function skDrop(k,lv,xp){skPet(k);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
  const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
  note('A rare find: '+iName(id)+'! Press E to open the box.'+(dup?' A spare one? '+sqmN(k)+' gives '+SK[k]+' XP for it.':''),5);
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
@@ -426,8 +428,20 @@ const PETS=[
  {t:'sphinx',n:'Mini stone sphinx',a:6,k:'coin',v:.05,d:'+5% coins from drops'},
  {t:'darkhound',n:'Hellhound pup',a:7,k:'dmg',v:.03,d:'+3% damage, all styles'},
  {t:'rocgiant',n:'Mini cloud giant',a:8,k:'mhp',v:.05,d:'+5% max HP'},
- {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'}
+ {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'},
+ /* skill pets (it2, 2026-12-10): 1 in 500 on every fish, ore, log, catch, cook, bar and craft (SKPET). sk: their skill, +3% XP in it
+    while out. s: how they fight; m: their 3D model (a little animal, SPET3) */
+ {t:'@fish',sk:'fish',n:'Otter pup',a:-1,k:'sx',v:.03,d:'+3% Fishing XP',s:'melee',m:'otter'},
+ {t:'@mine',sk:'mine',n:'Rock mole',a:-1,k:'sx',v:.03,d:'+3% Mining XP',s:'melee',m:'mole'},
+ {t:'@wc',sk:'wc',n:'Beaver kit',a:-1,k:'sx',v:.03,d:'+3% Woodcutting XP',s:'melee',m:'beaver'},
+ {t:'@hunt',sk:'hunt',n:'Fox cub',a:-1,k:'sx',v:.03,d:'+3% Hunter XP',s:'ranged',m:'fox'},
+ {t:'@cook',sk:'cook',n:'Kitchen cat',a:-1,k:'sx',v:.03,d:'+3% Cooking XP',s:'melee',m:'cat'},
+ {t:'@smith',sk:'smith',n:'Ember salamander',a:-1,k:'sx',v:.03,d:'+3% Smithing XP',s:'magic',m:'sala'},
+ {t:'@craft',sk:'craft',n:'Thread squirrel',a:-1,k:'sx',v:.03,d:'+3% Crafting XP',s:'ranged',m:'squir'}
 ];
+const petS=i=>PETS[i].s||T[PETS[i].t].s,petC=i=>PETS[i].sk?(SPETC[PETS[i].m]||'#888'):T[PETS[i].t].c;
+const SPETC={otter:'#6a4a30',mole:'#3a3438',beaver:'#7a5030',fox:'#d0702a',cat:'#d89040',sala:'#c84a20',squir:'#b8602a'};
+const SKPET=1/500;
 const PET_RATE=[1/250,1/150]; /* it2 (2026-12-08): the same in every dungeon: a boss's pet 1 in 250, a mini-boss's 1 in 150 */
 const petRate=t=>PET_RATE[T[t].boss?0:1];
 const ARTS=[
@@ -1893,7 +1907,7 @@ function updatePets(dt){
  for(const p of PL){if(!inF(p))continue;const i=p.kit.pet;
   if(!(i>=0&&i<PETS.length)){p.pt=null;continue}
   if(!p.pt||p.pt.i!==i)p.pt={i,x:p.x-24,y:p.y+10,cd:1,sw:0,sa:0,wob:0};
-  const q=p.pt,s=T[PETS[i].t].s,d=FOLS[ST.indexOf(s)],mh=petMh(p);q.cd-=dt;q.sw-=dt;q.wob+=dt*6;
+  const q=p.pt,s=petS(i),d=FOLS[ST.indexOf(s)],mh=petMh(p);q.cd-=dt;q.sw-=dt;q.wob+=dt*6;
   let t=null,td=1e9,gx=null,gy=null;
   const kg=KG(); /* it2 (2026-12-09): in the keep a pet stays near you, behind the walls: only foes close to you it can see, and back to you if it gets left behind */
   if(kg&&dist(p.x,p.y,q.x,q.y)>170){[q.x,q.y]=kClamp(p.x,p.y,p.x-18,p.y+8,8)}
@@ -2958,6 +2972,10 @@ function drawPlayer(p,name){
 function drawPet(x,y,i,w,sw,sa){
  if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa)}});return}
  const t=PETS[i].t;
+ if(PETS[i].sk){if(!SPET3.otter)spetInit();const S=SPET3[PETS[i].m];if(V3ON){let tr=TR3['p'+i+'_'+Math.round(x/400)];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
+   ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('spet:'+PETS[i].m,po=>qd3(S,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:1.5});
+   if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
+  ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke();ctx.save();ctx.translate(x,y+4);petIcon(i,.8);ctx.restore();return}
  if(V3ON&&MON3[t]){let tr=TR3['p'+i+'_'+Math.round(x/400)];const S=MON3[t];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
   ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
   if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
@@ -3983,6 +4001,22 @@ function npc3(n,hl){const x=n.x,y=n.y;
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center');if(n.say)sayBub(n.say,x,y+10-top-24)}
 /* ---- the hunting animals in 3D ---- */
+/* the skill pets' little animals (it2, 2026-12-10), built like the hunted animals (qd3) */
+const SPET3={};
+function spetInit(){const B=SPETC;
+ SPET3.otter={h:.75,c:B.otter,leg:3,tail:9,hd:ahd(B.otter,{hr:2.8,ears:1,ew:.9,round:1,ml:3.4,mw:1.4,sn:'#d8c0a0'}),ex:L=>sph3(0,L+2.4,2,4,'#a88a68',{sx:.6,sy:.6,sz:1.2,n:8,m:5})};
+ SPET3.mole={h:.6,c:B.mole,leg:2.4,tail:2,paw:'#e8a0a0',hd:ahd(B.mole,{hr:3,ml:5,mw:1.1,sn:'#e89090'}),ex:L=>[-1,1].map(d=>grp3({x:d*4,y:L-1,z:7,rx:.4},box3(-1.6,-.4,-.4,1.6,.4,2.4,'#f0d0c0'))).flat()};
+ SPET3.beaver={h:.8,c:B.beaver,leg:3,tail:1,hd:ahd(B.beaver,{hr:3,ears:.9,ew:.9,round:1,ml:3.4,mw:1.6,sn:'#3a2a20',x:(y,z)=>box3(-.9,y-3.4,z+3.6,.9,y-2,z+4.4,'#f4f0e0')}),ex:L=>grp3({y:L+1,z:-8,rx:.25},box3(-2.6,-.6,-8,2.6,.6,0,'#4a3a2a'))};
+ SPET3.fox={h:.7,c:B.fox,lc:'#3a2a1e',leg:5,tail:10,hd:ahd(B.fox,{ears:3.4,ew:1.2,ml:6,mw:1.2,sn:'#f4eee4'}),ex:L=>grp3({y:L+3.5,z:-8,rx:-2.1},sph3(0,9,0,1.5,'#f4eee4',{n:6,m:4}))};
+ SPET3.cat={h:.7,c:B.cat,leg:5,tail:10,hd:ahd(B.cat,{hr:3.2,ears:2.4,ew:1.3,ml:2.6,mw:1.3,sn:'#f0d0b0',x:(y,z)=>[].concat(box3(-2.2,y+3,z-1.6,2.2,y+5.4,z+1.6,'#ffffff'),sph3(0,y+6.2,z,2.4,'#ffffff',{sy:.6,n:8,m:5}))}),ex:L=>[0,1,2].map(i=>box3(-3.8,L+6.4,-4+i*3,3.8,L+7.7,-3.2+i*3,'#a86020')).flat()}; /* a chef's hat */
+ SPET3.sala={h:.6,c:B.sala,leg:2,tail:12,paw:'#3a1a10',hd:ahd(B.sala,{hr:2.8,ml:4,mw:1.8,sn:'#e0603a'}),ex:L=>[0,1,2,3].map(i=>sph3(i%2?1.8:-1.8,L+6.6,-5+i*3.2,1,'#ffb030',{e:1,n:6,m:4})).flat()}; /* glowing spots */
+ SPET3.squir={h:.7,c:B.squir,leg:3.6,tail:2,hd:ahd(B.squir,{hr:2.8,ears:2.2,ew:1,ml:2.6,sn:'#f0dcc0'}),ex:L=>grp3({y:L+4,z:-7,rx:-.5},sph3(0,5,-1,3.4,B.squir,{sy:1.8,n:8,m:6}))}} /* a big bushy tail */
+/* a flat picture of a skill pet: body, head, ear and tail in its colour (inventory, pet house) */
+function petIcon(i,k){const c=petC(i),d=shade(c,-35);ctx.save();ctx.scale(k,k);ctx.lineWidth=1.5;ctx.strokeStyle='#1a120a';
+ ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-12,-2,6,3,-.6,0,7);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(-1,4,10,7,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=d;ctx.fillRect(-8,9,3,5);ctx.fillRect(4,9,3,5);
+ ctx.fillStyle=c;ctx.beginPath();ctx.arc(9,-3,6,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(6,-7);ctx.lineTo(8,-13);ctx.lineTo(11,-8);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#111';ctx.fillRect(10,-5,2,2);ctx.fillStyle=shade(c,40);ctx.beginPath();ctx.arc(13,-1,2,0,7);ctx.fill();ctx.restore()}
 const ahd=(c,o)=>L=>{o=o||{};const sn=o.sn||shade(c,-15),y=L+(o.hy||5),z=o.hz||8.4,F=[sph3(0,y,z,o.hr||3.2,c,{n:9,m:6}),box3(-(o.mw||1.6),y-(o.md||2.2),z+1.6,o.mw||1.6,y+.4,z+(o.ml||5.6),sn),sph3(-1.3,y+.9,z+2.4,.55,'#111',{n:5,m:3}),sph3(1.3,y+.9,z+2.4,.55,'#111',{n:5,m:3})];
  if(o.ears)for(const d of[-1,1])F.push(...grp3({x:d*(o.ex||1.8),y:y+2,z:z-.6,rz:-d*.2},lat3(0,0,0,o.ew||1.1,o.round?o.ew||1.1:0,o.ears,5,o.ec||c,{sz:.6})));
  if(o.x)F.push(...o.x(y,z));return [].concat(...F)};
@@ -4691,7 +4725,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else{ctx.fillStyle=shade(c,-50);ctx.beginPath();ctx.moveTo(-14,-12);ctx.lineTo(-6,-8);ctx.lineTo(6,-8);ctx.lineTo(14,-12);ctx.lineTo(10,0);ctx.lineTo(15,14);ctx.lineTo(4,10);ctx.lineTo(0,17);ctx.lineTo(-4,10);ctx.lineTo(-15,14);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-11,-9);ctx.lineTo(-5,-6);ctx.lineTo(5,-6);ctx.lineTo(11,-9);ctx.lineTo(8,0);ctx.lineTo(12,11);ctx.lineTo(3,8);ctx.lineTo(0,14);ctx.lineTo(-3,8);ctx.lineTo(-12,11);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
    ctx.fillStyle=shade(c,30);ctx.fillRect(-3,-4,6,10)}
- }else if(t==='e'){const q=PETS[+a];ctx.fillStyle='rgba(159,232,255,.18)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();drawChar(0,2,12,T[q.t].c,false,q.t,0)
+ }else if(t==='e'){const q=PETS[+a];ctx.fillStyle='rgba(159,232,255,.18)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();if(q.sk)petIcon(+a,1);else drawChar(0,2,12,T[q.t].c,false,q.t,0)
  }
  ctx.restore();
  if(ugUniq(id)&&dur(id)<DURMAX){const f=dur(id)/DURMAX;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x+4,y+s-6,s-8,4);ctx.fillStyle=f>.5?'#5ac85a':f>.2?'#e8c020':f>0?'#e05030':'#666';ctx.fillRect(x+5,y+s-5,Math.max(f>0?1:0,(s-10)*f),2)}
@@ -7331,7 +7365,7 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;G.xp.wc+=k.xp*n;lvl('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back

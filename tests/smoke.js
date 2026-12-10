@@ -507,6 +507,16 @@ function check(name, ok, detail) {
       const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx] = k; LBX = []; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('skilling sets: XP bonus, rare drops in a loot box (mining 1 in 125), spares handed in for XP; set traps leave the bag and come back', sks.every(Boolean), sks);
 
+  // 5c5b. Skill pets (it2, 2026-12-10): one per gathering skill, 1 in 500, in a loot box; +3% XP in their skill; they fight
+  const spt = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.log, G.pet, G.pets]), R0 = Math.random, r = [];
+      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k).length === 1) && SKPET === 1 / 500);
+      G.lbx = []; Math.random = () => .0021; r.push(!skPet('mine')); Math.random = () => .0019; r.push(skPet('mine')); Math.random = R0;
+      const i = PETS.findIndex(q => q.sk === 'mine'), id = 'e:' + i; r.push(G.lbx[0] === id && G.log[id] === 1);
+      G.pet = -1; const a = sxp('mine', 100); G.pet = i; r.push(Math.round(sxp('mine', 100)) === Math.round(a + 3) && sxp('fish', 100) === 100);
+      r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
+      LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
+  check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+
   // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
   const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];
       G.inv = ['o:2', 'o:0'].concat(Array(INV - 2).fill(null)); G.dur = { 'o:2': 1 }; G.bank = 1e6; G.purse = 0;

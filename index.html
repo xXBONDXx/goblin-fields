@@ -4094,7 +4094,7 @@ function mTree(key,mk,x,y,sc,v){m3(key+(v?':v'+v:''),tvMk(key,mk,v),x,y,CAMYAW,8
 function mglow(x,y,sd){U3(x,y);const b=.5+.5*Math.sin(performance.now()/1000*1.4+sd*.05),cy=y-26*TSC,r=(17+3*b)*TSC,g=ctx.createRadialGradient(x,cy,2,x,cy,r);
  g.addColorStop(0,'rgba(235,210,255,'+(.45+.45*b)+')');g.addColorStop(.55,'rgba(180,110,255,'+(.25+.3*b)+')');g.addColorStop(1,'rgba(150,100,255,0)');
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,cy-r,r*2,r*2);ctx.globalCompositeOperation=o}
-function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':z===4&&t.k==='tree'?'acacia':TREE3[t.k]?t.k:'oak';
+function trees3(z){const o=WO[z];if(!o)return;for(const t of CHOPT[z]){const x=t.x,y=t.y+26,k=t.dt>0?'stump':t.m||(z===4&&t.k==='tree')?t.m||'acacia':TREE3[t.k]?t.k:'oak';
  UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(t.x,t.y);if(k!=='stump')sh3(x,y,(k==='acacia'?16:12)*TSC*TVAR[v].s);if(k!=='stump')tfade(o[0]+x,o[1]+y,38);if(k==='stump')m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.3});else mTree('tr3:'+k,TREE3[k],x,y,TSC,v);if(k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}}
 /* everything standing in the arena, for the fight's draw list (the keep leaves its doors open) */
 /* the keep in 3D (it2): stone door frames, the stairs up (a stair with an arch at the top) and the loot chest */
@@ -6528,16 +6528,15 @@ const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const T
  for(let y=0;y<280;y+=4)for(let x=604;x<656;x+=4){const e=x<612||x>644;if(!(e&&Math.random()<.5))px(x,y,4,4,pick(['#7d6444','#735a3a','#866c4a']))}
  const oak=(x,y)=>ART.oak(g,x,y);
  {const c=document.createElement('canvas');c.width=W;c.height=280;c.getContext('2d').drawImage(TRBG,0,0);TGRZ[16]=c} /* 3D: the ground before the trees and sign */
- const T=TR16;for(let i=0;i<400&&T.length<34;i++){const x=20+Math.random()*760,y=30+Math.random()*230;if(Math.abs(x-630)<70)continue;if(T.some(([a,b])=>Math.hypot(a-x,b-y)<52))continue;T.push([x,y])}
+ const T=TR16;for(let i=0;i<400&&T.length<34;i++){const x=20+Math.random()*760,y=30+Math.random()*230;if(Math.abs(x-630)<70)continue;if(T.some(([a,b])=>Math.hypot(a-x,b-y)<52))continue;T.push([x,y])}CHOPT[16]=T.map(([x,y])=>({x:Math.round(x),y:Math.round(y)-6,k:'oak'}));
  T.sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>oak(Math.round(x),Math.round(y)));
  px(676,120,4,22,'#5e3e22');px(658,104,58,28,'#3a2414');px(659,105,56,26,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#f8e0a0';g.fillText('LAKE ^',687,116);g.fillText('SAVANNA v',687,128)})();
 function drawTrail(z){ctx.drawImage(bgz(z===17?CRBG:TRBG,z),0,0);const all=[];
- if(V3W&&z===17){const o=WO[17];for(const [x,y0] of TR17){const y=y0+26;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);const v=tvOf(x,y0);sh3(x,y,16*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y,38);mTree('tr3:acacia',TREE3.acacia,x,y,TSC,v);ctx.globalAlpha=1}})}}
- if(V3W&&z===16){const o=WO[16];for(const [x,y] of TR16)UP3.push({wx:o[0]+x,wy:o[1]+y+20,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,12*TSC*TVAR[v].s);tfade(o[0]+x,o[1]+y+20,38);mTree('prop:tree',PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}})}
+ if(z===16||z===17)drawFelled(z); /* it2 (2026-12-10): every tree can be chopped: the south trail's and the coast road's too (CHOPT) */
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}else if(P.zn===z){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawChop();zt(()=>tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center'));zt(()=>tx(z===17?'The port is south, the savanna north.':'The lakeside is north, the savanna south.',W/2,H-16,'#ff0',13,'center'))}
 /* the coast road (zn 17): sandy dunes and grass between the savanna's shore and the port */
-const TR17=[[90,160],[520,110],[700,230],[200,300],[560,360]];const CRBG=document.createElement('canvas');CRBG.width=W;CRBG.height=H; /* a whole chunk tall (it2) */
+const TR17=[[90,160],[520,110],[700,230],[200,300],[560,360]];CHOPT[17]=TR17.map(([x,y])=>({x,y,k:'tree',m:'acacia'}));const CRBG=document.createElement('canvas');CRBG.width=W;CRBG.height=H; /* a whole chunk tall (it2) */
 (function(){const g=CRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,ART.gcol(800+x+2,1680+y+2,ART.fbm((x+800)/110,(y+1680)/110,1)*1.25-.12+(Math.random()-.5)*.22)); /* savanna grass all the way: the beach is a thin strip at the port, like the rest of the coast (it2) */
  for(let y=0;y<H;y+=4)for(let x=268;x<332;x+=4){const e=x<276||x>320;if(!(e&&Math.random()<.5))px(x,y,4,4,pick(['#a8885a','#9a7a50','#b0905e']))}

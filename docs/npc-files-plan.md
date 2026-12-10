@@ -84,6 +84,25 @@ The monsters keep their stats in the main code. A boss file holds who they are a
   online version).
 - **Settings:** a "Speech bubbles: on / off" switch, for players who want a quiet screen.
 
+## Moving around
+
+The walking code is written once in the game. Each file picks how its NPC moves with one setting, so there's no code
+to write per NPC:
+
+```js
+move: { type: 'stand' }                                        /* stays put, turns to face you when you come close */
+move: { type: 'wander', radius: 80 }                           /* strolls about near where they stand */
+move: { type: 'route', path: [[150, 50], [300, 90], [220, 200]], wait: 3 }  /* walks a set path, stopping 3 s at each point */
+```
+
+The default is `stand`. A walking NPC stops and faces you while you talk to them or use their shop, and walks around
+walls like players do. An NPC that needs something unusual (following a cart, running away at night) can use an
+`on.move(t)` hook in its own file, but the three settings above should cover almost everyone.
+
+Walking is for show, like the bubbles: online, each player sees the NPC walking on their own screen, so two players may
+see them a few steps apart. Making everyone see them in exactly the same spot would go through the shared world; that
+can come later if it matters.
+
 ## Accessories
 
 A small library of 3D add-ons that any file can list: hats (cap, wizard hat, crown, hood, bandana), aprons, tool belts,

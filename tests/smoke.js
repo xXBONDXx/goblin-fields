@@ -516,6 +516,18 @@ function check(name, ok, detail) {
       r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
       LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
   check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+  // Slayer reputation (it2, 2026-12-10)
+  const srp = await ev(`(() => { const keep = JSON.stringify([G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best]), r = [];
+      G.srep = 0; G.q = { t: 'goblin', n: 5, k: 5, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 5);
+      G.q = { t: 'gking', n: 1, k: 1, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 15);
+      r.push(slayOf('goblin', 'gob10') && slayOf('goblin', 'gobr') && slayOf('orc', 'orca') && !slayOf('orc', 'orcw') && slayOf('orcw', 'orcw') && !slayOf('goblin', 'orc'));
+      G.lv.slay = 30; r.push(qPool().includes('orc') && qMini().includes('orcw') && qBt('orcw') && !qBt('orc') && qLv('orc') === 20);
+      G.un = 2; G.best = 10; G.sbs = 1; G.sblk = ['goblin']; let ok = true; for (let i = 0; i < 30; i++) { genQ(); if (QO.some(o => o.t === 'goblin')) ok = false } r.push(ok);
+      G.sblk = []; G.slong = 1; G.slon = 1; let big = true; for (let i = 0; i < 30; i++) { genQ(); if (QO[2].n < 150) big = false } r.push(big); /* long tasks: 100-300, x1.5 */
+      G.srep = 400; G.inv = Array(INV).fill(null); const hi = ARTS.findIndex(a => a.n === 'Slayer helm'); r.push(hi >= 0 && ARTS[hi].k === 'slay' && ARTS[hi].sh === 1);
+      qRep = true; state = 'shop'; tab = 'q'; draw(); qRep = false;
+      const k = JSON.parse(keep); [G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best] = k; QO = null; state = 'town'; return r; })()`);
+  check('slayer reputation: 5 a task, 10 a boss task; goblins and orcs in the world count; blocks and longer tasks', srp.every(Boolean), srp);
   const s2x = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr]), R0 = Math.random, r = [];
       G.wr = [SKSET.mine, -1, -1]; r.push(sk2x('mine') === .025 && sk2x('fish') === 0); G.wr = [SKSET.mine, SKSET.mine, SKSET.mine]; r.push(sk2x('mine') === .1);
       G.inv = Array(INV).fill(null); Math.random = () => .09; r.push(skDbl('mine', 'n:copper') && G.inv.includes('n:copper'));

@@ -454,6 +454,7 @@ const ARTS=[
  {n:'Lucky Coin (probably)',cost:6000,d:'+25% coins from drops',k:'coin',v:.25,q:'Heads I win, tails you lose.'},
  {n:'Idol of Vigour',cost:10500,d:'+20% max HP',k:'mhp',v:.2,q:'Hot. I mean warm. Warm!'},
  {n:'Skull of the Hunter',cost:7500,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'Previous owner left in a hurry.'},
+ {n:'Slayer helm',cost:12000,d:'+25% dmg vs your slayer task',k:'slay',v:.25,q:'',sh:1}, /* it2 (2026-12-10): Sir Aldric's, for reputation; worn as an artifact */
  /* master stock (it2, 2026-12-06): unlocked with Sid's big order */
  {n:'Greater Rune of Fury',cost:45000,d:'+20% damage, all styles',k:'dmg',v:.2,q:'Not dented. I checked twice.',t2:1},
  {n:'Heart of the Mountain',cost:40000,d:'+35% max HP',k:'mhp',v:.35,q:'Still beating. That is normal.',t2:1},
@@ -568,7 +569,7 @@ const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1,rc=r=>Mat
  AREAS.forEach(a=>{const K=[...new Set(a.pool.map(p=>p[0]))];let top=0;for(const t of K)top+=reg(t)/K.length;const base=rc(a.rec)+5;
   for(const t of K)CL[t]=Math.max(1,Math.round(base*Math.sqrt(reg(t)/top)));CL[a.mini]=Math.round(base*1.5);CL[a.boss]=Math.round(base*(a.boss==='dragon'?2.5:2))});
  for(const t in T)if(!CL[t])CL[t]=Math.max(1,Math.round(reg(t)*.86))}
-const QT={goblin:{p:'goblins',c:25,x:12,tiers:[5,10,20]},archer:{p:'skeleton archers',c:40,x:18,tiers:[4,8,16]},wizard:{p:'dark wizards',c:45,x:20,tiers:[4,8,15]},giant:{p:'hill giants',c:400,x:120,tiers:[1,2,3]},zombie:{p:'zombies',c:70,x:30,tiers:[5,10,18]},bonearcher:{p:'bone archers',c:80,x:34,tiers:[4,8,14]},necro:{p:'necromancers',c:85,x:36,tiers:[4,8,14]},imp:{p:'fire imps',c:140,x:55,tiers:[4,8,14]},golem:{p:'lava golems',c:160,x:62,tiers:[3,6,10]},ember:{p:'ember archers',c:150,x:58,tiers:[4,8,12]},
+const QT={orc:{p:'orcs',c:120,x:50,tiers:[4,8,14]},orcw:{p:'orc warlords',c:900,x:300},goblin:{p:'goblins',c:25,x:12,tiers:[5,10,20]},archer:{p:'skeleton archers',c:40,x:18,tiers:[4,8,16]},wizard:{p:'dark wizards',c:45,x:20,tiers:[4,8,15]},giant:{p:'hill giants',c:400,x:120,tiers:[1,2,3]},zombie:{p:'zombies',c:70,x:30,tiers:[5,10,18]},bonearcher:{p:'bone archers',c:80,x:34,tiers:[4,8,14]},necro:{p:'necromancers',c:85,x:36,tiers:[4,8,14]},imp:{p:'fire imps',c:140,x:55,tiers:[4,8,14]},golem:{p:'lava golems',c:160,x:62,tiers:[3,6,10]},ember:{p:'ember archers',c:150,x:58,tiers:[4,8,12]},
  colossus:{p:'bone colossi',c:600,x:200},brute:{p:'magma brutes',c:1000,x:340},gking:{p:'Goblin Kings',c:1200,x:400},lich:{p:'Lich Lords',c:2600,x:800},drake:{p:'Drake Lords',c:5200,x:1500}};
 /* boss slayer tasks unlock at these slayer levels */
 const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
@@ -596,7 +597,7 @@ function newG(){return{v:3,bank:0,purse:0,
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
@@ -4619,6 +4620,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(i===1){ctx.strokeStyle='#e8c040';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,5,10,0,7);ctx.stroke();ctx.fillStyle='#40c060';ctx.beginPath();ctx.arc(0,-6,5,0,7);ctx.fill()}
   else if(i===2){ctx.fillStyle='#8a8a94';ctx.fillRect(-13,-13,26,26);ctx.fillStyle='#6a6a74';ctx.fillRect(-13,9,26,4);ctx.strokeStyle='#e04040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-7);ctx.lineTo(4,0);ctx.lineTo(-6,7);ctx.stroke()}
   else if(i===3){ctx.fillStyle='#c89a20';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#f0c840';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(-2,-6,4,12)}
+  else if(ARTS[i]&&ARTS[i].n==='Slayer helm'){ctx.fillStyle='#3a3a42';ctx.beginPath();ctx.arc(0,0,12,Math.PI,0);ctx.lineTo(12,10);ctx.lineTo(-12,10);ctx.fill();ctx.fillStyle='#5a5a66';ctx.fillRect(-12,-2,24,4);ctx.fillStyle='#101014';ctx.fillRect(-8,3,6,3);ctx.fillRect(2,3,6,3);ctx.fillRect(-1,3,2,8);ctx.fillStyle='#d8d0b8';for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(d*10,-6);ctx.quadraticCurveTo(d*20,-10,d*17,-18);ctx.lineTo(d*13,-8);ctx.fill()}ctx.fillStyle='#b070d0';ctx.fillRect(-2,-11,4,4)}
   else if(i===4){ctx.fillStyle='#e8b040';ctx.beginPath();ctx.arc(0,-10,6,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(6,-4);ctx.lineTo(10,16);ctx.lineTo(-10,16);ctx.fill();ctx.fillStyle='#e04040';ctx.fillRect(-1,2,3,3)}
   else{ctx.fillStyle='#eee8d8';ctx.beginPath();ctx.arc(0,-3,12,0,7);ctx.fill();ctx.fillRect(-7,6,14,8);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-5,-3,3.5,0,7);ctx.arc(5,-3,3.5,0,7);ctx.fill();ctx.fillRect(-4,9,2,5);ctx.fillRect(2,9,2,5)}
  }else if(t==='q'||(t==='f'&&a==='shrimp')){const f=t==='q'?FISH[a]:FOOD[a],raw=t==='q';
@@ -5320,15 +5322,26 @@ function shopSup(){
  tx('Food and potions each take an inventory slot. F eats the best-fitting food, E drinks a prayer potion. Right-click Buy to buy more.',W/2,H-72,'#aaa',10,'center');
 }
 let QK=null; /* the keep task on offer */
-function genQ(){
- const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
- const mp=AREAS.map((a,i)=>i<=G.un&&(i>0||G.best>=5)&&QT[a.mini]?a.mini:null).filter(Boolean); /* it2: mini-bosses come up as short tasks only, a few at a time */
- QO=[0,1,2].map(i=>{const mt=i===0&&mp.length&&R(1,4)===1,t=mt?mp[R(0,mp.length-1)]:pool[R(0,pool.length-1)],d=QT[t],n=mt?R(3,8):[R(8,12),R(10,20),R(20,60)][i]*5, /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
- const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok());
+/* slayer reputation (it2, 2026-12-10): with Sir Aldric. 5 a task, 10 a boss, mini-boss or keep task (G.srep). It buys longer tasks
+   (SREPL: +50% kills and pay, on or off: G.slong / G.slon), block slots (up to 4, G.sbs; G.sblk = the blocked monsters) and the slayer helm */
+const SREPL=100,SREPB=100,SREPH=400,SBMAX=4;
+let qRep=false;
+/* goblins and orcs out in the world count (it2): the goblin task takes any goblin, the orc task orcs and orc archers */
+const slayOf=(q,t)=>q===t||(q==='goblin'&&!!(ANI[t]&&ANI[t].gob))||(q==='orc'&&t==='orca');
+const qBt=t=>T[t]?!!(T[t].boss||T[t].mini):t==='orcw',qLv=t=>CL[t]||(ANI[t]&&ANI[t].cl)||1;
+function qPool(){const pool=['goblin'];if(G.best>=2)pool.push('archer');if(G.best>=3)pool.push('wizard');if(G.un>=1)pool.push('zombie','bonearcher','necro');if(G.un>=2)pool.push('imp','golem','ember');for(let i=3;i<AREAS.length;i++)if(G.un>=i)for(const [t] of AREAS[i].pool)if(!pool.includes(t))pool.push(t);
+ if(G.lv.slay>=15)pool.push('orc');return pool}
+function qMini(){const mp=AREAS.map((a,i)=>i<=G.un&&(i>0||G.best>=5)&&QT[a.mini]?a.mini:null).filter(Boolean); /* it2: mini-bosses come up as short tasks only, a few at a time */
+ if(G.lv.slay>=30)mp.push('orcw');return mp}
+function genQ(){const bl=G.sblk||[],lm=G.slong&&G.slon?1.5:1;
+ let pool=qPool().filter(t=>!bl.includes(t));if(!pool.length)pool=['goblin'];
+ const mp=qMini().filter(t=>!bl.includes(t));
+ QO=[0,1,2].map(i=>{const mt=i===0&&mp.length&&R(1,4)===1,t=mt?mp[R(0,mp.length-1)]:pool[R(0,pool.length-1)],d=QT[t],n=mt?R(3,8):Math.round([R(8,12),R(10,20),R(20,60)][i]*5*lm), /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
+ const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok()&&!bl.includes(b.t));
  {const f=R(1,rlMax());QK={ri:R(RL0,RL0+4),f,coins:rlCo(f),xp:rlXP(f)}}
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*2.25/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Slayer XP, then another +50% (2.25x, 2026-12-08) */
 }
-function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;G.q=null;QO=null;lvl('slay');save()}
+function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;const rp=q.rl||q.kc||qBt(q.t)?10:5;G.srep=(G.srep||0)+rp;G.q=null;QO=null;lvl('slay');splat(P.x,P.y-90,'+'+rp+' reputation','#b070d0');note('Task done! +'+rp+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
 function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
@@ -5340,10 +5353,23 @@ function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
   ['Higher Slayer levels unlock boss tasks.','#ddd']];
  let ly=y+28;for(const [t,c] of L){if(!t){ly+=8;continue}if(c==='#ffd860'){tx(t,x+24,ly,c,13);ly+=22;continue}for(const l of wrap(t,96)){tx(l,x+24,ly,c,11);ly+=16}ly+=6}
  btn(W/2-90,y+310,180,34,'Show my tasks',()=>{qGuide=false},'#3a5a30')}
+function shopRep(){const x=40,y=84,w=W-80,rp=G.srep||0;card(x,y,w,400);
+ tx('SLAYER REPUTATION: '+rp,W/2,y+26,'#b070d0',16,'center');tx('Sir Aldric gives 5 for every task, and 10 for a boss, mini-boss or keep task.',W/2,y+46,'#bbb',11,'center');
+ let ry=y+56,col=0;const cw=(w-32-16)/3,row=(n,d,lab,fn,off)=>{const cx=x+16+col++*(cw+8);inset(cx,ry,cw,84);tx(n,cx+cw/2,ry+17,'#fff',13,'center');wrap(d,30).forEach((l,i)=>tx(l,cx+cw/2,ry+33+i*12,'#aaa',10,'center'));btn(cx+cw/2-70,ry+52,140,26,lab,fn,null,off)};
+ row('Longer tasks','Tasks ask for 50% more kills and pay 50% more',G.slong?(G.slon?'On: turn off':'Off: turn on'):'Buy: '+SREPL,()=>{if(G.slong)G.slon=G.slon?0:1;else{if(rp<SREPL)return;G.srep-=SREPL;G.slong=G.slon=1;sfx('coin')}QO=null;save()},!G.slong&&rp<SREPL);
+ const hi=ARTS.findIndex(a=>a.n==='Slayer helm'),hid='r:'+hi,hv=owned(hid);
+ row('Slayer helm','+25% damage against your task (worn as an artifact)',hv?'You have it':'Buy: '+SREPH,()=>{if(rp<SREPH||owned(hid))return;if(!invAdd(hid))return note('Your inventory is full!');G.srep-=SREPH;G.log[hid]=1;sfx('drop');note('Sir Aldric hands you a slayer helm. Wear it from your inventory.',3.5);save()},hv||rp<SREPH);
+ const bs=G.sbs||0;row('Block slots ('+bs+'/'+SBMAX+')','Each keeps one monster out of your tasks',bs>=SBMAX?'All '+SBMAX+' bought':'Buy: '+SREPB,()=>{if(rp<SREPB||bs>=SBMAX)return;G.srep-=SREPB;G.sbs=bs+1;sfx('coin');save()},bs>=SBMAX||rp<SREPB);
+ ry+=92;const bl=G.sblk,L=[...new Set(qPool().concat(qMini(),BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok()).map(b=>b.t),bl))];
+ tx('Click a monster to block it ('+bl.length+'/'+bs+' used); click a blocked one (red) to let it back in.',W/2,ry+10,'#ddd',11,'center');
+ L.forEach((k,i)=>{const cx=x+16+(i%6)*115,cy=ry+18+Math.floor(i/6)*23,b=bl.includes(k);btn(cx,cy,111,21,(b?'x ':'')+QT[k].p,()=>{if(b)G.sblk=bl.filter(v=>v!==k);else{if(bl.length>=bs)return note(bs?'All your block slots are in use.':'Buy a block slot first.',2.5);bl.push(k)}QO=null;save()},b?'#6a2020':null,!b&&bl.length>=bs)});
+ btn(W/2-90,y+364,180,28,'Back to my tasks',()=>{qRep=false},'#3a5a30')}
 const EARC=40,EARX=15; /* Sir Aldric pays this much, and this Slayer XP, per goblin ear */
 function earsIn(){const n=takeId('F:gear',hasN('F:gear'));if(!n)return;G.purse=(G.purse||0)+n*EARC;G.xp.slay+=n*EARX;lvl('slay');sfx('coin');note('Sir Aldric takes '+n+' goblin ear'+(n>1?'s':'')+': +'+(n*EARC).toLocaleString()+' coins and +'+n*EARX+' Slayer XP.',3.5);save()}
 function shopQuest(){
  if(!QO)genQ();
+ if(qRep)return shopRep();
+ btn(14,80,182,26,'Reputation: '+(G.srep||0),()=>{qRep=true},'#4a2a5a'); /* it2 (2026-12-10) */
  tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
  {const n=hasN('F:gear');if(n)btn(W-196,80,182,26,'Hand in '+n+' goblin ear'+(n>1?'s':''),earsIn)} /* it2: goblin ears for coins and Slayer XP */
  const q=G.q;
@@ -5354,12 +5380,12 @@ function shopQuest(){
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
   tx('The old keep is in the Dark Oak Forest, north of the North woods.',W/2,y+226,'#aaa',10,'center');tx('Any chest on that floor might hold it, and the last one always does.',W/2,y+242,'#aaa',10,'center')}
  else if(q){
-  const x=245,y=112,done=q.k>=q.n,bt=T[q.t].boss||T[q.t].mini;card(x,y,310,200);
-  tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+CL[q.t]+')',x+155,y+54,'#fff',16,'center');
+  const x=245,y=112,done=q.k>=q.n,bt=qBt(q.t);card(x,y,310,200);
+  tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+qLv(q.t)+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
   tx(q.kc?'Reward: the keep chest':'Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
   btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
-  if(bt&&!done)tx(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.',W/2,y+232,'#aaa',10,'center');
+  {const h=q.t==='orc'?'Orcs and orc archers live in the orc lands.':q.t==='orcw'?'The orc warlord roams the orc lands.':q.t==='goblin'?'Goblins: any dungeon, the woodlands or the goblin camp.':bt?(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.'):'';if(h&&!done)tx(h,W/2,y+232,'#aaa',10,'center')}
  }else{
   if(QK){const x=12+2*262,y=108,KC='#6ee0d0';card(x,y,255,168);ctx.strokeStyle=KC;ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,245,158); /* teal, to tell it apart (it2) */
    tx('Keep task (floor '+QK.f+')',x+127,y+24,KC,13,'center');inset(x+12,y+36,36,36);drawIcon('i:'+QK.ri,x+14,y+38,32);
@@ -5390,7 +5416,7 @@ function shopQuest(){
 }
 function shopArt(){
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
- let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw)return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
+ let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw||a.sh)return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
   card(x,y,255,168,wear);drawIcon(id,x+8,y+8,40);
   wrap(a.n,24).forEach((l,k)=>tx(l,x+56,y+24+k*16,'#fff',12));
   tx(a.d,x+12,y+70,'#9d9',11);wrap('"'+a.q+'"',38).forEach((l,k)=>tx(l,x+12,y+92+k*14,'#aaa',10));
@@ -6303,7 +6329,7 @@ function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;const ib=ibM
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
- if(n.id==='q')qGuide=true;
+ if(n.id==='q'){qGuide=true;qRep=false}
  tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
@@ -7021,7 +7047,7 @@ const nearTrap=()=>state==='town'&&P&&HUNTZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&
 const aniS=d=>d.rng?'ranged':'melee';
 function hitAnimal(a,p,n,s,nb){
  const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);
- {let mu=weak?1.5:1;if(K.slay&&(K.slay.t===a.t||K.slay.t==='goblin'&&d.gob))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
+ {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
@@ -7036,7 +7062,7 @@ function hitAnimal(a,p,n,s,nb){
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp')}
  if(n>0&&a.hp<=0){a.dead=d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);
-  if(me)caveDrop(a.t);
+  if(me){caveDrop(a.t);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
   if(!d.mon||d.gob||d.orc)HD.push({id:NID++,z:a.z,x:a.x,y:a.y,k:BIGB.includes(a.t)||a.t==='gob30'||a.t==='gobr'?'bbone':'bone',life:28,lv:d.cl||d.lv}); /* it2: animals drop only bones (hides and meat come from traps) */
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Animals only drop bones: use traps for hides and meat (Tobias at the Lakeside sells them).',3)}}
 }

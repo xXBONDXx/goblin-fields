@@ -4428,13 +4428,14 @@ function bossArrows(){if(state!=='play')return;const now=performance.now(),L=30,
   ctx.fillStyle='#e01818';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-13);ctx.lineTo(-4,0);ctx.lineTo(-10,13);ctx.closePath();ctx.fill();
   ctx.shadowBlur=0;ctx.strokeStyle='#3a0404';ctx.lineWidth=2;ctx.stroke();ctx.restore();
   tx('BOSS',ax-Math.cos(a)*26,ay-Math.sin(a)*26+4,'#ff8a7a',10,'center')}}
-function hud(){
- orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP');
- orb(100,70,P.pr,P.prMax,P.pray?'#4cf':'#3a7ab0','[Q] '+curPray().n);
+/* it2 (2026-12-10): on the surface and in the mine, the same HP and prayer orbs and spec bar as in a dungeon, always top left */
+function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP');
+ orb(100,70,P.pr,P.prMax,P.pray?'#4cf':'#3a7ab0','[Q] '+curPray().n);const sp=P.spec||0;
  ctx.fillStyle='#1a120a';ctx.fillRect(140,58,110,22);frame(140,58,110,22);ctx.fillStyle='#0c0a08';ctx.fillRect(143,61,104,16);
- ctx.fillStyle=P.spec>=50?'#e8c020':'#806810';ctx.fillRect(143,61,104*P.spec/100,16);
- ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
- tx('SPEC [SPACE] '+Math.floor(P.spec)+'%',195,94,'#ddd',10,'center');
+ ctx.fillStyle=sp>=50?'#e8c020':'#806810';ctx.fillRect(143,61,104*sp/100,16);ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
+ tx('SPEC [SPACE] '+Math.floor(sp)+'%',195,94,'#ddd',10,'center')}
+function hud(){
+ hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
  bossArrows();const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
@@ -6831,7 +6832,7 @@ function drawIsle(){const t=performance.now()/1000;huntMsg-=1/60;V3ON=true;CX=CY
  {const now=performance.now();HV=HV.filter(h=>now-h.t0<220);for(const h of HV){const k=(now-h.t0)/220;ctx.fillStyle=h.s==='ranged'?'#e8d8a0':'#59f';ctx.beginPath();ctx.arc(h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k,3,0,7);ctx.fill()}}
  for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
  ctx.setTransform(SCL,0,0,SCL,0,0);headBar();V3ON=false;
- inset(12,56,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRect(16,60,152,18);ctx.fillStyle='#c83030';ctx.fillRect(16,60,152*Math.max(0,P.hp)/P.max,18);tx('HP '+Math.ceil(P.hp)+' / '+P.max,92,73,'#fff',11,'center');
+ /* HP: the orbs (hudOrbs) */
  for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t;U1(x,y);drawIcon('f:'+s.f,x-10,y-10-Math.sin(s.t*Math.PI)*60*ZM,20)}ctx.setTransform(SCL,0,0,SCL,0,0);
  /* the monster's health and the time left */
  if(SEA.on){const bw=360,bx=W/2-bw/2;inset(bx,10,bw,16);ctx.fillStyle='#c03a3a';ctx.fillRect(bx+1,11,(bw-2)*Math.max(0,SEA.hp/SEA.max),14);
@@ -7236,9 +7237,7 @@ function drawHits(){const m0=ctx.getTransform();
   if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
  ctx.setTransform(m0)}
-function huntHp(x=12,y=56){inset(x,y,160,26);ctx.fillStyle='#3a0a0a';ctx.fillRect(x+4,y+4,152,18);ctx.fillStyle='#c83030';ctx.fillRect(x+4,y+4,152*Math.max(0,P.hp)/P.max,18);
- tx('HP '+Math.ceil(P.hp)+' / '+P.max,x+80,y+17,'#fff',11,'center');
-}
+function huntHp(){} /* replaced by the orbs (hudOrbs) */
 let SHAFTB=null,SHAFTO=null;
 /* the forest's background: dark ground, the overgrown road and its tracks, ferns, moss, mushrooms, roots, the shaft and the keep (drawn once) */
 (function(){const W=HW,H=HH,c=document.createElement('canvas');c.width=W;c.height=H;HBG[18]=c;TBG[18]=c;
@@ -8426,7 +8425,7 @@ function draw0(){
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
  else if(state==='shop'){shop();panel();if(tab==='d')boxOverlay()}
- else if(state==='town'){MAPH=[];drawTown();panel();if(MAPED)mapUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
+ else if(state==='town'){MAPH=[];drawTown();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='pets'){drawPetStor();panel()}

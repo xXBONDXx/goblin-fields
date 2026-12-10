@@ -516,6 +516,9 @@ function check(name, ok, detail) {
       r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
       LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
   check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+  const tun = await ev(`(() => { const s = [state, P.zn, P.x, P.y]; state = 'town'; P.zn = 11; P.x = 600; P.y = 420; let ok = true; try { draw() } catch (e) { ok = false }
+      [state, P.zn, P.x, P.y] = s; return [ok, tunnel3('#888').length > 40]; })()`);
+  check('the way down to the next mine floor is a 3D tunnel mouth', tun.every(Boolean), tun);
 
   // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
   const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];

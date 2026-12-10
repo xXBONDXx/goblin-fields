@@ -18,7 +18,7 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | | |
 | --- | --- |
 | Repo | https://github.com/xXBONDXx/goblin-fields (public). `main` has the latest game. |
-| The game | `index.html`: one self-contained file, about 1,140 lines / 90 KB. No build step. |
+| The game | Edit `src/game.html` (about 9,000 lines), plus `npcs/` and `bosses/` once they exist; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
 | Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync; `npm run test:online` for the online rules and crafted data |
@@ -82,7 +82,11 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 
 ## Tech stack and code layout
 
-- Plain HTML + CSS + vanilla JavaScript in one file, `index.html`. No frameworks, no dependencies, no build.
+- Plain HTML + CSS + vanilla JavaScript. No frameworks, no dependencies. **Build (since 2026-12-10, .bond567's NPC files plan,
+  `docs/npc-files-plan.md`, approved by it2):** the source is `src/game.html`, and the files in `npcs/` and `bosses/` (one
+  per NPC / boss) go in at the line `/* @@NPC_FILES@@ */`. `npm run build` (`tools/build.mjs`, no packages) writes
+  `index.html`, which stays committed: it's what you open, test and release. **Never edit `index.html` by hand**: edit
+  the source, then build. `npm test` first checks `index.html` is up to date and fails if you forgot to build.
   Everything (art, UI, logic) is drawn on one `<canvas>` with the 2D context.
 - The canvas is **1000 x 560**. The play area is the left **800** px (`W`); the right 200 px (`W`..`CW`) is the
   **side panel**, which is always visible (combat style buttons at the top, then the Stats / Inv / Gear / Pray
@@ -93,7 +97,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
   hits a button that was drawn in the latest frame.
 - All game data is plain top-level `const` tables near the top; the save is one object, `G`.
 
-**Sections of `index.html`** (each starts with a `/* ===== name ===== */` comment; line numbers approximate):
+**Sections of `src/game.html`** (each starts with a `/* ===== name ===== */` comment; line numbers approximate):
 
 | Line | Section | What's there |
 | --- | --- | --- |
@@ -304,7 +308,7 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 4. **Collaborator access.** If the friend should push here, the owner invites them on GitHub (Settings ->
    Collaborators). This repo is public, so anyone can already read it.
 5. **Ideas raised but not decided** (ask before starting any of these):
-   - Split `index.html` into several files so two people collide less. The arcade needs one self-contained page, so
+   - Split `src/game.html` into more files so two people collide less (the build tool exists now; NPCs go first). The arcade needs one self-contained page, so
      this would need a small build step that joins them back into one file.
    - Touch controls so it's playable on phones.
    - Sound effects and music (there's none yet).

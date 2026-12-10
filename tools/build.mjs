@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+/* Packs the game into one page (the arcade needs a single self-contained index.html):
+   src/game.html, with every file in npcs/ and bosses/ put in at the line that holds MARK.
+   npm run build      writes index.html
+   npm run build -- --check   (and npm test) fails if index.html isn't what the build would make */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const MARK = '/* @@NPC_FILES@@ */';
+const lf = s => s.replace(/\r\n/g, '\n');
+const read = p => lf(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+
+export function build() {
+  let page = read('src/game.html');
+  const parts = [];
+  for (const dir of ['npcs', 'bosses']) {
+    const d = path.join(ROOT, dir);
+    if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).filter(f => f.endsWith('.js')).sort()) {
+      const s = read(dir + '/' + f).trimEnd();
+      if (/<\/script/i.test(s)) throw new Error(dir + '/' + f + ': a file must not contain </script>');
+      parts.push('/* ---- ' + dir + '/' + f + ' ---- */\n' + s);
+    }
+  }
+  if (parts.length) {
+    if (page.split(MARK).length !== 2) throw new Error('src/game.html must hold ' + MARK + ' exactly once');
+    page = page.replace(MARK, MARK + '\n' + parts.join('\n'));
+  }
+  return page;
+}
+
+const out = path.join(ROOT, 'index.html');
+const page = build();
+if (process.argv.includes('--check')) {
+  const now = fs.existsSync(out) ? lf(fs.readFileSync(out, 'utf8')) : '';
+  if (now !== page) { console.error('index.html is out of date: run  npm run build'); process.exit(1); }
+  console.log('index.html is up to date');
+} else {
+  fs.writeFileSync(out, page);
+  console.log('built index.html (' + Math.round(page.length / 1024) + ' KB)');
+}

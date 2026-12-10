@@ -1,9 +1,10 @@
 {
   "name": "goblin-fields",
   "private": true,
-  "description": "Goblin Fields: Wave Survival, a single-file browser game",
+  "description": "Goblin Fields: Wave Survival, a browser game built into a single page",
   "scripts": {
-    "test": "node tests/smoke.js",
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs --check && node tests/smoke.js",
     "test:sync": "node tests/sync.js",
     "test:online": "node tests/online.js"
   },

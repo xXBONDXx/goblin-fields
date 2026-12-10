@@ -6343,6 +6343,22 @@ function npcTalk(){const now=performance.now();if(!P||state!=='town')return;
   else if(now>=q.sayAt){const sit=[lowHp&&'lowHp',fresh&&q.heard!==NSAY.at&&NSAY.ev,task&&'taskDone',night&&'night'].filter(k=>k&&S[k]&&S[k].length);
    const k=sit.length&&Math.random()<.6?sit[0]:'idle';if(k===NSAY.ev)q.heard=NSAY.at;s=pickL(q,S[k]);const e=S.every||[20,40];q.sayAt=now+(e[0]+Math.random()*(e[1]-e[0]))*1000}
   if(s&&!q.say){if(on>=2){q.sayAt=now+3000;continue}if(npcSay(q,s,now))on++}}}
+/* how NPCs move (the file's move: stand / wander / route). For show only, like the bubbles: each player sees their own.
+   A walker stops while you're close or in their shop, and never walks into a wall or out of their zone. */
+const NPCMOVE=npcTable('move');
+function npcStep(n,x,y){const z=P.zn,o=WO[z];if(o){if(!freeAt(o[0]+x,o[1]+y,o[0]+n.x,o[1]+n.y)||zAt(o[0]+x,o[1]+y)!==z)return false;if(z===0&&Math.hypot(x-400,y-320)<62)return false}
+ else if(x<20||y<20||x>zW(z)-20||y>zH(z)-20)return false;n.x=x;n.y=y;return true}
+function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
+ for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const M=NPCMOVE[n.id];if(!M||!M.type||M.type==='stand')continue;
+  if(n.hx==null){n.hx=n.x;n.hy=n.y;n.ri=0}
+  if(Math.hypot(P.x-n.x,P.y-n.y)<70||now<(n.wait||0)){n.bw=null;continue} /* stops for you, or rests */
+  if(!n.tg){if(M.type==='route'&&M.path&&M.path.length){const q=M.path[n.ri%M.path.length];n.tg=[q[0],q[1]]}
+   else{const a=Math.random()*Math.PI*2,r=Math.random()*(M.radius||60);n.tg=[n.hx+Math.cos(a)*r,n.hy+Math.sin(a)*r]}}
+  const dx=n.tg[0]-n.x,dy=n.tg[1]-n.y,d=Math.hypot(dx,dy),sp=(M.speed||36)*dt;
+  if(d<=sp+.5){n.x=n.tg[0];n.y=n.tg[1];n.tg=null;n.bw=null;if(M.type==='route'){n.ri++;n.wait=now+(M.wait==null?2:M.wait)*1000}else n.wait=now+2000+Math.random()*5000;continue}
+  const ux=dx/d,uy=dy/d;
+  if(!npcStep(n,n.x+ux*sp,n.y+uy*sp)&&!npcStep(n,n.x+ux*sp,n.y)&&!npcStep(n,n.x,n.y+uy*sp)){n.tg=null;n.bw=null;if(M.type==='route')n.ri++;n.wait=now+800;continue} /* blocked: try the next spot */
+  n.bw={fx:ux,fy:uy,wk:((n.bw&&n.bw.wk)||0)+dt*10}}}
 function near(){if(HZ(P.zn)&&P.zn!==18)return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
@@ -6354,7 +6370,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true;const km=mode==='keep';
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=470;P.y=228;P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
-function townUpdate(dt){npcTalk();
+function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1,ms=moveSpd();
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);

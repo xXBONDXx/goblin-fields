@@ -16,6 +16,7 @@ NPC({
     wp:'axe',
     body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
   },
+  move: { type: 'wander', radius: 70 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
   accessories: ["tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */

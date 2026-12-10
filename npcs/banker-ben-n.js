@@ -21,6 +21,7 @@ NPC({
       F.push(box3(xx-.2,T0-6.5+j*.8,zz-.2,xx+.2,T0+1,zz+.2,j===1?'#3a5ab0':'#f4f2ea'))}}
       return [].concat(...F)},
   },
+  move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
   accessories: ["glasses #c8a030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     every: [8, 14],        /* seconds between random lines (normally 20-40) */

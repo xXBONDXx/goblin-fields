@@ -17,6 +17,7 @@ NPC({
     wp:'sword',
     wc:'#d8dce8',
   },
+  move: { type: 'route', path: [[400, 185], [470, 200], [400, 215], [330, 200]], wait: 3 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
   accessories: ["moustache #3a2414"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */

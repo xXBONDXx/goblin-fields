@@ -44,12 +44,16 @@ function check(name, ok, detail) {
   await ev('toTown()');
   await wait(300);
   check('town opens', await ev('state') === 'town');
-  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && n.x === o.where.x))"));
+  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && (n.hx == null ? n.x : n.hx) === o.where.x))"));
   {const r = await ev(`(() => { const n = NPCS.find(n => n.id === 'w'); P.zn = 0; P.x = n.x + 40; P.y = n.y + 40; n.met = 0; n.say = null; npcTalk(); const g = n.say; SET.bub = 0; npcTalk(); const off = n.say; SET.bub = 1; for (const q of NPCS) { q.say = null; q.met = 0; q.sayAt = 1 } P.x = 400; P.y = 250; for (let i = 0; i < 5; i++) npcTalk(); const L = NPCS.filter(n => n.say).length; for (const q of NPCS) q.say = null; return [NPCSAYS.w.greet.includes(g), off, L] })()`);
    check('villagers greet you in a speech bubble, the setting turns them off, and at most 2 talk at once', r[0] && r[1] === null && r[2] <= 2, r)}
   {const r = await ev(`(() => { const S = accLook({ name: 'Test', look: { top: '#888' }, accessories: Object.keys(ACC) }); let ok = 0; try { hum3(S, {}); ok = 1 } catch (e) { return [String(e)] }
      let bad = 0; try { accLook({ name: 'Test', accessories: ['nope'] }) } catch (e) { bad = 1 } return [ok, bad, Object.keys(ACC).length] })()`);
    check('every accessory in the library can be worn, and a misspelt one is caught', r[0] === 1 && r[1] === 1 && r[2] >= 20, r)}
+  {const r = await ev(`(() => { const d = NPCS.find(n => n.id === 'd'), w = NPCS.find(n => n.id === 'w'); const keep = [d.x, d.y, P.zn, P.x, P.y], st = state; state = 'town'; P.zn = 5; P.x = d.x + 200; P.y = d.y + 100; d.wait = 0; d.tg = null; d.hx = d.x; d.hy = d.y; d.ri = 1;
+     const x0 = d.x, y0 = d.y; for (let i = 0; i < 60; i++) npcMove(.05); const moved = Math.hypot(d.x - x0, d.y - y0) > 5; P.x = d.x + 10; P.y = d.y + 10; d.wait = 0; const x1 = d.x; npcMove(.05); const stops = d.x === x1 && d.bw === null;
+     P.zn = 0; P.x = w.x + 200; P.y = w.y + 100; const wx = w.x; for (let i = 0; i < 20; i++) npcMove(.05); const stands = w.x === wx; [d.x, d.y, P.zn, P.x, P.y] = keep; state = st; d.hx = null; d.tg = null; return [moved, stops, stands] })()`);
+   check('NPCs move as their file says: Captain Garrick walks his route, stops when you come close, and Smithy Brom stands still', r[0] && r[1] && r[2], r)}
   for (const id of await ev('NPCS.map(n => n.id)')) {
     await ev(`open(NPCS.find(n => n.id === '${id}'))`);
     await wait(120);

@@ -363,10 +363,10 @@ const ARMS=[
  /* the dragon's set: counts for every combat style (all), worn at level 85 in any of them */
  {s:'melee',all:1,n:'Dragonbane',req:85,cost:500000,dmg:.45,df:'all',dv:.3,sp:'dragon',d:'Every style: +50% damage, and you take 40% less damage',boss:'dragon',col:'#5a1010'},
  /* skilling sets (it2, 2026-12-06): a rare drop while fishing, trapping or cooking. +2.5% XP in the skill per piece, +15% for the whole set; no combat stats */
- {s:'fish',skill:1,n:'Angler',req:1,cost:3000,d:'+15% Fishing XP',col:'#e8c020'},
- {s:'hunt',skill:1,n:'Wildstalker',req:1,cost:3000,d:'+15% Hunter XP',col:'#5a6a3a'},
- {s:'cook',skill:1,n:'Master chef',req:1,cost:3000,d:'+15% Cooking XP',col:'#f0f0ea'},
- {s:'mine',skill:1,n:'Prospector',req:1,cost:3000,d:'+15% Mining XP',col:'#c89a3a'},
+ {s:'fish',skill:1,n:'Angler',req:1,cost:3000,d:'+15% Fishing XP, 10% chance of 2x',col:'#e8c020'},
+ {s:'hunt',skill:1,n:'Wildstalker',req:1,cost:3000,d:'+15% Hunter XP, 10% chance of 2x',col:'#5a6a3a'},
+ {s:'cook',skill:1,n:'Master chef',req:1,cost:3000,d:'+15% Cooking XP, 10% chance of 2x',col:'#f0f0ea'},
+ {s:'mine',skill:1,n:'Prospector',req:1,cost:3000,d:'+15% Mining XP, 10% chance of 2x',col:'#c89a3a'},
  /* master stock (it2, 2026-12-06): unlocked with Elda's big order */
  {s:'melee',t2:1,tk:.15,hpb:.15,n:'Dragon plate',req:40,cost:200000,dmg:.4,as:.12,df:'ranged',dv:.45,sp:'rage',d:'Below half HP: +30% dmg & attack speed',col:'#a82a2a'}, /* stats swapped with obsidian: dragon is the better one (it2, 2026-12-08) */
  {s:'melee',t2:1,tk:.15,hpb:.15,n:'Obsidian plate',req:28,cost:80000,dmg:.32,mv:.1,df:'ranged',dv:.4,sp:'quake',d:'Every 4th swing: shockwave',col:'#2a2a34'},
@@ -375,8 +375,8 @@ const ARMS=[
  {s:'magic',t2:1,n:'Ancestral robes',req:28,cost:80000,dmg:.36,df:'melee',dv:.2,sp:'exec',d:'+40% dmg vs foes under half HP',col:'#4a3a2a'},
  {s:'magic',t2:1,n:'Elder robes',req:40,cost:200000,dmg:.45,df:'melee',dv:.25,sp:'soul',d:'Kills restore 2 prayer points',col:'#2a6a5a'},
  /* the smithing set (it2, 2026-12-06): like the other skilling sets */
- {s:'smith',skill:1,n:'Blacksmith',req:1,cost:3000,d:'+15% Smithing XP',col:'#6a4428'},
- {s:'craft',skill:1,n:'Artisan',req:1,cost:3000,d:'+15% Crafting XP',col:'#7a4a8a'},
+ {s:'smith',skill:1,n:'Blacksmith',req:1,cost:3000,d:'+15% Smithing XP, 10% chance of 2x',col:'#6a4428'},
+ {s:'craft',skill:1,n:'Artisan',req:1,cost:3000,d:'+15% Crafting XP, 10% chance of 2x',col:'#7a4a8a'},
  /* boss sets for dungeons 7-9 (it2, 2026-12-08: 1a 2a 3a 4a 5a): each matches its boss's weapon style, a step stronger each, all below Dragonbane */
  {s:'magic',n:"Pharaoh's Regalia",req:60,cost:100000,dmg:.4,df:'melee',dv:.3,sp:'sun',d:'Spells heal you for 10% of their damage',boss:'pharaoh',col:'#d8b040'},
  {s:'melee',tk:.15,hpb:.15,n:'Shadowsteel',req:70,cost:130000,dmg:.42,mv:.1,df:'ranged',dv:.5,sp:'shade',d:'1 in 4 hits on you miss',boss:'dknight',col:'#2a2a3a'},
@@ -1111,7 +1111,7 @@ const gwDm=s=>wpn(s)?Math.round(wpn(s)[2]*(gdW(s)?1+GLDB:1)):0;
 const sum=(k,f)=>{let t=0;for(let j=0;j<3;j++){const a=G.wr[j]>=0?ARMS[G.wr[j]]:null;if(a&&(!f||f(a)))t+=(a[k]||0)*FR[j]*(gdA(j)?1+GLDB:1)}return t};
 function abonus(s){const d=sum('dmg',a=>a.s===s),m=sum('mv'),as=sum('as',a=>a.s===s),r=sum('dv',a=>a.df==='ranged'),g=sum('dv',a=>a.df==='magic'),me=sum('dv',a=>a.df==='melee');
  return [d&&'+'+pc(d)+' dmg',m&&'+'+pc(m)+' move',as&&'+'+pc(as)+' atk',me&&pc(me)+' mel def',r&&pc(r)+' rng def',g&&pc(g)+' mag def'].filter(Boolean).join(' ')||'no bonuses'}
-function bonus(a,sh){if(a.skill)return '+2.5% '+SK[a.s]+' XP per piece';return '+'+Math.round(a.dmg*100)+'% '+(sh?'':(a.all?'all-style':a.s)+' ')+'dmg'+(a.tk?' -'+Math.round(a.tk*100)+(sh?'% hurt +':'% dmg taken +')+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
+function bonus(a,sh){if(a.skill)return '+2.5% '+SK[a.s]+' XP, 2.5% chance of 2x, per piece';return '+'+Math.round(a.dmg*100)+'% '+(sh?'':(a.all?'all-style':a.s)+' ')+'dmg'+(a.tk?' -'+Math.round(a.tk*100)+(sh?'% hurt +':'% dmg taken +')+Math.round(a.hpb*100)+'% HP':'')+(a.mv?' +'+Math.round(a.mv*100)+'% move':'')+(a.as?' +'+Math.round(a.as*100)+'% atk spd':'')+(a.dv?' '+Math.round(a.dv*100)+'% '+({magic:'mag',ranged:'rng',melee:'mel'})[a.df]+' def':' no def')}
 const fbB=s=>{const a=full();return a&&a.fb&&a.s===s?a.fb:0}; /* a craftable full set's extra damage */
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */

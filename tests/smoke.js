@@ -487,21 +487,25 @@ function check(name, ok, detail) {
   check('unique skilling gear: trade for it in order, then it cooks faster and never burns', ug.every(Boolean), ug);
 
   // 5c5. Skilling sets: XP bonus per piece and for the whole set, a rare drop (a duplicate also gives XP), traps leave the bag
-  const sks = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset]), R0 = Math.random, r = [];
+  const sks = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx]), R0 = Math.random, r = [];
       r.push(ARMS[SKSET.fish].s === 'fish' && ARMS[SKSET.hunt].s === 'hunt' && ARMS[SKSET.cook].s === 'cook');
       G.wr = [SKSET.fish, -1, -1]; r.push(skB('fish') === .025 && skB('cook') === 0);
       G.wr = [SKSET.cook, SKSET.cook, SKSET.cook]; r.push(skB('cook') === .15 && Math.round(sxp('cook', 100)) === 115);
       const k0 = mkKit(); r.push(k0.dm.melee === mkKit().dm.melee && !ST.includes(k0.full.s)); /* no combat stats */
       G.wr = [-1, -1, -1]; G.inv = Array(INV).fill(null); G.claim = [];
       Math.random = () => .5; r.push(!skDrop('fish', 1, 40));             /* 1 in 1000 at the first fish */
-      Math.random = () => .0095; r.push(skDrop('fish', 55, 260) && G.inv[0] === 'a:' + SKSET.fish + ':0'); /* just under 1 in 100 at the top */
-      Math.random = () => 0; const t0 = G.lv.fish * 1e6 + G.xp.fish; skDrop('fish', 55, 260); r.push(G.lv.fish * 1e6 + G.xp.fish > t0); /* a duplicate gives XP */
-      Math.random = R0;
+      const id = 'a:' + SKSET.fish + ':0'; G.lbx = [];
+      Math.random = () => .0095; r.push(skDrop('fish', 55, 260) && G.lbx[0] === id && !G.inv.includes(id)); /* just under 1 in 100 at the top: in a loot box */
+      r.push(lootGive(id) && G.inv[0] === id && !G.lbx.length);
+      Math.random = () => .0085; r.push(!skDrop('mine', 99, 100)); /* the mining set: 1 in 125 at the top */
+      Math.random = () => 0; const t0 = G.lv.fish * 1e6 + G.xp.fish; skDrop('fish', 55, 260); lootGive(id); r.push(G.lv.fish * 1e6 + G.xp.fish === t0); /* a duplicate: no XP by itself */
+      Math.random = R0; r.push(spares('fish').length === 1 && spareMenu('mo').length === 1 && spareMenu('mn').length === 0);
+      const x0 = G.lv.fish * 1e6 + G.xp.fish, sx = spareXp('fish'); spareHand('fish', id); r.push(G.lv.fish * 1e6 + G.xp.fish > x0 && sx === 2000 && G.inv.filter(v => v === id).length === 1 && !spares('fish').length); /* the last one is kept */
       G.lv.hunt = 5; G.inv = ['j:0'].concat(Array(INV - 1).fill(null)); G.tset = []; state = 'town'; P.zn = 2; P.x = 400; P.y = 400;
       useItem(0); r.push(G.inv[0] === null && G.tset.length === 1);
       G.tset[0].t = Date.now() - 5000; TR = []; trapSync(); r.push(G.inv[0] === 'j:0' && !G.tset.length); /* gone from the world: back in the bag */
-      const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
-  check('skilling sets: XP bonus, rare drops (duplicates give XP); set traps leave the bag and come back', sks.every(Boolean), sks);
+      const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx] = k; LBX = []; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('skilling sets: XP bonus, rare drops in a loot box (mining 1 in 125), spares handed in for XP; set traps leave the bag and come back', sks.every(Boolean), sks);
 
   // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
   const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];

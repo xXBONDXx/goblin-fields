@@ -301,11 +301,13 @@ const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:k==='smith'?BARS:k==='craft'?Object.fromEntries(CRR.map((r,i)=>[i,r])):COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 function skB(k){const n=G.wr.filter(w=>w>=0&&ARMS[w].s===k).length;return n===3?.15:n*.025}
 const sxp=(k,n)=>n*(1+skB(k));
-function skDrop(k,lv,xp){const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*.009;if(Math.random()>=ch)return false;
- const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);if(!invAdd(id))G.claim.push(id);G.log[id]=1;
- let m='A rare find: '+iName(id)+'!'+(G.inv.includes(id)?'':' Captain Garrick is holding it.');
- if(dup){const x=Math.round(xp*10);G.xp[k]+=x;lvl(k);m+=' You already had one: +'+x+' '+SK[k]+' XP.'}
- sfx('drop');burst(P.x,P.y-20,30,['#ffd84a','#fff2a0'],200,1,60);splat(P.x,P.y-80,'Rare drop!','#ffd860');note(m,5);save();return true} /* Tobias's or Pip's shop showing their unique gear */
+const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
+function skDrop(k,lv,xp){const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
+ const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
+ note('A rare find: '+iName(id)+'! Press E to open the box.'+(dup?' A spare one? '+sqmN(k)+' gives '+SK[k]+' XP for it.':''),5);
+ splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
+/* a loot box out in the world or in the mine: where you stand, in your area (only drawn there) */
+function wLoot(id){const x=P.x+30,y=P.y+4;G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:state==='play'?null:P.zn,id,c:rareCol(id),at:performance.now()})} /* Tobias's or Pip's shop showing their unique gear */
 function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
  tx(G_.n+"'s unique "+({hunt:'traps',fish:'fishing rods',cook:'cookware',wc:'axes',mine:'pickaxes',smith:'hammers',craft:'artisan kits'})[G_.sk]+': bring what I ask for, and one is yours',W/2,y+2,'#ddd',11,'center');
  G_.L.forEach((s,i)=>{const x=x0+i*(cw+gap),got=i<(G.ug[g]||0),next=i===(G.ug[g]||0);card(x,y+12,cw,342,false,!got&&!next);
@@ -1024,18 +1026,21 @@ function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};
    ends stay in the save (G.lbx), and Captain Garrick hands them over next time you talk to him. Only this computer's save changes. */
 let LBX=[],BOXO=null;
 const LBXS={'#ffffff':0,'#3ee05a':1,'#b04cff':2,'#ff9a20':3,'#2850e0':4}; /* each colour's sound: box0..box4 */
-function lootAdd(id,x,y){G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,id,c:rareCol(id),at:performance.now()})}
+function lootAdd(id,x,y){G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:null,id,c:rareCol(id),at:performance.now()})}
 function lootGive(id){const k=G.lbx.indexOf(id);if(k<0)return false;G.lbx.splice(k,1);
  if(id[0]==='e'){const i=+id.slice(2),dup=owned(id);G.log[id]=1;if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}else if(!giveItem(id))note('Inventory full! Collect your pet from Captain Garrick.',5)}
  else if(!giveItem(id))note('Inventory full! Collect your drop from Captain Garrick.',5);save();return true}
 function boxSnd(c){sfx('box'+(LBXS[c]|0))}
-const nearBox=()=>P&&!P.ghost?LBX.find(b=>!b.op&&Math.hypot(P.x-b.x,P.y-b.y)<46):null;
+const nearBox=()=>P&&!P.ghost?LBX.find(b=>!b.op&&(b.z==null?state==='play':state==='town'&&b.z===P.zn)&&Math.hypot(P.x-b.x,P.y-b.y)<46):null;
 function openBox(b){if(!lootGive(b.id))return;b.op=performance.now();boxSnd(b.c);shake=Math.max(shake||0,2)}
 const lbox3=c=>()=>{const d=shade(c,-40),g='#f0c840';return [].concat(box3(-4.5,0,-4.5,4.5,7.5,4.5,c),box3(-5,7,-5,5,9.6,5,d),
  box3(-1,-.1,-4.8,1,7.6,4.8,g),box3(-4.8,-.1,-1,4.8,7.6,1,g),box3(-1,7,-5.2,1,9.8,5.2,g),box3(-5.2,7,-1,5.2,9.8,1,g),box3(-1.3,9.6,-1.3,1.3,10.9,1.3,g))};
 const lboxB3=c=>()=>{const g='#f0c840';return [].concat(box3(-4.5,0,-4.5,4.5,7.5,4.5,c),box3(-1,-.1,-4.8,1,7.6,4.8,g),box3(-4.8,-.1,-1,4.8,7.6,1,g))}; /* opened: no lid */
-function drawLoot(){if(!LBX.length)return;const now=performance.now(),nb=nearBox();LBX=LBX.filter(b=>!b.op||now-b.op<2600);
- for(const b of LBX){const t=(now-b.at)/1000,o=b.op?(now-b.op)/1000:-1,p=.5+.5*Math.sin(t*3.2),x=b.x,y=b.y;let h=18+4*Math.sin(t*2),jx=0,yw=t*.9,big=1;
+function drawLoot(){if(!LBX.length)return;const now=performance.now(),nb=nearBox();LBX=LBX.filter(b=>!b.op||now-b.op<2600);for(const b of LBX)if(b.z==null)box1(b,now,nb)}
+/* the boxes in area z of the world (or a cave, o=[0,0]): stood up with everything else */
+function lootW(z,o){if(!LBX.length)return;const now=performance.now(),nb=nearBox();LBX=LBX.filter(b=>b.op?now-b.op<2600:b.z==null||G.lbx.includes(b.id)); /* gone once Captain Garrick has handed it over */
+ for(const b of LBX)if(b.z===z)UP3.push({wx:o[0]+b.x,wy:o[1]+b.y,f:()=>{OX3=o[0];OY3=o[1];box1(b,now,nb)}})}
+function box1(b,now,nb){{const t=(now-b.at)/1000,o=b.op?(now-b.op)/1000:-1,p=.5+.5*Math.sin(t*3.2),x=b.x,y=b.y;let h=18+4*Math.sin(t*2),jx=0,yw=t*.9,big=1;
   if(o>=0){if(o<.6){const k=o/.6;jx=Math.sin(o*70)*3*k;yw=b.yw0==null?(b.yw0=yw):b.yw0;h+=k*6}else{yw=b.yw0||0;h=24}big=o<.6?1+.15*o/.6:1}
   const bst=o>=.6,fade=o>1.6?Math.max(0,1-(o-1.6)/1):1;U3(x,y);ctx.globalAlpha=(.35+.35*p)*fade;let g=ctx.createRadialGradient(x,y,0,x,y,40*(bst?1.5:1));g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,40*(bst?1.5:1),40*(bst?1.5:1)*SP3,0,0,7);ctx.fill(); /* glow on the ground */
   const bh=bst?260:170,bw=bst?10+8*Math.max(0,1-(o-.6)*2):6;g=ctx.createLinearGradient(0,y-bh,0,y);g.addColorStop(0,b.c+'00');g.addColorStop(1,b.c);ctx.globalAlpha=(.3+.3*p)*fade+(bst&&o<1?.3:0);ctx.fillStyle=g;ctx.fillRect(x-bw,y-bh,bw*2,bh);ctx.fillRect(x-2,y-bh,4,bh); /* a beam of light */
@@ -5031,7 +5036,18 @@ function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back
 function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasN(q.id);if(h<q.n)return note('You have '+h+' of the '+q.n+' '+iName(q.id).toLowerCase()+'. Bring me the rest!',3);
  takeId(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
  note('Job done! +'+q.c.toLocaleString()+' coins (into your pouch) and +'+q.xp.toLocaleString()+' '+SK[SQM[m]]+' XP.',4);save()}
-const sqMenu=m=>{const q=G.sq&&G.sq[m];if(!q)return [['Ask for a job',()=>sqNew(m)]];const h=Math.min(hasN(q.id),q.n);
+/* it2 (2026-12-10): hand a spare skilling-set piece to that skill's master for XP: 50 of the best thing you can do at your level.
+   Only a spare: one in your bag while you have another (worn, in your bag, wardrobe, storage, or held by Captain Garrick) */
+const sqmN=k=>{const m=Object.keys(SQM).find(m=>SQM[m]===k),s=m&&NAME[m]?NAME[m].split(':')[0]:'Their master';return s[0]+s.slice(1).toLowerCase()};
+const SPAREX=50;
+function skCopies(id){const [,a,b]=ip(id);return G.inv.filter(v=>v===id).length+(G.wr[+b]===+a?1:0)+(G.ward||[]).filter(v=>v===id).length+G.stor.filter(v=>sid(v)===id).length+G.claim.filter(v=>v===id).length}
+const spareXp=k=>Math.round(Math.max(0,...sqOpts(k).map(o=>o[2]))*SPAREX);
+const spares=k=>[...new Set(G.inv.filter(v=>v&&v.startsWith('a:'+SKSET[k]+':')&&skCopies(v)>1))];
+function spareHand(k,id){if(!spares(k).includes(id))return;G.inv[G.inv.indexOf(id)]=null;const x=spareXp(k);G.xp[k]+=x;lvl(k);sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
+ note('Thanks! Just what I needed. +'+x.toLocaleString()+' '+SK[k]+' XP.',4);save()}
+const spareMenu=m=>{const k=SQM[m];return SKSET[k]==null?[]:spares(k).map(id=>['Hand in your spare '+iName(id).toLowerCase()+' (+'+spareXp(k).toLocaleString()+' XP)',()=>spareHand(k,id)])};
+const sqMenu=m=>spareMenu(m).concat(sqMenu0(m));
+const sqMenu0=m=>{const q=G.sq&&G.sq[m];if(!q)return [['Ask for a job',()=>sqNew(m)]];const h=Math.min(hasN(q.id),q.n);
  return [['Job: '+q.n+' '+iName(q.id).toLowerCase()+' ('+h+'/'+q.n+')'+(h>=q.n?': hand in':''),()=>sqHand(m)],['Give up the job',()=>{delete G.sq[m];save();note('Fair enough. Ask again any time.',2)}]]};
 function shqDrop(e){if(!earn()||!G.shq)return;const ai=e.ai!=null?e.ai:cur,td=T[e.t];if(!SHQA.includes(ai))return;
  for(const m in G.shq){const q=G.shq[m];if(!SHQ[m]||q.k>=SHQK||Math.random()>=(td.boss||td.mini?1:1/12))continue;q.k++;
@@ -6403,7 +6419,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  ctx.drawImage(FILL,0,0,FILL.width,FILL.height,WX0,WY0,WX1-WX0,WY1-WY0);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py)}}finally{V3W=false}DZ=P.zn;
+ V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}}finally{V3W=false}DZ=P.zn;
  const rAft=Math.sin(CAMYAW)>.2;if(!rAft)drawRng3(px,py); /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  for(const [x,y,pn] of FOREST)if(Math.abs(x-px)<R0&&Math.abs(y-py)<R0)UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v);ctx.globalAlpha=1}});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;if(rAft)drawRng3(px,py);
@@ -7903,7 +7919,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
   if(!e&&r.k==='ess'){const b=.5+.5*Math.sin(t*1.4+r.x*.05),R=26+4*b,g=ctx.createRadialGradient(r.x,y-14,2,r.x,y-14,R);g.addColorStop(0,'rgba(245,240,255,'+(.16+.14*b)+')');g.addColorStop(.55,'rgba(190,170,255,'+(.07+.08*b)+')');/* it2: a softer glow */g.addColorStop(1,'rgba(160,140,255,0)');
    const oc=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(r.x-R,y-14-R,R*2,R*2);ctx.globalCompositeOperation=oc}
   if(!e&&(r.k==='rune'||r.k==='adamant'||r.k==='mithril'||r.k==='gem')){const a=.2+.15*Math.sin(t*3.3+r.x),g=ctx.createRadialGradient(r.x,y-12,2,r.x,y-12,30);g.addColorStop(0,o.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(r.x-30,y-42,60,60);ctx.globalAlpha=1}}})}
- (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));
+ (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));lootW(z,[0,0]);
  const all=[];for(const a of A)if(a.z===z&&a.dead<=0)all.push({f:()=>drawAnimal(a)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({f:()=>drawPlayer(P,true)});petFollow(P,all)}
@@ -8982,7 +8998,7 @@ addEventListener('keydown',e=>{
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&CBZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
- if(state==='town'){if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
+ if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}

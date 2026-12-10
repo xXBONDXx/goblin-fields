@@ -16,6 +16,7 @@ NPC({
     wp:'cleaver',
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030')),
   },
+  accessories: ["bandana #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Fresh meat? I pay double what Pip does.",

@@ -17,6 +17,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>lat3(0,T1-1,0,5.2,5.6,2,10,'#e8c040'),
     off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
   },
+  accessories: ["glasses", "necklace #e070b0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ave, crafter!",

@@ -16,6 +16,7 @@ NPC({
     hair:{s:6,c:'#e070b0'},
     off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'))),
   },
+  accessories: ["necklace", "flower #ff80c0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Darling! You've come back!",

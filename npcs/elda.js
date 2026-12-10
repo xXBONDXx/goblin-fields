@@ -17,6 +17,7 @@ NPC({
     wc:'#c8ccd8',
     off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040')),
   },
+  accessories: ["scarf #6a6a88"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Welcome! Mind the helmets, they bite.",

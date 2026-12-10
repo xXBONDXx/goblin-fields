@@ -17,6 +17,7 @@ NPC({
     wp:'sword',
     wc:'#d8dce8',
   },
+  accessories: ["moustache #3a2414"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Adventurer! Ready for the depths?",

@@ -18,6 +18,7 @@ NPC({
     body:apron('#3a2a1e'),
     al:1.05,
   },
+  accessories: ["soot", "tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Salve, friend!",

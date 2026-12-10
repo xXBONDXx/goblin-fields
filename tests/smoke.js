@@ -47,6 +47,9 @@ function check(name, ok, detail) {
   check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && n.x === o.where.x))"));
   {const r = await ev(`(() => { const n = NPCS.find(n => n.id === 'w'); P.zn = 0; P.x = n.x + 40; P.y = n.y + 40; n.met = 0; n.say = null; npcTalk(); const g = n.say; SET.bub = 0; npcTalk(); const off = n.say; SET.bub = 1; for (const q of NPCS) { q.say = null; q.met = 0; q.sayAt = 1 } P.x = 400; P.y = 250; for (let i = 0; i < 5; i++) npcTalk(); const L = NPCS.filter(n => n.say).length; for (const q of NPCS) q.say = null; return [NPCSAYS.w.greet.includes(g), off, L] })()`);
    check('villagers greet you in a speech bubble, the setting turns them off, and at most 2 talk at once', r[0] && r[1] === null && r[2] <= 2, r)}
+  {const r = await ev(`(() => { const S = accLook({ name: 'Test', look: { top: '#888' }, accessories: Object.keys(ACC) }); let ok = 0; try { hum3(S, {}); ok = 1 } catch (e) { return [String(e)] }
+     let bad = 0; try { accLook({ name: 'Test', accessories: ['nope'] }) } catch (e) { bad = 1 } return [ok, bad, Object.keys(ACC).length] })()`);
+   check('every accessory in the library can be worn, and a misspelt one is caught', r[0] === 1 && r[1] === 1 && r[2] >= 20, r)}
   for (const id of await ev('NPCS.map(n => n.id)')) {
     await ev(`open(NPCS.find(n => n.id === '${id}'))`);
     await wait(120);

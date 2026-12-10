@@ -15,6 +15,7 @@ NPC({
     body:apron('#eee8d8'),
     extra:hatWide('#d0b070','#c8a860','#3a7ab0'),
   },
+  accessories: ["satchel"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Pip's General Store! Always open!",

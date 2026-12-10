@@ -17,6 +17,7 @@ NPC({
     body:apron('#4a3a2a'),
     extra:band3('#c03030'),
   },
+  accessories: ["soot"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Mind the sparks.",

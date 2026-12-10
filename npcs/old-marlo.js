@@ -15,6 +15,7 @@ NPC({
     extra:souw,
     boot:'#1a1a1a',
   },
+  accessories: ["scarf #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ahoy there, landlubber.",

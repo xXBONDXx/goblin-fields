@@ -77,7 +77,7 @@ controls, so it isn't really playable there.
 
 **Controls.** WASD or arrows move. Hold left click to attack. Click a combat style (top right) or press 1 / 2 / 3.
 Space is the special attack (uses 50% spec). F eats the best-fitting food. E drinks a prayer potion in a fight, and
-talks / opens things in town and the house. Q turns your selected prayer on or off. Right-click an inventory
+talks / opens things in town and the house. Q turns your selected prayer on or off. N opens the world map. Right-click an inventory
 item for more options (sell in shops, store at the chest, drop). Esc closes menus.
 
 ## Tech stack and code layout

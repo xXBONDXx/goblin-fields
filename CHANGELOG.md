@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Press N for the world map.** N opens and closes the big map while you're out in the world (Esc closes it too). It's in Options > Controls, where you can change it to another key.
+
 - **Released to the arcade:** the softer, more natural world map is now live.
 
 - **No more square patches on the map.** The clearings round each area now have ragged, natural edges (the woods thin out unevenly), and the areas fade softly into them, so they no longer show as boxes.

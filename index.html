@@ -16,7 +16,7 @@ body.touch{overflow:hidden;-webkit-user-select:none;user-select:none}body.touch 
 </head>
 <body>
 <canvas id="c" width="1000" height="560"></canvas>
-<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4 summon · T emotes · Tab players · M sound · Right-click items for more</p>
+<p>WASD move · Hold click attack · Click a combat style (or 1/2/3) · Space special · F eat · E prayer potion · Q prayer · 4 summon · T emotes · N map · Tab players · M sound · Right-click items for more</p>
 <script>
 /* ================= core setup ================= */
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); /* let: ggIcon draws an icon into its own canvas for a moment */
@@ -6712,7 +6712,7 @@ let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
 const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
- ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera']];
+ ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map']]; /* it2 (2026-12-11): a key for the big map */
 /* it2: C (or the Options button) puts the camera back: facing as at the start, normal zoom and tilt */
 function camReset(){CAMT=-.55;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
 const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];
@@ -11392,6 +11392,7 @@ addEventListener('keydown',e=>{
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
+ if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return} /* the world map (out in the world only) */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}

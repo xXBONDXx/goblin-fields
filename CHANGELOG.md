@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Coming out of a dungeon** (won, lost or left, solo or online) now puts you by the dungeon door next to Captain Garrick, not back in the town square.
+
 - **Corwin, the wandering trader.** He walks the roads from the town square to the elven town, down a new road to Dawnwatch Keep, and back, staying 10 minutes at each. Everyone gets a message when he arrives somewhere and a minute before he leaves, and the world map (N) shows where he is. At every stop he carries 20 new things from all the shops, 10% above shop price (one of each per visit). He has 250,000 coins and buys anything: boss uniques at their full value, everything else at the usual third.
 - **Smithy Brom and Elda now buy boss uniques at 80% of their value** (it was a third).
 

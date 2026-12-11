@@ -44,7 +44,7 @@ function check(name, ok, detail) {
   await ev('toTown()');
   await wait(300);
   check('town opens', await ev('state') === 'town');
-  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && (n.hx == null ? n.x : n.hx) === o.where.x))"));
+  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && (o.id === 'wt' || (n.hx == null ? n.x : n.hx) === o.where.x)))"));
   {const r = await ev(`(() => { const n = NPCS.find(n => n.id === 'w'); P.zn = 0; P.x = n.x + 40; P.y = n.y + 40; n.met = 0; n.say = null; npcTalk(); const g = n.say; SET.bub = 0; npcTalk(); const off = n.say; SET.bub = 1; for (const q of NPCS) { q.say = null; q.met = 0; q.sayAt = 1 } P.x = 400; P.y = 250; for (let i = 0; i < 5; i++) npcTalk(); const L = NPCS.filter(n => n.say).length; for (const q of NPCS) q.say = null; return [NPCSAYS.w.greet.includes(g), off, L] })()`);
    check('villagers greet you in a speech bubble, the setting turns them off, and at most 2 talk at once', r[0] && r[1] === null && r[2] <= 2, r)}
   {const r = await ev(`(() => { const S = accLook({ name: 'Test', look: { top: '#888' }, accessories: Object.keys(ACC) }); let ok = 0; try { hum3(S, {}); ok = 1 } catch (e) { return [String(e)] }
@@ -778,7 +778,7 @@ function check(name, ok, detail) {
   check('shops pay at most 10,000 coins per 10 minutes; the keep chest task; traps scare animals when you stand close', sb.every(Boolean), sb);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
-  check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
+  check('every way out of a dungeon (won, lost or left) puts you by its door, next to Captain Garrick (it2)', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town' && P.x === DOUT[0]; state = 'dead'; toTown(); const b = P.zn === 5 && P.y === DOUT[1]; state = 'shop'; toTown(); toTown(); return a && b && P.zn === 0; })()"));
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);

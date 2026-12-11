@@ -147,7 +147,7 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const xp0 = G.xp.hunt, inv0 = JSON.stringify(G.inv); hitAnimal(A[0], P, 5, 'melee');
       const r2 = G.xp.hunt === xp0 && JSON.stringify(G.inv) === inv0 && A[0].dead > 0;
       ACP.clear(); A[1].hp = 1; A[1].dead = 0; hitAnimal(A[1], P, 5, 'melee'); const r3a = G.xp.hunt === xp0; /* fighting never gives Hunter loot (traps do) */
-      const t = JSON.parse(saveWorld(__n)); t.TR = [{ id: 7, o: ME, z: PL[ME].zn || 2, x: PL[ME].x, y: PL[ME].y, k: 0, t: 9, c: 'rabbit', a: -1 }]; loadWorld(JSON.stringify(t)); P = PL[ME]; RWD = true;
+      const t = JSON.parse(saveWorld(__n)); t.TR = [{ id: 7, o: ME, z: 2, x: 400, y: 300, k: 0, t: 9, c: 'rabbit', a: -1 }]; loadWorld(JSON.stringify(t)); P = PL[ME]; RWD = true;
       PL[ME].zn = TR[0].z; applyOrder(ME, { k: 'tc', id: 7 }); const r3b = G.xp.hunt === xp0; /* a catch that came in a copy pays nothing */
       trapLoot(P, 'rabbit'); const r3 = r3a && r3b && G.xp.hunt > xp0; /* a real catch pays */
       const xp1 = G.xp.hunt; A[2].hp = -5; A[2].dead = 0; hitAnimal(A[2], P, 0, 'melee'); const r4 = G.xp.hunt === xp1;
@@ -203,7 +203,7 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       o.E = [{ id: 2, t: 'dragon', x: 1, y: 1, hp: 5, max: 5, sc: 1, cd: 0, flash: 0, wob: 0, dir: 1, ai: AREAS.length - 1 }]; const ok = loadWorld(JSON.stringify(o)); const r = [ok !== false, F.length === 1, E.length === 1 && E[0].ai === AREAS.length - 1]; loadWorld(w0); return r })()`);
     check(name + ': a world copy keeps deep-dungeon foes and every kind of follower', deep.every(Boolean), JSON.stringify(deep));
     const out = await ev(`(() => { const w0 = saveWorld(__n), r = []; for (const o of ['won', 'lost']) { WP = 'fight'; OVER = o; for (const q of PL) if (q) { q.tw = false; q.left = false; q.zn = 0 } backToTown(); r.push(PL[ME].zn) } loadWorld(w0); return r })()`);
-    check(name + ': a team that wins comes out in front of the keep, a team that loses in town', out[0] === 5 && out[1] === 0, JSON.stringify(out));
+    check(name + ': a team comes out by the dungeon door, won or lost (it2, 2026-12-11)', out[0] === 5 && out[1] === 5, JSON.stringify(out));
     // a long backlog (joining or rejoining) shows the catching-up screen instead of the replay, and it goes once live
     const cu = await ev(`(async () => { const st = state; state = 'town'; CATCH = null; for (let k = 0; k < 40; k++) NQ.push({ n: __n++, orders: [] }); netFrame(.016); const a = !!CATCH;
       for (let k = 0; k < 200 && NQ.length; k++) netFrame(.05); await new Promise(r => setTimeout(r, 700)); netFrame(.016); const b = !CATCH; state = st; return [a, b] })()`);

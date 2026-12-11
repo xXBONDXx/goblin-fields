@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Foliage stacks.** Herbs, flax and Mire moss now stack up to 10 in a bag slot, and come out of your crafting sack in stacks of 10.
+- **Monsters out in the world chase you further** (1,200 instead of 750) and, once they give up, hurry home at more than twice their walking speed.
+- **Smithy Brom and Elda can pay you up to 100,000 coins** for weapons and armour (every 10 minutes); other merchants are still 10,000.
+- **Minimap corner.** Options → Settings → Minimap: a new button moves the minimap to the top right, top left, bottom right or bottom left.
+- **Walking diagonally (or up and down the screen) is now the same speed as walking across it**, everywhere. Before, outside fights in solo, walking up or down the screen was much slower.
+
 - **Dawnwatch Keep.** The island in the south-west is now a peninsula you can walk to from the land below the Elven Grove, and on it stands Dawnwatch Keep: curtain walls, towers, a gatehouse and a great keep round a cobbled courtyard. Elven warriors and human soldiers hold it together: Captain Aldwyn, Sera the archer, Elandor and Brann at the gate, Ilyra the blademaster, and Martha the cook. It's safe: no monsters. It shows on the world map too.
 - In the regions, the hint now says who you'll talk to instead of always "open the bank chest".
 

@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **The camera now starts facing north** (and the camera reset key puts it back there).
+- **Worn armour looks like its picture in your bag:** melee helms have a visor and crest, ranged helms are hoods, magic hats are wizard hats; plate has its ridge, bands and gold buckle, leather its laces and pouch, robes their gold trim and sash; plate legs have knee guards and magic legs are a robe skirt.
+- **You can right-click the campfires on the sea monster isle, Seafarer Isle and the other region camps to pick what to cook**, as at the Lakeside campfire.
+- Right-click walks round your house no longer get stuck on its corner.
+
 - **New: a crafting room for your house.** Barnaby Deeds builds it for 50,000 coins (Crafting room button in his shop). Walk through the new doorway in the east wall of your house to reach it. Buy the 8 crafting benches there for 10,000 each (spinning wheel, loom, sewing bench, fletching bench, jeweller's bench, potter's wheel, kiln, woodworking bench). They work just like the ones in the town workshop, which stay. Your forge and anvil can move into the crafting room too, from Barnaby's page or by right-clicking them in build mode.
 - **Your house looks better and its door is easy to spot:** a porch with two lanterns over the door, a step and a doormat, a stone path, and flower beds. The trees next to the house have moved away, and the woods in front of it are now a clearing.
 

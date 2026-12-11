@@ -1283,6 +1283,8 @@ function check(name, ok, detail) {
     const [x, y] = fAt(12); P.x = x; P.y = y + 20; const ns = nearStation() === 'spin'; stationMenu('spin'); const cui = !!CUI && CUI.s === 'spin'; CUI = null; draw();
     const noChest = !nearChest() && !nearPets(); sideGo(); const back = HRM === 0;
     G.house = JSON.parse(h0); G.bank = b0; HRM = 0; toTown(); state = st; P.x = px; P.y = py; return paid && bench && fm && main && side && inCr && ns && cui && noChest && back })()`));
+  check('the camera starts facing north; worn armour looks like its bag picture (helm, hood, wizard hat, robe) (it2)', await ev(`(() => { const L = G.look; const m = heroSpec(L, [2, 2, 2], 'melee', 0), r = heroSpec(L, [5, 5, 5], 'ranged', 0), g = heroSpec(L, [8, 8, 8], 'magic', 0);
+    return CAMT === 0 && !!m.helm && m.helm.vis && !!m.legx && r.hood === armCol(5) && !r.helm && !!g.hat && g.robe === armCol(8) })()`));
   check('N opens and closes the world map, and it\'s in the controls list (it2)', await ev(`(() => { toTown(); MAPBIG = false; const k = key => window.dispatchEvent(new KeyboardEvent('keydown', { key })); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); const a = MAPBIG; draw(); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); return a && !MAPBIG && KACT.some(q => q[0] === 'map') })()`));
   check('each region camp\'s bank chest has its own lock: 10 monster drops and 30 of a region resource open it, one region at a time (it2)', await ev(`(() => { const inv0 = G.inv.slice(), l0 = G.lch, r0 = G.rch, p0 = G.rcp; G.lch = 1; G.rch = {}; G.rcp = {};
     const n = NPCS.find(q => q.id === 'lc' && q.z === 26), m = NPCS.find(q => q.id === 'lc' && q.z === 24), r = [!lcOpen(n), lcOpen({ id: 'lc' })];

@@ -2214,7 +2214,7 @@ function walkTrap(q,only){goWay(q.x+(P.x<q.x?-24:24),q.y+4,()=>{const r=TR.find(
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)})}
 /* it2: right-click walking finds its way round the lake and anything else in the way (a grid search over where you can stand, freeAt).
    Returns the turns of the way in the zone's own coordinates, or null (no way, or not a world zone) */
-function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>FREE(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62; /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
+function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>FREE(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62&&!(z===0&&[[-8,0],[8,0],[0,-8],[0,8]].some(([u,v])=>inHouse(x-f0[0]+u,y-f0[1]+v))); /* and keep off the house walls a little, so a walk never scrapes along one (it2) */ /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
   X0=Math.min(sx,ex)-M,Y0=Math.min(sy,ey)-M,nx=Math.ceil((Math.max(sx,ex)+M-X0)/C),ny=Math.ceil((Math.max(sy,ey)+M-Y0)/C);if(nx*ny>90000)return null;
  const cx=i=>X0+(i%nx)*C+C/2,cy=i=>Y0+Math.floor(i/nx)*C+C/2,id=(x,y)=>Math.floor((y-Y0)/C)*nx+Math.floor((x-X0)/C),from=new Int32Array(nx*ny).fill(-1),s0=id(sx,sy);
  let goal=-1,best=1e9;const Q=[s0];from[s0]=s0;
@@ -3074,7 +3074,7 @@ function drawFol(f){
    turned by CAMYAW, looks down at PIT, and shows the world at ZM times its size, following you. Each model is drawn
    once per facing (16), walk frame (8), idle and attack, and kept (S3), so a frame only copies pictures.
    All of this is for show: it never touches the fight (lockstep), so it may use Math.random, sin, atan2 and the rest. */
-let ZM=2,ZMT=2,CAMYAW=-.55,CAMT=-.55,PIT=36*Math.PI/180,CP3=Math.cos(PIT),SP3=Math.sin(PIT),PITD=36;
+let ZM=2,ZMT=2,CAMYAW=0,CAMT=0,PIT=36*Math.PI/180,CP3=Math.cos(PIT),SP3=Math.sin(PIT),PITD=36;
 /* it2: the middle mouse tilts the camera too, in 2 degree steps (each step has its own model pictures) from 22 to 70 degrees */
 function setPit(d){d=Math.round(cl(d,22,70)/2)*2;if(d===PITD)return;PITD=d;PIT=d*Math.PI/180;CP3=Math.cos(PIT);SP3=Math.sin(PIT)}
 /* it2 (2026-12-07): Z and X turn the camera round, the mouse wheel zooms (1.25x to 3x); WASD always moves the way the screen shows */
@@ -3179,7 +3179,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.noLegs){}
  else if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k,7.3*k,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
  else if(S.bone){for(const d of[-1,1])add(grp3({x:d*2.3*k,y:L,rx:d*sw},box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)))}
- else for(const d of[-1,1])add(grp3({x:d*2.5*k,y:L,rx:d*sw},box3(-1.75*k,-L+3,-1.9*k,1.75*k,0,1.9*k,bot),box3(-2*k,-L,-2.3*k,2*k,-L+3,3*k,bt)));
+ else for(const d of[-1,1])add(grp3({x:d*2.5*k,y:L,rx:d*sw},box3(-1.75*k,-L+3,-1.9*k,1.75*k,0,1.9*k,bot),box3(-2*k,-L,-2.3*k,2*k,-L+3,3*k,bt),S.legx?S.legx(k,L,d):[]));
  /* body */
  if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
  else if(S.robe)add(lat3(0,L+4,0,4.6*k,4.2*k,T1-L-4,10,top));
@@ -3254,13 +3254,23 @@ function hair3(H,HY,HR,fem){const c=H.c,s=H.s,F=[],add=a=>{for(const f of a)F.pu
  return F}
 /* a helmet: a cap with a nose guard (boss sets get a crest) */
 function helm3(H,HY,HR){const c=H.c;return [].concat(sph3(0,HY+.9,-.3,HR*1.1,c,{m:6}),box3(-HR*1.1,HY-1,-HR*1.05,HR*1.1,HY+1.4,-HR*.2,c),box3(-.6,HY-2.6,HR*.95,.6,HY+1.2,HR*1.2,shade(c,-25)),
- box3(-HR*1.12,HY+.6,-HR*.4,HR*1.12,HY+1.6,HR*.95,shade(c,25)),H.boss?box3(-.8,HY+HR*.9,-HR,.8,HY+HR*1.5+2,HR*.5,H.g||'#e8c040'):[])}
+ box3(-HR*1.12,HY+.6,-HR*.4,HR*1.12,HY+1.6,HR*.95,shade(c,25)),H.vis?[].concat(box3(-HR*.95,HY-.6,HR*.92,HR*.95,HY+.5,HR*1.16,'#0a0806'),box3(-.5,HY+HR*.5,-HR*.9,.5,HY+HR*1.22,HR*.85,shade(c,-50))):[],
+ H.horn?[].concat(...[-1,1].map(d=>grp3({x:d*HR*.8,y:HY+HR*.6,rz:-d*.7},lat3(0,0,0,1.3,.2,6,6,'#e8dcc0')))):[],H.boss&&!H.horn?box3(-.8,HY+HR*.9,-HR,.8,HY+HR*1.5+2,HR*.5,H.g||'#e8c040'):[])}
 
 /* ---- the player: built from your Madame Fenwick look, your worn armour, cape and weapon ---- */
 function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0&&ARMS[i]?armCol(i):null,hc=ac(wr&&wr[0]),bc=ac(wr&&wr[1]),lc=ac(wr&&wr[2]);
  const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
- if(hc!=null){S.helm={c:hc,boss:ARMS[wr[0]].boss};S.hair=null}
- if(bc!=null)S.body=(k,Lg,T0,T1)=>[].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20)),ARMS[wr[1]].boss?box3(-1.2,T0+3,3,1.2,T1-2,3.5,'#e8c040'):[]);
+ /* worn armour looks like its picture in the bag (it2, 2026-12-11): a helm with a visor, a hood or a wizard hat; plate, leather or a robe; plate legs, leather legs or a robe skirt */
+ const stO=i=>{const A=ARMS[i];return A.skill?'':A.s},hs=hc!=null?stO(wr[0]):'',bs=bc!=null?stO(wr[1]):'',ls=lc!=null?stO(wr[2]):'';
+ if(hc!=null){if(hs==='ranged')S.hood=hc;else if(hs==='magic')S.hat={c:hc,b:hc,band:shade(hc,-50)};else S.helm={c:hc,boss:ARMS[wr[0]].boss,vis:hs==='melee',horn:ARMS[wr[0]].boss==='dragon'};if(hs!=='magic')S.hair=null}
+ if(bc!=null){const d=shade(bc,-50),l=shade(bc,40),bo=ARMS[wr[1]].boss;if(bs==='ranged'){S.arm=shade(bc,15);S.belt='#2a1a0e'}else if(bs==='magic')S.belt=shade(bc,-30);else if(bs==='melee')S.belt='#2a1a0e';
+  S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=q=>{for(const f of q)F.push(f)};
+   if(bs!=='magic')a([].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20))));
+   if(bs==='melee'){a(box3(-.4,T0+2.6,z,.4,T1-.4,z+.4,d));for(const y of[T0+4.6,T0+6.8])a(box3(-5,y,z,5,y+.5,z+.35,d));a(box3(-1,T0+.6,z+.1,1,T0+2.4,z+.5,'#e8c040'))}
+   else if(bs==='ranged'){for(let y=T0+3.2;y<T1-1.5;y+=1.6)a(box3(-1.4,y,z,1.4,y+.35,z+.3,'#e8d8b0'));for(const x of[-4.2,4.2])a(box3(x-.2,T0+2.6,z,x+.2,T1-.6,z+.3,l));a(box3(2,T0-1.4,z,4.4,T0+1.8,z+.9,shade(bc,-25)))}
+   else if(bs==='magic'){a(box3(-1.8,T1-2.6,z,1.8,T1,z+.3,d));a(box3(-.4,T0+2.6,z,.4,T1-2.6,z+.35,'#e8c040'));a(box3(-5.9*k,T0+2.4,-3.3*k,5.9*k,T0+2.9,3.3*k,'#e8c040'))}
+   if(bo)a(box3(-1.2,T0+3,z,1.2,T0+3.6,z+.6,'#e8c040'));return F}}
+ if(lc!=null){if(ls==='magic'){S.robe=lc;S.trim='#e8c040'}else if(ls){const l=shade(lc,40);S.legx=ls==='melee'?(k,L)=>box3(-1.5*k,-L*.58,1.8*k,1.5*k,-L*.36,2.5*k,l):(k,L)=>box3(-.2,-L+3.4,1.85*k,.2,-1,2.1*k,l)}}
  if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
  const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword'}
@@ -7039,7 +7049,7 @@ let OPT=0,OPTT='set';
 const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
  ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map']]; /* it2 (2026-12-11): a key for the big map */
 /* it2: C (or the Options button) puts the camera back: facing as at the start, normal zoom and tilt */
-function camReset(){CAMT=-.55;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
+function camReset(){CAMT=0;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
 const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];
 function kMap(k){const a=KACT.find(q=>kOf(q[0])===k);if(a)return a[1];return KACT.some(q=>q[1]===k)?'':k} /* a default key that's been moved does nothing */
 const kName=k=>k===' '?'Space':k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1);
@@ -11802,7 +11812,7 @@ cv.addEventListener('mousedown',e=>{
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W&&gatherMenu())return;
-  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:[]).concat(FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat( /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}

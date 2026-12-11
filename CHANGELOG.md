@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Each area now sits in a wide patch of its own land.** The savanna's yellow grass and acacias spread out round the South savanna, open grassland round the East plains, dark ground and dark oaks round the Dark Oak Forest, and so on, thinning gradually into the woods. No more squares of one kind of ground in the middle of a forest, in the game or on the map.
+
 - **The areas blend into the land in the game too.** Walking out of an area, its ground now fades into the countryside over a ragged edge instead of stopping in a straight line, and the faint straight seams in the open ground are gone.
 
 - **Press N for the world map.** N opens and closes the big map while you're out in the world (Esc closes it too). It's in Options > Controls, where you can change it to another key.

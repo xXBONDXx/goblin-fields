@@ -6049,11 +6049,15 @@ const ART=(()=>{
   const edge=(x0,y0,dx,dy,n,ox,oy)=>{let cur=null;for(let i=0;i<n;i++){const mx=x0+dx*(i*40+20),my=y0+dy*(i*40+20);if(zoneOf(mx+ox,my+oy)<0){const ex=x0+dx*(i+1)*40,ey=y0+dy*(i+1)*40;if(cur){cur[2]=ex;cur[3]=ey}else{cur=[x0+dx*i*40,y0+dy*i*40,ex,ey];L.push(cur)}}else cur=null}};
   edge(a,b,1,0,w/40,0,-2);edge(a,b+h,1,0,w/40,0,2);edge(a,b,0,1,h/40,-2,0);edge(a+w,b,0,1,h/40,2,0);WSEG[k]=L} /* where each area meets the woods */
  const segD=(x,y,[ax,ay,bx,by])=>{const vx=bx-ax,vy=by-ay,q=vx*vx+vy*vy,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(q||1))),ex=ax+vx*t-x,ey=ay+vy*t-y;return Math.sqrt(ex*ex+ey*ey)};
- function bioW(x,y){const z=zoneOf(x,y),base=z<0?'w':ZR[z][4],D={};D[base]=0;
-  for(const k in ZR){if(+k===z)continue;const [a,b,w,h,q]=ZR[k],dx=Math.max(a-x,0,x-a-w),dy=Math.max(b-y,0,y-b-h),d=Math.sqrt(dx*dx+dy*dy);if(d<BIOB&&(D[q]==null||d<D[q]))D[q]=d}
-  if(z>=0&&base!=='w')for(const sg of WSEG[z]){const d=segD(x,y,sg);if(d<BIOB&&(D.w==null||d<D.w))D.w=d}
-  if(Object.keys(D).length<2)return [base,null]; /* far from any edge: nothing to blend (fast) */
-  const W={};for(const k in D){const v=Math.max(0,Math.min(1,D[k]/BIOB+(fbm(x/90,y/90,21+KI[k])-.5)*.5));W[k]=1-v*v*(3-2*v)}return [base,W]}
+ /* it2 (2026-12-11): each area's kind of land reaches well out past its edges in a ragged patch (REACH, wobbling with noise), then fades into the woods
+    over BIOB2. So an area sits inside a wide patch of its own land (savanna round the savanna, dark ground round the Dark Oak Forest) and no edge shows */
+ const REACH0=520,REACH1=640,BIOB2=300;
+ function bioW(x,y){const z=zoneOf(x,y),rch=REACH0+(fbm(x/300,y/300,33)-.5)*REACH1,L=rch+BIOB2,D={};let dm=1e9; /* one rule inside and outside the areas, so the two sides of an edge always meet */
+  for(const k in ZR){const [a,b,w,h,q]=ZR[k],dx=Math.max(a-x,0,x-a-w),dy=Math.max(b-y,0,y-b-h);if(dx>L||dy>L)continue;const d=+k===z?0:Math.sqrt(dx*dx+dy*dy);if(d<L&&(D[q]==null||d<D[q]))D[q]=d;if(d<dm)dm=d}
+  if(dm>=L)return ['w',null];const W={};let best='w',bw=-1;
+  for(const k in D){const v=Math.max(0,Math.min(1,D[k]/L+(fbm(x/120,y/120,21+KI[k])-.5)*.3));W[k]=1-v*v*(3-2*v);if(W[k]>bw){bw=W[k];best=k}}
+  {const v=Math.max(0,Math.min(1,(dm-rch)/BIOB2+(fbm(x/120,y/120,27)-.5)*.4)),ww=v*v*(3-2*v);if(ww>0)W.w=ww;if(ww>bw)best='w'}
+  if(Object.keys(W).length<2)return [best,null];return [best,W]}
  /* the ground colour at world (x, y) for shade t (0 dark .. 1 light) */
  function gcol(x,y,t){const i=Math.max(0,Math.min(5,Math.floor(t*6))),[base,W]=bioW(x,y);if(!W)return RAMPS[base][i];const K=Object.keys(W);
   let s=0;for(const k of K)s+=W[k];if(s<=0)return RAMPS[base][i];const c=[0,1,2].map(j=>{let v=0;for(const k of K)v+=RGB[k][i][j]*W[k];return Math.round(v/s)});return 'rgb('+c.join(',')+')'}
@@ -6126,7 +6130,7 @@ const ART=(()=>{
  /* sea water: shallow turquoise at the shore to deep blue, with soft swells */
  const SEA=['#1e5a86','#245f8c','#286a98','#2e74a4','#3680b0','#3e8cba','#4a9cc4','#5aaccc'];
  function sea(x,y,d,r){const t=1-Math.min(1,d/260)+(fbm(x/120,y/60,41)-.5)*.35+(r-.5)*.1;return SEA[Math.max(0,Math.min(7,Math.floor(t*8)))]}
- return {bio,gcol,tree,sea,hash,vn,fbm,ground,tufts,oak,pine,bush,acacia,path,cobble,GRASS,get}})();
+ return {bio,bioW,gcol,tree,sea,hash,vn,fbm,ground,tufts,oak,pine,bush,acacia,path,cobble,GRASS,get}})();
 /* small scenery in 3D (it2, 2026-12-08): rocks, flowers, mushrooms, ferns, tall grass, bushes, reeds and cattails, stumps, logs, mounds
    and old bones. Each area's builder still paints them on its 2D picture, but records them here (PROPS[zone]) after taking the
    3D ground picture (TGRZ) without them; drawWorld3 stands them up as little models */
@@ -6639,6 +6643,8 @@ function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawIma
  TREE3.spine=()=>pine3(1.25).map(f=>{const c=f.c;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);if((n>>8&255)>(n>>16)+8)return {...f,c:mix(c,.38,'#f0f4f8')}}return f});
  TREE3.cactus=()=>[].concat(lat3(0,0,0,2.6,2.3,24,8,'#4a8a3a'),grp3({x:2.4,y:9},box3(0,0,-1.1,5,2.2,1.1,'#4a8a3a'),grp3({x:4},lat3(0,0,0,1.2,1,9,6,'#56963e'))),grp3({x:-2.4,y:14},box3(-4,0,-1,0,2,1,'#4a8a3a'),grp3({x:-3.4},lat3(0,0,0,1.1,.9,7,6,'#56963e'))))}
 /* which tree grows where: [chance of a tree, then the looks it picks from] (0 oak, 1 pine, or a TREE3 name) */
+/* the trees round each kind of area (ZR's kinds; w = the woods): [how many, the looks] */
+const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.12,[0,0,0,0,1]],s:[.1,['acacia','acacia','acacia',0]],d:[.9,['doak','doak','doak','doak',1]]};
 const WTREE={snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.55,['willow','willow','willow',0,0,0,0,1,1,1,1,'magic']],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
@@ -6663,12 +6669,13 @@ function mapFinish(){const M=MAPR,g=M.g,k=MAPK;g.imageSmoothingEnabled=false;
  g.fillStyle='rgba(16,40,14,.55)';for(const [x,y] of FOREST)g.fillRect(Math.round((x-WX0)*k)-1,Math.round((y-WY0-8)*k)-1,2,2);
  /* it2 (2026-12-11): no hard lines. The regions are painted by wcol already (no area picture on top), and each old area's picture fades into the land round it, except where it meets another area */
  const ZIN=(z,x,y)=>{for(const q in WO){if(RGZ(+q)||+q===z)continue;const o=WO[q];if(x>=o[0]&&x<o[0]+zW(+q)&&y>=o[1]&&y<o[1]+zH(+q))return true}return false};
- for(const z in WO){if(RGZ(+z))continue;const o=WO[z],x0=Math.round((o[0]-WX0)*k),y0=Math.round((o[1]-WY0)*k),w=Math.max(1,Math.round(zW(+z)*k)),h=Math.max(1,Math.round(zH(+z)*k));
+ for(const z in WO){if(RGZ(+z)||+z===16||+z===17)continue;const o=WO[z],x0=Math.round((o[0]-WX0)*k),y0=Math.round((o[1]-WY0)*k),w=Math.max(1,Math.round(zW(+z)*k)),h=Math.max(1,Math.round(zH(+z)*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(ZBG(+z),0,0,w,h);const I=q.getImageData(0,0,w,h),D=I.data,f=Math.max(4,Math.min(w,h)*.5);
   const zw=zW(+z),zh=zH(+z),sh=[ZIN(+z,o[0]+zw/2,o[1]-30),ZIN(+z,o[0]+zw/2,o[1]+zh+30),ZIN(+z,o[0]-30,o[1]+zh/2),ZIN(+z,o[0]+zw+30,o[1]+zh/2)]; /* top, bottom, left, right: another area there? */
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){let e=1e9;if(!sh[0])e=Math.min(e,j);if(!sh[1])e=Math.min(e,h-1-j);if(!sh[2])e=Math.min(e,i);if(!sh[3])e=Math.min(e,w-1-i);
    const a0=Math.max(0,Math.min(1,(e+.5)/f+(ART.vn((x0+i)/5,(y0+j)/5,19)-.5)*1.1+(ART.hash(x0+i,y0+j,11)-.5)*.35)),a=a0*a0*(3-2*a0); /* a ragged, soft edge */D[(j*w+i)*4+3]=Math.round(D[(j*w+i)*4+3]*a)}
   q.putImageData(I,0,0);g.drawImage(c,x0,y0)}
+ g.fillStyle='#8a6a3a';for(const [z,rx] of [[16,630],[17,300]])if(WO[z])g.fillRect(Math.round((WO[z][0]+rx-WX0)*k)-1,Math.round((WO[z][1]-WY0)*k),2,Math.round(zH(z)*k)); /* the trails' roads (their pictures aren't drawn on the map: the land round them is) */
  if(MTN)g.drawImage(MTN,Math.round((MTN.x0-WX0)*k),Math.round((MTN.y0-WY0)*k),Math.round(MTN.width*k),Math.round(MTN.height*k));M.fin=true;MMC=M.c}
 const mapReady=()=>{if(!MAPR||MAPR.row<MAPR.c.height)return false;if(!MAPR.fin)mapFinish();return true};
 
@@ -6681,7 +6688,9 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
   const thin=(q_<.85&&inArea(tx_,ty,70+rg))||(q_<.6&&inArea(tx_,ty,150+rg))||(q_<.3&&inArea(tx_,ty,250+rg)); /* fewer trees near the areas: the woods thicken gradually (it2) */
   if(thin||inArea(tx_,ty,34+rg*.6)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
   const i=regAt(tx_,ty),R_=i>=0?REG[i]:null,inR=R_&&elQ(tx_,ty,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(tx_/180,ty/180,57)-.5)*.45>.08;
-  if(old||!inR){FOREST.push([Math.round(tx_),Math.round(ty),q2<.45?1:0]);continue} /* it2 (2026-12-11): the same thick woods everywhere outside the regions, so there's no line where the old world ends */
+  if(old||!inR){const [,BW]=ART.bioW(tx_,ty);if(!BW){FOREST.push([Math.round(tx_),Math.round(ty),q2<.45?1:0]);continue} /* it2 (2026-12-11): the same thick woods everywhere outside the regions, so there's no line where the old world ends */
+   let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(q3>=dn)continue; /* round an area, its own kind of trees, as many as it has: they thin or thicken into the woods */
+   let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];FOREST.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}
   const T_=WTREE[R_[5]];
   if(q3<T_[0])FOREST.push([Math.round(tx_),Math.round(ty),T_[1][Math.floor(q2*T_[1].length)]])}
  FOREST.sort((a,b)=>a[1]-b[1]);FB=null;FILL=true;mkMtn();

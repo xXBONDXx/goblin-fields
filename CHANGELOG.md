@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Released to the arcade:** areas blending into the land (in the game and on the map) and N for the world map are now live.
+
 - **Each area now sits in a wide patch of its own land.** The savanna's yellow grass and acacias spread out round the South savanna, open grassland round the East plains, dark ground and dark oaks round the Dark Oak Forest, and so on, thinning gradually into the woods. No more squares of one kind of ground in the middle of a forest, in the game or on the map.
 
 - **The areas blend into the land in the game too.** Walking out of an area, its ground now fades into the countryside over a ragged edge instead of stopping in a straight line, and the faint straight seams in the open ground are gone.

@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **New: a crafting room for your house.** Barnaby Deeds builds it for 50,000 coins (Crafting room button in his shop). Walk through the new doorway in the east wall of your house to reach it. Buy the 8 crafting benches there for 10,000 each (spinning wheel, loom, sewing bench, fletching bench, jeweller's bench, potter's wheel, kiln, woodworking bench). They work just like the ones in the town workshop, which stay. Your forge and anvil can move into the crafting room too, from Barnaby's page or by right-clicking them in build mode.
+- **Your house looks better and its door is easy to spot:** a porch with two lanterns over the door, a step and a doormat, a stone path, and flower beds. The trees next to the house have moved away, and the woods in front of it are now a clearing.
+
 - **The house's build mode is now 3D:** you arrange your real 3D furniture, chest and pet house, seen from above, and dragging works as before.
 - **Food dropped in fights is 3D:** loaves of bread, cooked fish in their own colours, and joints of meat.
 

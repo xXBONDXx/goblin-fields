@@ -1172,13 +1172,13 @@ function check(name, ok, detail) {
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 12 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 20 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
   // it2 (2026-12-09, "2a"): the wardrobe, a slot for every skilling set piece
   { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     const o = JSON.parse(JSON.stringify(newG())); delete o.ward; o.house.it = o.house.it.slice(0, 11); const f = fixG(o);
-    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 12 && f.house.it[11] === 0);                 /* an old save loads */
+    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 20 && f.house.it[11] === 0);                 /* an old save loads */
     G = newG(); G.house.own = 1; G.bank = 6000; G.inv = Array(INV).fill(null); state = 'house'; BUILD = {}; draw(); wardBuild(); draw(); BUILD = null;
     r.push(G.house.it[11] === 1 && G.bank === 1000 && fFree(11));                                                        /* built in build mode, 5,000 */
     const fish = 'a:' + SKSET.fish + ':0', hunt = 'a:' + SKSET.hunt + ':1'; G.inv[0] = fish; G.inv[1] = 'a:0:0'; G.inv[2] = 'w:melee:1'; G.inv[3] = hunt;
@@ -1275,6 +1275,14 @@ function check(name, ok, detail) {
     const h = JSON.stringify(G.house), st = state; G.house.own = 1; G.house.it[0] = 1; G.house.fp = []; state = 'house'; BUILD = {}; BGT = null; drawHouseScene(); const got = !!BGT; const r = fRect(0), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, [a, b, c, d, e, f] = BGT; mx = a * cx + c * cy + e; my = b * cx + d * cy + f;
     const picked = buildDown() && BUILD.drag && BUILD.drag.i === 0; const p0 = fPos(0).slice(); mx += 150; my += 90; buildMove(); buildUp(); const moved = fPos(0)[0] !== p0[0];
     BUILD = null; G.house = JSON.parse(h); state = st; return food && got && picked && moved })()`));
+  check('the crafting room: 50k at Barnaby, benches 10k each, a doorway between the rooms, benches work there, the forge can move in (it2)', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, st = state, px = P.x, py = P.y; G.bank = 200000; G.house.own = 1; G.house.it[7] = 1;
+    toTown(); open(NPCS.find(n => n.id === 'h')); UGV = true; draw(); const buy = BT.find(b => /Build the room/.test(b.label || b.t || '') || (b.x > 300 && b.x < 400 && b.y > 300 && b.y < 360)); buy.fn(); const paid = G.bank === 150000 && G.house.cr === 1;
+    draw(); const bb = BT.find(b => b.y > 120 && b.y < 140 && b.x < 100); bb.fn(); const bench = G.house.it[12] === 1 && G.bank === 140000;
+    const fm = fMoveTo(7, 1) && fRoom(7) === 1; UGV = false;
+    open(NPCS.find(n => n.id === 'hd')); const main = HRM === 0 && !nearStation(); P.x = W - 31; P.y = SDY; const side = atSide(); sideGo(); const inCr = HRM === 1;
+    const [x, y] = fAt(12); P.x = x; P.y = y + 20; const ns = nearStation() === 'spin'; stationMenu('spin'); const cui = !!CUI && CUI.s === 'spin'; CUI = null; draw();
+    const noChest = !nearChest() && !nearPets(); sideGo(); const back = HRM === 0;
+    G.house = JSON.parse(h0); G.bank = b0; HRM = 0; toTown(); state = st; P.x = px; P.y = py; return paid && bench && fm && main && side && inCr && ns && cui && noChest && back })()`));
   check('N opens and closes the world map, and it\'s in the controls list (it2)', await ev(`(() => { toTown(); MAPBIG = false; const k = key => window.dispatchEvent(new KeyboardEvent('keydown', { key })); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); const a = MAPBIG; draw(); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); return a && !MAPBIG && KACT.some(q => q[0] === 'map') })()`));
   check('each region camp\'s bank chest has its own lock: 10 monster drops and 30 of a region resource open it, one region at a time (it2)', await ev(`(() => { const inv0 = G.inv.slice(), l0 = G.lch, r0 = G.rch, p0 = G.rcp; G.lch = 1; G.rch = {}; G.rcp = {};
     const n = NPCS.find(q => q.id === 'lc' && q.z === 26), m = NPCS.find(q => q.id === 'lc' && q.z === 24), r = [!lcOpen(n), lcOpen({ id: 'lc' })];

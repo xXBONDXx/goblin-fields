@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Every elven tree house is different now:** each has its own roof and crown colour (purple, blue, silver-white, pink), deck shape and height, and one has a little balcony lower down. The chieftain's house at the north end is the biggest: a two-storey hut with a gold roof and green banners, high in a huge tree.
 - **The elven town is now tree houses:** each house sits on a deck high in a great magic tree, with a stair round the trunk, and rope bridges join the decks in a ring round the fountain. You can walk under the decks; only the trunks are in the way.
 - **New: the essence mine.** A rocky hill with glowing crystals at the west edge of the Elven Grove, a short walk from the elven town. Inside is a bright crystal cave full of rune essence rocks (no rope needed).
 - **The Elven Grove looks magical:** most of its trees are now magic trees, with new silver-white and glowing blue ones; glowing mushrooms and flowers cover the ground, little lights drift between the trees, and the grass has a blue-green shine.

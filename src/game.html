@@ -3517,17 +3517,6 @@ const T3M={
  sign:()=>[].concat(box3(-1.5,0,-1.5,1.5,24,1.5,'#5e3e22'),box3(-22,15,-1,22,27,1,'#7a5634'),box3(-23,26,-1.3,23,27.5,1.3,'#3a2414')),
  sign3:()=>[].concat(box3(-1.5,0,-1.5,1.5,30,1.5,'#5e3e22'),box3(-24,6,-1,24,33,1,'#7a5634'),box3(-25,32,-1.3,25,33.5,1.3,'#3a2414')),
  elfh:()=>bld3(110,64,{wall:'#ece6d4',beam:'#c8a840',roof:'#4a8a4a',door:'#3a6a3a'}), /* the elven town's houses: pale stone, gold beams, green roofs */
- elft:()=>{const H=ELTH,F=[].concat(lat3(0,0,0,17,11,H+50,9,'#6a5038'),lat3(0,0,0,26,17,8,9,'#5a4230'),
-   ...[0,1,2,3,4].map(i=>{const a=i*1.26;return grp3({x:Math.cos(a)*18,z:Math.sin(a)*18,ry:-a,rz:-.9},lat3(0,0,0,5,2,16,5,'#5a4230'))}), /* roots */
-   lat3(0,H-3,0,44,44,4,14,'#8a6a40'),lat3(0,H-6,0,38,20,3,12,'#6a5030')); /* the deck */
-  for(let i=0;i<14;i++){const a=i*Math.PI/7,x=Math.cos(a)*42,z=Math.sin(a)*42;F.push(...box3(x-1,H,z-1,x+1,H+11,z+1,'#c8a840'))} /* rail posts */
-  for(let i=0;i<56;i++){const a=i*Math.PI/28,x=Math.cos(a)*42,z=Math.sin(a)*42;F.push(...box3(x-1.6,H+10,z-1.6,x+1.6,H+12,z+1.6,'#c8a840'))}
-  for(let i=0;i<14;i++){const a=i*.62+.4,y=i*(H-4)/14,x=Math.cos(a)*21,z=Math.sin(a)*21;F.push(...box3(x-5,y,z-5,x+5,y+2,z+5,'#9a7848'))} /* the stair round the trunk */
-  F.push(...grp3({y:H+1,k:.58},bld3(110,64,{wall:'#ece6d4',beam:'#c8a840',roof:'#4a8a4a',door:'#3a6a3a'})));
-  F.push(...sph3(0,H+70,0,40,'#7a2cff',{sy:.55,n:10,m:6}),...sph3(-26,H+60,12,22,'#9e4cff',{sy:.6,n:8,m:5}),...sph3(26,H+62,-10,24,'#5a1ee0',{sy:.6,n:8,m:5}));
-  for(const [x,y,z] of [[-20,H+56,20],[22,H+58,16],[0,H+64,-30],[-30,H+66,-8]])F.push(...sph3(x,y,z,1.8,'#ffffff',{e:1,n:5,m:3}));
-  for(const [x,z] of [[-30,30],[30,30]])F.push(...sph3(x,H+22,z,3,'#c8ffb0',{e:1,n:6,m:4})); /* lanterns on the deck */
-  return F},
  elfl:()=>[].concat(box3(-2,0,-2,2,30,2,'#c8a840'),sph3(0,34,0,5,'#c8ffb0',{e:1,n:7,m:5}),lat3(0,38,0,5,0,4,6,'#c8a840')),
  fount:()=>{const F=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;F.push(...grp3({x:Math.cos(a)*45,z:Math.sin(a)*45,ry:-a-Math.PI/2},box3(-19,0,-3.5,19,8,3.5,i%2?'#a4a4ae':'#9a9aa4')))}
   return F.concat(lat3(0,0,0,5,4,20,8,'#8a8a94'),lat3(0,20,0,4,13,4,8,'#9a9aa4'),lat3(0,24,0,2,1.5,6,6,'#a8a8b2'))},
@@ -3758,9 +3747,32 @@ const SG3={1:[{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SA
  6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
 for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
 const BWIN={bh:[63,36],elfh:[36,28]};
-const ELTH=64,ELBR=[[0,2],[2,1],[1,4],[4,3],[3,0]]; /* the tree houses' deck height, and which decks the rope bridges join (it2, 2026-12-11) */
-function bridge3(dx,dz){const L=Math.sqrt(dx*dx+dz*dz),ux=dx/L,uz=dz/L,vx=-uz,vz=ux,r=44,n=Math.round((L-2*r)/4),F=[],H=ELTH-1;
- for(let i=0;i<=n;i++){const t=i/n,d=-L/2+r+t*(L-2*r),y=H-14*4*t*(1-t),cx=ux*d,cz=uz*d;
+const ELTH=64,ELBR=[[0,2],[2,1],[1,4],[4,3],[3,0]];
+/* each tree house its own (it2, 2026-12-11): deck height h, deck radius r and sides n, size k, roof and canopy colours, hut turn; house 2 (north) is the chieftain's */
+const ELV=[{h:60,r:44,n:14,k:1,roof:'#3a8a7a',wall:'#ece6d4',cn:['#7a2cff','#9e4cff','#5a1ee0'],ry:0},
+ {h:72,r:42,n:6,k:1,roof:'#2a6a8a',wall:'#e4eaf0',cn:['#2a8ae8','#4ab0ff','#1a6ac8'],ry:.35},
+ {h:92,r:64,n:16,k:1.4,roof:'#c8a030',wall:'#f4eedc',cn:['#7a2cff','#c8a030','#9e4cff'],ry:0,chief:1},
+ {h:54,r:40,n:8,k:.9,roof:'#4a7a3a',wall:'#e8e2cc',cn:['#d4dcea','#e8eef8','#b8c4d8'],ry:-.3,low:1},
+ {h:66,r:44,n:12,k:1,roof:'#3a6a4a',wall:'#efe4dc',cn:['#c040a0','#e070c0','#9a2a8a'],ry:.6}];
+const elDk=i=>[ELV[i].h,ELV[i].r]; /* a bridge meets each deck at its height and edge */
+function elft3(i){const V=ELV[i],H=V.h,k=V.k,R_=V.r,gold='#c8a840',F=[].concat(lat3(0,0,0,17*k,11*k,H+50*k,9,'#6a5038'),lat3(0,0,0,26*k,17*k,8,9,'#5a4230'),
+  ...[0,1,2,3,4].map(j=>{const a=j*1.26+i;return grp3({x:Math.cos(a)*18*k,z:Math.sin(a)*18*k,ry:-a,rz:-.9},lat3(0,0,0,5*k,2*k,16*k,5,'#5a4230'))}),
+  lat3(0,H-3,0,R_,R_,4,V.n,'#8a6a40',{a0:V.ry}),lat3(0,H-6,0,R_-6,20*k,3,V.n,'#6a5030',{a0:V.ry}));
+ for(let j=0;j<V.n;j++){const a=V.ry+j*2*Math.PI/V.n,x=Math.cos(a)*(R_-2),z=Math.sin(a)*(R_-2);F.push(...box3(x-1,H,z-1,x+1,H+11,z+1,gold))}
+ for(let j=0;j<4*V.n;j++){const a=V.ry+j*Math.PI/(2*V.n),x=Math.cos(a)*(R_-2),z=Math.sin(a)*(R_-2);F.push(...box3(x-1.6,H+10,z-1.6,x+1.6,H+12,z+1.6,gold))}
+ {const st=Math.round(H/4.6);for(let j=0;j<st;j++){const a=j*.62+.4+i,y=j*(H-4)/st,x=Math.cos(a)*21*k,z=Math.sin(a)*21*k;F.push(...box3(x-5,y,z-5,x+5,y+2,z+5,'#9a7848'))}} /* the stair */
+ const hut=o=>bld3(110,64,{wall:V.wall,beam:gold,roof:V.roof,door:'#3a6a3a',...o});
+ if(V.chief){F.push(...grp3({y:H+1,k:.9},hut({})),...grp3({y:H+1+40*.9,k:.55},hut({})));
+  F.push(...box3(-1,H+1,-R_+6,1,H+60,-R_+8,gold),...box3(1,H+44,-R_+6.5,18,H+58,-R_+7.5,'#2a6a3a'),...box3(4,H+48,-R_+6.2,14,H+54,-R_+7.8,'#e8c040'), /* the chieftain's banner */
+   ...box3(R_-10,H+1,-1,R_-8,H+60,1,gold),...box3(R_-8,H+44,-.5,R_+8,H+58,.5,'#2a6a3a'))}
+ else F.push(...grp3({y:H+1,ry:V.ry,k:.58},hut({})));
+ if(V.low){const L=H*.45;F.push(...grp3({x:-24,z:14},[].concat(lat3(0,L-2,0,18,18,3,8,'#8a6a40'),...[0,1,2,3,4,5,6,7].map(j=>{const a=j*Math.PI/4;return box3(Math.cos(a)*16-1,L,Math.sin(a)*16-1,Math.cos(a)*16+1,L+9,Math.sin(a)*16+1,gold)}),sph3(0,L+14,0,3,'#c8ffb0',{e:1,n:6,m:4}))))} /* a little balcony lower down */
+ const C=V.cn,ch=H+60*k;F.push(...sph3(0,ch+10*k,0,40*k,C[0],{sy:.55,n:10,m:6}),...sph3(-26*k,ch,12*k,22*k,C[1],{sy:.6,n:8,m:5}),...sph3(26*k,ch+2,-10*k,24*k,C[2],{sy:.6,n:8,m:5}));
+ for(const [x,y,z] of [[-20,-4,20],[22,-2,16],[0,4,-30],[-30,6,-8]])F.push(...sph3(x*k,ch+y,z*k,1.8,'#ffffff',{e:1,n:5,m:3}));
+ for(const [x,z] of [[-.7,.7],[.7,.7]])F.push(...sph3(x*R_,H+22,z*R_,3,'#c8ffb0',{e:1,n:6,m:4}));
+ return F} /* the tree houses' deck height, and which decks the rope bridges join (it2, 2026-12-11) */
+function bridge3(dx,dz,h0,r0,h1,r1){const L=Math.sqrt(dx*dx+dz*dz),ux=dx/L,uz=dz/L,vx=-uz,vz=ux,n=Math.round((L-r0-r1)/4),F=[];
+ for(let i=0;i<=n;i++){const t=i/n,d=-L/2+r0+t*(L-r0-r1),y=h0-1+(h1-h0)*t-14*4*t*(1-t),cx=ux*d,cz=uz*d;
   for(let j=-2;j<=2;j++){const x=cx+vx*j*3,z=cz+vz*j*3;F.push(...box3(x-2.4,y-1,z-2.4,x+2.4,y+.6,z+2.4,i%3?'#9a7848':'#8a6838'))} /* planks */
   for(const sd of [-1,1]){const x=cx+vx*sd*9,z=cz+vz*sd*9;F.push(...box3(x-.7,y+9,z-.7,x+.7,y+10.4,z+.7,'#d8c088'));if(i%4===0)F.push(...box3(x-.5,y,z-.5,x+.5,y+9,z+.5,'#c8b078'))}} /* rope rails and their ties */
  return F} /* bld3 buildings: their two front windows (x either side, y in front) */
@@ -6676,7 +6688,7 @@ const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-
 const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580]],ELHW=110,ELHD=64,
  ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
 const inElfT=(z,x,y)=>{if(z!==28)return false;const dx=x-ELT.x,dy=y-ELT.y;return dx*dx+dy*dy<ELT.r*ELT.r};
-const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy;if(ex*ex+ey*ey<30*30)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
+const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
 const CKW=[250,200,850,740],CKG=[500,600],CKT=[[250,200],[850,200],[250,740],[850,740],[478,740],[622,740]],CKK=[550,360,111,75];
@@ -8023,7 +8035,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
   ctx.drawImage(KPAVE,CKW[0],CKW[1]);
   const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===33)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(33,castle3())}
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
-  ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y])=>({k:'elft',x,y,sh:0}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0)}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
+  ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y],i)=>({k:'elft'+i,x,y,sh:0,mk:()=>elft3(i)}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0,...elDk(a),...elDk(b))}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}

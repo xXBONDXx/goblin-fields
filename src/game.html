@@ -6668,8 +6668,9 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
   if(rz){const o=WO[rz];if(rz===26&&q_>.12&&WLKI.some(e=>inEl(tx_,ty,e,40)))continue; /* the Wraith's island: a few trees, room to fight */if(!rcampNear(rz,tx_-o[0],ty-o[1],230)&&q_<.5&&treeOK(tx_,ty+30)){const i=regAt(tx_,ty),T_=WTREE[REG[i]?REG[i][5]:'lake'];if(q3<T_[0])FOREST.push([Math.round(tx_),Math.round(ty),T_[1][Math.floor(q2*T_[1].length)]])}continue}
   const thin=(q_<.85&&inArea(tx_,ty,70))||(q_<.6&&inArea(tx_,ty,150))||(q_<.3&&inArea(tx_,ty,250)); /* fewer trees near the areas: the woods thicken gradually (it2) */
   if(thin||inArea(tx_,ty,34)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
-  if(old){FOREST.push([Math.round(tx_),Math.round(ty),q2<.45?1:0]);continue}
-  const i=regAt(tx_,ty),R_=i>=0?REG[i]:null,inR=R_&&elQ(tx_,ty,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(tx_/180,ty/180,57)-.5)*.45>.08,T_=inR?WTREE[R_[5]]:[.55,[0,1,1,0,0]];
+  const i=regAt(tx_,ty),R_=i>=0?REG[i]:null,inR=R_&&elQ(tx_,ty,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(tx_/180,ty/180,57)-.5)*.45>.08;
+  if(old||!inR){FOREST.push([Math.round(tx_),Math.round(ty),q2<.45?1:0]);continue} /* it2 (2026-12-11): the same thick woods everywhere outside the regions, so there's no line where the old world ends */
+  const T_=WTREE[R_[5]];
   if(q3<T_[0])FOREST.push([Math.round(tx_),Math.round(ty),T_[1][Math.floor(q2*T_[1].length)]])}
  FOREST.sort((a,b)=>a[1]-b[1]);FB=null;FILL=true;mkMtn();
  for(let i=0;i<2400;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0)&&!ISL.some(e=>inEl(x,y,e,60)))SPK.push([Math.round(x),Math.round(y),r()*7])}

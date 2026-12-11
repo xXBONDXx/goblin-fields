@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **The town is one city now:** the bank square, quarry road, forge and workshop all have the town square's grey cobbles, and the woods between them are gone. In their place are cobbled streets with houses and lamp posts, and a well in a little green. A new street runs from the south side of the town square round to the workshop's east side.
+- **A wooden palisade surrounds the whole city**, with watchtowers at the corners and gates wherever a road goes out.
+- **A small garrison** stands east of the town square by the road to the Lakeside: its own palisade and gate, two watchtowers, tents, training dummies, a weapon rack, a flag and guards on duty.
 - **Every elven tree house is different now:** each has its own roof and crown colour (purple, blue, silver-white, pink), deck shape and height, and one has a little balcony lower down. The chieftain's house at the north end is the biggest: a two-storey hut with a gold roof and green banners, high in a huge tree.
 - **The elven town is now tree houses:** each house sits on a deck high in a great magic tree, with a stair round the trunk, and rope bridges join the decks in a ring round the fountain. You can walk under the decks; only the trunks are in the way.
 - **New: the essence mine.** A rocky hill with glowing crystals at the west edge of the Elven Grove, a short walk from the elven town. Inside is a bright crystal cave full of rune essence rocks (no rope needed).

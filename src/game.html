@@ -185,6 +185,7 @@ const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26
 /* trees fall (it2, 2026-12-06), like ore veins: 5 logs, then each log may fell it (TVEIN, veinChT); it grows back after TREG[log tier] s.
    The scenery has the trees baked in, so tcap keeps the ground under each one (copied before the trees are drawn) to paint over it */
 const TCAP={},TBG={},TVEIN=5,TREG=[8,15,25,40,60,90,75],TFT=.9;
+const CITYC=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888','#b4aa96','#8e8678']; /* the town's cobbles, used all over the city */
 const TGRZ={},bgz=(c,z)=>V3W&&TGRZ[z]?gFade(TGRZ[z],z):c; /* TGRZ: each area's ground before its trees were painted on (3D stands them up) */
 /* it2 (2026-12-11): no squares in the world. Out in the world each area's ground fades into the land round it over a ragged band,
    except on a side where it meets another area. (Drawing only; the fade is made once per area.) */
@@ -6394,7 +6395,7 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  mq.beginPath();mq.ellipse(400,262,196,74,0,0,7);mq.fill();mq.lineCap='round';mq.lineWidth=40;mq.beginPath();mq.moveTo(420,250);mq.lineTo(620,214);mq.lineTo(830,206);mq.stroke();
  sq.globalCompositeOperation='destination-in';sq.drawImage(mc,0,0);g.drawImage(sc,0,0);
  /* the road south to the quarry (it2), under the square so they join; in the 3D ground too */
- g.fillStyle='#7d6444';g.fillRect(376,300,48,H-300);for(let y=332;y<H;y+=4)for(let x=380;x<420;x+=4)if(Math.random()<.5)px(x,y,4,4,pick(['#836a48','#76603f','#8a7150']));
+ cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,300,48+ex*2,H-300)); /* one city: cobbles */
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(KBG,0,0);TGRZ[7]=c} /* 3D: the ground before the bank */
  /* the bank: stone walls, a pediment, four columns, a big door, steps and a gold sign; 70% of its old size (it2, 2026-12-07) */
  g.save();g.translate(400,192);g.scale(.7,.7);g.translate(-400,-192);
@@ -6599,7 +6600,7 @@ const inLake=(x,y)=>lakeD(x,y)<1;
 const lakeBlock=(x,y)=>inLake(x,y+12)&&!(x>=JETTY[0]+4&&x<=JETTY[0]+JETTY[2]-4&&y+12>=JETTY[1]&&y<=JETTY[1]+JETTY[3]);
 /* the gates between the outdoor zones: [from zone, to zone, side of `from`, lo, hi]. Side n/s: lo..hi is x; e/w: y */
 const GM=24,GE=12; /* how far either side of a gate's path still lets you through, and how near the edge you cross */
-const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,16,'s',610,650],[16,1,'n',610,650],[16,4,'s',610,650],[4,16,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,17,'s',284,316],[17,4,'n',284,316],[17,6,'s',284,316],[6,17,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1],[7,9,'s',380,420],[9,7,'n',380,420],[9,14,'s',380,420],[14,9,'n',380,420],[14,15,'e',380,420],[15,14,'w',380,420]];
+const GATES=[[0,1,'e',GY0,GY1],[1,0,'w',GY0,GY1],[1,2,'n',190,230],[2,1,'s',190,230],[1,3,'e',478,518],[3,1,'w',478,518],[1,16,'s',610,650],[16,1,'n',610,650],[16,4,'s',610,650],[4,16,'n',610,650],[0,5,'n',380,420],[5,0,'s',380,420],[4,17,'s',284,316],[17,4,'n',284,316],[17,6,'s',284,316],[6,17,'n',284,316],[0,7,'w',BKY0,BKY1],[7,0,'e',BKY0,BKY1],[7,9,'s',380,420],[9,7,'n',380,420],[9,14,'s',380,420],[14,9,'n',380,420],[14,15,'e',380,420],[15,14,'w',380,420],[0,15,'s',560,600],[15,0,'e',380,420]]; /* one city (it2, 2026-12-11): the square's south side and the workshop's east side */
 /* the port (zn 6): a sandy shore along the top, a big wooden dock, and three piers out into the sea */
 const PDOCK=[70,110,660,300],PIERS=[[110,410,44,92],[378,410,44,92],[640,410,44,96]];
 const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
@@ -6698,19 +6699,35 @@ function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1
  const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
  if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
  if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
-function wildBlk(x,y){if(keepBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}
+function wildBlk(x,y){if(keepBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}
  for(const e of WLAKE)if(inEl(x,y,e,-6)){for(const q of WLKI)if(inEl(x,y,q,-6))return false;return !onStn(x,y)}
  if(rivD(x,y)<36){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2])return false}return true}
  {const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<CRATER[2]*CRATER[2])return true}
  return polyD(x,y,LAVA)<26}
 function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:'The wilds').toUpperCase()}
 /* roads from the old world out to the regions (for show: you can walk anywhere that's land) */
-function GROADS(){const L=[],seen=new Set(),pt=(z,d,lo,hi)=>{const o=WO[z],m=(lo+hi)/2;return d==='e'?[o[0]+zW(z),o[1]+m]:d==='w'?[o[0],o[1]+m]:d==='n'?[o[0]+m,o[1]]:[o[0]+m,o[1]+zH(z)]};
+const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the street from the square's south side round to the workshop (it2) */
+function GROADS(){const L=[],seen=new Set(['0:15']) /* that street is laid by hand (CSTREET) */,pt=(z,d,lo,hi)=>{const o=WO[z],m=(lo+hi)/2;return d==='e'?[o[0]+zW(z),o[1]+m]:d==='w'?[o[0],o[1]+m]:d==='n'?[o[0]+m,o[1]]:[o[0]+m,o[1]+zH(z)]};
  for(const [a,b,d,lo,hi] of GATES){if(!WO[a]||!WO[b])continue;const k=Math.min(a,b)+':'+Math.max(a,b);if(seen.has(k))continue;const r=GATES.find(g=>g[0]===b&&g[1]===a);if(!r)continue;seen.add(k);
   const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;L.push(h?[A_,[mx,A_[1]],[mx,B_[1]],B_]:[A_,[A_[0],my],[B_[0],my],B_])}return L}
-const WROADS=[[[600,-3370],[600,-3700],[0,-4000],[0,-4400]],[[3200,-3370],[3800,-3800],[3700,-4400]],[[3700,-4100],[5000,-3800],[6000,-3700],[7200,-3900],[8200,-4200]],[[4800,300],[7000,500],[7400,-200],[7700,-700]],[[7000,500],[7800,1400],[8400,2000]],[[-800,250],[-2600,600],[-3800,900]],[[-2600,600],[-2800,-100],[-2900,-520]],[[-3800,900],[-4000,2200],[-3700,3800]],[[-800,1400],[-2600,3200],[-3700,3800]],[[-4440,4760],[-4000,5300],[-3500,5900],[-3050,6450],[-3150,6850],[-3150,7300],[-2950,7580],[-2600,7580],[-2600,7470]] /* the elven town down to Dawnwatch Keep's gate (it2, 2026-12-11) */].concat(GROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+const WROADS=[[[600,-3370],[600,-3700],[0,-4000],[0,-4400]],[[3200,-3370],[3800,-3800],[3700,-4400]],[[3700,-4100],[5000,-3800],[6000,-3700],[7200,-3900],[8200,-4200]],[[4800,300],[7000,500],[7400,-200],[7700,-700]],[[7000,500],[7800,1400],[8400,2000]],[[-800,250],[-2600,600],[-3800,900]],[[-2600,600],[-2800,-100],[-2900,-520]],[[-3800,900],[-4000,2200],[-3700,3800]],[[-800,1400],[-2600,3200],[-3700,3800]],[[-4440,4760],[-4000,5300],[-3500,5900],[-3050,6450],[-3150,6850],[-3150,7300],[-2950,7580],[-2600,7580],[-2600,7470]] /* the elven town down to Dawnwatch Keep's gate (it2, 2026-12-11) */].concat([CSTREET],GROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */
+/* ---- one city (it2, 2026-12-11): a palisade round the town, bank square, quarry, forge and workshop, with gates where the roads go out; houses and lamps
+   on the streets between; a small garrison east of the square. Walls and houses are solid (+ - * / only); the rest is for show ---- */
+const CITY=[-860,-60,1260,1740],GAR=[880,40,1220,280],GARG=[1030,1070],inCity=(x,y)=>x>CITY[0]-30&&x<CITY[2]+30&&y>CITY[1]-30&&y<CITY[3]+30;
+const CHSE=[[110,650,0],[110,830,1],[110,1010,2],[290,1010,3],[450,1010,0],[720,690,1],[720,860,2],[1010,1100,3],[1010,1280,0],[1010,1460,1],[1160,1100,2],[1160,1280,3],[1160,1460,0],
+ [960,480,1],[1150,480,2],[960,650,3],[1150,650,0],[960,830,1],[1150,830,2],[1080,1640,3],[930,1640,0]]; /* houses: x, y, which look */
+const CHV=[{wall:'#e4d6b8',beam:'#5a3a22',roof:'#7a4a3a',door:'#8a3226',chim:30},{wall:'#d8cfb8',beam:'#4a3020',roof:'#5a5a6a',door:'#3a5a7a'},{wall:'#e8dcc0',beam:'#6a4426',roof:'#8a3a2a',door:'#4a6a3a',chim:-30},{wall:'#dcd2bc',beam:'#5a3a22',roof:'#6a5a3a',door:'#7a4a2a'}];
+const CLAMP=[[610,620],[610,800],[610,960],[760,1030],[910,1150],[910,1330],[910,1490],[860,380],[1060,380],[1230,380],[550,1030]];
+const CTREE=[[250,760],[540,760],[300,900],[480,900],[180,560],[800,560],[1230,900],[1230,1200]]; /* a few trees planted in the streets (for show) */
+var CITYD=null; /* set below once the roads exist (walking asks before then) */
+const cGap=(x,y)=>roadD(x,y)<40; /* where a road goes out through the palisade */
+function cityBlk(x,y){if(!CITYD||x<CITY[0]-12||x>CITY[2]+12||y<CITY[1]-12||y>CITY[3]+12)return false;
+ const [X0,Y0,X1,Y1]=CITY;if((Math.abs(y-Y0)<9||Math.abs(y-Y1)<9)||(Math.abs(x-X0)<9||Math.abs(x-X1)<9)){if(!cGap(x,y))return true}
+ if(x>GAR[0]-9&&x<GAR[2]+9&&y>GAR[1]-9&&y<GAR[3]+9){const nx=Math.abs(x-GAR[0])<9||Math.abs(x-GAR[2])<9,ny=Math.abs(y-GAR[1])<9||(Math.abs(y-GAR[3])<9&&(x<GARG[0]||x>GARG[1]));if(nx||ny)return true}
+ for(const [hx,hy] of CHSE)if(Math.abs(x-hx)<54&&y>hy-34&&y<hy+38)return true;return false}
+CITYD=true;
 /* a bridge wherever a road crosses a river (+ - * / only) */
 for(const R_ of WROADS)for(let i=1;i<R_.L.length;i++)for(const L of RIVS)for(let j=1;j<L.length;j++){const [ax,ay]=R_.L[i-1],[bx,by]=R_.L[i],[cx,cy]=L[j-1],[dx,dy]=L[j],den=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(den===0)continue;
  const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/den,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/den;if(t>=0&&t<=1&&u>=0&&u<=1)BRG.push([Math.round(ax+(bx-ax)*t),Math.round(ay+(by-ay)*t),70])}
@@ -6734,6 +6751,7 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  if(x>WSTNB[0]&&x<WSTNB[1]&&y>WSTNB[2]&&y<WSTNB[3]){let sd=1e9;for(const q of WSTN){const dx=x-q[0],dy=y-q[1],d=Math.sqrt(dx*dx+dy*dy)-14+ART.hash(q[0],q[1],7)*3;if(d<sd)sd=d}if(sd<2)return pk(sd<-7?['#a6a298','#b0aca2']:sd<-2?['#8a867c','#94908a','#7e7a72']:['#4a4a46','#3e3e3a'])} /* drawn smaller than they walk, so the water shows between them */
  for(const e of WLAKE){const q=elIn(x,y,e);if(q>-.08){let isl=false;for(const k of WLKI)if(inEl(x,y,k,8))isl=true;if(isl)break;const ed=q*Math.min(e[2],e[3])/2+(r-.5)*3;if(ed<-2)return pk(['#c8c078','#bcb868']);if(ed<0)return pk(['#d8c488','#e0cc90']);if(ed<5)return C3('#8ac8d4');return C3(ART.sea(x,y,ed*1.6,r))}}
  {const rd=rivD(x,y)+(r-.5)*3;if(rd<46){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&rd<40)return C3(((Math.floor((x+y)/9))&1)?'#8a6a3a':'#7a5a30')}if(rd<30)return C3(ART.sea(x,y,40+rd,r));if(rd<36)return C3('#8ac8d4');return pk(['#b8a870','#a89860'])}}
+ if(inCity(x,y)){const rd=roadD(x,y);if(rd<26){if(rd>21)return C3('#6a6356');const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}} /* one city: cobbled streets */
  {const rd=roadD(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
  {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return pk(WPAL.lava);if(cd<CRATER[2]+30)return pk(['#2a201c','#3a2a24'])}
  const i=regAt(x,y);if(i>=0){const R_=REG[i],w=elQ(x,y,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(x/180,y/180,57)-.5)*.45+(r-.5)*.12,b=R_[5];
@@ -6770,7 +6788,7 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){if(x<fpE(y)+30)return false;{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){if(x<fpE(y)+30)return false;if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(y+30>=seaY(x)-40){let on=false;for(const e of ISL)if(inEl(x,y,e,-70))on=true;if(!on)return false}
  for(const e of WLAKE)if(inEl(x,y,e,40)&&!WLKI.some(q=>inEl(x,y,q,-20)))return false;for(const e of ICE)if(inEl(x,y,e,30))return false;
  if(rivD(x,y)<70||roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
@@ -6816,6 +6834,7 @@ function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/21
    let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];FOREST.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}
   const T_=WTREE[R_[5]];
   if(q3<T_[0])FOREST.push([Math.round(tx_),Math.round(ty),T_[1][Math.floor(q2*T_[1].length)]])}
+ for(const [x,y] of CTREE)FOREST.push([x,y,0]); /* the city's own trees */
  FOREST.sort((a,b)=>a[1]-b[1]);FB=null;FILL=true;mkMtn();
  {GLOWF=[];WISP=[];const gi=REG.findIndex(q=>q[5]==='grove'),q=REG[gi];for(let i=0;i<9000;i++){const x=q[1]-q[3]+r()*q[3]*2,y=q[2]-q[4]+r()*q[4]*2,k=r(),c=r();if(regAt(x,y)!==gi||elQ(x,y,q[1],q[2],q[3],q[4],rK(q),0)<.1||!freeAt(x,y)||inArea(x,y,0)&&!(WO[28]&&x>WO[28][0]&&y>WO[28][1]&&x<WO[28][0]+zW(28)&&y<WO[28][1]+zH(28)))continue;if(k<.82)GLOWF.push([Math.round(x),Math.round(y),k<.4?0:1,Math.floor(c*4),r()*6.3]);else WISP.push([x,y,r()*6.3,c])}GLOWF.sort((a,b)=>a[1]-b[1])}
  for(let i=0;i<2400;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(y>seaY(x)+16&&!inArea(x,y,0)&&!ISL.some(e=>inEl(x,y,e,60)))SPK.push([Math.round(x),Math.round(y),r()*7])}
@@ -6931,7 +6950,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  wTiles(px,py);regToast();glowFloor(px,py);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}trDraw(px,py)}finally{V3W=false}DZ=P.zn;
+ V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}trDraw(px,py);cityDraw(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=Math.sin(CAMYAW)>.2;if(!rAft)drawRng3(px,py); /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  forNear(px,py,R0,([x,y,pn])=>UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}}));
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;if(rAft)drawRng3(px,py);
@@ -7010,6 +7029,33 @@ function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=tr
  if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
  const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);LOGM.push({t:m,c:'#ffb040',at:performance.now()});if(LOGM.length>40)LOGM.shift();sfx('coin')}WTK=k;TRA=a;return n}
 /* drawn standing in the world with everything else */
+/* the city's models (it2, 2026-12-11) */
+const CM3={palH:()=>{const F=[];for(let i=0;i<8;i++){const x=-21+i*6,h=32+(i%3)*2;F.push(...lat3(x,0,0,3.2,3.2,h,6,i%2?'#7a5a38':'#6e5030'),...lat3(x,h,0,3.2,0,6,6,'#8a6a44'))}F.push(...box3(-24,16,-4.5,24,20,-2.5,'#5a4028'),...box3(-24,26,-4.5,24,29,-2.5,'#5a4028'));return F},
+ palV:()=>grp3({ry:Math.PI/2},CM3.palH()),
+ tower:()=>{const F=[];for(const [x,z] of [[-11,-11],[11,-11],[-11,11],[11,11]])F.push(...box3(x-2,0,z-2,x+2,58,z+2,'#5a4028'));F.push(...box3(-15,54,-15,15,58,15,'#7a5a38'));for(const [a,b,c,d] of [[-15,-15,15,-13],[-15,13,15,15],[-15,-15,-13,15],[13,-15,15,15]])F.push(...box3(a,58,b,c,66,d,'#6e5030'));
+  F.push(...lat3(0,66,0,22,0,18,4,'#6a3a2a',{a0:Math.PI/4}),...box3(-.6,84,-.6,.6,96,.6,'#3a2a1a'),...box3(.6,90,-.3,10,95,.3,'#a83a2a'));return F},
+ tent:()=>[].concat(lat3(0,0,0,18,0,28,8,'#d8ccb0'),lat3(0,0,0,18.4,14,8,8,'#a83a2a'),box3(-4,0,17,4,14,18.5,'#3a2a1a'),box3(-.5,28,-.5,.5,36,.5,'#5a4028'),box3(.5,32,-.3,7,36,.3,'#a83a2a')),
+ dummy:()=>[].concat(lat3(0,0,0,1.6,1.6,30,6,'#6a4a2a'),box3(-12,22,-1,12,24.5,1,'#6a4a2a'),sph3(0,22,0,7,'#c8a868',{sy:1.4,n:7,m:5}),sph3(0,34,0,5,'#d8b878',{n:7,m:5}),box3(-4,18,6,4,20,7,'#a83a2a')),
+ flag:()=>[].concat(lat3(0,0,0,1.4,1,70,6,'#8a8a90'),box3(1,48,-.4,26,68,.4,'#a83a2a'),box3(6,54,-.6,20,62,.6,'#e8c040'),lat3(0,0,0,6,6,3,8,'#7a7468')),
+ rack:()=>{const F=[].concat(box3(-18,0,-2,-16,26,2,'#5a4028'),box3(16,0,-2,18,26,2,'#5a4028'),box3(-18,20,-2,18,23,2,'#6e5030'));for(let i=0;i<6;i++){const x=-13+i*5;F.push(...box3(x-.6,0,0,x+.6,34,1.2,'#8a6a44'),...box3(x-1.2,34,-.2,x+1.2,40,1.4,'#b8bcc8'))}return F},
+ well:()=>[].concat(lat3(0,0,0,14,14,12,10,'#8e8678'),lat3(0,10,0,14.5,14.5,2,10,'#a8a090'),lat3(0,11,0,11,11,.5,10,'#3a6a8a'),box3(-13,12,-1.5,-11,36,1.5,'#5a4028'),box3(11,12,-1.5,13,36,1.5,'#5a4028'),pri3(-17,36,-12,17,12,10,'#7a4a3a')),
+ gpost:()=>[].concat(lat3(0,0,0,8,7,52,8,'#6e5030'),lat3(0,52,0,9,0,8,8,'#8a6a44'),sph3(0,44,8,3,'#f0c860',{e:1,n:6,m:4}))};
+/* where the palisade's pieces go: 48 px each along the four sides, skipped where a road goes out; posts either side of each gap */
+let CPAL_=null;function cityPal(){if(CPAL_)return CPAL_;const L=CPAL_=[],[X0,Y0,X1,Y1]=CITY;
+ const side=(ax,ay,bx,by,v)=>{const n=Math.round(Math.abs(bx-ax+by-ay)/48);let prev=false;for(let i=0;i<n;i++){const t=(i+.5)/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t,g=cGap(x,y);if(!g)L.push({k:v?'palV':'palH',x,y});if(g!==prev&&i)L.push({k:'gpost',x:ax+(bx-ax)*i/n,y:ay+(by-ay)*i/n});prev=g}};
+ side(X0,Y0,X1,Y0,0);side(X0,Y1,X1,Y1,0);side(X0,Y0,X0,Y1,1);side(X1,Y0,X1,Y1,1);for(const [x,y] of [[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]])L.push({k:'tower',x,y});
+ /* the garrison: its own palisade, a gate to the road, two watchtowers, tents, a training yard, a weapon rack and a flag */
+ const [g0,h0,g1,h1]=GAR,gs=(ax,ay,bx,by,v)=>{const n=Math.round(Math.abs(bx-ax+by-ay)/48);for(let i=0;i<n;i++){const t=(i+.5)/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;if(!v&&ay===h1&&x>GARG[0]-20&&x<GARG[1]+20)continue;L.push({k:v?'palV':'palH',x,y})}};
+ gs(g0,h0,g1,h0,0);gs(g0,h1,g1,h1,0);gs(g0,h0,g0,h1,1);gs(g1,h0,g1,h1,1);L.push({k:'gpost',x:GARG[0]-6,y:h1},{k:'gpost',x:GARG[1]+6,y:h1},{k:'tower',x:g0+20,y:h0+20},{k:'tower',x:g1-20,y:h0+20},
+  {k:'tent',x:950,y:120},{k:'tent',x:1000,y:200},{k:'tent',x:940,y:220},{k:'dummy',x:1110,y:150},{k:'dummy',x:1150,y:150},{k:'dummy',x:1130,y:210},{k:'rack',x:1180,y:240},{k:'flag',x:1050,y:140});
+ for(const [x,y] of CLAMP)L.push({k:'lamp',x,y,lamp:1});L.push({k:'well',x:400,y:800});
+ for(const [x,y,v] of CHSE)L.push({k:'chs'+v,x,y,v});return L}
+const CGUARD=[[1022,306],[1078,306],[1100,190],[960,160]]; /* the garrison's guards, dressed like Dawnwatch's gate guard (for show) */
+function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900||Math.abs(q.y-py)>760)continue;const {x,y,k}=q;
+  UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(k==='lamp'){m3('t3:lamp',T3M.lamp,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,90,'255,200,110');return}
+   if(k[0]==='c'&&k[1]==='h'){sh3(x,y,30);const v=q.v;m3('chs'+v,()=>bld3(100,60,CHV[v]),x,y,CAMYAW,8,false,{st:1});litW(x-30,y+34,26,60,'255,190,90');litW(x+30,y+34,26,60,'255,190,90');return}
+   m3('cm:'+k,CM3[k],x,y,CAMYAW,8,false,{st:1});if(k==='gpost')litW(x,y+8,44,70,'255,200,110')}})}
+ const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
 function trDraw(px,py){const n=trStep();if(!n||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
  UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}
 /* it2 (2026-12-11): where the minimap sits, SET.mmp: 0 top right, 1 top left (under the HP orbs), 2 bottom right, 3 bottom left (over the chat) */
@@ -8228,11 +8274,11 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
    if(v<.45){const i=((y+2)*W+x+2)*4;px(x,y,4,4,'rgb('+gd[i]+','+gd[i+1]+','+gd[i+2]+')')}else if(v<.6&&Math.random()<.45)px(x,y,4,4,pick(['#5c8a3a','#6a7a48','#7a7458','#4e7c32']))}}
  for(let i=0;i<120;i++)px(Math.random()*W,Math.random()*H,4,4,pick(['#6e6048','#a09070','#9a8a6a']));
  /* the road in from the bank square, and the yard */
- for(let y=0;y<330;y+=4)for(let x=376;x<424;x+=4)px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']));
+ cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,300));
  g.fillStyle='#7d6444';g.beginPath();g.ellipse(430,330,170,70,0,0,7);g.fill();for(let i=0;i<200;i++){const a=Math.random()*7,r=Math.random();px(430+Math.cos(a)*165*r,330+Math.sin(a)*66*r,4,4,pick(['#836a48','#76603f','#8a7150']))}
  /* the cliff, in layers, with the mine's mouth */
  /* the road on south to the forge (it2) */
- for(let y=330;y<H;y+=4)for(let x=376;x<424;x+=4)px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']));
+ cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,360,48+ex*2,H-360));
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(QBG,0,0);TGRZ[9]=c} /* 3D: the quarry ground before its props */
  px(441,494,4,22,'#5e3e22');px(418,484,56,15,'#3a2414');px(419,485,54,13,'#7a5634');
  /* the old cliff (the mine's first home) is plain quarry ground now (it2) */
@@ -8495,6 +8541,9 @@ function shopCraft(){itemCard(12,96,380,'C:0');itemCard(12,158,380,'C:1');
 crrBuild(); /* the recipes use ARMS, ARTS, TRAPS and FURN, made above */
 /* ground helpers for the workshop and the forge (it2, 2026-12-09), on 4 px blocks: flagstones of different sizes (a light top edge, dark joints, the odd crack),
    worn patches (dark blocks, thicker in the middle), things scattered on the ground, a soft round stain */
+/* a cobbled street or yard: shape(q, ex) draws it (ex: how much wider), first the kerb, then the cobbles */
+function cityPave(g,w,h,shape){const mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},e=mk(),eq=e.getContext('2d');eq.fillStyle=eq.strokeStyle='#6a6356';eq.lineCap=eq.lineJoin='round';shape(eq,5);
+ const c=mk(),cq=c.getContext('2d');ART.cobble(cq,w,h,CITYC);const m=mk(),mq=m.getContext('2d');mq.fillStyle=mq.strokeStyle='#000';mq.lineCap=mq.lineJoin='round';shape(mq,0);cq.globalCompositeOperation='destination-in';cq.drawImage(m,0,0);g.drawImage(e,0,0);g.drawImage(c,0,0)}
 function flagG(g,x0,y0,w,h,pal,gr){const R=Math.random,px=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,ww,hh)};
  for(let y=y0;y<y0+h;){const rh=20+4*Math.floor(R()*3);for(let x=x0-4*Math.floor(R()*8);x<x0+w;){const sw=24+4*Math.floor(R()*6),c=pal[Math.floor(R()*pal.length)];px(x,y,sw,rh,c);
    for(let k=0;k<sw*rh/60;k++)px(x+4*Math.floor(R()*sw/4),y+4*Math.floor(R()*rh/4),4,4,shade(c,R()<.5?-9:8));
@@ -8506,13 +8555,13 @@ function dotsG(g,x,y,rx,ry,n,cs,w,h){for(let i=0;i<n;i++){g.fillStyle=cs[Math.fl
 function blotG(g,x,y,rx,ry,c,a){const gr=g.createRadialGradient(0,0,2,0,0,rx);gr.addColorStop(0,'rgba('+c+','+a+')');gr.addColorStop(1,'rgba('+c+',0)');g.save();g.translate(x,y);g.scale(1,ry/rx);g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}
 const WBG=document.createElement('canvas');WBG.width=W;WBG.height=H;
 (function(){const g=WBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#c09a70','#b8926a','#c6a078','#b48e66']));
+ for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(CITYC));
  /* it2 (2026-12-09): flagstones in the yard; terracotta tiles under the halls, a stone step and a gutter along their front */
- flagG(g,0,216,W,H-216,['#c09a70','#b8926a','#c6a078','#b48e66','#bc9a72','#c4a27a'],'rgba(100,64,36,.5)');
+ flagG(g,0,216,W,H-216,CITYC,'rgba(60,56,48,.5)'); /* one city: the town's grey stone */
  for(let y=80;y<204;y+=12)for(let x=(y/12%2)*6-12;x<W;x+=12){px(x,y,12,12,pick(['#b0623e','#a85a38','#b86a44','#a35838','#ac6040']));px(x,y,12,1,'rgba(255,220,180,.18)');px(x,y+11,12,1,'rgba(60,24,10,.4)');px(x+11,y,1,12,'rgba(60,24,10,.4)')}
  px(0,80,W,8,'rgba(40,20,8,.3)');px(0,204,W,6,'#d8ccb4');px(0,204,W,1,'rgba(255,255,255,.35)');px(0,209,W,3,'rgba(40,24,10,.35)');px(0,212,W,4,'#7a6450');px(0,212,W,1,'rgba(0,0,0,.35)');px(0,215,W,1,'rgba(255,240,210,.2)');
  /* the way in from the forge (dirt, wearing away into the flagstones), worn stone on across the yard, by Aurelia, and where you stand at each bench */
- for(let y=376;y<428;y+=4)for(let x=0;x<300;x+=4){const e=Math.min(y-376,424-y),f=x<130?1:1-(x-130)/170;if(e<8&&Math.random()<.5||Math.random()>f)continue;px(x,y,4,4,pick(['#7d6444','#836a48','#76603f','#8a7050']))}
+ cityPave(g,W,H,(q,ex)=>q.fillRect(0,376-ex,300,48+ex*2));
  for(let x=120;x<640;x+=20)wearG(g,x,400-(x>420?(x-420)*.25:0),26,16,.14);wearG(g,560,350,30,16,.14);for(let x=40;x<780;x+=40)wearG(g,x,228,22,8,.1);
  for(const k in WST){const s=WST[k];if(s.z||k==='obelisk')continue;wearG(g,s.x,s.y+20,24,10,.2)}
  /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
@@ -8574,9 +8623,7 @@ function drawWork(){const t=performance.now()/1000;ctx.drawImage(bgz(WBG,15),0,0
 /* the forge (zn 14), drawn once: a Roman courtyard of pale paving and a mosaic, a portico with a brick furnace, the anvil and trough, Marcus's stall */
 const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
 (function(){const g=FBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(['#c8b48c','#c2ae86','#ccb892','#bea880','#c6b28a']));
- for(let y=0;y<H;y+=36)px(0,y,W,2,'rgba(120,96,60,.35)');for(let y=0;y<H;y+=36)for(let x=(y/36%2)*28;x<W;x+=56)px(x,y,2,36,'rgba(120,96,60,.35)');
- for(let i=0;i<160;i++)px(Math.random()*W,Math.random()*H,4,4,pick(['#a89470','#d8c8a0','#b8a47c']));
+ flagG(g,0,0,W,H,CITYC,'rgba(60,56,48,.5)'); /* one city (it2): the same grey flagstones as the workshop */
  /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
  const fade=(ox,oy,keep,sides)=>{for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){let d=1e9;if(sides.includes('n'))d=Math.min(d,y);if(sides.includes('s'))d=Math.min(d,H-4-y);if(sides.includes('e'))d=Math.min(d,W-4-x);if(sides.includes('w'))d=Math.min(d,x);
    if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9+(Math.random()-.5)*.14;
@@ -8584,7 +8631,7 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
    if(v<.3)gr();else if(v<.7){const k=(v-.3)/.4;if(Math.random()>k)gr();else if(Math.random()>k)px(x,y,4,4,pick(['#9a8a64','#8a7a58','#a49470','#7e7050']))}}};
  fade(-800,1120,[[40,0,330,260],[540,0,260,250]],'ns');
  /* the road in from the quarry */
- for(let y=0;y<150;y+=4)for(let x=368;x<432;x+=4){const e=Math.min(x-368,428-x),f=y<90?1:1-(y-90)/60;if(e<8&&Math.random()<.5||Math.random()>f)continue;px(x,y,4,4,pick(['#7d6444','#836a48','#76603f']))} /* ragged edges, and it wears away into the paving */
+ cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,150)); /* ragged edges, and it wears away into the paving */
  /* a mosaic in the middle of the courtyard: rings of red, white and black tesserae */
  for(let y=300;y<460;y+=4)for(let x=320;x<480;x+=4){const d=Math.hypot(x+2-400,(y+2-380)*1.15);if(d>78)continue;
   const c=d>72?'#2a2420':d>64?'#e8dcc4':d>58?'#a8382a':d>40?((Math.floor((Math.atan2(y-380,x-400)+3.2)*4)%2)?'#e8dcc4':'#c8a060'):d>34?'#2a2420':d>12?'#a8382a':'#e8c040';px(x,y,4,4,c);if(Math.random()<.2)px(x,y,4,1,'rgba(0,0,0,.12)')}
@@ -8594,7 +8641,7 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
  {const R=Math.random;for(let i=0;i<40;i++){const a=R()*6.283,r=R();px(206+Math.cos(a)*r*80,262+Math.sin(a)*r*30,1,1,pick(['#2a2420','#3a3430']))}
   blotG(g,480,322,46,22,'30,26,24',.4);for(let i=0;i<46;i++){const a=R()*6.283,r=Math.sqrt(R());px(480+Math.cos(a)*r*46,322+Math.sin(a)*r*22,2,1,pick(['#2a2a30','#4a4a52','#6a5a50']))}}
  blotG(g,549,332,48,24,'60,80,96',.35);
- for(let y=378;y<426;y+=4)for(let x=470;x<W;x+=4){const e=Math.min(y-378,422-y),f=x>570?1:(x-470)/100;if(e<8&&Math.random()<.5||Math.random()>f)continue;px(x,y,4,4,pick(['#7d6444','#836a48','#76603f','#8a7050']))}
+ cityPave(g,W,H,(q,ex)=>q.fillRect(500,378-ex,W-500,48+ex*2));
  for(let y=150;y<300;y+=16)wearG(g,400+(Math.random()-.5)*8,y,24,12,.12);wearG(g,668,246,50,14,.12);wearG(g,480,344,30,12,.16);wearG(g,205,288,40,14,.12);
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(FBG,0,0);TGRZ[14]=c} /* 3D: the courtyard before the portico */
  /* the portico: a stepped platform, the brick back wall, the furnace's dome, marble columns and a red tiled roof */

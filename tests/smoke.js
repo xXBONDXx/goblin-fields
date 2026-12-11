@@ -1230,7 +1230,7 @@ function check(name, ok, detail) {
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;
     for (let i = 0; i < 400; i++) goldB(p, 1 / 60); return h1 && Math.abs(p.hp - h1 * 0 - (10 + Math.floor(FOOD.trout.h * 1.5) + 2.5)) < .01 && Math.abs(p.pr - 2.5) < .01 && p.gr === 0 })()`));
   // it2 (2026-12-07): one world map. Every exit carries you straight on, with no jump, into the next area
-  check('one world: every exit carries straight on into the next area', await ev(`GATES.every(([z, n, d, a, b]) => { const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
+  check('one world: every exit carries straight on into the next area', await ev(`GATES.filter(g => !((g[0] === 0 && g[1] === 15) || (g[0] === 15 && g[1] === 0))).every(([z, n, d, a, b]) => { /* (the city street from the square to the workshop turns a corner: checked below) */ const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
     const dx = d === 'e' ? 1 : d === 'w' ? -1 : 0, dy = d === 's' ? 1 : d === 'n' ? -1 : 0; for (let i = 0; i < 400; i++) { const w0 = [WO[q.zn][0] + q.x, WO[q.zn][1] + q.y]; zoneMove(q, dx, dy, 150, 1 / 60);
       if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n) return true } return false })`));
   await until('mapReady()', 30000); // the world map is made in spare time, a bit after start-up
@@ -1246,7 +1246,7 @@ function check(name, ok, detail) {
     const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
-  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 250 }; for (let i = 0; i < 400 && q.zn === 0; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1;
+  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 335 }; for (let i = 0; i < 400 && q.zn === 0; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1; /* (out through the city's east gate) */
     const w = { zn: 7, x: 700, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = (w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0) || RGZ(w.zn); /* (since the world doubled, Moonshadow Lake's area starts just north of the bank square) */
     const s = { zn: 17, x: 760, y: 400 }; for (let i = 0; i < 200; i++) zoneMove(s, 1, 1, 100, .05); const c = WO[17][1] + s.y < seaY(WO[17][0] + s.x);
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
@@ -1328,6 +1328,8 @@ function check(name, ok, detail) {
     applyOrder(P.slot, { k: 'in', x: 0, y: 0, d: 0, tx: 1100, ty: 800 }); const aim = P.tx === 1100 && P.ty === 800; toTown(); return chased && gave && home && aim })()`));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
   check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && FOREST.some(t => t[2] === 'glowb'); })()`));
+  check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
+    return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

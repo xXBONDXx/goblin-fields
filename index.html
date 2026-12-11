@@ -210,11 +210,11 @@ function drawFelled(z){const L=CHOPT[z];if(!L)return;if(V3W){trees3(z);return}fo
 const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
 const CAMP={x:212,y:300}; /* the campfire at the Lakeside, with a spit (it2, 2026-12-07: south of Tobias, west of Hilda, by the lake) */
-const HZ=z=>(z>=2&&z<=4)||z===18||z===20||z===21||z===22||RGZ(z);const RGZ=z=>z>=23&&z<=32,RZL=[23,24,25,26,27,28,29,30,31,32]; /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
+const HZ=z=>(z>=2&&z<=4)||z===18||z===20||z===21||z===22||RGZ(z);const RGZ=z=>z>=23&&z<=33,RZL=[23,24,25,26,27,28,29,30,31,32,33]; /* 33: Dawnwatch Keep on the south-west peninsula (it2, 2026-12-11) */ /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
 const HUNTZ=z=>HZ(z)||z===8||(z>=10&&z<=13)||z===19; /* + the mine's levels: bats, vampires, werewolves */
 const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the dungeons (town too); HUNTZ is still where traps go and healing is slow */
 const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
-const HW=1600,HH=840,ZSZ={'20':[1320,620],'21':[800,760],'22':[1200,840],'23':[3200,2000],'24':[3200,2000],'25':[3200,2000],'26':[4900,2700],'27':[3200,2200],'28':[3200,2000],'29':[3200,2000],'30':[2700,2200],'31':[2800,2000],'32':[3100,3160]},zW=z=>ZSZ[z]?ZSZ[z][0]:HZ(z)||z===19?HW:W,zH=z=>ZSZ[z]?ZSZ[z][1]:HZ(z)||z===19?HH:z===16?280:H; /* map size per zone: the hunting grounds scroll */
+const HW=1600,HH=840,ZSZ={'20':[1320,620],'21':[800,760],'22':[1200,840],'23':[3200,2000],'24':[3200,2000],'25':[3200,2000],'26':[4900,2700],'27':[3200,2200],'28':[3200,2000],'29':[3200,2000],'30':[2700,2200],'31':[2800,2000],'32':[3100,3160],'33':[1100,900]},zW=z=>ZSZ[z]?ZSZ[z][0]:HZ(z)||z===19?HW:W,zH=z=>ZSZ[z]?ZSZ[z][1]:HZ(z)||z===19?HH:z===16?280:H; /* map size per zone: the hunting grounds scroll */
 let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* the hunting grounds (a player's zn: 0 town, 1 lakeside, 2-4 hunting, 5 the north road, 6 the port) */
 /* LNPC (the Lakeside people and the bank chest) is made further down, from the files in npcs/ */
 /* traps (j:<kind>): Hunter XP, meat and hides only come from traps. Set one from your bag out hunting; after a short wait a
@@ -3728,6 +3728,16 @@ const BWIN={bh:[63,36],elfh:[36,28]}; /* bld3 buildings: their two front windows
 function signText(q,x,y){if(q.k!=='sign'&&q.k!=='sign3')return false;if(q.k==='sign'&&q.lab2){q.k='sign3';return true} /* two lines need the tall board: from the next frame */const L=[q.lab,q.lab2,q.lab3].filter(Boolean);if(!L.length)return true;
  const big=q.k==='sign3',n=L.length,w=Math.max(...L.map(t=>t.length)),fs=Math.max(7,Math.min((big?Math.min(8.4,24/(n*1.15)):8.4)*ZM*CP3,40*ZM/(.62*w))),gap=fs*1.15, /* as big as the board allows */c=y-(big?19.5:21)*ZM*CP3+fs*.35;U1(x,y);
  L.forEach((t,i)=>tx(t,x,c+(i-(L.length-1)/2)*gap,'#f8e0a0',fs,'center'));return true}
+let KPAVE=null,KCAS=null;
+function castle3(){if(KCAS)return KCAS;const L=KCAS=[],st='#6e6c74',st2='#7e7c86',H_=()=>{const F=box3(-20,0,-8,20,40,8,st);for(const x of[-20,-8,4])F.push(...box3(x,40,-8,x+8,48,8,st2));return F};
+ for(let x=CKW[0]+20;x<CKW[2];x+=40){L.push({k:'cwallh',x,y:CKW[1],mk:H_});if(x+20<=CKG[0]||x-20>=CKG[1])L.push({k:'cwallh',x,y:CKW[3],mk:H_})}
+ for(let y=CKW[1]+20;y<CKW[3];y+=40)for(const x of[CKW[0],CKW[2]])L.push({k:'cwallv',x,y,mk:()=>grp3({ry:Math.PI/2},H_())});
+ for(const [x,y] of CKT)L.push({k:'ctower',x,y,sh:30,mk:()=>grp3({k:1.6},T3M.tower())});
+ L.push({k:'cgate',x:(CKG[0]+CKG[1])/2,y:CKW[3],mk:()=>[].concat(box3(-60,56,-10,60,70,10,st),box3(-60,70,-10,60,76,10,st2)),lab:'DAWNWATCH KEEP',lh:96,ly:CKW[3]});
+ L.push({k:'ckeep',x:CKK[0],y:CKK[1],sh:0,mk:()=>grp3({k:1.5},T3M.keep())});
+ for(const [x,y] of [[CKG[0]-40,CKW[3]-40],[CKG[1]+40,CKW[3]-40],[CKK[0]-150,CKK[1]+100],[CKK[0]+150,CKK[1]+100]])L.push({k:'lamp',x,y,sh:6});
+ for(const [x,y] of [[300,260],[322,262],[800,640],[780,650]])L.push({k:'barrel',x,y,sh:8});for(const [x,y] of [[790,260],[812,268]])L.push({k:'crates',x,y,sh:10});
+ return L}
 function stand3(z,L){const o=WO[z];for(const q0 of L){const q=mapQ(z,q0);if(!q)continue;const {x,y}=q,mk_=q.mk||T3M[q.k];if(MAPED)MAPH.push({z,q:q0,x,y,key:q.mkey||mapK(z,q0),ai:q.ai});UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(MAPED)mapRing(z,q.mkey||mapK(z,q0),x,y);if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,mk_,x,y,CAMYAW+(q.r||0)*Math.PI/2,8,false,{st:1});
  if(signText(q,x,y)){}
  else if(q.lab){U1(x,q.ly||y);tx(q.lab,x,(q.ly||y)-q.lh*ZM,'#f8e0a0',q.lh>30&&!q.lab3?13:10,'center');if(q.lab2)tx(q.lab2,x,(q.ly||y)-q.lh*ZM+12,'#f8e0a0',10,'center');if(q.lab3)tx(q.lab3,x,(q.ly||y)-q.lh*ZM+24,'#f8e0a0',10,'center')}if(q.fx){U3(x,y);q.fx(x,y)}}})}}
@@ -4010,6 +4020,48 @@ function NPC(o){if(!o||!o.id||!o.name||!o.where)throw new Error('NPC file is mis
 const BOSSREG=[];
 function BOSS(o){if(!o||!o.t||!T[o.t])throw new Error('Boss file with an unknown monster code: '+JSON.stringify(o&&o.t));if(BOSSREG.some(q=>q.t===o.t))throw new Error('Two boss files for '+o.t);BOSSREG.push(o)}
 /* @@NPC_FILES@@ */
+/* ---- npcs/aldwyn.js ---- */
+/* Captain Aldwyn (Knight captain), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k1",
+  name: "Captain Aldwyn",
+  role: "Knight captain",
+  colour: "#b8b8c8",
+  where: { zone: 33, x: 550, y: 480 },  /* zone 33 = Dawnwatch Keep */
+  shape: 2,
+  title: "CAPTAIN ALDWYN",
+  look: {
+    top:'#8a1a2a',
+    bot:'#4a4a54',
+    sk:SKIN[2],
+    hair:{s:1,c:'#4a3020'},
+    beard:'#4a3020',
+    helm:{c:'#b0b4c4'},
+    cape:'#8a1a2a',
+    wp:'sword',
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Welcome to Dawnwatch.",
+      "State your business, traveller.",
+    ],
+    idle: [
+      "Men and elves, side by side. As it should be.",
+      "Keep your blade clean and your boots cleaner.",
+      "The wall holds. It always holds.",
+    ],
+    night: [
+      "Double the watch on the gate tonight.",
+    ],
+  },
+  chat: [
+    "I am Aldwyn, captain of Dawnwatch Keep. We hold this peninsula for the town and for the Elven Grove alike.",
+    "The elves came to us when the Warden turned on them. Now they stand our walls with us, and I would not trade one of them for ten of my own.",
+    "From the towers you can see the whole coast. Nothing lands on these shores without Dawnwatch knowing.",
+  ],
+});
 /* ---- npcs/aurelia.js ---- */
 /* Aurelia (Crafter), The workshop.
    the workshop, east of the forge (it2) */
@@ -4180,6 +4232,47 @@ NPC({
     "Location, location, location. Yours is right next to the well.",
   ],
 });
+/* ---- npcs/brann.js ---- */
+/* Brann (Gate guard), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k4",
+  name: "Brann",
+  role: "Gate guard",
+  colour: "#c8a060",
+  where: { zone: 33, x: 620, y: 690 },  /* zone 33 = Dawnwatch Keep */
+  shape: 0,
+  title: "BRANN",
+  look: {
+    top:'#5a5a64',
+    bot:'#3a3028',
+    sk:SKIN[3],
+    hair:{s:2,c:'#8a5a2a'},
+    beard:'#8a5a2a',
+    helm:{c:'#9aa0b0'},
+    wp:'spear',
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Halt! Oh, it's you. Go on.",
+      "Mind the gate.",
+    ],
+    idle: [
+      "I wasn't sleeping. I was resting my eyes.",
+      "Elandor never blinks. It's unsettling.",
+      "Is it supper yet?",
+    ],
+    night: [
+      "Cold out. Colder on watch.",
+    ],
+  },
+  chat: [
+    "Brann, gate guard. I've stood this gate eleven years.",
+    "The elf next to me has stood it three hundred. Makes me feel young.",
+    "Martha does a fine stew. Ask her nicely and she might even share.",
+  ],
+});
 /* ---- npcs/captain-garrick.js ---- */
 /* Captain Garrick (Dungeons & bosses), The north road. */
 NPC({
@@ -4347,6 +4440,46 @@ NPC({
     "My brother Dorrin sells the small picks. The good ones, past level 50, I keep for those who've earned them.",
   ],
 });
+/* ---- npcs/elandor.js ---- */
+/* Elandor (Elven warrior), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k3",
+  name: "Elandor",
+  role: "Elven warrior",
+  colour: "#a0c8a0",
+  where: { zone: 33, x: 480, y: 690 },  /* zone 33 = Dawnwatch Keep */
+  shape: 2,
+  title: "ELANDOR",
+  look: {
+    top:'#c8d8c0',
+    bot:'#3a5a3a',
+    sk:SKIN[1],
+    hair:{s:3,c:'#e8e0c8'},
+    helm:{c:'#d8b030'},
+    cape:'#2a5a3a',
+    wp:'spear',
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Pass, friend of Dawnwatch.",
+    ],
+    idle: [
+      "The gate is mine to hold.",
+      "Three hundred years I have carried this spear.",
+      "Brann snores on watch. Do not tell the captain.",
+    ],
+    night: [
+      "The night is long. So am I patient.",
+    ],
+  },
+  chat: [
+    "I am Elandor. I guard the gate, beside Brann of the town.",
+    "Elven spears and human shields: together we have never lost this wall.",
+    "Once the Grove's lanterns could be seen from here. On clear nights, they still can.",
+  ],
+});
 /* ---- npcs/elda.js ---- */
 /* Elda (Armour), Town square. */
 NPC({
@@ -4506,6 +4639,46 @@ NPC({
     "Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.",
     "Cooked meat heals more than you'd think. Rhino steak is a whole meal.",
     "Hides go to Pip or Tobias, mind. I only want the meat.",
+  ],
+});
+/* ---- npcs/ilyra.js ---- */
+/* Ilyra (Elven blademaster), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k5",
+  name: "Ilyra",
+  role: "Elven blademaster",
+  colour: "#90d0b0",
+  where: { zone: 33, x: 380, y: 540 },  /* zone 33 = Dawnwatch Keep */
+  shape: 2,
+  title: "ILYRA",
+  look: {
+    top:'#3a4a6a',
+    bot:'#2a3048',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:5,c:'#e8e8f0'},
+    cape:'#5a7ab0',
+    wp:'sword',
+  },
+  move: { type: 'wander', radius: 80 },
+  accessories: [],
+  says: {
+    greet: [
+      "Your stance is poor. Come back when it isn't.",
+    ],
+    idle: [
+      "Again. From the top.",
+      "A blade is a promise.",
+      "The young soldiers learn quickly. Some of them.",
+    ],
+    night: [
+      "Moonlight on steel. Beautiful.",
+    ],
+  },
+  chat: [
+    "I am Ilyra. I teach the keep's soldiers, elves and humans both, to fight as one.",
+    "Humans fight with fire in them. Elves fight with patience. The best of either learns the other.",
+    "The Elven blades Faelan sells are made by my old master. Use one well.",
   ],
 });
 /* ---- npcs/jack.js ---- */
@@ -4711,6 +4884,44 @@ NPC({
     "Too busy to smelt? Leave your ore with me. I'll have your bars in about a minute.",
   ],
 });
+/* ---- npcs/martha.js ---- */
+/* Martha (Keep cook), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k6",
+  name: "Martha",
+  role: "Keep cook",
+  colour: "#e0a080",
+  where: { zone: 33, x: 720, y: 560 },  /* zone 33 = Dawnwatch Keep */
+  shape: 3,
+  title: "MARTHA",
+  look: {
+    top:'#a85a3a',
+    bot:'#5a4030',
+    sk:SKIN[4],
+    fem:1,
+    hair:{s:4,c:'#7a3a1a'},
+  },
+  move: { type: 'wander', radius: 70 },
+  accessories: ["apron", "mug"],
+  says: {
+    greet: [
+      "Hungry? Everyone's hungry.",
+    ],
+    idle: [
+      "Elves don't eat enough. I keep telling them.",
+      "Stew's on. Stew's always on.",
+      "Who tracked mud through my kitchen?",
+    ],
+    night: [
+      "Last bowl of the night, then bed.",
+    ],
+  },
+  chat: [
+    "I'm Martha. I feed this whole keep, elves and all.",
+    "The elves eat like birds. Brann eats like three men. It balances out.",
+    "Fish from the coast, herbs from the Mire, and a little something I won't tell you about.",
+  ],
+});
 /* ---- npcs/nim.js ---- */
 /* Nim (Young elf), the elven town in the Elven Grove. */
 NPC({
@@ -4907,6 +5118,46 @@ NPC({
     "Need a rod, an axe, or a way home? I've got it.",
     "Home teleports are my best seller. Nobody likes the long walk back.",
     "Willow logs sell well these days. Very well.",
+  ],
+});
+/* ---- npcs/sera.js ---- */
+/* Sera (Elven archer), Dawnwatch Keep on the south-west peninsula. */
+NPC({
+  id: "k2",
+  name: "Sera",
+  role: "Elven archer",
+  colour: "#7ac080",
+  where: { zone: 33, x: 330, y: 290 },  /* zone 33 = Dawnwatch Keep */
+  shape: 2,
+  title: "SERA",
+  look: {
+    top:'#2a6a3a',
+    bot:'#4a3a22',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:4,c:'#f0e0a0'},
+    cape:'#3a8a4a',
+    wp:'bow',
+  },
+  move: { type: 'route', path: [[330, 290], [770, 290], [770, 640], [330, 640]], wait: 4 },
+  accessories: [],
+  says: {
+    greet: [
+      "Quiet steps, friend.",
+    ],
+    idle: [
+      "I can hit a gull from the north tower.",
+      "Humans sleep so much.",
+      "The sea air dulls my strings.",
+    ],
+    night: [
+      "Elven eyes are made for nights like this.",
+    ],
+  },
+  chat: [
+    "I am Sera of the Grove. I walk the courtyard and keep my bow strung.",
+    "We left the Grove when the Warden woke. The captain gave us walls; we give him our arrows.",
+    "If you are going to the Grove, go carefully. The Warden does not care who you are.",
   ],
 });
 /* ---- npcs/shifty-sid.js ---- */
@@ -8342,7 +8593,7 @@ const inTownBld=(x,y)=>y<150&&((x>34&&x<266)||(x>534&&x<766)); /* Smithy Brom's 
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows
    you across them, and walking out of an exit carries you straight on into the next area. The mine, the isle, your house
    and the dungeons stay their own screens. Each area is still drawn by its own function, in its own coordinates. ---- */
-const WO={'0':[0,0],'1':[1600,0],'2':[1600,-1680],'3':[3200,0],'4':[1600,1680],'5':[0,-1120],'6':[1600,4480],'7':[-800,0],'9':[-800,560],'14':[-800,1120],'15':[0,1120],'16':[1600,1120],'17':[1600,3360],'18':[2400,-3360],'20':[-1040,3360],'21':[4800,1680],'22':[0,-3360],'23':[6300,-2000],'24':[2100,-5800],'25':[-1600,-5860],'26':[-5400,-2700],'27':[-5500,0],'28':[-5300,3200],'29':[6800,-5800],'30':[7400,1400],'31':[6340,5120],'32':[-6000,-5880]}; /* it2 (2026-12-10): the world twice as big. Each area keeps its size; the land between them doubled */ /* 22: the orc lands, west of the Dark Oak Forest (it2, 2026-12-08) */ /* 20: south of the forge and workshop; 21: east of the savanna (it2, 2026-12-08) */
+const WO={'0':[0,0],'1':[1600,0],'2':[1600,-1680],'3':[3200,0],'4':[1600,1680],'5':[0,-1120],'6':[1600,4480],'7':[-800,0],'9':[-800,560],'14':[-800,1120],'15':[0,1120],'16':[1600,1120],'17':[1600,3360],'18':[2400,-3360],'20':[-1040,3360],'21':[4800,1680],'22':[0,-3360],'23':[6300,-2000],'24':[2100,-5800],'25':[-1600,-5860],'26':[-5400,-2700],'27':[-5500,0],'28':[-5300,3200],'29':[6800,-5800],'30':[7400,1400],'31':[6340,5120],'32':[-6000,-5880],'33':[-3150,6700]}; /* it2 (2026-12-10): the world twice as big. Each area keeps its size; the land between them doubled */ /* 22: the orc lands, west of the Dark Oak Forest (it2, 2026-12-08) */ /* 20: south of the forge and workshop; 21: east of the savanna (it2, 2026-12-08) */
 const WX0=-6000,WY0=-5880,WX1=10160,WY1=8100,inWorld=z=>WO[z]!=null;
 let DZ=0,UIQ=[],MAPBIG=false; /* DZ: the area being drawn; UIQ: its words and buttons, drawn on the screen afterwards (yours only) */
 const zt=f=>{if(DZ===P.zn)UIQ.push(f)};
@@ -8368,10 +8619,10 @@ const seaY=x=>{const y=seaY0(x);if(y>1e8)return y;const f=cfade(x);return f>0?y+
    online world. How the ground looks (wcol, made in tiles near you) can use any noise: it's for show. */
 const OWX0=-1600,OWY0=-3360,OWX1=4800,OWY1=5600; /* the old world: the western ridge (MTNE) only stands here */
 /* regions: [name, centre x, y, radius x, y, biome] (the biome picks the ground, the trees and the map colour) */
-const REG=[['Icewind Wilderness',0,-5000,2500,1120,'snow'],['Elder Woods',3700,-4700,1900,1240,'elder'],['The Blazing Desert',8300,-4300,2500,1900,'desert'],['Moonshadow Lake',-2800,-1360,2300,1040,'lake'],['The Mire',-3900,1040,1900,1360,'mire'],['Ancient Ruins',7900,-960,1900,1240,'ruins'],['The Ember Volcano',8900,2600,1700,1700,'volc'],['Elven Grove',-3700,4200,2000,1120,'grove'],['Seafarer Isle',7740,6120,1400,940,'isle'],['Frostpeak Mountains',-4300,-3900,1700,1900,'peak']];
+const REG=[['Icewind Wilderness',0,-5000,2500,1120,'snow'],['Elder Woods',3700,-4700,1900,1240,'elder'],['The Blazing Desert',8300,-4300,2500,1900,'desert'],['Moonshadow Lake',-2800,-1360,2300,1040,'lake'],['The Mire',-3900,1040,1900,1360,'mire'],['Ancient Ruins',7900,-960,1900,1240,'ruins'],['The Ember Volcano',8900,2600,1700,1700,'volc'],['Elven Grove',-3700,4200,2000,1120,'grove'],['Seafarer Isle',7740,6120,1400,940,'isle'],['Frostpeak Mountains',-4300,-3900,1700,1900,'peak'],['Dawnwatch Keep',-2600,7160,1440,720,'keep']];
 const REGL={9:[-4500,-4200]}; /* where a region's name sits on the big map, when not at its centre */
 /* land out in the sea [x, y, rx, ry] (the first joins the south-west peninsula to the land), and lakes on the land */
-const ISL=[[-2600,7160,1440,720],[7740,6120,1400,940],[5960,5080,220,140],[5020,5400,340,180],[5120,6940,560,380],[4240,7520,340,160],[9740,5300,180,150],[9560,6040,140,120],[9140,6940,140,120],[-1740,5840,180,120],[-880,7380,120,100]]; /* the south-west peninsula, Seafarer Isle, small islands */
+const ISL=[[-2600,7160,1440,720],[7740,6120,1400,940],[5960,5080,220,140],[5020,5400,340,180],[5120,6940,560,380],[4240,7520,340,160],[9740,5300,180,150],[9560,6040,140,120],[9140,6940,140,120],[-1740,5840,180,120],[-880,7380,120,100],[-2450,6020,900,680],[-2950,6250,620,460]]; /* the last: the neck that joins the south-west island to the land, a peninsula (it2, 2026-12-11) */ /* the south-west peninsula, Seafarer Isle, small islands */
 const WLAKE=[[-2800,-1360,1900,720],[8380,-3720,280,140],[-4500,500,440,280],[-2900,1700,360,240],[-5300,1900,340,220],[-3100,4800,480,300],[-4900,5440,380,140]]; /* Moonshadow Lake first, then the desert's oasis, the Mire's ponds and the Grove's */
 const WLKI=[[-3580,-1460,420,300]]; /* an island in Moonshadow Lake */
 /* stepping stones out to it from the south-west shore (it2, 2026-12-10): [x, y, r]; they overlap, so you can walk across */
@@ -8417,7 +8668,16 @@ const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,
  ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
 const inElfT=(z,x,y)=>{if(z!==28)return false;const dx=x-ELT.x,dy=y-ELT.y;return dx*dx+dy*dy<ELT.r*ELT.r};
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH)if(Math.abs(lx-hx)<ELHW/2+6&&ly>hy-ELHD/2-4&&ly<hy+ELHD/2+8)return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
-function wildBlk(x,y){if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}
+/* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
+   In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
+const CKW=[250,200,850,740],CKG=[500,600],CKT=[[250,200],[850,200],[250,740],[850,740],[478,740],[622,740]],CKK=[550,360,111,75];
+function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1];if(lx<200||ly<150||lx>900||ly>800)return false;
+ for(const [a,b] of CKT)if(lx>a-24&&lx<a+24&&ly>b-24&&ly<b+24)return true;
+ if(lx>CKK[0]-CKK[2]&&lx<CKK[0]+CKK[2]&&ly>CKK[1]-CKK[3]&&ly<CKK[1]+CKK[3])return true;
+ const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
+ if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
+ if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
+function wildBlk(x,y){if(keepBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}
  for(const e of WLAKE)if(inEl(x,y,e,-6)){for(const q of WLKI)if(inEl(x,y,q,-6))return false;return !onStn(x,y)}
  if(rivD(x,y)<36){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2])return false}return true}
  {const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<CRATER[2]*CRATER[2])return true}
@@ -8486,10 +8746,10 @@ function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawIma
 /* which tree grows where: [chance of a tree, then the looks it picks from] (0 oak, 1 pine, or a TREE3 name) */
 /* the trees round each kind of area (ZR's kinds; w = the woods): [how many, the looks] */
 const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.12,[0,0,0,0,1]],s:[.1,['acacia','acacia','acacia',0]],d:[.9,['doak','doak','doak','doak',1]]};
-const WTREE={snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
+const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.55,['willow','willow','willow',0,0,0,0,1,1,1,1,'magic']],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){if(x<fpE(y)+30)return false;{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){if(x<fpE(y)+30)return false;{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(y+30>=seaY(x)-40){let on=false;for(const e of ISL)if(inEl(x,y,e,-70))on=true;if(!on)return false}
  for(const e of WLAKE)if(inEl(x,y,e,40)&&!WLKI.some(q=>inEl(x,y,q,-20)))return false;for(const e of ICE)if(inEl(x,y,e,30))return false;
  if(rivD(x,y)<70||roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
@@ -8516,6 +8776,7 @@ function mapFinish(){const M=MAPR,g=M.g,k=MAPK;g.imageSmoothingEnabled=false;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){let e=1e9;if(!sh[0])e=Math.min(e,j);if(!sh[1])e=Math.min(e,h-1-j);if(!sh[2])e=Math.min(e,i);if(!sh[3])e=Math.min(e,w-1-i);
    const a0=Math.max(0,Math.min(1,(e+.5)/f+(ART.vn((x0+i)/5,(y0+j)/5,19)-.5)*1.1+(ART.hash(x0+i,y0+j,11)-.5)*.35)),a=a0*a0*(3-2*a0); /* a ragged, soft edge */D[(j*w+i)*4+3]=Math.round(D[(j*w+i)*4+3]*a)}
   q.putImageData(I,0,0);g.drawImage(c,x0,y0)}
+ if(WO[33]){const o=WO[33],X=v=>Math.round((o[0]+v-WX0)*k),Y=v=>Math.round((o[1]+v-WY0)*k);g.fillStyle='#8a8478';g.fillRect(X(CKW[0]),Y(CKW[1]),X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.strokeStyle='#4a4a54';g.lineWidth=2;g.strokeRect(X(CKW[0])+.5,Y(CKW[1])+.5,X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.fillStyle='#5c5c66';g.fillRect(X(CKK[0]-CKK[2]),Y(CKK[1]-CKK[3]),X(CKK[0]+CKK[2])-X(CKK[0]-CKK[2]),Y(CKK[1]+CKK[3])-Y(CKK[1]-CKK[3]));for(const [a,b] of CKT)g.fillRect(X(a)-2,Y(b)-2,4,4)} /* Dawnwatch Keep on the map */
  g.fillStyle='#8a6a3a';for(const [z,rx] of [[16,630],[17,300]])if(WO[z])g.fillRect(Math.round((WO[z][0]+rx-WX0)*k)-1,Math.round((WO[z][1]-WY0)*k),2,Math.round(zH(z)*k)); /* the trails' roads (their pictures aren't drawn on the map: the land round them is) */
  if(MTN)g.drawImage(MTN,Math.round((MTN.x0-WX0)*k),Math.round((MTN.y0-WY0)*k),Math.round(MTN.width*k),Math.round(MTN.height*k));M.fin=true;MMC=M.c}
 const mapReady=()=>{if(!MAPR||MAPR.row<MAPR.c.height)return false;if(!MAPR.fin)mapFinish();return true};
@@ -8940,7 +9201,7 @@ function drawLake(){
 /* ---- hunting grounds: zn 2 North woods, 3 East plains, 4 South savanna, off the lakeside's north, east and south
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
-const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains'];
+const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains','Dawnwatch Keep'];
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const BIGB=['boar','wolf','bear','lion','rhino','orc','orca','orcw'];
@@ -9677,6 +9938,12 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(ROCKS[z]&&RGZ(z)&&V3W){const o=WO[z];for(const r of ROCKS[z]){const e=r.dt>0,ro=rockO(r),y=r.y+12;UP3.push({wx:o[0]+r.x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(r.x,y);sh3(r.x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),r.x,y,CAMYAW,8,false,{st:1})}})}}
  if((z===25||z===26||z===31)&&z===P.zn)drawSpots();
  if(z===28){const t=performance.now()/1000;ctx.fillStyle='#3a8ac0';ctx.beginPath();ctx.arc(ELT.x,ELT.y,44,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,'+(.25+.1*Math.sin(t*2))+')';ctx.beginPath();ctx.arc(ELT.x-10,ELT.y-8,18,0,7);ctx.fill()} /* the fountain's water */
+/* Dawnwatch Keep: cobbled courtyard and a road out of the gate, then the castle standing up */
+ if(z===33){if(!KPAVE){const c=KPAVE=document.createElement('canvas');c.width=CKW[2]-CKW[0];c.height=CKW[3]-CKW[1]+160;const g=c.getContext('2d');let sd=33;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+   g.fillStyle='#7a7468';g.fillRect(0,0,c.width,CKW[3]-CKW[1]);g.fillRect(CKG[0]-CKW[0]-6,CKW[3]-CKW[1],CKG[1]-CKG[0]+12,160);
+   for(let y=0;y<c.height;y+=10)for(let x=(y/10%2)*8;x<c.width;x+=16){if(y>=CKW[3]-CKW[1]&&(x<CKG[0]-CKW[0]-6||x>CKG[1]-CKW[0]+6))continue;const v=Math.floor(108+r()*34);g.fillStyle='rgb('+v+','+(v-6)+','+(v-16)+')';g.fillRect(x+1,y+1,14,8)}}
+  ctx.drawImage(KPAVE,CKW[0],CKW[1]);
+  const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===33)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(33,castle3())}
  if(z===28&&V3W)stand3(28,ELH.map(([x,y])=>({k:'elfh',x,y,sh:0})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
@@ -9693,7 +9960,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  if(z===P.zn)huntFx(); /* hits and numbers: your area's */
  drawChop();
- zt(()=>{tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');huntHp();const d=z===18?dofNear():null,nn=z===18&&near();tx(nn?'[E] talk to '+nn.n:d==='shaft'?(G.oq>=2?'[E] climb down into the old shaft':'[E] look at the boarded-up shaft'):d==='keep'?'[E] enter the old keep':z===18?'The fog is thick here. Dark oaks need a rune axe.  ·  F eat':z===20?'Goblins! They leave you alone once your combat level is above theirs.  ·  F eat':z===21?'Goblins! The goblin ravager always attacks; the others leave you alone once your combat level is above theirs.':RGZ(z)?(near()?'[E] open the bank chest':z===23?'Skeletons and golems guard the ruins. The Forgotten King roams here.':z===24?'Elder wolves, treants and dark elves. The Elder Treant roams here.':z===25?'Ice wolves, frost trolls and yetis. The Frost Troll King roams here.':z===26?'Werewolves, wisps and lake serpents. The Moonshadow Wraith haunts the island.':z===27?'Bog zombies, lurkers and giant leeches. The Bog Hag roams here.':z===28?'Elf rangers, mages and grove guardians. The Elven Warden roams here.':z===29?'Scorpions, mummies and sand priests. The Sand Pharaoh roams here.':z===30?'Fire imps, magma golems and fire drakes. Mind the lava! The Ember Drake roams here.':z===31?(nearSfb()?'[E] sail back to the port':'Pirates, gunners and sea witches. Captain Blackbrine roams here.'):'Frost giants, mountain trolls and ice wraiths. The Frost Wyrm roams here. The hot spring by the camp heals you.')+'  ·  F eat':z===22?'Orcs! The orc warlord always attacks; the others leave you alone once your combat level is above 20.':'Set traps from your bag (click one)  ·  F eat  ·  you heal faster at the lake',W/2,H-16,'#ff0',12,'center')});
+ zt(()=>{tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');huntHp();const d=z===18?dofNear():null,nn=z===18&&near();tx(nn?'[E] talk to '+nn.n:d==='shaft'?(G.oq>=2?'[E] climb down into the old shaft':'[E] look at the boarded-up shaft'):d==='keep'?'[E] enter the old keep':z===18?'The fog is thick here. Dark oaks need a rune axe.  ·  F eat':z===20?'Goblins! They leave you alone once your combat level is above theirs.  ·  F eat':z===21?'Goblins! The goblin ravager always attacks; the others leave you alone once your combat level is above theirs.':RGZ(z)?(near()?(near().id==='lc'?'[E] open the bank chest':'[E] talk to '+near().n):z===23?'Skeletons and golems guard the ruins. The Forgotten King roams here.':z===24?'Elder wolves, treants and dark elves. The Elder Treant roams here.':z===25?'Ice wolves, frost trolls and yetis. The Frost Troll King roams here.':z===26?'Werewolves, wisps and lake serpents. The Moonshadow Wraith haunts the island.':z===27?'Bog zombies, lurkers and giant leeches. The Bog Hag roams here.':z===28?'Elf rangers, mages and grove guardians. The Elven Warden roams here.':z===29?'Scorpions, mummies and sand priests. The Sand Pharaoh roams here.':z===30?'Fire imps, magma golems and fire drakes. Mind the lava! The Ember Drake roams here.':z===31?(nearSfb()?'[E] sail back to the port':'Pirates, gunners and sea witches. Captain Blackbrine roams here.'):z===33?'Dawnwatch Keep: elves and men hold these walls together. You are safe here.':'Frost giants, mountain trolls and ice wraiths. The Frost Wyrm roams here. The hot spring by the camp heals you.')+'  ·  F eat':z===22?'Orcs! The orc warlord always attacks; the others leave you alone once your combat level is above 20.':'Set traps from your bag (click one)  ·  F eat  ·  you heal faster at the lake',W/2,H-16,'#ff0',12,'center')});
 }
 /* ---- woodcutting: only on this computer (everyone has their own trees, and they never run out) ---- */
 let CHP=null;
@@ -10843,7 +11110,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=103; /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=104; /* 104: Dawnwatch Keep and the south-west peninsula (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

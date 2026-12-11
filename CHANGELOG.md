@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Dawnwatch Keep.** The island in the south-west is now a peninsula you can walk to from the land below the Elven Grove, and on it stands Dawnwatch Keep: curtain walls, towers, a gatehouse and a great keep round a cobbled courtyard. Elven warriors and human soldiers hold it together: Captain Aldwyn, Sera the archer, Elandor and Brann at the gate, Ilyra the blademaster, and Martha the cook. It's safe: no monsters. It shows on the world map too.
+- In the regions, the hint now says who you'll talk to instead of always "open the bank chest".
+
 - **Dev mode: the Map editor button shows again.** The Back to town button was drawn on top of it; it now sits to the right.
 
 - **Released to the arcade:** areas blending into the land (in the game and on the map) and N for the world map are now live.

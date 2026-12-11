@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **The elven town is now tree houses:** each house sits on a deck high in a great magic tree, with a stair round the trunk, and rope bridges join the decks in a ring round the fountain. You can walk under the decks; only the trunks are in the way.
 - **New: the essence mine.** A rocky hill with glowing crystals at the west edge of the Elven Grove, a short walk from the elven town. Inside is a bright crystal cave full of rune essence rocks (no rope needed).
 - **The Elven Grove looks magical:** most of its trees are now magic trees, with new silver-white and glowing blue ones; glowing mushrooms and flowers cover the ground, little lights drift between the trees, and the grass has a blue-green shine.
 - **The camera now starts facing north** (and the camera reset key puts it back there).

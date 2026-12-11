@@ -6472,6 +6472,12 @@ function drawShots0(L){
 }
 /* dropped coins and bones in 3D (it2, 2026-12-08): a little stack of gold coins; a bone with knobbly ends (big bones bigger and creamier) */
 const bone3=(s,c)=>[].concat(box3(-6*s,.8*s,-1.1*s,6*s,3*s,1.1*s,c),...[[-7,-1.5],[-7,1.5],[7,-1.5],[7,1.5]].map(([x,z])=>sph3(x*s,1.9*s,z*s,1.8*s,c,{n:7,m:5})));
+/* food on the ground in 3D (it2, 2026-12-11): a loaf, a cooked fish in its own colour, or a joint of meat on the bone */
+function food3(k){const f=FOOD[k]||{},c=f.col||'#b8743a',d=shade(c,-30),F=[];const add=a=>{for(const q of a)F.push(q)};
+ if(k==='bread'){add(sph3(0,2.6,0,4.2,c,{sx:1.6,sy:.75,sz:1,n:10,m:6}));for(const x of[-3,0,3])add(box3(x-.4,4.9,-2.6,x+.4,5.4,2.6,shade(c,25)));return F}
+ if(f.m){add(sph3(1.8,3,0,4,'#8a4a24',{sx:1.25,sy:.9,sz:1,n:9,m:6}));add(sph3(2.4,4.2,.6,2.2,'#a85e30',{n:7,m:5}));add(box3(-6.5,2.2,-.8,-1.5,3.6,.8,'#f0e8d8'));add(sph3(-7,2.9,0,1.5,'#f8f0e0',{n:6,m:4}));return F}
+ add(sph3(0,2.2,0,3.4,c,{sx:2.1,sy:.75,sz:.85,n:10,m:6}));add(sph3(-1,2.5,0,2.4,shade(c,18),{sx:1.6,sy:.6,sz:.7,n:8,m:5}));
+ add(pri3(-10.5,.8,-3,-6.5,3,3,d));add(box3(5.6,2.6,1.2,6.4,3.4,2.1,'#1a1a1a'));add(box3(-1,4.3,-.3,2,5.4,.3,d));return F}
 const DROP3={coin:()=>[].concat(lat3(0,0,0,4,4,1.2,10,'#c89a18'),lat3(.8,1.2,.4,4,4,1.2,10,'#e8c020'),lat3(-.4,2.4,-.2,4,4,1.2,10,'#f4d040')),
  bone:()=>bone3(1,'#ece8dc'),bbone:()=>bone3(1.45,'#fff4d0')};
 /* enemy shots in 3D (it2, 2026-12-09, "4a"): arrows, glowing magic orbs, fire bolts, and each boss its own bigger shot.
@@ -6604,7 +6610,7 @@ function drawGame3(){
   else if(d.k==='chest'&&V3ON){U3(d.x,d.y+8);sh3(d.x,d.y+8,18);m3('kchest',kchest3,d.x,d.y+8,CAMYAW,8,false,{st:1});G3()}
   else if(d.k==='chest'){ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(d.x-14,d.y+8,30,5);ctx.fillStyle='#6a4424';ctx.fillRect(d.x-14,d.y-8,28,18);ctx.fillStyle='#8a5e34';ctx.fillRect(d.x-14,d.y-12,28,7);ctx.fillStyle='#c8a040';ctx.fillRect(d.x-14,d.y-6,28,2);ctx.fillRect(d.x-2,d.y-6,4,6);const g=.3+.3*Math.sin(performance.now()/250+d.x);ctx.fillStyle='rgba(255,220,100,'+g+')';ctx.fillRect(d.x-1,d.y-14,2,2)}
   else if(d.k==='bbone'){ctx.fillStyle='#fff6d8';ctx.fillRect(d.x-11,d.y-3,22,6);ctx.fillRect(d.x-13,d.y-6,6,12);ctx.fillRect(d.x+7,d.y-6,6,12)}
-  else if(V3ON&&d.f){U1(d.x,d.y);drawIcon('f:'+d.f,d.x-12,d.y-22,24);G3()} /* food stands up too */
+  else if(V3ON&&d.f){U3(d.x,d.y);sh3(d.x,d.y,7);m3('drop:f:'+d.f,()=>food3(d.f),d.x,d.y,CAMYAW+.6,8,false,{st:1,sc:1.25});G3()} /* food in 3D too (it2, 2026-12-11) */
   else drawIcon('f:'+d.f,d.x-14,d.y-14,28);
  }
  drawLoot();
@@ -7932,6 +7938,8 @@ function chFree(c){const r=chR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4
  for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
 function phFree(c){const r=phR(c);if(r[0]<0||r[1]<12||r[0]+r[2]>W||r[1]+r[3]>H-4)return false;if(rHit(r,HKEEP0[0])||G.house.chest&&rHit(r,chR()))return false;
  for(let j=0;j<FURN.length;j++)if(j!==4&&G.house.it[j]===1&&rHit(r,fRect(j)))return false;return true}
+/* the mouse in the room (through build mode's 3D camera) */
+function bRoom(f){return(...a)=>{const x0=mx,y0=my;if(BGT){const [p,q,c,d,e,f_]=BGT,det=p*d-q*c,X=x0-e,Y=y0-f_;mx=(d*X-c*Y)/det;my=(-q*X+p*Y)/det}try{return f(...a)}finally{mx=x0;my=y0}}}
 function buildDown(){{const r=phR();if(inR(r[0],r[1],r[2],r[3])){const c=PHB();BUILD.drag={i:'p',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}if(G.house.chest){const r=chR();if(inR(r[0],r[1],r[2],r[3])){const c=CHB();BUILD.drag={i:'c',dx:mx-c[0],dy:my-c[1],from:c.slice()};return true}}
  const L=[0,1,2,3,5,6,7,8,9,10,11,4].filter(i=>G.house.it[i]===1);
  for(const i of L){const r=fRect(i);if(inR(r[0],r[1],r[2],r[3])){const p=fPos(i);BUILD.drag={i,dx:mx-p[0],dy:my-p[1],from:p.slice()};return true}}return false}
@@ -7939,12 +7947,14 @@ function buildMove(){const d=BUILD&&BUILD.drag;if(!d)return;if(d.i==='p'){G.hous
 function buildUp(){const d=BUILD&&BUILD.drag;if(!d)return;BUILD.drag=null;if(d.i==='p'){if(!phFree()){G.house.pp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(d.i==='c'){if(!chFree()){G.house.cp=d.from;note("It won't fit there.",2)}else sfx('click');save();return}if(!fFree(d.i)){fSet(d.i,d.from);note("It won't fit there.",2)}else sfx('click');save()}
 function buildMenu(){for(const i of [0,1,2,3,5,6,7,8,9,10,11,4]){if(G.house.it[i]!==1)continue;const r=fRect(i);if(!inR(r[0],r[1],r[2],r[3]))continue;
   openMenu(FURN[i][0],[['Turn it round',()=>{const p=fPos(i);fSet(i,[p[0],p[1],p[2]?0:1]);save()}],['Store it',()=>{G.house.it[i]=2;save()}],['Cancel',()=>{}]]);return true}return false}
+const BZM=.92,BCY=350;let BGT=null; /* build mode's camera: zoom, the room's middle; BGT: its view, for the mouse */
+buildDown=bRoom(buildDown);buildMove=bRoom(buildMove);buildUp=bRoom(buildUp);buildMenu=bRoom(buildMenu);
 function drawBuild(){const h=G.house,d=BUILD.drag;
  for(let i=0;i<FURN.length;i++)if(h.it[i]===1){const r=fRect(i),bad=d&&d.i===i&&!fFree(i);ctx.strokeStyle=bad?'#ff4040':d&&d.i===i?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i===i?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
  ctx.fillStyle='rgba(255,60,60,.12)';hKeep().forEach((k,j)=>{if(j!==1||!h.chest)ctx.fillRect(k[0],k[1],k[2],k[3])});
  if(h.chest){const r=chR(),bad=d&&d.i==='c'&&!chFree();ctx.strokeStyle=bad?'#ff4040':d&&d.i==='c'?'#fff':'rgba(255,230,80,.8)';ctx.lineWidth=2;ctx.setLineDash(d&&d.i==='c'?[]:[5,4]);ctx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);ctx.setLineDash([])}
- ctx.fillStyle='rgba(20,12,4,.85)';ctx.fillRect(0,H-44,W,44);
- tx('BUILD MODE: drag furniture, the chest and the pet house to move them. Right-click a piece to turn or store it. Red areas stay clear.',W/2,H-28,'#ffd860',11,'center');
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='rgba(20,12,4,.85)';ctx.fillRect(0,H-44,W,44);
+ tx('BUILD MODE: drag furniture, the chest and pet house. Right-click to turn or store. Keep red areas clear.',W/2,H-30,'#ffd860',11,'center');
  const st=FURN.map((f,i)=>i).filter(i=>h.it[i]===2);
  tx(st.length?'Stored: click to place':'',12,H-10,'#aaa',10);let x=150;
  if(!h.it[11]){const w=200;btn(x,H-22,w,18,'Build a wardrobe: 5,000 gp',wardBuild,'#3a5a30',cash()<FURN[11][1]);if(inR(x,H-22,w,18))tip=['Wardrobe','A slot for every skilling set piece: a hat, body and legs for each skill. It doesn\'t use your storage chest\'s space.'];x+=w+4}
@@ -7972,10 +7982,10 @@ const HF3={0:()=>grp3({ry:Math.PI/2},[].concat(box3(-26,0,-36,26,10,36,'#6a4426'
 const forge3h=L=>[].concat(box3(-52,0,-30,52,22,30,L[3]),sph3(0,22,0,46,L[2],{sy:1.1,n:10,m:6}).filter(f=>1),box3(14,30,-14,28,96,0,L[3]),box3(12,94,-16,30,100,2,shade(L[3],-10)),box3(-18,0,26,18,34,31,'#120a06'),sph3(0,10,26,10,L[4],{e:1,sy:1.6,n:6,m:4}));
 const chest3h=c=>{const wood=c===3?'#5a5a68':'#6a4426',hi=c===3?'#8a8a98':'#8a5e34',band=c>=2?'#e8c040':'#4a4a50';return [].concat(box3(-40,0,-14,40,28,14,wood),box3(-41,28,-15,41,40,15,hi),box3(-30,0,-15,-24,40,15.4,band),box3(24,0,-15,30,40,15.4,band),box3(-5,22,14.6,5,32,15.6,band))};
 const kennel3=()=>grp3({k:.72},[].concat(box3(-46,0,-24,46,32,24,'#8a5a32'),...[6,12,18,24].map(y=>box3(-46.2,y,-24.2,46.2,y+1,24.2,'#6e4426')).flat(),grp3({ry:Math.PI/2},pri3(-28,30,-50,28,52,50,'#a8402a')),box3(-13,0,24,13,22,24.6,'#2a1a10')));
-function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pets'&&state!=='ward')return drawHouse2();
+function drawHouseScene(){if(state!=='house'&&state!=='stor'&&state!=='pets'&&state!=='ward')return drawHouse2();const by=BUILD?[CAMYAW,ZM]:null; /* it2 (2026-12-11): build mode is 3D too, seen from a fixed camera over the room (BZM) */
  const h=G.house,it=h.it,t=performance.now()/1000,bg=houseBg(h.wall,h.floor),hs=.6,dz=DZ;V3ON=true;
- {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawHouseScene.t||t2)));drawHouseScene.t=t2}
- if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
+ if(by){CAMYAW=0;ZM=BZM;camSet(400,BCY,0,-34)}else{{const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawHouseScene.t||t2)));drawHouseScene.t=t2}
+ if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y)}
  ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#0c0806';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(bg,0,154,W,H-154,0,154,W,H-154);
  if(it[4]===1)fDraw(4,()=>{const px=(x,y,w,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,hh)};px(250,290,300,120,'#7a1e2a');px(256,296,288,108,'#a03040');px(262,302,276,96,'#7a1e2a');px(270,310,260,80,'#b04050');
   for(let x=280;x<520;x+=20){px(x,346,10,6,'#e8c040');px(x+5,342,2,14,'#e8c040')}px(256,296,288,2,'#e8c040');px(256,402,288,2,'#e8c040');px(256,296,2,108,'#e8c040');px(542,296,2,108,'#e8c040')});
@@ -7996,7 +8006,8 @@ function drawHouseScene(){if(BUILD||state!=='house'&&state!=='stor'&&state!=='pe
  V3W=true;try{const L=[];petFollow(P,L);L.forEach(o=>o.f());drawPlayer(P,true)}finally{V3W=false}
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];DZ=dz;
  U1(P.x,P.y);ctx.translate(P.x,P.y);ctx.scale(ZM*.6,ZM*.6);ctx.translate(-P.x,-P.y);
- ctx.setTransform(SCL,0,0,SCL,0,0);{const d=DZ;DZ=-1;headBar();DZ=d}V3ON=false;OX3=OY3=0;
+ ctx.setTransform(SCL,0,0,SCL,0,0);{const d=DZ;DZ=-1;if(!by)headBar();DZ=d}V3ON=false;OX3=OY3=0;
+ if(by){G3();BGT=GT.slice();drawBuild();[CAMYAW,ZM]=by}
  const atDoor=P.y>480&&Math.abs(P.x-400)<70;
  if(!BUILD)tx(atDoor?'[E] leave the house':SMP?'':nearForge()?'[E] use your forge: smelt ore into bars':nearAnvil()?'[E] use your anvil'+(hamT()<0?' (needs a hammer)':''):nearTele()?'[E] or right-click: use the teleporter':nearFire()&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the fire':nearChest()?'[E] or click: open your '+CHEST[h.chest-1].n.toLowerCase():nearWard()?'[E] or click: open your wardrobe':nearPets()?'[E] or click: open the pet house':h.chest?'WASD to walk. Your storage is by the back wall.':'WASD to walk around. Build storage at the land agent in town.',W/2,24,'#ff0',13,'center');
 }
@@ -11763,7 +11774,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town')return;
- if(state==='house'&&BUILD){buildDown();return}
+ if(state==='house'&&BUILD){if(my<H-44)buildDown();return}
  if(state==='house'&&nearChest()&&inR(CHB()[0],CHB()[1]+2,100,62))openStor();
  else if(state==='house'&&nearPets()&&inR(PHB()[0]+4,PHB()[1]+7,112,70))openPets();
  else if(state==='house'&&nearWard()){const [hx,hy]=mwl(),r=fRect(11);if(hx>r[0]-14&&hx<r[0]+r[2]+14&&hy>r[1]-90&&hy<r[1]+r[3]+40)openWard()}

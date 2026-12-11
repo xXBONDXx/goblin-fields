@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **The house's build mode is now 3D:** you arrange your real 3D furniture, chest and pet house, seen from above, and dragging works as before.
+- **Food dropped in fights is 3D:** loaves of bread, cooked fish in their own colours, and joints of meat.
+
 - **The vampires in the mine and the ghouls in the old shaft are now 3D**, like every other monster: pale vampires with red eyes and blood-red capes, and grey-green ghouls.
 
 - **Coming out of a dungeon** (won, lost or left, solo or online) now puts you by the dungeon door next to Captain Garrick, not back in the town square.

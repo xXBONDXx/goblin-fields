@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **New: the essence mine.** A rocky hill with glowing crystals at the west edge of the Elven Grove, a short walk from the elven town. Inside is a bright crystal cave full of rune essence rocks (no rope needed).
+- **The Elven Grove looks magical:** most of its trees are now magic trees, with new silver-white and glowing blue ones; glowing mushrooms and flowers cover the ground, little lights drift between the trees, and the grass has a blue-green shine.
 - **The camera now starts facing north** (and the camera reset key puts it back there).
 - **Worn armour looks like its picture in your bag:** melee helms have a visor and crest, ranged helms are hoods, magic hats are wizard hats; plate has its ridge, bands and gold buckle, leather its laces and pouch, robes their gold trim and sash; plate legs have knee guards and magic legs are a robe skirt.
 - **You can right-click the campfires on the sea monster isle, Seafarer Isle and the other region camps to pick what to cook**, as at the Lakeside campfire.

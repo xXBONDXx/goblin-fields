@@ -1326,6 +1326,8 @@ function check(name, ok, detail) {
     PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; P.x = 900; P.y = 400; for (let i = 0; i < 30; i++) { P.hp = P.max; huntStep(1 / 60) } const chased = a.tg === P.slot && a.x > 360; /* 570 away: still after you (it gave up at 380 before) */
     a.x = a.hx + LEASH + 10; for (let i = 0; i < 2; i++) huntStep(1 / 60); const gave = a.rt === 1 && a.tg === -1; P.x = 1150; P.y = 800; for (let i = 0; i < 1200; i++) { P.hp = P.max; huntStep(1 / 60) } const home = dist(a.x, a.y, a.hx, a.hy) < 130 && !a.rt && a.tg === -1;
     applyOrder(P.slot, { k: 'in', x: 0, y: 0, d: 0, tx: 1100, ty: 800 }); const aim = P.tx === 1100 && P.ty === 800; toTown(); return chased && gave && home && aim })()`));
+  check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
+  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && FOREST.some(t => t[2] === 'glowb'); })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

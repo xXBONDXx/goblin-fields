@@ -1081,10 +1081,10 @@ function rarePop(id){if(quiet)return;RAREP={c:rareCol(id),at:performance.now()};
    (rareCol), with a beam of light and the item's name over it. The item is yours only once you open the box: walk up and press E.
    It shakes, bursts open and the item rises in a beam of its colour, with that colour's own sound. Boxes not opened when the fight
    ends stay in the save (G.lbx), and Captain Garrick hands them over next time you talk to him. Only this computer's save changes. */
-let LBX=[],BOXO=null;
+let LBX=[],BOXO=null;const LBXSZ=1.2,LBXBIG=4,LBXIN=1.2; /* the box: 1.2x its old size; it lands LBXBIG x bigger and shrinks over LBXIN s */
 const LBXS={'#ffffff':0,'#3ee05a':1,'#b04cff':2,'#ff9a20':3,'#2850e0':4}; /* each colour's sound: box0..box4 */
 function lootAdd(id,x,y){G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:null,id,c:rareCol(id),at:performance.now()})}
-function lootGive(id){const k=G.lbx.indexOf(id);if(k<0)return false;G.lbx.splice(k,1);
+function lootGive(id){const k=G.lbx.indexOf(id);if(k<0)return false;G.lbx.splice(k,1);rareLog('Inside the box: '+(id[0]==='e'?'a pet, '+PETS[+id.slice(2)].n:iName(id))+'!',id);
  if(id[0]==='e'){const i=+id.slice(2),dup=owned(id);G.log[id]=1;if(dup){G.pets.push(id);note('Another '+PETS[i].n+'! It went to the pet house in your home.',4.5)}else if(!giveItem(id))note('Inventory full! Collect your pet from Captain Garrick.',5)}
  else if(!giveItem(id))note('Inventory full! Collect your drop from Captain Garrick.',5);save();return true}
 function boxSnd(c){sfx('box'+(LBXS[c]|0))}
@@ -1101,11 +1101,11 @@ function box1(b,now,nb){{const t=(now-b.at)/1000,o=b.op?(now-b.op)/1000:-1,p=.5+
   if(o>=0){if(o<.6){const k=o/.6;jx=Math.sin(o*70)*3*k;yw=b.yw0==null?(b.yw0=yw):b.yw0;h+=k*6}else{yw=b.yw0||0;h=24}big=o<.6?1+.15*o/.6:1}
   const bst=o>=.6,fade=o>1.6?Math.max(0,1-(o-1.6)/1):1;U3(x,y);ctx.globalAlpha=(.35+.35*p)*fade;let g=ctx.createRadialGradient(x,y,0,x,y,40*(bst?1.5:1));g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,40*(bst?1.5:1),40*(bst?1.5:1)*SP3,0,0,7);ctx.fill(); /* glow on the ground */
   const bh=bst?260:170,bw=bst?10+8*Math.max(0,1-(o-.6)*2):6;g=ctx.createLinearGradient(0,y-bh,0,y);g.addColorStop(0,b.c+'00');g.addColorStop(1,b.c);ctx.globalAlpha=(.3+.3*p)*fade+(bst&&o<1?.3:0);ctx.fillStyle=g;ctx.fillRect(x-bw,y-bh,bw*2,bh);ctx.fillRect(x-2,y-bh,4,bh); /* a beam of light */
-  ctx.globalAlpha=fade;sh3(x,y,12-1.5*Math.sin(t*2));m3((bst?'lootboxo:':'lootbox:')+b.c,(bst?lboxB3:lbox3)(b.c),x+jx,y,yw,8,false,{dy:-h,sc:1.7*big});ctx.globalAlpha=1;
+  const ent=o<0&&t<LBXIN?1+(LBXBIG-1)*(1-t/LBXIN)*(1-t/LBXIN):1; /* it2 (2026-12-11): lands huge, shrinks to its size */ctx.globalAlpha=fade;sh3(x,y,(12-1.5*Math.sin(t*2))*LBXSZ*ent);if(ent>1){ctx.save();ctx.translate(x,y);ctx.scale(ent,ent);ctx.translate(-x,-y)}m3((bst?'lootboxo:':'lootbox:')+b.c,(bst?lboxB3:lbox3)(b.c),x+jx,y,yw,8,false,{dy:-h,sc:1.7*LBXSZ*big});if(ent>1)ctx.restore();ctx.globalAlpha=1;
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(.2+.35*p)*fade+(o>=.55&&o<.9?(1-(o-.55)/.35):0);const cy=y-h-10*CP3,R0=bst&&o<.9?40+120*(o-.6):24+8*p;g=ctx.createRadialGradient(x,cy,0,x,cy,R0);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');ctx.fillStyle=g;ctx.fillRect(x-R0,cy-R0,R0*2,R0*2); /* the pulse, and the flash as it bursts */
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;U1(x,y);
   if(bst){const k=Math.min(1,(o-.6)/.7),iy=y-(h+14*CP3)*ZM-k*20*ZM;ctx.globalAlpha=fade;drawIcon(b.id,x-20,iy-20,40);tx(iName(b.id),x,iy-28,b.c,13,'center');ctx.globalAlpha=1} /* the item rises out of it */
-  else{tx(iName(b.id),x,y-(h+19*CP3+12)*ZM,b.c,12,'center');if(b===nb)tx('[E] open',x,y+18*ZM,'#fff',11,'center')}
+  else{if(ent===1)tx('RARE DROP',x,y-(h+23*CP3+12)*ZM,b.c,12,'center');if(b===nb)tx('[E] open',x,y+18*ZM,'#fff',11,'center')} /* it2: what's inside stays a secret till you open it */
   G3();if(o>=.6&&!b.bu){b.bu=1;FX.push({x,y,r:90,t:.3,col:b.c});burst(x,y-h,70,[b.c,'#ffffff',b.c,'#ffd84a'],260,1.3,60)}}}
 /* Captain Garrick: boxes left behind in a dungeon. A box opens the same way on his screen, drawn flat */
 function boxOverlay(){if(!BOXO&&!(G.lbx&&G.lbx.length))return;const now=performance.now();
@@ -1880,8 +1880,8 @@ function dmgE(e,s,base,p,nb,fol){
 /* a player on a slayer task for this boss or mini-boss rolls at 1.25x the chance (it2, 2026-12-05) */
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
- if(!mine(q)){splat(e.x,e.y-70,pn(q)+': '+iName(id).toUpperCase()+'!','#ff9a20');rareLog(pn(q)+' got the '+iName(id)+'!',id);return}
- runDrops.push(id);splat(e.x,e.y-70,'THE '+iName(id).toUpperCase()+'!','#ff9a20');lootAdd(id,e.x,e.y);rareLog('You got the '+iName(id)+'!',id);save()}
+ if(!mine(q)){splat(e.x,e.y-70,pn(q)+': RARE DROP!','#ff9a20');rareLog(pn(q)+' got a rare drop!',id);return}
+ runDrops.push(id);splat(e.x,e.y-70,'RARE DROP!','#ff9a20');lootAdd(id,e.x,e.y);rareLog('You got a rare drop! Open the box to see what it is.',id);save()}
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)}
@@ -1889,9 +1889,9 @@ function rollDrops(e,rate){
   if(rnd()>=rate*taskUp(q,e)*20/((q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*dvs('drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
-  if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a '+iName(id)+'!',id)}continue}
+  if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}continue}
   runDrops.push(id);
-  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');lootAdd(id,e.x,e.y);rareLog('You got a '+iName(id)+'!',id);
+  splat(e.x,e.y-64,'RARE DROP!','#ffd84a');lootAdd(id,e.x,e.y);rareLog('You got a rare drop! Open the box to see what it is.',id);
   save();
  }
 }
@@ -1975,9 +1975,9 @@ function rollPet(e){
  for(const q of PL){if(!inF(q)||q.away)continue;
   if(rnd()>=rate*taskUp(q,e))continue;
   FX.push({x:e.x,y:e.y,r:90,t:.3,col:'#9fe8ff'});burst(e.x,e.y,30,['#9fe8ff','#ffffff'],180,1,60);
-  if(!mine(q)){if(q!==P){splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');rareLog(pn(q)+' got a pet: '+PETS[i].n+'!','e:'+i)}continue}
+  if(!mine(q)){if(q!==P){splat(e.x,e.y-78,pn(q)+': PET DROP!','#9fe8ff');rareLog(pn(q)+' got a pet drop!','e:'+i)}continue}
   const id='e:'+i;runDrops.push(id);
-  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');lootAdd(id,e.x,e.y);rareLog('You got a pet: '+PETS[i].n+'!',id);
+  splat(e.x,e.y-78,'PET DROP!','#9fe8ff');lootAdd(id,e.x,e.y);rareLog('You got a pet drop! Open the box to see who it is.',id);
   save();
  }
 }
@@ -8913,8 +8913,9 @@ function winScr(){
  if(mode!=='keep')tx(wonBonus?'First clear bonus: +'+wonBonus.toLocaleString()+' coins':'No clear bonus (it is paid for the first clear only)',W/2,194,wonBonus?'#e8c020':'#bbb',wonBonus?15:12,'center');
  if(runDrops.length){
   tx('RARE DROP!',W/2,228,'#ffd84a',20,'center');
-  runDrops.forEach((id,i)=>{const sx=W/2-26-(runDrops.length-1)*30+i*60;inset(sx,240,52,52);ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.strokeRect(sx,240,52,52);drawIcon(id,sx+4,244,44);if(inR(sx,240,52,52))tip=iTip(id)});
-  tx(runDrops.map(iName).join(', '),W/2,312,'#ffd84a',12,'center');
+  {const sh=G.lbx.slice(),op=runDrops.map(id=>{const k=sh.indexOf(id);if(k<0)return true;sh.splice(k,1);return false}); /* unopened boxes keep their secret */
+  runDrops.forEach((id,i)=>{const sx=W/2-26-(runDrops.length-1)*30+i*60;inset(sx,240,52,52);ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.strokeRect(sx,240,52,52);if(op[i]){drawIcon(id,sx+4,244,44);if(inR(sx,240,52,52))tip=iTip(id)}else{tx('?',sx+26,276,rareCol(id),30,'center');if(inR(sx,240,52,52))tip=['A loot box','Open it to see what is inside']}});
+  tx(runDrops.map((id,i)=>op[i]?iName(id):'an unopened box').join(', '),W/2,312,'#ffd84a',12,'center')}
   tx(G.claim.length?'Your bag was full: collect it from Captain Garrick.':'It is in your inventory.',W/2,330,'#ddd',11,'center');
  }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');

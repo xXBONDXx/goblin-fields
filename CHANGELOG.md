@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Rare drop boxes are a surprise.** A rare drop's loot box now lands huge and shrinks down to a size a bit bigger than before. It no longer says what's inside: the box, the chat log and teammates' messages just say "rare drop" until you open it. Unopened boxes show as "?" on the win screen.
+
 - **Foliage stacks.** Herbs, flax and Mire moss now stack up to 10 in a bag slot, and come out of your crafting sack in stacks of 10.
 - **Monsters out in the world chase you further** (1,200 instead of 750) and, once they give up, hurry home at more than twice their walking speed.
 - **Smithy Brom and Elda can pay you up to 100,000 coins** for weapons and armour (every 10 minutes); other merchants are still 10,000.

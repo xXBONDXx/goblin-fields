@@ -631,7 +631,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,bank:0,purse:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],log:{},kc:AREAS.map(()=>0),
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0],chest:0,fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -1210,12 +1210,12 @@ const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.k
 /* merchants pay a third of the buy price. Pip buys every resource; the specialist for a resource pays more (it2, 2026-12-06):
    Hilda double for meat, Tobias 1.25x for hides and furs, Jack 1.5x for logs, Dorrin 1.5x for ore */
 /* it2: a merchant pays you at most SLIM coins, refilled every 10 minutes (per merchant, on this character) */
-const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
+const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000,wt:250000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
 const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?slMax(t):Math.max(0,slMax(t)-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6},sm:{B:1.5},cr:{F:1.5,K:1.5,G:1.5}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
-const sellP=id=>Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/3);
+const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/3); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA'}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[
@@ -2346,6 +2346,7 @@ function selPrayer(q){
  if(state==='play'||hunting())order({k:'pr',id:q.id});else if(ONLINE)order({k:'ps',id:q.id});else if(P)P.prayer=q.id}
 function summonKey(i){if(state!=='play')return note('Summon followers in a dungeon fight.');order({k:'sm',i})}
 function update(dt){
+ if(state!=='title'&&state!=='lobby'&&P&&G)trStep(); /* the wandering trader walks (and says when he arrives) wherever you are */
  if(bannerT>0)bannerT-=dt;if(tmT>0)tmT-=dt;if(fullT>0)fullT-=dt;
  if(shake>0)shake=Math.max(0,shake-dt*30);
  for(const s of S){s.t-=dt;s.y-=18*dt}
@@ -5141,7 +5142,7 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(({kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal})[tab]||shopVil)();
+ if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(({kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader})[tab]||shopVil)();
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
@@ -6467,7 +6468,7 @@ function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
   const ux=dx/d,uy=dy/d;
   if(!npcStep(n,n.x+ux*sp,n.y+uy*sp)&&!npcStep(n,n.x+ux*sp,n.y)&&!npcStep(n,n.x,n.y+uy*sp)){n.tg=null;n.bw=null;if(M.type==='route')n.ri++;n.wait=now+800;continue} /* blocked: try the next spot */
   n.bw={fx:ux,fy:uy,wk:((n.bw&&n.bw.wk)||0)+dt*10}}}
-function near(){if(HZ(P.zn)&&P.zn!==18&&!RGZ(P.zn))return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
+function near(){if(HZ(P.zn)&&P.zn!==18&&!RGZ(P.zn))return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.id==='wt'?n.tz:(n.z||0))===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
 function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
@@ -6609,7 +6610,7 @@ function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0
 function GROADS(){const L=[],seen=new Set(),pt=(z,d,lo,hi)=>{const o=WO[z],m=(lo+hi)/2;return d==='e'?[o[0]+zW(z),o[1]+m]:d==='w'?[o[0],o[1]+m]:d==='n'?[o[0]+m,o[1]]:[o[0]+m,o[1]+zH(z)]};
  for(const [a,b,d,lo,hi] of GATES){if(!WO[a]||!WO[b])continue;const k=Math.min(a,b)+':'+Math.max(a,b);if(seen.has(k))continue;const r=GATES.find(g=>g[0]===b&&g[1]===a);if(!r)continue;seen.add(k);
   const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;L.push(h?[A_,[mx,A_[1]],[mx,B_[1]],B_]:[A_,[A_[0],my],[B_[0],my],B_])}return L}
-const WROADS=[[[600,-3370],[600,-3700],[0,-4000],[0,-4400]],[[3200,-3370],[3800,-3800],[3700,-4400]],[[3700,-4100],[5000,-3800],[6000,-3700],[7200,-3900],[8200,-4200]],[[4800,300],[7000,500],[7400,-200],[7700,-700]],[[7000,500],[7800,1400],[8400,2000]],[[-800,250],[-2600,600],[-3800,900]],[[-2600,600],[-2800,-100],[-2900,-520]],[[-3800,900],[-4000,2200],[-3700,3800]],[[-800,1400],[-2600,3200],[-3700,3800]]].concat(GROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+const WROADS=[[[600,-3370],[600,-3700],[0,-4000],[0,-4400]],[[3200,-3370],[3800,-3800],[3700,-4400]],[[3700,-4100],[5000,-3800],[6000,-3700],[7200,-3900],[8200,-4200]],[[4800,300],[7000,500],[7400,-200],[7700,-700]],[[7000,500],[7800,1400],[8400,2000]],[[-800,250],[-2600,600],[-3800,900]],[[-2600,600],[-2800,-100],[-2900,-520]],[[-3800,900],[-4000,2200],[-3700,3800]],[[-800,1400],[-2600,3200],[-3700,3800]],[[-4440,4760],[-4000,5300],[-3500,5900],[-3050,6450],[-3150,6850],[-3150,7300],[-2950,7580],[-2600,7580],[-2600,7470]] /* the elven town down to Dawnwatch Keep's gate (it2, 2026-12-11) */].concat(GROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */
 /* a bridge wherever a road crosses a river (+ - * / only) */
@@ -6822,7 +6823,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  wTiles(px,py);regToast();
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}}finally{V3W=false}DZ=P.zn;
+ V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}trDraw(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=Math.sin(CAMYAW)>.2;if(!rAft)drawRng3(px,py); /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  forNear(px,py,R0,([x,y,pn])=>UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}}));
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;if(rAft)drawRng3(px,py);
@@ -6849,6 +6850,60 @@ if(MTN&&cx<MTN.width+WX0)ctx.drawImage(MTN,WX0-cx,WY0-cy);
 /* another player on a map: a blue dot with a dark edge and their name over it */
 function mDot(x,y,n,fs,big){x=Math.round(x);y=Math.round(y);const r=big?4:3;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r+1.2,0,7);ctx.fill();ctx.fillStyle='#5ab8ff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
  if(n){const t=String(n).slice(0,12),w=t.length*fs*.6+4;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-w/2,y-r-fs-3,w,fs+2);tx(t,x,y-r-3,'#bfe4ff',fs,'center')}}
+/* ===== the wandering trader ===== (it2, 2026-12-11)
+   Corwin (npcs/wandering-trader.js, id wt) walks the roads between the towns and the castle in TRSTOP order and back to the first,
+   TRSTAY s at each. **Add every new town or castle to TRSTOP** (it2: "update him when we add new areas").
+   Where he is comes from the clock (Date.now), so every player sees him in the same place; nothing about him is in the online world.
+   At each stop he has WTN items picked at random (seeded by the visit) from every shop's stock, at TRUP x the shop price; each can be
+   bought once a visit (G.trb). He buys anything with a price: uniques (UNQ) at their full value, the rest at the usual 1/3; wallet 250k */
+const TRSTOP=[['the town square',0,490,380],['the elven town',28,ELT.x,ELT.y-90],['Dawnwatch Keep',33,640,560]],TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
+let TRP=null,TRA=null,WTK=null;
+const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
+/* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */
+function trPath(a,b){const pad=900,x0=Math.min(a[0],b[0])-pad,y0=Math.min(a[1],b[1])-pad,nx=Math.ceil((Math.max(a[0],b[0])+pad-x0)/TRG)+1,ny=Math.ceil((Math.max(a[1],b[1])+pad-y0)/TRG)+1;
+ const N=nx*ny,cx=i=>x0+(i%nx)*TRG,cy=i=>y0+Math.floor(i/nx)*TRG,fr=new Int8Array(N),cs=new Float32Array(N);
+ const ok=i=>{if(!fr[i]){const x=cx(i),y=cy(i);fr[i]=freeAt(x,y)?1:2;if(fr[i]===1){const z=zAt(x,y);cs[i]=roadD(x,y)<45||(z>=0&&onRoad(z,x-WO[z][0],y-WO[z][1]))?1:3}}return fr[i]===1};
+ const seg=(ax,ay,bx,by)=>{const d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/10));for(let k=1;k<=n;k++)if(!freeAt(ax+(bx-ax)*k/n,ay+(by-ay)*k/n))return false;return true};
+ const at=(x,y)=>{let bi=-1,bd=1e9;const gx=Math.round((x-x0)/TRG),gy=Math.round((y-y0)/TRG);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=(gy+j)*nx+gx+i;if(gx+i<0||gx+i>=nx||gy+j<0||gy+j>=ny||!ok(q))continue;const d=Math.hypot(cx(q)-x,cy(q)-y);if(d<bd){bd=d;bi=q}}return bi};
+ const s0=at(a[0],a[1]),s1=at(b[0],b[1]);if(s0<0||s1<0)return [a,b];
+ const g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),H=[];g[s0]=0;
+ const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}};
+ const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a_=2*k+1,b_=a_+1;let m=k;if(a_<H.length&&H[a_][0]<H[m][0])m=a_;if(b_<H.length&&H[b_][0]<H[m][0])m=b_;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};
+ const hh=i=>Math.hypot(cx(i)-cx(s1),cy(i)-cy(s1))/TRG;push(hh(s0),s0);const done=new Uint8Array(N);
+ while(H.length){const [,i]=pop();if(done[i])continue;done[i]=1;if(i===s1)break;const ix=i%nx,iy=Math.floor(i/nx);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const jx=ix+dx,jy=iy+dy;if(jx<0||jx>=nx||jy<0||jy>=ny)continue;const j=jy*nx+jx;if(done[j]||!ok(j)||!seg(cx(i),cy(i),cx(j),cy(j)))continue;
+   const c=g[i]+(dx&&dy?1.414:1)*(cs[i]+cs[j])/2;if(c<g[j]){g[j]=c;from[j]=i;push(c+hh(j),j)}}}
+ if(from[s1]<0&&s1!==s0)return [a,b];const L=[];for(let i=s1;i>=0;i=from[i])L.push([cx(i),cy(i)]);L.reverse();L.unshift(a);L.push(b);
+ const out=[L[0]];let i=0;while(i<L.length-1){let j=i+1;while(j+1<L.length&&Math.hypot(L[j+1][0]-L[i][0],L[j+1][1]-L[i][1])<320&&seg(L[i][0],L[i][1],L[j+1][0],L[j+1][1]))j++;out.push(L[j]);i=j}return out}
+function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const pts=trPath(wtW(i),wtW((i+1)%TRSTOP.length));let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
+ return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
+/* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
+function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
+ for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
+  if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1]}}t-=L.len/TRSPD}
+ const [x,y]=wtW(0);return {st:0,left:TRSTAY,visit:0,x,y}}
+/* the uniques: boss drops, the region bosses' artifacts, the boss capes */
+let UNQS=null;const UNQ=id=>{if(!UNQS){UNQS=new Set();for(const t in BOSSDROP)for(const v of BOSSDROP[t])UNQS.add(v);ARTS.forEach((a,i)=>{if(a.bd)UNQS.add('r:'+i)});for(const k in BCDROP)UNQS.add(BCDROP[k]);for(const k in BCROLL)UNQS.add(BCROLL[k][0])}return !!id&&UNQS.has(gB(id))};
+/* everything the shops sell (no uniques, no golden things) */
+let TRPOOL=null;function trPool(){if(TRPOOL)return TRPOOL;const L=[];for(const s of ST){for(let t=0;t<4;t++)L.push('w:'+s+':'+t);if(ELW[s]!=null)L.push('w:'+s+':'+ELW[s])}
+ ARMS.forEach((A,i)=>{if(!A.boss&&!A.skill&&!A.t2)for(let p=0;p<3;p++)L.push('a:'+i+':'+p)});L.push(...OLWS);ARTS.forEach((a,i)=>{if(!a.t2&&!a.jw&&!a.sh&&!a.bd)L.push('r:'+i)});
+ TRAPS.forEach((r,i)=>{if(!r.u)L.push('j:'+i)});for(let i=0;i<5;i++){if(AXES[i])L.push('x:'+i);if(PICKS[i])L.push('y:'+i)}L.push('t:0','o:0','b:0','u:0','c:0','H:0','C:0','C:1');CAPEC.forEach((c,i)=>L.push('d:c:'+i));
+ return TRPOOL=[...new Set(L)].filter(id=>{try{return iPrice(id)>0&&!UNQ(id)&&iName(id)}catch(e){return false}})}
+function trStock(visit){let sd=(visit*2654435761>>>0)%2147483646+1;const r=()=>(sd=sd*16807%2147483647)/2147483647,P_=trPool().slice(),L=[];while(L.length<WTN&&P_.length)L.push(P_.splice(Math.floor(r()*P_.length),1)[0]);return L}
+const trPrice=id=>Math.ceil(bPrice(id)*TRUP);
+function trBuy(k,id,visit){if(!G.trb||G.trb.v!==visit)G.trb={v:visit,b:[]};if(G.trb.b.includes(k))return note('Sold out. New stock at my next stop!',3);const c=trPrice(id);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(id))return note('Your inventory is full!',3);spend(c);G.log[id]=1;G.trb.b.push(k);sfx('coin');save()}
+function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,90);tx("I'm on the road to "+TRSTOP[a.to][0]+'.',W/2,178,'#ffe8a8',14,'center');tx('Catch me there to see my wares, or sell me something now.',W/2,204,'#ccc',11,'center');return}
+ const L=trStock(a.visit),b=G.trb&&G.trb.v===a.visit?G.trb.b:[];tx('In '+TRSTOP[a.st][0]+' for '+Math.ceil(a.left/60)+' more min  ·  new stock at every stop',W/2,90,'#9d9',11,'center');
+ L.forEach((id,k)=>{const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,sold=b.includes(k),c=trPrice(id),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(id,x+6,y+7,44);
+  wrap(iName(id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,sold?'#777':'#fff',10));btn(x+108,y+30,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
+setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
+/* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
+function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
+ if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
+ const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);LOGM.push({t:m,c:'#ffb040',at:performance.now()});if(LOGM.length>40)LOGM.shift();sfx('coin')}WTK=k;TRA=a;return n}
+/* drawn standing in the world with everything else */
+function trDraw(px,py){const n=trStep();if(!n||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
+ UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}
 /* it2 (2026-12-11): where the minimap sits, SET.mmp: 0 top right, 1 top left (under the HP orbs), 2 bottom right, 3 bottom left (over the chat) */
 const MMPN=['Top right','Top left','Bottom right','Bottom left'];
 function mmPos(w,h){const p=SET.mmp|0,R=VWD()-VX,lf=p===1||p===3,bt=p>=2;return [lf?10:R-w-10,bt?H-h-(lf?128:40):lf?112:P.zn===0?40:10]}
@@ -6910,7 +6965,9 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
  else if(t==='npc'){ctx.fillStyle='#ffd040';ctx.fillRect(x-1,y-1,3,3)}
  ctx.globalAlpha=1}
 function mapDetail(x0,y0,k,mw,mh){if(!MBRD||MBRD.mw!==mw)MBRD=mapBorders(mw,mh,k);if(mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh){const ri=MBRD.A_[Math.floor((my-y0)/MBRD.S)*MBRD.nx+Math.floor((mx-x0)/MBRD.S)];if(ri>=0)ctx.drawImage(mapBorder(MBRD,ri),x0,y0)}if(!MICO)MICO=mapIcons();MTIPS=[];
- for(const q of MICO){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k,dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0;mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?' (back soon)':'')})}}
+ for(const q of MICO){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k,dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0;mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?' (back soon)':'')})}
+ if(TRA){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
+  MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
 function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['npc','People'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs']];
  let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx('Hover for names',x0+mw-2,y,'#aaa',9,'right')}
 function mapTip(){let b=null,bd=64;for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;

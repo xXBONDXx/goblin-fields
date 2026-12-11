@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **Corwin, the wandering trader.** He walks the roads from the town square to the elven town, down a new road to Dawnwatch Keep, and back, staying 10 minutes at each. Everyone gets a message when he arrives somewhere and a minute before he leaves, and the world map (N) shows where he is. At every stop he carries 20 new things from all the shops, 10% above shop price (one of each per visit). He has 250,000 coins and buys anything: boss uniques at their full value, everything else at the usual third.
+- **Smithy Brom and Elda now buy boss uniques at 80% of their value** (it was a third).
+
 - **Rare drop boxes are a surprise.** A rare drop's loot box now lands huge and shrinks down to a size a bit bigger than before. It no longer says what's inside: the box, the chat log and teammates' messages just say "rare drop" until you open it. Unopened boxes show as "?" on the win screen.
 
 - **Foliage stacks.** Herbs, flax and Mire moss now stack up to 10 in a bag slot, and come out of your crafting sack in stacks of 10.

@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-11
+
+- **A softer, more natural world map.** The hard-edged squares round the old areas now fade into the land, the coastline wanders instead of running in straight lines, and Frostpeak's foot is ragged rather than a straight wall (in the world too, not just on the map).
+
 ## 2026-12-10
 
 - **Released to the arcade:** the locked region chests and the town areas back next to the town square are now live.

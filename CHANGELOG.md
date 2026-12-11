@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-11
 
+- **No more square patches on the map.** The clearings round each area now have ragged, natural edges (the woods thin out unevenly), and the areas fade softly into them, so they no longer show as boxes.
+
 - **No more straight line through the woods.** The forest was thicker inside the old part of the world than outside it, which drew a straight line on the map (by the goblin camp, for example). It's the same thick forest everywhere now, outside the regions.
 
 - **A softer, more natural world map.** The hard-edged squares round the old areas now fade into the land, the coastline wanders instead of running in straight lines, and Frostpeak's foot is ragged rather than a straight wall (in the world too, not just on the map).

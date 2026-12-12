@@ -200,6 +200,8 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
   Accessories tab); `wpn3` has farm / trade / church tools (pitchfork ... saw); `face3` / `beard3` draw the detailed face only when a
   look has one of `FACEK`, and `turnF` / `fitB` do head pose, hunch and body-shaped clothes, so older looks draw exactly as before.
   Outfit kits are `tools/npc-builder/kits.js` (builder only).
+  **Push** (`/api/push` in `server.mjs`): commits one saved villager, the rebuilt `index.html` and a CHANGELOG line, runs `npm test`
+  first and pushes main; it refuses if any other tracked file has uncommitted changes. It can't post to Discord: G posts the #change-log entry.
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
 - `tests/smoke.js`: the automated test (below). `tests/online.js`: online rules (who fights, names, crafted worlds and
   orders, versions) in a pretend room, Chromium and WebKit. `tests/sync.js`: Chromium = WebKit fingerprints. `package.json`: its one dev dependency (Playwright) and `npm test`.

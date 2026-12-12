@@ -11,7 +11,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 
@@ -42,6 +42,42 @@ function engine() {
   return page.replace(END, 'window.NPC_BUILDER_ENGINE=1;\n</script>');
 }
 
+/* ---- Push to GitHub (the owner, 2026-12-12): commit one saved villager, the rebuilt game and a change-log line, and push
+   main. It refuses when the game's own code has changes nobody has committed (another session at work), so it never
+   pushes someone else's half-done work. ---- */
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const run = (cmd, args) => new Promise(ok => { const c = spawn(cmd, args, { cwd: ROOT, shell: process.platform === 'win32' }); let out = ''; c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d); c.on('close', code => ok({ code, out })); });
+let pushing = false;
+async function push(b) {
+  if (!okName(b.file)) throw new Error('bad file name');
+  const rel = 'npcs/' + b.file;
+  if (!fs.existsSync(path.join(ROOT, rel))) throw new Error(rel + ' is not saved yet');
+  if (git('rev-parse', '--abbrev-ref', 'HEAD') !== 'main') throw new Error('this folder is not on main: push by hand');
+  const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, ''));
+  const other = dirty.filter(f => !/^(npcs|accessories)\//.test(f) && f !== 'index.html' && f !== 'CHANGELOG.md');
+  if (other.length) throw new Error('Not pushed: someone has unsaved work in ' + other.join(', ') + '. Push once that is committed (or ask G).');
+  if (!dirty.includes(rel)) throw new Error(rel + ' has no changes to push');
+  if (dirty.includes('CHANGELOG.md')) throw new Error('Not pushed: CHANGELOG.md has changes nobody committed. Ask G.');
+  /* index.html is only the built game: put it back, take the latest main, then build it again with this villager */
+  if (dirty.includes('index.html')) git('checkout', '--', 'index.html');
+  try { git('pull', '--ff-only', '-q'); } catch (e) { throw new Error('Not pushed: could not get the latest main (' + (e.stderr || e.message).trim().split('\n')[0] + ')'); }
+  fs.writeFileSync(path.join(ROOT, 'index.html'), build());
+  const t = await run('npm', ['test']);
+  if (t.code) { const fail = t.out.split('\n').filter(l => /^FAIL|Error|out of date/.test(l)).slice(0, 4).join(' / '); throw new Error('Not pushed: the game\'s tests failed. ' + (fail || 'See npm test.')); }
+  const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const isNew = !git('ls-files', rel);
+  const line = '- **' + (isNew ? 'A new villager: ' : 'Changes to ') + String(b.name || b.file).replace(/[*\n]/g, '') + '**' + (b.role ? ' (' + String(b.role).replace(/[*\n]/g, '') + ')' : '') + (b.place ? ' in ' + String(b.place).replace(/[*\n]/g, '') : '') + '.';
+  const cp = path.join(ROOT, 'CHANGELOG.md'); let log = lf(fs.readFileSync(cp, 'utf8'));
+  const head = '## ' + day + '\n\n', i = log.indexOf('\n## ');
+  log = log.includes('\n' + head) ? log.replace('\n' + head, '\n' + head + line + '\n') : log.slice(0, i + 1) + head + line + '\n\n' + log.slice(i + 1);
+  fs.writeFileSync(cp, log);
+  git('add', '--', rel, 'index.html', 'CHANGELOG.md');
+  git('commit', '-q', '-m', (isNew ? 'Add villager ' : 'Update villager ') + (b.name || b.file) + ' (made in the NPC Builder)');
+  try { git('push', '-q'); } catch (e) { throw new Error('Committed here but the push failed (' + (e.stderr || e.message).trim().split('\n')[0] + '). Ask G to push.'); }
+  const hash = git('rev-parse', 'HEAD');
+  return { ok: true, hash, url: 'https://github.com/xXBONDXx/goblin-fields/commit/' + hash, line: line.slice(2) };
+}
+
 let lastPing = 0, sawPing = false;
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -65,6 +101,10 @@ const server = http.createServer(async (req, res) => {
       try { page = build(); } catch (e) { if (before === null) fs.unlinkSync(fp); else fs.writeFileSync(fp, before); return send(res, 400, { error: 'Not saved: the game would not build with it. ' + e.message }); }
       fs.writeFileSync(path.join(ROOT, 'index.html'), page); /* index.html is rebuilt on every save, so it is never out of date */
       return send(res, 200, { ok: true, file: b.dir + '/' + b.file });
+    }
+    if (req.method === 'POST' && p === '/api/push') {
+      if (pushing) return send(res, 409, { error: 'Already pushing' });
+      pushing = true; try { return send(res, 200, await push(await readBody(req))); } catch (e) { return send(res, 400, { error: e.message }); } finally { pushing = false; }
     }
     if (req.method === 'POST' && p === '/api/build') {
       try { const page = build(); fs.writeFileSync(path.join(ROOT, 'index.html'), page); return send(res, 200, { ok: true, kb: Math.round(page.length / 1024) }); }

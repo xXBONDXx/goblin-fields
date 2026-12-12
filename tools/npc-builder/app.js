@@ -808,6 +808,16 @@ $('#bgbtn').onclick = () => { VS.bg = (VS.bg + 1) % BGS.length; };
 
 /* ---------- buttons and keys ---------- */
 $('#save').onclick = save;
+$('#push').onclick = async () => {
+  if (!cur) return;
+  if (cur.isNew || isDirty()) return toast('Save first: Push sends the saved file', true);
+  const d = cur.m.data, place = d.where ? GAME.ZONES[d.where.zone] || 'zone ' + d.where.zone : '';
+  if (!confirm('Push ' + (d.name || cur.file) + ' (npcs/' + cur.file + ') to main on GitHub?\n\nIt runs the game\'s tests first (about 2 minutes), adds a change-log line, then pushes. The live arcade only changes at the next release.')) return;
+  const b = $('#push'); b.disabled = true; b.textContent = 'Pushing…'; toast('Running the game\'s tests, then pushing (about 2 minutes)…');
+  try { const r = await api('/api/push', { file: cur.file, name: d.name, role: d.role, place }); toast('Pushed to main: ' + r.line + ' Ask G to post it in #change-log.'); console.log(r.url); }
+  catch (e) { toast(e.message, true); }
+  finally { b.disabled = false; b.textContent = 'Push'; }
+};
 $('#play').onclick = () => { if (isDirty() && !confirm('Play test uses the saved files, and your latest changes are not saved yet. Play anyway?')) return; window.open('/play', 'gfplay', 'width=1280,height=760'); };
 $('#undo').onclick = () => goHist(-1);
 $('#redo').onclick = () => goHist(1);

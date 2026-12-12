@@ -207,6 +207,7 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
   only zones in `VZ` (they draw their villagers). Show only, on your own screen. **Send to the team** = `vilFile`: an `npcs/` file. When
   someone posts one in #development, save it as `npcs/<name>.js` as it is, build, test, commit, push, CHANGELOG and #change-log.
   The outfits (`KITS`) are `tools/npc-builder/kits.js`, which `tools/build.mjs` now also packs into the game.
+  Released 2026-12-12 (arcade commit `4139892`, OK'd by the owner in the terminal), with it2's 3D monster shots.
   **Push** (`/api/push` in `server.mjs`): commits one saved villager, the rebuilt `index.html` and a CHANGELOG line, runs `npm test`
   first and pushes main; it refuses if any other tracked file has uncommitted changes. It can't post to Discord: G posts the #change-log entry.
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
@@ -408,6 +409,10 @@ Hosting decisions:
 - **Difficulty.** In testing, a simple bot with a fresh 10 HP character reached wave 4-5 of Goblin Fields. Hard but
   beatable. Converted old saves keep their old Hitpoints level (the old game started at level 10), so an old character has
   at least 37 HP while a new one has 10.
+- **Two sessions in one folder.** The terminal session and G (Discord) can both be editing this folder at once. Before
+  committing, `git pull` and re-read the files you commit: a game file saved from a copy made before the last pull wipes
+  the other session's work (2026-12-12: `1679f80` undid the villager maker, `1c65061` put it back). Commit only your own
+  changes, never the other session's half-done edits.
 - **Hand-placed UI.** Every button and text position is a number in the drawing code. New UI easily overlaps old UI.
   Past overlaps we fixed: shop toasts over hints and the Collect button (moved to y = 76 with a full-width
   background), storage toast over its buttons (moved to `H - 86`), the Captain's label overflowing its card, the

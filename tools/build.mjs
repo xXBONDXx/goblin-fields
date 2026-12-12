@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Packs the game into one page (the arcade needs a single self-contained index.html):
-   src/game.html, with every file in npcs/ and bosses/ put in at the line that holds MARK.
+   src/game.html, with every file in accessories/, npcs/ and bosses/ put in at the line that holds MARK.
    npm run build      writes index.html
    npm run build -- --check   (and npm test) fails if index.html isn't what the build would make */
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const read = p => lf(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 export function build() {
   let page = read('src/game.html');
   const parts = [];
-  for (const dir of ['npcs', 'bosses']) {
+  for (const dir of ['accessories', 'npcs', 'bosses']) {
     const d = path.join(ROOT, dir);
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter(f => f.endsWith('.js')).sort()) {
@@ -31,6 +31,13 @@ export function build() {
   return page;
 }
 
+export function check() {
+  const out = path.join(ROOT, 'index.html');
+  return fs.existsSync(out) && lf(fs.readFileSync(out, 'utf8')) === build();
+}
+
+/* run as a command (npm run build); the NPC Builder imports build() without running this */
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 const out = path.join(ROOT, 'index.html');
 const page = build();
 if (process.argv.includes('--check')) {
@@ -40,4 +47,5 @@ if (process.argv.includes('--check')) {
 } else {
   fs.writeFileSync(out, page);
   console.log('built index.html (' + Math.round(page.length / 1024) + ' KB)');
+}
 }

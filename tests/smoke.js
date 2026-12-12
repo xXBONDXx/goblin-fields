@@ -1330,6 +1330,18 @@ function check(name, ok, detail) {
   check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && FOREST.some(t => t[2] === 'glowb'); })()`));
   check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
     return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
+  check('NPC Builder shops: a file\'s shop lists its items (own prices too), sells, and buys the kinds it names; a coded shop is left alone', await ev(`(() => { toTown(); const r = [];
+    shopHook({ id: 'zzt', name: 'Test', shop: { greet: 'Hi', sells: ['f:trout', 'p:pray 999', 'nope:1'], buys: 'qf', pays: { q: 2 }, wallet: 5000 } });
+    shopHook({ id: 'w', name: 'Brom', shop: { buys: 'x' } }); r.push(BUYS.w === 'w');
+    tab = 'zzt'; state = 'shop'; sellMode = false; BT = []; shop(); const D = SHOPD.zzt; r.push(D.ok.length === 2 && sdPrice(D.ok[1]) === 999 && sdPrice(D.ok[0]) === bPrice('f:trout'));
+    r.push(BUYS.zzt === 'qf' && GREET.zzt === 'Hi' && SLIMX.zzt === 5000 && sellP('q:trout') === Math.floor(iPrice('q:trout') * 2 / 3));
+    G.bank += 5000; const i0 = G.inv.filter(v => v === 'p:pray').length, b0 = cash(); sdBuy(D.ok[1]); r.push(cash() === b0 - 999 && G.inv.filter(v => v === 'p:pray').length === i0 + 1);
+    sellMode = true; BT = []; shop(); sellMode = false; for (const T of [SHOPD, BUYS, GREET, SLIMX, SELLX, NAME]) delete T.zzt; toTown(); return r.every(Boolean) })()`));
+  check('NPC Builder body controls: a look without them draws exactly as before; shoulders, hips, head size, ears, brows and the rest change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, j = F => JSON.stringify(F);
+    const a = j(hum3(S, {})), b = j(hum3(Object.assign({}, S, { shw: 1, hip: 1, dep: 1, ath: 1, lth: 1, hw: 1, hh: 1, es: 1, nsz: 1, bl: 1 }), {}));
+    const c = hum3(Object.assign({}, S, { shw: 1.3, hip: .8, dep: 1.2, ath: 1.4, lth: 1.2, hw: 1.2, hh: .9, es: 1.5, nsz: 1.6, bl: 1.5, ears: 'elf', brow: '#2a1a10', lip: '#a04048', glove: '#3a2614' }), { w: 1 });
+    const d = shapeSpec(1, { hs: 1.2 }), e = shapeSpec(2, {});
+    return a === b && c.length > JSON.parse(a).length && j(c) !== a && Math.abs(d.hs - 1.62) < 1e-9 && e.h === 1.12 && ['wide hat', 'lantern', 'scarf'].every(n => ACC[n]) && Array.isArray(ACCREG) && ACCBODY.includes('apron') })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

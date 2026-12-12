@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NPC Builder · Goblin Fields</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><img src="icon.svg" alt=""><span>NPC Builder</span></div>
+  <div id="curname">Loading the game…</div>
+  <div class="spacer"></div>
+  <span id="status"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">↶</button>
+  <button id="redo" title="Redo (Ctrl+Y)">↷</button>
+  <button id="save" class="gold" title="Save the file into npcs/ and rebuild the game (Ctrl+S)">Save</button>
+  <button id="play" title="Open the game with everything saved so far, in a new window">Play test</button>
+</header>
+<main>
+  <aside id="left">
+    <div class="row"><input id="search" placeholder="Search villagers…"></div>
+    <div class="row"><button id="new" class="gold">+ New villager</button><button id="dup" title="A copy of the one you are editing">Copy</button></div>
+    <div id="list"></div>
+  </aside>
+  <section id="mid">
+    <div id="stage"><canvas id="view"></canvas>
+      <div id="viewtools">
+        <div class="grp"><span>Pose</span><button data-pose="idle" class="on">Idle</button><button data-pose="walk">Walk</button><button data-pose="attack">Attack</button><button data-pose="pick">Pick up</button></div>
+        <div class="grp"><span>View</span><button data-yaw="0">Front</button><button data-yaw="0.8">¾</button><button data-yaw="1.5708">Side</button><button data-yaw="3.1416">Back</button><button id="spin">Spin</button></div>
+        <div class="grp"><span>Look</span><button id="outline" class="on" title="The dark outline the game draws">Outline</button><button id="labels" class="on">Name</button><button id="bgbtn">Ground</button></div>
+      </div>
+      <div id="ingame"><canvas id="mini" width="150" height="150"></canvas><div>In-game size</div></div>
+      <div id="viewhint">Drag to turn · scroll to zoom</div>
+      <div id="err"></div>
+    </div>
+  </section>
+  <aside id="right">
+    <nav id="tabs"></nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

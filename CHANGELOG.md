@@ -2,6 +2,13 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-12
+
+- **Villagers can run shops made by the team:** a villager with no shop of their own can now sell any items we pick, at their usual price or our own, and buy the kinds of things they deal in.
+- Talking to a villager who has no greeting no longer shows the word "undefined" under their name.
+- **Villagers can look more different:** broad or narrow shoulders and hips, thicker or thinner arms and legs, wider or taller heads, bigger eyes, eyebrows, nose size, lip colour, pointed elf ears, gloves and longer beards. Everyone you already know looks exactly the same.
+- Behind the scenes: the **NPC Builder**, a desktop tool for the team to make villagers with a live 3D preview: their whole body, face, clothes, accessories, speech, shop, quest plans and story, plus prompts for AI concept art and an Accessory lab for designing new accessories.
+
 ## 2026-12-11
 
 - **The town is one city now:** the bank square, quarry road, forge and workshop all have the town square's grey cobbles, and the woods between them are gone. In their place are cobbled streets with houses and lamp posts, and a well in a little green. A new street runs from the south side of the town square round to the workshop's east side.

@@ -3112,6 +3112,9 @@ const v3c=f=>{let x=0,y=0,z=0;for(const p of f){x+=p[0];y+=p[1];z+=p[2]}return [
 function out3(F,m,c,e){return F.map(f=>{const n=v3x(v3s(f[1],f[0]),v3s(f[2],f[0]));if(v3d(n,v3s(v3c(f),m))<0)f=f.slice().reverse();return {p:f,c,e}})}
 function box3(x0,y0,z0,x1,y1,z1,c,e){const P=(x,y,z)=>[x,y,z];
  return out3([[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],[P(x0,y0,z0),P(x0,y1,z0),P(x1,y1,z0),P(x1,y0,z0)],[P(x0,y0,z0),P(x0,y0,z1),P(x0,y1,z1),P(x0,y1,z0)],[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],[P(x0,y1,z0),P(x0,y1,z1),P(x1,y1,z1),P(x1,y1,z0)],[P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)]],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],c,e)}
+/* a torso that is wa wide at the bottom (y0) and wb at the shoulders (y1), d deep (NPC Builder: shoulders and hips) */
+function tap3(wa,wb,y0,y1,d,c){const P=(x,y,z)=>[x,y,z],a=[P(-wa,y0,d),P(wa,y0,d),P(wa,y0,-d),P(-wa,y0,-d)],b=[P(-wb,y1,d),P(wb,y1,d),P(wb,y1,-d),P(-wb,y1,-d)];
+ return out3([[a[0],a[1],b[1],b[0]],[a[1],a[2],b[2],b[1]],[a[2],a[3],b[3],b[2]],[a[3],a[0],b[0],b[3]],[a[0],a[3],a[2],a[1]],[b[0],b[1],b[2],b[3]]],[0,(y0+y1)/2,0],c)}
 function sph3(x,y,z,r,c,o){o=o||{};const N=o.n||10,M=o.m||7,sx=o.sx||1,sy=o.sy||1,sz=o.sz||1,F=[];
  const pt=(i,j)=>{const t=Math.PI*j/M,ph=2*Math.PI*i/N;return [x+r*sx*Math.sin(t)*Math.cos(ph),y+r*sy*Math.cos(t),z+r*sz*Math.sin(t)*Math.sin(ph)]};
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const f=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];F.push(j===0?[f[0],f[2],f[3]]:j===M-1?[f[0],f[1],f[2]]:f)}
@@ -3175,27 +3178,30 @@ const fr3=(mv,wk)=>mv?(Math.floor(((wk||0)/(Math.PI*2))*8)%8+8)%8:8;
    sizes are in world pixels for a figure of normal size (k scales it): legs to 12, body to 22, head at about 27 */
 function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k=S.th||1,sk=S.sk||'#e8c0a0',top=S.top||'#8a5a34',bot=S.bot||top,bt=S.boot||'#3a2614',arm=S.arm||top;
  const L=12*(S.lg||1),T0=L-1,T1=L+10*(S.tl||1),hs=S.hs||1,HR=5.4*hs,HY=T1+4.4*hs+(S.neck||0),sx=S.fem?.92:1;
+ /* the NPC Builder's body controls (2026-12-12): shoulders (shw), hips (hip), chest depth (dep), arm and leg thickness (ath, lth).
+    All default to 1, so a look without them is drawn exactly as before */
+ const shw=S.shw||1,hip=S.hip||1,dep=S.dep||1,ath=S.ath||1,lth=S.lth||1;
  const add=a=>{for(const f of a)F.push(f)};
  /* legs, or a robe */
  if(S.noLegs){}
- else if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k,7.3*k,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
+ else if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k*hip,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k*hip,7.3*k*hip,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
  else if(S.bone){for(const d of[-1,1])add(grp3({x:d*2.3*k,y:L,rx:d*sw},box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)))}
- else for(const d of[-1,1])add(grp3({x:d*2.5*k,y:L,rx:d*sw},box3(-1.75*k,-L+3,-1.9*k,1.75*k,0,1.9*k,bot),box3(-2*k,-L,-2.3*k,2*k,-L+3,3*k,bt),S.legx?S.legx(k,L,d):[]));
+ else for(const d of[-1,1])add(grp3({x:d*2.5*k*hip,y:L,rx:d*sw},box3(-1.75*k*lth,-L+3,-1.9*k*lth,1.75*k*lth,0,1.9*k*lth,bot),box3(-2*k*lth,-L,-2.3*k*lth,2*k*lth,-L+3,3*k*lth,bt),S.legx?S.legx(k,L,d):[]));
  /* body */
  if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
- else if(S.robe)add(lat3(0,L+4,0,4.6*k,4.2*k,T1-L-4,10,top));
- else{add(box3(-5.6*k*sx,T0,-3*k,5.6*k*sx,T1,3*k,top));if(S.belly)add(sph3(0,T0+4,2.2*k,4.2*k,S.belly,{sz:.6,n:8,m:5}))}
- if(S.belt)add(box3(-5.8*k*sx,T0+.4,-3.2*k,5.8*k*sx,T0+2.6,3.2*k,S.belt));
+ else if(S.robe)add(lat3(0,L+4,0,4.6*k*hip,4.2*k*shw,T1-L-4,10,top));
+ else{add(shw!==1||hip!==1?tap3(5.6*k*sx*hip,5.6*k*sx*shw,T0,T1,3*k*dep,top):box3(-5.6*k*sx,T0,-3*k*dep,5.6*k*sx,T1,3*k*dep,top));if(S.belly)add(sph3(0,T0+4,2.2*k*dep,4.2*k,S.belly,{sz:.6,n:8,m:5}))}
+ if(S.belt)add(box3(-5.8*k*sx*hip,T0+.4,-3.2*k*dep,5.8*k*sx*hip,T0+2.6,3.2*k*dep,S.belt));
  if(S.body)add(S.body(k,L,T0,T1));
  /* arms: they swing as you walk; the weapon arm comes forward to attack */
- const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx),aw=S.bone?.7:1.7*k,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k,S.bone?top:sk,{n:8,m:5});
+ const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx*shw),aw=S.bone?.7:1.7*k*ath,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k*ath,S.bone?top:S.glove||sk,{n:8,m:5});
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
  add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},armB(),hand,S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]));
  add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])); /* ray: the arm sweeps round (a melee swing) */
- /* head */
- const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg;
+ /* head (from here to the crown it can be stretched: hw wider, hh taller) */
+ const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg,F0=F.length;
  const skc=S.skc||top;if(hd==='skull'){add(sph3(0,HY,.3,HR*.82,skc,{n:9,m:6}));add(box3(-2.4,HY-3.8,1,2.4,HY-2.2,3.9,skc));add(box3(-2.7,HY-.4,3.5,-.7,HY+1.6,4.5,'#101010'));add(box3(.7,HY-.4,3.5,2.7,HY+1.6,4.5,'#101010'));
   add(box3(-2.1,HY+.2,4.3,-1.3,HY+1,4.7,ey,eg));add(box3(1.3,HY+.2,4.3,2.1,HY+1,4.7,ey,eg));add(box3(-.5,HY-1.8,3.9,.5,HY-.8,4.5,'#202020'))}
  else if(hd==='void'){add(sph3(0,HY,0,HR*.92,S.face||'#0a0410',{n:9,m:6}));add(sph3(-1.7,HY+.4,HR*.78,.9,ey,{e:1,n:6,m:4}));add(sph3(1.7,HY+.4,HR*.78,.9,ey,{e:1,n:6,m:4}))}
@@ -3212,14 +3218,18 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
   if(gob){for(const d of[-1,1])add(grp3({x:d*HR*.86,y:HY+1,rz:-d*1.35},lat3(0,0,0,1.9*hs,0,(S.earl||8)*hs,4,S.earc||sk,{sz:.45})));add(grp3({y:HY-.7,z:HR*.92,rx:Math.PI/2},lat3(0,0,0,1.1*hs,0,3.4*hs,5,S.nose||shade(sk,-20))));
    add(box3(-3*hs,HY+.5,HR*.8,-1*hs,HY+2.3,HR*.8+1,ey,eg));add(box3(1*hs,HY+.5,HR*.8,3*hs,HY+2.3,HR*.8+1,ey,eg));add(box3(-2.3*hs,HY+.7,HR*.8+.9,-1.6*hs,HY+1.9,HR*.8+1.2,'#201000'));add(box3(1.6*hs,HY+.7,HR*.8+.9,2.3*hs,HY+1.9,HR*.8+1.2,'#201000'));
    add(box3(-2.4*hs,HY-3.2,HR*.8,2.4*hs,HY-2.5,HR*.8+.7,'#2a1a10'));add(box3(-1.6*hs,HY-2.6,HR*.8+.2,-.9*hs,HY-1.7,HR*.8+.7,'#f0f0e0'));add(box3(.9*hs,HY-2.6,HR*.8+.2,1.6*hs,HY-1.7,HR*.8+.7,'#f0f0e0'))}
-  else{const z=HR*.86;add(box3(-2.6*hs,HY-.6,z,-1.1*hs,HY+1,z+.8,ey,eg));add(box3(1.1*hs,HY-.6,z,2.6*hs,HY+1,z+.8,ey,eg));
-   if(!S.noNose)add(box3(-.7,HY-2.4,z+.3,.7,HY-.4,z+1.4,shade(sk,-14)));add(box3(-1.6,HY-3.8,z-.2,1.6,HY-3.2,z+.5,S.fem?'#c0505a':shade(sk,-45)))}}
- if(S.beard)add(grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs,8,S.beard,{sz:.5})));
+  else{const z=HR*.86,es=S.es||1,ns=S.nsz||1;if(es===1){add(box3(-2.6*hs,HY-.6,z,-1.1*hs,HY+1,z+.8,ey,eg));add(box3(1.1*hs,HY-.6,z,2.6*hs,HY+1,z+.8,ey,eg))}
+    else for(const d of[-1,1])add(box3(d*1.85*hs-.75*hs*es,HY+.2-.8*es,z,d*1.85*hs+.75*hs*es,HY+.2+.8*es,z+.8,ey,eg)); /* es: eye size */
+   if(S.brow)for(const d of[-1,1])add(box3(d*1.85*hs-.95*hs,HY+1.5+.8*(es-1),z-.1,d*1.85*hs+.95*hs,HY+2.3+.8*(es-1),z+.7,S.brow)); /* eyebrows */
+   if(S.ears)for(const d of[-1,1])add(S.ears==='elf'?grp3({x:d*HR*.9,y:HY-.2,z:-.4,rz:-d*1.05},lat3(0,0,0,1.5*hs,0,6.5*hs,4,sk,{sz:.45})):sph3(d*HR*.95,HY-.4,-.3,(S.ears==='big'?2.2:1.4)*hs,sk,{sx:.55,n:7,m:5})); /* ears: round, big or elf */
+   if(!S.noNose)add(ns===1?box3(-.7,HY-2.4,z+.3,.7,HY-.4,z+1.4,shade(sk,-14)):box3(-.7*ns,HY-1.4-1*ns,z+.3,.7*ns,HY-1.4+1*ns,z+.3+1.1*ns,shade(sk,-14)));add(box3(-1.6,HY-3.8,z-.2,1.6,HY-3.2,z+.5,S.lip||(S.fem?'#c0505a':shade(sk,-45))))}}
+ if(S.beard)add(grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs*(S.bl||1),8,S.beard,{sz:.5})));
  if(S.hair)add(hair3(S.hair,HY,HR,S.fem));
  if(S.hood)add(sph3(0,HY+.6,-.9,HR*1.08,S.hood,{m:6}));
  if(S.helm)add(helm3(S.helm,HY,HR));
  if(S.hat){add(lat3(0,HY+HR*.45,0,HR*1.55,HR*1.5,1,14,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:HY+HR*.55,rx:-.25},lat3(0,0,0,HR*.9,0,13*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*.92,HR*.9,1.5,12,S.hat.band):[]))}
  if(S.crown){add(lat3(0,HY+HR*.6,0,HR*1.02,HR*1.02,2.4,12,'#e8c040'));for(let i=0;i<6;i++)add(lat3(Math.cos(i*Math.PI/3)*HR*.85,HY+HR*.6+2.4,Math.sin(i*Math.PI/3)*HR*.85,1.3,0,3.4,4,'#f0d050'));add(sph3(0,HY+HR*.6+1.2,HR*1.02,1,'#e83030',{e:1,n:6,m:4}))}
+ if((S.hw&&S.hw!==1)||(S.hh&&S.hh!==1)){const a=S.hw||1,b=S.hh||1;for(let i=F0;i<F.length;i++)F[i]={p:F[i].p.map(([x,y,z])=>[x*a,HY+(y-HY)*b,z]),c:F[i].c,e:F[i].e}} /* a wider or taller head (and its hair and hat) */
  if(S.cape){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*.3; /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
   add(grp3({y:T1+.4,z:-3.3*k,rx:fl},box3(-5.6*k,-ln*.55,-.45,5.6*k,0,.45,cc),box3(-6.6*k,-ln,-.45,6.6*k,-ln*.55,.45,cc),box3(-6.7*k,-ln-.9,-.5,6.7*k,-ln,.5,cd)));
   add(box3(-6.6*k*sx,T1-.6,-3.9*k,6.6*k*sx,T1+1.2,-.6*k,cc)); /* over the shoulders */
@@ -4071,6 +4081,10 @@ const apron=c=>(k,L,T0,T1)=>box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,c);
 /* ---- the NPCs, one file each in npcs/: npm run build puts them in at the line below ---- */
 const NPCREG=[];
 function NPC(o){if(!o||!o.id||!o.name||!o.where)throw new Error('NPC file is missing id, name or where: '+JSON.stringify(o&&o.name));if(NPCREG.some(q=>q.id===o.id))throw new Error('Two NPC files use the id '+o.id);NPCREG.push(o)}
+/* accessories made in the NPC Builder, one file each in accessories/: ACCESSORY({name, slot: 'head' | 'face' | 'body' | 'hand',
+   colour, make: c => (k, L, T0, T1, HY, HR) => [...faces]}) (a hand one: c => (k, al) => [...]). They join ACC below */
+const ACCREG=[];
+function ACCESSORY(o){if(!o||!o.name||typeof o.make!=='function')throw new Error('Accessory file is missing name or make: '+JSON.stringify(o&&o.name));if(ACCREG.some(q=>q.name===o.name))throw new Error('Two accessory files called '+o.name);ACCREG.push(o)}
 const BOSSREG=[];
 function BOSS(o){if(!o||!o.t||!T[o.t])throw new Error('Boss file with an unknown monster code: '+JSON.stringify(o&&o.t));if(BOSSREG.some(q=>q.t===o.t))throw new Error('Two boss files for '+o.t);BOSSREG.push(o)}
 /* @@NPC_FILES@@ */
@@ -6229,17 +6243,21 @@ const ACC={
  'mug':(c='#8a6a3a')=>(k,al)=>grp3({y:-al-1.5,z:1.5},lat3(0,-2,0,1.6,1.6,4,8,c),lat3(0,2,0,1.5,1.5,.4,8,'#f4ecd8')),
 };
 const ACCOFF=['lantern','book','mug']; /* these go in the hand (look.off), the rest are worn */
+const ACCBODY=['apron','scarf','necklace','tool belt','satchel']; /* these are drawn with the body (look.body) */
+for(const a of ACCREG){if(ACC[a.name])throw new Error('accessories/: '+a.name+' is already in the library');ACC[a.name]=c=>a.make(c||a.colour);if(a.slot==='hand')ACCOFF.push(a.name);else if(a.slot==='body')ACCBODY.push(a.name)}
 function accLook(o){const S=Object.assign({},o.look||{});const L=o.accessories||[];if(!L.length)return S;
  const worn=[],body=[];let off=null;
  for(const a of L){const w=String(a).trim().split(/\s+/),c=w[w.length-1][0]==='#'?w.pop():undefined,nm=w.join(' '),f=ACC[nm];
   if(!f)throw new Error(o.name+': no accessory called '+nm+' (see ACC in src/game.html)');
-  if(ACCOFF.includes(nm))off=f(c);else if(['apron','scarf','necklace','tool belt','satchel'].includes(nm))body.push(f(c));else worn.push(f(c))}
+  if(ACCOFF.includes(nm))off=f(c);else if(ACCBODY.includes(nm))body.push(f(c));else worn.push(f(c))}
  const ex=S.extra,bd=S.body;
  if(worn.length)S.extra=(...a)=>[].concat(ex?ex(...a):[],...worn.map(f=>f(...a)));
  if(body.length)S.body=(...a)=>[].concat(bd?bd(...a):[],...body.map(f=>f(...a)));
  if(off&&!S.off)S.off=off;return S}
 const NPC3={};for(const o of NPCREG)if(o.look)NPC3[o.id]=accLook(o);
-function npcSpec(n){const b=npcBody(n),S=Object.assign({},NPC3[n.id]);if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;return S}
+function npcSpec(n){return shapeSpec(npcBody(n),Object.assign({},NPC3[n.id]))}
+/* a body shape scales the file's own sizes (NPC Builder: a Chibi with long legs keeps them longer than other Chibis) */
+function shapeSpec(b,S){const m=(k,v)=>{S[k]=(S[k]||1)*v};if(b===1){m('hs',1.35);m('lg',.75);m('tl',.8)}else if(b===2){m('h',1.12);m('lg',1.12)}else if(b===4)m('h',.82);return S}
 const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,20,30,1.5,'#4a2e18'),box3(-22,12,-1,22,38,1,'#7a4e2a'),box3(-18,16,1,-2,34,1.4,'#efe6cc'),box3(2,16,1,18,34,1.4,'#efe6cc'),pri3(-26,38,-6,26,6,10,'#6a2a1a'));
 const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
 /* a villager in 3D: faces you when you're close, otherwise looks south */
@@ -7321,11 +7339,27 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  tx((chatI-chatS+1)+' / '+L.length,x+w-16,y+22,'#999',10,'right');
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
+/* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader};
+/* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
+   usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
+   sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
+const SHOPD={};
+function shopHook(o){const s=o.shop;if(!s||SHOPFN[o.id])return;if(NAME[o.id]==null)NAME[o.id]=String(o.title||o.name||'Shop').toUpperCase();
+ const L=(s.sells||[]).map(e=>{const w=String(e).trim().split(/\s+/);return {id:w[0],p:Math.max(0,Math.round(+w[1])||0)}});
+ SHOPD[o.id]={L,txt:s.sellText||''};if(s.buys)BUYS[o.id]=String(s.buys);if(s.pays)SELLX[o.id]=Object.assign({},s.pays);if(s.wallet>0)SLIMX[o.id]=+s.wallet;if(s.greet&&GREET[o.id]==null)GREET[o.id]=String(s.greet)}
+for(const o of NPCREG)shopHook(o);
+const sdPrice=e=>e.p||bPrice(e.id);
+function sdBuy(e){const c=sdPrice(e);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(e.id))return note('Your inventory is full!',3);spend(c);G.log[e.id]=1;sfx('coin');save()}
+const sdOK=e=>{try{const n=iName(e.id);return !!n&&n!==e.id&&bPrice(e.id)>=0}catch(x){return false}}; /* an id the game doesn't know is left out */
+function shopData(){const D=SHOPD[tab];if(!D.ok)D.ok=D.L.filter(sdOK);if(!D.ok.length){shopVil();return}
+ D.ok.forEach((e,k)=>{if(k>=24)return;const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,c=sdPrice(e),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(e.id,x+6,y+7,44);
+  wrap(iName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));btn(x+108,y+30,74,22,c.toLocaleString(),()=>sdBuy(e),cash()>=c?'#3a5a30':'#5a2a2a');if(hov)tip=iTip(e.id)})}
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
- tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0)tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(({kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader})[tab]||shopVil)();
+ tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
+ if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
@@ -7342,8 +7376,8 @@ function shop(){
 /* the sell screen: everything in your bag this merchant buys */
 function shopSell(){
  const L=[];G.inv.forEach((id,i)=>{if(canSell(id)&&id[0]!=='s')L.push([i,null])});for(const k of SKEYS)if(sackOn(G,k))skL(G,k).forEach((id,i)=>{if(canSell(id))L.push([i,k])}); /* what's in your sacks too */
- tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: anything, for a third of its price (cooked food cheap). Specialists pay more':tab==='mo'?'SELL: raw and cooked fish, for 1.5x what Pip pays':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='cr'?'SELL: crafting materials, gems and herbs (1.5x what Pip pays), tools and ammo':tab==='sm'?'SELL: bars, for 1.5x what Pip pays, and hammers':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]+' for a third of the shop price',W/2,96,'#ff0',12,'center');
- if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'anything with a price',mo:'raw or cooked fish',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes',sm:'bars or hammers',cr:'crafting materials, gems, herbs, tools or ammo'})[tab]+' from your bag.',W/2,244,'#888',11,'center')}
+ tx(tab==='tr'?'SELL: hides and furs, for a bit more than Pip pays, and traps':tab==='bu'?'SELL: raw meat, for twice what Pip pays':tab==='g'?'SELL: anything, for a third of its price (cooked food cheap). Specialists pay more':tab==='mo'?'SELL: raw and cooked fish, for 1.5x what Pip pays':tab==='lj'?'SELL: logs, for 1.5x what Pip pays, and axes':tab==='cr'?'SELL: crafting materials, gems and herbs (1.5x what Pip pays), tools and ammo':tab==='sm'?'SELL: bars, for 1.5x what Pip pays, and hammers':tab==='mn'?'SELL: ore, for 1.5x what Pip pays, and pickaxes':'SELL: '+(({w:'weapons and axes',a:'armour',s:'food and potions',v:'artifacts',g:'raw meat, hides and furs'})[tab]||(SHOPD[tab]&&SHOPD[tab].txt)||'the things I deal in')+' for a third of the shop price',W/2,96,'#ff0',12,'center');
+ if(!L.length){tx('You have nothing I would buy.',W/2,220,'#aaa',14,'center');tx('Bring me '+(({w:'weapons',a:'armour',s:'food or prayer potions',v:'artifacts',g:'anything with a price',mo:'raw or cooked fish',s:'food, potions or cooking tools',bu:'raw meat',tr:'hides, furs or traps',lj:'logs or axes',mn:'ore or pickaxes',sm:'bars or hammers',cr:'crafting materials, gems, herbs, tools or ammo'})[tab]||(SHOPD[tab]&&SHOPD[tab].txt)||'the things I deal in')+' from your bag.',W/2,244,'#888',11,'center')}
  {const lf=slLeft(tab);tx(lf>0?'Coins I can still pay you: '+lf.toLocaleString()+(lf<slMax(tab)?'  (full again in '+slWhen(tab)+')':''):'No coins left for now: come back in '+slWhen(tab),W/2,H-88,lf>0?'#e8c020':'#f88',11,'center')}
  L.forEach(([i,sk],k)=>{if(k>=28)return;const id=sk?skL(G,sk)[i]:G.inv[i],x=12+(k%4)*194,y=106+Math.floor(k/4)*54,hov=inR(x,y,188,50);
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);

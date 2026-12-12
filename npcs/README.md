@@ -1,6 +1,16 @@
 # NPC and boss files
 
-Every villager has a file in `npcs/`, and every dungeon boss and mini-boss has one in `bosses/`. Change a file, then:
+Every villager has a file in `npcs/`, and every dungeon boss and mini-boss has one in `bosses/`.
+
+## The NPC Builder (the easy way)
+
+Double-click **`NPC Builder.cmd`** in the repo folder (or run `npm run npc-builder`). It opens in its own window with a live
+3D preview drawn by the game's own code, and tabs for everything below: body, face and hair, clothes, held items,
+accessories, speech, a shop, quest plans, their story, AI prompts, the Accessory lab and the raw code. **Save** (Ctrl+S)
+writes the file here and rebuilds `index.html`; **Play test** opens the game with what you saved. The builder stops by
+itself about a minute after you close its window. Commit the files it changed as usual.
+
+You can still edit the files by hand. Change a file, then:
 
 ```
 npm run build      packs src/game.html + npcs/ + bosses/ into index.html
@@ -27,6 +37,28 @@ Open any file (for example `smithy-brom.js`). The parts you'll change most:
 
 **Don't change `id`**: saves, shops and the rest of the game find them by it.
 
+### Every look setting
+
+| Part | Settings |
+| --- | --- |
+| Clothes | `top` shirt, `arm` sleeves, `bot` trousers, `boot`, `belt`, `glove`, `robe` (+ `trim`), `cape`, `hood`, `helm: {c, vis, horn, boss, g}`, `hat: {c, b, band}` (pointed), `crown: 1` |
+| Body | `fem: 1`, `h` height, `lg` legs, `tl` torso, `th` bulk, `neck`, `shw` shoulders, `hip` hips, `dep` chest depth, `al` arm length, `ath` arm thickness, `lth` leg thickness, `wide` arms out, `belly` (a colour), `lax` / `rax` arm poses, `noLegs` |
+| Head | `head` (`hum`, `gob`, `pig`, `jackal`, `drake`, `skull`, `block`, `void`), `sk` skin, `hs` size, `hw` width, `hh` height, `eye`, `eg: 1` glowing, `es` eye size, `brow` eyebrows, `nsz` nose size, `noNose`, `lip`, `ears` (`round`, `big`, `elf`), `hair: {s, c}`, `beard`, `bl` beard length |
+| Held | `wp` (`sword`, `gsword`, `dagger`, `club`, `spear`, `staff`, `wand`, `hammer`, `axe`, `pick`, `rod`, `cleaver`, `bow`, `fist`), `wc`, `gc`, `orb`, `hd`, `tip`, `bowc` |
+| Code | `extra` (head), `body`, `off` (free hand), `hem`, `legx`: functions that add shapes |
+
+Sizes are 1 for normal (1.2 = 20% bigger). A body `shape` scales them again. Skin on people stays pale to tan
+(`SKIN[0]` to `SKIN[4]`); only creatures get other colours.
+
+### Shops, quests and their story
+
+- `shop: { greet, sells: ['f:trout', 'p:pray 350'], buys: 'qf', pays: { q: 1.5 }, wallet: 20000, sellText }` gives a villager a
+  working shop: each item id, then a price if it isn't the usual one; `buys` is the first letters of the item ids they buy
+  (a third of the price, or `pays` times that). It only works for villagers who don't already have a shop coded in the game.
+- `quests: [...]` is a quest plan (steps, lines, rewards). **The game doesn't run these yet**: the builder copies a design
+  document and a prompt for Claude to build one.
+- `about: { backstory, personality, voice, likes, dislikes, relations, routine, secret, notes }` is for writers only.
+
 ### The accessories
 
 Hats: `wide hat`, `top hat`, `cap`, `sou'wester`, `headband`, `wizard hat`, `crown`, `bandana`, `flower`.
@@ -34,7 +66,9 @@ Face: `glasses`, `eyepatch`, `moustache`, `soot`, `flour`.
 Body: `apron`, `scarf`, `necklace`, `tool belt`, `satchel`.
 In the other hand: `lantern`, `book`, `mug` (only for villagers who don't already hold something there).
 
-A new accessory goes into `ACC` in `src/game.html` once, then any villager can wear it.
+A new accessory goes into `ACC` in `src/game.html` once, then any villager can wear it. Or make it in the NPC Builder's
+**Accessory lab**: it writes a file in `accessories/` (`ACCESSORY({ name, slot, colour, make })`), which the build adds
+to the library.
 
 ## Editing a boss (`bosses/<name>.js`)
 

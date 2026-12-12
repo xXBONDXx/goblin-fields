@@ -18,9 +18,10 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | | |
 | --- | --- |
 | Repo | https://github.com/xXBONDXx/goblin-fields (public). `main` has the latest game. |
-| The game | Edit `src/game.html` (about 9,000 lines), plus `npcs/` and `bosses/` once they exist; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
+| The game | Edit `src/game.html` (about 10,000 lines), plus `npcs/`, `bosses/` and `accessories/`; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
+| NPC Builder | `NPC Builder.cmd` (or `npm run npc-builder`): a desktop window for making villagers (`tools/npc-builder/`, see "Other files") |
 | Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync; `npm run test:online` for the online rules and crafted data |
 | Saves | Up to 3 characters, each its own named save `char.<id>` through the arcade's `SideQuest.saves` (see "Characters and saves"). Browser keys: `gf.chars`, `gf.char.<id>`, `gf.settings`, `gf.online`. Old `gf3` / `gf2` are read once, never written |
 | Change log | `CHANGELOG.md` (newest first, plain language), mirrored in Discord #change-log |
@@ -187,6 +188,14 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
 - `npcs/` (one file per villager: name, spot, look, accessories, how they move, speech bubbles, Chat lines) and `bosses/`
   (one file per dungeon boss and mini-boss: taunts). `npcs/README.md` explains them for the team. `tools/build.mjs` packs
   them and `src/game.html` into `index.html`. Bubbles and walking are for show only (`Math.random`, never online).
+- `tools/npc-builder/` (2026-12-12, the owner's request): the **NPC Builder**. `server.mjs` serves it on 127.0.0.1:5178 and opens it in an Edge
+  app window (`--open`; it stops a minute after the window closes). It loads the game without its loop at `/engine` in a hidden
+  frame and borrows `hum3`, `accLook`, `shapeSpec`, `ACC`, `iName`, `bPrice`, `drawIcon` from it, so the preview is the game's
+  own drawing. `npcfile.js` reads and writes NPC files (values are rewritten, code parts like `extra:` kept word for word;
+  `tests/npc-builder.mjs` checks every file round-trips unchanged). `prompts.js` makes the AI image prompts and Claude prompts.
+  Saving rebuilds `index.html`. If the page's last line (`requestAnimationFrame(loop);`) changes, update `engine()` in `server.mjs`.
+  NPC files may now have `shop` (a working shop, `shopHook` / `shopData`, only for ids without a screen in `SHOPFN`), `quests`
+  (plans only, the game ignores them) and `about` (notes). `accessories/` holds accessory files (`ACCESSORY()`, joined into `ACC`).
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
 - `tests/smoke.js`: the automated test (below). `tests/online.js`: online rules (who fights, names, crafted worlds and
   orders, versions) in a pretend room, Chromium and WebKit. `tests/sync.js`: Chromium = WebKit fingerprints. `package.json`: its one dev dependency (Playwright) and `npm test`.

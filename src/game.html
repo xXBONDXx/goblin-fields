@@ -6700,15 +6700,15 @@ function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace'
  ctx.fillStyle='#2a1a10';ctx.textAlign='center';LS.forEach((q,i)=>ctx.fillText(q,l+w/2,t+13+i*13))}
 /* the bank's coin piles (the owner, 2026-12-12): in front of the bank, for villagers only. One whose walk stops by a pile
    bends over it and counts the coins (a clink if you're close); you can look but not take. Show only, like their walking */
-const CPZ=7,CPILE=[[338,238],[362,268],[438,268],[462,238]];
-const COIN3=()=>{const F=[],add=a=>{for(const f of a)F.push(f)},G_='#e8c040',D_='#b8901a';add(sph3(0,0,0,6,G_,{sx:1.3,sy:.45,sz:1.1,n:10,m:5}));
- for(const [x,z,k] of [[-5,3,5],[4,4,7],[6,-3,4],[-3,-5,6]])for(let i=0;i<k;i++)add(lat3(x,1+i*1.1,z,2.4,2.4,1,8,i%2?D_:G_));
- add(lat3(9,0,5,2.4,2.4,.6,8,G_));add(lat3(-9,0,-1,2.4,2.4,.6,8,D_));return F};
-function coinGlint(x,y){const t=performance.now()/1000;ctx.fillStyle='#fff6c0';for(let i=0;i<3;i++){const a=t*2+i*2.1,gx=x+Math.cos(a)*9,gy=y-12-((t*20+i*7)%14);ctx.fillRect(gx-1,gy-3,2,6);ctx.fillRect(gx-3,gy-1,6,2)}}
+/* lots of little piles, 1 to 5 coins each (the owner: "more stacks fewer coins"): [x, y, coins] */
+const CPZ=7,CPILE=[[296,236,2],[322,256,4],[350,238,1],[344,280,3],[372,262,5],[390,240,2],[414,276,1],[430,248,3],[454,266,4],[476,240,1],[488,282,2],[508,256,3]];
+const COFF=[[0,0,0],[3.4,0,2],[-3,0,1.6],[.6,0,-3],[.4,1,.3]]; /* where each coin lies: the 5th sits on the 1st */
+const COIN3=k=>()=>{const F=[];for(let i=0;i<k;i++){const [x,y,z]=COFF[i];for(const f of lat3(x,y,z,2.8,2.8,.9,8,i%2?'#d8a828':'#ecc444'))F.push(f)}return F};
+function coinGlint(x,y){const t=performance.now()/1000;ctx.fillStyle='#fff6c0';for(let i=0;i<3;i++){const a=t*2+i*2.1,gx=x+Math.cos(a)*6,gy=y-8-((t*20+i*7)%14);ctx.fillRect(gx-1,gy-3,2,6);ctx.fillRect(gx-3,gy-1,6,2)}}
 function drawCoins(c){const [x,y]=c,busy=NPCS.some(n=>n.cnt===c&&n.bw&&n.bw.pk);
- if(V3W){const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;U3(x,y);sh3(x,y,12);m3('coins',COIN3,x,y,CAMYAW,8,false,{st:1});U1(x,y);if(busy)coinGlint(x,y);DZ=d}});return}
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,12,5,0,0,7);ctx.fill();for(const [dx,dy] of [[-4,0],[4,1],[0,-3]]){ctx.fillStyle='#b8901a';ctx.fillRect(x+dx-3,y+dy-4,6,5);ctx.fillStyle='#e8c040';ctx.fillRect(x+dx-3,y+dy-5,6,2)}if(busy)coinGlint(x,y)}
-function coinCount(n,now){if(P.zn!==CPZ)return;const c=CPILE.find(([x,y])=>Math.hypot(x-n.x,y-n.y-10)<26);if(!c)return;const dx=c[0]-n.x,dy=c[1]-n.y-10,d=Math.hypot(dx,dy)||1;
+ if(V3W){const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;U3(x,y);sh3(x,y,4+c[2]);m3('coins'+c[2],COIN3(c[2]),x,y,CAMYAW,8,false,{st:1});U1(x,y);if(busy)coinGlint(x,y);DZ=d}});return}
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,4+c[2],3,0,0,7);ctx.fill();for(const [dx,,dy] of COFF.slice(0,c[2])){ctx.fillStyle='#b8901a';ctx.fillRect(x+dx-2,y+dy-1,4,2);ctx.fillStyle='#e8c040';ctx.fillRect(x+dx-2,y+dy-2,4,1)}if(busy)coinGlint(x,y)}
+function coinCount(n,now){if(P.zn!==CPZ)return;const c=CPILE.find(([x,y])=>Math.hypot(x-n.x,y-n.y-10)<18);if(!c)return;const dx=c[0]-n.x,dy=c[1]-n.y-10,d=Math.hypot(dx,dy)||1;
  n.bw={fx:dx/d,fy:dy/d,wk:0,pk:1};n.cnt=c;n.wait=Math.max(n.wait||0,now+3000);if(Math.hypot(P.x-n.x,P.y-n.y)<160)sfx('coin')}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
@@ -10219,8 +10219,8 @@ function vilPathUI(o){const E=vilEl,m=o.move,L=m.path,here=state==='town'&&P&&P.
   E('label',{class:'row',style:'cursor:pointer'},E('input',{type:'checkbox',checked:VWALK,onchange:e=>{VWALK=e.target.checked;vilSync()}}),' Walk it now, while I edit'),
   o.where.zone===CPZ?E('div',{class:'hint'},'A point by one of the coin piles in front of the bank: they stop there and count the coins.'):null)}
 function vilAddPt(o,x,y){const L=o.move.path;if(L.length>=24){VMSG='24 points is the most.';return vilRender()}
- const c=o.where.zone===CPZ&&CPILE.find(([cx,cy])=>Math.hypot(cx-x,cy-y-10)<34); /* by a coin pile: stand beside it, so they bend over it side on */
- if(c){x=c[0]+(x<c[0]?-15:15);y=c[1]-10}L.push([Math.round(x),Math.round(y)]);VMSG='Point '+L.length+(c?': they count the coins here.':'.');vilChange(true);vilRender()}
+ const c=o.where.zone===CPZ&&CPILE.find(([cx,cy])=>Math.hypot(cx-x,cy-y-10)<20); /* by a coin pile: stand beside it, so they bend over it side on */
+ if(c){x=c[0]+(x<c[0]?-11:11);y=c[1]-10}L.push([Math.round(x),Math.round(y)]);VMSG='Point '+L.length+(c?': they count the coins here.':'.');vilChange(true);vilRender()}
 /* the path on the ground (the ground's transform is on: called from npc3 for the villager you edit) */
 function vilPath3(){const o=vilCur();if(!o||o.move.type!=='route'||!o.move.path.length)return;const L=o.move.path;
  ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(255,216,96,.9)';ctx.beginPath();ctx.moveTo(o.where.x,o.where.y+10);for(const [x,y] of L)ctx.lineTo(x,y+10);if(L.length>1)ctx.lineTo(L[0][0],L[0][1]+10);ctx.stroke();ctx.setLineDash([]);
@@ -10312,7 +10312,7 @@ cv.addEventListener('mousedown',e=>{
  if(MAPED&&mapDown())return;
  if(VED&&vilDown())return;
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
- if(state==='town'&&P&&P.zn===CPZ&&mx<W){const [wx,wy]=mwl();if(CPILE.some(([x,y])=>Math.hypot(x-wx,y-6-wy)<18)){note('The bank\'s coins: only its people may count them.',2.5);return}}
+ if(state==='town'&&P&&P.zn===CPZ&&mx<W){const [wx,wy]=mwl();if(CPILE.some(([x,y])=>Math.hypot(x-wx,y-3-wy)<10)){note('The bank\'s coins: only its people may count them.',2.5);return}}
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town')return;

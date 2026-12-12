@@ -159,7 +159,7 @@ are the arcade's `docs/cloud-saves.md` section 3 on its `claude/backup-package` 
 character list (Play, Online, Delete, Make a character; Make is hidden at 3 or more, but the list shows every
 character, even a 4th from another device). Each character is a named save `char.<id>` (10 random base-36
 letters). In the browser: `gf.char.<id>` = `{data, sq, at, summary}` written in one go, listed in `gf.chars`;
-`gf.settings` = `{mute}`; `gf.online` = `{ch}` (which character is in an online game, so a reload rejoins as it).
+`gf.settings` = `{mute}` and other settings (also `vil`, the villager maker's villagers); `gf.online` = `{ch}` (which character is in an online game, so a reload rejoins as it).
 The arcade's snippet (`SV`, `SVQ`, `sqSync`, `sqSave`, `sqOpen`, `sqLeave`, `sqDelete`, `sqStart`) is pasted
 **unchanged**; never edit it. The game supplies the `MY` adapters and calls them at the places the spec calls A-E:
 A `titleSync()` (start-up, every return to the title, the kit's `changed`), B `save()`, C `openChar(id)`, D
@@ -200,6 +200,13 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
   Accessories tab); `wpn3` has farm / trade / church tools (pitchfork ... saw); `face3` / `beard3` draw the detailed face only when a
   look has one of `FACEK`, and `turnF` / `fitB` do head pose, hunch and body-shaped clothes, so older looks draw exactly as before.
   Outfit kits are `tools/npc-builder/kits.js` (builder only).
+  **The villager maker in the game** (2026-12-12, the owner; section `the villager maker`): Options > Villagers, behind a password.
+  Only its SHA-256 (`VILH`, salt `gf-vil:`) is in the page: **never write the password itself anywhere in this public repo**
+  (code, tests, docs, commits, Discord). Villagers live in `SET.vil` (in `gf.settings`, no new key), cleaned by `vilClean` at load;
+  `vilSync` puts them into `NPCS` / `LNPC` (marked `uv`); placing: `vilHere`, the map's `vilPickUI` (N), dragging `vilDown`/`vilUI`;
+  only zones in `VZ` (they draw their villagers). Show only, on your own screen. **Send to the team** = `vilFile`: an `npcs/` file. When
+  someone posts one in #development, save it as `npcs/<name>.js` as it is, build, test, commit, push, CHANGELOG and #change-log.
+  The outfits (`KITS`) are `tools/npc-builder/kits.js`, which `tools/build.mjs` now also packs into the game.
   **Push** (`/api/push` in `server.mjs`): commits one saved villager, the rebuilt `index.html` and a CHANGELOG line, runs `npm test`
   first and pushes main; it refuses if any other tracked file has uncommitted changes. It can't post to Discord: G posts the #change-log entry.
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").

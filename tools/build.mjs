@@ -24,6 +24,9 @@ export function build() {
       parts.push('/* ---- ' + dir + '/' + f + ' ---- */\n' + s);
     }
   }
+  /* the outfits (tools/npc-builder/kits.js) are shared with the game's villager maker */
+  const kits = read('tools/npc-builder/kits.js').replace(/^export /gm, '').trimEnd();
+  parts.unshift('/* ---- tools/npc-builder/kits.js (outfits, shared with the NPC Builder) ---- */\nconst { KIT_KEYS, KITS } = (() => {\n' + kits + '\nreturn { KIT_KEYS, KITS };\n})();');
   if (parts.length) {
     if (page.split(MARK).length !== 2) throw new Error('src/game.html must hold ' + MARK + ' exactly once');
     page = page.replace(MARK, MARK + '\n' + parts.join('\n'));

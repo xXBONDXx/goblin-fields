@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Make villagers in the game:** Options has a new Villagers tab. With the team's password you can make your own villagers
+  right in the game: one-click outfits, clothes, body, face, hair, hats and other extras, and what they say. Put them where
+  you stand or pick a spot on the world map, then drag them about. They show up in your world straight away (only on your
+  computer). **Send to the team** gives the villager to G, who adds them to the game for everyone.
+- Behind the scenes: the desktop NPC Builder and the game now share the same outfits.
 - **Bats:** killing a bat in the mine now gives coins (and bones, as before), but no lanterns or lamp oil. Those now come from bats you catch in a box trap.
 - **No more safe spots against monsters:** a monster that can't get to you (across water, behind rocks, or at the edge of its area) no longer just stands there while you hit it. It tries to go round one way, then the other, and if it still can't reach you after about 3 seconds it gives up, walks home and heals back to full. Monsters that give up the chase after following you too far also heal when they get home. Running away while you fight still works as before.
 - **Melee helms look like their pictures in your bag:** a smooth rounded helm that covers your whole head, with a dark eye slit across the front, a nose guard, rivets on the cheeks and a rim round the bottom (gold on boss helms; Dragonbane keeps its horns and gets a spike). Your face and head no longer poke through, and nothing sticks out of the sides any more.

@@ -7,8 +7,18 @@ Every villager has a file in `npcs/`, and every dungeon boss and mini-boss has o
 Double-click **`NPC Builder.cmd`** in the repo folder (or run `npm run npc-builder`). It opens in its own window with a live
 3D preview drawn by the game's own code, and tabs for everything below: body, face and hair, clothes, held items,
 accessories, speech, a shop, quest plans, their story, AI prompts, the Accessory lab and the raw code. **Save** (Ctrl+S)
-writes the file here and rebuilds `index.html`; **Play test** opens the game with what you saved. The builder stops by
-itself about a minute after you close its window. Commit the files it changed as usual.
+writes the file here and rebuilds `index.html`; **Play test** opens the game with what you saved; **Push** runs the tests,
+adds a change-log line and sends that one villager to `main` on GitHub (it refuses while anyone has unsaved changes to
+the game's code). The builder stops by itself about a minute after you close its window.
+
+## The villager maker in the game (no install)
+
+In the game: **Options > Villagers**, then the team's password. Make a villager with the same outfits, sliders and
+extras as the builder, put them where you stand (**Place here**) or click a spot on the world map (**Pick on the map**),
+then drag them about in the world. They show in your own world straight away (only on your computer, kept in that
+browser). **Send to the team** copies the villager as an `npcs/` file (and downloads it): paste or attach it for G in
+#development, and G saves it here, builds, tests and pushes, so they're in the game for everyone. The file opens in the
+NPC Builder too.
 
 You can still edit the files by hand. Change a file, then:
 
@@ -99,6 +109,9 @@ Taunts are at least 6 s apart, and at most 2 bubbles show at once. A boss's stat
 2. Change `id` to a short code nobody else uses (the build stops with a message if two files share one).
 3. Set the name, spot, look and lines.
 4. `npm run build`, then `npm test`, then look at them in the game.
+
+A file sent from the game's villager maker is ready as it is: save it as `npcs/<its name>.js` (its `id` starts with `u`) and
+do step 4.
 
 A new villager stands, talks and has a Chat box straight away. A shop or a special screen for them still needs code in
 `src/game.html` (see `open(npc)` and the shop functions).

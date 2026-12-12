@@ -1361,6 +1361,16 @@ function check(name, ok, detail) {
     const c = hum3(Object.assign({}, S, { shw: 1.3, hip: .8, dep: 1.2, ath: 1.4, lth: 1.2, hw: 1.2, hh: .9, es: 1.5, nsz: 1.6, bl: 1.5, ears: 'elf', brow: '#2a1a10', lip: '#a04048', glove: '#3a2614' }), { w: 1 });
     const d = shapeSpec(1, { hs: 1.2 }), e = shapeSpec(2, {});
     return a === b && c.length > JSON.parse(a).length && j(c) !== a && Math.abs(d.hs - 1.62) < 1e-9 && e.h === 1.12 && ['wide hat', 'lantern', 'scarf'].every(n => ACC[n]) && Array.isArray(ACCREG) && ACCBODY.includes('apron') })()`));
+  // the owner (2026-12-12): the villager maker (Options > Villagers): password (only its hash is in the page, never the word: not here either),
+  // your villagers in the world, placing, Send to the team
+  check('villager maker: a wrong password is refused; a new villager stands in the world, is kept, moves when placed on the map and writes a file', await ev(`(async () => {
+    const bad = await vilPw('not-the-password'), hash = /^[0-9a-f]{64}$/.test(VILH); toTown(); vilOpen(); VILOK = true; vilNew(); const o = vilCur();
+    const there = NPCS.some(n => n.id === o.id && n.uv) && !!NPC3[o.id] && CHAT[o.id].length >= 3 && /^u[a-z0-9]{4}$/.test(o.id);
+    const kept = JSON.parse(localStorage.getItem('gf.settings')).vil.some(q => q.id === o.id);
+    vilPlace(33, 480, 930); const moved = NPCS.find(n => n.id === o.id).z === 33;
+    let R = null; (new Function('NPC', vilFile(o)))(q => { R = q }); const file = !!R && R.id === o.id && R.where.zone === 33 && R.chat.length >= 3;
+    SET.vil = SET.vil.filter(q => q.id !== o.id); vilClose(); VILOK = false; saveSettings(); const gone = !NPCS.some(n => n.id === o.id);
+    return bad === false && hash && there && kept && moved && file && gone && document.getElementById('vil').style.display === 'none' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

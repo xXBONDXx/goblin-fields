@@ -10494,7 +10494,7 @@ const fKind=pn=>pn in FCHK?FCHK[pn]:TREES[pn]?pn:null;
 function forTree(){if(!FOREST||!P||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
  forNear(wx,wy,80,f=>{if(!fKind(f[2]))return;const d=Math.hypot(f[0]-wx,f[1]+20-wy);if(d<bd){bd=d;b=f}});if(!b)return null;
  return fProx(b)}
-function fProx(b){const o=WO[P.zn];let t=WFT.get(b);if(!t){t={k:fKind(b[2]),dt:0,ft:0};WFT.set(b,t)}t.x=b[0]-o[0];t.y=b[1]-6-o[1];return t}
+function fProx(b){const o=WO[P.zn];let t=WFT.get(b);if(!t){t={k:fKind(b[2]),dt:0,ft:0,f:b};WFT.set(b,t)}t.x=b[0]-o[0];t.y=b[1]-6-o[1];return t}
 function forList(R){const L=[];if(!FOREST||!P||!WO[P.zn])return L;const o=WO[P.zn];forNear(o[0]+P.x,o[1]+P.y,R,f=>{if(fKind(f[2]))L.push(fProx(f))});return L} /* the woods' trees round you, for a right-click */
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
@@ -10566,7 +10566,7 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
  if(f){const L=spotFish(f).filter(k=>FISH[k].lv<=G.lv.fish),lo=Math.min(...spotFish(f).map(k=>FISH[k].lv)),d=Math.hypot(P.x-f.x,P.y-f.y)||1;
   openMenu('Fishing spot'+(fOut(f)?' (fished out)':''),[[L.length?'Fish here for '+L.map(k=>FISH[k].n.toLowerCase()).join(', ')+' (Fishing '+lo+')':'Fish here (needs Fishing '+lo+')',()=>{const near_=nearSpot();if(near_===f)return startFish(f);goWay(f.x+(P.x-f.x)/d*36,f.y+(P.y-f.y)/d*36,()=>{const s=nearSpot();if(s)startFish(s);else note('You could not reach the water there.',2)})}],['Cancel',()=>{}]]);return true}
  const t=gHit((CHOPT[P.zn]||[]).concat(forList(520)),40,150);
- if(t){const k=TREES[t.k];openMenu(k.n+(t.dt>0?' (stump)':''),[['Chop '+k.n.toLowerCase()+' for '+iName('l:'+k.log).toLowerCase()+' (Woodcutting '+k.lv+')',()=>goWay(t.x+(P.x<t.x?-24:24),t.y+26,()=>{const n=nearTree();if(n)startChop(n);else note('You could not reach the tree.',2)})],['Cancel',()=>{}]]);return true}
+ if(t){const k=TREES[t.k];openMenu(k.n+(t.dt>0?' (stump)':''),[['Chop '+k.n.toLowerCase()+' for '+iName('l:'+k.log).toLowerCase()+' (Woodcutting '+k.lv+')',()=>goWay(t.x+(P.x<t.x?-24:24),t.y+26,()=>{const n=nearTree();if(t.f)fProx(t.f);if(nearTree())startChop(t);else note('You could not reach the tree.',2)})],['Cancel',()=>{}]]);return true}
  const r=gHit(ROCKS[P.zn]||[],28,44);
  if(r){const o=rockO(r);openMenu(rockN(r)+(r.dt>0?' (empty)':''),[['Mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+' (Mining '+o.lv+')',()=>goWay(r.x+(P.x<r.x?-22:22),r.y+16,()=>{if(nearRock())startMine(r);else note('You could not reach the rock.',2)})],['Cancel',()=>{}]]);return true}
  return false}

@@ -229,9 +229,9 @@ function check(name, ok, detail) {
   check('every outdoor area has choppable trees', await ev('[0, 1, 2, 3, 4, 5].every(z => CHOPT[z] && CHOPT[z].length > 0)'), await ev('[0, 1, 2, 3, 4, 5].map(z => CHOPT[z] ? CHOPT[z].length : 0)'));
   // it2 (2026-12-12): the woods' trees between the areas can be chopped too; cacti can't
   check('a woods tree between the areas can be chopped down, then shows as a stump', await ev(`(() => { if (!FOREST) mkForest(); const g = JSON.parse(JSON.stringify(G)), zn = P.zn, x = P.x, y = P.y, rnd = Math.random; Math.random = () => 0.01;
-    const f = FOREST.find(f => f[2] === 0 && f[0] > 1300 && f[0] < 1500 && f[1] > 500 && f[1] < 1000); P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1;
+    const f = FOREST.find(f => f[2] === 0 && f[0] > 1300 && f[0] < 1500 && f[1] > 500 && f[1] < 1000); P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1; const xp0 = G.xp.wc;
     const t = nearTree(), kinds = fKind(0) === 'tree' && fKind(1) === 'tree' && fKind('acacia') === 'oak' && fKind('glowb') === 'magic' && fKind('cactus') === null; startChop(t);
-    for (let i = 0; i < 200 && CHP; i++) chopUpdate(0.5); const down = t.dt > 0 && G.inv.includes('l:0') && WFT.get(f) === t;
+    for (let i = 0; i < 200 && CHP; i++) chopUpdate(0.5); const down = t.dt > 0 && G.xp.wc !== xp0 && WFT.get(f) === t;
     Math.random = rnd; CHP = null; P.zn = zn; P.x = x; P.y = y; G = fixG(g); return kinds && down })()`), await ev('[...WFT.values()].map(t => [t.k, t.dt])'));
 
   // 2b18. Body styles (Madame Fenwick): every style draws, and other players see yours

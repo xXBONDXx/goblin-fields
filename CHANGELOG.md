@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Every tree can be chopped now**, including the woods between the areas, the region forests and the city's trees. Pines and leafy trees give normal logs, acacias give oak, the Elven Grove's silver and glowing trees count as magic trees, and dark oaks, maples, willows, palms and snow pines are their own kinds. Walk up and press E, or right-click a tree. Chopped trees leave a stump and grow back. Cacti aren't trees, so they can't be chopped.
 - Villagers can now wear a lot more: about 120 new hats, hoods, clothes and things to carry, including religious
   dress (monks, nuns, bishops, rabbis, imams, druids and more), farm gear (buckets, egg baskets, chickens, piglets) and
   shop goods (scales, ledgers, bread, cheese, potions). They can also hold new tools: pitchforks, scythes, hoes, rakes,

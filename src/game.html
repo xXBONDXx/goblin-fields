@@ -6743,7 +6743,11 @@ function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0
 const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the street from the square's south side round to the workshop (it2) */
 function GROADS(){const L=[],seen=new Set(['0:15']) /* that street is laid by hand (CSTREET) */,pt=(z,d,lo,hi)=>{const o=WO[z],m=(lo+hi)/2;return d==='e'?[o[0]+zW(z),o[1]+m]:d==='w'?[o[0],o[1]+m]:d==='n'?[o[0]+m,o[1]]:[o[0]+m,o[1]+zH(z)]};
  for(const [a,b,d,lo,hi] of GATES){if(!WO[a]||!WO[b])continue;const k=Math.min(a,b)+':'+Math.max(a,b);if(seen.has(k))continue;const r=GATES.find(g=>g[0]===b&&g[1]===a);if(!r)continue;seen.add(k);
-  const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;L.push(h?[A_,[mx,A_[1]],[mx,B_[1]],B_]:[A_,[A_[0],my],[B_[0],my],B_])}return L}
+  const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;
+  /* bond (2026-12-12): each road ran up to an area's edge and stopped, so where the area's picture fades into the land the road faded out too.
+     It now runs 160 px on into both areas, under the fade, and meets the area's own path */
+  const inw=(p,dd)=>dd==='e'?[p[0]-160,p[1]]:dd==='w'?[p[0]+160,p[1]]:dd==='n'?[p[0],p[1]+160]:[p[0],p[1]-160];
+  L.push([inw(A_,d)].concat(h?[A_,[mx,A_[1]],[mx,B_[1]],B_]:[A_,[A_[0],my],[B_[0],my],B_],[inw(B_,r[2])]))}return L}
 const WROADS=[[[600,-3370],[600,-3700],[0,-4000],[0,-4400]],[[3200,-3370],[3800,-3800],[3700,-4400]],[[3700,-4100],[5000,-3800],[6000,-3700],[7200,-3900],[8200,-4200]],[[4800,300],[7000,500],[7400,-200],[7700,-700]],[[7000,500],[7800,1400],[8400,2000]],[[-800,250],[-2600,600],[-3800,900]],[[-2600,600],[-2800,-100],[-2900,-520]],[[-3800,900],[-4000,2200],[-3700,3800]],[[-800,1400],[-2600,3200],[-3700,3800]],[[-4440,4760],[-4000,5300],[-3500,5900],[-3050,6450],[-3150,6850],[-3150,7300],[-2950,7580],[-2600,7580],[-2600,7470]] /* the elven town down to Dawnwatch Keep's gate (it2, 2026-12-11) */].concat([CSTREET],GROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */
@@ -6785,7 +6789,9 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  if(x>WSTNB[0]&&x<WSTNB[1]&&y>WSTNB[2]&&y<WSTNB[3]){let sd=1e9;for(const q of WSTN){const dx=x-q[0],dy=y-q[1],d=Math.sqrt(dx*dx+dy*dy)-14+ART.hash(q[0],q[1],7)*3;if(d<sd)sd=d}if(sd<2)return pk(sd<-7?['#a6a298','#b0aca2']:sd<-2?['#8a867c','#94908a','#7e7a72']:['#4a4a46','#3e3e3a'])} /* drawn smaller than they walk, so the water shows between them */
  for(const e of WLAKE){const q=elIn(x,y,e);if(q>-.08){let isl=false;for(const k of WLKI)if(inEl(x,y,k,8))isl=true;if(isl)break;const ed=q*Math.min(e[2],e[3])/2+(r-.5)*3;if(ed<-2)return pk(['#c8c078','#bcb868']);if(ed<0)return pk(['#d8c488','#e0cc90']);if(ed<5)return C3('#8ac8d4');return C3(ART.sea(x,y,ed*1.6,r))}}
  {const rd=rivD(x,y)+(r-.5)*3;if(rd<46){for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&rd<40)return C3(((Math.floor((x+y)/9))&1)?'#8a6a3a':'#7a5a30')}if(rd<30)return C3(ART.sea(x,y,40+rd,r));if(rd<36)return C3('#8ac8d4');return pk(['#b8a870','#a89860'])}}
- if(inCity(x,y)){const rd=roadD(x,y);if(rd<26){if(rd>21)return C3('#6a6356');const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}} /* one city: cobbled streets */
+ {const od=Math.max(CITY[0]-30-x,x-CITY[2]-30,CITY[1]-30-y,y-CITY[3]-30,0);if(od<90){const rd=roadD(x,y);if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);
+  /* bond (2026-12-12): the cobbles stopped dead at the city's edge. Past it they thin out stone by stone into the dirt road */
+  if(od<=0||ART.hash(bx,by,79)>od/90+(ART.vn(x/30,y/30,81)-.5)*.3){if(rd>21)return od>0?pk(['#7a6a3a','#6e6236']):C3('#6a6356');if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}}} /* one city: cobbled streets */
  {const rd=roadD(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
  {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return pk(WPAL.lava);if(cd<CRATER[2]+30)return pk(['#2a201c','#3a2a24'])}
  const i=regAt(x,y);if(i>=0){const R_=REG[i],w=elQ(x,y,R_[1],R_[2],R_[3],R_[4],rK(R_),0)+(ART.vn(x/180,y/180,57)-.5)*.45+(r-.5)*.12,b=R_[5];
@@ -6833,7 +6839,7 @@ function forNear(px,py,R,f){if(!FB)fBucket();for(let j=Math.floor((py-R)/FBK);j<
 /* the region you're in: its name shows when you walk into it */
 let WREG=-1;
 function regToast(){if(!P||!WO[P.zn]||state!=='town')return;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;let i=regAt(x,y);if(i>=0){const R_=REG[i];if(elQ(x,y,R_[1],R_[2],R_[3],R_[4],rK(R_),0)<.15)i=-1}
- if(i!==WREG){if(i>=0&&WREG!==-2)note(REG[i][0],2.6);WREG=i}}
+ if(i!==WREG){const t=performance.now();if(i>=0&&WREG!==-2&&(i!==regToast.i||t-regToast.t>60000)){note(REG[i][0],2.6);regToast.i=i;regToast.t=t}WREG=i}} /* bond (2026-12-12): walking along a region's edge showed its name over and over: the same name only once a minute */
 /* the world map, made a few rows at a time (one pixel per 25 world px): the minimap shows a window of it, the big map all of it */
 const MAPK=.04;let MAPR=null;
 function mapWork(ms){const t0=performance.now();if(!MAPR){const c=document.createElement('canvas');c.width=Math.round((WX1-WX0)*MAPK);c.height=Math.round((WY1-WY0)*MAPK);const g=c.getContext('2d');MAPR={c,g,id:g.createImageData(c.width,c.height),row:0,fin:false}}
@@ -6931,9 +6937,14 @@ function drawRng3(px,py){if(!(px-Math.max(fpE(py-900),fpE(py),fpE(py+900))<1500)
  const a=[px,py];RNGC={cv,k,a,s0:w2s(a[0],a[1]),zm:ZM,x0,y0,w,h};rngPut(cv,x0,y0,w,h,px,py);
  ctx.restore()}
 /* put the range's picture on the screen. Seen from the west it stands in front of you: then it's see-through round you, as trees are */
-function rngPut(cv,x,y,w,h,px,py){if(Math.sin(CAMYAW)<=.2){ctx.drawImage(cv,x,y,w,h);return}const [sx,sy]=w2s(px,py),r=70*ZM,cy=sy-14*ZM;
- ctx.save();ctx.beginPath();ctx.rect(-VX,0,VWD(),H);ctx.arc(sx,cy,r,0,7,true);ctx.clip('evenodd');ctx.drawImage(cv,x,y,w,h);ctx.restore();
- ctx.save();ctx.beginPath();ctx.arc(sx,cy,r,0,7);ctx.clip();ctx.globalAlpha=.3;ctx.drawImage(cv,x,y,w,h);ctx.restore()}
+function rngPut(cv,x,y,w,h,px,py){if(Math.sin(CAMYAW)<=.2){ctx.drawImage(cv,x,y,w,h);return}const [sx,sy]=w2s(px,py),r=150*ZM,cy=sy-14*ZM;
+ /* bond (2026-12-12): the hard-edged see-through circle looked like a glitch. Now a bigger hole that fades out softly: the faces round you go
+    nearly clear in the middle and fully solid only at its edge */
+ ctx.save();ctx.beginPath();ctx.rect(-VX,0,VWD(),H);ctx.rect(sx-r,cy-r,2*r,2*r);ctx.clip('evenodd');ctx.drawImage(cv,x,y,w,h);ctx.restore();
+ const s=SCL,n=Math.ceil(2*r*s),T=rngPut.t||(rngPut.t=document.createElement('canvas'));if(T.width!==n||T.height!==n){T.width=n;T.height=n}
+ const g=T.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,n,n);g.setTransform(s,0,0,s,-(sx-r)*s,-(cy-r)*s);g.drawImage(cv,x,y,w,h);
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';const G=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);G.addColorStop(0,'rgba(0,0,0,.82)');G.addColorStop(.45,'rgba(0,0,0,.72)');G.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=G;g.fillRect(0,0,n,n);g.globalCompositeOperation='source-over';ctx.drawImage(T,sx-r,cy-r,2*r,2*r)}
 function mkMtn(){MTN=null;return; /* the ridge is gone (it2, 2026-12-10) */
 const x0=OWX0-500,y0=OWY0,w=Math.ceil(Math.max(...MTNE.map(q=>q[1]))-x0+20),c=document.createElement('canvas');c.width=w;c.height=OWY1-OWY0;const g=c.getContext('2d');
  const id=g.createImageData(c.width,c.height),D=id.data,nx=Math.ceil(w/4)+1,ny_=(OWY1-OWY0)/4+1,HG=new Float32Array(nx*ny_);for(let j=0;j<ny_;j++)for(let i=0;i<nx;i++)HG[j*nx+i]=rngH(x0+i*4+2,y0+j*4+2); /* the heights once, every 4 px */
@@ -7061,7 +7072,7 @@ setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (abo
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
 function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
  if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
- const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);LOGM.push({t:m,c:'#ffb040',at:performance.now()});if(LOGM.length>40)LOGM.shift();sfx('coin')}WTK=k;TRA=a;return n}
+ const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);{const L=LOGM[LOGM.length-1];if(L&&L.t===m)L.c='#ffb040'} /* note() logs it already: just colour it (it showed twice) */sfx('coin')}WTK=k;TRA=a;return n}
 /* drawn standing in the world with everything else */
 /* the city's models (it2, 2026-12-11) */
 const CM3={palH:()=>{const F=[];for(let i=0;i<8;i++){const x=-21+i*6,h=32+(i%3)*2;F.push(...lat3(x,0,0,3.2,3.2,h,6,i%2?'#7a5a38':'#6e5030'),...lat3(x,h,0,3.2,0,6,6,'#8a6a44'))}F.push(...box3(-24,16,-4.5,24,20,-2.5,'#5a4028'),...box3(-24,26,-4.5,24,29,-2.5,'#5a4028'));return F},

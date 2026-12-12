@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **The Frostpeak mountains no longer cover you in big grey slabs.** When the camera looks at you over the mountains, they now fade out softly in a wide circle round you, instead of a small hard-edged see-through circle.
+- **Region names show once:** walking along the edge of a region like Moonshadow Lake no longer fills the message box with its name over and over.
+- **Roads join up:** the city's cobbled streets thin out stone by stone into the dirt roads at its gates, and the roads between areas now run on into each area and meet its own path, instead of stopping dead at its edge (east of the town square, by the trapper and everywhere else).
+- The wandering trader's "arrived" and "leaves in 1 minute" messages show once in the message box, not twice.
 - **Villagers can run shops made by the team:** a villager with no shop of their own can now sell any items we pick, at their usual price or our own, and buy the kinds of things they deal in.
 - Talking to a villager who has no greeting no longer shows the word "undefined" under their name.
 - **Villagers can look more different:** broad or narrow shoulders and hips, thicker or thinner arms and legs, wider or taller heads, bigger eyes, eyebrows, nose size, lip colour, pointed elf ears, gloves and longer beards. Everyone you already know looks exactly the same.

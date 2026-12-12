@@ -743,7 +743,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined,vil:Array.isArray(SET.vil)&&SET.vil.length?SET.vil:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -4164,6 +4164,76 @@ function ACCESSORY(o){if(!o||!o.name||typeof o.make!=='function')throw new Error
 const BOSSREG=[];
 function BOSS(o){if(!o||!o.t||!T[o.t])throw new Error('Boss file with an unknown monster code: '+JSON.stringify(o&&o.t));if(BOSSREG.some(q=>q.t===o.t))throw new Error('Two boss files for '+o.t);BOSSREG.push(o)}
 /* @@NPC_FILES@@ */
+/* ---- tools/npc-builder/kits.js (outfits, shared with the NPC Builder) ---- */
+const { KIT_KEYS, KITS } = (() => {
+/* NPC Builder: outfit kits. One click dresses a villager: clothes colours, accessories and what they hold.
+   Body, face, hair and skin are left alone. Every name in acc must be in the game's accessory library (ACC);
+   every wp must be one wpn3 draws. Add a kit by adding a line. */
+const KIT_KEYS = ['top', 'bot', 'arm', 'boot', 'belt', 'glove', 'robe', 'trim', 'cape', 'hood', 'helm', 'hat', 'crown', 'wp', 'wc', 'hd', 'gc', 'tip', 'orb', 'bowc'];
+const B = '#3a2614';
+const KITS = [
+  ['Farm', 'Farmer', { top: '#8a7a50', bot: '#5a4a30', boot: B, wp: 'pitchfork' }, ['straw hat', 'braces']],
+  ['Farm', "Farmer's wife", { top: '#e8e0d0', robe: '#6a4a5a', boot: B }, ['kerchief', 'half apron', 'egg basket']],
+  ['Farm', 'Shepherd', { top: '#7a6a50', bot: '#5a4a30', boot: B, wp: 'crook' }, ['hood #6a5a40', 'sack']],
+  ['Farm', 'Milkmaid', { top: '#e8e0d0', robe: '#4a6a8a' }, ['coif', 'bodice #5a3a2a', 'milk pail']],
+  ['Farm', 'Swineherd', { top: '#6a5a3a', bot: '#4a3a2a', boot: B, wp: 'walking stick' }, ['flat cap #5a4a3a', 'patches', 'piglet']],
+  ['Farm', 'Reaper', { top: '#c8c0a8', bot: '#5a4a30', boot: B, wp: 'scythe' }, ['straw hat', 'smock']],
+  ['Farm', 'Gardener', { top: '#5a7a3a', bot: '#4a3a2a', glove: '#5a3a1e', wp: 'hoe' }, ['straw hat', 'half apron #8a6a3a', 'carrots']],
+  ['Farm', 'Miller', { top: '#e8e0d0', bot: '#c8c0a8', wp: 'shovel' }, ['flat cap #e8e0d0', 'flour', 'sack #e8e0d0']],
+  ['Farm', 'Hay farmer', { top: '#a06a3a', bot: '#4a4a3a', wp: 'rake' }, ['straw hat', 'braces #3a2a1a', 'wheat sheaf']],
+  ['Trade', 'Shopkeeper', { top: '#6a4a3a', arm: '#e8e0d0', bot: '#3a3a3a', belt: B }, ['half apron', 'spectacles', 'keyring', 'ledger']],
+  ['Trade', 'Merchant', { top: '#5a2a5a', bot: '#3a2a3a', belt: '#c8a030' }, ['flat cap #5a2a5a', 'fur mantle', 'coin purse', 'scales']],
+  ['Trade', 'Baker', { top: '#f0ece0', bot: '#8a7a60', wp: 'rolling pin' }, ["baker's hat", 'flour', 'apron #f4f0e8', 'bread loaf']],
+  ['Trade', 'Butcher', { top: '#c8c0b0', bot: '#4a3a3a', wp: 'cleaver' }, ["butcher's apron", 'cap #e8e0d0']],
+  ['Trade', 'Blacksmith', { top: '#5a4a3a', bot: '#3a3030', glove: B, wp: 'hammer' }, ['leather apron', 'soot']],
+  ['Trade', 'Innkeeper', { top: '#6a8a5a', arm: '#e8e0d0', bot: '#4a3a2a', belt: B }, ['half apron', 'tray of mugs']],
+  ['Trade', 'Tavern maid', { top: '#e8e0d0', robe: '#6a2a3a' }, ['bodice #3a2a2a', 'kerchief #e8e0d0', 'mug']],
+  ['Trade', 'Fishmonger', { top: '#4a6a8a', bot: '#3a3a4a' }, ['half apron #c8d8e0', 'flat cap #3a4a5a', 'fish']],
+  ['Trade', 'Fisherman', { top: '#c8a020', bot: '#3a3a4a', boot: '#1a1a1a', wp: 'rod' }, ["sou'wester", 'fishing net']],
+  ['Trade', 'Apothecary', { top: '#3a5a4a', bot: '#2a3a3a' }, ['spectacles', 'bandolier', 'potion']],
+  ['Trade', 'Scribe', { top: '#4a3a2a', robe: '#4a3a2a' }, ['coif', 'quill']],
+  ['Trade', 'Carpenter', { top: '#8a6a4a', bot: '#4a4a3a', wp: 'saw' }, ['tool belt', 'flat cap #6a5a3a']],
+  ['Trade', 'Woodcutter', { top: '#a03030', bot: '#3a3a4a', wp: 'axe' }, ['fur hat #5a3a2a', 'firewood']],
+  ['Trade', 'Miner', { top: '#6a5a4a', bot: '#3a3a3a', wp: 'pick' }, ["miner's helmet", 'soot']],
+  ['Trade', 'Hunter', { top: '#3a5a2a', bot: '#4a3a2a', boot: B, wp: 'bow' }, ['feathered cap', 'quiver', 'hunting horn']],
+  ['Trade', 'Town crier', { top: '#a02020', bot: '#2a2a2a', boot: '#1a1a1a' }, ['tricorn', 'buttons', 'hand bell']],
+  ['Trade', 'Cook', { top: '#f0ece0', bot: '#6a5a4a', wp: 'ladle' }, ["baker's hat", 'apron #f4f0e8']],
+  ['Trade', 'Lamplighter', { top: '#3a3a4a', bot: '#2a2a2a', wp: 'torch' }, ['flat cap #2a2a2a', 'lantern']],
+  ['Trade', 'Sweeper', { top: '#7a6a5a', bot: '#4a4a3a', wp: 'broom' }, ['kerchief #5a5a6a', 'patches']],
+  ['Nobles & guards', 'Guard', { top: '#7a2020', bot: '#3a3a3a', boot: '#1a1a1a', wp: 'halberd' }, ['kettle helm', 'chainmail', 'tabard #7a2020']],
+  ['Nobles & guards', 'Knight', { top: '#2a4a8a', bot: '#5a5a62', helm: { c: '#c8ccd8', vis: 1 }, cape: '#2a4a8a', wp: 'sword' }, ['chainmail', 'heraldic tabard #2a4a8a', 'pauldrons', 'scabbard']],
+  ['Nobles & guards', 'Squire', { top: '#6a5a3a', bot: '#4a3a2a', wp: 'spear' }, ['gambeson', 'shield on back']],
+  ['Nobles & guards', 'Lord', { top: '#5a1a3a', bot: '#2a1a2a', cape: '#3a1a5a', boot: '#1a1a1a' }, ['flat cap #2a2a2a', 'feather plume', 'fur mantle', 'buttons', 'goblet']],
+  ['Nobles & guards', 'Lady', { top: '#6a2a6a', robe: '#6a2a6a', trim: '#e8c040' }, ['hennin', 'necklace', 'flowers']],
+  ['Nobles & guards', 'King', { top: '#3a2a6a', bot: '#2a1a3a', cape: '#8a1a2a', crown: 1, wp: 'staff', orb: '#e8c040', wc: '#e8c040' }, ['ermine collar']],
+  ['Nobles & guards', 'Queen', { top: '#3a2a6a', robe: '#3a2a6a', trim: '#e8c040', cape: '#8a1a2a' }, ['tiara', 'ermine collar', 'necklace']],
+  ['Nobles & guards', 'Herald', { top: '#a02020', bot: '#e8c040' }, ['feathered cap #a02020', 'heraldic tabard', 'scroll']],
+  ['Folk', 'Bard', { top: '#a03a6a', bot: '#3a2a4a' }, ['feathered cap #6a2a8a', 'sash #e8c040', 'lute']],
+  ['Folk', 'Jester', { top: '#c03030', arm: '#e8c040', bot: '#e8c040', boot: '#c03030' }, ['jester hat', 'ruff', 'hand bell']],
+  ['Folk', 'Beggar', { top: '#6a5a4a', bot: '#4a4030', wp: 'walking stick' }, ['hood #4a4a3a', 'patches']],
+  ['Folk', 'Pirate', { top: '#e8e0d0', bot: '#2a2a3a', boot: '#1a1a1a', wp: 'dagger' }, ['tricorn', 'eyepatch', 'sash #c03030', 'scabbard']],
+  ['Folk', 'Witch', { top: '#2a2030', robe: '#2a2030', wp: 'broom' }, ['witch hat', 'shawl #3a3a2a']],
+  ['Folk', 'Plague doctor', { top: '#1a1a1a', robe: '#1a1a1a', glove: '#1a1a1a', wp: 'walking stick' }, ['wide hat #1a1a1a', 'plague mask']],
+  ['Folk', 'Bandit', { top: '#3a3a2a', bot: '#2a2a2a', wp: 'dagger' }, ['hood #3a3a2a', 'bandit mask', 'bandolier']],
+  ['Folk', 'Traveller', { top: '#5a6a4a', bot: '#4a3a2a', boot: B, wp: 'walking stick' }, ['hood #5a4a3a', 'backpack']],
+  ['Religious', 'Monk', { top: '#6a5a40', robe: '#6a5a40' }, ['monk cowl', 'rope belt', 'prayer beads']],
+  ['Religious', 'Nun', { top: '#1a1a22', robe: '#1a1a22' }, ["nun's veil", 'cross pendant', 'scripture']],
+  ['Religious', 'Priest', { top: '#1a1a1a', robe: '#1a1a1a' }, ['collar', 'stole', 'scripture']],
+  ['Religious', 'Bishop', { top: '#6a2060', robe: '#6a2060', trim: '#e8c040', wp: 'crozier' }, ['mitre', 'stole', 'cross pendant']],
+  ['Religious', 'Cardinal', { top: '#b02020', robe: '#b02020' }, ['cardinal hat', 'cross pendant', 'scripture']],
+  ['Religious', 'Friar', { top: '#7a6a5a', robe: '#7a6a5a', wp: 'walking stick' }, ['monk cowl #7a6a5a', 'rope belt']],
+  ['Religious', 'Pilgrim', { top: '#6a5a40', bot: '#4a3a2a', cape: '#5a4a3a', wp: 'walking stick' }, ['pilgrim hat', 'prayer beads']],
+  ['Religious', 'Templar', { top: '#f0ece0', bot: '#5a5a62', helm: { c: '#c8ccd8' }, cape: '#f0ece0', wp: 'sword' }, ['chainmail', 'templar tabard']],
+  ['Religious', 'Druid', { top: '#3a5a2a', robe: '#3a5a2a', wp: 'staff', orb: '#60ff80' }, ['antler crown', 'shawl #5a4a2a']],
+  ['Religious', 'Sun priest', { top: '#f0ece0', robe: '#f0ece0', trim: '#e8c040' }, ['sun disc', 'holy symbol', 'censer']],
+  ['Religious', 'Acolyte', { top: '#c8b080', robe: '#c8b080' }, ['skullcap #c8b080', 'rope belt', 'candle']],
+  ['Religious', 'Abbess', { top: '#e8e0f0', robe: '#e8e0f0' }, ['wimple', 'holy symbol', 'candle']],
+  ['Religious', 'Rabbi', { top: '#1a1a1a', bot: '#1a1a1a', boot: '#1a1a1a' }, ['kippah', 'prayer shawl', 'scripture']],
+  ['Religious', 'Imam', { top: '#f0ece0', robe: '#f0ece0' }, ['turban #f0ece0', 'prayer beads', 'scripture']],
+  ['Religious', 'Healer of the faith', { top: '#f0ece0', robe: '#3a5a8a' }, ['headscarf', 'holy symbol #c8ccd8', 'potion']],
+];
+return { KIT_KEYS, KITS };
+})();
 /* ---- npcs/aldwyn.js ---- */
 /* Captain Aldwyn (Knight captain), Dawnwatch Keep on the south-west peninsula. */
 NPC({
@@ -6486,12 +6556,12 @@ const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,
 const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
 /* a villager in 3D: faces you when you're close, otherwise looks south */
 function npc3(n,hl){const x=n.x,y=n.y;
- if(hl){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke()}
+ if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke()}
  U3(x,y+10);
  if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
- sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),w?w.pk?10:fr3(1,w.wk):8,false,w&&w.pk?{dy:1.5}:undefined);
+ sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),w?w.pk?10:fr3(1,w.wk):8,false,w&&w.pk?{dy:1.5}:undefined);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center');if(n.say)sayBub(n.say,x,y+10-top-24)}
@@ -7347,7 +7417,7 @@ function crossAt(x,y,s,c,z){const k=[.7,1,1.4][z],o=chDark()?'rgba(255,255,255,.
 function drawCross(){const over=MIN&&mx>=0&&mx<W&&my>=0&&my<H;cv.style.cursor=over?'none':'default';if(over)crossAt(mx,my,SET.chs|0,chCol(),SET.chz|0)}
 function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
- [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*132,y+44,124,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
+ [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['vil','Villagers'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*106,y+44,100,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
  if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
   const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
@@ -7383,6 +7453,10 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
   btn(W/2-245,y0+262,150,26,'Reset keys',()=>{SET.kb={};KWAIT=null;saveSettings()},null,!Object.keys(SET.kb).length);btn(W/2-75,y0+262,150,26,'Reset camera',camReset);
   btn(W/2+95,y0+262,150,26,'Phone buttons',()=>{if(!TOUCH)return note('Touch the screen on a phone or tablet to move its buttons.',3);OPT=0;TLE=true},'#3a4a6a')}
+ else if(OPTT==='vil'){tx('THE VILLAGER MAKER',W/2,y0+24,'#ffd860',16,'center'); /* the owner (2026-12-12): see the villager maker section */
+  ['Make your own villagers: looks, clothes, outfits, what they say.','Put them where you stand, or pick a spot on the world map.','They show in your world straight away (on this computer only).','Send one to G in #development and it goes in for everyone.'].forEach((s,i)=>tx(s,W/2,y0+64+i*22,'#ddd',12,'center'));
+  btn(W/2-120,y0+170,240,36,VILOK?'Open the villager maker':'Open (needs the password)',vilOpen,'#2a6a3a');
+  if((SET.vil||[]).length)tx('Your villagers: '+SET.vil.length,W/2,y0+232,'#9fe8ff',11,'center')}
  else{tx('Goblin Fields',W/2,y0+30,'#fff',18,'center');tx('Version '+GF_VER()+'  ·  '+GF_DATE,W/2,y0+60,'#ffd860',14,'center');
   tx('Every change is listed in #change-log on the Goblin Dev Discord.',W/2,y0+100,'#ddd',11,'center');tx(ONLINE?'Online: everyone in your world plays version '+GF_SIM+'.':'Playing solo.',W/2,y0+122,'#9fe8ff',11,'center');tx('The game keeps going while this menu is open.',W/2,y0+150,'#aaa',10,'center');
   if(G){if(G.dev){btn(W/2-170,y0+190,160,32,'Dev screen',devOpen,'#5a3a6a');btn(W/2+10,y0+190,160,32,'Leave dev mode',devOff,'#7a2a2a')}
@@ -9530,7 +9604,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn])mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
  mapLegend(x0,y0+mh+13,mw);mapTip();
- BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
+ if(VPICK)vilPickUI(x0,y0,k,mw,mh);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const TR16=[];
 (function(){const g=TRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -11646,7 +11720,7 @@ function draw0(){
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
  else if(state==='shop'){shop();panel();if(tab==='d')boxOverlay()}
- else if(state==='town'){MAPH=[];drawTown();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
+ else if(state==='town'){MAPH=[];drawTown();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(VED||VPICK)vilUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='pets'){drawPetStor();panel()}
@@ -12171,6 +12245,187 @@ function netGo(m){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
  order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
+/* ===== the villager maker ===== (the owner, 2026-12-12): make villagers in the game itself. Options > Villagers, behind a
+   password (only its SHA-256 is in the page, like dev mode). Your villagers are kept in this browser (SET.vil, inside
+   gf.settings: no new storage key) and stand in the world at once, on your screen only (online too: nobody else sees them).
+   Place them where you stand or by clicking the world map, then drag them about. "Send to the team" copies (and downloads)
+   the villager as an npcs/ file: give it to G in #development and they go in the game for everyone.
+   Show only: none of this touches the online world (Math.random is fine here). The outfits are the NPC Builder's KITS. */
+const VILH='3e515f8a27ae53ea79988b0452d1f763c12e1a82a98930bf42d9730013c04515';
+let VILOK=false,VED=null,VPICK=false,VDRG=null,VTAB='who',VMV=0,VPN=null,VPC=null,VYAW=0,VMSG='',VTXT='',VQ='',VDEL=null;
+const VZ=()=>[0,1,5,6,7,9,14,15,18,33].concat(Object.keys(RCAMP).map(Number)); /* the places that draw their villagers */
+const VWP=['sword','gsword','dagger','club','spear','mace','halberd','staff','wand','bow','hammer','axe','pick','rod','cleaver','pitchfork','scythe','hoe','rake','shovel','sickle','broom','crook','crozier','torch','walking stick','ladle','rolling pin','tongs','saw'];
+const VWPN={gsword:'greatsword',pick:'pickaxe',rod:'fishing rod'};
+const VBP={Average:{},Burly:{shw:1.25,th:1.12,ath:1.3,lth:1.15,dep:1.15},Slim:{shw:.88,hip:.9,th:.9,ath:.8,lth:.85,dep:.85},Child:{h:.72,hs:1.15,lg:.85,hnd:.9},
+ Elder:{h:.94,tl:.95,neck:-.6,shw:.92,hun:.16,hnod:.12},Giant:{h:1.35,shw:1.2,th:1.1,ath:1.2,lth:1.2},Dwarf:{h:.8,lg:.72,shw:1.25,th:1.15,ath:1.25,dep:1.2},
+ 'Round belly':{belly:'#8a5a34',hip:1.15,dep:1.15,bys:1.3},Hero:{h:1.1,shw:1.2,hip:.92,lg:1.08,ath:1.15},Lanky:{h:1.15,lg:1.2,th:.85,al:1.15,ath:.8,lth:.8,nkw:.9,neck:1.2},
+ Strongman:{shw:1.45,hip:.9,dep:1.25,ath:1.6,hnd:1.3,lth:1.25,th:1.1},Hunched:{hun:.3,hnod:.2,neck:-.6},Stout:{h:.88,th:1.15,hip:1.25,dep:1.25,belly:'#8a5a34',bys:1.5,lg:.85}};
+const VBK=['h','lg','tl','shw','hip','dep','th','al','ath','lth','wide','neck','belly','bys','hs','hnd','ft','stn','nkw','hun','htl','hnod','hty'];
+const VNK=['nsz','nl','nw','nh','ny','nc','nk','nt','noNose'];
+const VNOSE={Normal:{},Button:{nl:.6,nsz:.8,nk:-.3,nt:.6},Roman:{nl:1.4,nc:1,nh:1.2},Hooked:{nl:1.6,nk:1,nc:.5,nh:1.05},Snub:{nl:.7,nc:-.6,nk:-.5},Broad:{nw:1.9,nl:.9,nt:1},Bulb:{nt:1.4,nw:1.2},Pointy:{nl:2,nw:.6,nh:.9},'Boxer (flat)':{nl:.5,nw:1.8,nc:-.3}};
+const VFK=VNK.concat(['es','ew','eyy','eh','er','ewh','brt','bra','bry','brl','mw','mt','my','ms','eas','eay','eaa','jw','chin','blush','lip','brow','eye','ears']);
+const vNm=a=>String(a).split(' ').filter(x=>x[0]!=='#').join(' ');
+/* a villager kept in SET.vil is the same shape as an npcs/ file (plain data only): cleaned on every load and change */
+function vilClean(L){if(!Array.isArray(L))return [];const s=(v,n)=>String(v==null?'':v).replace(/[<\n\r]/g,'').slice(0,n),ls=(a,n)=>Array.isArray(a)?a.map(v=>s(v,140).trim()).filter(Boolean).slice(0,n):[];
+ const out=[];for(const o of L.slice(0,40)){if(!o||typeof o!=='object'||!/^u[a-z0-9]{3,8}$/.test(o.id)||!o.where||out.some(q=>q.id===o.id))continue;const w=o.where,look={};
+  for(const [k,v] of Object.entries(o.look||{}))if(!['extra','body','off','head'].includes(k)&&(typeof v==='number'&&isFinite(v)||typeof v==='string'&&v.length<40||v&&typeof v==='object'&&!Array.isArray(v)))look[k]=typeof v==='object'?JSON.parse(JSON.stringify(v)):v;
+  if(look.sk&&!SKIN.includes(look.sk))look.sk=SKIN[0]; /* the owner's rule: pale to tan only */
+  out.push({id:o.id,name:s(o.name,30)||'Villager',role:s(o.role,30),colour:/^#[0-9a-f]{3,8}$/i.test(o.colour)?o.colour:'#555',shape:cl(o.shape|0,0,BODY.length-1),
+   where:{zone:w.zone|0,x:Math.round(+w.x||0),y:Math.round(+w.y||0)},look,accessories:ls(o.accessories,12).filter(a=>ACC[vNm(a)]),
+   move:{type:o.move&&o.move.type==='stand'?'stand':'wander',radius:50},says:{greet:ls(o.says&&o.says.greet,12),idle:ls(o.says&&o.says.idle,20),night:ls(o.says&&o.says.night,12)},chat:ls(o.chat,20)})}
+ return out}
+/* put your villagers into the town lists (taken out and put back on every change) */
+function vilSync(){ /* (the editor changes SET.vil's villagers in place: cleaned once, at load) */
+ for(const L of [NPCS,LNPC])for(let i=L.length-1;i>=0;i--)if(L[i].uv)L.splice(i,1);
+ for(const o of SET.vil){let S;try{S=accLook(o)}catch(e){continue}NPC3[o.id]=S;const n=npcObj(o);n.uv=1;n.mv=VMV;(o.where.zone===1?LNPC:NPCS).push(n);
+  CHAT[o.id]=o.chat.length?o.chat:['Hello there.'];NPCSAYS[o.id]=o.says;NPCMOVE[o.id]=o.move.type==='stand'||o.id===VED?undefined:o.move;NAME[o.id]=o.name.toUpperCase()}}
+function vilChange(save){VMV++;for(const k of [...M3L.keys()])if(k.slice(0,5)==='npc:u')M3L.delete(k);vilSync();if(save)saveSettings();vilPrev()}
+const vilCur=()=>VED&&(SET.vil||[]).find(o=>o.id===VED);
+async function vilPw(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-vil:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===VILH}catch(e){return null}}
+/* the panel: a few page elements over the game (typing in them doesn't reach the game) */
+const vPut=(el,...k)=>{for(const c of k.flat(9))if(c!=null&&c!==false)el.append(c.nodeType?c:String(c))}; /* append, skipping the rows that are off (null) */
+function vilEl(t,a,...k){const e=document.createElement(t);for(const [x,v] of Object.entries(a||{})){if(x.slice(0,2)==='on'||x==='value'||x==='checked'||x==='selected'||x==='maxLength')e[x]=v;else if(x==='style')e.style.cssText=v;else e.setAttribute(x,v)}
+ for(const c of k.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
+const VCSS='#vil{position:fixed;left:8px;top:56px;width:350px;max-height:calc(100vh - 64px);overflow:auto;z-index:60;background:#2a1d12f4;border:2px solid #c8a028;border-radius:6px;color:#f0e0c0;font:12px "Courier New",monospace;padding:8px;box-shadow:0 4px 20px #000a}'
+ +'#vil h2{margin:0 0 6px;color:#ffd860;font-size:15px;display:flex;justify-content:space-between;align-items:center}#vil h3{margin:10px 0 4px;color:#ffd860;font-size:12px;border-bottom:1px solid #5a4020}'
+ +'#vil button{font:inherit;background:#5a3c1e;color:#fff;border:1px solid #c8a028;border-radius:3px;padding:3px 7px;cursor:pointer;margin:2px}#vil button:hover{background:#7a5428}#vil button.on{background:#8a6a20}#vil button.go{background:#2a6a3a}#vil button.bad{background:#6a2a2a}'
+ +'#vil input[type=text],#vil input[type=password],#vil textarea,#vil select{font:inherit;background:#1a120a;color:#fff;border:1px solid #7a5a30;box-sizing:border-box;padding:3px}#vil input[type=text],#vil input[type=password],#vil textarea{width:100%}#vil textarea{height:64px;resize:vertical}'
+ +'#vil .row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:3px 0}#vil .row>span:first-child{width:92px;flex:none;color:#ddd}#vil .row input[type=range]{flex:1;min-width:120px}#vil .val{width:34px;text-align:right;color:#ffd860}'
+ +'#vil .sw{width:17px;height:17px;border:1px solid #000;display:inline-block;cursor:pointer}#vil .sw.on{outline:2px solid #ffd860}#vil .chips span{display:inline-block;background:#3a2a16;border:1px solid #7a5a30;border-radius:9px;padding:1px 7px;margin:2px;cursor:pointer}'
+ +'#vil .chips span.on{background:#6a5020;border-color:#ffd860}#vil .hint{color:#aaa;font-size:11px;margin:3px 0}#vil .msg{color:#9fe8ff;margin:4px 0}#vil canvas{display:block;margin:0 auto;width:150px!important;height:160px!important;aspect-ratio:auto;background:#3d5a2a;border:1px solid #7a5a30;cursor:default;touch-action:auto}#vil .tabs button{padding:2px 5px;margin:1px}';
+function vilOpen(){OPT=0;if(!VPN){const st=document.createElement('style');st.textContent=VCSS;document.head.append(st);VPN=vilEl('div',{id:'vil'});
+  for(const ev of ['keydown','keyup','keypress','mousedown','mouseup','wheel','paste','touchstart','touchend','contextmenu'])VPN.addEventListener(ev,e=>e.stopPropagation());document.body.append(VPN)}
+ VPN.style.display='';VPN.style.visibility='';vilRender()}
+function vilClose(){if(VPN)VPN.style.display='none';VED=null;VPICK=false;VDRG=null;vilSync()}
+function vilRender(){if(!VPN)return;VPN.innerHTML='';const E=vilEl;VPC=null;
+ vPut(VPN,E('h2',null,E('span',null,'VILLAGER MAKER'),E('button',{onclick:vilClose,title:'Close'},'✕')));
+ if(!VILOK){const pw=E('input',{type:'password',placeholder:'Password'}),go=async()=>{const r=await vilPw(pw.value);if(r){VILOK=true;VMSG=''}else VMSG=r===null?'The villager maker needs a secure page (https).':'That password is not right.';vilRender()};
+  pw.onkeydown=e=>{if(e.key==='Enter')go()};
+  vPut(VPN,E('div',{class:'hint'},'Make your own villagers and put them in the world. Enter the password to start.'),pw,E('button',{class:'go',onclick:go},'Unlock'),E('div',{class:'msg'},VMSG));setTimeout(()=>pw.focus(),0);return}
+ const o=vilCur();if(o)vilEdit(o);else vilList()}
+function vilList(){const E=vilEl,L=SET.vil||[];
+ vPut(VPN,E('div',{class:'hint'},'Your villagers stand in the world on this computer only. "Send to the team" gives one to G, who adds them for everyone.'));
+ if(!L.length)vPut(VPN,E('div',{class:'hint'},'No villagers yet.'));
+ for(const o of L)vPut(VPN,E('div',{class:'row',style:'border-bottom:1px solid #3a2a16;padding:3px 0'},E('span',{style:'flex:1;width:auto'},o.name,E('br'),E('small',{style:'color:#aaa'},(o.role?o.role+', ':'')+ZONES[o.where.zone])),
+  E('button',{onclick:()=>{VED=o.id;VTAB='who';VMSG='';VTXT='';VDEL=null;vilSync();vilRender()}},'Edit')));
+ vPut(VPN,E('div',null,E('button',{class:'go',onclick:vilNew},'+ New villager'),E('button',{onclick:()=>{VILOK=false;vilRender()}},'Lock')),E('div',{class:'msg'},VMSG));VMSG=''}
+function vilNew(){const L=SET.vil=SET.vil||[];if(L.length>=40){VMSG='40 villagers is the most.';return vilRender()}
+ let id;do id='u'+Math.random().toString(36).slice(2,6);while(id.length<5||NPCREG.some(q=>q.id===id)||L.some(q=>q.id===id)||SHOPFN[id]);
+ const r=a=>a[Math.floor(Math.random()*a.length)],here=state==='town'&&P&&VZ().includes(P.zn);
+ L.push({id,name:'New villager',role:'Villager',colour:'#555',shape:0,where:here?{zone:P.zn,x:Math.round(P.x+28),y:Math.round(P.y)}:{zone:0,x:440,y:420},
+  look:{top:r(OCOL),bot:r(OCOL),sk:r(SKIN),hair:{s:1+Math.floor(Math.random()*7),c:r(HCOL)}},accessories:[],move:{type:'wander',radius:50},
+  says:{greet:['Hello there!'],idle:['Lovely day for it.'],night:[]},chat:['Welcome, traveller.','I have lived here all my life.','Mind how you go.']});
+ VED=id;VTAB='who';VTXT='';VDEL=null;vilChange(true);VMSG=here?'They are standing next to you.':'They are in the town square: use Place here or Pick on the map to move them.';vilRender()}
+/* ---- the editor ---- */
+function vSet(o,k,v,save){if(v===undefined||v===null||v==='')delete o.look[k];else o.look[k]=v;vilChange(save)}
+function vSl(o,label,k,min,max,step,def=1){const v=o.look[k]!=null?o.look[k]:def,out=vilEl('span',{class:'val'},Math.round(v*100)/100);
+ return vilEl('div',{class:'row'},vilEl('span',null,label),vilEl('input',{type:'range',min,max,step,value:v,oninput:e=>{out.textContent=Math.round(e.target.value*100)/100;vSet(o,k,+e.target.value)},onchange:()=>saveSettings()}),out,
+  vilEl('button',{title:'Back to normal',onclick:()=>{vSet(o,k,undefined,true);vilRender()}},'↺'))}
+function vSw(o,label,k,list,op){op=op||{};const cur=op.sub?(o.look[k]||{})[op.sub]:o.look[k],row=vilEl('div',{class:'row'},vilEl('span',null,label));
+ const set=v=>{if(op.sub){const q=Object.assign({},o.look[k]||{});q[op.sub]=v;o.look[k]=q;vilChange(true)}else vSet(o,k,v,true);vilRender()};
+ if(op.none)row.append(vilEl('button',{class:cur?'':'on',onclick:()=>set(undefined)},op.none));
+ for(const c of list)row.append(vilEl('span',{class:'sw'+(cur===c?' on':''),style:'background:'+c,title:c,onclick:()=>set(c)}));
+ if(!op.noPick)row.append(vilEl('input',{type:'color',value:/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#888888',title:'Any colour',onchange:e=>set(e.target.value),style:'width:26px;height:20px;padding:0;border:0;background:none'}));
+ return row}
+const vChk=(o,label,k,on)=>vilEl('label',{class:'row',style:'cursor:pointer'},vilEl('input',{type:'checkbox',checked:!!o.look[k],onchange:e=>{vSet(o,k,e.target.checked?on||1:undefined,true);vilRender()}}),' '+label);
+const vSel=(o,label,k,opts,none)=>vilEl('div',{class:'row'},vilEl('span',null,label),vilEl('select',{onchange:e=>{const v=e.target.value;vSet(o,k,v===''?undefined:isNaN(+v)?v:+v,true);vilRender()}},
+ none?vilEl('option',{value:''},none):null,opts.map(([v,l])=>vilEl('option',{value:v,selected:o.look[k]===v},l))));
+const VCL=()=>OCOL.concat(['#e8e0d0','#8a7a50','#5a4a30','#6a2a2a','#2a3a5a']);
+const VFN={
+ who(o,B){const E=vilEl,txt=(l,k)=>E('div',{class:'row'},E('span',null,l),E('input',{type:'text',maxLength:30,value:o[k],style:'flex:1;width:auto',oninput:e=>{o[k]=e.target.value.replace(/</g,'');vilSync()},onchange:()=>{if(!o.name.trim())o.name='Villager';vilChange(true)}}));
+  vPut(B,txt('Name','name'),txt('Job','role'),
+   E('div',{class:'row'},E('span',null,'Figure'),E('select',{onchange:e=>{o.shape=+e.target.value;vilChange(true)}},BODY.map((b,i)=>E('option',{value:i,selected:o.shape===i},b)))),
+   E('div',{class:'row'},E('span',null,'Moves'),E('select',{onchange:e=>{o.move={type:e.target.value,radius:50};vilChange(true)}},E('option',{value:'wander',selected:o.move.type!=='stand'},'Wanders about'),E('option',{value:'stand',selected:o.move.type==='stand'},'Stands still'))),
+   vChk(o,'Female frame (narrower, longer hair)','fem'),vSw(o,'Skin','sk',SKIN,{noPick:true}),E('div',{class:'hint'},'They stand still while you edit them.'))},
+ outfit(o,B){const E=vilEl,keep=E('input',{type:'checkbox'}),gr={};
+  vPut(B,E('div',{class:'hint'},'One click dresses them: clothes, extras and what they hold. Body, face and hair stay.'),E('label',{class:'row',style:'cursor:pointer'},keep,' Keep what they already wear'));
+  for(const q of KITS)(gr[q[0]]=gr[q[0]]||[]).push(q);
+  for(const [g,L] of Object.entries(gr))vPut(B,E('h3',null,g),E('div',{class:'chips'},L.map(([,name,look,acc])=>E('span',{title:acc.join(', '),onclick:()=>{
+   if(!keep.checked)for(const k of KIT_KEYS)delete o.look[k];Object.assign(o.look,JSON.parse(JSON.stringify(look)));
+   let now=(keep.checked?o.accessories:[]).concat(acc.filter(a=>ACC[vNm(a)]));const held=now.filter(a=>ACCOFF.includes(vNm(a)));if(held.length>1)now=now.filter(a=>!held.slice(0,-1).includes(a));
+   o.accessories=now.filter((a,i)=>now.findIndex(b=>vNm(b)===vNm(a))===i).slice(0,12);VMSG='Dressed as '+name.toLowerCase()+'.';vilChange(true);vilRender()}},name))))},
+ clothes(o,B){const E=vilEl;
+  vPut(B,E('h3',null,'Body'),vSw(o,'Shirt','top',VCL()),vSw(o,'Sleeves','arm',VCL(),{none:'Shirt'}),vSw(o,'Trousers','bot',VCL(),{none:'Shirt'}),vSw(o,'Boots','boot',['#3a2614','#1a1a1a','#5a3a1e','#7a5a3a','#4a4a58'],{none:'Default'}),
+   vSw(o,'Belt','belt',['#3a2614','#5a3a1e','#1a1a1a','#c8a030'],{none:'None'}),vSw(o,'Gloves','glove',['#3a2614','#eeeeee','#9aa0b0','#1a1a1a'],{none:'Bare'}),
+   E('h3',null,'Robe, cape and hood'),vSw(o,'Robe','robe',VCL(),{none:'None'}),o.look.robe?vSw(o,'Hem trim','trim',['#e8c040','#eeeeee','#1a1a1a','#c03030'],{none:'None'}):null,vSw(o,'Cape','cape',VCL(),{none:'None'}),vSw(o,'Hood','hood',VCL(),{none:'None'}),
+   E('h3',null,'In their hand'),vSel(o,'Holding','wp',VWP.map(w=>[w,VWPN[w]||w]),'Nothing'),o.look.wp?vSw(o,'Handle','wc',['#7a5230','#4a2e18','#c8a060','#1a1a1a'],{none:'Wood'}):null,
+   E('h3',null,'On the head'),vChk(o,'A gold crown','crown'),E('div',{class:'hint'},'Hats, hoods, aprons, bags and more are on Extras.'))},
+ body(o,B){const E=vilEl;
+  vPut(B,E('div',{class:'chips'},Object.keys(VBP).map(n=>E('span',{onclick:()=>{for(const k of VBK)delete o.look[k];Object.assign(o.look,VBP[n]);vilChange(true);vilRender()}},n))),
+   E('h3',null,'Frame'),vSl(o,'Height','h',.6,1.6,.02),vSl(o,'Leg length','lg',.5,1.6,.02),vSl(o,'Torso','tl',.6,1.5,.02),vSl(o,'Neck','neck',-2,4,.1,0),vSl(o,'Bulk','th',.7,1.5,.02),vSl(o,'Head size','hs',.6,1.8,.02),
+   E('h3',null,'Width'),vSl(o,'Shoulders','shw',.6,1.7,.02),vSl(o,'Hips','hip',.6,1.7,.02),vSl(o,'Chest depth','dep',.6,1.7,.02),vChk(o,'Round belly','belly','#8a5a34'),o.look.belly?vSl(o,'Belly size','bys',.5,2.2,.02):null,
+   E('h3',null,'Arms and legs'),vSl(o,'Arm length','al',.6,1.5,.02),vSl(o,'Arm thickness','ath',.5,2,.02),vSl(o,'Leg thickness','lth',.5,2,.02),vSl(o,'Arms out','wide',0,.7,.02,0),
+   E('h3',null,'Hands, feet and neck'),vSl(o,'Hands','hnd',.5,2,.02),vSl(o,'Feet','ft',.5,2,.02),vSl(o,'Stance','stn',.5,1.8,.02),vSl(o,'Neck width','nkw',0,2.4,.05,0),
+   E('h3',null,'Posture'),vSl(o,'Hunch','hun',-.3,.6,.01,0),vSl(o,'Head nod','hnod',-.6,.6,.01,0),vSl(o,'Head tilt','htl',-.6,.6,.01,0),vSl(o,'Head turn','hty',-1.2,1.2,.02,0))},
+ face(o,B){const E=vilEl;
+  vPut(B,E('h3',null,'Eyes'),vSw(o,'Colour','eye',['#2a1a10','#3a6ad0','#3a9a40','#8a5a2a','#808890'],{none:'Default'}),vSl(o,'Size','es',.5,2,.05),vSl(o,'Spacing','ew',.6,1.5,.02),vSl(o,'Height','eyy',-1.5,1.5,.05,0),vSl(o,'Openness','eh',.3,1.8,.05),vSl(o,'Tilt','er',-.6,.6,.02,0),
+   E('h3',null,'Eyebrows'),vSw(o,'Colour','brow',HCOL,{none:'None'}),o.look.brow?[vSl(o,'Thickness','brt',.4,2.5,.05),vSl(o,'Angle','bra',-.7,.7,.02,0),vSl(o,'Height','bry',-1,1.5,.05,0),vSl(o,'Length','brl',.5,1.6,.02)]:null,
+   E('h3',null,'Nose'),E('div',{class:'chips'},Object.keys(VNOSE).map(n=>E('span',{onclick:()=>{for(const k of VNK)delete o.look[k];Object.assign(o.look,VNOSE[n]);vilChange(true);vilRender()}},n))),
+   vSl(o,'Size','nsz',.4,2.2,.05),vSl(o,'Length','nl',.3,3,.05),vSl(o,'Girth','nw',.4,2.5,.05),vSl(o,'Height','nh',.5,1.8,.05),vSl(o,'Position','ny',-1.5,1.5,.05,0),vSl(o,'Curve','nc',-1,1.5,.05,0),vSl(o,'Hook','nk',-1,1.5,.05,0),vSl(o,'Tip','nt',0,1.6,.05,0),
+   E('h3',null,'Mouth'),vSw(o,'Lips','lip',['#c0505a','#a04048','#8a5a4a','#d07080'],{none:'Auto'}),vSl(o,'Width','mw',.4,1.8,.02),vSl(o,'Thickness','mt',.5,3,.05),vSl(o,'Position','my',-1,1.2,.05,0),vSl(o,'Smile','ms',-1,1,.02,0),
+   E('h3',null,'Ears, jaw and cheeks'),vSel(o,'Ears','ears',[['round','Round'],['big','Big'],['elf','Pointed (elf)']],'Hidden'),o.look.ears?[vSl(o,'Ear size','eas',.5,2.2,.05),vSl(o,'Ear height','eay',-1.5,1.5,.05,0),vSl(o,'Ear angle','eaa',-.6,.8,.02,0)]:null,
+   vSl(o,'Jaw width','jw',.6,1.5,.02),vSl(o,'Chin','chin',-1,1.5,.05,0),vSw(o,'Cheeks','blush',['#e08080','#d07070','#f0a0a0'],{none:'None'}),
+   E('button',{style:'margin-top:8px',onclick:()=>{for(const k of VFK)delete o.look[k];vilChange(true);vilRender()}},'Reset the whole face'))},
+ hair(o,B){const E=vilEl,hr=o.look.hair;
+  vPut(B,E('div',{class:'row'},E('span',null,'Style'),E('select',{onchange:e=>{const s=e.target.value;if(s==='')delete o.look.hair;else o.look.hair={s:+s,c:(hr||{}).c||HCOL[2]};vilChange(true);vilRender()}},
+    E('option',{value:''},'None'),HAIR.map((n,i)=>E('option',{value:i,selected:!!hr&&hr.s===i},n)))),
+   hr?vSw(o,'Colour','hair',HCOL,{sub:'c'}):null,hr&&hr.s?vSl(o,'Volume','hv',.7,1.5,.02):null,
+   E('h3',null,'Beard'),vSw(o,'Beard','beard',HCOL,{none:'None'}),
+   o.look.beard?[vSel(o,'Style','bst',[[1,'Full'],[2,'Goatee'],[3,'Mutton chops'],[4,'Braided'],[5,'Stubble']],'Pointed'),vSl(o,'Length','bl',.4,2.2,.05),vSl(o,'Width','bdw',.5,1.8,.02)]:null)},
+ extra(o,B){const E=vilEl,has=n=>o.accessories.some(a=>vNm(a)===n),box=E('div');
+  vPut(B,E('div',{class:'hint'},'Click to wear or take off (12 at most). ✋ = held in the other hand, one at a time.'),E('input',{type:'text',placeholder:'Search: hat, apron, beads...',value:VQ,oninput:e=>{VQ=e.target.value;draw()}}),box);
+  function draw(){box.innerHTML='';const gr={};for(const n of Object.keys(ACC).sort()){if(VQ&&!n.includes(VQ.toLowerCase().trim()))continue;const g=ACCGRP[n]||'Other';(gr[g]=gr[g]||[]).push(n)}
+   for(const [g,L] of Object.entries(gr))vPut(box,E('h3',null,g),E('div',{class:'chips'},L.map(n=>E('span',{class:has(n)?'on':'',onclick:()=>{
+    if(has(n))o.accessories=o.accessories.filter(a=>vNm(a)!==n);else{if(ACCOFF.includes(n))o.accessories=o.accessories.filter(a=>!ACCOFF.includes(vNm(a)));if(o.accessories.length>=12){VMSG='12 extras is the most.';return vilRender()}o.accessories.push(n)}
+    vilChange(true);draw()}},(ACCOFF.includes(n)?'✋ ':'')+n))));if(!box.children.length)vPut(box,E('div',{class:'hint'},'Nothing called that.'))}
+  draw()},
+ words(o,B){const E=vilEl,ta=(label,hint,get,set)=>[E('h3',null,label),E('div',{class:'hint'},hint),
+   E('textarea',{value:get().join('\n'),onchange:e=>{set(e.target.value.split('\n').map(s=>s.replace(/</g,'').trim().slice(0,140)).filter(Boolean).slice(0,20));vilChange(true)}})];
+  vPut(B,E('div',{class:'hint'},'One line each. Bubbles show over their head as you pass; Chat is what they say when you click them.'),
+   ...ta('Hello','when you walk up to them',()=>o.says.greet,v=>{o.says.greet=v.slice(0,12)}),...ta('Now and then','a random line every 20-40 s while you are near',()=>o.says.idle,v=>{o.says.idle=v}),
+   ...ta('At night','instead of a random line',()=>o.says.night,v=>{o.says.night=v.slice(0,12)}),...ta('Chat','one line at a time when you click Chat (3 or more)',()=>o.chat,v=>{o.chat=v}))}};
+function vilEdit(o){const E=vilEl,inZ=state==='town'&&P&&o.where.zone===P.zn;VPC=E('canvas',{width:150,height:160});
+ vPut(VPN,E('div',{class:'row'},E('button',{onclick:()=>{VED=null;VMSG='';vilSync();vilRender()}},'◀ All'),E('b',{style:'color:#ffd860'},o.name)),VPC,
+  E('div',{class:'hint',style:'text-align:center'},'Lives in '+ZONES[o.where.zone]+(inZ?': drag them in the world to move them':'')));
+ vPut(VPN,E('div',{class:'tabs'},[['who','Who'],['outfit','Outfits'],['clothes','Clothes'],['body','Body'],['face','Face'],['hair','Hair'],['extra','Extras'],['words','Words']].map(([k,l])=>E('button',{class:VTAB===k?'on':'',onclick:()=>{VTAB=k;vilRender()}},l))));
+ const B=E('div');vPut(VPN,B);VFN[VTAB](o,B);
+ vPut(VPN,E('h3',null,'Where they live'),E('div',null,E('button',{onclick:vilHere},'Place here'),E('button',{onclick:()=>{if(state!=='town'){VMSG='Go out into the world first.';return vilRender()}VPICK=true;MAPBIG=true;VPN.style.visibility='hidden'}},'Pick on the map')),
+  E('h3',null,'Finished?'),E('div',null,E('button',{class:'go',onclick:()=>vilSend(o)},'Send to the team'),
+   E('button',{class:'bad',onclick:()=>{if(VDEL!==o.id){VDEL=o.id;VMSG='Click Delete again to delete '+o.name+' for good.';return vilRender()}SET.vil=SET.vil.filter(q=>q.id!==o.id);VED=null;VDEL=null;VMSG=o.name+' is gone.';vilChange(true);vilRender()}},VDEL===o.id?'Really delete?':'Delete')),
+  E('div',{class:'msg'},VMSG),VTXT?E('textarea',{value:VTXT,readOnly:true,style:'height:90px;font-size:10px',onfocus:e=>e.target.select()}):null);VMSG='';vilPrev()}
+function vilPrev(){const o=vilCur();if(!VPC||!o||!VPC.isConnected)return;const g=VPC.getContext('2d');g.fillStyle='#3d5a2a';g.fillRect(0,0,150,160);
+ try{const p=pic3(hum3(shapeSpec(o.shape,accLook(o)),pose3(8)),VYAW,2.4,2,false);if(p&&p.cv){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(75,142,18,18*.59,0,0,7);g.fill();g.drawImage(p.cv,75-p.ax,142-p.ay)}}
+ catch(e){g.fillStyle='#f88';g.font='11px monospace';g.fillText('Can\'t draw that',30,80)}}
+setInterval(()=>{if(VPN&&VPN.style.display!=='none'&&VPC){VYAW+=.07;vilPrev()}},90); /* the preview turns slowly */
+/* where they live: where you stand, a click on the world map (N), then drag them in the world */
+function vilHere(){const o=vilCur();if(!o)return;if(state!=='town'||!P){VMSG='Go out into the world first.';return vilRender()}
+ if(!VZ().includes(P.zn)){VMSG='Villagers live in towns, villages and camps, not in '+ZONES[P.zn]+'.';return vilRender()}
+ o.where={zone:P.zn,x:Math.round(P.x+28),y:Math.round(P.y)};vilChange(true);VMSG='Placed next to you. Drag them to fine-tune.';vilRender()}
+function vilPlace(z,x,y){const o=vilCur();if(!o)return;o.where={zone:z,x:Math.round(x),y:Math.round(y)};vilChange(true);VMSG='Placed in '+ZONES[z]+'.'+(state==='town'&&P&&P.zn===z?' Drag them to fine-tune.':' Go there to see them.');vilRender()}
+function vilPickUI(x0,y0,k,mw,mh){const inM=mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh,wx=WX0+(mx-x0)/k,wy=WY0+(my-y0)/k,z=inM?zAt(wx,wy):-1,ok=z>=0&&VZ().includes(z),o=vilCur(),nm=o?o.name:'they';
+ const s=!inM?'Click on the map where '+nm+' should live (click outside to cancel)':ok?'Put '+nm+' here, in '+ZONES[z]:z>=0?ZONES[z]+': villagers live in towns, villages and camps':'Not out in the wilds: pick a town, village or camp',w=s.length*6.6+20;
+ ctx.fillStyle='rgba(20,14,6,.94)';ctx.fillRect(W/2-w/2,y0+4,w,22);ctx.strokeStyle='#a8843c';ctx.strokeRect(W/2-w/2+.5,y0+4.5,w-1,21);tx(s,W/2,y0+19,ok?'#9fe8a0':'#ffe8a8',11,'center');
+ if(inM){ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.stroke();ctx.strokeStyle=ok?'#60ff60':'#ff6060';ctx.lineWidth=2;ctx.stroke()}
+ BT.push({x:0,y:0,w:W,h:H,fn:()=>{if(!inM){VPICK=false;MAPBIG=false;return}if(!ok)return;VPICK=false;MAPBIG=false;vilPlace(z,wx-WO[z][0],wy-WO[z][1])}})}
+function vilDown(){const o=vilCur();if(!o||state!=='town'||!P||mx>=W||o.where.zone!==P.zn)return false;const [wx,wy]=mwl();
+ if(Math.hypot(o.where.x-wx,o.where.y-10-wy)>30)return false;VDRG={dx:o.where.x-wx,dy:o.where.y-wy};return true}
+function vilUI(){if(VPICK&&!MAPBIG)VPICK=false;if(VPN&&!VPICK&&VPN.style.visibility)VPN.style.visibility='';
+ if(!VDRG)return;const o=vilCur();if(!o||!mHeld||!P||o.where.zone!==P.zn){VDRG=null;if(o){vilChange(true);vilRender()}return}
+ const [wx,wy]=mwl();o.where.x=Math.round(wx+VDRG.dx);o.where.y=Math.round(wy+VDRG.dy);for(const n of NPCS.concat(LNPC))if(n.id===o.id){n.x=o.where.x;n.y=o.where.y}}
+/* "Send to the team": the villager as an npcs/ file, laid out like the others */
+function vilFile(o){const q=v=>JSON.stringify(v),key=k=>/^[a-z_$][\w$]*$/i.test(k)?k:q(k),obj=O=>'{ '+Object.entries(O).map(([k,v])=>key(k)+': '+q(v)).join(', ')+' }',
+  arr=(L,ind)=>'[\n'+L.map(s=>ind+'  '+q(s)+',\n').join('')+ind+']',z=ZONES[o.where.zone]||'zone '+o.where.zone,cm=s=>String(s).replace(/\*\//g,'* /');
+ const chat=o.chat.concat(['Welcome, traveller.','I have lived here all my life.','Mind how you go.']).slice(0,Math.max(3,o.chat.length)),says=['greet','night','idle'].filter(k=>o.says[k].length);
+ return ['/* '+cm(o.name)+(o.role?' ('+cm(o.role)+')':'')+', '+z+'. Made in the game\'s villager maker. */','NPC({','  id: '+q(o.id)+',','  name: '+q(o.name)+',','  role: '+q(o.role)+',','  colour: '+q(o.colour)+',',
+  '  where: { zone: '+o.where.zone+', x: '+o.where.x+', y: '+o.where.y+' },  /* zone '+o.where.zone+' = '+cm(z)+' */','  shape: '+o.shape+',','  title: '+q(o.name.toUpperCase())+',',
+  '  look: {',...Object.entries(o.look).map(([k,v])=>'    '+key(k)+': '+(v&&typeof v==='object'?obj(v):q(v))+','),'  },',
+  "  move: { type: '"+o.move.type+"'"+(o.move.type==='wander'?', radius: 50':'')+' },','  accessories: '+q(o.accessories)+',',
+  ...(says.length?['  says: {',...says.map(k=>'    '+k+': '+arr(o.says[k],'    ')+','),'  },']:[]),'  chat: '+arr(chat,'  ')+',','});',''].join('\n')}
+function vilSend(o){const txt=vilFile(o),fn=(o.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||o.id)+'.js';VTXT=txt;
+ try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ VMSG='Copied, and saved as '+fn+'. Give it to G in #development (paste it, or attach the file) and G adds '+o.name+' to the game for everyone.';vilRender()}
+SET.vil=vilClean(SET.vil);vilSync();
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
@@ -12213,6 +12468,7 @@ cv.addEventListener('mousedown',e=>{
  if(CUI){if(mx<W&&!inR(...CUIR))CUI=null;return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(MAPED&&mapDown())return;
+ if(VED&&vilDown())return;
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
  if((state==='play'||hunting())&&mx<W){down=true;return}

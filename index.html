@@ -10046,21 +10046,27 @@ function huntStep(dt){LAVAN-=dt;
   if(a.burn>0){a.burn-=dt;a.bt=(a.bt||0)-dt;if(a.bt<=0){a.bt=.6;const q=PL[a.bo];if(q&&!q.left&&inTown(q)&&q.zn===a.z)hitAnimal(a,q,SR(1,a.bd>3?a.bd:3),'ranged',true);else a.burn=0}if(a.dead>0)continue} /* burning, bleeding: as in a dungeon */
   let tp=a.tg>=0?PL[a.tg]:null;
   /* it2 (2026-12-09): a monster chases you a long way (LEASH from where it lives), then gives up and walks all the way home, ignoring everyone */
-  if(a.rt){if(dist(a.x,a.y,a.hx,a.hy)<10)a.rt=0;else{tp=null;a.tg=-1}}
-  if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>LEASH||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1} /* (the elven town: they stop at its edge) */
+  if(a.rt){if(dist(a.x,a.y,a.hx,a.hy)<10){a.rt=0;if(a.hl){a.hp=d.hp;a.hl=0}}else{tp=null;a.tg=-1}} /* back home after giving up: healed (it2, 2026-12-12) */
+  if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>LEASH||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
   if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
   let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(a.rt){gx=a.hx;gy=a.hy;sp*=RTSP}
   else if(lq&&!tp&&!(a.fl>0)){gx=lq.x;gy=lq.y;sp*=.45}
   else if(a.fl>0&&(d.b==='flee'||a.ff)){const [ux,uy]=unit(a.x-a.fx,a.y-a.fy);gx=a.x+ux*60;gy=a.y+uy*60;sp*=1.15}
-  else if(tp){const q=dist(tp.x,tp.y,a.x,a.y);if(q>(d.rng||d.r+16)){gx=tp.x;gy=tp.y}else if(a.cd<=0){a.cd=d.rng?2:1.6;biteP(tp,SR(0,Math.max(d.d,2)),a);if(d.rng&&atMe(a.z)&&HV.length<80)HV.push({x:a.x,y:a.y-14,tx:tp.x,ty:tp.y-14,t0:performance.now(),s:aniS(d),c:d.mag?'#b0a0ff':'#c8a060'})}} /* archers shoot from range */
+  else if(tp){const q=dist(tp.x,tp.y,a.x,a.y);if(q>(d.rng||d.r+16)){gx=tp.x;gy=tp.y;
+    /* it2 (2026-12-12): you could pull a monster to where it couldn't get at you (behind water, rocks, the edge of its area) and it just stood there.
+       Now a monster that stops getting closer steps round to one side, then the other; after 3 s it gives up, walks home and heals */
+    if(a.sk>.6){const [ux,uy]=unit(tp.x-a.x,tp.y-a.y),sd=a.sk>1.8?-(a.sd||1):(a.sd||1);gx=a.x-uy*sd*60+ux*20;gy=a.y+ux*sd*60+uy*20}}else if(a.cd<=0){a.cd=d.rng?2:1.6;biteP(tp,SR(0,Math.max(d.d,2)),a);if(d.rng&&atMe(a.z)&&HV.length<80)HV.push({x:a.x,y:a.y-14,tx:tp.x,ty:tp.y-14,t0:performance.now(),s:aniS(d),c:d.mag?'#b0a0ff':'#c8a060'})}} /* archers shoot from range */
   else{if(a.wt<=0){a.wt=SR(2,6);a.wx=a.hx+SR(-90,90);a.wy=a.hy+SR(-60,60)}if(dist(a.wx,a.wy,a.x,a.y)>6){gx=a.wx;gy=a.wy;sp*=.35}}
+  const ch=!!tp&&gx!==null&&!a.rt&&!(a.fl>0),sx0=a.x,sy0=a.y,tu=tp?unit(tp.x-a.x,tp.y-a.y):null;
   if(gx!==null){const [ux,uy]=unit(gx-a.x,gy-a.y),x0=a.x,y0=a.y;a.x+=ux*sp*dt;a.y+=uy*sp*dt;if(ux>0)a.f=1;else if(ux<0)a.f=-1;
    if(RGZ(a.z)){const o=WO[a.z],ok=(x,y)=>!wildBlk(o[0]+x,o[1]+y)&&!inElfT(a.z,x,y); /* out in the regions, monsters keep to the land (Moonshadow Lake's water, it2 2026-12-10) */
     if(!ok(a.x,a.y)){if(ok(a.x,y0))a.y=y0;else if(ok(x0,a.y))a.x=x0;else if(a.rt){a.x=a.hx;a.y=a.hy}else{a.x=x0;a.y=y0}}}}
   a.x=cl(a.x,BX0+10,zW(a.z)-28);a.y=cl(a.y,ZTOP,a.z===4?zH(4)-74:zH(a.z)-24);
   if(a.z===8&&!isleOK(a.x,a.y)){a.x=ISLE.x+(a.x-ISLE.x)*.97;a.y=ISLE.y+(a.y-ISLE.y)*.97} /* the isle's animals stay on the sand */
+  if(ch){if((a.x-sx0)*tu[0]+(a.y-sy0)*tu[1]<sp*dt*.35){ /* its own step toward you was too small (you running away doesn't count) */if(!(a.sk>0))a.sd=(a.id&1)?1:-1;a.sk=(a.sk||0)+dt}else a.sk=Math.max(0,(a.sk||0)-dt*.5);
+   if(a.sk>3){a.tg=-1;a.rt=1;a.hl=1;a.sk=0}}else a.sk=0 /* stuck: see above */
  }
 }
 /* a hit on an animal: combat XP as in a fight; the one who brings it down gets Hunter XP and its meat and hide.
@@ -11999,7 +12005,7 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
  tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',zn:ZONES.map((q,i)=>i),gr:'n',sh:[0,1],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
-const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',rt:'i'}; /* an animal (burn...: burning or bleeding; rt: going home) */
+const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',rt:'i',sk:'n',sd:'i',hl:'i'}; /* an animal (burn...: burning or bleeding; rt: going home) */
 const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n',kx:'n',ky:'n',rw:'i',gd:'i'}; /* kx ky rw gd: the keep's maze (last spot, roam cell, guarded chest) */
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD),c:'i'};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b'};

@@ -1372,11 +1372,23 @@ function check(name, ok, detail) {
     // a path (the owner, 2026-12-12): points in the bank square, one by a coin pile, where they stop and count; you can't take the coins
     vilPlace(7, 400, 300); o.move = { type: 'route', path: [], wait: 1, speed: 40 }; P.zn = 7; P.x = 600; P.y = 400; VWALK = true;
     vilAddPt(o, 330, 230); vilAddPt(o, 470, 228); vilChange(true); const n = NPCS.find(q => q.id === o.id);
-    let i = 0; for (; i < 1500 && !(n.bw && n.bw.pk); i++) npcMove(1 / 30); const counts = !!(n.bw && n.bw.pk) && CPILE.includes(n.cnt);
+    let i = 0; for (; i < 1500 && npcJob(n) !== 'coins'; i++) npcMove(1 / 30); jobPose(n, 'coins'); const counts = npcJob(n) === 'coins' && o.move.path[0][2] === 'coins' && CPILE.includes(n.cnt);
     let R2 = null; (new Function('NPC', vilFile(o)))(q => { R2 = q }); const path = R2.move.type === 'route' && R2.move.path.length === 2 && R2.move.speed === 40;
     const bank = G.bank; P.x = CPILE[0][0]; P.y = CPILE[0][1] + 30; VWALK = false;
     SET.vil = SET.vil.filter(q => q.id !== o.id); vilClose(); VILOK = false; saveSettings(); const gone = !NPCS.some(n => n.id === o.id);
     return bad === false && hash && there && kept && moved && file && counts && path && G.bank === bank && gone && document.getElementById('vil').style.display === 'none' })()`));
+  // the owner (2026-12-12): villager jobs: by a tree they chop (a clicked spot snaps beside it), a path point can have a job
+  // they do for its seconds, and the file keeps both
+  check('villager jobs: one stands chopping by a tree; a path point makes another sweep there; both go in the file', await ev(`(async () => {
+    toTown(); P.zn = 7; P.x = 600; P.y = 420; VILOK = true; vilOpen(); vilNew(); const a = vilCur(), g = jobGuess(7, 190, 330);
+    a.where = { zone: 7, x: Math.round(g.x), y: Math.round(g.y) }; a.move = { type: 'stand', job: g.k }; vilChange(true);
+    const na = NPCS.find(n => n.id === a.id), pa = jobPose(na, npcJob(na)), chop = g.k === 'chop' && pa.wp === 'axe' && !!na.jt.t;
+    vilNew(); const b = vilCur(); b.where = { zone: 7, x: 560, y: 330 }; b.move = { type: 'route', path: [[520, 330, 'sweep', 3], [560, 330]], wait: 1, speed: 60 }; VWALK = true; vilChange(true);
+    const nb = NPCS.find(n => n.id === b.id); let i = 0; for (; i < 600 && npcJob(nb) !== 'sweep'; i++) npcMove(1 / 30); const sweep = npcJob(nb) === 'sweep' && jobPose(nb, 'sweep').wp === 'broom';
+    let A = null, B = null; (new Function('NPC', vilFile(a)))(q => { A = q }); (new Function('NPC', vilFile(b)))(q => { B = q });
+    const file = A.move.job === 'chop' && B.move.path[0][2] === 'sweep' && B.move.path[0][3] === 3;
+    SET.vil = SET.vil.filter(q => q.id !== a.id && q.id !== b.id); VWALK = false; vilClose(); VILOK = false; saveSettings();
+    return chop && sweep && file })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

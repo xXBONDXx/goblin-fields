@@ -17,7 +17,12 @@ In the game: **Options > Villagers**, then the team's password. Make a villager 
 extras as the builder, put them where you stand (**Place here**) or click a spot on the world map (**Pick on the map**),
 then drag them about in the world. Under **Moves**, pick **Walks a path** and add points (where you stand, or turn on
 **Click to add points** and click the ground): they walk from point to point and back round. In the bank square, a point
-by one of the four coin piles in front of the bank makes them stop and count the coins (players can't take them).
+by one of the coin piles in front of the bank makes them stop and count the coins (players can't take them).
+**Jobs:** a villager can work instead of standing idle: chop wood, mine, fish, hammer at the anvil, dig, hoe, cut crops,
+rake, sweep, saw, stir a pot, pick things up or count coins. Standing still: pick a **Job**; by a tree, rock, water or the
+forge's anvil they face it and work. On a path: a point you add by a tree, rock, water, the anvil or the coins gets that job
+by itself, and you can pick a job for any point in the list (they work there for its seconds, then walk on). In a file it's
+`move: { type: 'stand', job: 'chop' }`, or a path point `[x, y, 'fish', 8]` (8 seconds). The NPC Builder has both too.
 They show in your own world straight away (only on your computer, kept in that
 browser). **Send to the team** copies the villager as an `npcs/` file (and downloads it): paste or attach it for G in
 #development, and G saves it here, builds, tests and pushes, so they're in the game for everyone. The file opens in the

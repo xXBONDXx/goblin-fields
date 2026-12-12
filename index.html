@@ -6561,7 +6561,9 @@ function npc3(n,hl){const x=n.x,y=n.y;
  if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
- sh3(x,y+10,8);const S=npcSpec(n);m3('npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),po=>hum3(S,po),x,y+10,yaw3(Math.cos(a),Math.sin(a)),w?w.pk?10:fr3(1,w.wk):8,false,w&&w.pk?{dy:1.5}:undefined);
+ sh3(x,y+10,8);const S=npcSpec(n),jk=w?null:npcJob(n),jp=jk?jobPose(n,jk):null;let S2=S,key='npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),fr=w?w.pk?10:fr3(1,w.wk):8,ya=a; /* a job: their tool and pose (the owner) */
+ if(jp){ya=jp.a;fr=jp.fr;if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});key+=':j'+jp.wp+jp.ra}}
+ m3(key,po=>hum3(S2,po),x,y+10,yaw3(Math.cos(ya),Math.sin(ya)),fr,false,fr===10?{dy:1.5}:undefined);if(jp&&jp.line)npcLine(x,y+10,jp.line,jp.bite);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center');if(n.say)sayBub(n.say,x,y+10-top-24)}
@@ -8898,11 +8900,57 @@ const CPZ=7,CPILE=[[296,236,2],[322,256,4],[350,238,1],[344,280,3],[372,262,5],[
 const COFF=[[0,0,0],[3.4,0,2],[-3,0,1.6],[.6,0,-3],[.4,1,.3]]; /* where each coin lies: the 5th sits on the 1st */
 const COIN3=k=>()=>{const F=[];for(let i=0;i<k;i++){const [x,y,z]=COFF[i];for(const f of lat3(x,y,z,2.8,2.8,.9,8,i%2?'#d8a828':'#ecc444'))F.push(f)}return F};
 function coinGlint(x,y){const t=performance.now()/1000;ctx.fillStyle='#fff6c0';for(let i=0;i<3;i++){const a=t*2+i*2.1,gx=x+Math.cos(a)*6,gy=y-8-((t*20+i*7)%14);ctx.fillRect(gx-1,gy-3,2,6);ctx.fillRect(gx-3,gy-1,6,2)}}
-function drawCoins(c){const [x,y]=c,busy=NPCS.some(n=>n.cnt===c&&n.bw&&n.bw.pk);
+function drawCoins(c){const [x,y]=c,busy=NPCS.some(n=>n.cnt===c&&(n.bw&&n.bw.pk||performance.now()<(n.cntT||0)));
  if(V3W){const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;U3(x,y);sh3(x,y,4+c[2]);m3('coins'+c[2],COIN3(c[2]),x,y,CAMYAW,8,false,{st:1});U1(x,y);if(busy)coinGlint(x,y);DZ=d}});return}
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,4+c[2],3,0,0,7);ctx.fill();for(const [dx,,dy] of COFF.slice(0,c[2])){ctx.fillStyle='#b8901a';ctx.fillRect(x+dx-2,y+dy-1,4,2);ctx.fillStyle='#e8c040';ctx.fillRect(x+dx-2,y+dy-2,4,1)}if(busy)coinGlint(x,y)}
 function coinCount(n,now){if(P.zn!==CPZ)return;const c=CPILE.find(([x,y])=>Math.hypot(x-n.x,y-n.y-10)<18);if(!c)return;const dx=c[0]-n.x,dy=c[1]-n.y-10,d=Math.hypot(dx,dy)||1;
  n.bw={fx:dx/d,fy:dy/d,wk:0,pk:1};n.cnt=c;n.wait=Math.max(n.wait||0,now+3000);if(Math.hypot(P.x-n.x,P.y-n.y)<160)sfx('coin')}
+/* ---- villager jobs (the owner, 2026-12-12): what a villager does at their spot (move: stand, job) or at a point on their
+   path ([x, y, job, seconds]) instead of standing idle. t: what they work at, the nearest within reach (none: they face you).
+   m: sw swings a tool (chips fly at each hit), swp sweeps, saw goes to and fro, fish casts a line, bend stoops over the ground.
+   For show only, like all villager walking (Math.random is fine here) ---- */
+const JOBS={chop:{n:'Chop wood',wp:'axe',m:'sw',t:'tree',fx:['#c8a070','#8a6038','#e8d0a0']},
+ mine:{n:'Mine rocks',wp:'pick',m:'sw',t:'rock',fx:['#9a9a9a','#6a6a6a','#c8c8c8']},
+ fish:{n:'Fish',wp:'rod',m:'fish',t:'water'},
+ smith:{n:'Hammer at the anvil',wp:'hammer',m:'sw',t:'anvil',r:1.5,fx:['#ffd060','#ff8020','#fff0a0']},
+ dig:{n:'Dig',wp:'shovel',m:'sw',r:.8,fx:['#7a5a34','#5a3e22','#9a7a4a']},
+ hoe:{n:'Hoe the ground',wp:'hoe',m:'sw',r:.8,fx:['#7a5a34','#5a3e22']},
+ reap:{n:'Cut crops',wp:'sickle',m:'swp',fx:['#d8c060','#a8c050']},
+ rake:{n:'Rake',wp:'rake',m:'swp',fx:['#7a9a40','#a08040']},
+ sweep:{n:'Sweep',wp:'broom',m:'swp',fx:['#c8b898','#a89878']},
+ saw:{n:'Saw wood',wp:'saw',m:'saw',fx:['#e8d0a0','#c8a070']},
+ stir:{n:'Stir a pot',wp:'ladle',m:'saw'},
+ gather:{n:'Pick things up',m:'bend'},
+ coins:{n:'Count coins',m:'bend',t:'coins'}};
+const JREACH={tree:[50,64],rock:[50,64],water:[80,160],anvil:[56,72],coins:[18,24]},JSTAND={tree:24,rock:26,water:34,anvil:28,coins:12}; /* [guess, work] reach; how far from it they stand */
+function jobThings(z,t){if(t==='tree')return (CHOPT[z]||[]).map(q=>({x:q.x,y:q.y+26}));if(t==='rock')return (ROCKS[z]||[]).map(q=>({x:q.x,y:q.y+16})); /* their foot, as nearTree / nearRock see it */if(t==='water')return FSPOT.filter(f=>f.z===z);
+ if(t==='anvil')return z===14?[{x:ANVIL.x,y:ANVIL.y+22}]:[];if(t==='coins')return z===CPZ?CPILE.map(c=>({x:c[0],y:c[1],c})):[];return []}
+/* the nearest thing a job works at, from a spot on the ground (x, gy) */
+function jobAt(z,x,gy,k,far){const t=JOBS[k]&&JOBS[k].t;if(!t)return null;let b=null,bd=JREACH[t][far?1:0];for(const q of jobThings(z,t)){const d=Math.hypot(q.x-x,q.y-gy);if(d<bd){bd=d;b=q}}return b}
+/* the editor: what's by a clicked spot, and a free place to stand beside it, on the side it was clicked from */
+function jobGuess(z,x,y){const gy=y+10;let b=null,br=1;for(const k of ['coins','smith','mine','chop','fish']){const t=JOBS[k].t,R=JREACH[t][0];for(const q of jobThings(z,t)){const r=Math.hypot(q.x-x,q.y-gy)/R;if(r<br){br=r;b={k,q}}}}
+ if(!b)return null;const R=JSTAND[JOBS[b.k].t],a0=Math.atan2(gy-b.q.y,x-b.q.x)||Math.PI/2,o=WO[z];
+ for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8,px=b.q.x+Math.cos(a)*R,py=b.q.y+Math.sin(a)*R-10;
+  if(!o||freeAt(o[0]+px,o[1]+py,o[0]+px,o[1]+py)&&zAt(o[0]+px,o[1]+py)===z)return {k:b.k,x:px,y:py}}return null}
+/* the job a villager is doing now: at a path point until its time is up, or the standing job from their file */
+function npcJob(n){if(n.jb&&performance.now()<n.jb.until)return n.jb.k;const M=NPCMOVE[n.id];return M&&M.type==='stand'&&JOBS[M.job]?M.job:null}
+function jobPose(n,k){const J=JOBS[k],now=performance.now()/1000,sd=n.jsd||(n.jsd=Math.random()*9),z=n.z||0;
+ if(!n.jt||n.jt.k!==k||n.jt.x!==n.x||n.jt.y!==n.y)n.jt={k,x:n.x,y:n.y,t:jobAt(P?P.zn:z,n.x,n.y+10,k,1)};const t=n.jt.t,a=t?Math.atan2(t.y-n.y-10,t.x-n.x):Math.PI/2;
+ const per=(J.m==='sw'?1.1:J.m==='bend'?2.4:J.m==='fish'?9:1.4)/(J.r||1),q=(now/per+sd)%1,lq=n.jq==null?q:n.jq;n.jq=q;
+ const hit=x=>lq<x&&q>=x||lq>q&&(q>=x||lq<x),fx=(x,y,c,s)=>{if(J.fx)burst(x,y,c,J.fx,s,.4,200)},close=P&&Math.hypot(P.x-n.x,P.y-n.y)<130;
+ const fwd=[n.x+Math.cos(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18),n.y+10+Math.sin(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18)];
+ if(J.m==='bend'){if(t&&t.c){n.cnt=t.c;n.cntT=performance.now()+300}if(close&&k==='coins'&&hit(.05))sfx('coin');return {a,fr:q<.7?10:8}}
+ if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:c?-2.6:-.5,line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
+ const qq=Math.floor(q*8)/8;let ra;
+ if(J.m==='sw'){ra=qq<.75?-.4-qq/.75*2.4:-2.8+(qq-.75)/.25*2;if(hit(.75)){fx(fwd[0],fwd[1]-(k==='chop'?6:0),k==='smith'?6:5,k==='smith'?90:70);if(close&&k!=='dig'&&k!=='hoe')sfx('hit',60)}}
+ else if(J.m==='swp'){ra=-.9+.45*Math.sin(qq*Math.PI*2);if(hit(.25))fx(fwd[0],fwd[1],3,40)}
+ else{ra=-1.1+.3*Math.sin(qq*Math.PI*2);if(hit(.5))fx(fwd[0],fwd[1]-8,2,30)}
+ return {a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
+/* a villager's fishing line, from the rod's tip to the float (as fishLine3 does for you) */
+function npcLine(x,y,f,bite){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,RT=RODTIP;U3(x+u*RT[0],y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:x+u*RT[0],y:y+v*RT[0]-RT[1]});G3();
+ const bob=bite?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});
+ ctx.save();ctx.rawST(1,0,0,1,0,0);ctx.strokeStyle='rgba(240,240,240,.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+6,b.x,b.y);ctx.stroke();
+ ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(b.x,b.y-2,3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(b.x-1,b.y-7,2,3);ctx.restore()}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
  const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));for(const c of CPILE)all.push({y:c[1],f:()=>drawCoins(c)});
@@ -9029,7 +9077,8 @@ function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
   if(!n.tg){if(M.type==='route'&&M.path&&M.path.length){const q=M.path[n.ri%M.path.length];n.tg=[q[0],q[1]]}
    else{const a=Math.random()*Math.PI*2,r=Math.random()*(M.radius||60);n.tg=[n.hx+Math.cos(a)*r,n.hy+Math.sin(a)*r]}}
   const dx=n.tg[0]-n.x,dy=n.tg[1]-n.y,d=Math.hypot(dx,dy),sp=(M.speed||36)*dt;
-  if(d<=sp+.5){n.x=n.tg[0];n.y=n.tg[1];n.tg=null;n.bw=null;if(M.type==='route'){n.ri++;n.wait=now+(M.wait==null?2:M.wait)*1000}else n.wait=now+2000+Math.random()*5000;coinCount(n,now);continue}
+  if(d<=sp+.5){n.x=n.tg[0];n.y=n.tg[1];n.tg=null;n.bw=null;let jk=null;if(M.type==='route'){const q=M.path[n.ri%M.path.length];jk=q&&JOBS[q[2]]?q[2]:null;n.ri++;
+   n.wait=now+(jk?q[3]||8:M.wait==null?2:M.wait)*1000;n.jb=jk?{k:jk,until:n.wait}:null}else n.wait=now+2000+Math.random()*5000;if(!jk)coinCount(n,now);continue} /* a job here: they work till it's time to go on */
   const ux=dx/d,uy=dy/d;
   if(!npcStep(n,n.x+ux*sp,n.y+uy*sp)&&!npcStep(n,n.x+ux*sp,n.y)&&!npcStep(n,n.x,n.y+uy*sp)){n.tg=null;n.bw=null;if(M.type==='route')n.ri++;n.wait=now+800;continue} /* blocked: try the next spot */
   n.bw={fx:ux,fy:uy,wk:((n.bw&&n.bw.wk)||0)+dt*10}}}
@@ -12278,7 +12327,7 @@ const VNOSE={Normal:{},Button:{nl:.6,nsz:.8,nk:-.3,nt:.6},Roman:{nl:1.4,nc:1,nh:
 const VFK=VNK.concat(['es','ew','eyy','eh','er','ewh','brt','bra','bry','brl','mw','mt','my','ms','eas','eay','eaa','jw','chin','blush','lip','brow','eye','ears']);
 const vNm=a=>String(a).split(' ').filter(x=>x[0]!=='#').join(' ');
 /* how they move: stand, wander, or a path (route: points they walk round, the same as Captain Garrick's in his file) */
-const vMove=m=>{m=m||{};if(m.type==='stand')return {type:'stand'};if(m.type==='route')return {type:'route',path:(Array.isArray(m.path)?m.path:[]).filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,24).map(q=>[Math.round(q[0]),Math.round(q[1])]),
+const vMove=m=>{m=m||{};if(m.type==='stand')return JOBS[m.job]?{type:'stand',job:m.job}:{type:'stand'};if(m.type==='route')return {type:'route',path:(Array.isArray(m.path)?m.path:[]).filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,24).map(q=>JOBS[q[2]]?[Math.round(q[0]),Math.round(q[1]),q[2],cl(Math.round(+q[3]||8),2,60)]:[Math.round(q[0]),Math.round(q[1])]),
  wait:m.wait==null?2:cl(+m.wait||0,0,20),speed:cl(Math.round(+m.speed||36),15,80)};return {type:'wander',radius:50}};
 /* a villager kept in SET.vil is the same shape as an npcs/ file (plain data only): cleaned on every load and change */
 function vilClean(L){if(!Array.isArray(L))return [];const s=(v,n)=>String(v==null?'':v).replace(/[<\n\r]/g,'').slice(0,n),ls=(a,n)=>Array.isArray(a)?a.map(v=>s(v,140).trim()).filter(Boolean).slice(0,n):[];
@@ -12293,7 +12342,7 @@ function vilClean(L){if(!Array.isArray(L))return [];const s=(v,n)=>String(v==nul
 function vilSync(){ /* (the editor changes SET.vil's villagers in place: cleaned once, at load) */
  for(const L of [NPCS,LNPC])for(let i=L.length-1;i>=0;i--)if(L[i].uv)L.splice(i,1);
  for(const o of SET.vil){let S;try{S=accLook(o)}catch(e){continue}NPC3[o.id]=S;const n=npcObj(o);n.uv=1;n.mv=VMV;(o.where.zone===1?LNPC:NPCS).push(n);
-  CHAT[o.id]=o.chat.length?o.chat:['Hello there.'];NPCSAYS[o.id]=o.says;NPCMOVE[o.id]=o.move.type==='stand'||o.id===VED&&!VWALK||o.move.type==='route'&&!(o.move.path||[]).length?undefined:o.move;NAME[o.id]=o.name.toUpperCase()}}
+  CHAT[o.id]=o.chat.length?o.chat:['Hello there.'];NPCSAYS[o.id]=o.says;NPCMOVE[o.id]=o.move.type==='stand'&&!o.move.job||o.id===VED&&!VWALK&&o.move.type!=='stand'||o.move.type==='route'&&!(o.move.path||[]).length?undefined:o.move;NAME[o.id]=o.name.toUpperCase()}}
 function vilChange(save){VMV++;for(const k of [...M3L.keys()])if(k.slice(0,5)==='npc:u')M3L.delete(k);vilSync();if(save)saveSettings();vilPrev()}
 const vilCur=()=>VED&&(SET.vil||[]).find(o=>o.id===VED);
 async function vilPw(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-vil:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===VILH}catch(e){return null}}
@@ -12352,6 +12401,8 @@ const VFN={
    E('div',{class:'row'},E('span',null,'Figure'),E('select',{onchange:e=>{o.shape=+e.target.value;vilChange(true)}},BODY.map((b,i)=>E('option',{value:i,selected:o.shape===i},b)))),
    E('div',{class:'row'},E('span',null,'Moves'),E('select',{onchange:e=>{const t=e.target.value;o.move=Object.assign({},o.move,{type:t});if(t==='route'){o.move.path=o.move.path||[];if(o.move.wait==null)o.move.wait=2;if(!o.move.speed)o.move.speed=36}else VPATHM=false;vilChange(true);vilRender()}},
     [['wander','Wanders about'],['stand','Stands still'],['route','Walks a path']].map(([v,l])=>E('option',{value:v,selected:o.move.type===v},l)))),o.move.type==='route'?vilPathUI(o):null,
+   o.move.type==='stand'?E('div',{class:'row'},E('span',null,'Job'),vJobSel(o.move.job,v=>{if(v)o.move.job=v;else delete o.move.job;vilChange(true);vilRender()})):null,
+   o.move.type==='stand'?E('div',{class:'hint'},'Put them by a tree, rock, water or the forge\'s anvil and they face it and work. Other jobs work anywhere.'):null,
    vChk(o,'Female frame (narrower, longer hair)','fem'),vSw(o,'Skin','sk',SKIN,{noPick:true}),E('div',{class:'hint'},'They stand still while you edit them.'))},
  outfit(o,B){const E=vilEl,keep=E('input',{type:'checkbox'}),gr={};
   vPut(B,E('div',{class:'hint'},'One click dresses them: clothes, extras and what they hold. Body, face and hair stay.'),E('label',{class:'row',style:'cursor:pointer'},keep,' Keep what they already wear'));
@@ -12408,16 +12459,20 @@ function vilPathUI(o){const E=vilEl,m=o.move,L=m.path,here=state==='town'&&P&&P.
   E('div',null,E('button',{onclick:()=>{if(!here){VMSG='Go to '+zn+' first: the path is round their home.';return vilRender()}vilAddPt(o,P.x,P.y)}},'Add a point where I stand'),
    E('button',{class:VPATHM?'on':'',onclick:()=>{VPATHM=!VPATHM;VMSG=VPATHM?(here?'Click on the ground to add points (on them to drag them). Click the button again to stop.':'Go to '+zn+', then click on the ground to add points.'):'';vilRender()}},VPATHM?'Clicking adds points: ON':'Click to add points'),
    E('button',{disabled:!L.length,onclick:()=>{L.pop();vilChange(true);vilRender()}},'Undo point'),E('button',{class:'bad',disabled:!L.length,onclick:()=>{m.path=[];vilChange(true);vilRender()}},'Clear')),
+  L.length?vilEl('div',{style:'max-height:170px;overflow:auto;margin:3px 0'},L.map((q,i)=>E('div',{class:'row',style:'flex-wrap:nowrap'},E('span',{style:'width:58px'},'Point '+(i+1)),
+   vJobSel(q[2],v=>{if(v){q[2]=v;q[3]=q[3]||8}else q.length=2;vilChange(true);vilRender()}),
+   q[2]?E('input',{type:'number',min:2,max:60,value:q[3]||8,title:'seconds they work here',style:'width:40px;flex:none',onchange:e=>{q[3]=cl(Math.round(+e.target.value||8),2,60);vilChange(true)}}):null,q[2]?E('span',{style:'flex:none'},'s'):null))):null,
   vSlM(o,'Wait at points','wait',0,10,.5,2,' s'),vSlM(o,'Speed','speed',15,80,1,36,''),
   E('label',{class:'row',style:'cursor:pointer'},E('input',{type:'checkbox',checked:VWALK,onchange:e=>{VWALK=e.target.checked;vilSync()}}),' Walk it now, while I edit'),
-  o.where.zone===CPZ?E('div',{class:'hint'},'A point by one of the coin piles in front of the bank: they stop there and count the coins.'):null)}
+  E('div',{class:'hint'},'A point by a tree, rock, water, the forge\'s anvil or the bank\'s coins gets that job by itself. Pick a job in the list for any point: they work there for its seconds, then walk on.'))}
 function vilAddPt(o,x,y){const L=o.move.path;if(L.length>=24){VMSG='24 points is the most.';return vilRender()}
- const c=o.where.zone===CPZ&&CPILE.find(([cx,cy])=>Math.hypot(cx-x,cy-y-10)<20); /* by a coin pile: stand beside it, so they bend over it side on */
- if(c){x=c[0]+(x<c[0]?-11:11);y=c[1]-10}L.push([Math.round(x),Math.round(y)]);VMSG='Point '+L.length+(c?': they count the coins here.':'.');vilChange(true);vilRender()}
+ const g=jobGuess(o.where.zone,x,y); /* by a tree, rock, water, the anvil or coins: that job, standing beside it */
+ L.push(g?[Math.round(g.x),Math.round(g.y),g.k,g.k==='coins'?4:8]:[Math.round(x),Math.round(y)]);VMSG='Point '+L.length+(g?': '+JOBS[g.k].n.toLowerCase()+' here (change it in the list).':'.');vilChange(true);vilRender()}
+function vJobSel(v,f){return vilEl('select',{style:'flex:1;min-width:0',onchange:e=>f(e.target.value)},[['','Nothing']].concat(Object.entries(JOBS).map(([k,j])=>[k,j.n])).map(([k,l])=>vilEl('option',{value:k,selected:(v||'')===k},l)))}
 /* the path on the ground (the ground's transform is on: called from npc3 for the villager you edit) */
 function vilPath3(){const o=vilCur();if(!o||o.move.type!=='route'||!o.move.path.length)return;const L=o.move.path;
  ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(255,216,96,.9)';ctx.beginPath();ctx.moveTo(o.where.x,o.where.y+10);for(const [x,y] of L)ctx.lineTo(x,y+10);if(L.length>1)ctx.lineTo(L[0][0],L[0][1]+10);ctx.stroke();ctx.setLineDash([]);
- L.forEach(([x,y],i)=>{ctx.fillStyle=i?'#ffd860':'#60e060';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+10,5,5,0,0,7);ctx.fill();ctx.stroke()})}
+ L.forEach(([x,y,k],i)=>{ctx.fillStyle=!i?'#60e060':k?'#ff9040':'#ffd860';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+10,5,5,0,0,7);ctx.fill();ctx.stroke()})}
 function vilEdit(o){const E=vilEl,inZ=state==='town'&&P&&o.where.zone===P.zn;VPC=E('canvas',{width:150,height:160});
  vPut(VPN,E('div',{class:'row'},E('button',{onclick:()=>{VED=null;VMSG='';VWALK=false;VPATHM=false;vilSync();vilRender()}},'◀ All'),E('b',{style:'color:#ffd860'},o.name)),VPC,
   E('div',{class:'hint',style:'text-align:center'},'Lives in '+ZONES[o.where.zone]+(inZ?': drag them in the world to move them':'')));
@@ -12454,7 +12509,7 @@ function vilFile(o){const q=v=>JSON.stringify(v),key=k=>/^[a-z_$][\w$]*$/i.test(
  return ['/* '+cm(o.name)+(o.role?' ('+cm(o.role)+')':'')+', '+z+'. Made in the game\'s villager maker. */','NPC({','  id: '+q(o.id)+',','  name: '+q(o.name)+',','  role: '+q(o.role)+',','  colour: '+q(o.colour)+',',
   '  where: { zone: '+o.where.zone+', x: '+o.where.x+', y: '+o.where.y+' },  /* zone '+o.where.zone+' = '+cm(z)+' */','  shape: '+o.shape+',','  title: '+q(o.name.toUpperCase())+',',
   '  look: {',...Object.entries(o.look).map(([k,v])=>'    '+key(k)+': '+(v&&typeof v==='object'?obj(v):q(v))+','),'  },',
-  "  move: { type: '"+o.move.type+"'"+(o.move.type==='wander'?', radius: 50':o.move.type==='route'?', path: '+JSON.stringify(o.move.path).replace(/,/g,', ')+', wait: '+o.move.wait+(o.move.speed!==36?', speed: '+o.move.speed:''):'')+' },','  accessories: '+q(o.accessories)+',',
+  "  move: { type: '"+o.move.type+"'"+(o.move.type==='stand'&&o.move.job?", job: '"+o.move.job+"'":'')+(o.move.type==='wander'?', radius: 50':o.move.type==='route'?', path: '+JSON.stringify(o.move.path).replace(/,/g,', ')+', wait: '+o.move.wait+(o.move.speed!==36?', speed: '+o.move.speed:''):'')+' },','  accessories: '+q(o.accessories)+',',
   ...(says.length?['  says: {',...says.map(k=>'    '+k+': '+arr(o.says[k],'    ')+','),'  },']:[]),'  chat: '+arr(chat,'  ')+',','});',''].join('\n')}
 function vilSend(o){const txt=vilFile(o),fn=(o.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||o.id)+'.js';VTXT=txt;
  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}

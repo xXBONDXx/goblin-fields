@@ -54,7 +54,7 @@ function loadEngine() {
             ACC[name]=c=>make(c||colour);for(const L of [ACCOFF,ACCBODY]){const i=L.indexOf(name);if(i>=0)L.splice(i,1)}if(slot==='hand')ACCOFF.push(name);else if(slot==='body')ACCBODY.push(name);return t.length}
         }`);
         Object.assign(GAME, {
-          ZONES: ev('ZONES'), SKIN: ev('SKIN'), HAIR: ev('HAIR'), HCOL: ev('HCOL'), OCOL: ev('OCOL'), BODY: ev('BODY'), LT3: ev('LT3'),
+          ZONES: ev('ZONES'), SKIN: ev('SKIN'), HAIR: ev('HAIR'), HCOL: ev('HCOL'), OCOL: ev('OCOL'), BODY: ev('BODY'), LT3: ev('LT3'), JOBS: ev('Object.entries(JOBS).map(([k,j])=>[k,j.n])'),
           ACC: ev('Object.keys(ACC)'), ACCOFF: ev('ACCOFF.slice()'), ACCBODY: ev('ACCBODY.slice()'), ACCGRP: ev('ACCGRP'), SHOPFN: ev('Object.keys(SHOPFN)'),
           items: ev('trPool().concat(Object.keys(FOOD).map(k=>"f:"+k),Object.keys(POT).map(k=>"p:"+k)).filter((v,i,a)=>a.indexOf(v)===i).map(id=>__nb.item(id)).filter(Boolean)'),
           examples: ev('["wizard hat","scarf"].map(n=>"accessories: [\'"+n+"\'] in ACC is  "+ACC[n].toString()).join("\\n")'),
@@ -230,10 +230,14 @@ function tBasics(P) {
   const mv = d.move || { type: 'stand' };
   P.append(h('h3', null, 'How they move'),
     F('Movement', null, select('move.type', [['stand', 'Stand still'], ['wander', 'Wander around their spot'], ['route', 'Walk a route']], { rerender: true })));
+  if (mv.type === 'stand') P.append(F('Job', 'what they do at their spot (by a tree, rock, water or the anvil they face it)', select('move.job', GAME.JOBS || [], { none: 'Nothing', rerender: true })));
   if (mv.type === 'wander') P.append(F('Radius', 'how far they stray', num('move.radius', { min: 10, max: 400 })));
   if (mv.type === 'route') {
     P.append(F('Wait', 'seconds at each point', num('move.wait', { min: 0, max: 60 })), h('div', { class: 'hint' }, 'Shift-click the map to add a point. The route loops back to the first point.'));
     (mv.path || []).forEach((pt, i) => P.append(F('Point ' + (i + 1), null, h('input', { type: 'number', value: pt[0], oninput: e => { mv.path[i][0] = +e.target.value; changed(); } }), h('input', { type: 'number', value: pt[1], oninput: e => { mv.path[i][1] = +e.target.value; changed(); } }),
+      h('select', { title: 'a job here: they work for its seconds, then walk on', onchange: e => { const v = e.target.value; if (v) { pt[2] = v; pt[3] = pt[3] || 8; } else pt.length = 2; changed(true); } },
+        h('option', { value: '', selected: !pt[2] }, 'Walk on'), (GAME.JOBS || []).map(([k, n]) => h('option', { value: k, selected: pt[2] === k }, n))),
+      pt[2] ? h('input', { type: 'number', min: 2, max: 60, value: pt[3] || 8, title: 'seconds of work', style: 'width:52px', oninput: e => { pt[3] = Math.max(2, Math.min(60, +e.target.value || 8)); changed(); } }) : null,
       h('button', { class: 'small bad', onclick: () => { mv.path.splice(i, 1); changed(true); } }, '✕'))));
     P.append(h('button', { onclick: () => { mv.path = mv.path || []; mv.path.push([d.where.x, d.where.y]); changed(true); } }, '+ Add a point here'));
   }

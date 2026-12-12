@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Villagers can work:** in the villager maker, a villager can have a job instead of standing idle: chop wood, mine,
+  fish, hammer at the anvil, dig, hoe, cut crops, rake, sweep, saw, stir a pot, pick things up or count coins. Put a
+  standing villager by a tree, rock or water and they face it and get to work, with wood chips, sparks and a fishing
+  float on the water. On a path, a point next to a tree, rock, water, the anvil or the bank's coins gets that job by
+  itself, and any point can have a job and a number of seconds to work there before walking on.
 - **Smaller coin piles at the bank:** instead of four big heaps, a dozen little piles of 1 to 5 coins lie scattered in front of the bank.
 - **Villagers can walk a path:** in the villager maker, set **Moves** to **Walks a path** and add points where you stand or
   by clicking the ground. A dotted line shows the path, and they walk it round and round. You can set how long they wait at

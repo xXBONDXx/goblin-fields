@@ -21,7 +21,9 @@ export function colourName(h) {
 const SKINW = ['pale', 'fair', 'light', 'lightly tanned', 'tanned'];
 const HAIRW = ['bald head', 'short hair', 'spiky hair', 'long hair', 'a ponytail', 'a mohawk', 'hair in a bun', 'braided hair'];
 const HEADW = { hum: 'human', gob: 'goblin', pig: 'orc with a pig-like snout and tusks', jackal: 'jackal-headed', drake: 'dragon-headed (draconic)', skull: 'skeletal', block: 'golem with a blocky head', void: 'shadowy, faceless' };
-const WPW = { sword: 'a sword', gsword: 'a greatsword', dagger: 'a dagger', club: 'a spiked club', spear: 'a spear', staff: 'a magic staff with a glowing orb', wand: 'a wand', hammer: "a smith's hammer", axe: 'an axe', pick: 'a pickaxe', rod: 'a fishing rod', cleaver: 'a cleaver', bow: 'a longbow', fist: 'bare fists' };
+const WPW = { sword: 'a sword', gsword: 'a greatsword', dagger: 'a dagger', club: 'a spiked club', spear: 'a spear', staff: 'a magic staff with a glowing orb', wand: 'a wand', hammer: "a smith's hammer", axe: 'an axe', pick: 'a pickaxe', rod: 'a fishing rod', cleaver: 'a cleaver', bow: 'a longbow', fist: 'bare fists',
+  mace: 'a flanged mace', halberd: 'a halberd', pitchfork: 'a pitchfork', scythe: 'a scythe', hoe: 'a garden hoe', rake: 'a wooden rake', shovel: 'a shovel', sickle: 'a sickle', broom: 'a straw broom',
+  crook: "a shepherd's crook", crozier: "a bishop's golden crozier", torch: 'a burning torch', 'walking stick': 'a walking stick', ladle: 'a ladle', 'rolling pin': 'a rolling pin', tongs: "a smith's tongs holding hot metal", saw: 'a hand saw' };
 const SHAPEW = ['', 'chibi, big head and short legs', 'tall and heroic', 'bold cartoon proportions', 'small and compact'];
 
 export const STYLES = {
@@ -45,8 +47,16 @@ export function describe(d, G) {
   w.push('a ' + (body.length ? body.join(', ') + ' ' : '') + (fem ? 'female ' : 'male ') + (HEADW[hd] || 'human') + ' ' + (d.role ? d.role.toLowerCase() : 'villager') + (d.name ? ' named ' + d.name : ''));
   w.push(sk + (hd === 'hum' ? ' skin' : ' skin colour'));
   if (L.hair && L.hair.s != null) w.push(L.hair.s === 0 ? 'a bald head' : colourName(L.hair.c) + ' ' + HAIRW[L.hair.s]);
-  if (L.beard) w.push('a ' + (L.bl > 1.3 ? 'long ' : L.bl && L.bl < .8 ? 'short ' : '') + colourName(L.beard) + ' beard');
+  if (L.beard) w.push('a ' + (L.bl > 1.3 ? 'long ' : L.bl && L.bl < .8 ? 'short ' : '') + colourName(L.beard) + ' ' + (['pointed beard', 'full beard', 'goatee', 'pair of mutton-chop sideburns', 'braided beard', 'stubble'][L.bst || 0]));
   if (L.ears === 'elf') w.push('pointed elf ears'); else if (L.ears === 'big') w.push('big ears');
+  const nose = [];
+  if (L.nl > 1.8 || L.nsz > 1.4) nose.push('very long'); else if (L.nl > 1.25) nose.push('long'); else if (L.nl && L.nl < .75) nose.push('short');
+  if (L.nw > 1.4) nose.push('broad'); else if (L.nw && L.nw < .75) nose.push('thin');
+  if (L.nk > .5) nose.push('hooked'); else if (L.nk < -.3) nose.push('upturned'); if (L.nc > .5) nose.push('roman'); else if (L.nc < -.4) nose.push('snub'); if (L.nt > .7) nose.push('bulbous');
+  if (nose.length) w.push('a ' + nose.join(', ') + ' nose');
+  if (L.ms > .3) w.push('a warm smile'); else if (L.ms < -.3) w.push('a frown'); if (L.bra > .25) w.push('a stern furrowed brow'); else if (L.bra < -.25) w.push('worried eyebrows');
+  if (L.chin > .6) w.push('a strong jutting chin'); else if (L.chin < -.5) w.push('a weak chin'); if (L.jw > 1.2) w.push('a square jaw'); if (L.blush) w.push('rosy cheeks'); if (L.er > .25) w.push('narrow cat-like eyes');
+  if (L.hun > .15) w.push('a hunched, stooping posture'); else if (L.hun < -.12) w.push('a proud, leaning-back posture'); if (L.hnd > 1.3) w.push('big hands');
   if (L.eye && L.eye !== '#2a1a10') w.push((L.eg ? 'glowing ' : '') + colourName(L.eye) + ' eyes');
   const wear = [];
   if (L.robe) wear.push('a ' + colourName(L.robe) + ' robe' + (L.trim ? ' with ' + colourName(L.trim) + ' trim' : ''));
@@ -60,7 +70,7 @@ export function describe(d, G) {
   if (L.helm) wear.push('a ' + colourName(L.helm.c) + ' helmet' + (L.helm.vis ? ' with a visor' : '') + (L.helm.horn ? ' with horns' : '') + (L.helm.boss ? ' with a crest' : ''));
   if (L.hat) wear.push('a tall ' + colourName(L.hat.c) + ' pointed hat');
   if (L.crown) wear.push('a gold crown with a red jewel');
-  for (const a of d.accessories || []) { const p = String(a).trim().split(/\s+/), c = p[p.length - 1][0] === '#' ? colourName(p.pop()) + ' ' : ''; wear.push('a ' + c + p.join(' ')); }
+  for (const a of d.accessories || []) { const p = String(a).trim().split(/\s+/), c = p[p.length - 1][0] === '#' ? colourName(p.pop()) + ' ' : '', n = p.join(' '), many = /[^su]s$/.test(n) || ['flour', 'soot', 'firewood', 'chainmail', 'war paint'].includes(n); wear.push((many ? '' : 'a ') + c + n); }
   if (wear.length) w.push('wearing ' + wear.join(', '));
   if (L.wp) w.push('holding ' + (L.wc && L.wp !== 'bow' ? colourName(L.wc) + ' ' : '') + (WPW[L.wp] || L.wp).replace(/^an? /, m => m));
   return w.join('; ');

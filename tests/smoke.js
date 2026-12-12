@@ -227,6 +227,12 @@ function check(name, ok, detail) {
 
   // 2b17. Trees everywhere can be chopped (town, north road, woods, plains, savanna)
   check('every outdoor area has choppable trees', await ev('[0, 1, 2, 3, 4, 5].every(z => CHOPT[z] && CHOPT[z].length > 0)'), await ev('[0, 1, 2, 3, 4, 5].map(z => CHOPT[z] ? CHOPT[z].length : 0)'));
+  // it2 (2026-12-12): the woods' trees between the areas can be chopped too; cacti can't
+  check('a woods tree between the areas can be chopped down, then shows as a stump', await ev(`(() => { if (!FOREST) mkForest(); const g = JSON.parse(JSON.stringify(G)), zn = P.zn, x = P.x, y = P.y, rnd = Math.random; Math.random = () => 0.01;
+    const f = FOREST.find(f => f[2] === 0 && f[0] > 1300 && f[0] < 1500 && f[1] > 500 && f[1] < 1000); P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1;
+    const t = nearTree(), kinds = fKind(0) === 'tree' && fKind(1) === 'tree' && fKind('acacia') === 'oak' && fKind('glowb') === 'magic' && fKind('cactus') === null; startChop(t);
+    for (let i = 0; i < 200 && CHP; i++) chopUpdate(0.5); const down = t.dt > 0 && G.inv.includes('l:0') && WFT.get(f) === t;
+    Math.random = rnd; CHP = null; P.zn = zn; P.x = x; P.y = y; G = fixG(g); return kinds && down })()`), await ev('[...WFT.values()].map(t => [t.k, t.dt])'));
 
   // 2b18. Body styles (Madame Fenwick): every style draws, and other players see yours
   for (let b = 0; b < 5; b++) { await ev(`G.look.body = ${b}; toTown()`); await wait(60); }
@@ -1337,6 +1343,13 @@ function check(name, ok, detail) {
     r.push(BUYS.zzt === 'qf' && GREET.zzt === 'Hi' && SLIMX.zzt === 5000 && sellP('q:trout') === Math.floor(iPrice('q:trout') * 2 / 3));
     G.bank += 5000; const i0 = G.inv.filter(v => v === 'p:pray').length, b0 = cash(); sdBuy(D.ok[1]); r.push(cash() === b0 - 999 && G.inv.filter(v => v === 'p:pray').length === i0 + 1);
     sellMode = true; BT = []; shop(); sellMode = false; for (const T of [SHOPD, BUYS, GREET, SLIMX, SELLX, NAME]) delete T.zzt; toTown(); return r.every(Boolean) })()`));
+  check('the wardrobe: every accessory (hats, religious, clothes, farm, shop...) and every tool draws on a villager; the detailed face, posture and hands change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, n0 = hum3(S, {}).length, bad = [];
+    for (const n of Object.keys(ACC)) { try { const F = hum3(accLook({ name: 't', look: S, accessories: [n + ' #808080'] }), { w: 1 }); if (F.length <= n0 || F.some(f => f.p.some(q => q.some(v => !isFinite(v))))) bad.push(n) } catch (e) { bad.push(n + ': ' + e.message) } }
+    for (const w of ['pitchfork', 'scythe', 'hoe', 'rake', 'shovel', 'sickle', 'broom', 'crook', 'crozier', 'torch', 'walking stick', 'ladle', 'rolling pin', 'tongs', 'saw', 'mace', 'halberd']) for (const po of [{}, { at: 1 }]) { const F = hum3(Object.assign({}, S, { wp: w }), po); if (F.length <= n0 + 2) bad.push(w) }
+    const j = F => JSON.stringify(F), base = j(hum3(S, {}));
+    for (const [k, v] of Object.entries({ nl: 2, nw: 1.6, nc: 1, nk: 1, nt: 1, ew: 1.3, eyy: 1, eh: .5, er: .3, ewh: 1, mw: 1.4, ms: .6, jw: 1.3, chin: 1, blush: '#e08080', hnd: 1.5, ft: 1.6, stn: 1.4, nkw: 1.2, hun: .3, htl: .3, hnod: .3, hty: .6, hv: 1.3, bst: 1, bdw: 1.4 })) if (j(hum3(Object.assign({}, S, { [k]: v }), {})) === base) bad.push('slider ' + k);
+    if (bad.length) console.log('wardrobe problems: ' + bad.join(', '));
+    return !bad.length && Object.keys(ACC).length > 120 && Object.keys(ACC).every(n => ACCGRP[n]) })()`));
   check('NPC Builder body controls: a look without them draws exactly as before; shoulders, hips, head size, ears, brows and the rest change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, j = F => JSON.stringify(F);
     const a = j(hum3(S, {})), b = j(hum3(Object.assign({}, S, { shw: 1, hip: 1, dep: 1, ath: 1, lth: 1, hw: 1, hh: 1, es: 1, nsz: 1, bl: 1 }), {}));
     const c = hum3(Object.assign({}, S, { shw: 1.3, hip: .8, dep: 1.2, ath: 1.4, lth: 1.2, hw: 1.2, hh: .9, es: 1.5, nsz: 1.6, bl: 1.5, ears: 'elf', brow: '#2a1a10', lip: '#a04048', glove: '#3a2614' }), { w: 1 });

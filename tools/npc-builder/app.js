@@ -1,6 +1,7 @@
 /* NPC Builder: the page. It borrows the game's own code from a hidden copy of the game (/engine), so the 3D preview,
    the accessory library, item names, prices and icons are exactly the game's. */
 import { toModel, writeNpc, writeAccessory, readAccessory, fileName } from './npcfile.js';
+import { KITS, KIT_KEYS } from './kits.js';
 import { npcPrompts, STYLES, accImagePrompt, accCodePrompt, ACC_TEMPLATE, SLOTW, linesPrompt, questDoc, questPrompt, STEP_TYPES, stepText, colourName } from './prompts.js';
 
 /* ---------- small helpers ---------- */
@@ -28,7 +29,8 @@ const ev = s => E.eval(s);
 const GAME = {};
 const KINDS = { w: 'Weapons', a: 'Armour', f: 'Food (cooked)', p: 'Potions', r: 'Artifacts', q: 'Raw fish', h: 'Raw meat, hides and furs', l: 'Logs', n: 'Ore', B: 'Metal bars', G: 'Uncut gems', K: 'Cut gems', E: 'Herbs', F: 'Crafting materials', A: 'Ammo', j: 'Traps', x: 'Axes', y: 'Pickaxes', o: 'Fishing rods', t: 'Tools', H: 'Hammers', C: 'Crafting tools', i: 'Lanterns', c: 'Rope', b: 'Bait', u: 'Home teleports', d: 'Capes', k: 'Knives', s: 'Sacks', e: 'Pets', m: 'Mayhem jewels', z: 'Hobo sticks', g: 'Ironwood' };
 const HEADS = [['hum', 'Human'], ['gob', 'Goblin'], ['pig', 'Orc (pig face)'], ['jackal', 'Jackal'], ['drake', 'Drake'], ['skull', 'Skeleton'], ['block', 'Golem (block)'], ['void', 'Shadow (faceless)']];
-const WEAPONS = ['sword', 'gsword', 'dagger', 'club', 'spear', 'staff', 'wand', 'hammer', 'axe', 'pick', 'rod', 'cleaver', 'bow', 'fist'];
+const WEAPONS = ['sword', 'gsword', 'dagger', 'club', 'spear', 'mace', 'halberd', 'staff', 'wand', 'bow', 'fist'];
+const TOOLS = ['hammer', 'axe', 'pick', 'rod', 'cleaver', 'pitchfork', 'scythe', 'hoe', 'rake', 'shovel', 'sickle', 'broom', 'crook', 'crozier', 'torch', 'walking stick', 'ladle', 'rolling pin', 'tongs', 'saw'];
 const WNAME = { gsword: 'greatsword', pick: 'pickaxe', rod: 'fishing rod' };
 const SPECIAL_IDS = ['lb', 'dev', 'kc', 'lc', 'hd'];
 
@@ -53,7 +55,7 @@ function loadEngine() {
         }`);
         Object.assign(GAME, {
           ZONES: ev('ZONES'), SKIN: ev('SKIN'), HAIR: ev('HAIR'), HCOL: ev('HCOL'), OCOL: ev('OCOL'), BODY: ev('BODY'), LT3: ev('LT3'),
-          ACC: ev('Object.keys(ACC)'), ACCOFF: ev('ACCOFF.slice()'), ACCBODY: ev('ACCBODY.slice()'), SHOPFN: ev('Object.keys(SHOPFN)'),
+          ACC: ev('Object.keys(ACC)'), ACCOFF: ev('ACCOFF.slice()'), ACCBODY: ev('ACCBODY.slice()'), ACCGRP: ev('ACCGRP'), SHOPFN: ev('Object.keys(SHOPFN)'),
           items: ev('trPool().concat(Object.keys(FOOD).map(k=>"f:"+k),Object.keys(POT).map(k=>"p:"+k)).filter((v,i,a)=>a.indexOf(v)===i).map(id=>__nb.item(id)).filter(Boolean)'),
           examples: ev('["wizard hat","scarf"].map(n=>"accessories: [\'"+n+"\'] in ACC is  "+ACC[n].toString()).join("\\n")'),
         });
@@ -199,14 +201,14 @@ let BUBBLE = null;
 function bubbleAt(ta) { const pre = ta.value.slice(0, ta.selectionStart), i = pre.split('\n').length - 1; BUBBLE = (ta.value.split('\n')[i] || '').trim() || null; }
 
 /* ---------- the tabs ---------- */
-const TABS = ['Basics', 'Body', 'Face & hair', 'Clothes', 'Held', 'Accessories', 'Speech', 'Shop', 'Quests', 'Story', 'Prompts', 'Accessory lab', 'Code'];
+const TABS = ['Basics', 'Body', 'Face & hair', 'Clothes', 'Outfits', 'Held', 'Accessories', 'Speech', 'Shop', 'Quests', 'Story', 'Prompts', 'Accessory lab', 'Code'];
 let TAB = 'Basics';
 function renderTabs() { const t = $('#tabs'); t.innerHTML = ''; for (const n of TABS) t.append(h('button', { class: n === TAB ? 'on' : '', onclick: () => { TAB = n; renderTabs(); renderTab(); } }, n)); }
 function renderTab() {
   const P = $('#panel'), top = P.scrollTop; P.innerHTML = '';
   P.append = (...a) => Element.prototype.append.apply(P, a.flat(9).filter(x => x != null && x !== false)); /* skip the nulls of optional controls */
   if (!cur) return;
-  const fn = { Basics: tBasics, Body: tBody, 'Face & hair': tFace, Clothes: tClothes, Held: tHeld, Accessories: tAcc, Speech: tSpeech, Shop: tShop, Quests: tQuests, Story: tStory, Prompts: tPrompts, 'Accessory lab': tLab, Code: tCode }[TAB];
+  const fn = { Basics: tBasics, Body: tBody, 'Face & hair': tFace, Clothes: tClothes, Outfits: tOutfits, Held: tHeld, Accessories: tAcc, Speech: tSpeech, Shop: tShop, Quests: tQuests, Story: tStory, Prompts: tPrompts, 'Accessory lab': tLab, Code: tCode }[TAB];
   fn(P); P.scrollTop = top;
 }
 
@@ -282,10 +284,12 @@ function zoneMap() {
 
 const BODY_PRESETS = {
   Average: {}, Burly: { shw: 1.25, th: 1.12, ath: 1.3, lth: 1.15, dep: 1.15 }, Slim: { shw: .88, hip: .9, th: .9, ath: .8, lth: .85, dep: .85 },
-  Child: { h: .72, hs: 1.15, lg: .85 }, Elder: { h: .94, tl: .95, neck: -.6, shw: .92 }, Giant: { h: 1.35, shw: 1.2, th: 1.1, ath: 1.2, lth: 1.2 }, Dwarf: { h: .8, lg: .72, shw: 1.25, th: 1.15, ath: 1.25, dep: 1.2 },
-  'Round belly': { belly: '#8a5a34', hip: 1.15, dep: 1.15 }, Hero: { h: 1.1, shw: 1.2, hip: .92, lg: 1.08, ath: 1.15 },
+  Child: { h: .72, hs: 1.15, lg: .85, hnd: .9 }, Elder: { h: .94, tl: .95, neck: -.6, shw: .92, hun: .16, hnod: .12 }, Giant: { h: 1.35, shw: 1.2, th: 1.1, ath: 1.2, lth: 1.2 }, Dwarf: { h: .8, lg: .72, shw: 1.25, th: 1.15, ath: 1.25, dep: 1.2 },
+  'Round belly': { belly: '#8a5a34', hip: 1.15, dep: 1.15, bys: 1.3 }, Hero: { h: 1.1, shw: 1.2, hip: .92, lg: 1.08, ath: 1.15 },
+  Lanky: { h: 1.15, lg: 1.2, th: .85, al: 1.15, ath: .8, lth: .8, nkw: .9, neck: 1.2 }, Strongman: { shw: 1.45, hip: .9, dep: 1.25, ath: 1.6, hnd: 1.3, lth: 1.25, th: 1.1 },
+  Hunched: { hun: .3, hnod: .2, neck: -.6 }, Stout: { h: .88, th: 1.15, hip: 1.25, dep: 1.25, belly: '#8a5a34', bys: 1.5, lg: .85 },
 };
-const BODY_KEYS = ['h', 'lg', 'tl', 'shw', 'hip', 'dep', 'th', 'al', 'ath', 'lth', 'wide', 'neck', 'belly', 'hs'];
+const BODY_KEYS = ['h', 'lg', 'tl', 'shw', 'hip', 'dep', 'th', 'al', 'ath', 'lth', 'wide', 'neck', 'belly', 'bys', 'hs', 'hnd', 'ft', 'stn', 'nkw', 'hun', 'htl', 'hnod', 'hty'];
 function tBody(P) {
   P.append(h('h3', null, 'Presets'), h('div', { class: 'chips' }, Object.keys(BODY_PRESETS).map(n => h('span', { class: 'chip', onclick: () => { const L = cur.m.data.look = cur.m.data.look || {}; for (const k of BODY_KEYS) delete L[k]; const p = clone(BODY_PRESETS[n]); if (p.belly) p.belly = L.top || p.belly; Object.assign(L, p); changed(true); } }, n))));
   P.append(h('h3', null, 'Frame'),
@@ -299,7 +303,8 @@ function tBody(P) {
     F('Shoulders', null, ...slider('look.shw', .6, 1.7, .02)),
     F('Hips', null, ...slider('look.hip', .6, 1.7, .02)),
     F('Chest depth', 'front to back', ...slider('look.dep', .6, 1.7, .02)),
-    F('Belly', null, colour('look.belly', CLOTH(), { none: 'None', def: '#8a5a34' })));
+    F('Belly', null, colour('look.belly', CLOTH(), { none: 'None', def: '#8a5a34', rerender: true })),
+    get('look.belly') ? F('Belly size', null, ...slider('look.bys', .5, 2.2, .02)) : null);
   P.append(h('h3', null, 'Arms and legs'),
     F('Arm length', null, ...slider('look.al', .6, 1.5, .02)),
     F('Arm thickness', null, ...slider('look.ath', .5, 2, .02)),
@@ -308,6 +313,16 @@ function tBody(P) {
     F('Left arm pose', 'off = swings as they walk', ...poseSlider('look.lax')),
     F('Right arm pose', null, ...poseSlider('look.rax')),
     F('No legs', null, check('look.noLegs', 'Hide the legs (ghosts, robes to the floor)')));
+  P.append(h('h3', null, 'Hands, feet and neck'),
+    F('Hand size', null, ...slider('look.hnd', .5, 2, .02)),
+    F('Foot size', null, ...slider('look.ft', .5, 2, .02)),
+    F('Stance', 'feet closer or wider apart', ...slider('look.stn', .5, 1.8, .02)),
+    F('Neck thickness', '0 = no neck showing', ...slider('look.nkw', 0, 2.4, .05, 0)));
+  P.append(h('h3', null, 'Posture'),
+    F('Hunch', '+ stoops forward, - leans back', ...slider('look.hun', -.3, .6, .01, 0)),
+    F('Head nod', '+ looks down, - looks up', ...slider('look.hnod', -.6, .6, .01, 0)),
+    F('Head tilt', 'to one side', ...slider('look.htl', -.6, .6, .01, 0)),
+    F('Head turn', 'looks left or right', ...slider('look.hty', -1.2, 1.2, .02, 0)));
 }
 function poseSlider(p) {
   const on = get(p) != null, v = get(p) ?? 0, out = h('span', { class: 'val' }, on ? round(v) : 'off');
@@ -331,19 +346,58 @@ function tFace(P) {
   P.append(h('h3', null, 'Face'),
     F('Eye colour', null, colour('look.eye', ['#2a1a10', '#3a6ad0', '#3a9a40', '#8a5a2a', '#808890', '#e83030', '#ffe040', '#a040ff'], { none: 'Default' })),
     F('Glowing eyes', null, check('look.eg', 'They shine in the dark')),
-    hd === 'hum' ? [
-      F('Eye size', null, ...slider('look.es', .5, 2, .05)),
-      F('Eyebrows', null, colour('look.brow', GAME.HCOL, { none: 'None' })),
-      F('Nose size', null, ...slider('look.nsz', .4, 2.2, .05)),
-      F('No nose', null, check('look.noNose', 'Hide the nose')),
+    hd !== 'hum' ? null : h('div', { class: 'hint' }, 'Every slider has ↺ to put it back. Below: eyes, brows, nose, mouth, ears and jaw.'));
+  if (hd === 'hum') {
+    P.append(h('h3', null, 'Eyes'),
+      F('Size', null, ...slider('look.es', .5, 2, .05)),
+      F('Spacing', 'closer or further apart', ...slider('look.ew', .6, 1.5, .02)),
+      F('Height', 'up or down the face', ...slider('look.eyy', -1.5, 1.5, .05, 0)),
+      F('Openness', '- squint, + wide', ...slider('look.eh', .3, 1.8, .05)),
+      F('Tilt', '+ up at the outside (cat-like), - droopy', ...slider('look.er', -.6, .6, .02, 0)),
+      F('Whites', null, check('look.ewh', 'Show the whites of the eyes', true)));
+    P.append(h('h3', null, 'Eyebrows'),
+      F('Colour', null, colour('look.brow', GAME.HCOL, { none: 'None', rerender: true })),
+      get('look.brow') ? [F('Thickness', null, ...slider('look.brt', .4, 2.5, .05)),
+        F('Angle', '+ cross, - worried', ...slider('look.bra', -.7, .7, .02, 0)),
+        F('Height', null, ...slider('look.bry', -1, 1.5, .05, 0)),
+        F('Length', null, ...slider('look.brl', .5, 1.6, .02))] : null);
+    P.append(h('h3', null, 'Nose'),
+      h('div', { class: 'chips' }, Object.keys(NOSES).map(n => h('span', { class: 'chip', onclick: () => { const L = cur.m.data.look = cur.m.data.look || {}; for (const k of NOSE_KEYS) delete L[k]; Object.assign(L, NOSES[n]); changed(true); } }, n))),
+      F('Size', 'all of it', ...slider('look.nsz', .4, 2.2, .05)),
+      F('Length', 'how far it sticks out', ...slider('look.nl', .3, 3, .05)),
+      F('Girth', 'how wide', ...slider('look.nw', .4, 2.5, .05)),
+      F('Height', 'bridge to tip', ...slider('look.nh', .5, 1.8, .05)),
+      F('Position', 'up or down the face', ...slider('look.ny', -1.5, 1.5, .05, 0)),
+      F('Curve', '+ bumpy (roman), - scooped', ...slider('look.nc', -1, 1.5, .05, 0)),
+      F('Hook', '+ tip hooks down, - turned up', ...slider('look.nk', -1, 1.5, .05, 0)),
+      F('Tip', 'a round bulb on the end', ...slider('look.nt', 0, 1.6, .05, 0)),
+      F('No nose', null, check('look.noNose', 'Hide the nose')));
+    P.append(h('h3', null, 'Mouth'),
       F('Lips', null, colour('look.lip', ['#c0505a', '#a04048', '#8a5a4a', '#d07080'], { none: 'Auto' })),
-      F('Ears', null, select('look.ears', [['round', 'Round'], ['big', 'Big'], ['elf', 'Pointed (elf)']], { none: 'Hidden' }))] : null);
+      F('Width', null, ...slider('look.mw', .4, 1.8, .02)),
+      F('Thickness', null, ...slider('look.mt', .5, 3, .05)),
+      F('Position', 'up or down', ...slider('look.my', -1, 1.2, .05, 0)),
+      F('Smile', '+ smile, - frown', ...slider('look.ms', -1, 1, .02, 0)));
+    P.append(h('h3', null, 'Ears, jaw and cheeks'),
+      F('Ears', null, select('look.ears', [['round', 'Round'], ['big', 'Big'], ['elf', 'Pointed (elf)']], { none: 'Hidden', rerender: true })),
+      get('look.ears') ? [F('Ear size', null, ...slider('look.eas', .5, 2.2, .05)), F('Ear height', null, ...slider('look.eay', -1.5, 1.5, .05, 0)), F('Ear angle', 'stick out or lie back', ...slider('look.eaa', -.6, .8, .02, 0))] : null,
+      F('Jaw width', null, ...slider('look.jw', .6, 1.5, .02)),
+      F('Chin', '+ juts out, - weak', ...slider('look.chin', -1, 1.5, .05, 0)),
+      F('Cheeks', 'rosy cheeks', colour('look.blush', ['#e08080', '#d07070', '#c06060', '#f0a0a0'], { none: 'None' })),
+      h('button', { class: 'small', style: 'margin-top:8px', onclick: () => { const L = cur.m.data.look || {}; for (const k of FACE_KEYS) delete L[k]; changed(true); } }, 'Reset the whole face'));
+  }
   P.append(h('h3', null, 'Hair'),
     F('Style', null, h('select', { onchange: e => { const s = e.target.value; set('look.hair', s === '' ? undefined : { s: +s, c: (get('look.hair') || {}).c || GAME.HCOL[2] }, true); } }, h('option', { value: '' }, 'None'), GAME.HAIR.map((n, i) => h('option', { value: i, selected: L.hair && L.hair.s === i }, n)))),
     L.hair ? F('Colour', null, colour('look.hair.c', GAME.HCOL)) : null,
     F('Beard', null, colour('look.beard', GAME.HCOL, { none: 'None', rerender: true })),
-    L.beard ? F('Beard length', null, ...slider('look.bl', .4, 2.2, .05)) : null);
+    L.beard ? [F('Beard style', null, select('look.bst', [[1, 'Full'], [2, 'Goatee'], [3, 'Mutton chops'], [4, 'Braided'], [5, 'Stubble']], { none: 'Pointed', num: true })),
+      F('Beard length', null, ...slider('look.bl', .4, 2.2, .05)), F('Beard width', null, ...slider('look.bdw', .5, 1.8, .02))] : null,
+    L.hair && L.hair.s ? F('Hair volume', 'thin or big hair', ...slider('look.hv', .7, 1.5, .02)) : null);
 }
+const NOSE_KEYS = ['nsz', 'nl', 'nw', 'nh', 'ny', 'nc', 'nk', 'nt', 'noNose'];
+const FACE_KEYS = NOSE_KEYS.concat(['es', 'ew', 'eyy', 'eh', 'er', 'ewh', 'brt', 'bra', 'bry', 'brl', 'mw', 'mt', 'my', 'ms', 'eas', 'eay', 'eaa', 'jw', 'chin', 'blush', 'lip']);
+const NOSES = { Normal: {}, Button: { nl: .6, nsz: .8, nk: -.3, nt: .6 }, Roman: { nl: 1.4, nc: 1, nh: 1.2 }, Hooked: { nl: 1.6, nk: 1, nc: .5, nh: 1.05 }, 'Witch nose': { nl: 2.6, nk: .9, nw: .7, nt: .8, nh: 1.3 },
+  Snub: { nl: .7, nc: -.6, nk: -.5 }, Broad: { nw: 1.9, nl: .9, nt: 1 }, Bulb: { nt: 1.4, nw: 1.2 }, Pointy: { nl: 2, nw: .6, nh: .9 }, 'Boxer (flat)': { nl: .5, nw: 1.8, nc: -.3 } };
 function tClothes(P) {
   const L = cur.m.data.look || {};
   P.append(h('h3', null, 'Body'),
@@ -368,11 +422,31 @@ function tClothes(P) {
     F('Crown', null, check('look.crown', 'A gold crown with a jewel')),
     h('div', { class: 'hint' }, 'More hats (wide hat, top hat, cap, headband...) are on the Accessories tab.'));
 }
+function tOutfits(P) {
+  P.append(h('div', { class: 'hint' }, 'One click dresses them: clothes colours, accessories and what they hold. Their body, face, hair and skin stay as they are. Undo (Ctrl+Z) takes it back.'));
+  const keep = h('input', { type: 'checkbox' });
+  P.append(h('label', { style: 'display:flex;gap:6px;align-items:center;margin:8px 0;cursor:pointer' }, keep, 'Add to what they already wear (keep their accessories)'));
+  const groups = {}, nm = a => String(a).split(' ').filter(x => x[0] !== '#').join(' ');
+  for (const k of KITS) (groups[k[0]] = groups[k[0]] || []).push(k);
+  for (const [g, L] of Object.entries(groups)) P.append(h('h3', null, g), h('div', { class: 'chips' }, L.map(([, name, look, acc]) => h('span', { class: 'chip', title: acc.join(', ') + (look.wp ? ' · holds: ' + look.wp : ''), onclick: () => {
+    const d = cur.m.data, Lk = d.look = d.look || {};
+    if (!keep.checked) for (const k of KIT_KEYS) delete Lk[k];
+    Object.assign(Lk, JSON.parse(JSON.stringify(look)));
+    const bad = acc.filter(a => !GAME.ACC.includes(nm(a)));
+    let now = (keep.checked ? (d.accessories || []) : []).concat(acc.filter(a => !bad.includes(a)));
+    const held = now.filter(a => GAME.ACCOFF.includes(nm(a))); if (held.length > 1) now = now.filter(a => !held.slice(0, -1).includes(a));
+    d.accessories = now.filter((a, i) => now.findIndex(b => nm(b) === nm(a)) === i);
+    changed(true); toast('Dressed as ' + name.toLowerCase() + (bad.length ? ' (missing: ' + bad.join(', ') + ')' : ''), !!bad.length);
+  } }, name))));
+}
 function tHeld(P) {
   const L = cur.m.data.look || {}, w = L.wp;
   P.append(h('h3', null, 'In their hand'),
-    F('Holding', null, select('look.wp', WEAPONS.map(x => [x, (WNAME[x] || x)[0].toUpperCase() + (WNAME[x] || x).slice(1)]), { none: 'Nothing', rerender: true })));
-  if (w && w !== 'bow' && w !== 'fist') P.append(F(w === 'club' || w === 'spear' || w === 'staff' || w === 'wand' ? 'Shaft colour' : 'Blade colour', null, colour('look.wc', ['#d8dce4', '#c8a040', '#6a4424', '#5a3a1a', '#3a3a40'], { none: 'Default' })));
+    F('Holding', null, h('select', { onchange: e => set('look.wp', e.target.value || undefined, true) }, h('option', { value: '' }, 'Nothing'),
+      [['Weapons', WEAPONS], ['Tools', TOOLS]].map(([g, L]) => h('optgroup', { label: g }, L.map(x => h('option', { value: x, selected: w === x }, (WNAME[x] || x)[0].toUpperCase() + (WNAME[x] || x).slice(1))))))));
+  const NEWT = TOOLS.slice(5).concat(['mace', 'halberd']);
+  if (NEWT.includes(w)) P.append(F('Handle colour', null, colour('look.wc', ['#7a5230', '#5a3a1a', '#3a2614', '#c8a040', '#d8dce4'], { none: 'Wood' })), F('Head colour', 'the metal part', colour('look.hd', ['#a8acb4', '#8a8a94', '#c8a040', '#e8c040', '#5a5a62', '#c8a860'], { none: 'Default' })));
+  else if (w && w !== 'bow' && w !== 'fist') P.append(F(w === 'club' || w === 'spear' || w === 'staff' || w === 'wand' ? 'Shaft colour' : 'Blade colour', null, colour('look.wc', ['#d8dce4', '#c8a040', '#6a4424', '#5a3a1a', '#3a3a40'], { none: 'Default' })));
   if (w === 'sword' || w === 'gsword') P.append(F('Guard colour', null, colour('look.gc', ['#c8a040', '#9aa0b0', '#3a3a40', '#c03030'], { none: 'Gold' })));
   if (w === 'staff' || w === 'wand') P.append(F('Orb colour', null, colour('look.orb', ['#b080ff', '#40c0ff', '#ff6040', '#60ff80', '#ffe060'], { none: 'Purple' })));
   if (w === 'axe' || w === 'pick' || w === 'rod') P.append(F(w === 'rod' ? 'Float colour' : 'Head colour', null, colour('look.hd', ['#c8c8d0', '#8a8a94', '#e04040', '#c8a040'], { none: 'Default' })));
@@ -392,14 +466,14 @@ function tAcc(P) {
       h('button', { class: 'small', disabled: !i, onclick: () => { const n = L.slice(); [n[i - 1], n[i]] = [n[i], n[i - 1]]; setL(n); } }, '↑'),
       h('button', { class: 'small bad', onclick: () => { const n = L.slice(); n.splice(i, 1); setL(n.length ? n : []); } }, '✕')));
   });
-  const groups = { 'On the head': [], 'On the face': [], 'On the body': [], 'In the free hand': [] };
+  const ORDER = ['Hats & hoods', 'Religious', 'Clothes', 'On the back', 'Face', 'Farm', 'Shop & trade', 'Made in the lab'], groups = {};
   const mine = new Map(ACCF.filter(f => f.a).map(f => [f.a.name, f.a.slot]));
-  for (const n of GAME.ACC) {
-    const slot = mine.get(n) || (GAME.ACCOFF.includes(n) ? 'hand' : GAME.ACCBODY.includes(n) ? 'body' : ['glasses', 'eyepatch', 'moustache', 'soot', 'flour'].includes(n) ? 'face' : 'head');
-    groups[{ head: 'On the head', face: 'On the face', body: 'On the body', hand: 'In the free hand' }[slot]].push(n);
-  }
-  P.append(h('h3', null, 'The library'));
-  for (const [g, ns] of Object.entries(groups)) P.append(h('div', { class: 'hint', style: 'margin-top:10px' }, g), h('div', { class: 'chips' }, ns.map(n => h('span', { class: 'chip' + (mine.has(n) ? ' mine' : ''), title: mine.has(n) ? 'from accessories/ (made in the Accessory lab)' : 'built into the game', onclick: () => { if (g === 'In the free hand' && L.some(a => GAME.ACCOFF.includes(String(a).split(' ').filter(x => x[0] !== '#').join(' ')))) return toast('They already hold something in their free hand', true); setL(L.concat([n])); } }, n))));
+  for (const n of GAME.ACC) { const g = mine.has(n) ? 'Made in the lab' : (GAME.ACCGRP && GAME.ACCGRP[n]) || (GAME.ACCOFF.includes(n) ? 'Shop & trade' : GAME.ACCBODY.includes(n) ? 'Clothes' : 'Hats & hoods'); (groups[g] = groups[g] || []).push(n); }
+  const hand = n => GAME.ACCOFF.includes(n);
+  const lib = h('div');
+  const find = h('input', { type: 'text', placeholder: 'Find an accessory... (' + GAME.ACC.length + ' in the library)', oninput: () => { const q = find.value.trim().toLowerCase(); for (const c of lib.querySelectorAll('.chip')) c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; for (const b of lib.querySelectorAll('.grp')) b.style.display = [...b.querySelectorAll('.chip')].some(c => c.style.display !== 'none') ? '' : 'none'; } });
+  P.append(h('h3', null, 'The library'), find, lib, h('div', { class: 'hint' }, 'Things marked ✋ are held in the free hand (one at a time). The Outfits tab puts whole sets on in one click.'));
+  for (const g of ORDER.concat(Object.keys(groups).filter(g => !ORDER.includes(g)))) if (groups[g]) lib.append(h('div', { class: 'grp' }, h('div', { class: 'hint', style: 'margin-top:10px' }, g), h('div', { class: 'chips' }, groups[g].map(n => h('span', { class: 'chip' + (mine.has(n) ? ' mine' : ''), title: (mine.has(n) ? 'from accessories/ (made in the Accessory lab)' : 'built into the game') + (hand(n) ? ' · held in the free hand' : ''), onclick: () => { if (hand(n) && L.some(a => hand(String(a).split(' ').filter(x => x[0] !== '#').join(' ')))) return toast('They already hold something in their free hand', true); setL(L.concat([n])); } }, (hand(n) ? '✋ ' : '') + n)))));
   P.append(h('div', { class: 'hint', style: 'margin-top:12px' }, 'Green ones were made in the Accessory lab. Need something new? Design it there: it gives you the AI prompts and a live try-on.'));
 }
 const SAYS = [['greet', 'Greeting', 'when you walk up to them'], ['idle', 'Idle chatter', 'a random line every 20-40 s nearby'], ['night', 'At night', 'instead of a random line'], ['levelUp', 'You levelled up', null], ['lowHp', 'You are hurt', 'low on health'], ['taskDone', 'Task done', 'slayer task finished']];
@@ -634,12 +708,14 @@ function randomLook() {
   if (Math.random() < .3) L.belt = r(['#3a2614', '#5a3a1e', '#1a1a1a']);
   if (Math.random() < .2) L.cape = r(C);
   if (L.fem === undefined) delete L.fem;
+  for (const k of FACE_KEYS) if (k !== 'lip') delete L[k];
+  if ((L.head || 'hum') === 'hum' && Math.random() < .7) { const v = (a, b) => Math.round((a + Math.random() * (b - a)) * 100) / 100; Object.assign(L, { nl: v(.6, 1.8), nw: v(.7, 1.5), nc: v(-.4, .8), nk: v(-.3, .8), ew: v(.85, 1.15), mw: v(.8, 1.2), ms: v(-.2, .4) }); if (Math.random() < .5) L.brow = L.hair.c; }
   changed(true);
 }
 
 /* ---------- the 3D preview ---------- */
 const view = $('#view'), vg = view.getContext('2d'), mini = $('#mini'), mg = mini.getContext('2d');
-const VS = { yaw: .5, pitch: 26, zoom: 9, pose: 'idle', spin: false, outline: true, labels: true, bg: 0 };
+const VS = { fit: true, yaw: .5, pitch: 26, zoom: 9, pose: 'idle', spin: false, outline: true, labels: true, bg: 0 };
 const BGS = [['#4a6a32', '#3d5a2a'], ['#6a6660', '#5a5650'], ['#2a2030', '#1a1420'], ['#d8d0c0', '#c8c0b0']];
 const FACE_CACHE = new Map();
 function poseNow(t) { return VS.pose === 'walk' ? { w: (t / 110) % (Math.PI * 2) } : VS.pose === 'attack' ? { at: 1 } : VS.pose === 'pick' ? { pk: 1 } : {}; }
@@ -688,6 +764,7 @@ function frame(t) {
   if (!W || !H) return;
   if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
   if (VS.spin) VS.yaw += (t - lastT) / 1600; lastT = t;
+  if (VS.fit) VS.zoom = Math.max(4, Math.min(16, view.clientHeight / 100)); /* the whole figure and its name fit, until you scroll (double-click to fit again) */
   const g = vg, [b1, b2] = BGS[VS.bg], dpr = devicePixelRatio;
   const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, b2); grd.addColorStop(1, b1); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   if (!S3) return;
@@ -720,7 +797,8 @@ let drag = null;
 view.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, yaw: VS.yaw, pitch: VS.pitch }; VS.spin = false; $('#spin').classList.remove('on'); });
 addEventListener('mousemove', e => { if (!drag) return; VS.yaw = drag.yaw + (e.clientX - drag.x) / 120; VS.pitch = Math.max(0, Math.min(80, drag.pitch + (e.clientY - drag.y) / 4)); });
 addEventListener('mouseup', () => { drag = null; });
-view.addEventListener('wheel', e => { e.preventDefault(); VS.zoom = Math.max(2.5, Math.min(24, VS.zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: false });
+view.addEventListener('dblclick', () => { VS.fit = true; });
+view.addEventListener('wheel', e => { e.preventDefault(); VS.fit = false; VS.zoom = Math.max(2.5, Math.min(24, VS.zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive: false });
 for (const b of document.querySelectorAll('[data-pose]')) b.onclick = () => { VS.pose = b.dataset.pose; for (const x of document.querySelectorAll('[data-pose]')) x.classList.toggle('on', x === b); };
 for (const b of document.querySelectorAll('[data-yaw]')) b.onclick = () => { VS.yaw = +b.dataset.yaw; VS.spin = false; $('#spin').classList.remove('on'); };
 $('#spin').onclick = () => { VS.spin = !VS.spin; $('#spin').classList.toggle('on', VS.spin); };

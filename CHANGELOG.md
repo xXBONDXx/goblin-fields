@@ -4,6 +4,16 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- Villagers can now wear a lot more: about 120 new hats, hoods, clothes and things to carry, including religious
+  dress (monks, nuns, bishops, rabbis, imams, druids and more), farm gear (buckets, egg baskets, chickens, piglets) and
+  shop goods (scales, ledgers, bread, cheese, potions). They can also hold new tools: pitchforks, scythes, hoes, rakes,
+  shovels, sickles, brooms, crooks, torches, ladles, rolling pins, tongs, saws, maces and halberds.
+- Villagers' faces and bodies can be shaped in far more detail: noses (length, girth, curve, hook, tip), eyes, brows,
+  mouths and smiles, ears, jaw and chin, beard styles, hands, feet, stance and posture (a hunch, head tilt and nod).
+  Everyone who already lives in the world looks exactly as before.
+- Behind the scenes: the NPC Builder has an Outfits tab (about 60 one-click outfits), nose presets, a searchable
+  accessory library, every new slider, and a preview that fits the whole villager on screen.
+
 - **The Frostpeak mountains no longer cover you in big grey slabs.** When the camera looks at you over the mountains, they now fade out softly in a wide circle round you, instead of a small hard-edged see-through circle.
 - **Region names show once:** walking along the edge of a region like Moonshadow Lake no longer fills the message box with its name over and over.
 - **Roads join up:** the city's cobbled streets thin out stone by stone into the dirt roads at its gates, and the roads between areas now run on into each area and meet its own path, instead of stopping dead at its edge (east of the town square, by the trapper and everywhere else).

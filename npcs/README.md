@@ -44,7 +44,9 @@ Open any file (for example `smithy-brom.js`). The parts you'll change most:
 | Clothes | `top` shirt, `arm` sleeves, `bot` trousers, `boot`, `belt`, `glove`, `robe` (+ `trim`), `cape`, `hood`, `helm: {c, vis, horn, boss, g}`, `hat: {c, b, band}` (pointed), `crown: 1` |
 | Body | `fem: 1`, `h` height, `lg` legs, `tl` torso, `th` bulk, `neck`, `shw` shoulders, `hip` hips, `dep` chest depth, `al` arm length, `ath` arm thickness, `lth` leg thickness, `wide` arms out, `belly` (a colour), `lax` / `rax` arm poses, `noLegs` |
 | Head | `head` (`hum`, `gob`, `pig`, `jackal`, `drake`, `skull`, `block`, `void`), `sk` skin, `hs` size, `hw` width, `hh` height, `eye`, `eg: 1` glowing, `es` eye size, `brow` eyebrows, `nsz` nose size, `noNose`, `lip`, `ears` (`round`, `big`, `elf`), `hair: {s, c}`, `beard`, `bl` beard length |
-| Held | `wp` (`sword`, `gsword`, `dagger`, `club`, `spear`, `staff`, `wand`, `hammer`, `axe`, `pick`, `rod`, `cleaver`, `bow`, `fist`), `wc`, `gc`, `orb`, `hd`, `tip`, `bowc` |
+| Held | `wp` (`sword`, `gsword`, `dagger`, `club`, `spear`, `mace`, `halberd`, `staff`, `wand`, `hammer`, `axe`, `pick`, `rod`, `cleaver`, `bow`, `fist`; tools: `pitchfork`, `scythe`, `hoe`, `rake`, `shovel`, `sickle`, `broom`, `crook`, `crozier`, `torch`, `walking stick`, `ladle`, `rolling pin`, `tongs`, `saw`, with `wc` handle and `hd` head colours), `wc`, `gc`, `orb`, `hd`, `tip`, `bowc` |
+| Body (more) | `hnd` hands, `ft` feet, `stn` stance (feet apart), `bys` belly size, `nkw` neck thickness (0 = none), `hun` hunch, `hnod` head nod, `htl` head tilt, `hty` head turn, `hv` hair volume |
+| Face (people) | Eyes: `es` size, `ew` spacing, `eyy` height, `eh` openness, `er` tilt, `ewh: 1` whites. Brows: `brow` colour, `brt` thickness, `bra` angle, `bry` height, `brl` length. Nose: `nsz` size, `nl` length, `nw` girth, `nh` height, `ny` position, `nc` curve, `nk` hook, `nt` tip, `noNose: 1`. Mouth: `lip`, `mw` width, `mt` thickness, `my` position, `ms` smile. Ears: `ears`, `eas` size, `eay` height, `eaa` angle. `jw` jaw, `chin`, `blush` cheeks. Beard: `beard`, `bst` style (1 full, 2 goatee, 3 mutton chops, 4 braided, 5 stubble), `bl` length, `bdw` width |
 | Code | `extra` (head), `body`, `off` (free hand), `hem`, `legx`: functions that add shapes |
 
 Sizes are 1 for normal (1.2 = 20% bigger). A body `shape` scales them again. Skin on people stays pale to tan
@@ -61,10 +63,20 @@ Sizes are 1 for normal (1.2 = 20% bigger). A body `shape` scales them again. Ski
 
 ### The accessories
 
-Hats: `wide hat`, `top hat`, `cap`, `sou'wester`, `headband`, `wizard hat`, `crown`, `bandana`, `flower`.
-Face: `glasses`, `eyepatch`, `moustache`, `soot`, `flour`.
-Body: `apron`, `scarf`, `necklace`, `tool belt`, `satchel`.
-In the other hand: `lantern`, `book`, `mug` (only for villagers who don't already hold something there).
+About 140, grouped in the NPC Builder's Accessories tab (search box at the top): **Hats & hoods** (straw hat, hood, coif, flat cap,
+feathered cap, jester hat, hennin, circlet, tiara, kettle helm, nasal helm, horned helm, mail coif, fur hat, nightcap, baker's hat,
+miner's helmet, tricorn, witch hat, kerchief, feather plume, flower crown, earrings...), **Religious** (monk cowl, nun's veil, wimple,
+mitre, cardinal hat, skullcap, kippah, turban, headscarf, pilgrim hat, antler crown, halo, sun disc, holy symbol, cross pendant,
+prayer beads, stole, rope belt, templar tabard, prayer shawl), **Clothes** (tabards, vest, bodice, fur mantle, ermine collar, ruff,
+sash, shawl, smock, skirt, kilt, gambeson, chainmail, breastplate, pauldrons, aprons, braces, buttons, patches, pouches, keyring,
+bandolier...), **On the back** (quiver, backpack, sword, shield, lute, firewood, sack, fishing net, hunting horn, scabbard), **Face**
+(spectacles, monocle, freckles, scar, war paint, tattoo, masks...), and things for the free hand: **Farm** (bucket, egg basket,
+chicken, wheat sheaf, milk pail, apples, piglet, carrots) and **Shop & trade** (scales, ledger, quill, scroll, coin bag, bread,
+cheese, fish, potion, goblet, tray of mugs, key, candle, hand bell, flowers, scripture, censer, lantern, book, mug).
+The full list is `ACC` and `WARD` in `src/game.html`; a villager holds one free-hand thing at most.
+
+The Builder's **Outfits** tab dresses a villager in one click (farmer, baker, blacksmith, knight, monk, nun, bishop, rabbi, imam and
+about 50 more: `tools/npc-builder/kits.js`).
 
 A new accessory goes into `ACC` in `src/game.html` once, then any villager can wear it. Or make it in the NPC Builder's
 **Accessory lab**: it writes a file in `accessories/` (`ACCESSORY({ name, slot, colour, make })`), which the build adds

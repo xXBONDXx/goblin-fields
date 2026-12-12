@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Monster shots in 3D everywhere:** archers and mages out in the world now fire real 3D arrows and glowing magic orbs, like the dungeon monsters do, instead of flat lines and dots.
 - **Make villagers in the game:** Options has a new Villagers tab. With the team's password you can make your own villagers
   right in the game: one-click outfits, clothes, body, face, hair, hats and other extras, and what they say. Put them where
   you stand or pick a spot on the world map, then drag them about. They show up in your world straight away (only on your

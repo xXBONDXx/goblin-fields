@@ -729,7 +729,8 @@ function check(name, ok, detail) {
       r.push(A.some(a => a.z === 10 && a.t === 'bat') && A.some(a => a.z === 13 && a.t === 'werewolf') && TRAPS[1].a.includes('bat') && !hAni().includes('vampire') && !COOKR['h:vampire:0']);
       const v = A.find(a => a.t === 'vampire'); P.zn = v.z; P.x = v.x + 150; P.y = v.y; v.tg = -1; v.wt = 9; huntStep(1 / 60); r.push(v.tg === -1);   /* too far: leaves you alone */
       P.x = v.x + 40; huntStep(1 / 60); r.push(v.tg === P.slot);                                                                              /* close: attacks */
-      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; caveDrop('vampire'); caveDrop('bat'); caveDrop('werewolf'); Math.random = rnd;
+      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; const pu0 = G.purse || 0; caveDrop('bat'); r.push(G.inv.every(q => !q) && (G.purse || 0) > pu0); /* it2: a killed bat gives coins, not loot */
+      caveDrop('vampire'); batLoot(); caveDrop('werewolf'); Math.random = rnd; /* a bat's lantern comes from a Hunter catch */
       r.push(['i:0', 'i:1', 'i:2'].every(id => G.inv.includes(id)) && G.inv.some(q => q && sBase(q) === 'i:4'));
       useItem(G.inv.indexOf('i:0')); r.push(G.inv.includes('i:3') && !G.inv.includes('i:1'));                                                  /* a lantern */
       useItem(G.inv.findIndex(q => q && sBase(q) === 'i:4')); r.push(G.lamp === OILT && lit());

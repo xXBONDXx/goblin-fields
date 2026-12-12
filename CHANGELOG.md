@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Bats:** killing a bat in the mine now gives coins (and bones, as before), but no lanterns or lamp oil. Those now come from bats you catch in a box trap.
 - **No more safe spots against monsters:** a monster that can't get to you (across water, behind rocks, or at the edge of its area) no longer just stands there while you hit it. It tries to go round one way, then the other, and if it still can't reach you after about 3 seconds it gives up, walks home and heals back to full. Monsters that give up the chase after following you too far also heal when they get home. Running away while you fight still works as before.
 - **Melee helms look like their pictures in your bag:** a smooth rounded helm that covers your whole head, with a dark eye slit across the front, a nose guard, rivets on the cheeks and a rim round the bottom (gold on boss helms; Dragonbane keeps its horns and gets a spike). Your face and head no longer poke through, and nothing sticks out of the sides any more.
 - **Every tree can be chopped now**, including the woods between the areas, the region forests and the city's trees. Pines and leafy trees give normal logs, acacias give oak, the Elven Grove's silver and glowing trees count as magic trees, and dark oaks, maples, willows, palms and snow pines are their own kinds. Walk up and press E, or right-click a tree. Chopped trees leave a stump and grow back. Cacti aren't trees, so they can't be chopped.

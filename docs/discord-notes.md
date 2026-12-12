@@ -18,6 +18,29 @@ other secrets here.
 
 ---
 
+## 2026-12-12 · it2 and .bond567 (bugs and suggestions threads, sorted by G)
+
+Full lists from the #suggestions threads: bugs and suggestions (G's summaries in #development, 2026-12-12). it2's answers
+(passed on by the owner in the terminal):
+- **Trees:** every tree on the map should be choppable.
+- **Melee helms:** every one should look like its inventory picture, but in 3D round the head. Today they clip into
+  the head and the shape is bad.
+- **Aggro:** monsters fight back, but you can pull them to a range where they stand still and don't come at you, so
+  you can stand in one spot safely. Every monster.
+- **Bats:** their loot only from a Hunter catch. Normal kills still give bones and gold. Nothing to do with slayer tasks.
+- **3D projectiles:** every enemy shot.
+- **Map 4x:** scale the distances so the map is 4x the area. Buildings, trees and everything else keep their size and
+  their places relative to each other; only the groups (towns, areas) move 4x further apart. Teleports and mounts are
+  for later. A **carriage** at the edge of each town on the road, with a carriage man who takes you to any other
+  carriage for a fee.
+- **Region names:** keep them for now.
+- **Pharmacology:** build it as a new skill (the brewing ideas in the suggestions list).
+- **Durability:** everything has durability. Repair at the shop that sells it, or at an anvil using the item's own
+  materials. Uniques only at the shop for now.
+- Other ideas still open (no answer yet): belt, wood + metal weapon traits, gather-without-stopping bonus, how-to
+  book, soundtrack, weather, shadow world, country borders, pet upgrade tree, slower walking in forest, cactus damage,
+  a real bridge.
+
 ## 2026-12-06 · it2
 
 Remind it2 about **crafting**. Golden items (golden fish, logs, ore, hides and meat, 1 in 50 skilling catches) should be usable in future crafting too. Bring this up when crafting gets designed.

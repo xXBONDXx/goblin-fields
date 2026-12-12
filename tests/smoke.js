@@ -1363,14 +1363,20 @@ function check(name, ok, detail) {
     return a === b && c.length > JSON.parse(a).length && j(c) !== a && Math.abs(d.hs - 1.62) < 1e-9 && e.h === 1.12 && ['wide hat', 'lantern', 'scarf'].every(n => ACC[n]) && Array.isArray(ACCREG) && ACCBODY.includes('apron') })()`));
   // the owner (2026-12-12): the villager maker (Options > Villagers): password (only its hash is in the page, never the word: not here either),
   // your villagers in the world, placing, Send to the team
-  check('villager maker: a wrong password is refused; a new villager stands in the world, is kept, moves when placed on the map and writes a file', await ev(`(async () => {
+  check('villager maker: a wrong password is refused; a new villager stands in the world, is kept, moves when placed on the map, walks a path to the bank coin piles and writes a file', await ev(`(async () => {
     const bad = await vilPw('not-the-password'), hash = /^[0-9a-f]{64}$/.test(VILH); toTown(); vilOpen(); VILOK = true; vilNew(); const o = vilCur();
     const there = NPCS.some(n => n.id === o.id && n.uv) && !!NPC3[o.id] && CHAT[o.id].length >= 3 && /^u[a-z0-9]{4}$/.test(o.id);
     const kept = JSON.parse(localStorage.getItem('gf.settings')).vil.some(q => q.id === o.id);
     vilPlace(33, 480, 930); const moved = NPCS.find(n => n.id === o.id).z === 33;
     let R = null; (new Function('NPC', vilFile(o)))(q => { R = q }); const file = !!R && R.id === o.id && R.where.zone === 33 && R.chat.length >= 3;
+    // a path (the owner, 2026-12-12): points in the bank square, one by a coin pile, where they stop and count; you can't take the coins
+    vilPlace(7, 400, 300); o.move = { type: 'route', path: [], wait: 1, speed: 40 }; P.zn = 7; P.x = 600; P.y = 400; VWALK = true;
+    vilAddPt(o, 330, 230); vilAddPt(o, 470, 228); vilChange(true); const n = NPCS.find(q => q.id === o.id);
+    let i = 0; for (; i < 1500 && !(n.bw && n.bw.pk); i++) npcMove(1 / 30); const counts = !!(n.bw && n.bw.pk) && CPILE.includes(n.cnt);
+    let R2 = null; (new Function('NPC', vilFile(o)))(q => { R2 = q }); const path = R2.move.type === 'route' && R2.move.path.length === 2 && R2.move.speed === 40;
+    const bank = G.bank; P.x = CPILE[0][0]; P.y = CPILE[0][1] + 30; VWALK = false;
     SET.vil = SET.vil.filter(q => q.id !== o.id); vilClose(); VILOK = false; saveSettings(); const gone = !NPCS.some(n => n.id === o.id);
-    return bad === false && hash && there && kept && moved && file && gone && document.getElementById('vil').style.display === 'none' })()`));
+    return bad === false && hash && there && kept && moved && file && counts && path && G.bank === bank && gone && document.getElementById('vil').style.display === 'none' })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

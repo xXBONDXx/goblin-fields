@@ -204,7 +204,7 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
   Only its SHA-256 (`VILH`, salt `gf-vil:`) is in the page: **never write the password itself anywhere in this public repo**
   (code, tests, docs, commits, Discord). Villagers live in `SET.vil` (in `gf.settings`, no new key), cleaned by `vilClean` at load;
   `vilSync` puts them into `NPCS` / `LNPC` (marked `uv`); placing: `vilHere`, the map's `vilPickUI` (N), dragging `vilDown`/`vilUI`;
-  only zones in `VZ` (they draw their villagers). Show only, on your own screen. **Send to the team** = `vilFile`: an `npcs/` file. When
+  only zones in `VZ` (they draw their villagers). Paths: Moves > Walks a path (`move.type 'route'`, `vilPathUI`, `vilAddPt`, clicks via `vilDown` when `VPATHM`; dotted line `vilPath3`); `VWALK` lets the edited one walk. The bank's coin piles `CPILE` (zone `CPZ` 7, `drawCoins`): a route point beside one makes villagers stop and count (`coinCount` in `npcMove`); players only get a note. Show only. Show only, on your own screen. **Send to the team** = `vilFile`: an `npcs/` file. When
   someone posts one in #development, save it as `npcs/<name>.js` as it is, build, test, commit, push, CHANGELOG and #change-log.
   The outfits (`KITS`) are `tools/npc-builder/kits.js`, which `tools/build.mjs` now also packs into the game.
   Released 2026-12-12 (arcade commit `4139892`, OK'd by the owner in the terminal), with it2's 3D monster shots.

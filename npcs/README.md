@@ -15,7 +15,10 @@ the game's code). The builder stops by itself about a minute after you close its
 
 In the game: **Options > Villagers**, then the team's password. Make a villager with the same outfits, sliders and
 extras as the builder, put them where you stand (**Place here**) or click a spot on the world map (**Pick on the map**),
-then drag them about in the world. They show in your own world straight away (only on your computer, kept in that
+then drag them about in the world. Under **Moves**, pick **Walks a path** and add points (where you stand, or turn on
+**Click to add points** and click the ground): they walk from point to point and back round. In the bank square, a point
+by one of the four coin piles in front of the bank makes them stop and count the coins (players can't take them).
+They show in your own world straight away (only on your computer, kept in that
 browser). **Send to the team** copies the villager as an `npcs/` file (and downloads it): paste or attach it for G in
 #development, and G saves it here, builds, tests and pushes, so they're in the game for everyone. The file opens in the
 NPC Builder too.

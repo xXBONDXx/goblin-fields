@@ -6556,7 +6556,7 @@ const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,
 const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
 /* a villager in 3D: faces you when you're close, otherwise looks south */
 function npc3(n,hl){const x=n.x,y=n.y;
- if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke()}
+ if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke();if(n.id===VED)vilPath3()}
  U3(x,y+10);
  if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
@@ -8891,9 +8891,21 @@ function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace'
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);
  ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(x-4,t+h-1);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h-1);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,t+h);ctx.lineTo(x,y);ctx.lineTo(x+4,t+h);ctx.stroke();
  ctx.fillStyle='#2a1a10';ctx.textAlign='center';LS.forEach((q,i)=>ctx.fillText(q,l+w/2,t+13+i*13))}
+/* the bank's coin piles (the owner, 2026-12-12): in front of the bank, for villagers only. One whose walk stops by a pile
+   bends over it and counts the coins (a clink if you're close); you can look but not take. Show only, like their walking */
+const CPZ=7,CPILE=[[338,238],[362,268],[438,268],[462,238]];
+const COIN3=()=>{const F=[],add=a=>{for(const f of a)F.push(f)},G_='#e8c040',D_='#b8901a';add(sph3(0,0,0,6,G_,{sx:1.3,sy:.45,sz:1.1,n:10,m:5}));
+ for(const [x,z,k] of [[-5,3,5],[4,4,7],[6,-3,4],[-3,-5,6]])for(let i=0;i<k;i++)add(lat3(x,1+i*1.1,z,2.4,2.4,1,8,i%2?D_:G_));
+ add(lat3(9,0,5,2.4,2.4,.6,8,G_));add(lat3(-9,0,-1,2.4,2.4,.6,8,D_));return F};
+function coinGlint(x,y){const t=performance.now()/1000;ctx.fillStyle='#fff6c0';for(let i=0;i<3;i++){const a=t*2+i*2.1,gx=x+Math.cos(a)*9,gy=y-12-((t*20+i*7)%14);ctx.fillRect(gx-1,gy-3,2,6);ctx.fillRect(gx-3,gy-1,6,2)}}
+function drawCoins(c){const [x,y]=c,busy=NPCS.some(n=>n.cnt===c&&n.bw&&n.bw.pk);
+ if(V3W){const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;U3(x,y);sh3(x,y,12);m3('coins',COIN3,x,y,CAMYAW,8,false,{st:1});U1(x,y);if(busy)coinGlint(x,y);DZ=d}});return}
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,12,5,0,0,7);ctx.fill();for(const [dx,dy] of [[-4,0],[4,1],[0,-3]]){ctx.fillStyle='#b8901a';ctx.fillRect(x+dx-3,y+dy-4,6,5);ctx.fillStyle='#e8c040';ctx.fillRect(x+dx-3,y+dy-5,6,2)}if(busy)coinGlint(x,y)}
+function coinCount(n,now){if(P.zn!==CPZ)return;const c=CPILE.find(([x,y])=>Math.hypot(x-n.x,y-n.y-10)<26);if(!c)return;const dx=c[0]-n.x,dy=c[1]-n.y-10,d=Math.hypot(dx,dy)||1;
+ n.bw={fx:dx/d,fy:dy/d,wk:0,pk:1};n.cnt=c;n.wait=Math.max(n.wait||0,now+3000);if(Math.hypot(P.x-n.x,P.y-n.y)<160)sfx('coin')}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);if(V3W)ibFloor(7);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
- const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
+ const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));for(const c of CPILE)all.push({y:c[1],f:()=>drawCoins(c)});
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7&&ibSee(7,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
@@ -9013,11 +9025,11 @@ function npcStep(n,x,y){const z=P.zn,o=WO[z];if(o){if(!freeAt(o[0]+x,o[1]+y,o[0]
 function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
  for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const M=NPCMOVE[n.id];if(!M||!M.type||M.type==='stand')continue;
   if(n.hx==null){n.hx=n.x;n.hy=n.y;n.ri=0}
-  if(Math.hypot(P.x-n.x,P.y-n.y)<70||now<(n.wait||0)){n.bw=null;continue} /* stops for you, or rests */
+  if(Math.hypot(P.x-n.x,P.y-n.y)<70||now<(n.wait||0)){if(!(n.bw&&n.bw.pk&&now<(n.wait||0)))n.bw=null;continue} /* stops for you, or rests (or counts coins) */
   if(!n.tg){if(M.type==='route'&&M.path&&M.path.length){const q=M.path[n.ri%M.path.length];n.tg=[q[0],q[1]]}
    else{const a=Math.random()*Math.PI*2,r=Math.random()*(M.radius||60);n.tg=[n.hx+Math.cos(a)*r,n.hy+Math.sin(a)*r]}}
   const dx=n.tg[0]-n.x,dy=n.tg[1]-n.y,d=Math.hypot(dx,dy),sp=(M.speed||36)*dt;
-  if(d<=sp+.5){n.x=n.tg[0];n.y=n.tg[1];n.tg=null;n.bw=null;if(M.type==='route'){n.ri++;n.wait=now+(M.wait==null?2:M.wait)*1000}else n.wait=now+2000+Math.random()*5000;continue}
+  if(d<=sp+.5){n.x=n.tg[0];n.y=n.tg[1];n.tg=null;n.bw=null;if(M.type==='route'){n.ri++;n.wait=now+(M.wait==null?2:M.wait)*1000}else n.wait=now+2000+Math.random()*5000;coinCount(n,now);continue}
   const ux=dx/d,uy=dy/d;
   if(!npcStep(n,n.x+ux*sp,n.y+uy*sp)&&!npcStep(n,n.x+ux*sp,n.y)&&!npcStep(n,n.x,n.y+uy*sp)){n.tg=null;n.bw=null;if(M.type==='route')n.ri++;n.wait=now+800;continue} /* blocked: try the next spot */
   n.bw={fx:ux,fy:uy,wk:((n.bw&&n.bw.wk)||0)+dt*10}}}
@@ -12252,7 +12264,7 @@ function netGo(m){
    the villager as an npcs/ file: give it to G in #development and they go in the game for everyone.
    Show only: none of this touches the online world (Math.random is fine here). The outfits are the NPC Builder's KITS. */
 const VILH='3e515f8a27ae53ea79988b0452d1f763c12e1a82a98930bf42d9730013c04515';
-let VILOK=false,VED=null,VPICK=false,VDRG=null,VTAB='who',VMV=0,VPN=null,VPC=null,VYAW=0,VMSG='',VTXT='',VQ='',VDEL=null;
+let VWALK=false,VPATHM=false,VILOK=false,VED=null,VPICK=false,VDRG=null,VTAB='who',VMV=0,VPN=null,VPC=null,VYAW=0,VMSG='',VTXT='',VQ='',VDEL=null;
 const VZ=()=>[0,1,5,6,7,9,14,15,18,33].concat(Object.keys(RCAMP).map(Number)); /* the places that draw their villagers */
 const VWP=['sword','gsword','dagger','club','spear','mace','halberd','staff','wand','bow','hammer','axe','pick','rod','cleaver','pitchfork','scythe','hoe','rake','shovel','sickle','broom','crook','crozier','torch','walking stick','ladle','rolling pin','tongs','saw'];
 const VWPN={gsword:'greatsword',pick:'pickaxe',rod:'fishing rod'};
@@ -12265,6 +12277,9 @@ const VNK=['nsz','nl','nw','nh','ny','nc','nk','nt','noNose'];
 const VNOSE={Normal:{},Button:{nl:.6,nsz:.8,nk:-.3,nt:.6},Roman:{nl:1.4,nc:1,nh:1.2},Hooked:{nl:1.6,nk:1,nc:.5,nh:1.05},Snub:{nl:.7,nc:-.6,nk:-.5},Broad:{nw:1.9,nl:.9,nt:1},Bulb:{nt:1.4,nw:1.2},Pointy:{nl:2,nw:.6,nh:.9},'Boxer (flat)':{nl:.5,nw:1.8,nc:-.3}};
 const VFK=VNK.concat(['es','ew','eyy','eh','er','ewh','brt','bra','bry','brl','mw','mt','my','ms','eas','eay','eaa','jw','chin','blush','lip','brow','eye','ears']);
 const vNm=a=>String(a).split(' ').filter(x=>x[0]!=='#').join(' ');
+/* how they move: stand, wander, or a path (route: points they walk round, the same as Captain Garrick's in his file) */
+const vMove=m=>{m=m||{};if(m.type==='stand')return {type:'stand'};if(m.type==='route')return {type:'route',path:(Array.isArray(m.path)?m.path:[]).filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,24).map(q=>[Math.round(q[0]),Math.round(q[1])]),
+ wait:m.wait==null?2:cl(+m.wait||0,0,20),speed:cl(Math.round(+m.speed||36),15,80)};return {type:'wander',radius:50}};
 /* a villager kept in SET.vil is the same shape as an npcs/ file (plain data only): cleaned on every load and change */
 function vilClean(L){if(!Array.isArray(L))return [];const s=(v,n)=>String(v==null?'':v).replace(/[<\n\r]/g,'').slice(0,n),ls=(a,n)=>Array.isArray(a)?a.map(v=>s(v,140).trim()).filter(Boolean).slice(0,n):[];
  const out=[];for(const o of L.slice(0,40)){if(!o||typeof o!=='object'||!/^u[a-z0-9]{3,8}$/.test(o.id)||!o.where||out.some(q=>q.id===o.id))continue;const w=o.where,look={};
@@ -12272,19 +12287,19 @@ function vilClean(L){if(!Array.isArray(L))return [];const s=(v,n)=>String(v==nul
   if(look.sk&&!SKIN.includes(look.sk))look.sk=SKIN[0]; /* the owner's rule: pale to tan only */
   out.push({id:o.id,name:s(o.name,30)||'Villager',role:s(o.role,30),colour:/^#[0-9a-f]{3,8}$/i.test(o.colour)?o.colour:'#555',shape:cl(o.shape|0,0,BODY.length-1),
    where:{zone:w.zone|0,x:Math.round(+w.x||0),y:Math.round(+w.y||0)},look,accessories:ls(o.accessories,12).filter(a=>ACC[vNm(a)]),
-   move:{type:o.move&&o.move.type==='stand'?'stand':'wander',radius:50},says:{greet:ls(o.says&&o.says.greet,12),idle:ls(o.says&&o.says.idle,20),night:ls(o.says&&o.says.night,12)},chat:ls(o.chat,20)})}
+   move:vMove(o.move),says:{greet:ls(o.says&&o.says.greet,12),idle:ls(o.says&&o.says.idle,20),night:ls(o.says&&o.says.night,12)},chat:ls(o.chat,20)})}
  return out}
 /* put your villagers into the town lists (taken out and put back on every change) */
 function vilSync(){ /* (the editor changes SET.vil's villagers in place: cleaned once, at load) */
  for(const L of [NPCS,LNPC])for(let i=L.length-1;i>=0;i--)if(L[i].uv)L.splice(i,1);
  for(const o of SET.vil){let S;try{S=accLook(o)}catch(e){continue}NPC3[o.id]=S;const n=npcObj(o);n.uv=1;n.mv=VMV;(o.where.zone===1?LNPC:NPCS).push(n);
-  CHAT[o.id]=o.chat.length?o.chat:['Hello there.'];NPCSAYS[o.id]=o.says;NPCMOVE[o.id]=o.move.type==='stand'||o.id===VED?undefined:o.move;NAME[o.id]=o.name.toUpperCase()}}
+  CHAT[o.id]=o.chat.length?o.chat:['Hello there.'];NPCSAYS[o.id]=o.says;NPCMOVE[o.id]=o.move.type==='stand'||o.id===VED&&!VWALK||o.move.type==='route'&&!(o.move.path||[]).length?undefined:o.move;NAME[o.id]=o.name.toUpperCase()}}
 function vilChange(save){VMV++;for(const k of [...M3L.keys()])if(k.slice(0,5)==='npc:u')M3L.delete(k);vilSync();if(save)saveSettings();vilPrev()}
 const vilCur=()=>VED&&(SET.vil||[]).find(o=>o.id===VED);
 async function vilPw(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-vil:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===VILH}catch(e){return null}}
 /* the panel: a few page elements over the game (typing in them doesn't reach the game) */
 const vPut=(el,...k)=>{for(const c of k.flat(9))if(c!=null&&c!==false)el.append(c.nodeType?c:String(c))}; /* append, skipping the rows that are off (null) */
-function vilEl(t,a,...k){const e=document.createElement(t);for(const [x,v] of Object.entries(a||{})){if(x.slice(0,2)==='on'||x==='value'||x==='checked'||x==='selected'||x==='maxLength')e[x]=v;else if(x==='style')e.style.cssText=v;else e.setAttribute(x,v)}
+function vilEl(t,a,...k){const e=document.createElement(t);for(const [x,v] of Object.entries(a||{})){if(x.slice(0,2)==='on'||x==='value'||x==='checked'||x==='selected'||x==='maxLength'||x==='disabled')e[x]=v;else if(x==='style')e.style.cssText=v;else e.setAttribute(x,v)}
  for(const c of k.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));return e}
 const VCSS='#vil{position:fixed;left:8px;top:56px;width:350px;max-height:calc(100vh - 64px);overflow:auto;z-index:60;background:#2a1d12f4;border:2px solid #c8a028;border-radius:6px;color:#f0e0c0;font:12px "Courier New",monospace;padding:8px;box-shadow:0 4px 20px #000a}'
  +'#vil h2{margin:0 0 6px;color:#ffd860;font-size:15px;display:flex;justify-content:space-between;align-items:center}#vil h3{margin:10px 0 4px;color:#ffd860;font-size:12px;border-bottom:1px solid #5a4020}'
@@ -12296,7 +12311,7 @@ const VCSS='#vil{position:fixed;left:8px;top:56px;width:350px;max-height:calc(10
 function vilOpen(){OPT=0;if(!VPN){const st=document.createElement('style');st.textContent=VCSS;document.head.append(st);VPN=vilEl('div',{id:'vil'});
   for(const ev of ['keydown','keyup','keypress','mousedown','mouseup','wheel','paste','touchstart','touchend','contextmenu'])VPN.addEventListener(ev,e=>e.stopPropagation());document.body.append(VPN)}
  VPN.style.display='';VPN.style.visibility='';vilRender()}
-function vilClose(){if(VPN)VPN.style.display='none';VED=null;VPICK=false;VDRG=null;vilSync()}
+function vilClose(){if(VPN)VPN.style.display='none';VED=null;VWALK=false;VPATHM=false;VPICK=false;VDRG=null;vilSync()}
 function vilRender(){if(!VPN)return;VPN.innerHTML='';const E=vilEl;VPC=null;
  vPut(VPN,E('h2',null,E('span',null,'VILLAGER MAKER'),E('button',{onclick:vilClose,title:'Close'},'✕')));
  if(!VILOK){const pw=E('input',{type:'password',placeholder:'Password'}),go=async()=>{const r=await vilPw(pw.value);if(r){VILOK=true;VMSG=''}else VMSG=r===null?'The villager maker needs a secure page (https).':'That password is not right.';vilRender()};
@@ -12335,7 +12350,8 @@ const VFN={
  who(o,B){const E=vilEl,txt=(l,k)=>E('div',{class:'row'},E('span',null,l),E('input',{type:'text',maxLength:30,value:o[k],style:'flex:1;width:auto',oninput:e=>{o[k]=e.target.value.replace(/</g,'');vilSync()},onchange:()=>{if(!o.name.trim())o.name='Villager';vilChange(true)}}));
   vPut(B,txt('Name','name'),txt('Job','role'),
    E('div',{class:'row'},E('span',null,'Figure'),E('select',{onchange:e=>{o.shape=+e.target.value;vilChange(true)}},BODY.map((b,i)=>E('option',{value:i,selected:o.shape===i},b)))),
-   E('div',{class:'row'},E('span',null,'Moves'),E('select',{onchange:e=>{o.move={type:e.target.value,radius:50};vilChange(true)}},E('option',{value:'wander',selected:o.move.type!=='stand'},'Wanders about'),E('option',{value:'stand',selected:o.move.type==='stand'},'Stands still'))),
+   E('div',{class:'row'},E('span',null,'Moves'),E('select',{onchange:e=>{const t=e.target.value;o.move=Object.assign({},o.move,{type:t});if(t==='route'){o.move.path=o.move.path||[];if(o.move.wait==null)o.move.wait=2;if(!o.move.speed)o.move.speed=36}else VPATHM=false;vilChange(true);vilRender()}},
+    [['wander','Wanders about'],['stand','Stands still'],['route','Walks a path']].map(([v,l])=>E('option',{value:v,selected:o.move.type===v},l)))),o.move.type==='route'?vilPathUI(o):null,
    vChk(o,'Female frame (narrower, longer hair)','fem'),vSw(o,'Skin','sk',SKIN,{noPick:true}),E('div',{class:'hint'},'They stand still while you edit them.'))},
  outfit(o,B){const E=vilEl,keep=E('input',{type:'checkbox'}),gr={};
   vPut(B,E('div',{class:'hint'},'One click dresses them: clothes, extras and what they hold. Body, face and hair stay.'),E('label',{class:'row',style:'cursor:pointer'},keep,' Keep what they already wear'));
@@ -12384,8 +12400,26 @@ const VFN={
   vPut(B,E('div',{class:'hint'},'One line each. Bubbles show over their head as you pass; Chat is what they say when you click them.'),
    ...ta('Hello','when you walk up to them',()=>o.says.greet,v=>{o.says.greet=v.slice(0,12)}),...ta('Now and then','a random line every 20-40 s while you are near',()=>o.says.idle,v=>{o.says.idle=v}),
    ...ta('At night','instead of a random line',()=>o.says.night,v=>{o.says.night=v.slice(0,12)}),...ta('Chat','one line at a time when you click Chat (3 or more)',()=>o.chat,v=>{o.chat=v}))}};
+function vSlM(o,label,k,min,max,step,def,u){const v=o.move[k]!=null?o.move[k]:def,out=vilEl('span',{class:'val'},v+u);
+ return vilEl('div',{class:'row'},vilEl('span',null,label),vilEl('input',{type:'range',min,max,step,value:v,oninput:e=>{o.move[k]=+e.target.value;out.textContent=e.target.value+u;vilSync()},onchange:()=>saveSettings()}),out)}
+function vilPathUI(o){const E=vilEl,m=o.move,L=m.path,here=state==='town'&&P&&P.zn===o.where.zone,zn=ZONES[o.where.zone];
+ return E('div',{style:'border:1px solid #5a4020;padding:4px;margin:4px 0'},
+  E('div',{class:'hint'},L.length?L.length+' point'+(L.length>1?'s':'')+' (the dotted line in the world): they walk from one to the next, then back to the first.':'No points yet.'+(here?' Add some below.':' Go to '+zn+' to add them.')),
+  E('div',null,E('button',{onclick:()=>{if(!here){VMSG='Go to '+zn+' first: the path is round their home.';return vilRender()}vilAddPt(o,P.x,P.y)}},'Add a point where I stand'),
+   E('button',{class:VPATHM?'on':'',onclick:()=>{VPATHM=!VPATHM;VMSG=VPATHM?(here?'Click on the ground to add points (on them to drag them). Click the button again to stop.':'Go to '+zn+', then click on the ground to add points.'):'';vilRender()}},VPATHM?'Clicking adds points: ON':'Click to add points'),
+   E('button',{disabled:!L.length,onclick:()=>{L.pop();vilChange(true);vilRender()}},'Undo point'),E('button',{class:'bad',disabled:!L.length,onclick:()=>{m.path=[];vilChange(true);vilRender()}},'Clear')),
+  vSlM(o,'Wait at points','wait',0,10,.5,2,' s'),vSlM(o,'Speed','speed',15,80,1,36,''),
+  E('label',{class:'row',style:'cursor:pointer'},E('input',{type:'checkbox',checked:VWALK,onchange:e=>{VWALK=e.target.checked;vilSync()}}),' Walk it now, while I edit'),
+  o.where.zone===CPZ?E('div',{class:'hint'},'A point by one of the coin piles in front of the bank: they stop there and count the coins.'):null)}
+function vilAddPt(o,x,y){const L=o.move.path;if(L.length>=24){VMSG='24 points is the most.';return vilRender()}
+ const c=o.where.zone===CPZ&&CPILE.find(([cx,cy])=>Math.hypot(cx-x,cy-y-10)<34); /* by a coin pile: stand beside it, so they bend over it side on */
+ if(c){x=c[0]+(x<c[0]?-15:15);y=c[1]-10}L.push([Math.round(x),Math.round(y)]);VMSG='Point '+L.length+(c?': they count the coins here.':'.');vilChange(true);vilRender()}
+/* the path on the ground (the ground's transform is on: called from npc3 for the villager you edit) */
+function vilPath3(){const o=vilCur();if(!o||o.move.type!=='route'||!o.move.path.length)return;const L=o.move.path;
+ ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(255,216,96,.9)';ctx.beginPath();ctx.moveTo(o.where.x,o.where.y+10);for(const [x,y] of L)ctx.lineTo(x,y+10);if(L.length>1)ctx.lineTo(L[0][0],L[0][1]+10);ctx.stroke();ctx.setLineDash([]);
+ L.forEach(([x,y],i)=>{ctx.fillStyle=i?'#ffd860':'#60e060';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+10,5,5,0,0,7);ctx.fill();ctx.stroke()})}
 function vilEdit(o){const E=vilEl,inZ=state==='town'&&P&&o.where.zone===P.zn;VPC=E('canvas',{width:150,height:160});
- vPut(VPN,E('div',{class:'row'},E('button',{onclick:()=>{VED=null;VMSG='';vilSync();vilRender()}},'◀ All'),E('b',{style:'color:#ffd860'},o.name)),VPC,
+ vPut(VPN,E('div',{class:'row'},E('button',{onclick:()=>{VED=null;VMSG='';VWALK=false;VPATHM=false;vilSync();vilRender()}},'◀ All'),E('b',{style:'color:#ffd860'},o.name)),VPC,
   E('div',{class:'hint',style:'text-align:center'},'Lives in '+ZONES[o.where.zone]+(inZ?': drag them in the world to move them':'')));
  vPut(VPN,E('div',{class:'tabs'},[['who','Who'],['outfit','Outfits'],['clothes','Clothes'],['body','Body'],['face','Face'],['hair','Hair'],['extra','Extras'],['words','Words']].map(([k,l])=>E('button',{class:VTAB===k?'on':'',onclick:()=>{VTAB=k;vilRender()}},l))));
  const B=E('div');vPut(VPN,B);VFN[VTAB](o,B);
@@ -12408,7 +12442,8 @@ function vilPickUI(x0,y0,k,mw,mh){const inM=mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh,w
  if(inM){ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.stroke();ctx.strokeStyle=ok?'#60ff60':'#ff6060';ctx.lineWidth=2;ctx.stroke()}
  BT.push({x:0,y:0,w:W,h:H,fn:()=>{if(!inM){VPICK=false;MAPBIG=false;return}if(!ok)return;VPICK=false;MAPBIG=false;vilPlace(z,wx-WO[z][0],wy-WO[z][1])}})}
 function vilDown(){const o=vilCur();if(!o||state!=='town'||!P||mx>=W||o.where.zone!==P.zn)return false;const [wx,wy]=mwl();
- if(Math.hypot(o.where.x-wx,o.where.y-10-wy)>30)return false;VDRG={dx:o.where.x-wx,dy:o.where.y-wy};return true}
+ if(Math.hypot(o.where.x-wx,o.where.y-10-wy)<=30){VDRG={dx:o.where.x-wx,dy:o.where.y-wy};return true}
+ if(VPATHM&&o.move.type==='route'){vilAddPt(o,wx,wy-10);return true}return false}
 function vilUI(){if(VPICK&&!MAPBIG)VPICK=false;if(VPN&&!VPICK&&VPN.style.visibility)VPN.style.visibility='';
  if(!VDRG)return;const o=vilCur();if(!o||!mHeld||!P||o.where.zone!==P.zn){VDRG=null;if(o){vilChange(true);vilRender()}return}
  const [wx,wy]=mwl();o.where.x=Math.round(wx+VDRG.dx);o.where.y=Math.round(wy+VDRG.dy);for(const n of NPCS.concat(LNPC))if(n.id===o.id){n.x=o.where.x;n.y=o.where.y}}
@@ -12419,7 +12454,7 @@ function vilFile(o){const q=v=>JSON.stringify(v),key=k=>/^[a-z_$][\w$]*$/i.test(
  return ['/* '+cm(o.name)+(o.role?' ('+cm(o.role)+')':'')+', '+z+'. Made in the game\'s villager maker. */','NPC({','  id: '+q(o.id)+',','  name: '+q(o.name)+',','  role: '+q(o.role)+',','  colour: '+q(o.colour)+',',
   '  where: { zone: '+o.where.zone+', x: '+o.where.x+', y: '+o.where.y+' },  /* zone '+o.where.zone+' = '+cm(z)+' */','  shape: '+o.shape+',','  title: '+q(o.name.toUpperCase())+',',
   '  look: {',...Object.entries(o.look).map(([k,v])=>'    '+key(k)+': '+(v&&typeof v==='object'?obj(v):q(v))+','),'  },',
-  "  move: { type: '"+o.move.type+"'"+(o.move.type==='wander'?', radius: 50':'')+' },','  accessories: '+q(o.accessories)+',',
+  "  move: { type: '"+o.move.type+"'"+(o.move.type==='wander'?', radius: 50':o.move.type==='route'?', path: '+JSON.stringify(o.move.path).replace(/,/g,', ')+', wait: '+o.move.wait+(o.move.speed!==36?', speed: '+o.move.speed:''):'')+' },','  accessories: '+q(o.accessories)+',',
   ...(says.length?['  says: {',...says.map(k=>'    '+k+': '+arr(o.says[k],'    ')+','),'  },']:[]),'  chat: '+arr(chat,'  ')+',','});',''].join('\n')}
 function vilSend(o){const txt=vilFile(o),fn=(o.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||o.id)+'.js';VTXT=txt;
  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
@@ -12470,6 +12505,7 @@ cv.addEventListener('mousedown',e=>{
  if(MAPED&&mapDown())return;
  if(VED&&vilDown())return;
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
+ if(state==='town'&&P&&P.zn===CPZ&&mx<W){const [wx,wy]=mwl();if(CPILE.some(([x,y])=>Math.hypot(x-wx,y-6-wy)<18)){note('The bank\'s coins: only its people may count them.',2.5);return}}
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
  if((state==='play'||hunting())&&mx<W){down=true;return}
  if(state==='town')return;

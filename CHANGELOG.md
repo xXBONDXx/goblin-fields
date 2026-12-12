@@ -4,6 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Villagers can walk a path:** in the villager maker, set **Moves** to **Walks a path** and add points where you stand or
+  by clicking the ground. A dotted line shows the path, and they walk it round and round. You can set how long they wait at
+  each point and how fast they walk.
+- **Coin piles at the bank:** four piles of gold coins now sit in front of the bank. They're for the bank's people only: a
+  villager whose path passes one stops, bends over it and counts the coins. You can look, but you can't take any.
 - **Monster shots in 3D everywhere:** archers and mages out in the world now fire real 3D arrows and glowing magic orbs, like the dungeon monsters do, instead of flat lines and dots.
 - **Make villagers in the game:** Options has a new Villagers tab. With the team's password you can make your own villagers
   right in the game: one-click outfits, clothes, body, face, hair, hats and other extras, and what they say. Put them where

@@ -3262,7 +3262,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.beard)add(S.bst!=null||S.bdw?beard3(S,HY,HR,hs):grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs*(S.bl||1),8,S.beard,{sz:.5})));
  if(S.hair){const a=F.length;add(hair3(S.hair,HY,HR,S.fem));if(S.hv&&S.hv!==1)for(let i=a;i<F.length;i++)F[i]={p:F[i].p.map(([x,y,z])=>[x*S.hv,HY+(y-HY)*S.hv,z*S.hv]),c:F[i].c,e:F[i].e}} /* hv: hair volume */
  if(S.hood)add(sph3(0,HY+.6,-.9,HR*1.08,S.hood,{m:6}));
- if(S.helm)add(helm3(S.helm,HY,HR));
+ if(S.helm){if(S.helm.vis){const r2=(HR*1.17-.05)*(HR*1.17-.05);for(let i=F.length-1;i>=0;i--)if(F[i].p.every(([x,y,z])=>y>HY-5.9&&y<HY+6&&x*x+z*z<r2))F.splice(i,1)} /* nothing of the head inside a melee helm: it can't poke through */add(helm3(S.helm,HY,HR))}
  if(S.hat){add(lat3(0,HY+HR*.45,0,HR*1.55,HR*1.5,1,14,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:HY+HR*.55,rx:-.25},lat3(0,0,0,HR*.9,0,13*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*.92,HR*.9,1.5,12,S.hat.band):[]))}
  if(S.crown){add(lat3(0,HY+HR*.6,0,HR*1.02,HR*1.02,2.4,12,'#e8c040'));for(let i=0;i<6;i++)add(lat3(Math.cos(i*Math.PI/3)*HR*.85,HY+HR*.6+2.4,Math.sin(i*Math.PI/3)*HR*.85,1.3,0,3.4,4,'#f0d050'));add(sph3(0,HY+HR*.6+1.2,HR*1.02,1,'#e83030',{e:1,n:6,m:4}))}
  const C0=F.length; /* the head ends here */
@@ -3330,7 +3330,17 @@ function hair3(H,HY,HR,fem){const c=H.c,s=H.s,F=[],add=a=>{for(const f of a)F.pu
  if(s===7)for(const d of[-1,1])add(box3(d*HR*.9-1,HY-9,-.6,d*HR*.9+1,HY-1,1.4,c));
  return F}
 /* a helmet: a cap with a nose guard (boss sets get a crest) */
-function helm3(H,HY,HR){const c=H.c;return [].concat(sph3(0,HY+.9,-.3,HR*1.1,c,{m:6}),box3(-HR*1.1,HY-1,-HR*1.05,HR*1.1,HY+1.4,-HR*.2,c),box3(-.6,HY-2.6,HR*.95,.6,HY+1.2,HR*1.2,shade(c,-25)),
+/* a melee helm (it2, 2026-12-12: "like its picture in the bag, but 3D round the head; they clipped into the head"): a rounded dome on
+   straight sides down past the chin, big enough that no part of the face pokes through, a rim (gold on a boss helm), an eye slit
+   curving round the front, a nose guard down the middle and rivets low on each cheek */
+function mhelm3(H,HY,HR){const c=H.c,R=HR*1.17,y0=HY-5.7,yt=HY-.2,dk=shade(c,-30),rim=H.boss?(H.g||'#e8c040'):shade(c,-22),F=[].concat(
+  sph3(0,yt,0,R,c,{n:14,m:8,sy:.93}),lat3(0,y0,0,R,R,yt-y0,14,c),lat3(0,y0-.4,0,R+.3,R+.3,1.3,14,rim),
+  ...[-.62,-.42,-.21,0,.21,.42,.62].map(a=>grp3({ry:a},box3(-.95,HY-.5,R-.25,.95,HY+1.1,R+.14,'#0a0806'))),
+  box3(-.75,HY-3.9,R-.2,.75,HY+1.9,R+.45,dk),
+  ...[-.95,-.65,.65,.95].map(a=>grp3({ry:a},box3(-.5,HY-4.6,R-.2,.5,HY-3.6,R+.25,'#dcdcd0'))));
+ if(H.horn)F.push(...[-1,1].map(d=>grp3({x:d*R*.82,y:yt+R*.35,rz:-d*.75},lat3(0,0,0,1.3,.2,6.5,6,'#e8dcc0'))).flat(),...lat3(0,yt+R-.6,0,1.1,0,3.4,6,dk));
+ return F}
+function helm3(H,HY,HR){if(H.vis)return mhelm3(H,HY,HR);const c=H.c;return [].concat(sph3(0,HY+.9,-.3,HR*1.1,c,{m:6}),box3(-HR*1.1,HY-1,-HR*1.05,HR*1.1,HY+1.4,-HR*.2,c),box3(-.6,HY-2.6,HR*.95,.6,HY+1.2,HR*1.2,shade(c,-25)),
  box3(-HR*1.12,HY+.6,-HR*.4,HR*1.12,HY+1.6,HR*.95,shade(c,25)),H.vis?[].concat(box3(-HR*.95,HY-.6,HR*.92,HR*.95,HY+.5,HR*1.16,'#0a0806'),box3(-.5,HY+HR*.5,-HR*.9,.5,HY+HR*1.22,HR*.85,shade(c,-50))):[],
  H.horn?[].concat(...[-1,1].map(d=>grp3({x:d*HR*.8,y:HY+HR*.6,rz:-d*.7},lat3(0,0,0,1.3,.2,6,6,'#e8dcc0')))):[],H.boss&&!H.horn?box3(-.8,HY+HR*.9,-HR,.8,HY+HR*1.5+2,HR*.5,H.g||'#e8c040'):[])}
 

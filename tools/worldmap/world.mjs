@@ -128,7 +128,7 @@ export const PLACE = [
 /* lakes: a point in each real one (inland water anywhere else is the countries' glow and becomes land) */
 /* lakes drawn in, where the picture's writing covers them */
 export const LAKEPOLY = [[[1050, 322], [1060, 315], [1080, 314], [1098, 318], [1102, 325], [1090, 331], [1066, 332], [1052, 328]]];
-export const LAKES = [[473, 433], [349, 523], [323, 592], [458, 587], [443, 727], [355, 754], [733, 524], [1070, 322]];
+export const LAKES = [[473, 433], [349, 523], [323, 592], [458, 587], [443, 727], [355, 754], [1070, 322]];
 
 /* the picture's labels (text, not land): where the land/water test must ignore white and black writing */
 export const LABELS = [[95, 50, 85, 32], [470, 115, 85, 32], [835, 115, 70, 32], [770, 163, 80, 14], [550, 205, 105, 35], [775, 240, 100, 20], [1050, 245, 110, 35],

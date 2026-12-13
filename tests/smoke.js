@@ -89,25 +89,27 @@ function check(name, ok, detail) {
     check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : 'bank'} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
   }
   check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
-  await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 300 && P.zn === 0; i++) zoneMove(P, 1, 0, 200, 0.05)');
-  check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
+  /* the new world (2026-12-13): areas sit where it2's map puts them, with land between, so a walk into an area starts just outside
+     the gate it has for the area it came from: enter(b, a) walks into b from a's side and says if it got in */
+  await ev(`window.enter = (b, a) => { const g = GATES.find(q => q[0] === b && q[1] === a); if (!g) return 'no gate ' + b + ' ' + a; const m = (g[3] + g[4]) / 2, d = g[2];
+    P.zn = b; P.x = d === 'w' ? -40 : d === 'e' ? zW(b) + 40 : m; P.y = d === 'n' ? -40 : d === 's' ? zH(b) + 40 : m;
+    const dx = d === 'w' ? 1 : d === 'e' ? -1 : 0, dy = d === 'n' ? 1 : d === 's' ? -1 : 0, inb = () => P.zn === b && P.x > 20 && P.y > 20 && P.x < zW(b) - 20 && P.y < zH(b) - 20;
+    for (let i = 0; i < 300 && !inb(); i++) zoneMove(P, dx, dy, 160, 1 / 60); return inb() }`);
+  await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 100; i++) zoneMove(P, 1, 0, 200, 0.05)');
+  check('the east path leads out of the square', await ev('P.x > W + 100'), await ev('[P.zn, P.x]'));
+  check('the lakeside is walked into from the town side', await ev('enter(1, 0)'), await ev('[P.zn, P.x, P.y]'));
   await wait(120);
   await ev('P.x = 400; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
   check('the lake blocks you', await ev('P.y > 360'), await ev('P.y'));
   await ev('P.x = 500; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
   check('you can walk out on the jetty', await ev('P.y < 300'), await ev('P.y'));
-  await ev('P.x = 60; P.y = 347; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, -1, 0, 200, 0.05)');
-  check('west path leads back to town', await ev('P.zn === 0 && P.x > W - 160') && errors.length === 0, await ev('[P.zn, P.x]'));
+  check('the square is walked into from the lakeside', await ev('enter(0, 1)') && errors.length === 0, await ev('[P.zn, P.x]'));
 
   // 2b2. Hunting: trails from the lakeside lead to three hunting grounds; animals give Hunter XP, meat and hides
-  await ev('P.zn = 1; P.x = 210; P.y = 170; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 0, -1, 200, 0.05)');
-  check('north trail leads to the North woods', await ev('P.zn === 2'), await ev('[P.zn, P.x, P.y]'));
-  await ev('for (let i = 0; i < 300 && P.zn === 2; i++) zoneMove(P, 0, 1, 200, 0.05)');
-  check('and back to the lakeside', await ev('P.zn === 1'), await ev('[P.zn, P.x, P.y]'));
-  await ev('P.x = 740; P.y = 498; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 1, 0, 200, 0.05)');
-  check('east trail leads to the East plains', await ev('P.zn === 3'), await ev('[P.zn, P.x, P.y]'));
-  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 0, 1, 200, 0.05); const viaTrail = P.zn === 16; for (let i = 0; i < 300 && P.zn === 16; i++) zoneMove(P, 0, 1, 200, 0.05); window._vt = viaTrail');
-  check('south trail leads through the south trail to the South savanna', await ev('P.zn === 4 && window._vt'), await ev('[P.zn, P.x, P.y]'));
+  check('the North woods are walked into from the lakeside', await ev('enter(2, 1)'), await ev('[P.zn, P.x, P.y]'));
+  check('and the lakeside from the North woods', await ev('enter(1, 2)'), await ev('[P.zn, P.x, P.y]'));
+  check('the East plains are walked into from the lakeside', await ev('enter(3, 1)'), await ev('[P.zn, P.x, P.y]'));
+  check('the south trail from the lakeside, and the South savanna from the trail', await ev('enter(16, 1) && enter(4, 16)'), await ev('[P.zn, P.x, P.y]'));
   await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.xp.melee = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
     const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); for (let t = 0; t < 1200 && !(a.dead > 0); t++) { P.x = a.x - 30; P.y = a.y; P.hp = P.max; [mx, my] = w2s(WO[a.z][0] + a.x, WO[a.z][1] + a.y); down = true; townUpdate(1 / 60); }
     down = false`);
@@ -182,8 +184,11 @@ function check(name, ok, detail) {
   await ev("skInfo = null");
 
   // 2b8. The north road: out through the town's north gate to the dungeon keep, Captain Garrick and Sir Aldric
-  await ev("toTown(); P.x = 400; P.y = 180; for (let i = 0; i < 1000 && P.zn === 0; i++) zoneMove(P, 0, -1, 160, 1 / 60)");
-  check('the north gate leads to the north road', await ev('P.zn === 5'), await ev('[P.zn, P.x, P.y]'));
+  // (the new world, 2026-12-13: the areas sit where it2's map puts them, with land and roads between, so each walk starts by the area)
+  await ev("toTown(); P.x = 400; P.y = 180; for (let i = 0; i < 400 && P.y > -30; i++) zoneMove(P, 0, -1, 160, 1 / 60)");
+  check('the north gate leads out of the square', await ev('P.y <= -30'), await ev('[P.zn, P.x, P.y]'));
+  await ev("P.zn = 5; P.x = 400; P.y = zH(5) + 40; for (let i = 0; i < 400 && !(P.zn === 5 && P.y < zH(5) - 30); i++) zoneMove(P, 0, -1, 160, 1 / 60)");
+  check('the north road is walked into from the south', await ev('P.zn === 5 && P.y < zH(5) - 30'), await ev('[P.zn, P.x, P.y]'));
   await ev("const n = NPCS.find(n => n.id === 'd'); P.x = n.x + 10; P.y = n.y + 20");
   check('Captain Garrick stands on the north road', await ev("near() && near().id === 'd'"), await ev('[P.x, P.y]'));
   await ev("toTown(); open(NPCS.find(n => n.id === 'q'))");
@@ -191,8 +196,8 @@ function check(name, ok, detail) {
   await ev("toTown()");
 
   // 2b9. The port, south of the savanna: walk in, and its deep spot gives shark
-  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 1000 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 1000 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
-  check('the savanna path leads down the coast road to the port', await ev('P.zn === 6 && window._cr'), await ev('[P.zn, P.x, P.y]'));
+  await ev("toTown(); const g = GATES.find(q => q[0] === 6 && q[2] === 'n'); P.zn = 6; P.x = (g[3] + g[4]) / 2; P.y = -40; for (let i = 0; i < 400 && !(P.zn === 6 && P.y > 30); i++) zoneMove(P, 0, 1, 160, 1 / 60)");
+  check('the port is walked into from the north', await ev('P.zn === 6 && P.y > 30'), await ev('[P.zn, P.x, P.y]'));
   await ev("const f = FSPOT.find(f => f.at === 'deep'); P.x = f.x; P.y = f.y - 26; G.lv.fish = 60; G.inv[21] = 'b:0:5'; G.inv[22] = 'o:0'; startFish(nearSpot()); for (let i = 0; i < 40 && !G.inv.includes('q:shark'); i++) { FSH.w = 3; fishUpdate(0) }");
   check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));
   await ev("G.inv = G.inv.map(v => v === 'q:shark' || v === 'o:0' || (v && v[0] === 'b') ? null : v); G.lv.fish = 1; FSH = null; toTown()");
@@ -229,7 +234,7 @@ function check(name, ok, detail) {
   check('every outdoor area has choppable trees', await ev('[0, 1, 2, 3, 4, 5].every(z => CHOPT[z] && CHOPT[z].length > 0)'), await ev('[0, 1, 2, 3, 4, 5].map(z => CHOPT[z] ? CHOPT[z].length : 0)'));
   // it2 (2026-12-12): the woods' trees between the areas can be chopped too; cacti can't
   check('a woods tree between the areas can be chopped down, then shows as a stump', await ev(`(() => { if (!FOREST) mkForest(); const g = JSON.parse(JSON.stringify(G)), zn = P.zn, x = P.x, y = P.y, rnd = Math.random; Math.random = () => 0.01;
-    const f = FOREST.find(f => f[2] === 0 && f[0] > 1300 && f[0] < 1500 && f[1] > 500 && f[1] < 1000); P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1; const xp0 = G.xp.wc;
+    let f = null; forNear(3000, 800, 2500, t => { if (!f && t[2] === 0 && zAt(t[0], t[1] + 30) < 0) f = t }); /* (the woods are planted a piece at a time now) */ P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1; const xp0 = G.xp.wc;
     const t = nearTree(), kinds = fKind(0) === 'tree' && fKind(1) === 'tree' && fKind('acacia') === 'oak' && fKind('glowb') === 'magic' && fKind('cactus') === null; startChop(t);
     for (let i = 0; i < 200 && CHP; i++) chopUpdate(0.5); const down = t.dt > 0 && G.xp.wc !== xp0 && WFT.get(f) === t;
     Math.random = rnd; CHP = null; P.zn = zn; P.x = x; P.y = y; G = fixG(g); return kinds && down })()`), await ev('[...WFT.values()].map(t => [t.k, t.dt])'));
@@ -672,11 +677,11 @@ function check(name, ok, detail) {
 
   // shots fly on over an area's edge (it2): from the north road, over the land between, into the orc lands, and can hit an orc there
   const sx = await ev(`(() => { toTown(); const r = []; PA = []; P.zn = 5; P.x = 400; P.y = 30; const o = A.find(a => a.t === 'orca'); const h0 = o.hp, ox = o.x, oy = o.y;
-      o.x = WO[5][0] + 400 - WO[22][0]; o.y = 840 - 40; o.dead = 0; /* straight above the shot, just inside the orc lands */
-      const y0 = WO[22][1] + 840 - WO[5][1]; /* the orc lands' bottom edge, in the north road's units */
-      PA.push({ id: 99999, z: 5, x: 400, y: y0 + 100, vx: 0, vy: -450, s: 'ranged', life: 1, o: P.slot || 0, hit: [] });
+      o.x = zW(22) / 2; o.y = zH(22) - 40; o.dead = 0; /* straight above the shot, just inside the orc lands (the new world: a shot from the north road's units, fired from below the orc lands) */
+      const y0 = WO[22][1] + zH(22) - WO[5][1], x5 = WO[22][0] + zW(22) / 2 - WO[5][0]; /* the orc lands' bottom edge, in the north road's units */
+      PA.push({ id: 99999, z: 5, x: x5, y: y0 + 100, vx: 0, vy: -450, s: 'ranged', life: 1, o: P.slot || 0, hit: [] });
       for (let i = 0; i < 60 && PA.length; i++) shotStep(1 / 60); r.push(o.hp < h0 || o.dead > 0 || o.tg >= 0);
-      PA.push({ id: 99998, z: 5, x: 400, y: y0 + 10, vx: 0, vy: -450, s: 'ranged', life: .2, o: P.slot || 0, hit: [] }); o.x = 100; shotStep(.06); r.push(PA.length === 1 && PA[0].z === 22 && PA[0].oz === 5);
+      PA.push({ id: 99998, z: 5, x: x5, y: y0 + 10, vx: 0, vy: -450, s: 'ranged', life: .2, o: P.slot || 0, hit: [] }); o.x = 100; shotStep(.06); r.push(PA.length === 1 && PA[0].z === 22 && PA[0].oz === 5);
       o.x = ox; o.y = oy; o.hp = h0; o.tg = -1; o.rt = 0; PA = []; toTown(); return r; })()`);
   check('shots fly on into the next area and can hit there', sx.every(Boolean), sx);
   // the mine's ladder needs a deliberate walk in (it2): brushing past it doesn't take you out
@@ -1107,7 +1112,7 @@ function check(name, ok, detail) {
     sqNew('sm'); const job = G.sq.sm && G.sq.sm.id[0] === 'B';
     G = fixG(g); toTown(); return walked && bars && coal && noHam && axe && paid && got && sack && job })()`));
   // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Prospector set, both quarry lanterns)
-  check('the Dark Oak Forest joins the North woods, with dark oaks, a shaft and a keep', await ev(`(() => { const p = { zn: 2, x: 1420, y: 30 }; for (let i = 0; i < 400 && p.zn === 2; i++) zoneMove(p, 0, -1, 140, .05); return p.zn === 18 && CHOPT[18].length > 60 && CHOPT[18].every(t => t.k === 'doak') && !freeAt(WO[18][0] + SHAFT.x, WO[18][1] + SHAFT.y - 40) && HUNT.some(h => h[0] === 18) })()`));
+  check('the Dark Oak Forest joins the North woods, with dark oaks, a shaft and a keep', await ev(`(() => { const p = { zn: 18, x: 620, y: zH(18) + 40 }; /* (where the North woods' path used to come in) */ for (let i = 0; i < 400 && p.y > zH(18) - 30; i++) zoneMove(p, 0, -1, 140, .05); return p.zn === 18 && p.y < zH(18) && CHOPT[18].length > 60 && CHOPT[18].every(t => t.k === 'doak') && !freeAt(WO[18][0] + SHAFT.x, WO[18][1] + SHAFT.y - 40) && HUNT.some(h => h[0] === 18) })()`));
   check('dark oaks need a rune axe', await ev(`(() => { G.lv.wc = 70; G.inv = Array(INV).fill(null); G.inv[0] = 'x:3'; CHP = null; startChop(CHOPT[18][0]); const a = CHP; G.inv[0] = 'x:4'; startChop(CHOPT[18][0]); const b = CHP; CHP = null; return !a && !!b })()`));
   check('the old shaft: boarded until Dorrin is done, big rocks, a gem rock, level 80 monsters', await ev(`(() => { state = 'town'; G.oq = 0; P.zn = 18; P.x = SHAFT.x; P.y = SHAFT.y + 30; dofUse('shaft'); const shut = P.zn === 18; G.oq = 2; dofUse('shaft'); const down = P.zn === 19; caveUse('up'); const up = P.zn === 18;
     G.lv.mine = 20; const gems = new Set(); for (let i = 0; i < 300; i++) gems.add(gemRock()); return shut && down && up && ROCKS[19].every(r => r.big) && ROCKS[19].some(r => r.k === 'gem') && [...gems].every(g => GEMS[g.split(':')[1]].lv <= 20) && HUNT.filter(h => h[0] === 19).length === 15 && zW(19) === 1600 })()`));
@@ -1240,7 +1245,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-07): one world map. Every exit carries you straight on, with no jump, into the next area
   check('one world: every exit carries straight on into the next area', await ev(`GATES.filter(g => !((g[0] === 0 && g[1] === 15) || (g[0] === 15 && g[1] === 0))).every(([z, n, d, a, b]) => { /* (the city street from the square to the workshop turns a corner: checked below) */ const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
     const dx = d === 'e' ? 1 : d === 'w' ? -1 : 0, dy = d === 's' ? 1 : d === 'n' ? -1 : 0; for (let i = 0; i < 400; i++) { const w0 = [WO[q.zn][0] + q.x, WO[q.zn][1] + q.y]; zoneMove(q, dx, dy, 150, 1 / 60);
-      if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n) return true } return false })`));
+      if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n || q.x < -60 || q.y < -60 || q.x > zW(q.zn) + 60 || q.y > zH(q.zn) + 60) return true } return false })`)); /* (the new world: out past the edge onto the land between, or straight into the next area) */
   await until('mapReady()', 30000); // the world map is made in spare time, a bit after start-up
   check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
   // it2 (2026-12-07): traps wait 6 s and a spot tires; more music for town and the woods
@@ -1260,9 +1265,9 @@ function check(name, ok, detail) {
     const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
-  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 335 }; for (let i = 0; i < 400 && q.zn === 0; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1; /* (out through the city's east gate) */
-    const w = { zn: 7, x: 700, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = (w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0) || RGZ(w.zn); /* (since the world doubled, Moonshadow Lake's area starts just north of the bank square) */
-    const s = { zn: 17, x: 760, y: 400 }; for (let i = 0; i < 200; i++) zoneMove(s, 1, 1, 100, .05); const c = WO[17][1] + s.y < seaY(WO[17][0] + s.x);
+  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 335 }; for (let i = 0; i < 400 && q.zn === 0; i++) zoneMove(q, 1, 0, 100, .05); const a = q.x > 1260 - WO[0][0] + 20; /* (out through the city's east gate) */
+    const w = { zn: 7, x: 700, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0;
+    const s = { zn: 31, x: 1400, y: 1000 }; for (let i = 0; i < 2000; i++) zoneMove(s, 0, 1, 160, .05); const c = gSm(WO[31][0] + s.x, WO[31][1] + s.y, 1) <= .5 && gSm(WO[31][0] + s.x, WO[31][1] + s.y + 60, 1) > .5; /* (the new world: walk south off Seafarer Isle: stopped at the shore) */
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
   check('the mine is a cave mouth in a rocky hill in the quarry (the western ridge is gone): the hill is solid, the land west of the quarry is open', await ev(`(() => { const q = { zn: 9, x: 120, y: 200 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const o = WO[9], d = Math.hypot(o[0] + q.x - MHILL[0], o[1] + q.y - MHILL[1]);
     const q2 = { zn: 9, x: 120, y: 450 }; for (let i = 0; i < 40; i++) zoneMove(q2, -1, 0, 100, .05); return d >= MHILL[2] - 2 && o[0] + q2.x < o[0] - 20 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
@@ -1314,7 +1319,7 @@ function check(name, ok, detail) {
   check('part 4: the Blazing Desert, the Ember Volcano and Seafarer Isle each have monsters, a roaming boss, a camp and their own resources', await ev(`(() => { const ok = [29, 30, 31].every(z => A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && ANI[a.t].mb && ANI[a.t].rg) && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc') && HUNT.filter(h => h[0] === z).every(h => freeAt(WO[z][0] + h[2], WO[z][1] + h[3])));
     return ok && ROCKS[29].every(r => r.k === 'sand') && ROCKS[30].some(r => r.k === 'opal') && GSP[29].every(g => g.tr) && CHOPT[31].every(t => t.k === 'palm') && FSPOT.filter(f => f.z === 31 && f.at === 'deepsea').length >= 3 && ARTS.filter(a => a.bd).length >= 9 && rockId(ROCKS[30][0]) === 'F:obsid' })()`));
   check('Frostpeak: a pass and valleys through solid peaks, levels 85-99, the Frost Wyrm, frost ore, snow pines and a hot spring that heals', await ev(`(() => { const z = 32, ok = A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && a.t === 'fwyrm') && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc') && HUNT.filter(h => h[0] === z).every(h => freeAt(WO[z][0] + h[2], WO[z][1] + h[3]));
-    const pass = freeAt(-3400, -4300) && freeAt(-5000, -4700) && freeAt(-4300, -3400) && !freeAt(-5200, -3800) && !freeAt(-3400, -5000);
+    const pass = FPB.every(q => freeAt(q[0], q[1])) && HUNT.some(h => h[0] === z && h[1] === 'fwyrm') && gK(...PW(330, 300)) === WKI.peak && !freeAt(...PW(330, 300)); /* (the new world: the camp and lair on the plateau; the peaks round it solid) */
     const res = ROCKS[z].every(r => r.k === 'frost') && rockId(ROCKS[z][0]) === 'F:frore' && CHOPT[z].every(t => t.k === 'spine') && TREES.spine.lv === 85 && ANI.fwyrm.cl === 99 && ANI.fgiant.cl === 88;
     toTown(); P.zn = z; P.x = HSPR[0]; P.y = HSPR[1]; P.max = 100; P.hp = 50; for (let i = 0; i < 60; i++) huntStep(1 / 60); const healed = P.hp > 58; toTown(); return ok && pass && res && healed })()`));
   const elt = await ev(`(() => { const o = WO[28], ids = NPCS.filter(n => n.z === 28).map(n => n.id), r = [];
@@ -1346,7 +1351,7 @@ function check(name, ok, detail) {
     const stuckX = a.x; P.x = 1400; P.y = 900; for (let i = 0; i < 1500 && a.rt; i++) { P.hp = P.max; huntStep(1 / 60) } const healed = !a.rt && a.hp === ANI[a.t].hp && dist(a.x, a.y, a.hx, a.hy) < 130;
     toTown(); return gave && stuckX > 1000 && healed })()`), await ev('(() => { const a = A.find(a => a.z === 22 && ANI[a.t].b === "agg"); return [a.x, a.y, a.rt, a.sk, a.hp] })()'));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
-  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && FOREST.some(t => t[2] === 'glowb'); })()`));
+  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); let gb = false; const c = PW(420, 700); forNear(c[0], c[1], 4000, t => { if (t[2] === 'glowb') gb = true }); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && gb; })()`));
   check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
     return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
   check('NPC Builder shops: a file\'s shop lists its items (own prices too), sells, and buys the kinds it names; a coded shop is left alone', await ev(`(() => { toTown(); const r = [];

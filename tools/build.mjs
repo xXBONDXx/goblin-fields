@@ -31,6 +31,10 @@ export function build() {
     if (page.split(MARK).length !== 2) throw new Error('src/game.html must hold ' + MARK + ' exactly once');
     page = page.replace(MARK, MARK + '\n' + parts.join('\n'));
   }
+  /* the new world's land (made by tools/worldmap/make.mjs from it2's map picture) */
+  const WMARK = '/* @@WORLD_TERRAIN@@ */';
+  if (page.split(WMARK).length !== 2) throw new Error('src/game.html must hold ' + WMARK + ' exactly once');
+  page = page.replace(WMARK, WMARK + '\n' + read('src/world-terrain.js').trimEnd());
   return page;
 }
 

@@ -54,7 +54,12 @@ const R=await p.evaluate(async([d,WD])=>{const img=new Image();img.src=d;await i
  const tex=(x,y)=>{let s1=0,s2=0,n=0;for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){const X=x+k,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const v=LUM[Y*W+X];s1+=v;s2+=v*v;n++}return Math.sqrt(Math.max(0,s2/n-(s1/n)*(s1/n)))};
  /* each picture pixel's land kind */
  const PK=new Uint8Array(N),TR=new Uint8Array(N);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,r=a[i*4],g_=a[i*4+1],b_=a[i*4+2],[h,s,v]=hsv(r,g_,b_),l=(r+g_+b_)/3,reg=REGM[i]?WD.REGION[REGM[i]-1].b:null,cty=CTYM[i]?WD.COUNTRY[CTYM[i]-1].id:null;
+ /* region edges wander (a smooth noise moves where each pixel looks the region up, up to 9 px), so no straight lines show */
+ const hs=(i,j,k)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,2147483647);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+ const vn=(x,y,k)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return (hs(i,j,k)*(1-sx)+hs(i+1,j,k)*sx)*(1-sy)+(hs(i,j+1,k)*(1-sx)+hs(i+1,j+1,k)*sx)*sy};
+ const RJ=new Uint8Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=Math.round((vn(x/22,y/22,1)-.5)*14+(vn(x/7,y/7,3)-.5)*5),dy=Math.round((vn(x/22,y/22,2)-.5)*14+(vn(x/7,y/7,4)-.5)*5),X=Math.min(W-1,Math.max(0,x+dx)),Y=Math.min(H-1,Math.max(0,y+dy));RJ[y*W+x]=REGM[Y*W+X]}
+ const plat=new Set(WD.REGION.map((r,i)=>r.b==='plateau'?i+1:0).filter(Boolean));for(let i=0;i<N;i++)if(plat.has(REGM[i])||plat.has(RJ[i]))RJ[i]=REGM[i]; /* the plateaus keep their own edges */
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,r=a[i*4],g_=a[i*4+1],b_=a[i*4+2],[h,s,v]=hsv(r,g_,b_),l=(r+g_+b_)/3,reg=RJ[i]?WD.REGION[RJ[i]-1].b:null,cty=CTYM[i]?WD.COUNTRY[CTYM[i]-1].id:null;
   const wood=box(DK,x,y,3);TR[i]=Math.min(7,Math.round(wood*9));
   if(WM[i]){PK[i]=RIV[i]?KI.river:SEA[i]?KI.sea:(reg==='snow'?KI.ice:KI.lake);if(reg==='snow'&&!SEA[i])TR[i]=0;continue}
   if(reg==='plateau'){PK[i]=KI.snow;TR[i]=0;continue}
@@ -76,7 +81,7 @@ const R=await p.evaluate(async([d,WD])=>{const img=new Image();img.src=d;await i
  const GW=W/2,GH=H/2,CK=new Uint8Array(GW*GH),CT=new Uint8Array(GW*GH),CR=new Uint8Array(GW*GH),CC=new Uint8Array(GW*GH);
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const cnt={};let tr=0,wat=0;for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]]){const i=(y*2+dy)*W+x*2+dx;cnt[PK[i]]=(cnt[PK[i]]||0)+1;tr+=TR[i];if(WM[i])wat++}
   let bk=0,bc=-1;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];bk=+k}if(wat>=2){const wk=[KI.sea,KI.lake,KI.river,KI.ice];let bw=-1;for(const k of wk)if((cnt[k]||0)>bw){bw=cnt[k]||0;bk=k}}
-  const j=y*GW+x,ci=(y*2+1)*W+x*2+1;CK[j]=bk;CT[j]=Math.round(tr/4);CR[j]=REGM[ci];CC[j]=CTYM[ci]&&!WM[ci]?CTYM[ci]:0}
+  const j=y*GW+x,ci=(y*2+1)*W+x*2+1;CK[j]=bk;CT[j]=Math.round(tr/4);CR[j]=RJ[ci];CC[j]=CTYM[ci]&&!WM[ci]?CTYM[ci]:0}
  /* beaches: land next to the sea, outside the snow and the rocks */
  const SOL=new Set([KI.peak,KI.hill,KI.mesa,KI.crag,KI.lava,KI.cliff,KI.snow,KI.ice]);const CK2=CK.slice();
  for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const j=y*GW+x;if(CK[j]===KI.sea||CK[j]===KI.lake||CK[j]===KI.river||SOL.has(CK[j]))continue;let sea=false;for(const q of [j-1,j+1,j-GW,j+GW])if(CK[q]===KI.sea)sea=true;if(sea){CK2[j]=KI.beach;CT[j]=0}}
@@ -94,6 +99,9 @@ const WGW=${R.GW},WGH=${R.GH},WCELL=128,WKIND=${JSON.stringify(WD.KIND)};
 const WKT='${R.kt}';
 const WRC='${R.rc}';
 const WREGN=${JSON.stringify(WD.REGION.map(r=>[r.n,r.b,r.label]))},WCTY=${JSON.stringify(WD.COUNTRY.map(c=>[c.id,c.n,c.c,c.label]))};
+/* in picture px (x 64 = world px from the picture's corner): roads, places [name, kind, country, at, pier] */
+const WROADP=${JSON.stringify(WD.ROAD)};
+const WPLACE=${JSON.stringify(WD.PLACE.map(q=>[q.n,q.k,q.c,q.at,q.pier||null]))};
 `;
 fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);
 if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(R.png.split(',')[1],'base64'));

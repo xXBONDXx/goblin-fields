@@ -1351,6 +1351,21 @@ function check(name, ok, detail) {
     const stuckX = a.x; P.x = 1400; P.y = 900; for (let i = 0; i < 1500 && a.rt; i++) { P.hp = P.max; huntStep(1 / 60) } const healed = !a.rt && a.hp === ANI[a.t].hp && dist(a.x, a.y, a.hx, a.hy) < 130;
     toTown(); return gave && stuckX > 1000 && healed })()`), await ev('(() => { const a = A.find(a => a.z === 22 && ANI[a.t].b === "agg"); return [a.x, a.y, a.rt, a.sk, a.hp] })()'));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
+  // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
+  const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };
+      r.n = STL.length >= 14 && ['Pinebrook Village', 'Northwatch Fort', 'Stonefield Fort', 'Mosswater Village', 'Riversend Village', 'Redmesa Outpost', 'Emberwatch Fort', 'Southshore Village'].every(n => STL.some(S => S.n === n));
+      const towns = STL.filter(S => /village|fort|outpost|cove/.test(S.k));
+      r.pads = towns.every(S => TPS.some(t => t.pad && t.n === S.n)); r.carts = towns.every(S => VSTOP.some(v => v.kind === 'cart' && v.n === S.n));
+      r.boats = VSTOP.filter(v => v.kind === 'boat').length >= 5;
+      r.solid = STL.every(S => S.P.filter(q => q.k === 'h').every(q => !freeAt(q.x, q.y))) && STL.some(S => S.P.some(q => q.k === 'h'));
+      const F = STL.find(S => S.n === 'Northwatch Fort'); r.gate = !!F.gate && freeAt(F.gate[0], F.gate[1]) && F.B.some(b => !freeAt((b[0] + b[2]) / 2, (b[1] + b[3]) / 2));
+      const pr = STL.find(S => S.pier && gSm((S.pier[0] + S.pier[2]) / 2, (S.pier[1] + S.pier[3]) / 2, 1) > .5); r.pier = !!pr && freeAt((pr.pier[0] + pr.pier[2]) / 2, (pr.pier[1] + pr.pier[3]) / 2);
+      const t = TPS.find(t => t.pad && t.n === 'Pinebrook Village'); G.tps = []; at(o[0] + t.x, o[1] + t.y + 44); tpsTick(); r.attune = G.tps.includes(t.id) && nearTps() === t;
+      const a = VSTOP.find(v => v.kind === 'cart' && v.n === 'Pinebrook Village'), b = VSTOP.find(v => v.kind === 'cart' && v.n === 'The town square'); at(a.wx, a.wy); r.near = vNear() === a;
+      const f = vFare(a, b), b0 = G.bank; G.bank = 100000; TPHIT = -1e9; vGo(a, b, f); r.ride = G.bank === 100000 - f && Math.hypot(WO[P.zn][0] + P.x - b.wx, WO[P.zn][1] + P.y - b.wy) < 2 && freeAt(b.wx, b.wy);
+      G.bank = 5; at(b.wx, b.wy); vGo(b, a, vFare(b, a)); r.poor = G.bank === 5 && vNear() === b; G.bank = b0; G.tps = []; toTown(); return r })()`);
+  check('the map\'s towns and forts: pads, carriages, boats, solid houses, open gates, piers you can walk on, rides that cost coins', Object.values(tw).every(Boolean), tw);
+
   check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); let gb = false; const c = PW(420, 700); forNear(c[0], c[1], 4000, t => { if (t[2] === 'glowb') gb = true }); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && gb; })()`));
   check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
     return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));

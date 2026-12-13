@@ -18,9 +18,10 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | | |
 | --- | --- |
 | Repo | https://github.com/xXBONDXx/goblin-fields (public). `main` has the latest game. |
-| The game | `index.html`: one self-contained file, about 1,140 lines / 90 KB. No build step. |
+| The game | Edit `src/game.html` (about 10,000 lines), plus `npcs/`, `bosses/` and `accessories/`; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
+| NPC Builder | `NPC Builder.cmd` (or `npm run npc-builder`): a desktop window for making villagers (`tools/npc-builder/`, see "Other files") |
 | Test | `npm install`, `npx playwright install chromium webkit` (once each), then `npm test`; `npm run test:sync` for online sync; `npm run test:online` for the online rules and crafted data |
 | Saves | Up to 3 characters, each its own named save `char.<id>` through the arcade's `SideQuest.saves` (see "Characters and saves"). Browser keys: `gf.chars`, `gf.char.<id>`, `gf.settings`, `gf.online`. Old `gf3` / `gf2` are read once, never written |
 | Change log | `CHANGELOG.md` (newest first, plain language), mirrored in Discord #change-log |
@@ -77,12 +78,16 @@ controls, so it isn't really playable there.
 
 **Controls.** WASD or arrows move. Hold left click to attack. Click a combat style (top right) or press 1 / 2 / 3.
 Space is the special attack (uses 50% spec). F eats the best-fitting food. E drinks a prayer potion in a fight, and
-talks / opens things in town and the house. Q turns your selected prayer on or off. Right-click an inventory
+talks / opens things in town and the house. Q turns your selected prayer on or off. N opens the world map. Right-click an inventory
 item for more options (sell in shops, store at the chest, drop). Esc closes menus.
 
 ## Tech stack and code layout
 
-- Plain HTML + CSS + vanilla JavaScript in one file, `index.html`. No frameworks, no dependencies, no build.
+- Plain HTML + CSS + vanilla JavaScript. No frameworks, no dependencies. **Build (since 2026-12-10, .bond567's NPC files plan,
+  `docs/npc-files-plan.md`, approved by it2):** the source is `src/game.html`, and the files in `npcs/` and `bosses/` (one
+  per NPC / boss) go in at the line `/* @@NPC_FILES@@ */`. `npm run build` (`tools/build.mjs`, no packages) writes
+  `index.html`, which stays committed: it's what you open, test and release. **Never edit `index.html` by hand**: edit
+  the source, then build. `npm test` first checks `index.html` is up to date and fails if you forgot to build.
   Everything (art, UI, logic) is drawn on one `<canvas>` with the 2D context.
 - The canvas is **1000 x 560**. The play area is the left **800** px (`W`); the right 200 px (`W`..`CW`) is the
   **side panel**, which is always visible (combat style buttons at the top, then the Stats / Inv / Gear / Pray
@@ -93,7 +98,7 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
   hits a button that was drawn in the latest frame.
 - All game data is plain top-level `const` tables near the top; the save is one object, `G`.
 
-**Sections of `index.html`** (each starts with a `/* ===== name ===== */` comment; line numbers approximate):
+**Sections of `src/game.html`** (each starts with a `/* ===== name ===== */` comment; line numbers approximate):
 
 | Line | Section | What's there |
 | --- | --- | --- |
@@ -127,6 +132,10 @@ only changes for `P` (`if (p === P)`), and splats, particles and sounds are for 
 `R()` is for visuals; anything that changes the fight must use `SR()` / `rnd()`. The smoke test checks that a fight
 replays identically.
 
+**The wide world** (section `the wide world`, it2 2026-12-10, "expand the map 9x"; phase 1 = the land only). The world is `WX0..WX1` x `WY0..WY1` = -6000..10160 x -5880..8100 (**doubled** on 2026-12-10, it2: every area kept its size, `WO` and all world shapes x2, region zones 23-32 x2 inside with about twice the monsters / rocks / trees, made at load next to the originals; `GROADS` adds a road across each new gap from `GATES`; shots fly on over the land between; GF_SIM 101. Then it2 pulled the bank square, quarry, forge and workshop (zones 7, 9, 14, 15) back next to the town square at their old spots, GF_SIM 102 (released 2026-12-10, arcade commit `1233404`, OK'd by it2). Map softening (it2, 2026-12-11, GF_SIM 103, released as arcade commit `3480b64`): the coast and Frostpeak foot wobble (`wob`, `seaY0`/`fpE0` are the plain lines; `cfade` keeps the coast still by the port, coast road and woodlands), one forest density outside regions, ragged clearings round areas, old areas fade into the map. Then (released 2026-12-11, arcade `e5f108e`): areas blend into the land: `bioW` (one rule in and out of areas; each ZR kind reaches `REACH0`+-noise out, then `BIOB2` into the woods), trees round areas follow `ATREE`, area ground fades in 3D (`gFade`, `zSides`), tiles overlap 3 px; N = world map (`KACT` map). Region camp chests each have their own lock, `RCNEED`, `G.rch` / `G.rcp`). Before that it was -3000..5080 x -2940..4050 (reshaped the same evening to match it2's reference picture: the new lands hug the old ones, about 3x the old world); the old world (`OWX0..OWY1`, -800..3200 x -1680..2800) sits in the middle unchanged. Regions are ellipses in `REG` (name, centre, radii, biome); land and water shapes are `ISL` (islands), `WLAKE`, `ICE`, `RIVS` (two rivers, `rivD`) + `BRG` (bridges, worked out wherever a road in `WROADS` crosses a river), `LAVA` / `CRATER`, Frostpeak `fpE` (down the west edge; solid except its pass and valleys, `fpOpen`); shapes are ragged ellipses (`elQ`, `shpK`: waves round the edge from + - * / sqrt only), roads `WROADS`. The old western ridge is gone (it2: `ridgeBlk` is always false; `MTNE`, `rngH`, `mkMtn` are left unused): the mine's mouth is dug into a rocky hill in the quarry (`MHILL`, solid). Walking (`freeAt` -> `ridgeBlk`, `wildBlk`) is part of the online world: only `+ - * /` and `sqrt` there. The ground is made in 1024 px tiles near you (`wcol`, `tileNear`, `tilePump` in idle time), the world map row by row (`MAPR`, `mapReady()`); both are for show. Trees per region: `WTREE`, in buckets (`forNear`). Regions with monsters are hunting areas 23-28 (`RGZ`, list `RZL`: Ancient Ruins, Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, Elven Grove) placed inside their regions: no ground of their own, a camp each (`RCAMP`, bank chest `lc`, cookable fire), monsters with `rg` in `ANI` (drops: `rgDrop`, materials `RGMAT`, boss artifacts `ARTS[].bd`), resources (`CHOPT[24]` elder trees, `ROCKS[25]`, `FSPOT` at ice, `GSP[23]` relic dig sites; part 3: `CHOPT[28]` elven yews, `ROCKS[26-28]` with the regions' own rocks in `XROCK` (moonstone, bog iron, crystal: `id` is what they give), moonfish `FSPOT` round the lake, swamp herbs `GSP[27]` (`HERBS[].sw`), stepping stones `WSTN` to the lake island, `mag` monsters fight with magic). Region monsters keep to dry land (`huntStep`). Part 4 (zones 29-31): the Blazing Desert (treasure dig sites `GSP[29]` with `tr`, sandstone), the Ember Volcano (obsidian, fire opal; lava burns), Seafarer Isle (palms, marlin `FSPOT` at `deepsea`, reached by Old Marlo's boat, `sail(31)`). Online world copies allow up to 512 creatures (`carr(o.A,512,...)`). Part 5: Frostpeak (zone 32, levels 85-99, the Frost Wyrm, frost ore, snow pines, the hot spring). Zone 33 (2026-12-11, it2): Dawnwatch Keep on the south-west peninsula (ISL neck ellipses at the end of `ISL`): `CKW` walls, `CKG` gate, `CKT` towers, `CKK` keep, solid via `keepBlk` in `wildBlk`; drawn by `castle3` in `drawHunt`; villagers k1-k6 in `npcs/`; safe, no monsters, no camp. **Wandering trader** (2026-12-11, it2; section `the wandering trader`): Corwin (`npcs/wandering-trader.js`, id `wt`) walks between the stops in `TRSTOP` (town square, elven town, Dawnwatch Keep), 10 min at each, on a path found once at load (`trPath`, prefers roads; a road `WROADS` runs from the elven town to the keep). **Add every new town or castle to `TRSTOP`** (it2 asked for this). Where he is comes from `Date.now` (`trAt`), not the online world. 20 random shop items per stop at +10% (`trStock`, `G.trb`); he buys everything, uniques (`UNQ`) at 100%, Brom and Elda buy uniques at 80%; wallet 250k (`SLIMX`). **Crafting room** (2026-12-11, it2): a second house room (`HRM` 0 main / 1 crafting) through a doorway (`SDR`, `sideGo`), 50,000 at Barnaby (`shopCraftRoom`, `G.house.cr`); the 8 workshop benches are furniture 12-19 (`CBN`, 10,000 each) and work through `nearStation`; forge / anvil can move in (`G.house.fr`, `fMoveTo`). The house in town got a porch and a clearing (`treeOK`); the house stays one solid box for everyone online. **Essence mine** (2026-12-11, it2): zone 34, a cave like the mine levels (`CAVE[34]`, rocks `ROCKS[34]` all `ess`, crystals `ECRY`/`ecry3`), entered from the grove at `EMX,EMY` (zone 28 units); its hill `EHILL` is solid in `wildBlk`; teleport order `tp` 28<->34. The grove's look: `WTREE.grove` (magic, `silver`, `glowb`), glowing floor `GLOWF` and wisps `WISP` made in `mkForest`, drawn by `glowFloor`/`glowWisps` (show only). The elven town's houses are tree houses (`elft`, deck height `ELTH`), rope bridges `ELBR` / `bridge3` (it2, 2026-12-11); each house's look is in `ELV` (house 2, north, is the chieftain's), built by `elft3(i)`; `elfBlk` blocks only the trunks. **One city** (it2, 2026-12-11): `CITY` is the palisade's box (gaps where `roadD`<40, `cGap`), the garrison `GAR` east of the square; houses `CHSE`, lamps `CLAMP`, trees `CTREE`, all drawn by `cityDraw` (`cityPal`, models `CM3`); walls and houses are solid in `cityBlk` (in `wildBlk`). New gates: town square south and workshop east, joined by `CSTREET`. City ground is the town's cobbles (`CITYC`, `cityPave`; wild roads in the city in `wcol`). No wild trees inside (`treeOK`). **Teleport stones** (it2, 2026-12-12; section `teleport stones`, after `RCAMP`): `TPS` = one in the town square, by every region camp, the elven town and Dawnwatch Keep (`{id,n,z,x,y,lv}`, `lv` = Magic level needed); walk up to attune (`G.tps`, ids), E opens `tpsMenu`, the house teleporter lists them too (`tpsOpts(true)`); free; blocked in a dungeon and for 8 s after a hit (`TPHIT`, show only); online order `tp` with `s` (GF_SIM 105). Not solid. **Add a stone for every new town or camp** (like `TRSTOP`).
+
+**Pharmacology** (it2, 2026-12-13; section `pharmacology`, before the overlays; skill `pharm`). Recipes `PHR` (35: `{k,n,h,r,lv,t,fx,c,b,d,f?,x?}`: herb `h` + partner `r`, `f` = fermented, `x` = rare elixir), effects `PHFX`, enhancers for later steps `PHENH`, wood heat `PHWOOD`, herb heat `PHHERB`, areas `PHA` (by zone), weather `PHWX` (`WEATHER` is always `'clear'` until weather exists; dev can cycle it on the brew screen), gaps `PHGAP`. Potions are items `O:<recipe>:<potency%>:<secs>:<m>` (m 0 brewed, 1/2 distilled pure, 3 concentrated, 9 unfermented; `O:kit:0:0:0` = travelling cauldron). Discovered in `G.ph.j`, buffs `G.ph.bf` (one per kind, `phEff`), casks `G.ph.bar` (real time, `Date.now`). Buffs go through `dmgMul`/`atkSpd`/`moveSpd`/`maxHp` and `mkKit` (so online sees them in the kit); skill boosts through `bl(k)` (every gathering read of `G.lv.<skill>` outside `lvl0` uses it). `lvl(k)` now wraps `lvl0(k)` for the XP elixir (`phXp`). Screens: `BRW` (cauldron / distiller / barrel, `drawBrw`), `PHJ` (journal). Stations: `WST.cauldron/distill/barrel` at Veylin's workshop `APO` (zone 28, east of the elven town, house 6 in `ELH`, safe ground in `inElfT`, GF_SIM 106), and FURN 20-22 in the house crafting room (`CBN`, 15,000 each). Veylin is `npcs/veylin.js` (id `ap`, `shopApo`, `BUYS.ap`).
+
 **Online co-op** (section `online co-op`, only where the arcade's kit defines `window.SideQuest.net`). It follows
 the arcade's `docs/online-play.md`: one room = one match = one shared world, up to 8 players, 100 ms turns of
 `TPT` = 6 steps. `netBuild` makes the world from the match's seed; `applyTurn` / `worldOrder` apply each turn's orders
@@ -152,7 +161,7 @@ are the arcade's `docs/cloud-saves.md` section 3 on its `claude/backup-package` 
 character list (Play, Online, Delete, Make a character; Make is hidden at 3 or more, but the list shows every
 character, even a 4th from another device). Each character is a named save `char.<id>` (10 random base-36
 letters). In the browser: `gf.char.<id>` = `{data, sq, at, summary}` written in one go, listed in `gf.chars`;
-`gf.settings` = `{mute}`; `gf.online` = `{ch}` (which character is in an online game, so a reload rejoins as it).
+`gf.settings` = `{mute}` and other settings (also `vil`, the villager maker's villagers); `gf.online` = `{ch}` (which character is in an online game, so a reload rejoins as it).
 The arcade's snippet (`SV`, `SVQ`, `sqSync`, `sqSave`, `sqOpen`, `sqLeave`, `sqDelete`, `sqStart`) is pasted
 **unchanged**; never edit it. The game supplies the `MY` adapters and calls them at the places the spec calls A-E:
 A `titleSync()` (start-up, every return to the title, the kit's `changed`), B `save()`, C `openChar(id)`, D
@@ -178,6 +187,31 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
 
 **Other files**
 - `README.md`: player-facing description, controls, features.
+- `npcs/` (one file per villager: name, spot, look, accessories, how they move, speech bubbles, Chat lines) and `bosses/`
+  (one file per dungeon boss and mini-boss: taunts). `npcs/README.md` explains them for the team. `tools/build.mjs` packs
+  them and `src/game.html` into `index.html`. Bubbles and walking are for show only (`Math.random`, never online).
+- `tools/npc-builder/` (2026-12-12, the owner's request): the **NPC Builder**. `server.mjs` serves it on 127.0.0.1:5178 and opens it in an Edge
+  app window (`--open`; it stops a minute after the window closes). It loads the game without its loop at `/engine` in a hidden
+  frame and borrows `hum3`, `accLook`, `shapeSpec`, `ACC`, `iName`, `bPrice`, `drawIcon` from it, so the preview is the game's
+  own drawing. `npcfile.js` reads and writes NPC files (values are rewritten, code parts like `extra:` kept word for word;
+  `tests/npc-builder.mjs` checks every file round-trips unchanged). `prompts.js` makes the AI image prompts and Claude prompts.
+  Saving rebuilds `index.html`. If the page's last line (`requestAnimationFrame(loop);`) changes, update `engine()` in `server.mjs`.
+  NPC files may now have `shop` (a working shop, `shopHook` / `shopData`, only for ids without a screen in `SHOPFN`), `quests`
+  (plans only, the game ignores them) and `about` (notes). `accessories/` holds accessory files (`ACCESSORY()`, joined into `ACC`).
+  The wardrobe (2026-12-12, the owner): `WARD` after `ACCBODY` adds about 120 accessories in groups (`ACCGRP`, the builder's
+  Accessories tab); `wpn3` has farm / trade / church tools (pitchfork ... saw); `face3` / `beard3` draw the detailed face only when a
+  look has one of `FACEK`, and `turnF` / `fitB` do head pose, hunch and body-shaped clothes, so older looks draw exactly as before.
+  Outfit kits are `tools/npc-builder/kits.js` (builder only).
+  **The villager maker in the game** (2026-12-12, the owner; section `the villager maker`): Options > Villagers, behind a password.
+  Only its SHA-256 (`VILH`, salt `gf-vil:`) is in the page: **never write the password itself anywhere in this public repo**
+  (code, tests, docs, commits, Discord). Villagers live in `SET.vil` (in `gf.settings`, no new key), cleaned by `vilClean` at load;
+  `vilSync` puts them into `NPCS` / `LNPC` (marked `uv`); placing: `vilHere`, the map's `vilPickUI` (N), dragging `vilDown`/`vilUI`;
+  only zones in `VZ` (they draw their villagers). Paths: Moves > Walks a path (`move.type 'route'`, `vilPathUI`, `vilAddPt`, clicks via `vilDown` when `VPATHM`; dotted line `vilPath3`); `VWALK` lets the edited one walk. The bank's coin piles `CPILE` (zone `CPZ` 7, `drawCoins`): a route point beside one makes villagers stop and count (`coinCount` in `npcMove`); players only get a note (released 2026-12-12, arcade commit `2478a82`, OK'd by the owner in the terminal). **Jobs** (the owner, 2026-12-12): `JOBS` (chop, mine, fish, smith, dig, hoe, reap, rake, sweep, saw, stir, gather, coins), `move.job` for standing ones, path points `[x,y,job,secs]`; `npcJob` (n.jb from a path point, till its time is up), `jobPose` (tool swing via hum3's `rax`, chips via `burst`), `npcLine` (fishing line), targets `jobThings`/`jobAt` (tree foot y+26, rock y+16, `FSPOT`, the forge's `ANVIL` in zone 14, `CPILE`), the editor's `jobGuess` snaps a clicked spot beside the thing (released 2026-12-12 with the smaller coin piles, arcade commit `04f7514`, OK'd by the owner in the terminal). Show only, on your own screen. **Send to the team** = `vilFile`: an `npcs/` file. When
+  someone posts one in #development, save it as `npcs/<name>.js` as it is, build, test, commit, push, CHANGELOG and #change-log.
+  The outfits (`KITS`) are `tools/npc-builder/kits.js`, which `tools/build.mjs` now also packs into the game.
+  Released 2026-12-12 (arcade commit `4139892`, OK'd by the owner in the terminal), with it2's 3D monster shots.
+  **Push** (`/api/push` in `server.mjs`): commits one saved villager, the rebuilt `index.html` and a CHANGELOG line, runs `npm test`
+  first and pushes main; it refuses if any other tracked file has uncommitted changes. It can't post to Discord: G posts the #change-log entry.
 - `CHANGELOG.md`: what changed, newest first, in player language (see "GitHub workflow").
 - `tests/smoke.js`: the automated test (below). `tests/online.js`: online rules (who fights, names, crafted worlds and
   orders, versions) in a pretend room, Chromium and WebKit. `tests/sync.js`: Chromium = WebKit fingerprints. `package.json`: its one dev dependency (Playwright) and `npm test`.
@@ -263,6 +297,7 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 
 ## What's next (most important first)
 
+0. **Map expansion (it2, 2026-12-10).** Released 2026-12-10 as Version 99 (arcade commit `41a0471`, OK'd by it2 in #development): part 1, the land; part 2, the Ancient Ruins, Elder Woods and Icewind Wilderness; part 3, Moonshadow Lake, The Mire and the Elven Grove; the reshape to it2's reference picture; part 4, the Blazing Desert, the Ember Volcano and Seafarer Isle (zones 29-31; Old Marlo sails to the isle, `SFB` is the boat back; the volcano's lava burns, `lavaNear`); part 5, Frostpeak (zone 32: a pass and valleys `FPV` / `FPB` cut into solid peaks, `fpOpen` for walking, `fpVq` carves the height; hot spring `HSPR`). After the release (it2, 2026-12-10; online Version 100, then 101 for the world 2x; both released 2026-12-10 as arcade commit `8d1aa8d`, OK'd by it2): the elven town in the Elven Grove (`ELT`, houses `ELH` solid via `elfBlk`, lanterns `ELL`; `inElfT`: monsters can't enter or target you there; villagers in `npcs/`: Faelan `el` sells the elven weapons `ELW`, Sylwen `eh` heals with order `eh`, Liriel, Thandor, Nim `e1`-`e3`; villagers with no shop get `shopVil`), and the big map's detail (`mapDetail`: region borders `MBRD`, icons `mapIcons` with hover names). Teleport stones done 2026-12-12 (not released yet). Pharmacology built 2026-12-13 (not released yet, needs GF_SIM 106 in the release). Next in it2's order: map 4x (groups 2x further apart) with carriages, mounts, belt, durability.
 0. **Characters and online fixes (2026-12-04, branch `characters-online-fixes`):** the arcade website session's brief
    (Peter's must-haves, the review's blockers, characters with cloud saves). Merged to `main` (`8c3f7b7`, with bb's slower
    grind) and released 2026-12-05 (arcade commit `d327762`, OK'd by `.bond567`). The website session's check
@@ -304,7 +339,7 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 4. **Collaborator access.** If the friend should push here, the owner invites them on GitHub (Settings ->
    Collaborators). This repo is public, so anyone can already read it.
 5. **Ideas raised but not decided** (ask before starting any of these):
-   - Split `index.html` into several files so two people collide less. The arcade needs one self-contained page, so
+   - Split `src/game.html` into more files so two people collide less (the build tool exists now; NPCs go first). The arcade needs one self-contained page, so
      this would need a small build step that joins them back into one file.
    - Touch controls so it's playable on phones.
    - Sound effects and music (there's none yet).
@@ -376,6 +411,10 @@ Hosting decisions:
 - **Difficulty.** In testing, a simple bot with a fresh 10 HP character reached wave 4-5 of Goblin Fields. Hard but
   beatable. Converted old saves keep their old Hitpoints level (the old game started at level 10), so an old character has
   at least 37 HP while a new one has 10.
+- **Two sessions in one folder.** The terminal session and G (Discord) can both be editing this folder at once. Before
+  committing, `git pull` and re-read the files you commit: a game file saved from a copy made before the last pull wipes
+  the other session's work (2026-12-12: `1679f80` undid the villager maker, `1c65061` put it back). Commit only your own
+  changes, never the other session's half-done edits.
 - **Hand-placed UI.** Every button and text position is a number in the drawing code. New UI easily overlaps old UI.
   Past overlaps we fixed: shop toasts over hints and the Collect button (moved to y = 76 with a full-width
   background), storage toast over its buttons (moved to `H - 86`), the Captain's label overflowing its card, the
@@ -456,6 +495,8 @@ This session is connected to the "Goblin Dev" Discord server as a bot named **G*
   G only if it mentions G itself. Anyone in #development can summon G. The access settings live in
   `~/.claude/channels/discord/access.json`, and only the owner changes them, with `/discord:access` in this
   terminal.
+- **Acknowledge right away.** (it2, 2026-12-10) As soon as a tagged message arrives, react 👀 to it and reply with a
+  one-line "got it" saying what you're about to do, before reading history or starting work. Then reply again when done.
 - **Read first.** When tagged, use `fetch_messages` on #development to read the recent history (the last 20 or so
   messages) before answering, so you know the context. Before acting on a request to change the game, also
   `git pull` (see "GitHub workflow").

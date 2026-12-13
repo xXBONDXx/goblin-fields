@@ -18,6 +18,33 @@ other secrets here.
 
 ---
 
+## 2026-12-13 · it2
+
+Pharmacology answers (to G's 10 questions): 1a stations in the elven city, also buyable for the house; 2a existing ingredients plus reagents, blank spots for gaps, and show where the gaps are; 3b hands-on every time, but the potion is usable after step 1 (later steps only enhance or change it: stronger, longer or shorter); 4a a failed mix is sludge with a hint; 5a one potion per kind at a time, one set of ingredients makes up to 8 doses; 6a area effects now, plus effects for common weather (rain, snow, drought, lightning, earthquake) for later; 7a fermentation in real time, even offline; 8a +5% to +20%, skills +1 to +8 levels, 3 to 10 minutes; 9a an apothecary NPC in the elven town with his own tree house workshop area; 10 the draft's herb roles are approved.
+
+## 2026-12-12 · it2 and .bond567 (bugs and suggestions threads, sorted by G)
+
+Full lists from the #suggestions threads: bugs and suggestions (G's summaries in #development, 2026-12-12). it2's answers
+(passed on by the owner in the terminal):
+- **Trees:** every tree on the map should be choppable.
+- **Melee helms:** every one should look like its inventory picture, but in 3D round the head. Today they clip into
+  the head and the shape is bad.
+- **Aggro:** monsters fight back, but you can pull them to a range where they stand still and don't come at you, so
+  you can stand in one spot safely. Every monster.
+- **Bats:** their loot only from a Hunter catch. Normal kills still give bones and gold. Nothing to do with slayer tasks.
+- **3D projectiles:** every enemy shot.
+- **Map 4x:** scale the distances so the map is 4x the area. Buildings, trees and everything else keep their size and
+  their places relative to each other; only the groups (towns, areas) move 4x further apart. Teleports and mounts are
+  for later. A **carriage** at the edge of each town on the road, with a carriage man who takes you to any other
+  carriage for a fee.
+- **Region names:** keep them for now.
+- **Pharmacology:** build it as a new skill (the brewing ideas in the suggestions list).
+- **Durability:** everything has durability. Repair at the shop that sells it, or at an anvil using the item's own
+  materials. Uniques only at the shop for now.
+- Other ideas still open (no answer yet): belt, wood + metal weapon traits, gather-without-stopping bonus, how-to
+  book, soundtrack, weather, shadow world, country borders, pet upgrade tree, slower walking in forest, cactus damage,
+  a real bridge.
+
 ## 2026-12-06 · it2
 
 Remind it2 about **crafting**. Golden items (golden fish, logs, ore, hides and meat, 1 in 50 skilling catches) should be usable in future crafting too. Bring this up when crafting gets designed.
@@ -43,3 +70,9 @@ kill, a little each), 3b (Woodcutting + Fishing + Cooking: raw fish must be cook
 once you've beaten 20 bosses in one Mayhem run), 5a (each gear tier about 3x the price of the one before).
 
 <!-- Newest entries go directly below this line. -->
+
+## 2026-12-13 · it2 and .bond567 (teleports, and where the game is heading)
+
+- **Teleports** (it2's answers to G's 5 questions): **1a** stones out in the world, walk up to one to unlock it, then travel between any you've unlocked; **2a** every town and every region camp; **3** a Magic level, higher for harder areas (free otherwise); **4a** the house teleporter goes to every unlocked stone too; **5a** not in a fight. Built 2026-12-12.
+- **Architecture:** .bond567 and it2 lean to **option 2**: keep the game on the arcade, swap the drawing to WebGL (three.js) with real 3D models (from Blender or free packs) packed in, downloaded once. Maybe later option 3 (multi-file, own server). .bond567: the game must stay reachable from the arcade with achievements linked; otherwise it can do what it needs, and it can get its own server later. Next step G suggested: a one-model test (which model and where it comes from: not decided yet). Driving Blender by script costs a lot of tokens: prefer free CC0 packs or models the team makes.
+

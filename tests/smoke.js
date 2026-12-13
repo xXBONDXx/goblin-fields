@@ -33,7 +33,7 @@ function check(name, ok, detail) {
   await ev('makeChar()');
   await wait(150);
   check('making a character opens the makeover screen', await ev("state === 'make' && MAKING"));
-  await ev("LK.name = 'Grak'; createChar(); TBRK = [0, 0]"); // no random trap breaks in the tests
+  await ev("LK.name = 'Grak'; createChar(); TBRK = [0, 0]; RODBRK = 0"); // no random trap or rod breaks in the tests
   await wait(150);
   check('the new character goes to town', await ev("state === 'town' && CH && G.look.name === 'Grak' && G.id === CH"));
   check('new character has 10 HP', await ev('maxHp()') === 10, await ev('maxHp()'));
@@ -44,6 +44,16 @@ function check(name, ok, detail) {
   await ev('toTown()');
   await wait(300);
   check('town opens', await ev('state') === 'town');
+  check('every NPC file is in the game, with a look, a title and a place', await ev("NPCREG.length >= 18 && NPCREG.every(o => NPC3[o.id] && NAME[o.id] && NPCS.concat(LNPC).some(n => n.id === o.id && (o.id === 'wt' || (n.hx == null ? n.x : n.hx) === o.where.x)))"));
+  {const r = await ev(`(() => { const n = NPCS.find(n => n.id === 'w'); P.zn = 0; P.x = n.x + 40; P.y = n.y + 40; n.met = 0; n.say = null; npcTalk(); const g = n.say; SET.bub = 0; npcTalk(); const off = n.say; SET.bub = 1; for (const q of NPCS) { q.say = null; q.met = 0; q.sayAt = 1 } P.x = 400; P.y = 250; for (let i = 0; i < 5; i++) npcTalk(); const L = NPCS.filter(n => n.say).length; for (const q of NPCS) q.say = null; return [NPCSAYS.w.greet.includes(g), off, L] })()`);
+   check('villagers greet you in a speech bubble, the setting turns them off, and at most 2 talk at once', r[0] && r[1] === null && r[2] <= 2, r)}
+  {const r = await ev(`(() => { const S = accLook({ name: 'Test', look: { top: '#888' }, accessories: Object.keys(ACC) }); let ok = 0; try { hum3(S, {}); ok = 1 } catch (e) { return [String(e)] }
+     let bad = 0; try { accLook({ name: 'Test', accessories: ['nope'] }) } catch (e) { bad = 1 } return [ok, bad, Object.keys(ACC).length] })()`);
+   check('every accessory in the library can be worn, and a misspelt one is caught', r[0] === 1 && r[1] === 1 && r[2] >= 20, r)}
+  {const r = await ev(`(() => { const d = NPCS.find(n => n.id === 'd'), w = NPCS.find(n => n.id === 'w'); const keep = [d.x, d.y, P.zn, P.x, P.y], st = state; state = 'town'; P.zn = 5; P.x = d.x + 200; P.y = d.y + 100; d.wait = 0; d.tg = null; d.hx = d.x; d.hy = d.y; d.ri = 1;
+     const x0 = d.x, y0 = d.y; for (let i = 0; i < 60; i++) npcMove(.05); const moved = Math.hypot(d.x - x0, d.y - y0) > 5; P.x = d.x + 10; P.y = d.y + 10; d.wait = 0; const x1 = d.x; npcMove(.05); const stops = d.x === x1 && d.bw === null;
+     P.zn = 0; P.x = w.x + 200; P.y = w.y + 100; const wx = w.x; for (let i = 0; i < 20; i++) npcMove(.05); const stands = w.x === wx; [d.x, d.y, P.zn, P.x, P.y] = keep; state = st; d.hx = null; d.tg = null; return [moved, stops, stands] })()`);
+   check('NPCs move as their file says: Captain Garrick walks his route, stops when you come close, and Smithy Brom stands still', r[0] && r[1] && r[2], r)}
   for (const id of await ev('NPCS.map(n => n.id)')) {
     await ev(`open(NPCS.find(n => n.id === '${id}'))`);
     await wait(120);
@@ -79,24 +89,24 @@ function check(name, ok, detail) {
     check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : 'bank'} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
   }
   check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
-  await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, 1, 0, 200, 0.05)');
+  await ev('toTown(); P.x = W - 20; P.y = 347; for (let i = 0; i < 300 && P.zn === 0; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east path leads to the lakeside', await ev('P.zn === 1 && P.x < 160'), await ev('[P.zn, P.x]'));
   await wait(120);
   await ev('P.x = 400; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
   check('the lake blocks you', await ev('P.y > 360'), await ev('P.y'));
   await ev('P.x = 500; P.y = 470; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
   check('you can walk out on the jetty', await ev('P.y < 300'), await ev('P.y'));
-  await ev('P.x = 60; P.y = 347; for (let i = 0; i < 10; i++) zoneMove(P, -1, 0, 200, 0.05)');
+  await ev('P.x = 60; P.y = 347; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, -1, 0, 200, 0.05)');
   check('west path leads back to town', await ev('P.zn === 0 && P.x > W - 160') && errors.length === 0, await ev('[P.zn, P.x]'));
 
   // 2b2. Hunting: trails from the lakeside lead to three hunting grounds; animals give Hunter XP, meat and hides
-  await ev('P.zn = 1; P.x = 210; P.y = 170; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 200, 0.05)');
+  await ev('P.zn = 1; P.x = 210; P.y = 170; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 0, -1, 200, 0.05)');
   check('north trail leads to the North woods', await ev('P.zn === 2'), await ev('[P.zn, P.x, P.y]'));
-  await ev('for (let i = 0; i < 60; i++) zoneMove(P, 0, 1, 200, 0.05)');
+  await ev('for (let i = 0; i < 300 && P.zn === 2; i++) zoneMove(P, 0, 1, 200, 0.05)');
   check('and back to the lakeside', await ev('P.zn === 1'), await ev('[P.zn, P.x, P.y]'));
-  await ev('P.x = 740; P.y = 498; for (let i = 0; i < 20; i++) zoneMove(P, 1, 0, 200, 0.05)');
+  await ev('P.x = 740; P.y = 498; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 1, 0, 200, 0.05)');
   check('east trail leads to the East plains', await ev('P.zn === 3'), await ev('[P.zn, P.x, P.y]'));
-  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 20; i++) zoneMove(P, 0, 1, 200, 0.05); const viaTrail = P.zn === 16; for (let i = 0; i < 40 && P.zn === 16; i++) zoneMove(P, 0, 1, 200, 0.05); window._vt = viaTrail');
+  await ev('P.zn = 1; P.x = 630; P.y = 520; for (let i = 0; i < 300 && P.zn === 1; i++) zoneMove(P, 0, 1, 200, 0.05); const viaTrail = P.zn === 16; for (let i = 0; i < 300 && P.zn === 16; i++) zoneMove(P, 0, 1, 200, 0.05); window._vt = viaTrail');
   check('south trail leads through the south trail to the South savanna', await ev('P.zn === 4 && window._vt'), await ev('[P.zn, P.x, P.y]'));
   await ev(`P.zn = 2; G.lv.hunt = 1; G.xp.hunt = 0; G.xp.melee = 0; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v);
     const a = A.find(a => a.t === 'rabbit' && a.z === 2 && !a.dead); for (let t = 0; t < 1200 && !(a.dead > 0); t++) { P.x = a.x - 30; P.y = a.y; P.hp = P.max; [mx, my] = w2s(WO[a.z][0] + a.x, WO[a.z][1] + a.y); down = true; townUpdate(1 / 60); }
@@ -172,7 +182,7 @@ function check(name, ok, detail) {
   await ev("skInfo = null");
 
   // 2b8. The north road: out through the town's north gate to the dungeon keep, Captain Garrick and Sir Aldric
-  await ev("toTown(); P.x = 400; P.y = 180; for (let i = 0; i < 200 && P.zn === 0; i++) zoneMove(P, 0, -1, 160, 1 / 60)");
+  await ev("toTown(); P.x = 400; P.y = 180; for (let i = 0; i < 1000 && P.zn === 0; i++) zoneMove(P, 0, -1, 160, 1 / 60)");
   check('the north gate leads to the north road', await ev('P.zn === 5'), await ev('[P.zn, P.x, P.y]'));
   await ev("const n = NPCS.find(n => n.id === 'd'); P.x = n.x + 10; P.y = n.y + 20");
   check('Captain Garrick stands on the north road', await ev("near() && near().id === 'd'"), await ev('[P.x, P.y]'));
@@ -181,7 +191,7 @@ function check(name, ok, detail) {
   await ev("toTown()");
 
   // 2b9. The port, south of the savanna: walk in, and its deep spot gives shark
-  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 200 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 400 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
+  await ev("toTown(); P.zn = 4; P.x = 300; P.y = 480; for (let i = 0; i < 1000 && P.zn === 4; i++) zoneMove(P, 0, 1, 160, 1 / 60); window._cr = P.zn === 17; for (let i = 0; i < 1000 && P.zn === 17; i++) zoneMove(P, 0, 1, 160, 1 / 60)");
   check('the savanna path leads down the coast road to the port', await ev('P.zn === 6 && window._cr'), await ev('[P.zn, P.x, P.y]'));
   await ev("const f = FSPOT.find(f => f.at === 'deep'); P.x = f.x; P.y = f.y - 26; G.lv.fish = 60; G.inv[21] = 'b:0:5'; G.inv[22] = 'o:0'; startFish(nearSpot()); for (let i = 0; i < 40 && !G.inv.includes('q:shark'); i++) { FSH.w = 3; fishUpdate(0) }");
   check('the port catches shark', await ev("G.inv.includes('q:shark')"), await ev('tmsg'));
@@ -217,6 +227,12 @@ function check(name, ok, detail) {
 
   // 2b17. Trees everywhere can be chopped (town, north road, woods, plains, savanna)
   check('every outdoor area has choppable trees', await ev('[0, 1, 2, 3, 4, 5].every(z => CHOPT[z] && CHOPT[z].length > 0)'), await ev('[0, 1, 2, 3, 4, 5].map(z => CHOPT[z] ? CHOPT[z].length : 0)'));
+  // it2 (2026-12-12): the woods' trees between the areas can be chopped too; cacti can't
+  check('a woods tree between the areas can be chopped down, then shows as a stump', await ev(`(() => { if (!FOREST) mkForest(); const g = JSON.parse(JSON.stringify(G)), zn = P.zn, x = P.x, y = P.y, rnd = Math.random; Math.random = () => 0.01;
+    const f = FOREST.find(f => f[2] === 0 && f[0] > 1300 && f[0] < 1500 && f[1] > 500 && f[1] < 1000); P.zn = 0; P.x = f[0] - WO[0][0]; P.y = f[1] + 30 - WO[0][1]; G.inv[5] = 'x:0'; G.lv.wc = 1; const xp0 = G.xp.wc;
+    const t = nearTree(), kinds = fKind(0) === 'tree' && fKind(1) === 'tree' && fKind('acacia') === 'oak' && fKind('glowb') === 'magic' && fKind('cactus') === null; startChop(t);
+    for (let i = 0; i < 200 && CHP; i++) chopUpdate(0.5); const down = t.dt > 0 && G.xp.wc !== xp0 && WFT.get(f) === t;
+    Math.random = rnd; CHP = null; P.zn = zn; P.x = x; P.y = y; G = fixG(g); return kinds && down })()`), await ev('[...WFT.values()].map(t => [t.k, t.dt])'));
 
   // 2b18. Body styles (Madame Fenwick): every style draws, and other players see yours
   for (let b = 0; b < 5; b++) { await ev(`G.look.body = ${b}; toTown()`); await wait(60); }
@@ -260,7 +276,7 @@ function check(name, ok, detail) {
   check('shops spend the pouch first, then the bank', await ev('G.purse === 0 && G.bank === 80'), await ev('[G.purse, G.bank]'));
   await ev("G.purse = 40; depositCoins()");
   check('depositing moves the pouch into the bank', await ev('G.purse === 0 && G.bank === 120'), await ev('[G.purse, G.bank]'));
-  await ev("P.zn = 0; P.x = 30; P.y = 206; keys.a = true"); await wait(400); await ev("keys.a = false");
+  await ev("P.zn = 0; P.x = 30; P.y = 206; for (let i = 0; i < 1000 && P.zn === 0; i++) zoneMove(P, -1, 0, 160, 1 / 60)");
   check('the west road leads to the bank square', await ev('P.zn === 7'), await ev('[P.zn, P.x, P.y]'));
   const house0 = await ev('JSON.stringify(G.house)');
   await ev("G.house.own = 1; G.house.chest = Math.max(1, G.house.chest); open(NPCS.find(n => n.id === 'bk'))"); await wait(150);
@@ -317,6 +333,10 @@ function check(name, ok, detail) {
   // 5. Boss rematch spawns the boss
   await ev("down = false; G.clr[0] = 1; reset('boss')");
   check('boss fight spawns the boss', await until('E.some(e => T[e.t].boss)', 5000));
+  await wait(200);
+  {const r = await ev(`(() => { const e = E.find(e => T[e.t].boss), m = BTK.get(e), sp = m && BOSSAYS[e.t].spawn.includes(m.say); const h = e.hp; e.hp = e.max * .4; bossTalk(); const half = BOSSAYS[e.t].half.includes(m.say); e.hp = h;
+     return [Object.keys(BOSSAYS).length, sp, half, AREAS.every(a => BOSSAYS[a.boss] && BOSSAYS[a.mini])] })()`);
+   check('bosses taunt from their files: on arrival and at half health, and every dungeon boss and mini-boss has a file', r[0] >= 20 && r[1] && r[2] && r[3], r)}
 
   // 5a9. Chaos (it2): endless waves of monsters from cleared dungeons, no bosses; kills score; you keep your pouch when you die
   const ch = await ev(`(() => { const keep = JSON.stringify([G.clr, G.purse, G.cbest, G.hs]), r = []; toTown(); G.clr[0] = 1; G.clr[1] = 1;
@@ -487,21 +507,66 @@ function check(name, ok, detail) {
   check('unique skilling gear: trade for it in order, then it cooks faster and never burns', ug.every(Boolean), ug);
 
   // 5c5. Skilling sets: XP bonus per piece and for the whole set, a rare drop (a duplicate also gives XP), traps leave the bag
-  const sks = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset]), R0 = Math.random, r = [];
+  const sks = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx]), R0 = Math.random, r = [];
       r.push(ARMS[SKSET.fish].s === 'fish' && ARMS[SKSET.hunt].s === 'hunt' && ARMS[SKSET.cook].s === 'cook');
       G.wr = [SKSET.fish, -1, -1]; r.push(skB('fish') === .025 && skB('cook') === 0);
       G.wr = [SKSET.cook, SKSET.cook, SKSET.cook]; r.push(skB('cook') === .15 && Math.round(sxp('cook', 100)) === 115);
       const k0 = mkKit(); r.push(k0.dm.melee === mkKit().dm.melee && !ST.includes(k0.full.s)); /* no combat stats */
       G.wr = [-1, -1, -1]; G.inv = Array(INV).fill(null); G.claim = [];
       Math.random = () => .5; r.push(!skDrop('fish', 1, 40));             /* 1 in 1000 at the first fish */
-      Math.random = () => .0095; r.push(skDrop('fish', 55, 260) && G.inv[0] === 'a:' + SKSET.fish + ':0'); /* just under 1 in 100 at the top */
-      Math.random = () => 0; const t0 = G.lv.fish * 1e6 + G.xp.fish; skDrop('fish', 55, 260); r.push(G.lv.fish * 1e6 + G.xp.fish > t0); /* a duplicate gives XP */
-      Math.random = R0;
+      const id = 'a:' + SKSET.fish + ':0'; G.lbx = [];
+      Math.random = () => .0095; r.push(skDrop('fish', Math.max(...SKLV('fish')), 300) && G.lbx[0] === id && !G.inv.includes(id)); /* just under 1 in 100 at the top: in a loot box */
+      r.push(lootGive(id) && G.inv[0] === id && !G.lbx.length);
+      Math.random = () => .0085; r.push(!skDrop('mine', 99, 100)); /* the mining set: 1 in 125 at the top */
+      Math.random = () => 0; const t0 = G.lv.fish * 1e6 + G.xp.fish; skDrop('fish', Math.max(...SKLV('fish')), 300); lootGive(id); r.push(G.lv.fish * 1e6 + G.xp.fish === t0); /* a duplicate: no XP by itself */
+      Math.random = R0; r.push(spares('fish').length === 1 && spareMenu('mo').length === 1 && spareMenu('mn').length === 0);
+      const x0 = G.lv.fish * 1e6 + G.xp.fish, sx = spareXp('fish'); spareHand('fish', id); r.push(G.lv.fish * 1e6 + G.xp.fish > x0 && sx === 2000 && G.inv.filter(v => v === id).length === 1 && !spares('fish').length); /* the last one is kept */
       G.lv.hunt = 5; G.inv = ['j:0'].concat(Array(INV - 1).fill(null)); G.tset = []; state = 'town'; P.zn = 2; P.x = 400; P.y = 400;
       useItem(0); r.push(G.inv[0] === null && G.tset.length === 1);
       G.tset[0].t = Date.now() - 5000; TR = []; trapSync(); r.push(G.inv[0] === 'j:0' && !G.tset.length); /* gone from the world: back in the bag */
-      const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset] = k; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
-  check('skilling sets: XP bonus, rare drops (duplicates give XP); set traps leave the bag and come back', sks.every(Boolean), sks);
+      const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx] = k; LBX = []; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
+  check('skilling sets: XP bonus, rare drops in a loot box (mining 1 in 125), spares handed in for XP; set traps leave the bag and come back', sks.every(Boolean), sks);
+
+  // 5c5b. Skill pets (it2, 2026-12-10): one per gathering skill, 1 in 500, in a loot box; +3% XP in their skill; they fight
+  const spt = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.log, G.pet, G.pets]), R0 = Math.random, r = [];
+      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k).length === 1) && SKPET === 1 / 500);
+      G.lbx = []; Math.random = () => .0021; r.push(!skPet('mine')); Math.random = () => .0019; r.push(skPet('mine')); Math.random = R0;
+      const i = PETS.findIndex(q => q.sk === 'mine'), id = 'e:' + i; r.push(G.lbx[0] === id && G.log[id] === 1);
+      G.pet = -1; const a = sxp('mine', 100); G.pet = i; r.push(Math.round(sxp('mine', 100)) === Math.round(a + 3) && sxp('fish', 100) === 100);
+      r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
+      LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
+  check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+  // Slayer reputation (it2, 2026-12-10)
+  const srp = await ev(`(() => { const keep = JSON.stringify([G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best]), r = [];
+      G.srep = 0; G.q = { t: 'goblin', n: 5, k: 5, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 5);
+      G.q = { t: 'gking', n: 1, k: 1, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 15);
+      r.push(slayOf('goblin', 'gob10') && slayOf('goblin', 'gobr') && slayOf('orc', 'orca') && !slayOf('orc', 'orcw') && slayOf('orcw', 'orcw') && !slayOf('goblin', 'orc'));
+      G.lv.slay = 30; r.push(qPool().includes('orc') && qMini().includes('orcw') && qBt('orcw') && !qBt('orc') && qLv('orc') === 20);
+      G.un = 2; G.best = 10; G.sbs = 1; G.sblk = ['goblin']; let ok = true; for (let i = 0; i < 30; i++) { genQ(); if (QO.some(o => o.t === 'goblin')) ok = false } r.push(ok);
+      G.sblk = []; G.slong = 1; G.slon = 1; let big = true; for (let i = 0; i < 30; i++) { genQ(); if (QO[2].n < 150) big = false } r.push(big); /* long tasks: 100-300, x1.5 */
+      G.srep = 400; G.inv = Array(INV).fill(null); const hi = ARTS.findIndex(a => a.n === 'Slayer helm'); r.push(hi >= 0 && ARTS[hi].k === 'slay' && ARTS[hi].sh === 1);
+      qRep = true; state = 'shop'; tab = 'q'; draw(); qRep = false;
+      const k = JSON.parse(keep); [G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best] = k; QO = null; state = 'town'; return r; })()`);
+  check('slayer reputation: 5 a task, 10 a boss task; goblins and orcs in the world count; blocks and longer tasks', srp.every(Boolean), srp);
+  const s2x = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr]), R0 = Math.random, r = [];
+      G.wr = [SKSET.mine, -1, -1]; r.push(sk2x('mine') === .025 && sk2x('fish') === 0); G.wr = [SKSET.mine, SKSET.mine, SKSET.mine]; r.push(sk2x('mine') === .1);
+      G.inv = Array(INV).fill(null); Math.random = () => .09; r.push(skDbl('mine', 'n:copper') && G.inv.includes('n:copper'));
+      Math.random = () => .11; r.push(!skDbl('mine', 'n:tin')); Math.random = R0;
+      const k = JSON.parse(keep); [G.inv, G.wr] = k; return r; })()`);
+  check('skilling sets: a chance of 2x the resource (2.5% a piece, 10% the whole set)', s2x.every(Boolean), s2x);
+  const tun = await ev(`(() => { const s = [state, P.zn, P.x, P.y]; state = 'town'; P.zn = 11; P.x = 600; P.y = 420; let ok = true; try { draw() } catch (e) { ok = false }
+      [state, P.zn, P.x, P.y] = s; return [ok, tunnel3('#888').length > 40]; })()`);
+  check('the way down to the next mine floor is a 3D tunnel mouth', tun.every(Boolean), tun);
+  const trz = await ev(`[2, 16, 17, 18, 20].map(z => (CHOPT[z] || []).length > 0 && CHOPT[z].every(t => TREES[t.k]))`);
+  check('every tree can be chopped, the south trail and coast road too', trz.every(Boolean), trz);
+  const fsr = await ev(`(() => { const keep = JSON.stringify([G.inv, P.zn, P.x, P.y]), r = [];
+      r.push(wpn3({ wp: 'rod' }, 10, false).length > 0);
+      const f = FSPOT.find(s => s.at === 'shore'); state = 'town'; P.zn = f.z; P.x = f.x - 30; P.y = f.y + 20; G.inv[5] = 'o:0'; G.inv[6] = 'b:0*50';
+      startFish(f); r.push(!!FSH && typeof rodArm() === 'number'); draw();
+      GOTO = { x: 0, y: 0, z: P.zn, t: 9, fn: () => {} }; fishUpdate(.05); r.push(FSH === null); GOTO = null; /* walking stops fishing */
+      menu = null; const s = gsc(f.x, f.y); mx = s[0]; my = s[1]; r.push(gatherMenu() && !!menu); menu = null;
+      const k = JSON.parse(keep); [G.inv, P.zn, P.x, P.y] = k; return r; })()`);
+  check('fishing: right-click a spot, a 3D rod, walking off stops it', fsr.every(Boolean), fsr);
 
   // 5c6. Unique gear wears out and is repaired by its maker; the Lakeside bank chest unlocks with 100 of each
   const ugw = await ev(`(() => { const keep = JSON.stringify([G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp]), r = [];
@@ -509,7 +574,7 @@ function check(name, ok, detail) {
       r.push(bestOf('o') === 2); wear('o:2'); r.push(dur('o:2') === 0 && bestOf('o') === 0 && hasRod()); /* worn out: the plain rod takes over */
       G.inv[1] = null; r.push(!hasRod());
       ugRepair('o:2', false); r.push(dur('o:2') === DURMAX && G.bank === 1e6 - 2000);
-      G.lch = 0; G.lcp = [0, 0, 0]; G.inv = ['h:fox:1:100', 'q:trout:100'].concat(Array(INV - 2).fill(null)); lcHand(); r.push(!G.lch && G.lcp[0] === 100 && G.lcp[1] === 100);
+      LCZ = 1; G.lch = 0; G.lcp = [0, 0, 0]; G.inv = ['h:fox:1:100', 'q:trout:100'].concat(Array(INV - 2).fill(null)); lcHand(); r.push(!G.lch && G.lcp[0] === 100 && G.lcp[1] === 100);
       for (let i = 0; i < INV; i++) G.inv[i] = 'f:fox'; lcHand(); for (let i = 0; i < 72; i++) G.inv[i % INV] = 'f:fox', i % INV === INV - 1 && lcHand(); lcHand(); r.push(G.lch === 1);
       const k = JSON.parse(keep); [G.inv, G.dur, G.bank, G.purse, G.lch, G.lcp] = k; return r; })()`);
   check('unique gear wears out and is repaired; the Lakeside bank chest unlocks', ugw.every(Boolean), ugw);
@@ -605,12 +670,13 @@ function check(name, ok, detail) {
       const r = [n === L - 1, BT.some(b => b.fn.toString().includes('chatI=-1'))]; chatI = -1; draw(); toTown(); return r; })()`);
   check('NPC chat ends after every line once (no endless Next)', chat.every(Boolean), chat);
 
-  // shots fly on over an area's edge (it2): from the top of the North woods into the orc lands, and can hit an orc there
-  const sx = await ev(`(() => { toTown(); const r = []; PA = []; P.zn = 2; P.x = 300; P.y = 30; const o = A.find(a => a.t === 'orca'); const h0 = o.hp, ox = o.x, oy = o.y;
-      o.x = 300 + 800; o.y = 840 - 40; o.dead = 0; /* just over the line (the orc lands are 1200 wide, North woods start at x 800) */
-      PA.push({ id: 99999, z: 2, x: 300, y: 20, vx: 0, vy: -450, s: 'ranged', life: 1, o: P.slot || 0, hit: [] });
-      for (let i = 0; i < 30 && PA.length; i++) shotStep(1 / 60); r.push(o.hp < h0 || o.dead > 0 || o.tg >= 0);
-      PA.push({ id: 99998, z: 2, x: 300, y: 20, vx: 0, vy: -450, s: 'ranged', life: .2, o: P.slot || 0, hit: [] }); o.x = 100; shotStep(.06); r.push(PA.length === 1 && PA[0].z === 22 && PA[0].oz === 2);
+  // shots fly on over an area's edge (it2): from the north road, over the land between, into the orc lands, and can hit an orc there
+  const sx = await ev(`(() => { toTown(); const r = []; PA = []; P.zn = 5; P.x = 400; P.y = 30; const o = A.find(a => a.t === 'orca'); const h0 = o.hp, ox = o.x, oy = o.y;
+      o.x = WO[5][0] + 400 - WO[22][0]; o.y = 840 - 40; o.dead = 0; /* straight above the shot, just inside the orc lands */
+      const y0 = WO[22][1] + 840 - WO[5][1]; /* the orc lands' bottom edge, in the north road's units */
+      PA.push({ id: 99999, z: 5, x: 400, y: y0 + 100, vx: 0, vy: -450, s: 'ranged', life: 1, o: P.slot || 0, hit: [] });
+      for (let i = 0; i < 60 && PA.length; i++) shotStep(1 / 60); r.push(o.hp < h0 || o.dead > 0 || o.tg >= 0);
+      PA.push({ id: 99998, z: 5, x: 400, y: y0 + 10, vx: 0, vy: -450, s: 'ranged', life: .2, o: P.slot || 0, hit: [] }); o.x = 100; shotStep(.06); r.push(PA.length === 1 && PA[0].z === 22 && PA[0].oz === 5);
       o.x = ox; o.y = oy; o.hp = h0; o.tg = -1; o.rt = 0; PA = []; toTown(); return r; })()`);
   check('shots fly on into the next area and can hit there', sx.every(Boolean), sx);
   // the mine's ladder needs a deliberate walk in (it2): brushing past it doesn't take you out
@@ -622,7 +688,7 @@ function check(name, ok, detail) {
   check('the mine ladder: brushing past does nothing, walking into it takes you out', lad.every(Boolean), lad);
   // 5d2. Mining (it2): the quarry south of the bank square, the mine's levels by rope, ore, rocks that empty, the right pickaxe, Jack and Dorrin
   const mn = await ev(`(() => { toTown(); const r = []; const inv0 = G.inv.slice(), lv0 = Object.assign({}, G.lv);
-      P.zn = 7; P.x = 400; P.y = H - 20; zoneMove(P, 0, 1, 200, .2); r.push(P.zn === 9);                                       /* the road south of the bank square */
+      P.zn = 7; P.x = 400; P.y = H - 20; for (let i = 0; i < 600 && P.zn === 7; i++) zoneMove(P, 0, 1, 200, 1 / 60); r.push(P.zn === 9);                                       /* the road south of the bank square */
       G.inv = Array(INV).fill(null); G.inv[0] = 'y:0'; G.rope = {};
       P.x = 640; P.y = 230; caveUse(nearCave()); r.push(P.zn === 10);                                                         /* into the mine */
       const k = ROCKS[10].find(q => q.k === 'copper'); k.dt = 0; P.x = k.x; P.y = k.y + 16; startMine(k);
@@ -663,7 +729,8 @@ function check(name, ok, detail) {
       r.push(A.some(a => a.z === 10 && a.t === 'bat') && A.some(a => a.z === 13 && a.t === 'werewolf') && TRAPS[1].a.includes('bat') && !hAni().includes('vampire') && !COOKR['h:vampire:0']);
       const v = A.find(a => a.t === 'vampire'); P.zn = v.z; P.x = v.x + 150; P.y = v.y; v.tg = -1; v.wt = 9; huntStep(1 / 60); r.push(v.tg === -1);   /* too far: leaves you alone */
       P.x = v.x + 40; huntStep(1 / 60); r.push(v.tg === P.slot);                                                                              /* close: attacks */
-      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; caveDrop('vampire'); caveDrop('bat'); caveDrop('werewolf'); Math.random = rnd;
+      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; const pu0 = G.purse || 0; caveDrop('bat'); r.push(G.inv.every(q => !q) && (G.purse || 0) > pu0); /* it2: a killed bat gives coins, not loot */
+      caveDrop('vampire'); batLoot(); caveDrop('werewolf'); Math.random = rnd; /* a bat's lantern comes from a Hunter catch */
       r.push(['i:0', 'i:1', 'i:2'].every(id => G.inv.includes(id)) && G.inv.some(q => q && sBase(q) === 'i:4'));
       useItem(G.inv.indexOf('i:0')); r.push(G.inv.includes('i:3') && !G.inv.includes('i:1'));                                                  /* a lantern */
       useItem(G.inv.findIndex(q => q && sBase(q) === 'i:4')); r.push(G.lamp === OILT && lit());
@@ -688,11 +755,11 @@ function check(name, ok, detail) {
   await until("E.some(e => T[e.t].boss)", 5000);
   await ev("E = []; spawning = false; wave = FINAL"); await until("EXT > 0", 3000);
   const ex1 = await ev("({ st: state, ext: EXT > 0, over: OVER })");
-  // the exit is in the middle (it2, 2026-12-09): standing on it when it opens doesn't count; walk away and back in
-  await ev("P.x = EXX; P.y = EXY"); await wait(300);
-  check('standing on the exit when it opens does not leave', await ev("!P.ex && state === 'play'"));
-  await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX + 120"); await wait(200); await ev("P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
-  check('after the last boss an exit opens, and walking in wins', ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1));
+  // it2 (2026-12-10): the exit is in the middle, where you start; standing on it when it opens doesn't count until you step off
+  await ev("P.x = EXX; P.y = EXY"); await wait(300); const stay = await ev("state === 'play' && !P.ex && P.exo && EXX === AW / 2 && EXY === AH / 2");
+  await ev("P.x = EXX + 120; P.y = EXY"); await wait(200);
+  await ev("D.push({ id: NID++, x: P.x + 60, y: P.y, k: 'coin', life: 14 }); P.x = EXX; P.y = EXY"); await until("state === 'won'", 3000);
+  check('after the last boss an exit opens in the middle; step off it, then walking in wins', stay && ex1.st === 'play' && ex1.ext && !ex1.over && await ev("state === 'won' && EXT === 0"), JSON.stringify(ex1) + ' ' + stay);
   await ev("toTown(true)"); await wait(100);
 
   // 5b7. it2's batch: shops pay at most 10,000 coins per 10 minutes; the keep chest and its task; traps scare animals when you stand by them
@@ -718,7 +785,7 @@ function check(name, ok, detail) {
   check('shops pay at most 10,000 coins per 10 minutes; the keep chest task; traps scare animals when you stand close', sb.every(Boolean), sb);
 
   // 5b5. Winning a dungeon puts you outside it; Return to town from a death puts you in the square
-  check('leaving a won dungeon puts you in front of the keep', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town'; state = 'dead'; toTown(); return a && P.zn === 0; })()"));
+  check('every way out of a dungeon (won, lost or left) puts you by its door, next to Captain Garrick (it2)', await ev("(() => { state = 'won'; toTown(true); const a = P.zn === 5 && state === 'town' && P.x === DOUT[0]; state = 'dead'; toTown(); const b = P.zn === 5 && P.y === DOUT[1]; state = 'shop'; toTown(); toTown(); return a && b && P.zn === 0; })()"));
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
@@ -970,9 +1037,20 @@ function check(name, ok, detail) {
     for (let k = 0; k < 120; k++) { P.x = 420; P.y = 300; if (e.zw > 0) { warned = true; P.hp = P.max } const h = P.hp; step(); if (warned && P.hp < h) hit = true }
     const mins = AREAS.slice(1).every(a => ZSP[a.mini] && ZSP[a.mini][1] === 20 && ZSP[a.mini][2] === 20);
     const ok = warned && hit && e.zc > 15 && mins && !ZSP.giant; E.length = 0; G = fixG(g); toTown(); return ok })()`));
-  // it2: skill master jobs: 50 of something, 20% over its worth and 5x the XP, several masters at once
+  // it2 (2026-12-10): boss specials in 3D: each hit leaves a standing-up effect (ice spikes, shadow, a bolt, a fire burst, rock spikes) that draws without errors
+  check('boss specials draw in 3D', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; ZFX.length = 0; const ks = [1, 5, 6, 7, 8];
+    E = ks.map((k, i) => ({ id: 9990 + i, t: ['frostq', 'dknight', 'stormg', 'dragon', 'crabking'][i], x: P.x + 200, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1, zk: k, zw: .5, zx: P.x, zy: P.y, zc: 99 }));
+    draw(); const warn = ZFX.length === 0; for (const e of E) { e.zw = 0; e.zt = .3 } draw(); draw(); const n = ZFX.length; E = []; toTown(); return warn && n === 5 })()`));
+  // it2 (2026-12-10): a red arrow points to a boss off the screen; copper ore has green flecks so it looks unlike iron
+  check('a boss off the screen gets an arrow; copper has green in it', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; const n0 = () => { let n = 0; const f = ctx.fill; ctx.fill = function () { n++; return f.apply(this, arguments) }; bossArrows(); ctx.fill = f; return n };
+    E = [{ id: 9999, t: 'gking', x: P.x, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1 }]; const on = n0(); E[0].x = AX1 - 20; E[0].y = AY1 - 20; P.x = AX0 + 40; P.y = AY0 + 40; draw(); const off = n0();
+    E = []; toTown(); return on === 0 && off > 0 && !!ORES.copper.c2 && ORES.copper.c2 !== ORES.iron.c })()`));
+  // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
-    sqNew('lj'); sqNew('mn'); const q = G.sq.lj, ok1 = !!q && !!G.sq.mn && q.n === 50 && q.c === Math.round(sqMV(q.id) * 60) && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
+    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * 1.2)) pay = false }
+    const okN = pay && [...ns].every(n => n >= 9 && n <= 300 && n === Math.floor(n)) && ns.size > 100 && Math.min(...ns) < 40 && Math.max(...ns) > 260;
+    delete G.sq.lj; sqNew('lj'); sqNew('mn'); const q = G.sq.lj; q.n = 50; q.c = Math.round(sqMV(q.id) * 60);
+    const ok1 = okN && !!G.sq.mn && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
     G.inv[0] = mkS(q.id, 30); sqHand('lj'); const ok2 = !!G.sq.lj; G.inv[1] = mkS(q.id, 25); const x0 = G.xp.wc, p0 = G.purse || 0; sqHand('lj');
     const ok3 = !G.sq.lj && G.purse - p0 === q.c && tmsg.includes(q.xp.toLocaleString() + ' Woodcutting XP') && hasN(q.id) === 5; G = fixG(g); return ok1 && ok2 && ok3 })()`));
   // it2: master stock: 2 weapons and 2 armour sets per style and 3 artifacts, unlocked with a big order (+ kill components from dungeons 5-7)
@@ -1015,7 +1093,7 @@ function check(name, ok, detail) {
     const gold = dv('gold') === 3; toTown(); devOff(); const off = dv('god') === 0 && dv('gold') === 1; G = fixG(g); toTown(); return god && hard && gold && off })()`));
   // it2: Smithing: the forge south of the quarry smelts bars (coal above iron), the anvil smiths with a hammer, Marcus smelts for a fee
   check('smithing: smelt, smith, pay Marcus, bar sack', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.bank = 100000; toTown();
-    P.zn = 9; P.x = 400; P.y = 600; zoneMove(P, 0, 1, 200, .2); const walked = P.zn === 14;
+    P.zn = 9; P.x = 400; P.y = H - 20; for (let i = 0; i < 600 && P.zn === 9; i++) zoneMove(P, 0, 1, 200, 1 / 60); const walked = P.zn === 14;
     P.x = FORGE.x; P.y = FORGE.y; for (let i = 0; i < 3; i++) { invAdd('n:copper'); invAdd('n:tin') } invAdd('n:gold');
     startSmelt('bronze'); for (let i = 0; i < 20 && SMP; i++) smithUpdate(1); const bars = hasN('B:bronze') === 3 && G.xp.smith > 0;
     G.lv.smith = 99; startSmelt('gold'); const coal = !SMP;
@@ -1028,7 +1106,7 @@ function check(name, ok, detail) {
     sqNew('sm'); const job = G.sq.sm && G.sq.sm.id[0] === 'B';
     G = fixG(g); toTown(); return walked && bars && coal && noHam && axe && paid && got && sack && job })()`));
   // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Prospector set, both quarry lanterns)
-  check('the Dark Oak Forest joins the North woods, with dark oaks, a shaft and a keep', await ev(`(() => { const p = { zn: 2, x: 1420, y: 30 }; for (let i = 0; i < 40; i++) zoneMove(p, 0, -1, 140, .05); return p.zn === 18 && CHOPT[18].length > 60 && CHOPT[18].every(t => t.k === 'doak') && !freeAt(1200 + SHAFT.x, -1680 + SHAFT.y - 40) && HUNT.some(h => h[0] === 18) })()`));
+  check('the Dark Oak Forest joins the North woods, with dark oaks, a shaft and a keep', await ev(`(() => { const p = { zn: 2, x: 1420, y: 30 }; for (let i = 0; i < 400 && p.zn === 2; i++) zoneMove(p, 0, -1, 140, .05); return p.zn === 18 && CHOPT[18].length > 60 && CHOPT[18].every(t => t.k === 'doak') && !freeAt(WO[18][0] + SHAFT.x, WO[18][1] + SHAFT.y - 40) && HUNT.some(h => h[0] === 18) })()`));
   check('dark oaks need a rune axe', await ev(`(() => { G.lv.wc = 70; G.inv = Array(INV).fill(null); G.inv[0] = 'x:3'; CHP = null; startChop(CHOPT[18][0]); const a = CHP; G.inv[0] = 'x:4'; startChop(CHOPT[18][0]); const b = CHP; CHP = null; return !a && !!b })()`));
   check('the old shaft: boarded until Dorrin is done, big rocks, a gem rock, level 80 monsters', await ev(`(() => { state = 'town'; G.oq = 0; P.zn = 18; P.x = SHAFT.x; P.y = SHAFT.y + 30; dofUse('shaft'); const shut = P.zn === 18; G.oq = 2; dofUse('shaft'); const down = P.zn === 19; caveUse('up'); const up = P.zn === 18;
     G.lv.mine = 20; const gems = new Set(); for (let i = 0; i < 300; i++) gems.add(gemRock()); return shut && down && up && ROCKS[19].every(r => r.big) && ROCKS[19].some(r => r.k === 'gem') && [...gems].every(g => GEMS[g.split(':')[1]].lv <= 20) && HUNT.filter(h => h[0] === 19).length === 15 && zW(19) === 1600 })()`));
@@ -1064,6 +1142,20 @@ function check(name, ok, detail) {
     const sx = G.xp.slay, b0 = G.bank; claimTask(); const paid = G.q === null && G.xp.slay === sx + x1 && G.bank > b0 && !G.inv.some(v => v && sBase(v) === 'i:7');
     return [offer, x5 > x1 * 3, kitOk, found, paid].join() })()`);
   check('keep relic tasks: offered by Sir Aldric, found in a chest on the floor, handed in for more XP on higher floors', !rr.includes('false'), rr)}
+  // it2 (2026-12-10): right-click a tree or rock: a Chop / Mine option that says what it is, and picking it walks you there and starts
+  check('right-click a tree or a rock to chop or mine it', await ev(`(async () => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown(); G.bank += 1000; buy('x:0'); buy('y:0'); const w8 = ms => new Promise(r => setTimeout(r, ms));
+    P.zn = 1; const t = CHOPT[1].find(t => t.k === 'tree'); P.x = t.x + 90; P.y = t.y + 70; await w8(150); let s = gsc(t.x, t.y); mx = s[0]; my = s[1] - 80; menu = null;
+    const okT = gatherMenu() && menu.title === 'Tree' && menu.opts[0][0] === 'Chop tree for logs (Woodcutting 1)'; menu.opts[0][1](); menu = null;
+    for (let i = 0; i < 40 && !CHP; i++) await w8(100); const chop = !!CHP && CHP.t === t; CHP = null;
+    P.zn = 10; const r = ROCKS[10].find(r => r.k === 'copper'); r.dt = 0; P.x = r.x - 80; P.y = r.y + 60; await w8(150); s = gsc(r.x, r.y); mx = s[0]; my = s[1] - 12;
+    const okR = gatherMenu() && menu.title === 'Copper rock' && menu.opts[0][0] === 'Mine copper ore (Mining 1)'; menu.opts[0][1](); menu = null;
+    for (let i = 0; i < 40 && !MNP; i++) await w8(100); const mine = !!MNP && MNP.r === r; MNP = null;
+    mx = 5; my = 5; const none = !gatherMenu(); toTown(); G = fixG(g); return [okT, chop, okR, mine, none].join() })()`) === 'true,true,true,true,true');
+  // it2 (2026-12-10): taking a keep task says where the keep is, and the Quests tab keeps saying it until you find the relic
+  check('a keep task tells you where the keep is', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.slay = 20; toTown(); G.q = null; QO = null; genQ(); open(NPCS.find(n => n.id === 'q')); qGuide = false; draw();
+    const b = BT.find(b => b.fn.toString().includes('rl:1')); if (!b) return 'no button'; b.fn();
+    const ok = !!G.q && G.q.rl === 1 && tmsg.includes('Dark Oak Forest') && tmsg.includes('North woods') && questList()[0].l.join(' ').includes('Dark Oak Forest');
+    G.q.k = 1; const gone = !questList()[0].l.join(' ').includes('Dark Oak'); toTown(); G = fixG(g); return ok && gone })()`));
   check('combat level: 1 new, 99 maxed, on the kit and through the online check', await ev(`(() => { const g = newG(), m = newG(); for (const k in m.lv) m.lv[k] = 99; const t = newG(); t.lv.melee = 60; t.lv.ranged = 30; t.lv.magic = 30; t.lv.hp = 55; t.lv.pray = 40; t.lv.summ = 20;
     return cmbLv(g) === 1 && cmbLv(m) === 99 && cmbLv(t) === 41 && cleanKit(mkKit()).cl === cmbLv(G) })()`));
   check('drops last twice as long; a summon picks up coins for its owner; dungeons show a recommended combat level', await ev(`(() => { G = newG(); cur = 0; reset('run'); const p = P; E = [];
@@ -1087,13 +1179,13 @@ function check(name, ok, detail) {
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 12 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 23 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
   // it2 (2026-12-09, "2a"): the wardrobe, a slot for every skilling set piece
   { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     const o = JSON.parse(JSON.stringify(newG())); delete o.ward; o.house.it = o.house.it.slice(0, 11); const f = fixG(o);
-    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 12 && f.house.it[11] === 0);                 /* an old save loads */
+    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 23 && f.house.it[11] === 0);                 /* an old save loads */
     G = newG(); G.house.own = 1; G.bank = 6000; G.inv = Array(INV).fill(null); state = 'house'; BUILD = {}; draw(); wardBuild(); draw(); BUILD = null;
     r.push(G.house.it[11] === 1 && G.bank === 1000 && fFree(11));                                                        /* built in build mode, 5,000 */
     const fish = 'a:' + SKSET.fish + ':0', hunt = 'a:' + SKSET.hunt + ':1'; G.inv[0] = fish; G.inv[1] = 'a:0:0'; G.inv[2] = 'w:melee:1'; G.inv[3] = hunt;
@@ -1145,9 +1237,10 @@ function check(name, ok, detail) {
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;
     for (let i = 0; i < 400; i++) goldB(p, 1 / 60); return h1 && Math.abs(p.hp - h1 * 0 - (10 + Math.floor(FOOD.trout.h * 1.5) + 2.5)) < .01 && Math.abs(p.pr - 2.5) < .01 && p.gr === 0 })()`));
   // it2 (2026-12-07): one world map. Every exit carries you straight on, with no jump, into the next area
-  check('one world: every exit carries straight on into the next area', await ev(`GATES.every(([z, n, d, a, b]) => { const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
+  check('one world: every exit carries straight on into the next area', await ev(`GATES.filter(g => !((g[0] === 0 && g[1] === 15) || (g[0] === 15 && g[1] === 0))).every(([z, n, d, a, b]) => { /* (the city street from the square to the workshop turns a corner: checked below) */ const m = (a + b) / 2, q = { zn: z, x: d === 'e' ? zW(z) - 40 : d === 'w' ? 40 : m, y: d === 'n' ? 40 : d === 's' ? zH(z) - 40 : m };
     const dx = d === 'e' ? 1 : d === 'w' ? -1 : 0, dy = d === 's' ? 1 : d === 'n' ? -1 : 0; for (let i = 0; i < 400; i++) { const w0 = [WO[q.zn][0] + q.x, WO[q.zn][1] + q.y]; zoneMove(q, dx, dy, 150, 1 / 60);
       if (Math.hypot(WO[q.zn][0] + q.x - w0[0], WO[q.zn][1] + q.y - w0[1]) > 3) return false; if (q.zn === n) return true } return false })`));
+  await until('mapReady()', 30000); // the world map is made in spare time, a bit after start-up
   check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
   // it2 (2026-12-07): traps wait 6 s and a spot tires; more music for town and the woods
   check('traps wait longer, and a used spot draws less', await ev(`(() => { const q = { n: 0, ag: 0 }, fresh = trapTire(q); q.n = 3; q.ag = 360; return TRW === 6 && fresh === 0 && trapTire(q) === 5 && 1 / (1 + .3 * trapTire(q)) < .5 })()`));
@@ -1160,12 +1253,75 @@ function check(name, ok, detail) {
     const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
-  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 250 }; for (let i = 0; i < 20; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1;
-    const w = { zn: 7, x: 200, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0;
+  check('walk anywhere: off-road across an edge, into the woods, not into the sea; roads are faster', await ev(`(() => { const q = { zn: 0, x: 790, y: 335 }; for (let i = 0; i < 400 && q.zn === 0; i++) zoneMove(q, 1, 0, 100, .05); const a = q.zn === 1; /* (out through the city's east gate) */
+    const w = { zn: 7, x: 700, y: 20 }; for (let i = 0; i < 20; i++) zoneMove(w, 0, -1, 100, .05); const b = (w.zn === 7 && w.y < 0 && zAt(WO[7][0] + w.x, WO[7][1] + w.y) < 0) || RGZ(w.zn); /* (since the world doubled, Moonshadow Lake's area starts just north of the bank square) */
     const s = { zn: 17, x: 760, y: 400 }; for (let i = 0; i < 200; i++) zoneMove(s, 1, 1, 100, .05); const c = WO[17][1] + s.y < seaY(WO[17][0] + s.x);
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
-  check('the mountains are solid, and the mine is in them by the quarry', await ev(`(() => { const q = { zn: 9, x: 120, y: 240 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const w = WO[9][0] + q.x;
-    return w >= mtnE(WO[9][1] + q.y) && CAVE[9].dn[0] < 100 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
+  check('the mine is a cave mouth in a rocky hill in the quarry (the western ridge is gone): the hill is solid, the land west of the quarry is open', await ev(`(() => { const q = { zn: 9, x: 120, y: 200 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const o = WO[9], d = Math.hypot(o[0] + q.x - MHILL[0], o[1] + q.y - MHILL[1]);
+    const q2 = { zn: 9, x: 120, y: 450 }; for (let i = 0; i < 40; i++) zoneMove(q2, -1, 0, 100, .05); return d >= MHILL[2] - 2 && o[0] + q2.x < o[0] - 20 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
+  check('the world follows it2\'s picture: new land all round; sea, lakes, rivers (but their bridges), the volcano and Frostpeak are solid; the old ridge is gone', await ev(`(() => { const f = (x, y) => freeAt(x, y) ? 1 : 0; const b = BRG[0] || [0, 0]; const r = { north: f(1200, -4000), east: f(7200, 600), ice: f(-1200, -5400), elder: f(3700, -4700), desert: f(8300, -4300), ruins: f(7900, -960), mire: f(-3900, 1040), grove: f(-3700, 4200), isle: f(7740, 6120), island: f(-3580, -1460), oldRidge: f(-2000, 2000), bridge: f(b[0], b[1]),
+    sea: f(3000, 6400), lake: f(-2200, -1360), river: f(5900, -2840), crater: f(9480, 1700), peak: f(-5000, -4000), westEdge: f(-5900, 6000), edge: f(WX0 + 2, 0) }; return [r.north, r.east, r.ice, r.elder, r.desert, r.ruins, r.mire, r.grove, r.isle, r.island, r.oldRidge, r.bridge].every(v => v) && ![r.sea, r.lake, r.river, r.crater, r.peak, r.westEdge, r.edge].some(v => v) && BRG.length >= 2 && REG.length === 11 && REG.some(q => q[0] === 'Elder Woods') ? true : JSON.stringify(r) })()`));
+  check('Dawnwatch Keep (it2): the south-west island is a peninsula; a walled castle with a gate, solid walls, towers and keep, six elven and human villagers, no trees inside', await ev(`(() => { const o = WO[33], f = (x, y) => freeAt(o[0] + x, o[1] + y); let walk = true; for (let i = 0; i <= 60; i++) if (!freeAt(-2450, 5500 + i * 20)) walk = false;
+    return walk && f(550, 740) && f(550, 600) && !f(550, 200) && !f(550, 360) && !f(250, 200) && !f(250, 500) && NPCS.filter(n => n.z === 33).length === 6 && NPCS.filter(n => n.z === 33).every(n => f(n.x, n.y)) && !FOREST.some(t => t[0] > o[0] + 250 && t[0] < o[0] + 850 && t[1] > o[1] + 200 && t[1] < o[1] + 740) })()`));
+  check('it2 batch 2026-12-11: herbs, flax and mire moss stack to 10 in the bag (wool does not); Brom and Elda pay up to 100k, others 10k; the minimap moves to each corner; monsters chase further and hurry home', await ev(`(() => { const inv = G.inv.slice(); G.inv = G.inv.map(() => null); for (let i = 0; i < 23; i++) invAdd('E:0'); invAdd('F:flax'); invAdd('F:flax'); invAdd('F:wool'); invAdd('F:wool'); const st = G.inv.filter(Boolean).join(','); G.inv = inv;
+    const corners = [0, 1, 2, 3].map(p => { SET.mmp = p; return mmPos(170, 170).join(':') }); SET.mmp = 0;
+    return st === 'E:0:10,E:0:10,E:0:3,F:flax:2,F:wool,F:wool' && slMax('w') === 100000 && slMax('a') === 100000 && slMax('lj') === 10000 && new Set(corners).size === 4 && LEASH === 1200 && RTSP > 2 })()`));
+  check('solo walking: the same speed on screen every way, diagonals too', await ev(`(() => { toTown(); let sx = 0, sy = 0; for (let y = 200; y < 900 && !sx; y += 10) for (let x = 100; x < 1500; x += 10) { let ok = true; for (let a = -60; a <= 60 && ok; a += 10) for (let c = -60; c <= 60; c += 10) if (!freeAt(x + a, y + c)) { ok = false; break } if (ok) { sx = x; sy = y; break } }
+    const z = zAt(sx, sy), r = []; for (const k of ['d', 'w', 'wd', 'sa']) { P.zn = z; P.x = sx - WO[z][0]; P.y = sy - WO[z][1]; const a = w2s(sx, sy); keys = {}; for (const c of k) keys[c] = true; for (let i = 0; i < 10; i++) townUpdate(.02); keys = {}; const q = WO[P.zn], b = w2s(P.x + q[0], P.y + q[1]); r.push(Math.hypot(b[0] - a[0], b[1] - a[1])) }
+    toTown(); return Math.min(...r) > 40 && Math.max(...r) / Math.min(...r) < 1.12 })()`));
+  check('rare drop boxes keep their secret (it2): the log does not name the item until the box is opened; they land big and settle at 1.2x', await ev(`(() => { const g = G.lbx.slice(), n0 = LOGM.length; lootAdd('w:melee:4', 100, 100); rareLog('You got a rare drop! Open the box to see what it is.', 'w:melee:4'); const hidden = !LOGM.slice(n0).some(m => m.t.includes(iName('w:melee:4'))); lootGive('w:melee:4'); const shown = LOGM.slice(-1)[0].t.includes(iName('w:melee:4')); LBX = []; G.lbx = g; G.inv = G.inv.map(v => v === 'w:melee:4' ? null : v); return hidden && shown && LBXSZ === 1.2 && LBXBIG > 2 })()`));
+  check('the wandering trader (it2): a road walk between every stop, 10 min at each, 20 shop items at +10% bought once a visit; uniques sell at 80% to Brom and Elda, 100% to him; 250k wallet', await ev(`(() => { const p = trPlan(); const legs = p.legs.length === TRSTOP.length && p.legs.every(l => l.pts.length > 3 && l.len > 500); const stops = TRSTOP.every((q, i) => freeAt(...wtW(i)));
+    const t0 = Math.ceil(Date.now() / 1000 / p.T) * p.T * 1000, a = trAt(t0 + 5000), w = trAt(t0 + (TRSTAY + 5) * 1000), b = trAt(t0 + (TRSTAY + p.legs[0].len / TRSPD + 5) * 1000);
+    const st = trStock(a.visit), stockOK = st.length === WTN && new Set(st).size === WTN && st.every(id => iPrice(id) > 0 && !UNQ(id)) && trPrice(st[0]) === Math.ceil(bPrice(st[0]) * 1.1);
+    const s0 = state, t_ = tab, bank = G.bank, inv = G.inv.slice(), trb = G.trb; state = 'shop'; tab = 'w'; const sw = sellP('w:melee:4'); tab = 'a'; const sa = sellP('a:9:0'); tab = 'wt'; const st_ = sellP('w:melee:4'), sn = sellP('w:melee:1');
+    G.bank = 1e7; G.inv = G.inv.map(() => null); const _now = Date.now; Date.now = () => t0 + 5000; trBuy(0, st[0], a.visit); const g1 = G.inv.filter(Boolean).length; trBuy(0, st[0], a.visit); const once = G.inv.filter(Boolean).length === g1 && g1 >= 1; Date.now = _now;
+    state = s0; tab = t_; G.bank = bank; G.inv = inv; G.trb = trb;
+    return legs && stops && a.st === 0 && w.st === -1 && w.to === 1 && b.st === 1 && stockOK && sw === Math.floor(iPrice('w:melee:4') * .8) && sa === Math.floor(iPrice('a:9:0') * .8) && st_ === iPrice('w:melee:4') && sn === Math.floor(iPrice('w:melee:1') / 3) && slMax('wt') === 250000 && once })()`));
+  check('every monster and animal has a 3D model (vampires and ghouls too, it2)', await ev(`Object.keys(ANI).every(k => ANI3[k] || CAVE3[k]) && Object.keys(T).every(k => MON3[k])`));
+  check('food on the ground is 3D (every food has a model), and the house build mode is the 3D room where a drag still moves the piece', await ev(`(() => { const food = Object.keys(FOOD).every(k => food3(k).length > 5);
+    const h = JSON.stringify(G.house), st = state; G.house.own = 1; G.house.it[0] = 1; G.house.fp = []; state = 'house'; BUILD = {}; BGT = null; drawHouseScene(); const got = !!BGT; const r = fRect(0), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, [a, b, c, d, e, f] = BGT; mx = a * cx + c * cy + e; my = b * cx + d * cy + f;
+    const picked = buildDown() && BUILD.drag && BUILD.drag.i === 0; const p0 = fPos(0).slice(); mx += 150; my += 90; buildMove(); buildUp(); const moved = fPos(0)[0] !== p0[0];
+    BUILD = null; G.house = JSON.parse(h); state = st; return food && got && picked && moved })()`));
+  check('the crafting room: 50k at Barnaby, benches 10k each, a doorway between the rooms, benches work there, the forge can move in (it2)', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, st = state, px = P.x, py = P.y; G.bank = 200000; G.house.own = 1; G.house.it[7] = 1;
+    toTown(); open(NPCS.find(n => n.id === 'h')); UGV = true; draw(); const buy = BT.find(b => /Build the room/.test(b.label || b.t || '') || (b.x > 300 && b.x < 400 && b.y > 300 && b.y < 360)); buy.fn(); const paid = G.bank === 150000 && G.house.cr === 1;
+    draw(); const bb = BT.find(b => b.y > 120 && b.y < 140 && b.x < 100); bb.fn(); const bench = G.house.it[12] === 1 && G.bank === 140000;
+    const fm = fMoveTo(7, 1) && fRoom(7) === 1; UGV = false;
+    open(NPCS.find(n => n.id === 'hd')); const main = HRM === 0 && !nearStation(); P.x = W - 31; P.y = SDY; const side = atSide(); sideGo(); const inCr = HRM === 1;
+    const [x, y] = fAt(12); P.x = x; P.y = y + 20; const ns = nearStation() === 'spin'; stationMenu('spin'); const cui = !!CUI && CUI.s === 'spin'; CUI = null; draw();
+    const noChest = !nearChest() && !nearPets(); sideGo(); const back = HRM === 0;
+    G.house = JSON.parse(h0); G.bank = b0; HRM = 0; toTown(); state = st; P.x = px; P.y = py; return paid && bench && fm && main && side && inCr && ns && cui && noChest && back })()`));
+  check('the camera starts facing north; worn armour looks like its bag picture (helm, hood, wizard hat, robe) (it2)', await ev(`(() => { const L = G.look; const m = heroSpec(L, [2, 2, 2], 'melee', 0), r = heroSpec(L, [5, 5, 5], 'ranged', 0), g = heroSpec(L, [8, 8, 8], 'magic', 0);
+    return CAMT === 0 && !!m.helm && m.helm.vis && !!m.legx && r.hood === armCol(5) && !r.helm && !!g.hat && g.robe === armCol(8) })()`));
+  check('N opens and closes the world map, and it\'s in the controls list (it2)', await ev(`(() => { toTown(); MAPBIG = false; const k = key => window.dispatchEvent(new KeyboardEvent('keydown', { key })); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); const a = MAPBIG; draw(); k('n'); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'n' })); return a && !MAPBIG && KACT.some(q => q[0] === 'map') })()`));
+  check('each region camp\'s bank chest has its own lock: 10 monster drops and 30 of a region resource open it, one region at a time (it2)', await ev(`(() => { const inv0 = G.inv.slice(), l0 = G.lch, r0 = G.rch, p0 = G.rcp; G.lch = 1; G.rch = {}; G.rcp = {};
+    const n = NPCS.find(q => q.id === 'lc' && q.z === 26), m = NPCS.find(q => q.id === 'lc' && q.z === 24), r = [!lcOpen(n), lcOpen({ id: 'lc' })];
+    open(n); draw(); G.inv = Array(INV).fill(null); G.inv[0] = 'F:mdust'; lcHand(); r.push(!lcOpen(n) && G.rcp[26][0] === 1);
+    for (const [id, k] of [['F:mdust', 9], ['F:mstone', 30]]) for (let i = 0; i < k; i++) { G.inv = Array(INV).fill(null); G.inv[0] = id; lcHand() }
+    r.push(lcOpen(n), !lcOpen(m)); draw(); toTown(); G.inv = inv0; G.lch = l0; G.rch = r0; G.rcp = p0; return r.every(Boolean) || r })()`));
+  check('the first regions: the Ruins, Elder Woods and Icewind each have monsters, a roaming boss, a camp with a bank chest, and their own resources', await ev(`(() => { const ok = [23, 24, 25].every(z => A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && ANI[a.t].mb && ANI[a.t].rg) && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc')); return ok && CHOPT[24].every(t => t.k === 'elder') && ROCKS[25].length >= 6 && FSPOT.some(f => f.z === 25 && f.at === 'ice') && FOOD.icefish && GSP[23].every(g => g.k === 'relic') && ARTS.filter(a => a.bd).length >= 3 })()`));
+  check('part 3: Moonshadow Lake, The Mire and the Elven Grove each have monsters on dry land, a roaming boss, a camp, and their own resources; stepping stones reach the island', await ev(`(() => { const ok = [26, 27, 28].every(z => A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && ANI[a.t].mb && ANI[a.t].rg) && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc') && HUNT.filter(h => h[0] === z).every(h => !wildBlk(WO[z][0] + h[2], WO[z][1] + h[3])));
+    const a = WSTN[0], e = WSTN[WSTN.length - 1]; let path = true; for (let i = 0; i <= 100; i++) if (wildBlk(a[0] + (e[0] - a[0]) * i / 100, a[1] + (e[1] - a[1]) * i / 100)) path = false;
+    const isl = A.find(a => a.t === 'mboss'), onIsl = WLKI.some(q => inEl(WO[26][0] + isl.x, WO[26][1] + isl.y, q, -6));
+    return ok && path && onIsl && CHOPT[28].every(t => t.k === 'eyew') && ROCKS[26].every(r => r.k === 'moon') && ROCKS[27].length >= 3 && ROCKS[28].every(r => r.k === 'crys') && FSPOT.filter(f => f.z === 26 && f.at === 'moon').length >= 4 && GSP[27].every(g => g.k === 'herb' && HERBS[g.t].sw) && ARTS.filter(a => a.bd).length >= 6 && aniS(ANI.mwisp) === 'magic' })()`));
+  check('a part 3 rock gives its own stone, and a monster on the lake shore cannot walk into the water', await ev(`(() => { toTown(); const r = ROCKS[26][0]; const id = rockId(r), id2 = rockId(ROCKS[27][0]); const a = A.find(a => a.t === 'mwere'), o = WO[26], x0 = a.x, y0 = a.y; a.tg = -1; a.rt = 0; a.fl = 0; a.wt = 9; a.wx = 1200; a.wy = 900; for (let i = 0; i < 400; i++) { a.wt = 9; a.wx = 1200; a.wy = 900; huntStep(1 / 60) } return id === 'F:mstone' && id2 === 'n:iron' && !wildBlk(o[0] + a.x, o[1] + a.y) })()`));
+  check('part 4: the Blazing Desert, the Ember Volcano and Seafarer Isle each have monsters, a roaming boss, a camp and their own resources', await ev(`(() => { const ok = [29, 30, 31].every(z => A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && ANI[a.t].mb && ANI[a.t].rg) && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc') && HUNT.filter(h => h[0] === z).every(h => freeAt(WO[z][0] + h[2], WO[z][1] + h[3])));
+    return ok && ROCKS[29].every(r => r.k === 'sand') && ROCKS[30].some(r => r.k === 'opal') && GSP[29].every(g => g.tr) && CHOPT[31].every(t => t.k === 'palm') && FSPOT.filter(f => f.z === 31 && f.at === 'deepsea').length >= 3 && ARTS.filter(a => a.bd).length >= 9 && rockId(ROCKS[30][0]) === 'F:obsid' })()`));
+  check('Frostpeak: a pass and valleys through solid peaks, levels 85-99, the Frost Wyrm, frost ore, snow pines and a hot spring that heals', await ev(`(() => { const z = 32, ok = A.filter(a => a.z === z).length >= 12 && A.some(a => a.z === z && a.t === 'fwyrm') && RCAMP[z] && NPCS.some(n => n.z === z && n.id === 'lc') && HUNT.filter(h => h[0] === z).every(h => freeAt(WO[z][0] + h[2], WO[z][1] + h[3]));
+    const pass = freeAt(-3400, -4300) && freeAt(-5000, -4700) && freeAt(-4300, -3400) && !freeAt(-5200, -3800) && !freeAt(-3400, -5000);
+    const res = ROCKS[z].every(r => r.k === 'frost') && rockId(ROCKS[z][0]) === 'F:frore' && CHOPT[z].every(t => t.k === 'spine') && TREES.spine.lv === 85 && ANI.fwyrm.cl === 99 && ANI.fgiant.cl === 88;
+    toTown(); P.zn = z; P.x = HSPR[0]; P.y = HSPR[1]; P.max = 100; P.hp = 50; for (let i = 0; i < 60; i++) huntStep(1 / 60); const healed = P.hp > 58; toTown(); return ok && pass && res && healed })()`));
+  const elt = await ev(`(() => { const o = WO[28], ids = NPCS.filter(n => n.z === 28).map(n => n.id), r = [];
+    r.push(['el', 'eh', 'e1', 'e2', 'e3', 'lc'].every(i => ids.includes(i)) && !freeAt(o[0] + ELH[0][0], o[1] + ELH[0][1]) && freeAt(o[0] + ELT.x, o[1] + ELT.y - 120));
+    toTown(); P.zn = 28; P.x = ELT.x; P.y = ELT.y + 90; r.push(calm(ANI.gboss, 28, P) && !HUNT.some(h => h[0] === 28 && inElfT(28, h[2], h[3])));
+    P.max = 100; P.hp = 10; P.pr = 0; healMe(); r.push(P.hp === P.max && P.pr === P.prMax);
+    r.push(ITEMS.melee[ELW.melee][0] === 'Elven blade' && ITEMS.ranged[ELW.ranged][0] === 'Elven longbow' && ITEMS.magic[ELW.magic][0] === 'Elven crystal staff');
+    for (const t of ['el', 'eh', 'e1', 'e2', 'e3']) { tab = t; state = 'shop'; BT = []; shop() } state = 'town';
+    const ic = mapIcons(), ty = new Set(ic.map(q => q.t)); r.push(['camp', 'bank', 'boss', 'rock', 'tree', 'fish', 'dig', 'herb', 'spring'].every(t => ty.has(t)));
+    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(!!MBRD && mapBorder(MBRD, 0).width > 0 && MTIPS.length === ic.length + (TRA ? 1 : 0)); toTown(); return r })()`);
+  check('the elven town: five villagers, solid houses, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
+  check('Old Marlo sails you to Seafarer Isle and its boat brings you back; the volcano\'s lava burns', await ev(`(() => { toTown(); P.zn = 6; P.x = 440; P.y = 250; sail(31); const a = P.zn === 31 && freeAt(WO[31][0] + P.x, WO[31][1] + P.y); P.x = SFB.x; P.y = SFB.y + 40; const near_ = nearSfb(); sail(6); const b = P.zn === 6;
+    P.zn = 30; P.x = CRATER[0] - WO[30][0]; P.y = CRATER[1] - WO[30][1] + 175; P.hp = P.max = 100; for (let i = 0; i < 60; i++) huntStep(1 / 60); const burnt = P.hp < 100; toTown(); return a && near_ && b && burnt })()`));
+  check('a region monster drops coins (and its region material sometimes); a dig site gives old coins or a relic', await ev(`(() => { toTown(); const p0 = G.purse || 0; rgDrop('rskel', ANI.rskel); const c1 = (G.purse || 0) > p0; const g = GSP[23][0]; P.zn = 23; P.x = g.x; P.y = g.y + 4; const p1 = G.purse, r0 = invCount('F'); GTH = { g, w: 1.5 }; state = "town"; craftUpdate(.1); const dug = G.purse > p1 || invCount('F') > r0 || g.dt > 0; toTown(); return c1 && dug })()`));
   check('small scenery stands up in 3D: every area records its rocks, flowers and bushes, and each kind has a model', await ev(`[0, 1, 2, 3, 4, 5, 7, 18, 20, 21, 22].every(z => PROPS[z] && PROPS[z].length > 10) && Object.values(PROPS).every(L => L.every(q => typeof PRM[q.k] === 'function' && PRM[q.k](q).length > 0))`));
   check('outside, the mouse on a monster body aims at its feet (as in the dungeons)', await ev(`(() => { toTown(); P.zn = 3; P.x = 600; P.y = 400; const a = A.find(a => a.z === 3); a.x = 680; a.y = 350; return new Promise(r => setTimeout(() => { const o = WO[3], [sx, sy] = w2s(a.x + o[0], a.y + o[1]); mx = sx; my = sy - 20 * ZM * CP3; const q = aimW(), g = s2w(mx, my); toTown(); r(q[0] === a.x && q[1] === a.y && Math.abs(g[0] - o[0] - a.x) + Math.abs(g[1] - o[1] - a.y) > 10) }, 300)) })()`));
   check('outside fights follow the dungeon rules: the triangle, burning, bleed and armour by attack type', await ev(`(() => { toTown(); P.zn = 22; P.x = 600; P.y = 400; P.kit = mkKit(); const a = A.find(a => a.z === 22 && ANI[a.t].rng), m = A.find(a => a.z === 22 && !ANI[a.t].rng);
@@ -1175,16 +1331,89 @@ function check(name, ok, detail) {
     P.kit = k0; toTown(); return weak === 15 && plain === 10 && bleeds && ra === 50 && me === 100 })()`));
   check('monsters outside chase you a long way, then walk all the way home; an online aim can reach the far side of a big area', await ev(`(() => { toTown(); P.zn = 22; P.x = 300; P.y = 400; P.kit = mkKit(); const a = A.find(a => a.z === 22 && ANI[a.t].b === 'agg'); for (const o of A) if (o.z === 22 && o !== a) { o.x = o.hx = 5; o.y = o.hy = 5 }
     PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; P.x = 900; P.y = 400; for (let i = 0; i < 30; i++) { P.hp = P.max; huntStep(1 / 60) } const chased = a.tg === P.slot && a.x > 360; /* 570 away: still after you (it gave up at 380 before) */
-    a.x = a.hx + 760; for (let i = 0; i < 2; i++) huntStep(1 / 60); const gave = a.rt === 1 && a.tg === -1; P.x = 1150; P.y = 800; for (let i = 0; i < 1200; i++) { P.hp = P.max; huntStep(1 / 60) } const home = dist(a.x, a.y, a.hx, a.hy) < 130 && !a.rt && a.tg === -1;
+    a.x = a.hx + LEASH + 10; for (let i = 0; i < 2; i++) huntStep(1 / 60); const gave = a.rt === 1 && a.tg === -1; P.x = 1150; P.y = 800; for (let i = 0; i < 1200; i++) { P.hp = P.max; huntStep(1 / 60) } const home = dist(a.x, a.y, a.hx, a.hy) < 130 && !a.rt && a.tg === -1;
     applyOrder(P.slot, { k: 'in', x: 0, y: 0, d: 0, tx: 1100, ty: 800 }); const aim = P.tx === 1100 && P.ty === 800; toTown(); return chased && gave && home && aim })()`));
-  // Slayer reputation (it2, 2026-12-09): finishing a task gives reputation; it buys longer tasks, blocks and rerolls
-  check('slayer reputation: tasks give it, it buys longer tasks, blocks and rerolls', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); toTown();
-    G.rep = {}; G.slup = { len: 0, blk: [] }; G.lv.slay = 30; G.q = { t: 'orc', n: 2, k: 0, coins: 10, xp: 10, sz: 3 };
-    wTask('orca'); wTask('orc'); const killed = G.q.k === 2; claimTask(); const r1 = rep() === 3;
-    G.rep.aldric = 200; repBuy('len'); QO = null; genQ(); const longer = G.slup.len === 1 && rep() === 180;
-    repBuy('blk', 'goblin'); for (let i = 0; i < 30; i++) { QO = null; genQ(); if (QO.some(o => o.t === 'goblin')) return 'blocked goblin offered' }
-    const blk = G.slup.blk.length === 1 && rep() === 150; const q0 = JSON.stringify(QO); repBuy('rr'); const rr = rep() === 147;
-    const ok = killed && r1 && longer && blk && rr && QT.ent && qPool().includes('ent'); G = fixG(g); QO = null; return ok || [killed, r1, longer, blk, rr].join() })()`) === true);
+  // it2 (2026-12-12): no safe spots: a monster that can't get at you steps round, then gives up, walks home and heals
+  check('a monster that cannot reach you gives up, walks home and heals (no safe spots)', await ev(`(() => { toTown(); P.zn = 22; P.kit = mkKit(); const a = A.find(a => a.z === 22 && ANI[a.t].b === 'agg'); for (const o of A) if (o.z === 22 && o !== a) { o.x = o.hx = 5; o.y = o.hy = 5 }
+    PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; a.sk = 0; a.hp = 1; P.x = 1400; P.y = 400; let gave = false; for (let i = 0; i < 1500 && !gave; i++) { P.hp = P.max; huntStep(1 / 60); gave = a.rt === 1 } /* past its area's edge: it can't get there */
+    const stuckX = a.x; P.x = 1400; P.y = 900; for (let i = 0; i < 1500 && a.rt; i++) { P.hp = P.max; huntStep(1 / 60) } const healed = !a.rt && a.hp === ANI[a.t].hp && dist(a.x, a.y, a.hx, a.hy) < 130;
+    toTown(); return gave && stuckX > 1000 && healed })()`), await ev('(() => { const a = A.find(a => a.z === 22 && ANI[a.t].b === "agg"); return [a.x, a.y, a.rt, a.sk, a.hp] })()'));
+  check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
+  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && FOREST.some(t => t[2] === 'glowb'); })()`));
+  check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
+    return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
+  check('NPC Builder shops: a file\'s shop lists its items (own prices too), sells, and buys the kinds it names; a coded shop is left alone', await ev(`(() => { toTown(); const r = [];
+    shopHook({ id: 'zzt', name: 'Test', shop: { greet: 'Hi', sells: ['f:trout', 'p:pray 999', 'nope:1'], buys: 'qf', pays: { q: 2 }, wallet: 5000 } });
+    shopHook({ id: 'w', name: 'Brom', shop: { buys: 'x' } }); r.push(BUYS.w === 'w');
+    tab = 'zzt'; state = 'shop'; sellMode = false; BT = []; shop(); const D = SHOPD.zzt; r.push(D.ok.length === 2 && sdPrice(D.ok[1]) === 999 && sdPrice(D.ok[0]) === bPrice('f:trout'));
+    r.push(BUYS.zzt === 'qf' && GREET.zzt === 'Hi' && SLIMX.zzt === 5000 && sellP('q:trout') === Math.floor(iPrice('q:trout') * 2 / 3));
+    G.bank += 5000; const i0 = G.inv.filter(v => v === 'p:pray').length, b0 = cash(); sdBuy(D.ok[1]); r.push(cash() === b0 - 999 && G.inv.filter(v => v === 'p:pray').length === i0 + 1);
+    sellMode = true; BT = []; shop(); sellMode = false; for (const T of [SHOPD, BUYS, GREET, SLIMX, SELLX, NAME]) delete T.zzt; toTown(); return r.every(Boolean) })()`));
+  check('the wardrobe: every accessory (hats, religious, clothes, farm, shop...) and every tool draws on a villager; the detailed face, posture and hands change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, n0 = hum3(S, {}).length, bad = [];
+    for (const n of Object.keys(ACC)) { try { const F = hum3(accLook({ name: 't', look: S, accessories: [n + ' #808080'] }), { w: 1 }); if (F.length <= n0 || F.some(f => f.p.some(q => q.some(v => !isFinite(v))))) bad.push(n) } catch (e) { bad.push(n + ': ' + e.message) } }
+    for (const w of ['pitchfork', 'scythe', 'hoe', 'rake', 'shovel', 'sickle', 'broom', 'crook', 'crozier', 'torch', 'walking stick', 'ladle', 'rolling pin', 'tongs', 'saw', 'mace', 'halberd']) for (const po of [{}, { at: 1 }]) { const F = hum3(Object.assign({}, S, { wp: w }), po); if (F.length <= n0 + 2) bad.push(w) }
+    const j = F => JSON.stringify(F), base = j(hum3(S, {}));
+    for (const [k, v] of Object.entries({ nl: 2, nw: 1.6, nc: 1, nk: 1, nt: 1, ew: 1.3, eyy: 1, eh: .5, er: .3, ewh: 1, mw: 1.4, ms: .6, jw: 1.3, chin: 1, blush: '#e08080', hnd: 1.5, ft: 1.6, stn: 1.4, nkw: 1.2, hun: .3, htl: .3, hnod: .3, hty: .6, hv: 1.3, bst: 1, bdw: 1.4 })) if (j(hum3(Object.assign({}, S, { [k]: v }), {})) === base) bad.push('slider ' + k);
+    if (bad.length) console.log('wardrobe problems: ' + bad.join(', '));
+    return !bad.length && Object.keys(ACC).length > 120 && Object.keys(ACC).every(n => ACCGRP[n]) })()`));
+  check('NPC Builder body controls: a look without them draws exactly as before; shoulders, hips, head size, ears, brows and the rest change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, j = F => JSON.stringify(F);
+    const a = j(hum3(S, {})), b = j(hum3(Object.assign({}, S, { shw: 1, hip: 1, dep: 1, ath: 1, lth: 1, hw: 1, hh: 1, es: 1, nsz: 1, bl: 1 }), {}));
+    const c = hum3(Object.assign({}, S, { shw: 1.3, hip: .8, dep: 1.2, ath: 1.4, lth: 1.2, hw: 1.2, hh: .9, es: 1.5, nsz: 1.6, bl: 1.5, ears: 'elf', brow: '#2a1a10', lip: '#a04048', glove: '#3a2614' }), { w: 1 });
+    const d = shapeSpec(1, { hs: 1.2 }), e = shapeSpec(2, {});
+    return a === b && c.length > JSON.parse(a).length && j(c) !== a && Math.abs(d.hs - 1.62) < 1e-9 && e.h === 1.12 && ['wide hat', 'lantern', 'scarf'].every(n => ACC[n]) && Array.isArray(ACCREG) && ACCBODY.includes('apron') })()`));
+  // the owner (2026-12-12): the villager maker (Options > Villagers): password (only its hash is in the page, never the word: not here either),
+  // your villagers in the world, placing, Send to the team
+  check('villager maker: a wrong password is refused; a new villager stands in the world, is kept, moves when placed on the map, walks a path to the bank coin piles and writes a file', await ev(`(async () => {
+    const bad = await vilPw('not-the-password'), hash = /^[0-9a-f]{64}$/.test(VILH); toTown(); vilOpen(); VILOK = true; vilNew(); const o = vilCur();
+    const there = NPCS.some(n => n.id === o.id && n.uv) && !!NPC3[o.id] && CHAT[o.id].length >= 3 && /^u[a-z0-9]{4}$/.test(o.id);
+    const kept = JSON.parse(localStorage.getItem('gf.settings')).vil.some(q => q.id === o.id);
+    vilPlace(33, 480, 930); const moved = NPCS.find(n => n.id === o.id).z === 33;
+    let R = null; (new Function('NPC', vilFile(o)))(q => { R = q }); const file = !!R && R.id === o.id && R.where.zone === 33 && R.chat.length >= 3;
+    // a path (the owner, 2026-12-12): points in the bank square, one by a coin pile, where they stop and count; you can't take the coins
+    vilPlace(7, 400, 300); o.move = { type: 'route', path: [], wait: 1, speed: 40 }; P.zn = 7; P.x = 600; P.y = 400; VWALK = true;
+    vilAddPt(o, 330, 230); vilAddPt(o, 470, 228); vilChange(true); const n = NPCS.find(q => q.id === o.id);
+    let i = 0; for (; i < 1500 && npcJob(n) !== 'coins'; i++) npcMove(1 / 30); jobPose(n, 'coins'); const counts = npcJob(n) === 'coins' && o.move.path[0][2] === 'coins' && CPILE.includes(n.cnt);
+    let R2 = null; (new Function('NPC', vilFile(o)))(q => { R2 = q }); const path = R2.move.type === 'route' && R2.move.path.length === 2 && R2.move.speed === 40;
+    const bank = G.bank; P.x = CPILE[0][0]; P.y = CPILE[0][1] + 30; VWALK = false;
+    SET.vil = SET.vil.filter(q => q.id !== o.id); vilClose(); VILOK = false; saveSettings(); const gone = !NPCS.some(n => n.id === o.id);
+    return bad === false && hash && there && kept && moved && file && counts && path && G.bank === bank && gone && document.getElementById('vil').style.display === 'none' })()`));
+  // the owner (2026-12-12): villager jobs: by a tree they chop (a clicked spot snaps beside it), a path point can have a job
+  // they do for its seconds, and the file keeps both
+  check('villager jobs: one stands chopping by a tree; a path point makes another sweep there; both go in the file', await ev(`(async () => {
+    toTown(); P.zn = 7; P.x = 600; P.y = 420; VILOK = true; vilOpen(); vilNew(); const a = vilCur(), g = jobGuess(7, 190, 330);
+    a.where = { zone: 7, x: Math.round(g.x), y: Math.round(g.y) }; a.move = { type: 'stand', job: g.k }; vilChange(true);
+    const na = NPCS.find(n => n.id === a.id), pa = jobPose(na, npcJob(na)), chop = g.k === 'chop' && pa.wp === 'axe' && !!na.jt.t;
+    vilNew(); const b = vilCur(); b.where = { zone: 7, x: 560, y: 330 }; b.move = { type: 'route', path: [[520, 330, 'sweep', 3], [560, 330]], wait: 1, speed: 60 }; VWALK = true; vilChange(true);
+    const nb = NPCS.find(n => n.id === b.id); let i = 0; for (; i < 600 && npcJob(nb) !== 'sweep'; i++) npcMove(1 / 30); const sweep = npcJob(nb) === 'sweep' && jobPose(nb, 'sweep').wp === 'broom';
+    let A = null, B = null; (new Function('NPC', vilFile(a)))(q => { A = q }); (new Function('NPC', vilFile(b)))(q => { B = q });
+    const file = A.move.job === 'chop' && B.move.path[0][2] === 'sweep' && B.move.path[0][3] === 3;
+    SET.vil = SET.vil.filter(q => q.id !== a.id && q.id !== b.id); VWALK = false; vilClose(); VILOK = false; saveSettings();
+    return chop && sweep && file })()`));
+  // it2 (2026-12-12): teleport stones. Walk up to attune; travel needs the stone's Magic level; never right after a hit;
+  // the house teleporter lists the stones you know
+  check('teleport stones: attune by walking up, travel needs Magic, not in a fight, the house teleporter knows them', await ev(`(() => {
+    toTown(); const keep = [G.lv.magic, G.tps.slice()]; G.tps = []; const t = id => TPS.find(q => q.id === id);
+    const r = t('ruin'); P.zn = r.z; P.x = r.x; P.y = r.y + 44; tpsTick(); const att = G.tps.includes('ruin') && tpsHas('town') && !tpsHas('ice');
+    const z = t('town'); P.zn = 0; P.x = z.x; P.y = z.y + 44; G.lv.magic = 1; tpsGo('ruin'); const low = P.zn === 0;
+    G.lv.magic = 99; TPHIT = performance.now(); tpsGo('ruin'); const hit = P.zn === 0; TPHIT = -1e9; tpsGo('ruin'); const went = P.zn === 23 && P.x === r.x;
+    const house = tpsOpts(true).length === 2 && TPS.every(q => WO[q.z]);
+    [G.lv.magic, G.tps] = keep; toTown(); return att && low && hit && went && house })()`));
+  // it2 (2026-12-13): Pharmacology. A wrong pair is sludge with a hint; the right herb + partner at the herb's heat,
+  // on the boil, is a new potion in the journal, usable at once; bottling takes one vial a dose; drinking it is a buff
+  // that shows in the numbers and the kit; a second of the same kind replaces it; the distiller splits a mixed potion
+  check('pharmacology: sludge with a hint, discover, bottle, drink a buff, one per kind, distil a mixed one', await ev(`(() => {
+    toTown(); const keep = JSON.stringify([G.inv, G.ph, G.lv.pharm, G.xp.pharm]); G.inv = G.inv.map(() => null); G.ph = { j: {}, bf: [], bar: [], hk: {} };
+    for (const id of ['E:0', 'E:0', 'E:2', 'E:2', 'h:rabbit:0', 'F:esilk', 'F:esilk', 'l:0', 'l:4']) invAdd(id); for (let i = 0; i < 8; i++) invAdd('F:vial');
+    P.zn = 28; P.x = WST.cauldron.x; P.y = WST.cauldron.y + 22; stationMenu('cauldron'); const opened = BRW && BRW.k === 'cauldron';
+    phLight(0); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('F:esilk'); const sludge = BRW.ph === 'fail' && /moonleaf/.test(BRW.msg);
+    phAgain(); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('h:rabbit:0'); const found = BRW.ph === 'brew' && G.ph.j.hare;
+    const sp0 = moveSpd(); phBottle(); const pot = G.inv.find(v => v && v.startsWith('O:hare')), bottled = !!pot && qty(pot) >= 1 && !hasN('F:vial') === (qty(pot) === 8);
+    phClose(); useItem(G.inv.indexOf(pot)); const buff = G.ph.bf.length === 1 && moveSpd() > sp0 && mkKit().mv > 0;
+    invAdd('O:hare:150:200:0'); useItem(G.inv.findIndex(v => v && v.startsWith('O:hare:150'))); const one = G.ph.bf.length === 1 && G.ph.bf[0].id === 'O:hare:150:200:0';
+    G.ph.bf = []; invAdd('O:windr:120:300:0'); P.x = WST.distill.x; P.y = WST.distill.y + 22; stationMenu('distill'); phDistGo(G.inv.findIndex(v => v && v.startsWith('O:windr'))); BRW.dist.ok = 6; BRW.dist.t = 6.99;
+    for (let i = 0; i < 10; i++) phUpdate(.05); const two = G.inv.filter(v => v && /^O:windr:\\d+:\\d+:[12]/.test(v)).length === 2;
+    phClose(); [G.inv, G.ph, G.lv.pharm, G.xp.pharm] = JSON.parse(keep); toTown();
+    return opened && sludge && found && bottled && buff && one && two })()`), await ev('[BRW && BRW.ph, BRW && BRW.msg]'));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

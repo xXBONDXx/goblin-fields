@@ -10105,6 +10105,11 @@ function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['npc','Peop
  let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx('Hover for names',x0+mw-2,y,'#aaa',9,'right')}
 function mapTip(){let b=null,bd=64;for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
  ctx.fillStyle='rgba(20,14,6,.92)';ctx.fillRect(x,y,w,17);ctx.strokeStyle='#a8843c';ctx.strokeRect(x+.5,y+.5,w-1,16);tx(b.n,x+w/2,y+12,'#ffe8a8',10,'center')}
+/* it2 (2026-12-13): a scale on the world map, in walking time (no speed boosts, off the roads) */
+function mapScale(x0,y0,k,mh){const sp=155,L=4000,bw=L*k,x=x0+Math.round(mw0(k)*.36),y=y0+mh-14, /* over the southern sea, clear of the names */secs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-6,y-34,Math.max(bw,250)+12,44);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#f0e0b0':'#2a1c10';ctx.fillRect(Math.round(x+i*bw/4),y,Math.ceil(bw/4),5)}ctx.strokeStyle='#f0e0b0';ctx.strokeRect(x-.5,y-.5,Math.round(bw)+1,6);
+ tx('This far = about '+secs(L/sp)+' on foot',x,y-7,'#ffe8a8',10);tx('Across: '+secs((WX1-WX0)/sp)+'  Top to bottom: '+secs((WY1-WY0)/sp),x,y-21,'#e8d8b0',10)}
+const mw0=k=>Math.round((WX1-WX0)*k);
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  mapDetail(x0,y0,k,mw,mh);
@@ -10116,7 +10121,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn])mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
- mapLegend(x0,y0+mh+13,mw);mapTip();
+ mapScale(x0,y0,k,mh);mapLegend(x0,y0+mh+13,mw);mapTip();
  if(VPICK)vilPickUI(x0,y0,k,mw,mh);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const TR16=[];

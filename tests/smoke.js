@@ -739,7 +739,8 @@ function check(name, ok, detail) {
   check('the mine: bats, vampires up close, lantern parts, oil and hanging a lantern', ln.every(Boolean), ln);
 
   // 5d6. Background music (it2): the right tune for the place, its own on/off and volume, saved in the settings
-  const mu = await ev(`(() => { toTown(); const r = [musPick() === 'town' && MUSL.town[0] === 'chill']; P.zn = 9; r.push(musPick() === 'skill'); P.zn = 0;
+  const mu = await ev(`(() => { toTown(); P.x = 400; P.y = 300; TPHIT = MUSF = -1e9; const r = [musWant() === 'town']; P.zn = 9; r.push(musWant() === 'town'); P.zn = 2; r.push(musWant() === 'woods');
+      MUSF = performance.now(); r.push(musWant() === 'woods!'); MUSF = -1e9; P.zn = 0;
       SET.mus = 0; SET.mvol = .3; saveSettings(); const s = JSON.parse(localStorage.getItem('gf.settings')); r.push(s.mus === 0 && s.mvol === .3);
       SET.mus = 1; SET.mvol = .6; saveSettings(); return r; })()`);
   check('music: town and skilling tunes, music settings saved', mu.every(Boolean), mu);
@@ -1244,8 +1245,14 @@ function check(name, ok, detail) {
   check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
   // it2 (2026-12-07): traps wait 6 s and a spot tires; more music for town and the woods
   check('traps wait longer, and a used spot draws less', await ev(`(() => { const q = { n: 0, ag: 0 }, fresh = trapTire(q); q.n = 3; q.ag = 360; return TRW === 6 && fresh === 0 && trapTire(q) === 5 && 1 / (1 + .3 * trapTire(q)) < .5 })()`));
-  check('town and the woods each take turns through 3 music loops', await ev(`(() => { const s = state, z = P.zn; state = 'town'; P.zn = 0; const a = musPick(); P.zn = 2; const b = musPick(); P.zn = 16; const c = musPick(); state = s; P.zn = z;
-    return a === 'town' && b === 'woods' && c === 'woods' && MUSL.town.length === 3 && MUSL.woods.length === 3 })()`));
+  // it2 (2026-12-13): an hour of music with no track twice; each area's style, and a faster fight version
+  check('the composer: new tracks every time, in key, about 2 minutes or more, a fight version per style', await ev(`(() => { const r = []; let mins = 0; const seen = new Set();
+    for (let n = 1; n <= 30; n++) { const t = COMP.compose('woods', n); mins += t.len / 60; seen.add(t.notes.map(x => Math.round(x.f) + ':' + Math.round(x.t * 10)).join()); }
+    r.push(seen.size === 30, mins > 60);
+    const a = COMP.compose('town', 7), b = COMP.compose('town', 7); r.push(a.notes.length === b.notes.length && a.len === b.len);
+    const f = COMP.compose('woods!', 3); r.push(f.fight && f.bpm > 115, !!COMP.ST['desert!'] && !!COMP.ST['sea!']);
+    r.push(Object.values(MZONE).every(k => COMP.ST[k]) && Object.values(MBIO).every(k => COMP.ST[k]) && MDUN.every(k => COMP.ST[k + '!']));
+    return r.every(Boolean) })()`));
   // it2 (2026-12-07): a second click on your style puts your weapon away; fighting in the woods scares animals; the online check takes every area
   check('same style again puts the weapon away, and you cannot attack until a style is picked', await ev(`(() => { const q = { style: 'melee', sh: 0 }; styleTo(q, 'melee', true); const a = q.sh === 1; styleTo(q, 'melee', true); const b = q.sh === 0;
     styleTo(q, 'melee', true); styleTo(q, 'ranged', true); const c = q.sh === 0 && q.style === 'ranged'; styleTo(q, 'ranged', true); styleTo(q, 'ranged'); const n = PB.length, o = { sh: 1, style: 'ranged', x: 100, y: 100, tx: 200, ty: 100 }; fire(o, false); fireA(o, false); return a && b && c && q.sh === 0 && PB.length === n })()`));

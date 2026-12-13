@@ -1179,13 +1179,13 @@ function check(name, ok, detail) {
   check('Dorrin quest hands in beams, lanterns and oil', await ev(`(() => { const g = G; G.lv.mine = 30; G.lv.craft = 30; G.oq = 1; G.inv = Array(INV).fill(null); G.inv[0] = mkS('F:beam', 10); G.inv[1] = mkS('i:3', 8); G.inv[2] = mkS('i:4', 300); oqHand(); return G.oq === 2 && !G.inv[0] && !G.inv[1] && !G.inv[2] })()`));
   check('smelting XP beats the mining XP of its ore', await ev(`Object.values(BARS).every(o => o.xp >= 1.15 * 1.1 * o.ore.reduce((s, [q, n]) => s + ORES[q.split(':')[1]].xp * n, 0) && Math.max(...o.ore.map(([q]) => ORES[q.split(':')[1]].lv)) >= o.lv)`));
   check('house forge and anvil, with looks', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); const o = { house: { own: 1, it: [1, 0, 0, 0, 0, 0, 0] } };
-    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 20 && f.house.flo[0] === 1;
+    const f = fixG(Object.assign(newG(), o)); const ok1 = f.house.it.length === 23 && f.house.flo[0] === 1;
     G = newG(); G.house.own = 1; G.house.it[7] = 1; G.house.it[8] = 1; G.bank = 50000; state = 'house'; const r = fRect(7); P.x = r[0] + r[2] / 2; P.y = r[1] + r[3] + 10;
     const ok2 = !!nearForge(); G = fixG(g); toTown(); return ok1 && ok2 })()`));
   // it2 (2026-12-09, "2a"): the wardrobe, a slot for every skilling set piece
   { const R = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     const o = JSON.parse(JSON.stringify(newG())); delete o.ward; o.house.it = o.house.it.slice(0, 11); const f = fixG(o);
-    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 20 && f.house.it[11] === 0);                 /* an old save loads */
+    r.push(Array.isArray(f.ward) && !f.ward.length && f.house.it.length === 23 && f.house.it[11] === 0);                 /* an old save loads */
     G = newG(); G.house.own = 1; G.bank = 6000; G.inv = Array(INV).fill(null); state = 'house'; BUILD = {}; draw(); wardBuild(); draw(); BUILD = null;
     r.push(G.house.it[11] === 1 && G.bank === 1000 && fFree(11));                                                        /* built in build mode, 5,000 */
     const fish = 'a:' + SKSET.fish + ':0', hunt = 'a:' + SKSET.hunt + ':1'; G.inv[0] = fish; G.inv[1] = 'a:0:0'; G.inv[2] = 'w:melee:1'; G.inv[3] = hunt;
@@ -1398,6 +1398,22 @@ function check(name, ok, detail) {
     G.lv.magic = 99; TPHIT = performance.now(); tpsGo('ruin'); const hit = P.zn === 0; TPHIT = -1e9; tpsGo('ruin'); const went = P.zn === 23 && P.x === r.x;
     const house = tpsOpts(true).length === 2 && TPS.every(q => WO[q.z]);
     [G.lv.magic, G.tps] = keep; toTown(); return att && low && hit && went && house })()`));
+  // it2 (2026-12-13): Pharmacology. A wrong pair is sludge with a hint; the right herb + partner at the herb's heat,
+  // on the boil, is a new potion in the journal, usable at once; bottling takes one vial a dose; drinking it is a buff
+  // that shows in the numbers and the kit; a second of the same kind replaces it; the distiller splits a mixed potion
+  check('pharmacology: sludge with a hint, discover, bottle, drink a buff, one per kind, distil a mixed one', await ev(`(() => {
+    toTown(); const keep = JSON.stringify([G.inv, G.ph, G.lv.pharm, G.xp.pharm]); G.inv = G.inv.map(() => null); G.ph = { j: {}, bf: [], bar: [], hk: {} };
+    for (const id of ['E:0', 'E:0', 'E:2', 'E:2', 'h:rabbit:0', 'F:esilk', 'F:esilk', 'l:0', 'l:4']) invAdd(id); for (let i = 0; i < 8; i++) invAdd('F:vial');
+    P.zn = 28; P.x = WST.cauldron.x; P.y = WST.cauldron.y + 22; stationMenu('cauldron'); const opened = BRW && BRW.k === 'cauldron';
+    phLight(0); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('F:esilk'); const sludge = BRW.ph === 'fail' && /moonleaf/.test(BRW.msg);
+    phAgain(); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('h:rabbit:0'); const found = BRW.ph === 'brew' && G.ph.j.hare;
+    const sp0 = moveSpd(); phBottle(); const pot = G.inv.find(v => v && v.startsWith('O:hare')), bottled = !!pot && qty(pot) >= 1 && !hasN('F:vial') === (qty(pot) === 8);
+    phClose(); useItem(G.inv.indexOf(pot)); const buff = G.ph.bf.length === 1 && moveSpd() > sp0 && mkKit().mv > 0;
+    invAdd('O:hare:150:200:0'); useItem(G.inv.findIndex(v => v && v.startsWith('O:hare:150'))); const one = G.ph.bf.length === 1 && G.ph.bf[0].id === 'O:hare:150:200:0';
+    G.ph.bf = []; invAdd('O:windr:120:300:0'); P.x = WST.distill.x; P.y = WST.distill.y + 22; stationMenu('distill'); phDistGo(G.inv.findIndex(v => v && v.startsWith('O:windr'))); BRW.dist.ok = 6; BRW.dist.t = 6.99;
+    for (let i = 0; i < 10; i++) phUpdate(.05); const two = G.inv.filter(v => v && /^O:windr:\\d+:\\d+:[12]/.test(v)).length === 2;
+    phClose(); [G.inv, G.ph, G.lv.pharm, G.xp.pharm] = JSON.parse(keep); toTown();
+    return opened && sludge && found && bottled && buff && one && two })()`), await ev('[BRW && BRW.ph, BRW && BRW.msg]'));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

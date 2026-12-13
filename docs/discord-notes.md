@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-13 · it2
+
+Pharmacology answers (to G's 10 questions): 1a stations in the elven city, also buyable for the house; 2a existing ingredients plus reagents, blank spots for gaps, and show where the gaps are; 3b hands-on every time, but the potion is usable after step 1 (later steps only enhance or change it: stronger, longer or shorter); 4a a failed mix is sludge with a hint; 5a one potion per kind at a time, one set of ingredients makes up to 8 doses; 6a area effects now, plus effects for common weather (rain, snow, drought, lightning, earthquake) for later; 7a fermentation in real time, even offline; 8a +5% to +20%, skills +1 to +8 levels, 3 to 10 minutes; 9a an apothecary NPC in the elven town with his own tree house workshop area; 10 the draft's herb roles are approved.
+
 ## 2026-12-12 · it2 and .bond567 (bugs and suggestions threads, sorted by G)
 
 Full lists from the #suggestions threads: bugs and suggestions (G's summaries in #development, 2026-12-12). it2's answers

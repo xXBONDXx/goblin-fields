@@ -35,9 +35,9 @@ let mS=0,mN=0,mK=0,mT=0,mE=0,mC=0,MREW=0; /* Boss Mayhem: score, bosses spawned,
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
-const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting',cook:'Cooking',fish:'Fishing',mine:'Mining',smith:'Smithing',craft:'Crafting'};
+const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting',cook:'Cooking',fish:'Fishing',mine:'Mining',smith:'Smithing',craft:'Crafting',pharm:'Pharmacology'};
 const SNAME={melee:'Melee',ranged:'Ranged',magic:'Magic'};
-const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0',hunt:'#c08a4a',wc:'#7aa83a',cook:'#e07a30',fish:'#4ab0d0',mine:'#b09070',smith:'#8a9ab8',craft:'#b880c8'};
+const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0',hunt:'#c08a4a',wc:'#7aa83a',cook:'#e07a30',fish:'#4ab0d0',mine:'#b09070',smith:'#8a9ab8',craft:'#b880c8',pharm:'#d0608a'};
 const WEAK={melee:'magic',ranged:'melee',magic:'ranged'}; /* enemy style -> style it is weak to */
 const CD={melee:.5,ranged:.6,magic:.9};
 
@@ -122,7 +122,7 @@ const CRM={flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8
  linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for mystic robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for infinity robes'},
  star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for ancestral robes'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
  upot:{n:'Unfired pot',p:8,d:'Fire it in the kiln'},ujug:{n:'Unfired jug',p:16,d:'Fire it in the kiln'},pot:{n:'Pot',p:30,d:'Fired clay: for plants, and soon for cooking'},jug:{n:'Jug',p:60,d:'Fired clay: soon for cooking'},
- glass:{n:'Molten glass',p:30,d:'Sand melted in the kiln: blow it into vials'},vial:{n:'Vial',p:50,d:'For potions, when Herblore comes'},
+ glass:{n:'Molten glass',p:30,d:'Sand melted in the kiln: blow it into vials'},vial:{n:'Vial',p:50,d:'For potions: Pharmacology fills it'},
  otooth:{n:'Orc tooth',p:150,d:'A sharp orc tooth: for the Razor tooth and the Composite bow'},cstring:{n:'Composite bowstring',p:150,d:'From an orc archer: for the Composite bow'},
  oheart:{n:'Orc heart',p:200,d:'Still warm: for the Orc staff'},
  relic:{n:'Ancient relic',p:400,d:'From the Ancient Ruins. Old, odd, and worth a fair bit'},ebark:{n:'Elder bark',p:600,d:'From the Elder Woods: it still hums faintly'},fcrys:{n:'Frost crystal',p:800,d:'From the Icewind Wilderness: cold to the touch, always'},
@@ -200,7 +200,7 @@ function gFade(c,z){const f=TGF[z];if(f&&f.src===c)return f.c;if(!WO[z]||RGZ(z))
  TGF[z]={src:c,c:out};return out}
 function tcap(g,z,L,dy){TBG[z]=g.canvas;if(!TGRZ[z]){const c=document.createElement('canvas');c.width=g.canvas.width;c.height=g.canvas.height;c.getContext('2d').drawImage(g.canvas,0,0);TGRZ[z]=c}for(const q of L){const x=Math.round(q[0]),y=Math.round(q[1]+(dy||0)),c=document.createElement('canvas');c.width=110;c.height=150;
  c.getContext('2d').drawImage(g.canvas,x-55,y-110,110,150,0,0,110,150);TCAP[z+':'+x+':'+y]=c}}
-const veinChT=k=>.25-.17*Math.min(50,Math.max(0,G.lv.wc-k.lv))/50;
+const veinChT=k=>.25-.17*Math.min(50,Math.max(0,bl('wc')-k.lv))/50;
 function drawFelled(z){const L=CHOPT[z];if(!L)return;if(V3W){trees3(z);return}for(const t of L){if(!(t.dt>0))continue;const c=TCAP[z+':'+Math.round(t.x)+':'+Math.round(t.y)];if(!c)continue;
  ctx.save();ctx.beginPath();ctx.ellipse(t.x,t.y-22,46,72,0,0,7);ctx.clip();ctx.drawImage(c,t.x-55,t.y-110);ctx.restore(); /* the ground where it stood */
  if(t.ft>0&&TBG[z]){const k=1-t.ft/TFT,a=k*k*1.5*(t.x%2?1:-1); /* falling over */
@@ -352,7 +352,7 @@ const TRAPMAX=lv=>1+Math.floor(lv/20); /* traps you can have set at once */
 const trapFail=(hlv,alv)=>Math.max(.05,Math.min(.6,.35-(hlv-alv)*.02)); /* chance a catch slips free */ /* people at the Lakeside */
 const KNIFE_LV=20; /* Hunter level to use the butchering knife */
 const KNIFE_MEAT=10; /* animals above this Hunter level (boar and up) only give meat if you carry the knife */
-const hasKnife=()=>G.inv.includes('k:0')&&G.lv.hunt>=KNIFE_LV;
+const hasKnife=()=>G.inv.includes('k:0')&&bl('hunt')>=KNIFE_LV;
 /* fishing: raw fish (q:<kind>), the Fishing level and XP, where they bite (shore or the jetty's end) and what Pip pays */
 const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{n:'Trout',lv:15,xp:80,at:'shore',p:35,col:'#8aa868'},
  salmon:{n:'Salmon',lv:30,xp:140,at:'jetty',p:70,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:200,at:'jetty',p:120,col:'#5b9ac8'},
@@ -630,24 +630,24 @@ const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
 function newG(){return{v:3,bank:0,purse:0,
- lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0},
+ lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
- if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<20)s.house.it.push(0);if(!Array.isArray(s.house.fr))s.house.fr=[];if(!Array.isArray(s.ward))s.ward=[]; /* the wardrobe (2026-12-09) */if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
+ if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<23)s.house.it.push(0);if(!s.ph||typeof s.ph!=='object')s.ph={};for(const [k,v] of [['j',{}],['bf',[]],['bar',[]],['hk',{}]])if(!s.ph[k]||typeof s.ph[k]!=='object')s.ph[k]=v; /* pharmacology (2026-12-13) */if(!Array.isArray(s.house.fr))s.house.fr=[];if(!Array.isArray(s.ward))s.ward=[]; /* the wardrobe (2026-12-09) */if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
  for(const k in s.xp)if(typeof s.xp[k]!=='number'||!isFinite(s.xp[k]))s.xp[k]=0; /* bones in dungeons 4-9 gave NaN prayer xp (fixed 2026-12-06) */
  s.inv=blankInv(s.inv);if(!s.hs.on.length)s.inv=s.inv.map(v=>v==='z:1'?'z:0':v); /* the old 'loaded' stick: tie sacks on again */for(const k in s.lv)if(s.lv[k]>MAXLV){s.lv[k]=MAXLV;s.xp[k]=0}
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}
  if(!sk2)for(const k of SKEYS)skPack(s,k); /* the stacks you carried go into their sacks (2026-12-06) */return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
-const stk=id=>!!id&&(id[0]==='i'||id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A');
-const bLen=id=>/^v:[wa]:/.test(id)?4:id[0]==='i'||id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A'?2:3; /* parts in a stackable item's id before its count */
+const stk=id=>!!id&&(id[0]==='O'||id[0]==='i'||id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A');
+const bLen=id=>id[0]==='O'?5:/^v:[wa]:/.test(id)?4:id[0]==='i'||id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
 /* it2: raw fish (Old Marlo's fish sack), raw meat, furs and hides (Tobias's hunter sack) stack only with their sack, up to 100 */
 const SBK=id=>id[0]==='l'?'log':id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]==='0'?'meat':'fur'):id[0]==='f'?'cook':id[0]==='n'||id[0]==='G'?'ore':id[0]==='B'?'bar':id[0]==='F'||id[0]==='K'||id[0]==='E'?'craft':null,SCAP=100;
@@ -1138,7 +1138,7 @@ function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','war
 function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
-function drawLog(){if(!['town','play','house'].includes(state)||CUI)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
+function drawLog(){if(!['town','play','house'].includes(state)||CUI||BRW||PHJ)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
  const Q=L.flatMap(m=>wrap(m.t,42).map((t,j)=>({t:j?'  '+t:t,c:m.c,at:m.at}))).slice(-8); /* it2: long lines carry on below (they used to be cut off) */
  const x=8,lh=15,y0=H-58-Q.length*lh-(tmT>0&&state==='town'?wrap(tmsg,94).length-1:0)*17; /* above a long message at the bottom */ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,Q.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,Q.length*lh+7);
  Q.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);tx(m.t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
@@ -1156,7 +1156,7 @@ function bonus(a,sh){if(a.skill)return '+2.5% '+SK[a.s]+' XP, 2.5% chance of 2x,
 const fbB=s=>{const a=full();return a&&a.fb&&a.s===s?a.fb:0}; /* a craftable full set's extra damage */
 const has=(s,id)=>{const a=full();return !!(a&&a.s===s&&a.sp===id)};
 const aSum=k=>G.ae.reduce((t,i)=>t+(ARTS[i].k===k?ARTS[i].v:0),0)+(G.pet>=0&&PETS[G.pet]&&PETS[G.pet].k===k?PETS[G.pet].v:0); /* artifacts + pet */
-const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')+bcB('hpb')));
+const maxHp=()=>Math.round((7+3*G.lv.hp)*(1+aSum('mhp')+sum('hpb')+bcB('hpb')+phEff('hp')));
 const prMaxF=()=>15+3*G.lv.pray+5*G.pp+bcB('pr');
 const pA=id=>!!(P&&P.pray&&P.prayer===id);
 const curPray=()=>PRAY.find(p=>p.id===G.prayer)||PRAY[0];
@@ -1165,10 +1165,10 @@ const wpn=s=>G.eq[s]>=0?ITEMS[s][G.eq[s]]:null;
 const wName=s=>wpn(s)?wpn(s)[0]:UNARMED[s];
 const wsp=s=>{const w=wpn(s);return w?w[4]:null};
 const low=()=>!!(P&&P.hp<P.max/2);
-function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
+function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+phDm(s);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+gwDm(s))*dmgMul(s)));
-function atkSpd(s){let a=sum('as',x=>x.s===s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
-const moveSpd=()=>155*(1+sum('mv')+(pA('swift')?.25:0));
+function atkSpd(s){let a=sum('as',x=>x.s===s)+phAs(s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
+const moveSpd=()=>155*(1+sum('mv')+phEff('mv')+(pA('swift')?.25:0));
 const maxFol=()=>FOLCAP.filter(l=>sLv()>=l).length;
 const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
 const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));
@@ -1201,22 +1201,22 @@ function runeSym(k){ctx.save();ctx.translate(0,-2);ctx.lineCap='round';ctx.lineJ
  else if(k==='air'){ctx.beginPath();for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;ctx.arc(Math.cos(a)*4.6,Math.sin(a)*4.6,3.4,a-1.45,a+1.45)}ctx.closePath();S('#3ab0e8',1.6)}
  else if(k==='water'){ctx.beginPath();ctx.moveTo(-6,7);ctx.quadraticCurveTo(-6,-6,6,-6);ctx.moveTo(6,6);ctx.quadraticCurveTo(-2,4,-1,-4);ctx.quadraticCurveTo(0,-6,3,-6);S('#2a8ae8',1.8)}
  ctx.restore()}
-function iName(id){if(isGG(id))return '(g) '+iName(gB(id));if(isGold(id))return 'Golden '+iName(gB(id)).replace(/^Raw /,'raw ');const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='s'?(SACK[a]?SACK[a].n:'Sack'):t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='i'?LANT[+a][0]:t==='d'?(a==='b'?BCAPE[+b].n:a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='B'?BARS[a].n:t==='H'?HAMN[+a]||HAMN[0]:t==='F'?CRM[a].n:t==='G'?'Uncut '+GEMS[a].n.toLowerCase():t==='K'?GEMS[a].n:t==='E'?HERBS[+a].n:t==='A'?AMMO[a].n:t==='C'?CTN[+a]||CTN[0]:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
+function iName(id){if(isGG(id))return '(g) '+iName(gB(id));if(isGold(id))return 'Golden '+iName(gB(id)).replace(/^Raw /,'raw ');if(id[0]==='O')return phName(id);const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='s'?(SACK[a]?SACK[a].n:'Sack'):t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='i'?LANT[+a][0]:t==='d'?(a==='b'?BCAPE[+b].n:a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='B'?BARS[a].n:t==='H'?HAMN[+a]||HAMN[0]:t==='F'?CRM[a].n:t==='G'?'Uncut '+GEMS[a].n.toLowerCase():t==='K'?GEMS[a].n:t==='E'?HERBS[+a].n:t==='A'?AMMO[a].n:t==='C'?CTN[+a]||CTN[0]:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 /* it2 (2026-12-09): prices for things that had none, so Pip can buy them. Starter weapons, sacks, the hobo stick and pets stay unsellable */
 const XPR=(()=>{const o={},T=[30000,60000,120000];[['o',1],['x',5],['y',5],['t',1],['H',1],['C',2]].forEach(([k,f])=>T.forEach((v,i)=>o[k+':'+(f+i)]=v));
  [1000,3000,8000,20000].forEach((v,i)=>o['j:'+(4+i)]=v);[300,300,600,2000,150,300,300,300,300,300].forEach((v,i)=>o['i:'+i]=v);o['g:0']=6000;return o})();
-function iPrice(id){if(isGold(id))return iPrice(gB(id))*GOLDX;const [t,a,b]=ip(id);{const x=XPR[t+':'+a];if(x&&id===t+':'+a)return x}if(t==='m')return 200;if(t==='s'||t==='z'||t==='g'||t==='i')return 0;if(t==='d')return a==='b'?(b==='0'?600000:150000):a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='B'?BARS[a].p*3:t==='H'?(+a?0:100):t==='F'?CRM[a].p*3:t==='G'?GEMS[a].p*2:t==='K'?GEMS[a].p*3:t==='E'?HERBS[+a].p*3:t==='A'?AMMO[a].p*3:t==='C'?(+a<2?100:0):t==='c'?100:t==='l'?LOGS[+a].p*3:0}
+function iPrice(id){if(isGold(id))return iPrice(gB(id))*GOLDX;if(id[0]==='O')return phPrice(id);const [t,a,b]=ip(id);{const x=XPR[t+':'+a];if(x&&id===t+':'+a)return x}if(t==='m')return 200;if(t==='s'||t==='z'||t==='g'||t==='i')return 0;if(t==='d')return a==='b'?(b==='0'?600000:150000):a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='B'?BARS[a].p*3:t==='H'?(+a?0:100):t==='F'?CRM[a].p*3:t==='G'?GEMS[a].p*2:t==='K'?GEMS[a].p*3:t==='E'?HERBS[+a].p*3:t==='A'?AMMO[a].p*3:t==='C'?(+a<2?100:0):t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
 const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
 /* merchants pay a third of the buy price. Pip buys every resource; the specialist for a resource pays more (it2, 2026-12-06):
    Hilda double for meat, Tobias 1.25x for hides and furs, Jack 1.5x for logs, Dorrin 1.5x for ore */
 /* it2: a merchant pays you at most SLIM coins, refilled every 10 minutes (per merchant, on this character) */
-const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000,wt:250000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
+const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000,wt:250000,ap:50000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
 const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?slMax(t):Math.max(0,slMax(t)-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6},sm:{B:1.5},cr:{F:1.5,K:1.5,G:1.5}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
 const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/3); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemd' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdO' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECA',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdO' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[
@@ -1245,6 +1245,7 @@ function mjDrop(e){if(!earn()||!G.mj)return;for(const m in G.mj){const j=G.mj[m]
   const id='m:'+j.i;if(!giveItem(id))note('Inventory full! Collect it from Captain Garrick.',4);say('JOB DROP: '+MJ[j.i][1]+'! Take it to '+MJN[m]+'.',4);sfx('drop');save()}}
 const canSell=id=>{if(!id)return false;const b=gB(id);return !!(state==='shop'&&BUYS[tab]&&BUYS[tab].includes(b[0])&&!(tab==='mo'&&b[0]==='f'&&!FISH[ip(b)[1]])&&!(tab==='bu'&&b[0]==='h'&&ip(b)[2]!=='0')&&!(tab==='tr'&&b[0]==='h'&&ip(b)[2]!=='1')&&sellP(id)>0)};
 function iTip(id){if(isGG(id)){const L=iTip(gB(id))||[];return [iName(id)].concat(L.slice(1),['(g): +'+Math.round(GLDB*100)+'% to its bonuses','A whole (g) set: +'+Math.round(GSETB*100)+'% damage, '+Math.round(GSETB*100)+'% less damage taken','Worth '+GOLDX+'x the normal one'])}
+ if(id[0]==='O')return phTip(sBase(id));
  if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'],gxWho(id)?['Swap it for 10 normal ones at '+gxWho(id)]:[])}const [t,a,b]=ip(id);
  if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set','+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]]}
@@ -1314,7 +1315,7 @@ function devItems(c){const L=[],ok=id=>{try{const n=iName(id);return !!n&&!/unde
  if(c==='w')for(const s of ST)ITEMS[s].forEach((x,i)=>add('w:'+s+':'+i));
  if(c==='a')ARMS.forEach((x,i)=>{for(let j=0;j<3;j++)add('a:'+i+':'+j)});
  if(c==='r')ARTS.forEach((x,i)=>add('r:'+i));
- if(c==='f'){for(const k in FOOD)add('f:'+k);for(const k in POT)add('p:'+k)}
+ if(c==='f'){for(const k in FOOD)add('f:'+k);for(const k in POT)add('p:'+k);for(const r of PHR)add('O:'+r.k+':100:300:0');add('O:kit:0:0:0')}
  if(c==='s'){for(const k in FISH)add('q:'+k);LOGS.forEach((x,i)=>add('l:'+i));for(const k in ORES)add('n:'+k);for(const k in BARS)add('B:'+k);for(const k in CRM)add('F:'+k);for(const k in GEMS){add('G:'+k);add('K:'+k)}HERBS.forEach((x,i)=>add('E:'+i));for(const k of hAni())for(const j of [0,1])add('h:'+k+':'+j);LANT.forEach((x,i)=>add('i:'+i))}
  if(c==='t'){RODN.forEach((x,i)=>add('o:'+i));AXES.forEach((x,i)=>add('x:'+i));PICKS.forEach((x,i)=>add('y:'+i));TOOLN.forEach((x,i)=>add('t:'+i));TRAPS.forEach((x,i)=>add('j:'+i));HAMN.forEach((x,i)=>add('H:'+i));CTN.forEach((x,i)=>add('C:'+i));for(const k in AMMO)add('A:'+k);
   for(const k in SACK)add('s:'+k);['b:0','k:0','c:0','u:0','g:0','z:0'].forEach(add)}
@@ -1440,6 +1441,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  if(t==='f')return eatSlot(i);
  if(t==='m')return note('Take it to '+MJN[MJ[+a][0]]+': right-click them in town.',3);
  if(t==='p')return drinkSlot(i);
+ if(t==='O')return phDrink(i);
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?(G.eg[a]?'v:':'')+'w:'+a+':'+o:null;G.eq[a]=+b;G.eg[a]=gd?1:0;setStyle(a);note('Wielding '+iName(id))}
  else if(t==='a'){const A=ARMS[+a],j=+b;if(A.all?Math.max(G.lv.melee,G.lv.ranged,G.lv.magic)<A.req:G.lv[A.s]<A.req)return note('You need '+(A.all?'a combat':SK[A.s])+' level of '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?(G.wg[j]?'v:':'')+'a:'+o+':'+j:null;G.wr[j]=+a;G.wg[j]=gd?1:0;if(gSet())note('(g) set complete! +'+Math.round(GSETB*100)+'% damage in every style, and '+Math.round(GSETB*100)+'% less damage taken.',3.5);else if(full())note(full().n+' set complete! '+full().d,3.5)}
  else if(t==='A'){const o=G.ammo;if(o&&sBase(o)===sBase(id)){G.ammo=mkS(sBase(id),qty(o)+qty(id));G.inv[i]=null}else{G.inv[i]=o;G.ammo=id}note(AMMO[a].n+' in your ammo slot.',2)}
@@ -1458,11 +1460,11 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
   takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
  else if(t==='u')return homeTp(i);
- else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)))return note('Set traps out in the hunting grounds.');if(G.lv.hunt<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
-  const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(G.lv.hunt))return note('You can only have '+TRAPMAX(G.lv.hunt)+' trap'+(TRAPMAX(G.lv.hunt)>1?'s':'')+' set at once (more every 20 Hunter levels).');
+ else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)))return note('Set traps out in the hunting grounds.');if(bl('hunt')<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
+  const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(bl('hunt')))return note('You can only have '+TRAPMAX(bl('hunt'))+' trap'+(TRAPMAX(bl('hunt'))>1?'s':'')+' set at once (more every 20 Hunter levels).');
   if(!works(id))return note('Your '+r.n.toLowerCase()+' is worn out. Tobias can repair it.');
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
- else if(t==='k')return note(G.lv.hunt<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
+ else if(t==='k')return note(bl('hunt')<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
  else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
  else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
  else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
@@ -1580,10 +1582,10 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:Object.assign({},G.eq),wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv'),tk:sum('tk')+(gSet()?GSETB:0),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg'),prg:aSum('pr'),coin:aSum('coin'),
-  slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:G.lv.hunt,free:invFree(),pet:G.pet,
+  base:{},dm:{},as:{},dv:{},w:{},mv:sum('mv')+phEff('mv'),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
- for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0);k.as[s]=sum('as',a=>a.s===s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv'));k.w[s]=wsp(s)||0}
+ for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s);k.as[s]=sum('as',a=>a.s===s)+phAs(s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv'));k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
@@ -1823,7 +1825,8 @@ function mayhemTick(dt){
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*dvs('spawn')}
 }
 function splat(x,y,n,col){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col})}
-function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
+function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
+function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
   G.xp[k]-=need(G.lv[k],k);G.lv[k]++;if(G.lv[k]>=MAXLV)G.xp[k]=0;
@@ -1836,6 +1839,7 @@ function lvl(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='cook'){m='Cooking level '+G.lv.cook+'!';const u=Object.values(COOKR).find(r=>r.lv===G.lv.cook);if(u)m+=' You can cook '+FOOD[ip(u.o)[1]].n.toLowerCase()+' now!'}
   else if(k==='fish'){m='Fishing level '+G.lv.fish+'!';const u=Object.entries(FISH).find(([,f])=>f.lv===G.lv.fish);if(u)m+=' You can catch '+u[1].n.toLowerCase()+' now!'}
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
+  else if(k==='pharm'){m='Pharmacology level '+G.lv.pharm+'!';if(PHR.some(r=>r.lv===G.lv.pharm))m+=' A new potion to discover!';if(G.lv.pharm%15===0)m+=' One more dose from each brew!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
   if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);talkEv('levelUp');
   fixHp();save();
@@ -2355,7 +2359,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town'){chopUpdate(dt);fishUpdate(dt);tpsTick()}doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
+ if(state==='town'){chopUpdate(dt);fishUpdate(dt);tpsTick()}phUpdate(dt);phTick(dt);doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){LBT-=dt;if(LBT<=0){LBT=5;try{lbSeen()}catch(e){}}netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}
@@ -3853,13 +3857,14 @@ const SG3={1:[{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SA
  6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
 for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
 const BWIN={bh:[63,36],elfh:[36,28]};
-const ELTH=64,ELBR=[[0,2],[2,1],[1,4],[4,3],[3,0]];
+const ELTH=64,ELBR=[[0,2],[2,1],[1,4],[4,3],[3,0],[1,5]];
 /* each tree house its own (it2, 2026-12-11): deck height h, deck radius r and sides n, size k, roof and canopy colours, hut turn; house 2 (north) is the chieftain's */
 const ELV=[{h:60,r:44,n:14,k:1,roof:'#3a8a7a',wall:'#ece6d4',cn:['#7a2cff','#9e4cff','#5a1ee0'],ry:0},
  {h:72,r:42,n:6,k:1,roof:'#2a6a8a',wall:'#e4eaf0',cn:['#2a8ae8','#4ab0ff','#1a6ac8'],ry:.35},
  {h:92,r:64,n:16,k:1.4,roof:'#c8a030',wall:'#f4eedc',cn:['#7a2cff','#c8a030','#9e4cff'],ry:0,chief:1},
  {h:54,r:40,n:8,k:.9,roof:'#4a7a3a',wall:'#e8e2cc',cn:['#d4dcea','#e8eef8','#b8c4d8'],ry:-.3,low:1},
- {h:66,r:44,n:12,k:1,roof:'#3a6a4a',wall:'#efe4dc',cn:['#c040a0','#e070c0','#9a2a8a'],ry:.6}];
+ {h:66,r:44,n:12,k:1,roof:'#3a6a4a',wall:'#efe4dc',cn:['#c040a0','#e070c0','#9a2a8a'],ry:.6},
+ {h:70,r:46,n:10,k:1.05,roof:'#7a4a8a',wall:'#f2ead8',cn:['#5aa860','#8ac860','#d0608a'],ry:-.4}]; /* 5: Veylin the apothecary's (pharmacology, 2026-12-13) */
 const elDk=i=>[ELV[i].h,ELV[i].r]; /* a bridge meets each deck at its height and edge */
 function elft3(i){const V=ELV[i],H=V.h,k=V.k,R_=V.r,gold='#c8a840',F=[].concat(lat3(0,0,0,17*k,11*k,H+50*k,9,'#6a5038'),lat3(0,0,0,26*k,17*k,8,9,'#5a4230'),
   ...[0,1,2,3,4].map(j=>{const a=j*1.26+i;return grp3({x:Math.cos(a)*18*k,z:Math.sin(a)*18*k,ry:-a,rz:-.9},lat3(0,0,0,5*k,2*k,16*k,5,'#5a4230'))}),
@@ -4902,7 +4907,7 @@ function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP')
  orb(100,70,P.pr,P.prMax,P.pray?'#4cf':'#3a7ab0','[Q] '+curPray().n);const sp=P.spec||0;
  ctx.fillStyle='#1a120a';ctx.fillRect(140,58,110,22);frame(140,58,110,22);ctx.fillStyle='#0c0a08';ctx.fillRect(143,61,104,16);
  ctx.fillStyle=sp>=50?'#e8c020':'#806810';ctx.fillRect(143,61,104*sp/100,16);ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
- tx('SPEC [SPACE] '+Math.floor(sp)+'%',195,94,'#ddd',10,'center')}
+ tx('SPEC [SPACE] '+Math.floor(sp)+'%',195,94,'#ddd',10,'center');phHud()}
 function hud(){
  hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
@@ -4957,6 +4962,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  if(isGold(id)){const g=ctx.createRadialGradient(x+s/2,y+s/2,2,x+s/2,y+s/2,s*.55);g.addColorStop(0,'rgba(255,220,90,.75)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.fillRect(x,y,s,s);
   ctx.save();if('filter' in ctx)ctx.filter='sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)';drawIcon(gB(id),x,y,s);ctx.restore();
   const t=performance.now()/400+x*.1;ctx.fillStyle='#fff8c0';for(let k=0;k<2;k++){const a=(t+k*3.1)%6.28,px=x+s/2+Math.cos(a)*s*.32,py=y+s/2+Math.sin(a*1.3)*s*.3;ctx.fillRect(Math.round(px)-1,Math.round(py),3,1);ctx.fillRect(Math.round(px),Math.round(py)-1,1,3)}return}
+ if(id[0]==='O'){phIcon(id,x+s*.05,y+s*.05,s*.9);return}
  const [t,a,b]=ip(id),k=s/44;
  ctx.save();ctx.translate(x+s/2,y+s/2);ctx.scale(k,k);
  if(ugUniq(id)){const gl=ctx.createRadialGradient(0,0,2,0,0,22);gl.addColorStop(0,'rgba(255,215,80,.45)');gl.addColorStop(1,'rgba(255,215,80,0)');ctx.fillStyle=gl;ctx.fillRect(-22,-22,44,44)}
@@ -5352,14 +5358,14 @@ const cmbLv=g=>Math.max(1,Math.floor((g.lv.melee+g.lv.ranged+g.lv.magic)/6+(g.lv
 function pStats(x){
  tx(G.look.name+'  ·  combat '+cmbLv(G),x+100,117,'#fff',11,'center');
  /* every skill in a two-column grid: name, level and progress; hover for the details */
- const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook','fish','mine','smith','craft'];
+ const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook','fish','mine','smith','craft','pharm'];
  SKL.forEach((k,i)=>{
   const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(232/Math.ceil(SKL.length/2)|0),ch=(232/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k);
   inset(cx,y,92,ch);
   ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+5,6,6);
   tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
   ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,G.lv[k]>=MAXLV?58:58*Math.min(1,G.xp[k]/nd),4);
-  const info=k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=G.lv.cook).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=G.lv.fish).map(f=>f.n.toLowerCase()).join(', '):k==='craft'?'Can make up to '+iName(CRR.filter(r=>r.lv<=G.lv.craft).sort((a,b)=>b.lv-a.lv)[0].id).toLowerCase():k==='smith'?'Can smelt '+Object.values(BARS).filter(o=>o.lv<=G.lv.smith).map(o=>o.n.toLowerCase()+'s').join(', '):k==='mine'?'Can mine '+Object.values(ORES).filter(o=>o.lv<=G.lv.mine).map(o=>o.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=G.lv.wc).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=G.lv.hunt).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
+  const info=k==='pharm'?'Potions found: '+PHR.filter(r=>G.ph.j[r.k]).length+' of '+PHR.length:k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=bl('cook')).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=bl('fish')).map(f=>f.n.toLowerCase()).join(', '):k==='craft'?'Can make up to '+iName(CRR.filter(r=>r.lv<=bl('craft')).sort((a,b)=>b.lv-a.lv)[0].id).toLowerCase():k==='smith'?'Can smelt '+Object.values(BARS).filter(o=>o.lv<=bl('smith')).map(o=>o.n.toLowerCase()+'s').join(', '):k==='mine'?'Can mine '+Object.values(ORES).filter(o=>o.lv<=bl('mine')).map(o=>o.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=bl('wc')).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=bl('hunt')).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
   BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}
   if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,'Click for everything it unlocks'];
  });
@@ -5478,7 +5484,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo()};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -5533,7 +5539,7 @@ function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&
    them. One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
 let HCO=null;
 const hcHave=id=>hasN(id);
-function genHC(){const L=hAni().filter(k=>ANI[k].lv<=G.lv.hunt);HCO=[];
+function genHC(){const L=hAni().filter(k=>ANI[k].lv<=bl('hunt'));HCO=[];
  for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:2*n*Math.floor(iPrice(id)/3)})}}
 /* skill master jobs (it2, 2026-12-06): chat with Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and they ask for SQN0 to SQN1 (it2, 2026-12-10: any amount from 9 to 300) of something
    you can gather at your level (one of the 3 best). One job per master, several masters at once (G.sq[shop tab]). Done: 20% over what
@@ -5615,8 +5621,8 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
  hcPanel();
- TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,G.lv.hunt>=r.lv?'#9d9':'#f88',10)});
- tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(G.lv.hunt)+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
+ TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10)});
+ tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(bl('hunt'))+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
  tx('The higher your Hunter level, the less often a catch slips free.',W/2,388,'#bbb',10,'center');
  tx('I buy hides and furs for a bit more than Pip: click Sell items.',W/2,412,'#e8c020',11,'center')}
 /* Jack the lumberjack and Dorrin the miner, in the quarry (it2, 2026-12-06): tools on the left, what they pay on the right */
@@ -5624,14 +5630,14 @@ function toolList(L,c,sk){L.forEach((r,i)=>{if(i>=5)return;const id=c+':'+i,y=96
 function shopLumber(){toolList(AXES,'x','wc');
  const x=404,y=96;card(x,y,384,320);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center');
  Object.values(TREES).forEach((t,i)=>{const id='l:'+t.log,ry=y+40+i*40;inset(x+12,ry,360,36);drawIcon(id,x+16,ry+4,28);
-  tx(t.n+' (level '+t.lv+')',x+50,ry+15,G.lv.wc>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
+  tx(t.n+' (level '+t.lv+')',x+50,ry+15,bl('wc')>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
   tx(sellP(id)+' gp',x+364,ry+22,'#e8c020',11,'right')});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center')}
 /* Durrik's quest, The old shaft (it2, 2026-12-07; Dorrin's brother, by the shaft): at Mining 30 he asks for OQN support beams (which you can make once you have
    the quest, at Crafting 30), OQL lanterns and OQO lamp oil, to open the boarded-up shaft in the Dark Oak Forest. G.oq: 0 not
    started, 1 started, 2 done (the shaft is open) */
 const OQN=10,OQL=8,OQO=300,OQNEED=[['F:beam',OQN],['i:3',OQL],['i:4',OQO]];
-function oqMenu(){if(G.lv.mine<30)return [];
+function oqMenu(){if(bl('mine')<30)return [];
  if(G.oq>=2)return [['The old shaft (done)',()=>note('Durrik: the old shaft is open for you. Mind the things down there.',4)]];
  if(G.oq===1)return [['The old shaft: hand in ('+OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n).join(', ')+')',oqHand]];
  return [['Quest: The old shaft',()=>openMenu('The old shaft',[
@@ -5639,30 +5645,30 @@ function oqMenu(){if(G.lv.mine<30)return [];
   ['"I will open it for you: '+OQN+' support beams, '+OQL+' lanterns and '+OQO+' lamp oil."',()=>{}],
   ['Take the quest',oqTake],
   ['Not now',()=>{}]])]]}
-function oqTake(){if(G.lv.craft<30)return note('Durrik: you will need Crafting level 30 to make the support beams. Come back then.',4);G.oq=1;save();sfx('drop');
+function oqTake(){if(bl('craft')<30)return note('Durrik: you will need Crafting level 30 to make the support beams. Come back then.',4);G.oq=1;save();sfx('drop');
  note('Quest started: The old shaft! Make support beams at the woodworking bench.',5)}
 function oqHand(){const miss=OQNEED.filter(([id,n])=>hasN(id)<n);
  if(miss.length)return note('Durrik: I still need '+miss.map(([id,n])=>(n-hasN(id))+' '+iName(id).toLowerCase()+(id==='i:4'?'':'s')).join(', ')+'.',4);
  for(const [id,n] of OQNEED)takeId(id,n);G.oq=2;G.xp.mine+=5000;lvl('mine');save();sfx('win');
  note('Quest complete: The old shaft! Durrik pulls the boards off the shaft for you. +5,000 Mining XP.',7)}
 function shopBrother(){const x=12,y=96;card(x,y,380,330);tx('THE OLD SHAFT',x+190,y+26,'#ffd860',13,'center');
- const st=G.oq>=2?'Done: the shaft is open to you.':G.oq===1?'Started.':G.lv.mine<30?'Come back at Mining level 30 (you: '+G.lv.mine+').':'Take the quest below.';
+ const st=G.oq>=2?'Done: the shaft is open to you.':G.oq===1?'Started.':bl('mine')<30?'Come back at Mining level 30 (you: '+bl('mine')+').':'Take the quest below.';
  ['I boarded this shaft up years ago. To open','it safely I need '+OQN+' support beams,',OQL+' lanterns and '+OQO+' lamp oil.','Beams: a willow log and a steel bar at the','woodworking bench (Crafting 30).'].forEach((l,i)=>tx(l,x+190,y+56+i*18,'#ddd',11,'center'));
  tx(st,x+190,y+160,G.oq>=2?'#9d9':'#ffd860',12,'center');
  if(G.oq===1)OQNEED.forEach(([id,n],i)=>{const h=Math.min(n,hasN(id)),ry=y+176+i*36;inset(x+40,ry,300,32);drawIcon(id,x+44,ry+2,28);tx(iName(id)+(id==='i:4'?'':'s'),x+80,ry+20,'#fff',11);tx(h+' / '+n,x+330,ry+20,h>=n?'#9d9':'#f88',12,'right')});
  if(G.oq===1)btn(x+110,y+290,160,30,'Hand them in',oqHand,'#3a6a30',OQNEED.some(([id,n])=>hasN(id)<n));
- else if(!G.oq&&G.lv.mine>=30)btn(x+110,y+250,160,30,'Take the quest',()=>openMenu('The old shaft',oqMenu()[0]?[['Take the quest',oqTake],['Not now',()=>{}]]:[['OK',()=>{}]]),'#3a6a30');
+ else if(!G.oq&&bl('mine')>=30)btn(x+110,y+250,160,30,'Take the quest',()=>openMenu('The old shaft',oqMenu()[0]?[['Take the quest',oqTake],['Not now',()=>{}]]:[['OK',()=>{}]]),'#3a6a30');
  const x2=404;card(x2,y,384,330);tx('WHAT\'S DOWN THERE',x2+192,y+26,'#ffd860',13,'center');
  ['Big rocks: coal, gold, mithril, adamantite, runite.','They give twice the ore before they are spent.','A gem rock: any gem your Mining level allows.','Ghouls, wraiths and a cave troll (level 80).','They attack if you come close.','','My unique pickaxes (Unique, above level 50):','Deepdelver (Mining 60), Runebreaker (Mining 80).'].forEach((l,i)=>tx(l,x2+192,y+58+i*22,i===6?'#ffd860':'#ddd',11,'center'))}
 function shopMiner(){toolList(PICKS,'y','mine');
  const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
  Object.keys(ORES).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
-  tx(o.n+' (level '+o.lv+')',x+50,ry+14,G.lv.mine>=o.lv?'#fff':'#f88',11);tx('Mine level '+o.L+'  ·  '+PKN[o.pk]+' pickaxe or better',x+50,ry+27,'#999',9);
+  tx(o.n+' (level '+o.lv+')',x+50,ry+14,bl('mine')>=o.lv?'#fff':'#f88',11);tx('Mine level '+o.L+'  ·  '+PKN[o.pk]+' pickaxe or better',x+50,ry+27,'#999',9);
   tx(sellP(id)+' gp',x+364,ry+20,'#e8c020',11,'right')});
  tx('A rope from Pip takes you down each level.',206,420,'#bbb',10,'center');tx('I buy ore and pickaxes: click Sell items.',206,440,'#e8c020',11,'center')}
 function shopButcher(){
  {const x=12,y=96,id='k:0',c=iPrice(id),hov=inR(x,y,380,126);card(x,y,380,126,hov);drawIcon(id,x+8,y+10,52);
-  tx('Butchering knife',x+70,y+26,'#fff',14);tx('Needs Hunter level '+KNIFE_LV+' (you: '+G.lv.hunt+')',x+70,y+44,G.lv.hunt>=KNIFE_LV?'#9d9':'#f88',11);
+  tx('Butchering knife',x+70,y+26,'#fff',14);tx('Needs Hunter level '+KNIFE_LV+' (you: '+bl('hunt')+')',x+70,y+44,bl('hunt')>=KNIFE_LV?'#9d9':'#f88',11);
   tx('Boars and up give meat only with it, and',x+70,y+62,'#bbb',10);tx('animals often give an extra meat and hide.',x+70,y+76,'#bbb',10);
   btn(x+260,y+86,110,30,owned(id)?'Owned':'Buy '+c.toLocaleString(),()=>buy(id),null,cash()<c||!invFree()||owned(id));if(hov)tip=iTip(id)}
  const x=404,y=96;card(x,y,384,320);tx('WHAT I PAY FOR RAW MEAT',x+192,y+24,'#ffd860',12,'center');
@@ -5965,14 +5971,14 @@ const fRoom=i=>i>=12?1:(i===7||i===8)&&G.house.cr&&G.house.fr&&G.house.fr[i]?1:0
 const FLOOK=[['Roman',0,'#b0603a','#7a3a22','#ff8a20','255,150,60'],['Dwarven',8000,'#7a7a84','#46464e','#ffb030','255,190,90'],['Blackiron',15000,'#3c3c44','#1c1c22','#ff4020','255,80,40'],['Dragonfire',30000,'#5a2a6a','#2a1030','#c060ff','190,90,255']];
 function shopCraftRoom(){const h=G.house;
  if(!h.cr){const x=225,y=110;card(x,y,350,270);tx('Crafting Room',x+175,y+34,'#ff0',18,'center');
-  ['A workshop built on to your house,','through a doorway in the east wall.','It holds all 8 crafting benches,','sold here for '+CBNC.toLocaleString()+' coins each.','The forge and anvil can move in too.','','Price: '+CRMC.toLocaleString()+' coins'].forEach((l,i)=>tx(l,x+175,y+68+i*22,i===6?'#e8c020':'#ddd',13,'center'));
+  ['A workshop built on to your house,','through a doorway in the east wall.','It holds all 8 crafting benches and','the 3 potion stations, sold here.','The forge and anvil can move in too.','','Price: '+CRMC.toLocaleString()+' coins'].forEach((l,i)=>tx(l,x+175,y+68+i*22,i===6?'#e8c020':'#ddd',13,'center'));
   btn(x+95,y+222,160,34,'Build the room',()=>{if(cash()<CRMC)return;spend(CRMC);h.cr=1;crFix();save();note('Your crafting room is built! Walk through the doorway in the east wall.',3.5)},'#3a5a30',cash()<CRMC);return}
  tx('Your crafting room is through the doorway in the east wall. Benches work just like the town\'s.',W/2,94,'#ddd',11,'center');
  tx('BENCHES',W/2,116,'#ff0',13,'center');
- CBN.forEach((k,j)=>{const i=12+j,v=h.it[i],x=40+(j%2)*370,y=126+(j>>1)*42;
-  btn(x,y,350,34,v===1?FURN[i][0]+' [placed] - store':v===2?FURN[i][0]+' - place':FURN[i][0]+' - '+CBNC.toLocaleString()+' gp',()=>{if(!v){spend(CBNC);h.it[i]=1}else h.it[i]=v===1?2:1;if(h.it[i]===1&&!fSpot(i)){h.it[i]=2;note('There is no room for that in your crafting room. Move things round in build mode.',3)}save()},v?null:'#3a5a30',!v&&cash()<CBNC)});
- tx('FORGE AND ANVIL',W/2,318,'#ff0',13,'center');
- [7,8].forEach((i,j)=>{const x=40+j*370,y=328;if(!h.it[i]){btn(x,y,350,34,'No '+FURN[i][0].toLowerCase()+' yet (buy one on the main page)',()=>{},null,true);return}
+ CBN.forEach((k,j)=>{const i=12+j,v=h.it[i],x=40+(j%2)*370,y=124+(j>>1)*32,pr=FURN[i][1];
+  btn(x,y,350,28,v===1?FURN[i][0]+' [placed] - store':v===2?FURN[i][0]+' - place':FURN[i][0]+' - '+pr.toLocaleString()+' gp',()=>{if(!v){spend(pr);h.it[i]=1}else h.it[i]=v===1?2:1;if(h.it[i]===1&&!fSpot(i)){h.it[i]=2;note('There is no room for that in your crafting room. Move things round in build mode.',3)}save()},v?null:'#3a5a30',!v&&cash()<pr)});
+ tx('FORGE AND ANVIL',W/2,334,'#ff0',13,'center');
+ [7,8].forEach((i,j)=>{const x=40+j*370,y=344;if(!h.it[i]){btn(x,y,350,34,'No '+FURN[i][0].toLowerCase()+' yet (buy one on the main page)',()=>{},null,true);return}
   btn(x,y,350,34,fRoom(i)?FURN[i][0]+': in the crafting room - move out':FURN[i][0]+': in the main room - move in',()=>{if(!fMoveTo(i,fRoom(i)?0:1)){h.it[i]=2;note('No room there: it is stored. Place it in build mode.',3)}else note('Your '+FURN[i][0].toLowerCase()+' is now in the '+(fRoom(i)?'crafting':'main')+' room.',2.5);save()})});
 }
 /* the forge or anvil to the other room: its own spot there (below the benches), or the first free one */
@@ -6249,7 +6255,7 @@ function drawHouseScene(){if(state!=='house'&&state!=='stor'&&state!=='pets'&&st
    :n===10?(X,Y)=>{const g=ctx.createRadialGradient(X,Y-58,2,X,Y-58,70),a=.35*(.6+.25*Math.sin(t*2));g.addColorStop(0,'rgba(200,240,255,'+a+')');g.addColorStop(1,'rgba(200,240,255,0)');ctx.fillStyle=g;ctx.fillRect(X-70,Y-128,140,140)}:null,
   lab:n===8?'ANVIL':n===11?'WARDROBE':null,lh:n===11?104:36});if(n===8&&nearAnvil()||n===11&&nearWard()){OX3=OY3=0;G3();ring(x,y,n===11?44:40)}}
  if(fIn(7)){const [x,y]=at(7),L=FLOOK[h.fl|0]||FLOOK[0];add('hforge'+(h.fl|0),x,y,()=>forge3h(L),{sh:40,lab:L[0].toUpperCase()+' FORGE',lh:110,fx:(X,Y)=>{const on=SMP&&SMP.k==='f',g=ctx.createRadialGradient(X,Y-10,4,X,Y-10,on?130:100);g.addColorStop(0,'rgba('+L[5]+','+(on?.4:.25)+')');g.addColorStop(1,'rgba('+L[5]+',0)');ctx.fillStyle=g;ctx.fillRect(X-130,Y-140,260,260)}});if(nearForge()){G3();ring(x,y,60)}}
- for(let j=0;j<8;j++){const i=12+j,k=CBN[j];if(!fIn(i))continue;const [x,y]=at(i);add('hb:'+k,x,y,T3M[k],{sh:26,lab:FURN[i][0].toUpperCase(),lh:k==='loom'?64:k==='kiln'?50:40,c:'#e0c0f0'});if(nearStation()===k){G3();ring(x,y,44)}}
+ for(let j=0;j<CBN.length;j++){const i=12+j,k=CBN[j];if(!fIn(i))continue;const [x,y]=at(i);add('hb:'+k,x,y,T3M[k],{sh:26,lab:FURN[i][0].toUpperCase(),lh:k==='loom'?64:k==='kiln'?50:k==='distill'?56:40,c:'#e0c0f0'});if(nearStation()===k){G3();ring(x,y,44)}}
  if(h.cr){const e=HRM?14:W-14;add('hside'+HRM,e,SDY,sdoor3,{sh:1,lab:HRM?'< MAIN ROOM':'CRAFTING ROOM >',lh:92,c:'#e0c0f0'})}
  if(h.chest&&!HRM){const [cdx,cdy]=CHD();add('hchest'+h.chest,605+cdx,190+cdy,()=>chest3h(h.chest),{sh:30,lab:CHEST[h.chest-1].n.toUpperCase(),lh:52});if(nearChest()){G3();ring(605+cdx,190+cdy,50)}}
  if(!HRM){const [pdx,pdy]=PHD();add('hkennel',106+pdx,264+pdy,kennel3,{sh:30,lab:'PET HOUSE'+(G.pets.length?' ('+G.pets.length+')':''),lh:48,c:'#9fe8ff'});if(nearPets()){G3();ring(106+pdx,264+pdy,56)}}
@@ -7040,9 +7046,9 @@ const FPV=[[[-2500,-4300],[-3400,-4300],[-4000,-4000],[-4500,-4300],[-5000,-4700
 const fpOpen=(x,y)=>{for(const [a,b,r] of FPB){const dx=x-a,dy=y-b;if(dx*dx+dy*dy<r*r)return true}for(let k=0;k<FPV.length;k++){const L=FPV[k],r=FPVR[k];for(let i=1;i<L.length;i++)if(segD2(x,y,L[i-1][0],L[i-1][1],L[i][0],L[i][1])<r*r)return true}return false};
 const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-a,y-c)-r);for(let k=0;k<FPV.length;k++)b=Math.min(b,polyD(x,y,FPV[k])-FPVR[k]);return b}; /* (for show) */
 /* the elven town in the Elven Grove (it2, 2026-12-10): a square with a fountain, five houses, lanterns; no monster may enter it */
-const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580]],ELHW=110,ELHD=64,
+const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580],[1300,1330]],ELHW=110,ELHD=64,
  ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
-const inElfT=(z,x,y)=>{if(z!==28)return false;const dx=x-ELT.x,dy=y-ELT.y;return dx*dx+dy*dy<ELT.r*ELT.r};
+const inElfT=(z,x,y)=>{if(z!==28)return false;const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205}; /* + Veylin's workshop (APO, pharmacology) */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -7148,7 +7154,7 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){if(x<fpE(y)+30)return false;if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){if(x<fpE(y)+30)return false;if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(y+30>=seaY(x)-40){let on=false;for(const e of ISL)if(inEl(x,y,e,-70))on=true;if(!on)return false}
  for(const e of WLAKE)if(inEl(x,y,e,40)&&!WLKI.some(q=>inEl(x,y,q,-20)))return false;for(const e of ICE)if(inEl(x,y,e,30))return false;
  if(rivD(x,y)<70||roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
@@ -8287,7 +8293,7 @@ function drawMiniMap(z){const mw=150,mh=Math.round(mw*zH(z)/zW(z)),x0=W-mw-10,y0
  ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(x0-3,y0-3,mw+6,mh+6);ctx.drawImage(HBG[z],x0,y0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(x0+CX*k+.5,y0+CY*k+.5,W*k,H*k);
  for(const q of TR)if(q.z===z&&q.o===(P.slot||0)){ctx.fillStyle=q.c?'#ffd040':'#c8a060';ctx.fillRect(Math.round(x0+q.x*k)-2,Math.round(y0+q.y*k)-2,3,3)}
- for(const a of A)if(a.z===z&&!(a.dead>0)){ctx.fillStyle=ANI[a.t].lv>(G.lv.hunt||1)?'#e05040':'#f0d060';ctx.fillRect(Math.round(x0+a.x*k)-1,Math.round(y0+a.y*k)-1,2,2)}
+ for(const a of A)if(a.z===z&&!(a.dead>0)){ctx.fillStyle=ANI[a.t].lv>(bl('hunt')||1)?'#e05040':'#f0d060';ctx.fillRect(Math.round(x0+a.x*k)-1,Math.round(y0+a.y*k)-1,2,2)}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&p.zn===z)mDot(x0+p.x*k,y0+p.y*k,pn(p),8);
  ctx.fillStyle='#fff';ctx.fillRect(Math.round(x0+P.x*k)-2,Math.round(y0+P.y*k)-2,4,4)}
 /* shots flying at animals, and hit numbers; then your health bar (animals bite). Out hunting and in the mine */
@@ -8381,7 +8387,7 @@ let SHAFTB=null,SHAFTO=null;
 /* fog and wind (for show): soft fog banks drifting west to east, thicker deeper in (further north); leaves blowing through */
 let FOGC=null;
 const dofNear=()=>state!=='town'||!P||P.zn!==18?null:Math.hypot(SHAFT.x-P.x,SHAFT.y+10-P.y)<60?'shaft':Math.hypot(KEEPG.x-P.x,KEEPG.y+10-P.y)<60?'keep':null;
-function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs support beams, lanterns and lamp oil to open it safely.':'Boarded up. Durrik, the old miner here, knows about this shaft'+(G.lv.mine<30?' (Mining 30).':'.'),4);return caveGo(19)}
+function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs support beams, lanterns and lamp oil to open it safely.':'Boarded up. Durrik, the old miner here, knows about this shaft'+(bl('mine')<30?' (Mining 30).':'.'),4);return caveGo(19)}
  if(d==='keep'){cur=4;reset('keep')}}
 function mkFog(){const c=document.createElement('canvas');c.width=400;c.height=300;const g=c.getContext('2d');
  for(let y=0;y<300;y+=4)for(let x=0;x<400;x+=4){const n=(ART.fbm(x/60,y/40,77)+ART.fbm((x-400)/60,y/40,77)*(x/400))/(1+x/400),a=Math.max(0,n-.38)*1.3;g.fillStyle='rgba(200,210,215,'+Math.min(.85,a).toFixed(3)+')';g.fillRect(x,y,4,4)}return c}
@@ -8491,6 +8497,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
   const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===33)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(33,castle3())}
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
   ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y],i)=>({k:'elft'+i,x,y,sh:0,mk:()=>elft3(i)}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0,...elDk(a),...elDk(b))}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
+ if(z===28)phWorld(); /* Veylin's workshop */
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}
@@ -8510,7 +8517,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
 }
 /* ---- woodcutting: only on this computer (everyone has their own trees, and they never run out) ---- */
 let CHP=null;
-const bestAxe=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='x'&&works(v)){const i=+ip(v)[1];if(i>b&&G.lv.wc>=AXES[i][1])b=i}return b};
+const bestAxe=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='x'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('wc')>=AXES[i][1])b=i}return b};
 function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;if(CHOPT[P.zn])for(const t of CHOPT[P.zn]){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}
  const f=forTree();if(f&&Math.hypot(f.x-P.x,f.y+26-P.y)<bd)b=f;return b}
 /* it2 (2026-12-12): every tree on the map can be chopped, the woods' trees (FOREST) too. Each gets a chop record (WFT) the first time
@@ -8526,7 +8533,7 @@ function forList(R){const L=[];if(!FOREST||!P||!WO[P.zn])return L;const o=WO[P.z
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
- if(G.lv.wc<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
+ if(bl('wc')<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
@@ -8536,7 +8543,7 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
  CHP.w+=dt;if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
  const k=TREES[CHP.t.k];
- if(Math.random()<Math.min(.9,.6+(G.lv.wc-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
+ if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
   G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
@@ -8575,9 +8582,9 @@ const XROCK={gem:GEMROCK,frost:{n:'Frost ore rock',lv:90,xp:180,t:190,pk:4,c:'#a
  sand:{n:'Sandstone rock',lv:35,xp:60,t:30,pk:1,c:'#e0c080',c2:'#c8a060',id:'F:sstone',nm:'sandstone'},obs:{n:'Obsidian rock',lv:75,xp:140,t:130,pk:4,c:'#2a2030',c2:'#6a4a8a',id:'F:obsid',nm:'obsidian'},opal:{n:'Fire opal rock',lv:80,xp:160,t:160,pk:4,c:'#ff8040',c2:'#ffd060',id:'F:fopal',nm:'fire opals'},
  bog:{n:'Bog iron rock',lv:20,xp:45,t:20,pk:0,c:'#8a5a30',c2:'#5a4a2a',id:'n:iron',nm:'iron ore'},crys:{n:'Crystal rock',lv:70,xp:130,t:120,pk:4,c:'#a8f0ff',c2:'#e0f8ff',id:'F:crysh',nm:'crystal shards'}};
 const rockO=r=>XROCK[r.k]||ORES[r.k],rockId=r=>r.k==='gem'?'G:sapphire':rockO(r).id||'n:'+r.k;
-function gemRock(){const L=GEMK.filter(g=>GEMS[g].lv<=G.lv.mine);let s=0;for(const g of L)s+=1/GEMS[g].lv;let q=Math.random()*s;for(const g of L){q-=1/GEMS[g].lv;if(q<=0)return 'G:'+g}return 'G:'+L[L.length-1]}
+function gemRock(){const L=GEMK.filter(g=>GEMS[g].lv<=bl('mine'));let s=0;for(const g of L)s+=1/GEMS[g].lv;let q=Math.random()*s;for(const g of L){q-=1/GEMS[g].lv;if(q<=0)return 'G:'+g}return 'G:'+L[L.length-1]}
 let MNP=null;
-const bestPick=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&G.lv.mine>=PICKS[i][1])b=i}return b};
+const bestPick=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('mine')>=PICKS[i][1])b=i}return b};
 function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':ZONES[z]+'.',2)}
@@ -8590,7 +8597,7 @@ const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0];retur
 const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0])<w&&my>s[1]-up&&my<s[1]+14?Math.hypot(mx-s[0],my-(s[1]-up/2)):1e9}}).filter(o=>o.d<1e9).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];
 function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's crown counts, whichever way the camera looks */
  const f=gHit(FSPOT.filter(s=>s.z===P.zn),34,24); /* it2 (2026-12-10): and a fishing spot */
- if(f){const L=spotFish(f).filter(k=>FISH[k].lv<=G.lv.fish),lo=Math.min(...spotFish(f).map(k=>FISH[k].lv)),d=Math.hypot(P.x-f.x,P.y-f.y)||1;
+ if(f){const L=spotFish(f).filter(k=>FISH[k].lv<=bl('fish')),lo=Math.min(...spotFish(f).map(k=>FISH[k].lv)),d=Math.hypot(P.x-f.x,P.y-f.y)||1;
   openMenu('Fishing spot'+(fOut(f)?' (fished out)':''),[[L.length?'Fish here for '+L.map(k=>FISH[k].n.toLowerCase()).join(', ')+' (Fishing '+lo+')':'Fish here (needs Fishing '+lo+')',()=>{const near_=nearSpot();if(near_===f)return startFish(f);goWay(f.x+(P.x-f.x)/d*36,f.y+(P.y-f.y)/d*36,()=>{const s=nearSpot();if(s)startFish(s);else note('You could not reach the water there.',2)})}],['Cancel',()=>{}]]);return true}
  const t=gHit((CHOPT[P.zn]||[]).concat(forList(520)),40,150);
  if(t){const k=TREES[t.k];openMenu(k.n+(t.dt>0?' (stump)':''),[['Chop '+k.n.toLowerCase()+' for '+iName('l:'+k.log).toLowerCase()+' (Woodcutting '+k.lv+')',()=>goWay(t.x+(P.x<t.x?-24:24),t.y+26,()=>{const n=nearTree();if(t.f)fProx(t.f);if(nearTree())startChop(t);else note('You could not reach the tree.',2)})],['Cancel',()=>{}]]);return true}
@@ -8599,7 +8606,7 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
  return false}
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
- if(G.lv.mine<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
+ if(bl('mine')<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
  const a=bestPick();if(a<0)return note(G.inv.some(v=>v&&v[0]==='y')?'Your Mining level is too low for that pickaxe.':'You need a pickaxe in your bag. Dorrin in the quarry sells them.');
  if(pTier(a)<o.pk)return note('You need a'+(o.pk===1?'n':'')+' '+PKN[o.pk]+' pickaxe or better for '+o.n.toLowerCase()+'.');
  const id=rockId(r);if(!invFree()&&skRoom(G,'ore')<1)return note('Your inventory is full!');
@@ -8608,7 +8615,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&((P.zn>=10&&P.zn<=13)
  if(!MNP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
  MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
- if(Math.random()>=Math.min(.9,.5+(G.lv.mine-o.lv)*.02))return;
+ if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
  const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
  G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
@@ -8617,7 +8624,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&((P.zn>=10&&P.zn<=13)
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
  const r=MNP.r;r.n=(r.n||0)+1;if(r.n>VEIN*(r.big?2:1)&&Math.random()<veinCh(o)/(r.big?2:1)){r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
 const VEIN=5,mSetN=()=>G.wr.filter(w=>w>=0&&ARMS[w].s==='mine').length;
-const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,G.lv.mine-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
+const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,bl('mine')-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
 function drawRock(r){if(r.big){ctx.save();ctx.translate(r.x,r.y+14);ctx.scale(1.5,1.5);ctx.translate(-r.x,-r.y-14);drawRock({...r,big:0});ctx.restore();return}const o=rockO(r),e=r.dt>0,x=r.x,y=r.y;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,27,7,0,0,7);ctx.fill();
  ctx.fillStyle=e?'#3e3a38':'#56524e';ctx.beginPath();ctx.moveTo(x-25,y+14);ctx.lineTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+25,y+2);ctx.lineTo(x+21,y+14);ctx.fill();
  ctx.fillStyle=e?'#4c4846':'#6e6a64';ctx.beginPath();ctx.moveTo(x-21,y-6);ctx.lineTo(x-6,y-19);ctx.lineTo(x+13,y-14);ctx.lineTo(x+4,y-4);ctx.lineTo(x-12,y-2);ctx.fill();
@@ -8734,11 +8741,11 @@ const barCan=b=>Math.min(...BARS[b].ore.map(([id,n])=>Math.floor(hasN(id)/n)));
 const smCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const needTxt=L=>L.map(([q,n])=>n+' '+iName(q).replace(/ ore$/,'').toLowerCase()).join(' + ');
 function forgeMenu(){menu=null;CUI={k:'fo',pg:0}} /* the crafting screen (drawCui) */
-function startSmelt(b,g,c){const o=BARS[b];if(G.lv.smith<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
+function startSmelt(b,g,c){const o=BARS[b];if(bl('smith')<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
  if(g?!gIng(o.ore,'',GOK):barCan(b)<1)return note('You need '+needTxt(o.ore)+(g?', one golden':'')+' for a '+o.n.toLowerCase()+'.',3);SMP={k:'f',b,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
 function anvilMenu(){if(hamT()<0)return note('You need a hammer in your bag. Marcus sells them, at the forge south of the quarry.',3.5);
  menu=null;CUI={k:'an',g:CUI&&CUI.k==='an'?CUI.g:0,pg:0}} /* the crafting screen (drawCui), with a tab per group */
-function startSmith(i,g,c){const r=SMR[i];if(G.lv.smith<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
+function startSmith(i,g,c){const r=SMR[i];if(bl('smith')<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
  if(g?!gIng(r.need,r.id):smCan(r)<1)return note('You need '+needTxt(r.need)+(g?', one of them golden':'')+'.',3);SMP={k:'a',r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
 const smT=()=>(SMP&&SMP.k==='f'?1.8:2.4)*(1-smB().sp);
 function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
@@ -8785,13 +8792,13 @@ function shopSmith(){itemCard(12,96,380,'H:0');tx('Needed at an anvil',300,136,'
   tx('No Smithing XP, and any level: I do the work.',x+w/2,y+296,'#999',9,'center')}
  const x=404,y=96;card(x,y,384,364);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
  Object.keys(BARS).forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*44;inset(x+12,ry,360,40);drawIcon(id,x+16,ry+4,32);
-  tx(o.n+' (level '+o.lv+')',x+54,ry+17,G.lv.smith>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+31,'#999',9);tx(sellP(id)+' gp',x+364,ry+24,'#e8c020',11,'right')});
+  tx(o.n+' (level '+o.lv+')',x+54,ry+17,bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+31,'#999',9);tx(sellP(id)+' gp',x+364,ry+24,'#e8c020',11,'right')});
  tx('My forge and anvil are free to use: press E by them.',x+192,y+316,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+336,'#e8c020',11,'center')}
 /* ---- crafting: ammo, gems, herb drops, gathering, the benches ---- */
 const ammoB=s=>{const a=G&&G.ammo;if(!a)return 0;const m=AMMO[a.split(':')[1]];return m&&m.s===s?m.b:0};
 function ammoUse(s){if(!ammoB(s))return;const b=sBase(G.ammo),n=qty(G.ammo)-1;G.ammo=n>0?mkS(b,n):null;if(!G.ammo)note('Out of '+AMMO[b.split(':')[1]].n.toLowerCase()+'!',2.5)}
 /* a gem while mining (it2): more often at higher Mining levels and with the Prospector set; better gems from better rocks */
-function gemRoll(o){const ch=(.01+.0004*G.lv.mine)*(1+.25*mSetN());if(Math.random()>=ch)return;const mx_=o.lv<15?1:o.lv<40?2:o.lv<70?3:4,id='G:'+GEMK[Math.floor(Math.random()*Math.random()*(mx_+1))];
+function gemRoll(o){const ch=(.01+.0004*bl('mine'))*(1+.25*mSetN());if(Math.random()>=ch)return;const mx_=o.lv<15?1:o.lv<40?2:o.lv<70?3:4,id='G:'+GEMK[Math.floor(Math.random()*Math.random()*(mx_+1))];
  if(!invAdd(id))return;G.log[id]=1;splat(P.x,P.y-64,'A gem!',GEMS[id.slice(2)].c);note('You find an '+iName(id).toLowerCase()+'!',2.5);sfx('drop')}
 /* herbs from common monsters (better herbs deeper down), dragonhide from the big ones in dungeons 5+: on your own computer */
 function crDrop(e){if(!earn())return;const td=T[e.t],ai=e.ai!=null?e.ai:cur;
@@ -8823,7 +8830,7 @@ const crB=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='C'&&works(v))b=Math.m
 const hasTool=c=>G.inv.some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
 function startShear(){if(!SHEEP.some(s=>s.w))return note('The sheep need time to grow their wool back.',2.5);GTH={g:'pen',w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
-function nearStation(){if(state==='house'&&P){if(HRM!==1)return null;for(let j=0;j<8;j++){const i=12+j;if(!fIn(i))continue;const [x,y]=fAt(i);if(Math.hypot(x-P.x,y+20-P.y)<52)return CBN[j]}return null}if(state!=='town'||!P)return null;for(const k in WST){const s=WST[k];if((s.z||15)!==P.zn)continue;if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
+function nearStation(){if(state==='house'&&P){if(HRM!==1)return null;for(let j=0;j<CBN.length;j++){const i=12+j;if(!fIn(i))continue;const [x,y]=fAt(i);if(Math.hypot(x-P.x,y+20-P.y)<52)return CBN[j]}return null}if(state!=='town'||!P)return null;for(const k in WST){const s=WST[k];if((s.z||15)!==P.zn)continue;if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
 const workOK=(x,y)=>{if(y<140)return false;for(let i=0;i<5;i++){const cx=80+i*160-72;if(Math.abs(x-cx)<9&&y>188&&y<212)return false} /* it2: walk under the halls' roofs, round their columns */for(const k in WST){const s=WST[k],w=k==='obelisk'?18:32;if(s.z)continue;if(x>s.x-w&&x<s.x+w&&y>s.y-30&&y<s.y+6)return false}return true};
 const crCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 /* (g) crafting and smithing (it2, 2026-12-08): weapons and armour (never consumables) from a recipe that takes logs, furs or bars can use one
@@ -8832,7 +8839,7 @@ const GGK=/^(l|h|B):/,GOK=/^n:/;
 function gIng(need,out,rx){if(!rx&&!/^[wa]:/.test(out))return null;for(const [q,n] of need){if(!(rx||GGK).test(q)||hasN('v:'+q)<1||hasN(q)<n-1)continue;if(need.every(([q2,n2])=>q2===q||hasN(q2)>=n2))return q}return null}
 function gTake(need,q){const T=[['v:'+q,takeId('v:'+q,1)]];for(const [q2,n2] of need){const k=q2===q?n2-1:n2;if(k>0)T.push([q2,takeId(q2,k)])}return T}
 const crName=r=>r.f!=null?FURN[r.f][0]+' (furniture)':(r.n>1?r.n+' ':'')+iName(r.id);
-function stationMenu(k){const S=WST[k];if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
+function stationMenu(k){if(PHST.includes(k))return phOpen(k);const S=WST[k];if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
  menu=null;CUI={k:'cr',s:k,pg:0}} /* the crafting screen (drawCui) */
 /* the crafting screen (it2, 2026-12-09, '3a'): every bench, the forge and the anvil show a grid of what you can make, with the cost
    under each as pictures and have / need (red when short). Click a tile: make one. Right-click: make 5, 10 or all, (g), or inspect.
@@ -8842,11 +8849,11 @@ const CUIR=[12,56,776,436],CUIP=18; /* the card (x, y, w, h: clear of the arcade
 function cuiNear(){const c=CUI;if(!c||!P||(state!=='town'&&state!=='house'))return false;return c.k==='cr'?nearStation()===c.s:c.k==='fo'?!!nearForge():!!nearAnvil()}
 /* what the open screen offers: {id, nm, n made at a time, lv, low: level too low, need, can: how many you can make, gq: a golden one to use, f: furniture, go(n, g)} */
 function cuiList(){const c=CUI,L=[];
- if(c.k==='cr')CRR.forEach((r,i)=>{if(r.st!==c.s||(r.lock&&!r.lock()))return;const low=G.lv.craft<r.lv,f=r.f;
+ if(c.k==='cr')CRR.forEach((r,i)=>{if(r.st!==c.s||(r.lock&&!r.lock()))return;const low=bl('craft')<r.lv,f=r.f;
   L.push({id:r.id,nm:f!=null?FURN[f][0]:iName(r.id),n:r.n||1,lv:r.lv,low,need:r.need,f,has:f!=null&&!!G.house.it[f],
    can:f!=null?(G.house.it[f]||!G.house.own?0:Math.min(1,crCan(r))):crCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startCraft(i,g,n)})});
- else if(c.k==='fo')Object.keys(BARS).forEach(b=>{const o=BARS[b],low=G.lv.smith<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})});
- else SMR.forEach((r,i)=>{if(r.g!==c.g)return;const low=G.lv.smith<r.lv;L.push({id:r.id,nm:iName(r.id),n:1,lv:r.lv,low,need:r.need,can:smCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startSmith(i,g,n)})});
+ else if(c.k==='fo')Object.keys(BARS).forEach(b=>{const o=BARS[b],low=bl('smith')<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})});
+ else SMR.forEach((r,i)=>{if(r.g!==c.g)return;const low=bl('smith')<r.lv;L.push({id:r.id,nm:iName(r.id),n:1,lv:r.lv,low,need:r.need,can:smCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startSmith(i,g,n)})});
  return L}
 /* start it; the screen closes once you're working (a refusal leaves it open, with the reason in a toast) */
 function cuiGo(e,n,g){const a=CRP,b=SMP;e.go(n,g);if(CRP!==a||SMP!==b)CUI=null}
@@ -8884,7 +8891,7 @@ function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
    if(inR(X,ry,tw,st))tip=[iName(q),'You have '+hv+', it takes '+n+(sh?' (short by '+(n-hv)+')':'')]});
   if(hov&&!tip)tip=e.f!=null?[FURN[e.f][0],'Furniture for your house: place it in build mode']:(iTip(e.id)||[e.nm]);
   c.T.push({x:X,y:Y,w:tw,h:th,id:e.id});BT.push({x:X,y:Y,w:tw,h:th,fn:()=>cuiGo(e,1),rc:()=>cuiMenu(e)})})}
-function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;if(G.lv.craft<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
+function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;if(bl('craft')<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
  if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=SMP=GTH=null}
 const crT=()=>1.8*(1-crB().sp);
@@ -9211,7 +9218,7 @@ const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
 {const o=WO[31],e=ISL[1];for(const [cx,cy] of [[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7]]){let t=.4;while(t<1.6&&inEl(e[0]+cx*e[2]*t,e[1]+cy*e[3]*t,e,-6))t+=.01;t+=.04;const x=Math.round(e[0]+cx*e[2]*t-o[0]),y=Math.round(e[1]+cy*e[3]*t-o[1]);if(x>40&&y>40&&x<zW(31)-40&&y<zH(31)-30)FSPOT.push({z:31,x,y,at:'deepsea'})}}
 {const o=WO[25];for(const e of ICE)for(const [dx,dy] of [[-.4,-.2],[.35,.1],[0,.35]]){const x=Math.round(e[0]+dx*e[2]-o[0]),y=Math.round(e[1]+dy*e[3]-o[1]);if(x>40&&y>40&&x<zW(25)-40&&y<zH(25)-40)FSPOT.push({z:25,x,y,at:'ice'})}}
 function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
- if(G.lv.fish<low)return note('You need Fishing level '+low+' to fish here.');
+ if(bl('fish')<low)return note('You need Fishing level '+low+' to fish here.');
  if(!hasRod())return note('You need a fishing rod in your bag. Pip sells them.');
  if(!baitN())return note('You need fishing bait. Pip sells it.');
  if(!invFree()&&skRoom(G,'fish')<1)return note('Your inventory is full!');
@@ -9229,9 +9236,9 @@ function fishUpdate(dt){if(!FSH)return;
  const mv=GOTO||JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==FSH.f.z||Math.hypot(FSH.f.x-P.x,FSH.f.y-P.y)>70){FSH=null;return}
  const ro=bestOf('o'),rb=RODB[ro];FSH.w+=dt;if(FSH.w<2.5*(1-(rb?rb.sp:0)))return;FSH.w=0;
- const ok=spotFish(FSH.f).filter(k=>FISH[k].lv<=G.lv.fish),k=ok[ok.length>1&&Math.random()<.4?ok.length-2:ok.length-1],f=FISH[k];
+ const ok=spotFish(FSH.f).filter(k=>FISH[k].lv<=bl('fish')),k=ok[ok.length>1&&Math.random()<.4?ok.length-2:ok.length-1],f=FISH[k];
  if(!baitN()){note('You are out of bait. Pip sells more.',3);FSH=null;return}
- if(Math.random()<Math.min(.85,.5+(G.lv.fish-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
+ if(Math.random()<Math.min(.85,.5+(bl('fish')-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
   if(rb)wear('o:'+ro);G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
@@ -9304,7 +9311,7 @@ for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1);ctx.strokeStyle='rgba(230,2
 const ckR=v=>v?COOKR[gB(stk(v)?sBase(v):v)]:null; /* the recipe for a bag slot (a raw fish stack cooks one at a time) */
 function nextCook(only){let why=null; /* only: cook just this raw item (it2) */const C=[];for(let i=0;i<INV;i++)C.push([G.inv,i,null]);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach((v,j)=>C.push([skL(G,k),j,k]));
  for(const [Lc,i,sk] of C){const r=ckR(Lc[i]);if(!r||(only&&sBase(Lc[i])!==only))continue;
-  if(G.lv.cook<r.lv){why=why||'You need Cooking level '+r.lv+' to cook that.';continue}
+  if(bl('cook')<r.lv){why=why||'You need Cooking level '+r.lv+' to cook that.';continue}
   if(r.lv>=TOOLS_LV&&!hasTools()){why='You need cooking tools in your bag for that. Pip sells them.';continue}
   return {i,r,sk}}
  return {why:why||'You have nothing to cook.'}}
@@ -9313,14 +9320,14 @@ function startCook(only){const n=nextCook(only);if(n.why)return note(n.why,3);CK
 function cookList(){const M={};const add=v=>{if(v&&ckR(v)){const b=stk(v)?sBase(v):v;M[b]=(M[b]||0)+qty(v)}};G.inv.forEach(add);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach(add);return Object.entries(M)}
 /* it2: pick what to cook. go(id) starts it (id null = everything, best first) */
 function cookMenu(title,go){const L=cookList();if(!L.length)return note('You have nothing to cook.',2);
- openMenu(title,L.slice(0,12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(G.lv.cook<r.lv?' - Cooking '+r.lv:''),()=>go(b)]}).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],[['Cancel',()=>{}]]))}
+ openMenu(title,L.slice(0,12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(bl('cook')<r.lv?' - Cooking '+r.lv:''),()=>go(b)]}).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],[['Cancel',()=>{}]]))}
 function cookUpdate(dt){
  for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
  if(!CKP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!nearFire()){CKP=null;return}
  const to=bestOf('t'),tb=TOOLB[to];CKP.w+=dt;if(CKP.w<1.4*(1-(tb?tb.sp:0)))return;CKP.w=0;
  const n=nextCook(CKP.only);if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
- const {i,r,sk}=n,gd=!sk&&isGold(G.inv[i]),burn=tb||gd?0:Math.max(0,.5-(G.lv.cook-r.lv)*.03),one=!sk&&qty(G.inv[i])===1;
+ const {i,r,sk}=n,gd=!sk&&isGold(G.inv[i]),burn=tb||gd?0:Math.max(0,.5-(bl('cook')-r.lv)*.03),one=!sk&&qty(G.inv[i])===1;
  if(!one&&!invFree()&&skRoom(G,'cook')<1){note('Your inventory is full!');CKP=null;return}
  const take=()=>sk?skTake(G,sk,i,1):takeN(G.inv,i,1); /* from the bag, or from the fish / meat sack */
  if(Math.random()<burn){take();splat(P.x,P.y-48,'Burnt!','#888');sfx('hurt',60)}
@@ -9387,7 +9394,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
  {const c=nearCave();if(c){hint(c==='up'?(P.zn===10||P.zn===19||P.zn===34?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9||P.zn===28?'[E] go down into the '+(P.zn===28?'essence ':'')+'mine':G.rope[P.zn-9]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
- {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(G.lv.mine<o.lv?' (needs Mining '+o.lv+')':''))};return}}
+ {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(bl('mine')<o.lv?' (needs Mining '+o.lv+')':''))};return}}
  const fs=nearSpot();if(fs){hint('[E] fish here');return}
  const t=nearTree();if(t)hint(t.dt>0?'A stump: the tree will grow back soon':'[E] chop '+aTree(t.k));
 }
@@ -9469,6 +9476,411 @@ function drawTown0(){
  if(!V3W)tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 
+/* ================= pharmacology (it2, 2026-12-13) =================
+   A brewing skill. Nothing is known at the start: you find recipes by mixing. Every brew is hands-on (it2: "3b"): light the fire with a
+   log (each wood has its own heat), add a herb and its partner at the right heat and the right moment of the boil (step 1: that's
+   already a potion you can bottle), then up to 1 more step for basic potions or 3 more for complex ones to make it stronger or longer.
+   Stirring makes a smooth potion (weaker, lasts longer); leave it lumpy for a strong, short one. One brew fills up to 8 vials.
+   The distiller splits a two-effect potion into two stronger single ones (losing some doses) or concentrates a single one; the
+   fermenting barrel finishes the mead-like potions in real time, even while you're away. Where you brew changes it (PHA), and so
+   will the weather once the game has weather (PHWX: rain, snow, drought, storms, earthquakes; WEATHER stays 'clear' for now).
+   Stations: Veylin's workshop by his tree house east of the elven town, your house's crafting room (Barnaby sells them), and the
+   travelling cauldron at any fire. One potion of each kind at a time (combat, skilling, travel, elixir); it2: 1a 2a 3b 4a 5a 6a 7a 8a 9a 10.
+   Item ids: O:<recipe>:<potency %>:<seconds>:<m> (m: 0 as brewed, 1/2 one effect distilled out, 3 concentrated, 9 not fermented yet),
+   stacked like other items ('...:<count>'). O:kit:0:0:0 is the travelling cauldron. G.ph = {j: journal, bf: active potions, bar: casks, hk: heats you know} */
+const PHHN=['Cold','Warm','Hot','Very hot','Scalding'];                 /* heat bands; ingredients want 1-4 */
+const PHWOOD=[1,2,1,2,3,4,3,4,2,1,3];                                   /* each log's heat (LOGS order): it2 "different wood, different heat" */
+const PHHERB=[1,2,2,1,4,3,2,1];                                         /* each herb's heat (HERBS order) */
+const PHFLAME=[null,null,null,null,null,['#a0b0ff','#6a7ae8','#e0e8ff'],null,['#c890ff','#7a4ab0','#f0e0ff'],['#ffe080','#e8a830','#fff8d0'],null,['#bfe8ff','#7ab0e0','#ffffff']]; /* magic, elder, elven yew and snow pine burn in their own colours */
+/* what each effect is: name, kind (c combat, s skilling, v travel, x elixir), family (for places and weather), and its size by tier 1-4 */
+const PHFX={dm_melee:['Melee damage','c','melee','dm'],dm_ranged:['Ranged damage','c','ranged','dm'],dm_magic:['Magic damage','c','magic','dm'],dm_all:['Damage (all styles)','c','fury','dm'],
+ as_melee:['Melee attack speed','c','melee','as'],as_ranged:['Ranged attack speed','c','ranged','as'],as_magic:['Magic attack speed','c','magic','as'],as_all:['Attack speed (all styles)','c','fury','as'],
+ tk:['Less damage taken','c','guard','tk'],rg:['Healing','c','heal','rg'],hp:['Max HP','c','heal','hp'],mv:['Movement speed','v','move','mv'],
+ lv_wc:['Woodcutting','s','wc','lv'],lv_fish:['Fishing','s','fish','lv'],lv_mine:['Mining','s','mine','lv'],lv_smith:['Smithing','s','smith','lv'],lv_craft:['Crafting','s','craft','lv'],lv_hunt:['Hunter','s','hunt','lv'],
+ lv_all:['Every gathering skill','x','skill','lv'],xp:['XP (every skill)','x','xp','xp']};
+const PHV={dm:[0,.06,.09,.12,.15],as:[0,.06,.09,.12,.15],mv:[0,.08,.11,.14,.17],tk:[0,.05,.08,.11,.14],rg:[0,.3,.5,.8,1.1],hp:[0,.05,.08,.11,.14],lv:[0,1,2,3,5],xp:[0,.05,.08,.1,.12]};
+const PHCAP={dm:.2,as:.2,mv:.25,tk:.2,rg:1.6,hp:.2,lv:8,xp:.15}; /* it2 "8a": up to +20%, skills up to +8 */
+/* the recipes (it2: names and looks match their ingredients and what they do). h herb, r partner, lv Pharmacology level, t tier,
+   fx effects, c colour, b bottle (0 round flask, 1 tall vial, 2 square bottle, 3 long-necked flask, 4 stone jug), d what floats in it,
+   f fermented (finished in a barrel), x an elixir (a rare kind of its own) */
+const PHR=[
+ {k:'hare',n:'Harefoot Tonic',h:0,r:'h:rabbit:0',lv:1,t:1,fx:['mv'],c:'#9ad8f0',b:1,d:'mote'},
+ {k:'foxb',n:'Foxbite Brew',h:1,r:'h:fox:1',lv:3,t:1,fx:['dm_melee'],c:'#d0602a',b:0,d:'leaf'},
+ {k:'sunsi',n:'Sunsight Draught',h:2,r:'F:vine',lv:5,t:1,fx:['dm_ranged'],c:'#f0c828',b:3,d:'spark'},
+ {k:'runel',n:'Runeleaf Draught',h:0,r:'A:air',lv:7,t:1,fx:['dm_magic'],c:'#7a9aff',b:0,d:'swirl'},
+ {k:'frsk',n:'Frostskin Draught',h:3,r:'h:deer:1',lv:10,t:1,fx:['tk'],c:'#9ae8f0',b:2,d:'frost'},
+ {k:'brook',n:'Brookmend Tonic',h:1,r:'q:trout',lv:12,t:1,fx:['rg'],c:'#6ac890',b:1,d:'bubble'},
+ {k:'thorn',n:'Thornflurry Tonic',h:1,r:'h:bat:1',lv:15,t:2,fx:['as_melee'],c:'#b04a8a',b:1,d:'leaf'},
+ {k:'qdraw',n:'Quickdraw Tonic',h:2,r:'h:bat:1',lv:18,t:2,fx:['as_ranged'],c:'#e8a83a',b:1,d:'spark'},
+ {k:'qcast',n:'Quickcast Tonic',h:0,r:'h:bat:1',lv:21,t:2,fx:['as_magic'],c:'#8a6aff',b:1,d:'swirl'},
+ {k:'woods',n:"Woodsman's Tonic",h:1,r:'F:entl',lv:20,t:2,fx:['lv_wc'],c:'#7aa83a',b:4,d:'leaf'},
+ {k:'angl',n:"Angler's Brew",h:0,r:'q:salmon',lv:22,t:2,fx:['lv_fish'],c:'#4ab0d0',b:4,d:'bubble'},
+ {k:'prosp',n:"Prospector's Draught",h:3,r:'G:sapphire',lv:25,t:2,fx:['lv_mine'],c:'#6a8ae8',b:4,d:'frost'},
+ {k:'forge',n:'Forgefire Tonic',h:4,r:'n:coal',lv:28,t:2,fx:['lv_smith'],c:'#e8602a',b:4,d:'ember'},
+ {k:'boarf',n:'Boarblood Fury',h:4,r:'h:boar:0',lv:30,t:2,fx:['dm_all'],c:'#c02a2a',b:0,d:'ember'},
+ {k:'artis',n:"Artisan's Clarity",h:2,r:'F:glass',lv:32,t:2,fx:['lv_craft'],c:'#e8d8ff',b:3,d:'spark'},
+ {k:'track',n:"Tracker's Draught",h:2,r:'h:wolf:1',lv:35,t:2,fx:['lv_hunt'],c:'#c08a4a',b:4,d:'leaf'},
+ {k:'heart',n:'Heartswell Brew',h:6,r:'F:oheart',lv:38,t:3,fx:['hp'],c:'#e0305a',b:0,d:'bubble'},
+ {k:'marsh',n:'Marshmend Tonic',h:6,r:'q:salmon',lv:40,t:3,fx:['rg'],c:'#7a9a3a',b:2,d:'bubble'},
+ {k:'windr',n:'Windrunner Draught',h:2,r:'F:esilk',lv:42,t:3,fx:['dm_ranged','mv'],c:'#c8f0a0',b:3,d:'mote'},
+ {k:'barks',n:'Barkskin Brew',h:1,r:'F:ebark',lv:45,t:3,fx:['dm_melee','tk'],c:'#8a6a4a',b:2,d:'leaf'},
+ {k:'wisp',n:'Wispstep Draught',h:0,r:'F:mdust',lv:48,t:3,fx:['dm_magic','mv'],c:'#d0d8ff',b:3,d:'star'},
+ {k:'frwd',n:'Frostward Draught',h:3,r:'F:fcrys',lv:50,t:3,fx:['tk'],c:'#bfeaff',b:2,d:'frost'},
+ {k:'mead',n:'Boarblood Mead',h:7,r:'h:boar:0',lv:52,t:3,fx:['dm_melee','hp'],c:'#c8902a',b:4,d:'bubble',f:1},
+ {k:'elwd',n:"Elderwood Tonic",h:1,r:'l:7',lv:54,t:3,fx:['lv_wc'],c:'#5a4a6a',b:4,d:'leaf'},
+ {k:'moons',n:'Moonshine',h:7,r:'q:moonfish',lv:55,t:3,fx:['dm_magic','as_magic'],c:'#e8ecff',b:4,d:'star',f:1},
+ {k:'deepv',n:'Deepvein Draught',h:3,r:'F:scarab',lv:56,t:3,fx:['lv_mine'],c:'#e8c040',b:4,d:'spark'},
+ {k:'lionh',n:'Lionheart Ale',h:7,r:'h:lion:0',lv:58,t:3,fx:['dm_ranged','as_ranged'],c:'#d8a040',b:4,d:'bubble',f:1},
+ {k:'emhrt',n:'Emberheart Elixir',h:4,r:'F:ecore',lv:60,t:4,fx:['dm_all'],c:'#ff6a20',b:0,d:'ember'},
+ {k:'cryst',n:'Crystal Clarity',h:2,r:'F:crysh',lv:62,t:3,fx:['lv_craft'],c:'#c8f8ff',b:3,d:'star'},
+ {k:'obfor',n:'Obsidian Forgefire',h:4,r:'F:obsid',lv:64,t:3,fx:['lv_smith'],c:'#4a2a3a',b:4,d:'ember'},
+ {k:'ages',n:'Elixir of Ages',h:5,r:'F:relic',lv:65,t:3,fx:['xp'],c:'#f8f0c0',b:3,d:'star',x:1},
+ {k:'trail',n:"Trailblazer's Draught",h:2,r:'h:lion:1',lv:66,t:3,fx:['lv_hunt'],c:'#d8a860',b:4,d:'leaf'},
+ {k:'frfng',n:'Frostfang Frenzy',h:4,r:'F:ffang',lv:70,t:4,fx:['as_all'],c:'#a8e8ff',b:1,d:'frost'},
+ {k:'phnx',n:'Phoenix Elixir',h:5,r:'F:fopal',lv:75,t:4,fx:['dm_all','rg'],c:'#ffa040',b:3,d:'ember',x:1},
+ {k:'moonel',n:'Elixir of the Moon',h:5,r:'F:mstone',lv:80,t:3,fx:['lv_all'],c:'#dcdcff',b:3,d:'star',x:1}];
+const PHK={};PHR.forEach(r=>PHK[r.k]=r);
+/* what's in the game but fits nothing yet (it2: "show me where the gaps are"): no ingredient for Cooking, Prayer, Summoning or Slayer potions */
+const PHGAP=[['Cooking','no spice, salt or honey in the game'],['Prayer','nothing holy to brew with (bones already train Prayer)'],['Summoning','no spirit ingredient'],['Slayer','nothing fits'],['Starbloom','no patch anywhere: only a rare drop from tough monsters']];
+/* later steps: what each ingredient does when added after step 1 (pot +strength, dur +length), and the heat it wants */
+const PHENH={'E:0':{d:.12,h:1,n:'calms it: a little longer'},'E:1':{p:.08,d:.08,h:2,n:'toughens it: a bit stronger and longer'},'E:2':{p:.1,h:2,n:'brightens it: a bit stronger'},'E:3':{d:.25,p:-.08,h:1,n:'cools and steadies it: longer, a touch weaker'},
+ 'E:4':{p:.15,d:-.2,h:4,n:'burns hot in it: stronger, shorter'},'E:5':{p:.35,h:3,n:'fills it with starlight: much stronger'},'E:6':{d:.2,h:2,n:'thickens it: longer'},'E:7':{d:.1,h:1,n:'mellows it: a little longer'},'F:mmoss':{d:.45,h:1,n:'thickens it a lot: much longer'}};
+const PHIC={'h:rabbit:0':'#d89a8a','h:fox:1':'#d0702a','F:vine':'#5a8a2a','A:air':'#e8f0f8','h:deer:1':'#9a6a3a','q:trout':'#8aa868','h:bat:1':'#4a3a4a','F:entl':'#6a5030','q:salmon':'#c88a70',
+ 'G:sapphire':'#3a6ae8','n:coal':'#262626','h:boar:0':'#c06a6a','F:glass':'#e8f0ff','h:wolf:1':'#8a8a90','F:oheart':'#a01a2a','F:esilk':'#f0f8e8','F:ebark':'#5a4a3a','F:mdust':'#d8e0ff',
+ 'F:fcrys':'#bfeaff','l:7':'#5a4a6a','q:moonfish':'#d0d8ff','F:scarab':'#f0c828','h:lion:0':'#c87a5a','F:ecore':'#ff6a20','F:crysh':'#c8f8ff','F:obsid':'#2a1a2a','F:relic':'#b8a070','h:lion:1':'#d0a050',
+ 'F:ffang':'#d8f0ff','F:fopal':'#ff7a3a','F:mstone':'#c8d8ff','F:mmoss':'#5a7a3a'};
+const PHING=(()=>{const s=new Set();HERBS.forEach((h,i)=>s.add('E:'+i));PHR.forEach(r=>s.add(r.r));s.add('F:mmoss');return [...s]})();
+/* where you brew (it2: "being in the elven area gives magic buff to potions and so on"): zone -> family -> strength */
+const PHA={28:{magic:1.15,n:'Elven Grove: magic potions +15%'},24:{wc:1.15,heal:1.1,n:'Elder Woods: woodcutting +15%, healing +10%'},25:{guard:1.15,n:'Icewind: guard potions +15%'},
+ 26:{magic:1.1,fish:1.15,n:'Moonshadow Lake: magic +10%, fishing +15%'},27:{heal:1.15,ferm:.6,n:'The Mire: healing +15%, ferments faster'},23:{xp:1.15,n:'Ancient Ruins: elixirs of ages +15%'},
+ 29:{ranged:1.15,n:'Blazing Desert: ranged potions +15%'},30:{fury:1.15,smith:1.15,n:'Ember Volcano: fury and smithing +15%'},31:{move:1.15,fish:1.1,n:'Seafarer Isle: speed +15%, fishing +10%'},
+ 32:{guard:1.15,n:'Frostpeak: guard potions +15%'},33:{melee:1.15,n:'Dawnwatch Keep: melee potions +15%'},18:{hunt:1.1,n:'Dark Oak Forest: hunter +10%'}};
+/* weather (it2: "6a, but add effects for rain, snow, droughts, lightning, earthquakes"): ready for when the game has weather */
+const PHWX={clear:{n:'Clear'},rain:{n:'Rain',heal:1.1,stir:1.5,d:'stirring is easier, healing +10%'},snow:{n:'Snow',guard:1.1,fire:-.35,d:'the fire runs cooler, guard +10%'},
+ drought:{n:'Drought',fury:1.1,fire:.35,d:'the fire runs hotter, fury +10%'},storm:{n:'Lightning',move:1.15,as:1.15,zap:1,d:'heat jumps now and then, speed +15%'},quake:{n:'Earthquake',mine:1.15,shake:.06,d:'the ground stirs it for you, mining +15%'}};
+let WEATHER='clear';const phWeather=()=>(G&&G.dev&&G.dev.wx)||WEATHER||'clear';
+Object.assign(SFX,{plop:()=>{tone(320,140,.12,'sine',.16);noise(.06,700,.05,.04)},bubble:()=>{tone(220+Math.random()*120,520,.06,'sine',.05)},
+ fizz:()=>{noise(.5,2400,.12,0,.5);tone(300,90,.4,'sawtooth',.04)},brew:()=>{[660,880,1320].forEach((f,i)=>tone(f,f*1.01,.18,'triangle',.12,i*.09))},pour:()=>{noise(.35,1400,.08,0,1.5);tone(900,500,.3,'sine',.04)},
+ drink:()=>{for(let i=0;i<3;i++)tone(300,180,.08,'sine',.12,i*.12)}});
+/* ---- the potions you carry ---- */
+const phRec=id=>PHK[ip(id)[1]],phIsPot=id=>!!id&&id[0]==='O'&&!!phRec(id);
+const phM=id=>+ip(id)[4]||0,phP=id=>+ip(id)[2]||100,phD=id=>+ip(id)[3]||300;
+const phMk=(k,p,d,m)=>'O:'+k+':'+Math.round(cl(p,30,300))+':'+Math.round(cl(d,60,1200))+':'+(m|0);
+const phFxOf=id=>{const r=phRec(id),m=phM(id);return m===1?[r.fx[0]]:m===2?[r.fx[1]]:r.fx};
+/* an effect's size in a potion: [effect, value] */
+function phVals(id){const r=phRec(id);if(!r)return [];const m=phM(id),p=phP(id)/100,two=r.fx.length>1;
+ return phFxOf(id).map(f=>{const g=PHFX[f][3];let v=PHV[g][r.t]*p*(two&&(m===0||m===9)?.8:1); /* it2: "combo potions less effective" */
+  if(g==='lv')v=Math.max(1,Math.round(v));return [f,Math.min(PHCAP[g],v)]})}
+const phKinds=id=>{const r=phRec(id);if(r&&r.x)return ['x'];return [...new Set(phFxOf(id).map(f=>PHFX[f][1]))]};
+const PHKN={c:'combat',s:'skilling',v:'travel',x:'elixir'};
+const phVal=(f,v)=>{const g=PHFX[f][3];return g==='lv'?'+'+v+' level'+(v>1?'s':''):g==='rg'?'+'+(Math.round(v*10)/10)+' HP a second':g==='tk'?Math.round(v*100)+'% less damage taken':'+'+Math.round(v*100)+'%'};
+function phName(id){if(id.startsWith('O:kit'))return 'Travelling cauldron';const r=phRec(id);if(!r)return 'Potion';const m=phM(id);
+ return m===9?'Unfermented '+r.n.toLowerCase():m===3?'Concentrated '+r.n.toLowerCase():m===1||m===2?r.n+' (pure '+PHFX[r.fx[m-1]][0].toLowerCase()+')':r.n}
+function phTip(id){if(id.startsWith('O:kit'))return ['Travelling cauldron','Use it at any fire to brew potions there','Where you brew changes the potion','From Veylin, the elven apothecary'];
+ const r=phRec(id);if(!r)return null;const m=phM(id),L=[phName(id)];
+ if(m===9)return L.concat(['Not ready: put it in a fermenting barrel','('+r.fx.map(f=>PHFX[f][0]).join(' + ')+', once it has fermented)']);
+ phVals(id).forEach(([f,v])=>L.push(PHFX[f][0]+': '+phVal(f,v)));
+ L.push('Lasts '+fmtT(phD(id))+'  ·  strength '+phP(id)+'%');L.push(r.x?'An elixir: one at a time, beside your other potions':'Kind: '+phKinds(id).map(k=>PHKN[k]).join(' + ')+' (one of each kind at a time)');
+ L.push('Click to drink');return L}
+const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* the bottle (it2: "semblance to their ingredients and the buff they give"): its shape, its colour and what floats in it */
+function phIcon(id,x,y,s){const u=s/36;if(id.startsWith('O:kit')){phKitIcon(x,y,s);return}const r=phRec(id);if(!r){return}const m=phM(id),c=m===9?shade(r.c,-35):m===3?shade(r.c,-15):r.c,t=performance.now()/1000;
+ ctx.save();ctx.translate(x,y);ctx.scale(u,u);const glass='rgba(220,240,255,.35)',dk=shade(c,-45);
+ const shape=()=>{ctx.beginPath();if(r.b===0){ctx.moveTo(15,5);ctx.lineTo(21,5);ctx.lineTo(21,12);ctx.arc(18,23,11,-1.25,4.39);ctx.closePath()}
+  else if(r.b===1){ctx.moveTo(14,3);ctx.lineTo(22,3);ctx.lineTo(22,30);ctx.quadraticCurveTo(22,34,18,34);ctx.quadraticCurveTo(14,34,14,30);ctx.closePath()}
+  else if(r.b===2){ctx.moveTo(15,4);ctx.lineTo(21,4);ctx.lineTo(21,9);ctx.lineTo(28,12);ctx.lineTo(28,33);ctx.lineTo(8,33);ctx.lineTo(8,12);ctx.lineTo(15,9);ctx.closePath()}
+  else if(r.b===3){ctx.moveTo(16,2);ctx.lineTo(20,2);ctx.lineTo(20,16);ctx.lineTo(29,31);ctx.quadraticCurveTo(30,34,26,34);ctx.lineTo(10,34);ctx.quadraticCurveTo(6,34,7,31);ctx.lineTo(16,16);ctx.closePath()}
+  else{ctx.moveTo(14,5);ctx.lineTo(22,5);ctx.lineTo(22,9);ctx.quadraticCurveTo(30,11,30,20);ctx.lineTo(29,31);ctx.quadraticCurveTo(28,34,24,34);ctx.lineTo(12,34);ctx.quadraticCurveTo(8,34,7,31);ctx.lineTo(6,20);ctx.quadraticCurveTo(6,11,14,9);ctx.closePath()}};
+ const lvl=r.b===3?17:r.b===1?10:14; /* the liquid's top */
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(18,34.5,10,2,0,0,7);ctx.fill();
+ shape();ctx.fillStyle=r.b===4?'#8a7a6a':glass;ctx.fill();
+ ctx.save();shape();ctx.clip();if(r.b===4){ctx.fillStyle='#a89480';ctx.fillRect(0,0,36,36);ctx.fillStyle='#7a6a5a';ctx.fillRect(0,22,36,3);ctx.fillStyle=c;ctx.fillRect(9,13,18,8); /* the jug's label shows its colour */
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(11,15,14,1.5)}
+ else{const g=ctx.createLinearGradient(0,lvl,0,35);g.addColorStop(0,c);g.addColorStop(1,dk);ctx.fillStyle=g;ctx.fillRect(0,lvl,36,24);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(0,lvl,36,1.4);
+  ctx.globalAlpha=.9;const D=r.d;for(let i=0;i<4;i++){const px=11+((i*7.3)%14),py=lvl+4+((i*5.1+t*(D==='bubble'?6:1.5))%(33-lvl-5));
+   if(D==='bubble'||D==='mote'){ctx.fillStyle=D==='bubble'?'rgba(255,255,255,.6)':'#ffffff';ctx.beginPath();ctx.arc(px,35-(py-lvl),D==='bubble'?1.3:.9,0,7);ctx.fill()}
+   else if(D==='spark'||D==='star'){ctx.fillStyle=D==='star'?'#ffffff':'#fff6b0';ctx.fillRect(px-.4,py-1.6,.8,3.2);ctx.fillRect(px-1.6,py-.4,3.2,.8)}
+   else if(D==='ember'){ctx.fillStyle=i%2?'#ffd040':'#ff3a10';ctx.fillRect(px-.8,py-.8,1.6,1.6)}
+   else if(D==='frost'){ctx.strokeStyle='#ffffff';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(px-1.6,py);ctx.lineTo(px+1.6,py);ctx.moveTo(px,py-1.6);ctx.lineTo(px,py+1.6);ctx.stroke()}
+   else if(D==='leaf'){ctx.fillStyle=i%2?'#5aa040':'#8ac850';ctx.beginPath();ctx.ellipse(px,py,1.8,.9,i,0,7);ctx.fill()}
+   else if(D==='swirl'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(18,lvl+9,3+i*1.6,t*2+i,t*2+i+2);ctx.stroke()}}ctx.globalAlpha=1}
+ ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(10,lvl-2,2,14);ctx.restore();
+ shape();ctx.strokeStyle='rgba(20,20,30,.8)';ctx.lineWidth=1.4;ctx.stroke();
+ ctx.fillStyle='#8a6038';ctx.fillRect(r.b===3?15.5:14.5,r.b===3?0:r.b===1?0:2,r.b===3?5:7,4);ctx.fillStyle='#b08050';ctx.fillRect(r.b===3?15.5:14.5,r.b===3?0:r.b===1?0:2,r.b===3?5:7,1.2); /* the cork */
+ if(r.x){ctx.fillStyle='#e8c040';ctx.fillRect(13,r.b===3?4:6,10,1.6)} /* elixirs: a gold band */
+ if(m===1||m===2||m===3){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(30,4);ctx.lineTo(33,9);ctx.lineTo(27,9);ctx.closePath();ctx.fill();ctx.fillStyle=c;ctx.fillRect(29,6,2,2)} /* distilled: a little drop */
+ if(m===9){ctx.fillStyle='#e8dcc0';ctx.font='bold 7px "Courier New",monospace';ctx.textAlign='center';ctx.fillText('...',18,30)}
+ ctx.restore()}
+function phKitIcon(x,y,s){const u=s/36;ctx.save();ctx.translate(x,y);ctx.scale(u,u);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(18,33,13,3,0,0,7);ctx.fill();
+ ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.ellipse(18,21,13,11,0,0,7);ctx.fill();ctx.fillStyle='#3e3e48';ctx.beginPath();ctx.ellipse(15,18,6,5,0,0,7);ctx.fill();
+ ctx.fillStyle='#1a1a20';ctx.beginPath();ctx.ellipse(18,11,12,3.6,0,0,7);ctx.fill();ctx.fillStyle='#6ac890';ctx.beginPath();ctx.ellipse(18,11.5,10,2.6,0,0,7);ctx.fill();
+ ctx.strokeStyle='#8a6038';ctx.lineWidth=2;ctx.beginPath();ctx.arc(18,10,13,Math.PI*1.08,Math.PI*1.92);ctx.stroke();ctx.fillStyle='#2a2a30';ctx.fillRect(9,29,3,5);ctx.fillRect(24,29,3,5);ctx.restore()}
+/* ---- drinking, and the potions working ---- */
+function phDrink(i){const id=G.inv[i];if(!id)return;if(id.startsWith('O:kit')){if(!nearFire())return note('Set it over a fire to brew: any campfire, or one you light from logs.',3);return phOpen('field')}
+ const b=sBase(id);if(phM(b)===9)return note('It needs to ferment first: put it in a fermenting barrel.',3);if(state==='dead'||(P&&P.ghost))return;
+ const ks=phKinds(b),old=G.ph.bf.filter(q=>q.ks.some(k=>ks.includes(k)));G.ph.bf=G.ph.bf.filter(q=>!old.includes(q));
+ G.ph.bf.push({id:b,t:phD(b),T:phD(b),ks});takeN(G.inv,i,1);sfx('drink');G.log[b]=1;
+ if(P){splat(P.x,P.y-52,phName(b),phRec(b).c);burst(P.x,P.y-30,18,[phRec(b).c,'#ffffff'],70,.8,-40)}
+ note('You drink the '+phName(b).toLowerCase()+'.'+(old.length?' It takes the place of your '+old.map(q=>phName(q.id).toLowerCase()).join(' and ')+'.':''),3);fixHp();save()}
+var PHVC={};function phEff(f){let t=0;if(!PHREADY||!G||!G.ph)return 0;for(const q of G.ph.bf){const L=PHVC[q.id]||(PHVC[q.id]=phVals(q.id));for(const [k,v] of L)if(k===f)t+=v}return t}
+function phDm(s){return phEff('dm_'+s)+phEff('dm_all')}
+function phAs(s){return phEff('as_'+s)+phEff('as_all')}
+const PHLVK=['wc','fish','mine','smith','craft','hunt','cook'];
+function bl(k){return (G.lv[k]||1)+(PHREADY&&PHLVK.includes(k)?phEff('lv_'+k)+phEff('lv_all'):0)} /* your level with potions: what you can chop, mine, fish ... */
+function phTick(dt){if(!G||!G.ph||state==='title'||state==='make'||state==='lobby')return;let ch=false;
+ for(const q of G.ph.bf){q.t-=dt;if(q.t<=0){ch=true;note('Your '+phName(q.id).toLowerCase()+' has worn off.',3)}}
+ if(ch){G.ph.bf=G.ph.bf.filter(q=>q.t>0);fixHp();save()}
+ PHSV-=dt;if(PHSV<=0){PHSV=20;if(G.ph.bf.length)save()} /* the time left is kept now and then */
+ for(const c of G.ph.bar)if(!c.rd&&Date.now()>=c.end){c.rd=1;note('A cask of '+phName(c.id).replace(/^Unfermented /,'').toLowerCase()+' has finished fermenting.',4);save()}}
+let PHSV=20;
+/* XP elixirs (it2: rare combinations make new kinds of potion): any XP you earn while one works comes out bigger */
+var XPL={},XPG=null;function phXp(k){if(!PHREADY)return;if(XPG!==G){XPG=G;XPL={}}const b=phEff('xp');if(b>0&&XPL[k]!=null&&G.xp[k]>XPL[k])G.xp[k]+=(G.xp[k]-XPL[k])*b}
+/* the potions working, on the screen: top left, next to the special bar */
+function phHud(){if(!G||!G.ph||!G.ph.bf.length||!P)return;G.ph.bf.forEach((q,j)=>{const x=258+j*30,y=56,k=q.t/q.T;inset(x,y,26,26);phIcon(q.id,x+1,y+1,24);
+ ctx.strokeStyle=q.t<30&&Math.floor(performance.now()/300)%2?'#ff6a5a':'#ffd860';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+1,y+27);ctx.lineTo(x+1+24*k,y+27);ctx.stroke();
+ tx(q.t>=60?Math.ceil(q.t/60)+'m':Math.ceil(q.t)+'s',x+13,y+38,'#e8dcc0',8,'center');if(inR(x,y,26,30))tip=[phName(q.id)].concat(phVals(q.id).map(([f,v])=>PHFX[f][0]+': '+phVal(f,v)),[fmtT(q.t)+' left'])})}
+/* ---- the stations ---- */
+/* Veylin's workshop: a clearing east of the elven town, his tree house above it (ELH[5]); monsters stay out of it (inElfT) */
+const APO={x:1270,y:1440,r:205};
+Object.assign(WST,{cauldron:{n:'Cauldron',x:1195,y:1455,z:28},distill:{n:'Distiller',x:1300,y:1495,z:28},barrel:{n:'Fermenting barrel',x:1405,y:1415,z:28}});
+const PHST=['cauldron','distill','barrel'],PHSC=15000;PHST.forEach(k=>{CBN.push(k);FURN.push([WST[k].n,PHSC])});
+[[250,60],[400,60],[550,60]].forEach(([x,y])=>FBOX.push([x-40,y,80,80]));
+let BRW=null,PHJ=null; /* the open brewing screen; the journal (page) */
+function phOpen(k){if(!G.ph)G.ph={j:{},bf:[],bar:[],hk:{}};CUI=null;menu=null;
+ const z=state==='town'&&P?P.zn:-1;BRW={k,z,ph:k==='barrel'?'bar':k==='distill'?'dpick':'fuel',t:0,heat:0,fire:0,wood:-1,h:1,steps:[],rec:null,pot:null,msg:'',drops:[],ang:0,boil:0,cols:[],fail:0,dist:null,stirT:0};
+ if(k==='barrel')BRW.msg='Put an unfermented brew in a cask. It ferments while you play or are away.';else if(k==='distill')BRW.msg='Pick a potion to distill.';else BRW.msg='Light the fire: pick a log. Each wood burns at its own heat.'}
+function phClose(){BRW=null}
+const phNear=()=>{if(!BRW||!P)return false;if(BRW.k==='field')return !!nearFire()&&G.inv.some(v=>v&&v.startsWith('O:kit'));return nearStation()===BRW.k};
+const phLv=()=>G.lv.pharm||1;
+const phT=()=>Math.max(1.6,2.6-phLv()*.01); /* one boil: quicker as you level (it2: "faster") */
+const phDoses=q=>cl(3+Math.floor(phLv()/15)-(q<.6?1:0),1,8);  /* it2: up to 8 doses; fewer lost as you level */
+const phArea=()=>BRW&&BRW.k!=='field'&&state==='house'?null:PHA[BRW&&BRW.z];
+function phMult(rec){const A=phArea()||{},X=PHWX[phWeather()]||{},m=o=>rec.fx.reduce((t,f)=>t+(PHFX[f][3]==='as'&&o.as?o.as:o[PHFX[f][2]]||1),0)/rec.fx.length;return m(A)*m(X)}
+/* heat you know an ingredient likes (from a good step, or a hint) */
+const phKnow=(id,b)=>{if(!G.ph.hk)G.ph.hk={};G.ph.hk[id]=b};
+const phHeatOf=(id,rec)=>id[0]==='E'?PHHERB[+ip(id)[1]]:PHENH[id]?PHENH[id].h:rec?PHHERB[rec.h]:2;
+function phUpdate(dt){if(!BRW)return;if(!phNear()){BRW=null;return}const B=BRW,X=PHWX[phWeather()]||{};B.t+=dt;
+ if(B.ph==='brew'||B.ph==='fuel'||B.ph==='done'){const f=B.wood<0?0:cl(B.fire+(X.fire||0),0,4.6);B.heat+=(f-B.heat)*dt*(.7+phLv()/120);if(X.zap&&Math.random()<dt*.15)B.heat=cl(B.heat+(Math.random()<.5?-1:1)*.8,0,4.6);
+  B.boil=(B.boil+dt/phT())%1;const stir=B.ph==='brew'&&(keys[' ']||(mHeld&&B.sb&&inR(...B.sb)));B.stir=stir;
+  if(stir){B.h=Math.min(1,B.h+dt*.42*(X.stir||1));B.ang+=dt*5;B.stirT+=dt}else B.h=Math.max(0,B.h-dt*.02);if(X.shake)B.h=Math.min(1,B.h+X.shake*dt);
+  if(B.heat>.8&&Math.random()<dt*B.heat*.6)sfx('bubble')}
+ if(B.ph==='drun'){const d=B.dist;d.t+=dt;d.n+=(Math.random()-.5)*dt*3.2+(d.f-d.n)*dt*.9;d.n=cl(d.n,0,4.6);if(Math.abs(d.n-d.b)<=.5)d.ok+=dt;if(d.t>=7)phDistEnd()}
+ B.drops=B.drops.filter(d=>B.t-d.at<1.2)}
+/* the boil's moment: the bubbles roll hardest near the end of each boil */
+const phTiming=b=>{const d=b>=.8&&b<=.98?0:Math.min(Math.abs(b-.89),Math.abs(b+1-.89),Math.abs(b-1-.89));return cl(1-d*2.4,.45,1)};
+const phHeatS=(heat,band)=>{const d=Math.abs(heat-band);return d<=.5?1:d<=1?.65:0};
+function phLight(li){const B=BRW;if(B.wood>=0)return;if(takeId('l:'+li,1)<1)return note('You have no '+LOGS[li].n.toLowerCase()+'.',2);
+ B.wood=li;B.fire=PHWOOD[li];B.ph='brew';sfx('cast');B.msg='The fire catches. '+LOGS[li].n+' burn '+PHHN[PHWOOD[li]].toLowerCase()+'. Add a herb and its partner when the brew is right.';save()}
+function phAdd(id){const B=BRW;if(B.ph!=='brew')return;if(hasN(id)<1)return;const rec=B.rec,step=B.steps.length,max=rec?phMax(rec):2;
+ if(rec&&step>=max)return note('This potion can\'t take any more. Bottle it.',2);
+ if(!rec&&step===1){const a=B.steps[0].id,h=a[0]==='E'?a:id,o=h===id?a:id,r=PHR.find(q=>'E:'+q.h===h&&q.r===o);
+  if(r&&phLv()<r.lv)return note('You don\'t know how to work with this yet (Pharmacology '+r.lv+').',3)}
+ const ts=phTiming(B.boil);takeId(id,1);B.drops.push({id,at:B.t});sfx('plop');B.h*=.55;B.cols.push(PHIC[id]||(id[0]==='E'?HERBS[+ip(id)[1]].c:'#a08060'));
+ B.steps.push({id,heat:B.heat,ts});
+ if(!rec&&B.steps.length===2){const [a,b]=B.steps,h=a.id[0]==='E'?a:b.id[0]==='E'?b:null;if(!h)return phFail('Sludge. A potion needs a herb in it.');
+  const o=h===a?b:a,band=PHHERB[+ip(h.id)[1]],r=PHR.find(q=>'E:'+q.h===h.id&&q.r===o.id);for(const s_ of [a,b]){s_.hs=phHeatS(s_.heat,band);s_.q=s_.hs*s_.ts;s_.band=band}
+  if(h.hs===0||o.hs===0){const bad=h.hs===0?h:o,hot=bad.heat>band;phKnow(h.id,band);return phFail(hot?'It scorched: the '+iName(bad.id).toLowerCase()+' burned. The '+iName(h.id).toLowerCase()+' wants it '+PHHN[band].toLowerCase()+'.':'It never took: the '+iName(h.id).toLowerCase()+' needs more heat ('+PHHN[band].toLowerCase()+').')}
+  if(!r)return phFail(phHint(h.id,o.id));
+  phKnow(h.id,band);B.rec=r;const isNew=!G.ph.j[r.k];B.q1=(h.q+o.q)/2;sfx('brew');
+  B.msg=(isNew?'NEW POTION! ':'')+r.n+'. You can bottle it now, or add more to it ('+(phMax(r)-2)+' more step'+(phMax(r)-2>1?'s':'')+').'+(B.q1<.75?' It could have gone in better: '+(h.ts<.8||o.ts<.8?'add things as the boil rolls hardest.':'mind the heat.'):'');
+  if(isNew){G.ph.j[r.k]={n:0,b:0};B.disc=B.t;G.xp.pharm+=sxp('pharm',20+r.lv*3);lvl('pharm');note('A new potion for your journal: '+r.n+'!',4)}
+  save();return}
+ if(rec&&step>=2){const band=phHeatOf(id,rec),hs=phHeatS(B.heat,band),q=hs*ts,st=B.steps[B.steps.length-1];st.q=q;st.hs=hs;
+  const e=id===('E:'+rec.h)?{p:.18,n:'makes it stronger'}:id===rec.r?{p:.12,n:'makes it stronger'}:PHENH[id];
+  if(!e||q===0){B.wasted=(B.wasted||0)+1;B.msg=!e?'The '+iName(id).toLowerCase()+' does nothing for it.':'The '+iName(id).toLowerCase()+' '+(B.heat>band?'burned':'never took')+': wasted. It wants it '+PHHN[band].toLowerCase()+'.';if(e)phKnow(id,band);sfx('fizz');return}
+  phKnow(id,band);B.ep=(B.ep||0)+(e.p||0)*q;B.ed=(B.ed||0)+(e.d||0)*q;B.msg='Step '+(B.steps.length-1)+': the '+iName(id).toLowerCase()+' '+e.n+(q<.8?' (it could have gone in better)':'')+'.';sfx('brew')}
+ else B.msg='In it goes. Now its partner.'}
+const phMax=r=>r.t<=2&&r.fx.length<2&&!r.f&&!r.x?3:5; /* steps counted with step 1's two ingredients: basic 2 steps, complex 4 (it2) */
+function phHint(a,b){const L=PHR.filter(r=>'E:'+r.h===a&&!G.ph.j[r.k]&&r.lv<=phLv()+5);
+ const nm=iName(a).toLowerCase();if(!L.length)return 'Sludge. The '+nm+' and the '+iName(b).toLowerCase()+' fight each other. Nothing new for '+nm+' at your level.';
+ const r=L[Math.floor(Math.random()*L.length)],H={'h':'something from a hunt','q':'a fish','F':'something rare from the wide world','A':'a rune','G':'a gem','n':'something from the mine','l':'a log'};
+ return 'Sludge. But it nearly took: the '+nm+' wants '+(H[r.r[0]]||'something else')+' ('+PHFX[r.fx[0]][0].toLowerCase()+'?).'}
+function phFail(m){const B=BRW;B.ph='fail';B.fail=B.t;B.msg=m;sfx('fizz');G.xp.pharm+=sxp('pharm',2);lvl('pharm');save()}
+function phBottle(){const B=BRW,r=B.rec;if(!r)return;const v=hasN('F:vial');if(v<1)return note('You need empty vials to bottle it. Veylin sells them, or blow them from molten glass.',3.5);
+ const stirK=1.25-.4*B.h,dur=300*(1+(B.ed||0))*(.6+.9*B.h),pot=100*(1+(B.ep||0))*(.75+.35*B.q1)*stirK*phMult(r),n=Math.min(v,phDoses(B.q1)),id=phMk(r.k,pot,dur,r.f?9:0);
+ takeId('F:vial',n);if(!invAdd(mkS(id,n))){for(let i=0;i<n;i++)invAdd('F:vial');return note('Your inventory is full!',2)}
+ const j=G.ph.j[r.k];j.n++;j.b=Math.max(j.b,Math.round(pot));const st=B.steps.length-1,x=Math.round((10+r.lv*1.6)*(1+.25*(st-1))*(.5+.5*B.q1));G.xp.pharm+=sxp('pharm',x);lvl('pharm');G.log[id]=1;
+ B.ph='done';B.out=mkS(id,n);B.msg='You fill '+n+' vial'+(n>1?'s':'')+(n<phDoses(B.q1)?' (you had no more empty vials)':'')+'. +'+Math.round(sxp('pharm',x))+' Pharmacology XP.'+(r.f?' Now let it ferment in a barrel.':'');sfx('pour');save()}
+function phAgain(){const B=BRW;Object.assign(B,{ph:'brew',steps:[],rec:null,ep:0,ed:0,q1:0,cols:[],h:1,out:null,disc:0,wasted:0,msg:'Fresh water in the pot. Add a herb and its partner.'})}
+/* the distiller (it2: "separates useful properties from mixtures ... lose some in the process but more potent") */
+function phDistGo(i){const id=G.inv[i];if(!id||!phIsPot(id))return;const b=sBase(id),m=phM(b);if(m!==0)return note(m===9?'Ferment it first.':'It has been distilled already.',2.5);
+ BRW.dist={id:b,cnt:qty(id),t:0,ok:0,b:2+Math.floor(Math.random()*2),f:1.5,n:1.5};BRW.ph='drun';BRW.msg='Keep the heat in the gold band while it runs (Stoke / Damp).';G.inv[i]=null}
+function phDistEnd(){const B=BRW,d=B.dist,r=phRec(d.id),s=d.ok/7,keep=cl(.45+phLv()/250+.2*s,.4,.9),n=Math.max(1,Math.floor(d.cnt*keep)),p=phP(d.id),dd=phD(d.id),out=[];
+ if(r.fx.length>1){out.push(phMk(r.k,p*1.25,dd,1),phMk(r.k,p*1.25,dd,2))}else out.push(phMk(r.k,p*1.3,dd*.85,3));
+ const got=out.map(id=>mkS(id,n));for(const g of got)if(!invAdd(g))G.claim.push(g);G.xp.pharm+=sxp('pharm',8+r.lv*.8);lvl('pharm');sfx('pour');
+ B.ph='ddone';B.out=got;B.msg='Done: '+(out.length>1?'two pure potions':'a stronger potion')+', '+n+' dose'+(n>1?'s':'')+(out.length>1?' each':'')+' from '+d.cnt+(s>.7?'. A clean run!':s<.35?'. The heat wandered: you lost more.':'.');save()}
+/* the fermenting barrel: casks finish in real time (it2: "7a", even while you're away) */
+const PHCASK=4,phFerm=()=>Math.round(15*60000*(1-phLv()/200)*((PHA[BRW&&BRW.z]||{}).ferm||1));
+function phCask(i){const id=G.inv[i];if(!id||!phIsPot(id)||phM(sBase(id))!==9)return;if(G.ph.bar.length>=PHCASK)return note('Every cask is full.',2);
+ const b=sBase(id),n=qty(id);G.inv[i]=null;G.ph.bar.push({id:b,n,end:Date.now()+phFerm()});sfx('plop');save();note('Sealed in a cask. It will be ready in about '+Math.round(phFerm()/60000)+' minutes.',3)}
+function phUncask(j){const c=G.ph.bar[j];if(!c||Date.now()<c.end)return;const id=phMk(phRec(c.id).k,phP(c.id)*1.15,phD(c.id)*1.2,0);if(!invAdd(mkS(id,c.n)))return note('Your inventory is full!',2);
+ G.ph.bar.splice(j,1);G.xp.pharm+=sxp('pharm',10+phRec(c.id).lv);lvl('pharm');G.log[id]=1;sfx('pour');save();note('You draw off '+c.n+' dose'+(c.n>1?'s':'')+' of '+phRec(c.id).n+'.',3)}
+/* ---- the screen ---- */
+function drawBrw(){const B=BRW;if(!phNear()){BRW=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;
+ ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
+ const nm=B.k==='field'?'TRAVELLING CAULDRON':WST[B.k].n.toUpperCase(),A=phArea(),X=PHWX[phWeather()];
+ tx(nm,x+16,y+26,'#ffd860',14);tx('Pharmacology level '+phLv()+(A?'   ·   '+A.n:'')+(phWeather()!=='clear'?'   ·   '+X.n+': '+X.d:''),x+16,y+44,'#c8b890',9);
+ btn(x+w-34,y+10,24,22,'X',phClose,'#6a2a1a');btn(x+w-120,y+10,80,22,'Journal',()=>{PHJ={pg:0}},'#3a2a48');
+ if(G.dev)btn(x+w-226,y+10,100,22,'Weather: '+X.n,()=>{const K=Object.keys(PHWX);G.dev.wx=K[(K.indexOf(phWeather())+1)%K.length]},'#2a3a4a');
+ if(B.k==='barrel')return phBarrelUI(x,y,w,h);if(B.k==='distill')return phDistUI(x,y,w,h);
+ phScene(x+12,y+54,412,h-66);phPanel(x+432,y+54,w-444,h-66)}
+/* the cauldron, big: fire under it (its height is the heat, its colour the wood), the brew in it (lumpy streaks until stirred), steam */
+function phScene(x,y,w,h){const B=BRW,t=performance.now()/1000,cx=x+w/2,cy=y+h*.56,heat=B.heat,fail=B.ph==='fail';ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ const bg=ctx.createLinearGradient(0,y,0,y+h);bg.addColorStop(0,'#2a1e16');bg.addColorStop(1,'#120c08');ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);
+ for(let r=0;r*22<h;r++)for(let c=-1;c*44<w;c++){ctx.fillStyle=(r+c)%3?'#33261c':'#2d2118';ctx.fillRect(x+c*44+(r%2)*22+1,y+r*22+1,42,20)} /* stone wall */
+ ctx.fillStyle='#4a3020';ctx.fillRect(x+14,y+40,w-28,7);[0,1,2,3,4,5,6].forEach(i=>{const bx=x+30+i*52,c=PHR[(i*5)%PHR.length];phIcon('O:'+c.k+':100:300:0',bx,y+12,28)}); /* a shelf of bottles */
+ const gl=ctx.createRadialGradient(cx,cy+90,10,cx,cy+90,90+heat*45);gl.addColorStop(0,'rgba(255,150,60,'+(.12+heat*.08)+')');gl.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=gl;ctx.fillRect(x,y,w,h);
+ /* the fire pit, the logs and the flames */
+ const fy=cy+108;ctx.fillStyle='#3a3530';for(let i=0;i<9;i++){const a=Math.PI*(.05+i*.1125);ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*92,fy+8-Math.sin(a)*14,16,9,0,0,7);ctx.fill()}
+ if(B.wood>=0){const lc=LOGS[B.wood].c;ctx.save();ctx.translate(cx,fy);for(const r of [-.35,.35,0]){ctx.save();ctx.rotate(r);ctx.fillStyle=shade(lc,-30);ctx.fillRect(-56,-6,112,12);ctx.fillStyle=lc;ctx.fillRect(-56,-6,112,4);ctx.restore()}ctx.restore();
+  const FC=PHFLAME[B.wood]||['#ffb030','#ff5a10','#fff0a0'];for(let i=0;i<11;i++){const fx=cx-60+i*12,fh=(18+heat*16)*(.7+.3*Math.sin(t*9+i*1.7)+.15*Math.sin(t*23+i));
+   ctx.fillStyle=FC[1];ctx.beginPath();ctx.moveTo(fx-9,fy);ctx.quadraticCurveTo(fx-6,fy-fh*.6,fx+Math.sin(t*7+i)*3,fy-fh);ctx.quadraticCurveTo(fx+6,fy-fh*.6,fx+9,fy);ctx.fill();
+   ctx.fillStyle=FC[0];ctx.beginPath();ctx.moveTo(fx-5,fy);ctx.quadraticCurveTo(fx-3,fy-fh*.4,fx,fy-fh*.7);ctx.quadraticCurveTo(fx+3,fy-fh*.4,fx+5,fy);ctx.fill();
+   ctx.fillStyle=FC[2];ctx.beginPath();ctx.ellipse(fx,fy-3,2.5,fh*.18,0,0,7);ctx.fill()}}
+ /* the pot */
+ const pw=170,ph=124,ry=cy-ph*.42;ctx.fillStyle='#16161a';for(const s of [-1,1]){ctx.fillRect(cx+s*118-5,cy+40,10,70)} /* legs */
+ const pg=ctx.createRadialGradient(cx-50,cy-20,10,cx,cy,pw*1.1);pg.addColorStop(0,'#55555f');pg.addColorStop(.5,'#2a2a32');pg.addColorStop(1,'#0e0e12');ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(cx,cy+8,pw*.78,ph*.62,0,0,7);ctx.fill();
+ ctx.fillStyle='#1e1e24';ctx.beginPath();ctx.ellipse(cx,ry,pw*.72,24,0,0,7);ctx.fill();ctx.strokeStyle='#5a5a66';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(cx,ry,pw*.72,24,0,0,7);ctx.stroke();
+ for(const s of [-1,1]){ctx.strokeStyle='#3a3a44';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx+s*pw*.78,ry+18,12,s<0?Math.PI*.5:-Math.PI*.5,s<0?Math.PI*1.5:Math.PI*.5);ctx.stroke()} /* handles */
+ /* the brew */
+ const base=B.rec?B.rec.c:fail?'#5a5a2a':B.cols.length?B.cols[B.cols.length-1]:'#3a5a7a',lc=fail?'#4a4a20':B.cols.length&&!B.rec?mixC(B.cols.concat(['#3a5a7a'])):base,sx=pw*.66,sy=19;
+ ctx.save();ctx.beginPath();ctx.ellipse(cx,ry+2,sx,sy,0,0,7);ctx.clip();const lg=ctx.createRadialGradient(cx-20,ry-4,2,cx,ry,sx);lg.addColorStop(0,shade(lc,30));lg.addColorStop(1,shade(lc,-30));ctx.fillStyle=lg;ctx.fillRect(cx-sx,ry-sy,sx*2,sy*2+4);
+ if(B.cols.length&&B.h<.95&&!fail){ctx.globalAlpha=(1-B.h)*.9;B.cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();const a0=B.ang*.6+i*2.1;ctx.ellipse(cx+Math.cos(a0)*18,ry+2+Math.sin(a0)*4,30+i*14,6+i*3,0,a0,a0+2.4);ctx.stroke()});ctx.globalAlpha=1} /* lumps and streaks until it's stirred */
+ const nb=Math.round(2+heat*3+(B.boil>.75?8*(B.boil-.75)*4:0));for(let i=0;i<nb;i++){const k=(t*(.6+heat*.3)+i*.37)%1,bx=cx+Math.sin(i*12.9)*sx*.8,by=ry+2+Math.cos(i*7.3)*sy*.6,r=(2+heat*1.6)*(B.boil>.8?1.6:1)*(1-Math.abs(k-.5)*1.2);
+  ctx.fillStyle=fail?'rgba(20,20,10,.8)':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(bx,by,Math.max(.5,r),0,7);ctx.fill()}
+ ctx.restore();
+ if(B.boil>=.8&&B.boil<=.98&&B.ph==='brew'){ctx.strokeStyle='rgba(255,220,120,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,ry+2,sx*(1+(B.boil-.8)*.3),sy*(1+(B.boil-.8)*.3),0,0,7);ctx.stroke()} /* the rolling boil */
+ /* steam */
+ for(let i=0;i<Math.round(3+heat*3);i++){const k=(t*.25+i/7)%1;ctx.fillStyle=fail?'rgba(130,160,60,'+(.35*(1-k))+')':'rgba(230,230,240,'+(.22*(1-k))+')';ctx.beginPath();ctx.arc(cx+Math.sin(i*2.3+t*.8)*sx*.6,ry-10-k*110,8+k*20,0,7);ctx.fill()}
+ /* the ladle: still, or going round */
+ {const a=B.ang,lx=cx+Math.cos(a)*sx*.55,ly=ry+Math.sin(a)*sy*.55;ctx.strokeStyle='#8a5a30';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+40+Math.cos(a)*16,ly-110);ctx.stroke();ctx.strokeStyle='#b07a44';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lx+2,ly-4);ctx.lineTo(lx+40+Math.cos(a)*16,ly-110);ctx.stroke();ctx.lineCap='butt'}
+ /* ingredients going in */
+ for(const d of B.drops){const k=(B.t-d.at)/.5;if(k<1){drawIcon(d.id,cx-14+Math.sin(d.at*7)*30,y+20+k*(ry-y-30),28)}else{const s=(k-1)/1.4;ctx.strokeStyle='rgba(255,255,255,'+(.6*(1-s))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx+Math.sin(d.at*7)*30,ry+2,10+s*40,3+s*10,0,0,7);ctx.stroke()}}
+ if(B.disc&&B.t-B.disc<2.5){const k=(B.t-B.disc)/2.5;ctx.globalAlpha=1-k;for(let i=0;i<16;i++){const a=i*.39+k*2,R=20+k*120;ctx.fillStyle=i%2?B.rec.c:'#fff8d0';ctx.fillRect(cx+Math.cos(a)*R-2,ry-Math.sin(a)*R*.6-2,4,4)}ctx.globalAlpha=1}
+ if(B.ph==='done'&&B.out){phIcon(sBase(B.out),cx-30,y+60,60);tx('x'+qty(B.out),cx+36,y+110,'#ffe060',14)}
+ /* what's happening */
+ ctx.fillStyle='rgba(10,6,2,.75)';const L=wrap(B.msg,58);ctx.fillRect(x,y+h-12-L.length*14,w,L.length*14+12);L.forEach((l,i)=>tx(l,x+w/2,y+h-L.length*14+i*14,B.ph==='fail'?'#ffb070':'#f4e8c8',11,'center'));
+ ctx.restore()}
+function mixC(L){let r=0,g=0,b=0;for(const c of L){const n=parseInt(c.slice(1),16);r+=n>>16;g+=(n>>8)&255;b+=n&255}const k=L.length;return '#'+[r,g,b].map(v=>Math.round(v/k).toString(16).padStart(2,'0')).join('')}
+/* the controls: heat, the boil, stirring, the ingredients in your bag, bottle */
+function phPanel(x,y,w,h){const B=BRW,r=B.rec;inset(x,y,w,h,'#1a120c');let yy=y+16;
+ if(B.ph==='fuel'){tx('LIGHT THE FIRE',x+w/2,yy,'#ffd860',12,'center');yy+=10;const L=LOGS.map((l,i)=>i).filter(i=>hasN('l:'+i)>0);
+  if(!L.length)tx('You have no logs. Chop some first.',x+w/2,yy+30,'#f88',11,'center');
+  L.forEach((i,j)=>{const X=x+8+(j%2)*(w/2-4),Y=yy+(j>>1)*46;btn(X,Y,w/2-12,40,'',()=>phLight(i));drawIcon('l:'+i,X+4,Y+4,32);tx(LOGS[i].n,X+40,Y+17,'#fff',10);tx(PHHN[PHWOOD[i]]+' ('+hasN('l:'+i)+')',X+40,Y+31,['#9ad','#fd8','#fa6','#f74','#f4a'][PHWOOD[i]],9)});return}
+ /* heat */
+ tx('HEAT',x+10,yy,'#ffd860',10);yy+=6;const gx=x+10,gw=w-20;for(let b=0;b<5;b++){const X=gx+b*gw/5;ctx.fillStyle=['#2a4a6a','#6a6a2a','#8a5a1a','#9a3a1a','#7a1a3a'][b];ctx.fillRect(X+1,yy,gw/5-2,14);tx(PHHN[b],X+gw/10,yy+27,'#bbb',8,'center')}
+ const hx=gx+cl(B.heat+.5,0,5)/5*gw;ctx.fillStyle='#fff';ctx.fillRect(hx-1.5,yy-4,3,22);const fx=gx+cl((B.wood<0?0:B.fire)+.5,0,5)/5*gw;ctx.fillStyle='rgba(255,200,80,.8)';ctx.beginPath();ctx.moveTo(fx-5,yy+18);ctx.lineTo(fx+5,yy+18);ctx.lineTo(fx,yy+12);ctx.fill();
+ yy+=34;btn(x+10,yy,(w-30)/2,22,'- Damp',()=>{B.fire=Math.max(.5,B.fire-.5)},'#2a3a5a');btn(x+20+(w-30)/2,yy,(w-30)/2,22,'Stoke +',()=>{if(B.fire+.5>PHWOOD[B.wood]+.5)return note(LOGS[B.wood].n+' burn no hotter. Use a hotter wood.',2.5);B.fire+=.5},'#6a3a1a');
+ if(B.ph==='brew'||B.ph==='fail'){yy+=34;
+  /* the boil */
+  tx('THE BOIL',x+10,yy,'#ffd860',10);const bw=w-20;inset(x+10,yy+5,bw,10);ctx.fillStyle='rgba(255,200,80,.35)';ctx.fillRect(x+10+bw*.8,yy+5,bw*.18,10);ctx.fillStyle=B.boil>=.8&&B.boil<=.98?'#ffe060':'#c8a870';ctx.fillRect(x+10+bw*B.boil-2,yy+3,4,14);
+  if(B.boil>=.8&&B.boil<=.98)tx('NOW',x+10+bw*.89,yy-1,'#ffe060',9,'center');yy+=30;
+  /* stirring */
+  tx('STIRRED',x+10,yy,'#ffd860',10);tx(Math.round(B.h*100)+'%',x+w-10,yy,'#fff',10,'right');inset(x+10,yy+5,w-20,8);ctx.fillStyle='#6ac0e0';ctx.fillRect(x+11,yy+6,(w-22)*B.h,6);yy+=18;
+  B.sb=[x+10,yy,w-20,22];btn(...B.sb,B.stir?'Stirring...':'Hold to stir (or Space)',()=>{},B.stir?'#3a6a8a':'#2a4a5a');yy+=26;
+  tx(B.h>.7?'Smooth: weaker, but lasts longer':B.h<.3?'Lumpy: stronger, but short':'Half mixed',x+w/2,yy+6,'#9ab',8,'center');yy+=14}
+ if(B.ph==='done'&&B.out){yy+=40;const id=sBase(B.out),L=phTip(id).slice(0,-1);inset(x+8,yy,w-16,L.length*15+56,'#241a10');phIcon(id,x+14,yy+6,40);tx(L[0],x+60,yy+22,'#fff',11);tx('x'+qty(B.out)+' in your bag',x+60,yy+38,'#ffe060',10);
+  L.slice(1).forEach((l,i)=>tx(l,x+16,yy+64+i*15,i<L.length-3?'#bfe8a0':'#c8b890',9))}
+ if(B.ph==='fail'){yy+=30;tx('Ingredients lost. Try another partner,',x+w/2,yy,'#c8b890',10,'center');tx('or the heat the herb likes.',x+w/2,yy+15,'#c8b890',10,'center')}
+ /* steps */
+ if(B.ph==='brew'){const max=r?phMax(r)-1:1,done=r?B.steps.length-1:0;tx('STEP '+Math.min(max,done+1)+' / '+(r?max:'?'),x+10,yy+8,'#ffd860',10);
+ for(let i=0;i<(r?max:2);i++){ctx.fillStyle=i<done?'#9d9':i===done?'#ffd860':'#3a2e20';ctx.beginPath();ctx.arc(x+90+i*14,yy+5,4,0,7);ctx.fill()}
+ tx(!r?(B.steps.length?'Now its partner':'A herb, then its partner'):done<max?'Add more to make it better':'Ready',x+w-10,yy+8,'#c8b890',8,'right');yy+=16}
+ /* the tray: what in your bag can go in */
+ if(B.ph==='brew'){const L=PHING.filter(id=>hasN(id)>0),per=7,s=(w-16)/per;if(!L.length)tx('Nothing in your bag can go in.',x+w/2,yy+20,'#f88',10,'center');
+  L.slice(0,per*3).forEach((id,j)=>{const X=x+8+(j%per)*s,Y=yy+Math.floor(j/per)*(s+2),hv=inR(X,Y,s-2,s-2);inset(X,Y,s-2,s-2,hv?'#3a2c1a':'#1c140c');drawIcon(id,X+2,Y+2,s-6);tx(String(hasN(id)),X+s-4,Y+s-4,'#ffe060',8,'right');
+   BT.push({x:X,y:Y,w:s-2,h:s-2,fn:()=>phAdd(id)});if(hv){const k=G.ph.hk&&G.ph.hk[id];tip=[iName(id),k?'Likes it '+PHHN[k].toLowerCase():'You don\'t know what heat it likes yet','Click to add it now']}});
+  yy+=Math.ceil(Math.min(L.length,per*3)/per)*(s+2)+4}
+ /* bottom buttons */
+ const by=y+h-30;if(B.ph==='brew'&&r)btn(x+8,by,w-16,24,'Bottle it ('+Math.min(hasN('F:vial'),phDoses(B.q1))+' dose'+(phDoses(B.q1)>1?'s':'')+(hasN('F:vial')<1?': no vials!':'')+')',phBottle,'#3a6a30',hasN('F:vial')<1);
+ if(B.ph==='fail'||B.ph==='done')btn(x+8,by,w-16,24,B.ph==='fail'?'Tip out the sludge and start again':'Brew again',phAgain,'#5a4a20');
+ if(B.ph==='brew'&&!r&&B.steps.length)btn(x+8,by,w-16,24,'Tip it out',phAgain,'#5a2a1a')}
+/* the distiller's screen: an alembic, its swan neck and the drips */
+function phDistUI(x,y,w,h){const B=BRW,t=performance.now()/1000,sx=x+12,sy=y+54,sw=412,sh=h-66;ctx.save();ctx.beginPath();ctx.rect(sx,sy,sw,sh);ctx.clip();
+ const bg=ctx.createLinearGradient(0,sy,0,sy+sh);bg.addColorStop(0,'#2a2018');bg.addColorStop(1,'#140e08');ctx.fillStyle=bg;ctx.fillRect(sx,sy,sw,sh);
+ for(let r=0;r*22<sh;r++)for(let c=-1;c*44<sw;c++){ctx.fillStyle=(r+c)%3?'#33261c':'#2d2118';ctx.fillRect(sx+c*44+(r%2)*22+1,sy+r*22+1,42,20)}
+ ctx.fillStyle='#5a3a20';ctx.fillRect(sx,sy+sh*.58+100,sw,14);ctx.fillStyle='#7a5030';ctx.fillRect(sx,sy+sh*.58+100,sw,4);ctx.fillStyle='#3a2414';ctx.fillRect(sx+20,sy+sh*.58+114,10,80);ctx.fillRect(sx+sw-30,sy+sh*.58+114,10,80); /* the bench */
+ const run=B.ph==='drun',d=B.dist,c=d?phRec(d.id).c:'#8ac8e8',cx=sx+120,cy=sy+sh*.58;
+ ctx.fillStyle='#6a3a2a';ctx.fillRect(cx-60,cy+30,120,70);ctx.fillStyle='#1a0a04';ctx.fillRect(cx-26,cy+52,52,30);if(run){ctx.fillStyle='rgba(255,140,40,'+(.5+.3*Math.sin(t*12))+')';ctx.fillRect(cx-22,cy+60,44,20)} /* the stove */
+ const cg=ctx.createRadialGradient(cx-20,cy-10,4,cx,cy,70);cg.addColorStop(0,'#e8a060');cg.addColorStop(1,'#8a4a20');ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(cx,cy,58,44,0,0,7);ctx.fill(); /* the copper pot */
+ ctx.fillStyle='#b8703a';ctx.beginPath();ctx.ellipse(cx,cy-50,22,26,0,0,7);ctx.fill();ctx.strokeStyle='#c8803a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(cx+14,cy-66);ctx.quadraticCurveTo(cx+120,cy-120,cx+190,cy-40);ctx.stroke(); /* the swan neck */
+ ctx.strokeStyle='#a8602a';ctx.lineWidth=4;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(cx+200,cy-30+i*14,18,6,0,0,7);ctx.stroke()} /* the cooling coil */
+ ctx.fillStyle='rgba(200,230,255,.3)';ctx.beginPath();ctx.ellipse(cx+200,cy+80,28,30,0,0,7);ctx.fill();ctx.strokeStyle='rgba(220,240,255,.6)';ctx.lineWidth=1.5;ctx.stroke();
+ if(d){const lv=run?d.t/7:1;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(cx+200,cy+100-lv*20,24*Math.min(1,.4+lv),Math.max(2,lv*14),0,0,7);ctx.fill()}
+ if(run&&Math.abs(d.n-d.b)<=.5)for(let i=0;i<3;i++){const k=(t*1.6+i/3)%1;ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx+200,cy+40+k*36,2.5,0,7);ctx.fill()}
+ if(run)for(let i=0;i<5;i++){const k=(t*.4+i/5)%1;ctx.fillStyle='rgba(230,230,240,'+(.2*(1-k))+')';ctx.beginPath();ctx.arc(cx+Math.sin(i*2+t)*20,cy-80-k*60,6+k*12,0,7);ctx.fill()}
+ ctx.fillStyle='rgba(10,6,2,.75)';const L=wrap(B.msg,58);ctx.fillRect(sx,sy+sh-12-L.length*14,sw,L.length*14+12);L.forEach((l,i)=>tx(l,sx+sw/2,sy+sh-L.length*14+i*14,'#f4e8c8',11,'center'));ctx.restore();
+ const px=x+432,py=y+54,pw=w-444,ph=h-66;inset(px,py,pw,ph,'#1a120c');
+ if(B.ph==='dpick'||B.ph==='ddone'){tx(B.ph==='ddone'?'DONE':'PICK A POTION',px+pw/2,py+18,'#ffd860',12,'center');
+  tx('Two-effect potions split into two pure ones.',px+pw/2,py+36,'#c8b890',9,'center');tx('Single ones come out stronger. Both lose doses.',px+pw/2,py+50,'#c8b890',9,'center');
+  const L=G.inv.map((v,i)=>[v,i]).filter(([v])=>phIsPot(v)&&phM(sBase(v))===0);if(!L.length)tx('No potions in your bag to distill.',px+pw/2,py+90,'#f88',10,'center');
+  L.slice(0,12).forEach(([v,i],j)=>{const X=px+8+(j%2)*(pw/2-4),Y=py+64+(j>>1)*44;btn(X,Y,pw/2-12,40,'',()=>phDistGo(i));drawIcon(v,X+4,Y+4,32);tx(cuiFit(phName(sBase(v)),pw/2-58,9),X+40,Y+17,'#fff',9);tx('x'+qty(v),X+40,Y+31,'#ffe060',9);if(inR(X,Y,pw/2-12,40))tip=phTip(sBase(v))});
+  if(B.ph==='ddone'&&B.out){const Y=py+ph-40-B.out.length*46;tx('YOU GOT',px+pw/2,Y-8,'#ffd860',11,'center');B.out.forEach((o,j)=>{const X=px+8,Yj=Y+j*46;inset(X,Yj,pw-16,42,'#241a10');drawIcon(o,X+4,Yj+3,36);tx(cuiFit(phName(sBase(o)),pw-70,10),X+46,Yj+17,'#fff',10);tx('x'+qty(o)+'  ·  '+phVals(sBase(o)).map(([f,v])=>phVal(f,v)).join(', '),X+46,Yj+32,'#bfe8a0',9);if(inR(X,Yj,pw-16,42))tip=phTip(sBase(o))})}return}
+ tx('HEAT',px+10,py+18,'#ffd860',10);const gx=px+10,gw=pw-20,gy=py+26;for(let b=0;b<5;b++){const X=gx+b*gw/5;ctx.fillStyle=b===d.b?'#a8862a':'#2a2418';ctx.fillRect(X+1,gy,gw/5-2,16);tx(PHHN[b],X+gw/10,gy+30,b===d.b?'#ffd860':'#999',8,'center')}
+ ctx.fillStyle='#fff';const hx=gx+cl(d.n+.5,0,5)/5*gw;ctx.fillRect(hx-1.5,gy-4,3,24);
+ btn(px+10,gy+42,(pw-30)/2,26,'- Damp',()=>{d.f=Math.max(0,d.f-.6)},'#2a3a5a');btn(px+20+(pw-30)/2,gy+42,(pw-30)/2,26,'Stoke +',()=>{d.f=Math.min(4.5,d.f+.6)},'#6a3a1a');
+ tx('In the band: '+Math.round(d.ok/Math.max(.1,d.t)*100)+'%',px+pw/2,gy+92,'#e8dcc0',11,'center');inset(px+10,gy+102,pw-20,10);ctx.fillStyle='#c8a028';ctx.fillRect(px+11,gy+103,(pw-22)*d.t/7,8)}
+/* the barrel's screen: four casks */
+function phBarrelUI(x,y,w,h){const now=Date.now();tx('Your casks (shared between every barrel you use). Mead-like potions finish here, even while you are away.',x+w/2,y+70,'#c8b890',10,'center');
+ for(let j=0;j<PHCASK;j++){const X=x+24+j*186,Y=y+86,c=G.ph.bar[j];inset(X,Y,170,200,'#1c140c');
+  ctx.fillStyle='#6a4424';ctx.beginPath();ctx.ellipse(X+85,Y+80,52,62,0,0,7);ctx.fill();ctx.fillStyle='#4a2e16';for(const yy of [-34,0,34]){ctx.fillRect(X+33,Y+80+yy-3,104,6)}ctx.fillStyle='#8a5e34';ctx.beginPath();ctx.ellipse(X+85,Y+80,30,58,0,0,7);ctx.fill(); /* the cask */
+  if(!c){tx('Empty',X+85,Y+170,'#998',11,'center');continue}const r=phRec(c.id),left=c.end-now;drawIcon(c.id,X+67,Y+60,36);tx(r.n,X+85,Y+160,'#fff',10,'center');
+  if(left>0){tx('Ready in '+fmtT(left/1000),X+85,Y+178,'#e8dcc0',10,'center')}else btn(X+20,Y+168,130,24,'Draw it off ('+c.n+')',()=>phUncask(j),'#3a6a30')}
+ const L=G.inv.map((v,i)=>[v,i]).filter(([v])=>phIsPot(v)&&phM(sBase(v))===9);tx(L.length?'Click a brew to seal it in a cask:':'No unfermented brews in your bag (brew a mead-like potion at a cauldron first).',x+w/2,y+312,'#e8dcc0',11,'center');
+ L.slice(0,8).forEach(([v,i],j)=>{const X=x+40+j*90,Y=y+326;btn(X,Y,80,70,'',()=>phCask(i));drawIcon(v,X+22,Y+6,36);tx('x'+qty(v),X+40,Y+60,'#ffe060',9,'center');if(inR(X,Y,80,70))tip=phTip(sBase(v))});
+ ctx.fillStyle='rgba(10,6,2,.75)';ctx.fillRect(x+12,y+h-34,w-24,24);tx(BRW.msg,x+w/2,y+h-17,'#f4e8c8',11,'center')}
+/* the journal: every potion you've found (and blank pages for the rest) */
+function drawPhJ(){const [x,y,w,h]=CUIR,pp=8,pgs=Math.ceil(PHR.length/pp);PHJ.pg=cl(PHJ.pg,0,pgs-1);BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;
+ ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#d8c8a0';ctx.fillRect(x,y,w,h);ctx.fillStyle='#c0ae84';ctx.fillRect(x+w/2-3,y,6,h);ctx.strokeStyle='#5a3a1e';ctx.lineWidth=6;ctx.strokeRect(x+3,y+3,w-6,h-6);
+ const found=PHR.filter(r=>G.ph.j[r.k]).length;tx("BREWER'S JOURNAL",x+w/2,y+28,'#3a2410',16,'center');tx(found+' of '+PHR.length+' potions found  ·  Pharmacology '+phLv(),x+w/2,y+46,'#5a4428',10,'center');
+ btn(x+w-34,y+10,24,22,'X',()=>{PHJ=null},'#6a2a1a');btn(x+16,y+10,28,22,'<',()=>{PHJ.pg--},null,PHJ.pg<1);btn(x+50,y+10,28,22,'>',()=>{PHJ.pg++},null,PHJ.pg>=pgs-1);tx((PHJ.pg+1)+'/'+pgs,x+96,y+26,'#3a2410',10);
+ PHR.slice(PHJ.pg*pp,PHJ.pg*pp+pp).forEach((r,j)=>{const X=x+20+(j%2)*(w/2),Y=y+62+(j>>1)*92,k=G.ph.j[r.k],cw=w/2-40;
+  if(!k){ctx.globalAlpha=.25;phIcon('O:'+r.k+':100:300:0',X,Y,44);ctx.globalAlpha=1;ctx.fillStyle='rgba(58,36,16,.5)';ctx.fillRect(X+52,Y+10,120,10);
+   tx(phLv()>=r.lv?'Not found yet':'Pharmacology '+r.lv,X+52,Y+38,'#6a5030',10);tx(phLv()>=r.lv?'Starts with '+HERBS[r.h].n.toLowerCase()+'...':'',X+52,Y+54,'#7a6040',9);return}
+  phIcon('O:'+r.k+':100:300:0',X,Y,44);tx(r.n,X+52,Y+14,'#3a2410',12);tx(HERBS[r.h].n+' + '+iName(r.r).toLowerCase()+'  ('+PHHN[PHHERB[r.h]].toLowerCase()+')',X+52,Y+30,'#5a4428',9);
+  tx(r.fx.map(f=>PHFX[f][0]).join(' + ')+(r.f?'  ·  ferment':'')+(r.x?'  ·  elixir':''),X+52,Y+44,'#2a5a2a',9);tx('Brewed '+k.n+'x  ·  best '+k.b+'%  ·  level '+r.lv,X+52,Y+58,'#6a5030',9);
+  if(inR(X,Y,cw,80))tip=[r.n,'Recipe: '+HERBS[r.h].n+' + '+iName(r.r),'Step 1 wants it '+PHHN[PHHERB[r.h]].toLowerCase(),phMax(r)>3?'Complex: up to 4 steps':'Basic: 2 steps']})}
+/* the skill guide's list */
+function phUnlocks(){const L=PHR.map(r=>[r.lv,G.ph&&G.ph.j[r.k]?r.n+' ('+r.fx.map(f=>PHFX[f][0].toLowerCase()).join(' + ')+')':'A potion to discover (it starts with '+HERBS[r.h].n.toLowerCase()+')',r.f?'Brew it, then ferment it in a barrel':r.x?'An elixir: a rare kind of its own':'Brew it at a cauldron']);
+ [15,30,45,60,75].forEach(l=>L.push([l,(3+Math.floor(l/15))+' doses from one brew; brews go quicker','Comes with the level']));L.push([1,'Veylin the apothecary, east of the elven town','His workshop: a cauldron, a distiller and a fermenting barrel. Barnaby sells them for your crafting room']);return L}
+/* ---- in the world: Veylin's workshop ---- */
+T3M.cauldron=()=>{const F=J3(lat3(0,0,0,26,24,4,12,'#5a5450'));for(let i=0;i<10;i++){const a=i*.63;F.push(...sph3(Math.cos(a)*22,3,Math.sin(a)*22,5,'#6a6460',{n:5,m:3}))}
+ for(const r of [-.5,.5,0])F.push(...grp3({y:5,ry:r,rz:Math.PI/2},lat3(0,-16,0,2.6,2.6,32,6,'#6a4424')));
+ for(let i=0;i<3;i++){const a=i*2.09;F.push(...grp3({x:Math.cos(a)*14,z:Math.sin(a)*14,rz:Math.cos(a)*.25,rx:-Math.sin(a)*.25},box3(-1.2,0,-1.2,1.2,16,1.2,'#26262c')))}
+ F.push(...lat3(0,14,0,12,19,8,14,'#2a2a32'),...lat3(0,22,0,19,17,6,14,'#30303a'),...lat3(0,28,0,17,16,3,14,'#3a3a44'),...lat3(0,30.5,0,15.5,15.5,.6,14,'#5ac890',{e:1}));
+ F.push(...grp3({x:6,y:30,z:-4,rz:-.5},lat3(0,0,0,.9,.9,24,5,'#8a5a30')));return F};
+T3M.distill=()=>J3(box3(-28,0,-12,28,14,12,'#6a4430'),box3(-30,14,-14,30,16,14,'#8a5e34'),lat3(-12,16,0,10,10,2,10,'#5a3a2a'),sph3(-12,26,0,10,'#c8803a',{n:10,m:6}),lat3(-12,34,0,4,2,8,8,'#b8703a'),
+ grp3({x:-8,y:40,rz:-1},lat3(0,0,0,1.4,1.4,24,6,'#c8803a')),...[0,1,2,3].map(i=>grp3({x:16,y:22+i*4},lat3(0,0,0,6,6,1.4,10,'#a8602a'))),lat3(16,16,0,1,1,6,6,'#a8602a'),
+ lat3(20,16,6,5,3,8,10,'#c8e8f8'),lat3(20,16.2,6,4.2,2.6,3,10,'#8ae0b0',{e:1}));
+T3M.barrel=()=>{const F=[];for(const [x,z] of [[-14,0],[14,0]]){F.push(...grp3({x,y:11,z,rx:Math.PI/2},lat3(0,-14,0,10,10,28,12,'#8a5e34')),...grp3({x,y:11,z,rx:Math.PI/2},lat3(0,-12,0,10.6,10.6,2,12,'#4a3a2a'),lat3(0,10,0,10.6,10.6,2,12,'#4a3a2a')),
+ ...box3(x-1,4,z+14,x+1,6,z+17,'#a8a8b0'))}F.push(...grp3({y:30,ry:0},grp3({x:0,y:0,rx:Math.PI/2},lat3(0,-14,0,9,9,28,12,'#7a5030'))),...box3(-26,0,-12,26,2,12,'#5a3a1e'));return F};
+const phBed3=c=>()=>{const F=J3(box3(-30,0,-12,30,6,12,'#6a4424'),box3(-28,5.5,-10,28,6.5,10,'#4a3020'));for(let i=0;i<8;i++){const x=-24+(i%4)*16,z=i<4?-5:5;F.push(...lat3(x,6,z,.6,.6,6,4,'#3a6a2a'),...sph3(x,13,z,3.4,i%2?c:'#4a8a3a',{n:6,m:4}))}return F};
+const phRack3=()=>{const F=J3(grp3({x:-24,rz:.18},box3(-1.4,0,-1.4,1.4,34,1.4,'#6a4424')),grp3({x:24,rz:-.18},box3(-1.4,0,-1.4,1.4,34,1.4,'#6a4424')),box3(-24,32,-1,24,34,1,'#7a5030'));
+ HERBS.slice(0,6).forEach((hb,i)=>F.push(...lat3(-18+i*7.2,22,0,.4,.4,10,4,'#c8b080'),...sph3(-18+i*7.2,20,0,2.6,hb.c,{sy:1.6,n:6,m:4})));return F};
+const phRing=(x,y)=>{G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,44,44*SP3,0,0,7);ctx.stroke()};
+function phWorld(){if(!V3W)return;const o=WO[28],t=performance.now()/1000;
+ const L=[{k:'phcaul',x:WST.cauldron.x,y:WST.cauldron.y,sh:22,mk:T3M.cauldron,lab:'CAULDRON',lh:46},{k:'phdist',x:WST.distill.x,y:WST.distill.y,sh:22,mk:T3M.distill,lab:'DISTILLER',lh:56},
+  {k:'phbar',x:WST.barrel.x,y:WST.barrel.y,sh:24,mk:T3M.barrel,lab:'FERMENTING BARREL',lh:50},{k:'phbedA',x:1190,y:1540,sh:0,mk:phBed3('#c84a8a')},{k:'phbedB',x:1290,y:1555,sh:0,mk:phBed3('#e8c040')},
+  {k:'phbedC',x:1390,y:1530,sh:0,mk:phBed3('#9ae8f0')},{k:'phrack',x:1140,y:1395,sh:10,mk:phRack3},{k:'sign',x:1150,y:1505,lab:'APOTHECARY',sh:4}];
+ stand3(28,L);
+ const c=WST.cauldron;UP3.push({wx:o[0]+c.x,wy:o[1]+c.y+1,f:()=>{OX3=o[0];OY3=o[1];U3(c.x,c.y);const g=ctx.createRadialGradient(c.x,c.y,4,c.x,c.y,60);g.addColorStop(0,'rgba(255,150,60,'+(.25+.06*Math.sin(t*9))+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.fillRect(c.x-60,c.y-60,120,120);
+  for(let i=0;i<4;i++){const k=(t*.3+i/4)%1;ctx.fillStyle='rgba(160,240,190,'+(.3*(1-k))+')';ctx.beginPath();ctx.arc(c.x+Math.sin(i*2+t)*8,c.y-32*ZM-k*60*ZM,(4+k*10)*ZM,0,7);ctx.fill()}
+  if(nearStation()==='cauldron')phRing(c.x,c.y)}});
+ for(const k of ['distill','barrel']){const s=WST[k];if(nearStation()===k)UP3.push({wx:o[0]+s.x,wy:o[1]+s.y,f:()=>{OX3=o[0];OY3=o[1];phRing(s.x,s.y)}})}}
+
+/* Veylin's shop: vials and the travelling cauldron; he buys potions and herbs (BUYS.ap) */
+function phPrice(id){if(id.startsWith('O:kit'))return 25000;const r=phRec(id);if(!r)return 0;return Math.max(5,Math.round((40+r.lv*15)*(r.x?3:1)*phP(id)/100*(phM(id)===9?.6:1)/5)*5)}
+const APOS=[['F:vial',20,'Empty vials: one for each dose you bottle'],['O:kit:0:0:0',25000,'Brew at any fire, anywhere: where you brew changes the potion']];
+function apoBuy(id,c,n){for(let i=0;i<n;i++){if(cash()<c)return note('Not enough coins.',2);if(!invAdd(id))return note('Your inventory is full!',2);spend(c);G.log[id]=1}sfx('coin');save()}
+function shopApo(){APOS.forEach(([id,c,d],k)=>{const x=40+k*370,y=96;card(x,y,350,96);drawIcon(id,x+10,y+12,48);tx(iName(id),x+70,y+26,'#fff',13);wrap(d,36).forEach((l,j)=>tx(l,x+70,y+44+j*13,'#c8b890',10));
+  btn(x+70,y+64,110,24,'Buy 1: '+c.toLocaleString(),()=>apoBuy(id,c,1),'#3a5a30',cash()<c);if(id==='F:vial')btn(x+188,y+64,140,24,'Buy 10: '+(c*10).toLocaleString(),()=>apoBuy(id,c,10),'#3a5a30',cash()<c*10)});
+ const x=40,y=210;card(x,y,720,250);tx('BREWING',x+360,y+24,'#ffd860',13,'center');
+ ['My workshop is yours: the cauldron, the distiller and the barrel stand right outside. Nothing is written down for you:','mix a herb with a partner and see what happens. Every potion you find goes in your journal for good.','',
+  '1. Light the fire with a log. Each wood burns at its own heat; magic and elder logs burn hottest.','2. Add a herb and its partner at the heat the herb likes, just as the boil rolls hardest.',
+  '3. That is a potion already. Add more for strength or length, stir it smooth (longer, weaker) or leave it lumpy.','4. Bottle it: one vial for each dose, up to 8 as you learn.','',
+  'Where you brew matters. Here in the grove, magic potions come out stronger.'].forEach((l,i)=>tx(l,x+20,y+48+i*17,i>2&&i<7?'#e8dcc0':'#c8b890',10));
+ btn(x+250,y+206,220,30,"Open your journal",()=>{if(!G.ph)G.ph={j:{},bf:[],bar:[],hk:{}};PHJ={pg:0}},'#3a2a48')}
+var PHREADY=true;
 /* ================= overlays ================= */
 /* the title screen: your characters (up to 3), to play solo or take online */
 /* the Suggest button: opens the arcade's Talk board (players post there under their account, with the arcade's
@@ -9576,7 +9988,7 @@ function whereItem(id){const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].include
  if(SMR.some(r=>r.id===id))w+=(w?'. Or make':'Make')+' it at the anvil (the forge, south of the quarry)';return w}
 const TREEW={tree:'All over the woods and the Lakeside',oak:'The Lakeside, the town and the woods',willow:'Around the Lakeside lake',maple:'The quarry, south of the bank square',yew:'The quarry, south of the bank square',magic:'The quarry, south of the bank square',doak:'The Dark Oak Forest, north of the North woods'};
 const FISHW={shore:'The Lakeside shore',jetty:'The end of the Lakeside jetty, or the port\'s piers',deep:'The port\'s far pier (deep water)',isle:'Sea Monster Isle (sail there with Old Marlo at the port)'};
-function skillUnlocks(k){let L=[];
+function skillUnlocks(k){let L=[];if(k==='pharm')L=phUnlocks();
  if(ST.includes(k)){ITEMS[k].forEach(([n,lv,mh,c,sp],i)=>L.push([lv,n+' (+'+mh+' max hit)'+(sp?', boss drop':''),whereItem('w:'+k+':'+i)]));
   ARMS.forEach((A,i)=>{if(A.s===k)L.push([A.req,A.n+(A.skill?' skilling set (a rare drop, more often from harder catches)':' armour'+(A.boss?', boss drop':'')),whereItem('a:'+i+':0')])})}
  else if(k==='hp')[1,5,10,15,20,30,40,50].forEach(l=>L.push([l,(7+3*l)+' max HP','Comes with the level: deal damage to train Hitpoints']));
@@ -9660,6 +10072,7 @@ function draw0(){
  else if(state==='lobby'){drawLobby();panel()}
  else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(CUI)drawCui(); /* the crafting screen, over the play area */
+ if(BRW)drawBrw();if(PHJ)drawPhJ(); /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
  drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawTip();drawMenu();drawCross();
@@ -9677,7 +10090,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=105; /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=106; /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -10412,7 +10825,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
-  if(CUI)return;
+  if(CUI||BRW||PHJ)return;
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
@@ -10428,6 +10841,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button!==0)return;
  for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(CUI){if(mx<W&&!inR(...CUIR))CUI=null;return}
+ if(PHJ){if(mx<W&&!inR(...CUIR))PHJ=null;return}if(BRW){if(mx<W&&!inR(...CUIR))BRW=null;return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(MAPED&&mapDown())return;
  if(VED&&vilDown())return;
@@ -10454,6 +10868,7 @@ addEventListener('keydown',e=>{
  if(k==='tab'){e.preventDefault();PLIST=true;return} /* it2: hold Tab for the player list */
  if(!(EMW&&/^[1-6]$/.test(k)))k=kMap(k); /* changeable keys */
  keys[k]=true;audioOn();
+ if(PHJ&&k==='escape'){PHJ=null;return}if(BRW){if(k==='escape'){BRW=null;return}if(k===' ')e.preventDefault();else keys[k]=false;return} /* brewing: Space stirs, nothing else moves you */
  if(e.repeat&&[' ','f','e','q','j','4'].includes(k))return; /* holding a key does it once */
  if(leaveAsk){if(k==='escape')leaveAsk=false;return}
  if(OPT&&k==='escape'){OPT=0;KWAIT=null;return}

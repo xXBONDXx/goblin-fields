@@ -1389,6 +1389,15 @@ function check(name, ok, detail) {
     const file = A.move.job === 'chop' && B.move.path[0][2] === 'sweep' && B.move.path[0][3] === 3;
     SET.vil = SET.vil.filter(q => q.id !== a.id && q.id !== b.id); VWALK = false; vilClose(); VILOK = false; saveSettings();
     return chop && sweep && file })()`));
+  // it2 (2026-12-12): teleport stones. Walk up to attune; travel needs the stone's Magic level; never right after a hit;
+  // the house teleporter lists the stones you know
+  check('teleport stones: attune by walking up, travel needs Magic, not in a fight, the house teleporter knows them', await ev(`(() => {
+    toTown(); const keep = [G.lv.magic, G.tps.slice()]; G.tps = []; const t = id => TPS.find(q => q.id === id);
+    const r = t('ruin'); P.zn = r.z; P.x = r.x; P.y = r.y + 44; tpsTick(); const att = G.tps.includes('ruin') && tpsHas('town') && !tpsHas('ice');
+    const z = t('town'); P.zn = 0; P.x = z.x; P.y = z.y + 44; G.lv.magic = 1; tpsGo('ruin'); const low = P.zn === 0;
+    G.lv.magic = 99; TPHIT = performance.now(); tpsGo('ruin'); const hit = P.zn === 0; TPHIT = -1e9; tpsGo('ruin'); const went = P.zn === 23 && P.x === r.x;
+    const house = tpsOpts(true).length === 2 && TPS.every(q => WO[q.z]);
+    [G.lv.magic, G.tps] = keep; toTown(); return att && low && hit && went && house })()`));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

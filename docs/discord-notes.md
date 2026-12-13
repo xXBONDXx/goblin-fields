@@ -66,3 +66,9 @@ kill, a little each), 3b (Woodcutting + Fishing + Cooking: raw fish must be cook
 once you've beaten 20 bosses in one Mayhem run), 5a (each gear tier about 3x the price of the one before).
 
 <!-- Newest entries go directly below this line. -->
+
+## 2026-12-13 · it2 and .bond567 (teleports, and where the game is heading)
+
+- **Teleports** (it2's answers to G's 5 questions): **1a** stones out in the world, walk up to one to unlock it, then travel between any you've unlocked; **2a** every town and every region camp; **3** a Magic level, higher for harder areas (free otherwise); **4a** the house teleporter goes to every unlocked stone too; **5a** not in a fight. Built 2026-12-12.
+- **Architecture:** .bond567 and it2 lean to **option 2**: keep the game on the arcade, swap the drawing to WebGL (three.js) with real 3D models (from Blender or free packs) packed in, downloaded once. Maybe later option 3 (multi-file, own server). .bond567: the game must stay reachable from the arcade with achievements linked; otherwise it can do what it needs, and it can get its own server later. Next step G suggested: a one-model test (which model and where it comes from: not decided yet). Driving Blender by script costs a lot of tokens: prefer free CC0 packs or models the team makes.
+

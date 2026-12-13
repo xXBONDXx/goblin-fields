@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-12
 
+- **Teleport stones:** tall dark stones with glowing violet runes stand in the town square, by every region camp, in the elven town and at Dawnwatch Keep. Walk up to one to attune to it. Then press E at any stone (or use your house teleporter) to travel to any stone you've attuned to, for free. Harder places need a higher Magic level: Ancient Ruins 15, Dawnwatch Keep 20, Elder Woods 25, Moonshadow Lake 30, Icewind and the Mire 35, the elven town 45, the desert 50, the volcano 60, Seafarer Isle 70 and Frostpeak 85. You can't teleport from a dungeon fight, or for 8 seconds after a monster hits you. The world map (N) shows every stone, faded until you've attuned to it.
 - **Villagers can work:** in the villager maker, a villager can have a job instead of standing idle: chop wood, mine,
   fish, hammer at the anvil, dig, hoe, cut crops, rake, sweep, saw, stir a pot, pick things up or count coins. Put a
   standing villager by a tree, rock or water and they face it and get to work, with wood chips, sparks and a fishing

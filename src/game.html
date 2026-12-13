@@ -629,7 +629,7 @@ const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
 
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,bank:0,purse:0,
+function newG(){return{v:3,bank:0,purse:0,at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),
@@ -758,7 +758,12 @@ function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object
 
 /* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
    makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
-function save(){if(PRED)return;
+/* back where you logged out (solo): the spot must be in today's world layout and open ground; else the town square */
+function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!freeAt(WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
+setInterval(()=>{try{if(state==='town'&&!ONLINE&&G&&CH&&P&&WO[P.zn]){const a=G.at;if(!a||a[0]!==P.zn||Math.abs(a[1]-P.x)+Math.abs(a[2]-P.y)>300)save()}}catch(e){}},60000); /* while you walk about, your spot is saved once a minute */
+addEventListener('pagehide',()=>{try{if(state==='town'&&!ONLINE&&G&&CH)save()}catch(e){}});
+const WVER=2; /* the world's layout: a spot saved in another layout isn't used (2: it2's map, 2026-12-13) */
+function save(){if(PRED)return;if(!ONLINE&&P&&G&&state==='town'&&WO[P.zn]){G.at=[P.zn,Math.round(P.x),Math.round(P.y)];G.atv=WVER}
  if(!CH)return Promise.resolve(null);
  G.id=CH;const data=JSON.stringify(G),old=chEntry(CH);if(old&&old.data===data)return Promise.resolve(null);
  const at=Math.max(Date.now(),old?old.at+1:0),summary=chSum(G);
@@ -902,7 +907,7 @@ async function openChar(id,then){
  const data=await sqOpen(MY,'char.'+id),g=data==null?null:chParse(data);OPENING=false;
  if(!g){if(data!=null){sqLeave();TMSG="That character's save couldn't be read."}titleList();return false}
  G=g;G.id=id;CH=id;LK=null;
- if(then==='online')openLobby();else if(then!=='quiet')toTown();
+ if(then==='online')openLobby();else if(then!=='quiet'){toTown();atBack()}
  return true}
 /* D: let go of the open character (its last change saved first), then the title */
 async function leaveChar(msg){
@@ -7343,7 +7348,15 @@ function wildBlk(x,y){if(keepBlk(x,y))return true;if(cityBlk(x,y))return true;if
  if(gSm(x,y,2)>.5&&!fpOpen(x,y)&&roadD(x,y)>=70)return true; /* peaks, rocky hills, mesas, crags: a road goes through */
  {const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<CRATER[2]*CRATER[2])return true}
  return polyD(x,y,LAVA)<26}
-function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:'The wilds').toUpperCase()}
+/* the countries (it2's picture, 3a): each one's land, as named out in the wilds and on the border signs (by WCTY's order, 1 up) */
+const CTYN=[null,'The Human lands','The Human lands','The Elven lands','The Elven lands','The Sand People\'s lands','The Dwarven lands','The Forgotten lands'];
+function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:CTYN[gCt(o[0]+P.x,o[1]+P.y)]||'The wilds').toUpperCase()}
+/* "Now entering ...": a sign when you cross into another country (yours only). Human and Elven lands in two parts count as one each */
+let CTYS=null,CTYC=-1;
+function ctyCheck(x,y){const c=gCt(x,y),n=c?CTYN[c]:null;if(c&&n!==(CTYC>0?CTYN[CTYC]:null)&&CTYC!==-1&&(!CTYS||CTYS.n!==n||performance.now()-CTYS.t>20000)){CTYS={n,c,t:performance.now()};sfx&&sfx('page')}if(c)CTYC=c;else if(CTYC===-1)CTYC=0}
+function drawSign(){if(!CTYS||state!=='town')return;const a=(performance.now()-CTYS.t)/1000;if(a>4.5){CTYS=null;return}const al=Math.min(1,a*3,(4.5-a)*1.5),col=WCTY[CTYS.c-1][2];
+ ctx.save();ctx.globalAlpha=al;const w=360,x=W/2-w/2,y=60;ctx.fillStyle='rgba(28,20,12,.82)';ctx.fillRect(x,y,w,58);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,56);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(x+5.5,y+5.5,w-11,47);
+ tx('Now entering',W/2,y+20,'#e8d8b0',11,'center');tx(CTYS.n.toUpperCase(),W/2,y+42,col,18,'center');ctx.restore()}
 /* roads from the old world out to the regions (for show: you can walk anywhere that's land) */
 const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the street from the square's south side round to the workshop (it2) */
 const LONGX=[];
@@ -7575,7 +7588,7 @@ function fBucket(){}
 function forNear(px,py,R,f){for(let j=Math.floor((py-R)/FBK);j<=Math.floor((py+R)/FBK);j++)for(let i=Math.floor((px-R)/FBK);i<=Math.floor((px+R)/FBK);i++){const k=i+','+j;let L=FB.get(k);if(!L){L=fbGen(i,j);FB.set(k,L)}for(const t of L)if(Math.abs(t[0]-px)<R&&Math.abs(t[1]-py)<R)f(t)}}
 /* the region you're in: its name shows when you walk into it */
 let WREG=-1;
-function regToast(){if(!P||!WO[P.zn]||state!=='town')return;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;let i=regAt(x,y);
+function regToast(){if(!P||!WO[P.zn]||state!=='town')return;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;ctyCheck(x,y);let i=regAt(x,y);
  if(i!==WREG){const t=performance.now();if(i>=0&&WREG!==-2&&(i!==regToast.i||t-regToast.t>60000)){note(REG[i][0],2.6);regToast.i=i;regToast.t=t}WREG=i}} /* bond (2026-12-12): walking along a region's edge showed its name over and over: the same name only once a minute */
 /* the world map, made a few rows at a time (one pixel per 25 world px): the minimap shows a window of it, the big map all of it */
 const MAPK=1/64;let MAPR=null;
@@ -7769,7 +7782,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;glowWisps(px,py);
  drawFog(cx,cy);drawNight();
- WNAME=wildName();try{for(const f of UIQ)f()}finally{WNAME=null}drawMini(cx,cy);if(MAPBIG)drawBigMap()}
+ WNAME=wildName();try{for(const f of UIQ)f()}finally{WNAME=null}drawSign();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
 function drawWorld2(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */
  ctx.drawImage(FILL,(cx-WX0)/4,(cy-WY0)/4,W/4,H/4,0,0,W,H);
@@ -7944,9 +7957,18 @@ function mapScale(x0,y0,k,mh){const sp=155,L=20000,bw=L*k,x=x0+Math.round(mw0(k)
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-6,y-34,Math.max(bw,250)+12,44);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#f0e0b0':'#2a1c10';ctx.fillRect(Math.round(x+i*bw/4),y,Math.ceil(bw/4),5)}ctx.strokeStyle='#f0e0b0';ctx.strokeRect(x-.5,y-.5,Math.round(bw)+1,6);
  tx('This far = about '+secs(L/sp)+' on foot',x,y-7,'#ffe8a8',10);tx('Across: '+secs((WX1-WX0)/sp)+'  Top to bottom: '+secs((WY1-WY0)/sp),x,y-21,'#e8d8b0',10)}
 const mw0=k=>Math.round((WX1-WX0)*k);
+/* the countries' glow for the full map: a tint over each country's land and a soft line of its colour along its border, made once */
+let CTYG=null;
+function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.height=WGH*2;const g=c.getContext('2d'),I=g.createImageData(c.width,c.height),D=I.data,ct=(i,j)=>i<0||j<0||i>=WGW||j>=WGH?0:(WGF[j*WGW+i]&1)?0:WGC[j*WGW+i]>>5,rgb=WCTY.map(q=>C3(q[2]));
+ const cid=n=>n===2?1:n===4?3:n; /* a country's two parts are one */
+ for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const n=ct(i,j);if(!n)continue;let e=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const m=ct(i+a,j+b);if(cid(m)!==cid(n))e=Math.max(e,Math.abs(a)+Math.abs(b)===1?1:.5)}
+  const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
+ g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
+ if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
  mapDetail(x0,y0,k,mw,mh);
+ for(const [id,n,col,L_] of WCTY){if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
  for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */

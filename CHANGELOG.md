@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-13
 
+- **Countries** (not released yet): the full map (N) shows the five countries as on it2's map: the Humans, the Elves, the Sand People, the Dwarves and the Forgotten, each land softly tinted with a glowing border and its name. Out in the wilds the title at the top names whose land you're in, and crossing a border shows a "Now entering ..." sign. You also log back in where you were standing, not in the town square. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/1e670d0))
+
 - **The new world** (not released yet, needs a new online version): the world now matches it2's full map. Every coast, island, lake, river, forest, the desert and its oasis and mesas, Frostpeak's snowy peaks and plateaus, the Ashen Cliffs' crags and the volcano's lava are where the map draws them, and the world is far bigger: walking from the desert's north-east corner to the elves' south-west takes about 10 minutes. Every area has moved to its place on the map, the map's roads join them up (with bridges over the rivers), and mountains stand up in 3D. The Wraith's island now has stepping stones from the nearest shore. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/f5cb92b))
 
 - **A scale on the world map** (not released yet): the map (N) shows a bar for how far you walk in about 26 seconds, and how long it takes to cross the whole world on foot (about 1 min 44 s from west to east and 1 min 30 s from north to south, without speed boosts or detours).

@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-13
+
+- **New melee helms:** every melee helm on your character is now a Greek-style crested helm: a rounded helm with a T-shaped face opening and a nose guard, a raised brow band, a disc on each temple, and a tall horsehair crest that runs from the brow over the top and down the back of the neck. Each is the colour of its metal (iron grey, mithril blue, rune cyan, dragon red, obsidian black); the boss helms (Goblin Warlord, Shadowsteel) keep their colours and gold trim, and Dragonbane keeps its horns. Nothing of your head pokes through.
+
 ## 2026-12-12
 
 - **Teleport stones:** tall dark stones with glowing violet runes stand in the town square, by every region camp, in the elven town and at Dawnwatch Keep. Walk up to one to attune to it. Then press E at any stone (or use your house teleporter) to travel to any stone you've attuned to, for free. Harder places need a higher Magic level: Ancient Ruins 15, Dawnwatch Keep 20, Elder Woods 25, Moonshadow Lake 30, Icewind and the Mire 35, the elven town 45, the desert 50, the volcano 60, Seafarer Isle 70 and Frostpeak 85. You can't teleport from a dungeon fight, or for 8 seconds after a monster hits you. The world map (N) shows every stone, faded until you've attuned to it.

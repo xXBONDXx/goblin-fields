@@ -5,6 +5,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ## 2026-12-13
 
 - **New melee helms:** every melee helm on your character is now a Greek-style crested helm: a rounded helm with a T-shaped face opening and a nose guard, a raised brow band, a disc on each temple, and a tall horsehair crest that runs from the brow over the top and down the back of the neck. Each is the colour of its metal (iron grey, mithril blue, rune cyan, dragon red, obsidian black); the boss helms (Goblin Warlord, Shadowsteel) keep their colours and gold trim, and Dragonbane keeps its horns. Nothing of your head pokes through.
+- **Melee helm pictures match:** the helm pictures in your bag are now the same Greek crested helm, side on, in each metal's colour (gold trim on boss helms). Dragonbane keeps its horned picture.
 
 ## 2026-12-12
 

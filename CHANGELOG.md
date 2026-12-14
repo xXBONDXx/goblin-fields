@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-13
 
+- Paths to the piers (not released yet): where the map puts a pier some way off (the two lighthouses, Driftwood Cove, Starfall Cove, Southshore), a path now leads from the place down to it. Monsters never make their homes right by a town, a teleport pad, a carriage or a boat. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/19859db0b6459eec5927f4871b37959b9b590e85))
+
 - World map tidy-up (not released yet): the walking scale now sits in the map's title bar, so it no longer covers the Tidewall Ruins' name, and the south-west ELVES label no longer sits on Windmere Plains. Out in the wild country the music follows the land you're on (the desert, the snow, the volcano's slopes ...). ([commit](https://github.com/xXBONDXx/goblin-fields/commit/65e44144d16a7bfa9770ee6326a687ecdb99f249))
 
 - **Wild country** (not released yet): the open land between the regions isn't empty any more. All over the map you meet the animals of the country you're in, to hunt and trap (rabbits, foxes, deer, boars, wolves and bears; lions and rhinos in the Sand People's lands), and now and then something worse: bandits on the Human roads, elder wolves in the Elven lands, scorpions in the sands, stone golems in the Dwarven hills. Deep in the big regions, away from their hunting grounds, the region's own monsters roam too. There are some ore rocks along the way, and the creatures keep to small glades so you can see them in the woods. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/3e7123c610f1260fcb83c3211f00e00d2a9c26d7))

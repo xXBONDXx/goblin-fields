@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-14
 
+- Archers get proper headgear. Shop archer helms (leather and every dragonhide) are now Robin Hood hats: a peaked felt cap with a pointed brim, the back turned up and a feather (red, or white on a red hat). Boss archer helms are real archers' helmets from history, each with a touch of its boss: Drakescale is a Mongol archer's helmet with dragon-scale neck guard, spines and little horns; Thornweave is an English longbowman's kettle hat wound with briars and a rose; Stormcaller is a samurai kabuto with a lightning crest; Starweave is an Ottoman chichak with stars round it and a star on top. Their pictures in the bag match.
+
 - The Starfall cape has its own icon now: night blue with a gold hem and twinkling stars (it showed the Infernal cape's flames). ([2a1fc66](https://github.com/xXBONDXx/goblin-fields/commit/2a1fc664d3c4dd957d73dad139c33086769d7628))
 
 - **The Silverbough Spire** (not released yet): a new 5-floor dungeon in the Elven Grove, just north of the elven town, in its own fenced grounds with an elven gate and four elven guards. Talk to Keeper Caelith by its door (or press E at the door). Each floor is 3 waves of the spire's corrupted elves, then the floor's boss: Sylvara the Thorn Warden (combat 38+), Ithiel the Moonweaver (47+), Kaelen, Blade of Dusk (56+), Astraea the Star Seer (69+) and Elendra, the Starfall Sovereign (82+). Beat a floor to open the next; a beaten floor's boss can be fought on its own.

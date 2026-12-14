@@ -1230,13 +1230,13 @@ const COMP=(()=>{const SR=22050,mtof=m=>440*Math.pow(2,(m-69)/12),TAU=6.28318530
    The old hand-written tunes still come round, each once a session, between the new ones ---- */
 const MZONE={0:'town',5:'town',7:'town',9:'town',14:'town',15:'town',1:'lake',2:'woods',3:'woods',4:'woods',16:'woods',20:'woods',21:'woods',24:'woods',6:'sea',17:'sea',8:'sea',31:'sea',
  10:'cave',11:'cave',12:'cave',13:'cave',19:'cave',34:'cave',18:'dark',22:'volc',30:'volc',23:'ruins',25:'snow',32:'snow',26:'lake',27:'mire',28:'grove',29:'desert',33:'keep',35:'woods',36:'sea',37:'ruins',38:'grove',39:'volc',40:'volc',41:'sea',42:'snow'};
-const MBIO={snow:'snow',peak:'snow',elder:'woods',desert:'desert',lake:'lake',mire:'mire',ruins:'ruins',volc:'volc',grove:'grove',isle:'sea',keep:'keep'};
+const MBIO={snow:'snow',peak:'snow',elder:'woods',desert:'desert',lake:'lake',mire:'mire',ruins:'ruins',volc:'volc',grove:'grove',isle:'sea',keep:'keep',plateau:'snow',cinder:'volc',ashen:'volc',farm:'woods',emerald:'grove',storm:'sea',frost:'snow',tidewall:'ruins'}; /* + the new world's regions (2b) */
 const MDUN=['woods','ruins','volc','snow','mire','sea','desert','keep','snow','volc']; /* each dungeon's style, for its waves */
 const MOLD={town:['chill','market','evening'],woods:['forest','skill','glade'],boss:['boss']}; /* the hand-written tunes, each once a session */
 let MUSF=-1e9,MP=null,MPP=null,MPN=null,MSW={s:'',at:0},MOLDU={},MBUSY=false;
 /* the style for where you are now */
 function musWhere(){if(state==='house'||state==='stor'||state==='ward')return 'home';if(state==='title'||state==='make'||state==='lobby'||!P)return 'town';
- const z=P.zn,o=WO[z];if(o&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return 'town';const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
+ const z=P.zn,o=WO[z];if(o&&z<43&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return 'town';const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
 function musWant(){if(state==='play'||state==='dead'||state==='won'){if(E.some(e=>e.t==='dragon'&&!e.dead))return '~dragon';if(E.some(e=>T[e.t]&&T[e.t].boss&&!e.dead)||mode==='mayhem'||mode==='chaos')return 'boss';return (MDUN[cur]||'woods')+'!'}
  if(state==='town'&&P&&P.zn===8&&SEA.on)return 'boss';
  const w=musWhere();if(state==='town'&&performance.now()-Math.max(TPHIT,MUSF)<9000&&w!=='town'&&w!=='home')return w+'!';
@@ -8210,9 +8210,9 @@ function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['npc','Peop
 function mapTip(){let b=null,bd=64;for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
  ctx.fillStyle='rgba(20,14,6,.92)';ctx.fillRect(x,y,w,17);ctx.strokeStyle='#a8843c';ctx.strokeRect(x+.5,y+.5,w-1,16);tx(b.n,x+w/2,y+12,'#ffe8a8',10,'center')}
 /* it2 (2026-12-13): a scale on the world map, in walking time (no speed boosts, off the roads) */
-function mapScale(x0,y0,k,mh){const sp=155,L=20000,bw=L*k,x=x0+Math.round(mw0(k)*.36),y=y0+mh-14, /* over the southern sea, clear of the names */secs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
- ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-6,y-34,Math.max(bw,250)+12,44);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#f0e0b0':'#2a1c10';ctx.fillRect(Math.round(x+i*bw/4),y,Math.ceil(bw/4),5)}ctx.strokeStyle='#f0e0b0';ctx.strokeRect(x-.5,y-.5,Math.round(bw)+1,6);
- tx('This far = about '+secs(L/sp)+' on foot',x,y-7,'#ffe8a8',10);tx('Across: '+secs((WX1-WX0)/sp)+'  Top to bottom: '+secs((WY1-WY0)/sp),x,y-21,'#e8d8b0',10)}
+function mapScale(x0,y0,k,mh){const sp=155,L=20000,bw=L*k,x=x0+2,y=y0-17, /* in the frame's title row, clear of the map's names (it2's map fills the frame) */secs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
+ for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#f0e0b0':'#2a1c10';ctx.fillRect(Math.round(x+i*bw/4),y,Math.ceil(bw/4),5)}ctx.strokeStyle='#f0e0b0';ctx.strokeRect(x-.5,y-.5,Math.round(bw)+1,6);
+ tx('= '+secs(L/sp)+' on foot',x+bw+6,y+6,'#ffe8a8',10);tx('Across '+secs((WX1-WX0)/sp)+'  ·  top to bottom '+secs((WY1-WY0)/sp),x0+mw0(k)-2,y+6,'#e8d8b0',10,'right')}
 const mw0=k=>Math.round((WX1-WX0)*k);
 /* the countries' glow for the full map: a tint over each country's land and a soft line of its colour along its border, made once */
 let CTYG=null;

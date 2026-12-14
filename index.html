@@ -1632,7 +1632,7 @@ function devItems(c){const L=[],ok=id=>{try{const n=iName(id);return !!n&&!/unde
  if(c==='s'){for(const k in FISH)add('q:'+k);LOGS.forEach((x,i)=>add('l:'+i));for(const k in ORES)add('n:'+k);for(const k in BARS)add('B:'+k);for(const k in CRM)add('F:'+k);for(const k in GEMS){add('G:'+k);add('K:'+k)}HERBS.forEach((x,i)=>add('E:'+i));for(const k of hAni())for(const j of [0,1])add('h:'+k+':'+j);LANT.forEach((x,i)=>add('i:'+i))}
  if(c==='t'){RODN.forEach((x,i)=>add('o:'+i));AXES.forEach((x,i)=>add('x:'+i));PICKS.forEach((x,i)=>add('y:'+i));TOOLN.forEach((x,i)=>add('t:'+i));TRAPS.forEach((x,i)=>add('j:'+i));HAMN.forEach((x,i)=>add('H:'+i));CTN.forEach((x,i)=>add('C:'+i));for(const k in AMMO)add('A:'+k);
   for(const k in SACK)add('s:'+k);['b:0','k:0','c:0','u:0','g:0','z:0'].forEach(add)}
- if(c==='o'){PETS.forEach((x,i)=>add('e:'+i));MJ.forEach((x,i)=>add('m:'+i));CAPEC.forEach((x,i)=>add('d:c:'+i));CSK.forEach(k=>add('d:m:'+k));add('d:b:0');add('d:b:1')}
+ if(c==='o'){PETS.forEach((x,i)=>add('e:'+i));MJ.forEach((x,i)=>add('m:'+i));CAPEC.forEach((x,i)=>add('d:c:'+i));CSK.forEach(k=>add('d:m:'+k));add('d:b:0');add('d:b:1');add('d:b:2')}
  return L}
 function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.push(mkS(id,n-i));break}}else for(let i=0;i<n;i++)giveItem(id);G.log[id]=1;save();sfx('coin');note('Gave '+(n>1?n+'x ':'')+iName(id)+'.',1.5)}
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}
@@ -7914,6 +7914,11 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
  }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
+ }else if(t==='d'&&a==='b'&&b==='2'){const ft=performance.now()/1000; /* the Starfall cape: deep night blue, a gold hem and stars that twinkle */
+  ctx.fillStyle='#0e1430';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(12,-18);ctx.lineTo(18,19);ctx.lineTo(-18,19);ctx.fill();
+  const gr=ctx.createLinearGradient(0,-16,0,18);gr.addColorStop(0,'#1a2458');gr.addColorStop(1,'#3a4aa0');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(10,-16);ctx.lineTo(15,17);ctx.lineTo(-15,17);ctx.fill();
+  ctx.fillStyle='#e8c040';ctx.fillRect(-15,15,30,3);ctx.fillRect(-11,-18,22,3);ctx.fillStyle='#fff0b0';ctx.fillRect(-2,-20,4,5);
+  for(const [x,y,r,k] of [[-5,-6,3,0],[6,2,2.4,1],[-7,8,2,2],[3,-11,1.8,3],[8,11,1.6,4]]){ctx.globalAlpha=.6+.4*Math.sin(ft*3+k*1.7);spStar(x,y,r,ft*.5+k,'#ffe890')}ctx.globalAlpha=1
  }else if(t==='d'&&a==='b'&&b==='1'){ /* the Silkweaver's cape: pale silk with a web across it */
   const gr=ctx.createLinearGradient(0,-16,0,18);gr.addColorStop(0,'#5a5670');gr.addColorStop(.5,'#9a96b4');gr.addColorStop(1,'#d8d4ec');ctx.fillStyle='#2a2838';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(12,-18);ctx.lineTo(18,19);ctx.lineTo(-18,19);ctx.fill();
   ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(10,-16);ctx.lineTo(15,17);ctx.lineTo(-15,17);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;

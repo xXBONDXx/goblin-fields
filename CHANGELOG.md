@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-14
 
+- Right-click any workstation to use it. That covers the workshop's benches and the air obelisk, the forge and anvil, Veylin's cauldron, distiller and fermenting barrel, the earth obelisk, and the benches, forge and anvil in your house. Out in the world you walk up to it and it opens; in the house, walk up first.
+- The text in Sir Tutor Orial's book and in the brewer's journal is no longer blurry (it was drawn twice, with a shadow).
+
 - Meet Sir Tutor Orial by the fountain in the town square. He's writing a book for beginners but has run out of paper. Talk to him and he explains exactly what to do (and gives you an axe if you need one): chop 3 logs, turn them into paper at the workshop's woodworking bench (a log makes 2 sheets), and bring him 5 sheets. He casts a spell on the book and gives you the Beginner's Guide, which covers the controls, the combat triangle, every skill, the dungeons, coins, travel, the wider world, the house and playing together. Finishing the quest also adds a Book tab to the side panel, so you can read the guide anywhere, even without your copy. You also get 500 coins and some Crafting XP.
 
 - Every town with people now has an inn, built in its town's style: the town (inside the palisade), the elven town, Dawnwatch Keep and every village, fort, outpost and cove. Talk to the innkeeper at the door to make it your inn for 50,000 coins (each time you set one). If you're knocked out anywhere out in the world, you wake up at your inn. The town's inn sets you back to the town square for free. Dying in a dungeon still takes you out by that dungeon's door, in its own town.

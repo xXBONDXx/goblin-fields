@@ -1483,6 +1483,11 @@ function check(name, ok, detail) {
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
     toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
     [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
+    const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
+    const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };
+    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 60, S.y + 120); R.push(await rc(S.x, S.y));
+    CUI = BRW = null; menu = null; toTown(); return R.join() })()`) === 'cr:wood,fo:,brw:cauldron');
   check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
     G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';
     tutStart(); const axe = G.tut === 1 && G.inv.includes('x:0'); const rec = CRR.find(r => r.id === 'F:paper'), recOK = !!rec && rec.st === 'wood' && rec.lv === 1 && rec.n === 2;

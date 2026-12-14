@@ -2807,7 +2807,8 @@ const MBG=mkBg('#3a2630','#33212a','#1a0c14',g=>{
  for(let x=150;x<AW-100;x+=125){g.fillStyle='#8a1a2a';g.fillRect(x,30,26,40);g.beginPath();g.moveTo(x,70);g.lineTo(x+13,80);g.lineTo(x+26,70);g.fill();g.fillStyle='#e8c040';g.fillRect(x+10,42,6,6)}
 });
 let WNAME=null; /* out in the wilds, the title at the top names the region, not the area you came from */
-function tx(s,x,y,col,sz,al){if(WNAME&&y===20&&(sz||14)===14&&al==='center'&&col==='#f8e0a0'){s=WNAME;x=W/2}if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5);ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
+function tx(s,x,y,col,sz,al){if(WNAME&&y===20&&(sz||14)===14&&al==='center'&&col==='#f8e0a0'){s=WNAME;x=W/2}if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';if(!TXF){ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5)}ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
+var TXF=0; /* 1: text without its black shadow (dark ink on parchment: the Beginner's Guide, the brewer's journal) */
 /* ---- UI theme: dark wood, stone insets, gold trim ---- */
 const UI={};
 (function(){
@@ -12311,7 +12312,19 @@ function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z===34?28:z-1);if(z==
 const rockN=r=>XROCK[r.k]?XROCK[r.k].n:rockO(r).n.replace(/ ore$/,'')+' rock';
 const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0];return w2s(x+o[0],y+o[1])}; /* where a spot is on the screen */
 const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0])<w&&my>s[1]-up&&my<s[1]+14?Math.hypot(mx-s[0],my-(s[1]-up/2)):1e9}}).filter(o=>o.d<1e9).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];
+/* it2 (2026-12-14): right-click any workstation (the workshop's benches, the obelisks, the forge and anvil, Veylin's cauldron, distiller and
+   barrel) to walk up and use it. In the house: the crafting room's benches, the forge and the anvil */
+const STVERB={cauldron:'Brew potions',distill:'Distil potions',barrel:'Ferment potions (casks)',obelisk:'Make air runes',eob:'Make earth runes'};
+function stationRC(){const L=[];for(const k in WST){const S=WST[k];if((S.z||15)===P.zn)L.push({x:S.x,y:S.y,k,n:S.n,gx:S.x,gy:S.y+30,go:()=>nearStation()===k&&stationMenu(k)})}
+ if(P.zn===14)L.push({x:FORGE.x,y:FORGE.y,n:'Forge',v:'Smelt ore into bars',gx:FORGE.x,gy:FORGE.y+48,go:()=>nearForge()&&forgeMenu()},{x:ANVIL.x,y:ANVIL.y,n:'Anvil',v:'Smith bars into gear',gx:ANVIL.x,gy:ANVIL.y+36,go:()=>nearAnvil()&&anvilMenu()});
+ const t=gHit(L,40,70);if(!t)return false;
+ openMenu(t.n,[[(t.v||STVERB[t.k]||'Use the '+t.n.toLowerCase())+(t.k&&WST[t.k].tool?' (needs a '+(WST[t.k].tool==='c'?'chisel':'needle')+')':''),()=>{if(t.go())return;goWay(t.gx,t.gy,()=>{if(!t.go())note('You could not reach the '+t.n.toLowerCase()+'.',2)})}],['Cancel',()=>{}]]);return true}
+function houseStationRC(hx,hy){const L=[];if(HRM===1)for(let j=0;j<CBN.length;j++){const i=12+j,k=CBN[j];if(fIn(i)){const [x,y]=fAt(i);L.push({x,y,n:WST[k].n,k,go:()=>nearStation()===k&&(stationMenu(k),1)})}}
+ for(const i of [7,8])if(fIn(i)){const r=fRect(i);L.push({x:r[0]+r[2]/2,y:r[1]+r[3],n:i===7?'Forge':'Anvil',v:i===7?'Smelt ore into bars':'Smith bars into gear',go:()=>i===7?nearForge()&&(forgeMenu(),1):nearAnvil()&&(anvilMenu(),1)})}
+ const t=L.map(q=>({q,d:Math.hypot(q.x-hx,q.y-24-hy)})).filter(o=>o.d<56).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];if(!t)return false;
+ openMenu(t.n,[[(t.v||STVERB[t.k]||'Use the '+t.n.toLowerCase()),()=>{if(!t.go())note('Walk up to the '+t.n.toLowerCase()+' first.',2)}],['Cancel',()=>{}]]);return true}
 function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's crown counts, whichever way the camera looks */
+ if(stationRC())return true;
  const f=gHit(FSPOT.filter(s=>s.z===P.zn),34,24); /* it2 (2026-12-10): and a fishing spot */
  if(f){const L=spotFish(f).filter(k=>FISH[k].lv<=bl('fish')),lo=Math.min(...spotFish(f).map(k=>FISH[k].lv)),d=Math.hypot(P.x-f.x,P.y-f.y)||1;
   openMenu('Fishing spot'+(fOut(f)?' (fished out)':''),[[L.length?'Fish here for '+L.map(k=>FISH[k].n.toLowerCase()).join(', ')+' (Fishing '+lo+')':'Fish here (needs Fishing '+lo+')',()=>{const near_=nearSpot();if(near_===f)return startFish(f);goWay(f.x+(P.x-f.x)/d*36,f.y+(P.y-f.y)/d*36,()=>{const s=nearSpot();if(s)startFish(s);else note('You could not reach the water there.',2)})}],['Cancel',()=>{}]]);return true}
@@ -13552,7 +13565,7 @@ function phBarrelUI(x,y,w,h){const now=Date.now();tx('Your casks (shared between
  ctx.fillStyle='rgba(10,6,2,.75)';ctx.fillRect(x+12,y+h-34,w-24,24);tx(BRW.msg,x+w/2,y+h-17,'#f4e8c8',11,'center')}
 /* the journal: every potion you've found (and blank pages for the rest) */
 function drawPhJ(){const [x,y,w,h]=CUIR,pp=8,pgs=Math.ceil(PHR.length/pp);PHJ.pg=cl(PHJ.pg,0,pgs-1);BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;
- ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#d8c8a0';ctx.fillRect(x,y,w,h);ctx.fillStyle='#c0ae84';ctx.fillRect(x+w/2-3,y,6,h);ctx.strokeStyle='#5a3a1e';ctx.lineWidth=6;ctx.strokeRect(x+3,y+3,w-6,h-6);
+ ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#d8c8a0';ctx.fillRect(x,y,w,h);ctx.fillStyle='#c0ae84';ctx.fillRect(x+w/2-3,y,6,h);ctx.strokeStyle='#5a3a1e';ctx.lineWidth=6;ctx.strokeRect(x+3,y+3,w-6,h-6);TXF=1;try{
  const found=PHR.filter(r=>G.ph.j[r.k]).length;tx("BREWER'S JOURNAL",x+w/2,y+28,'#3a2410',16,'center');tx(found+' of '+PHR.length+' potions found  ·  Pharmacology '+phLv(),x+w/2,y+46,'#5a4428',10,'center');
  btn(x+w-34,y+10,24,22,'X',()=>{PHJ=null},'#6a2a1a');btn(x+16,y+10,28,22,'<',()=>{PHJ.pg--},null,PHJ.pg<1);btn(x+50,y+10,28,22,'>',()=>{PHJ.pg++},null,PHJ.pg>=pgs-1);tx((PHJ.pg+1)+'/'+pgs,x+96,y+26,'#3a2410',10);
  PHR.slice(PHJ.pg*pp,PHJ.pg*pp+pp).forEach((r,j)=>{const X=x+20+(j%2)*(w/2),Y=y+62+(j>>1)*92,k=G.ph.j[r.k],cw=w/2-40;
@@ -13560,7 +13573,7 @@ function drawPhJ(){const [x,y,w,h]=CUIR,pp=8,pgs=Math.ceil(PHR.length/pp);PHJ.pg
    tx(phLv()>=r.lv?'Not found yet':'Pharmacology '+r.lv,X+52,Y+38,'#6a5030',10);tx(phLv()>=r.lv?'Starts with '+HERBS[r.h].n.toLowerCase()+'...':'',X+52,Y+54,'#7a6040',9);return}
   phIcon('O:'+r.k+':100:300:0',X,Y,44);tx(r.n,X+52,Y+14,'#3a2410',12);tx(HERBS[r.h].n+' + '+iName(r.r).toLowerCase()+'  ('+PHHN[PHHERB[r.h]].toLowerCase()+')',X+52,Y+30,'#5a4428',9);
   tx(r.fx.map(f=>PHFX[f][0]).join(' + ')+(r.f?'  ·  ferment':'')+(r.x?'  ·  elixir':''),X+52,Y+44,'#2a5a2a',9);tx('Brewed '+k.n+'x  ·  best '+k.b+'%  ·  level '+r.lv,X+52,Y+58,'#6a5030',9);
-  if(inR(X,Y,cw,80))tip=[r.n,'Recipe: '+HERBS[r.h].n+' + '+iName(r.r),'Step 1 wants it '+PHHN[PHHERB[r.h]].toLowerCase(),phMax(r)>3?'Complex: up to 4 steps':'Basic: 2 steps']})}
+  if(inR(X,Y,cw,80))tip=[r.n,'Recipe: '+HERBS[r.h].n+' + '+iName(r.r),'Step 1 wants it '+PHHN[PHHERB[r.h]].toLowerCase(),phMax(r)>3?'Complex: up to 4 steps':'Basic: 2 steps']})}finally{TXF=0}}
 /* the skill guide's list */
 function phUnlocks(){const L=PHR.map(r=>[r.lv,G.ph&&G.ph.j[r.k]?r.n+' ('+r.fx.map(f=>PHFX[f][0].toLowerCase()).join(' + ')+')':'A potion to discover (it starts with '+HERBS[r.h].n.toLowerCase()+')',r.f?'Brew it, then ferment it in a barrel':r.x?'An elixir: a rare kind of its own':'Brew it at a cauldron']);
  [15,30,45,60,75].forEach(l=>L.push([l,(3+Math.floor(l/15))+' doses from one brew; brews go quicker','Comes with the level']));L.push([1,'Veylin the apothecary, east of the elven town','His workshop: a cauldron, a distiller and a fermenting barrel. Barnaby sells them for your crafting room']);return L}
@@ -13820,13 +13833,13 @@ function drawBook(){const [x,y,w,h]=CUIR,g=gPages(),n=Math.ceil(g.p.length/2);BO
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#3a2a6a';ctx.fillRect(x-6,y-6,w+12,h+12);ctx.fillStyle='#ecdfba';ctx.fillRect(x,y,w,h);
  const gr=ctx.createLinearGradient(x+w/2-16,0,x+w/2+16,0);gr.addColorStop(0,'rgba(90,60,20,0)');gr.addColorStop(.5,'rgba(90,60,20,.35)');gr.addColorStop(1,'rgba(90,60,20,0)');ctx.fillStyle=gr;ctx.fillRect(x+w/2-16,y,32,h);
  ctx.strokeStyle='#8a6a2a';ctx.lineWidth=2;ctx.strokeRect(x+8,y+8,w-16,h-16);
- [0,1].forEach(s=>{const p=g.p[BOOK.pg*2+s],px=x+(s?w/2+18:24),cx=x+(s?w*3/4:w/4);if(!p)return;
+ TXF=1;[0,1].forEach(s=>{const p=g.p[BOOK.pg*2+s],px=x+(s?w/2+18:24),cx=x+(s?w*3/4:w/4);if(!p)return;
   if(p.h)tx(p.h.toUpperCase(),cx,y+36,'#3a2a6a',13,'center');
   if(p.toc){tx("THE BEGINNER'S GUIDE",cx,y+62,'#6a3a1a',11,'center');tx('by Sir Tutor Orial',cx,y+76,'#6a5030',9,'center');
    GUIDE.forEach(([hh],i)=>{const by=y+96+i*24,hov=inR(px,by-14,w/2-48,20);if(hov){ctx.fillStyle='rgba(120,80,30,.15)';ctx.fillRect(px,by-14,w/2-48,20)}
     tx((i+1)+'. '+hh,px+8,by,hov?'#8a2a1a':'#3a2410',11);tx(String(g.ch[i]+1),px+w/2-56,by,'#6a5030',10,'right');BT.push({x:px,y:by-14,w:w/2-48,h:20,fn:()=>{BOOK.pg=Math.floor(g.ch[i]/2)}})})}
   else p.l.forEach((l,i)=>tx(l,px,y+62+i*14.5,'#2a1a0a',10.5));
-  tx(String(BOOK.pg*2+s+1),cx,y+h-18,'#6a5030',9,'center')});
+  tx(String(BOOK.pg*2+s+1),cx,y+h-18,'#6a5030',9,'center')});TXF=0;
  btn(x+w-34,y+10,24,22,'X',()=>{BOOK=null},'#6a2a1a');btn(x+16,y+h-36,36,24,'<',()=>bookTurn(-1),null,BOOK.pg<1);btn(x+w-52,y+h-36,36,24,'>',()=>bookTurn(1),null,BOOK.pg>=n-1);
  if(BOOK.pg)btn(x+60,y+h-36,90,24,'Contents',()=>{BOOK.pg=0},null)}
 /* the Book tab: the chapters, one click from the page */
@@ -14805,7 +14818,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
   if(CUI||BRW||PHJ||BOOK)return;
-  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
+  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(houseStationRC(hx,hy))return;if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);

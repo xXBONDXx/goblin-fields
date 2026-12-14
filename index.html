@@ -9950,7 +9950,10 @@ const STL=[],VSTOP=[];
    if(rd&&k!=='lighthouse')cart:{for(const ex of [0,60,130])for(const sg of [1,-1])for(const off of [70,100,130,170,220]){const b0=k==='fort'?[cx+ox*(hx_+130+ex),cy+oy*(hy_+130+ex)]:[cx+ox*(S.pl+70+ex),cy+oy*(S.pl+70+ex)],x=b0[0]+oy*off*sg,y=b0[1]+ox*off*sg;if(free(x-22,y-40,x+22,y+40,40)){solid(S,x-16,y-30,x+16,y+30);put(S,'cart',x,y,{r:0});VSTOP.push({id:'c'+stlHash(n).toString(36),n,kind:'cart',wx:x+36,wy:y,c:s});break cart}}}}
   if(pier){let best=null;const p0=PW(pier[0],pier[1]);for(const [dx,dy,r] of [[0,1,0],[1,0,1],[0,-1,2],[-1,0,3]]){let x=p0[0],y=p0[1],t=0;while(t<3000&&gSm(x,y,1)>.45){x-=dx*32;y-=dy*32;t+=32} /* back up onto land first */
      let L=0;while(L<1600&&gSm(x+dx*L,y+dy*L,1)<.6)L+=24;if(L>=1600)continue;let m=0;while(m<600&&gSm(x+dx*(L+m),y+dy*(L+m),1)>.6)m+=24;if(m<240)continue;if(!best||L<best.L)best={x,y,dx,dy,r,L}}
-   if(best){const {dx,dy,r}=best,s0=Math.max(0,best.L-90),x=best.x+dx*s0,y=best.y+dy*s0,L=best.L-s0+220, /* the pier starts at the shore */ex=x+dx*L,ey=y+dy*L;S.pier=[x,y,ex,ey];put(S,'pier',x,y,{r,L,sy:Math.min(y,ey)});
+   if(best){const {dx,dy,r}=best,s0=Math.max(0,best.L-90),x=best.x+dx*s0,y=best.y+dy*s0,L=best.L-s0+220, /* the pier starts at the shore */ex=x+dx*L,ey=y+dy*L;S.pier=[x,y,ex,ey];
+    if(k!=='pier'&&Math.hypot(x-cx,y-cy)>S.pl+400){const dry=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/48);for(let i=0;i<=n;i++){const qx=ax+(bx-ax)*i/n,qy=ay+(by-ay)*i/n;if(i<n-1&&(gSm(qx,qy,1)>.3||gSm(qx,qy,2)>.3))return false}return true},
+      b0=[x-dx*60,y-dy*60],tries=[[[cx,cy],b0],[[cx,cy],[b0[0],cy],b0],[[cx,cy],[cx,b0[1]],b0]],PL_=tries.find(T=>T.every((q,i)=>!i||dry(T[i-1][0],T[i-1][1],q[0],q[1]))); /* a path from the place down to its pier, if the pier is out of sight (it2's map draws some far off) */
+     if(PL_)WROADS.push({L:PL_,x0:Math.min(...PL_.map(q=>q[0]))-40,x1:Math.max(...PL_.map(q=>q[0]))+40,y0:Math.min(...PL_.map(q=>q[1]))-40,y1:Math.max(...PL_.map(q=>q[1]))+40,path:1})}put(S,'pier',x,y,{r,L,sy:Math.min(y,ey)});
     const w=[Math.min(x,ex)-16,Math.min(y,ey)-16,Math.max(x,ex)+16,Math.max(y,ey)+16];S.W=[w];const bx=ex+dy*40,by=ey-dx*40;put(S,'boat',bx,by,{r});
     if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
@@ -10965,7 +10968,7 @@ const NRG={35:{h:'Bandits, bandit archers, scarecrows and mad bulls. Varro the B
  41:{h:'Storm imps, sea giants and thunder callers. The Storm Lord roams here.',m:[['stimp',6],['stgiant',4],['stcall',4]],b:'stboss',rk:[['rune',2],['gem',1]],tr:[['palm',3]],pr:[[20,'srock'],[16,'fern',{c:'#3a7a5a'}],[10,'bones']],fs:'deepsea',need:[['F:sglass',10],['n:rune',30]],tp:['storm','Stormreach Isles camp',80]},
  42:{h:'Gale wolves, frost harpies and ice walruses. The Gale Wyrm roams here.',m:[['gwolf',6],['gharpy',4],['gwalrus',4]],b:'gwboss',rk:[['frost',2],['rune',1]],pr:[[30,'srock'],[16,'crys'],[10,'bones']],fs:'deepsea',need:[['F:galec',10],['F:frore',30]],tp:['gale','Frostgale Isles camp',85]}};
 {let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y);
+ for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y)&&!STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900); /* not by a town, a lighthouse, a pad or a boat */
   const c0=[Math.round(w/2),Math.round(h/2)],[dx,dy]=fixSpot(z,[c0,[c0[0]-200,c0[1]-160],[c0[0]+200,c0[1]+160],[c0[0]-200,c0[1]+160],[c0[0]+200,c0[1]-160]]),f=[c0[0]+dx,c0[1]+dy];
   R.camp={f,t:[[f[0]-120,f[1]-60],[f[0]+120,f[1]-60],[f[0]-100,f[1]+100]],c:[f[0]+70,f[1]+70]};
   const used=[],spot=(gap,away)=>{for(let i=0;i<400;i++){const x=Math.round(120+r()*(w-240)),y=Math.round(120+r()*(h-240));if(!open(x,y)||Math.abs(x-f[0])+Math.abs(y-f[1])<away)continue;
@@ -10984,7 +10987,7 @@ const WRK={}; /* the wild country's rocks, set into ROCKS below */
 const RGOF={peak:'frost',plateau:'frost',snow:'ice',elder:'elder',desert:'sand',lake:'moon',mire:'mire',grove:'grove',ruins:'ruin',volc:'volc',cinder:'cinder',ashen:'ashen',farm:'farm',emerald:'emer',storm:'storm',frost:'gale',tidewall:'tide'};
 {let sd=4343;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(const [i,q] of WLD.entries()){const z=43+i,o=WO[z],w=zW(z),h=zH(z),used=[],town=(x,y)=>STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300);
-  const open=(x,y)=>x>150&&y>150&&x<w-150&&y<h-150&&!wildBlk(o[0]+x,o[1]+y)&&!town(x,y)&&roadD(o[0]+x,o[1]+y)>90;
+  const open=(x,y)=>x>150&&y>150&&x<w-150&&y<h-150&&!wildBlk(o[0]+x,o[1]+y)&&!town(x,y)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900)&&roadD(o[0]+x,o[1]+y)>90;
   const spot=gap=>{for(let t=0;t<400;t++){const x=Math.round(150+r()*(w-300)),y=Math.round(150+r()*(h-300));if(!open(x,y)||used.some(u=>Math.abs(u[0]-x)+Math.abs(u[1]-y)<gap))continue;used.push([x,y]);return [x,y]}return null};
   let fa;if(typeof q[2]==='string'){const b=WREGN[+q[2].slice(1)],rg=b[0]==='Seafarer Isle'?'isle':b[0]==='Sapphire Isles'?'saph':RGOF[b[1]];fa=Object.keys(ANI).filter(t=>ANI[t].rg===rg&&!ANI[t].mb).map(t=>[t,3])}else fa=WFAU[q[2]]||WFAU[0];
   for(const [t,n] of fa)for(let k=0;k<n;k++){const p=spot(220);if(p)HUNT.push([z,t,p[0],p[1]])}

@@ -7432,7 +7432,24 @@ function PROADS(){const CB=[-860,-60,1260,1740] /* CITY's box (CITY is made furt
  const pts=[];for(const L of out)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/150));for(let k=0;k<=n;k++)pts.push([Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)])}
  const seenX=new Set();for(const q of LONGX){const kq=q[0]+','+q[1];if(inC(q)||seenX.has(kq))continue;seenX.add(kq);const g=near(q,pts);if(g&&Math.hypot(g[0]-q[0],g[1]-q[1])>60)out.push([[Math.round(q[0]),Math.round(q[1])],g])}
  return out}
-const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+/* a road that would run a long way through water (a lake, the sea: it2's roads cross some on the picture) goes round by the shore instead;
+   short crossings get bridges (below). The detour is found on the land grid with whole-number steps only, so every browser builds the same road */
+function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
+ const cell=(x,y)=>[Math.floor((x-WGX0)/WCELL),Math.floor((y-WGY0)/WCELL)],okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&!WGF[y*WGW+x];
+ const snap=(x,y)=>{for(let r=0;r<5;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)if(okC(x+k,y+j))return [x+k,y+j];return null},path=(a,b)=>{const s0=snap(...cell(a[0],a[1])),s1=snap(...cell(b[0],b[1]));if(!s0||!s1)return null;const [ax,ay]=s0,[bx,by]=s1;const S=ay*WGW+ax,E=by*WGW+bx,g=new Map(),fr=new Map(),dn=new Set(),H=[];g.set(S,0);
+  const hh=i=>{const dx=Math.abs(i%WGW-bx),dy=Math.abs(Math.floor(i/WGW)-by);return 10*(dx+dy)-6*Math.min(dx,dy)};
+  const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}},pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<H.length&&H[x][0]<H[m][0])m=x;if(y<H.length&&H[y][0]<H[m][0])m=y;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};
+  push(hh(S),S);let n=0;while(H.length&&n<150000){const [,c]=pop();if(dn.has(c))continue;dn.add(c);n++;if(c===E)break;const x=c%WGW,y=Math.floor(c/WGW);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(!okC(X,Y)||dx&&dy&&(!okC(x+dx,y)||!okC(x,y+dy)))continue;
+    let w=dx&&dy?14:10;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(!okC(X+a,Y+b))w+=6; /* keep a little back from the water */
+    const j=Y*WGW+X,v=g.get(c)+w;if(!g.has(j)||v<g.get(j)){g.set(j,v);fr.set(j,c);push(v+hh(j),j)}}}
+  if(!dn.has(E))return null;const C=[];for(let c=E;;c=fr.get(c)){C.push([WGX0+(c%WGW)*WCELL+WCELL/2,WGY0+Math.floor(c/WGW)*WCELL+WCELL/2]);if(c===S)break}C.reverse();return C.filter((q,k)=>k%2===0||k===C.length-1)};
+ while(i<L.length){if(!wet(L[i][0],L[i][1])||!i){out.push(L[i]);i++;continue}
+  let j=i,len=0;while(j<L.length&&wet(L[j][0],L[j][1])){if(j>i)len+=Math.abs(L[j][0]-L[j-1][0])+Math.abs(L[j][1]-L[j-1][1]);j++}
+  if(len<1400||j>=L.length){for(let k=i;k<j;k++)out.push(L[k]);i=j;continue}
+  const D=path(L[i-1],L[j]);if(D)for(const q of D.slice(1,-1))out.push(q);else for(let k=i;k<j;k++)out.push(L[k]);i=j}
+ return out}
+const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(rdDry).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */
 /* ---- one city (it2, 2026-12-11): a palisade round the town, bank square, quarry, forge and workshop, with gates where the roads go out; houses and lamps
@@ -7657,12 +7674,12 @@ const STL=[],VSTOP=[];
   near=(x,y,R)=>{let b=null,bd=R;for(const W_ of WROADS){if(x<W_.x0-R||x>W_.x1+R||y<W_.y0-R||y>W_.y1+R)continue;const L=W_.L;for(let i=0;i+1<L.length;i++){const [ax,ay]=L[i],[bx,by]=L[i+1],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)),qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(x-qx,y-qy);if(d<bd){bd=d;b=[qx,qy,dx,dy]}}}return b},
   rot=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?0:2), /* which way a door faces: 0 south (+y), 1 east, 2 north, 3 west */
   put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
- for(const [n,k,c,at,pier] of WPLACE){if(n==='Town'||n==='The port'||n==='Dawnwatch Keep')continue;const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
-   R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'?c0:spot(c0[0],c0[1],R0),
-   S={n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);
+ for(const [n,k,c,at,pier] of WPLACE){if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
+   R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
+   S={n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
   const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
-  if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
+  if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
    WROADS.push({L,x0:Math.min(...L.map(q=>q[0]))-40,x1:Math.max(...L.map(q=>q[0]))+40,y0:Math.min(...L.map(q=>q[1]))-40,y1:Math.max(...L.map(q=>q[1]))+40});S.spur=L} /* a road in (it2: towns as on the map) */
   const house=(hx,hy,i)=>{if(s==='elves'&&i%2){const e=[0,1,3,4,5][i%5],k_=ELV[e].k,R2=ELV[e].r*k_+30;if(!free(hx-R2,hy-R2,hx+R2,hy+R2))return false;solid(S,hx-20*k_,hy-20*k_,hx+20*k_,hy+20*k_);boxes.push([hx-R2+20,hy-R2+20,hx+R2-20,hy+R2-20]);put(S,'eh',hx,hy,{e});return true}
    const r=rot(cx-hx,cy-hy),wd=s==='humans'?HSPEC[i%HSPEC.length][0]:s==='dwarves'?112:96,dp=s==='humans'?HSPEC[i%HSPEC.length][1]:s==='dwarves'?80:72,[w,d]=r%2?[dp,wd]:[wd,dp];
@@ -7688,7 +7705,7 @@ const STL=[],VSTOP=[];
   }else if(k==='ruins'){for(let q=0;q<22;q++){const a=R_()*Math.PI*2,rr=40+R_()*R0,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;if(free(x-40,y-10,x+40,y+10,26)){put(S,'ruin',x,y,{i:q+stlHash(n)%97,r:R_()<.5?0:1});if(R_()<.5)solid(S,x-8,y-8,x+8,y+8)}}}
   else if(k==='pass'){const d=rd?[rd[2],rd[3]]:[1,0],l=Math.hypot(d[0],d[1])||1,nx=-d[1]/l,ny=d[0]/l;for(const sg of [-1,1]){const x=cx+nx*70*sg,y=cy+ny*70*sg;solid(S,x-24,y-24,x+24,y+24);put(S,'tw',x,y)}S.c='elves'}
   /* the teleport pad, the carriage and the pier with its boat */
-  if(k!=='ruins'&&k!=='pier'&&k!=='pass'){let pd=null;const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
+  if(k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='keep'){let pd=null;const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
    const ring=[];for(const rr of [110,150,190,240])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
    for(const [dx,dy] of pf.concat(ring)){const x=cx+dx,y=cy+dy;if(free(x-40,y-40,x+40,y+40,26)){pd=[x,y];break}}
    if(pd){boxes.push([pd[0]-40,pd[1]-40,pd[0]+40,pd[1]+40]);put(S,'pad',pd[0],pd[1],{lit:[0,10,120,'190,140,255']});const lv=(STLV.find(q=>q[0]===n)||[0,10])[1],o=WO[0];S.padT={id:'st'+stlHash(n).toString(36),n,z:0,x:pd[0]-o[0],y:pd[1]-o[1]-44,lv,pad:1} /* into TPS once it's made */}
@@ -7697,7 +7714,7 @@ const STL=[],VSTOP=[];
      let L=0;while(L<1600&&gSm(x+dx*L,y+dy*L,1)<.6)L+=24;if(L>=1600)continue;let m=0;while(m<600&&gSm(x+dx*(L+m),y+dy*(L+m),1)>.6)m+=24;if(m<240)continue;if(!best||L<best.L)best={x,y,dx,dy,r,L}}
    if(best){const {dx,dy,r}=best,s0=Math.max(0,best.L-90),x=best.x+dx*s0,y=best.y+dy*s0,L=best.L-s0+220, /* the pier starts at the shore */ex=x+dx*L,ey=y+dy*L;S.pier=[x,y,ex,ey];
     if(k!=='pier'&&Math.hypot(x-cx,y-cy)>S.pl+400){const dry=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)/48);for(let i=0;i<=n;i++){const qx=ax+(bx-ax)*i/n,qy=ay+(by-ay)*i/n;if(i<n-1&&(gSm(qx,qy,1)>.3||gSm(qx,qy,2)>.3))return false}return true},
-      b0=[x-dx*60,y-dy*60],tries=[[[cx,cy],b0],[[cx,cy],[b0[0],cy],b0],[[cx,cy],[cx,b0[1]],b0]],PL_=tries.find(T=>T.every((q,i)=>!i||dry(T[i-1][0],T[i-1][1],q[0],q[1]))); /* a path from the place down to its pier, if the pier is out of sight (it2's map draws some far off) */
+      b0=[x-dx*60,y-dy*60],o0=k==='keep'&&WO[33]?[WO[33][0]+(CKG[0]+CKG[1])/2,WO[33][1]+CKW[3]+150]:[cx,cy],tries=[[o0,b0],[o0,[b0[0],o0[1]],b0],[o0,[o0[0],b0[1]],b0]], /* (the keep's: from the end of the road out of its gate) */PL_=tries.find(T=>T.every((q,i)=>!i||dry(T[i-1][0],T[i-1][1],q[0],q[1]))); /* a path from the place down to its pier, if the pier is out of sight (it2's map draws some far off) */
      if(PL_)WROADS.push({L:PL_,x0:Math.min(...PL_.map(q=>q[0]))-40,x1:Math.max(...PL_.map(q=>q[0]))+40,y0:Math.min(...PL_.map(q=>q[1]))-40,y1:Math.max(...PL_.map(q=>q[1]))+40,path:1})}put(S,'pier',x,y,{r,L,sy:Math.min(y,ey)});
     const w=[Math.min(x,ex)-16,Math.min(y,ey)-16,Math.max(x,ex)+16,Math.max(y,ey)+16];S.W=[w];const bx=ex+dy*40,by=ey-dx*40;put(S,'boat',bx,by,{r});
     if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
@@ -7707,7 +7724,7 @@ const STL=[],VSTOP=[];
  old('The port',6,440,330,'boat','humans');
  /* where everything is, by bucket */
  STLB=new Map();STLW=new Map();STLG=new Map();const add=(M,b,v,sz)=>{for(let i=Math.floor(b[0]/sz);i<=Math.floor(b[2]/sz);i++)for(let j=Math.floor(b[1]/sz);j<=Math.floor(b[3]/sz);j++){const kk=i*65536+j;if(!M.has(kk))M.set(kk,[]);M.get(kk).push(v)}};
- for(const S of STL){for(const b of S.B)add(STLB,b,b,512);for(const w of S.W||[])add(STLW,w,w,512);add(STLG,[S.x-S.r-200,S.y-S.r-200,S.x+S.r+200,S.y+S.r+200],S,1024)}}
+ for(const S of STL){for(const b of S.B)add(STLB,b,b,512);for(const w of S.W||[])add(STLW,w,w,512);add(STLG,[S.x-S.r-200,S.y-S.r-200,S.x+S.r+200,S.y+S.r+200],S,1024);for(const w of S.W||[])add(STLG,[w[0]-300,w[1]-300,w[2]+300,w[3]+300],S,1024)}} /* (a pier far from its place is drawn where it stands) */
 function stlBlk(x,y){if(!STLB)return false;const L=STLB.get(Math.floor(x/512)*65536+Math.floor(y/512));if(!L)return false;for(const b of L)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false}
 function stlWalk(x,y){if(!STLW)return false;const L=STLW.get(Math.floor(x/512)*65536+Math.floor(y/512));if(!L)return false;for(const b of L)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false}
 const stlAt=(x,y)=>{if(!STLG)return null;const L=STLG.get(Math.floor(x/1024)*65536+Math.floor(y/1024));if(!L)return null;for(const S of L){const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.r+120)*(S.r+120))return S}return null};
@@ -8095,14 +8112,25 @@ function trGraph(){if(TRGR)return TRGR;const N=[],E=[],H=new Map(),key=(x,y)=>Ma
  /* a road that ends short of another joins the nearest point of a different road (the picture's roads don't always quite meet) */
  {let r0=0;const rid=[];for(const R_ of WROADS){const n0=r0;r0=n0;rid.push(n0)}const own=new Int32Array(N.length);let ri=0,c=0;for(const R_ of WROADS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;for(let j=0;j<n&&c<N.length;j++)own[c++]=ri;ri++}
   const ends=[];{let c2=0;for(const R_ of WROADS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;ends.push(c2,c2+n-1);c2+=n}}
-  for(const e of ends){if(e>=N.length)continue;let bj=-1,bd=5000;for(let j=0;j<N.length;j++){if(own[j]===own[e])continue;const d=Math.abs(N[j][0]-N[e][0])+Math.abs(N[j][1]-N[e][1]);if(d<bd){bd=d;bj=j}}if(bj>=0)link(e,bj)}}
+  const dry=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/64);for(let k=1;k<n;k++)if(gSm(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,3)>.5)return false;return true}; /* never across water or rock */
+  for(const e of ends){if(e>=N.length)continue;let bj=-1,bd=5000;for(let j=0;j<N.length;j++){if(own[j]===own[e])continue;const d=Math.abs(N[j][0]-N[e][0])+Math.abs(N[j][1]-N[e][1]);if(d<bd&&dry(N[e],N[j])){bd=d;bj=j}}if(bj>=0)link(e,bj)}}
  return TRGR={N,E,H}}
 function trRoad(a,b){const {N,E}=trGraph(),near_=p=>{let bi=-1,bd=900;for(let i=0;i<N.length;i++){const d=Math.abs(N[i][0]-p[0])+Math.abs(N[i][1]-p[1]);if(d<bd){bd=d;bi=i}}return bi},s0=near_(a),s1=near_(b);if(s0<0||s1<0)return null;
  const g=new Float64Array(N.length).fill(1e18),fr=new Int32Array(N.length).fill(-1),Hp=[[0,s0]];g[s0]=0;
  const push=(f,i)=>{Hp.push([f,i]);let k=Hp.length-1;while(k){const p=(k-1)>>1;if(Hp[p][0]<=Hp[k][0])break;[Hp[p],Hp[k]]=[Hp[k],Hp[p]];k=p}},pop=()=>{const t=Hp[0],l=Hp.pop();if(Hp.length){Hp[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<Hp.length&&Hp[x][0]<Hp[m][0])m=x;if(y<Hp.length&&Hp[y][0]<Hp[m][0])m=y;if(m===k)break;[Hp[m],Hp[k]]=[Hp[k],Hp[m]];k=m}}return t};
  while(Hp.length){const [f,i]=pop();if(i===s1)break;if(f>g[i])continue;for(const [j,d] of E[i]){const v=g[i]+d;if(v<g[j]){g[j]=v;fr[j]=i;push(v,j)}}}if(g[s1]>=1e18)return null;
  const P_=[];for(let i=s1;i>=0;i=fr[i]){P_.push(N[i]);if(i===s0)break}P_.reverse();const st=trPath(a,P_[0]),en=trPath(P_[P_.length-1],b);return st.concat(P_.slice(1,-1),en)}
-function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const A_=wtW(i),B_=wtW((i+1)%TRSTOP.length),pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
+/* no road joins the two: over open land on the world grid (128 px cells, round water and rock), straightened (show only) */
+function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]-WGY0)/WCELL)],[ax,ay]=ci(a),[bx,by]=ci(b),N=WGW*WGH,RV=WKI.river,okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&(!WGF[y*WGW+x]||(WGK[y*WGW+x]&31)===RV); /* he fords a river where there's no bridge */
+ const snap=(x,y)=>{for(let r=0;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(okC(x+i,y+j))return [x+i,y+j];return null},s=snap(ax,ay),e=snap(bx,by);if(!s||!e)return null;
+ const S=s[1]*WGW+s[0],E_=e[1]*WGW+e[0],g=new Float32Array(N).fill(1e9),fr=new Int32Array(N).fill(-1),dn=new Uint8Array(N),H=[];g[S]=0;
+ const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}},pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<H.length&&H[x][0]<H[m][0])m=x;if(y<H.length&&H[y][0]<H[m][0])m=y;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};
+ const hh=i=>Math.hypot(i%WGW-e[0],Math.floor(i/WGW)-e[1]);push(hh(S),S);let n=0;
+ while(H.length&&n<300000){const [,i]=pop();if(dn[i])continue;dn[i]=1;n++;if(i===E_)break;const x=i%WGW,y=Math.floor(i/WGW);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(!okC(X,Y)||dx&&dy&&(!okC(x+dx,y)||!okC(x,y+dy)))continue;const j=Y*WGW+X,c=g[i]+(dx&&dy?1.414:1)*(WGF[j]?12:1);if(c<g[j]){g[j]=c;fr[j]=i;push(c+hh(j),j)}}}
+ if(!dn[E_])return null;const C=[];for(let i=E_;i>=0;i=fr[i]){C.push([WGX0+(i%WGW+.5)*WCELL,WGY0+(Math.floor(i/WGW)+.5)*WCELL]);if(i===S)break}C.reverse();
+ const out=[a];for(let k=4;k<C.length-1;k+=4)out.push(C[k]);out.push(b);return out}
+function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const A_=wtW(i),B_=wtW((i+1)%TRSTOP.length),pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
 function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);

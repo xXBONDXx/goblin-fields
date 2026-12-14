@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-13
 
+- **Townsfolk** (not released yet): the new towns, forts and outposts have people now, strolling round the square and stopping to chat. Each country dresses its own: Humans in town clothes, Elves in green and white, Sand People in robes and head wraps, Dwarves short and bearded (some in helmets), and the Forgotten in black armour with glowing eyes. A keeper looks after each lighthouse. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/3044590156df854f0401edaee79cb5c42c139169))
+
 - Paths to the piers (not released yet): where the map puts a pier some way off (the two lighthouses, Driftwood Cove, Starfall Cove, Southshore), a path now leads from the place down to it. Monsters never make their homes right by a town, a teleport pad, a carriage or a boat. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/19859db0b6459eec5927f4871b37959b9b590e85))
 
 - World map tidy-up (not released yet): the walking scale now sits in the map's title bar, so it no longer covers the Tidewall Ruins' name, and the south-west ELVES label no longer sits on Windmere Plains. Out in the wild country the music follows the land you're on (the desert, the snow, the volcano's slopes ...). ([commit](https://github.com/xXBONDXx/goblin-fields/commit/65e44144d16a7bfa9770ee6326a687ecdb99f249))

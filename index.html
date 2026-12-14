@@ -1338,7 +1338,7 @@ const SFX={
  coin:()=>{tone(1200,0,.06,'square',.08);tone(1600,0,.08,'square',.08,.06)},
  bones:()=>tone(500,700,.08,'triangle',.12),
  eat:()=>{noise(.08,700,.2);noise(.08,500,.2,.1)},
- level:()=>[523,659,784,1046].forEach((f,i)=>tone(f,0,.18,'square',.1,i*.09)),
+ level:()=>{[784,1047,1319,1568].forEach((f,i)=>{tone(f,0,.22,'triangle',.14,i*.06);tone(f*2,0,.12,'sine',.03,i*.06)});[1047,1319,1568,2093].forEach(f=>tone(f,0,.55,'sine',.05,.26));tone(2093,3136,.18,'sine',.03,.3);noise(.25,7000,.035,.26,3)}, /* it2 (2026-12-14): brief and cheerful: a quick chime run up and a sparkle (was 4 square beeps) */
  drop:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,0,.25,'triangle',.16,i*.1)),
  specm:()=>{noise(.35,900,.35,0,.6);tone(200,80,.3,'sawtooth',.14)},
  specr:()=>{for(let i=0;i<5;i++)tone(900,300,.1,'triangle',.12,i*.035)},
@@ -1371,6 +1371,22 @@ function fireworks(x0,y0,x,y){
  [[0,0,.12],[-34,-22,.28],[30,-14,.42]].forEach(([dx,dy,dl])=>later(dl,()=>{const c=[FWC[R(0,5)],FWC[R(0,5)],'#ffffff'];burst(x+dx,y+dy,34,c,230,1,150);FX.push({x:x+dx,y:y+dy,r:46,t:.3,col:c[0]})}));
  sfx('firework');
 }
+
+/* fireworks over your head when you level up (it2, 2026-12-14): a few bursts every level, a bigger show at 50 and a huge one at 99. Drawn
+   upright over wherever you stand (PSX, PSY: your feet on the screen, kept by the hero's drawing), in town, out in the world or in a fight.
+   For show only */
+let LFW=[],PSX=null,PSY=null;
+function lfwBurst(x,y,n,c,v,life){for(let i=0;i<n;i++){const a=Math.random()*7,s_=v*(.35+Math.random()*.65);LFW.push({x,y,vx:Math.cos(a)*s_,vy:Math.sin(a)*s_,t:life*(.7+Math.random()*.5),t0:life*1.2,col:c[i%c.length],g:60,sz:2+Math.random()*2})}}
+function lvlFw(lv){if(!P||quiet)return;const big=lv>=99?3:lv===50?2:1,n=big===3?24:big===2?8:3,T_=big===3?4:big===2?1.6:.5;
+ for(let i=0;i<n;i++){const d=i*T_/n+(i?Math.random()*.15:0),dx=(i%2?1:-1)*Math.random()*(big===3?190:big===2?100:45),dy=-70-Math.random()*(big===3?150:big===2?80:35);
+  later(d,()=>{const c=[FWC[R(0,5)],FWC[R(0,5)],'#ffffff'];for(let k=0;k<10;k++)LFW.push({x:dx*k/10,y:-20+(dy+20)*k/10,vx:0,vy:0,t:.12+k*.025,t0:.4,col:'#fff2a0',g:0,sz:2}); /* the rocket going up */
+   later(.25,()=>{lfwBurst(dx,dy,big===3?50:32,c,big===1?110:150,1.1);LFW.push({x:dx,y:dy,ring:big===1?30:46,t:.3,t0:.3,col:c[0]});if(big>1&&i%2===0)sfx('firework',150)})})}
+ if(big===3){later(.2,()=>sfx('win'));later(T_+.3,()=>{for(let k=0;k<7;k++)lfwBurst((k-3)*60,-200-(k%2)*40,40,FWC,190,1.5)})}}
+function lfwStep(dt){for(const p of LFW){p.t-=dt;if(p.vx!=null){p.vy+=p.g*dt;p.vx*=.98;p.vy*=.98;p.x+=p.vx*dt;p.y+=p.vy*dt}}LFW=LFW.filter(p=>p.t>0)}
+function lfwDraw(){if(!LFW.length||PSX==null)return;ctx.save();ctx.setTransform(SCL,0,0,SCL,SCL*PSX,SCL*PSY);const z=Math.min(1.6,Math.max(.8,ZM*.7));ctx.scale(z,z);
+ for(const p of LFW){const a=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.globalAlpha=a;if(p.ring){ctx.strokeStyle=p.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.ring*(1-p.t/p.t0*.6),0,7);ctx.stroke();continue}
+  ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);ctx.stroke();ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}
+ ctx.restore()}
 
 /* ================= helpers ================= */
 const R=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
@@ -2156,7 +2172,7 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else if(k==='pharm'){m='Pharmacology level '+G.lv.pharm+'!';if(PHR.some(r=>r.lv===G.lv.pharm))m+=' A new potion to discover!';if(G.lv.pharm%15===0)m+=' One more dose from each brew!'}
   else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
-  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);talkEv('levelUp');
+  if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);lvlFw(G.lv[k]);talkEv('levelUp');
   fixHp();save();
  }
 }
@@ -2677,7 +2693,7 @@ function update(dt){
  for(const s of S){s.t-=dt;s.y-=18*dt}
  S=S.filter(s=>s.t>0);
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
- for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);
+ for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);lfwStep(dt);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
  if(state==='town'){chopUpdate(dt);fishUpdate(dt);tpsTick()}phUpdate(dt);phTick(dt);doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
@@ -7505,7 +7521,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
   ctx.strokeStyle=p.spec_?'rgba(255,248,210,'+.9*al+')':bl_?'rgba(255,120,90,'+.9*al+')':'rgba(255,255,255,'+.7*al+')';ctx.lineWidth=p.spec_?3:2;ctx.beginPath();ctx.arc(0,0,r+(p.spec_?9:6),Math.max(a0,wa-1.1),wa);ctx.stroke();ctx.restore()}
- U3(p.x,p.y);if(look.cp===200&&!p.ghost)fireTrail(p,!!p.mv);if(p.ghost)ctx.globalAlpha=.4;
+ U3(p.x,p.y);if(p===P){const q=w2s(p.x+OX3,p.y+OY3);PSX=q[0];PSY=q[1]}if(look.cp===200&&!p.ghost)fireTrail(p,!!p.mv);if(p.ghost)ctx.globalAlpha=.4;
  const ms=mel&&!p.sh?(p.spec_?0:Math.round(arc*(1-2*pr)*10)/10):null;if(mel&&p.spec_&&!p.sh)face=wa; /* the special spins you round */
  sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||ms!=null?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,ms);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}
  if(me&&FSH&&state==='town')fishLine3(p);drawEmo(p);
@@ -13773,13 +13789,13 @@ function draw0(){
  if(state==='title'){drawTitle();titlePanel()}
  else if(state==='make'){drawMake();titlePanel()}
  else if(state==='shop'){shop();panel();if(tab==='d')boxOverlay()}
- else if(state==='town'){MAPH=[];drawTown();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(VED||VPICK)vilUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
+ else if(state==='town'){MAPH=[];PSX=null;drawTown();lfwDraw();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(VED||VPICK)vilUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='pets'){drawPetStor();panel()}
  else if(state==='ward'){drawWard();panel()}
  else if(state==='lobby'){drawLobby();panel()}
- else{drawGame();panel();if(state==='dead')overlay();if(state==='won')winScr()}
+ else{PSX=null;drawGame();lfwDraw();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(CUI)drawCui(); /* the crafting screen, over the play area */
  if(BRW)drawBrw();if(PHJ)drawPhJ(); /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();

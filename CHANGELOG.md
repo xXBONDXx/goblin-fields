@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-14
 
+- Levelling up sounds brighter and more cheerful: a quick chime run with a sparkle. Fireworks now go off over your head every time you level up, with a bigger show at level 50 and a huge one at level 99.
+
 - Out in the world, things hurt like they would in real life. Brushing a cactus takes 1% of your max HP a second; standing at the lava's edge takes 5% a second and sets you on fire, which keeps burning (2% a second) for 5 seconds after you step away. You don't heal while something is hurting you.
 - Getting knocked out anywhere out in the world (by a monster, lava, a cactus or fire) now drops half the coins in your pouch. Coins in the bank are safe.
 - Bridges stand up in 3D: stone arch bridges over the long crossings and wooden plank bridges with railings and pilings over the short ones. Both arch up over the water, and you walk up and over them.

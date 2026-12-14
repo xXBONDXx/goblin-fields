@@ -1366,6 +1366,9 @@ function check(name, ok, detail) {
       if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot');
       if (!ZONES[z] || !RGZ(z) || inArea(o[0] + zW(z) / 2, o[1] + zH(z) / 2, 0)) bad.push(z + ' name or woods'); }
     return !bad.length && WZL.length >= 40; })()`), await ev('[WZL.length, A.length]'));
+  await ev("toTown(); { const S = STL.find(q => q.n === 'Pinebrook Village'), z = zAt(S.x, S.y + 200) >= 0 ? zAt(S.x, S.y + 200) : 0; P.zn = z; P.x = S.x - WO[z][0]; P.y = S.y + 200 - WO[z][1]; }");
+  await wait(600);
+  check('townsfolk stroll round the new towns, dressed for their country, clear of the houses and the well', await ev(`(() => { const S = STL.find(q => q.n === 'Pinebrook Village'); return !!S.F && S.F.length === 5 && S.F.every(f => !stlBlk(f.x, f.y) && Math.hypot(f.x - S.x, f.y - S.y) > 70); })()`));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
   // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
   const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };

@@ -7735,8 +7735,25 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='ruin'){m3('sru:'+q.i,()=>stlRuin(q.i),x,y,yw,8,false,{st:1});return}
    if(q.cm){m3('cm:'+q.cm,CM3[q.cm],x,y,CAMYAW,8,false,{st:1});return}
    if(q.m&&T3M[q.m]){m3('t3:'+q.m,T3M[q.m],x,y,CAMYAW,8,false,{st:1});if(q.lamp)litW(x,y,36,90,SLAMP[q.m]||'255,200,110')}}})}
+ for(const S of seen)if(Math.abs(S.x-px)<1100&&Math.abs(S.y-py)<900)stlFolk(S); /* the townsfolk */
  /* the carriages and boats at the old places */
  for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
+/* the townsfolk (it2's plan: towns with people): a few in each place, dressed in their country's style, strolling round the square and
+   stopping now and then. For show only: on your own screen, Math.random and the clock, never the online world */
+const FOLKN={village:5,fort:4,outpost:3,cove:3,lighthouse:1};
+function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()*L.length)],hair={s:Math.floor(r()*4),c:pk(HCOL.slice(0,8))},fem=r()<.5?1:0;
+ if(c==='elves')return {hum:1,h:1.05,sk:'#f4e0c4',top:pk(['#3a7a3a','#e8f0e0','#5a8a4a','#c8d8a0']),bot:pk(['#2a4a2a','#4a5a3a','#6a5a3a']),arm:'#f4e0c4',boot:'#4a3a1a',hair:{s:3,c:pk(['#f0e0a0','#e8e8e8','#c89a50','#3a2a1a'])},fem,eye:'#3a8a3a',wp:'fist'};
+ if(c==='sand')return {hum:1,h:1,sk:pk(['#d9a874','#e8c090']),top:pk(['#e8d8b0','#f0e8d0','#c8a868','#a85a3a']),bot:pk(['#c8b088','#8a6a4a']),arm:'#d9a874',boot:'#6a4a2a',hood:pk(['#e8d8b0','#c83a2a','#2a5a8a']),eye:'#2a1a10',wp:'fist'};
+ if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
+ if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
+ return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
+function stlFolk(S){const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+ const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&gSm(x,y,3)<.3&&Math.hypot(x-S.x,y-S.y)<R&&Math.hypot(x-S.x,y-S.y)>75&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
+ const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
+ if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:S.x,y:S.y,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}
+ const dt=Math.min(.1,now-S.ft);S.ft=now;
+ for(const f of S.F){let mv=false;if(f.w>0)f.w-=dt;else{const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d<4){f.w=2+Math.random()*6;pick(f)}else{const st=Math.min(d,38*dt),nx=f.x+dx/d*st,ny=f.y+dy/d*st;if(ok(nx,ny)){f.x=nx;f.y=ny;f.a=Math.atan2(dy,dx);f.wk+=st*.18;mv=true}else{f.w=1;pick(f)}}}
+  const x=f.x,y=f.y,K='folk:'+S.c+':'+stlHash(S.n)+':'+f.i,fr=fr3(mv,f.wk);UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;U3(x,y+10);sh3(x,y+10,8);m3(K,po=>hum3(f.sp,po),x,y+10,yaw3(Math.cos(f.a),Math.sin(f.a)),fr,false)}})}}
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
 const vNear=()=>{if(!P||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};

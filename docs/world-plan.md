@@ -45,3 +45,6 @@ World coordinates keep the town square where it is (zone 0 at 0,0); everything e
 ## Progress
 
 - 2026-12-13: plan written; picture studied (land/water from colour works; biomes need hand outlines).
+- 2026-12-13: phase 1 the land (f5cb92b); countries, border signs, saved spot (1e670d0); towns, forts, keeps with pads, carriages, boats (05ffa24).
+- 2026-12-13: phase 4 (it2's 2b): hunting areas 35-42 for Windmere Plains, the Sapphire Isles, the Tidewall Ruins, the Emerald Reach,
+  Cinderwood, the Ashen Cliffs, the Stormreach and Frostgale Isles (`NRG`: monsters, roaming boss, camp, stone, chest lock, rocks, trees, dig sites, fishing).

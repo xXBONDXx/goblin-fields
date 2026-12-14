@@ -1350,6 +1350,16 @@ function check(name, ok, detail) {
     PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; a.sk = 0; a.hp = 1; P.x = 1400; P.y = 400; let gave = false; for (let i = 0; i < 1500 && !gave; i++) { P.hp = P.max; huntStep(1 / 60); gave = a.rt === 1 } /* past its area's edge: it can't get there */
     const stuckX = a.x; P.x = 1400; P.y = 900; for (let i = 0; i < 1500 && a.rt; i++) { P.hp = P.max; huntStep(1 / 60) } const healed = !a.rt && a.hp === ANI[a.t].hp && dist(a.x, a.y, a.hx, a.hy) < 130;
     toTown(); return gave && stuckX > 1000 && healed })()`), await ev('(() => { const a = A.find(a => a.z === 22 && ANI[a.t].b === "agg"); return [a.x, a.y, a.rt, a.sk, a.hp] })()'));
+  check('the new world\'s regions (2b): each has monsters on open ground, a roaming boss, a camp with a locked chest and a teleport stone, rocks, and a drop of its own', await ev(`(() => { const bad = [];
+    for (const zs in NRG) { const z = +zs, L = A.filter(a => a.z === z), o = WO[z], q = RCAMP[z];
+      if (L.length < 20 || L.filter(a => ANI[a.t].mb).length !== 1) bad.push(z + ' monsters ' + L.length);
+      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy))) bad.push(z + ' in water/rock');
+      if (!q || wildBlk(o[0] + q.f[0], o[1] + q.f[1]) || !TPS.some(t => t.z === z) || !RCNEED[z]) bad.push(z + ' camp');
+      if (!(ROCKS[z] || []).length || !CHOPT[z] && !GSP[z] && !NRG[z].fs) bad.push(z + ' resources');
+      if (!RGMAT[ANI[L[0].t].rg] || !ARTS.some(a => a.bd === NRG[z].b) || !ZONES[z]) bad.push(z + ' drops'); }
+    const r = Math.random, n0 = G.inv.filter(i => i === 'F:escale').length; Math.random = () => 0; rgDrop('elizard', ANI.elizard); Math.random = r;
+    if (G.inv.filter(i => i === 'F:escale').length !== n0 + 1) bad.push('drop');
+    return !bad.length; })()`), await ev("A.length"));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
   // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
   const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };

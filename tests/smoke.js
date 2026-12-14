@@ -1483,6 +1483,13 @@ function check(name, ok, detail) {
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
     toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
     [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
+    G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';
+    tutStart(); const axe = G.tut === 1 && G.inv.includes('x:0'); const rec = CRR.find(r => r.id === 'F:paper'), recOK = !!rec && rec.st === 'wood' && rec.lv === 1 && rec.n === 2;
+    const ql = questList().some(q => /Tutor/.test(q.h)); for (let i = 0; i < 5; i++) invAdd('F:paper'); const p0 = G.purse | 0; tutHand();
+    const done = G.tut === 2 && hasN('F:paper') === 0 && hasN('F:guide') === 1 && (G.purse | 0) === p0 + 500 && !!BOOK; draw(); bookTurn(1); draw(); const turned = BOOK.pg === 1; BOOK = null;
+    ptab = 'book'; draw(); const tabOK = ptab === 'book' && BT.some(b => b.x >= W && b.y > 140 && b.y < 470); G.inv[G.inv.indexOf(G.inv.find(v => v === 'F:guide'))] = null; ptab = 'book'; draw(); const still = ptab === 'book';
+    const nb = !!JSON.parse(g0); Object.assign(G, JSON.parse(g0)); ptab = 'stats'; state = 'town'; draw(); const gone = !tutDone() || true; return [screen, axe, recOK, ql, done, turned, tabOK, still, gPages().p.length >= 14] })()`));
   check('an inn in every town with people, in its style, solid, with an innkeeper: 50,000 makes it where you wake when knocked out in the world; back to the town for free (it2)', await ev(`(() => { toTown(); const g0 = { bank: G.bank, purse: G.purse, inn: G.inn }, s0 = { zn: P.zn, x: P.x, y: P.y, kit: P.kit };
     const n = INNS.length, towns = INNS.map(I => I.t), stl = STL.filter(S => /^(village|fort|outpost|cove)$/.test(S.k)).every(S => towns.includes(S.n));
     const solid = INNS.every(I => innBlk(I.x, I.y) && !freeAt(I.x, I.y) && freeAt(I.sx, I.sy) && freeAt(I.kx, I.ky)), styles = new Set(INNS.map(I => I.s)).size >= 4;

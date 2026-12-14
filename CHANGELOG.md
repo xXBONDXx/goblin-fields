@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-14
 
+- The magic special has a new look: an arcane nova (a rune circle at your target pulls in, then bursts in violet light), so it no longer looks like the level-up fireworks. Each unique staff now has a special of its own: Gravecaller Staff, Grave feast (a smaller blast that heals you for 40% of its damage); Frostfang Staff, Glacial burst (a wide ice blast that slows foes for 6 s); Sunscorch Sceptre, Solar lance (a long sunbeam that burns everything in the line); Dragonheart Staff, Meteor (a huge, heavy blast that sets foes burning); Moonrebound staff, Lunar ward (a smaller blast and a moon shield that halves the damage you take for 6 s); Starfall sceptre, Starfall (seven falling stars around your aim). Each staff's tooltip names its special.
+
 - Levelling up sounds brighter and more cheerful: a quick chime run with a sparkle. Fireworks now go off over your head every time you level up, with a bigger show at level 50 and a huge one at level 99.
 
 - Out in the world, things hurt like they would in real life. Brushing a cactus takes 1% of your max HP a second; standing at the lava's edge takes 5% a second and sets you on fire, which keeps burning (2% a second) for 5 seconds after you step away. You don't heal while something is hurting you.

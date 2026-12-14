@@ -1483,6 +1483,13 @@ function check(name, ok, detail) {
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
     toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
     [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('an inn in every town with people, in its style, solid, with an innkeeper: 50,000 makes it where you wake when knocked out in the world; back to the town for free (it2)', await ev(`(() => { toTown(); const g0 = { bank: G.bank, purse: G.purse, inn: G.inn }, s0 = { zn: P.zn, x: P.x, y: P.y, kit: P.kit };
+    const n = INNS.length, towns = INNS.map(I => I.t), stl = STL.filter(S => /^(village|fort|outpost|cove)$/.test(S.k)).every(S => towns.includes(S.n));
+    const solid = INNS.every(I => innBlk(I.x, I.y) && !freeAt(I.x, I.y) && freeAt(I.sx, I.sy) && freeAt(I.kx, I.ky)), styles = new Set(INNS.map(I => I.s)).size >= 4;
+    const I = INNS[3]; G.bank = 60000; G.purse = 0; innOpen(I); draw(); const b = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b.fn(); const paid = G.inn === 3 && G.bank === 10000;
+    P.kit = mkKit(); G.purse = 10; knockOut(P, 'Test.'); const o = WO[P.zn], woke = o[0] + P.x === I.sx && o[1] + P.y === I.sy && G.purse === 5 && cleanKit(P.kit).inn === 3;
+    state = 'town'; innOpen(INNS[0]); draw(); const b2 = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b2.fn(); const free = G.inn === -1 && G.bank === 10000;
+    state = 'town'; Object.assign(G, g0); Object.assign(P, s0); return [n >= 10, towns.includes('the town') && towns.includes('the elven town') && towns.includes('Dawnwatch Keep') && stl, solid, styles, paid, woke, free, innModel('humans').length > 50] })()`));
   check('magic specials: an arcane nova, and each unique staff its own (Grave feast heals, Glacial burst slows, Solar lance burns a line, Meteor burns, Lunar ward halves damage, Starfall rains 7 stars) (it2)', await ev(`(() => { const p = { slot: 0, x: 400, y: 400, hp: 50, max: 100, kit: { eq: { magic: 0 }, w: {} } };
     const run = k => { p.kit.eq.magic = k; p.hp = 50; p.wd = 0; const L = [0, 1, 2, 3].map(i => ({ x: 400 + i * 20, y: 250, hp: 1e6 })); let got = 0; const r = mSpec(p, 420, 250, 40, { L, r: () => 10, hit: (e, n) => { e.hp -= n; got += n }, W: [0, 2000, 0, 2000] }); return { r, L, got } };
     const a = run(0), b = run(4), hb = p.hp > 50, c = run(5), d = run(6), e = run(7), f = run(15), wd = p.wd, g = run(16);

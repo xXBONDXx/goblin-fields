@@ -20,6 +20,13 @@ other secrets here.
 
 ## 2026-12-14 · it2
 
+Level-up sound, fireworks, magic specials, inns. Answers: 1 make a new sound and post both; 2a fireworks every level, bigger
+at 50, "at 99 a huge one"; 3a arcane nova for the normal staves, and "each unique should have a unique special that do
+different things, like the staff that heals you: the special can heal more while doing less damage"; 4a 50,000 each time
+you set your inn; 5a knocked out in the overworld wakes you at your inn, "dungeon death sends you to the town the dungeon is in".
+
+## 2026-12-14 · it2
+
 Hazards and bridges: cactus and lava hurt while you're next to them, lava leaves you on fire for a while; bridges modelled, some wood,
 some stone, not flat. Answers to G's questions: 1a (a share of max HP: cactus 1%/s, lava 5%/s, on fire 2%/s), 2a (on fire 5 s),
 3a (cactus: brushing it; lava: at the edge), 4: "anywhere you die in the overworld you should drop 50% of your coin pouch",

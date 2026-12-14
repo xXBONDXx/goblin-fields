@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-14
 
+- Every town with people now has an inn, built in its town's style: the town (inside the palisade), the elven town, Dawnwatch Keep and every village, fort, outpost and cove. Talk to the innkeeper at the door to make it your inn for 50,000 coins (each time you set one). If you're knocked out anywhere out in the world, you wake up at your inn. The town's inn sets you back to the town square for free. Dying in a dungeon still takes you out by that dungeon's door, in its own town.
+
 - The magic special has a new look: an arcane nova (a rune circle at your target pulls in, then bursts in violet light), so it no longer looks like the level-up fireworks. Each unique staff now has a special of its own: Gravecaller Staff, Grave feast (a smaller blast that heals you for 40% of its damage); Frostfang Staff, Glacial burst (a wide ice blast that slows foes for 6 s); Sunscorch Sceptre, Solar lance (a long sunbeam that burns everything in the line); Dragonheart Staff, Meteor (a huge, heavy blast that sets foes burning); Moonrebound staff, Lunar ward (a smaller blast and a moon shield that halves the damage you take for 6 s); Starfall sceptre, Starfall (seven falling stars around your aim). Each staff's tooltip names its special.
 
 - Levelling up sounds brighter and more cheerful: a quick chime run with a sparkle. Fireworks now go off over your head every time you level up, with a bigger show at level 50 and a huge one at level 99.

@@ -2,6 +2,12 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-14
+
+- **The Silverbough Spire** (not released yet): a new 5-floor dungeon in the Elven Grove, just north of the elven town, in its own fenced grounds with an elven gate and four elven guards. Talk to Keeper Caelith by its door (or press E at the door). Each floor is 3 waves of the spire's corrupted elves, then the floor's boss: Sylvara the Thorn Warden (combat 38+), Ithiel the Moonweaver (47+), Kaelen, Blade of Dusk (56+), Astraea the Star Seer (69+) and Elendra, the Starfall Sovereign (82+). Beat a floor to open the next; a beaten floor's boss can be fought on its own.
+  - The bosses are a bullet hell: they stand in the middle and fire rings (and later spirals) of glowing shots in every direction but one gap. Stand in the gap. Every few seconds they stop, shield themselves (they can't be hurt then) and the next gap lights up on the floor while the rest goes dark. Higher floors fire more shots, faster, in double rings and spirals, and the gap drifts.
+  - Each boss drops its own set (3 pieces) and a weapon, 1 in 20 per kill: Thornweave and the Briarstorm bow, Moonweave and the Moonrebound staff, Duskleaf and the Galeleaf blade, Starweave and the Starshot bow, the Starfall Regalia and the Starfall sceptre, plus the Starfall cape from Elendra. The bows and staves are fast and their shots bounce off the walls until they hit something; the Galeleaf blade swings very fast and every slash sends a leaf wave on. The armour gives move speed and health regeneration, more on higher floors, as well as its tier's set bonus (a little smaller than usual).
+
 ## 2026-12-13
 
 - Roads and piers (not released yet): roads no longer run through lakes or the sea; they go round by the shore (the desert oasis, Moonshadow Lake and two coast roads). Dawnwatch Keep has its pier and boat, as on the map, with a path down from the castle gate. The wandering trader now walks round water where no road joins his stops. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/38254aa31b4b05f38d03fa791a6eef848199ca8a))

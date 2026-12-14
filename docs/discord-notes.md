@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-14 · it2
+
+New dungeon in the elven area: elven-themed, its own fenced area with elven guards like the first one, 5 floors with harder bosses each. Boss fights are a "bullet hell": lots of unaimed shots with a hole to stand in. Each boss has its own uniques (armour and weapons; the last boss also a cape). Weapons fast, some bounce off walls until they hit something or vanish; armour gives move speed and regen. Answers to G's 5 questions: 1a (each floor: 3 waves then the boss; beat it to open the next; rematch a beaten boss), 2a (floors for 45 / 55 / 65 / 80 / 95), 3a but "you should almost always be able to hit the boss": always a brief 3-5 s intermission where the safe area changes and the boss is immune, 4a (a set + a weapon per boss, the last also a cape, 1/20), 5a, and the armour keeps a normal set bonus for its tier, just less to make up for the other buffs.
+
 ## 2026-12-13 · it2
 
 Pharmacology answers (to G's 10 questions): 1a stations in the elven city, also buyable for the house; 2a existing ingredients plus reagents, blank spots for gaps, and show where the gaps are; 3b hands-on every time, but the potion is usable after step 1 (later steps only enhance or change it: stronger, longer or shorter); 4a a failed mix is sludge with a hint; 5a one potion per kind at a time, one set of ingredients makes up to 8 doses; 6a area effects now, plus effects for common weather (rain, snow, drought, lightning, earthquake) for later; 7a fermentation in real time, even offline; 8a +5% to +20%, skills +1 to +8 levels, 3 to 10 minutes; 9a an apothecary NPC in the elven town with his own tree house workshop area; 10 the draft's herb roles are approved.

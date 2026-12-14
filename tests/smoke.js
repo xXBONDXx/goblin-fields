@@ -933,7 +933,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 12 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 17 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -1465,6 +1465,25 @@ function check(name, ok, detail) {
     for (let i = 0; i < 10; i++) phUpdate(.05); const two = G.inv.filter(v => v && /^O:windr:\\d+:\\d+:[12]/.test(v)).length === 2;
     phClose(); [G.inv, G.ph, G.lv.pharm, G.xp.pharm] = JSON.parse(keep); toTown();
     return opened && sludge && found && bottled && buff && one && two })()`), await ev('[BRW && BRW.ph, BRW && BRW.msg]'));
+  // it2 (2026-12-14): the Silverbough Spire, 5 floors in the Elven Grove; each floor's boss is a bullet hell with a gap and immune pauses
+  const spr = await ev(`(() => { const keep = JSON.stringify([G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
+    G.spu = 0; G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 0, []) && !canGo(k, 'spire', 1, []) && !canGo(k, 'sboss', 0, []) && cleanKit(k).su === 0);
+    const o = WO[28]; r.push(freeAt(o[0] + SPG.sx, o[1] + SPG.y1) && !freeAt(o[0] + SPG.sx, o[1] + SPG.sy) && !freeAt(o[0] + SPG.x0 + 60, o[1] + SPG.y1) && inElfT(28, SPG.sx, SPG.sy + 150) && NPCS.some(n => n.id === 'sw' && n.z === 28));
+    ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 0; reset('spire'); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^sp1/.test(e.t)));
+    E = []; wave = SPWV; spawnWave(); const b = E.find(e => e.t === 'spb1'); r.push(!!b && wave === SPWV + 1); b.intro = 0; P.x = b.x; P.y = b.y + 160;
+    step(); const h0 = b.hp; dmgE(b, 'magic', 50, P); r.push(b.im > 0 && b.hp === h0); /* it starts with a pause: shielded */
+    for (let i = 0; i < 60 * 5 && !B.length; i++) { P.hp = P.max; step() } const C = SPBH[0], gx = dcos(b.ga), gy = dsin(b.ga);
+    r.push(B.length > 20 && B.every(q => q.bh === 1) && B.every(q => { const v = Math.sqrt(q.vx * q.vx + q.vy * q.vy); return (q.vx * gx + q.vy * gy) / v <= dcos(C.gw) + 1e-9 }));
+    dmgE(b, 'magic', 50, P); r.push(b.hp < h0); /* firing: it can be hit */
+    G.eq.ranged = 14; P.style = 'ranged'; P.kit = mkKit(); PB = []; P.x = ab(1) - 40; P.y = AH / 2 + 200; P.tx = P.x + 100; P.ty = P.y; fire(P, false); const a = PB[0];
+    for (let i = 0; i < 20; i++) step(); r.push(a.bn === 1 && a.vk === 'star' && a.vx < 0 && PB.includes(a)); /* bounced off the east wall */
+    G.eq.melee = 13; P.style = 'melee'; P.kit = mkKit(); PB = []; fire(P, false); r.push(PB.some(q => q.vk === 'leaf' && q.s === 'melee') && kAtk(P, 'melee') > 1.5);
+    B = []; b.hp = 1; b.im = 0; dmgE(b, 'magic', 50, P); r.push(G.spk[0] === 1); step(); r.push(EXT > 0 && E.length === 0); EXT = 0; OVER = 'won';
+    fightEnd(); r.push(G.spc[0] === 1 && G.spu === 1 && wonBonus > 0); k = mkKit(); r.push(canGo(k, 'spire', 1, []) && canGo(k, 'sboss', 0, []) && !canGo(k, 'sboss', 1, []));
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
+    toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
+    [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('the Silverbough Spire: floors unlock in order, fenced grounds, waves then a bullet-hell boss with a gap and shielded pauses, bouncing and leaf-wave weapons, drops and the way out', spr.every(Boolean), spr);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

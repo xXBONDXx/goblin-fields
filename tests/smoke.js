@@ -1360,6 +1360,12 @@ function check(name, ok, detail) {
     const r = Math.random, n0 = G.inv.filter(i => i === 'F:escale').length; Math.random = () => 0; rgDrop('elizard', ANI.elizard); Math.random = r;
     if (G.inv.filter(i => i === 'F:escale').length !== n0 + 1) bad.push('drop');
     return !bad.length; })()`), await ev("A.length"));
+  check('the wild country (2b): every stretch has animals or monsters on open ground away from the towns, keeps its woods, and is named for its country or region', await ev(`(() => { const bad = [];
+    for (const z of WZL) { const L = A.filter(a => a.z === z), o = WO[z];
+      if (L.length < 8) bad.push(z + ' few');
+      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot');
+      if (!ZONES[z] || !RGZ(z) || inArea(o[0] + zW(z) / 2, o[1] + zH(z) / 2, 0)) bad.push(z + ' name or woods'); }
+    return !bad.length && WZL.length >= 40; })()`), await ev('[WZL.length, A.length]'));
   check('the essence mine: in from the Elven Grove, nothing but essence rocks, and back out by its door; its hill is solid', await ev(`(() => { toTown(); P.zn = 28; P.x = EMX; P.y = EMY + 70; const n = nearCave(); caveUse(n); const a = P.zn === 34 && ROCKS[34].length >= 9 && ROCKS[34].every(r => r.k === 'ess'); P.x = 130; P.y = 150; caveUse(nearCave()); const b = P.zn === 28 && Math.abs(P.y - (EMY + 70)) < 2; return n === 'dn' && a && b && !freeAt(EHILL[0], EHILL[1]); })()`));
   // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
   const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };

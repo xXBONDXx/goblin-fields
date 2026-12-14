@@ -1483,6 +1483,15 @@ function check(name, ok, detail) {
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
     toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
     [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('out in the world a cactus pricks you (1%/s), lava burns (5%/s) and leaves you on fire (2%/s for 5 s), no healing meanwhile; knocked out there you drop half your pouch; bridges stand up in wood and stone (it2)', await ev(`(() => { toTown(); const A0 = A.slice(); A.length = 0; const s0 = { zn: P.zn, x: P.x, y: P.y, hp: P.hp, max: P.max, onf: P.onf }, pu = G.purse;
+    const put = (z, x, y) => { P.zn = z; P.x = x - WO[z][0]; P.y = y - WO[z][1]; P.max = P.hp = 100; P.onf = 0 }, run = s => { for (let i = 0; i < s * 60; i++) huntStep(1 / 60) };
+    let c = null; const o = WO[29]; for (let r = 200; !c && r < 4000; r += 200) forNear(o[0] + zW(29) / 2, o[1] + zH(29) / 2, r, t => { if (!c && t[2] === 'cactus') c = t });
+    put(29, c[0] + 10, c[1] + 20); run(5); const cact = Math.abs(P.hp - 95) < .2; put(29, c[0] + 70, c[1] + 20); P.hp = 90; run(1); const heals = P.hp > 90;
+    const L = LAVA[1]; put(30, L[0] + 40, L[1]); run(2); const lava = Math.abs(P.hp - 90) < .3 && P.onf === 5;
+    put(30, L[0] + 700, L[1] + 700); P.onf = 5; P.hp = 50; run(2); const fire = Math.abs(P.hp - 46) < .2 && Math.abs(P.onf - 3) < .05; run(4); const out = P.onf === 0;
+    G.purse = 1001; P.hp = .5; P.onf = 5; run(.1); const ko = G.purse === 500 && P.zn === 0 && P.hp === P.max && P.onf === 0;
+    const br = BRG.length > 3 && BRG.every(b => b.length === 7) && BRG.some(brStone) && BRG.some(b => !brStone(b)) && brWood(300, 8).length > 100 && brStoneM(500, 22, 4).length > 100 && brLift(BRG[0][0], BRG[0][1]) > 5;
+    A.length = 0; A.push(...A0); Object.assign(P, s0); G.purse = pu; return [cact, heals, lava, fire, out, ko, br] })()`));
   check('the Silverbough Spire: floors unlock in order, fenced grounds, waves then a bullet-hell boss with a gap and shielded pauses, bouncing and leaf-wave weapons, drops and the way out', spr.every(Boolean), spr);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

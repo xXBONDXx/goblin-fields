@@ -20,6 +20,13 @@ other secrets here.
 
 ## 2026-12-14 · it2
 
+Hazards and bridges: cactus and lava hurt while you're next to them, lava leaves you on fire for a while; bridges modelled, some wood,
+some stone, not flat. Answers to G's questions: 1a (a share of max HP: cactus 1%/s, lava 5%/s, on fire 2%/s), 2a (on fire 5 s),
+3a (cactus: brushing it; lava: at the edge), 4: "anywhere you die in the overworld you should drop 50% of your coin pouch",
+5a (stone arches on the long crossings, wooden plank bridges on the short ones).
+
+## 2026-12-14 · it2
+
 New dungeon in the elven area: elven-themed, its own fenced area with elven guards like the first one, 5 floors with harder bosses each. Boss fights are a "bullet hell": lots of unaimed shots with a hole to stand in. Each boss has its own uniques (armour and weapons; the last boss also a cape). Weapons fast, some bounce off walls until they hit something or vanish; armour gives move speed and regen. Answers to G's 5 questions: 1a (each floor: 3 waves then the boss; beat it to open the next; rematch a beaten boss), 2a (floors for 45 / 55 / 65 / 80 / 95), 3a but "you should almost always be able to hit the boss": always a brief 3-5 s intermission where the safe area changes and the boss is immune, 4a (a set + a weapon per boss, the last also a cape, 1/20), 5a, and the armour keeps a normal set bonus for its tier, just less to make up for the other buffs.
 
 ## 2026-12-13 · it2

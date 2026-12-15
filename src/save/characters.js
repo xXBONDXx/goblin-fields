@@ -27,7 +27,7 @@ function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object
 /* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
    makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
 /* back where you logged out (solo): the spot must be in today's world layout and open ground; else the town square */
-function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!freeAt(WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
+function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!(z===RLM?rlFree:freeAt)(WO[z][0]+x,WO[z][1]+y,WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
 setInterval(()=>{try{if(state==='town'&&!ONLINE&&G&&CH&&P&&WO[P.zn]){const a=G.at;if(!a||a[0]!==P.zn||Math.abs(a[1]-P.x)+Math.abs(a[2]-P.y)>300)save()}}catch(e){}},60000); /* while you walk about, your spot is saved once a minute */
 addEventListener('pagehide',()=>{try{if(state==='town'&&!ONLINE&&G&&CH)save()}catch(e){}});
 const WVER=2; /* the world's layout: a spot saved in another layout isn't used (2: it2's map, 2026-12-13) */

@@ -8,7 +8,7 @@ function drawMini(cx,cy){const sc=cl(+SET.mms||1,.6,1.6);
  if(inR(X,Y,w,MMH*sc))tip=['The world map','Click to see it big']}
 const MMW=170,MMH=170; /* the minimap shows this much of the world map (it2, 2026-12-10: the world is 9x bigger) */
 function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX0)*k-mw/2,0,MMC.width-mw)),sy=Math.round(cl((cy+H/2-WY0)*k-mh/2,0,MMC.height-mh)),x0=-sx,y0=-sy;
- ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(-3,-3,mw+6,mh+6);ctx.drawImage(MMC,sx,sy,mw,mh,0,0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(-.5,-.5,mw+1,mh+1);
+ ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(-3,-3,mw+6,mh+6);ctx.drawImage(MMC,sx,sy,mw,mh,0,0,mw,mh);if(rlIn(P))rlMap(0,0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(-.5,-.5,mw+1,mh+1);
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(Math.round(x0+(cx-WX0)*k)+.5,Math.round(y0+(cy-WY0)*k)+.5,Math.round(W*k),Math.round(H*k));
  ctx.restore();
@@ -19,8 +19,9 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
- for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
+ if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
+ if(!rlIn(P))for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&rlSame(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
  BT.push({x:0,y:0,w:mw,h:mh,fn:()=>{MAPBIG=true}})}
 /* the big map's detail (it2, 2026-12-10): region borders, and icons for camps, banks, bosses and resources (hover one for its name) */
 let MBRD=null,MICO=null,MTIPS=[];
@@ -81,17 +82,18 @@ function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.he
   const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
  g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
- ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
- mapDetail(x0,y0,k,mw,mh);
+ if(RL){if(rdy)rlMap(x0,y0,mw,mh)}else mapDetail(x0,y0,k,mw,mh);
  for(const [id,n,col,L_] of WCTY){if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
- for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
+ if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
-  for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
+  if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}
+  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
- for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn])mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
+ if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
  mapScale(x0,y0,k,mh);mapLegend(x0,y0+mh+13,mw);mapTip();
  if(VPICK)vilPickUI(x0,y0,k,mw,mh);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}

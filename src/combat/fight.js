@@ -34,7 +34,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
@@ -60,7 +60,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge... */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
@@ -115,10 +115,10 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(slot===ME&&ONLINE&&!PRED&&PEND.length){const s=JSON.stringify(o),i=PEND.findIndex(e=>e.s===s);if(i>=0)PEND.splice(0,i+1)}
  switch(o.k){
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
-   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,4000);p.ty=cl(o.ty|0,-200,4000); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
+   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,1e5);p.ty=cl(o.ty|0,-200,1e5); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
   case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
-  case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
+  case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||p.zn===RLM||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;
    if(q.c){if(!TCP.has(q.id)){trapLoot(p,q.c);if(TRAPS[q.k].u&&p===P&&RWD)wear('j:'+q.k);if(TRAPS[q.k].dbl&&p===P&&RWD&&Math.random()<TRAPS[q.k].dbl){trapLoot(p,q.c,true);splat(P.x,P.y-74,'Double catch!','#ffd860')}}

@@ -135,7 +135,7 @@ function rgDrop(t,d){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*1
  const ai=ARTS.findIndex(a=>a.bd===t);if(ai>=0&&Math.random()<1/25){const r='r:'+ai;if(!owned(r))delete G.dur[r];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push('the '+ARTS[ai].n+'!');sfx('boss')}
  if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').replace(/^The /,'').toLowerCase()+' drops '+m.join(' and ')+(m[m.length-1].endsWith('!')?'':'!'),3.5)}
  if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about 2 minutes.',3.5);save()}
-function caveDrop(t){const d=ANI[t];if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+function caveDrop(t){const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
   const ch=d.mb?.2:.1,L=[[t==='orca'?'F:cstring':'F:otooth',t==='orca'?'a composite bowstring':'an orc tooth'],['F:oheart','an orc heart']];if(d.mb)L.push(['F:otooth','an orc tooth']);let m=[];
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The orc warlord falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 (the warlord 1 in 5) */

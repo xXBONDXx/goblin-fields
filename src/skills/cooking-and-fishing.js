@@ -173,7 +173,7 @@ function drawFire(x,y,sz,left,spit){const t=performance.now()/1000;
  ctx.fillStyle='rgba(255,180,80,'+(.08+.04*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-6,34*sz,0,7);ctx.fill();
  if(Math.random()<.05*sz)burst(x,y-10,1,['#ffb040','#ff7020'],20,.8,-60)}
 /* in the 3D world a fire stands up like everything else (it2: drawn flat under the ground's turn, it was upside down when the camera faced the other way) */
-function fireW(z,x,y,sz,left,spit){if(!V3W)return drawFire(x,y,sz,left,spit);const o=WO[z]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);drawFire(x,y,sz,left,spit)}})}
+function fireW(z,x,y,sz,left,spit){if(RLD)return;if(!V3W)return drawFire(x,y,sz,left,spit);const o=WO[z]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);drawFire(x,y,sz,left,spit)}})}
 function fireList(z){const L=[];if(z===1)L.push({y:CAMP.y,f:()=>fireW(z,CAMP.x,CAMP.y,1.3,undefined,true)});for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>fireW(z,f.x,f.y,1,f.t)});return L}
 /* the chopping hero's axe and progress, or a hint by a tree */
 /* Hilda's stall: a counter with meat hanging from a rail */

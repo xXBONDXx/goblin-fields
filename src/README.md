@@ -97,6 +97,7 @@ In the order they're joined:
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |
 | `skills/magma-behemoth.js` | the Magma Behemoth |
+| `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |
 | `ui/villager-maker.js` | the villager maker |

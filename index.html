@@ -223,8 +223,8 @@ const WLD=[[863,109,2],[1000,159,5],[550,334,2],[663,409,1],[1225,459,6],[138,48
 const RGZ=z=>(z>=23&&z<=33)||(z>=35&&z<=42)||(z>=43&&z<43+WLD.length),RZL=[23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42]; /* 35-42: the new world's regions (it2, 2026-12-14, 2b) */ /* 33: Dawnwatch Keep on the south-west peninsula (it2, 2026-12-11) */ /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
 /* the Dark Oak mine (it2, 2026-12-15: 4a): 3 floors, the only place with adamantite and runite; its rocks last longer on each floor down
    (VEINZ). DKM is its first floor's zone, after the wild country's; DKE its mouth in the Dark Oak Forest (zone 18's units) */
-const DKM=43+WLD.length,DKE=[1200,480],DKZ=z=>z>=DKM&&z<DKM+3,MGZ=DKM+3,CVZ=z=>(z>=10&&z<=13)||z===19||z===34||DKZ(z)||z===MGZ; /* MGZ: the Magma Hollow, through a fiery gap on the mine's last level (zone 13) */
-const HUNTZ=z=>HZ(z)||z===8||CVZ(z); /* + the mine's levels: bats, vampires, werewolves */
+const DKM=43+WLD.length,DKE=[1200,480],DKZ=z=>z>=DKM&&z<DKM+3,MGZ=DKM+3,RLM=DKM+4,RPT=[220,1940],RPE=[400,320],CVZ=z=>(z>=10&&z<=13)||z===19||z===34||DKZ(z)||z===MGZ; /* MGZ: the Magma Hollow, through a fiery gap on the mine's last level (zone 13). RLM: the Forgotten Realm (world/realm.js); RPT its portal by the Ember Volcano (zone 30's units), RPE the far end, in the middle of town */
+const HUNTZ=z=>HZ(z)||z===8||CVZ(z)||z===RLM; /* + the mine's levels: bats, vampires, werewolves */
 const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the dungeons (town too); HUNTZ is still where traps go and healing is slow */
 const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */
 const HW=1600,HH=840,ZSZ={'20':[1320,620],'21':[800,760],'22':[1200,840],'23':[3200,2000],'24':[3200,2000],'25':[3200,2000],'26':[4900,2700],'27':[3200,2200],'28':[3200,2000],'29':[3200,2000],'30':[2700,2200],'31':[2800,2000],'32':[3100,3160],'33':[1100,900],'35':[4800,3000],'36':[3200,2000],'37':[2800,1800],'38':[6400,3600],'39':[4800,3000],'40':[3200,2400],'41':[3200,2000],'42':[3200,2000],...Object.fromEntries(WLD.map((q,i)=>[43+i,[5600,3600]]))},zW=z=>ZSZ[z]?ZSZ[z][0]:HZ(z)||z===19?HW:W,zH=z=>ZSZ[z]?ZSZ[z][1]:HZ(z)||z===19?HH:z===16?280:H; /* map size per zone: the hunting grounds scroll */
@@ -795,7 +795,7 @@ const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
 
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,at:null,atv:0,
+function newG(){return{v:3,bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,rlw:0,amb:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
@@ -925,7 +925,7 @@ function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object
 /* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
    makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
 /* back where you logged out (solo): the spot must be in today's world layout and open ground; else the town square */
-function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!freeAt(WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
+function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!(z===RLM?rlFree:freeAt)(WO[z][0]+x,WO[z][1]+y,WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
 setInterval(()=>{try{if(state==='town'&&!ONLINE&&G&&CH&&P&&WO[P.zn]){const a=G.at;if(!a||a[0]!==P.zn||Math.abs(a[1]-P.x)+Math.abs(a[2]-P.y)>300)save()}}catch(e){}},60000); /* while you walk about, your spot is saved once a minute */
 addEventListener('pagehide',()=>{try{if(state==='town'&&!ONLINE&&G&&CH)save()}catch(e){}});
 const WVER=2; /* the world's layout: a spot saved in another layout isn't used (2: it2's map, 2026-12-13) */
@@ -1390,7 +1390,7 @@ const MOLD={town:['chill','market','evening'],woods:['forest','skill','glade'],b
 let MUSF=-1e9,MP=null,MPP=null,MPN=null,MSW={s:'',at:0},MOLDU={},MBUSY=false;
 /* the style for where you are now */
 function musWhere(){if(state==='house'||state==='stor'||state==='ward')return 'home';if(state==='title'||state==='make'||state==='lobby'||!P)return 'town';
- const z=P.zn,o=WO[z];if(o&&z<43&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return MZONE[z]||(DKZ(z)?'cave':'town');const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
+ const z=P.zn,o=WO[z];if(z===RLM)return 'dark';if(o&&z<43&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return MZONE[z]||(DKZ(z)?'cave':'town');const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
 function musWant(){if(state==='play'||state==='dead'||state==='won'){if(E.some(e=>e.t==='dragon'&&!e.dead))return '~dragon';if(E.some(e=>T[e.t]&&T[e.t].boss&&!e.dead)||mode==='mayhem'||mode==='chaos')return 'boss';return (MDUN[cur]||'woods')+'!'}
  if(state==='town'&&P&&P.zn===8&&SEA.on)return 'boss';
  const w=musWhere();if(state==='town'&&performance.now()-Math.max(TPHIT,MUSF)<9000&&w!=='town'&&w!=='home')return w+'!';
@@ -1868,7 +1868,7 @@ function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash(
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
 /* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
    everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
-function homeTp(i){if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
+function homeTp(i){if(state==='town'&&rlIn(P))return note(RLNO,3);if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
  if(state==='play'&&OVER)return note('The fight is already over.');
  const solo=!ONLINE;if(!takeOne(i))return;
  sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
@@ -1907,7 +1907,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
   takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
  else if(t==='u')return homeTp(i);
- else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)))return note('Set traps out in the hunting grounds.');if(bl('hunt')<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
+ else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)&&!rlIn(P)))return note('Set traps out in the hunting grounds.');if(bl('hunt')<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
   const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(bl('hunt')))return note('You can only have '+TRAPMAX(bl('hunt'))+' trap'+(TRAPMAX(bl('hunt'))>1?'s':'')+' set at once (more every 20 Hunter levels).');
   if(!works(id))return note('Your '+r.n.toLowerCase()+' is worn out. Tobias can repair it.');
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
@@ -2029,7 +2029,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
@@ -2055,7 +2055,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge... */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
@@ -2110,10 +2110,10 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(slot===ME&&ONLINE&&!PRED&&PEND.length){const s=JSON.stringify(o),i=PEND.findIndex(e=>e.s===s);if(i>=0)PEND.splice(0,i+1)}
  switch(o.k){
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
-   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,4000);p.ty=cl(o.ty|0,-200,4000); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
+   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,1e5);p.ty=cl(o.ty|0,-200,1e5); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
   case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
-  case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
+  case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||p.zn===RLM||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;
    if(q.c){if(!TCP.has(q.id)){trapLoot(p,q.c);if(TRAPS[q.k].u&&p===P&&RWD)wear('j:'+q.k);if(TRAPS[q.k].dbl&&p===P&&RWD&&Math.random()<TRAPS[q.k].dbl){trapLoot(p,q.c,true);splat(P.x,P.y-74,'Double catch!','#ffd860')}}
@@ -2726,7 +2726,7 @@ function walkTrap(q,only){goWay(q.x+(P.x<q.x?-24:24),q.y+4,()=>{const r=TR.find(
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)})}
 /* it2: right-click walking finds its way round the lake and anything else in the way (a grid search over where you can stand, freeAt).
    Returns the turns of the way in the zone's own coordinates, or null (no way, or not a world zone) */
-function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>FREE(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62&&!(z===0&&[[-8,0],[8,0],[0,-8],[0,8]].some(([u,v])=>inHouse(x-f0[0]+u,y-f0[1]+v))); /* and keep off the house walls a little, so a walk never scrapes along one (it2) */ /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
+function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>(z===RLM?rlFree:FREE)(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62&&!(z===0&&[[-8,0],[8,0],[0,-8],[0,8]].some(([u,v])=>inHouse(x-f0[0]+u,y-f0[1]+v))); /* and keep off the house walls a little, so a walk never scrapes along one (it2) */ /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
   X0=Math.min(sx,ex)-M,Y0=Math.min(sy,ey)-M,nx=Math.ceil((Math.max(sx,ex)+M-X0)/C),ny=Math.ceil((Math.max(sy,ey)+M-Y0)/C);if(nx*ny>90000)return null;
  const cx=i=>X0+(i%nx)*C+C/2,cy=i=>Y0+Math.floor(i/nx)*C+C/2,id=(x,y)=>Math.floor((y-Y0)/C)*nx+Math.floor((x-X0)/C),from=new Int32Array(nx*ny).fill(-1),s0=id(sx,sy);
  let goal=-1,best=1e9;const Q=[s0];from[s0]=s0;
@@ -2754,7 +2754,7 @@ var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run befo
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
  const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
- let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,VTP,HTP,G,ACP,TCP}) /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A:rlPack(A),TR,PA,HD,SEA,KM,DFP,VTP,HTP,G,ACP,TCP});{let k=0;const n=c.A;c.A=A.map(a=>a.fz?a:n[k++])} /* (the Forgotten Realm's creatures that stand still aren't copied: the run-ahead never touches them) */ /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
  try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,VTP,HTP,G,ACP,TCP}=c);P=PL[ME];
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
@@ -4848,7 +4848,7 @@ function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEO
  stand3(5,NORTH3);const o=WO[5];
  for(const g of guards(t)){const a=g.mv?(g.f>0?0:Math.PI):Math.PI/2;UP3.push({wx:o[0]+g.x,wy:o[1]+g.y,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);sh3(g.x,g.y,8);m3('guard3',po=>hum3(GUARD3,po),g.x,g.y,yaw3(Math.cos(a),Math.sin(a)),g.mv?Math.floor(t*10)%8:8,false)}})}}
 const GUARD3={top:'#7a7a88',bot:'#4a4a58',arm:'#8a8a98',sk:SKIN[2],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'spear',h:1.12,lg:1.12};
-function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=TOWN3.slice();
+function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=RLD?TOWN3.filter(q=>q.k!=="fount"):TOWN3.slice();
  for(const q0 of L){const q=mapQ(0,q0);if(!q)continue;const {x,y}=q,mk_=q.mk||T3M[q.k];if(MAPED)MAPH.push({z:0,q:q0,x,y,key:mapK(0,q0)});UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(MAPED)mapRing(0,mapK(0,q0),x,y);if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}if(q.house)for(const d of[-26,26])litW(x+d,y+47,30,80,'255,210,110'); /* the porch lanterns */U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,mk_,x,y,CAMYAW+(q.r||0)*Math.PI/2,8,false,{st:1});
   const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(signText(q,x,y)){}else if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}
 /* ---- the villagers in 3D (phase 2): each one built like the player, from their old look ---- */
@@ -5780,6 +5780,49 @@ NPC({
     "The Behemoth eats ore, bars, and anything smithed at an anvil. A bar is worth three times its ore, and smithed gear counts five for every bar in it.",
     "When it's full, it erupts. Don't worry, it's a happy eruption. Stand close and you'll learn a thing or two.",
     "Now and then something small climbs out of the pool and follows the one who fed it.",
+  ],
+});
+/* ---- npcs/forgotten-ambassador.js ---- */
+/* The Forgotten Ambassador, beside the portal south-west of the Ember Volcano. They hold what you lost in the Forgotten Realm, for a fee. */
+NPC({
+  id: "amb",
+  name: "The Forgotten Ambassador",
+  role: "Lost things",
+  colour: "#8a70c0",
+  where: { zone: 30, x: 318, y: 1972 },  /* beside the ring (RPT in src/data/items.js) */
+  shape: 1,
+  title: "THE FORGOTTEN AMBASSADOR",
+  look: {
+    robe:'#2e2a3a',
+    trim:'#b8a0e0',
+    top:'#2e2a3a',
+    arm:'#2e2a3a',
+    sk:SKIN[0],
+    hood:'#221e2c',
+    belt:'#b8a0e0',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Nothing is ever lost. It is only held.",
+      "You have the look of someone who still has their things.",
+    ],
+    idle: [
+      "The ring remembers more than I do.",
+      "They were people once. So was I, I believe.",
+      "Keep your coins on this side.",
+    ],
+    night: [
+      "It is always this hour, over there.",
+    ],
+  },
+  chat: [
+    "Beyond the ring is your own world, as we remember it. We remember it badly.",
+    "Fall there and your coins are gone, and most of what you carry. What matters, I bring back here. The fee is a tenth of what it's worth, and never under a thousand.",
+    "What you wear, you keep. Nobody has ever managed to forget their own boots.",
+    "The closer to the town's heart, the weaker they are. The far corners are for people with nothing left to learn.",
   ],
 });
 /* ---- npcs/hilda.js ---- */
@@ -8399,9 +8442,10 @@ Object.assign(CAVE3,{
 const bat3=po=>{const w=Math.sin((po.w||0)*2)*.6;return [].concat(sph3(0,14,0,3,'#4a3a4a',{n:8,m:5}),sph3(0,17,1.6,2,'#4a3a4a',{n:7,m:4}),[-1,1].map(d=>grp3({x:d*2,y:15,rz:d*w},ext3([0,0,d*10,3,d*12,-1,d*8,-2,d*5,0,d*3,-2],-.3,.3,'#3a2a3a'))).flat(),sph3(-.8,17.6,3.4,.5,'#ff4040',{e:1,n:4,m:3}),sph3(.8,17.6,3.4,.5,'#ff4040',{e:1,n:4,m:3}))};
 function drawAnimal3(a){const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t]||CAVE3[a.t],K='an'+a.z+':'+a.id,now=performance.now()/1000;
  let tr=TR3[K];if(!tr||Math.abs(tr.x-a.x)+Math.abs(tr.y-a.y)>60)tr=TR3[K]={x:a.x,y:a.y,a:(a.f||1)>0?0:Math.PI,m:0};const dx=a.x-tr.x,dy=a.y-tr.y,mv=Math.abs(dx)+Math.abs(dy)>.15;if(mv){tr.a=Math.atan2(dy,dx);tr.m=now}tr.x=a.x;tr.y=a.y;
- const fr=S.bat?Math.floor(now*14+a.id)%8:now-tr.m<.15?Math.floor(now*12+a.id)%8:8;U3(x,y);sh3(x,y,d.r*.9);m3('ani:'+a.t,S.bat?bat3:S.serp?po=>srp3(S,po):S.scorp?po=>scp3(S,po):S.hum?po=>hum3(S,po):po=>qd3(S,po),x,y,yaw3(Math.cos(tr.a),Math.sin(tr.a)),fr,a.flash>0);
+ const fr=S.bat?Math.floor(now*14+a.id)%8:now-tr.m<.15?Math.floor(now*12+a.id)%8:8;U3(x,y);sh3(x,y,d.r*.9);m3('ani:'+(d.lk||a.t),S.bat?bat3:S.serp?po=>srp3(S,po):S.scorp?po=>scp3(S,po):S.hum?po=>hum3(S,po):po=>qd3(S,po),x,y,yaw3(Math.cos(tr.a),Math.sin(tr.a)),fr,a.flash>0);
  const top=y-(S.bat?24:S.hum?S.h*32:S.h*(S.leg+(S===ANI3.deer?11:9)))*ZM-8;U1(x,y);
  if(a.burn>0){ctx.fillStyle=a.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(x-7+k*6,y-d.r*.8-Math.random()*8,3,4)} /* burning or bleeding, as in a dungeon */
+ if(d.lk)return UIQ.push(()=>rlName(a,d,x,top-y)); /* the Forgotten Realm: over the grey, so you can read it */
  if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-d.r,top+4,d.r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-d.r,top+4,d.r*2*Math.max(0,a.hp)/d.hp,3)}
  tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}
 /* ---- the choppable trees of every area in 3D (their ground comes from TGRZ) ---- */
@@ -11044,7 +11088,7 @@ const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-
 /* the elven town in the Elven Grove (it2, 2026-12-10): a square with a fountain, five houses, lanterns; no monster may enter it */
 const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580],[1300,1330]],ELHW=110,ELHD=64,
  ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
-const inElfT=(z,x,y)=>{if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -11406,8 +11450,8 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='gate'){m3('sg:'+s,()=>stlGate(s),x,y,yw,8,false,{st:1});return}
    if(k==='keep'){m3('sk:'+s,()=>stlKeep(s),x,y,yw,8,false,{st:1});litW(x,y+52,50,110,q.lit[3]);return}
    if(k==='pad'){m3('spad',stlPad,x,y,CAMYAW,8,false,{st:1});litW(x,y,10,120,'190,140,255');const ph=(performance.now()/1000*.5)%1;for(let j=0;j<4;j++){const p=(ph+j/4)%1;ctx.fillStyle='rgba('+(j%2?'200,160,255,':'255,255,255,')+(1-p)+')';ctx.fillRect(x-16+j*10,y-6-p*80,3,3)}
-    const t=TPS.find(t_=>t_.pad&&t_.n===S.n),nr=t&&nearTps()===t;U1(x,y);tx(nr?'[E] TELEPORT':'TELEPORT PAD',x,y-52*ZM,'#f8e0a0',10,'center');if(t&&!nr&&!tpsHas(t.id))tx('walk on to attune',x,y-52*ZM+12,'#f8e0a0',10,'center');return}
-   if(k==='cart'){sh3(x,y+10,30);m3('scart:'+s,()=>stlCart(STY[s].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='cart'&&v_.n===S.n),nr=v&&vNear()===v;U1(x,y);tx(nr?'[E] CARRIAGE':'CARRIAGE',x,y-60*ZM,'#f8e0a0',10,'center');return}
+    if(rlIn(P))return;const t=TPS.find(t_=>t_.pad&&t_.n===S.n),nr=t&&nearTps()===t;U1(x,y);tx(nr?'[E] TELEPORT':'TELEPORT PAD',x,y-52*ZM,'#f8e0a0',10,'center');if(t&&!nr&&!tpsHas(t.id))tx('walk on to attune',x,y-52*ZM+12,'#f8e0a0',10,'center');return}
+   if(rlIn(P)&&(k==='cart'||k==='boat'||k==='hearth'))return;if(k==='cart'){sh3(x,y+10,30);m3('scart:'+s,()=>stlCart(STY[s].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='cart'&&v_.n===S.n),nr=v&&vNear()===v;U1(x,y);tx(nr?'[E] CARRIAGE':'CARRIAGE',x,y-60*ZM,'#f8e0a0',10,'center');return}
    if(k==='pier'){m3('spier:'+q.L,()=>stlPier(q.L),x,y,yw,8,false,{st:1});return}
    if(k==='boat'){m3('sboat:'+s,()=>grp3({ry:Math.PI/2},boat3(70,STY[s].bn)),x,y,yw,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='boat'&&v_.n===S.n),nr=v&&vNear()===v;if(v){U1(x,y);tx(nr?'[E] BOAT':'BOAT',x,y-70*ZM,'#f8e0a0',10,'center')}return}
    if(k==='hearth'){sh3(x,y,34);m3('shearth',stlHearth,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,150,'255,150,60');const t=performance.now()/1000;for(let j=0;j<5;j++){const p=(t*.7+j/5)%1;ctx.fillStyle='rgba(255,'+(160+j*15)+',60,'+(1-p)+')';ctx.fillRect(x-8+j*4+Math.sin(t*3+j)*3,y-40-p*50,3,3)}return}
@@ -11417,7 +11461,7 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(q.m&&T3M[q.m]){m3('t3:'+q.m,T3M[q.m],x,y,CAMYAW,8,false,{st:1});if(q.lamp)litW(x,y,36,90,SLAMP[q.m]||'255,200,110')}}})}
  for(const S of seen)if(Math.abs(S.x-px)<1100&&Math.abs(S.y-py)<900)stlFolk(S); /* the townsfolk */
  /* the carriages and boats at the old places */
- for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
+ if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
 /* the townsfolk (it2's plan: towns with people): a few in each place, dressed in their country's style, strolling round the square and
    stopping now and then. For show only: on your own screen, Math.random and the clock, never the online world */
 const FOLKN={village:5,fort:4,outpost:3,cove:3,lighthouse:1};
@@ -11427,7 +11471,7 @@ function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()
  if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
  if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
  return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
-function stlFolk(S){const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+function stlFolk(S){if(RLD)return;const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
  const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-S.x,y-S.y)<R&&Math.hypot(x-S.x,y-S.y)>75&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
  const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
  if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:S.x,y:S.y,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}
@@ -11435,7 +11479,7 @@ function stlFolk(S){const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.
  for(const f of S.F){let mv=false;if(f.w>0)f.w-=dt;else{const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d<4){f.w=2+Math.random()*6;pick(f)}else{const st=Math.min(d,38*dt),nx=f.x+dx/d*st,ny=f.y+dy/d*st;if(ok(nx,ny)){f.x=nx;f.y=ny;f.a=Math.atan2(dy,dx);f.wk+=st*.18;mv=true}else{f.w=1;pick(f)}}}
   const x=f.x,y=f.y,K='folk:'+S.c+':'+stlHash(S.n)+':'+f.i,fr=fr3(mv,f.wk);UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;U3(x,y+10);sh3(x,y+10,8);m3(K,po=>hum3(f.sp,po),x,y+10,yaw3(Math.cos(f.a),Math.sin(f.a)),fr,false)}})}}
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
-const vNear=()=>{if(!P||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
+const vNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};
 function vMenu(v){const L=VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
  if(!L.length)return note('Nowhere to go from here yet.',2);openMenu(v.kind==='cart'?'Take the carriage to':'Sail to',L.concat([['Cancel',()=>{}]]))}
@@ -11551,7 +11595,7 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){{const b=IBI.ap,[lx,ly]=ibL(b,x,y);if(lx>b.x0-50&&lx<b.x1+50&&ly>b.y0-40&&ly<b.y1+120)return false} /* Veylin's shop */if(INNS)for(const I of INNS)if(Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */if(x<fpE(y)+30)return false;if(stlAt(x,y))return false; /* the new towns, forts and ruins */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){{const b=IBI.ap,[lx,ly]=ibL(b,x,y);if(lx>b.x0-50&&lx<b.x1+50&&ly>b.y0-40&&ly<b.y1+120)return false} /* Veylin's shop */if(INNS)for(const I of INNS)if(Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */{const o=WO[30];if(o&&Math.abs(x-o[0]-RPT[0]-40)<170&&Math.abs(y-o[1]-RPT[1])<150)return false} /* the Forgotten Realm's portal */if(x<fpE(y)+30)return false;if(stlAt(x,y))return false; /* the new towns, forts and ruins */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(gSm(x,y,1)>.25||gSm(x,y,2)>.45)return false;{const k=gK(x,y);if(k===WKI.ice||k===WKI.lava||k===WKI.beach)return false}
  if(roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
 /* the trees in buckets of 512 px, so a frame only looks at the ones near you */
@@ -11721,9 +11765,9 @@ const DNL=1200,DNTW=.5;let LIT=[],DNX=null; /* DNX: a fixed time of day for test
 const dnPhase=()=>DNX!=null?DNX:(Date.now()/1000%DNL)/DNL;
 function dnDark(){const p=dnPhase(),q=p<.5?p+1:p;return q<.73?0:q<.77?(q-.73)/.04:q<.98?1:q<1.02?1-(q-.98)/.04:0}
 const isNight=()=>dnDark()>.5;
-function litW(wx,wy,h,r,c){if(LIT.length>160)return;const [sx,sy]=w2s(wx+OX3,wy+OY3);LIT.push({x:sx,y:sy-h*ZM*.85,r:r*ZM/2,c})} /* a light at a world spot, h up */
+function litW(wx,wy,h,r,c){if(LIT.length>160||c!=='180,110,255'&&rlIn(P))return; /* (in the Forgotten Realm only its portal shines) */const [sx,sy]=w2s(wx+OX3,wy+OY3);LIT.push({x:sx,y:sy-h*ZM*.85,r:r*ZM/2,c})} /* a light at a world spot, h up */
 function litHere(x,y,h,r,c){if(LIT.length>160)return;const m=ctx.getTransform();LIT.push({x:(m.a*x+m.c*y+m.e)/SCL-VX,y:(m.b*x+m.d*y+m.f)/SCL-h*ZM*.85,r:r*ZM/2,c})} /* the same, inside U3 */
-function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(d<=0)return;
+function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(rlIn(P))d=.34; /* it is always the same grey hour there */if(d<=0)return;
  ctx.fillStyle='rgba(8,14,44,'+(.58*d)+')';ctx.fillRect(-VX,0,VWD(),H);
  const p=dnPhase(),q=p<.5?p+1:p,warm=Math.max(0,1-Math.abs(q-.75)/.03,1-Math.abs(q-1)/.03);if(warm>0){ctx.fillStyle='rgba(255,120,50,'+(.1*warm)+')';ctx.fillRect(-VX,0,VWD(),H)}
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';const t=performance.now()/1000;
@@ -11744,18 +11788,19 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;{const k=shake>0&&SET.shake?shake:0;camSet(CAM3.x,CAM3.y,k?R(-k,k)/2:0,k?R(-k,k)/2:0)} /* hits shake the screen out here too */
  const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
  ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();
- wTiles(px,py);cityGroundDraw(px,py);regToast();glowFloor(px,py);
+ const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
- UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py)}finally{V3W=false}DZ=P.zn;
+ UIQ=[];UP3=[];const R0=760,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
+ for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
+ V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land()}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
- forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
+ forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(RL&&pn!=='cactus'){sh3(x,y+20,9*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:rdead',TREE3.rdead,x,y+20,TSC,v)}else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;mspWorld();if(rAft)drawRng3(px,py);
- if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
+ if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]&&(z===RLM)===RL){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
- if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
+ const hits=()=>{OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()};if(S.length&&!RL)hits(); /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;glowWisps(px,py);
- drawFog(cx,cy);drawNight();
+ if(!RL)drawFog(cx,cy);drawNight();if(RL){rlTint();if(S.length){V3ON=true;hits();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false}}
  WNAME=wildName();try{for(const f of UIQ)f()}finally{WNAME=null}drawSign();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
 function drawWorld2(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */
@@ -11896,7 +11941,7 @@ function drawMini(cx,cy){const sc=cl(+SET.mms||1,.6,1.6);
  if(inR(X,Y,w,MMH*sc))tip=['The world map','Click to see it big']}
 const MMW=170,MMH=170; /* the minimap shows this much of the world map (it2, 2026-12-10: the world is 9x bigger) */
 function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX0)*k-mw/2,0,MMC.width-mw)),sy=Math.round(cl((cy+H/2-WY0)*k-mh/2,0,MMC.height-mh)),x0=-sx,y0=-sy;
- ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(-3,-3,mw+6,mh+6);ctx.drawImage(MMC,sx,sy,mw,mh,0,0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(-.5,-.5,mw+1,mh+1);
+ ctx.fillStyle='rgba(16,10,4,.72)';ctx.fillRect(-3,-3,mw+6,mh+6);ctx.drawImage(MMC,sx,sy,mw,mh,0,0,mw,mh);if(rlIn(P))rlMap(0,0,mw,mh);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(-.5,-.5,mw+1,mh+1);
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeRect(Math.round(x0+(cx-WX0)*k)+.5,Math.round(y0+(cy-WY0)*k)+.5,Math.round(W*k),Math.round(H*k));
  ctx.restore();
@@ -11907,8 +11952,9 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
- for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
+ if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
+ if(!rlIn(P))for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&rlSame(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
  BT.push({x:0,y:0,w:mw,h:mh,fn:()=>{MAPBIG=true}})}
 /* the big map's detail (it2, 2026-12-10): region borders, and icons for camps, banks, bosses and resources (hover one for its name) */
 let MBRD=null,MICO=null,MTIPS=[];
@@ -11969,18 +12015,19 @@ function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.he
   const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
  g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
- ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);tx('THE WORLD',W/2,y0-10,'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
- mapDetail(x0,y0,k,mw,mh);
+ if(RL){if(rdy)rlMap(x0,y0,mw,mh)}else mapDetail(x0,y0,k,mw,mh);
  for(const [id,n,col,L_] of WCTY){if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
- for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
+ if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
-  for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
+  if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}
+  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
- for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn])mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
+ if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
  mapScale(x0,y0,k,mh);mapLegend(x0,y0+mh+13,mw);mapTip();
  if(VPICK)vilPickUI(x0,y0,k,mw,mh);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
@@ -12056,9 +12103,9 @@ function zoneMove(p,dx,dy,ms,dt){const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/
 function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
  const z=p.zn||0,o=WO[z],l=Math.sqrt(dx*dx+dy*dy)||1,sp=ms*dt*(onRoad(z,p.x,p.y)?ROADX:1),ox=o[0]+p.x,oy=o[1]+p.y;
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
- if(!freeAt(wx,wy,ox,oy)){if(freeAt(wx,oy,ox,oy))wy=oy;else if(freeAt(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
- if(z===0){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
- const t=zAt(wx,wy),n=t<0?z:t;p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
+ const fr=z===RLM?rlFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
+ if(z===0||z===RLM){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
+ const t=zAt(wx,wy),n=z===RLM?z:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)?0:z:t; /* the Vault's and the Throne's grounds belong to zone 0: their doors and keepers must work whichever area you walk in from */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
 function zoneMove0(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
@@ -12184,7 +12231,7 @@ function drawLake(){
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
 const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains','Dawnwatch Keep','The essence mine','Windmere Plains','Sapphire Isles','Tidewall Ruins','Emerald Reach','Cinderwood','Ashen Cliffs','Stormreach Isles','Frostgale Isles'];
-for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]]||'The wild country');for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow'; /* the wild country: its region's or its country's name */
+for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow'; /* the wild country: its region's or its country's name */
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const BIGB=['boar','wolf','bear','lion','rhino','orc','orca','orcw'];
@@ -12402,7 +12449,7 @@ const nearSfb=()=>!!P&&P.zn===31&&Math.hypot(SFB.x-P.x,SFB.y+40-P.y)<70;
 function sailAsk(){const low=['hunt','cook','fish'].filter(k=>G.lv[k]<50);
  note(low.length?'Marlo recommends level 50 Hunter, Cooking and Fishing (you: '+['hunt','cook','fish'].map(k=>G.lv[k]).join(' / ')+').':'Marlo: level 50 in all three? You are ready for the Tidemaw.',6);
  openMenu('Where to?',[['The sea monster isle',()=>sail(8)],['Seafarer Isle (pirates, levels 70-85)',()=>sail(31)],['Not yet',()=>{}]])}
-function capeTp(k){if(G.cape!=='d:m:'+k)return;if(state==='play'||state==='dead'||state==='won')return note('Not in the middle of a fight!',2);if(state!=='town')toTown();MNP=CHP=null;
+function capeTp(k){if(G.cape!=='d:m:'+k)return;if(rlIn(P))return note(RLNO,3);if(state==='play'||state==='dead'||state==='won')return note('Not in the middle of a fight!',2);if(state!=='town')toTown();MNP=CHP=null;
  if(ONLINE){order({k:'tp',c:k});return}const d=CTP[k];state='town';P.zn=d[0];P.x=d[1];P.y=d[2];CX=CY=0;GOTO=null;save();sfx('cast');note('Whoosh! '+d[3][0].toUpperCase()+d[3].slice(1)+'.',2)}
 function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
  state='town';P.zn=z;if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else if(z===31){P.x=SFL.x;P.y=SFL.y}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(z===8?'Marlo rows you out. The boat takes you back.':z===31?'Marlo sails you out to Seafarer Isle. His boat waits on the north shore.':'Back at the port.',3)}
@@ -12486,7 +12533,7 @@ const RGOF={peak:'frost',plateau:'frost',snow:'ice',elder:'elder',desert:'sand',
 for(const z in NRG)RCNEED[z]=NRG[z].need; /* their chests' locks */
 for(const h of HUNT)if(RGZ(h[0])&&h[1]!=='mboss'){const [dx,dy]=fixSpot(h[0],[[h[2],h[3]]]);h[2]+=dx;h[3]+=dy}
 for(const q of [[0,'ghoul',330,230],[0,'ghoul',560,380],[0,'wraith',480,200],[1,'ghoul',600,240],[1,'wraith',330,250],[1,'wraith',260,460],[1,'troll',480,380],[2,'troll',560,360],[2,'troll',330,230],[2,'wraith',480,200],[2,'wraith',250,470]])HUNT.push([DKM+q[0],q[1],q[2],q[3]]); /* the Dark Oak mine's: the old shaft's kinds */
-const mkAnimals=()=>HUNT.map(([z,t,x,y],i)=>({id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0}));
+const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0};if(z===RLM)a.fz=1;return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: one of the Forgotten Realm's, with nobody near: it stands still (rlRest) */
 let PA=[],HD=[]; /* it2: out hunting, shots fly (PA) and animals drop bones (HD), as in a dungeon */
 let TR=[],TRN=1,TCP=new Set(); /* TCP: catches that came in a private room's repair copy pay nothing */
  /* set traps: {id, o (owner slot), z, x, y, k (kind), t (age), c (caught animal kind or ''), a (animal walking to it, -1)} */
@@ -12575,8 +12622,8 @@ function hazStep(p,dt){const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
 function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=performance.now()/1000;for(let k=0;k<12;k++){const ph=(t*1.6+k/12)%1,x=p.x-9+((k*37)%18)+Math.sin(t*7+k)*2,y=p.y-b-4-ph*40-(k%3)*4,s=4*(1-ph)+1.5;
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
-function knockOut(p,why){p.hp=p.max;p.onf=0;const I=innOf(p);if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
- if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
+function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+ if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
  trapStep(dt);seaStep(dt);shotStep(dt);
@@ -12591,15 +12638,16 @@ function huntStep(dt){LAVAN-=dt;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
   if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
- for(const a of A){const d=ANI[a.t];a.flash-=dt;
+ for(const a of A){if(a.fz){if(PRED||!rlNearP(a))continue;a.fz=0}const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;a.ff=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
+  if(a.z===RLM&&!PRED&&!rlNearP(a)){rlRest(a);continue}
   a.cd-=dt;a.fl-=dt;a.wt-=dt;
   if(a.burn>0){a.burn-=dt;a.bt=(a.bt||0)-dt;if(a.bt<=0){a.bt=.6;const q=PL[a.bo];if(q&&!q.left&&inTown(q)&&q.zn===a.z)hitAnimal(a,q,SR(1,a.bd>3?a.bd:3),'ranged',true);else a.burn=0}if(a.dead>0)continue} /* burning, bleeding: as in a dungeon */
   let tp=a.tg>=0?PL[a.tg]:null;
   /* it2 (2026-12-09): a monster chases you a long way (LEASH from where it lives), then gives up and walks all the way home, ignoring everyone */
   if(a.rt){if(dist(a.x,a.y,a.hx,a.hy)<10){a.rt=0;if(a.hl){a.hp=d.hp;a.hl=0}}else{tp=null;a.tg=-1}} /* back home after giving up: healed (it2, 2026-12-12) */
-  if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>LEASH||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
-  if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
+  if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>(a.z===RLM?RLLS:LEASH)||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
+  if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=a.z===RLM?RLSE:d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
   let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(a.rt){gx=a.hx;gy=a.hy;sp*=RTSP}
@@ -12612,7 +12660,7 @@ function huntStep(dt){LAVAN-=dt;
   else{if(a.wt<=0){a.wt=SR(2,6);a.wx=a.hx+SR(-90,90);a.wy=a.hy+SR(-60,60)}if(dist(a.wx,a.wy,a.x,a.y)>6){gx=a.wx;gy=a.wy;sp*=.35}}
   const ch=!!tp&&gx!==null&&!a.rt&&!(a.fl>0),sx0=a.x,sy0=a.y,tu=tp?unit(tp.x-a.x,tp.y-a.y):null;
   if(gx!==null){const [ux,uy]=unit(gx-a.x,gy-a.y),x0=a.x,y0=a.y;a.x+=ux*sp*dt;a.y+=uy*sp*dt;if(ux>0)a.f=1;else if(ux<0)a.f=-1;
-   if(RGZ(a.z)){const o=WO[a.z],ok=(x,y)=>!wildBlk(o[0]+x,o[1]+y)&&!inElfT(a.z,x,y)&&!ibBoxW(o[0]+x,o[1]+y,6); /* out in the regions, monsters keep to the land (Moonshadow Lake's water, it2 2026-12-10) */
+   if(RGZ(a.z)||a.z===RLM){const o=WO[a.z],ok=(x,y)=>(a.z===RLM?rlFree(o[0]+x,o[1]+y,o[0]+x0,o[1]+y0):!wildBlk(o[0]+x,o[1]+y))&&!inElfT(a.z,x,y)&&!ibBoxW(o[0]+x,o[1]+y,6); /* out in the regions, monsters keep to the land (Moonshadow Lake's water, it2 2026-12-10) */
     if(!ok(a.x,a.y)){if(ok(a.x,y0))a.y=y0;else if(ok(x0,a.y))a.x=x0;else if(a.rt){a.x=a.hx;a.y=a.hy}else{a.x=x0;a.y=y0}}}}
   a.x=cl(a.x,BX0+10,zW(a.z)-28);a.y=cl(a.y,ZTOP,a.z===4?zH(4)-74:zH(a.z)-24);
   if(a.z===8&&!isleOK(a.x,a.y)){a.x=ISLE.x+(a.x-ISLE.x)*.97;a.y=ISLE.y+(a.y-ISLE.y)*.97} /* the isle's animals stay on the sand */
@@ -13037,7 +13085,7 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
 const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)?INNS[i]:null};
-const innNear=()=>{if(!P||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
+const innNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
 /* an inn, in its town's style: bigger than the houses, two floors, warm windows, a sign with a tankard on it and lanterns by the door */
 function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},W2=INNSZ[0]/2,D2=INNSZ[1]/2,gl=s==='forgotten'?'#ff6a2a':s==='elves'?'#e8f0a0':'#ffd27a',
   beam=s==='elves'?S.tr:s==='humans'?'#4a3018':S.tr,low=s==='humans'?'#9a948a':S.w,up=s==='humans'?'#e8dcc0':S.w2,roof=s==='humans'?'#8a3a2a':S.rf;
@@ -13061,7 +13109,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  a(box3(-W2+8,5,D2+10,-W2+34,7,D2+16,'#6a4426'),box3(-W2+9,0,D2+11,-W2+11,5,D2+15,'#4a3018'),box3(-W2+31,0,D2+11,-W2+33,5,D2+15,'#4a3018'),lat3(W2-12,0,D2+14,5,5,12,8,'#7a5230'),lat3(W2-24,0,D2+16,5,5,12,8,'#7a5230')); /* a bench and barrels */
  if(s==='elves')for(let i=0;i<10;i++)a(sph3(-W2+6+i*12,30+(i%3)*6,D2+1.5,3.5,i%2?'#4a9a5a':'#3a8a4a',{n:6,m:4,sz:.5}));
  return F}
-function innDraw(px,py){for(const I of INNS){if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
+function innDraw(px,py){if(RLD)return;for(const I of INNS){if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
  if(!(IBI['inn'+I.i].cut>.5))continue; /* the inn itself: ibDraw */
  UP3.push({wx:I.kx,wy:I.ky,f:()=>{OX3=OY3=0;U3(I.kx,I.ky);sh3(I.kx,I.ky,8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),I.kx,I.ky,CAMYAW+I.r*Math.PI/2,8,false,{});
   const nr=innNear()===I;U1(I.kx,I.ky);tx(nr?'[E] TALK':'Innkeeper '+I.k,I.kx,I.ky-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center')}})}}
@@ -13082,7 +13130,7 @@ function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.le
   tx(cash()<INNFEE?'You need '+INNFEE.toLocaleString()+' coins (bank and pouch).':'Paid from your pouch first, then the bank. Each time you set it.',W/2,320,'#aaa',10,'center')}}
 SHOPFN.inn=shopInn;
 const tpsHas=id=>id==='town'||!!(G&&Array.isArray(G.tps)&&G.tps.includes(id));
-const nearTps=()=>{if(!P||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
+const nearTps=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
 function tpsTick(){const t=nearTps();if(!t||tpsHas(t.id))return;if(!Array.isArray(G.tps))G.tps=[];G.tps.push(t.id);save();sfx('summon');
  burst(t.x,t.y-40,24,['#c89aff','#ffffff','#7a4ad0'],120,.8,-50);note('You attune to the teleport stone. Any stone can bring you back here'+(t.lv>1?' (needs Magic '+t.lv+')':'')+'.',4)}
 const tpsOpts=fromHouse=>TPS.filter(t=>tpsHas(t.id)&&!(P&&!fromHouse&&t.z===P.zn&&nearTps()===t)).sort((a,b)=>a.lv-b.lv).map(t=>[t.n+(G.lv.magic<t.lv?' (Magic '+t.lv+')':''),()=>tpsGo(t.id,fromHouse)]);
@@ -13096,7 +13144,7 @@ function tpsGo(id,fromHouse){const t=TPS.find(q=>q.id===id);if(!t||!tpsHas(id)||
  sfx('summon');burst(P.x,P.y-14,30,['#c89aff','#ffffff','#7a4ad0'],160,.8,-60);MNP=CHP=null;
  if(ONLINE){toTown();order({k:'tp',s:id});return}
  state='town';P.zn=t.z;P.x=t.x;P.y=t.y+44;CX=CY=0;GOTO=null;save();note('Whoosh! '+t.n+'.',2)}
-function tpsDraw(z){if(!V3W)return;const L=[];for(const t of TPS)if(t.z===z&&!t.pad){const nr=!!P&&P.zn===z&&nearTps()===t;
+function tpsDraw(z){if(!V3W||RLD)return;const L=[];for(const t of TPS)if(t.z===z&&!t.pad){const nr=!!P&&P.zn===z&&nearTps()===t;
  L.push({k:'tps',x:t.x,y:t.y,sh:22,lab:nr?'[E] TELEPORT':'TELEPORT STONE',lab2:nr||tpsHas(t.id)?'':'walk up to attune',lh:-10,ly:t.y,fx:(x,y)=>{litW(x,y,60,110,'190,140,255');
   const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba('+(j%2?'200,160,255,':'255,255,255,')+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,3,3)}}})}
  if(L.length)stand3(z,L)}
@@ -13107,7 +13155,7 @@ Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.sro
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(const z of WZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c}
  for(const z of RZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c;
-  let place=(n,fn)=>{n*=3;if(z===40){const g=fn;fn=(x,y)=>{if(!dfIn(x,y,60))g(x,y)}}for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
+  let place=(n,fn)=>{n*=3;if(z===40){const g=fn;fn=(x,y)=>{if(!dfIn(x,y,60))g(x,y)}}if(z===30){const g=fn;fn=(x,y)=>{if(Math.abs(x-RPT[0]-40)>150||Math.abs(y-RPT[1])>120)g(x,y)}} /* not on the portal */for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
    const o=WO[z];if(!freeAt(o[0]+x,o[1]+y))continue;fn(x,y);k++}};
   if(z===23){place(34,(x,y)=>prop(z,'pil',x,y));place(18,(x,y)=>prop(z,'tomb',x,y));place(26,(x,y)=>prop(z,'rock',x,y,{c:'#9a9488',c2:'#7a7468'}));place(6,(x,y)=>prop(z,'obl',x,y));place(14,(x,y)=>prop(z,'bones',x,y))}
   if(z===24){place(30,(x,y)=>prop(z,'shroom',x,y));place(26,(x,y)=>prop(z,'fern',x,y));place(16,(x,y)=>prop(z,'rock',x,y,{c:'#4a4458',c2:'#3a3448'}));place(10,(x,y)=>prop(z,'log',x,y))}
@@ -13157,7 +13205,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(RCAMP[z]){const q=RCAMP[z],nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(z,q.t.map(([x,y])=>({k:'tent',x,y,sh:20})));else for(const [x,y] of q.t)all.push({y,f:()=>drawTent({x:x+28,y:y+6})});fireW(z,q.f[0],q.f[1],1.3)}
  if(z===22){if(V3W)stand3(22,OCAMP.map(q=>({k:'tent',x:q.x,y:q.y,sh:20})));else for(const q of OCAMP)all.push({y:q.y,f:()=>drawTent({x:q.x+28,y:q.y+6})});fireW(22,OCAMPF.x,OCAMPF.y,1.4)}
  if(z===21){if(V3W)stand3(21,GCAMP.map(q=>({k:'tent',x:q.x,y:q.y,sh:20})));else for(const q of GCAMP)all.push({y:q.y,f:()=>drawTent({x:q.x+28,y:q.y+6})});fireW(21,GFIRE.x,GFIRE.y,1.2)}
- if(z===2){drawPen();const t=performance.now()/1000;if(V3W){const o=WO[2];for(const s of SHEEP)UP3.push({wx:o[0]+s.x,wy:o[1]+s.y+8,f:()=>{OX3=o[0];OY3=o[1];U3(s.x,s.y+8);sh3(s.x,s.y+8,11);ctx.translate(0,Math.sin(t*3+s.x)*.6);m3('sheep'+(s.w?1:0),()=>sheep3(s.w),s.x,s.y+8,yaw3(s.f,0),8,false)}})}else for(const s of SHEEP)all.push({y:s.y,f:()=>{const {x,y}=s,b=Math.sin(t*3+x)*.6;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,13,4,0,0,7);ctx.fill();
+ if(z===2){drawPen();const t=performance.now()/1000;if(V3W){const o=WO[2];for(const s of RLD?[]:SHEEP)UP3.push({wx:o[0]+s.x,wy:o[1]+s.y+8,f:()=>{OX3=o[0];OY3=o[1];U3(s.x,s.y+8);sh3(s.x,s.y+8,11);ctx.translate(0,Math.sin(t*3+s.x)*.6);m3('sheep'+(s.w?1:0),()=>sheep3(s.w),s.x,s.y+8,yaw3(s.f,0),8,false)}})}else for(const s of SHEEP)all.push({y:s.y,f:()=>{const {x,y}=s,b=Math.sin(t*3+x)*.6;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,13,4,0,0,7);ctx.fill();
   ctx.fillStyle='#2a2420';ctx.fillRect(x-8,y+2,3,7);ctx.fillRect(x+5,y+2,3,7);ctx.fillStyle=s.w?'#f4f0e8':'#e0c8b8';ctx.beginPath();if(s.w){for(const [dx,dy] of [[-6,-2],[0,-5],[6,-2],[-3,2],[4,2]])ctx.arc(x+dx,y+dy+b,7,0,7)}else ctx.ellipse(x,y+b,10,6,0,0,7);ctx.fill();
   ctx.fillStyle='#3a3028';ctx.beginPath();ctx.ellipse(x+s.f*12,y-4+b,5,4,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+s.f*13,y-5+b,1,1)}});}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}}
@@ -13177,7 +13225,7 @@ function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;if(CHOPT[
    plain trees, acacias oaks, the grove's silver and glowing trees magic trees; cacti aren't trees */
 const FCHK={0:'tree',1:'tree',acacia:'oak',silver:'magic',glowb:'magic'},WFT=new Map();
 const fKind=pn=>pn in FCHK?FCHK[pn]:TREES[pn]?pn:null;
-function forTree(){if(!FOREST||!P||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
+function forTree(){if(!FOREST||!P||rlIn(P)||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
  forNear(wx,wy,80,f=>{if(!fKind(f[2]))return;const d=Math.hypot(f[0]-wx,f[1]+20-wy);if(d<bd){bd=d;b=f}});if(!b)return null;
  return fProx(b)}
 function fProx(b){const o=WO[P.zn];let t=WFT.get(b);if(!t){t={k:fKind(b[2]),dt:0,ft:0,f:b};WFT.set(b,t)}t.x=b[0]-o[0];t.y=b[1]-6-o[1];return t}
@@ -13338,7 +13386,7 @@ function rgDrop(t,d){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*1
  const ai=ARTS.findIndex(a=>a.bd===t);if(ai>=0&&Math.random()<1/25){const r='r:'+ai;if(!owned(r))delete G.dur[r];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push('the '+ARTS[ai].n+'!');sfx('boss')}
  if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').replace(/^The /,'').toLowerCase()+' drops '+m.join(' and ')+(m[m.length-1].endsWith('!')?'':'!'),3.5)}
  if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about 2 minutes.',3.5);save()}
-function caveDrop(t){const d=ANI[t];if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+function caveDrop(t){const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
   const ch=d.mb?.2:.1,L=[[t==='orca'?'F:cstring':'F:otooth',t==='orca'?'a composite bowstring':'an orc tooth'],['F:oheart','an orc heart']];if(d.mb)L.push(['F:otooth','an orc tooth']);let m=[];
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The orc warlord falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 (the warlord 1 in 5) */
@@ -14045,7 +14093,7 @@ function drawFire(x,y,sz,left,spit){const t=performance.now()/1000;
  ctx.fillStyle='rgba(255,180,80,'+(.08+.04*Math.sin(t*6))+')';ctx.beginPath();ctx.arc(x,y-6,34*sz,0,7);ctx.fill();
  if(Math.random()<.05*sz)burst(x,y-10,1,['#ffb040','#ff7020'],20,.8,-60)}
 /* in the 3D world a fire stands up like everything else (it2: drawn flat under the ground's turn, it was upside down when the camera faced the other way) */
-function fireW(z,x,y,sz,left,spit){if(!V3W)return drawFire(x,y,sz,left,spit);const o=WO[z]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);drawFire(x,y,sz,left,spit)}})}
+function fireW(z,x,y,sz,left,spit){if(RLD)return;if(!V3W)return drawFire(x,y,sz,left,spit);const o=WO[z]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);drawFire(x,y,sz,left,spit)}})}
 function fireList(z){const L=[];if(z===1)L.push({y:CAMP.y,f:()=>fireW(z,CAMP.x,CAMP.y,1.3,undefined,true)});for(const f of FIRES)if(f.z===z)L.push({y:f.y,f:()=>fireW(z,f.x,f.y,1,f.t)});return L}
 /* the chopping hero's axe and progress, or a hint by a tree */
 /* Hilda's stall: a counter with meat hanging from a rail */
@@ -15310,7 +15358,7 @@ const GUIDE=[
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage and some have a boat: pay to ride to the other stops.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
- ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove has its own traders and a healer. North of it stands the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap!','The Deepforge, north of the camp in the Ashen Cliffs, is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
+ ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove has its own traders and a healer. North of it stands the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap!','The Deepforge, north of the camp in the Ashen Cliffs, is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square sells the house for 10,000 coins. Then build a storage chest, decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
  ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */
@@ -15516,6 +15564,114 @@ function magDraw(t){const now=performance.now(),er=now-MGFX.er<4000&&MGFX.er,ch=
   const b=.5+.5*Math.sin(t*1.6),g=ctx.createRadialGradient(x,y-40,10,x,y-40,120),c=ctx.globalCompositeOperation;g.addColorStop(0,'rgba(255,120,30,'+(.1+.18*full+.08*b+(er?.35:0))+')');g.addColorStop(1,'rgba(255,60,10,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-120,y-160,240,240);ctx.globalCompositeOperation=c;magEmb(x,y-70,er?60:10+Math.round(20*full),er?70:40,er?190:90,er?t*3:t,er?4:2)}});
  for(const [px_,py_,r] of MGPOOL.slice(1))UP3.push({wx:px_,wy:py_-r,f:()=>{U3(px_,py_);magEmb(px_,py_,8,r*.7,50,t+px_,2)}});
  zt(()=>{const s=w2s(x,y+96),w=130;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(s[0]-w/2-1,s[1]-5,w+2,10);ctx.fillStyle='#ff8a28';ctx.fillRect(s[0]-w/2,s[1]-4,w*G.mag.h/MGFULL,8);tx('MAGMA BEHEMOTH',s[0],s[1]-10,'#ffb060',11,'center')})}
+/* ================= the Forgotten Realm =================
+   (it2, 2026-12-15; part 4 of docs/forgotten-realm-plan.md) The same map as the overworld, grey and dead, full of the Forgotten, at levels
+   past a player's 99. One zone, RLM, as big as the whole map and in the land's own coordinates: WO[RLM] is the map's top-left corner, so
+   freeAt, wildBlk and the rest work as they are. Everything tied to a zone (villagers, shops, rocks, trees, normal monsters) is absent by itself.
+   WO[RLM] isn't enumerable: a loop over WO (the ground, the map, shots) never sees it, WO[P.zn] does.
+   In and out only through the portal: RPT by the Ember Volcano (zone 30's units), RPE in the middle of town (world coordinates) */
+Object.defineProperty(WO,RLM,{value:[WX0,WY0],enumerable:false});ZSZ[RLM]=[WX1-WX0,WY1-WY0];HZW.add(RLM);
+const rlIn=p=>!!p&&p.zn===RLM,rlSafe=(x,y)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<330*330}; /* round the portal in town they leave you alone */
+/* the islands with monsters on them are joined up by old causeways (no boats here): [x0, y0, x1, y1], found with a flood fill over the land */
+const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20320,27488,-20128,27552],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
+ [43040,-26080,44512,-27808],[-30368,-23904,-32096,-27168],[21472,31392,15392,30048],[12896,28192,9760,26208]],RLWW=46;
+function rlWay(x,y){for(const [a,b,c,d] of RLWAY){const ux=c-a,uy=d-b,l=ux*ux+uy*uy;let t=((x-a)*ux+(y-b)*uy)/l;t=t<0?0:t>1?1:t;const dx=x-a-ux*t,dy=y-b-uy*t;if(dx*dx+dy*dy<RLWW*RLWW)return true}return false}
+const rlFree=(x,y,ox,oy)=>freeAt(x,y,ox,oy)||rlWay(x,y);
+/* ---- the Forgotten: one for every creature of the overworld's land, at its spot, 100 levels higher; pairs along the roads; a few in the city ---- */
+const RLK={s:{n:'Forgotten soldier',h:1,d:1,sp:94,r:13},a:{n:'Forgotten archer',h:.65,d:.85,sp:96,r:12,rng:210},m:{n:'Forgotten mage',h:.6,d:.95,sp:88,r:12,rng:210,mag:1},g:{n:'Forgotten hulk',h:1.6,d:1.15,sp:66,r:20,big:1},h:{n:'Forgotten hound',h:.7,d:.8,sp:140,r:13}},
+ RLLS=1800,RLSE=280,RLFAR=2500; /* how far they chase, how far they notice you, and how far off they stand still (nobody there to see) */
+const RLM3=(()=>{const A_='#8a8892',D='#646078',o={hum:1,sk:A_,bot:'#4c4a58',boot:'#34323c',arm:'#7c7a8a',eye:'#c090ff',eg:1};return {
+ s:{...o,h:1.16,th:1.1,top:D,helm:{c:'#75728a',vis:1},belt:'#2a2832',cape:'#4a3c60',wp:'gsword',wc:'#9a98a8'},
+ a:{...o,h:1.06,top:'#706c80',hood:'#56526a',belt:'#1a1820',wp:'bow',bowc:'#6a6474'},
+ m:{...o,h:1.1,robe:'#5c5270',trim:'#a880f0',top:'#5c5270',arm:'#5c5270',hood:'#463e58',head:'void',wp:'staff',orb:'#b080ff',wc:'#2a2430'},
+ g:{...CAVE3.rgolem,h:1.8,th:1.45,sk:'#82808e',top:'#82808e',bot:'#666472',arm:'#8e8c9a',boot:'#565462',eye:'#c090ff',eg:1},
+ h:{...ANI3.wolf,c:'#706e7c',lc:'#565462',hd:ahd('#706e7c',{ears:3.2,ew:1.2,ml:6.6,mw:1.3,sn:'#b080ff'})}}})();
+const rlHp=L=>Math.round((1400+(L-100)*22)/10)*10,rlHit=L=>50+(L-100)*.4;
+function rlType(k,L){const t='rl'+k+L;if(!ANI[t]){const q=RLK[k];ANI[t]={n:q.n+' (lvl '+L+')',lv:1,xp:0,hp:Math.round(rlHp(L)*q.h),d:Math.round(rlHit(L)*q.d),sp:q.sp,r:q.r,b:'agg',c:'#6a6474',p:0,hide:'claw',mon:1,cl:L,rg:'realm',lk:'rl'+k};
+  for(const f of ['rng','mag','big'])if(q[f])ANI[t][f]=q[f];CAVE3[t]=RLM3[k]}return t}
+const rlKind=(t,d)=>d.mag?'m':d.rng?'a':d.big||['bear','rhino','ent','troll'].includes(t)?'g':!d.mon||['ewolf','iwolf','mserp','mleech','dscorp','wbull','estalk','cwolf','gwolf','gwalrus','aharpy','gharpy','bat'].includes(t)?'h':'s';
+const RLA0=HUNT.length; /* the realm's creatures come after every other one, so the others keep their numbers */
+{const add=(t,x,y)=>HUNT.push([RLM,t,Math.round(x-WX0),Math.round(y-WY0)]),near=(x,y,r)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<r*r},src=[];
+ for(let i=0;i<RLA0;i++){const [z,t,x,y]=HUNT[i],o=WO[z],d=ANI[t];if(!o||d.mb)continue;const X=o[0]+x,Y=o[1]+y,L=100+(d.cl||d.lv);src.push([X,Y,L]);if(!near(X,Y,700))add(rlType(rlKind(t,d),L),X,Y)}
+ const lvAt=(x,y)=>{let b=100,bd=1e18;for(const q of src){const dx=q[0]-x,dy=q[1]-y,e=dx*dx+dy*dy;if(e<bd){bd=e;b=q[2]}}return b},ok=(x,y)=>freeAt(x,y,x,y)&&!ibBoxW(x,y,30)&&!near(x,y,620);
+ let n=0;for(const R_ of WROADS){let run=2600;const L=R_.L;for(let i=1;i<L.length;i++){const ax=L[i-1][0],ay=L[i-1][1],vx=L[i][0]-ax,vy=L[i][1]-ay,len=Math.sqrt(vx*vx+vy*vy);if(!(len>0))continue;
+  for(let at=5200-run;at<len;at+=5200){const x=ax+vx*at/len,y=ay+vy*at/len;n++;const K=['sa','hh','sm','sg','ss'][n%5],lv=lvAt(x,y);for(let j=0;j<2;j++){const X=x+(j?70:-50),Y=y+(j?-50:60);if(ok(X,Y))add(rlType(K[j],lv),X,Y)}}
+  run=(run+len)%5200}}
+ let sd=99,k=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<600&&k<14;i++){const x=Math.round(CITY[0]+60+r()*(CITY[2]-CITY[0]-120)),y=Math.round(CITY[1]+60+r()*(CITY[3]-CITY[1]-120));if(!ok(x,y)||HUNT.slice(RLA0).some(h=>Math.abs(h[2]+WX0-x)+Math.abs(h[3]+WY0-y)<260))continue;k++;add(rlType('sahsm'[k%5],100+k%5),x,y)}}
+A=mkAnimals();
+/* nobody near: a creature goes home, whole again, and stands still (fz). It costs nothing then, and isn't sent in a copy of the world */
+const rlNearP=a=>{for(const p of PL)if(p&&p.zn===RLM&&inTown(p)&&Math.abs(p.x-a.x)<RLFAR&&Math.abs(p.y-a.y)<RLFAR)return true;return false};
+function rlRest(a){const n=mkAni(HUNT[a.id],a.id);for(const k of Object.keys(a))if(!(k in n))delete a[k];Object.assign(a,n)}
+/* a copy of the world leaves the ones standing still out; cleaning it puts them back */
+const rlPack=L=>L.filter(a=>!a.fz);
+function rlUnpack(L){if(!L)return L;const out=mkAnimals();let last=-1,n=0;for(const a of L){if(!a||!isI(a.id,0,HUNT.length-1)||a.id<=last)return null;last=a.id;out[a.id]=a;if(a.id<RLA0)n++}return n===RLA0?out:null}
+/* ---- the portal ---- */
+const rlAt=(p,r)=>{if(!p)return false;if(p.zn===RLM){const dx=p.x+WX0-RPE[0],dy=p.y+WY0-RPE[1];return dx*dx+dy*dy<(r+44)*(r+44)}if(p.zn!==30)return false;const dx=p.x-RPT[0],dy=p.y-RPT[1]-16;return dx*dx+dy*dy<r*r}; /* (the far end stands in the dry fountain, so you can't get closer to it) */
+const p0R=()=>rlIn(P)?76:58,rlNear=()=>!!P&&state==='town'&&rlAt(P,p0R()),rlMay=p=>inTown(p)&&!p.ghost&&rlAt(p,120)&&(p.zn===RLM||p.kit.rf===1);
+function rlStep(p){const s=((p.slot||0)%4)*14-21;if(p.zn===RLM){p.zn=30;p.x=RPT[0]+s;p.y=RPT[1]+48}else{p.zn=RLM;p.x=RPE[0]+92+s-WX0;p.y=RPE[1]+24-WY0}} /* the order's part: + - only */
+function rlGo(){if(!rlNear()||!rlMay(P))return;const inn=P.zn!==RLM;sfx('summon');burst(P.x,P.y-14,34,['#c8a0ff','#ffffff','#5a3a8a'],180,.9,-60);MNP=CHP=GTH=FSH=null;GOTO=null;
+ if(ONLINE){toTown();order({k:'tp',r:1});return}rlStep(P);CX=CY=0;save();note(inn?'The Forgotten Realm. The only way back is this portal.':'Warm air, and colour. You are back.',4)}
+const RLNO='Nothing carries you out of here. The portal in the middle of town is the only way back.';
+function rlMend(){const j=G.inv.findIndex(v=>v&&sBase(v)==='F:rift');if(j<0||G.rift===1||!rlNear()||rlIn(P))return false;takeOne(j);G.rift=1;sfx('boss');shake=10;const [x,y]=RPT;burst(x,y-50,120,['#c080ff','#ffffff','#6a30c0','#40204a'],300,1.6,-40);FX.push({x,y:y-40,r:190,t:.6,col:'#a060ff'});
+ rareLog('You repaired the portal to the Forgotten Realm!','F:rift');note('The stones lift back into place. The portal is open.',5);save();return true}
+function rlUse(){if(rlIn(P))return rlGo();
+ if(G.rift!==1){if(!G.inv.some(v=>v&&sBase(v)==='F:rift'))return note('A broken ring of old stone. There is an empty socket at the top, cut for a gem. The Hollow King is said to wear one like it.',6);
+  return openMenu('The stone in your bag hums. Set it in the ring?',[['Set the Riftstone: the ring stays open for good',rlMend],['Not yet',()=>{}]])}
+ if(!G.rlw)return openMenu('If you fall in there, you lose your pouch and your bag',[['I understand. Step through',()=>{G.rlw=1;save();rlGo()}],['Not yet',()=>{}]]);
+ rlGo()}
+/* ---- falling there ---- it2: "you loose all your coins in your pouch and anything in your inventory, you keep uniques and bags but they get held by
+   an npc outside the portal". What you wear and wield stays on. Kept as well: pets, enhanced gems and capes; the guide book and the Riftstone stay with you */
+const rlKeeps=v=>{const b=gB(sBase(v));return UNQ(b)||['s','z','e','J','d'].includes(b[0])};
+function rlLose(why){const c=G.purse||0;let lost=0,kept=0;G.purse=0;G.inv.forEach((v,i)=>{if(!v||['F:rift','F:guide'].includes(sBase(v)))return;if(rlKeeps(v)){G.amb.push(v);kept++}else lost+=qty(v);G.inv[i]=null});
+ note(why+' You lost '+c.toLocaleString()+' coins and '+(lost?lost.toLocaleString()+' thing'+(lost===1?'':'s')+' from your bag.':'nothing from your bag.')+(kept?' The Forgotten Ambassador, by the portal, has '+kept+' of your things.':''),8);save()}
+/* the Forgotten Ambassador hands them back for a tenth of their price, 1,000 at least */
+const ambFee=v=>Math.max(1000,Math.round((iPrice(sBase(v))||0)*qty(v)/10));
+let AMBP=0;
+function ambTake(i){const v=G.amb[i];if(!v)return false;const c=ambFee(v);if(cash()<c){note('That costs '+c.toLocaleString()+' coins.',3);return false}if(!invAdd(v)){note('Your inventory is full!',3);return false}spend(c);G.amb.splice(i,1);sfx('coin');save();return true}
+function shopAmb(){const L=G.amb,n=18,pg=Math.max(1,Math.ceil(L.length/n));AMBP=Math.min(AMBP,pg-1);if(!L.length){card(W/2-240,150,480,100);tx('I hold nothing of yours.',W/2,194,'#e8d8ff',15,'center');tx('Fall beyond the portal, and I will have whatever is worth keeping.',W/2,220,'#bbb',11,'center');return}
+ tx('Found beyond the portal. Click a thing to pay its fee and take it back.',W/2,112,'#ccc',12,'center');
+ L.slice(AMBP*n,AMBP*n+n).forEach((v,k)=>{const x=34+(k%3)*246,y=124+Math.floor(k/3)*54,hov=inR(x,y,236,48),c=ambFee(v);card(x,y,236,48,hov);drawIcon(sBase(v),x+6,y+5,38);tx(iName(v).slice(0,26)+(qty(v)>1&&iName(v).indexOf(' x')<0?' x'+qty(v):''),x+52,y+21,'#fff',11);tx(c.toLocaleString()+' coins',x+52,y+38,cash()>=c?'#9d9':'#f88',11);BT.push({x,y,w:236,h:48,fn:()=>ambTake(AMBP*n+k)});if(hov)tip=iTip(v)});
+ if(pg>1){btn(W/2-120,456,70,26,'Back',()=>{AMBP=Math.max(0,AMBP-1)},null,!AMBP);tx((AMBP+1)+' / '+pg,W/2,474,'#ddd',12,'center');btn(W/2+50,456,70,26,'More',()=>{AMBP=Math.min(pg-1,AMBP+1)},null,AMBP>=pg-1)}}
+SHOPFN.amb=shopAmb;
+/* what they drop: more coins than anything in the overworld, and now and then a fragment that repairs uniques */
+const RLFRAG=60;
+function rlDrop(t,d){const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+ if(Math.random()<dvs('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
+/* ================= how it looks (show only) ================= */
+let RLD=false; /* drawing the realm's land: no people, animals, carriages, signs to press E at, or fires */
+function rlHide(f){const N=NPCS.splice(0),LN=LNPC.splice(0),a=A,h=HD,q=TR,pl=PL;A=[];HD=[];TR=[];PL=[];RLD=true;try{f()}finally{RLD=false;A=a;HD=h;TR=q;PL=pl;NPCS.push(...N);LNPC.push(...LN)}}
+function rlName(a,d,x,up){const s=w2s(WO[RLM][0]+x,WO[RLM][1]+a.y+d.r*.6),y=s[1]+up;if(a.hp<d.hp){ctx.fillStyle='#300';ctx.fillRect(s[0]-20,y+4,40,4);ctx.fillStyle='#b070ff';ctx.fillRect(s[0]-20,y+4,40*Math.max(0,a.hp)/d.hp,4)}tx(d.n,s[0],y,'#e0c8ff',9,'center')}
+/* a dead tree */
+TREE3.rdead=()=>{const c='#5a5450',d='#46413e',b=(y,ry,rz,l,r)=>grp3({y,ry},grp3({rz},lat3(0,0,0,r,r*.35,l,5,d)));return [].concat(lat3(0,0,0,3.4,1.5,30,6,c),b(16,.4,-.95,15,1.5),b(20,2.5,-.8,14,1.3),b(13,4.2,-1.1,12,1.4),b(27,1.5,-.45,14,1.2),b(27,3.9,-.5,12,1.1),b(29,5.4,-.15,12,1.1))};
+/* the causeways: broken slabs on the water */
+function rlWays(px,py){for(const [a,b,c,d] of RLWAY){const l=Math.hypot(c-a,d-b),ux=(c-a)/l,uy=(d-b)/l,t0=(px-a)*ux+(py-b)*uy;if(Math.abs((px-a)*uy-(py-b)*ux)>900)continue;
+  for(let t=Math.max(-40,Math.floor((t0-1000)/34)*34);t<Math.min(l+40,t0+1000);t+=34)for(let s=-1;s<=1;s++){const h=Math.abs(Math.floor(t/34)*73+s*151+Math.round(a))%97;if(s&&h<13)continue;const x=a+ux*t-uy*s*30+(h%7)-3,y=b+uy*t+ux*s*30+(h%5)-2,v=84+h%26;
+   ctx.fillStyle='#1c1a20';ctx.fillRect(x-17,y-15,34,34);ctx.fillStyle='rgb('+v+','+(v-3)+','+(v+5)+')';ctx.fillRect(x-16,y-16,31,31);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x-16,y-16,31,3)}}}
+/* the ring: 18 blocks of old stone. Broken, the top ones lie on the ground round it; whole, it glows and turns */
+function ring3(w){const F=[],n=18,R_=44;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,up=Math.sin(a),gone=!w&&up>.55&&i%5!==2;if(gone)continue;const c=['#5e5868','#6a6474','#544e5e'][i%3];
+  F.push(...grp3({x:Math.cos(a)*R_,y:46+up*R_,rz:a},box3(-7,-7.4,-7,7,7.4,7,c),box3(-4,-3,7,4,3,7.6,w?'#c890ff':'#3a3444',w?1:0)))}
+ F.push(...box3(-40,0,-13,40,5,13,'#4a4452'),...box3(-30,5,-10,30,8,10,'#565060'),...box3(-58,0,-8,-44,26,8,'#4e4858'),...box3(44,0,-8,58,18,8,'#4e4858'));
+ if(w)F.push(...grp3({y:98,ry:.78},lat3(0,-6,0,0,6,6,4,'#d8b0ff'),lat3(0,0,0,6,0,8,4,'#f0e0ff')));else for(const [x,z,r] of [[-66,16,.5],[-48,24,1.2],[62,20,.2],[40,28,2],[74,6,.9],[-20,26,.4]])F.push(...grp3({x,z,ry:r,rz:.2},box3(-7,0,-6,7,11,6,'#5e5868')));return F}
+const ring3F=()=>ring3(1),ring3B=()=>ring3(0);
+function ringFx(x,y){const t=performance.now()/1000,o=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y-46);
+ const g=ctx.createRadialGradient(0,0,2,0,0,40);g.addColorStop(0,'#f4e8ff');g.addColorStop(.25,'#b070ff');g.addColorStop(.7,'#4a1e90');g.addColorStop(1,'#1a0a38');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,37,0,7);ctx.fill();
+ ctx.globalCompositeOperation='lighter';ctx.lineWidth=2.4;for(let k=0;k<5;k++){ctx.strokeStyle='rgba('+(k%2?'230,200,255':'150,90,255')+','+(.5-.06*k)+')';ctx.beginPath();for(let i=0;i<=26;i++){const a=t*(1.1+.1*k)+k*1.26+i*.17,r=4+i*1.28;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.stroke()}
+ for(let i=0;i<12;i++){const p=(t*.4+i*.083)%1,a=i*2.4+t;ctx.fillStyle='rgba(220,180,255,'+(1-p)+')';ctx.fillRect(Math.cos(a)*(38+p*26)-1.5,Math.sin(a)*(38+p*26)-1.5,3,3)}ctx.restore();ctx.globalCompositeOperation=o}
+function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0]-px)>900||Math.abs(o[1]+RPT[1]-py)>800)return;const w=G.rift===1,nr=rlNear();
+ stand3(30,[{k:w?'rring1':'rring0',x:RPT[0],y:RPT[1],mk:w?ring3F:ring3B,sh:0,lab:nr?(w?'[E] STEP THROUGH':'[E] THE BROKEN RING'):w?'THE FORGOTTEN REALM':'A BROKEN RING',lh:-14,fx:w?(x,y)=>{litW(x,y,50,150,'170,100,255');ringFx(x,y)}:null}])}
+/* the realm itself, after its land: the way home, its creatures, its players, what they dropped */
+function rlDraw(px,py){const o=WO[RLM],nr=rlNear();DZ=RLM;LIT=[];
+ if(Math.abs(RPE[0]-px)<900&&Math.abs(RPE[1]-py)<800)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
+ OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000&&Math.abs(o[1]+a.y-py)<900)all.push({y:a.y,f:()=>drawAnimal(a)});
+ for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
+ zt(()=>{const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
+/* the grey: the colour drains out of everything on the screen, and ash drifts across */
+function rlTint(){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,.8)';ctx.fillRect(-VX,0,VWD(),H);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba(96,88,120,.16)';ctx.fillRect(-VX,0,VWD(),H);
+ const t=performance.now()/1000,w=VWD();for(let i=0;i<40;i++){const s=1+i%3,x=((i*137.5+t*(14+i%5*6))%(w+20))-VX-10,y=(i*83.1+t*(9+i%7*4))%(H+10);ctx.fillStyle='rgba(205,200,215,'+(.14+.1*(i%3))+')';ctx.fillRect(x+Math.sin(t+i)*6,y,s,s)}}
+/* the maps there: the same land without its colour, the portal, and who is there with you */
+function rlMap(x,y,w,h){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,.92)';ctx.fillRect(x,y,w,h);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba(60,50,80,.28)';ctx.fillRect(x,y,w,h)}
+const rlSame=p=>rlIn(p)===rlIn(P);
+function rlDot(x,y,r){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r+1.4,0,7);ctx.fill();ctx.fillStyle='#b070ff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#f0e0ff';ctx.beginPath();ctx.arc(x,y,r*.4,0,7);ctx.fill()}
 /* ================= overlays ================= */
 /* the title screen: your characters (up to 3), to play solo or take online */
 /* the Suggest button: opens the arcade's Talk board (players post there under their account, with the arcade's
@@ -15727,7 +15883,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=120; /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=121; /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -15945,8 +16101,9 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='ps'){if(WP==='town'||p.tw){const q=PRAY.find(x=>x.id===o.id);if(q&&p.kit.plv>=q.lv)p.prayer=o.id}return}
  /* parties: invite (pi), accept (pa), say no (pn), leave (pl). A party's id is the slot of whoever started it */
   /* Home teleport: back to the town square; out of a fight you are in (kept out of it until it ends, like a player in town) */
+ if(o.k==='tp'&&(o.r!=null?!rlMay(p):p.zn===RLM))return; /* the portal is the only way into the Forgotten Realm, and out */
  if(o.k==='tp'){if(WP==='fight'&&!p.tw){p.tw=true;p.ghost=false;p.pray=false;p.hp=p.max;F=F.filter(f=>f.o!==slot);if(p.pt)p.pt=null}
-  if(o.c!=null){const d=Object.prototype.hasOwnProperty.call(CTP,o.c)?CTP[o.c]:null;if(!d)return;p.zn=d[0];p.x=d[1]+(slot%4)*12-18;p.y=d[2]} /* a mastery cape */
+  if(o.r!=null)rlStep(p);else if(o.c!=null){const d=Object.prototype.hasOwnProperty.call(CTP,o.c)?CTP[o.c]:null;if(!d)return;p.zn=d[0];p.x=d[1]+(slot%4)*12-18;p.y=d[2]} /* a mastery cape */
   else if(o.s!=null){const t=typeof o.s==='string'?TPS.find(q=>q.id===o.s):null;if(!t)return;p.zn=t.z;p.x=t.x+(slot%4)*14-21;p.y=t.y+44} /* a teleport stone (it2, 2026-12-12) */
   else if(o.v!=null){const t=typeof o.v==='string'?VSTOP.find(q=>q.id===o.v):null;if(!t)return;const q=WO[0];p.zn=0;p.x=t.wx-q[0]+(slot%4)*14-21;p.y=t.wy-q[1]} /* a carriage or a boat (it2, 2026-12-13) */
   else if(o.z===8){if(p.zn!==6)return;p.zn=8;p.x=ISLE.lx+(slot%4)*16-24;p.y=ISLE.ly}else if(o.z===31){if(p.zn!==6)return;p.zn=31;p.x=SFL.x+(slot%4)*16-24;p.y=SFL.y}else if(o.z===6){if(p.zn!==8&&p.zn!==31)return;p.zn=6;p.x=440+(slot%4)*20;p.y=250}
@@ -15965,15 +16122,15 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(o.k==='pl'){leaveParty(p);return}
  /* a team leader asks Captain Garrick: a 10 s countdown, and only the players who join go in */
  if(o.k==='go'){
-  if(WP!=='town'||GO||!isI(o.a,0,(o.m==='spire'||o.m==='sboss'?SPF:AREAS).length-1)||!MODES.includes(o.m))return;
+  if(WP!=='town'||GO||p.zn===RLM||!isI(o.a,0,(o.m==='spire'||o.m==='sboss'?SPF:AREAS).length-1)||!MODES.includes(o.m))return;
   const mb=Array.isArray(o.mb)?o.mb.filter(i=>isI(i,0,AREAS.length-1)&&kBeat(p.kit,i)).slice(0,AREAS.length):[];if((o.m==='mayhem'||o.m==='chaos')&&!mb.length)return;
   if(!canGo(p.kit,o.m,o.a,mb))return;
   GO={t:10*60,a:o.a,m:o.m,mb,by:slot,in:[slot]};
   /* your party comes with you: every member in town (not in a shop, their house or away) who may go there */
-  if(ptyOf(p)>=0)for(const q of PL)if(q&&q!==p&&!q.left&&!q.busy&&!q.away&&!q.tw&&ptyOf(q)===ptyOf(p)&&canGo(q.kit,o.m,o.a,mb)){GO.in.push(q.slot);if(q.slot===ME&&!PRED)MYGO=true}
+  if(ptyOf(p)>=0)for(const q of PL)if(q&&q!==p&&!q.left&&!q.busy&&!q.away&&!q.tw&&q.zn!==RLM&&ptyOf(q)===ptyOf(p)&&canGo(q.kit,o.m,o.a,mb)){GO.in.push(q.slot);if(q.slot===ME&&!PRED)MYGO=true}
   return}
  if(o.k==='gj'){if(WP!=='town'||!GO||p.busy)return;
-  if(GO.in.includes(slot))goOut(slot);else if(canGo(p.kit,GO.m,GO.a,GO.mb))GO.in.push(slot);return}
+  if(GO.in.includes(slot))goOut(slot);else if(p.zn!==RLM&&canGo(p.kit,GO.m,GO.a,GO.mb))GO.in.push(slot);return}
  if(['sp','eat','dr','sm','pr'].includes(o.k)&&(WP!=='fight'||p.tw)&&!((o.k==='eat'||o.k==='sp'||o.k==='pr'||o.k==='dr')&&inTown(p)&&CBZ(p.zn)))return;
  /* it2: a player's special, eating or summoning somewhere else (the fight when you're in town, another area) shows no numbers or text here */
  const q0=quiet,me=PL[ME],at=q=>WP==='fight'&&inF(q)?'fight':'zone'+(q.zn||0),away=!me||me.left||at(p)!==at(me);
@@ -16063,7 +16220,7 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem','chaos','keep','spire','sboss'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
@@ -16073,7 +16230,7 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
  tx:'n',ty:'n',qc:'i',wk:'n',swT:'n',arc:'n',rng:'n',busy:[0,1],v:'i',onf:'n',wd:'n',zn:ZONES.map((q,i)=>i),gr:'n',sh:[0,1],pty:'i',piv:'i',pt:v=>v===null?null:cobj(v,PTSCH)||undefined,sl:'n',rt:'n'};
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL,...WZL,DKM,DKM+1,DKM+2],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
-const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL,...WZL,DKM,DKM+1,DKM+2],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',rt:'i',sk:'n',sd:'i',hl:'i'}; /* an animal (burn...: burning or bleeding; rt: going home) */
+const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL,...WZL,DKM,DKM+1,DKM+2,RLM],fz:[0,1],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',rt:'i',sk:'n',sd:'i',hl:'i'}; /* an animal (burn...: burning or bleeding; rt: going home) */
 const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ph:'i',im:'n',ga:'n',gv:[1,-1],sa:'n',rt:'n',at:'n',r2:'n',pt:'n',n:'i',ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n',kx:'n',ky:'n',rw:'i',gd:'i',ck:'n',sx:'n',sy:'n',hw:'i'}; /* hw: blows left in a Hollow Ward */ /* sx sy: a Vault boss's spot */ /* ck: the Deepforge, armour cracked for this long. kx ky rw gd: the keep's maze (last spot, roam cell, guarded chest) */
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD),c:'i'};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b',bh:'i'};
@@ -16102,7 +16259,7 @@ function cleanWorld(o){
   !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX))||(o.EXT!==undefined&&!fin(o.EXT,-1,EXTIME)))return null;
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0,EXT:o.EXT||0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
- w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,2600,ASCH); /* (256 until 2026-12-10: the new regions passed it) */w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.PA=o.PA===undefined?[]:carr(o.PA,600,PASCH);w.HD=o.HD===undefined?[]:carr(o.HD,600,HDSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
+ w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():rlUnpack(carr(o.A,5200,ASCH)); /* (256 until 2026-12-10: the new regions passed it) */w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.PA=o.PA===undefined?[]:carr(o.PA,600,PASCH);w.HD=o.HD===undefined?[]:carr(o.HD,600,HDSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
  w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));w.VTP=vtClean(o.VTP,vtOnW(o),o.cur);w.HTP=htClean(o.HTP,htOnW(o));
  if(w.KM===undefined||w.DFP===undefined||w.VTP===undefined||w.HTP===undefined||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
@@ -16212,7 +16369,7 @@ function drawNet(){
  if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':spName(g.m,g.a)||AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',txt.length>64?11:13,'center');
-  if(state==='town'&&P&&!P.busy)btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');
+  if(state==='town'&&P&&!P.busy&&!rlIn(P))btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');
   btn(W/2+170,state==='town'?124:98,90,24,'Close',()=>{GOHIDE=g.by+':'+g.a+':'+g.m},'#4a3a2a')} /* it2: close the box (J still joins); a new countdown shows again */
  if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':spName(mode,cur)||AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
  if(state==='play'&&P&&P.ghost&&!OVER){tx('You are down! You come back '+(mode==='mayhem'?'with the next boss':'next wave')+' if your team survives.',W/2,170,'#ddd',14,'center')}
@@ -16532,7 +16689,7 @@ addEventListener('keydown',e=>{
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&CBZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
- if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
+ if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&rlNear())return rlUse();if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}

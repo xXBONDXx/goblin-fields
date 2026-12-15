@@ -6,9 +6,9 @@ const DNL=1200,DNTW=.5;let LIT=[],DNX=null; /* DNX: a fixed time of day for test
 const dnPhase=()=>DNX!=null?DNX:(Date.now()/1000%DNL)/DNL;
 function dnDark(){const p=dnPhase(),q=p<.5?p+1:p;return q<.73?0:q<.77?(q-.73)/.04:q<.98?1:q<1.02?1-(q-.98)/.04:0}
 const isNight=()=>dnDark()>.5;
-function litW(wx,wy,h,r,c){if(LIT.length>160)return;const [sx,sy]=w2s(wx+OX3,wy+OY3);LIT.push({x:sx,y:sy-h*ZM*.85,r:r*ZM/2,c})} /* a light at a world spot, h up */
+function litW(wx,wy,h,r,c){if(LIT.length>160||c!=='180,110,255'&&rlIn(P))return; /* (in the Forgotten Realm only its portal shines) */const [sx,sy]=w2s(wx+OX3,wy+OY3);LIT.push({x:sx,y:sy-h*ZM*.85,r:r*ZM/2,c})} /* a light at a world spot, h up */
 function litHere(x,y,h,r,c){if(LIT.length>160)return;const m=ctx.getTransform();LIT.push({x:(m.a*x+m.c*y+m.e)/SCL-VX,y:(m.b*x+m.d*y+m.f)/SCL-h*ZM*.85,r:r*ZM/2,c})} /* the same, inside U3 */
-function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(d<=0)return;
+function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(rlIn(P))d=.34; /* it is always the same grey hour there */if(d<=0)return;
  ctx.fillStyle='rgba(8,14,44,'+(.58*d)+')';ctx.fillRect(-VX,0,VWD(),H);
  const p=dnPhase(),q=p<.5?p+1:p,warm=Math.max(0,1-Math.abs(q-.75)/.03,1-Math.abs(q-1)/.03);if(warm>0){ctx.fillStyle='rgba(255,120,50,'+(.1*warm)+')';ctx.fillRect(-VX,0,VWD(),H)}
  const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';const t=performance.now()/1000;
@@ -29,18 +29,19 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;{const k=shake>0&&SET.shake?shake:0;camSet(CAM3.x,CAM3.y,k?R(-k,k)/2:0,k?R(-k,k)/2:0)} /* hits shake the screen out here too */
  const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
  ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();
- wTiles(px,py);cityGroundDraw(px,py);regToast();glowFloor(px,py);
+ const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
- UIQ=[];UP3=[];const R0=760,vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- V3W=true;try{for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py)}finally{V3W=false}DZ=P.zn;
+ UIQ=[];UP3=[];const R0=760,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
+ for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
+ V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land()}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
- forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
+ forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(RL&&pn!=='cactus'){sh3(x,y+20,9*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:rdead',TREE3.rdead,x,y+20,TSC,v)}else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;mspWorld();if(rAft)drawRng3(px,py);
- if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
+ if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]&&(z===RLM)===RL){OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(PA.filter(b=>b.z===z))} /* shots fly over everything, into the next area too */
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
- if(S.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()} /* and hit numbers, upright */
+ const hits=()=>{OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()};if(S.length&&!RL)hits(); /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;glowWisps(px,py);
- drawFog(cx,cy);drawNight();
+ if(!RL)drawFog(cx,cy);drawNight();if(RL){rlTint();if(S.length){V3ON=true;hits();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false}}
  WNAME=wildName();try{for(const f of UIQ)f()}finally{WNAME=null}drawSign();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
 function drawWorld2(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */

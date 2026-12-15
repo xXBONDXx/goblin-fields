@@ -192,6 +192,13 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
       worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);
     check(name + ': a home teleport takes a player out of the fight to town', tp.every(Boolean), JSON.stringify(tp));
+    // the Forgotten Realm: in by the portal only, if it is repaired, and out by it only; nobody in there is pulled into a fight; the world copy keeps it
+    const rl = await ev(`(() => { const w0 = saveWorld(__n); WP = 'town'; GO = null; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.ghost = false; q.zn = 0 } const a = PL[1];
+      a.kit.rf = 1; worldOrder(1, { k: 'tp', r: 1 }); const r = [a.zn === 0]; a.zn = 30; a.x = RPT[0]; a.y = RPT[1] + 40; a.kit.rf = 0; worldOrder(1, { k: 'tp', r: 1 }); r.push(a.zn === 30); a.kit.rf = 1; worldOrder(1, { k: 'tp', r: 1 }); r.push(a.zn === RLM);
+      for (const o of [{}, { z: 1 }, { z: 8 }, { c: 'mine' }, { s: 'town' }, { v: 'x' }]) worldOrder(1, { k: 'tp', ...o }); r.push(a.zn === RLM); worldOrder(1, { k: 'go', a: 0, m: 'run' }); r.push(!GO); worldOrder(0, { k: 'go', a: 0, m: 'run' }); worldOrder(1, { k: 'gj' }); r.push(!!GO && !GO.in.includes(1)); GO = null;
+      const h = A.findIndex(q => q.z === RLM); a.x = A[h].x + 150; a.y = A[h].y; applyOrder(1, { k: 'in', x: 0, y: 0, d: 0, tx: Math.round(a.x) + 8, ty: 9 }); r.push(a.tx === Math.round(a.x) + 8); huntStep(TK); r.push(!A[h].fz && A[h].tg === 1); const w1 = saveWorld(__n), sh = simHash(); r.push(w1.length < 700000 && loadWorld(w1) && simHash() === sh && A.length === HUNT.length);
+      const b = PL[1]; b.x = RPE[0] + 92 - WX0; b.y = RPE[1] + 24 - WY0; worldOrder(1, { k: 'tp', r: 1 }); r.push(b.zn === 30); loadWorld(w0); return r })()`);
+    check(name + ': the Forgotten Realm: only through a repaired portal, only out by it, not pulled into fights, and the copy keeps it', rl.every(Boolean), JSON.stringify(rl));
     // never stuck on the win / lose screen: a fault in this page's rewards still lets the world go back to town, and a
     // screen the world has finished with is closed
     const stuck = await ev(`(() => { const w0 = saveWorld(__n), fe = fightEnd; WP = 'fight'; OVER = 'won'; AFT = 1; for (const q of PL) if (q) { q.tw = false; q.left = false }

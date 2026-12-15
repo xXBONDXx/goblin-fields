@@ -266,6 +266,6 @@ function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEO
  stand3(5,NORTH3);const o=WO[5];
  for(const g of guards(t)){const a=g.mv?(g.f>0?0:Math.PI):Math.PI/2;UP3.push({wx:o[0]+g.x,wy:o[1]+g.y,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);sh3(g.x,g.y,8);m3('guard3',po=>hum3(GUARD3,po),g.x,g.y,yaw3(Math.cos(a),Math.sin(a)),g.mv?Math.floor(t*10)%8:8,false)}})}}
 const GUARD3={top:'#7a7a88',bot:'#4a4a58',arm:'#8a8a98',sk:SKIN[2],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'spear',h:1.12,lg:1.12};
-function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=TOWN3.slice();
+function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=RLD?TOWN3.filter(q=>q.k!=="fount"):TOWN3.slice();
  for(const q0 of L){const q=mapQ(0,q0);if(!q)continue;const {x,y}=q,mk_=q.mk||T3M[q.k];if(MAPED)MAPH.push({z:0,q:q0,x,y,key:mapK(0,q0)});UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(MAPED)mapRing(0,mapK(0,q0),x,y);if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}if(q.house)for(const d of[-26,26])litW(x+d,y+47,30,80,'255,210,110'); /* the porch lanterns */U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,mk_,x,y,CAMYAW+(q.r||0)*Math.PI/2,8,false,{st:1});
   const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(signText(q,x,y)){}else if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}

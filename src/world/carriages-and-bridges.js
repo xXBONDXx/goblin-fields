@@ -1,5 +1,5 @@
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
-const vNear=()=>{if(!P||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
+const vNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};
 function vMenu(v){const L=VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
  if(!L.length)return note('Nowhere to go from here yet.',2);openMenu(v.kind==='cart'?'Take the carriage to':'Sail to',L.concat([['Cancel',()=>{}]]))}

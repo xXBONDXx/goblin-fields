@@ -167,8 +167,8 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='gate'){m3('sg:'+s,()=>stlGate(s),x,y,yw,8,false,{st:1});return}
    if(k==='keep'){m3('sk:'+s,()=>stlKeep(s),x,y,yw,8,false,{st:1});litW(x,y+52,50,110,q.lit[3]);return}
    if(k==='pad'){m3('spad',stlPad,x,y,CAMYAW,8,false,{st:1});litW(x,y,10,120,'190,140,255');const ph=(performance.now()/1000*.5)%1;for(let j=0;j<4;j++){const p=(ph+j/4)%1;ctx.fillStyle='rgba('+(j%2?'200,160,255,':'255,255,255,')+(1-p)+')';ctx.fillRect(x-16+j*10,y-6-p*80,3,3)}
-    const t=TPS.find(t_=>t_.pad&&t_.n===S.n),nr=t&&nearTps()===t;U1(x,y);tx(nr?'[E] TELEPORT':'TELEPORT PAD',x,y-52*ZM,'#f8e0a0',10,'center');if(t&&!nr&&!tpsHas(t.id))tx('walk on to attune',x,y-52*ZM+12,'#f8e0a0',10,'center');return}
-   if(k==='cart'){sh3(x,y+10,30);m3('scart:'+s,()=>stlCart(STY[s].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='cart'&&v_.n===S.n),nr=v&&vNear()===v;U1(x,y);tx(nr?'[E] CARRIAGE':'CARRIAGE',x,y-60*ZM,'#f8e0a0',10,'center');return}
+    if(rlIn(P))return;const t=TPS.find(t_=>t_.pad&&t_.n===S.n),nr=t&&nearTps()===t;U1(x,y);tx(nr?'[E] TELEPORT':'TELEPORT PAD',x,y-52*ZM,'#f8e0a0',10,'center');if(t&&!nr&&!tpsHas(t.id))tx('walk on to attune',x,y-52*ZM+12,'#f8e0a0',10,'center');return}
+   if(rlIn(P)&&(k==='cart'||k==='boat'||k==='hearth'))return;if(k==='cart'){sh3(x,y+10,30);m3('scart:'+s,()=>stlCart(STY[s].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='cart'&&v_.n===S.n),nr=v&&vNear()===v;U1(x,y);tx(nr?'[E] CARRIAGE':'CARRIAGE',x,y-60*ZM,'#f8e0a0',10,'center');return}
    if(k==='pier'){m3('spier:'+q.L,()=>stlPier(q.L),x,y,yw,8,false,{st:1});return}
    if(k==='boat'){m3('sboat:'+s,()=>grp3({ry:Math.PI/2},boat3(70,STY[s].bn)),x,y,yw,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='boat'&&v_.n===S.n),nr=v&&vNear()===v;if(v){U1(x,y);tx(nr?'[E] BOAT':'BOAT',x,y-70*ZM,'#f8e0a0',10,'center')}return}
    if(k==='hearth'){sh3(x,y,34);m3('shearth',stlHearth,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,150,'255,150,60');const t=performance.now()/1000;for(let j=0;j<5;j++){const p=(t*.7+j/5)%1;ctx.fillStyle='rgba(255,'+(160+j*15)+',60,'+(1-p)+')';ctx.fillRect(x-8+j*4+Math.sin(t*3+j)*3,y-40-p*50,3,3)}return}
@@ -178,7 +178,7 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(q.m&&T3M[q.m]){m3('t3:'+q.m,T3M[q.m],x,y,CAMYAW,8,false,{st:1});if(q.lamp)litW(x,y,36,90,SLAMP[q.m]||'255,200,110')}}})}
  for(const S of seen)if(Math.abs(S.x-px)<1100&&Math.abs(S.y-py)<900)stlFolk(S); /* the townsfolk */
  /* the carriages and boats at the old places */
- for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
+ if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
 /* the townsfolk (it2's plan: towns with people): a few in each place, dressed in their country's style, strolling round the square and
    stopping now and then. For show only: on your own screen, Math.random and the clock, never the online world */
 const FOLKN={village:5,fort:4,outpost:3,cove:3,lighthouse:1};
@@ -188,7 +188,7 @@ function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()
  if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
  if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
  return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
-function stlFolk(S){const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+function stlFolk(S){if(RLD)return;const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
  const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-S.x,y-S.y)<R&&Math.hypot(x-S.x,y-S.y)>75&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
  const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
  if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:S.x,y:S.y,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}

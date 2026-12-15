@@ -1601,6 +1601,39 @@ function check(name, ok, detail) {
     toTown(true); r.push(!P.zn && Math.abs(P.x - HTDX) < 5 && Math.abs(P.y - HTDY) < 80 && HTP === null);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx, G.rift, G.claim, G.stor] = JSON.parse(keep); toTown(); return r })()`);
   check('the Hollow Throne: your echo repeats you and hurts you too, only it breaks a ward, bosses go to their marks, the Choir, the Reflection, the King, the Riftstone, its weapons and the way out (it2)', htk.every(Boolean), htk);
+  // it2 (2026-12-15): the Forgotten Realm: the same map, grey, through a portal the Riftstone repairs; what you lose when you fall there, and who keeps the rest
+  const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
+    /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
+    r.push(ZONES.length === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
+    const L = HUNT.slice(RLA0); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1400 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
+    /* harder the further out: as the overworld, plus 100 */
+    const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);
+    /* the causeways reach from shore to shore */
+    r.push(RLWAY.every(([a, b, c, d]) => { for (let k = 0; k <= 60; k++) if (!rlFree(a + (c - a) * k / 60, b + (d - b) * k / 60, a, b)) return false; return freeAt(a, b, a, b) && freeAt(c, d, c, d) }) && !freeAt(43776, -26944));
+    /* the broken ring: nothing without the stone; the stone mends it for good, and can't be found again */
+    G.rift = 0; G.rlw = 0; G.amb = []; G.inv = blankInv([]); P.zn = 30; P.x = RPT[0]; P.y = RPT[1] + 40; r.push(freeAt(WO[30][0] + P.x, WO[30][1] + P.y) && rlNear() && !rlMend()); P.kit = mkKit(); rlGo(); r.push(P.zn === 30);
+    G.inv[3] = 'F:rift'; menu = null; rlUse(); r.push(!!menu && G.rift === 0); menu.opts[0][1](); menu = null; r.push(G.rift === 1 && !G.inv.includes('F:rift') && riftHas()); P.kit = mkKit(); r.push(P.kit.rf === 1 && cleanKit(P.kit).rf === 1);
+    /* the first time it warns you; then through, to the middle of town, and back */
+    rlUse(); r.push(!!menu && P.zn === 30); menu.opts[0][1](); menu = null; r.push(P.zn === RLM && Math.hypot(P.x + WX0 - RPE[0], P.y + WY0 - RPE[1]) < 120 && rlNear() && G.at[0] === RLM); draw();
+    r.push(!near() && !nearTps() && !innNear() && !vNear() && !dgDoor() && !ibMe() && NPCS.length > 20 && RLD === false);
+    /* nothing else gets you out */
+    const z = () => P.zn === RLM; G.inv[0] = 'u:0'; homeTp(0); r.push(z() && G.inv[0] === 'u:0'); G.cape = 'd:m:mine'; capeTp('mine'); r.push(z());
+    /* you stay in the realm wherever you walk, the portal's light keeps them off, and they come for you outside it */
+    P.x = -2600 - WX0; P.y = 900 - WY0; for (let i = 0; i < 400; i++) zoneMove(P, 1, 0, 200, .02); r.push(z() && zAt(P.x + WX0, P.y + WY0) !== RLM);
+    for (const k in G.lv) G.lv[k] = 99; P.kit = mkKit(); P.max = P.hp = 1e6; PL = [P]; A = mkAnimals(); const a = A.find(a => a.t.startsWith('rls')); P.x = a.x + 200; P.y = a.y; huntStep(1 / 60); r.push(a.tg === (P.slot || 0) && !a.fz && A.filter(a => a.z === RLM && a.fz).length > 1000 && calm(ANI[a.t], RLM, P) === false);
+    /* a copy of the world leaves out the ones nobody is near, and puts them back */
+    const c = JSON.parse(saveWorld(1)); r.push(c.A.length < RLA0 + 120 && rlUnpack(c.A).length === HUNT.length && cleanWorld(c).A.length === HUNT.length && cleanWorld(c).A[a.id].tg === a.tg); c.A.splice(5, 1); r.push(cleanWorld(c) === null);
+    P.x = RPE[0] + 92 - WX0; P.y = RPE[1] + 24 - WY0; a.x = P.x + 90; a.y = P.y; huntStep(1 / 60); r.push(a.tg === -1 && calm(ANI[a.t], RLM, P)); a.x = a.hx; P.x = 9000; P.y = 9000; a.tg = 0; a.hp = 5; a.burn = 2; huntStep(1 / 60); r.push(a.fz === 1 && a.hp === ANI[a.t].hp && a.tg === -1 && a.burn === undefined);
+    /* coins for a kill; falling there takes the pouch and the bag, not uniques, bags or pets */
+    G.purse = 0; rlDrop(a.t, ANI[a.t]); r.push(G.purse >= ANI[a.t].cl * 3); G.purse = 777; G.bank = 1e6; G.inn = -1; P.kit.inn = -1; const u = 'a:' + SPA0 + ':1'; G.inv = blankInv([u, 's:ore', 'f:trout', 'n:coal:40', 'w:melee:2', 'F:guide', 'e:1']); const eq = G.eq.melee;
+    P.zn = RLM; knockOut(P, 'Test.'); r.push(P.zn === 0 && G.purse === 0 && G.bank === 1e6 && G.eq.melee === eq && G.inv.filter(Boolean).join() === 'F:guide' && G.amb.join() === [u, 's:ore', 'e:1'].join());
+    /* the Ambassador hands them back for a tenth, 1,000 at least */
+    const n = NPCS.find(n => n.id === 'amb'); P.zn = 30; P.x = n.x; P.y = n.y + 30; r.push(n.z === 30 && near() === n && ambFee('s:ore') === 1000 && ambFee('w:melee:16') === Math.round(iPrice('w:melee:16') / 10)); open(n); draw(); const f = ambFee(u); r.push(state === 'shop' && tab === 'amb' && BT.some(b => b.w === 236)); G.bank = 10; r.push(!ambTake(0) && G.amb.length === 3); G.bank = 1e6; r.push(ambTake(0) && G.inv.includes(u) && G.amb.length === 2 && G.bank === 1e6 - f);
+    toTown(); A = mkAnimals(); [G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape] = JSON.parse(keep); P.kit = mkKit(); P.max = P.kit.hp; P.hp = P.max; P.zn = 0; P.x = 400; P.y = 405; return r })()`);
+  check('the Forgotten Realm: the Riftstone mends the portal, the same map past level 99, no other way out, what you lose there and what the Ambassador keeps, and small world copies (it2)', rlm.every(Boolean), rlm);
+  // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
+  const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
+  await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };

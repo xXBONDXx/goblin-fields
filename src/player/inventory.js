@@ -243,7 +243,7 @@ function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash(
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
 /* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
    everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
-function homeTp(i){if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
+function homeTp(i){if(state==='town'&&rlIn(P))return note(RLNO,3);if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
  if(state==='play'&&OVER)return note('The fight is already over.');
  const solo=!ONLINE;if(!takeOne(i))return;
  sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
@@ -282,7 +282,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
   takeN(G.inv,i,1);G.hs.c++;sfx('drop');burst(P.x,P.y-20,20,['#c89a60','#8a6038'],140,1,60);save();return note('You lash the branch on: your hobo stick carries '+G.hs.c+' sacks now.',3.5)}
  else if(t==='o')return note('Keep your rod in your bag and press E by the ripples at the lake.');
  else if(t==='u')return homeTp(i);
- else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)))return note('Set traps out in the hunting grounds.');if(bl('hunt')<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
+ else if(t==='j'){const r=TRAPS[+a];if(!(state==='town'&&HUNTZ(P.zn)&&!rlIn(P)))return note('Set traps out in the hunting grounds.');if(bl('hunt')<r.lv)return note('You need Hunter level '+r.lv+' to set a '+r.n.toLowerCase()+'.');
   const mine=TR.filter(q=>q.o===(P.slot||0));if(mine.length>=TRAPMAX(bl('hunt')))return note('You can only have '+TRAPMAX(bl('hunt'))+' trap'+(TRAPMAX(bl('hunt'))>1?'s':'')+' set at once (more every 20 Hunter levels).');
   if(!works(id))return note('Your '+r.n.toLowerCase()+' is worn out. Tobias can repair it.');
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}

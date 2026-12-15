@@ -812,6 +812,7 @@ function check(name, ok, detail) {
   const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
   check("the Dragon's Lair boss is the Elder Dragon, thirty times the Storm Giant", await until("E.some(e => e.t === 'dragon')", 5000) &&
     await ev("T.dragon.hp === 30 * T.stormg.hp && T.dragon.d === 3 * T.stormg.d && BOSSDROP.dragon.length === 7"));
+  check('the Infernal cape cannot be broken down, the other capes can', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.inv = G.inv.map(() => null); G.inv[0] = 'd:b:0'; G.inv[1] = 'd:b:1'; uqBreak('d:b:0'); const a = G.inv.includes('d:b:0') && !hasN('F:frag2'); uqBreak('d:b:1'); const b = !G.inv.includes('d:b:1') && hasN('F:frag2') === 7; const n = iName('d:b:0') === 'Infernal cape'; G = fixG(g); return a && b && n })()`));
   check('the Elder Dragon always gives the Infernal cape until you own one', await ev(`(() => { const e = E.find(q => q.t === 'dragon'), c0 = G.cape, s0 = G.stor.slice(), c1 = G.claim.slice();
     G.cape = null; const clr = v => v === 'd:b:0' ? null : v; G.inv = G.inv.map(clr); G.stor = G.stor.filter(v => v !== 'd:b:0'); G.claim = G.claim.filter(v => v !== 'd:b:0');
     G.lbx = []; rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.lbx.filter(v => v === 'd:b:0').length; rollDrops(e, 0); const n2b = G.lbx.filter(v => v === 'd:b:0').length; lootGive('d:b:0');

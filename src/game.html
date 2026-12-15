@@ -11525,7 +11525,8 @@ function uqWear(){if(!P)return;for(const id of uqOn(false)){const n=dur(id);if(n
   else if(n===51)note('Your '+iName(id)+' is wearing thin: 50 uses left.',4)}}
 const uqCost=id=>Math.ceil((DURMAX-dur(id))/DURMAX*UQFIX),uqFrag=id=>'F:frag'+URAR(id),uqGain=id=>3+2*URAR(id);
 function uqFix(id){const c=uqCost(id),f=uqFrag(id);if(c<1)return;if(hasN(f)<c)return note('You need '+c+' '+iName(f).toLowerCase()+(c>1?'s':'')+'.',3);takeId(f,c);delete G.dur[id];fixHp();sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
-function uqBreak(id){const i=G.inv.indexOf(id);if(i<0||!UNQ(id))return;const f=uqFrag(id),n=uqGain(id);G.inv[i]=null;if(!invAdd(mkS(f,n)))G.claim.push(mkS(f,n));G.log[f]=1;if(!owned(id)){delete G.dur[id];for(const k of gemsOf(id))if(!invAdd('J:'+k))G.claim.push('J:'+k);delete G.gem[id]}sfx('drop');burst(W/2,250,24,[FRAGC[URAR(id)],'#ffffff'],180,.8,60);note('You break down the '+iName(id)+': '+n+' '+iName(f).toLowerCase()+'s.',3.5);save()}
+const uqKeep=id=>id==='d:b:0'; /* the Infernal cape can't be broken down (it2, 2026-12-15): the Elder Dragon always drops one if you don't own it, so it would be endless legendary fragments */
+function uqBreak(id){const i=G.inv.indexOf(id);if(i<0||!UNQ(id)||uqKeep(id))return;const f=uqFrag(id),n=uqGain(id);G.inv[i]=null;if(!invAdd(mkS(f,n)))G.claim.push(mkS(f,n));G.log[f]=1;if(!owned(id)){delete G.dur[id];for(const k of gemsOf(id))if(!invAdd('J:'+k))G.claim.push('J:'+k);delete G.gem[id]}sfx('drop');burst(W/2,250,24,[FRAGC[URAR(id)],'#ffffff'],180,.8,60);note('You break down the '+iName(id)+': '+n+' '+iName(f).toLowerCase()+'s.',3.5);save()}
 /* the screen: your uniques on the left (worn ones first), the picked one on the right. f: which ones, bench: can break them down too */
 let GSU=null,GSEL=null;
 const uqList=f=>[...new Set(uqOn(true).concat(G.inv.filter(v=>v&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
@@ -11546,8 +11547,8 @@ function drawFix(x,y,w,h,f,bench){const L=uqList(f);card(x,y,296,h);card(x+304,y
  if(bench&&!sk)drawSockets(id,rx,y+104,rw);
  const ry=y+h-(bench?112:150);
  tx(c?'Repair: '+c+' '+iName(fr).toLowerCase()+(c>1?'s':'')+' (you have '+have+')':'In perfect shape',rx,ry+22,c?have>=c?'#9d9':'#f88':'#9d9',11);btn(rx+rw-120,ry+4,120,30,'Repair',()=>uqFix(id),'#3a5a30',!c||have<c);
- if(bench){tx(sk?'Skilling uniques can\'t be broken down.':'Break down: gives '+uqGain(id)+' '+iName(fr).toLowerCase()+'s',rx,ry+64,'#ddd',11);
-  if(!sk){btn(rx+rw-120,ry+46,120,30,on?'Take it off':'Break down',()=>openMenu('Break down your '+iName(id)+' for good?',[['Yes: get '+uqGain(id)+' '+iName(fr).toLowerCase()+'s',()=>uqBreak(id)],['No, keep it',()=>{}]]),'#6a2a20',on)}}
+ if(bench){tx(sk?'Skilling uniques can\'t be broken down.':uqKeep(id)?'The '+iName(id)+' can\'t be broken down.':'Break down: gives '+uqGain(id)+' '+iName(fr).toLowerCase()+'s',rx,ry+64,'#ddd',11);
+  if(!sk&&!uqKeep(id)){btn(rx+rw-120,ry+46,120,30,on?'Take it off':'Break down',()=>openMenu('Break down your '+iName(id)+' for good?',[['Yes: get '+uqGain(id)+' '+iName(fr).toLowerCase()+'s',()=>uqBreak(id)],['No, keep it',()=>{}]]),'#6a2a20',on)}}
  else{tx('Fragments come from breaking down uniques you don\'t need,',rx,ry+64,'#aaa',10);tx('at the Gemsetter\'s bench in the workshop.',rx,ry+80,'#aaa',10)}}
 /* ===== enhanced gems =====
    (it2, 2026-12-15) Every boss unique (UNQ) has 3 gem slots: G.gem[id] = up to 3 kinds, kept by item like G.dur. Gems are items J:<kind>, an extra

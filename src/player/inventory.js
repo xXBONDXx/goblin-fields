@@ -95,7 +95,7 @@ function iTip0(id){if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?[g.n+(qty(id)
  if(t==='x'){const x=AXES[+a];return [x[0],'Needs Woodcutting level '+x[1],'One swing every '+x[2]+' s','Keep it in your bag to chop trees']}
  if(t==='l')return [LOGS[+a].n+(qty(id)>1?' x'+qty(id):''),'Chopped from '+['a tree','an oak','a willow','a maple','a yew','a magic tree'][+a],'Jack the lumberjack buys logs'];
  if(t==='y'){const x=PICKS[+a];return [x[0],'Needs Mining level '+x[1],'One swing every '+x[2]+' s','Mines ores that need a '+PKN[pTier(+a)]+' pickaxe or less','Keep it in your bag to mine']}
- if(t==='F'){const m=CRM[a];return [m.n+(qty(id)>1?' x'+qty(id):''),m.d,a==='guide'?'Also in your Book tab, any time':'Aurelia at the workshop buys it']}
+ if(t==='F'){const m=CRM[a];return [m.n+(qty(id)>1?' x'+qty(id):''),m.d,a==='guide'?'Also in your Book tab, any time':a==='rift'?'Somewhere near the Ember Volcano there is a place for it':'Aurelia at the workshop buys it']}
  if(t==='G')return ['Uncut '+GEMS[a].n.toLowerCase()+(qty(id)>1?' x'+qty(id):''),'A rare find while mining','Cut it with a chisel at the jeweller\'s bench (Crafting '+GEMS[a].lv+')'];
  if(t==='K')return [GEMS[a].n+(qty(id)>1?' x'+qty(id):''),'A cut gem, for jewellery and staves'];
  if(t==='E')return [HERBS[+a].n+(qty(id)>1?' x'+qty(id):''),HERBS[+a].sw?'A swamp herb from The Mire':'A tier '+(+a+1)+' herb','Keep it: Herblore is coming'];

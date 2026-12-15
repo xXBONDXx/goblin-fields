@@ -34,6 +34,7 @@ const SPBH=[
 function spSpawn(){const A=SPF[cur];revive();
  if(dfOn()&&(mode==='sboss'||wave>=SPWV))return dfBossIn(A); /* the Deepforge's walk in */
  if(vtOn()&&(mode==='sboss'||wave>=SPWV))return vtBossIn(A); /* the Vault's take their spots */
+ if(htOn()&&(mode==='sboss'||wave>=SPWV))return htBossIn(A);if(htOn()&&!wave&&!quiet)note('Your echo follows 6 seconds behind and repeats what you did. It hurts monsters, and you too: stay out of its way!',7);
  if(mode==='sboss'||wave>=SPWV){wave=SPWV+1;const e=addEnemy(A.boss,1);e.x=AW/2;e.y=SPBY;e.intro=1.5;sfx('boss');say((mode==='sboss'?'BOSS FIGHT: ':'')+T[A.boss].nm+'!',2.5);return}
  wave++;const n=3+wave*2,sc=1+wave*.08;for(let i=0;i<n;i++)addEnemy(pick(A),sc)}
 /* one step of a bullet-hell boss (it never walks or swings; its shots are the B list's, with bh set) */
@@ -72,7 +73,7 @@ function spOrbs(L){if(!L.length)return;const lift=SHOTH*CP3,now=performance.now(
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='rgba(20,10,40,.75)';ctx.beginPath();ctx.arc(b.x,y,6.4,0,7);ctx.fill();ctx.fillStyle=SPCOL[b.bh-1];ctx.beginPath();ctx.arc(b.x,y,5,0,7);ctx.fill();ctx.fillStyle=SPCOL2[b.bh-1];ctx.beginPath();ctx.arc(b.x-1,y-1,2.2,0,7);ctx.fill()}ctx.restore();G3()}
 /* the arenas: a pale stone floor with a ring of leaves inlaid round the middle, each floor in its own light; elven pillars and crystals */
 const SPBG=[];
-function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);if(dgI(f)===2)return SPBG[f]=vtBg(f-SPFN*2);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
+function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);if(dgI(f)===2)return SPBG[f]=vtBg(f-SPFN*2);if(dgI(f)===3)return SPBG[f]=htBg(f-SPFN*3);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
  c=mkBg(P_[0],P_[1],P_[2],g=>{const cx=AW/2,cy=SPBY,lc=P_[3];
   for(let y=34;y<AH;y+=48)for(let x=(y/48%2)*24;x<AW;x+=48){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,47,47)} /* big flagstones */
   for(let k=0;k<3;k++){g.strokeStyle=k===1?lc:'rgba(255,255,255,.25)';g.lineWidth=k===1?3:1;g.beginPath();g.arc(cx,cy,150+k*10,0,7);g.stroke()}
@@ -185,7 +186,7 @@ function shopDgn(k){const D_=DGN[k];tx(D_.n.toUpperCase()+'   ·   your combat l
  SPF.slice(k*SPFN,k*SPFN+SPFN).forEach((f,n)=>{const i=k*SPFN+n,x=14+n*155,y=108,lock=!spU(i),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
   tx('FLOOR '+(n+1),x+74,y+20,lock?'#888':D_.col[n],13,'center');tx(cuiFit(f.n,140,11),x+74,y+36,lock?'#888':'#fff',11,'center');
   if(f.lv)tx('Monsters level '+f.lv,x+74,y+52,'#f88',10,'center');else tx('Combat '+rc+'+',x+74,y+52,cmbLv(G)>=rc?'#9d9':'#f88',10,'center');
-  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(f.bn||b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx(SK[b.s]+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
+  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(f.bn||b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx((b.mir?'Your own style':SK[b.s])+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
   tx(G.spk&&G.spk[i]?'Boss kills: '+G.spk[i]:'Not beaten yet',x+8,y+128,'#ddd',9);
   tx(spC(i)?'Clear bonus: paid':'First clear: '+Math.round(f.bonus*.3/CSLOW).toLocaleString(),x+8,y+142,spC(i)?'#aaa':'#e8c020',9);
   tx('Drops (1 in 20):',x+8,y+160,'#ffd84a',9);gemDrops(f.boss,x+142,y+146);

@@ -12,7 +12,7 @@ function drawShots0(L){
   if(df&&!b.sp){const tl=b.s==='ranged'?.05:.06;ctx.strokeStyle='rgba(255,90,20,.5)';ctx.lineWidth=b.s==='ranged'?7:12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl,b.y-b.vy*tl);ctx.stroke();
    ctx.strokeStyle='#ffb040';ctx.lineWidth=b.s==='ranged'?2.5:5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl*.6,b.y-b.vy*tl*.6);ctx.stroke();ctx.lineCap='butt';
    ctx.fillStyle=b.s==='ranged'?'#fff0b0':'#ff6020';ctx.beginPath();ctx.arc(b.x,b.y,b.s==='ranged'?2.5:7,0,7);ctx.fill();if(b.s==='magic'){ctx.fillStyle='#ffe080';ctx.beginPath();ctx.arc(b.x,b.y,3.5,0,7);ctx.fill();flick(ctx,b.x,b.y-4,2.4)}continue}
-  if(b.vk){const v=b.vk,a=Math.atan2(b.vy,b.vx);if(spShotDraw(b)||dfShotDraw(b)||vtShotDraw(b))continue;
+  if(b.vk){const v=b.vk,a=Math.atan2(b.vy,b.vx);if(spShotDraw(b)||dfShotDraw(b)||vtShotDraw(b)||htShotDraw(b))continue;
    if(v==='flame'){ctx.strokeStyle='rgba(255,120,30,.45)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);ctx.stroke();ctx.strokeStyle='#ffc060';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();continue}
    if(v==='silk'){ctx.strokeStyle='#f4f0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();ctx.fillStyle='rgba(230,220,255,.6)';ctx.fillRect(b.x-b.vx*.05-1,b.y-b.vy*.05-1,2,2);continue}
    if(v==='bolt'){ctx.strokeStyle='rgba(150,220,255,.5)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025);ctx.stroke();ctx.strokeStyle='#e8f8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke();
@@ -159,6 +159,7 @@ function drawGame3(){
  if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:spOn()?spBg(cur):BGS[cur],0,0);
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
+ if(HTP)htFloor(); /* the Throne's mark */
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -190,17 +191,17 @@ function drawGame3(){
   ctx.restore()}
  if(spOn())spWedge(); /* the spire: the safe gap glows on the floor */
  const all=E.map(e=>({x:e.x,y:e.y,f:()=>{
-  const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
+  const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(d.mir)htMir(e);else if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
   U1(e.x,e.y);const w=Math.min(60,d.r*2.4),top=d.fixed&&!m3d?e.y+d.r*2.5:e.y-(m3d?(MON3[e.t].ht?MON3[e.t].ht*(MON3[e.t].h||1)*1.62:54*(MON3[e.t].h||1))+4:d.r*4.6); /* bars and labels at normal size, over the head (the dragon's under its jaw) */
   if(e.burn>0){ctx.fillStyle=e.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
-  ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
+  if(!d.mir){ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6)} /* weakness badge (the Reflection has none) */
   tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
-  if(d.bh&&e.im>0)spShield(e,top);if(d.df)dfArm(e,top);if(d.sv)vtArm(e,top);
+  if(d.bh&&e.im>0)spShield(e,top);if(d.df)dfArm(e,top);if(d.sv)vtArm(e,top);if(d.ht)htArm(e,top);
   {const bm=BTK.get(e);if(bm){bm.top=top;if(bm.show)sayBub(bm.say,e.x,top-12)}} /* a boss taunt, over its level */
  }}));
  if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
- zfx3(all);
+ zfx3(all);htEchoes(all);
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
@@ -210,7 +211,7 @@ function drawGame3(){
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
- drawEShots();
+ drawEShots();htShots();if(HTP)htDark();
  const pm=ctx.getTransform();for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */

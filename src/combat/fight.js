@@ -125,7 +125,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
     if(!TRAPS[q.k].u&&SR(0,999)<TBRK[1]){TCP.delete(q.id);TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapGone(q.k);break}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapBack(q.k)}break}
   case 'em':if(isI(o.e,0,EMOS.length-1))EMO[slot]={e:o.e,t:performance.now()};break;
   case 'pr':prayOrder(p,o.id);break;
-  case 'sp':if(p.sh)break;if(outFight(p)&&CBZ(p.zn)){if(!p.ghost&&p.spec>=50){p.spec-=50;fireA(p,true);p.cd=Math.max(p.cd||0,.4)}}else if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
+  case 'sp':if(p.sh)break;if(HTP&&HTP.sl>0&&inF(p)){if(p===P&&!quiet)note('You have no name to call it with: no specials for a moment.',1.5);break}if(outFight(p)&&CBZ(p.zn)){if(!p.ghost&&p.spec>=50){p.spec-=50;fireA(p,true);p.cd=Math.max(p.cd||0,.4)}}else if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
   case 'eat':eatOrder(p,o);break;
   case 'dr':drinkOrder(p,o);break;
   case 'sm':summon(p,o.i|0);break;
@@ -153,7 +153,7 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;
+ mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;HTP=htOn()?htNew():null;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';

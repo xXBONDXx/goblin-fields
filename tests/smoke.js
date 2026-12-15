@@ -131,8 +131,8 @@ function check(name, ok, detail) {
   await ev('toTown()');
 
   // 2b3. Woodcutting: an axe from Smithy Brom, press E by a tree, logs and XP; oaks need level 15; moving stops you
-  await ev(`toTown(); G.bank += 100; buy('x:0'); P.zn = 1; const t = CHOPT[1].find(t => t.k === 'tree'); P.x = t.x; P.y = t.y + 26; startChop(t);
-    for (let i = 0; i < 400 && !G.inv.includes('l:0'); i++) chopUpdate(0.25)`);
+  await ev(`toTown(); G.bank += 100; buy('x:0'); P.zn = 1; const t = CHOPT[1].find(t => t.k === 'tree'); P.x = t.x; P.y = t.y + 26; startChop(t); const mr = Math.random; Math.random = () => Math.max(.021, mr()); /* no golden log (1 in 50) this time */
+    for (let i = 0; i < 400 && !G.inv.includes('l:0'); i++) chopUpdate(0.25); Math.random = mr`);
   check('chopping a tree gives logs and Woodcutting XP', await ev("G.inv.includes('l:0') && G.xp.wc > 0 && G.inv.includes('x:0')"), await ev('[G.xp.wc, G.inv]'));
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
@@ -296,7 +296,7 @@ function check(name, ok, detail) {
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
   check('pet goes in the pet slot', await ev("G.pet === 1 && G.inv[27] === null && aSum('coin') === PETS[1].v"), await ev('G.pet'));
   await ev("G.lv.summ = 60; G.pets = []; PET_RATE[0] = 1; reset('boss')");
-  const petKill = await until("(P.hp = P.max, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), LBX.forEach(b => { if (!b.op) openBox(b) }), G.pets.length > 0)", 15000);
+  const petKill = await until("(P.hp = P.max = 500, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), LBX.forEach(b => { if (!b.op) openBox(b) }), G.pets.length > 0)", 15000);
   await ev('down = false');
   check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
   await ev("PET_RATE[0] = 1 / 250; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
@@ -934,7 +934,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 27 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 32 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -1554,7 +1554,7 @@ function check(name, ok, detail) {
   const vtk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
     G.spc = []; G.spk = []; let k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 10, []) && !canGo(k, 'spire', 11, []) && !canGo(k, 'sboss', 10, []));
     r.push(freeAt(VTDX, VTDY) && freeAt(VTG.sx, VTG.y1) && !freeAt(VTG.sx, VTG.sy) && !freeAt(VTG.x0 + 60, VTG.y1) && !wildBlk(VTG.sx, VTG.y1 + 60) && ['svk', 'sg1', 'sg2', 'sg3', 'sg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && !n.z && freeAt(n.x, n.y))));
-    r.push(SPF.slice(10).length === 5 && SPF.slice(10).every((f, i) => f.lv > SPF[9].lv && CL[f.boss] > CL.dfb5 && T[f.boss].sv === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)));
+    r.push(SPF.slice(10, 15).length === 5 && SPF.slice(10, 15).every((f, i) => f.lv > SPF[9].lv && CL[f.boss] > CL.dfb5 && T[f.boss].sv === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 10; reset('spire'); r.push(!!VTP && !DFP && VTP.o.length === 2); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^sv1/.test(e.t)));
     /* the beam bends at the mirrors; touching one turns it once, not every step; the light burns a monster */
     const R1 = vtRays([[0, 433]], [0, 1], 0), R2 = vtRays([[0, 433]], [1, 0], 0); r.push(vtLit(R1, 600, 300, 5) && vtLit(R1, 300, 200, 5) && !vtLit(R1, 900, 200, 5) && vtLit(R2, 600, 650, 5));
@@ -1575,6 +1575,32 @@ function check(name, ok, detail) {
     toTown(true); r.push(!P.zn && Math.abs(P.x - VTDX) < 5 && Math.abs(P.y - VTDY) < 80 && VTP === null);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
   check('the Sunspire Vault: floors open in order, fenced grounds, mirrors turn the beam, only a lit boss can be hurt and it can always be lit, the storm, its weapons and the way out (it2)', vtk.every(Boolean), vtk);
+  // it2 (2026-12-15): the Hollow Throne, 5 floors by Emberwatch Fort; your echo repeats your last steps and blows, and only it can break a boss's ward; the Riftstone
+  const htk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx, G.rift, G.claim, G.stor]), r = [];
+    G.spc = []; G.spk = []; let k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 15, []) && !canGo(k, 'spire', 16, []) && !canGo(k, 'sboss', 15, []) && SPF.length === DGN.length * SPFN);
+    r.push(freeAt(HTDX, HTDY) && freeAt(HTG.sx, HTG.y1) && !freeAt(HTG.sx, HTG.sy) && !freeAt(HTG.x0 + 60, HTG.y1) && ['htk', 'tg1', 'tg2', 'tg3', 'tg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && !n.z && freeAt(n.x, n.y))));
+    r.push(SPF.slice(15).every((f, i) => f.lv > SPF[14].lv && CL[f.boss] > CL.svb5 && T[f.boss].ht === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)) && HTLG.every(L => L.every(l => l * 6 >= HTDW && l <= HTMX)));
+    ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); G.style = 'magic'; cur = 15; reset('spire'); r.push(!!HTP && !VTP); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^ht1/.test(e.t)));
+    /* the echo: here after 6 s, where you stood, and it casts where you cast; it hurts a monster, and you if you're in the way */
+    for (const e of E) { e.intro = 0; e.x = ab(0) + 10; e.y = ab(3) - 10 } const m = E[0]; P.style = 'magic'; P.hp = P.max = 900; P.x = 300; P.y = 300; P.tx = 500; P.ty = 300; htRec(P); for (let i = 0; i < 6; i++) htStep(); P.x = 300; P.y = 600; for (let i = 0; i < 342; i++) htStep();
+    const early = htAt_(P.slot, 60) === null && !HTP.s.length; m.x = 500; m.y = 300; const mh = m.hp; for (let i = 0; i < 90; i++) htStep(); r.push(early && m.hp < mh && P.hp === 900);
+    P.x = 300; P.y = 300; htRec(P); for (let i = 0; i < 6; i++) htStep(); P.x = 380; m.x = 60; m.y = 800; for (let i = 0; i < 400; i++) htStep(); r.push(P.hp < 900);
+    /* a boss: a tenth of your damage till the echo has broken its ward, blow by blow; then all of it; then it goes to its mark with a new ward */
+    G.style = 'magic'; cur = 15; reset('sboss'); spawnWave(); const b = E[0]; r.push(b.t === 'htb1' && b.hw === 4 && wave === SPWV + 1); b.intro = 0; b.hp = b.max = 1e5; dmgE(b, 'melee', 100, P); r.push(b.hp === 1e5 - 10); for (let i = 0; i < 3; i++) htHit(b, P, 'melee'); r.push(!(b.ck > 0) && b.hw === 1); htHit(b, P, 'melee'); r.push(b.ck > 6); const h1 = b.hp; dmgE(b, 'melee', 100, P); r.push(h1 - b.hp === 100);
+    const nx = HTP.nx, ny = HTP.ny; b.zc = 99; b.cd = 99; for (let i = 0; i < 600 && !(b.ck === 0 && !b.im); i++) { b.x += 5; htBoss(b, T.htb1, P, TK, 1, 0) } r.push(b.x === nx && b.y === ny && b.hw === 4 && !(HTP.nx === nx && HTP.ny === ny)); for (let i = 0; i < HTDW + 90; i++) htBoss(b, T.htb1, P, TK, 1, 0); r.push(!(b.x === nx && b.y === ny));
+    /* the Choir silences specials; the Reflection stands across the room, in your style, with no weakness; the King's volleys come again */
+    cur = 16; reset('sboss'); spawnWave(); E[0].intro = 0; HTP.nt = 1; htStep(); P.spec = 100; applyOrder(0, { k: 'sp' }); r.push(HTP.sl > 300 && P.spec === 100); HTP.sl = 0; applyOrder(0, { k: 'sp' }); r.push(P.spec === 50);
+    cur = 17; reset('sboss'); spawnWave(); const w = E[0]; w.intro = 0; P.x = 300; P.y = 300; P.hp = P.max = 1e5; P.style = 'ranged'; B = []; for (let i = 0; i < 400; i++) { w.cd -= TK; htBoss(w, T.htb3, P, TK, 0, 1) } r.push(Math.abs(w.x - 900) < 4 && Math.abs(w.y - (AY0 + AY1 - 300)) < 4 && B.length > 0 && B.every(q => q.s === 'ranged')); w.ck = 5; w.hp = w.max = 1e5; dmgE(w, 'magic', 100, P); r.push(w.hp === 1e5 - 100);
+    cur = 19; reset('sboss'); spawnWave(); const y = E[0]; y.intro = 0; y.cd = 0; y.zc = 99; B = []; htBoss(y, T.htb5, P, TK, 1, 0); const n0 = B.length; for (let i = 0; i < HTRP; i++) htStep(); r.push(n0 > 0 && B.length >= n0 * 2);
+    /* a world copy keeps the echoes; a made-up one is refused */
+    for (let i = 0; i < 60; i++) htStep(); htRec(P); const c = JSON.parse(JSON.stringify(HTP)); r.push(JSON.stringify(htClean(c, true)) === JSON.stringify(HTP) && htClean(HTP, false) === null && htClean({ h: 1 }, true) === undefined && htClean({ ...c, tm: 9999 }, true) === undefined && htClean({ ...c, h: [[1, 2]] }, true) === undefined);
+    /* the Riftstone: not while you have one, or once the portal is mended */
+    G.rift = 0; G.inv = G.inv.map(() => null); G.lbx = []; G.claim = []; G.stor = []; const no = riftHas(); for (let i = 0; i < 400; i++) riftRoll(P, y, 1); r.push(!no && G.lbx.filter(v => v === 'F:rift').length === 1 && riftHas()); G.lbx = []; G.inv[0] = 'F:rift'; const a = riftHas(); G.inv[0] = null; G.rift = 1; r.push(a && riftHas() && iName('F:rift') === 'Riftstone' && iPrice('F:rift') === 0);
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['htb' + i].length === 3 && BOSSDROP['htb' + i].every(v => iName(v) && UNQ(v)) && GEMD['htb' + i].length === 2) && iName('d:b:5') === 'Mantle of the Hollow King');
+    r.push(Object.keys(HTWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length === 2 && PB[1].gh === 1 && PB.every(b => b.vk === WATK[q].vk) }));
+    toTown(true); r.push(!P.zn && Math.abs(P.x - HTDX) < 5 && Math.abs(P.y - HTDY) < 80 && HTP === null);
+    [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx, G.rift, G.claim, G.stor] = JSON.parse(keep); toTown(); return r })()`);
+  check('the Hollow Throne: your echo repeats you and hurts you too, only it breaks a ward, bosses go to their marks, the Choir, the Reflection, the King, the Riftstone, its weapons and the way out (it2)', htk.every(Boolean), htk);
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };

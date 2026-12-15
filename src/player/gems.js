@@ -11,7 +11,8 @@ const GMK={atk:{n:'Enhanced attack gem',s:'attack',c:'#e84a3a',v:.04,d:'+4% mele
  split:{n:'Enhanced split gem',s:'split',c:'#ff70e0',wp:'a unique staff',st:['magic'],d:'Spells split in two (65% damage each)'}};
 const GBIT={bounce:1,arc:2,fire:4,pierce:8,split:16},GEMST={melee:'atk',ranged:'rng',magic:'mag'},GSPLD=.65;
 const GEMD={gking:[['atk',50]],lich:[['mag',50]],drake:[['rng',50]],frostq:[['def',60]],webq:[['as',70]],serpent:[['mv',70]],pharaoh:[['mag',50],['fire',125]],dknight:[['atk',50],['arc',150]],stormg:[['rng',50],['pierce',150]],dragon:[['def',60],['fire',125]],
- spb1:[['rng',50]],spb2:[['mag',50]],spb3:[['as',70],['arc',150]],spb4:[['mv',70],['bounce',175]],spb5:[['def',60],['split',200]]};
+ spb1:[['rng',50]],spb2:[['mag',50]],spb3:[['as',70],['arc',150]],spb4:[['mv',70],['bounce',175]],spb5:[['def',60],['split',200]],
+ dfb1:[['atk',50],['fire',125]],dfb2:[['rng',50],['pierce',150]],dfb3:[['as',70],['arc',150]],dfb4:[['mag',50],['split',200]],dfb5:[['def',60],['bounce',175]]};
 const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
 const gemIn=(id,k)=>works(id)&&gemsOf(id).includes(k);
 function gemSt(k,s){if(!G.gem||!GMK[k])return 0;let n=0;s=s||G.style;if(G.eq[s]>=0&&gemIn('w:'+s+':'+G.eq[s],k))n++;for(let j=0;j<3;j++)if(G.wr[j]>=0&&gemIn('a:'+G.wr[j]+':'+j,k))n++;if(G.cape&&gemIn(G.cape,k))n++;for(const i of G.ae)if(gemIn('r:'+i,k))n++;return n*GMK[k].v}

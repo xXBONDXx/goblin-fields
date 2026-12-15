@@ -66,7 +66,7 @@ function overlay(){
  card(120,70,560,410);frame(124,74,552,402);
  {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
-  tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?'Spire floor '+(cur+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
+  tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?dgN().s+' floor '+(cur%SPFN+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
   tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
   tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
@@ -78,8 +78,8 @@ function winScr(){
  ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  card(130,80,540,390);frame(134,84,532,382);
  const A=curA(),sp=spOn();
- tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':sp?'FLOOR '+(cur+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
- tx(mode==='keep'?(KM&&KM.ex?'You left on floor '+KM.f+' of '+KF:'All '+KF+' floors climbed  (clear #'+(G.kpc||0)+')')+'  ·  +'+run.toLocaleString()+' coins this run':T[A.boss].nm+' has been defeated  (kill #'+(sp?G.spk[cur]:G.kc[cur])+')',W/2,166,'#fff',14,'center');
+ tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':sp?'FLOOR '+(cur%SPFN+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
+ tx(mode==='keep'?(KM&&KM.ex?'You left on floor '+KM.f+' of '+KF:'All '+KF+' floors climbed  (clear #'+(G.kpc||0)+')')+'  ·  +'+run.toLocaleString()+' coins this run':(A.bn?A.bn+' have':T[A.boss].nm+' has')+' been defeated  (kill #'+(sp?G.spk[cur]:G.kc[cur])+')',W/2,166,'#fff',14,'center');
  if(mode!=='keep')tx(wonBonus?'First clear bonus: +'+wonBonus.toLocaleString()+' coins':'No clear bonus (it is paid for the first clear only)',W/2,194,wonBonus?'#e8c020':'#bbb',wonBonus?15:12,'center');
  if(runDrops.length){
   tx('RARE DROP!',W/2,228,'#ffd84a',20,'center');
@@ -89,12 +89,12 @@ function winScr(){
   tx(G.claim.length?'Your bag was full: collect it from Captain Garrick.':'It is in your inventory.',W/2,330,'#ddd',11,'center');
  }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
- if(mode==='spire')tx(cur<SPF.length-1?'Unlocked: floor '+(cur+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':'You have climbed the whole spire!',W/2,358,'#b070d0',12,'center');
+ if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
  if(ONLINE)return;
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
  if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>{cur=4;reset('keep')});
  else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
- else if(mode==='spire'){if(cur<SPF.length-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
+ else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
  else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
 }
 /* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */

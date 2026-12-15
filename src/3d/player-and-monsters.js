@@ -17,7 +17,7 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
  if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
- const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword'}
+ const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul'}
  else if(s==='ranged'){S.wp='bow';S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}
  else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
  return S}

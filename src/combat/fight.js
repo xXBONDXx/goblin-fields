@@ -34,7 +34,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),su:G.spu|0,inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
@@ -60,7 +60,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.su=isI(k.su,0,SPF.length-1)?k.su:0;o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* the spire: highest floor open, floors cleared */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge... */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
@@ -153,12 +153,12 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
+ mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
  P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
- say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?SPN.toUpperCase()+', floor '+(cur+1)+': '+SPF[cur].n+(mode==='sboss'?': '+T[SPF[cur].boss].nm+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
+ say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
 /* players who died come back at the start of the next wave (or the next Mayhem boss) with half their HP */

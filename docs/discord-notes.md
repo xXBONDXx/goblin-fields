@@ -20,7 +20,7 @@ other secrets here.
 
 ## 2026-12-15 · it2 (dungeons, the portal, the Forgotten Realm)
 
-Asked for (plan with it2's answers: `docs/forgotten-realm-plan.md`; waiting for approval, nothing built yet): a dungeon for the Dwarves, the Sand People and the
+Asked for (plan with it2's answers: `docs/forgotten-realm-plan.md`; approved by it2 the same day, "any order is fine"; being built in 8 parts): a dungeon for the Dwarves, the Sand People and the
 Forgotten, harder in that order, "each having its own unique aspect like the elven being a bullet hell". The Forgotten dungeon drops a gem,
 1 in 10, that you can only have once "unless you lose it"; it repairs a large portal near the volcano, and after that you can't get the
 gem again. The portal leads to the middle of town in a copy of the overworld, the Forgotten Realm: the same map with a grey tint; the
@@ -31,7 +31,7 @@ Also: hold the arcade release until it2 says so; town spots can be changed after
 
 ## 2026-12-15 · it2
 
-Answers for the next big batch (plan: `docs/master-plan-2026-12-15.md`; waiting for approval, nothing built yet): 1a walk-in buildings
+Answers for the next big batch (plan: `docs/master-plan-2026-12-15.md`; approved by it2 the same day, all 5 parts built): 1a walk-in buildings
 for the inns, Olwen, Pip, Fenwick, Barnaby and Veylin, "except Shifty Sid, he keeps his cart"; 2a the door stands open, and up close the roof
 fades and the front wall drops; 3a unique rarity goes by where it drops; 4a adamantite and runite only in a new Dark Oak mine; 5a one stat's gems per
 dungeon boss, "but start at 1 in 50 and up to 1 in 200, each has the rare drop animation box and all new color".

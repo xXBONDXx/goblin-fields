@@ -934,7 +934,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 17 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 22 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -1509,8 +1509,8 @@ function check(name, ok, detail) {
     phClose(); [G.inv, G.ph, G.lv.pharm, G.xp.pharm] = JSON.parse(keep); toTown();
     return opened && sludge && found && bottled && buff && one && two })()`), await ev('[BRW && BRW.ph, BRW && BRW.msg]'));
   // it2 (2026-12-14): the Silverbough Spire, 5 floors in the Elven Grove; each floor's boss is a bullet hell with a gap and immune pauses
-  const spr = await ev(`(() => { const keep = JSON.stringify([G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
-    G.spu = 0; G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 0, []) && !canGo(k, 'spire', 1, []) && !canGo(k, 'sboss', 0, []) && cleanKit(k).su === 0);
+  const spr = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
+    G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 0, []) && !canGo(k, 'spire', 1, []) && !canGo(k, 'sboss', 0, []) && cleanKit(k).sc === 0);
     const o = WO[28]; r.push(freeAt(o[0] + SPG.sx, o[1] + SPG.y1) && !freeAt(o[0] + SPG.sx, o[1] + SPG.sy) && !freeAt(o[0] + SPG.x0 + 60, o[1] + SPG.y1) && inElfT(28, SPG.sx, SPG.sy + 150) && NPCS.some(n => n.id === 'sw' && n.z === 28));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 0; reset('spire'); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^sp1/.test(e.t)));
     E = []; wave = SPWV; spawnWave(); const b = E.find(e => e.t === 'spb1'); r.push(!!b && wave === SPWV + 1); b.intro = 0; P.x = b.x; P.y = b.y + 160;
@@ -1522,10 +1522,34 @@ function check(name, ok, detail) {
     for (let i = 0; i < 20; i++) step(); r.push(a.bn === 1 && a.vk === 'star' && a.vx < 0 && PB.includes(a)); /* bounced off the east wall */
     G.eq.melee = 13; P.style = 'melee'; P.kit = mkKit(); PB = []; fire(P, false); r.push(PB.some(q => q.vk === 'leaf' && q.s === 'melee') && kAtk(P, 'melee') > 1.5);
     B = []; b.hp = 1; b.im = 0; dmgE(b, 'magic', 50, P); r.push(G.spk[0] === 1); step(); r.push(EXT > 0 && E.length === 0); EXT = 0; OVER = 'won';
-    fightEnd(); r.push(G.spc[0] === 1 && G.spu === 1 && wonBonus > 0); k = mkKit(); r.push(canGo(k, 'spire', 1, []) && canGo(k, 'sboss', 0, []) && !canGo(k, 'sboss', 1, []));
+    fightEnd(); r.push(G.spc[0] === 1 && wonBonus > 0); k = mkKit(); r.push(canGo(k, 'spire', 1, []) && canGo(k, 'sboss', 0, []) && !canGo(k, 'sboss', 1, []));
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
     toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
-    [G.spu, G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+    [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  // it2 (2026-12-15): the Deepforge, 5 floors in the Ashen Cliffs; hot plates erupt, the bosses' rune armour cracks only on one
+  const dfk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
+    G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 5, []) && !canGo(k, 'spire', 6, []) && !canGo(k, 'sboss', 5, []) && !canGo(k, 'spire', 10, [])); /* its first floor is open to anyone */
+    const o = WO[40]; r.push(freeAt(o[0] + DFDX, o[1] + DFDY) && freeAt(o[0] + DFG.sx, o[1] + DFG.y1) && !freeAt(o[0] + DFG.sx, o[1] + DFG.sy) && !freeAt(o[0] + DFG.x0 + 60, o[1] + DFG.y1) && inElfT(40, DFG.sx, 300) && ['dk', 'dg1', 'dg2', 'dg3', 'dg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && n.z === 40)));
+    r.push(!A.some(a => a.z === 40 && dfIn(a.x, a.y, 0)) && SPF.length === DGN.length * SPFN && SPF.slice(5).every((f, i) => f.lv > 99 && CL[f.boss] > CL.spb5 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv) && (!f.boss2 || T[f.boss2].df === i + 1)));
+    ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 5; reset('spire'); r.push(!!DFP && DFP.a.length === 96); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^df1/.test(e.t)));
+    /* a plate: glows, erupts, burns whoever is on it and scalds a monster, then cools */
+    for (const e of E) { e.intro = 0; e.x = ab(0) + 10; e.y = ab(2) + 10 } const m = E[0]; m.x = AW / 2 + 150; m.y = AH / 2; P.x = AW / 2 - 150; P.y = AH / 2; P.ix = P.iy = 0; P.hp = P.max = 300; P.inv = 0; DFP.nt = 9999; dfHeat(dfAt(P.x, P.y), 2); dfHeat(dfAt(m.x, m.y), 2); const mh = m.hp; dfStep(); r.push(P.hp === 300 && m.hp === mh); dfStep(); r.push(P.hp < 300 && m.hp < mh && DFP.a[dfAt(P.x, P.y)] === -DFLV);
+    for (let i = 0; i < DFLV; i++) dfStep(); r.push(DFP.a.every(v => v === 0));
+    /* a boss: a tenth of the damage until a plate catches it */
+    E = []; wave = SPWV; spawnWave(); const b = E.find(e => e.t === 'dfb1'); r.push(!!b && wave === SPWV + 1); b.intro = 0; b.hp = b.max = 9000; dmgE(b, 'melee', 100, P); r.push(b.hp === 8990);
+    P.x = ab(0) + 20; P.y = ab(3) - 20; dfHeat(dfAt(b.x, b.y), 1); dfStep(); r.push(b.ck > 4); const h1 = b.hp; dmgE(b, 'melee', 100, P); r.push(h1 - b.hp === 100);
+    /* a world copy keeps the floor; a made-up one is refused */
+    r.push(JSON.stringify(dfClean(JSON.parse(JSON.stringify(DFP)), true)) === JSON.stringify(DFP) && dfClean(DFP, false) === null && dfClean({ a: [1] }, true) === undefined && dfClean({ ...DFP, gx: 5 }, true) === undefined);
+    b.hp = 1; b.ck = 1; dmgE(b, 'melee', 50, P); r.push(G.spk[5] === 1); step(); EXT = 0; OVER = 'won'; fightEnd(); r.push(G.spc[5] === 1 && !G.spc[0] && wonBonus > 0); k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 6, []) && canGo(k, 'sboss', 5, []) && !canGo(k, 'spire', 1, []));
+    /* the Twin Smiths: both must fall, and only the last one drops */
+    cur = 7; reset('sboss'); spawnWave(); r.push(E.length === 2 && !dfRage(E[0])); for (const e of E) { e.intro = 0; e.ck = 5 } const [x, y] = E; x.hp = 1; dmgE(x, 'melee', 50, P); r.push(!G.spk[7] && E.length === 1 && dfRage(y)); y.hp = 1; dmgE(y, 'melee', 50, P); r.push(G.spk[7] === 1);
+    /* every floor's pattern: some plates glow, never the whole floor at once */
+    r.push([5, 6, 7, 8, 9].every(f => { cur = f; reset('sboss'); spawnWave(); for (const e of E) e.intro = 0; let ok = true; for (let n = 0; n < 9; n++) { DFP.a.fill(0); dfPat(f % 5); const h = DFP.a.filter(v => v > 0).length, s = DFP.a.filter(v => v > 0 && v <= DFWN + 20).length; ok = ok && h > 0 && s <= 60 } return ok }));
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['dfb' + i].length === 3 && BOSSDROP['dfb' + i].every(v => iName(v) && UNQ(v)) && GEMD['dfb' + i].length === 2) && iName('d:b:3') === "Emberking's mantle");
+    r.push(Object.keys(DFWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length > 0 && PB.every(b => b.vk === WATK[q].vk) }));
+    toTown(true); r.push(P.zn === 40 && Math.abs(P.x - DFDX) < 5);
+    [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('the Deepforge: floors open in order, fenced grounds, hot plates burn you and scald monsters, rune armour cracks only on one, the twins drop once, its weapons and the way out (it2)', dfk.every(Boolean), dfk);
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };

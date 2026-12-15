@@ -112,7 +112,7 @@ Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.sro
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(const z of WZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c}
  for(const z of RZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c;
-  let place=(n,fn)=>{n*=3;for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
+  let place=(n,fn)=>{n*=3;if(z===40){const g=fn;fn=(x,y)=>{if(!dfIn(x,y,60))g(x,y)}}for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
    const o=WO[z];if(!freeAt(o[0]+x,o[1]+y))continue;fn(x,y);k++}};
   if(z===23){place(34,(x,y)=>prop(z,'pil',x,y));place(18,(x,y)=>prop(z,'tomb',x,y));place(26,(x,y)=>prop(z,'rock',x,y,{c:'#9a9488',c2:'#7a7468'}));place(6,(x,y)=>prop(z,'obl',x,y));place(14,(x,y)=>prop(z,'bones',x,y))}
   if(z===24){place(30,(x,y)=>prop(z,'shroom',x,y));place(26,(x,y)=>prop(z,'fern',x,y));place(16,(x,y)=>prop(z,'rock',x,y,{c:'#4a4458',c2:'#3a3448'}));place(10,(x,y)=>prop(z,'log',x,y))}

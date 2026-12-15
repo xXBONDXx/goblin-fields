@@ -566,6 +566,36 @@ const ARTS=[
 ];
 const CHEST=[{n:'Storage chest',cap:20,c:2000},{n:'Large chest',cap:40,c:6000},{n:'Treasure vault',cap:80,c:15000}];
 
+/* ===== the Deepforge's uniques and grounds ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 1). Five floors, each boss with a weapon of
+   its own; three sets (melee, ranged, magic) shared out over the five of them, and the last one a cape. 1 in 20 per kill, like the spire's, and a
+   little better than the spire's: where those make you quick, these are dwarven, so they take the hits (tk, hpb).
+   Weapons (WATK): er a chance that a blow makes the ground erupt; tw strikes twice; sl slows; bu sets foes alight (like the fire gem);
+   kb shoves foes back; pc goes through foes; rad how wide its shots burst; v the shot's speed; vk its look */
+const DFWX={},DFER=78,DFA0=ARMS.length;
+[['melee',['Slagbreaker maul',94,44,260000,'cleave'],'#ff8a2a',{sp:.78,dm:1.15,er:.34,d:'heavy, wide blows; one in three makes the ground erupt'}],
+ ['ranged',['Bellowsbolt crossbow',95,45,270000],'#c8884a',{sp:.85,dm:1.2,pc:2,kb:26,v:680,vk:'hbolt',d:'heavy bolts that go through 2 foes and shove them back'}],
+ ['melee',['Twinforge hammers',96,46,280000],'#ffd060',{sp:1.05,dm:.5,tw:1,sl:1,d:'strikes twice with every swing and slows what it hits'}],
+ ['magic',['Crucible staff',97,46,290000],'#ff6a1a',{sp:.85,dm:1.1,rad:74,bu:1,v:300,vk:'glob',d:'globs of molten iron that burst wide and set foes alight'}],
+ ['ranged',["Emberking's cannon",99,50,340000,'blast'],'#e83a1a',{sp:.62,dm:1.45,rad:72,bu:1,v:460,vk:'shell',d:'slow shells with a huge blast that set foes alight'}]].forEach(([s,w,c,a],f)=>{
+ ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;DFWX[s+':'+i]=f;WATK[s+':'+i]=a});
+const dfW=(s,w)=>DFWX[s+':'+w]!=null,dfWF=(s,w)=>DFWX[s+':'+w];
+ARMS.push(
+ {s:'melee',n:'Slagplate',req:95,cost:260000,dmg:.48,tk:.2,hpb:.25,rg:2.5,fb:.18,df:'ranged',dv:.52,d:'+18% melee damage',boss:'dfb1',col:'#5a4e58',r0:95},
+ {s:'ranged',n:'Emberhide',req:95,cost:260000,dmg:.48,tk:.1,hpb:.15,rg:3,fb:.18,df:'magic',dv:.52,d:'+18% ranged damage',boss:'dfb2',col:'#8a4426',r0:95},
+ {s:'magic',n:'Runeforged',req:95,cost:260000,dmg:.52,tk:.08,hpb:.12,rg:3.5,fb:.19,df:'melee',dv:.42,d:'+19% magic damage',boss:'dfb3',col:'#4a4670',r0:95});
+PN.push(['Slagplate helm','Slagplate cuirass','Slagplate greaves'],['Emberhide coif','Emberhide jerkin','Emberhide chaps'],['Runeforged cowl','Runeforged robe top','Runeforged robe bottom']);
+BCAPE.push({n:"Emberking's mantle",boss:'dfb5',col:'#a82a14',dmg:.1,dv:.08,hpb:.1,mv:.04,rg:2,pr:6,sm:5});
+{const w=f=>'w:'+Object.keys(DFWX).find(q=>DFWX[q]===f),a=(s,p)=>'a:'+(DFA0+s)+':'+p,cp='d:b:'+(BCAPE.length-1);
+ BOSSDROP.dfb1=[w(0),a(0,0),a(0,2)];BOSSDROP.dfb2=[w(1),a(1,0),a(1,2)];BOSSDROP.dfb3=[w(2),a(2,0),a(2,2)];BOSSDROP.dfb4=[w(3),a(0,1),a(1,1)];BOSSDROP.dfb5=[w(4),a(2,1),cp];
+ BCROLL.dfb5=[cp,1/20]} /* the cape: its own 1 in 20 each kill, until you own it */
+/* the grounds (zone 40, the Ashen Cliffs, in its own units): a fenced yard north of the camp with the forge's great gate at its head. The fence (but
+   its gate) and the forge are solid; monsters keep out (inElfT) */
+const DFG={x0:1200,x1:1680,y0:20,y1:400,gw:44,sx:1440,sy:120,hw:96,hd:62},DFDX=1440,DFDY=208;
+const dfIn=(x,y,m)=>x>DFG.x0-m&&x<DFG.x1+m&&y>DFG.y0-m&&y<DFG.y1+m;
+function dfBlk(x,y){const o=WO[40];if(!o)return false;const lx=x-o[0],ly=y-o[1];if(!dfIn(lx,ly,10))return false;
+ if(lx>DFG.sx-DFG.hw&&lx<DFG.sx+DFG.hw&&ly<DFG.sy+DFG.hd)return true; /* the forge's front, and the rock behind it */
+ const t=7;if((lx<DFG.x0+t&&lx>DFG.x0-t)||(lx>DFG.x1-t&&lx<DFG.x1+t))return true;if(ly<DFG.y0+t&&ly>DFG.y0-t)return true;
+ if(ly>DFG.y1-t&&ly<DFG.y1+t&&(lx<DFG.sx-DFG.gw||lx>DFG.sx+DFG.gw))return true;return false}
 /* ================= prayer ================= */
 const PRAY=[
  {id:'prot',n:'Protect',lv:1,dr:2.2,d:'Take 50% less damage'},
@@ -706,7 +736,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spu:0,spc:[0,0,0,0,0],spk:[0,0,0,0,0],
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -1937,7 +1967,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),su:G.spu|0,inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
@@ -1963,7 +1993,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.su=isI(k.su,0,SPF.length-1)?k.su:0;o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* the spire: highest floor open, floors cleared */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge... */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
@@ -2056,12 +2086,12 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;
+ mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
  P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
- say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?SPN.toUpperCase()+', floor '+(cur+1)+': '+SPF[cur].n+(mode==='sboss'?': '+T[SPF[cur].boss].nm+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
+ say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
 /* players who died come back at the start of the next wave (or the next Mayhem boss) with half their HP */
@@ -2210,13 +2240,14 @@ function dmgE(e,s,base,p,nb,fol){
  const weak=WEAK[T[e.t].s]===s;
  let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=!fol&&kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
- if(d>0&&!nb&&!fol&&kG(p,s,4))gemFire(e,p,s);
+ if(d>0&&!nb&&!fol&&(kG(p,s,4)||WA(p,s).bu))gemFire(e,p,s);if(d>0&&!nb&&!fol&&WA(p,s).sl)e.slow=2.5;
  if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:0} /* the Elder Dragon's weapons */
  if(d>0&&!nb&&!fol&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(d*.1))); /* Pharaoh's Regalia */
  if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of E)if(o!==e&&o.hp>0&&!(o.intro>0)){const q=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);if(q<bd){bd=q;b=o}} /* Stormcaller: half damage to the nearest other foe */
   if(b){FX.push({x:b.x,y:b.y-20,r:22,t:.2,col:'#9ad0ff'});dmgE(b,s,Math.max(1,Math.round(base*.5)),p,true)}}
+ const ar=T[e.t].df&&!(e.ck>0);if(ar&&d>0)d=Math.max(1,Math.round(d*DFAR)); /* the Deepforge's bosses: rune armour, until the floor cracks it */
  e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);
- splat(e.x+R(-8,8),e.y-22,d,d>0?(nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
+ splat(e.x+R(-8,8),e.y-22,d,d>0?(ar?'#6a7a8a':nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
  if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4/SLOW;lvl('summ')}else{G.xp[s]+=d*4/SLOW;G.xp.hp+=d*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}}
  if(e.hp<=0){
@@ -2234,7 +2265,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(mode==='mayhem'){const ai=e.ai!=null?e.ai:cur;mC+=Math.round((td.boss?320:40)*(1+ai*.35))}
   if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
-  else if(td.boss&&spOn()&&e.t===SPF[cur].boss){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(e,DROP_RATE)} /* the spire's bosses */
+  else if(td.boss&&spOn()){if(!E.some(o=>o!==e&&T[o.t].boss&&o.hp>0)){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(Object.assign({},e,{t:SPF[cur].boss}),DROP_RATE)}} /* the spire's bosses, the Deepforge's (two at once: the last one to fall has the drop) */
   else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
   if(td.boss||td.mini)rollPet(e);
   mjDrop(e);shqDrop(e);crDrop(e);bossDie(e); /* its last words: for show only */
@@ -2307,15 +2338,15 @@ function boom(x,y,r,m,big,p){
  for(const e of E.slice())if(dist(e.x,e.y,x,y)<r+T[e.t].r){dmgE(e,'magic',big?SR(Math.floor(m*.4),Math.ceil(m*1.2)):SR(0,m),p);hits++}
  if(hits&&!p.ghost&&p.kit.w.magic==='drain'){const h=Math.min(3,hits,Math.ceil(p.max-p.hp));if(h>0){p.hp+=h;splat(p.x,p.y-34,'+'+h,'#4c4')}}
 }
-function arrowBlast(x,y,e0,p){
- FX.push({x,y,r:42,t:.3,col:'#f80'});
- for(const o of E.slice())if(o!==e0&&dist(o.x,o.y,x,y)<42+T[o.t].r)dmgE(o,'ranged',SR(0,Math.ceil(kMh(p,'ranged')/2)),p);
+function arrowBlast(x,y,e0,p,r){r=r||42;
+ FX.push({x,y,r,t:.3,col:'#f80'});
+ for(const o of E.slice())if(o!==e0&&dist(o.x,o.y,x,y)<r+T[o.t].r)dmgE(o,'ranged',SR(0,Math.ceil(kMh(p,'ranged')/2)),p);
 }
 function fire(p,spec){
  if(p.sh)return; /* it2: with your weapon away (style clicked off) you can't attack: pick a style first */const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  if(s!=='melee'&&mine(p))ammoUse(s); /* your own save only: the shot already has its damage from your kit */
  if(s==='melee'){
-  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
+  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[],wa=spec?{}:WA(p,'melee');
   p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
   if(wk===6)FX.push({x:p.x+ux*34,y:p.y+uy*34,r:24,t:.2,col:'#8a5ad0'});if(wk===7)FX.push({x:p.x+ux*36,y:p.y+uy*36,r:20,t:.25,col:'#e03020'});if(wk===5)FX.push({x:p.x+ux*100,y:p.y+uy*100,r:14,t:.2,col:'#5ac8e8'});
   if(spec){FX.push({x:p.x,y:p.y,r:range,t:.3,col:'#ffd84a'});later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45))}
@@ -2323,21 +2354,22 @@ function fire(p,spec){
   for(const e of E.slice()){
    const dx=e.x-p.x,dy=e.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
    if(d<range+T[e.t].r&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){
-    for(let k=0;k<(spec||wk===7?2:1);k++)dmgE(e,'melee',SR(0,mm),p);hitI.push(e.id);
+    for(let k=0;k<(spec||wk===7||wa.tw?2:1);k++)dmgE(e,'melee',SR(0,mm),p);hitI.push(e.id);
     if(d>0){e.x+=dx/d*kb;e.y+=dy/d*kb}else e.x+=kb;
    }
   }
   if(wk===4){FX.push({x:p.x,y:p.y,r:82,t:.3,col:'#c8902a'});for(const e of E.slice())if(!hitI.includes(e.id)&&dist(e.x,e.y,p.x,p.y)<82+T[e.t].r)dmgE(e,'melee',SR(0,Math.max(1,Math.round(m*.5))),p)} /* the Cleaver's shockwave */
+  if(wa.er&&hitI.length&&rnd()<wa.er){const x=p.x+ux*46,y=p.y+uy*46;dfBurst(x,y,DFER);for(const e of E.slice())if(dist(e.x,e.y,x,y)<DFER+T[e.t].r)dmgE(e,'melee',SR(1,Math.max(1,Math.round(m*.6))),p)} /* the Slagbreaker: the ground erupts */
   if(!spec&&WA(p,'melee').lw)PB.push({id:NID++,x:p.x+ux*20,y:p.y+uy*20,vx:ux*430,vy:uy*430,s:'melee',life:.5,pierce:99,o:p.slot,hit:hitI.slice(),dm:.5,vk:'leaf'}); /* the Galeleaf blade: every slash sends a leaf wave on */
  }else if(s==='ranged'){
   const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wk===6?640:520;
-   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||.8,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||.8,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   sfx(spec?'specr':'bow');
  }else{
   if(spec){const x=cl(p.tx,ab(0),ab(1)),y=cl(p.ty,ab(2),ab(3)),r=mSpec(p,x,y,m,{L:E,r:e=>T[e.t].r,hit:(e,n)=>dmgE(e,'magic',n,p),W:[ab(0),ab(1),ab(2),ab(3)]});if(!quiet)mspFx(p,x,y,r)} /* ab: the keep is bigger than an arena */
-  else{const wk=p.kit.eq.magic,sw=spW('magic',wk),v=sw?380:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
-   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:0,vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});sfx('cast')}
+  else{const wk=p.kit.eq.magic,sw=spW('magic',wk),v=WA(p,'magic').v?WA(p,'magic').v:sw?380:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
+   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});sfx('cast')}
  }
 }
 function hurtPlayer(p,n,kind,src){
@@ -2495,6 +2527,7 @@ function step(){
  if(AWS>0)AWS--; /* back: the away time winds down as long as it took, so hiding and showing the tab can't reset it */
  for(const p of PL){if(!inF(p))continue;
   if(p.sl>0)p.sl-=dt;if(p.rt>0)p.rt-=dt; /* slowed (ice) or rooted (web) by a boss special */
+  if(DFP&&DFP.gt>0&&!p.ghost){p.x=cl(p.x+DFP.gx*DFGP*dt,ab(0),ab(1));p.y=cl(p.y+DFP.gy*DFGP*dt,ab(2),ab(3))} /* the bellows' wind */
   if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);if(KG()){[p.x,p.y]=kClamp(p.x,p.y,p.x+dx/l*ms*dt,p.y+dy/l*ms*dt,10)}else{p.x=cl(p.x+dx/l*ms*dt,ab(0),ab(1));p.y=cl(p.y+dy/l*ms*dt,ab(2),ab(3))}p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
@@ -2503,6 +2536,7 @@ function step(){
   if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
+ if(DFP)dfStep(); /* the Deepforge's floor */
  updateFol(dt);updatePets(dt);
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
@@ -2512,7 +2546,7 @@ function step(){
   for(const e of E){
    if(!b.hit.includes(e.id)&&dist(b.x,b.y,e.x,e.y)<T[e.t].r+5){
     if(b.fol){if(b.s==='ranged')dmgE(e,'ranged',SR(0,b.fm),p,false,true);else{FX.push({x:b.x,y:b.y,r:30,t:.3,col:'#8ab0ff'});for(const o of E.slice())if(dist(o.x,o.y,b.x,b.y)<30+T[o.t].r)dmgE(o,'magic',SR(0,b.fm),p,false,true)}}
-    else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)));dmgE(e,'ranged',SR(0,mh),p);if(b.blast)arrowBlast(b.x,b.y,e,p);
+    else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)));dmgE(e,'ranged',SR(0,mh),p);if(b.kb&&!T[e.t].boss&&!T[e.t].fixed){const [kx,ky]=unit(b.vx,b.vy);e.x+=kx*b.kb;e.y+=ky*b.kb}if(b.blast)arrowBlast(b.x,b.y,e,p,b.rad);
      if(b.ch){const L=E.filter(o=>o!==e&&!b.hit.includes(o.id)&&dist(o.x,o.y,e.x,e.y)<130).sort((a,c)=>dist(a.x,a.y,e.x,e.y)-dist(c.x,c.y,e.x,e.y)).slice(0,2); /* the Thunderhead's chain lightning */
       for(const o of L){FX.push({x:o.x,y:o.y,r:18,t:.25,col:'#9ce8ff'});dmgE(o,'ranged',SR(0,Math.max(1,Math.round(mh*.5))),p,true)}}}
     else if(b.s==='melee'){dmgE(e,'melee',SR(0,Math.max(1,Math.round(kMh(p,'melee')*(b.dm||1)))),p)} /* the Galeleaf blade's leaf wave */
@@ -2536,7 +2570,8 @@ function step(){
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.bh){bhStep(e,d,dt);continue} /* a spire boss: its own bullet hell (the silverbough spire) */
-  if(d.boss){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
+  if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}
+  if(d.boss&&!d.df){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
   /* the dragon's fire breath: aims at its target, warns for 1.1 s (a red cone), then breathes for 0.7 s. Anyone in the
      cone then is burnt once per breath; step out of it to dodge */
   let brz=false;
@@ -2548,7 +2583,7 @@ function step(){
      if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
    else{e.bc=(e.bc==null?(d.fb?3:4):e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=d.fb?SR(3,5):SR(5,8);e.bw=d.fb?.85:1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
   if(ZSP[e.t]&&tg)bossSp(e,d,tg,dt);
-  if(brz){sp=0;e.cd=Math.max(e.cd,.6)}
+  if(brz||d.df&&e.zw>0){sp=0;brz=true;e.cd=Math.max(e.cd,.6)} /* (a Deepforge boss stands still while it winds up: the moment to catch it on a hot plate) */
   if(brz)sp=0;else if(rm){if(!wp)sp=0;else if(rm===2)sp*=.45}
   else if(!tg)sp=0;
   else if(d.s==='melee'){
@@ -2651,10 +2686,10 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
- let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,G,ACP,TCP}) /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,G,ACP,TCP}) /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
- try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,G,ACP,TCP}=c);P=PL[ME];
+ try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,G,ACP,TCP}=c);P=PL[ME];
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
@@ -2667,7 +2702,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -2725,7 +2760,7 @@ function fightEnd(){
  if(OVER==='won'){
   state='won';sfx('win');if(!earn())return;
   if(mode==='keep'){wonBonus=0;if(!(KM&&KM.ex))G.kpc=(G.kpc||0)+1}
-  else if(spOn()){const first=mode==='spire'&&!G.spc[cur];if(mode==='spire'){G.spc[cur]=1;G.spu=Math.max(G.spu|0,Math.min(SPF.length-1,cur+1))}wonBonus=first?Math.round(SPF[cur].bonus*.3/CSLOW):0} /* the spire: its floors */
+  else if(spOn()){const first=mode==='spire'&&!G.spc[cur];if(mode==='spire')G.spc[cur]=1;wonBonus=first?Math.round(SPF[cur].bonus*.3/CSLOW):0} /* the spire, the Deepforge: their floors */
   else if(mode==='boss')wonBonus=0; /* clear bonus: the first clear only (it2, 2026-12-05) */
   else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=first?Math.round(AREAS[cur].bonus*.3/CSLOW):0; /* it2: 10x less than before (was 3x the bonus) */if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
   G.bank+=wonBonus;
@@ -2741,13 +2776,13 @@ function fightEnd(){
 /* a short fingerprint of the fight, to check two computers agree */
 function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
- add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
+ if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
  if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
- for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
+ for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
  for(const a of A){add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure)}for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}
  return (h>>>0).toString(36)}
 /* panel click on a prayer: picks it (and in a fight switches it on or off) */
@@ -3708,6 +3743,7 @@ function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
  if(w==='spear')return grp3({y,rx:at?2.6:1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
  if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
  if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,S.hd||'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,S.hd?shade(S.hd,25):'#e8e8f0'));
  if(w==='pick')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-.6,-.6,-6,.6,.6,6,S.hd||'#8a8a94'),grp3({rx:Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94')),grp3({rx:-Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94'))));
@@ -3859,7 +3895,7 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
  if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
- const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword'}
+ const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul'}
  else if(s==='ranged'){S.wp='bow';S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}
  else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
  return S}
@@ -5141,6 +5177,245 @@ NPC({
     "The first time you clear a dungeon, the Crown pays you well. After that, you fight for the loot.",
     "They say the Elder Dragon's breath can melt a castle wall. Watch for the red glow and get out of the way!",
     "Boss Mayhem? Madness. Glorious madness. The longer you last, the more you earn.",
+  ],
+});
+/* ---- npcs/deepforge-guard-1.js ---- */
+/* Hroth (Deepforge guard), at the gate. */
+NPC({
+  id: "dg1",
+  name: "Hroth",
+  role: "Deepforge guard",
+  colour: "#b8863a",
+  where: { zone: 40, x: 1384, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  shape: 1,
+  title: "HROTH",
+  look: {
+    top:'#6a646c',
+    bot:'#3a343a',
+    sk:SKIN[2],
+    beard:'#8a4a22',
+    helm:{c:'#8a8490'},
+    belt:'#b8863a',
+    wp:'axe',
+    h:.86,
+    lg:.72,
+    shw:1.25,
+    th:1.15,
+    ath:1.25,
+    dep:1.2,
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Halt. Dwarven ground.",
+      "Speak to the Forgewarden if you mean to go down.",
+    ],
+    idle: [
+      "Gargoyles. Always gargoyles.",
+      "Boots getting warm again.",
+      "Quiet. I don't like quiet.",
+    ],
+    night: [
+      "The chimneys never sleep, and neither do I.",
+    ],
+  },
+  chat: [
+    "Our own kin went down and never came up the same. We hold the fence so nothing follows.",
+    "The Forgewarden's by the door. She keeps the way down.",
+    "Their king had a helm of gold and a good heart. The fire took the heart and kept the helm.",
+  ],
+});
+/* ---- npcs/deepforge-guard-2.js ---- */
+/* Dagna (Deepforge guard), at the gate. */
+NPC({
+  id: "dg2",
+  name: "Dagna",
+  role: "Deepforge guard",
+  colour: "#b8863a",
+  where: { zone: 40, x: 1496, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  shape: 1,
+  title: "DAGNA",
+  look: {
+    top:'#6a646c',
+    bot:'#3a343a',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:7,c:'#5a3a22'},
+    helm:{c:'#8a8490'},
+    belt:'#b8863a',
+    wp:'axe',
+    h:.86,
+    lg:.72,
+    shw:1.25,
+    th:1.15,
+    ath:1.25,
+    dep:1.2,
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "Halt. Dwarven ground.",
+      "Speak to the Forgewarden if you mean to go down.",
+    ],
+    idle: [
+      "Hroth snores standing up.",
+      "I could hold this gate with a spoon.",
+      "Seen the Gargoyle Lord yet? Don't look up.",
+    ],
+    night: [
+      "Cold up here, warm down there.",
+    ],
+  },
+  chat: [
+    "Our own kin went down and never came up the same. We hold the fence so nothing follows.",
+    "The Forgewarden's by the door. She keeps the way down.",
+    "Their king had a helm of gold and a good heart. The fire took the heart and kept the helm.",
+  ],
+});
+/* ---- npcs/deepforge-guard-3.js ---- */
+/* Korrin (Deepforge guard), walks the west fence. */
+NPC({
+  id: "dg3",
+  name: "Korrin",
+  role: "Deepforge guard",
+  colour: "#b8863a",
+  where: { zone: 40, x: 1176, y: 420 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  shape: 1,
+  title: "KORRIN",
+  look: {
+    top:'#6a646c',
+    bot:'#3a343a',
+    sk:SKIN[2],
+    beard:'#c8a050',
+    helm:{c:'#8a8490'},
+    belt:'#b8863a',
+    wp:'spear',
+    h:.86,
+    lg:.72,
+    shw:1.25,
+    th:1.15,
+    ath:1.25,
+    dep:1.2,
+  },
+  move: { type: 'route', path: [[1176, 420], [1176, 60]], wait: 4 },
+  accessories: [],
+  says: {
+    greet: [
+      "Halt. Dwarven ground.",
+      "Speak to the Forgewarden if you mean to go down.",
+    ],
+    idle: [
+      "Fence is sound.",
+      "Ash in my beard. Again.",
+      "A thousand and one, a thousand and two...",
+    ],
+    night: [
+      "Something's walking out on the cliffs.",
+    ],
+  },
+  chat: [
+    "Our own kin went down and never came up the same. We hold the fence so nothing follows.",
+    "The Forgewarden's by the door. She keeps the way down.",
+    "Their king had a helm of gold and a good heart. The fire took the heart and kept the helm.",
+  ],
+});
+/* ---- npcs/deepforge-guard-4.js ---- */
+/* Thyra (Deepforge guard), walks the east fence. */
+NPC({
+  id: "dg4",
+  name: "Thyra",
+  role: "Deepforge guard",
+  colour: "#b8863a",
+  where: { zone: 40, x: 1704, y: 60 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  shape: 1,
+  title: "THYRA",
+  look: {
+    top:'#6a646c',
+    bot:'#3a343a',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:6,c:'#a8a8b0'},
+    helm:{c:'#8a8490'},
+    belt:'#b8863a',
+    wp:'spear',
+    h:.86,
+    lg:.72,
+    shw:1.25,
+    th:1.15,
+    ath:1.25,
+    dep:1.2,
+  },
+  move: { type: 'route', path: [[1704, 60], [1704, 420]], wait: 4 },
+  accessories: [],
+  says: {
+    greet: [
+      "Halt. Dwarven ground.",
+      "Speak to the Forgewarden if you mean to go down.",
+    ],
+    idle: [
+      "All quiet on the east side.",
+      "My mother laid these stones.",
+      "Watch for harpies.",
+    ],
+    night: [
+      "The ash glows if you know where to look.",
+    ],
+  },
+  chat: [
+    "Our own kin went down and never came up the same. We hold the fence so nothing follows.",
+    "The Forgewarden's by the door. She keeps the way down.",
+    "Their king had a helm of gold and a good heart. The fire took the heart and kept the helm.",
+  ],
+});
+/* ---- npcs/deepforge-keeper.js ---- */
+/* Forgewarden Bryndis (Deepforge keeper), at the door of the Deepforge in the Ashen Cliffs. Talk to her to go in. */
+NPC({
+  id: "dk",
+  name: "Forgewarden Bryndis",
+  role: "Deepforge keeper",
+  colour: "#b8863a",
+  where: { zone: 40, x: 1506, y: 226 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  shape: 1,
+  title: "FORGEWARDEN BRYNDIS",
+  look: {
+    top:'#7a6a4a',
+    bot:'#3a2e26',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:7,c:'#c8602a'},
+    helm:{c:'#b8863a'},
+    cape:'#6a2018',
+    belt:'#b8863a',
+    wp:'hammer',
+    h:.86,
+    lg:.72,
+    shw:1.25,
+    th:1.15,
+    ath:1.25,
+    dep:1.2,
+  },
+  move: { type: 'stand' },
+  accessories: [],
+  says: {
+    greet: [
+      "The Deepforge is open. Mind where you stand.",
+      "Five halls, and the fire has the run of all of them.",
+    ],
+    idle: [
+      "Iron remembers who struck it.",
+      "When a plate glows, you have a breath and a half.",
+      "They were our best smiths. Now they're the forge's.",
+    ],
+    night: [
+      "You can see the glow on the cliffs tonight.",
+    ],
+  },
+  chat: [
+    "The floor down there is plate over fire. When a plate glows, move. When it's white, it's too late.",
+    "Their armour is rune-forged: your blade will barely mark it. But let the forge catch them on a hot plate and the runes crack. That's when you hit them.",
+    "Thrain was our king. He went down to wake the fire, and it woke him instead.",
   ],
 });
 /* ---- npcs/dorrin.js ---- */
@@ -7816,7 +8091,7 @@ function drawShots0(L){
   if(df&&!b.sp){const tl=b.s==='ranged'?.05:.06;ctx.strokeStyle='rgba(255,90,20,.5)';ctx.lineWidth=b.s==='ranged'?7:12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl,b.y-b.vy*tl);ctx.stroke();
    ctx.strokeStyle='#ffb040';ctx.lineWidth=b.s==='ranged'?2.5:5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*tl*.6,b.y-b.vy*tl*.6);ctx.stroke();ctx.lineCap='butt';
    ctx.fillStyle=b.s==='ranged'?'#fff0b0':'#ff6020';ctx.beginPath();ctx.arc(b.x,b.y,b.s==='ranged'?2.5:7,0,7);ctx.fill();if(b.s==='magic'){ctx.fillStyle='#ffe080';ctx.beginPath();ctx.arc(b.x,b.y,3.5,0,7);ctx.fill();flick(ctx,b.x,b.y-4,2.4)}continue}
-  if(b.vk){const v=b.vk,a=Math.atan2(b.vy,b.vx);if(spShotDraw(b))continue;
+  if(b.vk){const v=b.vk,a=Math.atan2(b.vy,b.vx);if(spShotDraw(b)||dfShotDraw(b))continue;
    if(v==='flame'){ctx.strokeStyle='rgba(255,120,30,.45)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);ctx.stroke();ctx.strokeStyle='#ffc060';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();continue}
    if(v==='silk'){ctx.strokeStyle='#f4f0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);ctx.stroke();ctx.fillStyle='rgba(230,220,255,.6)';ctx.fillRect(b.x-b.vx*.05-1,b.y-b.vy*.05-1,2,2);continue}
    if(v==='bolt'){ctx.strokeStyle='rgba(150,220,255,.5)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.025,b.y-b.vy*.025);ctx.stroke();ctx.strokeStyle='#e8f8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.02,b.y-b.vy*.02);ctx.stroke();
@@ -7961,6 +8236,7 @@ function drawGame3(){
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
  if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:spOn()?spBg(cur):BGS[cur],0,0);
+ if(DFP)dfPlates(); /* the Deepforge's hot plates */
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -7979,7 +8255,7 @@ function drawGame3(){
   for(const [x,y,r] of zSpots(e)){
    if(warn){const f=1-e.zw/ZWARN;ctx.fillStyle='rgba(255,40,30,'+(.12+.18*f)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,70,50,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(255,200,180,.7)';ctx.beginPath();ctx.arc(x,y,r*f,0,7);ctx.stroke()}
-   else if(k===3){const lv=e.t==='brute';ctx.fillStyle=(lv?'rgba(240,100,20,':'rgba(90,200,60,')+(.28+.08*Math.sin(now/120))+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle=lv?'rgba(255,220,90,.6)':'rgba(170,255,120,.5)';for(let i=0;i<6;i++){const a=i*1.05+now/700;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.5,4,0,7);ctx.fill()}}
+   else if(k===3){const lv=e.t==='brute'||!!T[e.t].df;ctx.fillStyle=(lv?'rgba(240,100,20,':'rgba(90,200,60,')+(.28+.08*Math.sin(now/120))+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle=lv?'rgba(255,220,90,.6)':'rgba(170,255,120,.5)';for(let i=0;i<6;i++){const a=i*1.05+now/700;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.5,4,0,7);ctx.fill()}}
    else{const c=['','#bfefff','#e8e0f0','','#e8c040','#a060ff','#fff8a0','#ff8030','#d8c8a8'][k],a=Math.max(0,e.zt/.35);ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
     if(k===2){ctx.strokeStyle='#fff';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(i*.785)*r,y+Math.sin(i*.785)*r);ctx.stroke()}}
     ctx.globalAlpha=1}}}
@@ -7998,7 +8274,7 @@ function drawGame3(){
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6); /* weakness badge */
   tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
-  if(d.bh&&e.im>0)spShield(e,top);
+  if(d.bh&&e.im>0)spShield(e,top);if(d.df)dfArm(e,top);
   {const bm=BTK.get(e);if(bm){bm.top=top;if(bm.show)sayBub(bm.say,e.x,top-12)}} /* a boss taunt, over its level */
  }}));
  if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
@@ -8077,12 +8353,12 @@ function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP')
 function hud(){
  hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
- bossArrows();bossTalk();const bo=E.find(e=>T[e.t].boss);if(bo){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,36,340,18);frame(W/2-170,36,340,18);ctx.fillStyle='#c02020';ctx.fillRect(W/2-168,38,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')',W/2,50,'#fff',11,'center')}
+ bossArrows();bossTalk();E.filter(e=>T[e.t].boss).slice(0,mode==='mayhem'?1:2).forEach((bo,i)=>{const y=36+i*21,ar=T[bo.t].df&&!(bo.ck>0);ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,y,340,18);frame(W/2-170,y,340,18);ctx.fillStyle=ar?'#5a6a7a':T[bo.t].df?'#e86a10':'#c02020';ctx.fillRect(W/2-168,y+2,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')'+(ar?'  ARMOURED':''),W/2,y+14,'#fff',11,'center')})
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Bosses slain '+mK+'   Next boss '+Math.max(0,Math.ceil(mT))+'s',W-14,90,'#fff',12,'right')}
  else if(mode==='chaos'){tx('CHAOS  wave '+wave,W-14,70,'#f86',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.cbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}
- else{if(mode==='keep')keepMap();tx(mode==='keep'?'Floor '+wave+'/'+KF:mode==='boss'||mode==='sboss'?'BOSS FIGHT':mode==='spire'?(wave>SPWV?'FLOOR BOSS':'Wave '+wave+'/'+SPWV):'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(mode==='keep'?'The old keep':spOn()?'Spire floor '+(cur+1)+': '+SPF[cur].n:AREAS[cur].n,W-14,52,'#ccc',11,'right');
+ else{if(mode==='keep')keepMap();tx(mode==='keep'?'Floor '+wave+'/'+KF:mode==='boss'||mode==='sboss'?'BOSS FIGHT':mode==='spire'?(wave>SPWV?'FLOOR BOSS':'Wave '+wave+'/'+SPWV):'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(mode==='keep'?'The old keep':spOn()?dgN().s+' floor '+(cur%SPFN+1)+': '+SPF[cur].n:AREAS[cur].n,W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}if(G.q)tx('Task: '+qShort(G.q),W-14,108,'#b070d0',12,'right');
  tx(SNAME[P.style].toUpperCase()+': '+wName(P.style),14,H-12,COL[P.style],13);
  const nf=invCount('f'),np=invCount('p'),bx=W/2-82;
@@ -8159,7 +8435,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  if(t==='m'){const r=MJ[+a],c={w:'#a8a8b8',a:'#a87848',s:'#6ab04a',v:'#a060d0',g:'#d0a040'}[r[0]];ctx.fillStyle='rgba(255,230,120,.25)';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
   ctx.fillStyle=shade(c,-40);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(13,-2);ctx.lineTo(7,14);ctx.lineTo(-7,14);ctx.lineTo(-13,-2);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,-2);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-10,-2);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-5,-6,3,8);ctx.fillStyle='#ffe070';ctx.fillRect(8,-14,3,3)}
- else if(t==='w'){if(spW(a,+b)){ctx.restore();spWIcon(a,+b,x,y,s);return}const c=TIERC[a][+b],boss=bossW(+b);
+ else if(t==='w'){if(spW(a,+b)){ctx.restore();spWIcon(a,+b,x,y,s);return}if(dfW(a,+b)){ctx.restore();dfWIcon(a,+b,x,y,s);return}const c=TIERC[a][+b],boss=bossW(+b);
   if(a==='melee'){ctx.rotate(Math.PI/4);
    if(+b===10){ctx.fillStyle='#8a8270';ctx.beginPath();ctx.moveTo(-6,4);ctx.quadraticCurveTo(-9,-12,2,-24);ctx.quadraticCurveTo(4,-10,6,4);ctx.fill(); /* the Razor tooth: a curved, jagged tooth blade */
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4,3);ctx.quadraticCurveTo(-7,-11,1,-21);ctx.quadraticCurveTo(2,-9,4,3);ctx.fill();ctx.fillStyle='#fff';for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(4.5,1-k*5);ctx.lineTo(7.5,-1-k*5);ctx.lineTo(4,-3-k*5);ctx.fill()}
@@ -8683,7 +8959,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopSpire()};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1)};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -10139,9 +10415,9 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='lc')LCZ=n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
-function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
+function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
- if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=DOUT[0];P.y=DOUT[1];P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(out&&spx){P.zn=28;P.x=SPDX;P.y=SPDY+30}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
+ if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=DOUT[0];P.y=DOUT[1];P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(out&&spx){P.zn=spx.z;P.x=spx.x;P.y=spx.y+30}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd();
@@ -10290,7 +10566,7 @@ const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-
 /* the elven town in the Elven Grove (it2, 2026-12-10): a square with a fountain, five houses, lanterns; no monster may enter it */
 const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580],[1300,1330]],ELHW=110,ELHD=64,
  ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
-const inElfT=(z,x,y)=>{if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
+const inElfT=(z,x,y)=>{if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -10301,7 +10577,7 @@ function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1
  const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
  if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
  if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
-function wildBlk(x,y){if(spBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
+function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
  if(x<WX0+14||x>WX1-14||y<WY0+14||y>WY1-14)return true;
  if(gSm(x,y,1)>.5){if(onStn(x,y)||stlWalk(x,y))return false;for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&roadD(x,y)<44)return false}return true} /* water, but for the bridges (on the road) and stepping stones */
  if(gSm(x,y,2)>.5&&!fpOpen(x,y)&&roadD(x,y)>=70)return true; /* peaks, rocky hills, mesas, crags: a road goes through */
@@ -10797,7 +11073,7 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){{const b=IBI.ap,[lx,ly]=ibL(b,x,y);if(lx>b.x0-50&&lx<b.x1+50&&ly>b.y0-40&&ly<b.y1+120)return false} /* Veylin's shop */if(INNS)for(const I of INNS)if(Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */if(x<fpE(y)+30)return false;if(stlAt(x,y))return false; /* the new towns, forts and ruins */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){{const b=IBI.ap,[lx,ly]=ibL(b,x,y);if(lx>b.x0-50&&lx<b.x1+50&&ly>b.y0-40&&ly<b.y1+120)return false} /* Veylin's shop */if(INNS)for(const I of INNS)if(Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60))return false} /* the Deepforge's */if(x<fpE(y)+30)return false;if(stlAt(x,y))return false; /* the new towns, forts and ruins */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(gSm(x,y,1)>.25||gSm(x,y,2)>.45)return false;{const k=gK(x,y);if(k===WKI.ice||k===WKI.lava||k===WKI.beach)return false}
  if(roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
 /* the trees in buckets of 512 px, so a frame only looks at the ones near you */
@@ -11705,7 +11981,7 @@ const NRG={35:{h:'Bandits, bandit archers, scarecrows and mad bulls. Varro the B
  41:{h:'Storm imps, sea giants and thunder callers. The Storm Lord roams here.',m:[['stimp',6],['stgiant',4],['stcall',4]],b:'stboss',rk:[['mithril',2],['gem',1]],tr:[['palm',3]],pr:[[20,'srock'],[16,'fern',{c:'#3a7a5a'}],[10,'bones']],fs:'deepsea',need:[['F:sglass',10],['n:rune',30]],tp:['storm','Stormreach Isles camp',80]},
  42:{h:'Gale wolves, frost harpies and ice walruses. The Gale Wyrm roams here.',m:[['gwolf',6],['gharpy',4],['gwalrus',4]],b:'gwboss',rk:[['frost',2],['mithril',1]],pr:[[30,'srock'],[16,'crys'],[10,'bones']],fs:'deepsea',need:[['F:galec',10],['F:frore',30]],tp:['gale','Frostgale Isles camp',85]}};
 {let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y)&&!STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900); /* not by a town, a lighthouse, a pad or a boat */
+ for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y)&&!(z===40&&dfIn(x,y,130))&&!STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900); /* not by a town, a lighthouse, a pad or a boat */
   const c0=[Math.round(w/2),Math.round(h/2)],[dx,dy]=fixSpot(z,[c0,[c0[0]-200,c0[1]-160],[c0[0]+200,c0[1]+160],[c0[0]-200,c0[1]+160],[c0[0]+200,c0[1]-160]]),f=[c0[0]+dx,c0[1]+dy];
   R.camp={f,t:[[f[0]-120,f[1]-60],[f[0]+120,f[1]-60],[f[0]-100,f[1]+100]],c:[f[0]+70,f[1]+70]};
   const used=[],spot=(gap,away)=>{for(let i=0;i<400;i++){const x=Math.round(120+r()*(w-240)),y=Math.round(120+r()*(h-240));if(!open(x,y)||Math.abs(x-f[0])+Math.abs(y-f[1])<away)continue;
@@ -11762,18 +12038,19 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
   for(const a of L){const dx=a.x-p.x,dy=a.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
-   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=cv_?18:10;if(d>0){a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z))}}}
+   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7||!spec&&WA(p,'melee').tw?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=cv_?18:10;if(d>0){a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z))}}}
   if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
+  {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
  if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wk===6?640:520;
-   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&wa.kb?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]}); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
- const wk=p.kit.eq.magic,v=wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:0,vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
+ for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
 function shotStep(dt){const now=performance.now();
@@ -11785,7 +12062,7 @@ function shotStep(dt){const now=performance.now();
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
    if(b.s==='ranged'){hitAnimal(a,p,SR(0,mm),'ranged');
-    if(b.blast){ring(a.x,a.y,42,'#f80');for(const o of L)if(o!==a&&dist(o.x,o.y,a.x,a.y)<42+ANI[o.t].r)hitAnimal(o,p,SR(0,Math.ceil(kMh(p,'ranged')/2)),'ranged')}
+    if(b.blast){const br=b.rad||42;ring(a.x,a.y,br,'#f80');for(const o of L)if(o!==a&&dist(o.x,o.y,a.x,a.y)<br+ANI[o.t].r)hitAnimal(o,p,SR(0,Math.ceil(kMh(p,'ranged')/2)),'ranged')}
     if(b.ch)for(const o of L.filter(o=>o!==a&&!b.hit.includes(o.id)&&dist(o.x,o.y,a.x,a.y)<130).sort((u,v)=>dist(u.x,u.y,a.x,a.y)-dist(v.x,v.y,a.x,a.y)).slice(0,2)){ring(o.x,o.y,18,'#9ce8ff');hitAnimal(o,p,SR(0,Math.max(1,Math.round(mm*.5))),'ranged',true)}}
    else if(b.bm){hitAnimal(a,p,SR(0,mm),'magic');if(!p.ghost&&p.kit.w.magic==='drain'&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+1)}
    else{const rr=b.rad||(kHas(p,'magic','wide')?64:40);ring(b.x,b.y,rr,'#59f');let n=0;for(const o of L)if(dist(o.x,o.y,b.x,b.y)<rr+ANI[o.t].r){hitAnimal(o,p,SR(0,mm),'magic');n++;if(b.sl)o.slow=2.5}
@@ -11908,7 +12185,7 @@ function hitAnimal(a,p,n,s,nb){
  const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);
  {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
-  if(n>0&&!nb&&kG(p,s,4))gemFire(a,p,s);
+  if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
   if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
@@ -12350,7 +12627,7 @@ Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.sro
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(const z of WZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c}
  for(const z of RZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c;
-  let place=(n,fn)=>{n*=3;for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
+  let place=(n,fn)=>{n*=3;if(z===40){const g=fn;fn=(x,y)=>{if(!dfIn(x,y,60))g(x,y)}}for(let i=0,k=0;i<n*20&&k<n;i++){ /* (x3: the regions are 4x the ground now) */const x=40+r()*(zW(z)-80),y=60+r()*(zH(z)-100);if(rcampNear(z,x,y,190)||HUNT.some(h=>h[0]===z&&Math.abs(h[2]-x)<40&&Math.abs(h[3]-y)<40))continue;
    const o=WO[z];if(!freeAt(o[0]+x,o[1]+y))continue;fn(x,y);k++}};
   if(z===23){place(34,(x,y)=>prop(z,'pil',x,y));place(18,(x,y)=>prop(z,'tomb',x,y));place(26,(x,y)=>prop(z,'rock',x,y,{c:'#9a9488',c2:'#7a7468'}));place(6,(x,y)=>prop(z,'obl',x,y));place(14,(x,y)=>prop(z,'bones',x,y))}
   if(z===24){place(30,(x,y)=>prop(z,'shroom',x,y));place(26,(x,y)=>prop(z,'fern',x,y));place(16,(x,y)=>prop(z,'rock',x,y,{c:'#4a4458',c2:'#3a3448'}));place(10,(x,y)=>prop(z,'log',x,y))}
@@ -12392,6 +12669,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
   ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y],i)=>({k:'elft'+i,x,y,sh:0,mk:()=>elft3(i)}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0,...elDk(a),...elDk(b))}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===28){phWorld();spGround();spWorld()} /* Veylin's workshop; the Silverbough Spire */
+ if(z===40){dfGround();dfWorld()} /* the Deepforge */
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}
@@ -13824,8 +14102,14 @@ const SPF=[
  {n:'Gloamwood Terrace',rec:65,pool:[['sp3m',1],['sp3m',1],['sp3r',2],['sp3g',3]],boss:'spb3',bonus:85000,ci:6},
  {n:'Starlit Observatory',rec:80,pool:[['sp4m',1],['sp4m',1],['sp4r',2],['sp4g',3]],boss:'spb4',bonus:120000,ci:8},
  {n:'Crown of Stars',rec:95,pool:[['sp5m',1],['sp5m',1],['sp5r',2],['sp5g',3]],boss:'spb5',bonus:200000,ci:9}];
+/* every dungeon with floors (it2, 2026-12-15: the Deepforge came second) is in DGN, and their floors follow each other in SPF, SPFN each: `cur` 0-4 is the
+   spire, 5-9 the Deepforge... (the modes are 'spire' and 'sboss' for all of them). G.spc / G.spk and the kit's sc go by the same number.
+   {n name, s short name, id its keeper (npcs/), z x y its door, col a colour per floor, go the button, tip two words of advice}. A new one: push to both */
+const SPFN=5,DGN=[{n:SPN,s:'Spire',id:'sw',z:28,x:SPDX,y:SPDY,go:'Climb',door:'ENTER THE SPIRE',end:'You have climbed the whole spire!',hc:'#e8ecff',
+ tip:'Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.'}];
+const dgI=i=>Math.floor((i==null?cur:i)/SPFN),dgN=i=>DGN[dgI(i)]||DGN[0],spCan=(sc,i)=>i%SPFN===0||!!(sc>>(i-1)&1); /* spCan: is floor i open, with these floors cleared */
 const spOn=()=>mode==='spire'||mode==='sboss',curI=()=>spOn()?SPF[cur].ci:cur,curA=()=>spOn()?SPF[cur]||SPF[0]:AREAS[cur];
-const spName=(m,a)=>m==='spire'||m==='sboss'?SPN+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
+const spName=(m,a)=>m==='spire'||m==='sboss'?dgN(a).n+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
 {const rc=r=>Math.max(1,Math.floor(r/2+(r+Math.round(r*.45))/4));SPF.forEach(f=>{const b=rc(f.rec)+5;CL[f.boss]=b*2;for(const [t] of f.pool)CL[t]=b})} /* boss levels the dungeons' way: 2x the floor's level + 5 */
 /* each floor's pattern: v shot speed, n shots in a ring, rt s between rings, gw the gap's half-width (radians), ph s of firing, im s of
    intermission, arms spiral streams (0: none), dr the gap's drift (radians a second, 0: it stays put), db a second ring just after the first */
@@ -13836,6 +14120,7 @@ const SPBH=[
  {v:165,n:46,rt:1.2,gw:.45,ph:12,im:3.5,arms:3,dr:.16,db:1},
  {v:180,n:50,rt:1.1,gw:.42,ph:12,im:3,arms:4,dr:.22,db:1}];
 function spSpawn(){const A=SPF[cur];revive();
+ if(dfOn()&&(mode==='sboss'||wave>=SPWV))return dfBossIn(A); /* the Deepforge's walk in */
  if(mode==='sboss'||wave>=SPWV){wave=SPWV+1;const e=addEnemy(A.boss,1);e.x=AW/2;e.y=SPBY;e.intro=1.5;sfx('boss');say((mode==='sboss'?'BOSS FIGHT: ':'')+T[A.boss].nm+'!',2.5);return}
  wave++;const n=3+wave*2,sc=1+wave*.08;for(let i=0;i<n;i++)addEnemy(pick(A),sc)}
 /* one step of a bullet-hell boss (it never walks or swings; its shots are the B list's, with bh set) */
@@ -13853,6 +14138,7 @@ function bhShot(e,d,C,a,v){if(B.length>=BHMAX)return;const ux=dcos(a),uy=dsin(a)
  B.push({x:e.x,y:e.y,vx:ux*v,vy:uy*v,d:Math.round(d.d*.5),s:d.s,bh:d.bh})}
 /* ---- drawing ---- */
 const SPCOL=['#ff5a7a','#b890ff','#40f0b8','#ff7ad0','#ffb030'],SPCOL2=['#ffe0e8','#f4eeff','#e0fff4','#ffe8f6','#fff4d0']; /* each floor's shots: rose, violet, jade, pink, gold */
+DGN[0].col=SPCOL;
 /* the gap: a wedge of light on the floor from the boss outwards. Bright while it's being shown (the intermission), faint while it fires */
 function spWedge(){for(const e of E){const d=T[e.t];if(!d.bh||e.ph==null||e.intro>0)continue;const C=SPBH[d.bh-1],now=performance.now(),im=e.im>0,R0=1400;
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.translate(e.x,e.y);ctx.rotate(e.ga);const g=ctx.createRadialGradient(0,0,20,0,0,700),a=im?.32+.14*Math.sin(now/110):.1,c=SPCOL[d.bh-1];
@@ -13873,7 +14159,7 @@ function spOrbs(L){if(!L.length)return;const lift=SHOTH*CP3,now=performance.now(
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='rgba(20,10,40,.75)';ctx.beginPath();ctx.arc(b.x,y,6.4,0,7);ctx.fill();ctx.fillStyle=SPCOL[b.bh-1];ctx.beginPath();ctx.arc(b.x,y,5,0,7);ctx.fill();ctx.fillStyle=SPCOL2[b.bh-1];ctx.beginPath();ctx.arc(b.x-1,y-1,2.2,0,7);ctx.fill()}ctx.restore();G3()}
 /* the arenas: a pale stone floor with a ring of leaves inlaid round the middle, each floor in its own light; elven pillars and crystals */
 const SPBG=[];
-function spBg(f){if(SPBG[f])return SPBG[f];const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
+function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
  c=mkBg(P_[0],P_[1],P_[2],g=>{const cx=AW/2,cy=SPBY,lc=P_[3];
   for(let y=34;y<AH;y+=48)for(let x=(y/48%2)*24;x<AW;x+=48){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,47,47)} /* big flagstones */
   for(let k=0;k<3;k++){g.strokeStyle=k===1?lc:'rgba(255,255,255,.25)';g.lineWidth=k===1?3:1;g.beginPath();g.arc(cx,cy,150+k*10,0,7);g.stroke()}
@@ -13942,7 +14228,6 @@ function spWIcon(s,w,x,y,sz){const f=spWF(s,w),k=sz/44,c=TIERC[s][w];ctx.save();
  ctx.restore()}
 /* ---- the grounds: north of the elven town (zone 28 units). A white-stone fence round a lawn, the gate on the south side facing the
    town, the spire in the middle with its door to the south; guards in npcs/. Solid for walking: the fence (but its gate) and the spire */
-const spDoor=()=>!!P&&state==='town'&&P.zn===28&&Math.abs(P.x-SPDX)<46&&Math.abs(P.y-SPDY)<34;
 /* the models */
 function spFence3(){const F=[],a=L=>{for(const q of L)F.push(q)},c='#ece8dc',g='#c8a040';
  a(box3(-20,0,-1.4,20,2.4,1.4,shade(c,-18)));for(const x of[-20,20])a(box3(x-1.8,0,-1.8,x+1.8,15,1.8,c),lat3(x,15,0,1.8,0,3.4,6,g));
@@ -13967,8 +14252,10 @@ function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,
  for(let y=SPG.y0+20;y<=SPG.y1-20;y+=40)for(const x of[SPG.x0,SPG.x1])L.push({k:'spfw',x,y,mk:spFence3,sh:0,r:1});
  for(const [x,y] of[[680,590],[1040,590],[680,860],[1040,860],[800,950],[920,950]])L.push({k:'elfl',x,y,sh:6}); /* elven lanterns */
  stand3(28,L);
- const o=WO[28],t=performance.now()/1000;if(spDoor())UP3.push({wx:o[0]+SPDX,wy:o[1]+SPDY,f:()=>{OX3=o[0];OY3=o[1];U3(SPDX,SPDY);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(SPDX,SPDY,30,30*SP3,0,0,7);ctx.stroke();
-  U1(SPDX,SPDY);tx('[E] ENTER THE SPIRE',SPDX,SPDY+28,'#ffe890',11,'center')}})}
+ dgDoorSign(28)}
+/* the ring and the words at a dungeon's door, when you're at it */
+function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
+  U1(d.x,d.y);tx('[E] '+d.door,d.x,d.y+28,'#ffe890',11,'center')}})}
 /* the ground: a lawn inside the fence, a white flagstone path from the town up to the door, a ring round the spire's foot */
 let SPGR=null;
 function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPGR=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let sd=91;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -13977,22 +14264,210 @@ function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPG
   g.strokeStyle='#e8e2d4';g.lineWidth=14;g.beginPath();g.arc(px,SPG.sy-SPG.y0+20,SPG.sr+16,0,7);g.stroke();
   for(let i=0;i<60;i++){const a=r()*6.283,q=SPG.sr+40+r()*40;g.fillStyle=['#f0e070','#e8a0e0','#a0e0f0','#ffffff'][i%4];g.fillRect(px+Math.cos(a)*q,SPG.sy-SPG.y0+20+Math.sin(a)*q,3,3)}}
  ctx.drawImage(SPGR,SPG.x0-20,SPG.y0-20)}
-/* ---- going in: Keeper Caelith's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone ---- */
-const spU=()=>Math.min(4,G.spu|0),spC=i=>!!(G.spc&&G.spc[i]);
-function spGo(i,m){if(m==='spire'?i>spU():!spC(i))return;cur=i;reset(m)}
-function shopSpire(){tx(SPN.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,'#e8ecff',12,'center');tx('Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.',W/2,100,'#c8d8ff',9,'center');
- SPF.forEach((f,i)=>{const x=14+i*155,y=108,lock=i>spU(),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
-  tx('FLOOR '+(i+1),x+74,y+20,lock?'#888':SPCOL[i],13,'center');tx(cuiFit(f.n,140,11),x+74,y+36,lock?'#888':'#fff',11,'center');
-  tx('Combat '+rc+'+',x+74,y+52,cmbLv(G)>=rc?'#9d9':'#f88',10,'center');
-  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx(SK[b.s]+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
+/* ---- going in: the keeper's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone. k: which dungeon (DGN) ---- */
+const spC=i=>!!(G.spc&&G.spc[i]),spU=i=>i%SPFN===0||spC(i-1);
+function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;cur=i;reset(m)}
+const dgDoor=()=>P&&state==='town'?DGN.find(d=>P.zn===d.z&&Math.abs(P.x-d.x)<46&&Math.abs(P.y-d.y)<34):null; /* the dungeon whose door you're at */
+function shopDgn(k){const D_=DGN[k];tx(D_.n.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,D_.hc,12,'center');tx(D_.tip,W/2,100,'#c8d8ff',9,'center');
+ SPF.slice(k*SPFN,k*SPFN+SPFN).forEach((f,n)=>{const i=k*SPFN+n,x=14+n*155,y=108,lock=!spU(i),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
+  tx('FLOOR '+(n+1),x+74,y+20,lock?'#888':D_.col[n],13,'center');tx(cuiFit(f.n,140,11),x+74,y+36,lock?'#888':'#fff',11,'center');
+  if(f.lv)tx('Monsters level '+f.lv,x+74,y+52,'#f88',10,'center');else tx('Combat '+rc+'+',x+74,y+52,cmbLv(G)>=rc?'#9d9':'#f88',10,'center');
+  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(f.bn||b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx(SK[b.s]+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
   tx(G.spk&&G.spk[i]?'Boss kills: '+G.spk[i]:'Not beaten yet',x+8,y+128,'#ddd',9);
   tx(spC(i)?'Clear bonus: paid':'First clear: '+Math.round(f.bonus*.3/CSLOW).toLocaleString(),x+8,y+142,spC(i)?'#aaa':'#e8c020',9);
   tx('Drops (1 in 20):',x+8,y+160,'#ffd84a',9);gemDrops(f.boss,x+142,y+146);
   BOSSDROP[f.boss].forEach((id,j)=>{const sx=x+8+(j%3)*46,sy=y+166+Math.floor(j/3)*46,got=G.log[id];inset(sx,sy,42,42);ctx.strokeStyle=got?'#ffd84a':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(sx+.5,sy+.5,41,41);
    ctx.globalAlpha=got?1:.2;drawIcon(id,sx+3,sy+3,36);ctx.globalAlpha=1;if(!got)tx('?',sx+21,sy+27,'#888',14,'center');if(inR(sx,sy,42,42))tip=got?iTip(id):['???','Not found yet. '+b.nm.split(',')[0]+' has a 1 in 20 chance','to drop one of these each kill.']});
-  btn(x+8,y+272,132,30,lock?'Locked':'Climb',()=>spGo(i,'spire'),'#2a4a6a',lock);
+  btn(x+8,y+272,132,30,lock?'Locked':D_.go,()=>spGo(i,'spire'),'#2a4a6a',lock);
   btn(x+8,y+308,132,30,'Fight boss',()=>spGo(i,'sboss'),'#6a2a2a',!spC(i));
-  if(lock)tx('Clear floor '+i+' first',x+74,y+266,'#f88',9,'center')})}
+  if(lock)tx('Clear floor '+n+' first',x+74,y+266,'#f88',9,'center')})}
+/* ===== the Deepforge ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 1). The second dungeon with floors (DGN, SPF in combat/spire.js:
+   floors 5-9): the dwarves' own forge, gone bad. The floor is the enemy: it's a grid of iron plates (DFC x DFR). A plate glows for DFWN steps, then
+   lava comes up through it for DFLV: it burns you, and the forge's own monsters, so stand where they have to cross a hot one. The bosses wear rune
+   armour and take a tenth of your damage (DFAR) until an eruption catches them: then it's cracked for DFBS.ck seconds and they take all of it. A boss
+   stands still while it winds up its special, which is the moment. Each floor has its own pattern (dfPat).
+   All of it is part of the lockstep fight: whole steps, SR / rnd and + - * / only. DFP = the floor's state (null in every other fight):
+   {a: a number per plate (0 cool, above 0 glowing: steps left, below 0 lava: steps left), nt steps to the next pattern, n which pattern,
+   gt / gx / gy the bellows' wind: steps left and which way} */
+let DFP=null;
+const DFN='The Deepforge',DFC=12,DFR=8,DFWN=92,DFLV=30,DFAR=.1,DFGP=96;
+const dfOn=()=>spOn()&&dgI()===1,spOnW=o=>(o.mode==='spire'||o.mode==='sboss')&&Math.floor(o.cur/SPFN)===1;
+DGN.push({n:DFN,s:'Deepforge',id:'dk',z:40,x:DFDX,y:DFDY,go:'Go in',door:'ENTER THE DEEPFORGE',end:'You have put out the heart of the forge!',hc:'#ffd8a8',
+ col:['#ff9a4a','#ffc060','#ffe08a','#ff7a3a','#ff4a2a'],tip:'Glowing plates erupt. Bosses wear rune armour: lure them on to a hot plate to crack it, then hit them with everything.'});
+SPF.push(
+ {n:'Slag Gate',rec:99,lv:100,pool:[['df1m',1],['df1m',1],['df1r',2],['df1g',3]],boss:'dfb1',bonus:260000,ci:9},
+ {n:'The Bellows',rec:99,lv:103,pool:[['df2m',1],['df2m',1],['df2r',2],['df2g',3]],boss:'dfb2',bonus:290000,ci:9},
+ {n:'Anvil Hall',rec:99,lv:106,pool:[['df3m',1],['df3m',1],['df3r',2],['df3g',3]],boss:'dfb3',boss2:'dfb3b',bn:'The Twin Smiths, Brokk and Sindri',bonus:320000,ci:9},
+ {n:'The Crucible',rec:99,lv:109,pool:[['df4m',1],['df4m',1],['df4r',2],['df4g',3]],boss:'dfb4',bonus:360000,ci:9},
+ {n:'Heart of the Forge',rec:99,lv:112,pool:[['df5m',1],['df5m',1],['df5r',2],['df5g',3]],boss:'dfb5',bonus:450000,ci:9});
+/* the forge's own: oathbroken dwarves, their slingers and rune priests, stronger floor by floor; df = which floor's boss */
+[[300,42],[325,45],[350,48],[380,51],[410,55]].forEach(([hp,d],i)=>{const f=i+1,
+ N=[['Slag brute','Slag slinger','Cinder priest'],['Bellows hand','Soot crossbow','Draught caller'],['Anvil guard','Rivet shooter','Rune smith'],['Crucible keeper','Ladle thrower','Molten seer'],["Emberking's guard",'Cannoneer','Forge heart priest']][i],
+ c=['#7a5a48','#6a6058','#8a7a50','#8a4a30','#a83a24'][i];
+ T['df'+f+'m']={nm:N[0],s:'melee',hp,sp:84,d,r:12,c,a:'goblin'};T['df'+f+'r']={nm:N[1],s:'ranged',hp:Math.round(hp*.8),sp:74,d:d+1,r:11,c,a:'archer'};T['df'+f+'g']={nm:N[2],s:'magic',hp:Math.round(hp*.82),sp:66,d:d+1,r:11,c,a:'wizard'}});
+Object.assign(T,{
+ dfb1:{nm:'Brunhild Slagfist',s:'melee',hp:9000,sp:92,d:104,r:24,c:'#8a5a3a',boss:1,df:1,a:'giant'},
+ dfb2:{nm:'Orrin Bellowsbeard',s:'ranged',hp:10000,sp:80,d:92,r:24,c:'#b08a5a',boss:1,df:2,rof:.9,a:'archer'},
+ dfb3:{nm:'Brokk, Twin of the Hammer',s:'melee',hp:7000,sp:96,d:108,r:22,c:'#8a7a5a',boss:1,df:3,a:'giant'},
+ dfb3b:{nm:'Sindri, Twin of the Tongs',s:'magic',hp:6400,sp:80,d:94,r:22,c:'#5a5a8a',boss:1,df:3,rof:1.1,a:'wizard'},
+ dfb4:{nm:'Hargrim the Crucible',s:'magic',hp:13500,sp:78,d:104,r:26,c:'#8a3a1a',boss:1,df:4,a:'wizard'},
+ dfb5:{nm:'Thrain Emberking',s:'melee',hp:17000,sp:100,d:122,r:27,c:'#c83a1a',boss:1,df:5,a:'giant'}});
+[[100,180],[103,187],[106,194],[109,201],[112,210]].forEach(([m,b],i)=>{for(const k of['m','r','g'])CL['df'+(i+1)+k]=m;CL['dfb'+(i+1)]=b});CL.dfb3b=CL.dfb3;
+Object.assign(ZSP,{dfb1:[8,6,8,4,'Slag slam'],dfb2:[7,7,9,5,'Cinder rain'],dfb3:[8,6,8,4,'Hammerfall'],dfb3b:[7,7,9,6,'Hot rivets'],dfb4:[3,7,9,5,'Molten pour'],dfb5:[8,5,7,4,'Kingsfall']}); /* the red-marker specials (bossSp) */
+const DFBS=[{ck:5},{ck:4.5},{ck:5},{ck:4},{ck:4}]; /* how long each floor's boss stays cracked (s) */
+/* ---- the floor ---- */
+const dfNew=()=>({a:new Array(DFC*DFR).fill(0),nt:150,n:0,gt:0,gx:0,gy:0}),DFPW=(AX1-AX0)/DFC,DFPH=(AY1-AY0)/DFR;
+const dfAt=(x,y)=>cl(Math.floor((y-AY0)/DFPH),0,DFR-1)*DFC+cl(Math.floor((x-AX0)/DFPW),0,DFC-1); /* the plate under a spot */
+const dfMid=i=>[AX0+(i%DFC+.5)*DFPW,AY0+(Math.floor(i/DFC)+.5)*DFPH];
+const dfUp=()=>PL.filter(p=>inF(p)&&!p.ghost&&!p.away);
+/* a plate starts to glow (if it's cool): w = how long before it erupts */
+function dfHeat(i,w){if(DFP.a[i]===0)DFP.a[i]=w||DFWN}
+function dfCell(c,r,w){if(c>=0&&c<DFC&&r>=0&&r<DFR)dfHeat(r*DFC+c,w)}
+const dfRage=e=>e.hp<e.max/2||!!SPF[cur]&&!!SPF[cur].boss2&&!E.some(o=>o!==e&&T[o.t].df); /* below half health, or the last twin standing: faster */
+function dfStep(){const q=DFP,a=q.a,f=cur%SPFN;let any=0;
+ for(let i=0;i<a.length;i++){if(a[i]>0){a[i]--;if(a[i]===0){a[i]=-DFLV;dfErupt(i,false);any++}}else if(a[i]<0){a[i]++;if(a[i]===-15)dfErupt(i,true)}}
+ if(any&&!quiet&&state==='play'){sfx('meteor',350);shake=Math.max(shake,Math.min(6,1+any*.4))}
+ if(q.gt>0)q.gt--;
+ if(OVER||EXT>0||!E.some(e=>!(e.intro>0)))return; /* it rests when there's nobody to fight */
+ q.nt--;if(q.nt<=0)dfPat(f)}
+/* lava comes up through plate i. Standing on it burns you twice if you stay (late: the second time); a boss on it cracks, other monsters are scalded */
+function dfErupt(i,late){const [mx,my]=dfMid(i),on=o=>dfAt(o.x,o.y)===i,f=cur%SPFN,lv=[64,70,76,84,94][f];
+ if(!quiet&&!late&&state==='play')burst(mx,my,7,['#ff6a10','#ffb030','#fff0a0'],150,.7,120);
+ for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&on(p))hurtPlayer(p,SR(Math.round(lv*.7),lv),'fire');
+ for(const e of E.slice()){if(e.intro>0||e.hp<=0||!on(e)||e.x<AX0||e.x>AX1||e.y<AY0||e.y>AY1)continue;
+  if(T[e.t].df){if(!late){if(!(e.ck>0)){splat(e.x,e.y-70,'ARMOUR CRACKED!','#ffb030');FX.push({x:e.x,y:e.y,r:90,t:.4,col:'#ffb030'});if(!quiet)sfx('specm')}e.ck=DFBS[f].ck}continue}
+  let p=null,pd=1e9;for(const o of dfUp()){const d=dist(o.x,o.y,e.x,e.y);if(d<pd){pd=d;p=o}}
+  if(p)dmgE(e,T[e.t].s,Math.ceil(T[e.t].hp*.22),p,true)}} /* (its own style: never a weak spot) */
+/* the next pattern. B_: the floor's boss is up (its own pattern), or these are still the waves */
+function dfPat(f){const q=DFP,up=dfUp(),B_=E.filter(e=>T[e.t].df),ra=B_.some(dfRage),n=q.n++,rnd1=()=>dfHeat(SR(0,DFC*DFR-1)),
+  near=(x,y,k)=>{const i=dfAt(x,y),c=i%DFC,r=Math.floor(i/DFC);for(let j=0;j<k;j++)dfCell(c+SR(-1,1),r+SR(-1,1))}; /* k plates round a spot */
+ if(!up.length){q.nt=60;return}if(B_.length&&n===0&&!quiet&&state==='play')say('Lure '+(B_.length>1?'them':T[B_[0].t].nm.split(' ')[0])+' on to a hot plate!',2);
+ if(!B_.length){const p=up[SR(0,up.length-1)];dfHeat(dfAt(p.x,p.y));for(let j=0;j<3+f;j++)rnd1();q.nt=170-f*8;return}
+ if(f===0||f===2){ /* the Slag Gate, Anvil Hall: single plates under you, round the bosses and here and there */
+  for(const p of up)dfHeat(dfAt(p.x,p.y));for(const e of B_)near(e.x,e.y,ra?4:3);for(let j=0;j<(f?4:3)+(ra?3:0);j++)rnd1();q.nt=ra?112:136;return}
+ if(f===1){ /* the Bellows: a wind every third time, and the plates it blows you towards are the ones that glow */
+  if(n%3===2){const k=SR(0,3);q.gx=[1,-1,0,0][k];q.gy=[0,0,1,-1][k];q.gt=110;
+   for(const p of up){const i=dfAt(p.x,p.y),c=i%DFC,r=Math.floor(i/DFC);for(let j=1;j<=3;j++)for(let s=-1;s<=1;s++)dfCell(c+q.gx*j+(q.gy?s:0),r+q.gy*j+(q.gx?s:0),DFWN+18)}
+   if(!quiet&&state==='play'){say('The bellows blow! Walk against the wind.',1.6);sfx('specm',300)}}
+  else for(const p of up)dfHeat(dfAt(p.x,p.y));
+  for(const e of B_)near(e.x,e.y,ra?5:4);for(let j=0;j<4+(ra?3:0);j++)rnd1();q.nt=ra?118:138;return}
+ if(f===3){ /* the Crucible: a wall of lava goes across the floor, row by row or column by column: step over it once it has cooled */
+  const rows=n%2===0,L=rows?DFR:DFC,back=SR(0,1)===1,st=ra?28:34; /* one pattern = one whole sweep (each line glows longer than the one before it) */
+  for(let k=0;k<L;k++){const j=back?L-1-k:k;for(let s=0;s<(rows?DFC:DFR);s++)if(rows)dfCell(s,j,DFWN+k*st);else dfCell(j,s,DFWN+k*st)}
+  q.nt=DFWN+L*st+(ra?70:110);return}
+ /* the Heart of the Forge: chequerboards that flip; every third time he relights the plates round himself and under you instead */
+ if(n%3===2){for(const e of B_){const i=dfAt(e.x,e.y),c=i%DFC,r=Math.floor(i/DFC);for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)dfCell(c+x,r+y,DFWN-14)}
+  for(const p of up){const i=dfAt(p.x,p.y),c=i%DFC,r=Math.floor(i/DFC);for(const [x,y] of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])dfCell(c+x,r+y,DFWN+20)}q.nt=ra?130:150}
+ else{const k=n%3;for(let i=0;i<DFC*DFR;i++)if((i%DFC+Math.floor(i/DFC))%2===k)dfHeat(i,DFWN+10);q.nt=ra?122:140}}
+/* the floor's boss (or both of them) comes in at the far end */
+function dfBossIn(A){wave=SPWV+1;const L=A.boss2?[A.boss,A.boss2]:[A.boss];
+ L.forEach((t,i)=>{const e=addEnemy(t,1);e.x=AW/2+(L.length>1?(i?150:-150):0);e.y=AY0+110;e.intro=1.8;e.ck=0});
+ DFP.n=0;DFP.nt=170;sfx('boss');say((A.bn?'The Twin Smiths':T[A.boss].nm)+'!',2)}
+/* a world copy's floor from another computer: rebuilt, or undefined = refused */
+function dfClean(v,on){if(!on)return null;if(!v||typeof v!=='object'||!Array.isArray(v.a)||v.a.length!==DFC*DFR||!v.a.every(n=>isI(n,-DFLV,1000)))return undefined;
+ if(!isI(v.nt,-10,2000)||!isI(v.n,0,1e6)||!isI(v.gt,0,1000)||!isI(v.gx,-1,1)||!isI(v.gy,-1,1))return undefined;return {a:v.a.slice(),nt:v.nt,n:v.n,gt:v.gt,gx:v.gx,gy:v.gy}}
+/* a burst of lava out of the ground (for show: the Slagbreaker) */
+function dfBurst(x,y,r){FX.push({x,y,r,t:.3,col:'#ff7a1a'});burst(x,y,22,['#ff6a10','#ffb030','#fff0a0','#4a3a36'],220,.8,100);sfx('meteor',200)}
+/* ---- drawing ---- */
+/* the floors: riveted iron plates over the fire, each floor in its own metal */
+function dfBg(f){const P_=[['#4a4448','#443e42','#1c1618','#6a5a54'],['#4e4a44','#484440','#201a14','#8a7444'],['#46484e','#404248','#181a20','#8a8a98'],['#4a3a36','#443430','#1e1210','#a85a34'],['#3e3036','#382a30','#180c10','#c8883a']][f];
+ return mkBg(P_[0],P_[1],P_[2],g=>{g.fillStyle='#1a0e0a';g.fillRect(AX0-4,AY0-4,AX1-AX0+8,AY1-AY0+8);
+  for(let i=0;i<DFC*DFR;i++){const [mx,my]=dfMid(i),x=mx-DFPW/2+2,y=my-DFPH/2+2,w=DFPW-4,h=DFPH-4,v=(i*7+Math.floor(i/DFC)*5)%4;
+   g.fillStyle=shade(P_[0],v*5-8);g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.09)';g.fillRect(x,y,w,3);g.fillRect(x,y,3,h);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,y+h-3,w,3);g.fillRect(x+w-3,y,3,h);
+   g.fillStyle='rgba(0,0,0,.2)';for(let s=14;s<w-10;s+=12)g.fillRect(x+s,y+h/2-1,6,2);for(let s=14;s<h-10;s+=12)g.fillRect(x+w/2-1,y+s,2,6); /* the grate's slots */
+   for(const [a,b] of[[8,8],[w-8,8],[8,h-8],[w-8,h-8]]){g.fillStyle=P_[3];g.beginPath();g.arc(x+a,y+b,3.2,0,7);g.fill();g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x+a-1.4,y+b-1.6,1.6,1.2)}}
+  for(let i=0;i<AKN(60);i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.25)':'rgba(255,140,60,.10)';g.fillRect(R(AX0,AX1),R(AY0,AY1),R(3,12),2)}})}
+/* the hot plates: a glow that grows as the time runs down (the bright square closes in on the middle: when it meets, it erupts), then lava */
+function dfPlates(){const q=DFP,now=performance.now();
+ for(let i=0;i<q.a.length;i++){const v=q.a[i];if(!v)continue;const [mx,my]=dfMid(i),x=mx-DFPW/2+3,y=my-DFPH/2+3,w=DFPW-6,h=DFPH-6;
+  if(v>0){if(v>DFWN+20){ctx.fillStyle='rgba(255,110,30,.10)';ctx.fillRect(x,y,w,h);continue} /* (a sweep's later lines: only a faint warmth yet) */
+   const k=1-Math.min(1,v/DFWN),pu=.08*Math.sin(now/70);ctx.fillStyle='rgba(255,'+Math.round(120-50*k)+',20,'+(.16+.42*k+pu*k)+')';ctx.fillRect(x,y,w,h);
+   ctx.strokeStyle='rgba(255,'+Math.round(170+60*k)+',90,'+(.55+.4*k)+')';ctx.lineWidth=3;ctx.strokeRect(x+1.5,y+1.5,w-3,h-3);
+   const s=1-k;ctx.strokeStyle='rgba(255,240,170,.75)';ctx.lineWidth=2;ctx.strokeRect(mx-w/2*s,my-h/2*s,w*s,h*s)}
+  else{const k=-v/DFLV,fl=Math.sin(now/45+i*2)*.08;ctx.fillStyle='rgba(255,90,10,'+(.55+.4*k+fl)+')';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,190,50,'+(.75*k)+')';ctx.fillRect(x+w*.13,y+h*.13,w*.74,h*.74);ctx.fillStyle='rgba(255,250,200,'+(.9*k)+')';ctx.fillRect(x+w*.3,y+h*.3,w*.4,h*.4);
+   ctx.fillStyle='#fff2b0';for(let j=0;j<4;j++){const a=((i*37+j*53+Math.floor(now/60)*29)%97)/97,b=((i*61+j*31+Math.floor(now/60)*17)%89)/89;ctx.fillRect(x+a*w,y+b*h,4,4)}}}
+ if(q.gt>0){ctx.strokeStyle='rgba(235,225,205,.4)';ctx.lineWidth=2;for(let j=0;j<46;j++){const s=(j*197%1000)/1000,t=(now/900+(j*71%100)/100)%1,u=q.gx?AX0+(q.gx>0?t:1-t)*(AX1-AX0):AX0+s*(AX1-AX0),r=q.gy?AY0+(q.gy>0?t:1-t)*(AY1-AY0):AY0+s*(AY1-AY0);
+  ctx.beginPath();ctx.moveTo(u,r);ctx.lineTo(u-q.gx*46,r-q.gy*46);ctx.stroke()}}} /* the wind */
+/* a boss's armour: blue runes round it while it holds, fire in the cracks and a clock while it doesn't */
+function dfArm(e,top){if(e.intro>0)return;const t=performance.now()/1000,cy=(e.y+top)/2+6,ry=(e.y-top)/2+8,rx=ry*.6;ctx.save();
+ if(e.ck>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.45+.2*Math.sin(t*14);ctx.drawImage(halo3('#ff7a1a'),e.x-rx*1.6,cy-ry*1.3,rx*3.2,ry*2.6);ctx.restore();
+  const m=DFBS[T[e.t].df-1].ck,w=56;ctx.fillStyle='#2a1408';ctx.fillRect(e.x-w/2,top-24,w,5);ctx.fillStyle='#ffb030';ctx.fillRect(e.x-w/2,top-24,w*Math.min(1,e.ck/m),5);tx('CRACKED',e.x,top-28,'#ffd860',12,'center');return}
+ ctx.globalAlpha=.8;for(let i=0;i<7;i++){const a=t*.9+i/7*6.283,x=e.x+Math.cos(a)*rx*1.25,y=cy+Math.sin(a)*ry*.32,b=Math.sin(a)>0;ctx.fillStyle=b?'#8ac8ff':'#3a6a9a';ctx.fillRect(x-1.5,y-5,3,10);ctx.fillRect(x-(i%2?4:0),y-5+(i%3)*3,4,2)}
+ ctx.restore();tx('RUNE ARMOUR',e.x,top-22,'#9ac8e8',9,'center')}
+/* the weapons' shots */
+function dfShotDraw(b){const v=b.vk;if(v==='hbolt'){const l=Math.atan2(b.vy,b.vx);ctx.strokeStyle='rgba(255,220,170,.35)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.04,b.y-b.vy*.04);ctx.stroke();
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(l);ctx.fillStyle='#5a3a20';ctx.fillRect(-16,-1.8,18,3.6);ctx.fillStyle='#d8d8e0';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(0,-4.5);ctx.lineTo(0,4.5);ctx.fill();ctx.fillStyle='#c8884a';ctx.fillRect(-17,-4,5,8);ctx.restore();return true}
+ if(v!=='glob'&&v!=='shell')return false;const big=v==='glob',r=big?8:6,c=big?'#ff7a20':'#ff4a1a';
+ ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3(c),b.x-r*3,b.y-r*3,r*6,r*6);ctx.globalCompositeOperation='source-over';
+ ctx.strokeStyle=big?'rgba(255,130,40,.45)':'rgba(90,80,76,.55)';ctx.lineWidth=r*1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*.05,b.y-b.vy*.05);ctx.stroke();ctx.lineCap='butt';
+ ctx.fillStyle=big?c:'#2a2426';ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fill();ctx.fillStyle=big?'#ffe890':'#ff9a40';ctx.beginPath();ctx.arc(b.x-r*.25,b.y-r*.25,r*.45,0,7);ctx.fill();return true}
+/* the weapons' pictures: a rune-lit maul, a heavy crossbow, crossed hammers, a crucible on a staff, a hand cannon */
+function dfWIcon(s,w,x,y,sz){const f=dfWF(s,w),k=sz/44,c=TIERC[s][w];ctx.save();ctx.translate(x+sz/2,y+sz/2);ctx.scale(k,k);
+ const bx=(x0,y0,w,h,c)=>{ctx.fillStyle=IOL;ctx.fillRect(x0-1.2,y0-1.2,w+2.4,h+2.4);ctx.fillStyle=c;ctx.fillRect(x0,y0,w,h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x0,y0,w,Math.min(2,h/3));ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x0,y0+h-Math.min(2,h/3),w,Math.min(2,h/3))},
+  glow=(gx,gy,col,r)=>{ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3(col),gx-r,gy-r,2*r,2*r);ctx.globalCompositeOperation='source-over'},
+  ham=(hc,rc,l)=>{bx(-1.8,-8,3.6,l,'#6a4426');bx(-9,-17,18,10,hc);ctx.fillStyle=rc;ctx.fillRect(-9,-15,2.4,6);ctx.fillRect(6.6,-15,2.4,6);ctx.fillRect(-1.6,-15,3.2,6)};
+ if(f===0){ctx.rotate(Math.PI/4);ctx.translate(0,-1);ctx.scale(1.15,1.15);glow(0,-12,'#ff7a1a',15);ham('#4a4650',c,27)}
+ else if(f===2){for(const d of[-1,1]){ctx.save();ctx.rotate(d*.72);ctx.translate(0,-1);ctx.scale(.88,.88);ham(d<0?'#6a6468':'#8a7448',d<0?'#ff8a3a':c,27);ctx.restore()}}
+ else if(f===1){ctx.rotate(-Math.PI/4);bx(-17,-2.4,31,4.8,'#5a3a20');bx(-17,1,8,6,'#4a2e18');ctx.strokeStyle=IOL;ctx.lineWidth=6.5;ctx.beginPath();ctx.arc(-3,0,17,-1.15,1.15);ctx.stroke();ctx.strokeStyle='#8a8a94';ctx.lineWidth=3.6;ctx.stroke(); /* steel limbs, a bronze stock */
+  const ex=-3+17*Math.cos(1.15),ey=17*Math.sin(1.15);ctx.strokeStyle='#f0ead8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex,-ey);ctx.lineTo(-6,0);ctx.lineTo(ex,ey);ctx.stroke();bx(-6,-1.2,24,2.4,'#c8c8d0');ctx.fillStyle='#e8e8f0';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(16,-3.6);ctx.lineTo(16,3.6);ctx.fill();bx(-9,-3.4,5,6.8,c)}
+ else if(f===3){ctx.rotate(Math.PI/4);bx(-1.7,-9,3.4,29,'#3a3038');bx(-2.6,2,5.2,2.2,'#c8883a');bx(-2.6,13,5.2,2.2,'#c8883a');glow(0,-15,'#ff7a1a',17);
+  ctx.fillStyle=IOL;ctx.beginPath();ctx.moveTo(-10,-21);ctx.lineTo(10,-21);ctx.lineTo(6,-8);ctx.lineTo(-6,-8);ctx.fill();ctx.fillStyle='#5a4a50';ctx.beginPath();ctx.moveTo(-8.4,-19.6);ctx.lineTo(8.4,-19.6);ctx.lineTo(5,-9.2);ctx.lineTo(-5,-9.2);ctx.fill();
+  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,-20,8.6,3,0,0,7);ctx.fill();ctx.fillStyle='#ffe890';ctx.beginPath();ctx.ellipse(-1,-20.4,4.6,1.5,0,0,7);ctx.fill()} /* a crucible of molten iron */
+ else{ctx.rotate(-Math.PI/4);bx(-18,-1,13,7,'#5a3a20');bx(-8,-5.5,25,11,'#3a3438');bx(-8,-6.5,4,13,'#c8883a');bx(4,-6.5,3,13,'#c8883a');bx(15,-7.5,5,15,'#4a4248');glow(21,0,'#ff5a1a',11);ctx.fillStyle='#ffb040';ctx.beginPath();ctx.ellipse(20.5,0,1.8,4.6,0,0,7);ctx.fill();bx(-5,5.5,4,6,'#4a2e18');ctx.fillStyle=c;ctx.fillRect(-3,-2,6,4)}
+ ctx.restore()}
+/* the arenas' walls and props, in 3D */
+const danv3=()=>[].concat(box3(-6,0,-4,6,4,4,'#3a3438'),box3(-3.4,4,-2.6,3.4,9,2.6,'#4a4448'),box3(-9,9,-3.6,9,14,3.6,'#6a646c'),grp3({x:9,y:11.5,rz:-Math.PI/2},lat3(0,0,0,2.6,0,7,6,'#6a646c')),box3(-5,14,-2,3,14.8,2,'#ff8a30',1)),
+ dpil3=()=>[].concat(box3(-8,0,-8,8,5,8,'#4a4450'),box3(-5.4,5,-5.4,5.4,34,5.4,'#5e5864'),box3(-7.6,34,-7.6,7.6,39,7.6,'#4a4450'),...[0,1,2,3].map(i=>grp3({ry:i*Math.PI/2},box3(-1.2,12,5.4,1.2,26,5.9,'#ff8a30',1),box3(-3,18,5.4,3,19.6,5.9,'#ff8a30',1))),box3(-8.2,39,-8.2,8.2,40.4,8.2,'#b8863a')),
+ dvat3=()=>[].concat(lat3(0,0,0,9,13,16,10,'#4a3e42'),lat3(0,15,0,13.6,13.6,2,10,'#b8863a'),lat3(0,17.2,0,12,12,.4,10,'#ff7a1a',{e:1}),sph3(3,17,2,2.4,'#ffd060',{e:1,n:6,m:4}),sph3(-4,17,-3,1.8,'#ffe890',{e:1,n:6,m:4}));
+Object.assign(PROP3,{danv:danv3,dpil:dpil3,dvat:dvat3});
+ARN3S.push({w:'stone',c:'#5a5056',p:[['dpil',70,110],['dpil',730,110],['dpil',70,490],['dpil',730,490]]},
+ {w:'stone',c:'#6a5e4e',p:[['dpil',70,110],['dpil',730,110],['dvat',60,300],['dvat',740,300],['dpil',70,490],['dpil',730,490]]},
+ {w:'stone',c:'#5e6068',p:[['danv',60,200],['danv',740,200],['danv',60,400],['danv',740,400],['dpil',70,90],['dpil',730,90]]},
+ {w:'stone',c:'#5a3a32',p:[['dvat',60,110],['dvat',740,110],['dvat',60,490],['dvat',740,490],['dvat',400,56]]},
+ {w:'stone',c:'#4a2a30',p:[['dpil',70,110],['dpil',730,110],['dvat',60,300],['dvat',740,300],['dpil',70,490],['dpil',730,490],['dvat',400,56]]});
+/* the dwarves: short, broad and bearded (bld: the build they share) */
+{const bld={lg:.72,shw:1.25,th:1.15,ath:1.25,dep:1.2},mets=['#6a5a5a','#8a7a5a','#7a7e88','#8a5038','#b8863a'],cl1=['#4a3a34','#5a4a34','#4a4e5a','#5a2a20','#5a1a1a'],brd=['#8a4a22','#5a4030','#b08a50','#3a2a24','#c8501a'],eyes=['#ff9a40','#ffc060','#ffe080','#ff7a3a','#ff4a2a'];
+ for(let i=0;i<5;i++){const f=i+1,o={...bld,sk:SKIN[2+i%2],beard:brd[i],bst:i%2?1:4,eye:eyes[i],eg:1,bot:shade(cl1[i],-20),boot:'#1e1614'};
+  MON3['df'+f+'m']={...o,h:.92,top:mets[i],arm:mets[i],helm:{c:mets[i]},belt:'#2a1a10',wp:i%2?'axe':'maul',hd:mets[i],wc:eyes[i]};
+  MON3['df'+f+'r']={...o,h:.88,top:cl1[i],hood:shade(cl1[i],-18),belt:'#2a1a10',wp:'bow',bowc:mets[i]};
+  MON3['df'+f+'g']={...o,h:.9,robe:cl1[i],trim:mets[i],top:cl1[i],arm:cl1[i],hair:{s:3,c:brd[i]},wp:'staff',orb:eyes[i],wc:'#3a3034'}}
+ const B=o=>({...bld,bst:4,bl:1.3,eg:1,boot:'#1a1210',belt:'#b8863a',...o}),rn=c=>(k,L,T0,T1)=>[].concat(box3(-1,T0+2,3.7*k,1,T1-1.5,4.2*k,c,1),box3(-3.4,T0+5,3.7*k,3.4,T0+6.4,4.2*k,c,1),...[-1,1].map(d=>box3(d*7.4*k-2.6,T1-2.4,-3.6*k,d*7.4*k+2.6,T1+1.8,3.6*k,'#4a4450'))); /* runes on the breast, big shoulders */
+ Object.assign(MON3,{
+  dfb1:B({h:1.5,fem:1,sk:SKIN[2],top:'#6a5a5a',bot:'#4a3a34',arm:SKIN[2],hair:{s:7,c:'#d0602a'},helm:{c:'#7a6a64'},eye:'#ff9a40',wp:'maul',hd:'#4a4048',wc:'#ff8a2a',glove:'#ff7a2a',cape:'#5a2a1a',extra:rn('#ff9a40')}),
+  dfb2:B({h:1.45,sk:SKIN[3],top:'#8a6a3a',bot:'#4a3a24',arm:'#8a6a3a',beard:'#e8dcc0',bl:1.9,hair:{s:1,c:'#e8dcc0'},eye:'#ffc060',wp:'bow',bowc:'#b8863a',belly:'#a8844a',cape:'#4a3a20',extra:rn('#ffc060')}),
+  dfb3:B({h:1.4,sk:SKIN[2],top:'#7a6a4a',bot:'#3a342c',arm:SKIN[2],beard:'#c89a40',hair:{s:5,c:'#c89a40'},eye:'#ffe080',wp:'maul',hd:'#8a7448',wc:'#ffd060',extra:rn('#ffd060')}),
+  dfb3b:B({h:1.4,sk:SKIN[2],robe:'#4a4a7a',trim:'#b8863a',top:'#4a4a7a',arm:'#4a4a7a',beard:'#c89a40',hair:{s:3,c:'#c89a40'},eye:'#9ac0ff',wp:'staff',orb:'#ffb040',wc:'#3a3038',extra:rn('#9ac0ff')}),
+  dfb4:B({h:1.6,th:1.3,sk:'#b87a5a',robe:'#4a1e14',trim:'#ff7a1a',top:'#5a2a1c',arm:'#5a2a1c',beard:'#ff6a1a',hood:'#2e1410',eye:'#ffe060',wp:'staff',orb:'#ff7a1a',wc:'#2a1a1c',extra:rn('#ff7a1a')}),
+  dfb5:B({h:1.75,th:1.3,sk:SKIN[3],top:'#8a2a1a',bot:'#3a1a16',arm:'#b8863a',beard:'#ff8a2a',bl:1.6,hair:{s:3,c:'#e86a1a'},crown:1,eye:'#fff0a0',wp:'maul',hd:'#b8863a',wc:'#ff4a1a',cape:'#7a1410',extra:rn('#ffd040')})})}
+/* ---- the grounds in the Ashen Cliffs: an iron fence with braziers, a stone gate, and the forge's great door in a wall of rock ---- */
+function dfFence3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.push(q)};a(box3(-20,0,-3,20,4,3,'#4a4450'));for(const x of[-20,20])a(box3(x-3,0,-3.4,x+3,19,3.4,'#5e5864'),box3(x-3.6,19,-4,x+3.6,21.4,4,'#b8863a'));
+ for(let x=-13;x<=13;x+=6.5)a(box3(x-.7,4,-.7,x+.7,15,.7,'#2e2a30'),lat3(x,15,0,1.3,0,3,4,'#2e2a30'));a(box3(-20,11,-.6,20,12.4,.6,'#2e2a30'));return F}
+function dfGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.push(q)};
+ for(const x of[-50,50])a(box3(x-9,0,-9,x+9,7,9,'#4a4450'),box3(x-6.6,7,-6.6,x+6.6,44,6.6,'#5e5864'),box3(x-9,44,-9,x+9,49,9,'#b8863a'),box3(x-1.2,16,6.6,x+1.2,36,7.1,'#ff8a30',1),box3(x-4,25,6.6,x+4,27,7.1,'#ff8a30',1),lat3(x,49,0,4,6,4,8,'#3a3438'),lat3(x,53,0,4,0,9,5,'#ff9a30',{e:1}));
+ a(box3(-44,40,-4,44,50,4,'#5e5864'),box3(-46,50,-5,46,53,5,'#b8863a'),box3(-14,36,-4.6,14,56,4.6,'#4a4450'),box3(-5,40,4.6,5,46,5.2,'#ff8a30',1),box3(-1.4,40,4.6,1.4,53,5.2,'#ff8a30',1));return F} /* a hammer in fire over the gate */
+function dfForge3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.push(q)},s='#5e5864',d='#4a4450',b='#b8863a',h=(x,z,r,c,t)=>[].concat(lat3(x,0,z,r,r*.86,t*.45,8,c),lat3(x,t*.45,z,r*.86,r*.55,t*.35,8,shade(c,6)),lat3(x,t*.8,z,r*.55,r*.12,t*.2,8,shade(c,12)));
+ a(h(-40,-112,78,'#322c2e',150),h(52,-110,74,'#383032',136),h(-100,-66,50,'#423a3c',92),h(102,-68,50,'#443c3e',98)); /* the rock it's cut into */
+ a(box3(-92,0,-30,92,10,44,d),box3(-84,10,-30,-27,78,34,s),box3(27,10,-30,84,78,34,s),box3(-27,62,-30,27,78,34,s),box3(-90,78,-34,90,86,40,b),box3(-70,86,-30,70,104,30,d),box3(-74,104,-32,74,109,34,b)); /* a stepped front */
+ for(const x of[-70,-40,40,70])a(box3(x-7,10,34,x+7,74,43,d),box3(x-8.4,10,33,x+8.4,16,44.6,b),box3(x-8.4,70,33,x+8.4,77,44.6,b),box3(x-1,26,43,x+1,62,43.8,'#ff8a30',1),box3(x-3.4,42,43,x+3.4,44,43.8,'#ff8a30',1)); /* pillars with runes */
+ a(box3(-27,0,30,-23,62,43,'#2a2022'),box3(23,0,30,27,62,43,'#2a2022'),box3(-23,10,33,23,62,36,'#ff6a1a',1),box3(-16,10,36,16,54,36.6,'#ffa030',1),box3(-9,10,36.6,9,44,37.2,'#ffe080',1),box3(-30,62,33,30,69,45,b)); /* the door: straight into the glow */
+ a(box3(-12,88,30,12,102,31.6,'#ff8a30',1));
+ for(const x of[-58,58])a(lat3(x,90,-34,13,10,62,10,'#3e3638'),lat3(x,150,-34,12,12,5,10,b),lat3(x,154,-34,9,9,1,10,'#ff7a1a',{e:1})); /* chimneys */
+ return F}
+function dfWorld(){if(!V3W)return;const g=DFG,L=[{k:'dfforge',x:g.sx,y:g.sy+22,mk:dfForge3,lab:DFN.toUpperCase(),lh:170,sh:0},{k:'dfgate',x:g.sx,y:g.y1+2,mk:dfGate3,sh:6}];
+ for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+30)L.push({k:'dffn',x,y:g.y0,mk:dfFence3,sh:0});if(Math.abs(x-g.sx)>g.gw+18)L.push({k:'dffs',x,y:g.y1,mk:dfFence3,sh:0})}
+ for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'dffw',x,y,mk:dfFence3,sh:0,r:1});
+ for(const [x,y,k] of[[1370,250,'brz'],[1510,250,'brz'],[1370,350,'brz'],[1510,350,'brz'],[1250,250,'danv'],[1630,240,'danv'],[1260,330,'dvat'],[1622,330,'dvat']])L.push({k:'df'+k,x,y,mk:PROP3[k],sh:8});
+ stand3(40,L);dgDoorSign(40);
+ const o=WO[40],t=performance.now()/1000;UP3.push({wx:o[0]+g.sx,wy:o[1]+g.sy-12,f:()=>{OX3=o[0];OY3=o[1];for(const s of[-58,58])for(let i=0;i<6;i++){const k=(t*.22+i/6+(s>0?.4:0))%1;U1(g.sx+s,g.sy-12);ctx.fillStyle='rgba(60,54,56,'+(.4*(1-k))+')';ctx.beginPath();ctx.arc(g.sx+s+Math.sin(i*2+t)*8*k+k*26,g.sy-12-(150+k*90)*ZM*CP3,(6+k*16)*ZM,0,7);ctx.fill()}}})} /* smoke */
+/* the ground: scorched flagstones inside the fence, an iron causeway from the gate to the door with fire under it */
+let DFGR=null;
+function dfGround(){if(!DFGR){const D_=DFG,w=D_.x1-D_.x0+40,h=D_.y1-D_.y0+120,c=DFGR=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let sd=47;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  g.fillStyle='#3a3436';g.fillRect(20,20,w-40,D_.y1-D_.y0);
+  for(let y=20;y<D_.y1-D_.y0+20;y+=20)for(let x=20+(y/20%2)*14;x<w-24;x+=28){const v=Math.floor(62+r()*22);g.fillStyle='rgb('+(v+6)+','+v+','+(v+3)+')';g.fillRect(x+1,y+1,Math.min(26,w-22-x),18)}
+  const px=D_.sx-D_.x0+20,y0=DFDY-D_.y0;g.fillStyle='#ff6a1a';g.fillRect(px-30,y0,60,h-y0-10);g.fillStyle='#ffb040';g.fillRect(px-27,y0,54,h-y0-12);
+  for(let y=y0;y<h-14;y+=22)for(const s of[-26,1]){g.fillStyle='#4a464c';g.fillRect(px+s,y+1,25,20);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(px+s,y+1,25,2);g.fillStyle='#8a7a64';g.fillRect(px+s+2,y+4,2,2);g.fillRect(px+s+21,y+4,2,2);g.fillRect(px+s+2,y+16,2,2);g.fillRect(px+s+21,y+16,2,2)}
+  for(let i=0;i<70;i++){g.fillStyle=r()<.6?'rgba(20,14,14,.35)':'rgba(255,120,40,.25)';g.fillRect(24+r()*(w-52),24+r()*(D_.y1-D_.y0-12),3+r()*7,2)}}
+ ctx.drawImage(DFGR,DFG.x0-20,DFG.y0-20)}
 /* ================= Sir Tutor Orial and the Beginner's Guide (it2, 2026-12-14) =================
    A very easy first quest from Sir Tutor Orial (npcs/sir-tutor-orial.js, id tu) in the town square. G.tut: 0 not started, 1 on it,
    2 done. He hands you a bronze axe if you have none; you chop 3 logs from any ordinary tree, make paper at the workshop's woodworking
@@ -14010,7 +14485,7 @@ const GUIDE=[
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage and some have a boat: pay to ride to the other stops.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
- ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove has its own traders and a healer. North of it stands the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap!','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
+ ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove has its own traders and a healer. North of it stands the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap!','The Deepforge, north of the camp in the Ashen Cliffs, is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square sells the house for 10,000 coins. Then build a storage chest, decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
  ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */
@@ -14071,7 +14546,7 @@ SHOPFN.tu=shopTutor;
    its own kind, less if it is less worn, at the bench, Brom (weapons) or Elda (armour, capes). Skilling uniques take common ones, and can't be
    broken down (they can't be had again). Only this computer's save: the fight sees the kit */
 const FRAGN=['Common','Rare','Legendary'],FRAGC=['#b8c0b0','#3a8ae8','#f0a020'],UQHN=50,UQFIX=4,UFIX={w:id=>id[0]==='w',a:id=>id[0]==='a'||id[0]==='d'};
-const UCOM=['gking','lich','drake'],ULEG=['dragon','spb5'];
+const UCOM=['gking','lich','drake'],ULEG=['dragon','spb5','dfb5'];
 function URAR(id){if(id[0]==='d')return 2;if(id[0]==='r'||ugUniq(id))return 0;const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].includes(id));return ULEG.includes(b)?2:UCOM.includes(b)||!b?0:1}
 const uqLess=id=>{const [t,a,b]=ip(id);return t==='w'?'works like a '+iName('w:'+a+':'+plW(a,+b)):t==='a'?'works like '+iName('a:'+plA(+a)+':'+b):'it gives nothing'};
 const uqOn=all=>{const L=[];for(const s of ST)if(G.eq[s]>=0&&(all||s===P.style))L.push('w:'+s+':'+G.eq[s]);for(let j=0;j<3;j++)if(G.wr[j]>=0)L.push('a:'+G.wr[j]+':'+j);if(G.cape)L.push(G.cape);for(const i of G.ae)L.push('r:'+i);return L.filter(UNQ)};
@@ -14120,7 +14595,8 @@ const GMK={atk:{n:'Enhanced attack gem',s:'attack',c:'#e84a3a',v:.04,d:'+4% mele
  split:{n:'Enhanced split gem',s:'split',c:'#ff70e0',wp:'a unique staff',st:['magic'],d:'Spells split in two (65% damage each)'}};
 const GBIT={bounce:1,arc:2,fire:4,pierce:8,split:16},GEMST={melee:'atk',ranged:'rng',magic:'mag'},GSPLD=.65;
 const GEMD={gking:[['atk',50]],lich:[['mag',50]],drake:[['rng',50]],frostq:[['def',60]],webq:[['as',70]],serpent:[['mv',70]],pharaoh:[['mag',50],['fire',125]],dknight:[['atk',50],['arc',150]],stormg:[['rng',50],['pierce',150]],dragon:[['def',60],['fire',125]],
- spb1:[['rng',50]],spb2:[['mag',50]],spb3:[['as',70],['arc',150]],spb4:[['mv',70],['bounce',175]],spb5:[['def',60],['split',200]]};
+ spb1:[['rng',50]],spb2:[['mag',50]],spb3:[['as',70],['arc',150]],spb4:[['mv',70],['bounce',175]],spb5:[['def',60],['split',200]],
+ dfb1:[['atk',50],['fire',125]],dfb2:[['rng',50],['pierce',150]],dfb3:[['as',70],['arc',150]],dfb4:[['mag',50],['split',200]],dfb5:[['def',60],['bounce',175]]};
 const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
 const gemIn=(id,k)=>works(id)&&gemsOf(id).includes(k);
 function gemSt(k,s){if(!G.gem||!GMK[k])return 0;let n=0;s=s||G.style;if(G.eq[s]>=0&&gemIn('w:'+s+':'+G.eq[s],k))n++;for(let j=0;j<3;j++)if(G.wr[j]>=0&&gemIn('a:'+G.wr[j]+':'+j,k))n++;if(G.cape&&gemIn(G.cape,k))n++;for(const i of G.ae)if(gemIn('r:'+i,k))n++;return n*GMK[k].v}
@@ -14281,7 +14757,7 @@ function overlay(){
  card(120,70,560,410);frame(124,74,552,402);
  {
   tx('Oh dear, you are dead!',W/2,130,'#e03030',32,'center');
-  tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?'Spire floor '+(cur+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
+  tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?dgN().s+' floor '+(cur%SPFN+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
   tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
   tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
@@ -14293,8 +14769,8 @@ function winScr(){
  ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  card(130,80,540,390);frame(134,84,532,382);
  const A=curA(),sp=spOn();
- tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':sp?'FLOOR '+(cur+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
- tx(mode==='keep'?(KM&&KM.ex?'You left on floor '+KM.f+' of '+KF:'All '+KF+' floors climbed  (clear #'+(G.kpc||0)+')')+'  ·  +'+run.toLocaleString()+' coins this run':T[A.boss].nm+' has been defeated  (kill #'+(sp?G.spk[cur]:G.kc[cur])+')',W/2,166,'#fff',14,'center');
+ tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':sp?'FLOOR '+(cur%SPFN+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
+ tx(mode==='keep'?(KM&&KM.ex?'You left on floor '+KM.f+' of '+KF:'All '+KF+' floors climbed  (clear #'+(G.kpc||0)+')')+'  ·  +'+run.toLocaleString()+' coins this run':(A.bn?A.bn+' have':T[A.boss].nm+' has')+' been defeated  (kill #'+(sp?G.spk[cur]:G.kc[cur])+')',W/2,166,'#fff',14,'center');
  if(mode!=='keep')tx(wonBonus?'First clear bonus: +'+wonBonus.toLocaleString()+' coins':'No clear bonus (it is paid for the first clear only)',W/2,194,wonBonus?'#e8c020':'#bbb',wonBonus?15:12,'center');
  if(runDrops.length){
   tx('RARE DROP!',W/2,228,'#ffd84a',20,'center');
@@ -14304,12 +14780,12 @@ function winScr(){
   tx(G.claim.length?'Your bag was full: collect it from Captain Garrick.':'It is in your inventory.',W/2,330,'#ddd',11,'center');
  }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
- if(mode==='spire')tx(cur<SPF.length-1?'Unlocked: floor '+(cur+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':'You have climbed the whole spire!',W/2,358,'#b070d0',12,'center');
+ if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
  if(ONLINE)return;
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
  if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>{cur=4;reset('keep')});
  else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
- else if(mode==='spire'){if(cur<SPF.length-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
+ else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
  else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
 }
 /* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */
@@ -14424,7 +14900,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=117; /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=118; /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -14525,7 +15001,7 @@ function leaveOnline(msg){
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
- RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];
+ RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];DFP=null;
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;PA=[];HD=[];SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
@@ -14537,7 +15013,7 @@ function netBuild(s){
  note(s.rejoined?'Back in the game!':'Welcome to town! Ask Captain Garrick to lead a team into a dungeon.',4);
 }
 const DOUT=[372,236]; /* where you come out of a dungeon: by its door, next to Captain Garrick (it2, 2026-12-11) */
-function townSpots(L,out){L.forEach((p,i)=>{if(out&&mode==='keep'){p.x=KEEPG.x+(i-(L.length-1)/2)*26;p.y=KEEPG.y+40;p.zn=18}else if(out&&spOn()){p.x=SPDX+(i-(L.length-1)/2)*26;p.y=SPDY+30;p.zn=28}else if(out){p.x=DOUT[0]+(i-(L.length-1)/2)*26;p.y=DOUT[1];p.zn=5}else{p.x=400+(i-(L.length-1)/2)*30;p.y=396;p.zn=0}})}
+function townSpots(L,out){L.forEach((p,i)=>{if(out&&mode==='keep'){p.x=KEEPG.x+(i-(L.length-1)/2)*26;p.y=KEEPG.y+40;p.zn=18}else if(out&&spOn()){const d=dgN();p.x=d.x+(i-(L.length-1)/2)*26;p.y=d.y+30;p.zn=d.z}else if(out){p.x=DOUT[0]+(i-(L.length-1)/2)*26;p.y=DOUT[1];p.zn=5}else{p.x=400+(i-(L.length-1)/2)*30;p.y=396;p.zn=0}})}
 /* ---- trading (it2, 2026-12-06): right-click a player in town. Both offer items and coins, both Accept, then both Confirm.
    The trade state is kept by the two traders' computers only, rebuilt from the orders even in a replay; items only
    change hands when the turn's rewards count (RWD), so a reload never trades twice. Pets and the Elder Dragon's gear stay put */
@@ -14625,7 +15101,7 @@ function ptyMine(v){MYPTY=v;try{sessionStorage.setItem('gf.pty',JSON.stringify({
 const ptyOf=p=>p&&!p.left&&isI(p.pty,0,15)?p.pty:-1;
 const party=p=>ptyOf(p)<0?[]:PL.filter(q=>q&&q!==p&&ptyOf(q)===ptyOf(p));
 function leaveParty(p){const id=ptyOf(p);p.pty=-1;if(p.slot===ME&&!PRED)ptyMine(-1);if(id<0)return;const rest=PL.filter(q=>q&&ptyOf(q)===id);if(rest.length===1){rest[0].pty=-1;if(rest[0].slot===ME&&!PRED)ptyMine(-1)}}
-function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&(k.su|0)>=a:m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
+function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&spCan(k.sc|0,a):m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
 function goOut(slot){if(slot===ME)MYGO=false;if(!GO)return;GO.in=GO.in.filter(s=>s!==slot);if(!GO.in.length)GO=null}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object'||Array.isArray(o))return;
  /* the page's version: each page checks every sender against its own, so nobody can choose the room's version for
@@ -14760,7 +15236,7 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem','chaos','keep','spire','sboss'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
@@ -14771,14 +15247,14 @@ const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr
 const PTSCH={i:'i',x:'n',y:'n',cd:'n',sw:'n',sa:'n',wob:'n'}; /* a player's pet in a fight */
 const TRSCH={id:'i',o:'i',z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL,...WZL,DKM,DKM+1,DKM+2],x:'n',y:'n',k:TRAPS.map((r,i)=>i),t:'n',n:'i',ag:'n',c:['',...Object.keys(ANI)],a:'i'}; /* a trap */
 const ASCH={id:'i',slow:'n',lure:'i',lc:'n',t:Object.keys(ANI),z:[2,3,4,8,10,11,12,13,18,19,20,21,22,...RZL,...WZL,DKM,DKM+1,DKM+2],x:'n',y:'n',hx:'n',hy:'n',hp:'n',cd:'n',fl:'n',fx:'n',fy:'n',tg:'i',wt:'n',wx:'n',wy:'n',dead:'n',f:[1,-1],flash:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',rt:'i',sk:'n',sd:'i',hl:'i'}; /* an animal (burn...: burning or bleeding; rt: going home) */
-const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ph:'i',im:'n',ga:'n',gv:[1,-1],sa:'n',rt:'n',at:'n',r2:'n',pt:'n',n:'i',ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n',kx:'n',ky:'n',rw:'i',gd:'i'}; /* kx ky rw gd: the keep's maze (last spot, roam cell, guarded chest) */
+const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',flash:'n',wob:'n',dir:[1,-1],ph:'i',im:'n',ga:'n',gv:[1,-1],sa:'n',rt:'n',at:'n',r2:'n',pt:'n',n:'i',ai:AI,sm:'n',slow:'n',intro:'n',burn:'n',bt:'n',bo:'i',bd:'n',bk:'i',bw:'n',bf:'n',bc:'n',bx:'n',by:'n',bh:'i',zk:'i',zw:'n',zt:'n',zx:'n',zy:'n',zc:'n',zh:'i',zq:'n',kx:'n',ky:'n',rw:'i',gd:'i',ck:'n'}; /* ck: the Deepforge, armour cracked for this long. kx ky rw gd: the keep's maze (last spot, roam cell, guarded chest) */
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD),c:'i'};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b',bh:'i'};
 const HZS=ZONES.map((q,i)=>i), /* any outdoor area: shots fly everywhere now (it2) */HDSCH={id:'i',z:HZS,x:'n',y:'n',k:['bone','bbone'],life:'n',lv:'n'};
-const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',bn:'i',gb:'i',vk:['','flame','silk','bolt','skull','ice','beam','thorn','star','moon','starb','leaf']};
+const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',kb:'n',bn:'i',gb:'i',vk:['','flame','silk','bolt','skull','ice','beam','thorn','star','moon','starb','leaf','shell','glob','hbolt']};
 const PASCH=Object.assign({z:HZS,oz:HZS},PBSCH);
 const FSCH={id:'i',o:'i',k:FI,x:'n',y:'n',hp:'n',max:'n',cd:'n',flash:'n',wob:'n',sw:'n',sa:'n',mh:'n'};
-const GSCH={t:'i',a:AI,m:MODES,mb:arrI(AREAS.length,0,AREAS.length-1),by:'i',in:arrI(16,0,15)};
+const GSCH={t:'i',a:SPF.map((f,i)=>i),m:MODES,mb:arrI(AREAS.length,0,AREAS.length-1),by:'i',in:arrI(16,0,15)};
 function cobj(s,sch){if(!s||typeof s!=='object'||Array.isArray(s))return null;const o={};
  for(const k in sch){const v=s[k],t=sch[k];if(v===undefined)continue;
   if(typeof t==='function'){const c=t(v);if(c===undefined)return null;o[k]=c;continue}
@@ -14795,14 +15271,14 @@ function cleanKM(k,m){if(k===null||k===undefined)return null;if(m!=='keep'||type
  if(k.ex!==undefined&&k.ex!==1||k.et!==undefined&&!isI(k.et,0,60))return undefined;const o={f:k.f,n:k.n,g:k.g.slice(),s0:k.s0,st:k.st,ch:k.ch.slice(),cn:k.cn.slice(),v:k.v.slice(),gl:k.gl};if(k.ex)o.ex=1;if(k.et)o.et=k.et;return o}
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
- if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,AREAS.length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||
+ if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,(['spire','sboss'].includes(o.mode)?SPF:AREAS).length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||
   !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX))||(o.EXT!==undefined&&!fin(o.EXT,-1,EXTIME)))return null;
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0,EXT:o.EXT||0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():carr(o.A,2600,ASCH); /* (256 until 2026-12-10: the new regions passed it) */w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.PA=o.PA===undefined?[]:carr(o.PA,600,PASCH);w.HD=o.HD===undefined?[]:carr(o.HD,600,HDSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
- w.KM=cleanKM(o.KM,o.mode);
- if(w.KM===undefined||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
+ w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));
+ if(w.KM===undefined||w.DFP===undefined||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
  for(let i=0;i<w.PL.length;i++){const p=w.PL[i];if(p&&(p.slot!==i||!p.kit))return null}
  for(const e of w.E)if(!e.t||!(e.max>0))return null;
@@ -14824,7 +15300,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';
@@ -15229,7 +15705,7 @@ addEventListener('keydown',e=>{
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&CBZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
- if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&spDoor())return open(NPCS.find(n=>n.id==='sw'));if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
+ if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}

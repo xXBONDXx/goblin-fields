@@ -14,8 +14,14 @@ const SPF=[
  {n:'Gloamwood Terrace',rec:65,pool:[['sp3m',1],['sp3m',1],['sp3r',2],['sp3g',3]],boss:'spb3',bonus:85000,ci:6},
  {n:'Starlit Observatory',rec:80,pool:[['sp4m',1],['sp4m',1],['sp4r',2],['sp4g',3]],boss:'spb4',bonus:120000,ci:8},
  {n:'Crown of Stars',rec:95,pool:[['sp5m',1],['sp5m',1],['sp5r',2],['sp5g',3]],boss:'spb5',bonus:200000,ci:9}];
+/* every dungeon with floors (it2, 2026-12-15: the Deepforge came second) is in DGN, and their floors follow each other in SPF, SPFN each: `cur` 0-4 is the
+   spire, 5-9 the Deepforge... (the modes are 'spire' and 'sboss' for all of them). G.spc / G.spk and the kit's sc go by the same number.
+   {n name, s short name, id its keeper (npcs/), z x y its door, col a colour per floor, go the button, tip two words of advice}. A new one: push to both */
+const SPFN=5,DGN=[{n:SPN,s:'Spire',id:'sw',z:28,x:SPDX,y:SPDY,go:'Climb',door:'ENTER THE SPIRE',end:'You have climbed the whole spire!',hc:'#e8ecff',
+ tip:'Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.'}];
+const dgI=i=>Math.floor((i==null?cur:i)/SPFN),dgN=i=>DGN[dgI(i)]||DGN[0],spCan=(sc,i)=>i%SPFN===0||!!(sc>>(i-1)&1); /* spCan: is floor i open, with these floors cleared */
 const spOn=()=>mode==='spire'||mode==='sboss',curI=()=>spOn()?SPF[cur].ci:cur,curA=()=>spOn()?SPF[cur]||SPF[0]:AREAS[cur];
-const spName=(m,a)=>m==='spire'||m==='sboss'?SPN+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
+const spName=(m,a)=>m==='spire'||m==='sboss'?dgN(a).n+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
 {const rc=r=>Math.max(1,Math.floor(r/2+(r+Math.round(r*.45))/4));SPF.forEach(f=>{const b=rc(f.rec)+5;CL[f.boss]=b*2;for(const [t] of f.pool)CL[t]=b})} /* boss levels the dungeons' way: 2x the floor's level + 5 */
 /* each floor's pattern: v shot speed, n shots in a ring, rt s between rings, gw the gap's half-width (radians), ph s of firing, im s of
    intermission, arms spiral streams (0: none), dr the gap's drift (radians a second, 0: it stays put), db a second ring just after the first */
@@ -26,6 +32,7 @@ const SPBH=[
  {v:165,n:46,rt:1.2,gw:.45,ph:12,im:3.5,arms:3,dr:.16,db:1},
  {v:180,n:50,rt:1.1,gw:.42,ph:12,im:3,arms:4,dr:.22,db:1}];
 function spSpawn(){const A=SPF[cur];revive();
+ if(dfOn()&&(mode==='sboss'||wave>=SPWV))return dfBossIn(A); /* the Deepforge's walk in */
  if(mode==='sboss'||wave>=SPWV){wave=SPWV+1;const e=addEnemy(A.boss,1);e.x=AW/2;e.y=SPBY;e.intro=1.5;sfx('boss');say((mode==='sboss'?'BOSS FIGHT: ':'')+T[A.boss].nm+'!',2.5);return}
  wave++;const n=3+wave*2,sc=1+wave*.08;for(let i=0;i<n;i++)addEnemy(pick(A),sc)}
 /* one step of a bullet-hell boss (it never walks or swings; its shots are the B list's, with bh set) */
@@ -43,6 +50,7 @@ function bhShot(e,d,C,a,v){if(B.length>=BHMAX)return;const ux=dcos(a),uy=dsin(a)
  B.push({x:e.x,y:e.y,vx:ux*v,vy:uy*v,d:Math.round(d.d*.5),s:d.s,bh:d.bh})}
 /* ---- drawing ---- */
 const SPCOL=['#ff5a7a','#b890ff','#40f0b8','#ff7ad0','#ffb030'],SPCOL2=['#ffe0e8','#f4eeff','#e0fff4','#ffe8f6','#fff4d0']; /* each floor's shots: rose, violet, jade, pink, gold */
+DGN[0].col=SPCOL;
 /* the gap: a wedge of light on the floor from the boss outwards. Bright while it's being shown (the intermission), faint while it fires */
 function spWedge(){for(const e of E){const d=T[e.t];if(!d.bh||e.ph==null||e.intro>0)continue;const C=SPBH[d.bh-1],now=performance.now(),im=e.im>0,R0=1400;
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.translate(e.x,e.y);ctx.rotate(e.ga);const g=ctx.createRadialGradient(0,0,20,0,0,700),a=im?.32+.14*Math.sin(now/110):.1,c=SPCOL[d.bh-1];
@@ -63,7 +71,7 @@ function spOrbs(L){if(!L.length)return;const lift=SHOTH*CP3,now=performance.now(
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='rgba(20,10,40,.75)';ctx.beginPath();ctx.arc(b.x,y,6.4,0,7);ctx.fill();ctx.fillStyle=SPCOL[b.bh-1];ctx.beginPath();ctx.arc(b.x,y,5,0,7);ctx.fill();ctx.fillStyle=SPCOL2[b.bh-1];ctx.beginPath();ctx.arc(b.x-1,y-1,2.2,0,7);ctx.fill()}ctx.restore();G3()}
 /* the arenas: a pale stone floor with a ring of leaves inlaid round the middle, each floor in its own light; elven pillars and crystals */
 const SPBG=[];
-function spBg(f){if(SPBG[f])return SPBG[f];const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
+function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
  c=mkBg(P_[0],P_[1],P_[2],g=>{const cx=AW/2,cy=SPBY,lc=P_[3];
   for(let y=34;y<AH;y+=48)for(let x=(y/48%2)*24;x<AW;x+=48){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,47,47)} /* big flagstones */
   for(let k=0;k<3;k++){g.strokeStyle=k===1?lc:'rgba(255,255,255,.25)';g.lineWidth=k===1?3:1;g.beginPath();g.arc(cx,cy,150+k*10,0,7);g.stroke()}
@@ -132,7 +140,6 @@ function spWIcon(s,w,x,y,sz){const f=spWF(s,w),k=sz/44,c=TIERC[s][w];ctx.save();
  ctx.restore()}
 /* ---- the grounds: north of the elven town (zone 28 units). A white-stone fence round a lawn, the gate on the south side facing the
    town, the spire in the middle with its door to the south; guards in npcs/. Solid for walking: the fence (but its gate) and the spire */
-const spDoor=()=>!!P&&state==='town'&&P.zn===28&&Math.abs(P.x-SPDX)<46&&Math.abs(P.y-SPDY)<34;
 /* the models */
 function spFence3(){const F=[],a=L=>{for(const q of L)F.push(q)},c='#ece8dc',g='#c8a040';
  a(box3(-20,0,-1.4,20,2.4,1.4,shade(c,-18)));for(const x of[-20,20])a(box3(x-1.8,0,-1.8,x+1.8,15,1.8,c),lat3(x,15,0,1.8,0,3.4,6,g));
@@ -157,8 +164,10 @@ function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,
  for(let y=SPG.y0+20;y<=SPG.y1-20;y+=40)for(const x of[SPG.x0,SPG.x1])L.push({k:'spfw',x,y,mk:spFence3,sh:0,r:1});
  for(const [x,y] of[[680,590],[1040,590],[680,860],[1040,860],[800,950],[920,950]])L.push({k:'elfl',x,y,sh:6}); /* elven lanterns */
  stand3(28,L);
- const o=WO[28],t=performance.now()/1000;if(spDoor())UP3.push({wx:o[0]+SPDX,wy:o[1]+SPDY,f:()=>{OX3=o[0];OY3=o[1];U3(SPDX,SPDY);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(SPDX,SPDY,30,30*SP3,0,0,7);ctx.stroke();
-  U1(SPDX,SPDY);tx('[E] ENTER THE SPIRE',SPDX,SPDY+28,'#ffe890',11,'center')}})}
+ dgDoorSign(28)}
+/* the ring and the words at a dungeon's door, when you're at it */
+function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
+  U1(d.x,d.y);tx('[E] '+d.door,d.x,d.y+28,'#ffe890',11,'center')}})}
 /* the ground: a lawn inside the fence, a white flagstone path from the town up to the door, a ring round the spire's foot */
 let SPGR=null;
 function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPGR=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let sd=91;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -167,19 +176,20 @@ function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPG
   g.strokeStyle='#e8e2d4';g.lineWidth=14;g.beginPath();g.arc(px,SPG.sy-SPG.y0+20,SPG.sr+16,0,7);g.stroke();
   for(let i=0;i<60;i++){const a=r()*6.283,q=SPG.sr+40+r()*40;g.fillStyle=['#f0e070','#e8a0e0','#a0e0f0','#ffffff'][i%4];g.fillRect(px+Math.cos(a)*q,SPG.sy-SPG.y0+20+Math.sin(a)*q,3,3)}}
  ctx.drawImage(SPGR,SPG.x0-20,SPG.y0-20)}
-/* ---- going in: Keeper Caelith's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone ---- */
-const spU=()=>Math.min(4,G.spu|0),spC=i=>!!(G.spc&&G.spc[i]);
-function spGo(i,m){if(m==='spire'?i>spU():!spC(i))return;cur=i;reset(m)}
-function shopSpire(){tx(SPN.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,'#e8ecff',12,'center');tx('Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.',W/2,100,'#c8d8ff',9,'center');
- SPF.forEach((f,i)=>{const x=14+i*155,y=108,lock=i>spU(),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
-  tx('FLOOR '+(i+1),x+74,y+20,lock?'#888':SPCOL[i],13,'center');tx(cuiFit(f.n,140,11),x+74,y+36,lock?'#888':'#fff',11,'center');
-  tx('Combat '+rc+'+',x+74,y+52,cmbLv(G)>=rc?'#9d9':'#f88',10,'center');
-  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx(SK[b.s]+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
+/* ---- going in: the keeper's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone. k: which dungeon (DGN) ---- */
+const spC=i=>!!(G.spc&&G.spc[i]),spU=i=>i%SPFN===0||spC(i-1);
+function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;cur=i;reset(m)}
+const dgDoor=()=>P&&state==='town'?DGN.find(d=>P.zn===d.z&&Math.abs(P.x-d.x)<46&&Math.abs(P.y-d.y)<34):null; /* the dungeon whose door you're at */
+function shopDgn(k){const D_=DGN[k];tx(D_.n.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,D_.hc,12,'center');tx(D_.tip,W/2,100,'#c8d8ff',9,'center');
+ SPF.slice(k*SPFN,k*SPFN+SPFN).forEach((f,n)=>{const i=k*SPFN+n,x=14+n*155,y=108,lock=!spU(i),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
+  tx('FLOOR '+(n+1),x+74,y+20,lock?'#888':D_.col[n],13,'center');tx(cuiFit(f.n,140,11),x+74,y+36,lock?'#888':'#fff',11,'center');
+  if(f.lv)tx('Monsters level '+f.lv,x+74,y+52,'#f88',10,'center');else tx('Combat '+rc+'+',x+74,y+52,cmbLv(G)>=rc?'#9d9':'#f88',10,'center');
+  tx('3 waves, then:',x+8,y+72,'#ccc',9);wrap(f.bn||b.nm,22).forEach((l,j)=>tx(l,x+8,y+86+j*12,'#ff9a8a',10));tx(SK[b.s]+', lv '+CL[f.boss],x+8,y+112,'#c8b890',9);
   tx(G.spk&&G.spk[i]?'Boss kills: '+G.spk[i]:'Not beaten yet',x+8,y+128,'#ddd',9);
   tx(spC(i)?'Clear bonus: paid':'First clear: '+Math.round(f.bonus*.3/CSLOW).toLocaleString(),x+8,y+142,spC(i)?'#aaa':'#e8c020',9);
   tx('Drops (1 in 20):',x+8,y+160,'#ffd84a',9);gemDrops(f.boss,x+142,y+146);
   BOSSDROP[f.boss].forEach((id,j)=>{const sx=x+8+(j%3)*46,sy=y+166+Math.floor(j/3)*46,got=G.log[id];inset(sx,sy,42,42);ctx.strokeStyle=got?'#ffd84a':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(sx+.5,sy+.5,41,41);
    ctx.globalAlpha=got?1:.2;drawIcon(id,sx+3,sy+3,36);ctx.globalAlpha=1;if(!got)tx('?',sx+21,sy+27,'#888',14,'center');if(inR(sx,sy,42,42))tip=got?iTip(id):['???','Not found yet. '+b.nm.split(',')[0]+' has a 1 in 20 chance','to drop one of these each kill.']});
-  btn(x+8,y+272,132,30,lock?'Locked':'Climb',()=>spGo(i,'spire'),'#2a4a6a',lock);
+  btn(x+8,y+272,132,30,lock?'Locked':D_.go,()=>spGo(i,'spire'),'#2a4a6a',lock);
   btn(x+8,y+308,132,30,'Fight boss',()=>spGo(i,'sboss'),'#6a2a2a',!spC(i));
-  if(lock)tx('Clear floor '+i+' first',x+74,y+266,'#f88',9,'center')})}
+  if(lock)tx('Clear floor '+n+' first',x+74,y+266,'#f88',9,'center')})}

@@ -27,6 +27,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
   ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y],i)=>({k:'elft'+i,x,y,sh:0,mk:()=>elft3(i)}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0,...elDk(a),...elDk(b))}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===28){phWorld();spGround();spWorld()} /* Veylin's workshop; the Silverbough Spire */
+ if(z===40){dfGround();dfWorld()} /* the Deepforge */
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}

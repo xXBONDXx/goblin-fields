@@ -1,6 +1,6 @@
 # Three dungeons, the portal and the Forgotten Realm (it2, 2026-12-15)
 
-Status: **waiting for it2's OK. Nothing is built yet.** The arcade release is on hold until it2 says so.
+Status: **approved by it2 on 2026-12-15 ("any order is fine"). Part 1, the Deepforge, is built (not released).** Next: part 2, the Sunspire Vault. The arcade release is on hold until it2 says so.
 
 it2's answers: **1** the three twists are good; **2a** 5 floors each, but levels over the player's level (99); **3a** the gem only from the
 Hollow Throne's last boss; **4a** each realm boss its own weapon, plus pieces of 3 shared sets, with the difficulty scaling over the map the

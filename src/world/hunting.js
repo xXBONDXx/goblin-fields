@@ -277,7 +277,7 @@ const NRG={35:{h:'Bandits, bandit archers, scarecrows and mad bulls. Varro the B
  41:{h:'Storm imps, sea giants and thunder callers. The Storm Lord roams here.',m:[['stimp',6],['stgiant',4],['stcall',4]],b:'stboss',rk:[['mithril',2],['gem',1]],tr:[['palm',3]],pr:[[20,'srock'],[16,'fern',{c:'#3a7a5a'}],[10,'bones']],fs:'deepsea',need:[['F:sglass',10],['n:rune',30]],tp:['storm','Stormreach Isles camp',80]},
  42:{h:'Gale wolves, frost harpies and ice walruses. The Gale Wyrm roams here.',m:[['gwolf',6],['gharpy',4],['gwalrus',4]],b:'gwboss',rk:[['frost',2],['mithril',1]],pr:[[30,'srock'],[16,'crys'],[10,'bones']],fs:'deepsea',need:[['F:galec',10],['F:frore',30]],tp:['gale','Frostgale Isles camp',85]}};
 {let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y)&&!STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900); /* not by a town, a lighthouse, a pad or a boat */
+ for(const zs in NRG){const z=+zs,R=NRG[z],o=WO[z],w=zW(z),h=zH(z),k=w*h/6400000,open=(x,y)=>x>120&&y>120&&x<w-120&&y<h-120&&!wildBlk(o[0]+x,o[1]+y)&&!(z===40&&dfIn(x,y,130))&&!STL.some(S=>Math.abs(S.x-o[0]-x)+Math.abs(S.y-o[1]-y)<1300)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900); /* not by a town, a lighthouse, a pad or a boat */
   const c0=[Math.round(w/2),Math.round(h/2)],[dx,dy]=fixSpot(z,[c0,[c0[0]-200,c0[1]-160],[c0[0]+200,c0[1]+160],[c0[0]-200,c0[1]+160],[c0[0]+200,c0[1]-160]]),f=[c0[0]+dx,c0[1]+dy];
   R.camp={f,t:[[f[0]-120,f[1]-60],[f[0]+120,f[1]-60],[f[0]-100,f[1]+100]],c:[f[0]+70,f[1]+70]};
   const used=[],spot=(gap,away)=>{for(let i=0;i<400;i++){const x=Math.round(120+r()*(w-240)),y=Math.round(120+r()*(h-240));if(!open(x,y)||Math.abs(x-f[0])+Math.abs(y-f[1])<away)continue;
@@ -334,18 +334,19 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
   for(const a of L){const dx=a.x-p.x,dy=a.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
-   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=cv_?18:10;if(d>0){a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z))}}}
+   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7||!spec&&WA(p,'melee').tw?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=cv_?18:10;if(d>0){a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z))}}}
   if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
+  {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
  if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wk===6?640:520;
-   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&wa.kb?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]}); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
- const wk=p.kit.eq.magic,v=wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:0,vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
+ for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
 function shotStep(dt){const now=performance.now();
@@ -357,7 +358,7 @@ function shotStep(dt){const now=performance.now();
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
    if(b.s==='ranged'){hitAnimal(a,p,SR(0,mm),'ranged');
-    if(b.blast){ring(a.x,a.y,42,'#f80');for(const o of L)if(o!==a&&dist(o.x,o.y,a.x,a.y)<42+ANI[o.t].r)hitAnimal(o,p,SR(0,Math.ceil(kMh(p,'ranged')/2)),'ranged')}
+    if(b.blast){const br=b.rad||42;ring(a.x,a.y,br,'#f80');for(const o of L)if(o!==a&&dist(o.x,o.y,a.x,a.y)<br+ANI[o.t].r)hitAnimal(o,p,SR(0,Math.ceil(kMh(p,'ranged')/2)),'ranged')}
     if(b.ch)for(const o of L.filter(o=>o!==a&&!b.hit.includes(o.id)&&dist(o.x,o.y,a.x,a.y)<130).sort((u,v)=>dist(u.x,u.y,a.x,a.y)-dist(v.x,v.y,a.x,a.y)).slice(0,2)){ring(o.x,o.y,18,'#9ce8ff');hitAnimal(o,p,SR(0,Math.max(1,Math.round(mm*.5))),'ranged',true)}}
    else if(b.bm){hitAnimal(a,p,SR(0,mm),'magic');if(!p.ghost&&p.kit.w.magic==='drain'&&p.hp<p.max)p.hp=Math.min(p.max,p.hp+1)}
    else{const rr=b.rad||(kHas(p,'magic','wide')?64:40);ring(b.x,b.y,rr,'#59f');let n=0;for(const o of L)if(dist(o.x,o.y,b.x,b.y)<rr+ANI[o.t].r){hitAnimal(o,p,SR(0,mm),'magic');n++;if(b.sl)o.slow=2.5}
@@ -480,7 +481,7 @@ function hitAnimal(a,p,n,s,nb){
  const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);
  {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
-  if(n>0&&!nb&&kG(p,s,4))gemFire(a,p,s);
+  if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
   if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}

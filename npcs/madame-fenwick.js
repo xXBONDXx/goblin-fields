@@ -1,10 +1,10 @@
-/* Madame Fenwick (Makeovers), Town square. */
+/* Madame Fenwick (Makeovers), on the road from the town square to the bank. */
 NPC({
   id: "c",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Madame Fenwick",
   role: "Makeovers",
   colour: "#9a3a7a",  /* their stall / map colour */
-  where: { zone: 0, x: 190, y: 252 },  /* zone 0 = Town square */
+  where: { zone: 7, x: 710, y: 110 },  /* zone 7 = The bank square: her shop on the road to the bank */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "MADAME FENWICK: MAKEOVERS",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

@@ -204,7 +204,8 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(10,-16);ctx.lineTo(15,17);ctx.lineTo(-15,17);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;
   for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(k*6.5,17);ctx.stroke()}for(const r of [9,17,25]){ctx.beginPath();for(let k=-2;k<=2;k++){const x=k*6.5*r/31,y=-14+r;k===-2?ctx.moveTo(x,y):ctx.quadraticCurveTo((k-.5)*6.5*r/31,y-2.5,x,y)}ctx.stroke()}
   ctx.fillStyle='#2a2030';ctx.beginPath();ctx.ellipse(3,2,2.6,3.2,0,0,7);ctx.fill();ctx.fillStyle='#e0283a';ctx.fillRect(2,1,2,2)
- }else if(t==='d'&&a==='b'){const ft=performance.now()/1000;
+ }else if(t==='d'&&a==='b'&&+b>2)mantIcon(+b); /* the dungeon kings' mantles */
+ else if(t==='d'&&a==='b'){const ft=performance.now()/1000;
   const gw=ctx.createRadialGradient(0,6,2,0,6,24);gw.addColorStop(0,'rgba(255,130,30,.45)');gw.addColorStop(1,'rgba(255,130,30,0)');ctx.fillStyle=gw;ctx.fillRect(-24,-20,48,46);
   ctx.fillStyle='#2a0602';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(12,-18);ctx.lineTo(18,19);ctx.lineTo(-18,19);ctx.fill();
   const gr=ctx.createLinearGradient(0,-16,0,18);gr.addColorStop(0,'#5a0c04');gr.addColorStop(.45,'#a8200a');gr.addColorStop(.8,'#e0501a');gr.addColorStop(1,'#ff9a30');ctx.fillStyle=gr;

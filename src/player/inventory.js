@@ -140,7 +140,7 @@ function devItems(c){const L=[],ok=id=>{try{const n=iName(id);return !!n&&!/unde
  if(c==='s'){for(const k in FISH)add('q:'+k);LOGS.forEach((x,i)=>add('l:'+i));for(const k in ORES)add('n:'+k);for(const k in BARS)add('B:'+k);for(const k in CRM)add('F:'+k);for(const k in GEMS){add('G:'+k);add('K:'+k)}HERBS.forEach((x,i)=>add('E:'+i));for(const k of hAni())for(const j of [0,1])add('h:'+k+':'+j);LANT.forEach((x,i)=>add('i:'+i))}
  if(c==='t'){RODN.forEach((x,i)=>add('o:'+i));AXES.forEach((x,i)=>add('x:'+i));PICKS.forEach((x,i)=>add('y:'+i));TOOLN.forEach((x,i)=>add('t:'+i));TRAPS.forEach((x,i)=>add('j:'+i));HAMN.forEach((x,i)=>add('H:'+i));CTN.forEach((x,i)=>add('C:'+i));for(const k in AMMO)add('A:'+k);
   for(const k in SACK)add('s:'+k);['b:0','k:0','c:0','u:0','g:0','z:0'].forEach(add)}
- if(c==='o'){PETS.forEach((x,i)=>add('e:'+i));MJ.forEach((x,i)=>add('m:'+i));CAPEC.forEach((x,i)=>add('d:c:'+i));CSK.forEach(k=>add('d:m:'+k));add('d:b:0');add('d:b:1');add('d:b:2')}
+ if(c==='o'){PETS.forEach((x,i)=>add('e:'+i));MJ.forEach((x,i)=>add('m:'+i));CAPEC.forEach((x,i)=>add('d:c:'+i));CSK.forEach(k=>add('d:m:'+k));BCAPE.forEach((x,i)=>add('d:b:'+i))}
  return L}
 function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.push(mkS(id,n-i));break}}else for(let i=0;i<n;i++)giveItem(id);G.log[id]=1;save();sfx('coin');note('Gave '+(n>1?n+'x ':'')+iName(id)+'.',1.5)}
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}

@@ -795,7 +795,7 @@ function check(name, ok, detail) {
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
-  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc' && n.id !== 'lb').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc' && n.id !== 'lb' && n.id !== 'mg').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
@@ -1294,6 +1294,15 @@ function check(name, ok, detail) {
     P.zn = 18; P.x = DKE[0]; P.y = DKE[1] + 40; const near = nearCave() === 'dn'; G.inv = G.inv.map(() => null); G.inv[0] = 'c:0'; G.rope = {}; caveUse('dn'); const a = P.zn === DKM; caveUse('dn'); const b = P.zn === DKM + 1 && G.rope[5] === 1;
     caveUse('dn'); const c = P.zn === DKM + 1; /* no second rope */ G.inv[0] = 'c:0'; caveUse('dn'); const d = P.zn === DKM + 2; caveUse('up'); caveUse('up'); caveUse('up'); const out = P.zn === 18 && Math.abs(P.y - DKE[1] - 70) < 1;
     const v = VEIN < VEINZ[DKM + 1] && VEINZ[DKM + 1] < VEINZ[DKM + 2], h = wildBlk(DHILL[0], DHILL[1]) && freeAt(WO[18][0] + DKE[0], WO[18][1] + DKE[1] + 70); toTown(); G = fixG(g); return only && all && near && a && b && c && d && out && v && h })()`));
+  check('the Magma Hollow: in through the mine\'s last level, the Behemoth is solid, feeding gives points by metal, a full one erupts for XP in three skills', await ev(`(() => { toTown(); const g = JSON.parse(JSON.stringify(G));
+    P.zn = 13; P.x = 680; P.y = 470; caveUse('dn'); const a = P.zn === MGZ; P.x = 400; P.y = MGB[1] + 90; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 100, .05); const solid = Math.hypot(P.x - MGB[0], P.y - MGB[1]) >= MGB[2] - 1;
+    P.x = 400; P.y = 330; const n = near() && near().id === 'mg', v = magV('n:copper') === 1 && magV('n:rune') === 6 && magV('B:rune') === 18 && magV('a:2:1') === 90 && magV('n:ess') === 0 && magV('f:trout') === 0;
+    G.mag = { p: 0, h: 0, n: 0 }; G.sk = {}; G.inv = G.inv.map(() => null); G.inv[0] = 'B:rune:30'; G.lv.mine = G.lv.smith = G.lv.craft = 99; G.xp.mine = G.xp.smith = G.xp.craft = 0; open(near()); magFeed('B:rune', 10); const p1 = G.mag.p === 180 && G.mag.h === 180 && G.mag.n === 0 && hasN('B:rune') === 20;
+    magFeed('B:rune', 99); magFeed('B:rune', 1); G.inv[0] = 'B:rune:10'; magFeed('B:rune', 10); const p2 = G.mag.n === 1 && G.mag.h === 120 && G.mag.p === 720 + MGBON && MAGK.every(k => G.xp[k] >= MGXP) && state === 'town' && P.zn === MGZ; G.claim = []; G.lbx = []; LBX.length = 0;
+    caveUse('up'); const up = P.zn === 13; toTown(); G = fixG(g); return a && solid && n && v && p1 && p2 && up })()`));
+  check('the Magma set counts as the mining, smithing and crafting sets and adds 10% move speed; points buy it', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.wr = [-1, -1, -1]; G.pet = -1; const m0 = mkKit().mv; G.mag = { p: 9000, h: 0, n: 0 }; G.inv = G.inv.map(() => null);
+    magBuy(0); magBuy(1); magBuy(2); magBuy(0); const b = G.mag.p === 0 && G.inv.filter(v => v && v.startsWith('a:' + MAGSET + ':')).length === 3; G.wr = [MAGSET, MAGSET, MAGSET]; const c = ['mine', 'smith', 'craft'].every(k => skB(k) === .15 && sk2x(k) === .1) && skB('fish') === 0 && mSetN() === 3, mv = Math.abs(mkKit().mv - m0 - .1) < 1e-6;
+    const w = wardOK('a:' + MAGSET + ':1'), npc = NPCS.find(n => n.id === 'fk').z === MGZ; G.pet = PETS.findIndex(q => q.sk === 'magma'); const pet = Math.abs(sxp('smith', 100) - 118) < 1e-6 && Math.abs(sxp('fish', 100) - 100) < 1e-6; G = fixG(g); return b && c && mv && w && npc && pet })()`));
   check('every monster and animal has a 3D model (vampires and ghouls too, it2)', await ev(`Object.keys(ANI).every(k => ANI3[k] || CAVE3[k]) && Object.keys(T).every(k => MON3[k])`));
   check('food on the ground is 3D (every food has a model), and the house build mode is the 3D room where a drag still moves the piece', await ev(`(() => { const food = Object.keys(FOOD).every(k => food3(k).length > 5);
     const h = JSON.stringify(G.house), st = state; G.house.own = 1; G.house.it[0] = 1; G.house.fp = []; state = 'house'; BUILD = {}; BGT = null; drawHouseScene(); const got = !!BGT; const r = fRect(0), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, [a, b, c, d, e, f] = BGT; mx = a * cx + c * cy + e; my = b * cx + d * cy + f;

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **The Magma Behemoth:** on the last level of the town mine there's now a fiery gap in the rock. Step through to the Magma Hollow, where the Behemoth sits in its lava pool. Feed it ore (1 point), bars (3) or gear smithed at an anvil (5 for each bar in it); better metals are worth up to 6 times more. When it's full (600) it erupts: 800 XP each in Mining, Smithing and Crafting, 60 bonus points, and a 1 in 200 chance of a pet, the Magma pup (+3% XP in all three skills). Forgekeeper Ignar, standing nearby, trades points for the Magma set (visor 2,000, forgeplate 4,000, greaves 3,000). The whole set counts as the mining, smithing and crafting sets at once, and gives +10% move speed. It hangs in the wardrobe like the other skilling sets.
+
 - **The Dark Oak mine:** a new mine in the east of the Dark Oak Forest, dug into a rocky hill with green and blue ore showing by its mouth (follow the track and the sign). It has 3 floors, each hole down needs a rope, and ghouls, wraiths and cave trolls live there. It's now the only place with adamantite and runite rocks: they're gone from the town mine, the old shaft and the other regions, which have mithril, gold and gems there instead. The deeper you go, the longer a rock lasts: 5 ore before it can run dry on floor 1, 8 on floor 2 and 12 on floor 3, and deeper rocks are also less likely to run dry after that. The mines play cave music now.
 
 ## 2026-12-14

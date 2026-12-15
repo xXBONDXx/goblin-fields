@@ -20,7 +20,7 @@ other secrets here.
 
 ## 2026-12-15 · it2 (dungeons, the portal, the Forgotten Realm)
 
-Asked for (G's 5 questions posted in #development, no answers yet; nothing built): a dungeon for the Dwarves, the Sand People and the
+Asked for (plan with it2's answers: `docs/forgotten-realm-plan.md`; waiting for approval, nothing built yet): a dungeon for the Dwarves, the Sand People and the
 Forgotten, harder in that order, "each having its own unique aspect like the elven being a bullet hell". The Forgotten dungeon drops a gem,
 1 in 10, that you can only have once "unless you lose it"; it repairs a large portal near the volcano, and after that you can't get the
 gem again. The portal leads to the middle of town in a copy of the overworld, the Forgotten Realm: the same map with a grey tint; the

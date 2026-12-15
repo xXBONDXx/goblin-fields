@@ -328,8 +328,8 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
  const ray=(ox,oy,dx,dy,len)=>L.map(a=>{const vx=a.x-ox,vy=a.y-oy,t=vx*dx+vy*dy,px=vx-dx*t,py=vy-dy*t;return [a,t,Math.sqrt(px*px+py*py)]}).filter(([a,t,d])=>t>0&&t<len&&d<ar(a)+6).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
  const hit=(a,n)=>{if(!(a.dead>0))hitAnimal(a,p,n,s)};
  if(s==='melee'){
-  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':'swing',60);
+  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=!spec&&WA(p,'melee').ci?-1.01:wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':'swing',60);
   if(wk===6)ring(p.x+ux*34,p.y+uy*34,24,'#8a5ad0');if(wk===7)ring(p.x+ux*36,p.y+uy*36,20,'#e03020');if(wk===5)ring(p.x+ux*100,p.y+uy*100,14,'#5ac8e8'); /* as in a dungeon (it2, 2026-12-09) */
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
@@ -338,15 +338,15 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
   {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
- if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+ if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
    PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&wa.kb?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]}); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
 function shotStep(dt){const now=performance.now();

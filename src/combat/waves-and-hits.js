@@ -42,7 +42,7 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
 /* hit a foe. p = the player whose hit it is (a follower's owner). nb = burn tick (does not re-ignite).
    fol = hit by a follower: no armour specials, XP goes to Summoning */
 function dmgE(e,s,base,p,nb,fol){
- if(e.hp<=0||e.intro>0||e.im>0)return;p=p||P;const K=p.kit;
+ if(e.hp<=0||e.intro>0||e.im>0)return;if(T[e.t].sv&&!(e.ck>0)){if(!nb)splat(e.x+R(-8,8),e.y-22,0,'#c8a050');return} /* a Vault boss's sand shield: nothing gets through */p=p||P;const K=p.kit;
  const weak=WEAK[T[e.t].s]===s;
  let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=!fol&&kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
@@ -152,8 +152,8 @@ function fire(p,spec){
  if(p.sh)return; /* it2: with your weapon away (style clicked off) you can't attack: pick a style first */const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s);p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  if(s!=='melee'&&mine(p))ammoUse(s); /* your own save only: the shot already has its damage from your kit */
  if(s==='melee'){
-  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[],wa=spec?{}:WA(p,'melee');
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
+  const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=!spec&&WA(p,'melee').ci?-1.01:wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[],wa=spec?{}:WA(p,'melee');
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
   if(wk===6)FX.push({x:p.x+ux*34,y:p.y+uy*34,r:24,t:.2,col:'#8a5ad0'});if(wk===7)FX.push({x:p.x+ux*36,y:p.y+uy*36,r:20,t:.25,col:'#e03020'});if(wk===5)FX.push({x:p.x+ux*100,y:p.y+uy*100,r:14,t:.2,col:'#5ac8e8'});
   if(spec){FX.push({x:p.x,y:p.y,r:range,t:.3,col:'#ffd84a'});later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45))}
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){FX.push({x:p.x,y:p.y,r:120,t:.3,col:'#fa4'});for(const e of E.slice())if(dist(e.x,e.y,p.x,p.y)<120+T[e.t].r)dmgE(e,'melee',SR(0,m),p)}
@@ -168,14 +168,14 @@ function fire(p,spec){
   if(wa.er&&hitI.length&&rnd()<wa.er){const x=p.x+ux*46,y=p.y+uy*46;dfBurst(x,y,DFER);for(const e of E.slice())if(dist(e.x,e.y,x,y)<DFER+T[e.t].r)dmgE(e,'melee',SR(1,Math.max(1,Math.round(m*.6))),p)} /* the Slagbreaker: the ground erupts */
   if(!spec&&WA(p,'melee').lw)PB.push({id:NID++,x:p.x+ux*20,y:p.y+uy*20,vx:ux*430,vy:uy*430,s:'melee',life:.5,pierce:99,o:p.slot,hit:hitI.slice(),dm:.5,vk:'leaf'}); /* the Galeleaf blade: every slash sends a leaf wave on */
  }else if(s==='ranged'){
-  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
    PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||.8,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   sfx(spec?'specr':'bow');
  }else{
   if(spec){const x=cl(p.tx,ab(0),ab(1)),y=cl(p.ty,ab(2),ab(3)),r=mSpec(p,x,y,m,{L:E,r:e=>T[e.t].r,hit:(e,n)=>dmgE(e,'magic',n,p),W:[ab(0),ab(1),ab(2),ab(3)]});if(!quiet)mspFx(p,x,y,r)} /* ab: the keep is bigger than an arena */
   else{const wk=p.kit.eq.magic,sw=spW('magic',wk),v=WA(p,'magic').v?WA(p,'magic').v:sw?380:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
-   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});sfx('cast')}
+   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});sfx('cast')}
  }
 }
 function hurtPlayer(p,n,kind,src){
@@ -343,6 +343,7 @@ function step(){
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
  if(DFP)dfStep(); /* the Deepforge's floor */
+ if(VTP)vtStep(); /* the Vault's light and storm */
  updateFol(dt);updatePets(dt);
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
@@ -376,6 +377,7 @@ function step(){
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.bh){bhStep(e,d,dt);continue} /* a spire boss: its own bullet hell (the silverbough spire) */
+  if(d.sv){vtBoss(e,d,tg,dt,ux,uy);continue} /* a Vault boss: it holds its spot */
   if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}
   if(d.boss&&!d.df){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
   /* the dragon's fire breath: aims at its target, warns for 1.1 s (a red cone), then breathes for 0.7 s. Anyone in the

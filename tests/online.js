@@ -156,8 +156,9 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     const pty = await ev(`(() => { const w0 = saveWorld(__n); WP = 'town'; GO = null; for (const q of PL) if (q) { q.pty = -1; q.piv = -1; q.busy = 0; q.away = false; q.left = false; q.tw = false }
       worldOrder(0, { k: 'pi', s: 1 }); const a = PL[1].piv === 0; worldOrder(1, { k: 'pa' }); const b = ptyOf(PL[0]) === 0 && ptyOf(PL[1]) === 0 && ptyOf(PL[2]) === -1;
       worldOrder(0, { k: 'go', a: 0, m: 'run', mb: [] }); const c = !!GO && GO.in.includes(1) && !GO.in.includes(2); GO = null;
+      const sc0 = PL[0].kit.sc; PL[0].kit.sc = 0; worldOrder(0, { k: 'go', a: 10, m: 'spire', mb: [] }); const c2 = !!GO && GO.a === 10; GO = null; worldOrder(0, { k: 'go', a: 11, m: 'spire', mb: [] }); const c3 = !GO; GO = null; worldOrder(0, { k: 'go', a: 10, m: 'run', mb: [] }); const c4 = !GO; GO = null; PL[0].kit.sc = sc0; /* the Vault's first floor opens online too, the ones after it don't yet */
       worldOrder(2, { k: 'pi', s: 2 }); const d = PL[2].piv === -1; worldOrder(1, { k: 'pl' }); const e = ptyOf(PL[0]) === -1 && ptyOf(PL[1]) === -1;
-      loadWorld(w0); return [a, b, c, d, e]; })()`);
+      loadWorld(w0); return [a, b, c, d, e, c2, c3, c4]; })()`);
     check(name + ': parties: invite, join, the party goes into the dungeon together, leave', pty.every(Boolean), JSON.stringify(pty));
     // a copy of the world (blob) can't put us in a party; an older page here stops the reload loop; dead animals stay dead
     const blob = await ev(`(() => { for (const a of A) if (a.dead === 0 && a.hp <= 0) a.hp = ANI[a.t].hp; /* the check above left one at -5 HP */ const w0 = saveWorld(__n), o = JSON.parse(w0); MYPTY = -1; o.PL[ME].pty = 1; o.PL[1].pty = 1; const s0 = __sent.length;

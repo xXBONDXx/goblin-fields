@@ -934,7 +934,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 22 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 27 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -1528,9 +1528,9 @@ function check(name, ok, detail) {
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
   // it2 (2026-12-15): the Deepforge, 5 floors in the Ashen Cliffs; hot plates erupt, the bosses' rune armour cracks only on one
   const dfk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
-    G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 5, []) && !canGo(k, 'spire', 6, []) && !canGo(k, 'sboss', 5, []) && !canGo(k, 'spire', 10, [])); /* its first floor is open to anyone */
+    G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 5, []) && !canGo(k, 'spire', 6, []) && !canGo(k, 'sboss', 5, []) && !canGo(k, 'sboss', 6, [])); /* its first floor is open to anyone */
     const o = WO[40]; r.push(freeAt(o[0] + DFDX, o[1] + DFDY) && freeAt(o[0] + DFG.sx, o[1] + DFG.y1) && !freeAt(o[0] + DFG.sx, o[1] + DFG.sy) && !freeAt(o[0] + DFG.x0 + 60, o[1] + DFG.y1) && inElfT(40, DFG.sx, 300) && ['dk', 'dg1', 'dg2', 'dg3', 'dg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && n.z === 40)));
-    r.push(!A.some(a => a.z === 40 && dfIn(a.x, a.y, 0)) && SPF.length === DGN.length * SPFN && SPF.slice(5).every((f, i) => f.lv > 99 && CL[f.boss] > CL.spb5 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv) && (!f.boss2 || T[f.boss2].df === i + 1)));
+    r.push(!A.some(a => a.z === 40 && dfIn(a.x, a.y, 0)) && SPF.length === DGN.length * SPFN && SPF.slice(5, 10).every((f, i) => f.lv > 99 && CL[f.boss] > CL.spb5 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv) && (!f.boss2 || T[f.boss2].df === i + 1)));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 5; reset('spire'); r.push(!!DFP && DFP.a.length === 96); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^df1/.test(e.t)));
     /* a plate: glows, erupts, burns whoever is on it and scalds a monster, then cools */
     for (const e of E) { e.intro = 0; e.x = ab(0) + 10; e.y = ab(2) + 10 } const m = E[0]; m.x = AW / 2 + 150; m.y = AH / 2; P.x = AW / 2 - 150; P.y = AH / 2; P.ix = P.iy = 0; P.hp = P.max = 300; P.inv = 0; DFP.nt = 9999; dfHeat(dfAt(P.x, P.y), 2); dfHeat(dfAt(m.x, m.y), 2); const mh = m.hp; dfStep(); r.push(P.hp === 300 && m.hp === mh); dfStep(); r.push(P.hp < 300 && m.hp < mh && DFP.a[dfAt(P.x, P.y)] === -DFLV);
@@ -1550,6 +1550,31 @@ function check(name, ok, detail) {
     toTown(true); r.push(P.zn === 40 && Math.abs(P.x - DFDX) < 5);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
   check('the Deepforge: floors open in order, fenced grounds, hot plates burn you and scald monsters, rune armour cracks only on one, the twins drop once, its weapons and the way out (it2)', dfk.every(Boolean), dfk);
+  // it2 (2026-12-15): the Sunspire Vault, 5 floors by the Sunspire Ruins; mirrors turn a sunbeam on to the bosses, whose shields nothing else gets through
+  const vtk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
+    G.spc = []; G.spk = []; let k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 10, []) && !canGo(k, 'spire', 11, []) && !canGo(k, 'sboss', 10, []));
+    r.push(freeAt(VTDX, VTDY) && freeAt(VTG.sx, VTG.y1) && !freeAt(VTG.sx, VTG.sy) && !freeAt(VTG.x0 + 60, VTG.y1) && !wildBlk(VTG.sx, VTG.y1 + 60) && ['svk', 'sg1', 'sg2', 'sg3', 'sg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && !n.z && freeAt(n.x, n.y))));
+    r.push(SPF.slice(10).length === 5 && SPF.slice(10).every((f, i) => f.lv > SPF[9].lv && CL[f.boss] > CL.dfb5 && T[f.boss].sv === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)));
+    ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 10; reset('spire'); r.push(!!VTP && !DFP && VTP.o.length === 2); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^sv1/.test(e.t)));
+    /* the beam bends at the mirrors; touching one turns it once, not every step; the light burns a monster */
+    const R1 = vtRays([[0, 433]], [0, 1], 0), R2 = vtRays([[0, 433]], [1, 0], 0); r.push(vtLit(R1, 600, 300, 5) && vtLit(R1, 300, 200, 5) && !vtLit(R1, 900, 200, 5) && vtLit(R2, 600, 650, 5));
+    for (const e of E) { e.intro = 0; e.x = ab(0) + 10; e.y = ab(3) - 10 } const m = E[0], mh = m.hp, o0 = VTP.o[0]; P.x = 600; P.y = 440; P.hp = P.max = 300; for (let i = 0; i < 30; i++) vtStep(); r.push(VTP.o[0] === 1 - o0); P.x = 750; vtStep(); P.x = 600; vtStep(); r.push(VTP.o[0] === o0); m.x = 200; m.y = 433; for (let i = 0; i < 20; i++) vtStep(); r.push(m.hp < mh && P.hp === 300);
+    /* a boss: nothing gets through its shield until it is lit; then it goes to a spot that isn't lit, but can be */
+    E = []; wave = SPWV; spawnWave(); const b = E.find(e => e.t === 'svb1'); r.push(!!b && wave === SPWV + 1); b.intro = 0; b.hp = b.max = 9000; dmgE(b, 'ranged', 100, P); r.push(b.hp === 9000); P.x = 60; P.y = 60; VTP.st = .5;
+    const can = f => { for (let i = 0; i < (1 << VTM[f].length); i++) if (vtLit(vtRays(VTP.w, VTM[f].map((v, j) => i >> j & 1), f), E[0].sx, E[0].sy, 12)) return VTM[f].map((v, j) => i >> j & 1); return null };
+    r.push(!vtLit(vtRays(VTP.w, VTP.o, 0), b.x, b.y, 16)); VTP.o = can(0); vtStep(); r.push(b.ck > 6 && VTP.st === 0); dmgE(b, 'ranged', 100, P); r.push(b.hp <= 8900);
+    /* the storm hurts whoever is in it, and not in the middle */
+    b.ck = 0; b.im = 1; VTP.st = .9; P.inv = 0; P.hp = 300; for (let i = 0; i < 30; i++) vtStep(); r.push(P.hp < 300); P.x = 560; P.y = 330; P.hp = 300; for (let i = 0; i < 30; i++) vtStep(); r.push(P.hp === 300);
+    /* every floor, over and over: the mirrors can always light the boss, and blows can't push it away */
+    r.push([0, 1, 2, 3, 4].every(f => { cur = 10 + f; reset('sboss'); spawnWave(); const e = E[0]; e.intro = 0; for (let n = 0; n < 40; n++) { e.im = 0; e.x = e.sx + 40; vtBoss(e, T[e.t], P, TK, 1, 0); if (e.x !== e.sx || !can(f)) return false; VTP.o = can(f); vtShift(e); e.x = e.sx; e.y = e.sy } return true }));
+    /* a world copy keeps the light; a made-up one is refused */
+    r.push(JSON.stringify(vtClean(JSON.parse(JSON.stringify(VTP)), true, cur)) === JSON.stringify(VTP) && vtClean(VTP, false, cur) === null && vtClean({ o: [1] }, true, cur) === undefined && vtClean({ ...VTP, st: 4 }, true, cur) === undefined && vtClean({ ...VTP, w: [[9, 1]] }, true, cur) === undefined);
+    cur = 10; reset('sboss'); spawnWave(); E[0].intro = 0; E[0].hp = 1; E[0].ck = 5; dmgE(E[0], 'ranged', 50, P); r.push(G.spk[10] === 1);
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['svb' + i].length === 3 && BOSSDROP['svb' + i].every(v => iName(v) && UNQ(v)) && GEMD['svb' + i].length === 2) && iName('d:b:4') === 'Mantle of the Last Sun');
+    r.push(Object.keys(VTWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length === (WATK[q].fan ? 3 : 1) && PB.every(b => b.vk === WATK[q].vk) }));
+    toTown(true); r.push(!P.zn && Math.abs(P.x - VTDX) < 5 && Math.abs(P.y - VTDY) < 80 && VTP === null);
+    [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
+  check('the Sunspire Vault: floors open in order, fenced grounds, mirrors turn the beam, only a lit boss can be hurt and it can always be lit, the storm, its weapons and the way out (it2)', vtk.every(Boolean), vtk);
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };

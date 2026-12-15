@@ -23,6 +23,7 @@ In the order they're joined:
 | `data/items.js` | weapons, armour, food, artifacts, capes, boss drops |
 | `data/spire-items.js` | the Silverbough Spire's uniques |
 | `data/deepforge-items.js` | the Deepforge's uniques, monsters and grounds |
+| `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
 | `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
 | `save/save.js` | the save object G: new, fixed up, saved |
@@ -89,6 +90,7 @@ In the order they're joined:
 | `skills/pharmacology.js` | potions: cauldron, distiller, barrel |
 | `combat/spire.js` | the Silverbough Spire, and the list of dungeons with floors |
 | `combat/deepforge.js` | the Deepforge: its hot floor, bosses, pictures and grounds |
+| `combat/sunvault.js` | the Sunspire Vault: its mirrors, sunbeam, sandstorm, bosses, pictures and grounds |
 | `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |

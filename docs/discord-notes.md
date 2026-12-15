@@ -18,6 +18,17 @@ other secrets here.
 
 ---
 
+## 2026-12-15 · it2 (dungeons, the portal, the Forgotten Realm)
+
+Asked for (G's 5 questions posted in #development, no answers yet; nothing built): a dungeon for the Dwarves, the Sand People and the
+Forgotten, harder in that order, "each having its own unique aspect like the elven being a bullet hell". The Forgotten dungeon drops a gem,
+1 in 10, that you can only have once "unless you lose it"; it repairs a large portal near the volcano, and after that you can't get the
+gem again. The portal leads to the middle of town in a copy of the overworld, the Forgotten Realm: the same map with a grey tint; the
+portal's other end isn't visible in the normal overworld. Enemy Forgotten roam there: the highest level area, difficult enemies, and a
+boss for each marked area on the map ("the town mire elder woods groves"), dropping equipment and weapons, each with its own attacks and mechanics.
+
+Also: hold the arcade release until it2 says so; town spots can be changed after it.
+
 ## 2026-12-15 · it2
 
 Answers for the next big batch (plan: `docs/master-plan-2026-12-15.md`; waiting for approval, nothing built yet): 1a walk-in buildings

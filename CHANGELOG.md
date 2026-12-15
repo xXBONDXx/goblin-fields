@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-15
+
+- **The Dark Oak mine:** a new mine in the east of the Dark Oak Forest, dug into a rocky hill with green and blue ore showing by its mouth (follow the track and the sign). It has 3 floors, each hole down needs a rope, and ghouls, wraiths and cave trolls live there. It's now the only place with adamantite and runite rocks: they're gone from the town mine, the old shaft and the other regions, which have mithril, gold and gems there instead. The deeper you go, the longer a rock lasts: 5 ore before it can run dry on floor 1, 8 on floor 2 and 12 on floor 3, and deeper rocks are also less likely to run dry after that. The mines play cave music now.
+
 ## 2026-12-14
 
 - Right-click any workstation to use it. That covers the workshop's benches and the air obelisk, the forge and anvil, Veylin's cauldron, distiller and fermenting barrel, the earth obelisk, and the benches, forge and anvil in your house. Out in the world you walk up to it and it opens; in the house, walk up first.

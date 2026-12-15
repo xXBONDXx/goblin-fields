@@ -13,7 +13,12 @@ const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, 
  ['ranged',['Breath of the Scream',99,63,710000],'#a8e4ff',{sp:1,dm:.64,fan:1,pc:1,sl:1,v:640,vk:'rice',d:'3 splinters of ice that go through a foe and slow it'}],
  ['melee',["Mother's Ladle",99,64,720000,'cleave'],'#a8d048',{sp:1,dm:1.2,bu:1,d:'wide swings of something that burns'},'mace'],
  ['magic',['Trident of No Sea',99,64,730000],'#70c8f0',{sp:.95,dm:1.1,pc:3,rad:60,v:500,vk:'rtide',d:'a whirl of water that bursts in 4 foes one after the other'}],
- ['ranged',['The Last Leaf',99,65,740000],'#d8b860',{sp:1.25,dm:.98,pc:3,v:700,vk:'rleaf',d:'quick shots that go through 3 foes'}]];
+ ['ranged',['The Last Leaf',99,65,740000],'#d8b860',{sp:1.25,dm:.98,pc:3,v:700,vk:'rleaf',d:'quick shots that go through 3 foes'}],
+ ['magic',['Crook of the Sunless',99,66,750000],'#e0b860',{sp:.94,dm:1.16,rad:92,sl:1,v:400,vk:'rsand',d:'a ball of black sand that bursts and slows'}],
+ ['ranged',['Last Broadside',99,66,760000],'#9ab0b8',{sp:.9,dm:.62,fan:1,rad:58,v:470,vk:'rball',d:'3 cannonballs at once, and each one bursts'}],
+ ['melee',['Fang of the Coil',99,67,770000],'#c8e0b0',{sp:1.3,dm:.98,bu:1,d:'quick stabs, and the venom burns on'},'spear'],
+ ['ranged',['The Burnt Wing',99,67,780000],'#ff9a50',{sp:1.05,dm:1.14,pc:2,bu:1,v:680,vk:'rember',d:'burning shots that go through 2 foes'}],
+ ['magic',['Mourning Light',99,68,790000],'#ff9a60',{sp:1,dm:1.14,bu:1,rad:78,v:430,vk:'rwidow',d:'a slow black flame that bursts and burns'}]];
 RBW.forEach(([s,w,c,a],f)=>{ITEMS[s].push(w);TIERC[s].push(c);const k=s+':'+(ITEMS[s].length-1);RBWX[k]=f;WATK[k]=a});
 const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Object.keys(RBWX).find(q=>RBWX[q]===f);
 ARMS.push(

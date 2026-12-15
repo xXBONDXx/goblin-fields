@@ -438,6 +438,7 @@ function huntStep(dt){LAVAN-=dt;
   a.x=cl(a.x,BX0+10,zW(a.z)-28);a.y=cl(a.y,ZTOP,a.z===4?zH(4)-74:zH(a.z)-24);
   if(a.z===8&&!isleOK(a.x,a.y)){a.x=ISLE.x+(a.x-ISLE.x)*.97;a.y=ISLE.y+(a.y-ISLE.y)*.97} /* the isle's animals stay on the sand */
   if(ch){if((a.x-sx0)*tu[0]+(a.y-sy0)*tu[1]<sp*dt*.35){ /* its own step toward you was too small (you running away doesn't count) */if(!(a.sk>0))a.sd=(a.id&1)?1:-1;a.sk=(a.sk||0)+dt}else a.sk=Math.max(0,(a.sk||0)-dt*.5);
+   if(a.sk>3&&d.rb){a.sk=.7;a.sd=-(a.sd||1)} /* a realm boss never gives up over a tree in its way: its attacks reach you anyway */
    if(a.sk>3){a.tg=-1;a.rt=1;a.hl=1;a.sk=0}}else a.sk=0 /* stuck: see above */
  }
 }

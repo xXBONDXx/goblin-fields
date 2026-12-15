@@ -15,7 +15,7 @@ const GEMD={gking:[['atk',50]],lich:[['mag',50]],drake:[['rng',50]],frostq:[['de
  dfb1:[['atk',50],['fire',125]],dfb2:[['rng',50],['pierce',150]],dfb3:[['as',70],['arc',150]],dfb4:[['mag',50],['split',200]],dfb5:[['def',60],['bounce',175]],
  svb1:[['atk',50],['fire',125]],svb2:[['rng',50],['split',200]],svb3:[['mag',50],['bounce',175]],svb4:[['mv',70],['arc',150]],svb5:[['def',60],['pierce',150]],
  htb1:[['atk',50],['arc',150]],htb2:[['mag',50],['split',200]],htb3:[['as',70],['bounce',175]],htb4:[['rng',50],['pierce',150]],htb5:[['def',60],['fire',125]],
- rb1:[['atk',50],['bounce',150]],rb2:[['rng',50],['fire',125]],rb3:[['mag',50],['arc',150]],rb4:[['def',60],['split',175]],rb5:[['atk',50],['as',70]],rb6:[['mv',70],['pierce',150]]};
+ rb1:[['atk',50],['bounce',150]],rb2:[['rng',50],['fire',125]],rb3:[['mag',50],['arc',150]],rb4:[['def',60],['split',175]],rb5:[['atk',50],['as',70]],rb6:[['mv',70],['pierce',150]],rb7:[['mag',50],['split',175]],rb8:[['rng',50],['bounce',150]],rb9:[['def',60],['fire',125]],rb10:[['mag',50],['as',70]],rb11:[['rng',50],['pierce',150]]};
 const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
 const gemIn=(id,k)=>works(id)&&gemsOf(id).includes(k);
 function gemSt(k,s){if(!G.gem||!GMK[k])return 0;let n=0;s=s||G.style;if(G.eq[s]>=0&&gemIn('w:'+s+':'+G.eq[s],k))n++;for(let j=0;j<3;j++)if(G.wr[j]>=0&&gemIn('a:'+G.wr[j]+':'+j,k))n++;if(G.cape&&gemIn(G.cape,k))n++;for(const i of G.ae)if(gemIn('r:'+i,k))n++;return n*GMK[k].v}

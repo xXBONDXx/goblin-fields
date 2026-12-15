@@ -8,7 +8,12 @@ const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, 
  ['melee',['Last Harvest',99,61,660000,'cleave'],'#e0e8d8',{sp:.86,dm:1.28,ci:1,d:'mows down everything round you'},'scythe'],
  ['magic',['Sceptre Without a Name',99,61,670000],'#e8d8a0',{sp:.9,dm:1.18,rad:92,v:360,vk:'rcrown',d:'a burst of falling stone'}],
  ['melee',['Third Beat',99,62,680000],'#e07a4a',{sp:.84,dm:1.22,er:.4,kb:1,d:'4 in 10 blows shake the ground in front of you'},'maul'],
- ['magic',['The Rootless Branch',99,62,690000],'#a8d070',{sp:.92,dm:1.06,pc:4,sl:1,v:540,vk:'rroot',d:'a thorn that goes through 4 foes and slows them'}]];
+ ['magic',['The Rootless Branch',99,62,690000],'#a8d070',{sp:.92,dm:1.06,pc:4,sl:1,v:540,vk:'rroot',d:'a thorn that goes through 4 foes and slows them'}],
+ ['magic',['Moonless Tide',99,63,700000],'#c8dcff',{sp:.92,dm:1.12,rad:96,sl:1,v:380,vk:'rmoon',d:'a cold moon that bursts wide and slows'}],
+ ['ranged',['Breath of the Scream',99,63,710000],'#a8e4ff',{sp:1,dm:.64,fan:1,pc:1,sl:1,v:640,vk:'rice',d:'3 splinters of ice that go through a foe and slow it'}],
+ ['melee',["Mother's Ladle",99,64,720000,'cleave'],'#a8d048',{sp:1,dm:1.2,bu:1,d:'wide swings of something that burns'},'mace'],
+ ['magic',['Trident of No Sea',99,64,730000],'#70c8f0',{sp:.95,dm:1.1,pc:3,rad:60,v:500,vk:'rtide',d:'a whirl of water that bursts in 4 foes one after the other'}],
+ ['ranged',['The Last Leaf',99,65,740000],'#d8b860',{sp:1.25,dm:.98,pc:3,v:700,vk:'rleaf',d:'quick shots that go through 3 foes'}]];
 RBW.forEach(([s,w,c,a],f)=>{ITEMS[s].push(w);TIERC[s].push(c);const k=s+':'+(ITEMS[s].length-1);RBWX[k]=f;WATK[k]=a});
 const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Object.keys(RBWX).find(q=>RBWX[q]===f);
 ARMS.push(

@@ -4,7 +4,7 @@ NPC({
   name: "Barnaby Deeds",
   role: "Land agent",
   colour: "#3a3a48",  /* their stall / map colour */
-  where: { zone: 0, x: 290, y: 410 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 710, y: 416 },  /* zone 0 = Town square */
   shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "BARNABY DEEDS: LAND AGENT",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

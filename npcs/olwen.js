@@ -4,7 +4,7 @@ NPC({
   name: "Olwen",
   role: "Supplies",
   colour: "#3a8a4a",  /* their stall / map colour */
-  where: { zone: 5, x: 204, y: 238 },  /* zone 5 = The north road */
+  where: { zone: 5, x: 190, y: 160 },  /* zone 5 = The north road */
   shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "OLWEN: SUPPLIES",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

@@ -4,7 +4,7 @@ NPC({
   name: "Madame Fenwick",
   role: "Makeovers",
   colour: "#9a3a7a",  /* their stall / map colour */
-  where: { zone: 0, x: 215, y: 282 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 190, y: 252 },  /* zone 0 = Town square */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "MADAME FENWICK: MAKEOVERS",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

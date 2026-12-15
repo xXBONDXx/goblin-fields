@@ -6,7 +6,7 @@ NPC({
   name: "Veylin",
   role: "Apothecary",
   colour: "#d0608a",
-  where: { zone: 28, x: 1165, y: 1478 },  /* zone 28 = Elven Grove: beside his cauldron */
+  where: { zone: 28, x: 1270, y: 1580 },  /* zone 28 = Elven Grove: in his shop, behind the counter */
   shape: 2,
   title: "VEYLIN: APOTHECARY",
   look: {

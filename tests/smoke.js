@@ -73,12 +73,12 @@ function check(name, ok, detail) {
   check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
   check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
   // it2's 3a (2026-12-09): the weapons shop, the armour shop and the bank are buildings you walk into through their doors
-  for (const id of ['w', 'a', 'bk']) {
-    const r = await ev(`(() => { const b = IBI['${id}'], z = b.z, out = z === 7 ? 215 : 175, go = (x, y, dx, dy, n, ms) => { P.zn = z; P.x = x; P.y = y; for (let i = 0; i < n; i++) zoneMove(P, dx, dy, ms || 155, 0.05) };
+  for (const id of ['w', 'a', 'bk', 's', 'g', 'c', 'h', 'ap']) { // + the small shops (it2, 2026-12-15)
+    const r = await ev(`(() => { const b = IBI['${id}'], z = b.z, out = z === 7 ? 215 : b.y1 + 27, go = (x, y, dx, dy, n, ms) => { P.zn = z; P.x = x; P.y = y; for (let i = 0; i < n; i++) zoneMove(P, dx, dy, ms || 155, 0.05) };
       toTown(); const r = {};
       go(b.dx, out, 0, -1, 80); r.walkIn = ibAt(z, P.x, P.y) === b; r.counter = P.y > b.so[0][3] - 1;
       const n = near(); r.talk = !!n && n.id === '${id}' && ibSee(z, n.x, n.y); if (n) open(n); r.shop = state === 'shop' && tab === '${id}'; toTown();
-      go(b.dx, b.so[0][3] + 4, 0, 1, 80); r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      go(b.dx, b.so[0][3] + 4, 0, 1, 80); b.cut = 0; r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
       const sh = NPCS.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
       go(b.dx - 50, out, 0, -1, 80); r.frontWall = !ibAt(z, P.x, P.y) && P.y > b.y1;
       go(b.dx - 50, b.y1 + 1, 0, -1, 20, 450); r.noTunnel = !ibAt(z, P.x, P.y);
@@ -86,7 +86,7 @@ function check(name, ok, detail) {
       go(b.dx, b.so[0][3] + 6, -1, 0, 80); r.inSide = ibAt(z, P.x, P.y) === b;
       go(b.dx, b.so[0][3] + 6, 1, 0, 80); r.inSide2 = ibAt(z, P.x, P.y) === b;
       toTown(); return r })()`);
-    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : 'bank'} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
+    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : id === 'bk' ? 'bank' : { s: 'supplies shop', g: 'general store', c: 'makeover salon', h: 'land office', ap: 'apothecary' }[id]} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
   }
   check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   /* the new world (2026-12-13): areas sit where it2's map puts them, with land between, so a walk into an area starts just outside
@@ -1528,7 +1528,7 @@ function check(name, ok, detail) {
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };
-    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 60, S.y + 120); R.push(await rc(S.x, S.y));
+    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x - 60, S.y + 120); R.push(await rc(S.x, S.y));
     CUI = BRW = null; menu = null; toTown(); return R.join() })()`) === 'cr:wood,fo:,brw:cauldron');
   check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
     G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';
@@ -1539,11 +1539,18 @@ function check(name, ok, detail) {
     const nb = !!JSON.parse(g0); Object.assign(G, JSON.parse(g0)); ptab = 'stats'; state = 'town'; draw(); const gone = !tutDone() || true; return [screen, axe, recOK, ql, done, turned, tabOK, still, gPages().p.length >= 14] })()`));
   check('an inn in every town with people, in its style, solid, with an innkeeper: 50,000 makes it where you wake when knocked out in the world; back to the town for free (it2)', await ev(`(() => { toTown(); const g0 = { bank: G.bank, purse: G.purse, inn: G.inn }, s0 = { zn: P.zn, x: P.x, y: P.y, kit: P.kit };
     const n = INNS.length, towns = INNS.map(I => I.t), stl = STL.filter(S => /^(village|fort|outpost|cove)$/.test(S.k)).every(S => towns.includes(S.n));
-    const solid = INNS.every(I => innBlk(I.x, I.y) && !freeAt(I.x, I.y) && freeAt(I.sx, I.sy) && freeAt(I.kx, I.ky)), styles = new Set(INNS.map(I => I.s)).size >= 4;
+    const solid = INNS.every(I => { const b = IBI['inn' + I.i], w = (u, v) => ibW(b, u, v); return innBlk(I.x, I.y) && !freeAt(I.x, I.y) && freeAt(I.sx, I.sy) && !freeAt(I.kx, I.ky) && freeAt(...w(0, 20)) && freeAt(...w(0, 44)) && !freeAt(...w(40, 46)) && !freeAt(...w(0, -46)) }), styles = new Set(INNS.map(I => I.s)).size >= 4;
     const I = INNS[3]; G.bank = 60000; G.purse = 0; innOpen(I); draw(); const b = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b.fn(); const paid = G.inn === 3 && G.bank === 10000;
     P.kit = mkKit(); G.purse = 10; knockOut(P, 'Test.'); const o = WO[P.zn], woke = o[0] + P.x === I.sx && o[1] + P.y === I.sy && G.purse === 5 && cleanKit(P.kit).inn === 3;
     state = 'town'; innOpen(INNS[0]); draw(); const b2 = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b2.fn(); const free = G.inn === -1 && G.bank === 10000;
     state = 'town'; Object.assign(G, g0); Object.assign(P, s0); return [n >= 10, towns.includes('the town') && towns.includes('the elven town') && towns.includes('Dawnwatch Keep') && stl, solid, styles, paid, woke, free, innModel('humans').length > 50] })()`));
+  check('every inn: walk in at its door, talk at the counter, walk out; nothing grows, spawns or stands inside any building', await ev(`(() => { toTown(); const bad = []; for (const I of INNS) { const b = IBI['inn' + I.i], [fx, fy] = IBF[I.r], o0 = zAt(I.sx, I.sy), z = o0 < 0 ? 0 : o0, o = WO[z], go = s => { for (let i = 0; i < 60; i++) zoneMove(P, fx * s, fy * s, 155, .05) };
+      P.zn = z; P.x = I.sx - o[0]; P.y = I.sy - o[1]; const a = !ibMe() && !innNear(); go(-1); const c = ibMe() === b && innNear() === I; go(1); if (!a || !c || ibMe()) bad.push(I.t) }
+    const L = []; for (const z in WO) { const o = WO[z]; for (const q of [].concat(ROCKS[z] || [], (CHOPT[z] || []).map(t => ({ x: t.x, y: t.y + 26 })), GSP[z] || [], HUNT.filter(h => h[0] === +z).map(h => ({ x: h[2], y: h[3] })))) if (ibBoxW(o[0] + q.x, o[1] + q.y, 4)) L.push(z + ':' + Math.round(q.x) + ',' + Math.round(q.y)) }
+    for (const b of IB) { const [x, y] = ibW(b, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2); forNear(x, y, 200, f => { if (ibBoxW(f[0], f[1] + 20, 4)) L.push('tree ' + b.id) }) }
+    if (bad.length || L.length) console.log('inns', bad.join(), L.join(' ')); toTown(); return !bad.length && !L.length })()`));
+  check('up close a building opens up (the roof goes, the people inside show), from far off it is closed, and Shifty Sid still has his cart outside', await ev(`(() => { toTown(); const b = IBI.g, n = NPCS.find(n => n.id === 'g'), sid = NPCS.find(n => n.id === 'v'); P.zn = 0; P.x = 400; P.y = 560; for (let i = 0; i < 30; i++) { IBT -= .1; ibCuts(WO[0][0] + P.x, WO[0][1] + P.y) } const far = b.cut === 0 && !ibSee(0, n.x, n.y);
+    P.x = b.dx; P.y = b.y1 + 25; for (let i = 0; i < 30; i++) { IBT -= .1; ibCuts(WO[0][0] + P.x, WO[0][1] + P.y) } const close = b.cut === 1 && ibSee(0, n.x, n.y) && !ibMe() && near() !== n; toTown(); return far && close && !ibBlkW(WO[0][0] + 150, WO[0][1] - 200) && !ibAt(0, sid.x, sid.y) && mkTown3().some(q => q.k === 'cart') && !mkTown3().some(q => q.k === 'stall') })()`));
   check('magic specials: an arcane nova, and each unique staff its own (Grave feast heals, Glacial burst slows, Solar lance burns a line, Meteor burns, Lunar ward halves damage, Starfall rains 7 stars) (it2)', await ev(`(() => { const p = { slot: 0, x: 400, y: 400, hp: 50, max: 100, kit: { eq: { magic: 0 }, w: {} } };
     const run = k => { p.kit.eq.magic = k; p.hp = 50; p.wd = 0; const L = [0, 1, 2, 3].map(i => ({ x: 400 + i * 20, y: 250, hp: 1e6 })); let got = 0; const r = mSpec(p, 420, 250, 40, { L, r: () => 10, hit: (e, n) => { e.hp -= n; got += n }, W: [0, 2000, 0, 2000] }); return { r, L, got } };
     const a = run(0), b = run(4), hb = p.hp > 50, c = run(5), d = run(6), e = run(7), f = run(15), wd = p.wd, g = run(16);

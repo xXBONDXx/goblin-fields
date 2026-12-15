@@ -16,7 +16,7 @@ NPC({
     boot:'#1a1a1a',
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["scarf #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["scarf #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ahoy there, landlubber.",

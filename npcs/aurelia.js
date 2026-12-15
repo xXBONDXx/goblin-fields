@@ -18,7 +18,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["glasses", "necklace #e070b0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["glasses", "necklace #e070b0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ave, crafter!",

@@ -44,4 +44,4 @@ You need Node.js 18 or newer. Once: `npm install`, then `npx playwright install 
 
 ## Working on it together
 
-Make a branch for your change, commit to it, and open a pull request into `main`. The whole game is one file, so you'll get fewer merge conflicts if you each work on different features at the same time. `CLAUDE.md` has the full notes for working on the game with Claude Code, including how releases reach the arcade.
+Make a branch for your change, commit to it, and open a pull request into `main`. The game's code is in `src/` (see `src/README.md`), with the villagers in `npcs/` and the bosses in `bosses/`. If you each work in different files you won't clash. After a pull, run `npm run build` so `index.html` matches. `CLAUDE.md` has the full notes for working on the game with Claude Code, including how releases reach the arcade.

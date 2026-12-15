@@ -17,7 +17,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["glasses", "moustache #7a7a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["glasses", "moustache #7a7a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Good day! Interested in property?",

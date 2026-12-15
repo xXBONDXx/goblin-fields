@@ -4,7 +4,7 @@ NPC({
   name: "Forgekeeper Ignar",
   role: "Magma rewards",
   colour: "#c8481a",
-  where: { zone: 98, x: 640, y: 330 },  /* zone 98 = the Magma Hollow (MGZ in src/game.html) */
+  where: { zone: 98, x: 640, y: 330 },  /* zone 98 = the Magma Hollow (MGZ in src/data/items.js) */
   shape: 1,
   title: "FORGEKEEPER IGNAR",
   look: {

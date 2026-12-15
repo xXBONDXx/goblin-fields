@@ -505,7 +505,7 @@ function tSpeech(P) {
 function tShop(P) {
   const d = cur.m.data;
   if (GAME.SHOPFN.includes(d.id)) {
-    P.append(h('div', { class: 'warn' }, d.name + ' has a shop screen coded into the game (' + d.id + ' in SHOPFN in src/game.html), so a shop made here would not show. Their stock is changed in the game code; ask Claude.'));
+    P.append(h('div', { class: 'warn' }, d.name + ' has a shop screen coded into the game (' + d.id + ' in SHOPFN in src/ui/shops.js), so a shop made here would not show. Their stock is changed in the game code; ask Claude.'));
     if (!d.shop) return;
   }
   if (!d.shop) {

@@ -1,5 +1,5 @@
 /* Corwin (Wandering trader): walks the roads between the towns and the castle, 10 minutes at each.
-   His route and shop are in src/game.html (TRSTOP, the wandering trader): add a new town to TRSTOP and he goes there too. */
+   His route and shop are in src/world/trader.js (TRSTOP, the wandering trader): add a new town to TRSTOP and he goes there too. */
 NPC({
   id: "wt",
   name: "Corwin",

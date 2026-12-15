@@ -18,7 +18,7 @@ Code cloud session on the evening of 2026-12-02 (local time on this PC; 2026-12-
 | | |
 | --- | --- |
 | Repo | https://github.com/xXBONDXx/goblin-fields (public). `main` has the latest game. |
-| The game | Edit `src/game.html` (about 10,000 lines), plus `npcs/`, `bosses/` and `accessories/`; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
+| The game | Edit the files in `src/` (what's where: `src/README.md`), plus `npcs/`, `bosses/` and `accessories/`; `npm run build` packs them into `index.html`, the one self-contained page that is played and released (see "Build") |
 | Play it live | https://sidequestarcade.games/games/goblin-fields/ (the owner's "Side Quest" arcade, status Playtest) |
 | Arcade repo | https://github.com/xXBONDXx/arcade (private). Holds the live copy; see "Releasing to the arcade". |
 | NPC Builder | `NPC Builder.cmd` (or `npm run npc-builder`): a desktop window for making villagers (`tools/npc-builder/`, see "Other files") |
@@ -84,42 +84,25 @@ item for more options (sell in shops, store at the chest, drop). Esc closes menu
 ## Tech stack and code layout
 
 - Plain HTML + CSS + vanilla JavaScript. No frameworks, no dependencies. **Build (since 2026-12-10, .bond567's NPC files plan,
-  `docs/npc-files-plan.md`, approved by it2):** the source is `src/game.html`, and the files in `npcs/` and `bosses/` (one
-  per NPC / boss) go in at the line `/* @@NPC_FILES@@ */`. `npm run build` (`tools/build.mjs`, no packages) writes
+  `docs/npc-files-plan.md`, approved by it2):** the source is the files in `src/`, listed in `src/game.html`, and the files in `npcs/` and `bosses/` (one
+  per NPC / boss) go in at the line `/* @@NPC_FILES@@ */` (`src/3d/villagers.js`). `npm run build` (`tools/build.mjs`, no packages) writes
   `index.html`, which stays committed: it's what you open, test and release. **Never edit `index.html` by hand**: edit
   the source, then build. `npm test` first checks `index.html` is up to date and fails if you forgot to build.
   Everything (art, UI, logic) is drawn on one `<canvas>` with the 2D context.
 - The canvas is **1000 x 560**. The play area is the left **800** px (`W`); the right 200 px (`W`..`CW`) is the
   **side panel**, which is always visible (combat style buttons at the top, then the Stats / Inv / Gear / Pray
   tabs, then the tab's content). Overlays and toasts centre on the play area (`W/2`), not the whole canvas.
-- One game loop: `loop()` at the very end calls `update(dt)` then `draw()` every animation frame (`dt` capped
+- One game loop: `loop()` at the very end (`src/ui/welcome.js`) calls `update(dt)` then `draw()` every animation frame (`dt` capped
   at 0.05 s). `state` decides what runs: `title`, `town`, `shop`, `house`, `stor` (storage open), `play`, `dead`, `won`.
 - Buttons are rebuilt every frame into the `BT` array while drawing; `mousedown` checks them. So a click only
   hits a button that was drawn in the latest frame.
 - All game data is plain top-level `const` tables near the top; the save is one object, `G`.
 
-**Sections of `src/game.html`** (each starts with a `/* ===== name ===== */` comment; line numbers approximate):
-
-| Line | Section | What's there |
-| --- | --- | --- |
-| 20 | core setup | Canvas, sizes (`W`, `CW`, `H`, `INV=28`), global state, skill names and colours, `WEAK` (combat triangle) |
-| 34 | items | `ITEMS` (weapons), `TIERC`, `FOOD`, `POT`, `ARMS` (armour sets), `PN` (piece names), `BOSSDROP`, `DROP_RATE`, `ARTS` (artifacts), `CHEST` |
-| 77 | prayer | `PRAY` (the six prayers), `BONEXP` / `BIGXP` (Prayer XP per bone) |
-| 88 | summoning | `FOLS` (the three spirit followers), `FOLCAP` (levels for more followers at once). Logic: `summon`, `updateFol`, `hurtFol`, `drawFol`, panel tab `pSumm`; live followers are in `F` |
-| 88 | character looks | `SKIN`, `HAIR`, `HCOL`, `OCOL`, `LOOK0` (default look), `FEE` |
-| 96 | enemies, areas, tasks | `T` (enemy types), `FINAL=10`, `MPTS` (Boss Mayhem points), `AREAS`, `QT` (slayer task types), `BOSSQ` (boss task unlocks) |
-| 131 | save data | `newG()`, `fixG()`, `migrate()` (old `gf2` saves), `save()`, loading `G` |
-| 164 | sound, particles | `SFX` table and `sfx(name)` (Web Audio, made in code; starts on the first click or key, `G.mute` / M key), particles `PRT`, `burst`, `fireworks`, delayed actions `later` / `QD` |
-| 164 | helpers | Levels and XP, `maxHp()`, `prMaxF()`, damage and speed bonuses, current weapon and prayer |
-| 196 | inventory | Item names and prices, `buy`, `giveItem`, `useItem`, eat / drink, sell, deposit / withdraw, right-click menu |
-| 259 | combat | `reset(mode)`, `spawnWave`, enemies, `dmgE`, `rollDrop`, `fire`, `hurtPlayer`, `update`, `win` |
-| 450 | drawing | Arena, enemies, `drawHero` (the customisable player), weapons, `drawIcon` (every item), `hud` |
-| 654 | side panel | Style buttons, tabs, `pStats`, `pInv`, `pGear`, `pPray`, tooltips, right-click menu |
-| 760 | shops | One function per NPC screen (`shopW`, `shopArm`, `shopSup`, `shopQuest`, `shopArt`, `shopArea`, `shopLand`, `shopStyle`) |
-| 941 | house | House scene, storage chest (`openStor`, `drawStorage`) |
-| 982 | town | `NPCS`, town drawing, `open(npc)`, `toTown()` |
-| 1053 | overlays | Title, death and win screens |
-| 1099 | input | Mouse (buttons, right-click menu, attack, NPCs, chest) and keys |
+**The code files** (split up 2026-12-15, it2's OK). `src/game.html` is now only the page and an ordered list of about 80 files in `src/core`,
+`data`, `save`, `player`, `combat`, `draw`, `3d`, `ui`, `town`, `world`, `skills`, `online` and `input`. **`src/README.md` says what's in each
+one.** They are joined into one script in that order, so a top-level `const` can only be used at load time by files further down, and two
+functions with the same name still silently replace each other, whichever files they're in. A new file must be added to the list (the build
+checks). Where these notes say "section `x`", search `src/` for the heading. The split moved text only: the built page was identical byte for byte.
 
 **The fight is a lockstep simulation** (since the `multiplayer` branch). It runs in fixed steps (`TK` = 1/60 s, `step()`),
 with seeded random numbers (`rnd`, `SR`; never `Math.random`), and only maths that gives the same result in every
@@ -212,7 +195,7 @@ If you add a field, add it to `newG()` too: `fixG()` fills missing fields from i
 - `README.md`: player-facing description, controls, features.
 - `npcs/` (one file per villager: name, spot, look, accessories, how they move, speech bubbles, Chat lines) and `bosses/`
   (one file per dungeon boss and mini-boss: taunts). `npcs/README.md` explains them for the team. `tools/build.mjs` packs
-  them and `src/game.html` into `index.html`. Bubbles and walking are for show only (`Math.random`, never online).
+  them and the files in `src/` into `index.html`. Bubbles and walking are for show only (`Math.random`, never online).
 - `tools/npc-builder/` (2026-12-12, the owner's request): the **NPC Builder**. `server.mjs` serves it on 127.0.0.1:5178 and opens it in an Edge
   app window (`--open`; it stops a minute after the window closes). It loads the game without its loop at `/engine` in a hidden
   frame and borrows `hum3`, `accLook`, `shapeSpec`, `ACC`, `iName`, `bPrice`, `drawIcon` from it, so the preview is the game's
@@ -362,8 +345,6 @@ A push to the arcade's `main` goes live within about 5 minutes. **Only release w
 4. **Collaborator access.** If the friend should push here, the owner invites them on GitHub (Settings ->
    Collaborators). This repo is public, so anyone can already read it.
 5. **Ideas raised but not decided** (ask before starting any of these):
-   - Split `src/game.html` into more files so two people collide less (the build tool exists now; NPCs go first). The arcade needs one self-contained page, so
-     this would need a small build step that joins them back into one file.
    - Touch controls so it's playable on phones.
    - Sound effects and music (there's none yet).
    - Arcade achievements and store: the arcade supports per-game achievements (Tokens) through a JSON manifest in

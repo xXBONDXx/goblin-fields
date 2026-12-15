@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **Behind the scenes:** the game's code is split from one file of 12,800 lines into about 80 smaller ones (see `src/README.md`), so two people can work on it without clashing. Nothing changes in the game: the finished page is exactly the same.
 - **The Infernal cape can't be broken down** at the Gemsetter's bench any more. The Elder Dragon always drops one if you don't own it, so it was an endless supply of legendary fragments. You can still repair it and put gems in it.
 - **Buildings you can walk into:** Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin now have their own shops, and all 13 inns are open inside, each in its own town's style with a hearth, tables, stairs and the innkeeper behind the counter. The doors always stand open. Walk up close and the roof fades away so you can see in, then walk through the door and up to the counter. Shifty Sid keeps his cart. To make room, Pip moved east of the square, Barnaby south-east of it and Madame Fenwick onto the road to the bank, just west of the Weapons shop; Olwen's shop is where her stall was, Veylin's is just south of his cauldron, and the town's inn moved to the main street. Townsfolk, monsters and trees keep out of the buildings. Also fixed: the ordinary barrels around town had turned into stacks of fermenting casks.
 

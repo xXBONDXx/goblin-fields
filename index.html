@@ -4898,7 +4898,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-2,z:2,rz:Math.PI/2},lat3(0,-3,0,1.6,1.6,6,8,'#e070b0')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["glasses", "necklace #e070b0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["glasses", "necklace #e070b0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ave, crafter!",
@@ -4957,7 +4957,7 @@ NPC({
       return [].concat(...F)},
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["glasses #c8a030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["glasses #c8a030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     every: [8, 14],        /* seconds between random lines (normally 20-40) */
     greet: [  /* when you walk up to them */
@@ -5013,7 +5013,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-1,z:2},box3(-3,-4,0,3,4,.6,'#eeeeee')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["glasses", "moustache #7a7a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["glasses", "moustache #7a7a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Good day! Interested in property?",
@@ -5109,7 +5109,7 @@ NPC({
     wc:'#d8dce8',
   },
   move: { type: 'route', path: [[400, 185], [470, 200], [400, 215], [330, 200]], wait: 3 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["moustache #3a2414"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["moustache #3a2414"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Adventurer! Ready for the depths?",
@@ -5164,7 +5164,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#fff0a0',1),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["soot", "tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["soot", "tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Hello there, miner!",
@@ -5221,7 +5221,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>box3(-1.4,HY+1.6,HR*1.05,1.4,HY+4,HR*1.05+1.2,'#ffd060',1),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["lantern", "soot"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["lantern", "soot"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Who's there? Oh, an adventurer.",
@@ -5316,7 +5316,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-1,z:2.5},box3(-4,-5,0,4,5,1.4,'#4a6ad0'),box3(-.8,-4,1.4,.8,4,1.8,'#e8c040')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["scarf #6a6a88"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["scarf #6a6a88"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Welcome! Mind the helmets, they bite.",
@@ -5409,7 +5409,7 @@ NPC({
   name: "Forgekeeper Ignar",
   role: "Magma rewards",
   colour: "#c8481a",
-  where: { zone: 98, x: 640, y: 330 },  /* zone 98 = the Magma Hollow (MGZ in src/game.html) */
+  where: { zone: 98, x: 640, y: 330 },  /* zone 98 = the Magma Hollow (MGZ in src/data/items.js) */
   shape: 1,
   title: "FORGEKEEPER IGNAR",
   look: {
@@ -5460,7 +5460,7 @@ NPC({
     body:(k,L,T0,T1)=>[].concat(box3(-4.6,T0-6,3,4.6,T1-1.5,3.5,'#f0f0f0'),box3(-2,T0,3.5,0,T0+2,3.7,'#c03030'),box3(1.4,T0+4,3.5,2.8,T0+5,3.7,'#c03030')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["bandana #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["bandana #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Fresh meat? I pay double what Pip does.",
@@ -5554,7 +5554,7 @@ NPC({
     body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
   },
   move: { type: 'wander', radius: 70 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Timber!",
@@ -5647,7 +5647,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-1.5},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'),grp3({rz:.8},box3(-.3,-3,-.3,.3,3,.3,'#dddddd'))),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["necklace", "flower #ff80c0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["necklace", "flower #ff80c0"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Darling! You've come back!",
@@ -5703,7 +5703,7 @@ NPC({
     al:1.05,
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["soot", "tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["soot", "tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Salve, friend!",
@@ -5831,7 +5831,7 @@ NPC({
     boot:'#1a1a1a',
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["scarf #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["scarf #c03030"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ahoy there, landlubber.",
@@ -5886,7 +5886,7 @@ NPC({
     off:(k,al)=>grp3({y:-al-2,z:2},sph3(0,0,0,3,'#c8a060',{sx:1.4,n:8,m:5})),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["flour"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["flour"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Hungry? I've just the thing.",
@@ -5939,7 +5939,7 @@ NPC({
     extra:hatWide('#d0b070','#c8a860','#3a7ab0'),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["satchel"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["satchel"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Pip's General Store! Always open!",
@@ -6033,7 +6033,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>box3(-HR*.95,HY-.4,HR*.55,HR*.95,HY+1.6,HR*.98,'#0a0a0a'),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["eyepatch"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["eyepatch"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Psst. Over here.",
@@ -6089,7 +6089,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>grp3({y:HY+HR*1.1,z:-1,rx:-.5},lat3(0,0,0,1.2,.4,8,5,'#3a5ab0')),
   },
   move: { type: 'wander', radius: 50 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: [],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: [],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Hail, slayer!",
@@ -6127,7 +6127,7 @@ NPC({
 /* Sir Tutor Orial (Tutor), Town square, by the fountain.
    it2 (2026-12-14): a very easy first quest. Chop 3 logs, make 5 sheets of paper at the workshop's woodworking bench, bring them
    to him; he casts a spell on his Beginner's Guide, gives it to you, and the side panel gets a Book tab for good. His screen is
-   shopTutor in src/game.html (the quest is G.tut). */
+   shopTutor in src/ui/guide.js (the quest is G.tut). */
 NPC({
   id: "tu",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Sir Tutor Orial",
@@ -6146,7 +6146,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>grp3({x:HR*.95,y:HY+HR*.55,z:-.5,rz:-.5},lat3(0,0,0,.35,.1,6,4,'#f4f0e8'),lat3(0,-.6,0,.12,0,-1,4,'#2a2a2a')),
   },
   move: { type: 'wander', radius: 30 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["spectacles #c8a040", "book #2a3a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["spectacles #c8a040", "book #2a3a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ah! A new face! Come, come!",
@@ -6201,7 +6201,7 @@ NPC({
     extra:band3('#c03030'),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["soot"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["soot"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Mind the sparks.",
@@ -6555,7 +6555,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.3,0,HR*1.1,HR*1,5,10,'#7a5a3a'),lat3(0,HY+HR*.3+5,0,HR*1,HR*1,.8,10,'#5a3a1e')),
   },
   move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["satchel #6a4a2a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["satchel #6a4a2a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Quiet. You'll scare the game.",
@@ -6645,7 +6645,7 @@ NPC({
 });
 /* ---- npcs/wandering-trader.js ---- */
 /* Corwin (Wandering trader): walks the roads between the towns and the castle, 10 minutes at each.
-   His route and shop are in src/game.html (TRSTOP, the wandering trader): add a new town to TRSTOP and he goes there too. */
+   His route and shop are in src/world/trader.js (TRSTOP, the wandering trader): add a new town to TRSTOP and he goes there too. */
 NPC({
   id: "wt",
   name: "Corwin",

@@ -31,7 +31,7 @@ NPC Builder too.
 You can still edit the files by hand. Change a file, then:
 
 ```
-npm run build      packs src/game.html + npcs/ + bosses/ into index.html
+npm run build      packs src/ + npcs/ + bosses/ into index.html
 npm test           checks the game (it fails if you forgot to build)
 ```
 
@@ -91,12 +91,12 @@ bandolier...), **On the back** (quiver, backpack, sword, shield, lute, firewood,
 (spectacles, monocle, freckles, scar, war paint, tattoo, masks...), and things for the free hand: **Farm** (bucket, egg basket,
 chicken, wheat sheaf, milk pail, apples, piglet, carrots) and **Shop & trade** (scales, ledger, quill, scroll, coin bag, bread,
 cheese, fish, potion, goblet, tray of mugs, key, candle, hand bell, flowers, scripture, censer, lantern, book, mug).
-The full list is `ACC` and `WARD` in `src/game.html`; a villager holds one free-hand thing at most.
+The full list is `ACC` (`src/3d/villagers.js`) and `WARD` (`src/3d/wardrobe.js`); a villager holds one free-hand thing at most.
 
 The Builder's **Outfits** tab dresses a villager in one click (farmer, baker, blacksmith, knight, monk, nun, bishop, rabbi, imam and
 about 50 more: `tools/npc-builder/kits.js`).
 
-A new accessory goes into `ACC` in `src/game.html` once, then any villager can wear it. Or make it in the NPC Builder's
+A new accessory goes into `ACC` in `src/3d/villagers.js` once, then any villager can wear it. Or make it in the NPC Builder's
 **Accessory lab**: it writes a file in `accessories/` (`ACCESSORY({ name, slot, colour, make })`), which the build adds
 to the library.
 
@@ -109,7 +109,7 @@ to the library.
 | `taunts` | `spawn` (they arrive), `hit` (first hit), `half` and `quarter` (health), `special` (a special attack starts), `kill` (they knock a player out), `death` (last words). |
 
 Taunts are at least 6 s apart, and at most 2 bubbles show at once. A boss's stats live in the main game (`T` in
-`src/game.html`), not in its file.
+`src/data/monsters-dungeons.js`), not in its file.
 
 ## Adding a new villager
 
@@ -122,7 +122,7 @@ A file sent from the game's villager maker is ready as it is: save it as `npcs/<
 do step 4.
 
 A new villager stands, talks and has a Chat box straight away. A shop or a special screen for them still needs code in
-`src/game.html` (see `open(npc)` and the shop functions).
+`src/` (see `open(npc)` in `src/town/north-road-and-talking.js`, and `src/ui/shops.js`).
 
 ## Good to know
 

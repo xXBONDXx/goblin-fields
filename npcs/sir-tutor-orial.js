@@ -1,7 +1,7 @@
 /* Sir Tutor Orial (Tutor), Town square, by the fountain.
    it2 (2026-12-14): a very easy first quest. Chop 3 logs, make 5 sheets of paper at the workshop's woodworking bench, bring them
    to him; he casts a spell on his Beginner's Guide, gives it to you, and the side panel gets a Book tab for good. His screen is
-   shopTutor in src/game.html (the quest is G.tut). */
+   shopTutor in src/ui/guide.js (the quest is G.tut). */
 NPC({
   id: "tu",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Sir Tutor Orial",
@@ -20,7 +20,7 @@ NPC({
     extra:(k,L,T0,T1,HY,HR)=>grp3({x:HR*.95,y:HY+HR*.55,z:-.5,rz:-.5},lat3(0,0,0,.35,.1,6,4,'#f4f0e8'),lat3(0,-.6,0,.12,0,-1,4,'#2a2a2a')),
   },
   move: { type: 'wander', radius: 30 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
-  accessories: ["spectacles #c8a040", "book #2a3a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html); a colour after the name changes it */
+  accessories: ["spectacles #c8a040", "book #2a3a7a"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
       "Ah! A new face! Come, come!",

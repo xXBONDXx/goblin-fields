@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* Packs the game into one page (the arcade needs a single self-contained index.html):
-   src/game.html, with every file in accessories/, npcs/ and bosses/ put in at the line that holds MARK.
+   src/game.html is the page itself and the list of the game's code files (src/core, src/combat, src/town ...): each
+   "@@FILE core/setup.js @@" comment line is replaced by that file, in that order. Then every file in accessories/, npcs/ and bosses/
+   goes in at the line that holds MARK.
    npm run build      writes index.html
    npm run build -- --check   (and npm test) fails if index.html isn't what the build would make */
 import fs from 'node:fs';
@@ -12,8 +14,23 @@ const MARK = '/* @@NPC_FILES@@ */';
 const lf = s => s.replace(/\r\n/g, '\n');
 const read = p => lf(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
+/* the page with every code file put in (the NPC Builder's test reads the source this way too) */
+export function source() {
+  const used = new Set();
+  const page = read('src/game.html').replace(/^\/\* @@FILE (\S+) @@ \*\/$/gm, (_, f) => {
+    if (used.has(f)) throw new Error('src/game.html lists ' + f + ' twice');
+    used.add(f);
+    if (!fs.existsSync(path.join(ROOT, 'src', f))) throw new Error('src/game.html lists src/' + f + ', but there is no such file');
+    return read('src/' + f).replace(/\n$/, '');
+  });
+  for (const d of fs.readdirSync(path.join(ROOT, 'src'), { withFileTypes: true }).filter(d => d.isDirectory()))
+    for (const f of fs.readdirSync(path.join(ROOT, 'src', d.name)).filter(f => f.endsWith('.js')))
+      if (!used.has(d.name + '/' + f)) throw new Error('src/' + d.name + '/' + f + ' is not in the list in src/game.html, so it would be left out of the game');
+  return page;
+}
+
 export function build() {
-  let page = read('src/game.html');
+  let page = source();
   const parts = [];
   for (const dir of ['accessories', 'npcs', 'bosses']) {
     const d = path.join(ROOT, dir);
@@ -28,12 +45,12 @@ export function build() {
   const kits = read('tools/npc-builder/kits.js').replace(/^export /gm, '').trimEnd();
   parts.unshift('/* ---- tools/npc-builder/kits.js (outfits, shared with the NPC Builder) ---- */\nconst { KIT_KEYS, KITS } = (() => {\n' + kits + '\nreturn { KIT_KEYS, KITS };\n})();');
   if (parts.length) {
-    if (page.split(MARK).length !== 2) throw new Error('src/game.html must hold ' + MARK + ' exactly once');
+    if (page.split(MARK).length !== 2) throw new Error('the code must hold ' + MARK + ' exactly once');
     page = page.replace(MARK, MARK + '\n' + parts.join('\n'));
   }
   /* the new world's land (made by tools/worldmap/make.mjs from it2's map picture) */
   const WMARK = '/* @@WORLD_TERRAIN@@ */';
-  if (page.split(WMARK).length !== 2) throw new Error('src/game.html must hold ' + WMARK + ' exactly once');
+  if (page.split(WMARK).length !== 2) throw new Error('the code must hold ' + WMARK + ' exactly once');
   page = page.replace(WMARK, WMARK + '\n' + read('src/world-terrain.js').trimEnd());
   return page;
 }

@@ -1,0 +1,99 @@
+# The game's code
+
+The game is one page, but its code lives in these files. `npm run build` joins them (and the files in `npcs/`, `bosses/` and
+`accessories/`) into `index.html`, the page you play and release.
+
+- **Change something:** edit the file here, then `npm run build`, then `npm test`. Never edit `index.html` by hand.
+- **Find something:** search all of `src/` for its name or for a section heading (`===== inventory`).
+- **Add a file:** make it in one of these folders and add its line to the list in `src/game.html`. The build stops if a file
+  is missing from the list, or listed but not there.
+- **The order in that list matters.** The files are joined into one script, so they all share the same names. A `const` or `let`
+  can only be used while the page loads by files further down the list. Functions can call each other from anywhere.
+- **Two things can't have the same name,** even in different files: a second `function` with the same name silently replaces the first.
+- **Working at the same time:** two people can now change the game without clashing, as long as they're in different files.
+  `index.html` can still clash when you pull: don't fix it by hand, run `npm run build` again.
+
+`src/game.html` is the page itself (canvas, styles) and the list. `src/world-terrain.js` is made by `tools/worldmap/make.mjs`.
+
+In the order they're joined:
+
+| File | What's in it |
+| --- | --- |
+| `core/setup.js` | canvas, sizes, global state |
+| `data/items.js` | weapons, armour, food, artifacts, capes, boss drops |
+| `data/spire-items.js` | the Silverbough Spire's uniques |
+| `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
+| `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
+| `save/save.js` | the save object G: new, fixed up, saved |
+| `save/characters.js` | the character list and cloud saves |
+| `core/sound.js` | music and sound effects |
+| `core/particles.js` | particles, fireworks, delayed actions |
+| `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |
+| `player/inventory.js` | item names and prices, buying, using, eating, selling |
+| `combat/fight.js` | the fight: kits, orders, starting a run |
+| `combat/keep.js` | the old keep's maze |
+| `combat/waves-and-hits.js` | waves, bosses, damage, drops, shots, the fight's step |
+| `player/walking.js` | click-to-walk, smooth online movement, steering |
+| `combat/rewards.js` | the solo fight loop, winning, Mayhem rewards |
+| `draw/floors.js` | dungeon floors |
+| `draw/bosses-flat.js` | the flat pictures of bosses and monsters |
+| `draw/hero-flat.js` | the flat picture of the player, follower pictures |
+| `3d/engine.js` | the 3D camera, shapes and picture store |
+| `3d/people.js` | the builder for every two-legged figure |
+| `3d/player-and-monsters.js` | the player and monster models |
+| `3d/arenas.js` | the dungeon arenas' walls and props |
+| `3d/town.js` | the town's 3D models, forge, workshop, Dark Oak Forest |
+| `3d/buildings.js` | buildings you walk into |
+| `3d/villagers.js` | villagers, and where the npcs/ and bosses/ files go in |
+| `3d/wardrobe.js` | accessories for villagers |
+| `3d/animals-and-pets.js` | the hunted animals and skill pets, the mine's way down |
+| `3d/trees.js` | trees you can chop |
+| `3d/keep.js` | the keep in 3D |
+| `3d/monsters-drawing.js` | drawing monsters, claw swipes |
+| `3d/shots.js` | shots, dropped coins and food, boss specials, and drawing the whole fight (drawGame) |
+| `ui/hud.js` | boss taunts, the boss arrow, HP and prayer orbs |
+| `draw/item-icons.js` | a picture for every item |
+| `ui/side-panel.js` | combat style buttons, tabs, options, tooltips |
+| `ui/shops.js` | the shop screens |
+| `town/house.js` | your house, build mode, storage chest |
+| `town/town.js` | the NPC list and the town square's picture |
+| `town/bank-square.js` | the bank square and Banker Ben |
+| `town/villager-jobs.js` | jobs villagers do |
+| `town/north-road-and-talking.js` | the north road, how villagers walk and talk, coming back to town (toTown) |
+| `town/lakeside-and-gates.js` | lakeside, port, the ways between areas |
+| `world/land.js` | the world's land, coast, rivers, regions, roads |
+| `world/city.js` | the city's walls, houses and gardens |
+| `world/settlements.js` | villages, forts and outposts |
+| `world/carriages-and-bridges.js` | carriages, boats and bridges |
+| `world/ground.js` | the ground's colours, wild trees, the world map's picture |
+| `world/mountains.js` | the mountains in 3D |
+| `world/draw-world.js` | the world in 3D, day and night |
+| `world/trader.js` | the wandering trader |
+| `ui/map.js` | the minimap and the world map |
+| `world/trails-and-walking.js` | the trails, and where you can stand |
+| `world/scenery.js` | lakeside and trail scenery |
+| `world/hunting.js` | hunting grounds: animals, monsters, traps |
+| `world/animals-and-weather.js` | the sheep pen, animals' pictures, fog and wind |
+| `world/inns-and-teleport-stones.js` | the inns and the teleport stones |
+| `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |
+| `skills/woodcutting.js` | woodcutting |
+| `skills/mining.js` | mining, lanterns, the mine's monsters |
+| `town/quarry.js` | the quarry |
+| `skills/smithing.js` | smelting and the anvil |
+| `skills/crafting.js` | crafting, gathering, the benches |
+| `town/workshop-and-forge.js` | the workshop and the forge |
+| `world/mines.js` | the mines in 3D |
+| `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |
+| `town/draw-villagers.js` | drawing villagers, opening their screens |
+| `skills/pharmacology.js` | potions: cauldron, distiller, barrel |
+| `combat/spire.js` | the Silverbough Spire |
+| `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
+| `player/durability.js` | uniques wear down, fragments, repair |
+| `player/gems.js` | enhanced gems |
+| `skills/magma-behemoth.js` | the Magma Behemoth |
+| `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
+| `online/online.js` | online co-op |
+| `ui/villager-maker.js` | the villager maker |
+| `input/input.js` | mouse and keys |
+| `input/phones.js` | touch controls |
+| `ui/welcome.js` | the welcome splash, and the game loop (loop) |

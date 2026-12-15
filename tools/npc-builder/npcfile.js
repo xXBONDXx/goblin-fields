@@ -130,7 +130,7 @@ const NOTE = {
   title: 'the heading of their screen',
   look: 'how they look in 3D (the same parts as the player; npcs/README.md lists them all)',
   move: 'stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point)',
-  accessories: 'extras from the library: hats, glasses, scarf, soot... (ACC in src/game.html, and accessories/); a colour after the name changes it',
+  accessories: 'extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js, and accessories/); a colour after the name changes it',
   says: 'speech bubbles (only on your own screen)',
   chat: 'what they say when you click Chat, one line at a time',
   shop: 'a shop made in the NPC Builder: item id and an optional price; buys: first letters of the item ids they buy',

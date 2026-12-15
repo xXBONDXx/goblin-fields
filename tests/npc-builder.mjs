@@ -9,9 +9,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { toModel, writeNpc, writeAccessory, readAccessory, scanFile } from '../tools/npc-builder/npcfile.js';
+import { source } from '../tools/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const game = fs.readFileSync(path.join(ROOT, 'src/game.html'), 'utf8');
+const game = source();
 const SKIN = JSON.parse(/const SKIN=(\[[^\]]*\])/.exec(game)[1].replace(/'/g, '"'));
 const ZONES = JSON.parse(/const ZONES=(\[[^\]]*\])/.exec(game)[1].replace(/"/g, '\\"').replace(/'/g, '"'));
 

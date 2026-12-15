@@ -495,6 +495,7 @@ function hitAnimal(a,p,n,s,nb){
   if(here0&&n>0&&!nb&&weak)splat(a.x,a.y-d.r*2-20,'Weak!','#fd6');if(here0&&crit&&n>0)splat(a.x,a.y-d.r*2-34,'Crit!','#f8f')}
  if((p.kit.hlv||1)<d.lv){const gap=d.lv-(p.kit.hlv||1);n=Math.floor(n*Math.max(10,100-5*gap)/100); /* it2: the further below its Hunter level, the weaker your hits (5% a level, at least 10%) */
   if(p===P&&huntMsg<=0){huntMsg=6;note('A '+d.n.toLowerCase()+' needs Hunter level '+d.lv+': your hits on it are weaker.',2.5)}}
+ if(d.rb)n=rbGuard(a,p,n);
  a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0');if(n>0)sfx('hit',60)}
  /* it2 (2026-12-09, "5a"): hit an animal you have the Hunter level for and it runs off; monsters, and animals above your level, fight back */
  if(!d.mon&&(p.kit.hlv||1)>=d.lv){a.fl=3;a.ff=1;a.fx=p.x;a.fy=p.y;a.tg=-1}else{a.tg=p.slot;a.fl=0;a.ff=0}
@@ -513,7 +514,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
- if(p.hp<=0)knockOut(p,'You were knocked out by '+(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase()+'.');
+ if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');
 }
 /* ---- drawing the hunting grounds ---- */
 const GSPN={flax:'Flax',herb:'A picked herb patch',clay:'Clay',sand:'Sand'},GSP=[];

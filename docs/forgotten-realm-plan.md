@@ -1,6 +1,6 @@
 # Three dungeons, the portal and the Forgotten Realm (it2, 2026-12-15)
 
-Status: **approved by it2 on 2026-12-15 ("any order is fine"). Parts 1 to 7, the Deepforge, the Sunspire Vault, the Hollow Throne with the Riftstone, the portal with the grey realm, and the first sixteen realm bosses, are built (not released).** Next: part 8, the last 5 realm bosses. The arcade release is on hold until it2 says so.
+Status: **approved by it2 on 2026-12-15 ("any order is fine"). All 8 parts are built: the Deepforge, the Sunspire Vault, the Hollow Throne with the Riftstone, the portal with the grey realm, and its 21 bosses. Not released: it2 has the release on hold.** The arcade release is on hold until it2 says so.
 
 it2's answers: **1** the three twists are good; **2a** 5 floors each, but levels over the player's level (99); **3a** the gem only from the
 Hollow Throne's last boss; **4a** each realm boss its own weapon, plus pieces of 3 shared sets, with the difficulty scaling over the map the

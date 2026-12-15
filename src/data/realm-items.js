@@ -18,7 +18,12 @@ const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, 
  ['ranged',['Last Broadside',99,66,760000],'#9ab0b8',{sp:.9,dm:.62,fan:1,rad:58,v:470,vk:'rball',d:'3 cannonballs at once, and each one bursts'}],
  ['melee',['Fang of the Coil',99,67,770000],'#c8e0b0',{sp:1.3,dm:.98,bu:1,d:'quick stabs, and the venom burns on'},'spear'],
  ['ranged',['The Burnt Wing',99,67,780000],'#ff9a50',{sp:1.05,dm:1.14,pc:2,bu:1,v:680,vk:'rember',d:'burning shots that go through 2 foes'}],
- ['magic',['Mourning Light',99,68,790000],'#ff9a60',{sp:1,dm:1.14,bu:1,rad:78,v:430,vk:'rwidow',d:'a slow black flame that bursts and burns'}]];
+ ['magic',['Mourning Light',99,68,790000],'#ff9a60',{sp:1,dm:1.14,bu:1,rad:78,v:430,vk:'rwidow',d:'a slow black flame that bursts and burns'}],
+ ['melee',["No-One's Cutlass",99,68,800000,'cleave'],'#d8c8f0',{sp:1.16,dm:1.24,d:'fast, wide cuts'},'gsword'],
+ ['melee',['The Blank Verdict',99,69,810000],'#b8b8c8',{sp:.82,dm:1.5,er:.35,kb:1,d:'1 in 3 blows shake the ground in front of you'},'maul'],
+ ['magic',['Unspoken Thunder',99,70,820000],'#a8d8ff',{sp:1.1,dm:1.2,pc:4,v:900,vk:'rbolt',d:'a bolt that goes straight through 4 foes'}],
+ ['magic',['The Last Breath',99,71,830000],'#d0f0ff',{sp:.96,dm:1.3,rad:104,sl:1,v:460,vk:'rwyrm',d:'a breath of cold that bursts very wide and slows'}],
+ ['ranged',['The Unbound',99,72,840000],'#d0d8f0',{sp:1.4,dm:1.06,pc:3,v:780,vk:'rgale',d:'very quick shots on the wind, through 3 foes'}]];
 RBW.forEach(([s,w,c,a],f)=>{ITEMS[s].push(w);TIERC[s].push(c);const k=s+':'+(ITEMS[s].length-1);RBWX[k]=f;WATK[k]=a});
 const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Object.keys(RBWX).find(q=>RBWX[q]===f);
 ARMS.push(

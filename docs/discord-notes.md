@@ -18,6 +18,13 @@ other secrets here.
 
 ---
 
+## 2026-12-15 · it2
+
+Answers for the next big batch (plan: `docs/master-plan-2026-12-15.md`; waiting for approval, nothing built yet): 1a walk-in buildings
+for the inns, Olwen, Pip, Fenwick, Barnaby and Veylin, "except Shifty Sid, he keeps his cart"; 2a the door stands open, and up close the roof
+fades and the front wall drops; 3a unique rarity goes by where it drops; 4a adamantite and runite only in a new Dark Oak mine; 5a one stat's gems per
+dungeon boss, "but start at 1 in 50 and up to 1 in 200, each has the rare drop animation box and all new color".
+
 ## 2026-12-14 · it2
 
 Level-up sound, fireworks, magic specials, inns. Answers: 1 make a new sound and post both; 2a fireworks every level, bigger

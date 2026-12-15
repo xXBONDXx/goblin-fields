@@ -1,7 +1,7 @@
 /* Banker Ben N (Bank), The bank square. */
 NPC({
   id: "bk",  /* short code the game uses for them: never change it, saves and shops use it */
-  name: "Banker Ben N",
+  name: "Yosef Abramowitz - Banker",
   role: "Bank",
   colour: "#2a4a7a",  /* their stall / map colour */
   where: { zone: 7, x: 400, y: 82 },  /* zone 7 = The bank square */

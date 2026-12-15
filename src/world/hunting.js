@@ -337,6 +337,7 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
    if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7||!spec&&WA(p,'melee').tw?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=cv_?18:10;if(d>0){a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z))}}}
   if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
   {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
+  if(RZ.length&&p.zn===RLM)rbBat(p,p.x+(spec?0:ux*42),p.y+(spec?0:uy*42),spec?range:48);
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
  if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
   for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
@@ -344,7 +345,7 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
- if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]}); /* as in a dungeon: anywhere you aim */
+ if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]});if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
  for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
@@ -356,7 +357,7 @@ function shotStep(dt){const now=performance.now();
   if(!p||p.left||!inTown(p)||p.zn!==(b.oz!=null?b.oz:b.z)){b.life=0;continue}
   if(b.hm&&L.length){let t=null,td=1e9;for(const a of L){const d=dist(a.x,a.y,b.x,b.y);if(d<td){td=d;t=a}}
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
-  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(RZ.length&&b.z===RLM&&rbBat(p,b.x,b.y,12)){b.life=0;continue}
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
    if(b.s==='ranged'){hitAnimal(a,p,SR(0,mm),'ranged');
@@ -397,7 +398,7 @@ function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p)
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
- trapStep(dt);seaStep(dt);shotStep(dt);
+ trapStep(dt);seaStep(dt);shotStep(dt);rzStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;if(p.wd>0)p.wd=Math.max(0,p.wd-dt);
   if(!(HZW.has(p.zn)&&hazStep(p,dt)))p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* lava and cactus hurt, and you don't heal while they do (it2, 2026-12-14) */ /* slow healing out hunting, quick in town and at the lake */
@@ -418,7 +419,8 @@ function huntStep(dt){LAVAN-=dt;
   /* it2 (2026-12-09): a monster chases you a long way (LEASH from where it lives), then gives up and walks all the way home, ignoring everyone */
   if(a.rt){if(dist(a.x,a.y,a.hx,a.hy)<10){a.rt=0;if(a.hl){a.hp=d.hp;a.hl=0}}else{tp=null;a.tg=-1}} /* back home after giving up: healed (it2, 2026-12-12) */
   if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>(a.z===RLM?RLLS:LEASH)||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
-  if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=a.z===RLM?RLSE:d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
+  if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=d.rb?RBSEE:a.z===RLM?RLSE:d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
+  if(d.rb&&rbStep(a,d,tp,dt))continue; /* the Forgotten Realm's bosses: their own attacks */
   let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(a.rt){gx=a.hx;gy=a.hy;sp*=RTSP}
@@ -497,7 +499,7 @@ function hitAnimal(a,p,n,s,nb){
  if(!d.mon&&(p.kit.hlv||1)>=d.lv){a.fl=3;a.ff=1;a.fx=p.x;a.fy=p.y;a.tg=-1}else{a.tg=p.slot;a.fl=0;a.ff=0}
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}
- if(n>0&&a.hp<=0){a.dead=d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);
+ if(n>0&&a.hp<=0){a.dead=d.rb?SR(170,190):d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);if(d.rb)rbFall(a,d);
   if(me){caveDrop(a.t);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
   if(!d.mon||d.gob||d.orc||d.rg)HD.push({id:NID++,z:a.z,x:a.x,y:a.y,k:BIGB.includes(a.t)||a.t==='gob30'||a.t==='gobr'||d.big?'bbone':'bone',life:28,lv:d.cl||d.lv}); /* it2: animals drop only bones (hides and meat come from traps) */
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Animals only drop bones: use traps for hides and meat (Tobias at the Lakeside sells them).',3)}}

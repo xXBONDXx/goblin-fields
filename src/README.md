@@ -24,6 +24,7 @@ In the order they're joined:
 | `data/spire-items.js` | the Silverbough Spire's uniques |
 | `data/deepforge-items.js` | the Deepforge's uniques, monsters and grounds |
 | `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
+| `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
 | `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
@@ -97,6 +98,7 @@ In the order they're joined:
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |
 | `skills/magma-behemoth.js` | the Magma Behemoth |
+| `world/realm-bosses.js` | the Forgotten Realm's bosses: who, where, their attacks and what those put on the ground (`RZ`), their drops and looks |
 | `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |

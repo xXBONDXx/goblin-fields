@@ -36,7 +36,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  for(const z in RCAMP){const q=RCAMP[z],o=WO[z];if(o)L.push({t:'camp',x:o[0]+q.f[0],y:o[1]+q.f[1]-40,n:(+z===28?'The elven town':ZONES[z]+' camp')})}
  for(const n of NPCS)if((n.id==='lc'||n.id==='bk')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':'Bank chest'});
  for(const n of LNPC)if(n.id==='lc'&&WO[1])L.push({t:'bank',x:WO[1][0]+n.x,y:WO[1][1]+n.y,n:'Bank chest'});
- HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]])L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
+ HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]]&&h[0]!==RLM)L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
  for(const z in ROCKS)if(Array.isArray(ROCKS[z]))for(const r of ROCKS[z])add('rock',z,r.x,r.y,(rockO(r)||{}).n||'Rocks');
  for(const z in CHOPT)if(Array.isArray(CHOPT[z]))for(const t of CHOPT[z])add('tree',z,t.x,t.y,(TREES[t.k]||{}).n||'Trees');
  for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+f.at+')');
@@ -84,7 +84,7 @@ function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.he
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
- if(RL){if(rdy)rlMap(x0,y0,mw,mh)}else mapDetail(x0,y0,k,mw,mh);
+ if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else mapDetail(x0,y0,k,mw,mh);
  for(const [id,n,col,L_] of WCTY){if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
  if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}

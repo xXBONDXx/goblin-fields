@@ -41,7 +41,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];const o=WO[P.zn],px=o[0]+P.x,
  if(HV.length){OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()} /* attack effects over the trees too */
  const hits=()=>{OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHits()};if(S.length&&!RL)hits(); /* and hit numbers, upright */
  ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;glowWisps(px,py);
- if(!RL)drawFog(cx,cy);drawNight();if(RL){rlTint();if(S.length){V3ON=true;hits();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false}}
+ if(!RL)drawFog(cx,cy);drawNight();if(RL){rlTint();V3ON=true;rzDraw();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;if(S.length){V3ON=true;hits();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false}}
  WNAME=wildName();try{for(const f of UIQ)f()}finally{WNAME=null}drawSign();drawMini(cx,cy);if(MAPBIG)drawBigMap()}
 function drawWorld2(){if(!FOREST)mkForest();const o=WO[P.zn],cx=Math.round(cl(o[0]+P.x-W/2,WX0,WX1-W)),cy=Math.round(cl(o[1]+P.y-H/2,WY0,WY1-H));
  CX=cx-o[0];CY=cy-o[1]; /* your area's coordinates = the screen's + (CX, CY): clicks and aiming use this */

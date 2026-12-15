@@ -32,7 +32,7 @@ function fightEnd(){
 /* a short fingerprint of the fight, to check two computers agree */
 function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
- if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
+ if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);rzHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
  if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}

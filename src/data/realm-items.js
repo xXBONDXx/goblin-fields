@@ -1,0 +1,20 @@
+/* ===== the Forgotten Realm's uniques ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, parts 5-8). Every boss out there (world/realm-bosses.js)
+   has a weapon of its own, 1 in 20; and 1 in 20 for a piece of one of the three Forgotten sets: the easier bosses have the helms, the middle ones the
+   legs, the hardest the bodies. The best gear there is. A new boss: a line in RBW, and its pieces in RBPC */
+const RBWX={},RBA0=ARMS.length,RBPC=[];
+const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, how it attacks, the model in your hand */
+ ['melee',["The Captain's Vigil",99,60,640000],'#c8ccf0',{sp:1.05,dm:.57,tw:1,d:'two cuts with every swing'},'halberd'],
+ ['ranged',['Rollback',99,60,650000,'blast'],'#e8a04a',{sp:.85,dm:1.15,rad:84,v:430,vk:'rbomb',d:'bombs that burst wide'}],
+ ['melee',['Last Harvest',99,61,660000,'cleave'],'#e0e8d8',{sp:.86,dm:1.28,ci:1,d:'mows down everything round you'},'scythe'],
+ ['magic',['Sceptre Without a Name',99,61,670000],'#e8d8a0',{sp:.9,dm:1.18,rad:92,v:360,vk:'rcrown',d:'a burst of falling stone'}],
+ ['melee',['Third Beat',99,62,680000],'#e07a4a',{sp:.84,dm:1.22,er:.4,kb:1,d:'4 in 10 blows shake the ground in front of you'},'maul'],
+ ['magic',['The Rootless Branch',99,62,690000],'#a8d070',{sp:.92,dm:1.06,pc:4,sl:1,v:540,vk:'rroot',d:'a thorn that goes through 4 foes and slows them'}]];
+RBW.forEach(([s,w,c,a],f)=>{ITEMS[s].push(w);TIERC[s].push(c);const k=s+':'+(ITEMS[s].length-1);RBWX[k]=f;WATK[k]=a});
+const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Object.keys(RBWX).find(q=>RBWX[q]===f);
+ARMS.push(
+ {s:'melee',n:'Forgotten plate',req:99,cost:520000,dmg:.63,tk:.22,hpb:.27,mv:.08,rg:4,fb:.24,df:'ranged',dv:.61,d:'+24% melee damage',boss:'rb1',col:'#6e6a84',r0:99},
+ {s:'ranged',n:'Forgotten hide',req:99,cost:520000,dmg:.63,tk:.14,hpb:.19,mv:.13,rg:4.5,fb:.24,df:'magic',dv:.61,d:'+24% ranged damage',boss:'rb2',col:'#5a6a5e',r0:99},
+ {s:'magic',n:'Forgotten weave',req:99,cost:520000,dmg:.67,tk:.1,hpb:.16,mv:.13,rg:5,fb:.25,df:'melee',dv:.52,d:'+25% magic damage',boss:'rb3',col:'#a49ac0',r0:99});
+PN.push(['Forgotten plate helm','Forgotten plate cuirass','Forgotten plate greaves'],['Forgotten hide hood','Forgotten hide vest','Forgotten hide leggings'],['Forgotten weave hood','Forgotten weave robe top','Forgotten weave robe bottom']);
+/* which pieces a boss has: 0 helms, 1 bodies, 2 legs */
+RBW.forEach((w,f)=>{const p=f<7?0:f<14?2:1;RBPC[f]=[0,1,2].map(s=>'a:'+(RBA0+s)+':'+p);BOSSDROP['rb'+(f+1)]=[rbWid(f),...RBPC[f]]});

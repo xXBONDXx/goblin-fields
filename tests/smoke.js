@@ -934,7 +934,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 32 && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 32 + RBW.length && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -1605,7 +1605,7 @@ function check(name, ok, detail) {
   const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
     /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
     r.push(ZONES.length === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
-    const L = HUNT.slice(RLA0); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1400 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
+    const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1400 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
     /* harder the further out: as the overworld, plus 100 */
     const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);
     /* the causeways reach from shore to shore */
@@ -1631,6 +1631,33 @@ function check(name, ok, detail) {
     const n = NPCS.find(n => n.id === 'amb'); P.zn = 30; P.x = n.x; P.y = n.y + 30; r.push(n.z === 30 && near() === n && ambFee('s:ore') === 1000 && ambFee('w:melee:16') === Math.round(iPrice('w:melee:16') / 10)); open(n); draw(); const f = ambFee(u); r.push(state === 'shop' && tab === 'amb' && BT.some(b => b.w === 236)); G.bank = 10; r.push(!ambTake(0) && G.amb.length === 3); G.bank = 1e6; r.push(ambTake(0) && G.inv.includes(u) && G.amb.length === 2 && G.bank === 1e6 - f);
     toTown(); A = mkAnimals(); [G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape] = JSON.parse(keep); P.kit = mkKit(); P.max = P.kit.hp; P.hp = P.max; P.zn = 0; P.x = 400; P.y = 405; return r })()`);
   check('the Forgotten Realm: the Riftstone mends the portal, the same map past level 99, no other way out, what you lose there and what the Ambassador keeps, and small world copies (it2)', rlm.every(Boolean), rlm);
+  // it2 (2026-12-15): the Forgotten Realm's bosses: one for the town and one for each boss on the map, each with its own attack, weapon and a set piece
+  const rbt = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.purse, G.inv, G.claim, G.log, G.lbx, G.lv, G.eq, G.style, G.wr, G.rbk, G.inn]), r = []; toTown(); for (const k in G.lv) G.lv[k] = 99; G.rift = 1; G.inn = -1; const n = RBS.length, Q = Math.random;
+    r.push(HUNT.length === RBA + n && RBXY.length === n && RBW.length >= n && RBDO.length === n + 1 && RBS.every((q, i) => ANI['rb' + (i + 1)].cl === q[1] && q[1] >= 210 && CAVE3['rb' + (i + 1)]) && RBXY.every(([x, y]) => rlFree(x, y, x, y) && !rlSafe(x, y)));
+    r.push(RBS.every((q, i) => { const t = 'rb' + (i + 1); return BOSSDROP[t].length === 4 && BOSSDROP[t].every(v => iName(v) && UNQ(v) && URAR(v) === 2 && /Forgotten Realm/.test(whereItem(v))) && GEMD[t].length === 2 }) && Object.keys(RBWX).every(k => WATK[k].d));
+    const st = (i, dx, dy) => { RZ = []; PA = []; A = mkAnimals(); const a = A[RBA + i]; P.zn = RLM; P.x = a.x + dx; P.y = a.y + dy; P.kit = mkKit(); P.kit.dv = {}; P.kit.tk = 0; P.max = P.hp = 1e5; P.ghost = false; P.dn = 0; P.ix = P.iy = 0; PL = [P]; P.slot = 0; a.fz = 0; a.tg = 0; a.bn = 0; a.bq = .001; a.cd = 1e3; return a }, go = s => { for (let i = 0; i < s * 60; i++) { A[RBA].cd = 1e3; for (const a of A) if (a.z === RLM && !ANI[a.t].rb) a.fz = 1; huntStep(1 / 60) } };
+    /* the Captain's lanes: hit in one, safe in a gap */
+    let a = st(0, 120, 0); huntStep(1 / 60); const lanes = RZ.filter(z => z.k === 1); r.push(lanes.length === 7 && a.tg === 0); const L0 = lanes[3], vert = L0.x === L0.u; const at = (x, y, t) => { P.x = x; P.y = y; a.x = a.hx; a.y = a.hy; a.bq = 99; P.hp = 1e5; for (let i = 0; i < t * 60; i++) { a.cd = 99; rzStep(1 / 60) } return 1e5 - P.hp };
+    const cp = JSON.stringify(RZ), hit1 = at(vert ? L0.x : a.x, vert ? a.y : L0.y, 3); RZ = JSON.parse(cp); const safe1 = at(vert ? L0.x + 64 : a.x, vert ? a.y : L0.y + 64, 3); r.push(hit1 > 100 && safe1 === 0 && RZ.length === 0);
+    /* the Goblin's bomb: goes off by you, or rolls back when you hit it */
+    a = st(1, 150, 0); huntStep(1 / 60); r.push(RZ.length === 1 && RZ[0].k === 3); const b0 = JSON.stringify(RZ); a.bq = 99; const h1 = at(P.x, P.y, 3); RZ = JSON.parse(b0); a.hp = ANI.rb2.hp; P.style = 'melee'; P.x = RZ[0].x + 40; P.y = RZ[0].y; P.tx = RZ[0].x; P.ty = RZ[0].y; fireA(P, false); const back = RZ[0].g === 1; for (let i = 0; i < 120; i++) rzStep(1 / 60); r.push(h1 > 100 && back && a.hp < ANI.rb2.hp - 500 && a.bs > 0 && !RZ.length);
+    /* the Reaper always leaves a strip close by */
+    let ok = true; for (let k = 0; k < 40; k++) { a = st(2, 100, 60); huntStep(1 / 60); const Z = RZ.filter(z => z.k === 1), free = [-160, -120, -80, -40, 0, 40, 80, 120, 160].some(o => !Z.some(z => Math.abs(z.y - P.y - o) < z.r + 4)); if (Z.length < 6 || !free) ok = false } r.push(ok);
+    /* the King's blast: a fallen column shields you */
+    a = st(3, 240, 0); a.bn = 3; huntStep(1 / 60); r.push(a.bs > 2); rz(2, a.x + 120, a.y, 0, 0, 34, 0, 16, 0, a.id); r.push(rbCover(a, P)); P.hp = 1e5; rbBlast(a); const sh = P.hp === 1e5; r.push(sh && !RZ.length); rbBlast(a); r.push(P.hp < 1e5 - 150);
+    /* the Warlord's third beat: only those who move */
+    a = st(4, 200, 0); a.bn = 2; a.bq = .001; huntStep(1 / 60); const still = P.hp === 1e5; a.bn = 2; a.bq = .001; P.ix = 1; huntStep(1 / 60); r.push(still && P.hp < 1e5 - 100); P.ix = 0;
+    /* the Rootless: roots where you stood, and a ring with one way out */
+    a = st(5, 200, 0); huntStep(1 / 60); r.push(RZ.length === 1 && RZ[0].k === 0 && Math.abs(RZ[0].x - P.x) < 2); RZ = []; a.bn = 13; a.bq = .001; huntStep(1 / 60); const g = RZ.find(z => z.k === 4); const ring = JSON.stringify([g]); RZ = [JSON.parse(ring)[0]]; const out = at(g.x + g.u * 150, g.y + g.v * 150, 3); RZ = [JSON.parse(ring)[0]]; const wall = at(g.x - g.u * 150, g.y - g.v * 150, 3); r.push(out === 0 && wall > 50);
+    /* run away and it goes home, whole again; a copy of the world keeps what is on the ground, made-up ones are refused */
+    a = st(0, 100, 0); huntStep(1 / 60); a.hp = 100; P.kit = mkKit(); P.hp = P.max = P.kit.hp; const w = JSON.parse(saveWorld(1)); r.push(w.RZ.length === 7 && cleanWorld(w).RZ.length === 7 && rzClean([{ ...w.RZ[0], o: 3 }]) === null && rzClean([{ ...w.RZ[0], k: 9 }]) === null && rzClean(Array(161).fill(w.RZ[0])) === null && rzClean([{ ...w.RZ[0], g: 0 }]) === null && rzClean(5) === null);
+    P.x = a.x + 1500; huntStep(1 / 60); r.push(a.rt === 1 && a.tg === -1); go(1); r.push(a.hp === ANI.rb1.hp);
+    /* it falls: coins, a count, a fragment, and boxes when the dice say so */
+    a = st(3, 60, 0); G.purse = 0; G.rbk = []; G.lbx = []; LBX = []; G.inv = blankInv([]); Math.random = () => 0; RWD = true; a.hp = 1; hitAnimal(a, P, 50, 'ranged'); Math.random = Q; r.push(a.dead > 160 && G.purse >= 235 * 50 && G.rbk[3] === 1 && G.lbx.includes(rbWid(3)) && G.lbx.includes(RBPC[3][0]) && G.lbx.filter(v => v[0] === 'J').length === 2 && LBX.every(b => b.z === RLM) && hasN('F:frag2') >= 1); draw();
+    /* the weapons fire */
+    r.push(Object.keys(RBWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; G.style = P.style = s; P.kit = mkKit(); PA = []; P.x = 9000; P.y = 9000; P.tx = 9100; P.ty = 9000; fireA(P, false); return s === 'melee' || PA.length === 1 && PA[0].vk === WATK[q].vk }) && Object.keys(RBWX).every(q => { drawIcon('w:' + q, 0, 0, 40); return true }));
+    RZ = []; PA = []; LBX = []; HD = []; A = mkAnimals(); [G.rift, G.rlw, G.purse, G.inv, G.claim, G.log, G.lbx, G.lv, G.eq, G.style, G.wr, G.rbk, G.inn] = JSON.parse(keep); P.style = G.style; P.kit = mkKit(); P.max = P.kit.hp; P.hp = P.max; toTown(); P.zn = 0; P.x = 400; P.y = 405; return r })()`);
+  check('the Forgotten Realm bosses: the Captain\'s ranks, bombs that roll back, the Reaper\'s strips, cover from the blast, the third drum beat, the roots and their ring, going home, drops and weapons (it2)', rbt.every(Boolean), rbt);
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
   const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);

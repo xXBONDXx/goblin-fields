@@ -69,7 +69,7 @@ function shopAmb(){const L=G.amb,n=18,pg=Math.max(1,Math.ceil(L.length/n));AMBP=
 SHOPFN.amb=shopAmb;
 /* what they drop: more coins than anything in the overworld, and now and then a fragment that repairs uniques */
 const RLFRAG=60;
-function rlDrop(t,d){const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+function rlDrop(t,d){if(d.rb)return; /* a boss: rbFall */const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
  if(Math.random()<dvs('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
 /* ================= how it looks (show only) ================= */
 let RLD=false; /* drawing the realm's land: no people, animals, carriages, signs to press E at, or fires */
@@ -97,8 +97,8 @@ function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0
 function rlDraw(px,py){const o=WO[RLM],nr=rlNear();DZ=RLM;LIT=[];
  if(Math.abs(RPE[0]-px)<900&&Math.abs(RPE[1]-py)<800)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
  OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000&&Math.abs(o[1]+a.y-py)<900)all.push({y:a.y,f:()=>drawAnimal(a)});
- for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
- zt(()=>{const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
+ for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}rzThings(px,py);all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
+ zt(()=>{rbHud();const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
 /* the grey: the colour drains out of everything on the screen, and ash drifts across */
 function rlTint(){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,.8)';ctx.fillRect(-VX,0,VWD(),H);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba(96,88,120,.16)';ctx.fillRect(-VX,0,VWD(),H);
  const t=performance.now()/1000,w=VWD();for(let i=0;i<40;i++){const s=1+i%3,x=((i*137.5+t*(14+i%5*6))%(w+20))-VX-10,y=(i*83.1+t*(9+i%7*4))%(H+10);ctx.fillStyle='rgba(205,200,215,'+(.14+.1*(i%3))+')';ctx.fillRect(x+Math.sin(t+i)*6,y,s,s)}}

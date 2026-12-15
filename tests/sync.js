@@ -43,6 +43,10 @@ const MATCH = `(() => {
     if (t % 100 === 99) out.push(simHash());
   }
   out.push('realm: end ' + A.filter(a => a.z === RLM && a.dead > 0).length + ' down ' + A.filter(a => a.z === RLM && !a.fz).length + ' awake ' + PL.map(p => p.zn).join('.') + ' ' + simHash()); A = mkAnimals();
+  // its bosses: four players at one after the other, each for 40 s, walking every which way and hitting back
+  for (let b = 0; b < RBS.length; b++) { A = mkAnimals(); RZ = []; PL = kits.map((k, i) => { const q = JSON.parse(JSON.stringify(k)), h = HUNT[RBA + b], p = Object.assign(mkPlayer(i, q), { zn: RLM, x: h[2] + (i - 2) * 70, y: h[3] + 120 }); q.hp = 60000; for (const s of ST) q.base[s] = b % 2 ? 60 : 160; p.hp = p.max = 60000; return p }); let mx = 0;
+    for (let t = 0; t < 2400; t++) { if (t % 12 === 0) PL.forEach(p => { const a = A[RBA + b], z = RZ.find(z => z.k === 3 && !(z.g > 0)) || a, f = Math.abs(a.x - p.x) + Math.abs(a.y - p.y) > 260; p.ix = f ? Math.sign(a.x - p.x) : Math.floor(r() * 3) - 1; p.iy = f ? Math.sign(a.y - p.y) : Math.floor(r() * 3) - 1; p.dn = 1; p.tx = Math.round(z.x); p.ty = Math.round(z.y) }); townStep(); mx = Math.max(mx, RZ.length); if (t % 100 === 99) out.push(simHash()) }
+    out.push('realm boss ' + (b + 1) + ': ' + Math.round(100 * A[RBA + b].hp / ANI['rb' + (b + 1)].hp) + '% left, up to ' + mx + ' things on the ground ' + simHash()) } A = mkAnimals(); RZ = [];
   for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['mayhem', 2, [0, 1, 2]], ['keep', 4, []], ['spire', 1, []], ['sboss', 4, []], ['spire', 5, []], ['sboss', 6, []], ['sboss', 7, []], ['sboss', 8, []], ['sboss', 9, []], ['spire', 10, []], ['sboss', 11, []], ['sboss', 12, []], ['sboss', 13, []], ['sboss', 14, []], ['spire', 15, []], ['sboss', 16, []], ['sboss', 17, []], ['sboss', 18, []], ['sboss', 19, []]]) { // spire, sboss: the Silverbough Spire's floors and its bullet-hell bosses
     PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
     for (let t = 0; t < 7200 && !OVER; t++) {

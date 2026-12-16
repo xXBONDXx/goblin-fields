@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-16
+
+- **Redmesa, the sand people's town.** Redmesa Outpost in the Blazing Desert has grown into a full town of red mud-brick: flat-roofed houses stacked up a hill, tapering towers with notched tops, a great kasbah at the top, a town wall with two gates, palms and narrow streets. In the market square are an arms dealer, a general trader who buys anything, a banker and a healer, with a fountain in the middle and an inn, The Dune Rose, beside it. Ten villagers have things to say, and the wandering trader now stops there. Monsters can't get in. A house that hides you turns see-through. The town stands a little away from where the outpost was; its teleport pad, carriage and inn still work if you had used them. Not on the arcade yet.
+
 ## 2026-12-15
 
 - **Hills you can walk up.** The open land between the towns now has grassy hills, rocky rises and sand dunes, thousands of them all over the world. You, the trees, the monsters and your shots all go up and over them, and they show on the map. They're only for looks: you don't walk slower or hit harder on one.

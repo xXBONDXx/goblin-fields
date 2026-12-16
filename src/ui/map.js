@@ -44,7 +44,7 @@ function mapBorder(ri,k){if(!MBRD)MBRD=mapBorders();const q=MBRD.c[ri];if(q&&q.k
  for(const [i,j,v] of MBRD.E[ri]||[])if((i+j)%per<per*.75){if(v)p.rect((i+1)*c-1,j*c,2.4,Math.max(c,2.4));else p.rect(i*c,(j+1)*c-1,Math.max(c,2.4),2.4)}MBRD.c[ri]={k,p};return p}
 function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!q)return;const key=t+':'+z;(grp[key]=grp[key]||{t,z,xs:0,ys:0,c:0,n:new Set()});const g=grp[key];g.xs+=q[0]+x;g.ys+=q[1]+y;g.c++;g.n.add(n)};
  for(const z in RCAMP){const q=RCAMP[z],o=WO[z];if(o)L.push({t:'camp',x:o[0]+q.f[0],y:o[1]+q.f[1]-40,n:(+z===28?'The elven town':ZONES[z]+' camp')})}
- for(const n of NPCS)if((n.id==='lc'||n.id==='bk')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':'Bank chest'});
+ for(const n of NPCS)if((n.id==='lc'||n.id==='bk'||n.id==='rmb')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':n.id==='rmb'?'The bank in Redmesa':'Bank chest'});
  for(const n of LNPC)if(n.id==='lc'&&WO[1])L.push({t:'bank',x:WO[1][0]+n.x,y:WO[1][1]+n.y,n:'Bank chest'});
  HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]]&&h[0]!==RLM)L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
  for(const z in ROCKS)if(Array.isArray(ROCKS[z]))for(const r of ROCKS[z])add('rock',z,r.x,r.y,(rockO(r)||{}).n||'Rocks');
@@ -106,7 +106,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
   if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}
-  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
+  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk'||n.id==='rmb')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');

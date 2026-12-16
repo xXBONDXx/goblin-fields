@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-15 · it2 (the sand people's town)
+
+"The sand people should have a full town in this style", with a picture of a red mud-brick kasbah town stacked up a hillside (like Ait Benhaddou). Built 2026-12-16: Redmesa Outpost grew into Redmesa.
+
 ## 2026-12-15 · it2 (ground, rivers, dev mode, book)
 
 1. **Ground clutter everywhere and hills you can walk up:** built the same evening. Also: trees that looked like they were floating (willows, pines) now show their trunks.

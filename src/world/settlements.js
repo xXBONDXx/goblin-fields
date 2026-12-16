@@ -10,6 +10,7 @@ const STY={
  humans:{w:'#8a867c',w2:'#a09c92',rf:'#3e5a7c',tr:'#5a3a22',bn:'#3a7ac8',gr:['#7a7468','#86806e','#706a5e','#8e887a'],lamp:'lamp',cart:'#2a4a7a'},
  elves:{w:'#e8e2cc',w2:'#f6f0de',rf:'#3a8a6a',tr:'#c8a840',bn:'#e8d040',gr:['#8a9a6a','#9aa87a','#7e8e60','#a8b488'],lamp:'elfl',cart:'#2a6a4a'},
  sand:{w:'#d8b07a',w2:'#e8c690',rf:'#c86a3a',tr:'#9a5a30',bn:'#e05a9a',gr:['#e0c48a','#d8ba7e','#e8cc94','#d2b276'],lamp:'brazier',cart:'#9a3a5a'},
+ mesa:{w:'#c9683a',w2:'#d47a48',rf:'#e0a070',tr:'#8a4a2a',bn:'#2f7a8a',gr:['#c88452','#be7a4a','#d08e5c','#b87244'],lamp:'brazier',cart:'#9a3a5a'}, /* Redmesa's red mud brick (its inn) */
  dwarves:{w:'#6e6a74',w2:'#827e88',rf:'#4a4058',tr:'#b8863a',bn:'#8a5ac8',gr:['#5e5a62','#686470','#54505a','#726e78'],lamp:'brazier',cart:'#4a2a6a'},
  forgotten:{w:'#3a3236',w2:'#4c4246',rf:'#2a2226',tr:'#7a2a1e',bn:'#c83a2a',gr:['#3a3432','#44403c','#2e2a28','#4a4440'],lamp:'brazier',cart:'#3a1a16'},
  none:{w:'#8a8478',w2:'#a09a8e',rf:'#5a4a3a',tr:'#5a3a22',bn:'#8a8478',gr:['#7a7468','#86806e','#706a5e'],lamp:'lamp',cart:'#4a3018'}};
@@ -100,7 +101,7 @@ const STL=[],VSTOP=[];
   put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
  for(const [n,k,c,at,pier] of WPLACE){if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
    R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
-   S={n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);
+   S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
   const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
   if(tree){tree.S=S;const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
@@ -158,12 +159,12 @@ function stlBlk(x,y){if(!STLB)return false;const L=STLB.get(Math.floor(x/512)*65
 function stlWalk(x,y){if(!STLW)return false;const L=STLW.get(Math.floor(x/512)*65536+Math.floor(y/512));if(!L)return false;for(const b of L)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false}
 const stlAt=(x,y)=>{if(!STLG)return null;const L=STLG.get(Math.floor(x/1024)*65536+Math.floor(y/1024));if(!L)return null;for(const S of L){const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.r+120)*(S.r+120))return S}return null};
 /* the plaza's ground: the country's paving round the middle, thinning out at the edge */
-function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
+function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)return rmGround(x,y,r);const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
  const by=Math.floor(y/14),bx=Math.floor((x+(by&1)*9)/18),G_=STY[S.c].gr;if(d>S.pl-50&&ART.hash(bx,by,93)<(d-S.pl+50)/50)return null;if(y-by*14<2&&r<.7)return C3(shade(G_[0],-18));return C3(G_[Math.floor(ART.hash(bx,by,95)*G_.length)])}
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000||Math.abs(q.y-py)>820)continue;const {x,y,k}=q,s=S.c;
+ for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000||Math.abs(q.y-py)>820)continue;if(q.rm){rmPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
    if(k==='h'){if(s==='humans')m3('hs3:'+q.i,()=>house3(q.i),x,y,yw,8,false,{st:1});else m3('sh:'+s+':'+q.i,()=>stlHouse(s,q.i),x,y,yw,8,false,{st:1});if(s!=='forgotten'&&q.i%2)litW(x,y+20,26,60,'255,190,90');return}
    if(k==='eh'){sh3(x,y,30);m3('elft3:'+q.e,()=>elft3(q.e),x,y,CAMYAW,8,false,{st:1});litW(x,y,ELTH+30,90,'200,240,160');return}
@@ -193,10 +194,10 @@ function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()
  if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
  if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
  return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
-function stlFolk(S){if(RLD||S.tree)return; /* (an elven village's are up in its trees: elFolk) */const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
- const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-S.x,y-S.y)<R&&Math.hypot(x-S.x,y-S.y)>75&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
- const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
- if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:S.x,y:S.y,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}
+function stlFolk(S){if(RLD||S.tree)return; /* (an elven village's are up in its trees: elFolk) */const n=S.rm?9:FOLKN[S.k],[Cx,Cy]=S.m||[S.x,S.y],in_=S.rm?42:75;if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+ const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-Cx,y-Cy)<R&&Math.hypot(x-Cx,y-Cy)>in_&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
+ const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=Cx+Math.cos(a)*d,y=Cy+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
+ if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:Cx,y:Cy,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}
  const dt=Math.min(.1,now-S.ft);S.ft=now;
  for(const f of S.F){let mv=false;if(f.w>0)f.w-=dt;else{const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d<4){f.w=2+Math.random()*6;pick(f)}else{const st=Math.min(d,38*dt),nx=f.x+dx/d*st,ny=f.y+dy/d*st;if(ok(nx,ny)){f.x=nx;f.y=ny;f.a=Math.atan2(dy,dx);f.wk+=st*.18;mv=true}else{f.w=1;pick(f)}}}
   const x=f.x,y=f.y,K='folk:'+S.c+':'+stlHash(S.n)+':'+f.i,fr=fr3(mv,f.wk);UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;U3(x,y+10);sh3(x,y+10,8);m3(K,po=>hum3(f.sp,po),x,y+10,yaw3(Math.cos(f.a),Math.sin(f.a)),fr,false)}})}}

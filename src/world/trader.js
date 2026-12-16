@@ -107,6 +107,6 @@ function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900||Math
    if(k==='chs'){const i=q.i,d=HSPEC[i%HSPEC.length][1];m3('hs3:'+i,()=>house3(i),x,y,CAMYAW,8,false,{st:1});for(const wx of houseWin(i))litW(x+wx,y+d/2+4,26,60,'255,190,90');return}
    if(k==='yd'||k==='ydf'){m3('yd3:'+q.j+k,()=>yard3(q.j,k==='ydf'?'f':'b'),x,y,CAMYAW,8,false,{st:1});return}
    m3('cm:'+k,CM3[k],x,y,CAMYAW,8,false,{st:1});if(k==='gpost')litW(x,y+8,44,70,'255,200,110')}})}
- const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
+ const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;if(!NPC3.gg&&NPC3.k4)NPC3.gg={...NPC3.k4,tr:.08}; /* on watch: spear upright (it2) */npc3({...b,id:NPC3.gg?'gg':b.id,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
 function trDraw(px,py){const n=trStep();if(!n||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
  UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}

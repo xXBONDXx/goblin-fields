@@ -31,6 +31,7 @@ Asked for, in this order (map first, then the trees, then weapons):
    ones about 30% slower with 40% more damage per hit, and "make them have a shake effect to i want them felling powerfull". Fast ones about 40% faster
    with 30% less damage, and some uniques can be fast. Crits 5 to 15% for double damage. Homing for ranged and magic curves gently, so you still have to
    aim. Shop weapons keep today's speed.
+4. **Dawnwatch Keep** (done): the carriage stands just outside the gate, and there's no inn there. G gives anyone who had a room their 50,000 back.
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.
 

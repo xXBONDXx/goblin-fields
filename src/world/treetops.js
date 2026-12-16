@@ -1,5 +1,5 @@
 /* ================= the elven town, up in the trees =================
-   (it2, 2026-12-15: "you walk up the stairs, no key"; everyone but the carriage driver lives up there; Veylin has a tree of his own; the
+   (it2, 2026-12-15: "you walk up the stairs, no key"; everyone but the carriage driver lives up there, with the bank chest, the fire and the trader's stop; Veylin has a tree of his own; the
    spire's door is at its top, reached over the treetops.) The treetops are an area of their own, ELZ, in the Elven Grove's own coordinates
    (WO[ELZ] is WO[28], not enumerable, like the Forgotten Realm's): so whoever is up there can't be seen, talked to, bitten or robbed from
    the ground below, or the other way round, and p.zn (already part of the online world) says which of the two you are in.
@@ -8,7 +8,7 @@
    ELB   the bridges [deck, deck]; ELST the stairs; ELT_ the great trees' trunks; ELPO the posts; ELSOL what's solid up there
    cnFree(x, y) where you can stand up there; cnH(x, y) how high it is. Walking: + - * / and sqrt only (dcos / dsin once, at load) */
 Object.defineProperty(WO,ELZ,{value:WO[28].slice(),enumerable:false});ZSZ[ELZ]=ZSZ[28];
-const ELD=[[600,1400,92,100],[860,1210,135,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160]],ELRH=46, /* ELRH: the spire itself, through the ring */
+const ELD=[[600,1400,92,100],[860,1210,150,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160]],ELRH=46, /* ELRH: the spire itself, through the ring */
  ELB=[[0,1],[1,2],[0,2],[0,3],[2,4],[1,5],[5,6]].map(([a,b])=>{const A_=ELD[a],B_=ELD[b],dx=B_[0]-A_[0],dy=B_[1]-A_[1],l=Math.sqrt(dx*dx+dy*dy),ux=dx/l,uy=dy/l; /* its line from edge to edge, and the heights */
   return {a,b,x0:A_[0]+ux*(A_[2]-4),y0:A_[1]+uy*(A_[2]-4),x1:B_[0]-ux*(B_[2]-4),y1:B_[1]-uy*(B_[2]-4),ux,uy,l:l-A_[2]-B_[2]+8,h0:A_[3],h1:B_[3]}}),ELBW=14,
  ELT_=[[590,1300],[750,1072],[970,1072],[1125,1288],[320,1128],[1400,1166],[932,975],[735,540],[985,540],[682,655],[1038,655]],
@@ -40,6 +40,8 @@ function elTrunk(x,y){if(x<240||x>1500||y<500||y>1690)return false;for(const [a,
  const dx=x-ELST.x,dy=y-ELST.y;if(dx*dx+dy*dy<30*30)return true;const s=elSt(x,y);return !!s&&s[1]>30&&s[1]<ELST.A&&s[0]<17*17}
 const elUnder=(x,y,m)=>elDk(x,y,-m)>=0||x>ELST.x-130&&x<ELST.x+190&&y>ELST.y-130&&y<ELST.y+210; /* (no wild trees there) */
 const elUp=p=>!!p&&p.zn===ELZ;
+/* the trader's way up, from the ground by the stairs' foot to his stop [x, y, up there?] (world coordinates; the trader is show only) */
+function elTrWay(){const o=WO[28],b=ELB[0];return [[675,1592,0]].concat(ELST.P.map(q=>[q[0],q[1],1]),[[600,1440,1],[b.x0,b.y0,1],[b.x1,b.y1,1],[ELTRS[0],ELTRS[1],1]]).map(q=>[o[0]+q[0],o[1]+q[1],q[2]])}
 /* ---------------- how it looks (show only) ----------------
    Everything up there is drawn after the ground and all that stands on it, h pixels higher: atH moves the camera's transform, so models,
    shadows, names and floors all follow. On the stairs' lower half you and the steps are sorted in with the ground instead (ELLOW).
@@ -100,9 +102,10 @@ function elCollect(px,py){ELQ=null;const o=WO[28];if(Math.abs(o[0]+870-px)>1500|
  const on=(x,y,h,m)=>{const [a,b]=elS(x,y,h);return a>-VX-m*ZM&&a<VWD()-VX+m*ZM&&b>-m*ZM&&b<H+m*ZM*1.4},put=(x,y,h,f,g,m)=>on(x,y,h,m||40)&&(h<ELLOW?keep:Q).push({wx:o[0]+x,wy:o[1]+y,f:g?()=>atH(h,f):()=>{OX3=OY3=0;f();ctx.globalAlpha=1}});
  UP3=[];DZ=ELZ;try{
   if(!RL){const nr=up?near():null,all=[];for(const n of NPCS)if(n.z===ELZ)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});
-   for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(ELZ,o);phWorld();dgDoorSign(ELZ);if(up)huntFx()}
-  innDraw(px,py,1);const np=UP3.length;ibDrawAll(px,py,1);
-  stand3(ELZ,[[525,1440],[677,1436],[748,1268],[972,1268],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596]].map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
+   for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());{const w=NPCS.find(n=>n.id==='wt');if(w&&w.tz===ELZ)UP3.push({wx:w.wx,wy:w.wy+2,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...w,x:w.wx,y:w.wy},w===nr);DZ=d}})} /* Corwin, when he's up here */
+   lootW(ELZ,o);phWorld();dgDoorSign(ELZ);if(up)huntFx()}
+  innDraw(px,py,1);const np=UP3.length;fireW(ELZ,...RCAMP[ELZ].f,1.2);ibDrawAll(px,py,1);
+  stand3(ELZ,[[525,1440],[677,1436],[736,1278],[984,1278],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596]].map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
   UP3.forEach((u,i)=>{const x=u.wx-o[0],y=u.wy-o[1],h=cnH(x,y),k=elNr(x,y),f=u.f,me=i<np;(h<ELLOW?keep:Q).push({wx:u.wx,wy:u.wy,f:()=>{const a=h<ELLOW?1:ELF[k];if(me&&a<.6)return;ELA=a;ctx.globalAlpha=a;try{atH(h,f)}finally{ELA=1;ctx.globalAlpha=1}}})}) /* people, and the words, aren't drawn on a faded deck */
  }finally{UP3=keep;DZ=dz;OX3=OY3=0}
  elSteps(put);
@@ -129,4 +132,4 @@ function elPaint(px,py){if(!ELQ)return;const o=WO[28],Q=ELQ;ELQ=null;OX3=OY3=0;S
  for(const u of Q)u.dp=GT[1]*u.wx+GT[3]*u.wy;Q.sort((a,b)=>a.dp-b.dp);for(const u of Q)u.f();ctx.globalAlpha=1;OX3=OY3=0}
 /* the words on the screen when you're up there */
 function elHud(){const n=near(),d=dgDoor(),I=innNear(),s=nearStation();tx('THE ELVEN TOWN',W/2,20,'#f8e0a0',14,'center');if(s)return;
- tx(d?'[E] '+d.door.toLowerCase():I?'[E] talk to the innkeeper':n?'[E] talk to '+n.n:P.y<900?'The Silverbough Spire. Keeper Caelith opens its door.':'No monster can reach you up here.  ·  The spire: over the north bridge.  ·  The stairs down: south-west',W/2,H-16,n||d||I?'#ffe890':'#c8e0b8',12,'center')}
+ tx(d?'[E] '+d.door.toLowerCase():I?'[E] talk to the innkeeper':n?(n.id==='lc'?'[E] open the bank chest':'[E] talk to '+n.n):P.y<900?'The Silverbough Spire. Keeper Caelith opens its door.':'No monster can reach you up here.  ·  The spire: over the north bridge.  ·  The stairs down: south-west',W/2,H-16,n||d||I?'#ffe890':'#c8e0b8',12,'center')}

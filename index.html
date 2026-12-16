@@ -6351,7 +6351,7 @@ NPC({
   name: "Nim",
   role: "Young elf",
   colour: "#e8a060",
-  where: { zone: 100, x: 890, y: 1256 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
+  where: { zone: 100, x: 880, y: 1275 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 1,
   title: "NIM",
   look: {
@@ -6360,7 +6360,7 @@ NPC({
     sk:SKIN[0],
     hair:{s:1,c:'#c87a3a'},
   },
-  move: { type: 'wander', radius: 60 },
+  move: { type: 'wander', radius: 40 },
   accessories: ["headband #3a8a4a"],
   says: {
     greet: [
@@ -9918,7 +9918,7 @@ const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
  28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
 let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
-const lcOpen=n=>{const z=n&&n.z||1;return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+const lcOpen=n=>{const z=n&&(n.z===ELZ?28:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
@@ -11118,7 +11118,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';HRM=0;if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}
- if(n.id==='lc')LCZ=n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
+ if(n.id==='lc')LCZ=n.z===ELZ?28:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
@@ -11271,7 +11271,7 @@ const fpOpen=(x,y)=>{for(const [a,b,r] of FPB){const dx=x-a,dy=y-b;if(dx*dx+dy*d
 const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-a,y-c)-r);for(let k=0;k<FPV.length;k++)b=Math.min(b,polyD(x,y,FPV[k])-FPVR[k]);return b}; /* (for show) */
 /* the elven town in the Elven Grove (it2, 2026-12-10): on the ground a square with a fountain, lanterns, the fire, the bank chest, the
    teleport stone and the carriage; the town itself is up in the trees (world/treetops.js, it2 2026-12-15). No monster may enter it */
-const ELT={z:28,x:860,y:1440,r:250},ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
+const ELT={z:28,x:860,y:1440,r:250},ELTRS=[815,1310] /* where the trader stops, up there */,ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
 const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
@@ -11344,7 +11344,7 @@ const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(rdDry).map(L=>({L,x0:Math.m
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */
 /* ================= the elven town, up in the trees =================
-   (it2, 2026-12-15: "you walk up the stairs, no key"; everyone but the carriage driver lives up there; Veylin has a tree of his own; the
+   (it2, 2026-12-15: "you walk up the stairs, no key"; everyone but the carriage driver lives up there, with the bank chest, the fire and the trader's stop; Veylin has a tree of his own; the
    spire's door is at its top, reached over the treetops.) The treetops are an area of their own, ELZ, in the Elven Grove's own coordinates
    (WO[ELZ] is WO[28], not enumerable, like the Forgotten Realm's): so whoever is up there can't be seen, talked to, bitten or robbed from
    the ground below, or the other way round, and p.zn (already part of the online world) says which of the two you are in.
@@ -11353,7 +11353,7 @@ const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(rdDry).map(L=>({L,x0:Math.m
    ELB   the bridges [deck, deck]; ELST the stairs; ELT_ the great trees' trunks; ELPO the posts; ELSOL what's solid up there
    cnFree(x, y) where you can stand up there; cnH(x, y) how high it is. Walking: + - * / and sqrt only (dcos / dsin once, at load) */
 Object.defineProperty(WO,ELZ,{value:WO[28].slice(),enumerable:false});ZSZ[ELZ]=ZSZ[28];
-const ELD=[[600,1400,92,100],[860,1210,135,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160]],ELRH=46, /* ELRH: the spire itself, through the ring */
+const ELD=[[600,1400,92,100],[860,1210,150,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160]],ELRH=46, /* ELRH: the spire itself, through the ring */
  ELB=[[0,1],[1,2],[0,2],[0,3],[2,4],[1,5],[5,6]].map(([a,b])=>{const A_=ELD[a],B_=ELD[b],dx=B_[0]-A_[0],dy=B_[1]-A_[1],l=Math.sqrt(dx*dx+dy*dy),ux=dx/l,uy=dy/l; /* its line from edge to edge, and the heights */
   return {a,b,x0:A_[0]+ux*(A_[2]-4),y0:A_[1]+uy*(A_[2]-4),x1:B_[0]-ux*(B_[2]-4),y1:B_[1]-uy*(B_[2]-4),ux,uy,l:l-A_[2]-B_[2]+8,h0:A_[3],h1:B_[3]}}),ELBW=14,
  ELT_=[[590,1300],[750,1072],[970,1072],[1125,1288],[320,1128],[1400,1166],[932,975],[735,540],[985,540],[682,655],[1038,655]],
@@ -11385,6 +11385,8 @@ function elTrunk(x,y){if(x<240||x>1500||y<500||y>1690)return false;for(const [a,
  const dx=x-ELST.x,dy=y-ELST.y;if(dx*dx+dy*dy<30*30)return true;const s=elSt(x,y);return !!s&&s[1]>30&&s[1]<ELST.A&&s[0]<17*17}
 const elUnder=(x,y,m)=>elDk(x,y,-m)>=0||x>ELST.x-130&&x<ELST.x+190&&y>ELST.y-130&&y<ELST.y+210; /* (no wild trees there) */
 const elUp=p=>!!p&&p.zn===ELZ;
+/* the trader's way up, from the ground by the stairs' foot to his stop [x, y, up there?] (world coordinates; the trader is show only) */
+function elTrWay(){const o=WO[28],b=ELB[0];return [[675,1592,0]].concat(ELST.P.map(q=>[q[0],q[1],1]),[[600,1440,1],[b.x0,b.y0,1],[b.x1,b.y1,1],[ELTRS[0],ELTRS[1],1]]).map(q=>[o[0]+q[0],o[1]+q[1],q[2]])}
 /* ---------------- how it looks (show only) ----------------
    Everything up there is drawn after the ground and all that stands on it, h pixels higher: atH moves the camera's transform, so models,
    shadows, names and floors all follow. On the stairs' lower half you and the steps are sorted in with the ground instead (ELLOW).
@@ -11445,9 +11447,10 @@ function elCollect(px,py){ELQ=null;const o=WO[28];if(Math.abs(o[0]+870-px)>1500|
  const on=(x,y,h,m)=>{const [a,b]=elS(x,y,h);return a>-VX-m*ZM&&a<VWD()-VX+m*ZM&&b>-m*ZM&&b<H+m*ZM*1.4},put=(x,y,h,f,g,m)=>on(x,y,h,m||40)&&(h<ELLOW?keep:Q).push({wx:o[0]+x,wy:o[1]+y,f:g?()=>atH(h,f):()=>{OX3=OY3=0;f();ctx.globalAlpha=1}});
  UP3=[];DZ=ELZ;try{
   if(!RL){const nr=up?near():null,all=[];for(const n of NPCS)if(n.z===ELZ)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});
-   for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(ELZ,o);phWorld();dgDoorSign(ELZ);if(up)huntFx()}
-  innDraw(px,py,1);const np=UP3.length;ibDrawAll(px,py,1);
-  stand3(ELZ,[[525,1440],[677,1436],[748,1268],[972,1268],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596]].map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
+   for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());{const w=NPCS.find(n=>n.id==='wt');if(w&&w.tz===ELZ)UP3.push({wx:w.wx,wy:w.wy+2,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...w,x:w.wx,y:w.wy},w===nr);DZ=d}})} /* Corwin, when he's up here */
+   lootW(ELZ,o);phWorld();dgDoorSign(ELZ);if(up)huntFx()}
+  innDraw(px,py,1);const np=UP3.length;fireW(ELZ,...RCAMP[ELZ].f,1.2);ibDrawAll(px,py,1);
+  stand3(ELZ,[[525,1440],[677,1436],[736,1278],[984,1278],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596]].map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
   UP3.forEach((u,i)=>{const x=u.wx-o[0],y=u.wy-o[1],h=cnH(x,y),k=elNr(x,y),f=u.f,me=i<np;(h<ELLOW?keep:Q).push({wx:u.wx,wy:u.wy,f:()=>{const a=h<ELLOW?1:ELF[k];if(me&&a<.6)return;ELA=a;ctx.globalAlpha=a;try{atH(h,f)}finally{ELA=1;ctx.globalAlpha=1}}})}) /* people, and the words, aren't drawn on a faded deck */
  }finally{UP3=keep;DZ=dz;OX3=OY3=0}
  elSteps(put);
@@ -11474,7 +11477,7 @@ function elPaint(px,py){if(!ELQ)return;const o=WO[28],Q=ELQ;ELQ=null;OX3=OY3=0;S
  for(const u of Q)u.dp=GT[1]*u.wx+GT[3]*u.wy;Q.sort((a,b)=>a.dp-b.dp);for(const u of Q)u.f();ctx.globalAlpha=1;OX3=OY3=0}
 /* the words on the screen when you're up there */
 function elHud(){const n=near(),d=dgDoor(),I=innNear(),s=nearStation();tx('THE ELVEN TOWN',W/2,20,'#f8e0a0',14,'center');if(s)return;
- tx(d?'[E] '+d.door.toLowerCase():I?'[E] talk to the innkeeper':n?'[E] talk to '+n.n:P.y<900?'The Silverbough Spire. Keeper Caelith opens its door.':'No monster can reach you up here.  ·  The spire: over the north bridge.  ·  The stairs down: south-west',W/2,H-16,n||d||I?'#ffe890':'#c8e0b8',12,'center')}
+ tx(d?'[E] '+d.door.toLowerCase():I?'[E] talk to the innkeeper':n?(n.id==='lc'?'[E] open the bank chest':'[E] talk to '+n.n):P.y<900?'The Silverbough Spire. Keeper Caelith opens its door.':'No monster can reach you up here.  ·  The spire: over the north bridge.  ·  The stairs down: south-west',W/2,H-16,n||d||I?'#ffe890':'#c8e0b8',12,'center')}
 /* ---- one city (it2, 2026-12-11): a palisade round the town, bank square, quarry, forge and workshop, with gates where the roads go out; houses and lamps
    on the streets between; a small garrison east of the square. Walls and houses are solid (+ - * / only); the rest is for show ---- */
 const CITY=[-860,-60,1260,1740],GAR=[880,40,1220,280],GARG=[1030,1070],inCity=(x,y)=>x>CITY[0]-30&&x<CITY[2]+30&&y>CITY[1]-30&&y<CITY[3]+30;
@@ -12144,9 +12147,9 @@ function mDot(x,y,n,fs,big){x=Math.round(x);y=Math.round(y);const r=big?4:3;ctx.
    bought once a visit (G.trb). He buys anything with a price: uniques (UNQ) at their full value, the rest at the usual 1/3; wallet 250k */
 /* it2 (2026-12-13): every new village, fort and outpost is a stop too, on a tour round the land: north from the town, west, south, then east */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
-const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',28,ELT.x,ELT.y-90],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
+const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
  TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa Outpost'),TRNEW('Starfall Cove')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
-let TRP=null,TRA=null,WTK=null;
+let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
 /* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */
 function trPath(a,b){const TRG=Math.max(40,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/600)),pad=900,x0=Math.min(a[0],b[0])-pad,y0=Math.min(a[1],b[1])-pad,nx=Math.ceil((Math.max(a[0],b[0])+pad-x0)/TRG)+1,ny=Math.ceil((Math.max(a[1],b[1])+pad-y0)/TRG)+1;
@@ -12191,12 +12194,12 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(!okC(X,Y)||dx&&dy&&(!okC(x+dx,y)||!okC(x,y+dy)))continue;const j=Y*WGW+X,c=g[i]+(dx&&dy?1.414:1)*(WGF[j]?12:1);if(c<g[j]){g[j]=c;fr[j]=i;push(c+hh(j),j)}}}
  if(!dn[E_])return null;const C=[];for(let i=E_;i>=0;i=fr[i]){C.push([WGX0+(i%WGW+.5)*WCELL,WGY0+(Math.floor(i/WGW)+.5)*WCELL]);if(i===S)break}C.reverse();
  const out=[a];for(let k=4;k<C.length-1;k+=4)out.push(C[k]);out.push(b);return out}
-function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const A_=wtW(i),B_=wtW((i+1)%TRSTOP.length),pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
+function trPlan(){if(TRP)return TRP;const W_=elTrWay(),legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,A_=ua?W_[0]:wtW(i),B_=ub?W_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?W_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?W_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
 function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
- for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
-  if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1]}}t-=L.len/TRSPD}
+ for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y,up:TRSTOP[i][1]===ELZ};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
+  if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1],up:!!(a[2]&&b[2])}}t-=L.len/TRSPD}
  const [x,y]=wtW(0);return {st:0,left:TRSTAY,visit:0,x,y}}
 /* the uniques: boss drops, the region bosses' artifacts, the boss capes */
 let UNQS=null;const UNQ=id=>{if(!UNQS){UNQS=new Set();for(const t in BOSSDROP)for(const v of BOSSDROP[t])UNQS.add(v);ARTS.forEach((a,i)=>{if(a.bd)UNQS.add('r:'+i)});for(const k in BCDROP)UNQS.add(BCDROP[k]);for(const k in BCROLL)UNQS.add(BCROLL[k][0])}return !!id&&UNQS.has(gB(id))};
@@ -12214,7 +12217,7 @@ function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,9
   wrap(iName(id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,sold?'#777':'#fff',10));btn(x+108,y+30,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
 setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
-function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
+function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=a.up?ELZ:zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
  if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
  const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);{const L=LOGM[LOGM.length-1];if(L&&L.t===m)L.c='#ffb040'} /* note() logs it already: just colour it (it showed twice) */sfx('coin')}WTK=k;TRA=a;return n}
 /* drawn standing in the world with everything else */
@@ -12246,7 +12249,7 @@ function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900||Math
    if(k==='yd'||k==='ydf'){m3('yd3:'+q.j+k,()=>yard3(q.j,k==='ydf'?'f':'b'),x,y,CAMYAW,8,false,{st:1});return}
    m3('cm:'+k,CM3[k],x,y,CAMYAW,8,false,{st:1});if(k==='gpost')litW(x,y+8,44,70,'255,200,110')}})}
  const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
-function trDraw(px,py){const n=trStep();if(!n||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
+function trDraw(px,py){const n=trStep();if(!n||n.tz===ELZ||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
  UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}
 /* it2 (2026-12-11): where the minimap sits, SET.mmp: 0 top right, 1 top left (under the HP orbs), 2 bottom right, 3 bottom left (over the chat) */
 const MMPN=['Top right','Top left','Bottom right','Bottom left'];
@@ -13378,6 +13381,10 @@ const RCAMP0={'23':{'f':[520,1520],'t':[[410,1440],[640,1450],[500,1640]],'c':[5
 const RCAMP=Object.assign(RCAMP0,Object.fromEntries(Object.keys(NRG).map(z=>[z,NRG[z].camp]))); /* + the new regions' camps (2b) */
 for(const z in RCAMP){const q=RCAMP[z],pts=[q.f,q.c].concat(q.t,[[q.f[0]-120,q.f[1]-120],[q.f[0]+120,q.f[1]+120],[q.f[0]-120,q.f[1]+120],[q.f[0]+120,q.f[1]-120]]),[dx,dy]=fixSpot(+z,pts);if(dx||dy){for(const p_ of [q.f,q.c].concat(q.t)){p_[0]+=dx;p_[1]+=dy}}} /* a camp on open ground (the new world) */
 for(const z in RCAMP){const q=RCAMP[z];NPCS.push({id:'lc',z:+z,x:q.c[0],y:q.c[1],n:'Bank chest',r:'Your bank',c:'#6a4a2a'})}
+/* the bank chest, the cooking fire and the wandering trader's stop are on the elder's deck too (it2, 2026-12-15). The grove's camp (RCAMP[28]) keeps
+   its spot on the ground for the teleport stone and the monsters, but its fire is out (nf): RCAMP[ELZ] has the one up here (not enumerable) */
+RCAMP[28].nf=1;Object.defineProperty(RCAMP,ELZ,{value:{f:[955,1240],c:[945,1150],t:[]},enumerable:false});
+{const n=NPCS.find(n=>n.id==='lc'&&n.z===28);n.z=ELZ;[n.x,n.y]=RCAMP[ELZ].c}
 /* it2 (2026-12-10, the world 2x, 3a): about twice as many monsters out in the regions: a second of each (not the bosses) close to the first */
 /* ---- teleport stones (it2, 2026-12-12: "1a 2a, 3 magic level: harder areas require higher level, 4a 5a") ----
    One in the town square, by every region camp, in the elven town and at Dawnwatch Keep. Walk up to one to attune to it
@@ -13540,7 +13547,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}
  if(z===31){const b=SFB,t=performance.now()/1000;UP3.push({wx:WO[31][0]+b.x,wy:WO[31][1]+b.y,f:()=>{OX3=WO[31][0];OY3=WO[31][1];U3(b.x,b.y);ctx.translate(0,Math.sin(t*1.4)*1.5);m3('iboat',()=>boat3(54,'#e8e0d0'),b.x,b.y,CAMYAW,8,false,{st:1});U1(b.x,b.y);tx("Marlo's boat",b.x,b.y-44*ZM,nearSfb()?'#ff0':'#e8e0c0',10,'center')}})}
- if(RCAMP[z]){const q=RCAMP[z],nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(z,q.t.map(([x,y])=>({k:'tent',x,y,sh:20})));else for(const [x,y] of q.t)all.push({y,f:()=>drawTent({x:x+28,y:y+6})});fireW(z,q.f[0],q.f[1],1.3)}
+ if(RCAMP[z]){const q=RCAMP[z],nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(z,q.t.map(([x,y])=>({k:'tent',x,y,sh:20})));else for(const [x,y] of q.t)all.push({y,f:()=>drawTent({x:x+28,y:y+6})});if(!q.nf)fireW(z,q.f[0],q.f[1],1.3)}
  if(z===22){if(V3W)stand3(22,OCAMP.map(q=>({k:'tent',x:q.x,y:q.y,sh:20})));else for(const q of OCAMP)all.push({y:q.y,f:()=>drawTent({x:q.x+28,y:q.y+6})});fireW(22,OCAMPF.x,OCAMPF.y,1.4)}
  if(z===21){if(V3W)stand3(21,GCAMP.map(q=>({k:'tent',x:q.x,y:q.y,sh:20})));else for(const q of GCAMP)all.push({y:q.y,f:()=>drawTent({x:q.x+28,y:q.y+6})});fireW(21,GFIRE.x,GFIRE.y,1.2)}
  if(z===2){drawPen();const t=performance.now()/1000;if(V3W){const o=WO[2];for(const s of RLD?[]:SHEEP)UP3.push({wx:o[0]+s.x,wy:o[1]+s.y+8,f:()=>{OX3=o[0];OY3=o[1];U3(s.x,s.y+8);sh3(s.x,s.y+8,11);ctx.translate(0,Math.sin(t*3+s.x)*.6);m3('sheep'+(s.w?1:0),()=>sheep3(s.w),s.x,s.y+8,yaw3(s.f,0),8,false)}})}else for(const s of SHEEP)all.push({y:s.y,f:()=>{const {x,y}=s,b=Math.sin(t*3+x)*.6;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,13,4,0,0,7);ctx.fill();
@@ -14261,7 +14268,7 @@ for(const k of hAni())COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');
@@ -17297,7 +17304,7 @@ cv.addEventListener('mousedown',e=>{
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W&&gatherMenu())return;
-  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat( /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]&&!RCAMP[P.zn].nf?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat( /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}

@@ -291,4 +291,8 @@ const RCAMP0={'23':{'f':[520,1520],'t':[[410,1440],[640,1450],[500,1640]],'c':[5
 const RCAMP=Object.assign(RCAMP0,Object.fromEntries(Object.keys(NRG).map(z=>[z,NRG[z].camp]))); /* + the new regions' camps (2b) */
 for(const z in RCAMP){const q=RCAMP[z],pts=[q.f,q.c].concat(q.t,[[q.f[0]-120,q.f[1]-120],[q.f[0]+120,q.f[1]+120],[q.f[0]-120,q.f[1]+120],[q.f[0]+120,q.f[1]-120]]),[dx,dy]=fixSpot(+z,pts);if(dx||dy){for(const p_ of [q.f,q.c].concat(q.t)){p_[0]+=dx;p_[1]+=dy}}} /* a camp on open ground (the new world) */
 for(const z in RCAMP){const q=RCAMP[z];NPCS.push({id:'lc',z:+z,x:q.c[0],y:q.c[1],n:'Bank chest',r:'Your bank',c:'#6a4a2a'})}
+/* the bank chest, the cooking fire and the wandering trader's stop are on the elder's deck too (it2, 2026-12-15). The grove's camp (RCAMP[28]) keeps
+   its spot on the ground for the teleport stone and the monsters, but its fire is out (nf): RCAMP[ELZ] has the one up here (not enumerable) */
+RCAMP[28].nf=1;Object.defineProperty(RCAMP,ELZ,{value:{f:[955,1240],c:[945,1150],t:[]},enumerable:false});
+{const n=NPCS.find(n=>n.id==='lc'&&n.z===28);n.z=ELZ;[n.x,n.y]=RCAMP[ELZ].c}
 /* it2 (2026-12-10, the world 2x, 3a): about twice as many monsters out in the regions: a second of each (not the bosses) close to the first */

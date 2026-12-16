@@ -100,7 +100,7 @@ const fpOpen=(x,y)=>{for(const [a,b,r] of FPB){const dx=x-a,dy=y-b;if(dx*dx+dy*d
 const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-a,y-c)-r);for(let k=0;k<FPV.length;k++)b=Math.min(b,polyD(x,y,FPV[k])-FPVR[k]);return b}; /* (for show) */
 /* the elven town in the Elven Grove (it2, 2026-12-10): on the ground a square with a fountain, lanterns, the fire, the bank chest, the
    teleport stone and the carriage; the town itself is up in the trees (world/treetops.js, it2 2026-12-15). No monster may enter it */
-const ELT={z:28,x:860,y:1440,r:250},ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
+const ELT={z:28,x:860,y:1440,r:250},ELTRS=[815,1310] /* where the trader stops, up there */,ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
 const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).

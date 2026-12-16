@@ -4,7 +4,7 @@ NPC({
   name: "Nim",
   role: "Young elf",
   colour: "#e8a060",
-  where: { zone: 100, x: 890, y: 1256 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
+  where: { zone: 100, x: 880, y: 1275 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 1,
   title: "NIM",
   look: {
@@ -13,7 +13,7 @@ NPC({
     sk:SKIN[0],
     hair:{s:1,c:'#c87a3a'},
   },
-  move: { type: 'wander', radius: 60 },
+  move: { type: 'wander', radius: 40 },
   accessories: ["headband #3a8a4a"],
   says: {
     greet: [

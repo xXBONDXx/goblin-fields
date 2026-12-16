@@ -3,7 +3,7 @@ for(const k of hAni())COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');

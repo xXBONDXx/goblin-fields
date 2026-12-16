@@ -25,7 +25,8 @@ Asked for, in this order (map first, then the trees, then weapons):
 1. **Map** (built the same evening): country borders and highlights only under the mouse; the wheel zooms (.bond567 asked for that too).
 2. **Elven town up in the trees:** you walk up the stairs, and there's room to walk around up there ("these can be big trees if needed"). Everyone
    lives up there except the carriage man. The apothecary (Veylin) gets a tree of its own. The spire's entrance and guards are "also in trees at the
-   top of the spire and you acced it from the top in the trees".
+   top of the spire and you acced it from the top in the trees". Built the same evening; then it2 asked for the bank chest, the fire and the
+   trader's stop up there too (done).
 3. **Weapons:** their own moves, after the tools (smooth and realistic, for everyone). Unique stats are fixed for each item, not rolled per drop. Slow
    ones about 30% slower with 40% more damage per hit, and "make them have a shake effect to i want them felling powerfull". Fast ones about 40% faster
    with 30% less damage, and some uniques can be fast. Crits 5 to 15% for double damage. Homing for ranged and magic curves gently, so you still have to

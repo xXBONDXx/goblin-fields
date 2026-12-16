@@ -6,7 +6,7 @@ NPC({
   colour: "#2a4a7a",  /* their stall / map colour */
   where: { zone: 7, x: 400, y: 82 },  /* zone 7 = The bank square */
   shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
-  title: "BANKER HUGO: BANK",  /* the heading of their screen */
+  title: "BANKER YOSEF: BANK",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
     top:'#2a4a7a',
     bot:'#1e2a44',

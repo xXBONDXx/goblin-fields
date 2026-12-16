@@ -35,6 +35,8 @@ Asked for, in this order (map first, then the trees, then weapons):
 5. **Travel** (done): no carriages across the water. An island with one town and a port has a carriage between those two, then boats go port to port.
    The port's carriage stands on the road, not on the port itself.
 6. **All elven villages up in the trees** like the first one, with trees around them (done for Mosswater Village and Riversend Village, GF_SIM 129; Driftwood Cove and Stonefield Fort wait for it2's answer).
+8. **Country borders** (done): they hug the terrain and each other and end at rivers and coasts; the Frostpeak Mountains are Forgotten territory.
+9. **Mage and ranged helms** should sit higher and be slightly bigger, so the head doesn't clip through. Legs should keep walking while you attack. (Both done.)
 7. **Boss sets** (to do): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.

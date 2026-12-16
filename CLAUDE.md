@@ -141,6 +141,13 @@ stay number 1, and Dawnwatch Keep's, number 2, was taken down: `gone`, it2 2026-
 lifts the camera's transform; the camera itself aims at `elCam`. On the lower half of the stairs you're sorted in with the ground (`ELLOW`). Decks fade when you're on the ground behind
 them (`elFades`), crowns, huts and the spire when they're in front of you (`elCov`). Floors, bridges, steps and rails are flat polygons, not models, so turning the camera costs nothing
 more. To add a deck: a line in `ELD` (keep 0-6 where they are), one in `ELB`, trunks and posts, and a way-point in the smoke test's walk.
+**More than one town up there** (it2, 2026-12-15, "all elven villages should be in trees like the 1st"; GF_SIM 129): `ELTN` lists them, 0 = the elven town, then Mosswater Village and
+Riversend Village. They all share `ELZ` and its coordinates (far from each other, often negative) and the lists `ELD`, `ELB`, `ELT_`, `ELPO`; a town has its own range of each (`d0..d1`, `b0..b1`,
+`t0..t1`, `p0..p1`), stairs (`st`, `ELSTS`; `ELST` is the first town's), box `bb`, huts, lamps, trader's stop. `elTnAt(x,y,m)` = the town at a spot; only the one near you is drawn. **To put another
+settlement in the trees:** an entry in `ELVT` under its name in `WPLACE`, positions from its fountain. `settlements.js` then calls `elTown` and leaves out its ground houses; the inn (same number,
+`up`), the trader (`TRSTOP[i][4]` = its number), its elves (`elFolk`, show only), the ground under it (`elGroundAt`), the wood round it (`ELWD`, `fbGen`) and the smoke test follow by themselves.
+Keep decks, trunks and stairs off the roads, pad and carriage (the smoke test checks). Going down the stairs you are in `zAt`, or 0 in the wild. `findWay` uses `elWay` up there (a little clearance). What only
+belongs to the first town must ask `T.i` (the spire, the fire) or `elTnAt` (Sylwen's `eh`).
 
 **The Dark Oak mine** (it2, 2026-12-15; part 1 of `docs/master-plan-2026-12-15.md`, GF_SIM 112). Zones `DKM`..`DKM+2` (`DKM` = 43 + `WLD.length`, after the wild country's zones; `DKZ(z)`), entered at `DKE` (zone 18 units), its hill `DHILL` solid in `wildBlk`. `CVZ(z)` = every cave zone, `caveOut(z)` = caves with a ladder to the world, `ropeK(z)` = the index in `G.rope`. The only rocks with `adamant` / `rune` (smoke test checks this); rocks last by `VEINZ` / `VEINC`. A new zone with monsters must also go in `TRSCH` / `ASCH`'s zone lists, or online snapshots are refused.
 
@@ -166,6 +173,9 @@ more. To add a deck: a line in `ELD` (keep 0-6 where they are), one in `ELB`, tr
 
 **The big map's zoom** (it2, 2026-12-15; `src/ui/map.js`). `MZ` = how far in (1 to `MZMAX`) and the world spot in the middle; it starts over each time the map opens. `mapView()` gives the frame (`x y w h`) and the map's own corner and scale (`x0 y0 k`): place anything on the map with `x0 + (wx - WX0) * k`, inside the clip. The wheel, dragging (`BMDG`; `MDRG` is the map editor's) and a phone's pinch all go through `mapZoomAt` / `mapDragTo`. `ctyGlow(n)` and `mapBorder(ri, k)` are made the first time the mouse is over that country or region.
 
+**Where countries end** (it2, 2026-12-15): `tools/worldmap/borders.mjs` works out every region's and country's edge (`WRC` in `src/world-terrain.js`) from the land and the rough
+outlines in `tools/worldmap/world.mjs`: they spread from their middles and stop at terrain edges, rivers and coasts. Change an outline, or give a country a whole region (`regions:`), then run it and build. Show only.
+
 **Joints and moves** (.bond567 and it2, 2026-12-15; branch `animations`, on top of `lag-fix`). `src/3d/joints.js`: a look with a pose in `S.J` (fields in the file's header) gets every joint set by `hum3`: `o` / `a` / `b` place the tool and both arms reach for it (`reach3`), knees in `lg`, waist `tw` / `ln`. Each tool's move is keyframes in `TLM`, `TLN` = 16 pictures a swing, the blow at .75 (where sounds and chips are). Keep `b` nearly the same through a swing, or the tool turns over at the top (it2 didn't want that). A new tool in `JOBS` needs a `TLM` entry (smoke test). Show only, never the fight. it2's choices: everyone gets it, tools first then weapons, smooth and realistic, heavy weapons slower. The weapons came next (see below).
 
 **Weapons: moves and unique stats** (it2, 2026-12-15; GF_SIM 128). *Stats* are fixed per weapon, in `WATK`, written with `wHv(q, ...)` (slow: `sp` .7, `dm` q x 1.4, `hv`),
@@ -176,7 +186,8 @@ through `WA(p,s)`, so a worn-out unique (`efW`) and the shops' weapons have none
 own screen (Options > Screen shake). `wTip` writes the tooltip lines. The smoke test checks the ranges, and `tests/sync.js` fights with every `WATK` weapon.
 *Moves* are in `src/3d/weapon-moves.js` (show only): `WPMV` = keyframes in a loop where 0 is the moment the hit lands, `WPK` = which weapon uses which, `wpU` times it from a
 player's own cooldown (`CD` / `kAtk`), `wpM` from a monster's or follower's. **A new weapon look (`wp`) needs a `WPK` entry** (smoke test). Keep `b` the same through an overhead swing, or the
-weapon turns over at the top. Villagers practise with their own weapon with the job `train` (Brann at Dawnwatch Keep does). `WHL` gives three uniques the look of what they are.
+weapon turns over at the top. Legs walk under any attack: `J.wk` / `J.lg` from `wpPose(.., wk)`, or frames 11-18 of `pose3` (attack pose while walking); robes follow the same stride (`ph` in `hum3`). In `hum3`, `under(yb)`
+cuts the head and hair off at a hat's brim, so a new hat can't be poked through. Villagers practise with their own weapon with the job `train` (Brann at Dawnwatch Keep does). `WHL` gives three uniques the look of what they are.
 Balance (a scripted level 99 player, 204 boss fights before and after): 50 wins before, 52 after; damage on a still foe is within 7% of before for every unique; a homing weapon
 aimed straight at a foe running across at 240 px now does 3 to 7 times what it did.
 

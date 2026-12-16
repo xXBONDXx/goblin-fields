@@ -24,12 +24,12 @@ function drawMon3(e){const d=T[e.t];let tr=TR3[e.id];if(!tr||Math.abs(tr.x-e.x)+
   if(hum)sw=S.wp==='fist'?1:2; /* armed: a faint trail; fists: an arm swipe */
   else{const n=Math.round(at.k*3);if(n){key+='|ln'+n;mk=po=>grp3({rx:n*(S.serp?.05:.09)},mon3(e.t,po))}sw=1}} /* beasts: lean (bite) forward */
  /* human-shaped: the weapon's own move, its wind-up before the blow and its follow-through after (weapon-moves.js) */
- if(!(S.spider||S.scorp||S.quad||S.drg||S.crab||S.serp||S.drider||S.mk)){const rg=T[e.t].s!=='melee',since=rg?monSince(tr,e.cd):at?at.t:9,w=wpFig(S,wpM('m'+e.id,since,e.cd,!!t&&td<(rg?440:T[e.t].r+34)&&!(e.intro>0)&&!T[e.t].bh));if(w){key+=w.k;fr=8;mk=po=>hum3(w.S,po)}}
+ if(!(S.spider||S.scorp||S.quad||S.drg||S.crab||S.serp||S.drider||S.mk)){const rg=T[e.t].s!=='melee',since=rg?monSince(tr,e.cd):at?at.t:9,w=wpFig(S,wpM('m'+e.id,since,e.cd,!!t&&td<(rg?440:T[e.t].r+34)&&!(e.intro>0)&&!T[e.t].bh),fr);if(w){key+=w.k;fr=8;mk=po=>hum3(w.S,po)}}
  if(key!=='mon:'+e.t&&performance.now()>M3T&&!M3L.has(key+'|'+fr+'|'+(e.flash>0?1:0))){key='mon:'+e.t;mk=po=>mon3(e.t,po);fr=fr3(tr.mv>0,tr.wk)} /* out of picture time this frame: the plain pose (it still lunges) */
  U3(x,y);sh3(x,y,9*(S.h||1)*(S.th||1));m3(key,mk,x,y,ty,fr,e.flash>0);
  if(sw)mSwipe(e,x,y,at,S.ht?S.ht*(S.h||1)*.6:(S.spider?7:18)*(S.h||1),sw===2)}
 /* a look S in the pose r of its weapon's move ([beat, u] from wpM): the posed look and its picture key, or null */
-function wpFig(S,r){const m=r&&wpMv(S.wp);if(!m)return null;const n=((r[0]%WPMV[m].length)+WPMV[m].length)%WPMV[m].length,q=Math.min(WMM-1,Math.floor(r[1]*WMM));return {k:'|w'+n+'_'+q,S:Object.assign({},S,{J:wpPose(m,n,(q+.5*(q>0))/WMM,null)})}}
+function wpFig(S,r,wk){wk=wk==null||wk>7?null:wk&6; /* wk: the walking frame under it (every second one, to save pictures) */ const m=r&&wpMv(S.wp);if(!m)return null;const n=((r[0]%WPMV[m].length)+WPMV[m].length)%WPMV[m].length,q=Math.min(WMM-1,Math.floor(r[1]*WMM));return {k:'|w'+n+'_'+q+(wk==null?'':'l'+wk),S:Object.assign({},S,{J:wpPose(m,n,(q+.5*(q>0))/WMM,wk)})}}
 /* how long ago something last shot: its cooldown jumped up */
 function monSince(tr,cd){const now=performance.now()/1000;if(tr.pc!=null&&cd>tr.pc+.25)tr.ft=now;tr.pc=cd;return tr.ft?now-tr.ft:9}
 /* the melee attack's timing (drawing only): MLT s long; out to the target in 0.1 s, back in the rest. k: how far out (0-1) */
@@ -68,7 +68,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
   if(mel&&p.spec_){face=wa;wm=['sweep',0,0]}
   else if(mv){const r=wpU('p'+(p.slot||0),p.style+(p.kit.eq[p.style]),p.cd||0,I,!!p.dn&&!(p.eat>.4)),w=wpQ(r,WMQ);if(w){wm=[mv,w[0]%WPMV[mv].length,w[1]];face=at&&at.ci&&r[1]<.4?p.sa-Math.PI*2*r[1]/.4:face;
    const q=(I-p.cd)/(at&&at.hv?.26:.16);if(p.style==='melee'&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,Math.min(Math.PI,arc),Math.max(26,Math.min(46,(p.rng||62)*.6)),mv==='maul'||mv==='chop'?10:16,q,at&&at.hv)}}}
- sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||wm?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,wm);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
+ sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||wm?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,wm,face);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
  if(me&&FSH&&state==='town')fishLine3(p);drawEmo(p);
  if(name){U1(p.x,p.y);tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
  ctx.globalAlpha=1}

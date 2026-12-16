@@ -1494,6 +1494,11 @@ function check(name, ok, detail) {
     r.road = roadD(P_.wx - 36, P_.wy) < 45 && P_.wy < WO[6][1]; r.stand = [P_, L_].every(v => [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy))); r.near = L_ && Math.hypot(L_.wx - b('The lighthouse').wx, L_.wy - b('The lighthouse').wy) < 900;
     const s0 = [P.zn, P.x, P.y, G.bank], o = WO[0], a = c('The town square'); P.zn = 0; P.x = a.wx - o[0]; P.y = a.wy - o[1]; G.bank = 1e5; TPHIT = -1e9; vGo(a, c('Riversend Village'), 10); r.no = G.bank === 1e5 && vNear() === a; [P.zn, P.x, P.y, G.bank] = s0; return r })()`);
   check('carriages stay on their own land, an island\'s goes between its town and its port, boats join the ports, and the port\'s carriage is on the road (it2)', Object.values(rd2).every(Boolean), JSON.stringify(rd2));
+  const cb = await ev(`(() => { const r = {}, wet = q => WGF[q] & 1, n = WGW, ow = q => ctyOne(WGC[q] >> 5), F = (x, y) => gCt(...PW(x, y)); r.frost = [[333, 288], [340, 225], [420, 310], [180, 260], [400, 150]].every(q => F(...q) === 7) && F(1100, 640) === 7; r.others = F(628, 548) === 1 && F(128, 432) === 3 && F(228, 672) === 3 && F(1105, 265) === 5 && F(1050, 464) === 6 && F(485, 108) === 2;
+    /* from the town over land (rivers too, not the sea or a lake): no land without a country, and everyone touches a neighbour */
+    const S = new Uint8Array(WGC.length), st = [gI(0, 0)]; S[st[0]] = 1; let none = 0; const nb = new Set(); while (st.length) { const q = st.pop(); if (!wet(q) && !ow(q)) none++; for (const d of [1, -1, n, -n]) { const u = q + d; if (u < 0 || u >= WGC.length) continue; const k = WKIND[WGK[u] & 31]; if (k === 'sea' || k === 'lake') continue; if (!wet(q) && !wet(u) && ow(u) !== ow(q)) nb.add(ow(q)); if (!S[u]) { S[u] = 1; st.push(u) } } }
+    r.gaps = none === 0; r.touch = [1, 3, 5, 6, 7].every(c => nb.has(c)); r.names = WLD.every((q, i) => ZONES[43 + i] !== 'The wild country' || !gCt(...PW(q[0], q[1]))); return Object.assign(r, { none }) })()`);
+  check('countries: borders meet, no land on the mainland is left out, and Frostpeak is Forgotten territory (it2)', cb.frost && cb.others && cb.gaps && cb.touch && cb.names, JSON.stringify(cb));
   check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); let gb = false; const c = PW(420, 700); forNear(c[0], c[1], 4000, t => { if (t[2] === 'glowb') gb = true }); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && gb; })()`));
   check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
     return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
@@ -1861,6 +1866,17 @@ function check(name, ok, detail) {
     const b = NPCS.find(n => n.id === 'k4'), j = jobPose(b, npcJob(b)); r.push(npcJob(b) === 'train' && !!j.tr && !!wpFig(npcSpec(b), j.tr));
     return JSON.stringify(r) })()`));
   check('every weapon has its own move for players, villagers and monsters: it draws, loops without a jump, and its blow lands when the hit does', wmv.every(Boolean), wmv);
+  const hw = await ev(`(() => { const r = {}, L = G.look, by = k => ARMS.map((A, i) => i).filter(i => ARMS[i].s === k);
+    /* under a hat no skin or hair reaches above the brim */
+    const sk = SKIN[L.skin] || SKIN[3], hi = (F, cs) => Math.max(...F.filter(f => cs.includes(f.c)).flatMap(f => f.p.map(q => q[1])));
+    r.mage = by('magic').every(w => { const S = heroSpec(Object.assign({}, L, { body: 0, hair: 1 }), [w, -1, -1], 'magic', 0), F = hum3(S, {}); S.hat = null; const F2 = hum3(S, {}); return hi(F, [sk, S.hair.c]) < 26.4 + 5.4 * .75 && hi(F2, [sk, S.hair.c]) > 26.4 + 5.4 * .9 });
+    r.bow = by('ranged').every(w => { const S = heroSpec(Object.assign({}, L, { body: 0 }), [w, -1, -1], 'ranged', 0); return hi(hum3(S, {}), [sk]) < 26.4 + 5.4 * .8 });
+    /* the legs (or the skirt) move under an attack while walking, and don't when standing */
+    const at = (w, mv, wk) => JSON.stringify(hum3(Object.assign(heroSpec(Object.assign({}, L, { body: 0 }), [w, w, w], 'melee', 0), { J: wpPose(mv, 0, 0, wk) }), {}).filter(f => f.p.every(q => q[1] < 7)).map(f => f.p));
+    r.walk = [by('magic')[0], by('ranged')[0], by('melee')[0]].every(w => at(w, 'staff', 0) !== at(w, 'staff', 2) && at(w, 'staff', 2) !== at(w, 'staff', 6));
+    const ps = pose3(13); r.plain = ps.at === 1 && ps.w > 0 && wpFr({ mv: 1, ix: -8, iy: 0 }, 2, 0) !== wpFr({ mv: 1, ix: 8, iy: 0 }, 2, 0);
+    const m = Object.values(MON3).find(S => S.wp === 'sword'); r.mon = wpFig(m, [0, .5], 2).k !== wpFig(m, [0, .5], 8).k; return r })()`);
+  check('hats: the head and hair stay inside; legs and robes keep walking while attacking (it2)', Object.values(hw).every(Boolean), JSON.stringify(hw));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

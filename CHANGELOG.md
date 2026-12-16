@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **The elven villages are up in the trees too.** Mosswater Village and Riversend Village are now towns in the treetops like the elven town: walk up the winding stairs by the fountain to wide decks with rope bridges, great trees, huts and lamps. Each has its own layout. Their inns and their elves are up there, and the wandering trader climbs up to visit. The teleport pad, carriage and fountain are on the ground, with a forest all round. If you slept at one of their inns, you still wake up there, now on its deck. Also fixed: Sylwen the healer in the elven town heals you again. Not on the arcade yet.
+
+- **Mage and ranged hats** sit higher and are a bit bigger, so your head and hair no longer poke through them.
+- **Your legs keep walking while you attack**, whichever weapon you use, and step backwards when you back away. Robes now swing with each step. Monsters and followers do the same.
+
+- **Country borders follow the land.** They run along the edges of woods, mountains, snow and sand, stop at rivers and coasts, and neighbouring countries touch, with no unclaimed land between them on the mainland. The **Frostpeak Mountains now belong to the Forgotten**. The regions' own borders hug their land the same way.
+
 - **Carriages don't cross the sea any more.** They go to the towns and ports on the same land. On the island with Riversend Village, the carriage goes between the village and its port by the lighthouse, and you sail from port to port. The port's carriage now stands on the road in, not on the boards.
 
 - **Every weapon has its own swing, and the uniques feel different from each other.** Swords cut one way and then back, great swords and mauls come down from over your shoulder, spears are thrust, scythes sweep, bows are drawn and loosed, staffs are thrown forward, and bare fists punch left and right. Monsters and followers do it too, so you can see a blow coming. The blow you see lands when the hit does. Each unique weapon now has its own feel, shown when you point at it:

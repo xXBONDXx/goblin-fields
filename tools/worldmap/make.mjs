@@ -103,6 +103,6 @@ const WREGN=${JSON.stringify(WD.REGION.map(r=>[r.n,r.b,r.label]))},WCTY=${JSON.s
 const WROADP=${JSON.stringify(WD.ROAD)};
 const WPLACE=${JSON.stringify(WD.PLACE.map(q=>[q.n,q.k,q.c,q.at,q.pier||null]))};
 `;
-fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);
+fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);(await import('./borders.mjs')).borders(); /* the regions' and countries' real edges */
 if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(R.png.split(',')[1],'base64'));
 if(process.argv.includes('--lakes'))console.log(JSON.stringify(R.LAKEINFO.filter(q=>q[2]>30)));console.log('world-terrain.js:',Math.round(out.length/1024),'KB; grid',R.GW,'x',R.GH);

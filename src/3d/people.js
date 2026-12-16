@@ -38,12 +38,15 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  /* the NPC Builder's body controls (2026-12-12): shoulders (shw), hips (hip), chest depth (dep), arm and leg thickness (ath, lth).
     All default to 1, so a look without them is drawn exactly as before */
  const shw=S.shw||1,hip=S.hip||1,dep=S.dep||1,ath=S.ath||1,lth=S.lth||1,hnd=S.hnd||1,ft=S.ft||1,fw=(1+ft)/2,stn=S.stn||1; /* hnd hands, ft feet, stn stance */
- const add=a=>{for(const f of a)F.push(f)},J=S.J||null,wk=po.w!=null&&!J; /* J: a pose for every joint (joints.js) */
+ const add=a=>{for(const f of a)F.push(f)},J=S.J||null,wk=po.w!=null&&!J,ph=po.w!=null?po.w:J&&J.wk!=null?J.wk:null; /* ph: where in their stride, also under a weapon's move */ /* J: a pose for every joint (joints.js) */
  /* each leg [hip, knee]: posed, walking (the knee bends as the leg comes through), or straight */
  const lgA=d=>J&&J.lg?J.lg[d<0?0:1]:wk?[-Math.sin(po.w)*d*.5,.12+.75*Math.max(0,Math.cos(po.w)*d)]:[0,0],lgY=S.noLegs||S.robe?0:Math.min(...[-1,1].map(d=>{const [h,n]=lgA(d);return L-L/2*(Math.cos(h)+Math.cos(h+n))}));
  /* legs, or a robe */
  if(S.noLegs){}
- else if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k*hip,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k*hip,7.3*k*hip,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
+ else if(S.robe){const R0=[].concat(lat3(0,0,0,7.2*k*hip,4.4*k,L+5,12,S.robe),S.trim?lat3(0,0,0,7.35*k*hip,7.3*k*hip,1.4,12,S.trim):[],S.hem?S.hem(k,L):[]);
+  if(ph==null)add(R0);else{const s=Math.sin(ph); /* it2 (2026-12-15): you can see the legs walk in a robe: each knee pushes its side of the skirt out, the hem lifts a little, and the boots step out under it */
+   add(R0.map(f=>({...f,p:f.p.map(([x,y,z])=>{const t=Math.max(0,1-y/(L+5)),g=Math.max(-1,Math.min(1,x/(4*k)))*s;return [x*(1+.05*t*Math.abs(s)),y+2.3*t,z+t*(g*3.4*k+(z>0?.8:-.8)*Math.abs(s))]})})));
+   for(const d of[-1,1]){const z=d*s*6.6*k,up=1.7*Math.max(0,Math.cos(ph)*d);add(box3(d*2.8*k-1.9*k,up,z-2.4*k,d*2.8*k+1.9*k,up+2.6,z+3.4*k,bt))}}}
  else if(S.bone){for(const d of[-1,1]){const [h,n]=lgA(d);add(grp3({x:d*2.3*k,y:L,rx:h},bend3([].concat(box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)),-L/2,n,1.1,bot)))}}
  else for(const d of[-1,1]){const [h,n]=lgA(d);add(grp3({x:d*2.5*k*hip*stn,y:L,rx:h},bend3([].concat(box3(-1.75*k*lth,-L+3,-1.9*k*lth,1.75*k*lth,0,1.9*k*lth,bot),box3(-2*k*lth*fw,-L,-2.3*k*lth,2*k*lth*fw,-L+3,3*k*lth*ft,bt),S.legx?S.legx(k,L,d):[]),-L/2,n,1.85*k*lth,bot)))}
  const FL=F.length; /* everything from here leans with hun (a hunch) */
@@ -96,9 +99,11 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.beard)add(S.bst!=null||S.bdw?beard3(S,HY,HR,hs):grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs*(S.bl||1),8,S.beard,{sz:.5})));
  if(S.hair){const a=F.length;add(hair3(S.hair,HY,HR,S.fem));if(S.hv&&S.hv!==1)for(let i=a;i<F.length;i++)F[i]={p:F[i].p.map(([x,y,z])=>[x*S.hv,HY+(y-HY)*S.hv,z*S.hv]),c:F[i].c,e:F[i].e}} /* hv: hair volume */
  if(S.hood)add(sph3(0,HY+.6,-.9,HR*1.08,S.hood,{m:6}));
- if(S.ahat)add(ahat3(S.ahat,HY,HR)); /* an archer's hat or helmet */
+ /* hats sit a little higher and bigger, and the head and hair end at the brim inside them, so nothing pokes through (it2, 2026-12-15) */
+ const under=yb=>{for(let i=F.length-1;i>=F0;i--){const p=F[i].p;if(p.every(q=>q[1]>=yb(q[2])))F.splice(i,1);else if(p.some(q=>q[1]>yb(q[2])))F[i]={...F[i],p:p.map(([x,y,z])=>[x,Math.min(y,yb(z)),z])}}};
+ if(S.ahat){const a=HR*1.1,y=HY+HR*(S.ahat.k==='robin'?.2:.1),yr=y+a*.2;under(S.ahat.k==='robin'?z=>yr+.3+.12*z:()=>y+a*.42);add(ahat3(S.ahat,y,a))} /* an archer's hat or helmet */
  if(S.helm){if(S.helm.vis){const r2=(HR*1.17-.05)*(HR*1.17-.05);for(let i=F.length-1;i>=0;i--)if(F[i].p.every(([x,y,z])=>y>HY-5.9&&y<HY+6&&x*x+z*z<r2))F.splice(i,1)} /* nothing of the head inside a melee helm: it can't poke through */add(helm3(S.helm,HY,HR))}
- if(S.hat){add(lat3(0,HY+HR*.45,0,HR*1.55,HR*1.5,1,14,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:HY+HR*.55,rx:-.25},lat3(0,0,0,HR*.9,0,13*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*.92,HR*.9,1.5,12,S.hat.band):[]))}
+ if(S.hat){const y=HY+HR*.56;under(()=>y+.4);add(lat3(0,y,0,HR*1.85,HR*1.8,1,16,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:y+.7,rx:-.2},lat3(0,0,0,HR*1.2,0,14.5*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*1.23,HR*1.1,1.8,12,S.hat.band):[]))}
  if(S.crown){add(lat3(0,HY+HR*.6,0,HR*1.02,HR*1.02,2.4,12,'#e8c040'));for(let i=0;i<6;i++)add(lat3(Math.cos(i*Math.PI/3)*HR*.85,HY+HR*.6+2.4,Math.sin(i*Math.PI/3)*HR*.85,1.3,0,3.4,4,'#f0d050'));add(sph3(0,HY+HR*.6+1.2,HR*1.02,1,'#e83030',{e:1,n:6,m:4}))}
  const C0=F.length; /* the head ends here */
  if(S.cape){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*.3; /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */

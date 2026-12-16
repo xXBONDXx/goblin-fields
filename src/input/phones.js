@@ -43,7 +43,7 @@ function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);if(TLE){TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,lay:1};tLayoutStart(t,x,y);continue}TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
-  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);BMDG=null;TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
+  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);BMDG=null;if(!a.dn)a.m=0;if(!b.dn)b.m=0; /* fingers that pinched aren't a tap (it closed the map) */TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
   if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true;TAJ={id:t.identifier,cx:bt[1],cy:bt[2],x:0,y:0}}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}

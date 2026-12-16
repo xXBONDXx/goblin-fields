@@ -5,6 +5,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 ## 2026-12-16
 
 - **The banker in the bank square has a new name:** Yosef Abramowitz.
+- **Boats online put everyone on the pier.** Half the team used to land in the water beside a narrow pier and couldn't walk.
+- **After this update your character starts in the town square once**, because the new rivers changed the land.
+- **Phones:** pinching the world map no longer closes it.
 - **New rivers, marshes and a waterfall.** The rivers on the map are redrawn: a long river from the north coast past the Ancient Ruins and the volcano to the east coast, one between the desert and the dwarves, one through Icewind into Moonshadow Lake, and streams out of Frostpeak, with river mouths and two new small lakes. Roads cross them on bridges.
 - **Marshy rivers** run from Moonshadow Lake through The Mire. You can wade through them, but you go a little over half as fast.
 - **A waterfall** comes down the cliff at the foot of Frostpeak, into the north-west corner of Moonshadow Lake.

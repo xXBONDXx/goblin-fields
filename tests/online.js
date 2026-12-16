@@ -137,6 +137,12 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     check(name + ': dev mode online: flying, speed, god mode and difficulty for who is in dev mode only, cleaned, kept in a world copy, and landing on firm ground', Object.values(dv1.r).every(Boolean), JSON.stringify(dv1.r));
     runs[name].push('dev ' + dv1.sig);
 
+    // boats: wherever you sail, whichever player you are, you can walk off (half of them used to land in the water beside a narrow pier)
+    const sail_ = await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of VSTOP) if (t.kind === 'boat') for (let s = 0; s < 4; s++) { const q = PL[s], mine_ = q || null; PL[s] = p; p.slot = s; worldOrder(s, { k: 'tp', v: t.id }); PL[s] = mine_; PL[1] = p; p.slot = 1;
+      const o = [p.zn, p.x, p.y], at = WO[p.zn], ok = Math.abs(at[0] + p.x - t.wx) < 30 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => { p.zn = o[0]; p.x = o[1]; p.y = o[2]; for (let i = 0; i < 30; i++) zoneMove(p, x, y, 155, TK); return Math.abs(WO[p.zn][0] + p.x - at[0] - o[1]) + Math.abs(WO[p.zn][1] + p.y - at[1] - o[2]) > 40 });
+      if (!ok) bad.push(t.n + ' ' + s) } [p.zn, p.x, p.y] = was; return bad })()`);
+    check(name + ': boats put every player on the pier, where they can walk', sail_.length === 0, sail_.join(', '));
+
     // a world copy can't pull us out of a shop: a countdown drops us, and a copy that has us fighting is refused
     const shop = await ev(`(() => { state = 'shop';
       const o = JSON.parse(saveWorld(__n)); o.GO = { t: 300, a: 0, m: 'run', mb: [], by: 1, in: [0, 1] }; o.PL[0].busy = 0;

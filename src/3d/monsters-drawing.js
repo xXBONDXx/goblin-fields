@@ -21,11 +21,17 @@ function drawMon3(e){const d=T[e.t];let tr=TR3[e.id];if(!tr||Math.abs(tr.x-e.x)+
  const ty=at?yaw3(at.ux,at.uy):t?yaw3(t.x-e.x,t.y-e.y):tr.yw;tr.yw=ty;const S=MON3[e.t];
  let key='mon:'+e.t,mk=po=>mon3(e.t,po),fr=fr3(tr.mv>0,tr.wk),sw=0;
  if(at){const hum=!(S.spider||S.scorp||S.quad||S.drg||S.crab||S.serp||S.drider);
-  if(hum&&at.t<.24){const n=Math.min(4,Math.floor(at.t/.048)),ray=[1.15,.6,0,-.6,-1.15][n];key+='|sw'+n;fr=8;mk=po=>hum3(Object.assign({},S,{rax:-1.35,tr:3,ray}),po);sw=S.wp==='fist'?1:2} /* armed: the weapon arm sweeps round, like yours (with a faint trail); fists: an arm swipe */
-  else if(!hum){const n=Math.round(at.k*3);if(n){key+='|ln'+n;mk=po=>grp3({rx:n*(S.serp?.05:.09)},mon3(e.t,po))}sw=1}} /* beasts: lean (bite) forward */
+  if(hum)sw=S.wp==='fist'?1:2; /* armed: a faint trail; fists: an arm swipe */
+  else{const n=Math.round(at.k*3);if(n){key+='|ln'+n;mk=po=>grp3({rx:n*(S.serp?.05:.09)},mon3(e.t,po))}sw=1}} /* beasts: lean (bite) forward */
+ /* human-shaped: the weapon's own move, its wind-up before the blow and its follow-through after (weapon-moves.js) */
+ if(!(S.spider||S.scorp||S.quad||S.drg||S.crab||S.serp||S.drider||S.mk)){const rg=T[e.t].s!=='melee',since=rg?monSince(tr,e.cd):at?at.t:9,w=wpFig(S,wpM('m'+e.id,since,e.cd,!!t&&td<(rg?440:T[e.t].r+34)&&!(e.intro>0)&&!T[e.t].bh));if(w){key+=w.k;fr=8;mk=po=>hum3(w.S,po)}}
  if(key!=='mon:'+e.t&&performance.now()>M3T&&!M3L.has(key+'|'+fr+'|'+(e.flash>0?1:0))){key='mon:'+e.t;mk=po=>mon3(e.t,po);fr=fr3(tr.mv>0,tr.wk)} /* out of picture time this frame: the plain pose (it still lunges) */
  U3(x,y);sh3(x,y,9*(S.h||1)*(S.th||1));m3(key,mk,x,y,ty,fr,e.flash>0);
  if(sw)mSwipe(e,x,y,at,S.ht?S.ht*(S.h||1)*.6:(S.spider?7:18)*(S.h||1),sw===2)}
+/* a look S in the pose r of its weapon's move ([beat, u] from wpM): the posed look and its picture key, or null */
+function wpFig(S,r){const m=r&&wpMv(S.wp);if(!m)return null;const n=((r[0]%WPMV[m].length)+WPMV[m].length)%WPMV[m].length,q=Math.min(WMM-1,Math.floor(r[1]*WMM));return {k:'|w'+n+'_'+q,S:Object.assign({},S,{J:wpPose(m,n,(q+.5*(q>0))/WMM,null)})}}
+/* how long ago something last shot: its cooldown jumped up */
+function monSince(tr,cd){const now=performance.now()/1000;if(tr.pc!=null&&cd>tr.pc+.25)tr.ft=now;tr.pc=cd;return tr.ft?now-tr.ft:9}
 /* the melee attack's timing (drawing only): MLT s long; out to the target in 0.1 s, back in the rest. k: how far out (0-1) */
 const MLT=.32;
 function mAtk(e){const a=MLG.get(e);if(!a)return null;const t=(performance.now()-a.t)/1000;if(t<0||t>MLT)return null;
@@ -37,6 +43,8 @@ function mSwipe(e,x,y,at,h,soft){const p=Math.min(1,at.t/.15),al=at.t<.15?1:Math
  const a=Math.atan2(at.uy,at.ux),r=T[e.t].r*.8+10,a0=a-1.1,a1=a-1.1+2.2*p;ctx.lineCap='round';
  for(const [dr,w,o] of soft?[[0,7,.14],[0,2,.5]]:[[0,8,.25],[-5,2,.9],[0,2.6,1],[5,2,.9]]){ctx.strokeStyle='rgba(255,255,255,'+o*al+')';ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r+dr,a0,a1);ctx.stroke()}
  ctx.lineCap='butt';ctx.setTransform(m)}
+/* what a player's weapon looks like (heroSpec's wp), without building the whole look */
+const heroWp=p=>{const s=p.style,t=(p===P?G.eq:p.kit.eq)[s];return s==='ranged'?'bow':s==='magic'?'staff':t<0?'fist':WHL[t]||(dfW(s,t)?'maul':rbW(s,t)?RBW[rbWF(s,t)][4]:bossW(t)?'gsword':'sword')};
 /* the player in a fight, in 3D: rings and the sword's sweep on the ground, then the figure */
 function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.flash>0;
  G3();
@@ -55,8 +63,12 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
   ctx.strokeStyle=p.spec_?'rgba(255,248,210,'+.9*al+')':bl_?'rgba(255,120,90,'+.9*al+')':'rgba(255,255,255,'+.7*al+')';ctx.lineWidth=p.spec_?3:2;ctx.beginPath();ctx.arc(0,0,r+(p.spec_?9:6),Math.max(a0,wa-1.1),wa);ctx.stroke();ctx.restore()}
  U3(p.x,p.y);if(p===P){const q=w2s(p.x+OX3,p.y+OY3);PSX=q[0];PSY=q[1]}if(look.cp===200&&!p.ghost)fireTrail(p,!!p.mv);if(p.ghost)ctx.globalAlpha=.4;
- const ms=mel&&!p.sh?(p.spec_?0:Math.round(arc*(1-2*pr)*10)/10):null;if(mel&&p.spec_&&!p.sh)face=wa; /* the special spins you round */
- sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||ms!=null?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,ms);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
+ /* the weapon's own move, from its cooldown (weapon-moves.js). The special, and a weapon that hits all round you, spin you round */
+ let wm=null;if(!p.sh&&!p.ghost&&!tl&&fight){const at=WATK[p.style+':'+(me?efW(p.style):p.kit.eq[p.style])],wp=heroWp(p),mv=wpMv(wp,at),I=CD[p.style]/kAtk(p,p.style);
+  if(mel&&p.spec_){face=wa;wm=['sweep',0,0]}
+  else if(mv){const r=wpU('p'+(p.slot||0),p.style+(p.kit.eq[p.style]),p.cd||0,I,!!p.dn&&!(p.eat>.4)),w=wpQ(r,WMQ);if(w){wm=[mv,w[0]%WPMV[mv].length,w[1]];face=at&&at.ci&&r[1]<.4?p.sa-Math.PI*2*r[1]/.4:face;
+   const q=(I-p.cd)/(at&&at.hv?.26:.16);if(p.style==='melee'&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,Math.min(Math.PI,arc),Math.max(26,Math.min(46,(p.rng||62)*.6)),mv==='maul'||mv==='chop'?10:16,q,at&&at.hv)}}}
+ sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||wm?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,wm);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
  if(me&&FSH&&state==='town')fishLine3(p);drawEmo(p);
  if(name){U1(p.x,p.y);tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
  ctx.globalAlpha=1}

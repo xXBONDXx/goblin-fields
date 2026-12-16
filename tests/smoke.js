@@ -1787,6 +1787,47 @@ function check(name, ok, detail) {
     const S = Object.assign({}, looks[0], { wp: 'axe' }); r.push(JSON.stringify(hum3(Object.assign({}, S, { J: tlPose('axe', .5) }), {})) !== JSON.stringify(hum3(Object.assign({}, S, { J: tlPose('axe', .75) }), {})));
     return JSON.stringify(r) })()`));
   check('people bend at the elbows, knees and waist: every tool move and walking step draws, loops without a jump and keeps a foot on the ground', jnt.every(Boolean), jnt);
+  // it2 (2026-12-15): slow, fast, critical and homing uniques, and every weapon's own move
+  const wst = JSON.parse(await ev(`(() => { const r = [], near = (a, b) => Math.abs(a - b) < .002, all = Object.entries(WATK), inR = (v, a, b) => v >= a && v <= b;
+    r.push(all.every(([k, a]) => a.hv ? a.sp === .7 && near(a.dm, a.q * 1.4) && !a.qk : a.qk ? a.sp === 1.4 && near(a.dm, a.q * .7) : inR(a.sp || 1, .8, 1.25)));
+    r.push(all.every(([k, a]) => (!a.cr || inR(a.cr, .05, .15)) && (!a.hg || !k.startsWith('melee'))));
+    const n = f => all.filter(([k, a]) => f(a)).length; r.push(n(a => a.hv) >= 8 && n(a => a.qk) >= 8 && n(a => a.cr) >= 8 && n(a => a.hg) >= 6 && n(a => !a.hv && !a.qk) >= 12);
+    r.push(all.every(([k]) => UNQ('w:' + k)) && ST.every(s => ITEMS[s].every((w, t) => UNQ('w:' + s + ':' + t) || !WATK[s + ':' + t]))); /* the shops' weapons have nothing of it */
+    r.push(iTip('w:melee:26').some(l => l.startsWith('Slow:')) && iTip('w:melee:25').some(l => l.startsWith('Fast:')) && iTip('w:magic:28').some(l => l.includes('15% chance')) && iTip('w:ranged:23').some(l => l.startsWith('Homing')) && !iTip('w:melee:3').some(l => /^(Slow|Fast|Critical|Homing)/.test(l)));
+    return JSON.stringify(r) })()`));
+  check('uniques: slow ones 30% slower and 40% harder, fast ones 40% faster and 30% lighter, criticals of 5 to 15%, homing only on bows and staffs, all in their tooltips; shop weapons as they were', wst.every(Boolean), wst);
+  const wfi = JSON.parse(await ev(`(() => { const r = [], keep = JSON.stringify([G.lv, G.eq, G.style, G.dur, G.wr]), s0 = [cur]; G.wr = [-1, -1, -1]; /* no armour set: one of them has criticals of its own */ for (const k in G.lv) G.lv[k] = 99; quiet = false;
+    const foe = (x, y) => ({ id: NID++, t: 'goblin', x, y, hp: 1e8, max: 1e8, cd: 1e8, flash: 0, wob: 0, dir: 1 });
+    const set = w => { const [s, t] = w.split(':'); G.eq[s] = +t; G.style = s; cur = 0; reset('run'); P.kit = mkKit(); P.style = s; P.x = 300; P.y = 300; PB = []; spawning = 0; timer = 1e9; return s };
+    /* the same fight twice, number for number, with criticals in it and more damage than without */
+    const fight = (w, sd) => { set(w); RS = sd; NID = 50; const e = foe(w[0] === 'm' && w[1] === 'e' ? 340 : 480, 300); E = [e]; S = []; let c = 0; for (let i = 0; i < 3000; i++) { E = [e]; spawning = 0; timer = 1e9; e.cd = 1e8; e.x = w.startsWith('melee') ? 340 : 480; e.y = 300; P.x = 300; P.y = 300; P.dn = 1; P.tx = e.x; P.ty = e.y; const a = S.length; step(); c += S.slice(a).filter(q => q.n === 'Crit!').length } return [simHash(), Math.round(1e8 - e.hp), c] };
+    for (const w of ['melee:21', 'ranged:15', 'magic:28', 'ranged:23', 'magic:15']) { const a = fight(w, 5), b = fight(w, 5), cr = WATK[w].cr; r.push(JSON.stringify(a) === JSON.stringify(b) && (cr ? a[2] > 1 : a[2] === 0)) }
+    /* homing: a foe a little off the arrow's path is hit, one well off it isn't; a plain bow misses both; in a dungeon and outside alike */
+    const shoot = (w, off) => { set(w); RS = 9; const a = off, e = foe(300 + 220 * Math.cos(a), 300 + 220 * Math.sin(a)); E = [e]; P.tx = 520; P.ty = 300; fire(P, false); const v0 = PB[0] && Math.hypot(PB[0].vx, PB[0].vy); let v = true; for (let i = 0; i < 70; i++) { E = [e]; e.cd = 1e8; e.x = 300 + 220 * Math.cos(a); e.y = 300 + 220 * Math.sin(a); if (PB[0]) v = v && Math.abs(Math.hypot(PB[0].vx, PB[0].vy) - v0) < .01; const h = e.flash; step(); if (e.flash > h) return v ? 'hit' : 'speed' } return 'miss' };
+    r.push(shoot('ranged:23', .2) === 'hit' && shoot('ranged:23', .8) === 'miss' && shoot('ranged:2', .2) === 'miss' && shoot('magic:27', .2) === 'hit');
+    { toTown(); const z = 23, a = A.find(q => q.z === z), A0 = A.slice(); a.fz = 0; a.dead = 0; A = [a]; const go = (w, off) => { const [s, t] = w.split(':'); G.eq[s] = +t; G.style = s; P.kit = mkKit(); P.style = s; P.zn = z; P.x = 600; P.y = 600; PA = []; a.x = 600 + 220 * Math.cos(off); a.y = 600 + 220 * Math.sin(off); a.hp = 1e8; a.flash = 0; P.tx = 820; P.ty = 600; fireA(P, false); for (let i = 0; i < 70; i++) { shotStep(TK); if (a.flash > 0) return 1 } return 0 };
+      r.push(go('ranged:23', .2) === 1 && go('ranged:23', .8) === 0 && go('ranged:2', .2) === 0); A = A0; PA = [] }
+    /* what can't be hurt doesn't pull shots */ r.push(hgOk(foe(0, 0)) && !hgOk(Object.assign(foe(0, 0), { im: 2 })) && !hgOk(Object.assign(foe(0, 0), { t: Object.keys(T).find(t => T[t].sv) })));
+    /* worn out: it counts as a plain weapon, so its speed, criticals and homing are gone, on every computer */
+    const wo = w => { const [s, t] = w.split(':'); G.eq[s] = +t; delete G.dur['w:' + w]; const a = WATK[s + ':' + cleanKit(JSON.parse(JSON.stringify(mkKit()))).eq[s]]; G.dur['w:' + w] = 0; const b = WATK[s + ':' + mkKit().eq[s]]; delete G.dur['w:' + w]; return !!a && !b }; r.push(['melee:26', 'melee:25', 'magic:28', 'ranged:23'].every(wo));
+    /* a heavy blow shakes the screen of the player who struck, and nobody else's */
+    set('melee:26'); shake = 0; HVHT = -1e9; hvHit(P, 'melee', 300, 300, false); const mine_ = shake; shake = 0; HVHT = -1e9; hvHit(Object.assign({}, P), 'melee', 300, 300, false); const theirs = shake; quiet = true; hvHit(P, 'melee', 300, 300, false); quiet = false; const far = shake; set('melee:25'); HVHT = -1e9; shake = 0; hvHit(P, 'melee', 300, 300, false); r.push(mine_ > 6 && theirs === 0 && far === 0 && shake === 0); shake = 0;
+    /* an online copy of the world keeps a homing shot homing */ r.push(cobj({ id: 1, x: 1, y: 1, hg: true }, PBSCH).hg === true);
+    const k = JSON.parse(keep); G.lv = k[0]; G.eq = k[1]; G.style = k[2]; G.dur = k[3]; G.wr = k[4]; cur = s0[0]; toTown(); P.kit = mkKit(); return JSON.stringify(r) })()`));
+  check('criticals and homing replay identically, homing shots only curve a little (in dungeons and outside), a worn-out unique loses it all, and only your own heavy blows shake your screen', wfi.every(Boolean), wfi);
+  const wmv = JSON.parse(await ev(`(() => { const ok = F => F.length > 20 && F.every(f => f.p.length > 2 && f.p.every(p => p.every(Number.isFinite))), r = [], flat = J => JSON.stringify(J, (k, v) => typeof v === 'number' ? +v.toFixed(6) + 0 : v);
+    const looks = [heroSpec(G.look, [-1, -1, -1], 'melee', 1), MON3.goblin, MON3.archer, MON3.giant, MON3.gking];
+    r.push(Object.keys(WPMV).every(m => WPMV[m].every((L, n) => looks.every(S => [0, .1, .3, .5, .7, .9, .99].every(u => ok(hum3(Object.assign({}, S, { wp: Object.keys(WPK).find(w => WPK[w] === m), J: wpPose(m, n, u, null) }), {})))))));
+    r.push(Object.keys(WPMV).every(m => m === 'bow' || WPMV[m].every((L, n) => flat(wpPose(m, n, 1, null)) === flat(wpPose(m, n + 1, 0, null))))); /* the wind-up ends where the next blow starts */
+    r.push(Object.values(MON3).concat(Object.values(CAVE3)).every(S => !S.wp || !!WPK[S.wp] || S.wp === 'ladle' || S.wp === 'rod')); /* every armed monster has a move */
+    r.push(['chop', 'maul', 'club'].every(m => new Set(WPMV[m][0].map(k => k[1].b)).size === 1)); /* a heavy weapon swings in one plane: it doesn't turn over at the top */
+    /* in step with the fight: just after a blow u is near 0, just before the next near 1, for slow and fast weapons alike */
+    const t = (I, cd, on) => { WVS.clear(); wpU('t', 'k', .01, I, true); const a = WVS.get('t'); a.w = performance.now() / 1000; wpU('t', 'k', I, I, true); return wpU('t', 'k', cd, I, on) };
+    r.push([.25, .5, .72, 1.3].every(I => t(I, I * .98, true)[1] < .05 && t(I, I * .03, true)[1] > .95 && t(I, I * .03, false) === null));
+    r.push(wpFr({ mv: 0 }, 3) === null && wpFr({ mv: 1 }, 0) === 0 && JSON.stringify(wpPose('slash', 0, 0, 2).lg) !== JSON.stringify(wpPose('slash', 0, 0, 6).lg)); /* the legs keep walking */
+    const b = NPCS.find(n => n.id === 'k4'), j = jobPose(b, npcJob(b)); r.push(npcJob(b) === 'train' && !!j.tr && !!wpFig(npcSpec(b), j.tr));
+    return JSON.stringify(r) })()`));
+  check('every weapon has its own move for players, villagers and monsters: it draws, loops without a jump, and its blow lands when the hit does', wmv.every(Boolean), wmv);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

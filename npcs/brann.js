@@ -16,7 +16,7 @@ NPC({
     helm:{c:'#9aa0b0'},
     wp:'spear',
   },
-  move: { type: 'stand' },
+  move: { type: 'stand', job: 'train' },
   accessories: [],
   says: {
     greet: [

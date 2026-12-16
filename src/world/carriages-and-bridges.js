@@ -47,4 +47,8 @@ function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0
   ang=Math.atan2(g.ux,g.uy);let wx=0,wy=0,dm=1e18;
   for(const a of[-1,1])for(const c of[-1,1]){const x=g.cx+a*g.ux*g.L/2-c*g.uy*BRHW,y=g.cy+a*g.uy*g.L/2+c*g.ux*BRHW,d=GT[1]*x+GT[3]*y;if(d<dm){dm=d;wx=x;wy=y}} /* sorted at its farthest corner, so whoever walks on it is drawn on top */
   UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(g.cx,g.cy);m3('brg'+i,()=>grp3({ry:ang},sk?brStoneM(g.L,H,Math.max(1,Math.round((g.L-BRX*2)/90))):brWood(g.L,H)),g.cx,g.cy,CAMYAW,8,false,{st:1})}})})}
+/* it2 (2026-12-16): roads speed you up; paved ones more than dirt. Paved: the city's streets, and roads marked pave. Part of the online world: + - * / and sqrt only (polyD) */
+const PAVEX=1.3;
+function roadMul(x,y){let b=1e9,pv=false;for(const R_ of WROADS)if(x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<26&&R_.pave)pv=true;if(d<b)b=d}
+ if(pv||inCity(x,y)&&(b<26||cstrD(x,y)<30))return PAVEX;return b<26?ROADX:1}
 function roadD(x,y){let b=1e9;for(const R_ of WROADS)if(x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}

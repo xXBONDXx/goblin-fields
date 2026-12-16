@@ -18,7 +18,7 @@ function gSm(x,y,f){const u=(x-WGX0)/WCELL-.5,v=(y-WGY0)/WCELL-.5,i=Math.floor(u
 /* where each area sits: its old place (WO0) moved to its spot on it2's picture. A region's hunting area keeps what's inside it in its own
    units; a few of their landmarks (the volcano's crater, the Wraith's island, Frostpeak's camp, the keep) are pinned to the picture's */
 const WO0={'0':[0,0],'1':[1600,0],'2':[1600,-1680],'3':[3200,0],'4':[1600,1680],'5':[0,-1120],'6':[1600,4480],'7':[-800,0],'9':[-800,560],'14':[-800,1120],'15':[0,1120],'16':[1600,1120],'17':[1600,3360],'18':[2400,-3360],'20':[-1040,3360],'21':[4800,1680],'22':[0,-3360],'23':[6300,-2000],'24':[2100,-5800],'25':[-1600,-5860],'26':[-5400,-2700],'27':[-5500,0],'28':[-5300,3200],'29':[6800,-5800],'30':[7400,1400],'31':[6340,5120],'32':[-6000,-5880],'33':[-3150,6700],'35':[0,0],'36':[0,0],'37':[0,0],'38':[0,0],'39':[0,0],'40':[0,0],'41':[0,0],'42':[0,0],...Object.fromEntries(WZL.map(z=>[z,[0,0]]))};
-const WOA={'0':null,'1':[733,524],'2':[736,470],'3':[832,520],'4':[730,612],'5':[640,482],'6':[706,736],'16':[684,660],'17':[706,718],'18':[872,452],'20':[548,644],'21':[900,602],'22':[598,478],
+const WOA={'0':null,'1':[733,524],'2':[736,470],'3':[832,520],'4':[730,612],'5':[640,505],'6':[706,736],'16':[684,660],'17':[706,718],'18':[872,452],'20':[548,644],'21':[900,602],'22':[598,478],
  '23':[1050,470],'24':[820,300],'25':[600,236],'26':[425,428,1820,1240],'27':[390,560],'28':[384,692,860,1440],'29':[1110,262],'30':[1120,600,2080,300],'31':[978,800,1400,1000],'32':[335,228,1500,1580],'33':[462,836,550,470],
  '35':[78,922],'36':[752,934],'37':[822,1020],'38':[1219,924],'39':[1209,699],'40':[1356,464],'41':[66,108],'42':[1347,93],...Object.fromEntries(WLD.map((q,i)=>[43+i,[q[0],q[1]]]))}; /* the new regions (2b) */
 const WO=(()=>{const o={};for(const z in WO0){const a=WOA[z];if(!a){o[z]=WO0[z].slice();continue}const p=PW(a[0],a[1]),lx=a.length>2?a[2]:zW(+z)/2,ly=a.length>2?a[3]:zH(+z)/2;o[z]=[Math.round(p[0]-lx),Math.round(p[1]-ly)]}return o})();
@@ -134,6 +134,7 @@ function GROADS(){const L=[],seen=new Set(['0:15']) /* that street is laid by ha
  for(const [a,b,d,lo,hi] of GATES){if(!WO[a]||!WO[b])continue;const k=Math.min(a,b)+':'+Math.max(a,b);if(seen.has(k))continue;const r=GATES.find(g=>g[0]===b&&g[1]===a);if(!r)continue;seen.add(k);
   const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;
   const inw=(p,dd)=>dd==='e'?[p[0]-160,p[1]]:dd==='w'?[p[0]+160,p[1]]:dd==='n'?[p[0],p[1]+160]:[p[0],p[1]-160];
+  if(k==='0:5'){const P0=[A_[0],A_[1]-420],P1=[B_[0],B_[1]+420],R_=[inw(A_,d),A_,P0,[P0[0]+(P1[0]-P0[0])*.35,P0[1]+(P1[1]-P0[1])*.5],[P0[0]+(P1[0]-P0[0])*.7,P0[1]+(P1[1]-P0[1])*.62],P1,B_,inw(B_,r[2])];R_.pave=1;L.push(R_);continue} /* it2 (2026-12-16): Captain Garrick's keep, nearer the town, and a paved road straight up to it from the north gate */
   if(Math.abs(A_[0]-B_[0])+Math.abs(A_[1]-B_[1])>2600){ /* the new world (2026-12-13): areas far apart get a road out of each exit, on to the picture's roads (PROADS) */
    const out=(p,dd,k)=>dd==='e'?[p[0]+k,p[1]]:dd==='w'?[p[0]-k,p[1]]:dd==='n'?[p[0],p[1]-k]:[p[0],p[1]+k];for(const [P_,dd] of [[A_,d],[B_,r[2]]]){let k=420,e=out(P_,dd,k);while(k<3000&&e[0]>-1060&&e[0]<1460&&e[1]>-260&&e[1]<1940)e=out(P_,dd,k+=100); /* out past the city's palisade */L.push([inw(P_,dd),P_,e]);LONGX.push(e)}continue}
   /* bond (2026-12-12): each road ran up to an area's edge and stopped, so where the area's picture fades into the land the road faded out too.
@@ -169,6 +170,6 @@ function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
   if(len<1400||j>=L.length){for(let k=i;k<j;k++)out.push(L[k]);i=j;continue}
   const D=path(L[i-1],L[j]);if(D)for(const q of D.slice(1,-1))out.push(q);else for(let k=i;k<j;k++)out.push(L[k]);i=j}
  return out}
-const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(rdDry).map(L=>({L,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(L=>{const D=rdDry(L);D.pave=L.pave;return D}).map(L=>({L,pave:L.pave,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */

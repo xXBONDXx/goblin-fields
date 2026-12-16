@@ -34,7 +34,7 @@ Asked for, in this order (map first, then the trees, then weapons):
 4. **Dawnwatch Keep** (done): the carriage stands just outside the gate, and there's no inn there. G gives anyone who had a room their 50,000 back.
 5. **Travel** (done): no carriages across the water. An island with one town and a port has a carriage between those two, then boats go port to port.
    The port's carriage stands on the road, not on the port itself.
-6. **All elven villages up in the trees** like the first one, with trees around them (to do).
+6. **All elven villages up in the trees** like the first one, with trees around them (done for Mosswater Village and Riversend Village, GF_SIM 129; Driftwood Cove and Stonefield Fort wait for it2's answer).
 7. **Boss sets** (to do): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.

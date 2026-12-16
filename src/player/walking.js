@@ -5,7 +5,7 @@ function walkTrap(q,only){goWay(q.x+(P.x<q.x?-24:24),q.y+4,()=>{const r=TR.find(
  if(r.c)order({k:'tc',id:r.id});order({k:'tc',id:r.id});note('You pick up your '+TRAPS[r.k].n.toLowerCase()+'.',2)})}
 /* it2: right-click walking finds its way round the lake and anything else in the way (a grid search over where you can stand, freeAt).
    Returns the turns of the way in the zone's own coordinates, or null (no way, or not a world zone) */
-function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>(z===RLM?rlFree:z===ELZ?elFree:FREE)(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62&&!(z===0&&[[-8,0],[8,0],[0,-8],[0,8]].some(([u,v])=>inHouse(x-f0[0]+u,y-f0[1]+v))); /* and keep off the house walls a little, so a walk never scrapes along one (it2) */ /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
+function findWay(z,tx,ty){const o=WO[z];if(!o||!P)return null;const f0=WO[0],freeAt=(x,y,a,b)=>(z===RLM?rlFree:z===ELZ?elWay:FREE)(x,y,a,b)&&Math.hypot(x-f0[0]-400,y-f0[1]-320)>62&&!(z===0&&[[-8,0],[8,0],[0,-8],[0,8]].some(([u,v])=>inHouse(x-f0[0]+u,y-f0[1]+v))); /* and keep off the house walls a little, so a walk never scrapes along one (it2) */ /* and round the town fountain (zoneMove pushes you off it) */const C=10,sx=o[0]+P.x,sy=o[1]+P.y,ex=o[0]+tx,ey=o[1]+ty,M=360,
   X0=Math.min(sx,ex)-M,Y0=Math.min(sy,ey)-M,nx=Math.ceil((Math.max(sx,ex)+M-X0)/C),ny=Math.ceil((Math.max(sy,ey)+M-Y0)/C);if(nx*ny>90000)return null;
  const cx=i=>X0+(i%nx)*C+C/2,cy=i=>Y0+Math.floor(i/nx)*C+C/2,id=(x,y)=>Math.floor((y-Y0)/C)*nx+Math.floor((x-X0)/C),from=new Int32Array(nx*ny).fill(-1),s0=id(sx,sy);
  let goal=-1,best=1e9;const Q=[s0];from[s0]=s0;

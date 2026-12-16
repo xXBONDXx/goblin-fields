@@ -101,6 +101,8 @@ const STL=[],VSTOP=[];
  for(const [n,k,c,at,pier] of WPLACE){if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
    R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
    S={n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);
+  const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
+  if(tree){const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
   const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
   if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
@@ -112,11 +114,11 @@ const STL=[],VSTOP=[];
    if(k==='lighthouse'){const lx=cx+(R_()-.5)*60,ly=cy;solid(S,lx-24,ly-24,lx+24,ly+24);put(S,'light',lx,ly,{lit:[0,130,140,'255,230,140']})}
    else if(s==='dwarves'){solid(S,cx-30,cy-30,cx+30,cy+30);put(S,'hearth',cx,cy);put(S,'t3:anvil',cx+58,cy+36,{m:'anvil'})}
    else if(s==='sand'||s==='elves'){solid(S,cx-30,cy-30,cx+30,cy+30);put(S,'t3:fount',cx,cy,{m:'fount'})}else{solid(S,cx-22,cy-22,cx+22,cy+22);put(S,'cm:well',cx,cy,{cm:'well'})}
-   const want=k==='village'?9:k==='outpost'?6:k==='lighthouse'?1:4;let got=0;
+   const want=tree?0:k==='village'?9:k==='outpost'?6:k==='lighthouse'?1:4;let got=0;
    for(const rr of [230,340,450,560])for(let q=0;q<10&&got<want;q++){const a=q*Math.PI*2/10+rr/170+R_()*.3,hx=cx+Math.cos(a)*rr,hy=cy+Math.sin(a)*rr*.85;if(house(hx,hy,(stlHash(n)+got*5)%(s==='humans'?HSPEC.length:997)))got++}
    for(let q=0;q<6;q++){const a=q*Math.PI/3+.5,lx=cx+Math.cos(a)*(S.pl-20),ly=cy+Math.sin(a)*(S.pl-20);if(free(lx-6,ly-6,lx+6,ly+6,20))put(S,STY[s].lamp==='lamp'?'t3:lamp':'t3:'+STY[s].lamp,lx,ly,{m:STY[s].lamp,lamp:1})}
-   for(let q=0;q<5;q++){const a=R_()*Math.PI*2,rr=60+R_()*70,px_=cx+Math.cos(a)*rr,py_=cy+Math.sin(a)*rr,m=['barrel','crate','crates','sack',s==='sand'?'amph':'bench'][q];if(free(px_-8,py_-8,px_+8,py_+8,20))put(S,'t3:'+m,px_,py_,{m})}
-   if(k!=='lighthouse')for(let q=0;q<2;q++){const a=R_()*Math.PI*2,px_=cx+Math.cos(a)*115,py_=cy+Math.sin(a)*115;if(free(px_-30,py_-20,px_+30,py_+20,20)){solid(S,px_-24,py_-14,px_+24,py_+14);put(S,'t3:'+(s==='sand'?'tent':'stall'),px_,py_,{m:s==='sand'?'tent':'stall'})}}
+   if(!tree)for(let q=0;q<5;q++){const a=R_()*Math.PI*2,rr=60+R_()*70,px_=cx+Math.cos(a)*rr,py_=cy+Math.sin(a)*rr,m=['barrel','crate','crates','sack',s==='sand'?'amph':'bench'][q];if(free(px_-8,py_-8,px_+8,py_+8,20))put(S,'t3:'+m,px_,py_,{m})}
+   if(k!=='lighthouse'&&!tree)for(let q=0;q<2;q++){const a=R_()*Math.PI*2,px_=cx+Math.cos(a)*115,py_=cy+Math.sin(a)*115;if(free(px_-30,py_-20,px_+30,py_+20,20)){solid(S,px_-24,py_-14,px_+24,py_+14);put(S,'t3:'+(s==='sand'?'tent':'stall'),px_,py_,{m:s==='sand'?'tent':'stall'})}}
   }else if(k==='fort'){const gd=fr; /* the gate faces the road */
    const hx=hx_,hy=hy_,W_=(x0,y0,x1,y1,v,gap)=>{const L=Math.abs(x1-x0+y1-y0),nseg=Math.round(L/48);for(let i=0;i<nseg;i++){const t=(i+.5)/nseg,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(gap&&Math.abs(v?y-cy:x-cx)<56)continue;put(S,v?'wV':'wH',x,y)}};
    const sides=[[cx-hx,cy+hy,cx+hx,cy+hy,0,gd===0],[cx-hx,cy-hy,cx+hx,cy-hy,0,gd===2],[cx-hx,cy-hy,cx-hx,cy+hy,1,gd===3],[cx+hx,cy-hy,cx+hx,cy+hy,1,gd===1]];
@@ -191,7 +193,7 @@ function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()
  if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
  if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
  return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
-function stlFolk(S){if(RLD)return;const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+function stlFolk(S){if(RLD||S.tree)return; /* (an elven village's are up in its trees: elFolk) */const n=FOLKN[S.k];if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
  const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-S.x,y-S.y)<R&&Math.hypot(x-S.x,y-S.y)>75&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
  const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=S.x+Math.cos(a)*d,y=S.y+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
  if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:S.x,y:S.y,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}

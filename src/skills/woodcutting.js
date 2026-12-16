@@ -8,11 +8,11 @@ function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;if(CHOPT[
    plain trees, acacias oaks, the grove's silver and glowing trees magic trees; cacti aren't trees */
 const FCHK={0:'tree',1:'tree',acacia:'oak',silver:'magic',glowb:'magic'},WFT=new Map();
 const fKind=pn=>pn in FCHK?FCHK[pn]:TREES[pn]?pn:null;
-function forTree(){if(!FOREST||!P||rlIn(P)||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
+function forTree(){if(!FOREST||!P||rlIn(P)||P.zn===ELZ||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
  forNear(wx,wy,80,f=>{if(!fKind(f[2]))return;const d=Math.hypot(f[0]-wx,f[1]+20-wy);if(d<bd){bd=d;b=f}});if(!b)return null;
  return fProx(b)}
 function fProx(b){const o=WO[P.zn];let t=WFT.get(b);if(!t){t={k:fKind(b[2]),dt:0,ft:0,f:b};WFT.set(b,t)}t.x=b[0]-o[0];t.y=b[1]-6-o[1];return t}
-function forList(R){const L=[];if(!FOREST||!P||!WO[P.zn])return L;const o=WO[P.zn];forNear(o[0]+P.x,o[1]+P.y,R,f=>{if(fKind(f[2]))L.push(fProx(f))});return L} /* the woods' trees round you, for a right-click */
+function forList(R){const L=[];if(!FOREST||!P||P.zn===ELZ||!WO[P.zn])return L;const o=WO[P.zn];forNear(o[0]+P.x,o[1]+P.y,R,f=>{if(fKind(f[2]))L.push(fProx(f))});return L} /* the woods' trees round you, for a right-click */
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');

@@ -112,7 +112,7 @@ function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1
  const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
  if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
  if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
-function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
+function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y)||elWildBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
  if(x<WX0+14||x>WX1-14||y<WY0+14||y>WY1-14)return true;
  if(gSm(x,y,1)>.5){if(onStn(x,y)||stlWalk(x,y))return false;for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&roadD(x,y)<44)return false}return true} /* water, but for the bridges (on the road) and stepping stones */
  if(gSm(x,y,2)>.5&&!fpOpen(x,y)&&roadD(x,y)>=70)return true; /* peaks, rocky hills, mesas, crags: a road goes through */
@@ -120,7 +120,7 @@ function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return t
  return polyD(x,y,LAVA)<26}
 /* the countries (it2's picture, 3a): each one's land, as named out in the wilds and on the border signs (by WCTY's order, 1 up) */
 const CTYN=[null,'The Human lands','The Human lands','The Elven lands','The Elven lands','The Sand People\'s lands','The Dwarven lands','The Forgotten lands'];
-function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:CTYN[gCt(o[0]+P.x,o[1]+P.y)]||'The wilds').toUpperCase()}
+function wildName(){if(!P||P.zn===ELZ||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:CTYN[gCt(o[0]+P.x,o[1]+P.y)]||'The wilds').toUpperCase()}
 /* "Now entering ...": a sign when you cross into another country (yours only). Human and Elven lands in two parts count as one each */
 let CTYS=null,CTYC=-1;
 function ctyCheck(x,y){const c=gCt(x,y),n=c?CTYN[c]:null;if(c&&n!==(CTYC>0?CTYN[CTYC]:null)&&CTYC!==-1&&(!CTYS||CTYS.n!==n||performance.now()-CTYS.t>20000)){CTYS={n,c,t:performance.now()};sfx('click')}if(c)CTYC=c;else if(CTYC===-1)CTYC=0}

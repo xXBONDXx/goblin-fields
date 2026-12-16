@@ -298,7 +298,7 @@ function shopElf(){ST.forEach((s,ci)=>{const x=12+ci*262,i=ELW[s],it=ITEMS[s][i]
   if(eq)tx('EQUIPPED',x+10,y+100,'#ff0',11);else if(have)tx('owned',x+10,y+100,'#8a8',11);
   btn(x+120,y+70,125,28,!invFree()?'Bag full':'Buy '+it[3].toLocaleString(),()=>buy(id),null,cash()<it[3]||!invFree())});
  tx('Elven weapons: light, sharp and very dear.',W/2,270,'#c8e0b0',12,'center')}
-function healMe(){if(!P||P.zn!==28)return;if(ONLINE){order({k:'eh'});note('Sylwen lays her hands on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note('Sylwen lays her hands on you. You feel whole again.',3)}
+function healMe(){if(!P||P.zn!==ELZ)return;if(ONLINE){order({k:'eh'});note('Sylwen lays her hands on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note('Sylwen lays her hands on you. You feel whole again.',3)}
 function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx('Sylwen mends any wound, free of charge.',W/2,y+34,'#e8f8e8',13,'center');
  tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+70,'#bfe8c8',13,'center');
  btn(W/2-90,y+104,180,40,'Heal me',healMe,'#2a6a4a',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}

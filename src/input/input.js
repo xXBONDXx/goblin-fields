@@ -29,7 +29,7 @@ cv.addEventListener('mousedown',e=>{
   if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
    if(n){npcMenu(n);return}}
   if(state==='town'&&P&&mx<W&&gatherMenu())return;
-  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat( /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
+  if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]&&!RCAMP[P.zn].nf?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat( /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}

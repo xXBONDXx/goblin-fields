@@ -126,7 +126,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';HRM=0;if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}
- if(n.id==='lc')LCZ=n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
+ if(n.id==='lc')LCZ=n.z===ELZ?28:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */

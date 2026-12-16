@@ -6,9 +6,9 @@
    bought once a visit (G.trb). He buys anything with a price: uniques (UNQ) at their full value, the rest at the usual 1/3; wallet 250k */
 /* it2 (2026-12-13): every new village, fort and outpost is a stop too, on a tour round the land: north from the town, west, south, then east */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
-const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',28,ELT.x,ELT.y-90],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
+const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
  TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa Outpost'),TRNEW('Starfall Cove')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
-let TRP=null,TRA=null,WTK=null;
+let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
 /* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */
 function trPath(a,b){const TRG=Math.max(40,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/600)),pad=900,x0=Math.min(a[0],b[0])-pad,y0=Math.min(a[1],b[1])-pad,nx=Math.ceil((Math.max(a[0],b[0])+pad-x0)/TRG)+1,ny=Math.ceil((Math.max(a[1],b[1])+pad-y0)/TRG)+1;
@@ -53,12 +53,12 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(!okC(X,Y)||dx&&dy&&(!okC(x+dx,y)||!okC(x,y+dy)))continue;const j=Y*WGW+X,c=g[i]+(dx&&dy?1.414:1)*(WGF[j]?12:1);if(c<g[j]){g[j]=c;fr[j]=i;push(c+hh(j),j)}}}
  if(!dn[E_])return null;const C=[];for(let i=E_;i>=0;i=fr[i]){C.push([WGX0+(i%WGW+.5)*WCELL,WGY0+(Math.floor(i/WGW)+.5)*WCELL]);if(i===S)break}C.reverse();
  const out=[a];for(let k=4;k<C.length-1;k+=4)out.push(C[k]);out.push(b);return out}
-function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const A_=wtW(i),B_=wtW((i+1)%TRSTOP.length),pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
+function trPlan(){if(TRP)return TRP;const W_=elTrWay(),legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,A_=ua?W_[0]:wtW(i),B_=ub?W_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?W_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?W_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
 function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
- for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
-  if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1]}}t-=L.len/TRSPD}
+ for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y,up:TRSTOP[i][1]===ELZ};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
+  if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1],up:!!(a[2]&&b[2])}}t-=L.len/TRSPD}
  const [x,y]=wtW(0);return {st:0,left:TRSTAY,visit:0,x,y}}
 /* the uniques: boss drops, the region bosses' artifacts, the boss capes */
 let UNQS=null;const UNQ=id=>{if(!UNQS){UNQS=new Set();for(const t in BOSSDROP)for(const v of BOSSDROP[t])UNQS.add(v);ARTS.forEach((a,i)=>{if(a.bd)UNQS.add('r:'+i)});for(const k in BCDROP)UNQS.add(BCDROP[k]);for(const k in BCROLL)UNQS.add(BCROLL[k][0])}return !!id&&UNQS.has(gB(id))};
@@ -76,7 +76,7 @@ function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,9
   wrap(iName(id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,sold?'#777':'#fff',10));btn(x+108,y+30,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
 setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
-function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
+function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=a.up?ELZ:zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
  if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
  const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);{const L=LOGM[LOGM.length-1];if(L&&L.t===m)L.c='#ffb040'} /* note() logs it already: just colour it (it showed twice) */sfx('coin')}WTK=k;TRA=a;return n}
 /* drawn standing in the world with everything else */
@@ -108,5 +108,5 @@ function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900||Math
    if(k==='yd'||k==='ydf'){m3('yd3:'+q.j+k,()=>yard3(q.j,k==='ydf'?'f':'b'),x,y,CAMYAW,8,false,{st:1});return}
    m3('cm:'+k,CM3[k],x,y,CAMYAW,8,false,{st:1});if(k==='gpost')litW(x,y+8,44,70,'255,200,110')}})}
  const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
-function trDraw(px,py){const n=trStep();if(!n||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
+function trDraw(px,py){const n=trStep();if(!n||n.tz===ELZ||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
  UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}

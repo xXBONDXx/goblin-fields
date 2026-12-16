@@ -267,7 +267,7 @@ const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
  28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
 let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
-const lcOpen=n=>{const z=n&&n.z||1;return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+const lcOpen=n=>{const z=n&&(n.z===ELZ?28:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */

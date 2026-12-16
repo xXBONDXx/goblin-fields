@@ -131,7 +131,7 @@ on the ring round the tower; `spTower3` is the tower below the ring, `spTop3` ab
 `spire-guard-1..4.js` (g1-g4). Not a town or camp, so no teleport stone or trader stop.
 
 **The elven treetops** (it2, 2026-12-15; branch `animations`, GF_SIM 127): `src/world/treetops.js`. The elven town, Veylin's shop and stations, the elven inn
-and the spire's door are up in the trees; the fountain, fire `RCAMP`, bank chest, teleport stone, carriage and trader stop stay on the ground. Being up there is a
+and the spire's door are up in the trees; the fountain, teleport stone and carriage stay on the ground. The bank chest, the fire (`RCAMP[ELZ]`, non-enumerable; `RCAMP[28].nf` = no fire at the old spot, which still places the stone and keeps monsters off) and the trader's stop (`ELTRS`; he climbs by `elTrWay`, and `trAt` gives `up`) are on the elder's deck (it2, 2026-12-15). That chest's lock is still the grove's, 28 (`G.rch`, `LCZ`). Being up there is a
 zone of its own, `ELZ` (= `DKM+5`, 100; written as 100 in the `npcs/` files, checked by the smoke test), with the same coordinates as zone 28 and, like `RLM`,
 a **non-enumerable** `WO[ELZ]`, so `zAt` never returns it. So `p.zn` says which of the two you're in, and everything that compares zones (talking, stations, monsters,
 shots, other players) keeps them apart by itself. You change zone by walking: `elMove` in `zoneMove1`, at the stairs' first steps. Decks `ELD`, bridges `ELB`, stairs `ELST`,

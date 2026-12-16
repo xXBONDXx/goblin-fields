@@ -52,7 +52,7 @@ function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.m
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
-let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else mapWork(ms);if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
+let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else if(performance.now()-CTT>400)mapWork(ms); /* the world map waits while the camera turns (it2: lag) */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
 function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */

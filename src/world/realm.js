@@ -34,11 +34,16 @@ const RLA0=HUNT.length; /* the realm's creatures come after every other one, so 
  let sd=99,k=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<600&&k<14;i++){const x=Math.round(CITY[0]+60+r()*(CITY[2]-CITY[0]-120)),y=Math.round(CITY[1]+60+r()*(CITY[3]-CITY[1]-120));if(!ok(x,y)||HUNT.slice(RLA0).some(h=>Math.abs(h[2]+WX0-x)+Math.abs(h[3]+WY0-y)<260))continue;k++;add(rlType('sahsm'[k%5],100+k%5),x,y)}}
 A=mkAnimals();
 /* nobody near: a creature goes home, whole again, and stands still (fz). It costs nothing then, and isn't sent in a copy of the world */
-const rlNearP=a=>{for(const p of PL)if(p&&p.zn===RLM&&inTown(p)&&Math.abs(p.x-a.x)<RLFAR&&Math.abs(p.y-a.y)<RLFAR)return true;return false};
+/* it2 (2026-12-15): and so does every creature in the world (3,000 of them made online play lag). Near = a player within RLFAR in the
+   realm, WDFAR out in the world (whatever area they stand in), the same cave, or a trap within 700 that could draw it in */
+const WDFAR=1800;let NRS=[];
+function nearSet(){NRS=[];const put=(z,x,y,r)=>{const o=z===RLM?null:WO[z];NRS.push([z,x,y,r,!!o,o?o[0]+x:0,o?o[1]+y:0])};
+ for(const p of PL)if(p&&inTown(p))put(p.zn||0,p.x,p.y,p.zn===RLM?RLFAR:WDFAR);for(const q of TR)put(q.z,q.x,q.y,700)}
+const rlNearP=a=>{const o=a.z===RLM?null:WO[a.z];for(const n of NRS){if(o&&n[4]){if(Math.abs(n[5]-o[0]-a.x)<n[3]&&Math.abs(n[6]-o[1]-a.y)<n[3])return true}else if(n[0]===a.z&&Math.abs(n[1]-a.x)<n[3]&&Math.abs(n[2]-a.y)<n[3])return true}return false};
 function rlRest(a){const n=mkAni(HUNT[a.id],a.id);for(const k of Object.keys(a))if(!(k in n))delete a[k];Object.assign(a,n)}
 /* a copy of the world leaves the ones standing still out; cleaning it puts them back */
 const rlPack=L=>L.filter(a=>!a.fz);
-function rlUnpack(L){if(!L)return L;const out=mkAnimals();let last=-1,n=0;for(const a of L){if(!a||!isI(a.id,0,HUNT.length-1)||a.id<=last)return null;last=a.id;out[a.id]=a;if(a.id<RLA0)n++}return n===RLA0?out:null}
+function rlUnpack(L,n){if(!L||L.length!==n)return null;const out=mkAnimals();let last=-1;for(const a of L){if(!a||!isI(a.id,0,HUNT.length-1)||a.id<=last)return null;last=a.id;a.fz=0;out[a.id]=a}return out} /* n: how many were awake, so a copy with some missing is refused */
 /* ---- the portal ---- */
 const rlAt=(p,r)=>{if(!p)return false;if(p.zn===RLM){const dx=p.x+WX0-RPE[0],dy=p.y+WY0-RPE[1];return dx*dx+dy*dy<(r+44)*(r+44)}if(p.zn!==30)return false;const dx=p.x-RPT[0],dy=p.y-RPT[1]-16;return dx*dx+dy*dy<r*r}; /* (the far end stands in the dry fountain, so you can't get closer to it) */
 const p0R=()=>rlIn(P)?76:58,rlNear=()=>!!P&&state==='town'&&rlAt(P,p0R()),rlMay=p=>inTown(p)&&!p.ghost&&rlAt(p,120)&&(p.zn===RLM||p.kit.rf===1);

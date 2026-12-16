@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **Much less lag.** Online, your computer was copying all 3,000 creatures in the world every frame, even ones far away from everyone. Creatures with nobody near now stand still at home until someone comes by. Turning the camera is smoother too: the graphics card now draws the buildings and trees as the view turns, and old pictures are thrown away instead of filling up the memory. "Catching up with the game" after a refresh is several times faster, and a tab in the background keeps up by itself. Everyone needs to refresh to play together.
+
 - **Everything below, back to the teleport stones, is now live** on the arcade: https://sidequestarcade.games/games/goblin-fields/
 
 - **The last five bosses of the Forgotten Realm**, level 288 to 299, so all 21 are in. Captain No-One, on Seafarer Isle, throws a hook: if it catches you it steals your special and uses it on you, so step aside, or use it before it does. The Faceless, in the Ashen Cliffs, has a face of stone: only blows from behind really hurt it. The Silent Storm, on the Stormreach Isles, sends lightning that jumps from you to the nearest stones, which burst; get it to stand by one and it stuns itself. The Last Wyrm, on Frostpeak, hides in its own blizzard: follow its breath and hit it before the cold takes you. The Gale Unbound, on the Frostgale Isles, is the hardest of all: the wind pushes you about, and you have to run with it. Each has a weapon of its own (1 in 20) and can drop the body of a Forgotten set (1 in 20).

@@ -298,7 +298,7 @@ function check(name, ok, detail) {
   await ev("G.lv.summ = 60; G.pets = []; PET_RATE[0] = 1; reset('boss')");
   const petKill = await until("(P.hp = P.max = 500, E.forEach(e => { if (T[e.t].boss) { e.hp = 1; P.x = e.x - 40; P.y = e.y; [mx, my] = w2s(e.x, e.y); down = true } }), LBX.forEach(b => { if (!b.op) openBox(b) }), G.pets.length > 0)", 15000);
   await ev('down = false');
-  check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, await ev('G.pets'));
+  check('pet fights, and a duplicate pet drop goes to the pet house', petKill && await ev('P.pt && P.pt.i === 1') && errors.length === 0, petKill ? await ev('G.pets') : [await ev('JSON.stringify([state, OVER, E.map(e => [e.t, e.hp, Math.round(e.x), Math.round(e.y)]), LBX.map(b => [b.op, b.x, b.y]), P.style, P.dn, P.x, P.y, P.hp, P.pt, EXT, wave, mode, menu && 1, G.lv.summ])'), ...errors]);
   await ev("PET_RATE[0] = 1 / 250; G.lv.summ = 1; toTown(); G.house.own = 1; state = 'house'; openPets()");
   await wait(150);
   await ev('petOut(0)');
@@ -655,7 +655,7 @@ function check(name, ok, detail) {
 
   // 5c9. The isle's lion and rhino: one each, they stay on the sand and come back fast after a catch
   const isA = await ev(`(() => { const L = A.filter(a => a.z === 8), r = [L.length === 2 && L.some(a => a.t === 'lion') && L.some(a => a.t === 'rhino') && HUNTZ(8) && !HZ(8)];
-      const a = L[0]; a.x = 5; a.y = 5; huntStep(1 / 60); r.push(Math.hypot(a.x - 5, a.y - 5) > 0);  /* pulled back toward the sand */
+      const a = L[0], z0 = P.zn; P.zn = 8; a.x = 5; a.y = 5; huntStep(1 / 60); P.zn = z0; r.push(Math.hypot(a.x - 5, a.y - 5) > 0);  /* pulled back toward the sand */
       a.x = a.hx; a.y = a.hy; a.hp = 1; const lv = P.kit.hlv; P.kit.hlv = 99; hitAnimal(a, P, 5, 'melee'); P.kit.hlv = lv; r.push(a.dead > 0 && a.dead <= 8);
       a.dead = 0; a.hp = ANI[a.t].hp; a.tg = -1; return r; })()`);
   check("the isle's lion and rhino: one each, kept on the sand, back within 8 seconds", isA.every(Boolean), isA);
@@ -778,7 +778,7 @@ function check(name, ok, detail) {
       G.kch = 0; G.q = { t: 'webq', n: KCN, k: KCN, coins: 0, xp: 1, kc: 1 }; claimTask(); r.push(G.kch === 1 && !G.q && NPCS.some(n => n.id === 'kc' && n.z === 5));
       G.kch = 0; G.q = q0;
       const a = A.find(a => a.z === 2 && a.t === 'rabbit' && !(a.dead > 0)), q = { id: 999, o: P.slot || 0, k: 0, z: 2, x: a.x + 30, y: a.y, t: 99, c: null, a: -1 }; TR.push(q);
-      P.zn = 2; P.x = q.x + 20; P.y = q.y; a.lure = -1; a.tg = -1; a.lc = 0; trapStep(1 / 60); r.push(q.a === -1);   /* too close: nothing comes */
+      for (const o of A) o.fz = 0; P.zn = 2; P.x = q.x + 20; P.y = q.y; a.lure = -1; a.tg = -1; a.lc = 0; trapStep(1 / 60); r.push(q.a === -1);   /* too close: nothing comes */
       P.x = q.x + 300; a.lc = 0; a.x = q.x - 30; trapStep(1 / 60); r.push(q.a >= 0); const lu = A.find(x => x.id === q.a) || a;                                                        /* stepped back: an animal comes */
       P.x = q.x + 20; trapStep(1 / 60); r.push(q.a === -1 && lu.lc > 0 && lu.lure === -1 && SCARE === 160);                        /* back too close: it runs off */
       const b2 = A.find(x => x.z === 2 && x !== a && x.lure < 0 && !(x.dead > 0)); if (b2) { b2.x = q.x - 100; b2.y = q.y; b2.lc = 0; b2.tg = -1; trapStep(1 / 60); r.push(b2.lc > 0) } /* any animal in the ring runs */
@@ -938,7 +938,7 @@ function check(name, ok, detail) {
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
-    G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); for (const o of A) if (o !== a && o.z === a.z) o.dead = 99; P.zn = a.z; P.x = 300; P.y = 300; /* nothing else in the way (an ent stands near) */
+    G = newG(); ['melee', 'ranged', 'magic', 'hp', 'hunt'].forEach(k => G.lv[k] = 99); toTown(); const a = A.find(x => x.z >= 10); a.fz = 0; for (const o of A) if (o !== a && o.z === a.z) o.dead = 99; P.zn = a.z; P.x = 300; P.y = 300; /* nothing else in the way (an ent stands near) */
     for (const s of ['melee', 'ranged', 'magic']) { G.style = s; P.kit = mkKit(); P.style = s; a.dead = 0; a.x = s === 'melee' ? 330 : 480; a.y = 300; a.hp = 1e6; P.tx = a.x; P.ty = a.y;
       let hit = false; PA = []; for (let i = 0; i < 6 && !hit; i++) { fireA(P, false); for (let k = 0; k < 90 && a.hp >= 1e6; k++) shotStep(1 / 60); hit = a.hp < 1e6 } r.push(hit) } /* shots fly now (it2) */
     r.push(HD.length === 0 || HD.every(d => d.k === 'bone' || d.k === 'bbone'));
@@ -1262,7 +1262,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-07): a second click on your style puts your weapon away; fighting in the woods scares animals; the online check takes every area
   check('same style again puts the weapon away, and you cannot attack until a style is picked', await ev(`(() => { const q = { style: 'melee', sh: 0 }; styleTo(q, 'melee', true); const a = q.sh === 1; styleTo(q, 'melee', true); const b = q.sh === 0;
     styleTo(q, 'melee', true); styleTo(q, 'ranged', true); const c = q.sh === 0 && q.style === 'ranged'; styleTo(q, 'ranged', true); styleTo(q, 'ranged'); const n = PB.length, o = { sh: 1, style: 'ranged', x: 100, y: 100, tx: 200, ty: 100 }; fire(o, false); fireA(o, false); return a && b && c && q.sh === 0 && PB.length === n })()`));
-  check('fighting in the woods scares animals nearby (not the fierce ones)', await ev(`(() => { const a = A.find(a => a.z === 2 && ANI[a.t].b !== 'agg' && !(a.dead > 0)); if (!a) return false; a.tg = -1; a.lc = 0;
+  check('fighting in the woods scares animals nearby (not the fierce ones)', await ev(`(() => { const a = A.find(a => a.z === 2 && ANI[a.t].b !== 'agg' && !(a.dead > 0)); if (!a) return false; a.fz = 0; a.tg = -1; a.lc = 0;
     const p = { zn: 2, x: a.x + 50, y: a.y }; scareNear(p); return a.lc > 0 && a.fl > 0 })()`));
   check('the online world check takes players in every area', await ev(`[14, 15, 16, 17].every(z => { const c = cobj({ slot: 0, x: 1, y: 1, zn: z, gr: 2, sh: 1 }, PSCH); return c && c.zn === z && c.gr === 2 && c.sh === 1 })`));
   check('the workshop and Aurelia draw', await ev(`(() => { toTown(); P.zn = 15; draw(); const ok = NPCS.some(n => n.id === 'cr' && n.z === 15); open(NPCS.find(n => n.id === 'cr')); draw(); const s = state; toTown(); return ok && s === 'shop' })()`));
@@ -1622,7 +1622,7 @@ function check(name, ok, detail) {
     P.x = -2600 - WX0; P.y = 900 - WY0; for (let i = 0; i < 400; i++) zoneMove(P, 1, 0, 200, .02); r.push(z() && zAt(P.x + WX0, P.y + WY0) !== RLM);
     for (const k in G.lv) G.lv[k] = 99; P.kit = mkKit(); P.max = P.hp = 1e6; PL = [P]; A = mkAnimals(); const a = A.find(a => a.t.startsWith('rls')); P.x = a.x + 200; P.y = a.y; huntStep(1 / 60); r.push(a.tg === (P.slot || 0) && !a.fz && A.filter(a => a.z === RLM && a.fz).length > 1000 && calm(ANI[a.t], RLM, P) === false);
     /* a copy of the world leaves out the ones nobody is near, and puts them back */
-    const c = JSON.parse(saveWorld(1)); r.push(c.A.length < RLA0 + 120 && rlUnpack(c.A).length === HUNT.length && cleanWorld(c).A.length === HUNT.length && cleanWorld(c).A[a.id].tg === a.tg); c.A.splice(5, 1); r.push(cleanWorld(c) === null);
+    const c = JSON.parse(saveWorld(1)); r.push(c.A.length < 120 && rlUnpack(c.A, c.AN).length === HUNT.length && cleanWorld(c).A.length === HUNT.length && cleanWorld(c).A[a.id].tg === a.tg); c.A.splice(5, 1); r.push(cleanWorld(c) === null);
     P.x = RPE[0] + 92 - WX0; P.y = RPE[1] + 24 - WY0; a.x = P.x + 90; a.y = P.y; huntStep(1 / 60); r.push(a.tg === -1 && calm(ANI[a.t], RLM, P)); a.x = a.hx; P.x = 9000; P.y = 9000; a.tg = 0; a.hp = 5; a.burn = 2; huntStep(1 / 60); r.push(a.fz === 1 && a.hp === ANI[a.t].hp && a.tg === -1 && a.burn === undefined);
     /* coins for a kill; falling there takes the pouch and the bag, not uniques, bags or pets */
     G.purse = 0; rlDrop(a.t, ANI[a.t]); r.push(G.purse >= ANI[a.t].cl * 3); G.purse = 777; G.bank = 1e6; G.inn = -1; P.kit.inn = -1; const u = 'a:' + SPA0 + ':1'; G.inv = blankInv([u, 's:ore', 'f:trout', 'n:coal:40', 'w:melee:2', 'F:guide', 'e:1']); const eq = G.eq.melee;
@@ -1740,6 +1740,13 @@ function check(name, ok, detail) {
     const br = BRG.length > 3 && BRG.every(b => b.length === 7) && BRG.some(brStone) && BRG.some(b => !brStone(b)) && brWood(300, 8).length > 100 && brStoneM(500, 22, 4).length > 100 && brLift(BRG[0][0], BRG[0][1]) > 5;
     A.length = 0; A.push(...A0); Object.assign(P, s0); G.purse = pu; return [cact, heals, lava, fire, out, ko, br] })()`));
   check('the Silverbough Spire: floors unlock in order, fenced grounds, waves then a bullet-hell boss with a gap and shielded pauses, bouncing and leaf-wave weapons, drops and the way out', spr.every(Boolean), spr);
+  const cam = JSON.parse(await ev(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), r = [], gap = () => Math.abs(Math.atan2(Math.sin(CAMT - CAMYAW), Math.cos(CAMT - CAMYAW))), tot = () => [...S3.values()].reduce((a, s) => a + (s.w || 0) * (s.h || 0) * 4, 0);
+    state = 'town'; menu = null; P.zn = 0; P.x = 400; P.y = 300; await w(800); CAMT = CAMYAW + 1; for (let i = 0; i < 100 && gap() > .06; i++) await w(100); r.push(gap() <= .06); r.push(S3B === tot() && S3B <= S3MAX);
+    const K = 'T' + Math.random(), big = { cv: {}, w: 5000, h: 10000 }; for (let i = 0; i < 4; i++) s3Put(K + i, big); r.push(S3B <= S3MAX && S3B === tot() && S3.has(K + 3) && !S3.has(K + 0)); for (const k of [...S3.keys()]) if (k.startsWith(K)) { S3.delete(k); S3B -= 2e8 }
+    let n = 0; const mk = () => { n++; return box3(-5, 0, -5, 5, 10, 5, '#a04030') }; const F = faces3(K, 8, mk); r.push(faces3(K, 8, mk) === F && n === 1); const p = pic3(F, .5, 4, 2, false); r.push(p.w > 40 && p.h > 40);
+    if (gl3()) { let q; bake3([{ F, yaw: .5, k: 4, ow: 2, flash: false, done: x => q = x }]); r.push(q.w === p.w && q.h === p.h) }
+    return JSON.stringify(r) })()`));
+  check('turning the camera gets there, keeps at most 300 MB of pictures (longest unused go first) and builds each model once', cam.every(Boolean), cam);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

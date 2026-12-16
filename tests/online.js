@@ -200,6 +200,17 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const bo = A[RBA]; bo.fz = 0; PL[1].x = bo.x + 100; PL[1].y = bo.y; PL[1].hp = PL[1].max = 1e4; for (let i = 0; i < 140; i++) huntStep(TK); const w2 = saveWorld(__n), s2 = simHash(), nz = RZ.length; RZ = []; r.push(nz >= 7 && loadWorld(w2) && RZ.length === nz && simHash() === s2); const w3 = JSON.parse(w2); w3.RZ[0].h = 1e9; r.push(!loadWorld(JSON.stringify(w3)));
       const b = PL[1]; b.x = RPE[0] + 92 - WX0; b.y = RPE[1] + 24 - WY0; worldOrder(1, { k: 'tp', r: 1 }); r.push(b.zn === 30); loadWorld(w0); return r })()`);
     check(name + ': the Forgotten Realm: only through a repaired portal, only out by it, not pulled into fights, and the copy keeps it', rl.every(Boolean), JSON.stringify(rl));
+    // creatures with nobody near stand still everywhere: they aren't stepped or copied; a player or a trap wakes them; a copy with some missing is refused
+    const rest = await ev(`(() => { const w0 = saveWorld(__n), r = []; WP = 'town'; GO = null; TR = []; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.ghost = false; q.zn = 0; q.x = 400; q.y = 405; q.hp = q.max = 1e5 } A = mkAnimals(); huntStep(TK);
+      r.push(A.filter(a => !a.fz).length < 400); const i = A.findIndex(a => a.z === 29), b = A[i], far = JSON.stringify(b); r.push(!!b && b.fz === 1); for (let k = 0; k < 60; k++) huntStep(TK); r.push(JSON.stringify(b) === far);
+      const z = PL[1]; z.zn = b.z; z.x = b.hx + 900; z.y = b.hy; huntStep(TK); r.push(b.fz === 0); for (let k = 0; k < 300; k++) huntStep(TK); b.hp -= 1; const w = saveWorld(__n), h = simHash(); r.push(w.length < 200000 && loadWorld(w) && simHash() === h && A[i].hp === b.hp);
+      const c = JSON.parse(w); c.A.splice(0, 1); r.push(!loadWorld(JSON.stringify(c))); A[i].dead = 5; PL[1].zn = 0; PL[1].x = 400; PL[1].y = 405; huntStep(TK); r.push(A[i].dead < 5 && !A[i].fz); for (let k = 0; k < 320; k++) huntStep(TK); r.push(A[i].dead === 0 && A[i].fz === 1 && A[i].hp === ANI[A[i].t].hp);
+      TR = [{ id: 1, o: 0, k: Object.keys(TRAPS)[0], z: 29, x: A[i].hx + 300, y: A[i].hy, t: 0, a: -1, c: '' }]; huntStep(TK); r.push(!A[i].fz); TR = []; loadWorld(w0); return r })()`);
+    check(name + ': creatures with nobody near stand still, wake for a player or a trap, respawn, and are left out of the copy', rest.every(Boolean), JSON.stringify(rest));
+    // a hidden tab keeps playing the turns that come in
+    const hid = await ev(`(() => { const w0 = saveWorld(__n), on = {}, R0 = ROOM; enterRoom(Object.assign({}, __room, { on(k, f) { on[k] = f } })); ROOM = R0; NQ = []; curTicks = 0; const was = { n: __n }; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      for (let i = 0; i < 200; i++) on.turn({ n: __n++, orders: [] }); const left = NQ.length; delete document.hidden; for (let i = 0; i < 40; i++) on.turn({ n: __n++, orders: [] }); const r = [left <= 12, NQ.length >= 40]; NQ = []; curTicks = 0; CATCH = null; loadWorld(w0); return r })()`);
+    check(name + ': a hidden tab keeps up with the game instead of falling behind', hid.every(Boolean), JSON.stringify(hid));
     // never stuck on the win / lose screen: a fault in this page's rewards still lets the world go back to town, and a
     // screen the world has finished with is closed
     const stuck = await ev(`(() => { const w0 = saveWorld(__n), fe = fightEnd; WP = 'fight'; OVER = 'won'; AFT = 1; for (const q of PL) if (q) { q.tw = false; q.left = false }
@@ -248,14 +259,14 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       state = st; loadWorld(snap); return r })()`);
     check(name + ": a fight you're not in shows no numbers from other players' orders; your own fight still does", oq.every(Boolean), JSON.stringify(oq));
     // it2: on a server, 2 players whose games split apart are put back in step (the arcade only tells 3 or more)
-    const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1';
+    const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1'; const l2 = PL[2].left; PL[2].left = false;
       FHN.clear(); FHS = 0; const r = [];
       fhMine(49, 'aa'); fhHear(1, { n: 49, h: 'aa' }); fhJudge(49); r.push(n === 0);
       fhMine(99, 'aa'); fhHear(1, { n: 99, h: 'bb' }); fhJudge(99); r.push(n === 0);
       fhMine(149, 'aa'); fhHear(1, { n: 149, h: 'bb' }); fhJudge(149); r.push(n === 1);
       FHS = 0; n = 0; fhMine(199, 'aa'); fhHear(1, { n: 199, h: 'bb' }); fhHear(2, { n: 199, h: 'aa' }); fhJudge(199); fhJudge(199); r.push(n === 0);
       const h0 = simHash(); worldOrder(1, { k: 'fh', n: 249, h: 'zz' }); r.push(simHash() === h0);
-      SRV = sv; window.srvResync = rs; FHN.clear(); FHS = 0; return r })()`);
+      PL[2].left = l2; SRV = sv; window.srvResync = rs; FHN.clear(); FHS = 0; return r })()`);
     check(name + ': a server game that splits from the other player rejoins (twice running, not in a majority); the check never changes the world', fh.every(Boolean), JSON.stringify(fh));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 

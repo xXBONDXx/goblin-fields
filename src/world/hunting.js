@@ -304,7 +304,7 @@ const RGOF={peak:'frost',plateau:'frost',snow:'ice',elder:'elder',desert:'sand',
 for(const z in NRG)RCNEED[z]=NRG[z].need; /* their chests' locks */
 for(const h of HUNT)if(RGZ(h[0])&&h[1]!=='mboss'){const [dx,dy]=fixSpot(h[0],[[h[2],h[3]]]);h[2]+=dx;h[3]+=dy}
 for(const q of [[0,'ghoul',330,230],[0,'ghoul',560,380],[0,'wraith',480,200],[1,'ghoul',600,240],[1,'wraith',330,250],[1,'wraith',260,460],[1,'troll',480,380],[2,'troll',560,360],[2,'troll',330,230],[2,'wraith',480,200],[2,'wraith',250,470]])HUNT.push([DKM+q[0],q[1],q[2],q[3]]); /* the Dark Oak mine's: the old shaft's kinds */
-const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0};if(z===RLM)a.fz=1;return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: one of the Forgotten Realm's, with nobody near: it stands still (rlRest) */
+const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0,fz:1};return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: nobody is near, so it stands still at home (rlRest) and costs nothing: everywhere since 2026-12-15 (it2: online lag, 3,000 creatures) */
 let PA=[],HD=[]; /* it2: out hunting, shots fly (PA) and animals drop bones (HD), as in a dungeon */
 let TR=[],TRN=1,TCP=new Set(); /* TCP: catches that came in a private room's repair copy pay nothing */
  /* set traps: {id, o (owner slot), z, x, y, k (kind), t (age), c (caught animal kind or ''), a (animal walking to it, -1)} */
@@ -320,9 +320,9 @@ const atMe=z=>!!P&&!PRED&&inTown(P)&&state==='town'&&P.zn===z;
 /* an attack out in the wilds or the mine, as in a dungeon (it2, 2026-12-06): melee arcs, arrows and spells along your aim (they hit at
    once; the shot you see is for show), blasts, every boss weapon's own attack and the special (Space). Shared: SR only */
 const SCR=240;
-function scareNear(p){if(!HZ(p.zn))return;for(const a of A){if(a.z!==p.zn||a.dead>0||a.tg>=0||ANI[a.t].mon||ANI[a.t].b==='agg'||dist(a.x,a.y,p.x,p.y)>=SCR)continue;
+function scareNear(p){if(!HZ(p.zn))return;for(const a of A){if(a.fz||a.z!==p.zn||a.dead>0||a.tg>=0||ANI[a.t].mon||ANI[a.t].b==='agg'||dist(a.x,a.y,p.x,p.y)>=SCR)continue;
  if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=p.x;a.fy=p.y}}
-function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
+function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!a.fz&&!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
  p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  const vis=(x,y,tx,ty,c,w,ln)=>{if(here&&HV.length<80)HV.push({x,y,tx,ty,t0:now,s,c,w,ln})},ring=(x,y,r,c)=>{if(here&&HV.length<80)HV.push({x,y,tx:x,ty:y,t0:now,s,c,ring:r})};
  const ray=(ox,oy,dx,dy,len)=>L.map(a=>{const vx=a.x-ox,vy=a.y-oy,t=vx*dx+vy*dy,px=vx-dx*t,py=vy-dy*t;return [a,t,Math.sqrt(px*px+py*py)]}).filter(([a,t,d])=>t>0&&t<len&&d<ar(a)+6).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
@@ -410,9 +410,10 @@ function huntStep(dt){LAVAN-=dt;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
   if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
+ if(!PRED)nearSet();
  for(const a of A){if(a.fz){if(PRED||!rlNearP(a))continue;a.fz=0}const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;a.ff=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
-  if(a.z===RLM&&!PRED&&!rlNearP(a)){rlRest(a);continue}
+  if(!PRED&&!rlNearP(a)){rlRest(a);continue}
   a.cd-=dt;a.fl-=dt;a.wt-=dt;
   if(a.burn>0){a.burn-=dt;a.bt=(a.bt||0)-dt;if(a.bt<=0){a.bt=.6;const q=PL[a.bo];if(q&&!q.left&&inTown(q)&&q.zn===a.z)hitAnimal(a,q,SR(1,a.bd>3?a.bd:3),'ranged',true);else a.burn=0}if(a.dead>0)continue} /* burning, bleeding: as in a dungeon */
   let tp=a.tg>=0?PL[a.tg]:null;
@@ -453,10 +454,10 @@ function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
  for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;
   if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
-  for(const a of A){if(a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
+  for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
- for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
- for(const a of A){if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
+ for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(!a.fz&&a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
+ for(const a of A){if(a.fz)continue;if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
   if(scared(q)){a.lure=-1;q.a=-1;a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y;if(PL[q.o]===P)note('You scared the '+ANI[a.t].n.toLowerCase()+' off! Stand back from your trap.',2.5);continue}
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
    if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
@@ -490,7 +491,7 @@ function hitAnimal(a,p,n,s,nb){
   if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
-  if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
+  if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&!o.fz&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
    if(b){if(here0&&HV.length<80)HV.push({x:b.x,y:b.y,tx:b.x,ty:b.y,t0:performance.now(),s,c:'#9ad0ff',ring:22});hitAnimal(b,p,Math.max(1,Math.round(base*.5)),s,true)}}
   if(here0&&n>0&&!nb&&weak)splat(a.x,a.y-d.r*2-20,'Weak!','#fd6');if(here0&&crit&&n>0)splat(a.x,a.y-d.r*2-34,'Crit!','#f8f')}
  if((p.kit.hlv||1)<d.lv){const gap=d.lv-(p.kit.hlv||1);n=Math.floor(n*Math.max(10,100-5*gap)/100); /* it2: the further below its Hunter level, the weaker your hits (5% a level, at least 10%) */

@@ -39,7 +39,7 @@ function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*10
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
  for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
- for(const a of A){add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure)}for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}
+ for(const a of A){if(a.fz)continue;add(a.id);add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure)}for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}
  return (h>>>0).toString(36)}
 /* panel click on a prayer: picks it (and in a fight switches it on or off) */
 function selPrayer(q){

@@ -13,11 +13,14 @@ const CAMSP=1.8,ZMIN=1.25,ZMAX=3;
 /* it2: buildings seemed to turn with the camera: they are pictures made at 64 angles while the ground turned smoothly.
    Now the view turns in those same steps (CAMYAW), toward where you are turning it (CAMT), and only once every
    building in view has its picture at the next step: so nothing ever stands at the wrong angle. */
-function camTurn(){const st=Math.PI/32,T=Math.round(CAMT/st)*st;let d=T-CAMYAW;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1e-6)return;CTT=performance.now();
- const s2=SET.lo&&Math.abs(d)>st*1.5?st*2:st,t=Math.abs(d)<=st*1.01?T:Math.round(((CAMYAW+Math.sign(d)*s2+Math.PI*3)%(Math.PI*2)-Math.PI)/s2)*s2; /* quick turning: steps twice as big (to the even angles) while it catches up */ /* one step at a time toward where you're turning, so no picture made is wasted */
- const L=M3S;M3S=[];M3T=Math.max(M3T,performance.now()+6);let miss=0;
+let CHOLD=0,CGO=null,CGT=0; /* how long the last step's pictures took, the step being made now, and since when */
+function camTurn(){const st=Math.PI/32,T=Math.round(CAMT/st)*st;let d=T-CAMYAW;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1e-6)return;const was=CTT;CTT=performance.now();
+ const now=CTT,n=Math.min(Math.floor(Math.abs(d)/st+.01),Math.max(SET.lo?2:1,gl3()||!CHOLD?1:CHOLD>200?4:CHOLD>100?2:1)),s2=st*(n>3?4:n>1?2:1),t=Math.abs(d)<=st*1.01?T:Math.round(((CAMYAW+Math.sign(d)*s2+Math.PI*3)%(Math.PI*2)-Math.PI)/s2)*s2; /* quick turning: steps twice as big (to the even angles) while it catches up */ /* one step at a time toward where you're turning, so no picture made is wasted */ /* it2 (2026-12-15): without a graphics card, a computer that takes long over a step (CHOLD) takes bigger ones, so the view keeps up instead of sticking */
+ if(t!==CGO){CGO=t;CGT=now}
+ const L=M3S;M3S=[];M3T=Math.max(M3T,performance.now()+cl((CTT-was)*.5,6,24));let miss=0;GLJ=gl3()?new Map():null;
  for(const [key,mk,yw,fr,fl,o] of L){const ow=CAMYAW;CAMYAW=t;const s=m3(key,mk,0,0,yw-ow+t,fr,fl,Object.assign({},o,{cy:t}));CAMYAW=ow;if(!s)miss++}
- if(!miss)CAMYAW=t}
+ if(GLJ){const J=[...GLJ.values()];GLJ=null;if(J.length)bake3(J);miss=0}
+ if(!miss){CAMYAW=t;CHOLD=performance.now()-CGT;CGO=null}}
 function camKeys(dt){if(keys.z)CAMT-=CAMSP*dt;if(keys.x)CAMT+=CAMSP*dt;CAMT=((CAMT+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
  ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
 /* the camera's angle in steps, for the pictures of things that don't turn (walls, props) */
@@ -66,22 +69,67 @@ function rot3(p,o){let [x,y,z]=p;const rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1
 function grp3(o,...parts){const r=[];for(const P of parts)for(const f of P)r.push({p:f.p.map(q=>rot3(q,o)),c:f.c,e:f.e});return r}
 /* ---- drawing a model to a picture ---- */
 const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=c[0]==='#'?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:(c.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number));
-function pic3(faces,yaw,k,ow,flash){const c=Math.cos(yaw),sn=Math.sin(yaw),fs=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
- for(const f of faces){const v=f.p.map(([x,y,z])=>{const X=x*c+z*sn,Z=-x*sn+z*c;return [X,y*CP3-Z*SP3,Z*CP3+y*SP3]});
-  const n=v3x(v3s(v[1],v[0]),v3s(v[2],v[0])),ml=Math.hypot(n[0],n[1],n[2])||1;if(n[2]/ml<=.001)continue;
-  const sv=v.map(q=>[q[0]*k,-q[1]*k]);for(const q of sv){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
-  fs.push({v:sv,d:v3c(v)[2]+(f.b||0),l:(n[0]*LT3[0]+n[1]*LT3[1]+n[2]*LT3[2])/ml,c:f.c,e:f.e})}
- if(!fs.length)return null;
- fs.sort((a,b)=>a.d-b.d);const pad=Math.ceil(ow)+2,w=Math.ceil(x1-x0)+pad*2,h=Math.ceil(y1-y0)+pad*2,ax=pad-x0,ay=pad-y0;
- const m=document.createElement('canvas');m.width=w;m.height=h;const g=m.getContext('2d');
- for(const f of fs){let col;if(flash)col='#ffffff';else{const [r,gg,b]=rgb3(f.c),q=f.e?1:.5+.62*Math.max(0,f.l);col='rgb('+Math.min(255,r*q|0)+','+Math.min(255,gg*q|0)+','+Math.min(255,b*q|0)+')'}
-  g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.8;g.lineJoin='round';g.beginPath();f.v.forEach(([x,y],i)=>i?g.lineTo(x+ax,y+ay):g.moveTo(x+ax,y+ay));g.closePath();g.fill();g.stroke()}
- const o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d');
- if(ow>0){const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d');tg.drawImage(m,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle='rgba(18,10,4,.92)';tg.fillRect(0,0,w,h);
-  for(let i=0;i<8;i++)og.drawImage(t,Math.cos(i*Math.PI/4)*ow,Math.sin(i*Math.PI/4)*ow)}
- og.drawImage(m,0,0);return {cv:o,ax,ay,w,h}}
+/* it2 (2026-12-15): turning the camera lagged. A model's shape is worked out once (cmp3: its points, and each face's middle and
+   the way it faces, in flat lists) and kept with its faces, so a picture from a new angle only turns and paints it */
+const CMP3=new WeakMap();let PT3=null;
+function cmp3(faces){let m=CMP3.get(faces);if(m)return m;const n=faces.length,P=[],I=new Uint32Array(n+1),N=new Float64Array(n*3),C=new Float64Array(n*3),B=new Float64Array(n),R=new Float64Array(n*3),E=new Uint8Array(n);
+ faces.forEach((f,i)=>{for(const q of f.p)P.push(q[0],q[1],q[2]);I[i+1]=P.length/3;const v=v3x(v3s(f.p[1],f.p[0]),v3s(f.p[2],f.p[0])),l=Math.hypot(v[0],v[1],v[2])||1,c=v3c(f.p),r=rgb3(f.c);
+  for(let j=0;j<3;j++){N[i*3+j]=v[j]/l;C[i*3+j]=c[j];R[i*3+j]=r[j]}B[i]=f.b||0;E[i]=f.e?1:0});
+ m={n,P:new Float64Array(P),I,N,C,B,R,E,V:new Float64Array(P.length/3*2),D:new Float64Array(n),L:new Float64Array(n)};CMP3.set(faces,m);return m}
+function look3(M,yaw,k,ow){const {P,I,N,C,B,V,D,L}=M,c=Math.cos(yaw),sn=Math.sin(yaw),O=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(let i=0;i<M.n;i++){const j=i*3,nx=N[j]*c+N[j+2]*sn,nz=-N[j]*sn+N[j+2]*c,ny=N[j+1]*CP3-nz*SP3,nn=nz*CP3+N[j+1]*SP3;if(nn<=.001)continue;
+  for(let q=I[i];q<I[i+1];q++){const X=P[q*3]*c+P[q*3+2]*sn,Z=-P[q*3]*sn+P[q*3+2]*c,sx=X*k,sy=-(P[q*3+1]*CP3-Z*SP3)*k;V[q*2]=sx;V[q*2+1]=sy;if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy}
+  D[i]=(-C[j]*sn+C[j+2]*c)*CP3+C[j+1]*SP3+B[i];L[i]=nx*LT3[0]+ny*LT3[1]+nn*LT3[2];O.push(i)}
+ if(!O.length)return null;
+ O.sort((a,b)=>D[a]-D[b]);const pad=Math.ceil(ow)+2,w=Math.ceil(x1-x0)+pad*2,h=Math.ceil(y1-y0)+pad*2,ax=pad-x0,ay=pad-y0;return {O,w,h,ax,ay}}
+function pic3(faces,yaw,k,ow,flash){const M=cmp3(faces),lk=look3(M,yaw,k,ow);if(!lk)return null;const {O,w,h,ax,ay}=lk,{I,R,E,V,L}=M;
+ const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.lineJoin='round';
+ const face=i=>{let q=I[i];g.moveTo(V[q*2]+ax,V[q*2+1]+ay);for(q++;q<I[i+1];q++)g.lineTo(V[q*2]+ax,V[q*2+1]+ay);g.closePath()};
+ g.lineWidth=.8;let last='',open=false;const end=()=>{if(open){g.fill();g.stroke();open=false}};
+ for(const i of O){let col;if(flash)col='#ffffff';else{const q=E[i]?1:.5+.62*Math.max(0,L[i]),j=i*3;col='rgb('+Math.min(255,R[j]*q|0)+','+Math.min(255,R[j+1]*q|0)+','+Math.min(255,R[j+2]*q|0)+')'}
+  if(col!==last){end();g.fillStyle=col;g.strokeStyle=col;last=col}if(!open){g.beginPath();open=true}face(i)} /* faces next to each other in the same colour go in one go */
+ end();
+ if(ow>0){if(!PT3){PT3=document.createElement('canvas');PT3.g=PT3.getContext('2d')}const t=PT3,tg=t.g;if(t.width<w||t.height<h){t.width=Math.max(t.width,w);t.height=Math.max(t.height,h)} /* the dark outline goes underneath: one scratch picture for all of them */
+  tg.globalCompositeOperation='copy';tg.drawImage(o,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle='rgba(18,10,4,.92)';tg.fillRect(0,0,t.width,t.height);
+  g.globalCompositeOperation='destination-over';for(let i=0;i<8;i++)g.drawImage(t,0,0,w,h,Math.cos(i*Math.PI/4)*ow,Math.sin(i*Math.PI/4)*ow,w,h)}
+ return {cv:o,ax,ay,w,h}}
+/* it2 (2026-12-15): turning the camera lagged: every step paints every building and tree in view again, by hand. The graphics
+   card does it here instead, all in one go (GLW x GLW, as many as fit, then copied out): the same faces in the same order and
+   colours as pic3, which still paints everything when there is no graphics card to use (GL3 === false) */
+let GL3=null;const GLW=2048;
+function gl3(){if(GL3!==null)return GL3;GL3=false;try{const cv=document.createElement('canvas');cv.width=cv.height=GLW;
+  const g=cv.getContext('webgl',{alpha:true,antialias:true,depth:false,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});if(!g||!g.getExtension('OES_element_index_uint')||g.getContextAttributes().antialias===false)return false;
+  const sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},pr=g.createProgram();
+  g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec3 p,n;attribute vec4 c;uniform vec4 r;uniform vec4 o;uniform vec3 l;uniform float f;varying vec3 v;'+
+   'vec3 t(vec3 q){float X=q.x*r.x+q.z*r.y,Z=-q.x*r.y+q.z*r.x;return vec3(X,q.y*r.z-Z*r.w,Z*r.z+q.y*r.w);}'+
+   'void main(){vec3 a=t(p);gl_Position=vec4((a.x*o.x+o.y)/'+GLW/2+'.-1.,1.-(-a.y*o.x+o.z)/'+GLW/2+'.,0.,1.);float q=c.a>.5?1.:.5+.62*max(0.,dot(t(n),l));v=f>1.5?vec3(1.):f>.5?vec3(18.,10.,4.)/255.:min(vec3(255.),floor(c.rgb*q))/255.;}'));
+  g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('link');g.useProgram(pr);
+  const a=n=>g.getAttribLocation(pr,n),u=n=>g.getUniformLocation(pr,n);GL3={cv,g,p:a('p'),n:a('n'),c:a('c'),r:u('r'),o:u('o'),l:u('l'),f:u('f'),ib:g.createBuffer()};for(const k of ['p','n','c'])g.enableVertexAttribArray(GL3[k]);g.viewport(0,0,GLW,GLW);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.BLEND);
+  cv.addEventListener('webglcontextlost',()=>{GL3=false})}catch(e){GL3=false}return GL3}
+function glMesh(M){if(M.vb&&M.gl===GL3)return;const {g}=GL3,A=[],T=new Uint32Array(M.n+1);let nv=0;
+ for(let i=0;i<M.n;i++){const a=M.I[i],b=M.I[i+1];for(let q=a;q<b;q++)A.push(M.P[q*3],M.P[q*3+1],M.P[q*3+2],M.N[i*3],M.N[i*3+1],M.N[i*3+2],M.R[i*3],M.R[i*3+1],M.R[i*3+2],M.E[i]);nv+=Math.max(0,b-a-2)*3;T[i+1]=nv}
+ M.gl=GL3;M.vb=g.createBuffer();M.X=new Uint32Array(nv);g.bindBuffer(g.ARRAY_BUFFER,M.vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(A),g.STATIC_DRAW)}
+/* paint every job {F, yaw, k, ow, flash, done(picture)} */
+function bake3(J){const {g,cv}=GL3;let x=0,y=0,row=0,out=[];
+ const flush=()=>{for(const [j,q,X,Y] of out){const o=document.createElement('canvas');o.width=q.w;o.height=q.h;o.getContext('2d').drawImage(cv,X,Y,q.w,q.h,0,0,q.w,q.h);j.done({cv:o,ax:q.ax,ay:q.ay,w:q.w,h:q.h})}out=[];x=y=row=0};
+ for(const j of J){const M=cmp3(j.F),q=look3(M,j.yaw,j.k,j.ow);if(!q){j.done(null);continue}if(q.w>GLW||q.h>GLW){j.done(pic3(j.F,j.yaw,j.k,j.ow,j.flash));continue}
+  if(x+q.w>GLW){x=0;y+=row;row=0}if(y+q.h>GLW)flush();if(!out.length){g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}
+  glMesh(M);let n=0;for(const i of q.O){const a=M.I[i],b=M.I[i+1];for(let v=a+1;v<b-1;v++){M.X[n++]=a;M.X[n++]=v;M.X[n++]=v+1}}
+  g.bindBuffer(g.ARRAY_BUFFER,M.vb);g.vertexAttribPointer(GL3.p,3,g.FLOAT,false,40,0);g.vertexAttribPointer(GL3.n,3,g.FLOAT,false,40,12);g.vertexAttribPointer(GL3.c,4,g.FLOAT,false,40,24);
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,GL3.ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,M.X.subarray(0,n),g.STREAM_DRAW);
+  g.uniform4f(GL3.r,Math.cos(j.yaw),Math.sin(j.yaw),CP3,SP3);g.uniform3f(GL3.l,LT3[0],LT3[1],LT3[2]);const X=x+q.ax,Y=y+q.ay;
+  if(j.ow>0){g.uniform1f(GL3.f,1);const w=j.ow+.4;for(let i=0;i<8;i++){g.uniform4f(GL3.o,j.k,X+Math.cos(i*Math.PI/4)*w,Y+Math.sin(i*Math.PI/4)*w,0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0)}}
+  g.uniform1f(GL3.f,j.flash?2:0);g.uniform4f(GL3.o,j.k,X,Y,0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
+  out.push([j,q,x,y]);x+=q.w;row=Math.max(row,q.h)}
+ flush()}
+/* a model's faces, by look and frame: kept, so a new angle doesn't build the model again. The longest unused go first */
+const F3=new Map();let F3N=0;
+function faces3(key,fr,mk){const K=key+'|'+fr;let F=F3.get(K);if(F)F3.delete(K);else{F=mk(pose3(fr));F3N+=F.length;while(F3N>3e5&&F3.size){const [a,b]=F3.entries().next().value;F3N-=b.length;F3.delete(a)}}F3.set(K,F);return F}
 /* the picture store: one per model look, facing, frame, flash and size. Kept small by forgetting the oldest */
-const S3=new Map();let S3K=0;
+const S3=new Map();let S3K=0,S3B=0;const S3MAX=3e8; /* it2 (2026-12-15): capped by memory (300 MB), the longest unused go first: it used to keep every angle of everything, over 1 GB */
+function s3Put(K,s){S3.set(K,s);S3B+=(s.w||0)*(s.h||0)*4;while(S3B>S3MAX&&S3.size>1){const [k,o]=S3.entries().next().value;S3B-=(o.w||0)*(o.h||0)*4;S3.delete(k)}}
+function m3lPut(LK,s){M3L.delete(LK);M3L.set(LK,s);if(M3L.size>700)M3L.delete(M3L.keys().next().value)}
+let GLJ=null; /* pictures camTurn is asking the graphics card for */
 function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:fr===10?{pk:1}:{}} /* 10: bending to pick something up */
 /* draw model `key` (built by mk(pose)) standing at world (x, y), facing world yaw `yw`, frame fr (0-7 walking, 8 idle, 9 attacking).
    Call it inside U3(x, y). sc scales the model */
@@ -95,9 +143,9 @@ function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};const q=Math.max(1,Math.min(3,Math.ro
  if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;
- const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);if(o.cy!=null){if(!s&&performance.now()<M3T){s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;s.db=db;S3.set(K,s)}return s}
- if(!s){const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
-  else{s=pic3(mk(pose3(fr)),ry,k,o.ow==null?Math.max(1.2,1.1*q):o.ow*q,fl)||{cv:null};s.z=zq*q;s.db=db;S3.set(K,s);M3L.set(LK,s);if(S3.size>4000)S3.delete(S3.keys().next().value)}}
+ const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);const ow=o.ow==null?Math.max(1.2,1.1*q):o.ow*q;if(o.cy!=null){if(s)return s;const put=p=>{s=p||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s)};if(GLJ){if(!GLJ.has(K))GLJ.set(K,{F:faces3(key,fr,mk),yaw:ry,k,ow,flash:fl,done:put});return null}if(performance.now()<M3T)put(pic3(faces3(key,fr,mk),ry,k,ow,fl));return s}
+ if(s){S3.delete(K);S3.set(K,s);m3lPut(LK,s)}else{const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
+  else{s=pic3(faces3(key,fr,mk),ry,k,ow,fl)||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s);m3lPut(LK,s)}}
  if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}

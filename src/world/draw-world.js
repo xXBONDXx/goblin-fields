@@ -16,7 +16,8 @@ function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(rlIn(P
   g.addColorStop(0,'rgba('+l.c+','+(.55*d)+')');g.addColorStop(.4,'rgba('+l.c+','+(.2*d)+')');g.addColorStop(1,'rgba('+l.c+',0)');ctx.fillStyle=g;ctx.fillRect(l.x-l.r*f,l.y-l.r*f,l.r*2*f,l.r*2*f)}
  ctx.globalCompositeOperation=o}
 const GLC=[['#7ae8ff','#d8f8ff'],['#c08aff','#f0e0ff'],['#6affc8','#e0fff4'],['#ffb0e8','#fff0fa']];
-function glowFloor(px,py){if(!GLOWF.length)return;const t=performance.now()/1000,oc=ctx.globalCompositeOperation;
+let GLBB=null; /* the box round the glowing floor: far from it there is nothing to look through (it2: lag) */
+function glowFloor(px,py){if(!GLOWF.length)return;if(!GLBB||GLBB.f!==GLOWF){GLBB={f:GLOWF,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};for(const [x,y] of GLOWF){GLBB.x0=Math.min(GLBB.x0,x);GLBB.x1=Math.max(GLBB.x1,x);GLBB.y0=Math.min(GLBB.y0,y);GLBB.y1=Math.max(GLBB.y1,y)}}if(px<GLBB.x0-760||px>GLBB.x1+760||py<GLBB.y0-640||py>GLBB.y1+640)return;const t=performance.now()/1000,oc=ctx.globalCompositeOperation;
  for(const [x,y,k,c,ph] of GLOWF){if(Math.abs(x-px)>760||Math.abs(y-py)>640)continue;const [a,b]=GLC[c],p=.6+.4*Math.sin(t*1.6+ph);
   if(k){ctx.fillStyle='#e8e0d0';ctx.fillRect(x-1,y-1,2,5);ctx.fillRect(x+4,y+1,2,4);ctx.fillStyle=a;ctx.beginPath();ctx.ellipse(x,y-2,4,3,0,0,7);ctx.ellipse(x+5,y,3,2.4,0,0,7);ctx.fill();ctx.fillStyle=b;ctx.fillRect(x-1,y-3,2,1)} /* mushrooms */
   else{ctx.fillStyle='#2a7a4a';ctx.fillRect(x,y-2,1,4);for(let i=0;i<5;i++){ctx.fillStyle=i%2?a:b;ctx.fillRect(x-3+i*1.5,y-4+(i%2)*2,2,2)}} /* flowers */

@@ -3775,6 +3775,75 @@ function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x
 /* the walk frame for a walk phase, or idle */
 const fr3=(mv,wk)=>mv?(Math.floor(((wk||0)/(Math.PI*2))*8)%8+8)%8:8;
 
+/* ================= joints and tool moves =================
+   .bond567 and it2 (2026-12-16): people move like people. Arms and legs bend at the elbow and knee, the waist twists and leans, and
+   a tool is held in both hands through its whole swing. For show only (never the fight), so sin and the rest are fine here.
+   A look gets a pose in S.J (hum3 reads it):
+     o   where the tool's handle is held at its end [x, y, z], in the body's own space (feet 0, hips 11, shoulders 21)
+     a   the handle's tilt: 0 straight up, 1.57 pointing forward, 3.1 down;  b  turned to the side (+ = to the right)
+     r   the tool rolled about its handle;  g [right hand, left hand] how far up the handle each hand holds (null: that arm is free; [x, y, z]: it reaches there)
+     tw  waist twist (+ = to the left);  ln  lean forward;  lg [left leg, right leg], each [hip, knee]
+     hy  head turned back against the twist, so the eyes stay on the work */
+/* cut faces at height y: [above, below] */
+function cut3(F,y){const U=[],D=[];for(const f of F){const hi=f.p.every(q=>q[1]>=y),lo=f.p.every(q=>q[1]<=y);if(hi){U.push(f);continue}if(lo){D.push(f);continue}
+  const u=[],d=[],n=f.p.length;for(let i=0;i<n;i++){const p=f.p[i],q=f.p[(i+1)%n];(p[1]>=y?u:d).push(p);if((p[1]-y)*(q[1]-y)<0){const t=(y-p[1])/(q[1]-p[1]),m=[p[0]+(q[0]-p[0])*t,y,p[2]+(q[2]-p[2])*t];u.push(m);d.push(m)}}
+  if(u.length>2)U.push({...f,p:u});if(d.length>2)D.push({...f,p:d})}return [U,D]}
+/* bend a straight limb at height y by the angle e (+ back like a knee, - forward like an elbow); rigid parts move with the lower half */
+function bend3(F,y,e,r,c,rigid){if(Math.abs(e)<.02)return F.concat(rigid||[]);const [U,D]=cut3(F,y);
+ return U.concat(sph3(0,y,0,r,c,{n:8,m:5}),grp3({y,rx:e},grp3({y:-y},D,rigid||[])))}
+/* an arm from the shoulder s to the hand h: how to turn it and bend its elbow. half: half the arm's length; out: the elbow's way out */
+function reach3(s,h,half,out){let v=[h[0]-s[0],h[1]-s[1],h[2]-s[2]],d=Math.hypot(...v)||.01;const st=Math.max(1,Math.min(1.3,d/(half*1.98)));d=Math.min(d,half*1.98*st);const L=half*st,m=Math.hypot(...v),u=v.map(q=>q/m);
+ const e=-(Math.PI-Math.acos(Math.max(-1,Math.min(1,1-d*d/(2*L*L)))));return {e,st,p:-Math.acos(Math.max(-1,Math.min(1,-u[1]))),q:Math.atan2(u[0],u[2]),out}}
+/* keyframes [t, pose, ease]: the pose at q (0-1). ease: 'in' speeds up into the key (a blow), 'out' slows into it, else both */
+function mixJ(a,b,t){if(typeof a==='number')return a+(b-a)*t;if(Array.isArray(a))return a.map((v,i)=>mixJ(v,b[i],t));if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=mixJ(a[k],b[k]===undefined?a[k]:b[k],t);return o}return a}
+function kf3(K,q){let i=0;while(i<K.length-2&&q>=K[i+1][0])i++;const A=K[i],B=K[i+1],t=Math.max(0,Math.min(1,(q-A[0])/(B[0]-A[0]||1))),z=B[2];return mixJ(A[1],B[1],z==='in'?t*t:z==='out'?1-(1-t)*(1-t):t*t*(3-2*t))}
+/* the tools' moves. The blow lands at .75, where the sounds and chips already are */
+const TLN=16; /* pictures in one swing */
+const TLM={axe:(()=>{ /* b hardly changes: the axe swings in one clean plane and doesn't turn over at the top (it2) */
+ const b=-.32,r=-1.57,
+  rest={o:[2.8,12.5,6.2],a:.95,b,r,g:[7,0],tw:.06,ln:.08,hy:-.04,lg:[[-.28,.22],[.26,.18]]},
+  back={o:[4.2,18.4,5.6],a:.1,b,r,g:[6,0],tw:-.2,ln:-.02,hy:.16,lg:[[-.3,.26],[.22,.22]]},
+  top={o:[4.4,24.5,3.8],a:-.8,b,r,g:[4.5,0],tw:-.36,ln:-.14,hy:.3,lg:[[-.32,.16],[.3,.1]]},
+  hit={o:[1.4,13.5,6.8],a:1.62,b,r,g:[2.6,0],tw:.3,ln:.34,hy:-.2,lg:[[-.5,.52],[.36,.3]]},
+  bite={o:[1.3,12.9,6.8],a:1.7,b,r,g:[2.6,0],tw:.34,ln:.38,hy:-.24,lg:[[-.52,.56],[.36,.34]]};
+ return [[0,rest],[.26,back],[.5,top,'out'],[.75,hit,'in'],[.83,bite,'out'],[1,rest]]})(),
+ pick:(()=>{const lg=[[-.34,.24],[.3,.2]],
+  rest={o:[2.6,12.5,6.2],a:1,b:-.3,r:0,g:[7,0],tw:-.08,ln:.1,hy:.05,lg},
+  up={o:[4,24.5,4.4],a:-.75,b:-.3,r:0,g:[4,0],tw:-.25,ln:-.18,hy:.2,lg:[[-.34,.14],[.34,.08]]},
+  hit={o:[1.6,13.2,7.4],a:1.85,b:-.3,r:0,g:[3,0],tw:.26,ln:.42,hy:-.1,lg:[[-.55,.6],[.36,.4]]},
+  back={o:[1.8,14.4,7.2],a:1.5,b:-.3,r:0,g:[3.4,0],tw:.22,ln:.32,hy:-.06,lg:[[-.5,.5],[.36,.34]]}; /* the pick jumps back off the stone */
+  return [[0,rest],[.48,up,'out'],[.75,hit,'in'],[.84,back,'out'],[1,rest]]})(),
+ hammer:(()=>{const lg=[[-.2,.18],[.2,.14]],off=[-5.5,13,7],
+  rest={o:[5.4,14,6.6],a:.95,b:-.1,r:1.57,g:[1,off],tw:-.06,ln:.14,hy:.06,lg},
+  up={o:[7.6,22.5,2.6],a:-.4,b:-.2,r:1.57,g:[1,off],tw:-.3,ln:.02,hy:.28,lg},
+  hit={o:[3.6,12.6,8.2],a:1.62,b:-.2,r:1.57,g:[1,off],tw:.16,ln:.26,hy:-.12,lg:[[-.28,.3],[.22,.24]]},
+  back={o:[3.9,13.8,8],a:1.25,b:-.2,r:1.57,g:[1,off],tw:.12,ln:.22,hy:-.1,lg};
+  return [[0,rest],[.5,up,'out'],[.75,hit,'in'],[.83,back,'out'],[1,rest]]})(),
+ shovel:(()=>{const
+  set={o:[2.6,19.4,2.6],a:2.5,b:-.1,r:0,g:[9,-4],tw:-.1,ln:.2,hy:.08,lg:[[-.3,.3],[.24,.2]]},
+  push={o:[2.2,16.6,4],a:2.55,b:-.1,r:0,g:[9,-4],tw:-.05,ln:.36,hy:.04,lg:[[-.6,.7],[.3,.4]]},
+  lift={o:[2.8,13.4,3.6],a:1.85,b:-.1,r:0,g:[9,-4],tw:-.1,ln:.26,hy:.05,lg:[[-.45,.6],[.3,.4]]},
+  toss={o:[2.6,15.6,4.6],a:1.3,b:-.5,r:.7,g:[9,-4],tw:.6,ln:.1,hy:-.2,lg:[[-.3,.26],[.26,.2]]};
+  return [[0,set],[.22,push,'in'],[.5,lift],[.75,toss,'out'],[1,set]]})(),
+ hoe:(()=>{const lg=[[-.36,.3],[.28,.2]],
+  near={o:[2.2,15.4,2.4],a:2.3,b:-.1,r:0,g:[7,-3],tw:-.05,ln:.22,hy:.04,lg},
+  up={o:[3,19.5,5],a:.75,b:-.15,r:0,g:[7,-3],tw:-.18,ln:-.02,hy:.14,lg:[[-.36,.18],[.3,.1]]},
+  hit={o:[1.8,14.6,6.4],a:2.22,b:-.08,r:0,g:[7,-3],tw:.1,ln:.36,hy:-.06,lg:[[-.5,.5],[.34,.36]]};
+  return [[0,near],[.45,up,'out'],[.75,hit,'in'],[1,near]]})(),
+ rake:(()=>{const far={o:[2,15,6.6],a:2.24,b:-.12,r:0,g:[7,-3],tw:.1,ln:.34,hy:-.06,lg:[[-.5,.46],[.34,.3]]},
+  near={o:[2.8,15.6,-.4],a:2.36,b:-.1,r:0,g:[7,-3],tw:-.22,ln:.08,hy:.16,lg:[[-.3,.2],[.2,.24]]},
+  lift={o:[2.6,17.4,3],a:2.02,b:-.1,r:0,g:[7,-3],tw:-.08,ln:.16,hy:.06,lg:[[-.36,.3],[.26,.24]]};
+  return [[0,far],[.6,near],[.8,lift],[1,far]]})(),
+ broom:(()=>{const at=(tw,x,z,ln)=>({o:[9,27.8,z],a:.5,b:2.3+x,r:-.75,g:[-7,-16],tw,ln,hy:-tw*.7,lg:[[-.22,.18],[.2,.14]]}),
+  right=at(-.4,.12,-1.4,.06),left=at(.42,-.12,-.6,.12);return [[0,right],[.45,left,'in'],[1,right]]})(),
+ sickle:(()=>{const p=(x,z,b,tw)=>({o:[x,10.5,z],a:1.75,b,r:0,g:[1,[-5,10,9.5]],tw,ln:.55,hy:-tw*.6,lg:[[-.8,.95],[-.1,.85]]}),
+  out=p(8.5,6,.8,-.35),cut=p(0,9,-.7,.35);return [[0,out],[.3,cut,'in'],[.5,cut],[1,out]]})(),
+ saw:(()=>{const p=(z,tw)=>({o:[4.4,13.4,z],a:1.72,b:-.12,r:0,g:[0,[-4,11.5,9]],tw,ln:.3,hy:-tw*.6,lg:[[-.45,.45],[.3,.3]]}),back=p(1.6,-.3),push=p(8,.16);return [[0,back],[.5,push],[1,back]]})(),
+ ladle:(()=>{const p=(x,z)=>({o:[3.4+x,16.4,7+z],a:2.75,b:-.2,r:0,g:[0,[-6.5,12,4.5]],tw:x*.05,ln:.14,hy:0,lg:[[-.1,.08],[.1,.08]]});return [[0,p(0,-1.6)],[.25,p(1.8,0)],[.5,p(0,1.6)],[.75,p(-1.8,0)],[1,p(0,-1.6)]]})(),
+ /* the rod: 0 = waiting for a bite (its tip where the line starts, RODTIP), 1 = drawn right back to cast */
+ rod:[[0,{o:[3,12.6,4.4],a:1.27,b:-.02,r:0,g:[1.5,-3],tw:-.06,ln:.04,hy:.05,lg:[[-.16,.14],[.16,.1]]}],[1,{o:[6,24,1],a:-.7,b:-.35,r:0,g:[1.5,-3],tw:-.4,ln:-.1,hy:.35,lg:[[-.26,.1],[.26,.12]]}]]};
+const rodQ=ra=>Math.max(0,Math.min(TLN,Math.round((-.5-ra)/2.1*TLN))); /* from the old arm angle (rodArm) to a picture */
+const tlPose=(wp,q)=>TLM[wp]?kf3(TLM[wp],q):null;
 /* the NPC Builder's detailed face (2026-12-12, the owner: "nose sliders for length, curve, hook, girth and positioning, all body
    parts the same way"). Only used when a look has one of these settings (FACEK), so every face without them stays as it was.
    Eyes: es size, ew spacing, eyy height, eh squint, er tilt, ewh whites (1 or a colour). Brows: brow colour, brt thickness,
@@ -3815,12 +3884,14 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  /* the NPC Builder's body controls (2026-12-12): shoulders (shw), hips (hip), chest depth (dep), arm and leg thickness (ath, lth).
     All default to 1, so a look without them is drawn exactly as before */
  const shw=S.shw||1,hip=S.hip||1,dep=S.dep||1,ath=S.ath||1,lth=S.lth||1,hnd=S.hnd||1,ft=S.ft||1,fw=(1+ft)/2,stn=S.stn||1; /* hnd hands, ft feet, stn stance */
- const add=a=>{for(const f of a)F.push(f)};
+ const add=a=>{for(const f of a)F.push(f)},J=S.J||null,wk=po.w!=null&&!J; /* J: a pose for every joint (joints.js) */
+ /* each leg [hip, knee]: posed, walking (the knee bends as the leg comes through), or straight */
+ const lgA=d=>J&&J.lg?J.lg[d<0?0:1]:wk?[-Math.sin(po.w)*d*.5,.12+.75*Math.max(0,Math.cos(po.w)*d)]:[0,0],lgY=S.noLegs||S.robe?0:Math.min(...[-1,1].map(d=>{const [h,n]=lgA(d);return L-L/2*(Math.cos(h)+Math.cos(h+n))}));
  /* legs, or a robe */
  if(S.noLegs){}
  else if(S.robe){add(grp3({rz:sw*.06},lat3(0,0,0,7.2*k*hip,4.4*k,L+5,12,S.robe)));if(S.trim)add(lat3(0,0,0,7.35*k*hip,7.3*k*hip,1.4,12,S.trim));if(S.hem)add(S.hem(k,L))}
- else if(S.bone){for(const d of[-1,1])add(grp3({x:d*2.3*k,y:L,rx:d*sw},box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)))}
- else for(const d of[-1,1])add(grp3({x:d*2.5*k*hip*stn,y:L,rx:d*sw},box3(-1.75*k*lth,-L+3,-1.9*k*lth,1.75*k*lth,0,1.9*k*lth,bot),box3(-2*k*lth*fw,-L,-2.3*k*lth,2*k*lth*fw,-L+3,3*k*lth*ft,bt),S.legx?S.legx(k,L,d):[]));
+ else if(S.bone){for(const d of[-1,1]){const [h,n]=lgA(d);add(grp3({x:d*2.3*k,y:L,rx:h},bend3([].concat(box3(-.65,-L+1.8,-.65,.65,0,.65,bot),sph3(0,-L/2,0,1.1,bot,{n:6,m:4}),box3(-1.3,-L,-1.4,1.3,-L+1.8,2.4,bt)),-L/2,n,1.1,bot)))}}
+ else for(const d of[-1,1]){const [h,n]=lgA(d);add(grp3({x:d*2.5*k*hip*stn,y:L,rx:h},bend3([].concat(box3(-1.75*k*lth,-L+3,-1.9*k*lth,1.75*k*lth,0,1.9*k*lth,bot),box3(-2*k*lth*fw,-L,-2.3*k*lth,2*k*lth*fw,-L+3,3*k*lth*ft,bt),S.legx?S.legx(k,L,d):[]),-L/2,n,1.85*k*lth,bot)))}
  const FL=F.length; /* everything from here leans with hun (a hunch) */
  /* body */
  if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
@@ -3833,8 +3904,15 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
- add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},armB(),hand,S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]));
- add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])); /* ray: the arm sweeps round (a melee swing) */
+ const er=(S.bone?1:1.75)*k*ath,eb=wk?-.42:-.16; /* the elbow: a little bent, more when walking */
+ if(J&&J.o){ /* both hands on a tool */
+  const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
+  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?gr:gr==null?[d*(AX+1),T1-al*.9,2]:J.o.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=grp3({k:1},armB(),hand).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
+   add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,arm)))))}
+  if(wp)add(grp3({x:J.o[0],y:J.o[1],z:J.o[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0))))}
+ else{
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armB().concat(hand),-al/2,ranged||S.off||pk?0:eb,er,arm,[].concat(S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]))));
+ add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armB().concat(hand),-al/2,at||ranged||pk?0:eb,er,arm,wp&&!ranged?wpn3(S,al,at):[])))} /* ray: the arm sweeps round (a melee swing) */
  /* head (from here to the crown it can be stretched: hw wider, hh taller) */
  if(S.nkw)add(lat3(0,T1-.5,0,1.6*k*S.nkw,1.6*k*S.nkw,HY-HR*.55-T1+.5,8,sk)); /* a visible neck */
  const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg,F0=F.length;
@@ -3879,8 +3957,9 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
   const sq=f=>({p:f.p.map(([x,y,z])=>[x*hw,HY+(y-HY)*hh,z]),c:f.c,e:f.e});
   for(let i=F0;i<F.length;i++){if(i>=C0&&(i<X0||!up(F[i])))continue;if(hw!==1||hh!==1)F[i]=sq(F[i])}
   if(S.htl||S.hnod||S.hty){turnF(F,F0,C0,T1+.5,0,S.hnod||0,S.hty||0,S.htl||0);turnF(F,X0,F.length,T1+.5,0,S.hnod||0,S.hty||0,S.htl||0,up)}}
- if(S.hun)turnF(F,FL,F.length,T0,0,S.hun,0,0);
- return S.h&&S.h!==1?grp3({k:S.h},F):F}
+ if(J&&J.hy)turnF(F,F0,C0,T1+.5,0,0,J.hy,0);
+ if(S.hun||J)turnF(F,FL,F.length,T0,0,(S.hun||0)+(J?J.ln||0:0),J?J.tw||0:0,0);
+ return S.h&&S.h!==1||lgY>.01?grp3({k:S.h||1,y:-lgY*(S.h||1)},F):F} /* lgY: bent legs bring the body down, so a foot stays on the ground */
 /* turn faces F[i0..i1) about the point (0, cy, cz): rz first (a tilt), then rx (+ leans forward), then ry (a turn). keep: only the faces it likes */
 function turnF(F,i0,i1,cy,cz,rx,ry,rz,keep){const ca=Math.cos(rx),sa=Math.sin(rx),cb=Math.cos(ry),sb=Math.sin(ry),cc=Math.cos(rz),sc=Math.sin(rz);
  for(let i=i0;i<i1;i++){const f=F[i];if(keep&&!keep(f))continue;F[i]={p:f.p.map(([x,y,z])=>{y-=cy;z-=cz;let a=x*cc-y*sc,b=x*sc+y*cc;x=a;y=b;a=y*ca-z*sa;b=y*sa+z*ca;y=a;z=b;a=x*cb+z*sb;b=-x*sb+z*cb;return[a,y+cy,b+cz]}),c:f.c,e:f.e}}}
@@ -3891,8 +3970,8 @@ function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
- if(w==='spear')return grp3({y,rx:at?2.6:1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
- if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='spear')return grp3({y,rx:S.tr===0?0:at?2.6:1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
+ if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
  if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,S.hd||'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,S.hd?shade(S.hd,25):'#e8e8f0'));
@@ -3901,22 +3980,22 @@ function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:
  if(w==='cleaver')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,2,.5,'#4a2a10'),box3(-.3,2,-.3,.3,10,4,'#d0d0d8'));
  /* the NPC Builder's tools (2026-12-12): farm, trade, church and guard. S.wc is the handle colour, S.hd the head's */
  const wd=S.wc||'#7a5230',hd=S.hd||'#a8acb4',sh=(a,b)=>lat3(0,a,0,.5,.5,b-a,6,wd);
- if(w==='pitchfork')return grp3({y,rx:at?2.4:1.05},sh(-10,22),box3(-2.4,21.5,-.3,2.4,22.5,.3,hd),...[-2,0,2].map(x=>lat3(x,22.5,0,.3,0,6,4,hd)));
- if(w==='scythe')return grp3({y,rx:at?2.2:.5},sh(-14,20),box3(-.5,-2,-.5,.5,-1,2.4,wd),grp3({y:19.5,rx:-.15},box3(-.15,-.9,0,.15,.6,13,hd),lat3(0,-.2,13,.6,0,2,4,hd,{sx:.25})));
- if(w==='hoe')return grp3({y,rx:at?2.4:1},sh(-10,22),box3(-1.8,19.5,.3,1.8,21.5,3.8,hd));
- if(w==='rake')return grp3({y,rx:at?2.4:1},sh(-10,22),box3(-4,21,-.4,4,22,.4,wd),...[-3,-1.5,0,1.5,3].map(x=>box3(x-.2,20,.4,x+.2,21.4,2.6,hd)));
- if(w==='shovel')return grp3({y,rx:at?2.4:.5},sh(-4,16),box3(-1.8,-5,-.4,1.8,-4,.4,wd),box3(-2.2,16,-.3,2.2,21,.3,hd),lat3(0,21,0,2.2,0,1.4,4,hd,{a0:Math.PI/4,sz:.15}));
+ if(w==='pitchfork')return grp3({y,rx:S.tr===0?0:at?2.4:1.05},sh(-10,22),box3(-2.4,21.5,-.3,2.4,22.5,.3,hd),...[-2,0,2].map(x=>lat3(x,22.5,0,.3,0,6,4,hd)));
+ if(w==='scythe')return grp3({y,rx:S.tr===0?0:at?2.2:.5},sh(-14,20),box3(-.5,-2,-.5,.5,-1,2.4,wd),grp3({y:19.5,rx:-.15},box3(-.15,-.9,0,.15,.6,13,hd),lat3(0,-.2,13,.6,0,2,4,hd,{sx:.25})));
+ if(w==='hoe')return grp3({y,rx:S.tr===0?0:at?2.4:1},sh(-10,22),box3(-1.8,19.5,.3,1.8,21.5,3.8,hd));
+ if(w==='rake')return grp3({y,rx:S.tr===0?0:at?2.4:1},sh(-10,22),box3(-4,21,-.4,4,22,.4,wd),...[-3,-1.5,0,1.5,3].map(x=>box3(x-.2,20,.4,x+.2,21.4,2.6,hd)));
+ if(w==='shovel')return grp3({y,rx:S.tr===0?0:at?2.4:.5},sh(-4,16),box3(-1.8,-5,-.4,1.8,-4,.4,wd),box3(-2.2,16,-.3,2.2,21,.3,hd),lat3(0,21,0,2.2,0,1.4,4,hd,{a0:Math.PI/4,sz:.15}));
  if(w==='sickle')return grp3({y,rx:R},lat3(0,-2,0,.6,.6,4.4,6,wd),...[0,1,2,3,4,5,6,7].map(i=>{const t=Math.PI-i*.53,x=2.6+Math.cos(t)*2.6,yy=2.4+Math.sin(t)*2.6;return box3(x-.45,yy-.45,-.15,x+.45,yy+.45,.15,hd)}));
- if(w==='broom')return grp3({y,rx:at?1.6:.4},sh(-26,6),lat3(0,-32,0,2.8,.8,6,8,S.hd||'#c8a860'),lat3(0,-27.5,0,.9,.9,1,8,'#8a5a2a'));
- if(w==='crook'||w==='crozier'){const c=w==='crozier'?S.hd||'#e8c040':wd;return grp3({y,rx:at?1.6:.4},lat3(0,-12,0,.6,.6,34,6,c),...[0,1,2,3,4,5,6].map(i=>{const a=i*.52;return grp3({z:3.2-Math.cos(a)*3.2,y:22+Math.sin(a)*3.2,rx:-a},box3(-.55,-.2,-.55,.55,1.8,.55,c))}),w==='crozier'?sph3(0,21,0,1.3,c,{n:8,m:5}):[])}
- if(w==='torch')return grp3({y,rx:at?2:.8},lat3(0,-2,0,.6,.9,11,6,wd),lat3(0,9,0,1.2,1.2,1.4,6,'#3a2a1a'),sph3(0,11.6,0,1.5,'#ff9020',{e:1,sy:1.4,n:7,m:5}),sph3(0,12.4,0,.9,'#ffe080',{e:1,sy:1.4,n:6,m:4}));
- if(w==='walking stick')return grp3({y,rx:at?2:.2},lat3(0,-14,0,.6,.45,20,6,wd),sph3(0,6,0,.9,shade(wd,-20),{n:6,m:4}));
+ if(w==='broom')return grp3({y,rx:S.tr===0?0:at?1.6:.4},sh(-26,6),lat3(0,-32,0,2.8,.8,6,8,S.hd||'#c8a860'),lat3(0,-27.5,0,.9,.9,1,8,'#8a5a2a'));
+ if(w==='crook'||w==='crozier'){const c=w==='crozier'?S.hd||'#e8c040':wd;return grp3({y,rx:S.tr===0?0:at?1.6:.4},lat3(0,-12,0,.6,.6,34,6,c),...[0,1,2,3,4,5,6].map(i=>{const a=i*.52;return grp3({z:3.2-Math.cos(a)*3.2,y:22+Math.sin(a)*3.2,rx:-a},box3(-.55,-.2,-.55,.55,1.8,.55,c))}),w==='crozier'?sph3(0,21,0,1.3,c,{n:8,m:5}):[])}
+ if(w==='torch')return grp3({y,rx:S.tr===0?0:at?2:.8},lat3(0,-2,0,.6,.9,11,6,wd),lat3(0,9,0,1.2,1.2,1.4,6,'#3a2a1a'),sph3(0,11.6,0,1.5,'#ff9020',{e:1,sy:1.4,n:7,m:5}),sph3(0,12.4,0,.9,'#ffe080',{e:1,sy:1.4,n:6,m:4}));
+ if(w==='walking stick')return grp3({y,rx:S.tr===0?0:at?2:.2},lat3(0,-14,0,.6,.45,20,6,wd),sph3(0,6,0,.9,shade(wd,-20),{n:6,m:4}));
  if(w==='ladle')return grp3({y,rx:R},lat3(0,-2,0,.35,.35,11,5,hd),sph3(0,10,1,1.6,hd,{sy:.6,n:8,m:4}));
  if(w==='rolling pin')return grp3({y,rx:R},lat3(0,-1.8,0,.4,.4,1.8,6,wd),lat3(0,0,0,1.1,1.1,9,8,S.hd||'#d8b880'),lat3(0,9,0,.4,.4,1.8,6,wd));
  if(w==='tongs')return grp3({y,rx:R},...[-1,1].map(d=>grp3({rz:d*.06},box3(d*.5-.25,-2,-.25,d*.5+.25,13,.25,'#3a3a40'))),box3(-1.2,12,-.5,1.2,13.4,.5,'#c04020',1));
  if(w==='saw')return grp3({y,rx:R},box3(-.8,-2,-.6,.8,2,.6,wd),box3(-.1,2,0,.1,14,3.2,hd),...[0,1,2,3,4,5].map(i=>box3(-.1,3+i*2,3.2,.1,3.8+i*2,3.8,hd)));
  if(w==='mace')return grp3({y,rx:R},lat3(0,-2,0,.6,.6,14,6,wd),sph3(0,13.5,0,2.4,hd,{n:8,m:5}),...[0,1,2,3,4,5].map(i=>grp3({y:13.5,ry:i*1.05,rz:1.57},lat3(0,2,0,.6,0,1.6,4,hd))));
- if(w==='halberd')return grp3({y,rx:at?2.6:1.1},lat3(0,-12,0,.55,.55,38,6,wd),lat3(0,26,0,1,0,5,4,hd,{sz:.4}),box3(-.2,21,0,.2,25.5,4.2,hd),box3(-.2,22,-2.6,.2,23.4,0,hd));
+ if(w==='halberd')return grp3({y,rx:S.tr===0?0:at?2.6:1.1},lat3(0,-12,0,.55,.55,38,6,wd),lat3(0,26,0,1,0,5,4,hd,{sz:.4}),box3(-.2,21,0,.2,25.5,4.2,hd),box3(-.2,22,-2.6,.2,23.4,0,hd));
  if(w==='fist')return [];
  return []}
 /* a bow held out in front (in the bow hand's space): a curved stave and its string */
@@ -4050,9 +4129,9 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
  return S}
 const hero3=(p,fr,yw,fl,tl,ms)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
- if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9}
+ if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  if(ms!=null){S.rax=-1.35;S.tr=3;S.ray=ms} /* it2: a melee swing is your own weapon sweeping round */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra]:0,ms==null?'':ms]);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-brLift(p.x+OX3,p.y+OY3)*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,ms==null?'':ms]);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-brLift(p.x+OX3,p.y+OY3)*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -8393,7 +8472,7 @@ function npc3(n,hl){const x=n.x,y=n.y;
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
  sh3(x,y+10,8);const S=npcSpec(n),jk=w?null:npcJob(n),jp=jk?jobPose(n,jk):null;let S2=S,key='npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),fr=w?w.pk?10:fr3(1,w.wk):8,ya=a; /* a job: their tool and pose (the owner) */
- if(jp){ya=jp.a;fr=jp.fr;if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});key+=':j'+jp.wp+jp.ra}}
+ if(jp){ya=jp.a;fr=jp.fr;if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});if(jp.jq!=null)S2.J=tlPose(jp.wp,jp.jq/TLN);key+=':j'+jp.wp+(jp.jq!=null?'q'+jp.jq:jp.ra)}}
  m3(key,po=>hum3(S2,po),x,y+10,yaw3(Math.cos(ya),Math.sin(ya)),fr,false,fr===10?{dy:1.5}:undefined);if(jp&&jp.line)npcLine(x,y+10,jp.line,jp.bite);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
@@ -8667,7 +8746,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  let face=wa,tl=null;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  /* it2: chopping, mining and hammering: you stand still facing your work and swing a 3D tool until you stop */
  if(me&&state!=='play'&&!mel){const job=CHP?{t:CHP.t,k:CHP.w/AXES[CHP.a][2],wp:'axe',hd:AXEC[CHP.a]}:MNP?{t:MNP.r,k:MNP.w/PICKS[MNP.a][2],wp:'pick',hd:PICKC[MNP.a]}:SMP&&SMP.k==='a'?{t:state==='house'?{x:fRect(8)[0]+35,y:fRect(8)[1]+30}:ANVIL,k:Math.min(1,SMP.w/smT()),wp:'hammer',hd:null}:FSH?{t:FSH.f,k:0,wp:'rod',hd:RODC[bestOf('o')|0]||RODC[0]}:null;
-  if(job){const q=Math.floor(((job.k*2)%1)*8)/8,ra=job.wp==='rod'?rodArm():q<.75?-.4-q/.75*2.4:-2.8+(q-.75)/.25*2;tl={wp:job.wp,hd:job.hd,ra:Math.round(ra*10)/10};face=Math.atan2(job.t.y-p.y,job.t.x-p.x);if(TR3['pl'+(p.slot||0)])TR3['pl'+(p.slot||0)].a=face}}
+  if(job){const q=Math.floor(((job.k*2)%1)*8)/8,ra=job.wp==='rod'?rodArm():q<.75?-.4-q/.75*2.4:-2.8+(q-.75)/.25*2;tl={wp:job.wp,hd:job.hd,ra:Math.round(ra*10)/10};if(TLM[job.wp]){tl.ra=0;tl.jq=job.wp==='rod'?rodQ(ra):Math.floor((job.k*2)%1*TLN)%TLN}face=Math.atan2(job.t.y-p.y,job.t.x-p.x);if(TR3['pl'+(p.slot||0)])TR3['pl'+(p.slot||0)].a=face}}
  if(mel&&p.spec_){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2),bl_=!p.spec_&&p.kit&&p.kit.w.melee==='bleed';
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();
@@ -10870,12 +10949,12 @@ function jobPose(n,k){const J=JOBS[k],now=performance.now()/1000,sd=n.jsd||(n.js
  const hit=x=>lq<x&&q>=x||lq>q&&(q>=x||lq<x),fx=(x,y,c,s)=>{if(J.fx)burst(x,y,c,J.fx,s,.4,200)},close=P&&Math.hypot(P.x-n.x,P.y-n.y)<130;
  const fwd=[n.x+Math.cos(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18),n.y+10+Math.sin(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18)];
  if(J.m==='bend'){if(t&&t.c){n.cnt=t.c;n.cntT=performance.now()+300}if(close&&k==='coins'&&hit(.05))sfx('coin');return {a,fr:q<.7?10:8}}
- if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:c?-2.6:-.5,line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
+ if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:0,jq:rodQ(c?-2.6:-.5),line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
  const qq=Math.floor(q*8)/8;let ra;
  if(J.m==='sw'){ra=qq<.75?-.4-qq/.75*2.4:-2.8+(qq-.75)/.25*2;if(hit(.75)){fx(fwd[0],fwd[1]-(k==='chop'?6:0),k==='smith'?6:5,k==='smith'?90:70);if(close&&k!=='dig'&&k!=='hoe')sfx('hit',60)}}
  else if(J.m==='swp'){ra=-.9+.45*Math.sin(qq*Math.PI*2);if(hit(.25))fx(fwd[0],fwd[1],3,40)}
  else{ra=-1.1+.3*Math.sin(qq*Math.PI*2);if(hit(.5))fx(fwd[0],fwd[1]-8,2,30)}
- return {a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
+ return TLM[J.wp]?{a,fr:8,wp:J.wp,ra:0,jq:Math.floor(q*TLN)%TLN}:{a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
 /* a villager's fishing line, from the rod's tip to the float (as fishLine3 does for you) */
 function npcLine(x,y,f,bite){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,RT=RODTIP;U3(x+u*RT[0],y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:x+u*RT[0],y:y+v*RT[0]-RT[1]});G3();
  const bob=bite?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});

@@ -33,12 +33,12 @@ function jobPose(n,k){const J=JOBS[k],now=performance.now()/1000,sd=n.jsd||(n.js
  const hit=x=>lq<x&&q>=x||lq>q&&(q>=x||lq<x),fx=(x,y,c,s)=>{if(J.fx)burst(x,y,c,J.fx,s,.4,200)},close=P&&Math.hypot(P.x-n.x,P.y-n.y)<130;
  const fwd=[n.x+Math.cos(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18),n.y+10+Math.sin(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18)];
  if(J.m==='bend'){if(t&&t.c){n.cnt=t.c;n.cntT=performance.now()+300}if(close&&k==='coins'&&hit(.05))sfx('coin');return {a,fr:q<.7?10:8}}
- if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:c?-2.6:-.5,line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
+ if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:0,jq:rodQ(c?-2.6:-.5),line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
  const qq=Math.floor(q*8)/8;let ra;
  if(J.m==='sw'){ra=qq<.75?-.4-qq/.75*2.4:-2.8+(qq-.75)/.25*2;if(hit(.75)){fx(fwd[0],fwd[1]-(k==='chop'?6:0),k==='smith'?6:5,k==='smith'?90:70);if(close&&k!=='dig'&&k!=='hoe')sfx('hit',60)}}
  else if(J.m==='swp'){ra=-.9+.45*Math.sin(qq*Math.PI*2);if(hit(.25))fx(fwd[0],fwd[1],3,40)}
  else{ra=-1.1+.3*Math.sin(qq*Math.PI*2);if(hit(.5))fx(fwd[0],fwd[1]-8,2,30)}
- return {a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
+ return TLM[J.wp]?{a,fr:8,wp:J.wp,ra:0,jq:Math.floor(q*TLN)%TLN}:{a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
 /* a villager's fishing line, from the rod's tip to the float (as fishLine3 does for you) */
 function npcLine(x,y,f,bite){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,RT=RODTIP;U3(x+u*RT[0],y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:x+u*RT[0],y:y+v*RT[0]-RT[1]});G3();
  const bob=bite?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});

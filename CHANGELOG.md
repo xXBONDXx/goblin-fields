@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **People move like people, and every tool has its own swing.** Players, villagers and people-shaped monsters now bend their elbows and knees when they walk. The axe winds up over your shoulder in both hands and bites into the tree, the pickaxe bounces back off the rock, the hammer rings off the anvil, and you draw the fishing rod right back to cast. Villagers shovel, hoe, rake, sweep, cut crops, saw and stir with real moves too. Nothing works faster or slower than before. Not on the arcade yet; the weapons come next.
+
 - **Much less lag.** Online, your computer was copying all 3,000 creatures in the world every frame, even ones far away from everyone. Creatures with nobody near now stand still at home until someone comes by. Turning the camera is smoother too: the graphics card now draws the buildings and trees as the view turns, and old pictures are thrown away instead of filling up the memory. "Catching up with the game" after a refresh is several times faster, and a tab in the background keeps up by itself. Everyone needs to refresh to play together.
 
 - **Everything below, back to the teleport stones, is now live** on the arcade: https://sidequestarcade.games/games/goblin-fields/

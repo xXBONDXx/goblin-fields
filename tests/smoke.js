@@ -1445,7 +1445,7 @@ function check(name, ok, detail) {
     sellMode = true; BT = []; shop(); sellMode = false; for (const T of [SHOPD, BUYS, GREET, SLIMX, SELLX, NAME]) delete T.zzt; toTown(); return r.every(Boolean) })()`));
   check('the wardrobe: every accessory (hats, religious, clothes, farm, shop...) and every tool draws on a villager; the detailed face, posture and hands change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, n0 = hum3(S, {}).length, bad = [];
     for (const n of Object.keys(ACC)) { try { const F = hum3(accLook({ name: 't', look: S, accessories: [n + ' #808080'] }), { w: 1 }); if (F.length <= n0 || F.some(f => f.p.some(q => q.some(v => !isFinite(v))))) bad.push(n) } catch (e) { bad.push(n + ': ' + e.message) } }
-    for (const w of ['pitchfork', 'scythe', 'hoe', 'rake', 'shovel', 'sickle', 'broom', 'crook', 'crozier', 'torch', 'walking stick', 'ladle', 'rolling pin', 'tongs', 'saw', 'mace', 'halberd']) for (const po of [{}, { at: 1 }]) { const F = hum3(Object.assign({}, S, { wp: w }), po); if (F.length <= n0 + 2) bad.push(w) }
+    for (const w of ['pitchfork', 'scythe', 'hoe', 'rake', 'shovel', 'sickle', 'broom', 'crook', 'crozier', 'torch', 'walking stick', 'ladle', 'rolling pin', 'tongs', 'saw', 'mace', 'halberd']) for (const po of [{}, { at: 1 }]) { const F = hum3(Object.assign({}, S, { wp: w }), po); if (F.length <= hum3(S, po).length + 2) bad.push(w) }
     const j = F => JSON.stringify(F), base = j(hum3(S, {}));
     for (const [k, v] of Object.entries({ nl: 2, nw: 1.6, nc: 1, nk: 1, nt: 1, ew: 1.3, eyy: 1, eh: .5, er: .3, ewh: 1, mw: 1.4, ms: .6, jw: 1.3, chin: 1, blush: '#e08080', hnd: 1.5, ft: 1.6, stn: 1.4, nkw: 1.2, hun: .3, htl: .3, hnod: .3, hty: .6, hv: 1.3, bst: 1, bdw: 1.4 })) if (j(hum3(Object.assign({}, S, { [k]: v }), {})) === base) bad.push('slider ' + k);
     if (bad.length) console.log('wardrobe problems: ' + bad.join(', '));
@@ -1747,6 +1747,14 @@ function check(name, ok, detail) {
     if (gl3()) { let q; bake3([{ F, yaw: .5, k: 4, ow: 2, flash: false, done: x => q = x }]); r.push(q.w === p.w && q.h === p.h) }
     return JSON.stringify(r) })()`));
   check('turning the camera gets there, keeps at most 300 MB of pictures (longest unused go first) and builds each model once', cam.every(Boolean), cam);
+  const jnt = JSON.parse(await ev(`(() => { const ok = F => F.length > 30 && F.every(f => f.p.length > 2 && f.p.every(p => p.every(Number.isFinite))), looks = [heroSpec(G.look, [-1, -1, -1], 'none', -1), MON3.archer, MON3.wizard, MON3.giant], r = [];
+    r.push(Object.values(JOBS).every(j => !j.wp || TLM[j.wp]) && Object.keys(TLM).every(w => looks.every(S => Array.from({ length: TLN }, (_, i) => ok(hum3(Object.assign({}, S, { wp: w, J: tlPose(w, i / TLN) }), {}))).every(Boolean))));
+    r.push(Object.keys(TLM).every(w => w === 'rod' || JSON.stringify(tlPose(w, 0), (k, v) => typeof v === 'number' ? +v.toFixed(6) + 0 : v) === JSON.stringify(tlPose(w, 1), (k, v) => typeof v === 'number' ? +v.toFixed(6) + 0 : v))); /* a swing ends where it starts, so it doesn't jump */
+    r.push(looks.every(S => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every(f => ok(hum3(S, pose3(f))))));
+    const low = F => Math.min(...F.flatMap(f => f.p.map(p => p[1]))); r.push([0, 1, 2, 3, 4, 5, 6, 7].every(f => Math.abs(low(hum3(looks[0], pose3(f)))) < 2.5)); /* a foot stays on the ground */
+    const S = Object.assign({}, looks[0], { wp: 'axe' }); r.push(JSON.stringify(hum3(Object.assign({}, S, { J: tlPose('axe', .5) }), {})) !== JSON.stringify(hum3(Object.assign({}, S, { J: tlPose('axe', .75) }), {})));
+    return JSON.stringify(r) })()`));
+  check('people bend at the elbows, knees and waist: every tool move and walking step draws, loops without a jump and keeps a foot on the ground', jnt.every(Boolean), jnt);
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

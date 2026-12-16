@@ -49,7 +49,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  let face=wa,tl=null;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  /* it2: chopping, mining and hammering: you stand still facing your work and swing a 3D tool until you stop */
  if(me&&state!=='play'&&!mel){const job=CHP?{t:CHP.t,k:CHP.w/AXES[CHP.a][2],wp:'axe',hd:AXEC[CHP.a]}:MNP?{t:MNP.r,k:MNP.w/PICKS[MNP.a][2],wp:'pick',hd:PICKC[MNP.a]}:SMP&&SMP.k==='a'?{t:state==='house'?{x:fRect(8)[0]+35,y:fRect(8)[1]+30}:ANVIL,k:Math.min(1,SMP.w/smT()),wp:'hammer',hd:null}:FSH?{t:FSH.f,k:0,wp:'rod',hd:RODC[bestOf('o')|0]||RODC[0]}:null;
-  if(job){const q=Math.floor(((job.k*2)%1)*8)/8,ra=job.wp==='rod'?rodArm():q<.75?-.4-q/.75*2.4:-2.8+(q-.75)/.25*2;tl={wp:job.wp,hd:job.hd,ra:Math.round(ra*10)/10};face=Math.atan2(job.t.y-p.y,job.t.x-p.x);if(TR3['pl'+(p.slot||0)])TR3['pl'+(p.slot||0)].a=face}}
+  if(job){const q=Math.floor(((job.k*2)%1)*8)/8,ra=job.wp==='rod'?rodArm():q<.75?-.4-q/.75*2.4:-2.8+(q-.75)/.25*2;tl={wp:job.wp,hd:job.hd,ra:Math.round(ra*10)/10};if(TLM[job.wp]){tl.ra=0;tl.jq=job.wp==='rod'?rodQ(ra):Math.floor((job.k*2)%1*TLN)%TLN}face=Math.atan2(job.t.y-p.y,job.t.x-p.x);if(TR3['pl'+(p.slot||0)])TR3['pl'+(p.slot||0)].a=face}}
  if(mel&&p.spec_){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2),bl_=!p.spec_&&p.kit&&p.kit.w.melee==='bleed';
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';
   ctx.strokeStyle=p.spec_?'rgba(255,215,80,'+.45*al+')':bl_?'rgba(200,20,20,'+.55*al+')':'rgba(255,255,255,'+.4*al+')';ctx.lineWidth=p.spec_?18:bl_?14:11;ctx.beginPath();ctx.arc(0,0,r,a0,wa);ctx.stroke();

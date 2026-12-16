@@ -43,7 +43,7 @@ function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);if(TLE){TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,lay:1};tLayoutStart(t,x,y);continue}TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
-  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
+  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);BMDG=null;TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
   if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true;TAJ={id:t.identifier,cx:bt[1],cy:bt[2],x:0,y:0}}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
@@ -57,8 +57,8 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
   if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
-  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
- if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
+  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(BMDG)mapDragTo();if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
+ if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
 function tEnd(e){e.preventDefault();

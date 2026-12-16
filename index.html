@@ -12121,13 +12121,23 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
  BT.push({x:0,y:0,w:mw,h:mh,fn:()=>{MAPBIG=true}})}
 /* the big map's detail (it2, 2026-12-10): region borders, and icons for camps, banks, bosses and resources (hover one for its name) */
 let MBRD=null,MICO=null,MTIPS=[];
-/* it2 (2026-12-10): a region's border shows only while the mouse is over it. The grid of regions is worked out once; each
-   region's dotted border is drawn into its own picture the first time it's needed */
-function mapBorders(mw,mh,k){const S=3,nx=Math.ceil(mw/S)+1,ny=Math.ceil(mh/S)+1,A_=new Int8Array(nx*ny);
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)A_[j*nx+i]=regAt(WX0+i*S/k,WY0+j*S/k);return {mw,mh,S,nx,ny,A_,c:{}}}
-function mapBorder(M,ri){if(M.c[ri])return M.c[ri];const c=document.createElement('canvas');c.width=M.mw;c.height=M.mh;const g=c.getContext('2d'),{S,nx,ny,A_}=M,B=[];
- for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=A_[j*nx+i],r=A_[j*nx+i+1],d=A_[(j+1)*nx+i];if(((a!==r)&&(a===ri||r===ri))||((a!==d)&&(a===ri||d===ri)))if((i+j)%4!==3)B.push([i*S,j*S])}
- g.fillStyle='rgba(0,0,0,.55)';for(const [x,y] of B)g.fillRect(x,y+1,3,3);g.fillStyle='#ffe28a';for(const [x,y] of B)g.fillRect(x,y,3,2);return M.c[ri]=c}
+/* it2 (2026-12-15): the mouse wheel zooms the big map at the pointer, and holding the button drags it. MZ: how far in, and the spot of the
+   world in the middle; it starts at the whole world each time the map opens. mapView gives the frame (x, y, w, h) and where the map's own
+   corner (x0, y0) and scale (k) are just now: everything on the map is placed with those */
+const MZMAX=8;let MZ={z:1,x:0,y:0,at:0},BMDG=null;
+function mapView(){const k0=Math.min(760/(WX1-WX0),500/(WY1-WY0)),w=Math.round((WX1-WX0)*k0),h=Math.round((WY1-WY0)*k0),x=Math.round((W-w)/2),y=34,k=k0*MZ.z,hw=w/2/k,hh=h/2/k;
+ MZ.x=cl(MZ.x,WX0+hw,Math.max(WX0+hw,WX1-hw));MZ.y=cl(MZ.y,WY0+hh,Math.max(WY0+hh,WY1-hh));
+ return {x,y,w,h,k,x0:Math.round(x+w/2-(MZ.x-WX0)*k),y0:Math.round(y+h/2-(MZ.y-WY0)*k),mw:Math.round((WX1-WX0)*k),mh:Math.round((WY1-WY0)*k)}}
+function mapZoomAt(f,px,py){const V=mapView(),ax=cl(px,V.x,V.x+V.w),ay=cl(py,V.y,V.y+V.h),wx=WX0+(ax-V.x0)/V.k,wy=WY0+(ay-V.y0)/V.k,z=cl(MZ.z*f,1,MZMAX),k=V.k/MZ.z*z;MZ.z=z;MZ.x=wx-(ax-V.x-V.w/2)/k;MZ.y=wy-(ay-V.y-V.h/2)/k;mapView()}
+function mapWheel(e){mapZoomAt(Math.exp(-cl(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1),-240,240)*.0022),mx,my)}
+function mapDragTo(){if(!BMDG)return;if(!BMDG.on&&Math.abs(mx-BMDG.x)+Math.abs(my-BMDG.y)>5)BMDG.on=true;if(BMDG.on){const k=mapView().k;MZ.x=BMDG.wx-(mx-BMDG.x)/k;MZ.y=BMDG.wy-(my-BMDG.y)/k;mapView()}}
+function mapDragEnd(){const d=BMDG;BMDG=null;if(d&&!d.on)MAPBIG=false} /* a click (no drag) still closes the map */
+/* it2 (2026-12-10): a region's border shows only while the mouse is over it. Every region's edge is worked out once (which sides of
+   which land squares), then made into dashes for the zoom it's seen at */
+function mapBorders(){const E_={},n=WGW,at=(i,j)=>(WGC[j*n+i]&31)-1,put=(r,i,j,v)=>{if(r>=0)(E_[r]=E_[r]||[]).push([i,j,v])};
+ for(let j=0;j<WGH-1;j++)for(let i=0;i<n-1;i++){const a=at(i,j),r=at(i+1,j),d=at(i,j+1);if(a!==r){put(a,i,j,1);put(r,i,j,1)}if(a!==d){put(a,i,j,0);put(d,i,j,0)}}return {E:E_,c:{}}}
+function mapBorder(ri,k){if(!MBRD)MBRD=mapBorders();const q=MBRD.c[ri];if(q&&q.k===k)return q.p;const p=new Path2D(),c=WCELL*k,per=Math.max(4,Math.round(12/c));
+ for(const [i,j,v] of MBRD.E[ri]||[])if((i+j)%per<per*.75){if(v)p.rect((i+1)*c-1,j*c,2.4,Math.max(c,2.4));else p.rect(i*c,(j+1)*c-1,Math.max(c,2.4),2.4)}MBRD.c[ri]={k,p};return p}
 function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!q)return;const key=t+':'+z;(grp[key]=grp[key]||{t,z,xs:0,ys:0,c:0,n:new Set()});const g=grp[key];g.xs+=q[0]+x;g.ys+=q[1]+y;g.c++;g.n.add(n)};
  for(const z in RCAMP){const q=RCAMP[z],o=WO[z];if(o)L.push({t:'camp',x:o[0]+q.f[0],y:o[1]+q.f[1]-40,n:(+z===28?'The elven town':ZONES[z]+' camp')})}
  for(const n of NPCS)if((n.id==='lc'||n.id==='bk')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':'Bank chest'});
@@ -12157,33 +12167,38 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
  else if(t==='pl'){ctx.fillStyle='#4a8aff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
  else if(t==='npc'){ctx.fillStyle='#ffd040';ctx.fillRect(x-1,y-1,3,3)}
  ctx.globalAlpha=1}
-function mapDetail(x0,y0,k,mw,mh){if(!MBRD||MBRD.mw!==mw)MBRD=mapBorders(mw,mh,k);if(mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh){const ri=MBRD.A_[Math.floor((my-y0)/MBRD.S)*MBRD.nx+Math.floor((mx-x0)/MBRD.S)];if(ri>=0)ctx.drawImage(mapBorder(MBRD,ri),x0,y0)}if(!MICO)MICO=mapIcons();MTIPS=[];
+function mapDetail(x0,y0,k,hov){const ri=hov?regAt(...hov):-1;if(ri>=0){const b=mapBorder(ri,k);ctx.save();ctx.translate(x0,y0+1);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill(b);ctx.translate(0,-1);ctx.fillStyle='#ffe28a';ctx.fill(b);ctx.restore()}if(!MICO)MICO=mapIcons();MTIPS=[];
  for(const q of MICO){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k,dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}
  if(TRA){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
 function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['npc','People'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Teleport']];
- let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx('Hover for names',x0+mw-2,y,'#aaa',9,'right')}
-function mapTip(){let b=null,bd=64;for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
+ let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx(TOUCH?'Pinch: zoom, drag: move':'Wheel: zoom, drag: move',x0+mw-2,y,'#ffe8a8',9,'right')}
+function mapTip(V){let b=null,bd=64;if(inR(V.x,V.y,V.w,V.h)&&!(BMDG&&BMDG.on))for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
  ctx.fillStyle='rgba(20,14,6,.92)';ctx.fillRect(x,y,w,17);ctx.strokeStyle='#a8843c';ctx.strokeRect(x+.5,y+.5,w-1,16);tx(b.n,x+w/2,y+12,'#ffe8a8',10,'center')}
 /* it2 (2026-12-13): a scale on the world map, in walking time (no speed boosts, off the roads) */
-function mapScale(x0,y0,k,mh){const sp=155,L=20000,bw=L*k,x=x0+2,y=y0-17, /* in the frame's title row, clear of the map's names (it2's map fills the frame) */secs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
+function mapScale(x0,y0,k){const sp=155,L=20000/MZ.z,bw=L*k,x=x0+2,y=y0-17, /* in the frame's title row, clear of the map's names (it2's map fills the frame) */secs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
  for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#f0e0b0':'#2a1c10';ctx.fillRect(Math.round(x+i*bw/4),y,Math.ceil(bw/4),5)}ctx.strokeStyle='#f0e0b0';ctx.strokeRect(x-.5,y-.5,Math.round(bw)+1,6);
- tx('= '+secs(L/sp)+' on foot',x+bw+6,y+6,'#ffe8a8',10);tx('Across '+secs((WX1-WX0)/sp)+'  ·  top to bottom '+secs((WY1-WY0)/sp),x0+mw0(k)-2,y+6,'#e8d8b0',10,'right')}
+ tx('= '+secs(L/sp)+' on foot',x+bw+6,y+6,'#ffe8a8',10);tx('Across '+secs((WX1-WX0)/sp)+'  ·  top to bottom '+secs((WY1-WY0)/sp),x0+mw0(k/MZ.z)-2,y+6,'#e8d8b0',10,'right')}
 const mw0=k=>Math.round((WX1-WX0)*k);
-/* the countries' glow for the full map: a tint over each country's land and a soft line of its colour along its border, made once */
-let CTYG=null;
-function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.height=WGH*2;const g=c.getContext('2d'),I=g.createImageData(c.width,c.height),D=I.data,ct=(i,j)=>i<0||j<0||i>=WGW||j>=WGH?0:(WGF[j*WGW+i]&1)?0:WGC[j*WGW+i]>>5,rgb=WCTY.map(q=>C3(q[2]));
- const cid=n=>n===2?1:n===4?3:n; /* a country's two parts are one */
- for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const n=ct(i,j);if(!n)continue;let e=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const m=ct(i+a,j+b);if(cid(m)!==cid(n))e=Math.max(e,Math.abs(a)+Math.abs(b)===1?1:.5)}
-  const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
- g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
-function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
- ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
- if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
- if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else mapDetail(x0,y0,k,mw,mh);
+/* a country's glow on the big map: a tint over its land and a soft line of its colour along its border. It shows only while the mouse is over
+   that country (it2, 2026-12-15), and is made the first time it's needed */
+const CTYG={},ctyOne=n=>n===2?1:n===4?3:n; /* a country's two parts are one */
+function ctyGlow(n){n=ctyOne(n);if(CTYG[n])return CTYG[n];const ct=(i,j)=>i<0||j<0||i>=WGW||j>=WGH||(WGF[j*WGW+i]&1)?0:ctyOne(WGC[j*WGW+i]>>5);let a=WGW,b=WGH,c=0,d=0;
+ for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++)if(ct(i,j)===n){a=Math.min(a,i);b=Math.min(b,j);c=Math.max(c,i);d=Math.max(d,j)}
+ a-=3;b-=3;c+=4;d+=4;const w=Math.max(1,c-a),h=Math.max(1,d-b),cv1=document.createElement('canvas');cv1.width=w*2;cv1.height=h*2;const g=cv1.getContext('2d'),I=g.createImageData(w*2,h*2),D=I.data,C=C3(WCTY[n-1][2]);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(ct(a+i,b+j)!==n)continue;let e=0;for(const [p,q] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])if(ct(a+i+p,b+j+q)!==n)e=Math.max(e,Math.abs(p)+Math.abs(q)===1?1:.5);
+  const al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*w*2+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
+ g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=w*2;c2.height=h*2;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(cv1,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(cv1,0,0);return CTYG[n]={c:c2,a,b,w,h}}
+function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ.at>400){MZ.z=1;BMDG=null}MZ.at=t} /* just opened: the whole world */
+ const V=mapView(),{x0,y0,k,mw,mh}=V,hov=inR(V.x,V.y,V.w,V.h)?[WX0+(mx-x0)/k,WY0+(my-y0)/k]:null,rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;
+ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(V.x-10,V.y-28,V.w+20,V.h+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,V.y-10,RL?'#d8c0ff':'#ffd860',14,'center');
+ ctx.save();ctx.beginPath();ctx.rect(V.x,V.y,V.w,V.h);ctx.clip(); /* the map itself, inside its frame */
+ if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(V.x,V.y,V.w,V.h);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,V.y+V.h/2,'#e8d8b0',12,'center')}
+ const cty=rdy&&hov?ctyOne(gCt(...hov)):0;if(cty){const g=ctyGlow(cty),c=WCELL*k;ctx.drawImage(g.c,x0+g.a*c,y0+g.b*c,g.w*c,g.h*c)}
+ if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else mapDetail(x0,y0,k,hov);
  for(const [id,n,col,L_] of WCTY){if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
- if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const w=n.length*4+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-6),w,8);tx(n,x,y,'#f8e0a0',7,'center')}
+ if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const f=Math.min(11,Math.round(7*Math.sqrt(MZ.z))),w=n.length*f*.6+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-f+1),w,f+2);tx(n,x,y,'#f8e0a0',f,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
   if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}
@@ -12191,8 +12206,8 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
- mapScale(x0,y0,k,mh);mapLegend(x0,y0+mh+13,mw);mapTip();
- if(VPICK)vilPickUI(x0,y0,k,mw,mh);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{MAPBIG=false}})}
+ ctx.restore();ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(V.x-.5,V.y-.5,V.w+1,V.h+1);mapScale(V.x,V.y,k);mapLegend(V.x,V.y+V.h+13,V.w);mapTip(V);
+ if(VPICK)vilPickUI(V,hov);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{BMDG={x:mx,y:my,wx:MZ.x,wy:MZ.y,on:false}}})}
 /* the south trail (zn 16): a path through the woods from the lakeside down to the savanna */
 const TRBG=document.createElement('canvas');TRBG.width=W;TRBG.height=280;const TR16=[];
 (function(){const g=TRBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -17069,7 +17084,7 @@ function vilHere(){const o=vilCur();if(!o)return;if(state!=='town'||!P){VMSG='Go
  if(!VZ().includes(P.zn)){VMSG='Villagers live in towns, villages and camps, not in '+ZONES[P.zn]+'.';return vilRender()}
  o.where={zone:P.zn,x:Math.round(P.x+28),y:Math.round(P.y)};vilChange(true);VMSG='Placed next to you. Drag them to fine-tune.';vilRender()}
 function vilPlace(z,x,y){const o=vilCur();if(!o)return;o.where={zone:z,x:Math.round(x),y:Math.round(y)};vilChange(true);VMSG='Placed in '+ZONES[z]+'.'+(state==='town'&&P&&P.zn===z?' Drag them to fine-tune.':' Go there to see them.');vilRender()}
-function vilPickUI(x0,y0,k,mw,mh){const inM=mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh,wx=WX0+(mx-x0)/k,wy=WY0+(my-y0)/k,z=inM?zAt(wx,wy):-1,ok=z>=0&&VZ().includes(z),o=vilCur(),nm=o?o.name:'they';
+function vilPickUI(V,hov){const y0=V.y,inM=!!hov,[wx,wy]=hov||[0,0],z=inM?zAt(wx,wy):-1,ok=z>=0&&VZ().includes(z),o=vilCur(),nm=o?o.name:'they';
  const s=!inM?'Click on the map where '+nm+' should live (click outside to cancel)':ok?'Put '+nm+' here, in '+ZONES[z]:z>=0?ZONES[z]+': villagers live in towns, villages and camps':'Not out in the wilds: pick a town, village or camp',w=s.length*6.6+20;
  ctx.fillStyle='rgba(20,14,6,.94)';ctx.fillRect(W/2-w/2,y0+4,w,22);ctx.strokeStyle='#a8843c';ctx.strokeRect(W/2-w/2+.5,y0+4.5,w-1,21);tx(s,W/2,y0+19,ok?'#9fe8a0':'#ffe8a8',11,'center');
  if(inM){ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.stroke();ctx.strokeStyle=ok?'#60ff60':'#ff6060';ctx.lineWidth=2;ctx.stroke()}
@@ -17097,8 +17112,8 @@ SET.vil=vilClean(SET.vil);vilSync();
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
-cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
+cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BMDG)mapDragTo();if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
 function dragEnd(){const d=DRAG;DRAG=null;if(!d)return;
@@ -17149,7 +17164,7 @@ cv.addEventListener('mousedown',e=>{
  else if(state==='house'&&nearPets()&&inR(PHB()[0]+4,PHB()[1]+7,112,70))openPets();
  else if(state==='house'&&nearWard()){const [hx,hy]=mwl(),r=fRect(11);if(hx>r[0]-14&&hx<r[0]+r[2]+14&&hy>r[1]-90&&hy<r[1]+r[3]+40)openWard()}
 });
-addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
+addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e.button===0&&BMDG)mapDragEnd();if(e.button===0&&BUILD&&BUILD.drag){pos(e);buildUp()}if(e.button===0&&DRAG){pos(e);dragEnd()}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();
@@ -17255,7 +17270,7 @@ function tCanvas(t){const r=cv.getBoundingClientRect();return [(t.clientX-r.left
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(!TOUCH){TOUCH=true;document.body.classList.add('touch');tFull();setTimeout(()=>{try{fitCanvas()}catch(e){}},50)}audioOn();
  for(const t of e.changedTouches){const [x,y]=tCanvas(t);if(TLE){TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,lay:1};tLayoutStart(t,x,y);continue}TCH[t.identifier]={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY,t0:performance.now()};
   const n=Object.keys(TCH).length;
-  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
+  if(n===2&&!JOY&&tWorld()){const [a,b]=Object.values(TCH);BMDG=null;TPN={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,z:ZMT};TLP=null;continue}
   if(BIGP){if(bpIn(x,y)){TCH[t.identifier].bp=1;TCH[t.identifier].m=1;TLP={id:t.identifier,at:performance.now()+450,x:t.clientX,y:t.clientY};continue}BIGP=null;if(menu&&menu.pn)menu=null;TCH[t.identifier].gone=1;continue}
   const bt=tButtons().find(b=>Math.hypot(x-b[1],y-b[2])<b[3]+8);
   if(bt){TCH[t.identifier].b=bt;if(bt[4]==='atk'){TATK=true;down=true;TAJ={id:t.identifier,cx:bt[1],cy:bt[2],x:0,y:0}}else if(typeof bt[4]==='function')bt[4]();else tKey(bt[4]);continue}
@@ -17269,8 +17284,8 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   if(p.bp&&BIGP){if(Math.abs(p.y-p.y0)>12)p.scr=1;if(p.scr){const k=H/(cv.clientHeight||H);BIGP.oy=cl(BIGP.oy-(p.y-(p.ly==null?p.y0:p.ly))*k/BPK,0,H-H/BPK)}p.ly=p.y;continue}
   if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
-  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
- if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
+  else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(BMDG)mapDragTo();if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
+ if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
 function tEnd(e){e.preventDefault();

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **Zoom the world map.** Roll the mouse wheel over the big map (N) to zoom in where you point, up to 8 times, and hold the button and drag to move it about. On a phone, pinch and drag. A country's colour and border now only show while your mouse is over it, so the map is easier to read. Not on the arcade yet.
+
 - **People move like people, and every tool has its own swing.** Players, villagers and people-shaped monsters now bend their elbows and knees when they walk. The axe winds up over your shoulder in both hands and bites into the tree, the pickaxe bounces back off the rock, the hammer rings off the anvil, and you draw the fishing rod right back to cast. Villagers shovel, hoe, rake, sweep, cut crops, saw and stir with real moves too. Nothing works faster or slower than before. Not on the arcade yet; the weapons come next.
 
 - **Much less lag.** Online, your computer was copying all 3,000 creatures in the world every frame, even ones far away from everyone. Creatures with nobody near now stand still at home until someone comes by. Turning the camera is smoother too: the graphics card now draws the buildings and trees as the view turns, and old pictures are thrown away instead of filling up the memory. "Catching up with the game" after a refresh is several times faster, and a tab in the background keeps up by itself. Everyone needs to refresh to play together.

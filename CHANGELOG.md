@@ -6,6 +6,14 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 - **Carriages don't cross the sea any more.** They go to the towns and ports on the same land. On the island with Riversend Village, the carriage goes between the village and its port by the lighthouse, and you sail from port to port. The port's carriage now stands on the road in, not on the boards.
 
+- **Every weapon has its own swing, and the uniques feel different from each other.** Swords cut one way and then back, great swords and mauls come down from over your shoulder, spears are thrust, scythes sweep, bows are drawn and loosed, staffs are thrown forward, and bare fists punch left and right. Monsters and followers do it too, so you can see a blow coming. The blow you see lands when the hit does. Each unique weapon now has its own feel, shown when you point at it:
+  - **Slow** ones (the Warlord's Cleaver, the Slagbreaker maul, Nobody's greatsword, The Blank Verdict and more) swing 30% slower and hit 40% harder, with a thud that shakes your screen. You can turn the shaking off in Options.
+  - **Fast** ones (the Duskblade, the Khopesh of Dawn, No-One's Cutlass, The Unbound and more) strike 40% faster for 30% less a hit.
+  - Some have a 5 to 15% chance of a **critical hit** for double damage, with a big gold-rimmed number.
+  - Some bows and staffs shoot **homing** shots that curve a little towards a foe. You still have to aim.
+  - A worn-out unique loses all of this until it's repaired. Shop weapons are as they were. Not on the arcade yet.
+
+
 - **Dawnwatch Keep's carriage waits just outside the gate**, beside the road, instead of in the courtyard. The keep no longer has an inn: if you had a room there, your 50,000 coins go back to your bank and you wake up in the town again.
 
 - **The elven town is up in the trees.** Walk up the winding stairs by the teleport stone (no key to press) and you're on wide wooden decks among the crowns of great trees, joined by rope bridges you can walk across. Faelan, Sylwen, Liriel, Thandor and Nim live up there now, and so does the innkeeper of the Silver Leaf. Veylin has a tree of his own in the east, with his shop, the cauldron, the distiller and the fermenting barrel. The Silverbough Spire is entered from up there too: over the north bridge, past two guards, to the ring of planks round its top, where Keeper Caelith waits. You come back out at that door. The bank chest, a cooking fire and Corwin the wandering trader's stop are on the elder's deck, and Corwin walks up the stairs to get there. The carriage and the teleport stone are still on the ground. No monster can climb up, and the trees fade when they'd hide you. Not on the arcade yet

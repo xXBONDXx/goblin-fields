@@ -194,7 +194,7 @@ function drawHV(){HV=HV.filter(h=>performance.now()-h.t0<220); /* it2: in town a
 function drawHits(){const m0=ctx.getTransform();
  for(const s of S){const q=m0.transformPoint({x:s.x,y:s.y});ctx.setTransform(SCL,0,0,SCL,q.x,q.y);ctx.translate(-s.x,-s.y);
   ctx.globalAlpha=Math.min(1,s.t*2);
-  if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
+  if(typeof s.n==='number'){splDot(s)}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
  ctx.setTransform(m0)}
 function huntHp(){} /* replaced by the orbs (hudOrbs) */

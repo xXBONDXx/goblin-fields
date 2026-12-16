@@ -44,6 +44,7 @@ In the order they're joined:
 | `draw/hero-flat.js` | the flat picture of the player, follower pictures |
 | `3d/engine.js` | the 3D camera, shapes and picture store |
 | `3d/joints.js` | elbows, knees and waist: the poses (`S.J`) and each tool's move (`TLM`) |
+| `3d/weapon-moves.js` | each weapon's move (`WPMV`), timed from its cooldown (`wpU`, `wpM`), and the drawn bow |
 | `3d/people.js` | the builder for every two-legged figure |
 | `3d/player-and-monsters.js` | the player and monster models |
 | `3d/arenas.js` | the dungeon arenas' walls and props |

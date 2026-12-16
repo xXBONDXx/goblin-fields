@@ -17,14 +17,16 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
  if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
- const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul';if(rbW(s,t)){S.wp=RBW[rbWF(s,t)][4];S.hd=S.tip=S.wp==='maul'?'#5a545c':TIERC.melee[t];if(S.wp!=='maul')S.wc='#5a4a3e'}}
+ const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul';if(rbW(s,t)){S.wp=RBW[rbWF(s,t)][4];S.hd=S.tip=S.wp==='maul'?'#5a545c':TIERC.melee[t];if(S.wp!=='maul')S.wc='#5a4a3e'}const hl=WHL[t];if(hl){S.wp=hl;if(hl!=='gsword'){S.hd=S.tip=S.wc;S.wc='#5a4a3e'}}}
  else if(s==='ranged'){S.wp='bow';S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}
  else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
  return S}
-const hero3=(p,fr,yw,fl,tl,ms)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
+const WHL={5:'spear',17:'scythe',18:'gsword'}; /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
+const wpFr=(p,wk)=>p.mv?fr3(1,wk):null;
+const hero3=(p,fr,yw,fl,tl,wm)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
- if(ms!=null){S.rax=-1.35;S.tr=3;S.ray=ms} /* it2: a melee swing is your own weapon sweeping round */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,ms==null?'':ms]);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-brLift(p.x+OX3,p.y+OY3)*CP3})}; /* standing on a bridge's arch (show only) */
+ const wf=wm?wpFr(p,p.wk):null;if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-brLift(p.x+OX3,p.y+OY3)*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -192,5 +194,5 @@ function drawFol3(f){const d=FOLS[f.k],S=FOL3[f.k];if(!S){drawFol(f);return}let 
  const dx=f.x-tr.x,dy=f.y-tr.y,m=Math.hypot(dx,dy);tr.mv=m>.05?.25:Math.max(0,tr.mv-.016);tr.wk+=m*.22;tr.x=f.x;tr.y=f.y;
  if(f.sw>0)tr.yw=yaw3(Math.cos(f.sa),Math.sin(f.sa));else if(m>.05)tr.yw=yaw3(dx,dy);
  G3();ctx.globalAlpha=.16+.06*Math.sin(f.wob*.7);ctx.fillStyle=d.col;ctx.beginPath();ctx.arc(f.x,f.y,d.role==='tank'?20:16,0,7);ctx.fill();ctx.globalAlpha=1; /* its glow, on the ground */
- U3(f.x,f.y);sh3(f.x,f.y,7);ctx.globalAlpha=.9;m3('fol:'+f.k,po=>S.quad?qd3(S,po):hum3(S,po),f.x,f.y,tr.yw,f.sw>0?9:fr3(tr.mv>0,tr.wk),f.flash>0);ctx.globalAlpha=1;
+ U3(f.x,f.y);sh3(f.x,f.y,7);ctx.globalAlpha=.9;const w=S.quad?null:wpFig(S,wpM('f'+f.id,Math.max(0,d.cd-f.cd),f.cd,f.sw>-.6));m3('fol:'+f.k+(w?w.k:''),w?po=>hum3(w.S,po):po=>S.quad?qd3(S,po):hum3(S,po),f.x,f.y,tr.yw,w?8:f.sw>0?9:fr3(tr.mv>0,tr.wk),f.flash>0);ctx.globalAlpha=1;
  if(f.hp<f.max){U1(f.x,f.y);ctx.fillStyle='#c00';ctx.fillRect(f.x-12,f.y-50,24,3);ctx.fillStyle='#40d0a0';ctx.fillRect(f.x-12,f.y-50,24*f.hp/f.max,3)}}

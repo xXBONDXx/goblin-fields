@@ -2,11 +2,11 @@
    boss with a weapon of its own, three sets shared out over them and a cape from the Hollow King; 1 in 20 per kill, the best gear of the three dungeons.
    Weapon flag (WATK, besides the others): ec an echo: a paler shot follows each shot, for ECHD of the damage (a melee weapon uses tw: it strikes twice) */
 const HTWX={},HTA0=ARMS.length,ECHD=.4;
-[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',{sp:.82,dm:1.3,d:'huge, slow sweeps'}],
- ['magic',['Nameless hymnal',98,56,490000],'#b48aff',{sp:.9,dm:.82,rad:70,ec:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
- ['melee',['Mirrorblade',99,57,510000],'#d8e8ff',{sp:1.1,dm:.53,tw:1,d:'your reflection strikes with you: two hits'}],
- ['ranged',['The Long Wait',99,57,520000],'#8a7ac8',{sp:.95,dm:.72,pc:2,ec:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
- ['magic',['Sceptre of the Hollow King',99,62,600000],'#e0b0ff',{sp:.9,dm:.84,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of shadow that goes through 3 foes and slows them, and its echo'}]].forEach(([s,w,c,a],f)=>{
+[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',wHv(1.066,{d:'huge, slow sweeps'})],
+ ['magic',['Nameless hymnal',98,56,490000],'#b48aff',{sp:.9,dm:.82,rad:70,ec:1,hg:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
+ ['melee',['Mirrorblade',99,57,510000],'#d8e8ff',wCr(.53,.1,{sp:1.1,tw:1,d:'your reflection strikes with you: two hits'})],
+ ['ranged',['The Long Wait',99,57,520000],'#8a7ac8',{sp:.95,dm:.72,pc:2,ec:1,hg:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
+ ['magic',['Sceptre of the Hollow King',99,62,600000],'#e0b0ff',wCr(.84,.1,{sp:.9,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of shadow that goes through 3 foes and slows them, and its echo'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;HTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const htW=(s,w)=>HTWX[s+':'+w]!=null,htWF=(s,w)=>HTWX[s+':'+w];
 ARMS.push(

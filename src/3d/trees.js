@@ -1,14 +1,14 @@
 /* ---- the choppable trees of every area in 3D (their ground comes from TGRZ) ---- */
 /* a model stretched up (sy) and slimmed (sxz) */
 const tall3=(F,sy,sxz)=>F.map(f=>({p:f.p.map(([x,y,z])=>[x*sxz,y*sy,z*sxz]),c:f.c,e:f.e}));
-const crown3=(C,k,tr,tw,te)=>[].concat(lat3(0,0,0,2.6*k*(tw||1),2*k*(tw||1),12*k,7,tr||'#5a3d22',{e:te}),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
+const crown3=(C,k,tr,tw,te)=>[].concat(lat3(0,0,0,2.6*k*(tw||1),2*k*(tw||1),12*k,7,tr||'#5a3d22',{e:te}),lat3(0,0,0,4*k*(tw||1),2.5*k*(tw||1),2.2*k,7,tr||'#5a3d22',{e:te}),sph3(0,22*k,0,11*k,C[2],{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,C[3],{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,C[1],{n:7,m:5}),sph3(k,29*k,k,6.5*k,C[4],{n:7,m:5}));
 const TSC=2.56; /* it2: trees out in the world are drawn this much bigger */
 /* a tree in front of you goes see-through, so the big trees never hide you (drawing only) */
 function tfade(wx,wy,h){if(!P||!WO[P.zn])return;const o=WO[P.zn],px=o[0]+P.x,py=o[1]+P.y;if(GT[1]*wx+GT[3]*wy<=GT[1]*px+GT[3]*py)return;
  const [tx_,ty_]=w2s(wx,wy),[sx,sy]=w2s(px,py);if(Math.abs(sx-tx_)<16*ZM*TSC&&sy<ty_+4&&sy>ty_-h*ZM*TSC)ctx.globalAlpha=.35}
 const TREE3={oak:()=>tree3(1.1),tree:()=>pine3(1.25),
  acacia:()=>[].concat(grp3({rz:.1},lat3(0,0,0,2.4,1.5,40,6,'#6a4a2a')),grp3({x:2,y:26,rz:-.7},lat3(0,0,0,1.2,.8,12,5,'#6a4a2a')),sph3(5,41,0,19,'#5a7a24',{sy:.28,n:10,m:4}),sph3(-5,38,4,12,'#6a8a2c',{sy:.3,n:8,m:4}),sph3(12,34,-3,9,'#6a8a2c',{sy:.3,n:8,m:4})),
- willow:()=>{const C=['','#2a5018','#3a6a22','#4a802c','#5e9638'],F=crown3(C,1.15);for(let i=0;i<10;i++){const a=i*Math.PI/5;F.push(...box3(Math.cos(a)*11-1,8,Math.sin(a)*11-1,Math.cos(a)*11+1,24,Math.sin(a)*11+1,i%2?'#5e9638':'#4a802c'))}return F},
+ willow:()=>{const C=['','#2a5018','#3a6a22','#4a802c','#5e9638'],F=[].concat(lat3(0,0,0,4.8,3,2.6,7,'#5a3d22'),lat3(0,0,0,3.2,2.5,23,7,'#5a3d22'),grp3({y:9},crown3(C,1.15).slice(18)));/* it2 (2026-12-15): "look like they are floating": the hanging leaves hid the trunk, so the crown sits higher */for(let i=0;i<10;i++){const a=i*Math.PI/5,b=17+(i*7)%4;F.push(...box3(Math.cos(a)*11-1,b,Math.sin(a)*11-1,Math.cos(a)*11+1,33,Math.sin(a)*11+1,i%2?'#5e9638':'#4a802c'))}return F},
  maple:()=>crown3(['','#7a2410','#a8381a','#c8541e','#e07830'],1.1),yew:()=>tall3(crown3(['','#10301a','#183e22','#204c2a','#2a5c32'],1.2,'#3a2414'),1.55,.92), /* it2 (2026-12-09): yews stand taller */
  magic:()=>{const F=crown3(['','#5a1ee0','#7a2cff','#9e4cff','#c27aff'],1.15,'#1e1226',1.15);
   /* it2: the tree cries: thin glowing streams run down the dark trunk and harden into deeper chunks at its foot */

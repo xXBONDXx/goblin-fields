@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **Hills you can walk up.** The open land between the towns now has grassy hills, rocky rises and sand dunes, thousands of them all over the world. You, the trees, the monsters and your shots all go up and over them, and they show on the map. They're only for looks: you don't walk slower or hit harder on one.
+- **More on the ground everywhere.** Rocks, pebbles, tufts of grass, flowers, ferns, logs, stumps, mushrooms, fallen leaves, bones, ice shards, old stone blocks and more, different for each kind of land. You can walk over all of it. The Ember Volcano has glowing embers.
+- **Trees stand on the ground.** Willows and pines looked like they were floating, because their leaves hid the trunk. Their trunks show now, and round trees have a wider foot. Not on the arcade yet.
+
 - **The elven villages are up in the trees too.** Mosswater Village, Riversend Village and Driftwood Cove are now towns in the treetops like the elven town: walk up the winding stairs by the fountain to wide decks with rope bridges, great trees, huts and lamps. Each has its own layout. Their inns and their elves are up there, and the wandering trader climbs up to visit the two villages. The teleport pad, carriage and fountain are on the ground, with a forest all round. If you slept at one of their inns, you still wake up there, now on its deck. Also fixed: Sylwen the healer in the elven town heals you again. Not on the arcade yet.
 
 - **New bosses drop complete sets.** Every boss in the Deepforge, the Sunspire Vault, the Hollow Throne and the Forgotten Realm now has a weapon and the whole armour set that goes with it: helm, body and legs, all melee, all ranged or all magic. On the map, the Forgotten Realm's bosses show which kind they have.

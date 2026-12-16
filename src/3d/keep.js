@@ -42,4 +42,4 @@ const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po
 
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
 const w3z=z=>inWorld(z)||CVZ(z)||z===8; /* areas drawn with the 3D camera: the world and the mines */
-function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const [x,y]=s2w(mx,my+(elUp(P)?cnH(P.x,P.y)*CP3*ZM:0)),o=WO[P.zn]||[0,0];return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
+function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const o=WO[P.zn]||[0,0];let [x,y]=s2w(mx,my+(elUp(P)?cnH(P.x,P.y)*CP3*ZM:0));if(WO[P.zn]&&!elUp(P))for(let n=0;n<6;n++){const h=hlAt(x,y);if(!h&&!n)break;[x,y]=s2w(mx,my+h*CP3*ZM)} /* the ground under the mouse may be a hillside */return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}

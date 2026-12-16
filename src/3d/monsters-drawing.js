@@ -1,8 +1,8 @@
 /* it2 (2026-12-08): monsters stand up in 3D, so the mouse is usually over a body, not the feet. The ground under the mouse is then
    behind the monster and shots fly past it. With the mouse on a monster's body, aim at its feet (dungeons and outside alike) */
 function aimSnap(){if(!P||!V3ON&&!(state==='town'&&w3z(P.zn))&&state!=='play')return null;const fight=state==='play',o=fight?[0,0]:(WO[P.zn]||[0,0]);
- const L=fight?E.map(e=>[e.x,e.y,T[e.t].r]):A.filter(a=>a.z===P.zn&&!(a.dead>0)).map(a=>[a.x,a.y,ANI[a.t].r]);let b=null,bd=1e9;
- for(const [x,y,r] of L){const [sx,sy]=w2s(x+o[0],y+o[1]),h=(r*2.4+16)*ZM*CP3,w=Math.max(12,r*1.3)*ZM;
+ const L=fight?E.map(e=>[e.x,e.y,T[e.t].r]):A.filter(a=>a.z===P.zn&&!(a.dead>0)).map(a=>[a.x,a.y,ANI[a.t].r]);let b=null,bd=1e9;const hl=!fight&&WO[P.zn]&&!elUp(P);
+ for(const [x,y,r] of L){const [sx,sy0]=w2s0(x+o[0],y+o[1]),sy=sy0-(hl?hlAt(x+o[0],y+o[1])*CP3*ZM:0),h=(r*2.4+16)*ZM*CP3,w=Math.max(12,r*1.3)*ZM;
   if(Math.abs(mx-sx)>w||my<sy-h||my>sy+6*ZM)continue;const d=Math.abs(mx-sx)+Math.abs(my-(sy-h/2));if(d<bd){bd=d;b=[x,y]}}
  return b}
 /* it2 (2026-12-09): with the mouse on or next to your character, the way to the aim point was a few pixels (and online

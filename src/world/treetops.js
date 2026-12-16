@@ -78,7 +78,7 @@ function elTrWay(T){T=T||ELTN[0];const o=WO[28],S=T.st,b=ELB[T.i?ELB.findIndex(q
    The floors and bridges are flat pictures and polygons, not models, so turning the camera makes no new pictures of them */
 const atH=(h,f)=>{const k=h*CP3*ZM;GT[5]-=k;try{f()}finally{GT[5]+=k}},ELLOW=50,ELSH=95;
 /* looking at someone h up: the camera aims at the ground this much further off, in the world's x and y */
-function elCam(){if(!elUp(P))return [0,0];const k=cnH(P.x,P.y)*CP3/SP3;return [Math.sin(CAMYAW)*k,-Math.cos(CAMYAW)*k]}
+function elCam(){if(!elUp(P)){const o=WO[P.zn];return o?hlOff(o[0]+P.x,o[1]+P.y):[0,0]}const k=cnH(P.x,P.y)*CP3/SP3;return [Math.sin(CAMYAW)*k,-Math.cos(CAMYAW)*k]}
 let ELQ=null,ELF=[],ELFB=[],ELPS=[0,0],ELFP=[];
 const elS=(x,y,h)=>{const s=w2s(WO[28][0]+x,WO[28][1]+y);return [s[0],s[1]-h*CP3*ZM]}; /* (OX3, OY3 aren't in it) */
 /* a deck's floor: planks, a paler ring and a star, a gilded edge (drawn once) */

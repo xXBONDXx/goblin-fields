@@ -35,6 +35,7 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  else if(KPAL[K]){c=pk(KPAL[K]);if(tr>2){const q=1-(tr-2)*.04;c=[c[0]*q|0,c[1]*q|0,c[2]*q|0]}}
  else c=C3(ART.gcol(x,y,ART.fbm(x/110,y/110,1)*1.25-.12+(r-.5)*.22-(K==='forest'?.18+tr*.03:tr*.025)));
  const ct=K==='snow'||K==='ice'||K==='peak'?null:CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
+ const sh=hlSh(x,y);if(sh!==1)c=[cl(c[0]*sh|0,0,255),cl(c[1]*sh|0,0,255),cl(c[2]*sh|0,0,255)]; /* a hill's light and dark sides */
  return c}
 /* the ground in tiles of 1024 x 1024 world px (one pixel per 4 px), made a slice at a time, nearest first */
 const TL=1024,TLPX=TL/4,TILES=new Map(),TQ=[];
@@ -43,7 +44,7 @@ function tileNew(i,j){const k=i+','+j;let t=TILES.get(k);if(t)return t;const c=d
  t={i,j,c,g,row:0,id:g.createImageData(TLPX,TLPX),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
 function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.now()-t0<ms){const t=TQ[0],D=t.id.data;let sd=t.sd;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let n=0;n<8&&t.row<TLPX;n++,t.row++){const j=t.row;for(let i=0;i<TLPX;i++){const v=wcol(WX0+t.i*TL+i*4+2,WY0+t.j*TL+j*4+2,r()),o=(j*TLPX+i)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
-  t.sd=sd;if(t.row>=TLPX){t.g.putImageData(t.id,0,0);t.id=null;TQ.shift()}}}
+  t.sd=sd;if(t.row>=TLPX){t.g.putImageData(t.id,0,0);t.px=t.id.data;clPaint(t);t.px=t.id=null;TQ.shift()}}}
 /* make the tiles near (x, y) first */
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)L.push(tileNew(i,j));
@@ -110,7 +111,7 @@ function fbGen(bi,bj){const L=[];let sd=((Math.imul(bi,73856093)^Math.imul(bj,19
   else{const rg=ART.vn(tx_/240,ty/240,23)*240; /* it2 (2026-12-11): the clearing round each area has a ragged edge */
    const thin=(q_<.85&&inArea(tx_,ty,70+rg))||(q_<.6&&inArea(tx_,ty,150+rg))||(q_<.3&&inArea(tx_,ty,250+rg)); /* fewer trees near the areas: the woods thicken gradually (it2) */
    if(thin||inArea(tx_,ty,34+rg*.6)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
-   if(GLD&&q_<.8&&gladeAt(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
+   if(GLD&&q_<.8&&gladeAt(tx_,ty)||q_<.65&&hlOn(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
    if(nearOld(tx_,ty,900)){const [,BW]=ART.bioW(tx_,ty);if(BW){
     let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
     let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];L.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}}}

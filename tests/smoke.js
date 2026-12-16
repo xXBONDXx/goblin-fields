@@ -1882,6 +1882,16 @@ function check(name, ok, detail) {
     return { n: keys.length, bad, where: whereItem(RBPC[0][0]), where2: whereItem(BOSSDROP.dfb1[1]), known: ARMS.every(A => !A.boss || BOSSDROP[A.boss].some(v => v[0] === 'a' && ARMS[ip(v)[1]] === A)) } })()`);
   check('every new boss drops its weapon and the full set in the same style: helm, body and legs (it2)', bset.n === 36 && !bset.bad.length && bset.known && /7 bosses of the Forgotten Realm/.test(bset.where) && / or /.test(bset.where2), JSON.stringify(bset));
   check('hats: the head and hair stay inside; legs and robes keep walking while attacking (it2)', Object.values(hw).every(Boolean), JSON.stringify(hw));
+  const hil = await ev(`(() => { const L = []; for (let j = -40; j < 40; j++) for (let i = -40; i < 50; i++) { const h = hlHill(i, j); if (h) L.push(hlShape(h)) } const bad = [];
+    for (const h of L) { let steep = 0, road = 1e9, dry = true, top = hlAt(h.x, h.y); for (let a = 0; a < 16; a++) { const u = Math.cos(a * .393), v = Math.sin(a * .393); road = Math.min(road, roadD(h.x + u * h.R, h.y + v * h.R)); if (wildBlk(h.x + u * h.R * .9, h.y + v * h.R * .9)) dry = false; if (hlAt(h.x + u * h.R * 1.01, h.y + v * h.R * 1.01)) dry = false;
+        for (let d = 0; d < h.R; d += 12) steep = Math.max(steep, Math.abs(hlAt(h.x + u * d, h.y + v * d) - hlAt(h.x + u * (d + 4), h.y + v * (d + 4))) / 4) }
+      if (steep > .62 || road < 24 || !dry || top < h.H * .98) bad.push([h.x, h.y, h.kd, +steep.toFixed(2), Math.round(road), dry, top, h.H]) }
+    const h = L.find(h => h.H > 40), keep = [P.zn, P.x, P.y, mx, my]; P.zn = 0; P.x = h.x - WO[0][0]; P.y = h.y - WO[0][1]; camSet(h.x, h.y); const x = h.x + h.R * .3, y = h.y + h.R * .4; HLW = true; const a = w2s(x, y); HLW = false; const b = w2s(x, y); [mx, my] = a; const m = mwl(), ph = P.hp; [P.zn, P.x, P.y, mx, my] = keep;
+    return { n: L.length, bad: bad.slice(0, 5), nb: bad.length, up: b[1] - a[1] > 5, aim: Math.hypot(m[0] + WO[0][0] - x, m[1] + WO[0][1] - y) < 3, flat: hlAt(WO[0][0] + 400, WO[0][1] + 280) === 0 && TPS.every(t => !WO[t.z] || t.z === ELZ || !hlAt(WO[t.z][0] + t.x, WO[t.z][1] + t.y)), off: HLW === false } })()`);
+  check('hills: in open land only, off roads, gentle enough to see over, and the mouse finds the slope under it (it2)', hil.n > 300 && !hil.nb && hil.up && hil.aim && hil.flat && hil.off, JSON.stringify(hil));
+  const clu = await ev(`(() => { const kinds = Object.keys(CLUT), bad = kinds.filter(k => !WKIND.includes(k) || CLUT[k][1].some(q => !clMk(q).length) || CLUT[k][3].some(m => !CLP[m])); let n = 0, off = 0; for (let j = -12; j < 12; j++) for (let i = -12; i < 12; i++) for (const t of clGen(i, j)) { n++; if (roadD(t.x, t.y) < 30 || inCity(t.x, t.y) || wildBlk(t.x, t.y)) off++ }
+    return { bad, n, off, same: JSON.stringify(clGen(20, 14)) === JSON.stringify(clGen(20, 14)) } })()`);
+  check('clutter on the ground: every look exists, none on roads, in towns or in water, the same every time (it2)', !clu.bad.length && clu.n > 2000 && !clu.off && clu.same, JSON.stringify(clu));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

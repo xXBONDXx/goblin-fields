@@ -73,6 +73,8 @@ In the order they're joined:
 | `world/settlements.js` | villages, forts and outposts |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |
 | `world/ground.js` | the ground's colours, wild trees, the world map's picture |
+| `world/hills.js` | the hills you can walk up: where they are, how high, and how they're drawn |
+| `world/clutter.js` | rocks, grass, flowers, leaves and so on, for each kind of land |
 | `world/mountains.js` | the mountains in 3D |
 | `world/draw-world.js` | the world in 3D, day and night |
 | `world/trader.js` | the wandering trader |

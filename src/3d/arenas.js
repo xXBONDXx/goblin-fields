@@ -1,6 +1,6 @@
 /* ---- the arenas: a wall round the edge and props where the old pictures had them ---- */
-const pine3=k=>[].concat(lat3(0,0,0,2*k,1.6*k,8*k,6,'#5a3d22'),lat3(0,7*k,0,10*k,0,14*k,8,'#2e5e2a'),lat3(0,15*k,0,8*k,0,12*k,8,'#367034'),lat3(0,23*k,0,5.5*k,0,10*k,8,'#3e7a3a'));
-const tree3=k=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,'#5a3d22'),sph3(0,22*k,0,11*k,'#3f7a2e',{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,'#4a8a34',{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,'#376a28',{n:7,m:5}),sph3(k,29*k,k,6.5*k,'#56963c',{n:7,m:5}));
+const pine3=k=>[].concat(lat3(0,0,0,3*k,2.1*k,2*k,6,'#5a3d22'),lat3(0,0,0,2.2*k,1.7*k,12*k,6,'#5a3d22'),lat3(0,10.5*k,0,10*k,0,14*k,8,'#2e5e2a'),lat3(0,18.5*k,0,8*k,0,12*k,8,'#367034'),lat3(0,26*k,0,5.5*k,0,10*k,8,'#3e7a3a')); /* it2 (2026-12-15): the trunk shows, or pines look like they float */
+const tree3=k=>[].concat(lat3(0,0,0,2.6*k,2*k,12*k,7,'#5a3d22'),lat3(0,0,0,4*k,2.5*k,2.2*k,7,'#5a3d22'),sph3(0,22*k,0,11*k,'#3f7a2e',{n:8,m:6}),sph3(-6*k,17*k,3*k,7*k,'#4a8a34',{n:7,m:5}),sph3(6*k,18*k,2*k,7.5*k,'#376a28',{n:7,m:5}),sph3(k,29*k,k,6.5*k,'#56963c',{n:7,m:5}));
 const dtree3=k=>[].concat(lat3(0,0,0,2.8*k,1.6*k,20*k,7,'#3a2a1a'),grp3({y:12*k,rz:.9},lat3(0,0,0,1.2*k,.4*k,9*k,5,'#3a2a1a')),grp3({y:16*k,rz:-.8,ry:.5},lat3(0,0,0,1*k,.3*k,8*k,5,'#3a2a1a')),grp3({y:19*k,rx:.7},lat3(0,0,0,.9*k,.3*k,7*k,5,'#3a2a1a')));
 const rock3=(c,k)=>[].concat(sph3(0,2*k,0,6*k,c,{sy:.6,n:7,m:4}),sph3(3*k,1.5*k,2*k,4*k,shade(c,10),{sy:.6,n:6,m:4}));
 const pil3=(c,h,cap)=>[].concat(box3(-6,0,-6,6,3,6,shade(c,-15)),lat3(0,3,0,4,3.6,h,8,c),box3(-5.6,3+h,-5.6,5.6,6+h,5.6,cap||shade(c,-15)));

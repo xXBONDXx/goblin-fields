@@ -29,7 +29,8 @@ const LT3=(()=>{const l=[-.5,.7,.55],m=Math.hypot(...l);return l.map(v=>v/m)})()
 let V3ON=false,V3W=false,UP3=[],OX3=0,OY3=0,GT=[1,0,0,1,0,0],CAM3=null; /* V3W: drawing the world's areas flat, with standing things saved in UP3 for later; OX3/OY3: the area's place in the world */
 /* the camera: world point (cx, cy) at the middle of the play area, a little low so you see more ahead */
 function camSet(cx,cy,ox,oy){const c=Math.cos(CAMYAW),s=Math.sin(CAMYAW),a=ZM*c,b=-ZM*SP3*s,cc=ZM*s,d=ZM*SP3*c,X0=W/2+(ox||0),Y0=H*.56+(oy||0);GT=[a,b,cc,d,X0-(a*cx+cc*cy),Y0-(b*cx+d*cy)]}
-const w2s=(x,y)=>[GT[0]*x+GT[2]*y+GT[4],GT[1]*x+GT[3]*y+GT[5]];
+let HLW=false; /* the outside world is being drawn: what stands on a hill is lifted (world/hills.js) */
+const w2s0=(x,y)=>[GT[0]*x+GT[2]*y+GT[4],GT[1]*x+GT[3]*y+GT[5]],w2s=(x,y)=>[GT[0]*x+GT[2]*y+GT[4],GT[1]*x+GT[3]*y+GT[5]-(HLW?hlAt(x,y)*CP3*ZM:0)];
 function s2w(sx,sy){const [a,b,c,d,e,f]=GT,det=a*d-b*c,x=sx-e,y=sy-f;return [(d*x-c*y)/det,(-b*x+a*y)/det]}
 /* draw on the ground (world units, turned and squashed), or standing up at a world spot (world units, ZM times bigger) */
 function G3(){ctx.setTransform(SCL,0,0,SCL,0,0);ctx.transform(GT[0],GT[1],GT[2],GT[3],GT[4],GT[5]);if(OX3||OY3)ctx.translate(OX3,OY3)}

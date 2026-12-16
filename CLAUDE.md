@@ -176,6 +176,11 @@ belongs to the first town must ask `T.i` (the spire, the fire) or `elTnAt` (Sylw
 **Where countries end** (it2, 2026-12-15): `tools/worldmap/borders.mjs` works out every region's and country's edge (`WRC` in `src/world-terrain.js`) from the land and the rough
 outlines in `tools/worldmap/world.mjs`: they spread from their middles and stop at terrain edges, rivers and coasts. Change an outline, or give a country a whole region (`regions:`), then run it and build. Show only.
 
+**Redmesa** (it2, 2026-12-15, "the sand people should have a full town in this style"; GF_SIM 133): `src/world/redmesa.js`, the sand people's town, grown from Redmesa Outpost. `RMN` is the old name: `WPLACE` still has it, and the pad's and carriage's ids
+(`stpetpq0`, `cpetpq0`) are hashed from it so saves keep them; everything else calls it 'Redmesa'. Its inn must stay number 10. `RM` = the middle of the town (`mx,my` the fountain), `RMW` its wall, `rmIn(x,y,m)` in or near it (monsters keep out, you're in zone 0 there),
+`RMH` the one hand-placed hill (show only, like the others; walking is flat). `rmTown` lays it out from `settlements.js` (its `put` / `solid`, so walls go through `stlBlk`); models `rmHouse3` (8 designs, `RMHS`), `rmKasbah3`, `rmWall3`, `rmStall3`, lit by `rmSun` (a sun fixed to
+the world, because the usual light leaves fronts dark); `rmFade` = a house covering you goes see-through. **If `RM` moves**, shift the `npcs/redmesa-*.js` spots and Nadir's route by the same amount; the smoke test walks every street. Healers: `healAt(p)` says where you can be healed (Sylwen, Yasmin).
+
 **Hills and clutter** (it2, 2026-12-15; GF_SIM 131, only because hills have fewer trees and cactuses sting). `src/world/hills.js`: at most one mound per `HLK` (1024) px square, made when first looked at (`hlHill`), in
 open land only (`HLKD` = kinds of land, `hlNo` = spots that must stay flat). Show only: walking, hits and speed don't know about them. `hlAt(x, y)` = how high. While `drawWorld3` draws (`HLW`), `w2s` and `U3` lift
 everything that stands by themselves; **anything painted flat on the ground out in the wild must be moved with `hlOff`** (or `hlMv` for a list), as shots, hit numbers and particles are. `mwl` and `aimSnap` undo it for the mouse. A hill is drawn as its own
@@ -183,7 +188,7 @@ ground picture (`hlPic`, cut from the tiles) in rings from the foot up, kept as 
 **A new town, camp or ground that must be flat:** `treeOK` false there is enough, else add it to `hlNo`. `src/world/clutter.js`: `CLUT[kind]` = [how many standing things in 512 px, which, how many painted marks, which]; standing ones are `PRM` / `CLM`
 models drawn by `clDraw`, marks (`CLP`) are painted into the ground tiles by `clPaint` when a tile is finished. Trees: a crown must leave some trunk in sight from 36 degrees up (bottom of the leaves higher than .73 x how far they reach), or the tree looks like it floats.
 
-**Rivers, marsh and the waterfall** (it2, 2026-12-15; GF_SIM 132). Rivers are lines in `tools/worldmap/world.mjs` (`RIVER`, `MARSH`, small lakes in `LAKEPOLY`; `DRY` = where the picture's own rivers ran), in the px of the map it2 marked (`IM` converts). Change one, run `node tools/worldmap/make.mjs`
+**Rivers, marsh and the waterfall** (it2, 2026-12-15; GF_SIM 132, 134 with Redmesa). Rivers are lines in `tools/worldmap/world.mjs` (`RIVER`, `MARSH`, small lakes in `LAKEPOLY`; `DRY` = where the picture's own rivers ran), in the px of the map it2 marked (`IM` converts). Change one, run `node tools/worldmap/make.mjs`
 (it does the borders too) and build; bridges follow from the roads. Any change there changes the online world (GF_SIM). Marsh is a kind of land, `marsh` = `WGF` bit 4: walkable, so **test `WGF[..] & 3` for "can't walk"**, never just `WGF[..]`. `src/world/rivers.js`: `marshAt` (in `zoneMove1`, `MARX` = how fast you wade; players only, roads stay dry),
 `marshCol` (its ground), the waterfall `wfDraw` along `WFP`, with the cliff round it made steep by `wfK` in `mtnH` (show only).
 

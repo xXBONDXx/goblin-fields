@@ -61,8 +61,8 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
  h:{wall:'#a8a094',beam:'#34302c',door:'#3a3a48',frame:'#1e1a18',base:'#6a665e',trim:'#3a2a1e',roof:'#4a4a58',pl:['#6a4a30','#60422a','#725034','#664830'],rug:['#2a4a3a','#c8a050']},
  ap:{wall:'#e0dcc8',beam:'#4a6a5a',door:'#5a3a7a',frame:'#2e2440',base:'#7a8a78',trim:'#5a3a7a',roof:'#7a4a8a',pl:['#7a7a68','#6e6e5c','#848472','#747462'],rug:['#5a3a8a','#9ae0c0']}};
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
-  pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:b.s==='sand'?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
-  rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:b.s==='sand'?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
+  pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
+  rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:/^(sand|mesa)$/.test(b.s)?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
 function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
   bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
   pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
@@ -141,7 +141,7 @@ const IBDEC=(()=>{
   for(const s of [-1,1]){const a=s<0?-62:30,b=a+32;for(const y of [12,22,32]){shelf(q,a,b,y);for(let k=0;k<5;k++){const x=a+4+k*6;if((k+y)%3)q.i('n',x-2,y+1.4,q.zi+.5,x+2,y+6.5+(k%2),q.zi+5,['#7a2a2a','#2a4a7a','#2a6a4a','#8a6a2a'][(k+y)%4]);else q.pt('n',x,grp3({x,y:y+3.4,z:q.zi,rx:Math.PI/2},lat3(0,0,0,1.8,1.8,5.6,7,'#efe6cc')))}}}},
  ap(q){for(const s of [-1,1]){const a=s<0?-60:20,b=a+40;shelf(q,a,b,12);shelf(q,a,b,24);const C=['#d0608a','#6ae0b0','#7a8ae8','#e8c040','#c86aff','#5ad0e8'];for(let k=0;k<5;k++){bot(q,a+5+k*7.6,13.4,C[(k+(s>0?2:0))%6],1);bot(q,a+5+k*7.6,25.4,C[(k+3+(s>0?1:0))%6],k%2)}}
   HERBS.slice(0,5).forEach((hb,k)=>q.pt('n',-12+k*6,[].concat(lat3(-12+k*6,27,q.zi+2,.4,.4,9,4,'#c8b080'),sph3(-12+k*6,25,q.zi+2,2.3,hb.c,{sy:1.6,n:6,m:4}))))},
- inn(q){const c=q.b.s==='forgotten'?'#4a4044':q.b.s==='sand'?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
+ inn(q){const c=q.b.s==='forgotten'?'#4a4044':/^(sand|mesa)$/.test(q.b.s)?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
   q.i('n',-54,0,q.zi,-24,26,q.zi+5,c);q.i('n',-48,0,q.zi+5,-30,17,q.zi+5.4,'#1a1210');q.i('n',-57,26,q.zi,-21,29,q.zi+7,q.st.trim);q.i('n',-47,0,q.zi+5,-31,2,q.zi+9,'#4a3018');
   q.i('n',-45,2,q.zi+5.4,-33,8,q.zi+7,'#ff8a2a',1);q.i('n',-42,7,q.zi+5.6,-36,12.5,q.zi+6.8,'#ffd050',1);
   shelf(q,-14,18,25);for(let k=0;k<5;k++)q.pt('n',-10+k*6,lat3(-10+k*6,26.4,q.zi+3,1.8,1.8,4,7,k%2?'#c8a050':'#a8a8b0'));

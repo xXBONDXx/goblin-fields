@@ -71,6 +71,7 @@ In the order they're joined:
 | `world/land.js` | the world's land, coast, rivers, regions, roads |
 | `world/treetops.js` | the elven town up in the trees: its decks, bridges and stairs, where you can walk up there, and how it's drawn |
 | `world/city.js` | the city's walls, houses and gardens |
+| `world/redmesa.js` | Redmesa, the sand people's town: its hill, houses, kasbah, walls, market and ground |
 | `world/settlements.js` | villages, forts and outposts |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |
 | `world/ground.js` | the ground's colours, wild trees, the world map's picture |

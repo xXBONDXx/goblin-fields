@@ -20,7 +20,7 @@ for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads *
    you set it, and back to the town square for free. A dungeon death still takes you out by its door, in its own town */
 const INNFEE=50000,INNSZ=[128,88];
 const INNNM={humans:['The Gilded Goblet','The Sleeping Fox','The Oak and Ale','The Wayfarer\'s Rest','The Copper Kettle'],elves:['The Silver Leaf','The Moonpetal','The Starbloom Hall','The Willow Lantern','The Dewdrop House','The Fern and Feather'],
- sand:['The Oasis House','The Dune Rose'],dwarves:['The Anvil and Tankard','The Deep Hearth'],forgotten:['The Ember Hearth']};
+ sand:['The Oasis House','The Dune Rose'],mesa:['The Dune Rose'],dwarves:['The Anvil and Tankard','The Deep Hearth'],forgotten:['The Ember Hearth']};
 const INNK=['Bram','Mirella','Osric','Tilda','Fenwick Jr.','Hollis','Greta','Aldo','Maeve','Corran','Isolde','Dunstan','Perrin','Wren'];
 var INNS=null; /* (var: walking asks innBlk before the inns are placed, below with the trees) */
 function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i=0;i<=8;i++)for(let j=0;j<=6;j++){const px=x-w/2-24+(w+48)*i/8,py=y-d/2-24+(d+48)*j/6;
@@ -39,6 +39,7 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  {const o=WO[28];put(o[0]+ELD[3][0],o[1]+ELD[3][1]-45,0,'the elven town','elves');L[1].up=1} /* up in the trees, on a deck of its own (it2, 2026-12-15) */
  {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
+  else if(S.rm)put(S.x-290,S.y+335,0,S.n,'mesa'); /* Redmesa's, on its market */
   else if(/^(village|fort|outpost|cove)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
@@ -51,7 +52,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  if(s==='humans'||s==='elves'){for(let x=-W2+4;x<=W2-4;x+=20)a(box3(x-1.5,28,D2,x+1.5,52,D2+.8,beam),box3(x-1.5,28,-D2-.8,x+1.5,52,-D2,beam));
   for(const y of[28,51])a(box3(-W2,y,D2,W2,y+1.6,D2+.9,beam),box3(-W2,y,-D2-.9,W2,y+1.6,-D2,beam));for(let z=-D2+4;z<=D2-4;z+=20)for(const x of[-W2-.8,W2])a(box3(x,28,z-1.5,x+.8,52,z+1.5,beam))}
  else for(const x of[-W2,W2])for(const z of[-D2,D2])a(box3(x-5,0,z-5,x+5,56,z+5,S.w2)); /* stone corners */
- if(s==='sand'){a(box3(-W2-1,52,-D2-1,W2+1,56,D2+1,S.w2));for(let x=-W2;x<W2-4;x+=12)a(box3(x,56,-D2-1,x+6,61,-D2+5,S.w2),box3(x,56,D2-5,x+6,61,D2+1,S.w2));a(sph3(-W2/3,56,0,30,S.rf,{n:12,m:7}),lat3(-W2/3,86,0,2,0,8,6,S.tr));
+ if(s==='sand'||s==='mesa'){a(box3(-W2-1,52,-D2-1,W2+1,56,D2+1,S.w2));for(let x=-W2;x<W2-4;x+=12)a(box3(x,56,-D2-1,x+6,61,-D2+5,S.w2),box3(x,56,D2-5,x+6,61,D2+1,S.w2));a(sph3(-W2/3,56,0,30,S.rf,{n:12,m:7}),lat3(-W2/3,86,0,2,0,8,6,S.tr));
   const z1=D2+26;for(const x of[-40,40])a(box3(x-1,0,z1-1,x+1,26,z1+1,'#6a4426'));for(let k=0;k<8;k++)a(box3(-42+k*84/8,24,D2,-42+(k+1)*84/8,26,z1+2,k%2?S.bn:'#f4ead8'))} /* a flat roof, a dome, a striped awning */
  else{const h=s==='dwarves'?20:s==='elves'?40:32;a(pri3(-W2-8,52,-D2-10,W2+8,D2+10,h,roof));
   if(s==='elves')a(box3(-W2-8,51,D2+8,W2+8,53,D2+11,S.tr),box3(-W2-8,51,-D2-11,W2+8,53,-D2-8,S.tr));

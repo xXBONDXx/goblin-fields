@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-16
+
+- The world map and the minimap now show up on slower computers too (not released yet). Before, walking around could stop the map from ever being drawn, so the big map showed only its icons and the minimap was missing. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5c4df96890b37d111df8ab8715f4ef847730de7e))
+
 ## 2026-12-15
 
 - **Everything below, back to the teleport stones, is now live** on the arcade: https://sidequestarcade.games/games/goblin-fields/

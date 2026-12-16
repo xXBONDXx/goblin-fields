@@ -52,7 +52,7 @@ function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.m
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
-let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else mapWork(ms);if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
+let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height;if(TQ.length&&!mDone){tileWork(ms*.6);mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
 function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
@@ -95,6 +95,8 @@ function mapFinish(){const M=MAPR,g=M.g,k=MAPK;g.imageSmoothingEnabled=false;
  if(WO[33]){const o=WO[33],X=v=>Math.round((o[0]+v-WX0)*k),Y=v=>Math.round((o[1]+v-WY0)*k);g.fillStyle='#8a8478';g.fillRect(X(CKW[0]),Y(CKW[1]),X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.strokeStyle='#4a4a54';g.lineWidth=2;g.strokeRect(X(CKW[0])+.5,Y(CKW[1])+.5,X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.fillStyle='#5c5c66';g.fillRect(X(CKK[0]-CKK[2]),Y(CKK[1]-CKK[3]),X(CKK[0]+CKK[2])-X(CKK[0]-CKK[2]),Y(CKK[1]+CKK[3])-Y(CKK[1]-CKK[3]));for(const [a,b] of CKT)g.fillRect(X(a)-2,Y(b)-2,4,4)} /* Dawnwatch Keep on the map */
  g.fillStyle='#8a6a3a';for(const [z,rx] of [[16,630],[17,300]])if(WO[z])g.fillRect(Math.round((WO[z][0]+rx-WX0)*k)-1,Math.round((WO[z][1]-WY0)*k),2,Math.round(zH(z)*k)); /* the trails' roads (their pictures aren't drawn on the map: the land round them is) */
  if(MTN)g.drawImage(MTN,Math.round((MTN.x0-WX0)*k),Math.round((MTN.y0-WY0)*k),Math.round(MTN.width*k),Math.round(MTN.height*k));M.fin=true;MMC=M.c}
+/* while the map isn't made yet and something wants it (the minimap, the big map), it also gets a few ms of each frame, so it never waits on spare time alone */
+const mapNeed=ms=>{if(!MAPR||MAPR.row<MAPR.c.height)mapWork(ms)};
 const mapReady=()=>{if(!MAPR||MAPR.row<MAPR.c.height)return false;if(!MAPR.fin)mapFinish();return true};
 
 const WGR=['#346a24','#3a7228','#417c2c','#488632','#509036','#589a3c']; /* the woods' floor: the same flowing grass as the areas, a shade darker (it2) */

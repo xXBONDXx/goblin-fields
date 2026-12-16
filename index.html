@@ -4973,6 +4973,44 @@ const KITS = [
 ];
 return { KIT_KEYS, KITS };
 })();
+/* ---- npcs/Benjamin-Netanyahu.js ---- */
+/* Benjamin Netanyahu (Jew), The bank square. Made in the game's villager maker. */
+NPC({
+  id: "ur46d",
+  name: "Benjamin Netanyahu",
+  role: "Jew",
+  colour: "#555",
+  where: { zone: 7, x: 351, y: 328 },  /* zone 7 = The bank square */
+  shape: 2,
+  title: "BENJAMIN NETANYAHU",
+  look: {
+    sk: "#eec39a",
+    hair: { s: 7, c: "#1e1a18" },
+    top: "#1a1a1a",
+    bot: "#1a1a1a",
+    boot: "#1a1a1a",
+    beard: "#1e1a18",
+    hv: 1.16,
+    bl: 1.45,
+    bst: 3,
+    bdw: 1.12,
+  },
+  move: { type: 'route', path: [[393, 296], [404, 273, "gather", 4], [405, 274, "coins", 4], [466, 258], [325, 234, "gather", 4], [343, 185], [484, 239, "gather", 4], [460, 297, "coins", 8], [371, 264, "coins", 4]], wait: 2 },
+  accessories: ["kippah","prayer shawl","scripture"],
+  says: {
+    greet: [
+      "Hello there!",
+    ],
+    idle: [
+      "get out of here nigger",
+    ],
+  },
+  chat: [
+    "Welcome, traveller.",
+    "I have lived here all my life.",
+    "Mind how you go.",
+  ],
+});
 /* ---- npcs/aldwyn.js ---- */
 /* Captain Aldwyn (Knight captain), Dawnwatch Keep on the south-west peninsula. */
 NPC({
@@ -5074,7 +5112,7 @@ NPC({
 /* Banker Ben N (Bank), The bank square. */
 NPC({
   id: "bk",  /* short code the game uses for them: never change it, saves and shops use it */
-  name: "Banker Ben N",
+  name: "Yosef Abramowitz - Banker",
   role: "Bank",
   colour: "#2a4a7a",  /* their stall / map colour */
   where: { zone: 7, x: 400, y: 82 },  /* zone 7 = The bank square */
@@ -11617,7 +11655,7 @@ function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.m
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
-let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else mapWork(ms);if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
+let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height;if(TQ.length&&!mDone){tileWork(ms*.6);mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
 function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
@@ -11660,6 +11698,8 @@ function mapFinish(){const M=MAPR,g=M.g,k=MAPK;g.imageSmoothingEnabled=false;
  if(WO[33]){const o=WO[33],X=v=>Math.round((o[0]+v-WX0)*k),Y=v=>Math.round((o[1]+v-WY0)*k);g.fillStyle='#8a8478';g.fillRect(X(CKW[0]),Y(CKW[1]),X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.strokeStyle='#4a4a54';g.lineWidth=2;g.strokeRect(X(CKW[0])+.5,Y(CKW[1])+.5,X(CKW[2])-X(CKW[0]),Y(CKW[3])-Y(CKW[1]));g.fillStyle='#5c5c66';g.fillRect(X(CKK[0]-CKK[2]),Y(CKK[1]-CKK[3]),X(CKK[0]+CKK[2])-X(CKK[0]-CKK[2]),Y(CKK[1]+CKK[3])-Y(CKK[1]-CKK[3]));for(const [a,b] of CKT)g.fillRect(X(a)-2,Y(b)-2,4,4)} /* Dawnwatch Keep on the map */
  g.fillStyle='#8a6a3a';for(const [z,rx] of [[16,630],[17,300]])if(WO[z])g.fillRect(Math.round((WO[z][0]+rx-WX0)*k)-1,Math.round((WO[z][1]-WY0)*k),2,Math.round(zH(z)*k)); /* the trails' roads (their pictures aren't drawn on the map: the land round them is) */
  if(MTN)g.drawImage(MTN,Math.round((MTN.x0-WX0)*k),Math.round((MTN.y0-WY0)*k),Math.round(MTN.width*k),Math.round(MTN.height*k));M.fin=true;MMC=M.c}
+/* while the map isn't made yet and something wants it (the minimap, the big map), it also gets a few ms of each frame, so it never waits on spare time alone */
+const mapNeed=ms=>{if(!MAPR||MAPR.row<MAPR.c.height)mapWork(ms)};
 const mapReady=()=>{if(!MAPR||MAPR.row<MAPR.c.height)return false;if(!MAPR.fin)mapFinish();return true};
 
 const WGR=['#346a24','#3a7228','#417c2c','#488632','#509036','#589a3c']; /* the woods' floor: the same flowing grass as the areas, a shade darker (it2) */
@@ -11971,7 +12011,7 @@ const MMPN=['Top right','Top left','Bottom right','Bottom left'];
 function mmPos(w,h){const p=SET.mmp|0,R=VWD()-VX,lf=p===1||p===3,bt=p>=2;return [lf?10:R-w-10,bt?H-h-(lf?128:40):lf?112:P.zn===0?40:10]}
 function drawMini(cx,cy){const sc=cl(+SET.mms||1,.6,1.6);
  if(!SET.mm){const [bx,by]=mmPos(54,22);if(!TOUCH)btn(bx,by,54,22,'Map',()=>{MAPBIG=true});return}
- if(!mapReady()){if(!TPUMP)TPUMP=idle(tilePump)||1;return}const w=MMW*sc,[X,Y]=mmPos(w,MMH*sc);ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);const b0=BT.length;try{drawMini0(cx,cy)}finally{ctx.restore()}
+ if(!mapReady()){mapNeed(3);if(!TPUMP)TPUMP=idle(tilePump)||1;return}const w=MMW*sc,[X,Y]=mmPos(w,MMH*sc);ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);const b0=BT.length;try{drawMini0(cx,cy)}finally{ctx.restore()}
  for(let i=b0;i<BT.length;i++){const b=BT[i];b.x=X+b.x*sc;b.y=Y+b.y*sc;b.w*=sc;b.h*=sc}
  if(inR(X,Y,w,MMH*sc))tip=['The world map','Click to see it big']}
 const MMW=170,MMH=170; /* the minimap shows this much of the world map (it2, 2026-12-10: the world is 9x bigger) */
@@ -12049,7 +12089,7 @@ function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.he
  for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const n=ct(i,j);if(!n)continue;let e=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const m=ct(i+a,j+b);if(cid(m)!==cid(n))e=Math.max(e,Math.abs(a)+Math.abs(b)===1?1:.5)}
   const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
  g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
-function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
+function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady()||(mapNeed(12),mapReady());if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
  if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else mapDetail(x0,y0,k,mw,mh);

@@ -3,7 +3,7 @@ const MMPN=['Top right','Top left','Bottom right','Bottom left'];
 function mmPos(w,h){const p=SET.mmp|0,R=VWD()-VX,lf=p===1||p===3,bt=p>=2;return [lf?10:R-w-10,bt?H-h-(lf?128:40):lf?112:P.zn===0?40:10]}
 function drawMini(cx,cy){const sc=cl(+SET.mms||1,.6,1.6);
  if(!SET.mm){const [bx,by]=mmPos(54,22);if(!TOUCH)btn(bx,by,54,22,'Map',()=>{MAPBIG=true});return}
- if(!mapReady()){if(!TPUMP)TPUMP=idle(tilePump)||1;return}const w=MMW*sc,[X,Y]=mmPos(w,MMH*sc);ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);const b0=BT.length;try{drawMini0(cx,cy)}finally{ctx.restore()}
+ if(!mapReady()){mapNeed(3);if(!TPUMP)TPUMP=idle(tilePump)||1;return}const w=MMW*sc,[X,Y]=mmPos(w,MMH*sc);ctx.save();ctx.translate(X,Y);ctx.scale(sc,sc);const b0=BT.length;try{drawMini0(cx,cy)}finally{ctx.restore()}
  for(let i=b0;i<BT.length;i++){const b=BT[i];b.x=X+b.x*sc;b.y=Y+b.y*sc;b.w*=sc;b.h*=sc}
  if(inR(X,Y,w,MMH*sc))tip=['The world map','Click to see it big']}
 const MMW=170,MMH=170; /* the minimap shows this much of the world map (it2, 2026-12-10: the world is 9x bigger) */
@@ -81,7 +81,7 @@ function mkCtyGlow(){const c=document.createElement('canvas');c.width=WGW*2;c.he
  for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const n=ct(i,j);if(!n)continue;let e=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const m=ct(i+a,j+b);if(cid(m)!==cid(n))e=Math.max(e,Math.abs(a)+Math.abs(b)===1?1:.5)}
   const C=rgb[n-1],al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*c.width+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
  g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(c,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(c,0,0);return c2}
-function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady();if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
+function drawBigMap(){BT=BT.filter(b=>b.x>=W);const k=Math.min(760/(WX1-WX0),500/(WY1-WY0)),rdy=mapReady()||(mapNeed(12),mapReady());if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;const mw=Math.round((WX1-WX0)*k),mh=Math.round((WY1-WY0)*k),x0=Math.round((W-mw)/2),y0=34;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(x0-10,y0-28,mw+20,mh+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,y0-10,RL?'#d8c0ff':'#ffd860',14,'center');if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(x0,y0,mw,mh);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,y0+mh/2,'#e8d8b0',12,'center')}ctx.strokeStyle='#a8843c';ctx.strokeRect(x0-.5,y0-.5,mw+1,mh+1);
  if(rdy){if(!CTYG)CTYG=mkCtyGlow();ctx.drawImage(CTYG,x0,y0,mw,mh)}
  if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else mapDetail(x0,y0,k,mw,mh);

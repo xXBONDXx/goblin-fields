@@ -1843,6 +1843,17 @@ function check(name, ok, detail) {
     const b = NPCS.find(n => n.id === 'k4'), j = jobPose(b, npcJob(b)); r.push(npcJob(b) === 'train' && !!j.tr && !!wpFig(npcSpec(b), j.tr));
     return JSON.stringify(r) })()`));
   check('every weapon has its own move for players, villagers and monsters: it draws, loops without a jump, and its blow lands when the hit does', wmv.every(Boolean), wmv);
+  const hw = await ev(`(() => { const r = {}, L = G.look, by = k => ARMS.map((A, i) => i).filter(i => ARMS[i].s === k);
+    /* under a hat no skin or hair reaches above the brim */
+    const sk = SKIN[L.skin] || SKIN[3], hi = (F, cs) => Math.max(...F.filter(f => cs.includes(f.c)).flatMap(f => f.p.map(q => q[1])));
+    r.mage = by('magic').every(w => { const S = heroSpec(Object.assign({}, L, { body: 0, hair: 1 }), [w, -1, -1], 'magic', 0), F = hum3(S, {}); S.hat = null; const F2 = hum3(S, {}); return hi(F, [sk, S.hair.c]) < 26.4 + 5.4 * .75 && hi(F2, [sk, S.hair.c]) > 26.4 + 5.4 * .9 });
+    r.bow = by('ranged').every(w => { const S = heroSpec(Object.assign({}, L, { body: 0 }), [w, -1, -1], 'ranged', 0); return hi(hum3(S, {}), [sk]) < 26.4 + 5.4 * .8 });
+    /* the legs (or the skirt) move under an attack while walking, and don't when standing */
+    const at = (w, mv, wk) => JSON.stringify(hum3(Object.assign(heroSpec(Object.assign({}, L, { body: 0 }), [w, w, w], 'melee', 0), { J: wpPose(mv, 0, 0, wk) }), {}).filter(f => f.p.every(q => q[1] < 7)).map(f => f.p));
+    r.walk = [by('magic')[0], by('ranged')[0], by('melee')[0]].every(w => at(w, 'staff', 0) !== at(w, 'staff', 2) && at(w, 'staff', 2) !== at(w, 'staff', 6));
+    const ps = pose3(13); r.plain = ps.at === 1 && ps.w > 0 && wpFr({ mv: 1, ix: -8, iy: 0 }, 2, 0) !== wpFr({ mv: 1, ix: 8, iy: 0 }, 2, 0);
+    const m = Object.values(MON3).find(S => S.wp === 'sword'); r.mon = wpFig(m, [0, .5], 2).k !== wpFig(m, [0, .5], 8).k; return r })()`);
+  check('hats: the head and hair stay inside; legs and robes keep walking while attacking (it2)', Object.values(hw).every(Boolean), JSON.stringify(hw));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

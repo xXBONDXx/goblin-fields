@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **Mage and ranged hats** sit higher and are a bit bigger, so your head and hair no longer poke through them.
+- **Your legs keep walking while you attack**, whichever weapon you use, and step backwards when you back away. Robes now swing with each step. Monsters and followers do the same.
+
 - **Country borders follow the land.** They run along the edges of woods, mountains, snow and sand, stop at rivers and coasts, and neighbouring countries touch, with no unclaimed land between them on the mainland. The **Frostpeak Mountains now belong to the Forgotten**. The regions' own borders hug their land the same way.
 
 - **Carriages don't cross the sea any more.** They go to the towns and ports on the same land. On the island with Riversend Village, the carriage goes between the village and its port by the lighthouse, and you sail from port to port. The port's carriage now stands on the road in, not on the boards.

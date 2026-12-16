@@ -179,7 +179,8 @@ through `WA(p,s)`, so a worn-out unique (`efW`) and the shops' weapons have none
 own screen (Options > Screen shake). `wTip` writes the tooltip lines. The smoke test checks the ranges, and `tests/sync.js` fights with every `WATK` weapon.
 *Moves* are in `src/3d/weapon-moves.js` (show only): `WPMV` = keyframes in a loop where 0 is the moment the hit lands, `WPK` = which weapon uses which, `wpU` times it from a
 player's own cooldown (`CD` / `kAtk`), `wpM` from a monster's or follower's. **A new weapon look (`wp`) needs a `WPK` entry** (smoke test). Keep `b` the same through an overhead swing, or the
-weapon turns over at the top. Villagers practise with their own weapon with the job `train` (Brann at Dawnwatch Keep does). `WHL` gives three uniques the look of what they are.
+weapon turns over at the top. Legs walk under any attack: `J.wk` / `J.lg` from `wpPose(.., wk)`, or frames 11-18 of `pose3` (attack pose while walking); robes follow the same stride (`ph` in `hum3`). In `hum3`, `under(yb)`
+cuts the head and hair off at a hat's brim, so a new hat can't be poked through. Villagers practise with their own weapon with the job `train` (Brann at Dawnwatch Keep does). `WHL` gives three uniques the look of what they are.
 Balance (a scripted level 99 player, 204 boss fights before and after): 50 wins before, 52 after; damage on a still foe is within 7% of before for every unique; a homing weapon
 aimed straight at a foe running across at 240 px now does 3 to 7 times what it did.
 

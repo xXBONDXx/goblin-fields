@@ -126,7 +126,7 @@ const bat3=po=>{const w=Math.sin((po.w||0)*2)*.6;return [].concat(sph3(0,14,0,3,
 function drawAnimal3(a){if(ANI[a.t].rb===20&&rbHid(a))return;const d=ANI[a.t],x=a.x,y=a.y+d.r*.6,S=ANI3[a.t]||CAVE3[a.t],K='an'+a.z+':'+a.id,now=performance.now()/1000;
  let tr=TR3[K];if(!tr||Math.abs(tr.x-a.x)+Math.abs(tr.y-a.y)>60)tr=TR3[K]={x:a.x,y:a.y,a:(a.f||1)>0?0:Math.PI,m:0};const dx=a.x-tr.x,dy=a.y-tr.y,mv=Math.abs(dx)+Math.abs(dy)>.15;if(mv){tr.a=Math.atan2(dy,dx);tr.m=now}if(d.rb===18){const z=rbFind(16,a.id);if(z)tr.a=Math.atan2(z.v,z.u)}tr.x=a.x;tr.y=a.y;
  /* human-shaped: they face who they fight, and use their weapon's own move */
- const tp=S.hum&&a.tg>=0?PL[a.tg]:null,wf=S.hum?wpFig(S,wpM(K,monSince(tr,a.cd||0),a.cd||0,!!tp&&tp.zn===a.z&&Math.hypot(tp.x-a.x,tp.y-a.y)<(d.rng||d.r+16)+14)):null;if(wf&&tp)tr.a=Math.atan2(tp.y-a.y,tp.x-a.x);
+ const tp=S.hum&&a.tg>=0?PL[a.tg]:null,wf=S.hum?wpFig(S,wpM(K,monSince(tr,a.cd||0),a.cd||0,!!tp&&tp.zn===a.z&&Math.hypot(tp.x-a.x,tp.y-a.y)<(d.rng||d.r+16)+14),now-tr.m<.15?Math.floor(now*12+a.id)%8:8):null;if(wf&&tp)tr.a=Math.atan2(tp.y-a.y,tp.x-a.x);
  const fr=S.bat?Math.floor(now*14+a.id)%8:now-tr.m<.15?Math.floor(now*12+a.id)%8:8;U3(x,y);sh3(x,y,d.r*.9);m3('ani:'+(d.lk||a.t)+(wf?wf.k:''),wf?po=>hum3(wf.S,po):S.bat?bat3:S.serp?po=>srp3(S,po):S.scorp?po=>scp3(S,po):S.hum?po=>hum3(S,po):po=>qd3(S,po),x,y,yaw3(Math.cos(tr.a),Math.sin(tr.a)),wf?8:fr,a.flash>0);
  const top=y-(S.bat?24:S.hum?S.h*32:S.h*(S.leg+(S===ANI3.deer?11:9)))*ZM-8;U1(x,y);
  if(a.burn>0){ctx.fillStyle=a.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(x-7+k*6,y-d.r*.8-Math.random()*8,3,4)} /* burning or bleeding, as in a dungeon */

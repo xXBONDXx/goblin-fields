@@ -130,7 +130,7 @@ const S3=new Map();let S3K=0,S3B=0;const S3MAX=3e8; /* it2 (2026-12-15): capped 
 function s3Put(K,s){S3.set(K,s);S3B+=(s.w||0)*(s.h||0)*4;while(S3B>S3MAX&&S3.size>1){const [k,o]=S3.entries().next().value;S3B-=(o.w||0)*(o.h||0)*4;S3.delete(k)}}
 function m3lPut(LK,s){M3L.delete(LK);M3L.set(LK,s);if(M3L.size>700)M3L.delete(M3L.keys().next().value)}
 let GLJ=null; /* pictures camTurn is asking the graphics card for */
-function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:fr===10?{pk:1}:{}} /* 10: bending to pick something up */
+function pose3(fr){return fr<8?{w:fr/8*Math.PI*2}:fr===9?{at:1}:fr===10?{pk:1}:fr>10?{w:(fr-11)/8*Math.PI*2,at:1}:{}} /* 10: bending to pick something up; 11-18: attacking on the move */
 /* draw model `key` (built by mk(pose)) standing at world (x, y), facing world yaw `yw`, frame fr (0-7 walking, 8 idle, 9 attacking).
    Call it inside U3(x, y). sc scales the model */
 /* things that move face one of 32 ways (so turning the camera reuses their pictures); things that don't (o.st) are drawn

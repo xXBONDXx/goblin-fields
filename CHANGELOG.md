@@ -2,6 +2,11 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-16
+
+- **Sir Tutor Orial's book has its own icon.** Once you've finished his quest, click the little book at the top left of the side panel (opposite the gear) to open the Beginner's Guide anywhere.
+- **Behind the scenes:** dev mode can fly over anything (V, or the Tuning page), set your movement speed and zoom out about four times further. Playing on your own only, except the zoom. Not on the arcade yet.
+
 ## 2026-12-15
 
 - **Hills you can walk up.** The open land between the towns now has grassy hills, rocky rises and sand dunes, thousands of them all over the world. You, the trees, the monsters and your shots all go up and over them, and they show on the map. They're only for looks: you don't walk slower or hit harder on one.

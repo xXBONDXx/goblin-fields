@@ -37,7 +37,7 @@ function clGen(bi,bj){const L=[];let sd=((Math.imul(bi+53,49979693)^Math.imul(bj
  return L}
 function clNear(px,py,R){const L=[];for(let j=Math.floor((py-R)/FBK);j<=Math.floor((py+R)/FBK);j++)for(let i=Math.floor((px-R)/FBK);i<=Math.floor((px+R)/FBK);i++){const k=i+','+j;let B=CLB.get(k);if(!B){B=clGen(i,j);if(CLB.size>400)CLB.clear();CLB.set(k,B)}for(const t of B)if(Math.abs(t.x-px)<R&&Math.abs(t.y-py)<R)L.push(t)}return L}
 const CLSHD={rock:7,bush:8,log:9,stump:5,ice:5,slab:9};
-function clDraw(px,py,RL){const R=ZM<1.4?760:620;for(const t of clNear(px,py,R)){const {x,y,q,v,s}=t;if(RL&&(q.k==='flower'||q.k==='shroom'))continue;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);const h=CLSHD[q.k];if(h)sh3(x,y,h*s);
+function clDraw(px,py,RL){if(ZM<.8)return;/* (too small to see) */const R=ZM<1.4?760:620;for(const t of clNear(px,py,R)){const {x,y,q,v,s}=t;if(RL&&(q.k==='flower'||q.k==='shroom'))continue;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);const h=CLSHD[q.k];if(h)sh3(x,y,h*s);
   m3('cl:'+q.k+':'+(q.c||'')+':'+(q.cs?q.cs[0]:''),()=>clMk(q),x,y,CAMYAW+v*Math.PI/2,8,false,{st:1,sc:s,ow:q.k==='tuft'?.5:1})}})}}
 /* the marks: g draws in the tile's own pixels (4 world px each), b = the ground's colour there */
 const CLP={peb:(g,x,y,r,S)=>{for(let n=0;n<2+r()*4;n++){const a=x+Math.floor((r()-.5)*9),b=y+Math.floor((r()-.5)*7),w=r()<.35?2:1;S(a,b+1,w,1,.62);S(a,b,w,1,1.34)}},

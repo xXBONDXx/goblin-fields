@@ -58,7 +58,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
   else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(BMDG)mapDragTo();if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
- if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
+ if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMINP(),Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
 function tEnd(e){e.preventDefault();

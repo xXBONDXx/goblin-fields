@@ -49,13 +49,14 @@ function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.no
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)L.push(tileNew(i,j));
  const d=t=>{const dx=WX0+t.i*TL+TL/2-x,dy=WY0+t.j*TL+TL/2-y;return dx*dx+dy*dy};
- if(TILES.size>70)for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
+ if(TILES.size>(VFR>1?140:70))for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
 let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else if(performance.now()-CTT>400)mapWork(ms); /* the world map waits while the camera turns (it2: lag) */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
-function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
+function wTiles(px,py){const far=VFR>1.3&&mapReady();if(far){ctx.drawImage(MAPR.c,WX0,WY0,WX1-WX0,WY1-WY0)} /* dev mode, zoomed far out: the world map's picture lies under the tiles still being made */
+ const L=tileNear(px,py,Math.min(2600,1700*VFR));for(const t of L)if(!far||!t.id)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
 {const mix=(c,t,to)=>{if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=[parseInt(to.slice(1,3),16),parseInt(to.slice(3,5),16),parseInt(to.slice(5,7),16)];return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*t).toString(16).padStart(2,'0')).join('')};
  TREE3.spine=()=>pine3(1.25).map(f=>{const c=f.c;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);if((n>>8&255)>(n>>16)+8)return {...f,c:mix(c,.38,'#f0f4f8')}}return f});

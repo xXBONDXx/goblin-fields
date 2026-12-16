@@ -385,7 +385,7 @@ let LAVAN=0; /* (for show: how soon the lava warning may show again) */
    their buckets, which every computer makes the same way */
 const HZW=new Set(WZ),HZF=5;
 function cactNear(x,y){let hit=false;forNear(x,y,50,t=>{if(!hit&&t[2]==='cactus'){const dx=x-t[0],dy=y-t[1]-20;if(dx*dx+dy*dy<22*22)hit=true}});return hit}
-function hazStep(p,dt){const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
+function hazStep(p,dt){if(p===P&&devFly())return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
  if(p.zn!==RLM&&lavaNear(x,y)){ /* (in the Forgotten Realm it's long cold: in the grey it looked like a road) */f=.05;k='lava';p.onf=HZF}
  else{if(cactNear(x,y)){f=.01;k='cactus'}if(p.onf>0){p.onf=Math.max(0,p.onf-dt);f+=.02;k=k||'fire'}}
  if(!f)return false;p.hp-=p.max*f*dt;

@@ -118,9 +118,9 @@ function owned(id){if(G.inv.includes(id)||(G.lbx||[]).includes(id)||G.stor.some(
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
 /* dev sliders (it2): kept in G.dev.t, so leaving dev mode resets them. dv: your own rewards (online too); dvs: the fight itself, solo only */
-const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0};
+const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0,mspd:1,fly:0};
 const dv=k=>G&&G.dev&&G.dev.t&&G.dev.t[k]!=null?G.dev.t[k]:DVD[k],dvs=k=>ONLINE?DVD[k]:dv(k);
-const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1]];
+const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1],['mspd','Your movement speed',.5,12,1]];
 const DEVH='9e1b9c06252216f8c92700203e428448dc8ac0f8d14a6a9dc285adb467cd414e';let devEdit=false,devTxt='',devMsg='',DEVC='w',DEVPG=0;
 async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-dev:'+t)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -128,7 +128,7 @@ async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  devMsg='';devOn()}
 function devOn(){if(!G||G.dev)return;const bak=JSON.stringify(G);G.dev={bak};save();OPT=0;sfx('summon');note('Dev mode on. Turn it off in Options to put this character back as it was.',4);devOpen()}
 function devOff(){if(!G||!G.dev)return;let o;try{o=JSON.parse(G.dev.bak)}catch(e){return note('The saved copy is broken: dev mode stays on.',4)}
- const nt=G.nt,id=G.id;G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
+ const nt=G.nt,id=G.id;if(devFly())flyLand();G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
 function devOpen(){if(!G.dev)return;DEVP=false;if(state==='play'||state==='dead'||state==='won')return note('Open it in town.',2);if(state!=='town')toTown();open({id:'dev'})}
 /* every item the game has, by kind, for the Dev screen */
 const DEVK=[['w','Weapon'],['a','Armour'],['r','Artif.'],['f','Food'],['s','Skill'],['t','Tools'],['o','Other']];
@@ -146,17 +146,18 @@ function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.p
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}
 let DEVP=false,DEVDR=null;
 function devTune(){if(!G.dev.t)G.dev.t={};const T_=G.dev.t,x=40,w=720;card(24,90,752,374);tx('TUNING (only while dev mode is on)',W/2,112,'#ffd860',13,'center');
- DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=128+i*44,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
+ DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=122+i*39,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
   tx(l,x,y+18,solo&&ONLINE?'#777':'#fff',12);if(solo)tx(ONLINE?'solo only: off online':'solo only',x,y+32,'#999',9);
   inset(bx,y+8,bw,12);ctx.fillStyle=solo&&ONLINE?'#555':'#c8a028';ctx.fillRect(bx+1,y+9,Math.max(0,Math.min(1,f))*(bw-2),10);
   const one=(0-lg(lo))/(lg(hi)-lg(lo));ctx.fillStyle='#fff';ctx.fillRect(bx+one*bw-1,y+4,2,20);
   const set=()=>{const q=cl((mx-bx)/bw,0,1),r=Math.exp(lg(lo)+q*(lg(hi)-lg(lo)));T_[k]=Math.abs(r-1)<.06?1:Math.round(r*100)/100};
   if(down&&my>=y&&my<=y+28&&mx>=bx-6&&mx<=bx+bw+6){set();DEVDR=1}BT.push({x:bx-6,y,w:bw+12,h:28,fn:set});
   tx('x'+v,bx+bw+16,y+19,'#ffd860',12);btn(bx+bw+70,y+4,50,22,'Reset',()=>{T_[k]=1})});
- {const y=128+DVS.length*44;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
-  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null)}
+ {const y=124+DVS.length*39;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
+  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null);
+  tx('Fly  [V]',x+390,y+18,ONLINE?'#777':'#fff',12);tx('solo only: over anything',x+390,y+32,'#999',9);btn(x+560,y+2,110,28,dvs('fly')?'On':'Off',()=>flySet(!dvs('fly')),dvs('fly')?'#3a6a30':null)}
  if(!down&&DEVDR){DEVDR=null;save()}
- tx('Coins and respawn are your own, so they work online too.',W/2,446,'#bbb',10,'center')}
+ tx('Coins and respawn are your own, so they work online too. Dev mode also lets you zoom out much further outside.',W/2,456,'#bbb',10,'center')}
 function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')||btn(218,H-54,80,38,'Items',()=>{DEVP=false},'#5a3a6a');
  /* levels */
  card(12,90,286,374);tx('LEVELS',155,110,'#ffd860',13,'center');

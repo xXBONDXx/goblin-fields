@@ -102,6 +102,11 @@ function panel0(){
  {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
+ /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
+ if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
+  ctx.fillStyle='#8a6a3a';ctx.fillRect(bx+9.5,by+5,1,9);for(let k=0;k<3;k++){ctx.fillRect(bx+4.5,by+6+k*2,3.5,.8);ctx.fillRect(bx+12,by+6+k*2,3.5,.8)}
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Sir Tutor Orial's Beginner's Guide",'Click to read it']}
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
   inset(bx,by,bw,bh,act?'#5a4228':hov?'#33261a':'#1c140c');

@@ -163,7 +163,7 @@ function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;const dx=x
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000||Math.abs(q.y-py)>820)continue;const {x,y,k}=q,s=S.c;
+ for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
    if(k==='h'){if(s==='humans')m3('hs3:'+q.i,()=>house3(q.i),x,y,yw,8,false,{st:1});else m3('sh:'+s+':'+q.i,()=>stlHouse(s,q.i),x,y,yw,8,false,{st:1});if(s!=='forgotten'&&q.i%2)litW(x,y+20,26,60,'255,190,90');return}
    if(k==='eh'){sh3(x,y,30);m3('elft3:'+q.e,()=>elft3(q.e),x,y,CAMYAW,8,false,{st:1});litW(x,y,ELTH+30,90,'200,240,160');return}
@@ -181,9 +181,9 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='ruin'){m3('sru:'+q.i,()=>stlRuin(q.i),x,y,yw,8,false,{st:1});return}
    if(q.cm){m3('cm:'+q.cm,CM3[q.cm],x,y,CAMYAW,8,false,{st:1});return}
    if(q.m&&T3M[q.m]){m3('t3:'+q.m,T3M[q.m],x,y,CAMYAW,8,false,{st:1});if(q.lamp)litW(x,y,36,90,SLAMP[q.m]||'255,200,110')}}})}
- for(const S of seen)if(Math.abs(S.x-px)<1100&&Math.abs(S.y-py)<900)stlFolk(S); /* the townsfolk */
+ for(const S of seen)if(Math.abs(S.x-px)<1100*VFR&&Math.abs(S.y-py)<900*VFR)stlFolk(S); /* the townsfolk */
  /* the carriages and boats at the old places */
- if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
+ if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000*VFR&&Math.abs(v.wy-py)<820*VFR){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
 /* the townsfolk (it2's plan: towns with people): a few in each place, dressed in their country's style, strolling round the square and
    stopping now and then. For show only: on your own screen, Math.random and the clock, never the online world */
 const FOLKN={village:5,fort:4,outpost:3,cove:3,lighthouse:1};

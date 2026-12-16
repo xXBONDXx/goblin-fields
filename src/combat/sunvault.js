@@ -149,7 +149,7 @@ function vtGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.pus
  for(const x of[-66,-44,44,66])a(box3(x-5,10,30,x+5,60,37,d),box3(x-1.6,20,37,x+1.6,50,37.8,'#3a7a8a'));
  for(let i=0;i<12;i++){const t=i*Math.PI/6;a(box3(Math.cos(t)*13-2.4,80+Math.sin(t)*9-2,24,Math.cos(t)*13+2.4,80+Math.sin(t)*9+2,26,g,1))}a(box3(-7,74,24,7,86,27,'#fff0a0',1)); /* the sun over the door */
  return F}
-function vtWorld(px,py){const g=VTG;if(!V3W||Math.abs(g.sx-px)>1100||Math.abs(g.sy+120-py)>1000)return;OX3=OY3=0;G3();vtGround();const L=[{k:'vtgate',x:g.sx,y:g.sy+24,mk:vtGate3,lab:VTN.toUpperCase(),lh:150,sh:0}];
+function vtWorld(px,py){const g=VTG;if(!V3W||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();vtGround();const L=[{k:'vtgate',x:g.sx,y:g.sy+24,mk:vtGate3,lab:VTN.toUpperCase(),lh:150,sh:0}];
  for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+16)L.push({k:'vtwn',x,y:g.y0,mk:vtWall3,sh:0});if(Math.abs(x-g.sx)>g.gw+10)L.push({k:'vtws',x,y:g.y1,mk:vtWall3,sh:0})}
  for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'vtww',x,y,mk:vtWall3,sh:0,r:1});
  for(const [x,y] of[[g.sx-60,g.y1],[g.sx+60,g.y1],[g.x0+60,g.y0+250],[g.x1-60,g.y0+250]])L.push({k:'vtobl',x,y,mk:vtObl3,sh:10});

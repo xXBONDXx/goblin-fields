@@ -38,7 +38,7 @@ const hlMv=(L,ox,oy)=>L.map(b=>{const [a,c]=hlOff(b.x+ox,b.y+oy);return a||c?Obj
 /* light from the north-west: the ground's brightness there (1 = flat) */
 function hlSh(x,y){const h=hlNear(x,y);if(!h)return 1;const dx=x-h.x,dy=y-h.y;if(dx*dx+dy*dy>h.R*h.R)return 1;const z=hlAt(x,y);return 1+cl(-(hlAt(x-7,y)-hlAt(x+7,y))/14*.5-(hlAt(x,y-7)-hlAt(x,y+7))/14*.85,-.4,.34)+.07*z/(h.H||1)}
 /* draw the hills near (px, py): the ground's own picture again, ring by ring from the foot up, each ring a little higher up the screen */
-function hlDraw(px,py){for(let j=Math.floor((py-1000)/HLK);j<=Math.floor((py+1000)/HLK);j++)for(let i=Math.floor((px-900)/HLK);i<=Math.floor((px+900)/HLK);i++){const h=hlHill(i,j);if(!h)continue;hlShape(h);
+function hlDraw(px,py){const V=1000*VFR;for(let j=Math.floor((py-V)/HLK);j<=Math.floor((py+V)/HLK);j++)for(let i=Math.floor((px-V)/HLK);i<=Math.floor((px+V)/HLK);i++){const h=hlHill(i,j);if(!h)continue;hlShape(h);
   {const [sx,sy]=w2s0(h.x,h.y),r=h.R*ZM;if(sx<-r-VX||sx>VWD()-VX+r||sy<-r||sy>H+r+h.H*ZM)continue}
   const p=hlPic(h);if(!p)continue;const st=Math.max(1.1,(SET.lo?3:1.7)/(CP3*ZM)),n=Math.max(4,Math.ceil(h.H/st));if(!h.L||h.Ln!==n){h.Ln=n;h.L=[];const D=k=>{let a=0,b=1;const v=k/n;for(let q=0;q<14;q++){const m=(a+b)/2;if(m*m*(3-2*m)<v)a=m;else b=m}return 1-a*(1-h.t0)},path=(P2,k)=>{const d=D(k);for(let q=0;q<HLN;q++){const t=q/HLN*Math.PI*2,R=h.R*h.w[q]*d;P2[q?'lineTo':'moveTo'](h.x+Math.cos(t)*R,h.y+Math.sin(t)*R)}P2.closePath()};
    for(let k=1;k<=n;k++){const P2=new Path2D();path(P2,k-.5);if(k+4<n)path(P2,k+4);h.L.push(P2)}}
@@ -46,7 +46,7 @@ function hlDraw(px,py){for(let j=Math.floor((py-1000)/HLK);j<=Math.floor((py+100
   /* while the camera keeps still, one picture of the whole hill is kept and drawn (the rings are only drawn again when it turns or zooms) */
   const cam=[CAMYAW,ZM,PITD,SCL,n].join(),s=SCL,[cx_,cy_]=w2s0(h.x,h.y),w=h.R*ZM+4,u=h.R*ZM*SP3+h.H*CP3*ZM+4,d=h.R*ZM*SP3+4;
   if(h.cam!==cam||h.cp!==p){const still=h.seen===cam&&h.cp===p;h.seen=cam;h.cp=p;if(!still){h.cv=null;h.cam='';G3();rings(ctx,n>12?2:1);continue}
-   const c=document.createElement('canvas');c.width=Math.ceil(w*2*s);c.height=Math.ceil((u+d)*s);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,0,0);g.transform(GT[0],GT[1],GT[2],GT[3],GT[4]-cx_+w,GT[5]-cy_+u);rings(g,1);h.cv=c;h.cam=cam;HLCV=HLCV.filter(a=>a!==h);HLCV.push(h);while(HLCV.length>6){const a=HLCV.shift();a.cv=null;a.cam=a.seen=''}}
+   const c=document.createElement('canvas');c.width=Math.ceil(w*2*s);c.height=Math.ceil((u+d)*s);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,0,0);g.transform(GT[0],GT[1],GT[2],GT[3],GT[4]-cx_+w,GT[5]-cy_+u);rings(g,1);h.cv=c;h.cam=cam;HLCV=HLCV.filter(a=>a!==h);HLCV.push(h);while(HLCV.length>(VFR>1?40:6)){const a=HLCV.shift();a.cv=null;a.cam=a.seen=''}}
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(h.cv,Math.round((cx_-w)*s),Math.round((cy_-u)*s))}}
 /* a hill's ground, cut out of the ground's tiles once they're painted */
 function hlPic(h){if(h.p)return h.p;const R=h.R+8,x0=Math.floor((h.x-R-WX0)/4)*4+WX0,y0=Math.floor((h.y-R-WY0)/4)*4+WY0,n=Math.ceil(R*2/4)+2,i0=Math.floor((x0-WX0)/TL),i1=Math.floor((x0+n*4-WX0)/TL),j0=Math.floor((y0-WY0)/TL),j1=Math.floor((y0+n*4-WY0)/TL),T=[];

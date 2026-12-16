@@ -237,7 +237,7 @@ function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=I
  for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{if(b.up)return false;const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
 const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
-function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000||Math.abs(cy-py)>800)continue;if(!b.fl)b.fl=ibFloorPic(b);
+function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
  const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=b.inn?IBF[b.r]:IBF[0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
 function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
@@ -259,7 +259,7 @@ function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=
   UP3.push({wx:gx+nx*k,wy:gy+ny*k,f:()=>{OX3=OY3=0;U3(gx,gy);m3('ibs:'+K+':'+g.k+(low?'l':'h'),()=>ibSegM(b,g,low),gx,gy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [k,x,y] of IBP[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(wx,wy);m3('ibp:'+k,IBM[k],wx,wy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [x,y,h] of IBL[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);litW(wx,wy,h,80,b.s==='forgotten'?'255,110,60':'255,200,120')}}
-function ibDrawAll(px,py,u){OX3=OY3=0;if(!u){const o=WO[P.zn]||[0,0];ibCuts(o[0]+P.x,o[1]+P.y)}for(const b of IB){if(!!b.up!==!!u)continue;const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100&&Math.abs(y-py)<900)ibDraw(b)}}
+function ibDrawAll(px,py,u){OX3=OY3=0;if(!u){const o=WO[P.zn]||[0,0];ibCuts(o[0]+P.x,o[1]+P.y)}for(const b of IB){if(!!b.up!==!!u)continue;const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100*VFR&&Math.abs(y-py)<900*VFR)ibDraw(b)}}
 let NORTH3=null;
 function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
   for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let y=44;y<=284;y+=40)for(const x of [20,780])L.push({k:'fenceV',x,y,mk:()=>grp3({ry:Math.PI/2},wall3('fence','#8a6440'))}); /* it2 (2026-12-09): the fence goes round the dungeon */

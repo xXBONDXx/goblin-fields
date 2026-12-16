@@ -1370,15 +1370,35 @@ function check(name, ok, detail) {
     const pass = FPB.every(q => freeAt(q[0], q[1])) && HUNT.some(h => h[0] === z && h[1] === 'fwyrm') && gK(...PW(330, 300)) === WKI.peak && !freeAt(...PW(330, 300)); /* (the new world: the camp and lair on the plateau; the peaks round it solid) */
     const res = ROCKS[z].every(r => r.k === 'frost') && rockId(ROCKS[z][0]) === 'F:frore' && CHOPT[z].every(t => t.k === 'spine') && TREES.spine.lv === 85 && ANI.fwyrm.cl === 99 && ANI.fgiant.cl === 88;
     toTown(); P.zn = z; P.x = HSPR[0]; P.y = HSPR[1]; P.max = 100; P.hp = 50; for (let i = 0; i < 60; i++) huntStep(1 / 60); const healed = P.hp > 58; toTown(); return ok && pass && res && healed })()`));
-  const elt = await ev(`(() => { const o = WO[28], ids = NPCS.filter(n => n.z === 28).map(n => n.id), r = [];
-    r.push(['el', 'eh', 'e1', 'e2', 'e3', 'lc'].every(i => ids.includes(i)) && !freeAt(o[0] + ELH[0][0], o[1] + ELH[0][1]) && freeAt(o[0] + ELT.x, o[1] + ELT.y - 120));
+  const elt = await ev(`(() => { const o = WO[28], z_ = i => (NPCS.find(n => n.id === i) || {}).z, r = [];
+    r.push(['el', 'eh', 'e1', 'e2', 'e3', 'ap', 'sw', 'g1', 'g2', 'g3', 'g4'].every(i => z_(i) === ELZ) && ELZ === 100 && NPCS.some(n => n.id === 'lc' && n.z === 28) && ELT_.every(q => !freeAt(o[0] + q[0], o[1] + q[1])) && freeAt(o[0] + ELT.x, o[1] + ELT.y - 120));
     toTown(); P.zn = 28; P.x = ELT.x; P.y = ELT.y + 90; r.push(calm(ANI.gboss, 28, P) && !HUNT.some(h => h[0] === 28 && inElfT(28, h[2], h[3])));
     P.max = 100; P.hp = 10; P.pr = 0; healMe(); r.push(P.hp === P.max && P.pr === P.prMax);
     r.push(ITEMS.melee[ELW.melee][0] === 'Elven blade' && ITEMS.ranged[ELW.ranged][0] === 'Elven longbow' && ITEMS.magic[ELW.magic][0] === 'Elven crystal staff');
     for (const t of ['el', 'eh', 'e1', 'e2', 'e3']) { tab = t; state = 'shop'; BT = []; shop() } state = 'town';
     const ic = mapIcons(), ty = new Set(ic.map(q => q.t)); r.push(['camp', 'bank', 'boss', 'rock', 'tree', 'fish', 'dig', 'herb', 'spring'].every(t => ty.has(t)));
     MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(mapBorder(0, .01) instanceof Path2D && MBRD.E[0].length > 50 && MTIPS.length === ic.length + (TRA ? 1 : 0)); toTown(); return r })()`);
-  check('the elven town: five villagers, solid houses, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
+  check('the elven town: five villagers, solid trunks, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
+  // it2 (2026-12-15): the elven town is up in the trees: you walk up the stairs, round the trunk, with no key
+  const up = await ev(`(() => { const o = WO[28], r = {}, go = (L, d) => { for (const [x, y] of L) { let n = 0; while (n++ < 900) { const dx = x - P.x, dy = y - P.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) break; zoneMove(P, dx / l, dy / l, 155, .03) } if (n > 899) { r.stuck = [x, y, P.zn, P.x | 0, P.y | 0]; return false } } return P.zn === d };
+    const S = ELST.P.filter((q, i) => i % 2 === 1 || i > 23).map(q => [q[0], q[1]]), D = i => ELD[i], lv = []; toTown(); P.zn = 28; P.x = 720; P.y = 1620;
+    r.foot = go([[660, 1592]], 28); r.up = go([...S, [600, 1440]], ELZ) && cnH(P.x, P.y) === 100; for (let t = 0; t <= ELST.L; t += 4) lv.push(elStH(t)); r.slope = lv.every((h, i) => !i || h >= lv[i - 1] && h - lv[i - 1] < 4);
+    r.faelan = go([[620, 1412]], ELZ) && near() && ['el', 'e1'].includes(near().id); r.chief = go([[700, 1325], [860, 1260]], ELZ) && elDk(P.x, P.y, 0) === 1; r.sylwen = go([[1000, 1310], [1110, 1410]], ELZ) && near().id === 'eh';
+    r.veylin = go([[1200, 1371], [1280, 1354], [1390, 1330], [1390, 1290]], ELZ) && near() && near().id === 'ap'; r.brew = go([[1390, 1330], [1350, 1398]], ELZ) && nearStation() === 'cauldron' && (go([[1437, 1386]], ELZ), nearStation() === 'distill') && (go([[1462, 1340]], ELZ), nearStation() === 'barrel');
+    r.long = go([[1390, 1340], [1280, 1354], [1200, 1371], [1110, 1410], [1010, 1392], [700, 1400]], ELZ); r.inn = go([[600, 1425], [480, 1337], [350, 1330], [350, 1262]], ELZ) && innNear() === INNS[1] && INNS[1].t === 'the elven town';
+    r.spire = go([[350, 1330], [480, 1337], [600, 1425], [700, 1325], [860, 1260], [860, 1080], [860, 965], [860, 850], [860, 735]], ELZ) && !!dgDoor() && cnH(P.x, P.y) === 160 && NPCS.find(n => n.id === 'sw') && Math.abs(WO[ELZ][0] - o[0]) < 1;
+    r.ring = go([[960, 700], [960, 620], [860, 560], [760, 620], [760, 700], [860, 752]], ELZ);
+    r.down = go([[860, 850], [860, 965], [860, 1080], [860, 1260], [700, 1325], [640, 1420], [600, 1440], ...S.slice().reverse(), [690, 1580]], 28);
+    /* the edges hold: walking any way for 4 seconds never takes you off into the air, and only the stairs lead down */
+    r.edges = [...Array(48).keys()].every(i => { const q = D(i % 7), a = i * .7; P.zn = ELZ; P.x = q[0]; P.y = q[1] + q[2] - 22; for (let k = 0; k < 130; k++) zoneMove(P, dcos(a), dsin(a), 155, .03); return P.zn === ELZ ? cnFree(P.x, P.y) : elStH(elSt(P.x, P.y)?.[1] ?? 0) < 15 && freeAt(o[0] + P.x, o[1] + P.y) });
+    toTown(); return r })()`); check('the elven treetops: on foot up the stairs to every deck, Veylin, the inn and the spire door, and back down; no way off the edge (it2)', Object.values(up).every(v => v === true) && !up.stuck, JSON.stringify(up));
+  check('the treetops and the ground under them keep apart: talking, stations, the teleport stone, the carriage, monsters and shots; the inn wakes you up there, you log in up there, and a right-click walk finds the bridges', await ev(`(() => { const r = [], a0 = G.at, i0 = G.inn, at = (z, x, y) => { P.zn = z; P.x = x; P.y = y }, n = NPCS.find(n => n.id === 'el'); toTown();
+    at(28, n.x, n.y + 20); r.push(near() !== n && !nearStation()); at(ELZ, n.x, n.y + 20); r.push(near() === n || near().id === 'e1'); const T = TPS.find(t => t.z === 28), C = WST.cauldron; at(ELZ, C.x, C.y + 24); r.push(nearStation() === 'cauldron' && !dgDoor()); at(28, C.x, C.y + 24); r.push(nearStation() !== 'cauldron' && !innNear());
+    at(28, T.x, T.y + 20); const t1 = nearTps(); at(ELZ, T.x, T.y + 20); r.push(!!t1 && !nearTps() && !vNear() && zAt(WO[28][0] + 600, WO[28][1] + 1400) === 28 && !Object.keys(WO).includes(String(ELZ)));
+    r.push(calm(ANI.gboss, ELZ, P) && !HUNT.some(h => elTrunk(h[2], h[3]) && h[0] === 28) && WTREE && treeOK(WO[28][0] + 600, WO[28][1] + 1400) === false);
+    G.inn = 1; P.kit = mkKit(); at(28, 2000, 1500); knockOut(P, 'Test.'); r.push(P.zn === ELZ && cnFree(P.x, P.y) && elDk(P.x, P.y, 0) === 3); G.inn = i0; P.kit = mkKit();
+    r.push(cnH(600, 1400) === 100 && cnH(860, 780) === 160 && cnH(860, 870) > 108 && cnH(860, 870) < 160);
+    at(ELZ, 610, 1440); const W_ = findWay(ELZ, 860, 1270); r.push(!!W_ && W_.every(q => cnFree(q[0], q[1]))); G.at = a0; toTown(); return r })()`));
   check('Old Marlo sails you to Seafarer Isle and its boat brings you back; the volcano\'s lava burns', await ev(`(() => { toTown(); P.zn = 6; P.x = 440; P.y = 250; sail(31); const a = P.zn === 31 && freeAt(WO[31][0] + P.x, WO[31][1] + P.y); P.x = SFB.x; P.y = SFB.y + 40; const near_ = nearSfb(); sail(6); const b = P.zn === 6;
     P.zn = 30; P.x = CRATER[0] - WO[30][0]; P.y = CRATER[1] - WO[30][1] + 175; P.hp = P.max = 100; for (let i = 0; i < 60; i++) huntStep(1 / 60); const burnt = P.hp < 100; toTown(); return a && near_ && b && burnt })()`));
   check('a region monster drops coins (and its region material sometimes); a dig site gives old coins or a relic', await ev(`(() => { toTown(); const p0 = G.purse || 0; rgDrop('rskel', ANI.rskel); const c1 = (G.purse || 0) > p0; const g = GSP[23][0]; P.zn = 23; P.x = g.x; P.y = g.y + 4; const p1 = G.purse, r0 = invCount('F'); GTH = { g, w: 1.5 }; state = "town"; craftUpdate(.1); const dug = G.purse > p1 || invCount('F') > r0 || g.dt > 0; toTown(); return c1 && dug })()`));
@@ -1503,7 +1523,7 @@ function check(name, ok, detail) {
   check('pharmacology: sludge with a hint, discover, bottle, drink a buff, one per kind, distil a mixed one', await ev(`(() => {
     toTown(); const keep = JSON.stringify([G.inv, G.ph, G.lv.pharm, G.xp.pharm]); G.inv = G.inv.map(() => null); G.ph = { j: {}, bf: [], bar: [], hk: {} };
     for (const id of ['E:0', 'E:0', 'E:2', 'E:2', 'h:rabbit:0', 'F:esilk', 'F:esilk', 'l:0', 'l:4']) invAdd(id); for (let i = 0; i < 8; i++) invAdd('F:vial');
-    P.zn = 28; P.x = WST.cauldron.x; P.y = WST.cauldron.y + 22; stationMenu('cauldron'); const opened = BRW && BRW.k === 'cauldron';
+    P.zn = WST.cauldron.z; P.x = WST.cauldron.x; P.y = WST.cauldron.y + 22; stationMenu('cauldron'); const opened = BRW && BRW.k === 'cauldron';
     phLight(0); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('F:esilk'); const sludge = BRW.ph === 'fail' && /moonleaf/.test(BRW.msg);
     phAgain(); BRW.fire = 1; BRW.h = 1; BRW.boil = .88; phAdd('E:0'); BRW.boil = .88; phAdd('h:rabbit:0'); const found = BRW.ph === 'brew' && G.ph.j.hare;
     const sp0 = moveSpd(); phBottle(); const pot = G.inv.find(v => v && v.startsWith('O:hare')), bottled = !!pot && qty(pot) >= 1 && !hasN('F:vial') === (qty(pot) === 8);
@@ -1516,7 +1536,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-14): the Silverbough Spire, 5 floors in the Elven Grove; each floor's boss is a bullet hell with a gap and immune pauses
   const spr = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
     G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 0, []) && !canGo(k, 'spire', 1, []) && !canGo(k, 'sboss', 0, []) && cleanKit(k).sc === 0);
-    const o = WO[28]; r.push(freeAt(o[0] + SPG.sx, o[1] + SPG.y1) && !freeAt(o[0] + SPG.sx, o[1] + SPG.sy) && !freeAt(o[0] + SPG.x0 + 60, o[1] + SPG.y1) && inElfT(28, SPG.sx, SPG.sy + 150) && NPCS.some(n => n.id === 'sw' && n.z === 28));
+    const o = WO[28]; r.push(freeAt(o[0] + SPG.sx, o[1] + SPG.y1) && !freeAt(o[0] + SPG.sx, o[1] + SPG.sy) && !freeAt(o[0] + SPG.x0 + 60, o[1] + SPG.y1) && inElfT(28, SPG.sx, SPG.sy + 150) && NPCS.some(n => n.id === 'sw' && n.z === ELZ));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 0; reset('spire'); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^sp1/.test(e.t)));
     E = []; wave = SPWV; spawnWave(); const b = E.find(e => e.t === 'spb1'); r.push(!!b && wave === SPWV + 1); b.intro = 0; P.x = b.x; P.y = b.y + 160;
     step(); const h0 = b.hp; dmgE(b, 'magic', 50, P); r.push(b.im > 0 && b.hp === h0); /* it starts with a pause: shielded */
@@ -1529,7 +1549,7 @@ function check(name, ok, detail) {
     B = []; b.hp = 1; b.im = 0; dmgE(b, 'magic', 50, P); r.push(G.spk[0] === 1); step(); r.push(EXT > 0 && E.length === 0); EXT = 0; OVER = 'won';
     fightEnd(); r.push(G.spc[0] === 1 && wonBonus > 0); k = mkKit(); r.push(canGo(k, 'spire', 1, []) && canGo(k, 'sboss', 0, []) && !canGo(k, 'sboss', 1, []));
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));
-    toTown(true); r.push(P.zn === 28 && Math.abs(P.x - SPDX) < 5);
+    toTown(true); r.push(P.zn === ELZ && Math.abs(P.x - SPDX) < 5 && cnFree(P.x, P.y) && [-26, 0, 26].every(d => elDk(P.x + d, P.y, 10) === 6));
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
   // it2 (2026-12-15): the Deepforge, 5 floors in the Ashen Cliffs; hot plates erupt, the bosses' rune armour cracks only on one
   const dfk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
@@ -1609,7 +1629,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-15): the Forgotten Realm: the same map, grey, through a portal the Riftstone repairs; what you lose when you fall there, and who keeps the rest
   const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
     /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
-    r.push(ZONES.length === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
+    r.push(ZONES.length === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
     const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1400 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
     /* harder the further out: as the overworld, plus 100 */
     const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);
@@ -1708,7 +1728,7 @@ function check(name, ok, detail) {
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };
-    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x - 60, S.y + 120); R.push(await rc(S.x, S.y));
+    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 40, S.y - 90); R.push(await rc(S.x, S.y));
     CUI = BRW = null; menu = null; toTown(); return R.join() })()`) === 'cr:wood,fo:,brw:cauldron');
   check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
     G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';
@@ -1719,15 +1739,15 @@ function check(name, ok, detail) {
     const nb = !!JSON.parse(g0); Object.assign(G, JSON.parse(g0)); ptab = 'stats'; state = 'town'; draw(); const gone = !tutDone() || true; return [screen, axe, recOK, ql, done, turned, tabOK, still, gPages().p.length >= 14] })()`));
   check('an inn in every town with people, in its style, solid, with an innkeeper: 50,000 makes it where you wake when knocked out in the world; back to the town for free (it2)', await ev(`(() => { toTown(); const g0 = { bank: G.bank, purse: G.purse, inn: G.inn }, s0 = { zn: P.zn, x: P.x, y: P.y, kit: P.kit };
     const n = INNS.length, towns = INNS.map(I => I.t), stl = STL.filter(S => /^(village|fort|outpost|cove)$/.test(S.k)).every(S => towns.includes(S.n));
-    const solid = INNS.every(I => { const b = IBI['inn' + I.i], w = (u, v) => ibW(b, u, v); return innBlk(I.x, I.y) && !freeAt(I.x, I.y) && freeAt(I.sx, I.sy) && !freeAt(I.kx, I.ky) && freeAt(...w(0, 20)) && freeAt(...w(0, 44)) && !freeAt(...w(40, 46)) && !freeAt(...w(0, -46)) }), styles = new Set(INNS.map(I => I.s)).size >= 4;
+    const solid = INNS.every(I => { const b = IBI['inn' + I.i], w = (u, v) => ibW(b, u, v); const fr = (x, y) => I.up ? cnFree(x - WO[28][0], y - WO[28][1]) : freeAt(x, y); return !!ibAtW(I.x, I.y, I.up) && !fr(I.x, I.y) && fr(I.sx, I.sy) && !fr(I.kx, I.ky) && fr(...w(0, 20)) && fr(...w(0, 44)) && !fr(...w(40, 46)) && !fr(...w(0, -46)) }), styles = new Set(INNS.map(I => I.s)).size >= 4;
     const I = INNS[3]; G.bank = 60000; G.purse = 0; innOpen(I); draw(); const b = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b.fn(); const paid = G.inn === 3 && G.bank === 10000;
     P.kit = mkKit(); G.purse = 10; knockOut(P, 'Test.'); const o = WO[P.zn], woke = o[0] + P.x === I.sx && o[1] + P.y === I.sy && G.purse === 5 && cleanKit(P.kit).inn === 3;
     state = 'town'; innOpen(INNS[0]); draw(); const b2 = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b2.fn(); const free = G.inn === -1 && G.bank === 10000;
     state = 'town'; Object.assign(G, g0); Object.assign(P, s0); return [n >= 10, towns.includes('the town') && towns.includes('the elven town') && towns.includes('Dawnwatch Keep') && stl, solid, styles, paid, woke, free, innModel('humans').length > 50] })()`));
-  check('every inn: walk in at its door, talk at the counter, walk out; nothing grows, spawns or stands inside any building', await ev(`(() => { toTown(); const bad = []; for (const I of INNS) { const b = IBI['inn' + I.i], [fx, fy] = IBF[I.r], o0 = zAt(I.sx, I.sy), z = o0 < 0 ? 0 : o0, o = WO[z], go = s => { for (let i = 0; i < 60; i++) zoneMove(P, fx * s, fy * s, 155, .05) };
+  check('every inn: walk in at its door, talk at the counter, walk out; nothing grows, spawns or stands inside any building', await ev(`(() => { toTown(); const bad = []; for (const I of INNS) { const b = IBI['inn' + I.i], [fx, fy] = IBF[I.r], o0 = zAt(I.sx, I.sy), z = I.up ? ELZ : o0 < 0 ? 0 : o0, o = WO[z], go = s => { for (let i = 0; i < 60; i++) zoneMove(P, fx * s, fy * s, 155, .05) };
       P.zn = z; P.x = I.sx - o[0]; P.y = I.sy - o[1]; const a = !ibMe() && !innNear(); go(-1); const c = ibMe() === b && innNear() === I; go(1); if (!a || !c || ibMe()) bad.push(I.t) }
     const L = []; for (const z in WO) { const o = WO[z]; for (const q of [].concat(ROCKS[z] || [], (CHOPT[z] || []).map(t => ({ x: t.x, y: t.y + 26 })), GSP[z] || [], HUNT.filter(h => h[0] === +z).map(h => ({ x: h[2], y: h[3] })))) if (ibBoxW(o[0] + q.x, o[1] + q.y, 4)) L.push(z + ':' + Math.round(q.x) + ',' + Math.round(q.y)) }
-    for (const b of IB) { const [x, y] = ibW(b, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2); forNear(x, y, 200, f => { if (ibBoxW(f[0], f[1] + 20, 4)) L.push('tree ' + b.id) }) }
+    for (const b of IB) if (!b.up) { const [x, y] = ibW(b, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2); forNear(x, y, 200, f => { if (ibBoxW(f[0], f[1] + 20, 4)) L.push('tree ' + b.id) }) }
     if (bad.length || L.length) console.log('inns', bad.join(), L.join(' ')); toTown(); return !bad.length && !L.length })()`));
   check('up close a building opens up (the roof goes, the people inside show), from far off it is closed, and Shifty Sid still has his cart outside', await ev(`(() => { toTown(); const b = IBI.g, n = NPCS.find(n => n.id === 'g'), sid = NPCS.find(n => n.id === 'v'); P.zn = 0; P.x = 400; P.y = 560; for (let i = 0; i < 30; i++) { IBT -= .1; ibCuts(WO[0][0] + P.x, WO[0][1] + P.y) } const far = b.cut === 0 && !ibSee(0, n.x, n.y);
     P.x = b.dx; P.y = b.y1 + 25; for (let i = 0; i < 30; i++) { IBT -= .1; ibCuts(WO[0][0] + P.x, WO[0][1] + P.y) } const close = b.cut === 1 && ibSee(0, n.x, n.y) && !ibMe() && near() !== n; toTown(); return far && close && !ibBlkW(WO[0][0] + 150, WO[0][1] - 200) && !ibAt(0, sid.x, sid.y) && mkTown3().some(q => q.k === 'cart') && !mkTown3().some(q => q.k === 'stall') })()`));

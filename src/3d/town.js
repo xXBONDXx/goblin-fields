@@ -268,7 +268,7 @@ const SG3={1:[{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SA
  6:[{x:332,y:144,lab:'^ SAVANNA'}],2:[{x:254,y:532,lab:'v LAKE'}],3:[],4:[{x:694,y:72,lab:'^ LAKE'},{x:326,y:496,lab:'v PORT'}]};
 for(const z in SG3)SG3[z].forEach(q=>{q.k=q.lab3?'sign3':'sign';q.lh=q.lab3?32:q.lab2?26:20}); /* it2: one signpost at the fork east of the lake */
 const BWIN={bh:[63,36],elfh:[36,28]};
-const ELTH=64,ELBR=[[0,2],[2,1],[1,4],[4,3],[3,0],[1,5]];
+const ELTH=64;
 /* each tree house its own (it2, 2026-12-11): deck height h, deck radius r and sides n, size k, roof and canopy colours, hut turn; house 2 (north) is the chieftain's */
 const ELV=[{h:60,r:44,n:14,k:1,roof:'#3a8a7a',wall:'#ece6d4',cn:['#7a2cff','#9e4cff','#5a1ee0'],ry:0},
  {h:72,r:42,n:6,k:1,roof:'#2a6a8a',wall:'#e4eaf0',cn:['#2a8ae8','#4ab0ff','#1a6ac8'],ry:.35},
@@ -276,7 +276,6 @@ const ELV=[{h:60,r:44,n:14,k:1,roof:'#3a8a7a',wall:'#ece6d4',cn:['#7a2cff','#9e4
  {h:54,r:40,n:8,k:.9,roof:'#4a7a3a',wall:'#e8e2cc',cn:['#d4dcea','#e8eef8','#b8c4d8'],ry:-.3,low:1},
  {h:66,r:44,n:12,k:1,roof:'#3a6a4a',wall:'#efe4dc',cn:['#c040a0','#e070c0','#9a2a8a'],ry:.6},
  {h:70,r:46,n:10,k:1.05,roof:'#7a4a8a',wall:'#f2ead8',cn:['#5aa860','#8ac860','#d0608a'],ry:-.4}]; /* 5: Veylin the apothecary's (pharmacology, 2026-12-13) */
-const elDk=i=>[ELV[i].h,ELV[i].r]; /* a bridge meets each deck at its height and edge */
 function elft3(i){const V=ELV[i],H=V.h,k=V.k,R_=V.r,gold='#c8a840',F=[].concat(lat3(0,0,0,17*k,11*k,H+50*k,9,'#6a5038'),lat3(0,0,0,26*k,17*k,8,9,'#5a4230'),
   ...[0,1,2,3,4].map(j=>{const a=j*1.26+i;return grp3({x:Math.cos(a)*18*k,z:Math.sin(a)*18*k,ry:-a,rz:-.9},lat3(0,0,0,5*k,2*k,16*k,5,'#5a4230'))}),
   lat3(0,H-3,0,R_,R_,4,V.n,'#8a6a40',{a0:V.ry}),lat3(0,H-6,0,R_-6,20*k,3,V.n,'#6a5030',{a0:V.ry}));
@@ -292,12 +291,8 @@ function elft3(i){const V=ELV[i],H=V.h,k=V.k,R_=V.r,gold='#c8a840',F=[].concat(l
  const C=V.cn,ch=H+60*k;F.push(...sph3(0,ch+10*k,0,40*k,C[0],{sy:.55,n:10,m:6}),...sph3(-26*k,ch,12*k,22*k,C[1],{sy:.6,n:8,m:5}),...sph3(26*k,ch+2,-10*k,24*k,C[2],{sy:.6,n:8,m:5}));
  for(const [x,y,z] of [[-20,-4,20],[22,-2,16],[0,4,-30],[-30,6,-8]])F.push(...sph3(x*k,ch+y,z*k,1.8,'#ffffff',{e:1,n:5,m:3}));
  for(const [x,z] of [[-.7,.7],[.7,.7]])F.push(...sph3(x*R_,H+22,z*R_,3,'#c8ffb0',{e:1,n:6,m:4}));
- return F} /* the tree houses' deck height, and which decks the rope bridges join (it2, 2026-12-11) */
-function bridge3(dx,dz,h0,r0,h1,r1){const L=Math.sqrt(dx*dx+dz*dz),ux=dx/L,uz=dz/L,vx=-uz,vz=ux,n=Math.round((L-r0-r1)/4),F=[];
- for(let i=0;i<=n;i++){const t=i/n,d=-L/2+r0+t*(L-r0-r1),y=h0-1+(h1-h0)*t-14*4*t*(1-t),cx=ux*d,cz=uz*d;
-  for(let j=-2;j<=2;j++){const x=cx+vx*j*3,z=cz+vz*j*3;F.push(...box3(x-2.4,y-1,z-2.4,x+2.4,y+.6,z+2.4,i%3?'#9a7848':'#8a6838'))} /* planks */
-  for(const sd of [-1,1]){const x=cx+vx*sd*9,z=cz+vz*sd*9;F.push(...box3(x-.7,y+9,z-.7,x+.7,y+10.4,z+.7,'#d8c088'));if(i%4===0)F.push(...box3(x-.5,y,z-.5,x+.5,y+9,z+.5,'#c8b078'))}} /* rope rails and their ties */
- return F} /* bld3 buildings: their two front windows (x either side, y in front) */
+ return F} /* (the small elven settlements' tree houses; the elven town's own are in world/treetops.js) */
+/* bld3 buildings: their two front windows (x either side, y in front) */
 /* sign text sits on the board, centred, sized with the zoom (it2, 2026-12-08). The board turns to face the camera, so the text is flat to the screen.
    sign: board 15-27 high (centre 21); sign3: 6-33 (centre 19.5). Returns false for anything that isn't a signpost */
 function signText(q,x,y){if(q.k!=='sign'&&q.k!=='sign3')return false;if(q.k==='sign'&&q.lab2){q.k='sign3';return true} /* two lines need the tall board: from the next frame */const L=[q.lab,q.lab2,q.lab3].filter(Boolean);if(!L.length)return true;

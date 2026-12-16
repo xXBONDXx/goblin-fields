@@ -2,7 +2,7 @@
    dig sites in the Ancient Ruins (a relic now and then) */
 CHOPT[24]=[[600,900],[1040,600],[1360,1120],[2100,840],[2400,1300],[2760,660],[900,1560],[2200,1720]].map(([x,y])=>({x,y,k:'elder'}));
 /* part 3 (it2, 2026-12-10): elven yews in the Elven Grove, swamp herbs in The Mire */
-CHOPT[28]=[[1200,600],[1700,500],[2400,840],[470,700],[2960,1300],[1400,1300],[2900,1900]].map(([x,y])=>({x,y,k:'eyew'}));
+CHOPT[28]=[[1200,600],[1700,500],[2400,840],[470,700],[2960,1300],[1590,1200],[2900,1900]].map(([x,y])=>({x,y,k:'eyew'}));
 CHOPT[31]=[[400,400],[900,300],[1600,300],[2100,1100],[400,1200],[1100,1400]].map(([x,y])=>({x,y,k:'palm'}));
 GSP[29]=[[600,800],[1100,500],[1700,1300],[2400,700],[2800,1200],[900,1700]].map(([x,y])=>({k:'relic',tr:1,x,y,t:0,n:1,dt:0})); /* the desert's dig sites: treasure */
 CHOPT[32]=[[1240,1280],[1120,1860],[1520,2720],[1900,2300]].map(([x,y])=>({x,y,k:'spine'}));
@@ -25,8 +25,8 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
   ctx.drawImage(KPAVE,CKW[0],CKW[1]);
   const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===33)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(33,castle3())}
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
-  ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat(ELH.map(([x,y],i)=>({k:'elft'+i,x,y,sh:0,mk:()=>elft3(i)}))).concat(ELBR.map(([a,b])=>{const [x0,y0]=ELH[a],[x1,y1]=ELH[b];return {k:'ebr'+a+b,x:(x0+x1)/2,y:(y0+y1)/2,mk:()=>bridge3(x1-x0,y1-y0,...elDk(a),...elDk(b))}})).concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
- if(z===28){phWorld();spGround();spWorld()} /* Veylin's workshop; the Silverbough Spire */
+  ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
+ if(z===28){spGround();elGround();spWorld()} /* the Silverbough Spire; the foot of the elven town's trees */
  if(z===40){dfGround();dfWorld()} /* the Deepforge */
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();

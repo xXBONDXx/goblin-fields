@@ -67,6 +67,7 @@ In the order they're joined:
 | `town/north-road-and-talking.js` | the north road, how villagers walk and talk, coming back to town (toTown) |
 | `town/lakeside-and-gates.js` | lakeside, port, the ways between areas |
 | `world/land.js` | the world's land, coast, rivers, regions, roads |
+| `world/treetops.js` | the elven town up in the trees: its decks, bridges and stairs, where you can walk up there, and how it's drawn |
 | `world/city.js` | the city's walls, houses and gardens |
 | `world/settlements.js` | villages, forts and outposts |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |

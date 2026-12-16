@@ -4,7 +4,7 @@ NPC({
   name: "Liriel",
   role: "Villager",
   colour: "#8ac868",
-  where: { zone: 28, x: 810, y: 1520 },  /* zone 28 = Elven Grove */
+  where: { zone: 100, x: 610, y: 1432 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
   title: "LIRIEL",
   look: {
@@ -22,7 +22,7 @@ NPC({
       "Hello there.",
     ],
     idle: [
-      "The fountain was here before the town.",
+      "You can see the fountain from up here.",
       "I'm learning to sing to the trees.",
       "Have you seen the lake by the yews?",
     ],

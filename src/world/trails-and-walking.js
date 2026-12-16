@@ -71,9 +71,9 @@ function zoneMove(p,dx,dy,ms,dt){const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/
 function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
  const z=p.zn||0,o=WO[z],l=Math.sqrt(dx*dx+dy*dy)||1,sp=ms*dt*(onRoad(z,p.x,p.y)?ROADX:1),ox=o[0]+p.x,oy=o[1]+p.y;
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
- const fr=z===RLM?rlFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
+ const fr=z===RLM?rlFree:z===ELZ?elFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
  if(z===0||z===RLM){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
- const t=zAt(wx,wy),n=z===RLM?z:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)?0:z:t; /* the Vault's and the Throne's grounds belong to zone 0: their doors and keepers must work whichever area you walk in from */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
+ const t=zAt(wx,wy);let n=z===RLM?z:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)?0:z:t; /* the Vault's and the Throne's grounds belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z===ELZ||n===28)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the elven town's stairs */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
 function zoneMove0(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */

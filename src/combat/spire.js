@@ -17,7 +17,7 @@ const SPF=[
 /* every dungeon with floors (it2, 2026-12-15: the Deepforge came second) is in DGN, and their floors follow each other in SPF, SPFN each: `cur` 0-4 is the
    spire, 5-9 the Deepforge... (the modes are 'spire' and 'sboss' for all of them). G.spc / G.spk and the kit's sc go by the same number.
    {n name, s short name, id its keeper (npcs/), z x y its door, col a colour per floor, go the button, tip two words of advice}. A new one: push to both */
-const SPFN=5,DGN=[{n:SPN,s:'Spire',id:'sw',z:28,x:SPDX,y:SPDY,go:'Climb',door:'ENTER THE SPIRE',end:'You have climbed the whole spire!',hc:'#e8ecff',
+const SPFN=5,DGN=[{n:SPN,s:'Spire',id:'sw',z:ELZ,x:SPDX,y:SPDY,go:'Climb',door:'ENTER THE SPIRE',end:'You have climbed the whole spire!',hc:'#e8ecff',
  tip:'Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.'}];
 const dgI=i=>Math.floor((i==null?cur:i)/SPFN),dgN=i=>DGN[dgI(i)]||DGN[0],spCan=(sc,i)=>i%SPFN===0||!!(sc>>(i-1)&1); /* spCan: is floor i open, with these floors cleared */
 const spOn=()=>mode==='spire'||mode==='sboss',curI=()=>spOn()?SPF[cur].ci:cur,curA=()=>spOn()?SPF[cur]||SPF[0]:AREAS[cur];
@@ -151,22 +151,26 @@ function spGate3(){const F=[],a=L=>{for(const q of L)F.push(q)},c='#f0ece0',g='#
  for(const x of[-48,48])a(box3(x-5,0,-5,x+5,4,5,shade(c,-20)),lat3(x,4,0,4,3.4,34,8,c),lat3(x,38,0,4.6,0,9,8,g),sph3(x,43,4.8,2.4,'#bfe8ff',{n:8,m:6,e:1}));
  for(let i=0;i<=12;i++){const q=i/12*Math.PI,x=-48*Math.cos(q),y=38+16*Math.sin(q);a(grp3({x,y,rz:q-Math.PI/2},box3(-4.2,-1.4,-2,4.2,1.4,2,c)));if(i%2)a(sph3(x,y+2.4,2.6,2.2,i%4===1?'#4a9a3a':'#6ac850',{n:6,m:4}))} /* the arch with leaves */
  a(sph3(0,56,2.2,3.4,'#e8c040',{n:8,m:6}),sph3(0,56,2.8,1.8,'#fff6c0',{n:6,m:4,e:1}));return F}
+/* the spire in two halves, below and above the treetops' ring (its floor is SPCUT up): the lower one stands on the ground, the upper one (spTop3) is drawn up there */
+const SPCUT=160;
 function spTower3(){const F=[],a=L=>{for(const q of L)F.push(q)},c='#ece8e0',d='#d8d2c6',g='#d8b040';
  a(lat3(0,0,0,60,56,10,12,shade(c,-22)),lat3(0,10,0,50,46,26,12,d),lat3(0,36,0,44,40,4,12,g));
- a(lat3(0,40,0,40,30,170,12,c),lat3(0,100,0,42,41,4,12,g),lat3(0,160,0,36,35,4,12,g),lat3(0,206,0,34,30,10,12,g));
- for(let i=0;i<6;i++){const q=i/6*6.283+.26;for(const h of[70,130,182])a(grp3({ry:q},box3(-4,h,0,4,h+14,(h<100?37:h<170?33:30)+.4,'#7ac8ff',1)))} /* windows lit from inside */
- a(lat3(0,216,0,30,0,62,12,'#9a8ad8'),sph3(0,288,0,10,'#d8e8ff',{n:10,m:8,e:1})); /* a crystal roof and a star on top */
- for(let i=0;i<5;i++){const q=i/5*6.283;a(grp3({ry:q},grp3({x:31,y:226,rz:-.55},lat3(0,0,0,4,0,26,5,'#c8b8ff'))))}
- a(box3(-17,10,47,17,58,49,'#2a3a5a'),box3(-14,12,48,14,55,50.5,'#bfe0ff',1)); /* the door: a pale glow in a tall arch */
- for(let i=0;i<=8;i++){const q=i/8*Math.PI;a(grp3({x:-17*Math.cos(q),y:58+10*Math.sin(q),z:49,rz:q-Math.PI/2},box3(-3,-1.2,-1.4,3,1.2,1.4,g)))}
- for(let i=0;i<8;i++){const q=i/8*6.283;a(grp3({ry:q},box3(-1.4,40,41,1.4,170,43,'#4a8a3a')),grp3({ry:q},sph3(0,60+i*13,43.5,3,'#5aa848',{n:6,m:4})))} /* vines up the walls */
+ a(lat3(0,40,0,40,33,SPCUT-40,12,c),lat3(0,100,0,42,41,4,12,g));
+ for(let i=0;i<6;i++){const q=i/6*6.283+.26;for(const h of[70,130])a(grp3({ry:q},box3(-4,h,0,4,h+14,(h<100?37:33)+.4,'#7ac8ff',1)))} /* windows lit from inside */
+ for(let i=0;i<8;i++){const q=i/8*6.283;a(grp3({ry:q},box3(-1.4,40,41,1.4,SPCUT,43,'#4a8a3a')),grp3({ry:q},sph3(0,50+i*13,43.5,3,'#5aa848',{n:6,m:4})))} /* vines up the walls */
  return F}
-function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,mk:spTower3,lab:SPN.toUpperCase(),lh:300},{k:'spgate',x:SPG.sx,y:SPG.y1+2,mk:spGate3,sh:6}];
+function spTop3(){const F=[],a=L=>{for(const q of L)F.push(q)},c='#ece8e0',g='#d8b040';
+ a(lat3(0,0,0,38,37,5,12,g));a(lat3(0,5,0,33,30,45,12,c));a(lat3(0,46,0,34,30,10,12,g));for(let i=1;i<6;i++)a(grp3({ry:i/6*6.283},box3(-4,22,0,4,36,31.6,'#7ac8ff',1)));
+ a(lat3(0,56,0,30,0,62,12,'#9a8ad8'));a(sph3(0,128,0,10,'#d8e8ff',{n:10,m:8,e:1})); /* a crystal roof and a star on top */
+ for(let i=0;i<5;i++){const q=i/5*6.283;a(grp3({ry:q},grp3({x:31,y:66,rz:-.55},lat3(0,0,0,4,0,26,5,'#c8b8ff'))))}
+ a(box3(-15,0,26,15,36,36,c));a(box3(-12,1,36,12,32,37.4,'#2a3a5a'));a(box3(-9.6,1,37.4,9.6,30,38.6,'#bfe0ff',1)); /* the door: a pale glow in an arch, on the ring */
+ for(let i=0;i<=8;i++){const q=i/8*Math.PI;a(grp3({x:-13*Math.cos(q),y:32+7*Math.sin(q),z:37.6,rz:q-Math.PI/2},box3(-2.4,-1.2,-1.4,2.4,1.2,1.4,g)))}
+ return F}
+function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,mk:spTower3},{k:'spgate',x:SPG.sx,y:SPG.y1+2,mk:spGate3,sh:6},{k:'sign',x:930,y:850,lab:'DOOR: UP IN',lab2:'THE TREETOPS',sh:4}];
  for(let x=SPG.x0+20;x<=SPG.x1-20;x+=40){L.push({k:'spfn',x,y:SPG.y0,mk:spFence3,sh:0});if(Math.abs(x-SPG.sx)>SPG.gw+14)L.push({k:'spfs',x,y:SPG.y1,mk:spFence3,sh:0})}
  for(let y=SPG.y0+20;y<=SPG.y1-20;y+=40)for(const x of[SPG.x0,SPG.x1])L.push({k:'spfw',x,y,mk:spFence3,sh:0,r:1});
  for(const [x,y] of[[680,590],[1040,590],[680,860],[1040,860],[800,950],[920,950]])L.push({k:'elfl',x,y,sh:6}); /* elven lanterns */
- stand3(28,L);
- dgDoorSign(28)}
+ stand3(28,L)}
 /* the ring and the words at a dungeon's door, when you're at it */
 function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
   U1(d.x,d.y);tx('[E] '+d.door,d.x,d.y+28,'#ffe890',11,'center')}})}
@@ -174,7 +178,7 @@ function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=pe
 let SPGR=null;
 function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPGR=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let sd=91;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   g.fillStyle='#3e7a3a';g.fillRect(20,20,w-40,SPG.y1-SPG.y0);for(let i=0;i<900;i++){g.fillStyle=r()<.5?'#468a40':'#36702f';g.fillRect(20+r()*(w-40),20+r()*(SPG.y1-SPG.y0),2,4)}
-  const px=SPG.sx-SPG.x0+20;for(let y=SPDY-SPG.y0+20;y<h;y+=12)for(let k=-1;k<=1;k++){const v=Math.floor(200+r()*30);g.fillStyle='rgb('+v+','+(v-4)+','+(v-14)+')';g.fillRect(px+k*16-7+(y/12%2)*4,y,14,10)}
+  const px=SPG.sx-SPG.x0+20;for(let y=SPG.y1-SPG.y0-70;y<h;y+=12)for(let k=-1;k<=1;k++){const v=Math.floor(200+r()*30);g.fillStyle='rgb('+v+','+(v-4)+','+(v-14)+')';g.fillRect(px+k*16-7+(y/12%2)*4,y,14,10)}
   g.strokeStyle='#e8e2d4';g.lineWidth=14;g.beginPath();g.arc(px,SPG.sy-SPG.y0+20,SPG.sr+16,0,7);g.stroke();
   for(let i=0;i<60;i++){const a=r()*6.283,q=SPG.sr+40+r()*40;g.fillStyle=['#f0e070','#e8a0e0','#a0e0f0','#ffffff'][i%4];g.fillRect(px+Math.cos(a)*q,SPG.sy-SPG.y0+20+Math.sin(a)*q,3,3)}}
  ctx.drawImage(SPGR,SPG.x0-20,SPG.y0-20)}

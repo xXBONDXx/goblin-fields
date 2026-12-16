@@ -107,7 +107,7 @@ function npcTalk(){const now=performance.now();if(!P||state!=='town')return;
 /* how NPCs move (the file's move: stand / wander / route). For show only, like the bubbles: each player sees their own.
    A walker stops while you're close or in their shop, and never walks into a wall or out of their zone. */
 const NPCMOVE=npcTable('move');
-function npcStep(n,x,y){const z=P.zn,o=WO[z];if(o){if(!freeAt(o[0]+x,o[1]+y,o[0]+n.x,o[1]+n.y)||zAt(o[0]+x,o[1]+y)!==z)return false;if(z===0&&Math.hypot(x-400,y-320)<62)return false}
+function npcStep(n,x,y){const z=P.zn,o=WO[z];if(z===ELZ){if(!cnFree(x,y))return false}else if(o){if(!freeAt(o[0]+x,o[1]+y,o[0]+n.x,o[1]+n.y)||zAt(o[0]+x,o[1]+y)!==z)return false;if(z===0&&Math.hypot(x-400,y-320)<62)return false}
  else if(x<20||y<20||x>zW(z)-20||y>zH(z)-20)return false;n.x=x;n.y=y;return true}
 function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
  for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn)){const M=NPCMOVE[n.id];if(!M||!M.type||M.type==='stand')continue;

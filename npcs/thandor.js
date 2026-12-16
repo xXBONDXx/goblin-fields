@@ -4,7 +4,7 @@ NPC({
   name: "Thandor",
   role: "Elder",
   colour: "#a89860",
-  where: { zone: 28, x: 930, y: 1280 },  /* zone 28 = Elven Grove */
+  where: { zone: 100, x: 800, y: 1216 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
   title: "THANDOR",
   look: {
@@ -33,6 +33,6 @@ NPC({
   chat: [
     "I am Thandor, the eldest here. The Elven Warden guards the grove. It does not tell friend from foe any more.",
     "Far to the north, in the Frostpeak Mountains, sleeps the Frost Wyrm. Only the strongest return from there.",
-    "Our houses were raised in a single night, long ago. The lanterns have never once gone out.",
+    "Our houses were raised into these trees in a single night, long ago. Only the carriage driver won't come up: the horses, you see. The lanterns have never once gone out.",
   ],
 });

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **The elven town is up in the trees.** Walk up the winding stairs by the teleport stone (no key to press) and you're on wide wooden decks among the crowns of great trees, joined by rope bridges you can walk across. Faelan, Sylwen, Liriel, Thandor and Nim live up there now, and so does the innkeeper of the Silver Leaf. Veylin has a tree of his own in the east, with his shop, the cauldron, the distiller and the fermenting barrel. The Silverbough Spire is entered from up there too: over the north bridge, past two guards, to the ring of planks round its top, where Keeper Caelith waits. You come back out at that door. The carriage, the bank chest, the fire and the teleport stone are still on the ground. No monster can climb up, and the trees fade when they'd hide you. Not on the arcade yet
+
 - **Zoom the world map.** Roll the mouse wheel over the big map (N) to zoom in where you point, up to 8 times, and hold the button and drag to move it about. On a phone, pinch and drag. A country's colour and border now only show while your mouse is over it, so the map is easier to read. Not on the arcade yet.
 
 - **People move like people, and every tool has its own swing.** Players, villagers and people-shaped monsters now bend their elbows and knees when they walk. The axe winds up over your shoulder in both hands and bites into the tree, the pickaxe bounces back off the rock, the hammer rings off the anvil, and you draw the fishing rod right back to cast. Villagers shovel, hoe, rake, sweep, cut crops, saw and stir with real moves too. Nothing works faster or slower than before. Not on the arcade yet; the weapons come next.

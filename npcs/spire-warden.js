@@ -1,10 +1,10 @@
-/* Keeper Caelith (Spire keeper), at the door of the Silverbough Spire, north of the elven town. Talk to her to climb the spire. */
+/* Keeper Caelith (Spire keeper), at the door of the Silverbough Spire, up in the treetops north of the elven town. Talk to her to climb the spire. */
 NPC({
   id: "sw",
   name: "Keeper Caelith",
   role: "Spire keeper",
   colour: "#c8d8ff",
-  where: { zone: 28, x: 960, y: 770 },  /* zone 28 = Elven Grove: by the spire's door */
+  where: { zone: 100, x: 908, y: 738 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
   title: "KEEPER CAELITH",
   look: {

@@ -98,11 +98,11 @@ const FPV=[[[-2500,-4300],[-3400,-4300],[-4000,-4000],[-4500,-4300],[-5000,-4700
  FPB=[[-4500,-4300,520],[-5240,-5160,500],[-4300,-3400,400]].map(q=>[...MVZ(32,q),q[2]]);
 const fpOpen=(x,y)=>{for(const [a,b,r] of FPB){const dx=x-a,dy=y-b;if(dx*dx+dy*dy<r*r)return true}for(let k=0;k<FPV.length;k++){const L=FPV[k],r=FPVR[k];for(let i=1;i<L.length;i++)if(segD2(x,y,L[i-1][0],L[i-1][1],L[i][0],L[i][1])<r*r)return true}return false};
 const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-a,y-c)-r);for(let k=0;k<FPV.length;k++)b=Math.min(b,polyD(x,y,FPV[k])-FPVR[k]);return b}; /* (for show) */
-/* the elven town in the Elven Grove (it2, 2026-12-10): a square with a fountain, five houses, lanterns; no monster may enter it */
-const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580],[1300,1330]],ELHW=110,ELHD=64,
- ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
-const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
-const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
+/* the elven town in the Elven Grove (it2, 2026-12-10): on the ground a square with a fountain, lanterns, the fire, the bank chest, the
+   teleport stone and the carriage; the town itself is up in the trees (world/treetops.js, it2 2026-12-15). No monster may enter it */
+const ELT={z:28,x:860,y:1440,r:250},ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
+const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
 const CKW=[250,200,850,740],CKG=[500,600],CKT=[[250,200],[850,200],[250,740],[850,740],[478,740],[622,740]],CKK=[550,360,111,75];

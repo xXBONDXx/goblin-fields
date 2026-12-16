@@ -73,7 +73,7 @@ const PHIC={'h:rabbit:0':'#d89a8a','h:fox:1':'#d0702a','F:vine':'#5a8a2a','A:air
  'F:ffang':'#d8f0ff','F:fopal':'#ff7a3a','F:mstone':'#c8d8ff','F:mmoss':'#5a7a3a'};
 const PHING=(()=>{const s=new Set();HERBS.forEach((h,i)=>s.add('E:'+i));PHR.forEach(r=>s.add(r.r));s.add('F:mmoss');return [...s]})();
 /* where you brew (it2: "being in the elven area gives magic buff to potions and so on"): zone -> family -> strength */
-const PHA={28:{magic:1.15,n:'Elven Grove: magic potions +15%'},24:{wc:1.15,heal:1.1,n:'Elder Woods: woodcutting +15%, healing +10%'},25:{guard:1.15,n:'Icewind: guard potions +15%'},
+const PHA={[ELZ]:{magic:1.15,n:'Elven Grove: magic potions +15%'},28:{magic:1.15,n:'Elven Grove: magic potions +15%'},24:{wc:1.15,heal:1.1,n:'Elder Woods: woodcutting +15%, healing +10%'},25:{guard:1.15,n:'Icewind: guard potions +15%'},
  26:{magic:1.1,fish:1.15,n:'Moonshadow Lake: magic +10%, fishing +15%'},27:{heal:1.15,ferm:.6,n:'The Mire: healing +15%, ferments faster'},23:{xp:1.15,n:'Ancient Ruins: elixirs of ages +15%'},
  29:{ranged:1.15,n:'Blazing Desert: ranged potions +15%'},30:{fury:1.15,smith:1.15,n:'Ember Volcano: fury and smithing +15%'},31:{move:1.15,fish:1.1,n:'Seafarer Isle: speed +15%, fishing +10%'},
  32:{guard:1.15,n:'Frostpeak: guard potions +15%'},33:{melee:1.15,n:'Dawnwatch Keep: melee potions +15%'},18:{hunt:1.1,n:'Dark Oak Forest: hunter +10%'}};
@@ -162,9 +162,8 @@ function phHud(){if(!G||!G.ph||!G.ph.bf.length||!P)return;G.ph.bf.forEach((q,j)=
  ctx.strokeStyle=q.t<30&&Math.floor(performance.now()/300)%2?'#ff6a5a':'#ffd860';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+1,y+27);ctx.lineTo(x+1+24*k,y+27);ctx.stroke();
  tx(q.t>=60?Math.ceil(q.t/60)+'m':Math.ceil(q.t)+'s',x+13,y+38,'#e8dcc0',8,'center');if(inR(x,y,26,30))tip=[phName(q.id)].concat(phVals(q.id).map(([f,v])=>PHFX[f][0]+': '+phVal(f,v)),[fmtT(q.t)+' left'])})}
 /* ---- the stations ---- */
-/* Veylin's workshop: a clearing east of the elven town, his tree house above it (ELH[5]); monsters stay out of it (inElfT) */
-const APO={x:1270,y:1440,r:205};
-Object.assign(WST,{cauldron:{n:'Cauldron',x:1195,y:1455,z:28},distill:{n:'Distiller',x:1300,y:1495,z:28},barrel:{n:'Fermenting barrel',x:1405,y:1415,z:28}});
+/* Veylin's workshop: on a deck of its own in the elven treetops (ELZ, ELD[4]; it2, 2026-12-15) */
+Object.assign(WST,{cauldron:{n:'Cauldron',x:1330,y:1412,z:ELZ},distill:{n:'Distiller',x:1445,y:1412,z:ELZ},barrel:{n:'Fermenting barrel',x:1496,y:1338,z:ELZ}});
 const PHST=['cauldron','distill','barrel'],PHSC=15000;PHST.forEach(k=>{CBN.push(k);FURN.push([WST[k].n,PHSC])});
 CBN.push('gem');FURN.push([WST.gem.n,PHSC]); /* FURN 23: the Gemsetter's bench */
 [[250,60],[400,60],[550,60],[700,60]].forEach(([x,y])=>FBOX.push([x-40,y,80,80]));
@@ -365,7 +364,7 @@ function drawPhJ(){const [x,y,w,h]=CUIR,pp=8,pgs=Math.ceil(PHR.length/pp);PHJ.pg
   if(inR(X,Y,cw,80))tip=[r.n,'Recipe: '+HERBS[r.h].n+' + '+iName(r.r),'Step 1 wants it '+PHHN[PHHERB[r.h]].toLowerCase(),phMax(r)>3?'Complex: up to 4 steps':'Basic: 2 steps']})}finally{TXF=0}}
 /* the skill guide's list */
 function phUnlocks(){const L=PHR.map(r=>[r.lv,G.ph&&G.ph.j[r.k]?r.n+' ('+r.fx.map(f=>PHFX[f][0].toLowerCase()).join(' + ')+')':'A potion to discover (it starts with '+HERBS[r.h].n.toLowerCase()+')',r.f?'Brew it, then ferment it in a barrel':r.x?'An elixir: a rare kind of its own':'Brew it at a cauldron']);
- [15,30,45,60,75].forEach(l=>L.push([l,(3+Math.floor(l/15))+' doses from one brew; brews go quicker','Comes with the level']));L.push([1,'Veylin the apothecary, east of the elven town','His workshop: a cauldron, a distiller and a fermenting barrel. Barnaby sells them for your crafting room']);return L}
+ [15,30,45,60,75].forEach(l=>L.push([l,(3+Math.floor(l/15))+' doses from one brew; brews go quicker','Comes with the level']));L.push([1,'Veylin the apothecary, up in the elven town','His workshop: a cauldron, a distiller and a fermenting barrel. Barnaby sells them for your crafting room']);return L}
 /* ---- in the world: Veylin's workshop ---- */
 T3M.cauldron=()=>{const F=J3(lat3(0,0,0,26,24,4,12,'#5a5450'));for(let i=0;i<10;i++){const a=i*.63;F.push(...sph3(Math.cos(a)*22,3,Math.sin(a)*22,5,'#6a6460',{n:5,m:3}))}
  for(const r of [-.5,.5,0])F.push(...grp3({y:5,ry:r,rz:Math.PI/2},lat3(0,-16,0,2.6,2.6,32,6,'#6a4424')));
@@ -383,9 +382,8 @@ const phRack3=()=>{const F=J3(grp3({x:-24,rz:.18},box3(-1.4,0,-1.4,1.4,34,1.4,'#
 const phRing=(x,y)=>{G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,44,44*SP3,0,0,7);ctx.stroke()};
 function phWorld(){if(!V3W)return;const o=WO[28],t=performance.now()/1000;
  const L=[{k:'phcaul',x:WST.cauldron.x,y:WST.cauldron.y,sh:22,mk:T3M.cauldron,lab:'CAULDRON',lh:46},{k:'phdist',x:WST.distill.x,y:WST.distill.y,sh:22,mk:T3M.distill,lab:'DISTILLER',lh:56},
-  {k:'phbar',x:WST.barrel.x,y:WST.barrel.y,sh:24,mk:T3M.phbarrel,lab:'FERMENTING BARREL',lh:50},{k:'phbedA',x:1170,y:1690,sh:0,mk:phBed3('#c84a8a')},{k:'phbedB',x:1370,y:1690,sh:0,mk:phBed3('#e8c040')},
-  {k:'phbedC',x:1410,y:1530,sh:0,mk:phBed3('#9ae8f0')},{k:'phrack',x:1140,y:1395,sh:10,mk:phRack3},{k:'sign',x:1150,y:1505,lab:'APOTHECARY',sh:4}];
- stand3(28,L);
+  {k:'phbar',x:WST.barrel.x,y:WST.barrel.y,sh:24,mk:T3M.phbarrel,lab:'FERMENTING BARREL',lh:50},{k:'phrack',x:1284,y:1268,sh:10,mk:phRack3}];
+ stand3(ELZ,L);
  const c=WST.cauldron;UP3.push({wx:o[0]+c.x,wy:o[1]+c.y+1,f:()=>{OX3=o[0];OY3=o[1];U3(c.x,c.y);const g=ctx.createRadialGradient(c.x,c.y,4,c.x,c.y,60);g.addColorStop(0,'rgba(255,150,60,'+(.25+.06*Math.sin(t*9))+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.fillRect(c.x-60,c.y-60,120,120);
   for(let i=0;i<4;i++){const k=(t*.3+i/4)%1;ctx.fillStyle='rgba(160,240,190,'+(.3*(1-k))+')';ctx.beginPath();ctx.arc(c.x+Math.sin(i*2+t)*8,c.y-32*ZM-k*60*ZM,(4+k*10)*ZM,0,7);ctx.fill()}
   if(nearStation()==='cauldron')phRing(c.x,c.y)}});

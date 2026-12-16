@@ -5,7 +5,7 @@ NPC({
   name: "Sylwen",
   role: "Healer",
   colour: "#6ac0a0",
-  where: { zone: 28, x: 1010, y: 1370 },  /* zone 28 = Elven Grove */
+  where: { zone: 100, x: 1110, y: 1386 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
   title: "SYLWEN: HEALER",
   look: {

@@ -29,7 +29,7 @@ const MAGSET=ARMS.length,MAGK=['mine','smith','craft'];
 ARMS.push({s:'magma',skill:1,n:'Magma',req:1,cost:3000,mv:.1,d:'+15% Mining, Smithing and Crafting XP, 10% chance of 2x, +10% move speed',col:'#b83a12',r0:1});
 PN.push(['Magma visor','Magma forgeplate','Magma greaves']);SKSET.magma=MAGSET;
 /* the spire's grounds, north of the elven town (zone 28 units): the fence (but its gate) and the spire are solid; monsters keep out (inElfT) */
-const SPG={x0:620,x1:1100,y0:530,y1:920,gw:44,sx:860,sy:660,sr:58},SPDX=860,SPDY=740;
+const SPG={x0:620,x1:1100,y0:530,y1:920,gw:44,sx:860,sy:660,sr:58},SPDX=860,SPDY=714; /* its door: up in the treetops (ELZ), on the ring round the spire (it2, 2026-12-15) */
 const spIn=(x,y,m)=>x>SPG.x0-m&&x<SPG.x1+m&&y>SPG.y0-m&&y<SPG.y1+m;
 function spBlk(x,y){const o=WO[28];if(!o)return false;const lx=x-o[0],ly=y-o[1];if(!spIn(lx,ly,10))return false;
  const dx=lx-SPG.sx,dy=ly-SPG.sy;if(dx*dx+dy*dy<SPG.sr*SPG.sr)return true; /* the spire */

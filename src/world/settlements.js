@@ -102,7 +102,7 @@ const STL=[],VSTOP=[];
    R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
    S={n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);
   const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
-  if(tree){const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
+  if(tree){tree.S=S;const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
   const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
   if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];

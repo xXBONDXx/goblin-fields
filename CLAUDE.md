@@ -141,11 +141,11 @@ stay number 1, and Dawnwatch Keep's, number 2, was taken down: `gone`, it2 2026-
 lifts the camera's transform; the camera itself aims at `elCam`. On the lower half of the stairs you're sorted in with the ground (`ELLOW`). Decks fade when you're on the ground behind
 them (`elFades`), crowns, huts and the spire when they're in front of you (`elCov`). Floors, bridges, steps and rails are flat polygons, not models, so turning the camera costs nothing
 more. To add a deck: a line in `ELD` (keep 0-6 where they are), one in `ELB`, trunks and posts, and a way-point in the smoke test's walk.
-**More than one town up there** (it2, 2026-12-15, "all elven villages should be in trees like the 1st"; GF_SIM 129): `ELTN` lists them, 0 = the elven town, then Mosswater Village and
-Riversend Village. They all share `ELZ` and its coordinates (far from each other, often negative) and the lists `ELD`, `ELB`, `ELT_`, `ELPO`; a town has its own range of each (`d0..d1`, `b0..b1`,
+**More than one town up there** (it2, 2026-12-15, "all elven villages should be in trees like the 1st"; GF_SIM 129): `ELTN` lists them, 0 = the elven town, then Driftwood Cove, Mosswater Village and
+Riversend Village (Stonefield Fort stays on the ground: it2). They all share `ELZ` and its coordinates (far from each other, often negative) and the lists `ELD`, `ELB`, `ELT_`, `ELPO`; a town has its own range of each (`d0..d1`, `b0..b1`,
 `t0..t1`, `p0..p1`), stairs (`st`, `ELSTS`; `ELST` is the first town's), box `bb`, huts, lamps, trader's stop. `elTnAt(x,y,m)` = the town at a spot; only the one near you is drawn. **To put another
 settlement in the trees:** an entry in `ELVT` under its name in `WPLACE`, positions from its fountain. `settlements.js` then calls `elTown` and leaves out its ground houses; the inn (same number,
-`up`), the trader (`TRSTOP[i][4]` = its number), its elves (`elFolk`, show only), the ground under it (`elGroundAt`), the wood round it (`ELWD`, `fbGen`) and the smoke test follow by themselves.
+`up`), the trader (`TRSTOP[i][4]` = its number; only if it is in `TRSTOP`, and the cove isn't), its elves (`elFolk`, show only), the ground under it (`elGroundAt`), the wood round it (`ELWD`, `fbGen`) and the smoke test follow by themselves.
 Keep decks, trunks and stairs off the roads, pad and carriage (the smoke test checks). Going down the stairs you are in `zAt`, or 0 in the wild. `findWay` uses `elWay` up there (a little clearance). What only
 belongs to the first town must ask `T.i` (the spire, the fire) or `elTnAt` (Sylwen's `eh`).
 

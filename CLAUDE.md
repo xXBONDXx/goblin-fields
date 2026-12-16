@@ -166,6 +166,9 @@ more. To add a deck: a line in `ELD` (keep 0-6 where they are), one in `ELB`, tr
 
 **The big map's zoom** (it2, 2026-12-15; `src/ui/map.js`). `MZ` = how far in (1 to `MZMAX`) and the world spot in the middle; it starts over each time the map opens. `mapView()` gives the frame (`x y w h`) and the map's own corner and scale (`x0 y0 k`): place anything on the map with `x0 + (wx - WX0) * k`, inside the clip. The wheel, dragging (`BMDG`; `MDRG` is the map editor's) and a phone's pinch all go through `mapZoomAt` / `mapDragTo`. `ctyGlow(n)` and `mapBorder(ri, k)` are made the first time the mouse is over that country or region.
 
+**Where countries end** (it2, 2026-12-15): `tools/worldmap/borders.mjs` works out every region's and country's edge (`WRC` in `src/world-terrain.js`) from the land and the rough
+outlines in `tools/worldmap/world.mjs`: they spread from their middles and stop at terrain edges, rivers and coasts. Change an outline, or give a country a whole region (`regions:`), then run it and build. Show only.
+
 **Joints and moves** (.bond567 and it2, 2026-12-15; branch `animations`, on top of `lag-fix`). `src/3d/joints.js`: a look with a pose in `S.J` (fields in the file's header) gets every joint set by `hum3`: `o` / `a` / `b` place the tool and both arms reach for it (`reach3`), knees in `lg`, waist `tw` / `ln`. Each tool's move is keyframes in `TLM`, `TLN` = 16 pictures a swing, the blow at .75 (where sounds and chips are). Keep `b` nearly the same through a swing, or the tool turns over at the top (it2 didn't want that). A new tool in `JOBS` needs a `TLM` entry (smoke test). Show only, never the fight. it2's choices: everyone gets it, tools first then weapons, smooth and realistic, heavy weapons slower. The weapons came next (see below).
 
 **Weapons: moves and unique stats** (it2, 2026-12-15; GF_SIM 128). *Stats* are fixed per weapon, in `WATK`, written with `wHv(q, ...)` (slow: `sp` .7, `dm` q x 1.4, `hv`),

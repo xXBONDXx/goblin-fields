@@ -34,7 +34,7 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  else if(K==='ruins'&&ART.hash(Math.floor(x/28),Math.floor(y/28),5)<.24)c=pk(WPAL.stone);
  else if(KPAL[K]){c=pk(KPAL[K]);if(tr>2){const q=1-(tr-2)*.04;c=[c[0]*q|0,c[1]*q|0,c[2]*q|0]}}
  else c=C3(ART.gcol(x,y,ART.fbm(x/110,y/110,1)*1.25-.12+(r-.5)*.22-(K==='forest'?.18+tr*.03:tr*.025)));
- const ct=CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
+ const ct=K==='snow'||K==='ice'||K==='peak'?null:CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
  return c}
 /* the ground in tiles of 1024 x 1024 world px (one pixel per 4 px), made a slice at a time, nearest first */
 const TL=1024,TLPX=TL/4,TILES=new Map(),TQ=[];

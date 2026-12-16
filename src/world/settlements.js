@@ -3,7 +3,7 @@
    country's style: the Humans grey stone and timber under blue slate, the Elves pale walls, green roofs and tree houses, the Sand People adobe
    with domes and striped awnings, the Dwarves squat granite halls with bronze and forges, the Forgotten black basalt, spikes and red fire.
    Each town has a teleport pad like the house's (TPS, pad:1), a carriage (VSTOP, kind 'cart') and on the coast a boat (kind 'boat'): pay
-   and ride to any other stop (order tp with v). Buildings are solid (stlBlk, in wildBlk: comparisons and + - * / only); piers can be walked
+   and ride to any other carriage on the same land, or sail to any other boat (vLand; order tp with v). Buildings are solid (stlBlk, in wildBlk: comparisons and + - * / only); piers can be walked
    on (stlWalk). Laid out once at load from a seed per place; the drawing is for show */
 var STLB=null,STLW=null,STLG=null; /* solid boxes and walkable piers by 512 px bucket; plazas by 1024 px bucket */
 const STY={
@@ -144,8 +144,11 @@ const STL=[],VSTOP=[];
     if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
- old('The town square',0,560,420,'cart','humans');old('The port',6,360,250,'cart','humans');old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
+ old('The town square',0,560,420,'cart','humans');old('The port',6,520,-60,'cart','humans') /* on the road in, not on the boards (it2, 2026-12-15) */;old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
  old('The port',6,440,330,'boat','humans');
+ /* a pier on an island whose town has a carriage needs one too, or you couldn't get from the boat to the town (it2, 2026-12-15): the lighthouse's, beside its path, by the shore end of the pier */
+ {const S=STL.find(q=>q.n==='The lighthouse'),o=WO[0];if(S&&S.pier){const [x,y,ex,ey]=S.pier,l=Math.hypot(ex-x,ey-y)||1,dx=(ex-x)/l,dy=(ey-y)/l;
+  go:for(const b of [110,160,220,300])for(const a of [70,100,140,-70,-100,-140]){const cx=Math.round(x-dx*b-dy*a),cy=Math.round(y-dy*b+dx*a);if(!free(cx-30,cy-40,cx+90,cy+40,34))continue;boxes.push([cx-30,cy-40,cx+90,cy+40]);old(S.n,0,cx+36-o[0],cy-o[1],'cart','humans');break go}}}
  /* where everything is, by bucket */
  STLB=new Map();STLW=new Map();STLG=new Map();const add=(M,b,v,sz)=>{for(let i=Math.floor(b[0]/sz);i<=Math.floor(b[2]/sz);i++)for(let j=Math.floor(b[1]/sz);j<=Math.floor(b[3]/sz);j++){const kk=i*65536+j;if(!M.has(kk))M.set(kk,[]);M.get(kk).push(v)}};
  for(const S of STL){for(const b of S.B)add(STLB,b,b,512);for(const w of S.W||[])add(STLW,w,w,512);add(STLG,[S.x-S.r-200,S.y-S.r-200,S.x+S.r+200,S.y+S.r+200],S,1024);for(const w of S.W||[])add(STLG,[w[0]-300,w[1]-300,w[2]+300,w[3]+300],S,1024)}} /* (a pier far from its place is drawn where it stands) */

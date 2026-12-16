@@ -1,9 +1,17 @@
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
 const vNear=()=>{if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};
-function vMenu(v){const L=VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
+/* carriages can't cross the sea (it2, 2026-12-15): they only go to stops on the same land. vLand(v) = which land a stop is on, found once by
+   spreading over the map's squares from each stop (a river is no barrier, the sea and the lakes are) */
+let VLND=null;
+function vLand(v){if(!VLND){VLND=new Map();const N=WGW*WGH,id=new Int16Array(N).fill(-1),wet=new Uint8Array(N);for(let j=0,s=0;j<WGH;j++)for(let i=0;i<WGW;i++,s++){const k=WKIND[gK(WGX0+(i+.5)*WCELL,WGY0+(j+.5)*WCELL)];wet[s]=k==='sea'||k==='lake'?1:0}
+  for(const b of BRG)for(let t=0;t<=20;t++){const i=Math.floor((b[3]+(b[5]-b[3])*t/20-WGX0)/WCELL),j=Math.floor((b[4]+(b[6]-b[4])*t/20-WGY0)/WCELL);if(i>=0&&j>=0&&i<WGW&&j<WGH)wet[j*WGW+i]=0}
+  VSTOP.forEach((q,n)=>{const ci=Math.floor((q.wx-WGX0)/WCELL),cj=Math.floor((q.wy-WGY0)/WCELL);let s=-1,bd=1e9;for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++){const i=ci+a,j=cj+b,d=a*a+b*b;if(i>=0&&j>=0&&i<WGW&&j<WGH&&d<bd&&!wet[j*WGW+i]){bd=d;s=j*WGW+i}}
+   if(s<0){VLND.set(q,-1-n);return}if(id[s]<0){id[s]=n;const Q=[s];while(Q.length){const u=Q.pop(),i=u%WGW;for(const w of [i?u-1:-1,i<WGW-1?u+1:-1,u-WGW,u+WGW])if(w>=0&&w<N&&!wet[w]&&id[w]<0){id[w]=n;Q.push(w)}}}VLND.set(q,id[s])})}return VLND.get(v)}
+const vTo=v=>VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n&&(v.kind!=='cart'||vLand(q)===vLand(v)));
+function vMenu(v){const L=vTo(v).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
  if(!L.length)return note('Nowhere to go from here yet.',2);openMenu(v.kind==='cart'?'Take the carriage to':'Sail to',L.concat([['Cancel',()=>{}]]))}
-function vGo(a,b,f){if(vNear()!==a)return note('Stand by the '+(a.kind==='cart'?'carriage':'boat')+' first.',2);if(performance.now()-TPHIT<8000)return note('You are in a fight! Get away from the monsters first.',2);
+function vGo(a,b,f){if(!vTo(a).includes(b))return note('The carriage can\'t cross the sea. Take a boat from a port.',3);if(vNear()!==a)return note('Stand by the '+(a.kind==='cart'?'carriage':'boat')+' first.',2);if(performance.now()-TPHIT<8000)return note('You are in a fight! Get away from the monsters first.',2);
  if(G.bank<f)return note('The fare is '+f.toLocaleString()+' coins. You have '+G.bank.toLocaleString()+'.',3);G.bank-=f;sfx('coin');MNP=CHP=null;
  if(ONLINE){toTown();order({k:'tp',v:b.id});save();return}const o=WO[0];state='town';P.zn=0;P.x=b.wx-o[0];P.y=b.wy-o[1];CX=CY=0;GOTO=null;save();note((a.kind==='cart'?'The carriage rattles along the road to ':'You sail to ')+b.n+'.',3)}
 /* a bridge wherever a road crosses a river (+ - * / only) */

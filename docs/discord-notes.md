@@ -32,6 +32,10 @@ Asked for, in this order (map first, then the trees, then weapons):
    with 30% less damage, and some uniques can be fast. Crits 5 to 15% for double damage. Homing for ranged and magic curves gently, so you still have to
    aim. Shop weapons keep today's speed.
 4. **Dawnwatch Keep** (done): the carriage stands just outside the gate, and there's no inn there. G gives anyone who had a room their 50,000 back.
+5. **Travel** (done): no carriages across the water. An island with one town and a port has a carriage between those two, then boats go port to port.
+   The port's carriage stands on the road, not on the port itself.
+6. **All elven villages up in the trees** like the first one, with trees around them (to do).
+7. **Boss sets** (to do): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.
 

@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- **New rivers, marshes and a waterfall.** The rivers on the map are redrawn: a long river from the north coast past the Ancient Ruins and the volcano to the east coast, one between the desert and the dwarves, one through Icewind into Moonshadow Lake, and streams out of Frostpeak, with river mouths and two new small lakes. Roads cross them on bridges.
+- **Marshy rivers** run from Moonshadow Lake through The Mire. You can wade through them, but you go a little over half as fast.
+- **A waterfall** comes down the cliff at the foot of Frostpeak, into the north-west corner of Moonshadow Lake.
 - **Sir Tutor Orial's book has its own icon.** Once you've finished his quest, click the little book at the top left of the side panel (opposite the gear) to open the Beginner's Guide anywhere.
 - **Behind the scenes:** dev mode can fly over anything (V, or the Tuning page), set your movement speed and zoom out about four times further. Playing on your own only, except the zoom. Not on the arcade yet.
 

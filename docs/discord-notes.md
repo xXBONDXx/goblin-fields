@@ -23,7 +23,7 @@ other secrets here.
 1. **Ground clutter everywhere and hills you can walk up:** built the same evening. Also: trees that looked like they were floating (willows, pines) now show their trunks.
 2. **Dev mode:** a fly mode that goes over any terrain and lands on the ground below when switched off, a movement speed setting, and zooming out a lot further. Built 2026-12-16 (solo only, but the zoom works online).
 3. **Sir Tutor Orial's book:** once his quest is done, an icon shaped like a book on the left opens it. Built 2026-12-16.
-4. **Rivers** (it2's marked-up map): blue lines = rivers, yellow lines = shallow marshy rivers you can walk through slowly, green next to blue = a waterfall. The dark red ring round Frostpeak means nothing. To do.
+4. **Rivers** (it2's marked-up map): blue lines = rivers, yellow lines = shallow marshy rivers you can walk through slowly, green next to blue = a waterfall. The dark red ring round Frostpeak means nothing. Built 2026-12-16 (GF_SIM 132).
 
 ## 2026-12-15 · it2 (map, elven trees, weapons)
 

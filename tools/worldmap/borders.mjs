@@ -43,8 +43,8 @@ export function borders(){
  spread(C,(i,j)=>(F[i]===F[j]?1:8)+(R[i]===R[j]?0:10));
  {const T=[];for(let i=0;i<N;i++)if(!wet(i)&&C[i]<0){const t=T[PC[i]]=T[PC[i]]||{};t[CR[i]]=(t[CR[i]]||0)+1}for(let i=0;i<N;i++)if(!wet(i)&&C[i]<0){const t=T[PC[i]];C[i]=+Object.keys(t).reduce((a,b)=>t[b]>t[a]?b:a)}} /* small islands: the country they are drawn in, or none */
  let O=scraps(major(major(C,3,i=>!own.has(R[i])),2,i=>!own.has(R[i])),1200);
- /* an island in a lake: its nearest shore's */
- {const sea=new Set();for(let i=0;i<N;i++)if(!wet(i))nb(i,j=>{if(G[j]===KI.sea)sea.add(PC[i])});const L=O.slice();let q=[];for(let i=0;i<N;i++)if(!wet(i)&&O[i]>0)q.push(i);for(let d=0;d<40&&q.length;d++){const o=[];for(const i of q)nb(i,j=>{if(L[j]>0||G[j]!==KI.lake&&(wet(j)||sea.has(PC[j])))return;L[j]=L[i];o.push(j)});q=o}for(let i=0;i<N;i++)if(!wet(i)&&!(O[i]>0)&&L[i]>0)O[i]=L[i]}
+ /* an island in a lake, or a scrap of land between a river's arms: its nearest shore's */
+ {const sea=new Set(),riv=new Set();for(let i=0;i<N;i++)if(!wet(i))nb(i,j=>{if(G[j]===KI.sea)sea.add(PC[i]);if(G[j]===KI.river)riv.add(PC[i])});for(const p of riv)sea.delete(p);const L=O.slice();let q=[];for(let i=0;i<N;i++)if(!wet(i)&&O[i]>0)q.push(i);for(let d=0;d<40&&q.length;d++){const o=[];for(const i of q)nb(i,j=>{if(L[j]>0||G[j]!==KI.lake&&G[j]!==KI.river&&(wet(j)||sea.has(PC[j])))return;L[j]=L[i];o.push(j)});q=o}for(let i=0;i<N;i++)if(!wet(i)&&!(O[i]>0)&&L[i]>0)O[i]=L[i]}
  /* the water by a shore counts as its country's too, so bridges and piers are in it */
  {let q=[];for(let i=0;i<N;i++){if(wet(i))O[i]=0;else if(O[i]>0)q.push(i)}for(let d=0;d<6;d++){const o=[];for(const i of q)nb(i,j=>{if(wet(j)&&!O[j]){O[j]=O[i];o.push(j)}});q=o}}
  const bytes=[];const A=new Uint8Array(N);for(let i=0;i<N;i++)A[i]=R[i]|(Math.max(0,O[i])<<5);for(let i=0;i<N;){let n=1;while(i+n<N&&A[i+n]===A[i]&&n<255)n++;bytes.push(A[i],n);i+=n}

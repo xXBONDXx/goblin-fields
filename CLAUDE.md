@@ -183,6 +183,10 @@ ground picture (`hlPic`, cut from the tiles) in rings from the foot up, kept as 
 **A new town, camp or ground that must be flat:** `treeOK` false there is enough, else add it to `hlNo`. `src/world/clutter.js`: `CLUT[kind]` = [how many standing things in 512 px, which, how many painted marks, which]; standing ones are `PRM` / `CLM`
 models drawn by `clDraw`, marks (`CLP`) are painted into the ground tiles by `clPaint` when a tile is finished. Trees: a crown must leave some trunk in sight from 36 degrees up (bottom of the leaves higher than .73 x how far they reach), or the tree looks like it floats.
 
+**Rivers, marsh and the waterfall** (it2, 2026-12-15; GF_SIM 132). Rivers are lines in `tools/worldmap/world.mjs` (`RIVER`, `MARSH`, small lakes in `LAKEPOLY`; `DRY` = where the picture's own rivers ran), in the px of the map it2 marked (`IM` converts). Change one, run `node tools/worldmap/make.mjs`
+(it does the borders too) and build; bridges follow from the roads. Any change there changes the online world (GF_SIM). Marsh is a kind of land, `marsh` = `WGF` bit 4: walkable, so **test `WGF[..] & 3` for "can't walk"**, never just `WGF[..]`. `src/world/rivers.js`: `marshAt` (in `zoneMove1`, `MARX` = how fast you wade; players only, roads stay dry),
+`marshCol` (its ground), the waterfall `wfDraw` along `WFP`, with the cliff round it made steep by `wfK` in `mtnH` (show only).
+
 **Dev mode: flying and far zoom** (it2, 2026-12-15; `src/player/dev-fly.js`). Solo only (`dvs`), so never part of the online world: `devFly()`, `flyMove`, `flyLand` (nearest free spot), `G.dev.t.mspd` (times `moveSpd`). `VFR` = how much farther than usual things are drawn
 when zoomed out past `ZMIN`: **multiply a new draw distance by `VFR`**, as the others do. Zoomed out, the world map's picture lies under ground tiles still being made.
 

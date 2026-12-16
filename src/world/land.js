@@ -10,8 +10,8 @@ const WGK=(()=>{const b=atob(WKT),o=new Uint8Array(WGW*WGH);let k=0;for(let i=0;
 const WKI=Object.fromEntries(WKIND.map((k,i)=>[k,i]));
 const gI=(x,y)=>{const i=Math.floor((x-WGX0)/WCELL),j=Math.floor((y-WGY0)/WCELL);return i<0||j<0||i>=WGW||j>=WGH?-1:j*WGW+i};
 const gK=(x,y)=>{const q=gI(x,y);return q<0?0:WGK[q]&31},gTr=(x,y)=>{const q=gI(x,y);return q<0?0:WGK[q]>>5},gRg=(x,y)=>{const q=gI(x,y);return q<0?0:WGC[q]&31},gCt=(x,y)=>{const q=gI(x,y);return q<0?0:WGC[q]>>5};
-/* per cell: 1 water (the sea, lakes, rivers; ice is walkable), 2 solid (peaks, rocky hills, mesas, crags, cliffs, lava) */
-const WGF=(()=>{const o=new Uint8Array(WGW*WGH),wet=new Set(['sea','lake','river'].map(k=>WKI[k])),sol=new Set(['peak','hill','mesa','crag','cliff','lava'].map(k=>WKI[k]));for(let i=0;i<o.length;i++){const k=WGK[i]&31;o[i]=wet.has(k)?1:sol.has(k)?2:0}return o})();
+/* per cell: 4 marsh (walkable, slow: world/rivers.js), 1 water (the sea, lakes, rivers; ice is walkable), 2 solid (peaks, rocky hills, mesas, crags, cliffs, lava) */
+const WGF=(()=>{const o=new Uint8Array(WGW*WGH),wet=new Set(['sea','lake','river'].map(k=>WKI[k])),sol=new Set(['peak','hill','mesa','crag','cliff','lava'].map(k=>WKI[k]));for(let i=0;i<o.length;i++){const k=WGK[i]&31;o[i]=wet.has(k)?1:sol.has(k)?2:k===WKI.marsh?4:0}return o})();
 /* how much of flag f is at (x, y): the four nearest cells' centres, blended (a smooth coast, not 128 px steps); off the grid is sea */
 function gSm(x,y,f){const u=(x-WGX0)/WCELL-.5,v=(y-WGY0)/WCELL-.5,i=Math.floor(u),j=Math.floor(v),fx=u-i,fy=v-j;
  const c=(a,b)=>a<0||b<0||a>=WGW||b>=WGH?(f===1?1:0):(WGF[b*WGW+a]&f?1:0);return (c(i,j)*(1-fx)+c(i+1,j)*fx)*(1-fy)+(c(i,j+1)*(1-fx)+c(i+1,j+1)*fx)*fy}
@@ -155,7 +155,7 @@ function PROADS(){const CB=[-860,-60,1260,1740] /* CITY's box (CITY is made furt
 /* a road that would run a long way through water (a lake, the sea: it2's roads cross some on the picture) goes round by the shore instead;
    short crossings get bridges (below). The detour is found on the land grid with whole-number steps only, so every browser builds the same road */
 function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
- const cell=(x,y)=>[Math.floor((x-WGX0)/WCELL),Math.floor((y-WGY0)/WCELL)],okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&!WGF[y*WGW+x];
+ const cell=(x,y)=>[Math.floor((x-WGX0)/WCELL),Math.floor((y-WGY0)/WCELL)],okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&!(WGF[y*WGW+x]&3);
  const snap=(x,y)=>{for(let r=0;r<5;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)if(okC(x+k,y+j))return [x+k,y+j];return null},path=(a,b)=>{const s0=snap(...cell(a[0],a[1])),s1=snap(...cell(b[0],b[1]));if(!s0||!s1)return null;const [ax,ay]=s0,[bx,by]=s1;const S=ay*WGW+ax,E=by*WGW+bx,g=new Map(),fr=new Map(),dn=new Set(),H=[];g.set(S,0);
   const hh=i=>{const dx=Math.abs(i%WGW-bx),dy=Math.abs(Math.floor(i/WGW)-by);return 10*(dx+dy)-6*Math.min(dx,dy)};
   const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}},pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<H.length&&H[x][0]<H[m][0])m=x;if(y<H.length&&H[y][0]<H[m][0])m=y;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};

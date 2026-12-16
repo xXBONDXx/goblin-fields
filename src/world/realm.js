@@ -7,7 +7,7 @@
 Object.defineProperty(WO,RLM,{value:[WX0,WY0],enumerable:false});ZSZ[RLM]=[WX1-WX0,WY1-WY0];HZW.add(RLM);
 const rlIn=p=>!!p&&p.zn===RLM,rlSafe=(x,y)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<330*330}; /* round the portal in town they leave you alone */
 /* the islands with monsters on them are joined up by old causeways (no boats here): [x0, y0, x1, y1], found with a flood fill over the land */
-const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20320,27488,-20128,27552],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
+const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20416,27456,-19776,27616],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
  [43040,-26080,44512,-27808],[-30368,-23904,-32096,-27168],[21472,31392,15392,30048],[12896,28192,9760,26208]],RLWW=46;
 function rlWay(x,y){for(const [a,b,c,d] of RLWAY){const ux=c-a,uy=d-b,l=ux*ux+uy*uy;let t=((x-a)*ux+(y-b)*uy)/l;t=t<0?0:t>1?1:t;const dx=x-a-ux*t,dy=y-b-uy*t;if(dx*dx+dy*dy<RLWW*RLWW)return true}return false}
 const rlFree=(x,y,ox,oy)=>freeAt(x,y,ox,oy)||rlWay(x,y);

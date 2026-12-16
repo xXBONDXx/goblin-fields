@@ -15,6 +15,7 @@ const CLUT={meadow:[30,[CLGY,CLGY,CLBR,CLGR(),CLGR(),CLGR(),CLGR(),CLF('#e8e8f0'
  steppe:[28,[CLSA,CLBR,CLGR(CLDRY),CLGR(CLDRY),CLGR(CLDRY),CLGR(CLDRY),{k:'bones'}],69,['tuft','tuft','peb','peb','dirt','crack']],
  ash:[30,[CLBK,CLBK,CLBK,CLRD,{k:'bones'},{k:'log',c:1}],69,['peb','peb','crack','crack','ember','dirt']],
  mire:[35,[CLMO,CLGR(CLDK),{k:'reed'},{k:'reed'},{k:'reed'},CLSHR('#7a9a4a'),{k:'log'},{k:'bones'}],69,['pud','pud','tuft','twig','leaf','dirt']],
+ marsh:[70,[{k:'reed'},{k:'reed'},{k:'reed'},{k:'reed'},CLGR(CLDK),CLGR(CLDK),CLMO],14,['tuft','leaf']],
  grove:[32,[CLMO,CLPU,CLGR(CLDK),{k:'fern',c:'#2aa08a'},{k:'fern',c:'#2aa08a'},CLF('#8ae0ff'),CLF('#c8a0ff'),CLSHR('#5ac8e0')],69,['leaf','tuft','tuft','dots','peb']],
  ruins:[37,[CLGY,CLGY,CLGY,{k:'slab'},{k:'slab'},{k:'slab'},CLGR(),CLGR(),{k:'bush'},{k:'bones'}],75,['peb','peb','peb','tuft','dirt','crack']],
  highland:[35,[CLGY,CLGY,CLGY,CLMO,CLGR(),CLGR(),CLF('#b070d0'),{k:'bush'}],75,['peb','peb','peb','tuft','tuft','dirt']],
@@ -28,7 +29,7 @@ const CLM={
  shell:()=>[].concat(sph3(0,1,0,2.6,'#f0d8c8',{n:7,m:4,sy:.6}),sph3(2.2,.8,.6,1.4,'#e0b0a0',{n:5,m:3,sy:.6}))};
 const clMk=q=>CLM[q.k]?CLM[q.k](q):q.k==='log'&&q.c?grp3({rz:Math.PI/2,y:2.6},lat3(0,-9,0,2.6,2.2,18,7,'#2e2624')):PRM[q.k](q);
 /* may something lie at (x, y)? Open, dry ground with nothing built on it */
-const clOK=(x,y)=>treeOK(x,y)&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
+const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadD(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
 const CLB=new Map();
 function clGen(bi,bj){const L=[];let sd=((Math.imul(bi+53,49979693)^Math.imul(bj+29,86028121))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
  for(let n=0;n<46;n++){let x=(bi+r())*FBK,y=(bj+r())*FBK;const a=r(),b=r(),c=r(),d=r(),C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[0]||!clOK(x,y))continue;const q=C[1][Math.floor(a*C[1].length)],v=Math.floor(b*4),s=q.k==='rock'?[.6,.85,1.15,1.6][Math.floor(c*c*4)]:q.k==='tuft'?[.8,1,1.25][Math.floor(c*3)]:q.k==='log'?.8:1;

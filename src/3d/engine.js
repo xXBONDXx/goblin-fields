@@ -22,9 +22,9 @@ function camTurn(){const st=Math.PI/32,T=Math.round(CAMT/st)*st;let d=T-CAMYAW;d
  if(GLJ){const J=[...GLJ.values()];GLJ=null;if(J.length)bake3(J);miss=0}
  if(!miss){CAMYAW=t;CHOLD=performance.now()-CGT;CGO=null}}
 function camKeys(dt){if(keys.z)CAMT-=CAMSP*dt;if(keys.x)CAMT+=CAMSP*dt;CAMT=((CAMT+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
+ if(ZMT<ZMIN)ZMT=Math.max(ZMT,ZMINP()); /* dev mode zooms out further (player/dev-fly.js) */ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
 /* the camera's angle in steps, for the pictures of things that don't turn (walls, props) */
-const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>Math.round(ZM*4)/4;
+const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>ZM<.9?Math.max(.3,Math.round(ZM*8)/8):Math.round(ZM*4)/4;
 const LT3=(()=>{const l=[-.5,.7,.55],m=Math.hypot(...l);return l.map(v=>v/m)})();
 let V3ON=false,V3W=false,UP3=[],OX3=0,OY3=0,GT=[1,0,0,1,0,0],CAM3=null; /* V3W: drawing the world's areas flat, with standing things saved in UP3 for later; OX3/OY3: the area's place in the world */
 /* the camera: world point (cx, cy) at the middle of the play area, a little low so you see more ahead */

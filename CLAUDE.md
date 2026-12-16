@@ -188,6 +188,9 @@ ground picture (`hlPic`, cut from the tiles) in rings from the foot up, kept as 
 **A new town, camp or ground that must be flat:** `treeOK` false there is enough, else add it to `hlNo`. `src/world/clutter.js`: `CLUT[kind]` = [how many standing things in 512 px, which, how many painted marks, which]; standing ones are `PRM` / `CLM`
 models drawn by `clDraw`, marks (`CLP`) are painted into the ground tiles by `clPaint` when a tile is finished. Trees: a crown must leave some trunk in sight from 36 degrees up (bottom of the leaves higher than .73 x how far they reach), or the tree looks like it floats.
 
+**Dev mode: flying and far zoom** (it2, 2026-12-15; `src/player/dev-fly.js`). Solo only (`dvs`), so never part of the online world: `devFly()`, `flyMove`, `flyLand` (nearest free spot), `G.dev.t.mspd` (times `moveSpd`). `VFR` = how much farther than usual things are drawn
+when zoomed out past `ZMIN`: **multiply a new draw distance by `VFR`**, as the others do. Zoomed out, the world map's picture lies under ground tiles still being made.
+
 **Joints and moves** (.bond567 and it2, 2026-12-15; branch `animations`, on top of `lag-fix`). `src/3d/joints.js`: a look with a pose in `S.J` (fields in the file's header) gets every joint set by `hum3`: `o` / `a` / `b` place the tool and both arms reach for it (`reach3`), knees in `lg`, waist `tw` / `ln`. Each tool's move is keyframes in `TLM`, `TLN` = 16 pictures a swing, the blow at .75 (where sounds and chips are). Keep `b` nearly the same through a swing, or the tool turns over at the top (it2 didn't want that). A new tool in `JOBS` needs a `TLM` entry (smoke test). Show only, never the fight. it2's choices: everyone gets it, tools first then weapons, smooth and realistic, heavy weapons slower. The weapons came next (see below).
 
 **Weapons: moves and unique stats** (it2, 2026-12-15; GF_SIM 128). *Stats* are fixed per weapon, in `WATK`, written with `wHv(q, ...)` (slow: `sp` .7, `dm` q x 1.4, `hv`),

@@ -124,5 +124,5 @@ function rmPush(q){const u=GT[1],v=GT[3],l=Math.sqrt(u*u+v*v)||1,b=(q.hd*Math.ab
   if(q.hw)rmFade(q);const mk=RMM[k]||(q.i!=null?()=>rmHouse3(q.i):q.st?()=>rmStall3(q.st):()=>{const F=[];rmTwr(F,0,0,44,q.h,RMC[2],{y0:-34,win:[26,44]});return F});
   m3(q.st||k==='rmf'?k:k+'/'+(q.r||0),q.st||k==='rmf'?mk:()=>rmSun(mk(),q.r),x,y,yw,8,false,k==='rmw'?{st:1,ow:.5}:{st:1});ctx.globalAlpha=1;
   if(q.lt===true)litW(x,y+q.hd,24,60,'255,170,80');else if(q.lt===2){litW(x-40,y+66,40,110,'255,170,80');litW(x+40,y+66,40,110,'255,170,80')}else if(q.lt===3)litW(x,y,34,130,'255,170,80');else if(q.st)litW(x,y,36,80,'255,190,110');
-  if(q.lab&&!rlIn(P)&&WO[P.zn][1]+P.y>y){U1(x,y);tx('REDMESA',x,y-104*ZM*CP3,'#f8e0a0',13,'center')}}})}
+  if(q.lab&&!rlIn(P)&&WO[P.zn][1]+P.y>y){U1(x,y);tx('REDMESA',x,y-50*ZM*CP3,'#f8e0a0',13,'center')}}})}
 /* ===== end of redmesa ===== */

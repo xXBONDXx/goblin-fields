@@ -67,7 +67,7 @@ function rngPaint(g,px,py,X0,Y0,X1,Y1){const [a,b,c,d,e,f]=GT,hz=ZM*CP3,cy=Math.
    only painted again when the camera turns, tilts or zooms, or moves far enough to need more of it: walking just slides the picture.
    While the camera turns it's painted at half size (quicker), then sharp again once it stops */
 let RNGC=null;
-function drawRng3(px,py){if(!mtnNear(px,py,1800))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
+function drawRng3(px,py){if(!mtnNear(px,py,1800*VFR))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
  ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);
  if(C){const [sx,sy]=w2s(C.a[0],C.a[1]),s=ZM/C.zm,x0=sx+s*(C.x0-C.s0[0]),y0=sy+s*(C.y0-C.s0[1]),w=C.w*s,h=C.h*s;
   if(C.k===k&&Math.abs(s-1)<.08&&x0<=V0&&y0<=0&&x0+w>=V1&&y0+h>=H){rngPut(C.cv,x0,y0,w,h,px,py);ctx.restore();return}}

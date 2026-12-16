@@ -68,7 +68,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  a(box3(-W2+8,5,D2+10,-W2+34,7,D2+16,'#6a4426'),box3(-W2+9,0,D2+11,-W2+11,5,D2+15,'#4a3018'),box3(-W2+31,0,D2+11,-W2+33,5,D2+15,'#4a3018'),lat3(W2-12,0,D2+14,5,5,12,8,'#7a5230'),lat3(W2-24,0,D2+16,5,5,12,8,'#7a5230')); /* a bench and barrels */
  if(s==='elves')for(let i=0;i<10;i++)a(sph3(-W2+6+i*12,30+(i%3)*6,D2+1.5,3.5,i%2?'#4a9a5a':'#3a8a4a',{n:6,m:4,sz:.5}));
  return F}
-function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
+function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100*VFR||Math.abs(I.y-py)>900*VFR)continue;
  if(!(IBI['inn'+I.i].cut>.5))continue; /* the inn itself: ibDraw */
  UP3.push({wx:I.kx,wy:I.ky,f:()=>{OX3=OY3=0;U3(I.kx,I.ky);sh3(I.kx,I.ky,8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),I.kx,I.ky,CAMYAW+I.r*Math.PI/2,8,false,{});
   const nr=innNear()===I;U1(I.kx,I.ky);tx(nr?'[E] TALK':'Innkeeper '+I.k,I.kx,I.ky-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center')}})}}

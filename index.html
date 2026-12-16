@@ -1658,7 +1658,7 @@ const low=()=>!!(P&&P.hp<P.max/2);
 function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+phDm(s)+gemSt(GEMST[s],s);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+gwDm(s))*dmgMul(s)));
 function atkSpd(s){let a=sum('as',x=>x.s===s)+phAs(s)+gemSt('as',s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
-const moveSpd=()=>155*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
+const moveSpd=()=>155*dvs('mspd')*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
 const maxFol=()=>FOLCAP.filter(l=>sLv()>=l).length;
 const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
 const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));
@@ -1789,9 +1789,9 @@ function owned(id){if(G.inv.includes(id)||(G.lbx||[]).includes(id)||G.stor.some(
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
 /* dev sliders (it2): kept in G.dev.t, so leaving dev mode resets them. dv: your own rewards (online too); dvs: the fight itself, solo only */
-const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0};
+const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0,mspd:1,fly:0};
 const dv=k=>G&&G.dev&&G.dev.t&&G.dev.t[k]!=null?G.dev.t[k]:DVD[k],dvs=k=>ONLINE?DVD[k]:dv(k);
-const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1]];
+const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1],['mspd','Your movement speed',.5,12,1]];
 const DEVH='9e1b9c06252216f8c92700203e428448dc8ac0f8d14a6a9dc285adb467cd414e';let devEdit=false,devTxt='',devMsg='',DEVC='w',DEVPG=0;
 async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-dev:'+t)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1799,7 +1799,7 @@ async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  devMsg='';devOn()}
 function devOn(){if(!G||G.dev)return;const bak=JSON.stringify(G);G.dev={bak};save();OPT=0;sfx('summon');note('Dev mode on. Turn it off in Options to put this character back as it was.',4);devOpen()}
 function devOff(){if(!G||!G.dev)return;let o;try{o=JSON.parse(G.dev.bak)}catch(e){return note('The saved copy is broken: dev mode stays on.',4)}
- const nt=G.nt,id=G.id;G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
+ const nt=G.nt,id=G.id;if(devFly())flyLand();G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
 function devOpen(){if(!G.dev)return;DEVP=false;if(state==='play'||state==='dead'||state==='won')return note('Open it in town.',2);if(state!=='town')toTown();open({id:'dev'})}
 /* every item the game has, by kind, for the Dev screen */
 const DEVK=[['w','Weapon'],['a','Armour'],['r','Artif.'],['f','Food'],['s','Skill'],['t','Tools'],['o','Other']];
@@ -1817,17 +1817,18 @@ function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.p
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}
 let DEVP=false,DEVDR=null;
 function devTune(){if(!G.dev.t)G.dev.t={};const T_=G.dev.t,x=40,w=720;card(24,90,752,374);tx('TUNING (only while dev mode is on)',W/2,112,'#ffd860',13,'center');
- DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=128+i*44,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
+ DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=122+i*39,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
   tx(l,x,y+18,solo&&ONLINE?'#777':'#fff',12);if(solo)tx(ONLINE?'solo only: off online':'solo only',x,y+32,'#999',9);
   inset(bx,y+8,bw,12);ctx.fillStyle=solo&&ONLINE?'#555':'#c8a028';ctx.fillRect(bx+1,y+9,Math.max(0,Math.min(1,f))*(bw-2),10);
   const one=(0-lg(lo))/(lg(hi)-lg(lo));ctx.fillStyle='#fff';ctx.fillRect(bx+one*bw-1,y+4,2,20);
   const set=()=>{const q=cl((mx-bx)/bw,0,1),r=Math.exp(lg(lo)+q*(lg(hi)-lg(lo)));T_[k]=Math.abs(r-1)<.06?1:Math.round(r*100)/100};
   if(down&&my>=y&&my<=y+28&&mx>=bx-6&&mx<=bx+bw+6){set();DEVDR=1}BT.push({x:bx-6,y,w:bw+12,h:28,fn:set});
   tx('x'+v,bx+bw+16,y+19,'#ffd860',12);btn(bx+bw+70,y+4,50,22,'Reset',()=>{T_[k]=1})});
- {const y=128+DVS.length*44;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
-  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null)}
+ {const y=124+DVS.length*39;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
+  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null);
+  tx('Fly  [V]',x+390,y+18,ONLINE?'#777':'#fff',12);tx('solo only: over anything',x+390,y+32,'#999',9);btn(x+560,y+2,110,28,dvs('fly')?'On':'Off',()=>flySet(!dvs('fly')),dvs('fly')?'#3a6a30':null)}
  if(!down&&DEVDR){DEVDR=null;save()}
- tx('Coins and respawn are your own, so they work online too.',W/2,446,'#bbb',10,'center')}
+ tx('Coins and respawn are your own, so they work online too. Dev mode also lets you zoom out much further outside.',W/2,456,'#bbb',10,'center')}
 function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')||btn(218,H-54,80,38,'Items',()=>{DEVP=false},'#5a3a6a');
  /* levels */
  card(12,90,286,374);tx('LEVELS',155,110,'#ffd860',13,'center');
@@ -2039,6 +2040,24 @@ function addInsp(id){if(!menu||!menu.opts||menu.opts.some(o=>o[0]==='Inspect'))r
 function inspect(id){const L=[].concat(...insL(id).map(l=>wrap(l,54)));if(!L.length)L.push('Nothing special about it.');openMenu(iName(id),L.map(l=>[l,()=>{}]).concat([['Close',()=>{}]]))}
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
 
+/* dev mode: flying and zooming far out (it2, 2026-12-15: "a dev mode fly option that lets you not collide with any terrain ... coming out of the
+   fly mode just puts you on the ground below", "zoom out a lot more"). Solo only, like god mode: online everybody's computer walks everybody, so
+   flying would have to be one of the shared orders. G.dev.t.fly, G.dev.t.mspd (the Tuning page's speed) */
+const devFly=()=>!ONLINE&&!!dvs('fly')&&!!P&&state==='town'&&!!WO[P.zn];
+const FLYH=26; /* how high you hover (show) */
+const flyH=p=>p===P&&devFly()?FLYH+2*Math.sin(performance.now()/300):0;
+/* the zoom: dev mode may go out to .3 in the outside world; VFR = how much farther than usual things are drawn then */
+const ZMINP=()=>G&&G.dev&&P&&state==='town'&&WO[P.zn]?.3:ZMIN;
+let VFR=1;const vfrSet=()=>{VFR=Math.max(1,ZMIN/ZM)};
+function flyMove(p,dx,dy,ms,dt){const o=WO[p.zn],l=Math.hypot(dx,dy)||1,s=ms*dt,x=cl(o[0]+p.x+dx/l*s,WX0+20,WX1-20),y=cl(o[1]+p.y+dy/l*s,WY0+40,WY1-20);
+ const n=p.zn===RLM?RLM:Math.max(0,zAt(x,y));p.zn=n;p.x=x-WO[n][0];p.y=y-WO[n][1]}
+/* down again: the ground right below, or the nearest spot where you can stand */
+function flyLand(){const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y,rl=P.zn===RLM,ok=(a,b)=>{const f=rl?rlFree:freeAt;return f(a,b,a,b)&&[[14,0],[-14,0],[0,14],[0,-14]].some(([u,v])=>f(a+u,b+v,a,b))};
+ for(let r=0;r<=9000;r+=r<600?12:60)for(let k=0,n=r?Math.max(8,Math.round(r/14)):1;k<n;k++){const a=x+Math.cos(k/n*6.2832)*r,b=y+Math.sin(k/n*6.2832)*r;if(!ok(a,b))continue;const z=rl?RLM:Math.max(0,zAt(a,b));P.zn=z;P.x=a-WO[z][0];P.y=b-WO[z][1];return true}
+ return false}
+function flySet(v){if(!G||!G.dev)return;if(ONLINE)return note('Flying is solo only.',2);if(!G.dev.t)G.dev.t={};const on=devFly();
+ if(v&&!on){if(state==='shop'&&tab==='dev')toTown();G.dev.t.fly=1;if(!WO[P.zn])note('You take off as soon as you are outside.',2.5);else note('Flying  [V] to land',2.5);GOTO=null;sfx('cast')}
+ else if(!v&&G.dev.t.fly){G.dev.t.fly=0;if(P&&WO[P.zn]&&state!=='play'&&P.zn!==ELZ)flyLand();note('Back on the ground.',1.5);sfx('click')}save()}
 /* ================= combat =================
    The fight runs in fixed steps of TK seconds, with its own seeded random numbers and only maths that gives the
    same answer in every browser (no Math.random, sin, cos, atan2 or hypot here). So a list of orders played from the
@@ -3672,9 +3691,9 @@ function camTurn(){const st=Math.PI/32,T=Math.round(CAMT/st)*st;let d=T-CAMYAW;d
  if(GLJ){const J=[...GLJ.values()];GLJ=null;if(J.length)bake3(J);miss=0}
  if(!miss){CAMYAW=t;CHOLD=performance.now()-CGT;CGO=null}}
 function camKeys(dt){if(keys.z)CAMT-=CAMSP*dt;if(keys.x)CAMT+=CAMSP*dt;CAMT=((CAMT+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
+ if(ZMT<ZMIN)ZMT=Math.max(ZMT,ZMINP()); /* dev mode zooms out further (player/dev-fly.js) */ZM+=(ZMT-ZM)*Math.min(1,dt*10);if(Math.abs(ZMT-ZM)<.005)ZM=ZMT}
 /* the camera's angle in steps, for the pictures of things that don't turn (walls, props) */
-const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>Math.round(ZM*4)/4;
+const CAMQ=()=>Math.round(CAMYAW/(Math.PI/32))*(Math.PI/32),ZQ=()=>ZM<.9?Math.max(.3,Math.round(ZM*8)/8):Math.round(ZM*4)/4;
 const LT3=(()=>{const l=[-.5,.7,.55],m=Math.hypot(...l);return l.map(v=>v/m)})();
 let V3ON=false,V3W=false,UP3=[],OX3=0,OY3=0,GT=[1,0,0,1,0,0],CAM3=null; /* V3W: drawing the world's areas flat, with standing things saved in UP3 for later; OX3/OY3: the area's place in the world */
 /* the camera: world point (cx, cy) at the middle of the play area, a little low so you see more ahead */
@@ -4235,7 +4254,7 @@ const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  const wf=wm?wpFr(p,p.wk,fa):null;if(fr===9&&p.mv)fr=11+wpFr(p,p.wk,fa);if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-brLift(p.x+OX3,p.y+OY3)*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p))*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -5080,7 +5099,7 @@ function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=I
  for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{if(b.up)return false;const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
 const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
-function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000||Math.abs(cy-py)>800)continue;if(!b.fl)b.fl=ibFloorPic(b);
+function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
  const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=b.inn?IBF[b.r]:IBF[0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
 function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
@@ -5102,7 +5121,7 @@ function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=
   UP3.push({wx:gx+nx*k,wy:gy+ny*k,f:()=>{OX3=OY3=0;U3(gx,gy);m3('ibs:'+K+':'+g.k+(low?'l':'h'),()=>ibSegM(b,g,low),gx,gy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [k,x,y] of IBP[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(wx,wy);m3('ibp:'+k,IBM[k],wx,wy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [x,y,h] of IBL[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);litW(wx,wy,h,80,b.s==='forgotten'?'255,110,60':'255,200,120')}}
-function ibDrawAll(px,py,u){OX3=OY3=0;if(!u){const o=WO[P.zn]||[0,0];ibCuts(o[0]+P.x,o[1]+P.y)}for(const b of IB){if(!!b.up!==!!u)continue;const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100&&Math.abs(y-py)<900)ibDraw(b)}}
+function ibDrawAll(px,py,u){OX3=OY3=0;if(!u){const o=WO[P.zn]||[0,0];ibCuts(o[0]+P.x,o[1]+P.y)}for(const b of IB){if(!!b.up!==!!u)continue;const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100*VFR&&Math.abs(y-py)<900*VFR)ibDraw(b)}}
 let NORTH3=null;
 function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
   for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let y=44;y<=284;y+=40)for(const x of [20,780])L.push({k:'fenceV',x,y,mk:()=>grp3({ry:Math.PI/2},wall3('fence','#8a6440'))}); /* it2 (2026-12-09): the fence goes round the dungeon */
@@ -9316,7 +9335,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
    const q=(I-p.cd)/(at&&at.hv?.26:.16);if(p.style==='melee'&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,Math.min(Math.PI,arc),Math.max(26,Math.min(46,(p.rng||62)*.6)),mv==='maul'||mv==='chop'?10:16,q,at&&at.hv)}}}
  sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||wm?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,wm,face);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
  if(me&&FSH&&state==='town')fishLine3(p);drawEmo(p);
- if(name){U1(p.x,p.y);tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
+ if(name){U1(p.x,p.y);{const f=flyH(p);if(f)ctx.translate(0,-f*CP3*ZM)}tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}
  ctx.globalAlpha=1}
 /* flying shots: the dungeon's, and since it2's ask the hunting grounds' too */
 /* player shots fly at chest height (it2, 2026-12-08): a soft shadow on the ground under each one, then the shot itself drawn
@@ -10042,6 +10061,11 @@ function panel0(){
  {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
+ /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
+ if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
+  ctx.fillStyle='#8a6a3a';ctx.fillRect(bx+9.5,by+5,1,9);for(let k=0;k<3;k++){ctx.fillRect(bx+4.5,by+6+k*2,3.5,.8);ctx.fillRect(bx+12,by+6+k*2,3.5,.8)}
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Sir Tutor Orial's Beginner's Guide",'Click to read it']}
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
   inset(bx,by,bw,bh,act?'#5a4228':hov?'#33261a':'#1c140c');
@@ -11287,7 +11311,7 @@ const PRM={
  log:q=>grp3({rz:Math.PI/2,y:3.2*(q.s||1),k:q.s||1},lat3(0,-11,0,3.2,3.2,22,8,'#6e4c2c'),lat3(0,-11.2,0,2.9,2.9,.2,8,'#c8a070'),lat3(0,11,0,2.9,2.9,.2,8,'#c8a070')),
  mound:q=>[].concat(lat3(0,0,0,9,2.5,22,7,'#a87848'),sph3(0,22,0,2.6,'#b88858',{n:6,m:4})),
  bones:q=>grp3({ry:.6},bone3(.55,'#e8e0cc'),grp3({x:2,z:3,ry:1.3},bone3(.45,'#ddd6c0')))};
-function props3(z,px,py){const o=WO[z],R=760;for(const q of PROPS[z]){const wx=o[0]+q.x,wy=o[1]+q.y;if(Math.abs(wx-px)>R||Math.abs(wy-py)>R)continue;
+function props3(z,px,py){const o=WO[z],R=760*VFR;for(const q of PROPS[z]){const wx=o[0]+q.x,wy=o[1]+q.y;if(Math.abs(wx-px)>R||Math.abs(wy-py)>R)continue;
  UP3.push({wx,wy,f:()=>{OX3=o[0];OY3=o[1];U3(q.x,q.y);if(q.k!=='flower'&&q.k!=='grass'&&q.k!=='reed')sh3(q.x,q.y,q.k==='log'?11*(q.s||1):q.k==='bush'?9:q.k==='mound'?9:q.k==='rock'?6:3);
   m3('pr:'+q.k+':'+(q.c||'')+':'+(q.b||'')+':'+(q.cs?q.cs[0]:'')+':'+(q.s||''),()=>PRM[q.k](q),q.x,q.y,CAMYAW+(q.v%4)*Math.PI/2,8,false,{st:1})}})}}
 const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;let TGR0=null; /* TGR0: the town's ground only, for 3D (the buildings and props stand up instead) */
@@ -11671,7 +11695,7 @@ function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,sx=(a*dx+c*dy)/l,sy=(b*dx+d*dy)/l,sl=Math.sqrt(sx*sx+sy*sy);if(sl>0)ms*=cl(ZM/sl,1,1.7)} /* it2 (2026-12-11): the same speed on screen every way, diagonals too (as in a fight and online) */
- zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
+ if(devFly()){if(dx||dy)flyMove(P,dx,dy,ms,dt)}else zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
  if(CBZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=aimW();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}
@@ -12312,7 +12336,7 @@ function rmPush(q){const u=GT[1],v=GT[3],l=Math.sqrt(u*u+v*v)||1,b=(q.hd*Math.ab
   if(q.hw)rmFade(q);const mk=RMM[k]||(q.i!=null?()=>rmHouse3(q.i):q.st?()=>rmStall3(q.st):()=>{const F=[];rmTwr(F,0,0,44,q.h,RMC[2],{y0:-34,win:[26,44]});return F});
   m3(q.st||k==='rmf'?k:k+'/'+(q.r||0),q.st||k==='rmf'?mk:()=>rmSun(mk(),q.r),x,y,yw,8,false,k==='rmw'?{st:1,ow:.5}:{st:1});ctx.globalAlpha=1;
   if(q.lt===true)litW(x,y+q.hd,24,60,'255,170,80');else if(q.lt===2){litW(x-40,y+66,40,110,'255,170,80');litW(x+40,y+66,40,110,'255,170,80')}else if(q.lt===3)litW(x,y,34,130,'255,170,80');else if(q.st)litW(x,y,36,80,'255,190,110');
-  if(q.lab&&!rlIn(P)&&WO[P.zn][1]+P.y>y){U1(x,y);tx('REDMESA',x,y-104*ZM*CP3,'#f8e0a0',13,'center')}}})}
+  if(q.lab&&!rlIn(P)&&WO[P.zn][1]+P.y>y){U1(x,y);tx('REDMESA',x,y-50*ZM*CP3,'#f8e0a0',13,'center')}}})}
 /* ===== end of redmesa ===== */
 /* ===== settlements ===== */
 /* it2's map (2026-12-13): every village, fort, outpost, cove, lighthouse, ruin and pier on the picture stands where it is drawn, built in its
@@ -12480,7 +12504,7 @@ function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)re
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000||Math.abs(q.y-py)>820)continue;if(q.rm){rmPush(q);continue}const {x,y,k}=q,s=S.c;
+ for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
    if(k==='h'){if(s==='humans')m3('hs3:'+q.i,()=>house3(q.i),x,y,yw,8,false,{st:1});else m3('sh:'+s+':'+q.i,()=>stlHouse(s,q.i),x,y,yw,8,false,{st:1});if(s!=='forgotten'&&q.i%2)litW(x,y+20,26,60,'255,190,90');return}
    if(k==='eh'){sh3(x,y,30);m3('elft3:'+q.e,()=>elft3(q.e),x,y,CAMYAW,8,false,{st:1});litW(x,y,ELTH+30,90,'200,240,160');return}
@@ -12498,9 +12522,9 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='ruin'){m3('sru:'+q.i,()=>stlRuin(q.i),x,y,yw,8,false,{st:1});return}
    if(q.cm){m3('cm:'+q.cm,CM3[q.cm],x,y,CAMYAW,8,false,{st:1});return}
    if(q.m&&T3M[q.m]){m3('t3:'+q.m,T3M[q.m],x,y,CAMYAW,8,false,{st:1});if(q.lamp)litW(x,y,36,90,SLAMP[q.m]||'255,200,110')}}})}
- for(const S of seen)if(Math.abs(S.x-px)<1100&&Math.abs(S.y-py)<900)stlFolk(S); /* the townsfolk */
+ for(const S of seen)if(Math.abs(S.x-px)<1100*VFR&&Math.abs(S.y-py)<900*VFR)stlFolk(S); /* the townsfolk */
  /* the carriages and boats at the old places */
- if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000&&Math.abs(v.wy-py)<820){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
+ if(!RLD)for(const v of VSTOP)if(v.old&&Math.abs(v.wx-px)<1000*VFR&&Math.abs(v.wy-py)<820*VFR){const x=v.wx-36,y=v.wy;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(v.kind==='cart'){sh3(x,y+10,30);m3('scart:'+v.c,()=>stlCart(STY[v.c].cart),x,y,CAMYAW+Math.PI/2,8,false,{st:1})}const nr=vNear()===v;U1(x,y);tx(nr?(v.kind==='cart'?'[E] CARRIAGE':'[E] BOAT'):v.kind==='cart'?'CARRIAGE':'BOAT',x,y-60*ZM,'#f8e0a0',10,'center')}})}}
 /* the townsfolk (it2's plan: towns with people): a few in each place, dressed in their country's style, strolling round the square and
    stopping now and then. For show only: on your own screen, Math.random and the clock, never the online world */
 const FOLKN={village:5,fort:4,outpost:3,cove:3,lighthouse:1};
@@ -12570,7 +12594,7 @@ function brStoneM(L,H,n){const F=[],a=q=>{for(const f of q)F.push(f)},h=z=>brHt(
  for(const z of[-L/2+2,L/2-2])for(const x of[-w+2,w-2])a(box3(x-2.6,0,z-2.6,x+2.6,12,z+2.6,s3),box3(x-3,12,z-3,x+3,13.4,z+3,s2)); /* end pillars */
  return F}
 const BR3={};
-function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100+b[2]||Math.abs(b[1]-py)>900+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
+function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100*VFR+b[2]||Math.abs(b[1]-py)>900*VFR+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
   ang=Math.atan2(g.ux,g.uy);let wx=0,wy=0,dm=1e18;
   for(const a of[-1,1])for(const c of[-1,1]){const x=g.cx+a*g.ux*g.L/2-c*g.uy*BRHW,y=g.cy+a*g.uy*g.L/2+c*g.ux*BRHW,d=GT[1]*x+GT[3]*y;if(d<dm){dm=d;wx=x;wy=y}} /* sorted at its farthest corner, so whoever walks on it is drawn on top */
   UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(g.cx,g.cy);m3('brg'+i,()=>grp3({ry:ang},sk?brStoneM(g.L,H,Math.max(1,Math.round((g.L-BRX*2)/90))):brWood(g.L,H)),g.cx,g.cy,CAMYAW,8,false,{st:1})}})})}
@@ -12626,13 +12650,14 @@ function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.no
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)L.push(tileNew(i,j));
  const d=t=>{const dx=WX0+t.i*TL+TL/2-x,dy=WY0+t.j*TL+TL/2-y;return dx*dx+dy*dy};
- if(TILES.size>70)for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
+ if(TILES.size>(VFR>1?140:70))for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
 let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5;if(TQ.length)tileWork(ms);else if(performance.now()-CTT>400)mapWork(ms); /* the world map waits while the camera turns (it2: lag) */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
-function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
+function wTiles(px,py){const far=VFR>1.3&&mapReady();if(far){ctx.drawImage(MAPR.c,WX0,WY0,WX1-WX0,WY1-WY0)} /* dev mode, zoomed far out: the world map's picture lies under the tiles still being made */
+ const L=tileNear(px,py,Math.min(2600,1700*VFR));for(const t of L)if(!far||!t.id)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
 {const mix=(c,t,to)=>{if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=[parseInt(to.slice(1,3),16),parseInt(to.slice(3,5),16),parseInt(to.slice(5,7),16)];return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*t).toString(16).padStart(2,'0')).join('')};
  TREE3.spine=()=>pine3(1.25).map(f=>{const c=f.c;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);if((n>>8&255)>(n>>16)+8)return {...f,c:mix(c,.38,'#f0f4f8')}}return f});
@@ -12744,7 +12769,7 @@ const hlMv=(L,ox,oy)=>L.map(b=>{const [a,c]=hlOff(b.x+ox,b.y+oy);return a||c?Obj
 /* light from the north-west: the ground's brightness there (1 = flat) */
 function hlSh(x,y){const h=hlNear(x,y);if(!h)return 1;const dx=x-h.x,dy=y-h.y;if(dx*dx+dy*dy>h.R*h.R)return 1;const z=hlAt(x,y);return 1+cl(-(hlAt(x-7,y)-hlAt(x+7,y))/14*.5-(hlAt(x,y-7)-hlAt(x,y+7))/14*.85,-.4,.34)+.07*z/(h.H||1)}
 /* draw the hills near (px, py): the ground's own picture again, ring by ring from the foot up, each ring a little higher up the screen */
-function hlDraw(px,py){for(let j=Math.floor((py-1000)/HLK);j<=Math.floor((py+1000)/HLK);j++)for(let i=Math.floor((px-900)/HLK);i<=Math.floor((px+900)/HLK);i++){const h=hlHill(i,j);if(h)hlDraw1(h)}hlDraw1(RMH)}
+function hlDraw(px,py){const V=1000*VFR;for(let j=Math.floor((py-V)/HLK);j<=Math.floor((py+V)/HLK);j++)for(let i=Math.floor((px-V)/HLK);i<=Math.floor((px+V)/HLK);i++){const h=hlHill(i,j);if(h)hlDraw1(h)}hlDraw1(RMH)}
 function hlDraw1(h){hlShape(h);
   {const [sx,sy]=w2s0(h.x,h.y),r=h.R*ZM;if(sx<-r-VX||sx>VWD()-VX+r||sy<-r||sy>H+r+h.H*ZM)return}
   const p=hlPic(h);if(!p)return;const st=Math.max(1.1,(SET.lo?3:1.7)/(CP3*ZM)),n=Math.max(4,Math.ceil(h.H/st));if(!h.L||h.Ln!==n){h.Ln=n;h.L=[];const D=k=>{let a=0,b=1;const v=k/n;for(let q=0;q<14;q++){const m=(a+b)/2;if(m*m*(3-2*m)<v)a=m;else b=m}return 1-a*(1-h.t0)},path=(P2,k)=>{const d=D(k);for(let q=0;q<HLN;q++){const t=q/HLN*Math.PI*2,R=h.R*h.w[q]*d;P2[q?'lineTo':'moveTo'](h.x+Math.cos(t)*R,h.y+Math.sin(t)*R)}P2.closePath()};
@@ -12753,7 +12778,7 @@ function hlDraw1(h){hlShape(h);
   /* while the camera keeps still, one picture of the whole hill is kept and drawn (the rings are only drawn again when it turns or zooms) */
   const cam=[CAMYAW,ZM,PITD,SCL,n].join(),s=SCL,[cx_,cy_]=w2s0(h.x,h.y),w=h.R*ZM+4,u=h.R*ZM*SP3+h.H*CP3*ZM+4,d=h.R*ZM*SP3+4;
   if(h.cam!==cam||h.cp!==p){const still=h.seen===cam&&h.cp===p;h.seen=cam;h.cp=p;if(!still){h.cv=null;h.cam='';G3();rings(ctx,n>12?2:1);return}
-   const c=document.createElement('canvas');c.width=Math.ceil(w*2*s);c.height=Math.ceil((u+d)*s);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,0,0);g.transform(GT[0],GT[1],GT[2],GT[3],GT[4]-cx_+w,GT[5]-cy_+u);rings(g,1);h.cv=c;h.cam=cam;HLCV=HLCV.filter(a=>a!==h);HLCV.push(h);while(HLCV.length>6){const a=HLCV.shift();a.cv=null;a.cam=a.seen=''}}
+   const c=document.createElement('canvas');c.width=Math.ceil(w*2*s);c.height=Math.ceil((u+d)*s);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,0,0);g.transform(GT[0],GT[1],GT[2],GT[3],GT[4]-cx_+w,GT[5]-cy_+u);rings(g,1);h.cv=c;h.cam=cam;HLCV=HLCV.filter(a=>a!==h);HLCV.push(h);while(HLCV.length>(VFR>1?40:6)){const a=HLCV.shift();a.cv=null;a.cam=a.seen=''}}
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(h.cv,Math.round((cx_-w)*s),Math.round((cy_-u)*s))}
 /* a hill's ground, cut out of the ground's tiles once they're painted */
 function hlPic(h){if(h.p)return h.p;const R=h.R+8,x0=Math.floor((h.x-R-WX0)/4)*4+WX0,y0=Math.floor((h.y-R-WY0)/4)*4+WY0,n=Math.ceil(R*2/4)+2,i0=Math.floor((x0-WX0)/TL),i1=Math.floor((x0+n*4-WX0)/TL),j0=Math.floor((y0-WY0)/TL),j1=Math.floor((y0+n*4-WY0)/TL),T=[];
@@ -12798,7 +12823,7 @@ function clGen(bi,bj){const L=[];let sd=((Math.imul(bi+53,49979693)^Math.imul(bj
  return L}
 function clNear(px,py,R){const L=[];for(let j=Math.floor((py-R)/FBK);j<=Math.floor((py+R)/FBK);j++)for(let i=Math.floor((px-R)/FBK);i<=Math.floor((px+R)/FBK);i++){const k=i+','+j;let B=CLB.get(k);if(!B){B=clGen(i,j);if(CLB.size>400)CLB.clear();CLB.set(k,B)}for(const t of B)if(Math.abs(t.x-px)<R&&Math.abs(t.y-py)<R)L.push(t)}return L}
 const CLSHD={rock:7,bush:8,log:9,stump:5,ice:5,slab:9};
-function clDraw(px,py,RL){const R=ZM<1.4?760:620;for(const t of clNear(px,py,R)){const {x,y,q,v,s}=t;if(RL&&(q.k==='flower'||q.k==='shroom'))continue;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);const h=CLSHD[q.k];if(h)sh3(x,y,h*s);
+function clDraw(px,py,RL){if(ZM<.8)return;/* (too small to see) */const R=ZM<1.4?760:620;for(const t of clNear(px,py,R)){const {x,y,q,v,s}=t;if(RL&&(q.k==='flower'||q.k==='shroom'))continue;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);const h=CLSHD[q.k];if(h)sh3(x,y,h*s);
   m3('cl:'+q.k+':'+(q.c||'')+':'+(q.cs?q.cs[0]:''),()=>clMk(q),x,y,CAMYAW+v*Math.PI/2,8,false,{st:1,sc:s,ow:q.k==='tuft'?.5:1})}})}}
 /* the marks: g draws in the tile's own pixels (4 world px each), b = the ground's colour there */
 const CLP={peb:(g,x,y,r,S)=>{for(let n=0;n<2+r()*4;n++){const a=x+Math.floor((r()-.5)*9),b=y+Math.floor((r()-.5)*7),w=r()<.35?2:1;S(a,b+1,w,1,.62);S(a,b,w,1,1.34)}},
@@ -12885,7 +12910,7 @@ function rngPaint(g,px,py,X0,Y0,X1,Y1){const [a,b,c,d,e,f]=GT,hz=ZM*CP3,cy=Math.
    only painted again when the camera turns, tilts or zooms, or moves far enough to need more of it: walking just slides the picture.
    While the camera turns it's painted at half size (quicker), then sharp again once it stops */
 let RNGC=null;
-function drawRng3(px,py){if(!mtnNear(px,py,1800))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
+function drawRng3(px,py){if(!mtnNear(px,py,1800*VFR))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
  ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);
  if(C){const [sx,sy]=w2s(C.a[0],C.a[1]),s=ZM/C.zm,x0=sx+s*(C.x0-C.s0[0]),y0=sy+s*(C.y0-C.s0[1]),w=C.w*s,h=C.h*s;
   if(C.k===k&&Math.abs(s-1)<.08&&x0<=V0&&y0<=0&&x0+w>=V1&&y0+h>=H){rngPut(C.cv,x0,y0,w,h,px,py);ctx.restore();return}}
@@ -12939,26 +12964,26 @@ function drawNight(){let d=dnDark();if(P&&P.zn===18)d=Math.max(d,DNTW);if(rlIn(P
 const GLC=[['#7ae8ff','#d8f8ff'],['#c08aff','#f0e0ff'],['#6affc8','#e0fff4'],['#ffb0e8','#fff0fa']];
 let GLBB=null; /* the box round the glowing floor: far from it there is nothing to look through (it2: lag) */
 function glowFloor(px,py){/* (on a hill, moved up with it) */if(!GLOWF.length)return;if(!GLBB||GLBB.f!==GLOWF){GLBB={f:GLOWF,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9};for(const [x,y] of GLOWF){GLBB.x0=Math.min(GLBB.x0,x);GLBB.x1=Math.max(GLBB.x1,x);GLBB.y0=Math.min(GLBB.y0,y);GLBB.y1=Math.max(GLBB.y1,y)}}if(px<GLBB.x0-760||px>GLBB.x1+760||py<GLBB.y0-640||py>GLBB.y1+640)return;const t=performance.now()/1000,oc=ctx.globalCompositeOperation;
- for(const [x0,y0,k,c,ph] of GLOWF){if(Math.abs(x0-px)>760||Math.abs(y0-py)>640)continue;const [hx,hy]=hlOff(x0,y0),x=x0+hx,y=y0+hy;const [a,b]=GLC[c],p=.6+.4*Math.sin(t*1.6+ph);
+ for(const [x0,y0,k,c,ph] of GLOWF){if(Math.abs(x0-px)>760*VFR||Math.abs(y0-py)>640*VFR)continue;const [hx,hy]=hlOff(x0,y0),x=x0+hx,y=y0+hy;const [a,b]=GLC[c],p=.6+.4*Math.sin(t*1.6+ph);
   if(k){ctx.fillStyle='#e8e0d0';ctx.fillRect(x-1,y-1,2,5);ctx.fillRect(x+4,y+1,2,4);ctx.fillStyle=a;ctx.beginPath();ctx.ellipse(x,y-2,4,3,0,0,7);ctx.ellipse(x+5,y,3,2.4,0,0,7);ctx.fill();ctx.fillStyle=b;ctx.fillRect(x-1,y-3,2,1)} /* mushrooms */
   else{ctx.fillStyle='#2a7a4a';ctx.fillRect(x,y-2,1,4);for(let i=0;i<5;i++){ctx.fillStyle=i%2?a:b;ctx.fillRect(x-3+i*1.5,y-4+(i%2)*2,2,2)}} /* flowers */
   ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y-1,0,x,y-1,16);g.addColorStop(0,a+Math.round(60*p).toString(16).padStart(2,'0'));g.addColorStop(1,a+'00');ctx.fillStyle=g;ctx.fillRect(x-16,y-17,32,32);ctx.globalCompositeOperation=oc}}
 function glowWisps(px,py){if(!WISP.length)return;const t=performance.now()/1000,oc=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';
- for(const [x0,y0,ph,c] of WISP){if(Math.abs(x0-px)>800||Math.abs(y0-py)>700)continue;const x=x0+Math.sin(t*.31+ph)*60+Math.sin(t*.73+ph*2)*20,y=y0+Math.cos(t*.27+ph)*50,[sx,sy]=w2s(x,y),h=(26+10*Math.sin(t*.9+ph))*ZM,b=.55+.45*Math.sin(t*2.3+ph*3),col=c<.5?'170,230,255':c<.8?'210,170,255':'190,255,220',R=10*ZM;
+ for(const [x0,y0,ph,c] of WISP){if(Math.abs(x0-px)>800*VFR||Math.abs(y0-py)>700*VFR)continue;const x=x0+Math.sin(t*.31+ph)*60+Math.sin(t*.73+ph*2)*20,y=y0+Math.cos(t*.27+ph)*50,[sx,sy]=w2s(x,y),h=(26+10*Math.sin(t*.9+ph))*ZM,b=.55+.45*Math.sin(t*2.3+ph*3),col=c<.5?'170,230,255':c<.8?'210,170,255':'190,255,220',R=10*ZM;
   const g=ctx.createRadialGradient(sx,sy-h,0,sx,sy-h,R);g.addColorStop(0,'rgba('+col+','+(.9*b)+')');g.addColorStop(.25,'rgba('+col+','+(.45*b)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fillRect(sx-R,sy-h-R,R*2,R*2)}ctx.globalCompositeOperation=oc}
-function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawWorld3.t||t)));drawWorld3.t=t}
+function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/1000;camKeys(Math.min(.05,t-(drawWorld3.t||t)));vfrSet();drawWorld3.t=t}
  const o=WO[P.zn],eu=elCam(),px=o[0]+P.x+eu[0],py=o[1]+P.y+eu[1];V3ON=true; /* eu: up in the elven treetops the view is centred on you, not on the ground under you */
  if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;{const k=shake>0&&SET.shake?shake:0;camSet(CAM3.x,CAM3.y,k?R(-k,k)/2:0,k?R(-k,k)/2:0)} /* hits shake the screen out here too */
  const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
  ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();
  const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
- {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700&&Math.abs(y-py)<600){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
- UIQ=[];UP3=[];const R0=760,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
+ {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700*VFR&&Math.abs(y-py)<600*VFR){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
+ UIQ=[];UP3=[];const R0=760*VFR,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
  V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land();V3W=true;elCollect(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  clDraw(px,py,RL);
- forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(RL&&pn!=='cactus'){sh3(x,y+20,9*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:rdead',TREE3.rdead,x,y+20,TSC,v)}else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
+ forNear(px,py,R0,F_=>{const [x,y,pn]=F_,ct=WFT.get(F_);if(VFR>1){const [a,b]=w2s(x,y);if(a<-VX-40||a>VWD()-VX+40||b<-20||b>H+90)return} /* zoomed far out: only the trees on the screen */UP3.push({wx:x,wy:y+20,f:()=>{OX3=OY3=0;U3(x,y+20);const v=tvOf(x,y);if(ct&&ct.dt>0)m3('tr3:stump',T3M.stump,x,y+20,CAMYAW,8,false,{st:1,sc:1.3}); /* a woods tree you chopped down */else if(RL&&pn!=='cactus'){sh3(x,y+20,9*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:rdead',TREE3.rdead,x,y+20,TSC,v)}else if(typeof pn==='string'){sh3(x,y+20,(pn==='cactus'?7:pn==='spine'?9:13)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree('tr3:'+pn,TREE3[pn],x,y+20,TSC,v)}else{sh3(x,y+20,(pn?9:12)*TSC*TVAR[v].s);tfade(x,y+20,38);mTree(pn?'prop:pine':'prop:tree',pn?PINE3:PROP3.tree,x,y+20,TSC,v)}ctx.globalAlpha=1}})});
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;elPaint(px,py);const upH=elUp(P)?cnH(P.x,P.y):0;if(elUp(P)){atH(upH,()=>{OX3=o[0];OY3=o[1];G3();drawChop()});zt(elHud);OX3=OY3=0}mspWorld();if(rAft)drawRng3(px,py);
  if(PA.length)for(const z of new Set(PA.map(b=>b.z)))if(WO[z]&&(z===RLM)===RL)atH(z===ELZ?upH:0,()=>{OX3=OY3=0;G3();ctx.translate(WO[z][0],WO[z][1]);drawShots(hlMv(PA.filter(b=>b.z===z),WO[z][0],WO[z][1]))}) /* shots fly over everything, into the next area too */
  if(HV.length)atH(upH,()=>{OX3=OY3=0;G3();ctx.translate(o[0],o[1]);drawHV()}) /* attack effects over the trees too */
@@ -13087,13 +13112,13 @@ let CPAL_=null;function cityPal(){if(CPAL_)return CPAL_;const L=CPAL_=[],[X0,Y0,
  for(const [x,y] of CLAMP)L.push({k:'lamp',x,y,lamp:1});L.push({k:'well',x:538,y:912}); /* beside the inn */
  CHSE.forEach(([x,y],i)=>L.push({k:'chs',x,y,i}));CYARD.forEach(([x,y,w,d],j)=>{L.push({k:'yd',x,y,j,sy:y-d/2},{k:'ydf',x,y,j,sy:y+d/2})});return L}
 const CGUARD=[[1022,306],[1078,306],[1100,190],[960,160]]; /* the garrison's guards, dressed like Dawnwatch's gate guard (for show) */
-function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900||Math.abs(q.y-py)>760)continue;const {x,y,k}=q;
+function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900*VFR||Math.abs(q.y-py)>760*VFR)continue;const {x,y,k}=q;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);if(k==='lamp'){m3('t3:lamp',T3M.lamp,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,90,'255,200,110');return}
    if(k==='chs'){const i=q.i,d=HSPEC[i%HSPEC.length][1];m3('hs3:'+i,()=>house3(i),x,y,CAMYAW,8,false,{st:1});for(const wx of houseWin(i))litW(x+wx,y+d/2+4,26,60,'255,190,90');return}
    if(k==='yd'||k==='ydf'){m3('yd3:'+q.j+k,()=>yard3(q.j,k==='ydf'?'f':'b'),x,y,CAMYAW,8,false,{st:1});return}
    m3('cm:'+k,CM3[k],x,y,CAMYAW,8,false,{st:1});if(k==='gpost')litW(x,y+8,44,70,'255,200,110')}})}
- const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900||Math.abs(y-py)>760)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
-function trDraw(px,py){const n=trStep();if(!n||n.tz===ELZ||Math.abs(n.wx-px)>900||Math.abs(n.wy-py)>700)return;const nr=near(),hl=nr===n;
+ const b=NPCS.find(n=>n.id==='k4');if(b)for(const [x,y] of CGUARD){if(Math.abs(x-px)>900*VFR||Math.abs(y-py)>760*VFR)continue;UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...b,x,y,n:'Guard',r:'Garrison',title:'GUARD',says:null},false);DZ=d}})}}
+function trDraw(px,py){const n=trStep();if(!n||n.tz===ELZ||Math.abs(n.wx-px)>900*VFR||Math.abs(n.wy-py)>700*VFR)return;const nr=near(),hl=nr===n;
  UP3.push({wx:n.wx,wy:n.wy+10,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;const t={...n,x:n.wx,y:n.wy};npc3(t,hl);DZ=d}})}
 /* it2 (2026-12-11): where the minimap sits, SET.mmp: 0 top right, 1 top left (under the HP orbs), 2 bottom right, 3 bottom left (over the chat) */
 const MMPN=['Top right','Top left','Bottom right','Bottom left'];
@@ -13793,7 +13818,7 @@ let LAVAN=0; /* (for show: how soon the lava warning may show again) */
    their buckets, which every computer makes the same way */
 const HZW=new Set(WZ),HZF=5;
 function cactNear(x,y){let hit=false;forNear(x,y,50,t=>{if(!hit&&t[2]==='cactus'){const dx=x-t[0],dy=y-t[1]-20;if(dx*dx+dy*dy<22*22)hit=true}});return hit}
-function hazStep(p,dt){const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
+function hazStep(p,dt){if(p===P&&devFly())return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
  if(p.zn!==RLM&&lavaNear(x,y)){ /* (in the Forgotten Realm it's long cold: in the grey it looked like a road) */f=.05;k='lava';p.onf=HZF}
  else{if(cactNear(x,y)){f=.01;k='cactus'}if(p.onf>0){p.onf=Math.max(0,p.onf-dt);f+=.02;k=k||'fire'}}
  if(!f)return false;p.hp-=p.max*f*dt;
@@ -14300,7 +14325,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  a(box3(-W2+8,5,D2+10,-W2+34,7,D2+16,'#6a4426'),box3(-W2+9,0,D2+11,-W2+11,5,D2+15,'#4a3018'),box3(-W2+31,0,D2+11,-W2+33,5,D2+15,'#4a3018'),lat3(W2-12,0,D2+14,5,5,12,8,'#7a5230'),lat3(W2-24,0,D2+16,5,5,12,8,'#7a5230')); /* a bench and barrels */
  if(s==='elves')for(let i=0;i<10;i++)a(sph3(-W2+6+i*12,30+(i%3)*6,D2+1.5,3.5,i%2?'#4a9a5a':'#3a8a4a',{n:6,m:4,sz:.5}));
  return F}
-function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
+function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100*VFR||Math.abs(I.y-py)>900*VFR)continue;
  if(!(IBI['inn'+I.i].cut>.5))continue; /* the inn itself: ibDraw */
  UP3.push({wx:I.kx,wy:I.ky,f:()=>{OX3=OY3=0;U3(I.kx,I.ky);sh3(I.kx,I.ky,8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),I.kx,I.ky,CAMYAW+I.r*Math.PI/2,8,false,{});
   const nr=innNear()===I;U1(I.kx,I.ky);tx(nr?'[E] TALK':'Innkeeper '+I.k,I.kx,I.ky-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center')}})}}
@@ -16342,7 +16367,7 @@ function vtGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.pus
  for(const x of[-66,-44,44,66])a(box3(x-5,10,30,x+5,60,37,d),box3(x-1.6,20,37,x+1.6,50,37.8,'#3a7a8a'));
  for(let i=0;i<12;i++){const t=i*Math.PI/6;a(box3(Math.cos(t)*13-2.4,80+Math.sin(t)*9-2,24,Math.cos(t)*13+2.4,80+Math.sin(t)*9+2,26,g,1))}a(box3(-7,74,24,7,86,27,'#fff0a0',1)); /* the sun over the door */
  return F}
-function vtWorld(px,py){const g=VTG;if(!V3W||Math.abs(g.sx-px)>1100||Math.abs(g.sy+120-py)>1000)return;OX3=OY3=0;G3();vtGround();const L=[{k:'vtgate',x:g.sx,y:g.sy+24,mk:vtGate3,lab:VTN.toUpperCase(),lh:150,sh:0}];
+function vtWorld(px,py){const g=VTG;if(!V3W||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();vtGround();const L=[{k:'vtgate',x:g.sx,y:g.sy+24,mk:vtGate3,lab:VTN.toUpperCase(),lh:150,sh:0}];
  for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+16)L.push({k:'vtwn',x,y:g.y0,mk:vtWall3,sh:0});if(Math.abs(x-g.sx)>g.gw+10)L.push({k:'vtws',x,y:g.y1,mk:vtWall3,sh:0})}
  for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'vtww',x,y,mk:vtWall3,sh:0,r:1});
  for(const [x,y] of[[g.sx-60,g.y1],[g.sx+60,g.y1],[g.x0+60,g.y0+250],[g.x1-60,g.y0+250]])L.push({k:'vtobl',x,y,mk:vtObl3,sh:10});
@@ -16522,7 +16547,7 @@ function htGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.pus
  for(const x of[-66,-46,46,66])a(box3(x-3,16,28,x+3,44,29,'#8a3ae0',1));
  a(lat3(0,84,26,11,11,3,8,l),box3(-9,87,24,9,92,28,'#8a7ab0'),box3(-9,92,24,-6,99,28,'#8a7ab0'),box3(-1.5,92,24,1.5,101,28,'#8a7ab0'),box3(6,92,24,9,96,28,'#8a7ab0')); /* a stone crown with a broken point */
  return F}
-function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100||Math.abs(g.sy+120-py)>1000)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
+function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
  for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+16)L.push({k:'htwn',x,y:g.y0,mk:htWall3,sh:0});if(Math.abs(x-g.sx)>g.gw+10)L.push({k:'htws',x,y:g.y1,mk:htWall3,sh:0})}
  for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'htww',x,y,mk:htWall3,sh:0,r:1});
  for(const [x,y] of[[g.sx-60,g.y1],[g.sx+60,g.y1],[g.x0+60,g.y0+250],[g.x1-60,g.y0+250]])L.push({k:'htpost',x,y,mk:htPost3,sh:10});
@@ -16856,12 +16881,12 @@ function ringFx(x,y){const t=performance.now()/1000,o=ctx.globalCompositeOperati
  const g=ctx.createRadialGradient(0,0,2,0,0,40);g.addColorStop(0,'#f4e8ff');g.addColorStop(.25,'#b070ff');g.addColorStop(.7,'#4a1e90');g.addColorStop(1,'#1a0a38');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,37,0,7);ctx.fill();
  ctx.globalCompositeOperation='lighter';ctx.lineWidth=2.4;for(let k=0;k<5;k++){ctx.strokeStyle='rgba('+(k%2?'230,200,255':'150,90,255')+','+(.5-.06*k)+')';ctx.beginPath();for(let i=0;i<=26;i++){const a=t*(1.1+.1*k)+k*1.26+i*.17,r=4+i*1.28;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.stroke()}
  for(let i=0;i<12;i++){const p=(t*.4+i*.083)%1,a=i*2.4+t;ctx.fillStyle='rgba(220,180,255,'+(1-p)+')';ctx.fillRect(Math.cos(a)*(38+p*26)-1.5,Math.sin(a)*(38+p*26)-1.5,3,3)}ctx.restore();ctx.globalCompositeOperation=o}
-function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0]-px)>900||Math.abs(o[1]+RPT[1]-py)>800)return;const w=G.rift===1,nr=rlNear();
+function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0]-px)>900*VFR||Math.abs(o[1]+RPT[1]-py)>800*VFR)return;const w=G.rift===1,nr=rlNear();
  stand3(30,[{k:w?'rring1':'rring0',x:RPT[0],y:RPT[1],mk:w?ring3F:ring3B,sh:0,lab:nr?(w?'[E] STEP THROUGH':'[E] THE BROKEN RING'):w?'THE FORGOTTEN REALM':'A BROKEN RING',lh:-14,fx:w?(x,y)=>{litW(x,y,50,150,'170,100,255');ringFx(x,y)}:null}])}
 /* the realm itself, after its land: the way home, its creatures, its players, what they dropped */
 function rlDraw(px,py){const o=WO[RLM],nr=rlNear();DZ=RLM;LIT=[];
- if(Math.abs(RPE[0]-px)<900&&Math.abs(RPE[1]-py)<800)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
- OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000&&Math.abs(o[1]+a.y-py)<900)all.push({y:a.y,f:()=>drawAnimal(a)});
+ if(Math.abs(RPE[0]-px)<900*VFR&&Math.abs(RPE[1]-py)<800*VFR)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
+ OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000*VFR&&Math.abs(o[1]+a.y-py)<900*VFR)all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}rzThings(px,py);all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
  zt(()=>{rbHud();const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
 /* the grey: the colour drains out of everything on the screen, and ash drifts across */
@@ -17107,7 +17132,7 @@ const rsnd3=()=>[].concat(lat3(0,-2,0,21,15,9,10,'#cdb078'),lat3(0,7,0,15,9,8,10
 const rhook3=()=>[].concat(lat3(0,10,-8,1.1,1.1,2,6,'#c8ccd8'),box3(-1.2,9,-10,1.2,11.4,4,'#b8bcc8'),...[-1,0,1].map(s=>grp3({y:10,z:4,rz:s*1.9,rx:s?0:-1},box3(-.9,0,-1,.9,9,1,'#d8dce8'),box3(-.8,7.4,-6,.8,9,.6,'#d8dce8')))),
  rston3=()=>[].concat(lat3(0,0,0,13,11,6,7,'#4a5468'),lat3(0,6,0,9,4,30,6,'#5a6680'),lat3(0,36,0,4,0,7,6,'#a0d0ff',{e:1}),box3(-1,12,7,1,28,8.6,'#a0d0ff',{e:1}));
 const rice3=()=>[].concat(lat3(0,0,0,13,10,30,6,'#c8ecff'),lat3(0,30,0,10,0,9,6,'#e8f8ff'),grp3({x:11,z:5,rz:-.3},lat3(0,0,0,5,0,18,5,'#b0e0f8')),grp3({x:-11,z:3,rz:.35},lat3(0,0,0,4.6,0,15,5,'#b0e0f8')));
-function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100||Math.abs(o[1]+z.y-py)>1000)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
+function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100*VFR||Math.abs(o[1]+z.y-py)>1000*VFR)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
   if(z.k===1&&rb===1&&z.w<=0){const dx=z.u-z.x,dy=z.v-z.y,f=1-z.l/z.g,S=CAVE3.rls0;for(let j=0;j<2;j++){const q=f-j*.07;if(q>0&&q<1)put(z.x+dx*q,z.y+dy*q,'ani:rls',po=>hum3(S,po),yaw3(dx,dy),Math.floor(t/60+j*3)%8,{al:.6,ns:1})}}
   else if(z.k===1&&rb===4&&z.w>0&&z.w<.35){const q=1-z.w/.35;put((z.x+z.u)/2,(z.y+z.v)/2,'rb:col',rcol3,0,8,{al:.4+.6*q})}
   else if(z.k===2&&z.w<=0)put(z.x,z.y,'rb:col',rcol3,0,8,{sh:20});
@@ -18122,7 +18147,7 @@ SET.vil=vilClean(SET.vil);vilSync();
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMIN,Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BMDG)mapDragTo();if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
@@ -18197,6 +18222,7 @@ addEventListener('keydown',e=>{
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
  if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return} /* the world map (out in the world only) */
+ if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dvs('fly'));return} /* dev mode: fly */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}
@@ -18295,7 +18321,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();
   if(TAJ&&TAJ.id===t.identifier){const [x,y]=tCanvas(t),dx=x-TAJ.cx,dy=y-TAJ.cy,l=Math.hypot(dx,dy);TAJ.x=l>14?dx/Math.max(l,46):0;TAJ.y=l>14?dy/Math.max(l,46):0;continue}
   if(JOY&&JOY.id===t.identifier){const [x,y]=tCanvas(t),dx=x-JOY.cx,dy=y-JOY.cy,l=Math.hypot(dx,dy),R=56;JOY.x=l>10?dx/Math.max(l,R):0;JOY.y=l>10?dy/Math.max(l,R):0;if(l>R*1.6){JOY.cx=x-dx/l*R*1.6;JOY.cy=y-dy/l*R*1.6}}
   else if(p.m&&!TPN){const [x,y]=tCanvas(t);mx=x-VX;my=y;if(BMDG)mapDragTo();if(p.dn){if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true;if(BUILD&&BUILD.drag)buildMove()}}}
- if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMIN,Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
+ if(TPN){const v=Object.values(TCH);if(v.length>=2){const [a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m=(a.x+b.x)/2;if(MAPBIG&&state==='town'){const [px,py]=tCanvas({clientX:m,clientY:(a.y+b.y)/2});mapZoomAt(d/Math.max(20,TPN.d),px-VX,py);TPN.d=d;return}ZMT=Math.max(ZMINP(),Math.min(ZMAX,TPN.z*d/Math.max(20,TPN.d)));
   CAMT=((CAMT+(m-TPN.mx)*.01+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;TPN.mx=m}}
 },{passive:false});
 function tEnd(e){e.preventDefault();

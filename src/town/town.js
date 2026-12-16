@@ -129,7 +129,7 @@ const PRM={
  log:q=>grp3({rz:Math.PI/2,y:3.2*(q.s||1),k:q.s||1},lat3(0,-11,0,3.2,3.2,22,8,'#6e4c2c'),lat3(0,-11.2,0,2.9,2.9,.2,8,'#c8a070'),lat3(0,11,0,2.9,2.9,.2,8,'#c8a070')),
  mound:q=>[].concat(lat3(0,0,0,9,2.5,22,7,'#a87848'),sph3(0,22,0,2.6,'#b88858',{n:6,m:4})),
  bones:q=>grp3({ry:.6},bone3(.55,'#e8e0cc'),grp3({x:2,z:3,ry:1.3},bone3(.45,'#ddd6c0')))};
-function props3(z,px,py){const o=WO[z],R=760;for(const q of PROPS[z]){const wx=o[0]+q.x,wy=o[1]+q.y;if(Math.abs(wx-px)>R||Math.abs(wy-py)>R)continue;
+function props3(z,px,py){const o=WO[z],R=760*VFR;for(const q of PROPS[z]){const wx=o[0]+q.x,wy=o[1]+q.y;if(Math.abs(wx-px)>R||Math.abs(wy-py)>R)continue;
  UP3.push({wx,wy,f:()=>{OX3=o[0];OY3=o[1];U3(q.x,q.y);if(q.k!=='flower'&&q.k!=='grass'&&q.k!=='reed')sh3(q.x,q.y,q.k==='log'?11*(q.s||1):q.k==='bush'?9:q.k==='mound'?9:q.k==='rock'?6:3);
   m3('pr:'+q.k+':'+(q.c||'')+':'+(q.b||'')+':'+(q.cs?q.cs[0]:'')+':'+(q.s||''),()=>PRM[q.k](q),q.x,q.y,CAMYAW+(q.v%4)*Math.PI/2,8,false,{st:1})}})}}
 const townBg=document.createElement('canvas');townBg.width=W;townBg.height=H;let TGR0=null; /* TGR0: the town's ground only, for 3D (the buildings and props stand up instead) */

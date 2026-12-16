@@ -166,7 +166,7 @@ function htGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.pus
  for(const x of[-66,-46,46,66])a(box3(x-3,16,28,x+3,44,29,'#8a3ae0',1));
  a(lat3(0,84,26,11,11,3,8,l),box3(-9,87,24,9,92,28,'#8a7ab0'),box3(-9,92,24,-6,99,28,'#8a7ab0'),box3(-1.5,92,24,1.5,101,28,'#8a7ab0'),box3(6,92,24,9,96,28,'#8a7ab0')); /* a stone crown with a broken point */
  return F}
-function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100||Math.abs(g.sy+120-py)>1000)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
+function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
  for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+16)L.push({k:'htwn',x,y:g.y0,mk:htWall3,sh:0});if(Math.abs(x-g.sx)>g.gw+10)L.push({k:'htws',x,y:g.y1,mk:htWall3,sh:0})}
  for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'htww',x,y,mk:htWall3,sh:0,r:1});
  for(const [x,y] of[[g.sx-60,g.y1],[g.sx+60,g.y1],[g.x0+60,g.y0+250],[g.x1-60,g.y0+250]])L.push({k:'htpost',x,y,mk:htPost3,sh:10});

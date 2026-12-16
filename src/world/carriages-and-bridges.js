@@ -51,7 +51,7 @@ function brStoneM(L,H,n){const F=[],a=q=>{for(const f of q)F.push(f)},h=z=>brHt(
  for(const z of[-L/2+2,L/2-2])for(const x of[-w+2,w-2])a(box3(x-2.6,0,z-2.6,x+2.6,12,z+2.6,s3),box3(x-3,12,z-3,x+3,13.4,z+3,s2)); /* end pillars */
  return F}
 const BR3={};
-function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100+b[2]||Math.abs(b[1]-py)>900+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
+function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100*VFR+b[2]||Math.abs(b[1]-py)>900*VFR+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
   ang=Math.atan2(g.ux,g.uy);let wx=0,wy=0,dm=1e18;
   for(const a of[-1,1])for(const c of[-1,1]){const x=g.cx+a*g.ux*g.L/2-c*g.uy*BRHW,y=g.cy+a*g.uy*g.L/2+c*g.ux*BRHW,d=GT[1]*x+GT[3]*y;if(d<dm){dm=d;wx=x;wy=y}} /* sorted at its farthest corner, so whoever walks on it is drawn on top */
   UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(g.cx,g.cy);m3('brg'+i,()=>grp3({ry:ang},sk?brStoneM(g.L,H,Math.max(1,Math.round((g.L-BRX*2)/90))):brWood(g.L,H)),g.cx,g.cy,CAMYAW,8,false,{st:1})}})})}

@@ -33,6 +33,7 @@ In the order they're joined:
 | `core/sound.js` | music and sound effects |
 | `core/particles.js` | particles, fireworks, delayed actions |
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |
+| `player/dev-fly.js` | dev mode's flying and far zoom |
 | `player/inventory.js` | item names and prices, buying, using, eating, selling |
 | `combat/fight.js` | the fight: kits, orders, starting a run |
 | `combat/keep.js` | the old keep's maze |

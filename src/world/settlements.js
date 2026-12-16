@@ -144,7 +144,7 @@ const STL=[],VSTOP=[];
     if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
- old('The town square',0,560,420,'cart','humans');old('The port',6,360,250,'cart','humans');old('Dawnwatch Keep',33,520,700,'cart','elves');old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
+ old('The town square',0,560,420,'cart','humans');old('The port',6,360,250,'cart','humans');old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
  old('The port',6,440,330,'boat','humans');
  /* where everything is, by bucket */
  STLB=new Map();STLW=new Map();STLG=new Map();const add=(M,b,v,sz)=>{for(let i=Math.floor(b[0]/sz);i<=Math.floor(b[2]/sz);i++)for(let j=Math.floor(b[1]/sz);j<=Math.floor(b[3]/sz);j++){const kk=i*65536+j;if(!M.has(kk))M.set(kk,[]);M.get(kk).push(v)}};

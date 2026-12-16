@@ -137,7 +137,7 @@ a **non-enumerable** `WO[ELZ]`, so `zAt` never returns it. So `p.zn` says which 
 shots, other players) keeps them apart by itself. You change zone by walking: `elMove` in `zoneMove1`, at the stairs' first steps. Decks `ELD`, bridges `ELB`, stairs `ELST`,
 trunks `ELT_`, posts `ELPO`, huts `ELSOL`; `cnFree` = where you can stand, `cnH` = how high, `elFree` = `freeAt` for up there, `elTrunk` = what's solid on the ground.
 **Anything looked up by world position must ask which layer**: buildings have `b.up` and `ibAtW` / `ibBlkW` / `ibFloors` / `ibDrawAll` take `u`; inns have `I.up` (the elven inn must
-stay number 1). Drawing: `elCollect` gathers everything up there (villagers, players, loot, `phWorld`, huts, crowns, rails), `elPaint` draws it after the ground with `atH(h,f)`, which
+stay number 1, and Dawnwatch Keep's, number 2, was taken down: `gone`, it2 2026-12-15). Drawing: `elCollect` gathers everything up there (villagers, players, loot, `phWorld`, huts, crowns, rails), `elPaint` draws it after the ground with `atH(h,f)`, which
 lifts the camera's transform; the camera itself aims at `elCam`. On the lower half of the stairs you're sorted in with the ground (`ELLOW`). Decks fade when you're on the ground behind
 them (`elFades`), crowns, huts and the spire when they're in front of you (`elCov`). Floors, bridges, steps and rails are flat polygons, not models, so turning the camera costs nothing
 more. To add a deck: a line in `ELD` (keep 0-6 where they are), one in `ELB`, trunks and posts, and a way-point in the smoke test's walk.

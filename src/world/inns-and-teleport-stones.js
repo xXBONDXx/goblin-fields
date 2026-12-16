@@ -13,7 +13,7 @@ const TPS=(()=>{const L=[{id:'town',n:'The town square',z:0,x:TPTOWN[0],y:TPTOWN
 for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads */
 /* ================= the inns (it2, 2026-12-14) =================
    "Each town with inhabitants gets an inn in their style, with an innkeeper you talk to to make it where you respawn, for a large fee."
-   One inn in the town (inside the palisade), the elven town, Dawnwatch Keep and every village, fort, outpost and cove (STL). Each is placed
+   One inn in the town (inside the palisade), the elven town and every village, fort, outpost and cove (STL). Each is placed
    at load by the same search on every computer (dsin / dcos, + - * /), is solid for walking (innBlk, in wildBlk) and faces the middle of its
    town. INNS[i] = {n: inn, t: town, s: style, x, y (middle), r (facing, 0 south 1 east 2 north 3 west), w, d (box), kx, ky (innkeeper),
    sx, sy (where you wake up)}. Knocked out out in the world, you wake at yours (the kit's inn, so everyone online agrees); 50,000 each time
@@ -37,11 +37,11 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
    put(x,y,f,t,s);return}};
  put(400,832,0,'the town','humans'); /* on the main street south of the square (it2, 2026-12-15): clear of the gardens and houses, now you can see in */
  {const o=WO[28];put(o[0]+ELD[3][0],o[1]+ELD[3][1]-45,0,'the elven town','elves');L[1].up=1} /* up in the trees, on a deck of its own (it2, 2026-12-15) */
- {const o=WO[33];add('Dawnwatch Keep','humans',o[0]+550,o[1]+560,100,700,null,null)}
+ {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(/^(village|fort|outpost|cove)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
-const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)?INNS[i]:null};
+const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};
 const innNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
 /* an inn, in its town's style: bigger than the houses, two floors, warm windows, a sign with a tankard on it and lanterns by the door */
 function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},W2=INNSZ[0]/2,D2=INNSZ[1]/2,gl=s==='forgotten'?'#ff6a2a':s==='elves'?'#e8f0a0':'#ffd27a',
@@ -66,7 +66,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  a(box3(-W2+8,5,D2+10,-W2+34,7,D2+16,'#6a4426'),box3(-W2+9,0,D2+11,-W2+11,5,D2+15,'#4a3018'),box3(-W2+31,0,D2+11,-W2+33,5,D2+15,'#4a3018'),lat3(W2-12,0,D2+14,5,5,12,8,'#7a5230'),lat3(W2-24,0,D2+16,5,5,12,8,'#7a5230')); /* a bench and barrels */
  if(s==='elves')for(let i=0;i<10;i++)a(sph3(-W2+6+i*12,30+(i%3)*6,D2+1.5,3.5,i%2?'#4a9a5a':'#3a8a4a',{n:6,m:4,sz:.5}));
  return F}
-function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
+function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
  if(!(IBI['inn'+I.i].cut>.5))continue; /* the inn itself: ibDraw */
  UP3.push({wx:I.kx,wy:I.ky,f:()=>{OX3=OY3=0;U3(I.kx,I.ky);sh3(I.kx,I.ky,8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),I.kx,I.ky,CAMYAW+I.r*Math.PI/2,8,false,{});
   const nr=innNear()===I;U1(I.kx,I.ky);tx(nr?'[E] TALK':'Innkeeper '+I.k,I.kx,I.ky-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center')}})}}

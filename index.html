@@ -845,6 +845,7 @@ function newG(){return{v:3,bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
+ if(s.inn===2){s.inn=-1;s.bank=(+s.bank||0)+50000} /* Dawnwatch Keep's inn was taken down (it2, 2026-12-15): the room's price goes back to the bank */
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
@@ -5067,7 +5068,7 @@ for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
 for(const id of ['s','g','c','h','ap']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
-function ibInns(){for(const I of INNS){const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
+function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}
  IBM_=new Float64Array(IB.flatMap(b=>ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2)));
  for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{if(b.up)return false;const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
@@ -11833,7 +11834,7 @@ const STL=[],VSTOP=[];
     if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
- old('The town square',0,560,420,'cart','humans');old('The port',6,360,250,'cart','humans');old('Dawnwatch Keep',33,520,700,'cart','elves');old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
+ old('The town square',0,560,420,'cart','humans');old('The port',6,360,250,'cart','humans');old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
  old('The port',6,440,330,'boat','humans');
  /* where everything is, by bucket */
  STLB=new Map();STLW=new Map();STLG=new Map();const add=(M,b,v,sz)=>{for(let i=Math.floor(b[0]/sz);i<=Math.floor(b[2]/sz);i++)for(let j=Math.floor(b[1]/sz);j<=Math.floor(b[3]/sz);j++){const kk=i*65536+j;if(!M.has(kk))M.set(kk,[]);M.get(kk).push(v)}};
@@ -13488,7 +13489,7 @@ const TPS=(()=>{const L=[{id:'town',n:'The town square',z:0,x:TPTOWN[0],y:TPTOWN
 for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads */
 /* ================= the inns (it2, 2026-12-14) =================
    "Each town with inhabitants gets an inn in their style, with an innkeeper you talk to to make it where you respawn, for a large fee."
-   One inn in the town (inside the palisade), the elven town, Dawnwatch Keep and every village, fort, outpost and cove (STL). Each is placed
+   One inn in the town (inside the palisade), the elven town and every village, fort, outpost and cove (STL). Each is placed
    at load by the same search on every computer (dsin / dcos, + - * /), is solid for walking (innBlk, in wildBlk) and faces the middle of its
    town. INNS[i] = {n: inn, t: town, s: style, x, y (middle), r (facing, 0 south 1 east 2 north 3 west), w, d (box), kx, ky (innkeeper),
    sx, sy (where you wake up)}. Knocked out out in the world, you wake at yours (the kit's inn, so everyone online agrees); 50,000 each time
@@ -13512,11 +13513,11 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
    put(x,y,f,t,s);return}};
  put(400,832,0,'the town','humans'); /* on the main street south of the square (it2, 2026-12-15): clear of the gardens and houses, now you can see in */
  {const o=WO[28];put(o[0]+ELD[3][0],o[1]+ELD[3][1]-45,0,'the elven town','elves');L[1].up=1} /* up in the trees, on a deck of its own (it2, 2026-12-15) */
- {const o=WO[33];add('Dawnwatch Keep','humans',o[0]+550,o[1]+560,100,700,null,null)}
+ {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(/^(village|fort|outpost|cove)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
-const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)?INNS[i]:null};
+const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};
 const innNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
 /* an inn, in its town's style: bigger than the houses, two floors, warm windows, a sign with a tankard on it and lanterns by the door */
 function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},W2=INNSZ[0]/2,D2=INNSZ[1]/2,gl=s==='forgotten'?'#ff6a2a':s==='elves'?'#e8f0a0':'#ffd27a',
@@ -13541,7 +13542,7 @@ function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L
  a(box3(-W2+8,5,D2+10,-W2+34,7,D2+16,'#6a4426'),box3(-W2+9,0,D2+11,-W2+11,5,D2+15,'#4a3018'),box3(-W2+31,0,D2+11,-W2+33,5,D2+15,'#4a3018'),lat3(W2-12,0,D2+14,5,5,12,8,'#7a5230'),lat3(W2-24,0,D2+16,5,5,12,8,'#7a5230')); /* a bench and barrels */
  if(s==='elves')for(let i=0;i<10;i++)a(sph3(-W2+6+i*12,30+(i%3)*6,D2+1.5,3.5,i%2?'#4a9a5a':'#3a8a4a',{n:6,m:4,sz:.5}));
  return F}
-function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
+function innDraw(px,py,u){if(RLD||rlIn(P))return;for(const I of INNS){if(I.gone||!!I.up!==!!u)continue;if(Math.abs(I.x-px)>1100||Math.abs(I.y-py)>900)continue;
  if(!(IBI['inn'+I.i].cut>.5))continue; /* the inn itself: ibDraw */
  UP3.push({wx:I.kx,wy:I.ky,f:()=>{OX3=OY3=0;U3(I.kx,I.ky);sh3(I.kx,I.ky,8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),I.kx,I.ky,CAMYAW+I.r*Math.PI/2,8,false,{});
   const nr=innNear()===I;U1(I.kx,I.ky);tx(nr?'[E] TALK':'Innkeeper '+I.k,I.kx,I.ky-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center')}})}}

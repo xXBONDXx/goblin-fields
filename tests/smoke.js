@@ -933,7 +933,7 @@ function check(name, ok, detail) {
     const shots = (s, t) => { G.eq[s] = t; p.kit = mkKit(); p.style = s; PB = []; fire(p, false); return PB.slice() };
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
-    G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.5); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
+    G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.35); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
     r.push(Object.keys(WATK).length === 32 + RBW.length && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
@@ -1545,7 +1545,7 @@ function check(name, ok, detail) {
     dmgE(b, 'magic', 50, P); r.push(b.hp < h0); /* firing: it can be hit */
     G.eq.ranged = 14; P.style = 'ranged'; P.kit = mkKit(); PB = []; P.x = ab(1) - 40; P.y = AH / 2 + 200; P.tx = P.x + 100; P.ty = P.y; fire(P, false); const a = PB[0];
     for (let i = 0; i < 20; i++) step(); r.push(a.bn === 1 && a.vk === 'star' && a.vx < 0 && PB.includes(a)); /* bounced off the east wall */
-    G.eq.melee = 13; P.style = 'melee'; P.kit = mkKit(); PB = []; fire(P, false); r.push(PB.some(q => q.vk === 'leaf' && q.s === 'melee') && kAtk(P, 'melee') > 1.5);
+    G.eq.melee = 13; P.style = 'melee'; P.kit = mkKit(); PB = []; fire(P, false); r.push(PB.some(q => q.vk === 'leaf' && q.s === 'melee') && kAtk(P, 'melee') > 1.35);
     B = []; b.hp = 1; b.im = 0; dmgE(b, 'magic', 50, P); r.push(G.spk[0] === 1); step(); r.push(EXT > 0 && E.length === 0); EXT = 0; OVER = 'won';
     fightEnd(); r.push(G.spc[0] === 1 && wonBonus > 0); k = mkKit(); r.push(canGo(k, 'spire', 1, []) && canGo(k, 'sboss', 0, []) && !canGo(k, 'sboss', 1, []));
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['spb' + i].length === (i === 5 ? 5 : 4)) && BOSSDROP.spb5.includes('d:b:2') && UNQ('w:magic:16') && /HP\\/s/.test(bonus(ARMS[SPA0])));

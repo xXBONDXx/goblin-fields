@@ -2,11 +2,11 @@
    of its own, three sets shared out over them and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
    Weapons (WATK, besides the Deepforge's flags): ci a blow goes all the way round you; fan a bow shoots 3 in a fan; pc on a staff goes through foes */
 const VTWX={},VTA0=ARMS.length;
-[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',{sp:1.15,dm:.98,bu:1,d:'quick, burning cuts'}],
+[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',wQk(1.127,{bu:1,d:'quick, burning cuts'})],
  ['ranged',['Prism bow',97,50,370000],'#9af0ff',{sp:1,dm:.62,fan:1,pc:1,v:640,vk:'prism',d:'splits into 3 rays of light that go through a foe'}],
  ['magic',['Sandweaver staff',97,50,380000],'#e8b860',{sp:.9,dm:1.12,rad:80,sl:1,v:330,vk:'sand',d:'whirls of sand that burst wide and slow foes'}],
- ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',{sp:.8,dm:1.2,ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'}],
- ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',{sp:.85,dm:1.12,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'}]].forEach(([s,w,c,a],f)=>{
+ ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',wHv(.96,{ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'})],
+ ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',wCr(1.12,.1,{sp:.85,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;VTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const vtW=(s,w)=>VTWX[s+':'+w]!=null,vtWF=(s,w)=>VTWX[s+':'+w];
 ARMS.push(

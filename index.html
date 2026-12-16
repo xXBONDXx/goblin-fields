@@ -56,13 +56,20 @@ const ITEMS={
  for(const s in ML)ML[s].forEach((i,t)=>{ITEMS[s][i][1]=U[t];ITEMS[s][i][2]=M[t]});const y=ITEMS.ranged[8][3];ITEMS.ranged[8][3]=ITEMS.ranged[3][3];ITEMS.ranged[3][3]=y}
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
    dm: damage per hit, so the weapon stays about as strong as before overall */
-const WATK={'melee:4':{sp:.8,d:'slow, heavy swings that also send out a shockwave'},'melee:5':{d:'a long thrust that reaches much further'},
- 'melee:6':{sp:1.6,dm:.65,d:'very fast, lighter slashes'},'melee:7':{dm:.55,d:'strikes twice with every swing'},
- 'ranged:4':{sp:.8,dm:1.25,d:'slow, heavy flaming arrows'},'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
- 'ranged:6':{sp:.7,dm:1.3,d:'slow bolts that pierce and chain lightning to 2 more foes'},'ranged:7':{dm:.6,d:'2 arrows side by side'},
- 'magic:4':{d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
- 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':{dm:.8,d:'a big, slow fireball with a wide blast'}};
+/* it2 (2026-12-15): every unique's speed, criticals and homing are its own and never change. q = what it would do per hit at a plain speed.
+   wHv slow: 30% slower, 40% more per hit, and its blows shake the screen (hv); wQk fast: 40% faster, 30% less per hit (qk);
+   wCr: a chance (cr) of double damage, half paid for with the damage per hit; hg: shots curve gently towards a foe near their path (hgTurn).
+   The shops' weapons have none of these. A worn-out unique counts as a plain one (efW), so it loses them */
+const wR3=x=>Math.round(x*1000)/1000,wHv=(q,o)=>Object.assign({sp:.7,dm:wR3(q*1.4),hv:1,q},o),wQk=(q,o)=>Object.assign({sp:1.4,dm:wR3(q*.7),qk:1,q},o),wCr=(q,c,o)=>Object.assign({dm:wR3(q/(1+c/2)),cr:c},o);
+const WATK={'melee:4':wHv(.8,{d:'slow, heavy swings that also send out a shockwave'}),'melee:5':wCr(1,.1,{d:'a long thrust that reaches much further'}),
+ 'melee:6':wQk(1.04,{d:'very fast, lighter slashes'}),'melee:7':{dm:.55,d:'strikes twice with every swing'},
+ 'ranged:4':wHv(1,{d:'slow, heavy flaming arrows'}),'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
+ 'ranged:6':wHv(.91,{d:'slow bolts that pierce and chain lightning to 2 more foes'}),'ranged:7':wCr(.6,.1,{d:'2 arrows side by side'}),
+ 'magic:4':{hm:1,d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
+ 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':wHv(.8,{d:'a big, slow fireball with a wide blast'})};
 const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>Math.max(1,Math.round(m*(WA(p,s).dm||1)));
+/* what a weapon's tooltip says about all that */
+const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
 const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
@@ -460,11 +467,11 @@ const BCDROP={dragon:'d:b:0'},BCROLL={webq:['d:b:1',.1]}; /* BCROLL: a cape roll
    The armour gives movement speed and HP regen (rg: HP a second, shared over the pieces like the other bonuses), and its tier's
    normal set bonus, a little less (fb, it2: "just less to compensate for the other buffs") */
 const SPWX={},SPA0=ARMS.length;
-[['ranged',['Briarstorm bow',45,20,70000],'#6aa83a',{sp:1.5,dm:.6,bn:1.6,d:'quick thorn arrows that bounce off the walls'}],
- ['magic',['Moonrebound staff',55,26,90000],'#c8d8ff',{sp:1.4,dm:.65,bn:1.8,d:'quick moon orbs that bounce off the walls and burst'}],
- ['melee',['Galeleaf blade',65,30,120000],'#7ad8a8',{sp:1.9,dm:.5,lw:1,d:'very fast slashes, each sending out a leaf-blade wave'}],
- ['ranged',['Starshot bow',80,37,160000],'#9ab8ff',{sp:1.6,dm:.55,bn:2.4,pc:1,d:'fast star arrows that bounce and pierce a foe'}],
- ['magic',['Starfall sceptre',92,42,240000],'#ffe080',{sp:1.5,dm:.6,bn:2.8,d:'rapid star bolts that bounce off the walls and burst'}]].forEach(([s,w,c,a],f)=>{
+[['ranged',['Briarstorm bow',45,20,70000],'#6aa83a',wQk(.9,{bn:1.6,d:'quick thorn arrows that bounce off the walls'})],
+ ['magic',['Moonrebound staff',55,26,90000],'#c8d8ff',wQk(.91,{bn:1.8,hg:1,d:'quick moon orbs that bounce off the walls and burst'})],
+ ['melee',['Galeleaf blade',65,30,120000],'#7ad8a8',wQk(.95,{lw:.68,d:'very fast slashes, each sending out a leaf-blade wave'})],
+ ['ranged',['Starshot bow',80,37,160000],'#9ab8ff',wQk(.88,{bn:2.4,pc:1,hg:1,d:'fast star arrows that bounce and pierce a foe'})],
+ ['magic',['Starfall sceptre',92,42,240000],'#ffe080',wQk(.88,{bn:2.8,cr:.05,d:'rapid star bolts that bounce off the walls and burst'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;SPWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const spW=(s,w)=>SPWX[s+':'+w]!=null,spWF=(s,w)=>SPWX[s+':'+w];
 ARMS.push(
@@ -572,11 +579,11 @@ const CHEST=[{n:'Storage chest',cap:20,c:2000},{n:'Large chest',cap:40,c:6000},{
    Weapons (WATK): er a chance that a blow makes the ground erupt; tw strikes twice; sl slows; bu sets foes alight (like the fire gem);
    kb shoves foes back; pc goes through foes; rad how wide its shots burst; v the shot's speed; vk its look */
 const DFWX={},DFER=78,DFA0=ARMS.length;
-[['melee',['Slagbreaker maul',94,44,260000,'cleave'],'#ff8a2a',{sp:.78,dm:1.15,er:.34,d:'heavy, wide blows; one in three makes the ground erupt'}],
- ['ranged',['Bellowsbolt crossbow',95,45,270000],'#c8884a',{sp:.85,dm:1.2,pc:2,kb:26,v:680,vk:'hbolt',d:'heavy bolts that go through 2 foes and shove them back'}],
+[['melee',['Slagbreaker maul',94,44,260000,'cleave'],'#ff8a2a',wHv(.9,{er:.38,d:'heavy, wide blows; more than one in three makes the ground erupt'})],
+ ['ranged',['Bellowsbolt crossbow',95,45,270000],'#c8884a',wCr(1.2,.15,{sp:.85,pc:2,kb:26,v:680,vk:'hbolt',d:'heavy bolts that go through 2 foes and shove them back'})],
  ['melee',['Twinforge hammers',96,46,280000],'#ffd060',{sp:1.05,dm:.5,tw:1,sl:1,d:'strikes twice with every swing and slows what it hits'}],
- ['magic',['Crucible staff',97,46,290000],'#ff6a1a',{sp:.85,dm:1.1,rad:74,bu:1,v:300,vk:'glob',d:'globs of molten iron that burst wide and set foes alight'}],
- ['ranged',["Emberking's cannon",99,50,340000,'blast'],'#e83a1a',{sp:.62,dm:1.45,rad:72,bu:1,v:460,vk:'shell',d:'slow shells with a huge blast that set foes alight'}]].forEach(([s,w,c,a],f)=>{
+ ['magic',['Crucible staff',97,46,290000],'#ff6a1a',wHv(.935,{rad:74,bu:1,v:300,vk:'glob',d:'globs of molten iron that burst wide and set foes alight'})],
+ ['ranged',["Emberking's cannon",99,50,340000,'blast'],'#e83a1a',wHv(.9,{rad:72,bu:1,v:460,vk:'shell',d:'slow shells with a huge blast that set foes alight'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;DFWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const dfW=(s,w)=>DFWX[s+':'+w]!=null,dfWF=(s,w)=>DFWX[s+':'+w];
 ARMS.push(
@@ -600,11 +607,11 @@ function dfBlk(x,y){const o=WO[40];if(!o)return false;const lx=x-o[0],ly=y-o[1];
    of its own, three sets shared out over them and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
    Weapons (WATK, besides the Deepforge's flags): ci a blow goes all the way round you; fan a bow shoots 3 in a fan; pc on a staff goes through foes */
 const VTWX={},VTA0=ARMS.length;
-[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',{sp:1.15,dm:.98,bu:1,d:'quick, burning cuts'}],
+[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',wQk(1.127,{bu:1,d:'quick, burning cuts'})],
  ['ranged',['Prism bow',97,50,370000],'#9af0ff',{sp:1,dm:.62,fan:1,pc:1,v:640,vk:'prism',d:'splits into 3 rays of light that go through a foe'}],
  ['magic',['Sandweaver staff',97,50,380000],'#e8b860',{sp:.9,dm:1.12,rad:80,sl:1,v:330,vk:'sand',d:'whirls of sand that burst wide and slow foes'}],
- ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',{sp:.8,dm:1.2,ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'}],
- ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',{sp:.85,dm:1.12,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'}]].forEach(([s,w,c,a],f)=>{
+ ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',wHv(.96,{ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'})],
+ ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',wCr(1.12,.1,{sp:.85,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;VTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const vtW=(s,w)=>VTWX[s+':'+w]!=null,vtWF=(s,w)=>VTWX[s+':'+w];
 ARMS.push(
@@ -627,11 +634,11 @@ function vtBlk(x,y){if(!vtIn(x,y,10))return false;if(x>VTG.sx-VTG.hw&&x<VTG.sx+V
    boss with a weapon of its own, three sets shared out over them and a cape from the Hollow King; 1 in 20 per kill, the best gear of the three dungeons.
    Weapon flag (WATK, besides the others): ec an echo: a paler shot follows each shot, for ECHD of the damage (a melee weapon uses tw: it strikes twice) */
 const HTWX={},HTA0=ARMS.length,ECHD=.4;
-[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',{sp:.82,dm:1.3,d:'huge, slow sweeps'}],
- ['magic',['Nameless hymnal',98,56,490000],'#b48aff',{sp:.9,dm:.82,rad:70,ec:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
- ['melee',['Mirrorblade',99,57,510000],'#d8e8ff',{sp:1.1,dm:.53,tw:1,d:'your reflection strikes with you: two hits'}],
- ['ranged',['The Long Wait',99,57,520000],'#8a7ac8',{sp:.95,dm:.72,pc:2,ec:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
- ['magic',['Sceptre of the Hollow King',99,62,600000],'#e0b0ff',{sp:.9,dm:.84,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of shadow that goes through 3 foes and slows them, and its echo'}]].forEach(([s,w,c,a],f)=>{
+[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',wHv(1.066,{d:'huge, slow sweeps'})],
+ ['magic',['Nameless hymnal',98,56,490000],'#b48aff',{sp:.9,dm:.82,rad:70,ec:1,hg:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
+ ['melee',['Mirrorblade',99,57,510000],'#d8e8ff',wCr(.53,.1,{sp:1.1,tw:1,d:'your reflection strikes with you: two hits'})],
+ ['ranged',['The Long Wait',99,57,520000],'#8a7ac8',{sp:.95,dm:.72,pc:2,ec:1,hg:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
+ ['magic',['Sceptre of the Hollow King',99,62,600000],'#e0b0ff',wCr(.84,.1,{sp:.9,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of shadow that goes through 3 foes and slows them, and its echo'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;HTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const htW=(s,w)=>HTWX[s+':'+w]!=null,htWF=(s,w)=>HTWX[s+':'+w];
 ARMS.push(
@@ -664,26 +671,26 @@ function htBlk(x,y){if(!htIn(x,y,10))return false;if(x>HTG.sx-HTG.hw&&x<HTG.sx+H
 const RBWX={},RBA0=ARMS.length,RBPC=[];
 const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, how it attacks, the model in your hand */
  ['melee',["The Captain's Vigil",99,60,640000],'#c8ccf0',{sp:1.05,dm:.57,tw:1,d:'two cuts with every swing'},'halberd'],
- ['ranged',['Rollback',99,60,650000,'blast'],'#e8a04a',{sp:.85,dm:1.15,rad:84,v:430,vk:'rbomb',d:'bombs that burst wide'}],
- ['melee',['Last Harvest',99,61,660000,'cleave'],'#e0e8d8',{sp:.86,dm:1.28,ci:1,d:'mows down everything round you'},'scythe'],
- ['magic',['Sceptre Without a Name',99,61,670000],'#e8d8a0',{sp:.9,dm:1.18,rad:92,v:360,vk:'rcrown',d:'a burst of falling stone'}],
- ['melee',['Third Beat',99,62,680000],'#e07a4a',{sp:.84,dm:1.22,er:.4,kb:1,d:'4 in 10 blows shake the ground in front of you'},'maul'],
- ['magic',['The Rootless Branch',99,62,690000],'#a8d070',{sp:.92,dm:1.06,pc:4,sl:1,v:540,vk:'rroot',d:'a thorn that goes through 4 foes and slows them'}],
+ ['ranged',['Rollback',99,60,650000,'blast'],'#e8a04a',wHv(.978,{rad:84,v:430,vk:'rbomb',d:'heavy bombs that burst wide'})],
+ ['melee',['Last Harvest',99,61,660000,'cleave'],'#e0e8d8',wCr(1.28,.1,{sp:.86,ci:1,d:'mows down everything round you'}),'scythe'],
+ ['magic',['Sceptre Without a Name',99,61,670000],'#e8d8a0',wHv(1.062,{rad:92,v:360,vk:'rcrown',d:'a heavy burst of falling stone'})],
+ ['melee',['Third Beat',99,62,680000],'#e07a4a',wHv(1.025,{er:.45,kb:1,d:'almost half the blows make the ground erupt in front of you'}),'maul'],
+ ['magic',['The Rootless Branch',99,62,690000],'#a8d070',{sp:.92,dm:1.06,pc:4,sl:1,hg:1,v:540,vk:'rroot',d:'a thorn that goes through 4 foes and slows them'}],
  ['magic',['Moonless Tide',99,63,700000],'#c8dcff',{sp:.92,dm:1.12,rad:96,sl:1,v:380,vk:'rmoon',d:'a cold moon that bursts wide and slows'}],
  ['ranged',['Breath of the Scream',99,63,710000],'#a8e4ff',{sp:1,dm:.64,fan:1,pc:1,sl:1,v:640,vk:'rice',d:'3 splinters of ice that go through a foe and slow it'}],
  ['melee',["Mother's Ladle",99,64,720000,'cleave'],'#a8d048',{sp:1,dm:1.2,bu:1,d:'wide swings of something that burns'},'mace'],
  ['magic',['Trident of No Sea',99,64,730000],'#70c8f0',{sp:.95,dm:1.1,pc:3,rad:60,v:500,vk:'rtide',d:'a whirl of water that bursts in 4 foes one after the other'}],
- ['ranged',['The Last Leaf',99,65,740000],'#d8b860',{sp:1.25,dm:.98,pc:3,v:700,vk:'rleaf',d:'quick shots that go through 3 foes'}],
+ ['ranged',['The Last Leaf',99,65,740000],'#d8b860',wQk(1.225,{pc:3,hg:1,v:700,vk:'rleaf',d:'quick shots that go through 3 foes'})],
  ['magic',['Crook of the Sunless',99,66,750000],'#e0b860',{sp:.94,dm:1.16,rad:92,sl:1,v:400,vk:'rsand',d:'a ball of black sand that bursts and slows'}],
  ['ranged',['Last Broadside',99,66,760000],'#9ab0b8',{sp:.9,dm:.62,fan:1,rad:58,v:470,vk:'rball',d:'3 cannonballs at once, and each one bursts'}],
- ['melee',['Fang of the Coil',99,67,770000],'#c8e0b0',{sp:1.3,dm:.98,bu:1,d:'quick stabs, and the venom burns on'},'spear'],
- ['ranged',['The Burnt Wing',99,67,780000],'#ff9a50',{sp:1.05,dm:1.14,pc:2,bu:1,v:680,vk:'rember',d:'burning shots that go through 2 foes'}],
- ['magic',['Mourning Light',99,68,790000],'#ff9a60',{sp:1,dm:1.14,bu:1,rad:78,v:430,vk:'rwidow',d:'a slow black flame that bursts and burns'}],
- ['melee',["No-One's Cutlass",99,68,800000,'cleave'],'#d8c8f0',{sp:1.16,dm:1.24,d:'fast, wide cuts'},'gsword'],
- ['melee',['The Blank Verdict',99,69,810000],'#b8b8c8',{sp:.82,dm:1.5,er:.35,kb:1,d:'1 in 3 blows shake the ground in front of you'},'maul'],
- ['magic',['Unspoken Thunder',99,70,820000],'#a8d8ff',{sp:1.1,dm:1.2,pc:4,v:900,vk:'rbolt',d:'a bolt that goes straight through 4 foes'}],
+ ['melee',['Fang of the Coil',99,67,770000],'#c8e0b0',wQk(1.274,{bu:1,d:'quick stabs, and the venom burns on'}),'spear'],
+ ['ranged',['The Burnt Wing',99,67,780000],'#ff9a50',{sp:1.05,dm:1.14,pc:2,bu:1,hg:1,v:680,vk:'rember',d:'burning shots that go through 2 foes'}],
+ ['magic',['Mourning Light',99,68,790000],'#ff9a60',{sp:1,dm:1.14,bu:1,hg:1,rad:78,v:430,vk:'rwidow',d:'a slow black flame that bursts and burns'}],
+ ['melee',["No-One's Cutlass",99,68,800000,'cleave'],'#d8c8f0',wQk(1.438,{d:'fast, wide cuts'}),'gsword'],
+ ['melee',['The Blank Verdict',99,69,810000],'#b8b8c8',wHv(1.23,{er:.41,kb:1,d:'4 in 10 blows make the ground erupt in front of you'}),'maul'],
+ ['magic',['Unspoken Thunder',99,70,820000],'#a8d8ff',wCr(1.2,.15,{sp:1.1,pc:4,v:900,vk:'rbolt',d:'a bolt that goes straight through 4 foes'})],
  ['magic',['The Last Breath',99,71,830000],'#d0f0ff',{sp:.96,dm:1.3,rad:104,sl:1,v:460,vk:'rwyrm',d:'a breath of cold that bursts very wide and slows'}],
- ['ranged',['The Unbound',99,72,840000],'#d0d8f0',{sp:1.4,dm:1.06,pc:3,v:780,vk:'rgale',d:'very quick shots on the wind, through 3 foes'}]];
+ ['ranged',['The Unbound',99,72,840000],'#d0d8f0',wQk(1.484,{pc:3,v:780,vk:'rgale',d:'very quick shots on the wind, through 3 foes'})]];
 RBW.forEach(([s,w,c,a],f)=>{ITEMS[s].push(w);TIERC[s].push(c);const k=s+':'+(ITEMS[s].length-1);RBWX[k]=f;WATK[k]=a});
 const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Object.keys(RBWX).find(q=>RBWX[q]===f);
 ARMS.push(
@@ -1473,6 +1480,9 @@ function noise(dur,f,vol,dl,q){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sam
 const SFX={
  squeal:()=>{tone(1500,2300,.07,'square',.06);tone(2200,1200,.13,'triangle',.08,.06);tone(1800,2600,.06,'square',.04,.17)}, /* a small animal's squeal: a trap caught something (it2) */
  swing:()=>noise(.12,1800,.25,0,.8),
+ heave:()=>noise(.24,700,.32,0,.7), /* a heavy weapon swung, and its blow landing */
+ heavy:()=>{tone(110,34,.26,'sine',.42);noise(.16,260,.34);tone(70,30,.3,'square',.06)},
+ crit:()=>{tone(900,1500,.09,'triangle',.16);tone(1500,700,.12,'square',.05,.05)},
  bow:()=>{tone(520,180,.12,'triangle',.22);noise(.05,3000,.08)},
  cast:()=>tone(300,900,.18,'sine',.18),
  hit:()=>tone(160,60,.07,'square',.1),
@@ -1728,7 +1738,7 @@ function iTip(id){const L=iTip0(id);if(!id||!Array.isArray(L))return L;const b=g
 function iTip0(id){if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?[g.n+(qty(id)>1?' x'+qty(id):''),g.d,g.wp?'Goes in: '+g.wp:'Goes in any boss unique','Set it at the Gemsetter\'s bench']:[id]}if(isGG(id)){const L=iTip(gB(id))||[];return [iName(id)].concat(L.slice(1),['(g): +'+Math.round(GLDB*100)+'% to its bonuses','A whole (g) set: +'+Math.round(GSETB*100)+'% damage, '+Math.round(GSETB*100)+'% less damage taken','Worth '+GOLDX+'x the normal one'])}
  if(id[0]==='O')return phTip(sBase(id));
  if(isGold(id)){const L=iTip(gB(id))||[];const fd=gB(id).startsWith('f:')&&FOOD[ip(gB(id))[1]];return [iName(id)].concat(fd?['Heals '+Math.floor(fd.h*GOLDH)+' HP','Then +0.5 HP and prayer a second for '+GOLDT+' s']:[],L.slice(fd?2:1),['Golden: worth '+GOLDX+'x the normal one'],gxWho(id)?['Swap it for 10 normal ones at '+gxWho(id)]:[])}const [t,a,b]=ip(id);
- if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d);if(a==='magic')L.push(MSP[+b]?'Special: '+MSP[+b].n+', '+MSP[+b].d:'Special: an arcane nova');return L}
+ if(t==='w'){const w=ITEMS[a][+b],L=[w[0],'+'+w[2]+' max hit ('+SNAME[a]+')','Needs '+SK[a]+' level '+w[1]];if(w[4])L.push('Boss weapon: '+WSP[w[4]]);if(WATK[a+':'+b])L.push('Attack: '+WATK[a+':'+b].d,...wTip(WATK[a+':'+b]));if(a==='magic')L.push(MSP[+b]?'Special: '+MSP[+b].n+', '+MSP[+b].d:'Special: an arcane nova');return L}
  if(t==='a'&&ARMS[+a].skill){const A=ARMS[+a];return [PN[+a][+b],A.n+' set ('+['hat','body','legs'][+b]+'), a skilling set',...(A.s==='magma'?['+2.5% Mining, Smithing and','Crafting XP, and move speed','Whole set: +15% XP in all three,','a 10% chance of 2x and','+10% move speed','From Forgekeeper Ignar, for','the Magma Behemoth\'s points']:['+2.5% '+SK[A.s]+' XP','Whole set: +15% '+SK[A.s]+' XP','No combat stats','A rare drop from '+SK[A.s]])]}
  if(t==='a'){const A=ARMS[+a];/* it2: say what this piece gives, not "25% of set bonus" */
   const k=FR[+b],one=A.skill?bonus(A):bonus(Object.assign({},A,{dmg:A.dmg*k,tk:A.tk*k,hpb:A.hpb*k,mv:A.mv*k,rg:(A.rg||0)*k,as:A.as*k,dv:A.dv*k}));
@@ -2309,7 +2319,7 @@ function mayhemTick(dt){
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*dvs('spawn')}
 }
-function splat(x,y,n,col){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col})}
+function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
 function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
 function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
@@ -2330,12 +2340,27 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   fixHp();save();
  }
 }
+/* a hit's number in its dot; a critical's is bigger, with a gold rim */
+function splDot(s){const r=s.b?15:10;if(s.b){ctx.fillStyle='#ffe070';ctx.beginPath();ctx.arc(s.x,s.y,r+2.5,0,7);ctx.fill()}ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();tx(String(s.n),s.x,s.y+(s.b?6:5),'#fff',s.b?17:13,'center')}
+/* a slow unique's blow lands (it2, 2026-12-15: "i want them felling powerfull"), or a critical: the screen shakes, a deep thud, dust.
+   For show, and only on the screen of the player who struck; Options > Screen shake turns the shaking off */
+let HVHT=0;
+function hvHit(p,s,x,y,crit){if(p!==P||quiet)return;const hv=WA(p,s).hv,n=performance.now();if(!hv&&!crit||n-HVHT<90)return;HVHT=n;
+ if(hv){shake=Math.max(shake,s==='melee'?9:7);sfx('heavy',80);burst(x,y,16,['#f0e0b8','#b09a70','#7a6848','#ffffff'],210,.42,320);if(state==='play')FX.push({x,y,r:s==='melee'?40:30,t:.22,col:'#fff0c0'});else if(HV.length<80)HV.push({x,y,tx:x,ty:y,t0:n,s,c:'#fff0c0',ring:s==='melee'?40:30})}
+ if(crit){sfx('crit',80);burst(x,y-14,12,['#fff0a0','#ffb0f0','#ffffff'],200,.35,60)}}
+/* homing (WATK hg): a shot turns a little towards the nearest foe ahead of it, inside a narrow cone, so you still have to aim.
+   Part of the fight: only + - * / and sqrt */
+const HGD=230,HGC=.9,HGT=4;
+const hgOk=e=>e.hp>0&&!(e.dead>0)&&!(e.intro>0)&&!(e.im>0)&&!(T[e.t]&&T[e.t].sv&&!(e.ck>0)); /* not at what can't be hurt now (a Vault boss behind its shield) */
+function hgTurn(b,L,dt){const sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1,ux=b.vx/sp,uy=b.vy/sp;let t=null,td=HGD;
+ for(const e of L){const dx=e.x-b.x,dy=e.y-b.y,d=Math.sqrt(dx*dx+dy*dy);if(d<td&&d>1&&(dx*ux+dy*uy)/d>HGC&&hgOk(e)&&!b.hit.includes(e.id)){td=d;t=e}}if(!t)return;
+ const k=Math.min(1,dt*HGT),vx=ux+((t.x-b.x)/td-ux)*k,vy=uy+((t.y-b.y)/td-uy)*k,l=Math.sqrt(vx*vx+vy*vy)||1;b.vx=vx/l*sp;b.vy=vy/l*sp}
 /* hit a foe. p = the player whose hit it is (a follower's owner). nb = burn tick (does not re-ignite).
    fol = hit by a follower: no armour specials, XP goes to Summoning */
 function dmgE(e,s,base,p,nb,fol){
  if(e.hp<=0||e.intro>0||e.im>0)return;if(T[e.t].sv&&!(e.ck>0)){if(!nb)splat(e.x+R(-8,8),e.y-22,0,'#c8a050');return} /* a Vault boss's sand shield: nothing gets through */p=p||P;const K=p.kit;
  const weak=WEAK[T[e.t].s]===s&&!T[e.t].mir;
- let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const crit=!fol&&kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
+ let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
  if(d>0&&!nb&&!fol&&(kG(p,s,4)||WA(p,s).bu))gemFire(e,p,s);if(d>0&&!nb&&!fol&&WA(p,s).sl)e.slow=2.5;
  if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:0} /* the Elder Dragon's weapons */
@@ -2343,8 +2368,8 @@ function dmgE(e,s,base,p,nb,fol){
  if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of E)if(o!==e&&o.hp>0&&!(o.intro>0)){const q=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);if(q<bd){bd=q;b=o}} /* Stormcaller: half damage to the nearest other foe */
   if(b){FX.push({x:b.x,y:b.y-20,r:22,t:.2,col:'#9ad0ff'});dmgE(b,s,Math.max(1,Math.round(base*.5)),p,true)}}
  const ar=(T[e.t].df||T[e.t].ht)&&!(e.ck>0);if(ar&&d>0)d=Math.max(1,Math.round(d*DFAR)); /* the Deepforge's bosses: rune armour, until the floor cracks it */
- e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);
- splat(e.x+R(-8,8),e.y-22,d,d>0?(ar?'#6a7a8a':nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0');
+ e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);if(d>0&&!nb&&!fol)hvHit(p,s,e.x,e.y,crit);
+ splat(e.x+R(-8,8),e.y-22,d,d>0?(ar?'#6a7a8a':nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0',crit);
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
  if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4/SLOW;lvl('summ')}else{G.xp[s]+=d*4/SLOW;G.xp.hp+=d*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}}
  if(e.hp<=0){
@@ -2444,7 +2469,7 @@ function fire(p,spec){
  if(s!=='melee'&&mine(p))ammoUse(s); /* your own save only: the shot already has its damage from your kit */
  if(s==='melee'){
   const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=!spec&&WA(p,'melee').ci?-1.01:wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5 /* cosine of the half-arc */,kb=cv_?18:10,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[],wa=spec?{}:WA(p,'melee');
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':'swing');
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;sfx(spec?'specm':wa.hv?'heave':'swing');
   if(wk===6)FX.push({x:p.x+ux*34,y:p.y+uy*34,r:24,t:.2,col:'#8a5ad0'});if(wk===7)FX.push({x:p.x+ux*36,y:p.y+uy*36,r:20,t:.25,col:'#e03020'});if(wk===5)FX.push({x:p.x+ux*100,y:p.y+uy*100,r:14,t:.2,col:'#5ac8e8'});
   if(spec){FX.push({x:p.x,y:p.y,r:range,t:.3,col:'#ffd84a'});later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45))}
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){FX.push({x:p.x,y:p.y,r:120,t:.3,col:'#fa4'});for(const e of E.slice())if(dist(e.x,e.y,p.x,p.y)<120+T[e.t].r)dmgE(e,'melee',SR(0,m),p)}
@@ -2457,17 +2482,17 @@ function fire(p,spec){
   }
   if(wk===4){FX.push({x:p.x,y:p.y,r:82,t:.3,col:'#c8902a'});for(const e of E.slice())if(!hitI.includes(e.id)&&dist(e.x,e.y,p.x,p.y)<82+T[e.t].r)dmgE(e,'melee',SR(0,Math.max(1,Math.round(m*.5))),p)} /* the Cleaver's shockwave */
   if(wa.er&&hitI.length&&rnd()<wa.er){const x=p.x+ux*46,y=p.y+uy*46;dfBurst(x,y,DFER);for(const e of E.slice())if(dist(e.x,e.y,x,y)<DFER+T[e.t].r)dmgE(e,'melee',SR(1,Math.max(1,Math.round(m*.6))),p)} /* the Slagbreaker: the ground erupts */
-  if(!spec&&WA(p,'melee').lw)PB.push({id:NID++,x:p.x+ux*20,y:p.y+uy*20,vx:ux*430,vy:uy*430,s:'melee',life:.5,pierce:99,o:p.slot,hit:hitI.slice(),dm:.5,vk:'leaf'}); /* the Galeleaf blade: every slash sends a leaf wave on */
+  if(!spec&&WA(p,'melee').lw)PB.push({id:NID++,x:p.x+ux*20,y:p.y+uy*20,vx:ux*430,vy:uy*430,s:'melee',life:.5,pierce:99,o:p.slot,hit:hitI.slice(),dm:WA(p,'melee').lw,vk:'leaf'}); /* the Galeleaf blade: every slash sends a leaf wave on */
  }else if(s==='ranged'){
   const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
   for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
-   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||.8,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
-  if(wa.ec)PB.push({id:NID++,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,vk:wa.vk,gh:1}); /* it comes from behind you, so it lands just after */
+   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||.8,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  if(wa.ec)PB.push({id:NID++,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* it comes from behind you, so it lands just after */
   sfx(spec?'specr':'bow');
  }else{
   if(spec){const x=cl(p.tx,ab(0),ab(1)),y=cl(p.ty,ab(2),ab(3)),r=mSpec(p,x,y,m,{L:E,r:e=>T[e.t].r,hit:(e,n)=>dmgE(e,'magic',n,p),W:[ab(0),ab(1),ab(2),ab(3)]});if(!quiet)mspFx(p,x,y,r)} /* ab: the keep is bigger than an arena */
   else{const wk=p.kit.eq.magic,sw=spW('magic',wk),v=WA(p,'magic').v?WA(p,'magic').v:sw?380:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
-   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});{const wa=WA(p,'magic');if(wa.ec)PB.push({id:NID++,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1})}sfx('cast')}
+   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!WA(p,'magic').hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});{const wa=WA(p,'magic');if(wa.ec)PB.push({id:NID++,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1})}sfx('cast')}
  }
 }
 function hurtPlayer(p,n,kind,src){
@@ -2641,6 +2666,7 @@ function step(){
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
+  if(b.hg)hgTurn(b,E,dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.bn)spBounce(b);const p=PL[b.o];if(KG()&&kHit(b.x-b.vx*dt,b.y-b.vy*dt,b.x,b.y)){b.life=0;continue} /* the keep's walls stop shots */
   if(b.sp)PRT.push({x:b.x,y:b.y,vx:R(-15,15),vy:R(-15,15),t:.25,t0:.25,col:Math.random()<.5?'#ff5ce0':'#ffffff',g:0,sz:2,h:1}); /* h: at the arrow's height, not on the floor (it2) */
   for(const e of E){
@@ -8975,7 +9001,7 @@ function drawGame3(){
  for(const s of S){
   {const [sx,sy]=w2s(s.x,s.y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-s.x,-s.y)}
   ctx.globalAlpha=Math.min(1,s.t*2);
-  if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}
+  if(typeof s.n==='number'){splDot(s)}
   else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1;
  }
@@ -9423,7 +9449,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
-  row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
+  row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
   row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
@@ -12739,7 +12765,7 @@ function drawIsle(){const t=performance.now()/1000;huntMsg-=1/60;V3ON=true;CX=CY
  V3W=true;try{all.forEach(o=>o.f())}finally{V3W=false}
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;G3();huntBones();drawShots(PA.filter(b=>b.z===8));
  {const now=performance.now();HV=HV.filter(h=>now-h.t0<220);for(const h of HV){const k=(now-h.t0)/220;ctx.fillStyle=h.s==='ranged'?'#e8d8a0':'#59f';ctx.beginPath();ctx.arc(h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k,3,0,7);ctx.fill()}}
- for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
+ for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();splDot(s)}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
  ctx.setTransform(SCL,0,0,SCL,0,0);headBar();V3ON=false;
  /* HP: the orbs (hudOrbs) */
  for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t;U1(x,y);drawIcon('f:'+s.f,x-10,y-10-Math.sin(s.t*Math.PI)*60*ZM,20)}ctx.setTransform(SCL,0,0,SCL,0,0);
@@ -12864,7 +12890,7 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
  const hit=(a,n)=>{if(!(a.dead>0))hitAnimal(a,p,n,s)};
  if(s==='melee'){
   const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=!spec&&WA(p,'melee').ci?-1.01:wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':'swing',60);
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':WA(p,'melee').hv?'heave':'swing',60);
   if(wk===6)ring(p.x+ux*34,p.y+uy*34,24,'#8a5ad0');if(wk===7)ring(p.x+ux*36,p.y+uy*36,20,'#e03020');if(wk===5)ring(p.x+ux*100,p.y+uy*100,14,'#5ac8e8'); /* as in a dungeon (it2, 2026-12-09) */
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
@@ -12876,15 +12902,15 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
  if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
   for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
-   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
-  if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
+   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]});if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
- if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1});
+ for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!wa.hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
 function shotStep(dt){const now=performance.now();
@@ -12892,6 +12918,7 @@ function shotStep(dt){const now=performance.now();
   if(!p||p.left||!inTown(p)||p.zn!==(b.oz!=null?b.oz:b.z)){b.life=0;continue}
   if(b.hm&&L.length){let t=null,td=1e9;for(const a of L){const d=dist(a.x,a.y,b.x,b.y);if(d<td){td=d;t=a}}
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
+  if(b.hg)hgTurn(b,L,dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(RZ.length&&b.z===RLM&&rbBat(p,b.x,b.y,12)){b.life=0;continue}
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
@@ -13020,8 +13047,8 @@ const nearTrap=()=>state==='town'&&P&&HUNTZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&
 const aniS=d=>d.mag?'magic':d.rng?'ranged':'melee'; /* mag: the regions' wisps, mages, the Bog Hag and the Moonshadow Wraith (it2, 2026-12-10) */
 function hitAnimal(a,p,n,s,nb){
  if(p===P)MUSF=performance.now(); /* for the music: you're in a fight (sound only) */
- const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);
- {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
+ const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);let crit=false;
+ {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const wc=!nb&&WA(p,s).cr||0;crit=kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
   if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
@@ -13032,7 +13059,7 @@ function hitAnimal(a,p,n,s,nb){
  if((p.kit.hlv||1)<d.lv){const gap=d.lv-(p.kit.hlv||1);n=Math.floor(n*Math.max(10,100-5*gap)/100); /* it2: the further below its Hunter level, the weaker your hits (5% a level, at least 10%) */
   if(p===P&&huntMsg<=0){huntMsg=6;note('A '+d.n.toLowerCase()+' needs Hunter level '+d.lv+': your hits on it are weaker.',2.5)}}
  if(d.rb)n=rbGuard(a,p,n);
- a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0');if(n>0)sfx('hit',60)}
+ a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){if(n>0&&!nb)hvHit(p,s,a.x,a.y,crit);splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0',crit);if(n>0)sfx('hit',60)}
  /* it2 (2026-12-09, "5a"): hit an animal you have the Hunter level for and it runs off; monsters, and animals above your level, fight back */
  if(!d.mon&&(p.kit.hlv||1)>=d.lv){a.fl=3;a.ff=1;a.fx=p.x;a.fy=p.y;a.tg=-1}else{a.tg=p.slot;a.fl=0;a.ff=0}
  const me=p===P&&RWD&&!ACP.has(a.id);
@@ -13254,7 +13281,7 @@ function drawHV(){HV=HV.filter(h=>performance.now()-h.t0<220); /* it2: in town a
 function drawHits(){const m0=ctx.getTransform();
  for(const s of S){const q=m0.transformPoint({x:s.x,y:s.y});ctx.setTransform(SCL,0,0,SCL,q.x,q.y);ctx.translate(-s.x,-s.y);
   ctx.globalAlpha=Math.min(1,s.t*2);
-  if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
+  if(typeof s.n==='number'){splDot(s)}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
  ctx.setTransform(m0)}
 function huntHp(){} /* replaced by the orbs (hudOrbs) */
@@ -16524,7 +16551,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=127; /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=128; /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -16876,7 +16903,7 @@ const ESCH={id:'i',t:Object.keys(T),x:'n',y:'n',hp:'n',max:'n',sc:'n',cd:'n',fla
 const DSCH={id:'i',x:'n',y:'n',life:'n',k:['coin','bone','bbone','food','chest'],f:Object.keys(FOOD),c:'i'};
 const BSCH={x:'n',y:'n',vx:'n',vy:'n',d:'n',s:ST,dead:'b',bh:'i'};
 const HZS=ZONES.map((q,i)=>i), /* any outdoor area: shots fly everywhere now (it2) */HDSCH={id:'i',z:HZS,x:'n',y:'n',k:['bone','bbone'],life:'n',lv:'n'};
-const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',sl:'b',bm:'b',rad:'n',kb:'n',bn:'i',gb:'i',gh:'i',vk:['','flame','silk','bolt','skull','ice','beam','thorn','star','moon','starb','leaf','shell','glob','hbolt','prism','sand','sun','hymn','shade','hollow',...RBW.map(w=>w[3].vk).filter(Boolean)]};
+const PBSCH={id:'i',x:'n',y:'n',vx:'n',vy:'n',life:'n',fm:'n',s:ST,pierce:'i',blast:'b',sp:'b',fol:'b',o:'i',hit:arrI(256,-1e9,1e9),dm:'n',ch:'b',hm:'b',hg:'b',sl:'b',bm:'b',rad:'n',kb:'n',bn:'i',gb:'i',gh:'i',vk:['','flame','silk','bolt','skull','ice','beam','thorn','star','moon','starb','leaf','shell','glob','hbolt','prism','sand','sun','hymn','shade','hollow',...RBW.map(w=>w[3].vk).filter(Boolean)]};
 const PASCH=Object.assign({z:HZS,oz:HZS},PBSCH);
 const FSCH={id:'i',o:'i',k:FI,x:'n',y:'n',hp:'n',max:'n',cd:'n',flash:'n',wob:'n',sw:'n',sa:'n',mh:'n'};
 const GSCH={t:'i',a:SPF.map((f,i)=>i),m:MODES,mb:arrI(AREAS.length,0,AREAS.length-1),by:'i',in:arrI(16,0,15)};

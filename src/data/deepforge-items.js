@@ -4,11 +4,11 @@
    Weapons (WATK): er a chance that a blow makes the ground erupt; tw strikes twice; sl slows; bu sets foes alight (like the fire gem);
    kb shoves foes back; pc goes through foes; rad how wide its shots burst; v the shot's speed; vk its look */
 const DFWX={},DFER=78,DFA0=ARMS.length;
-[['melee',['Slagbreaker maul',94,44,260000,'cleave'],'#ff8a2a',{sp:.78,dm:1.15,er:.34,d:'heavy, wide blows; one in three makes the ground erupt'}],
- ['ranged',['Bellowsbolt crossbow',95,45,270000],'#c8884a',{sp:.85,dm:1.2,pc:2,kb:26,v:680,vk:'hbolt',d:'heavy bolts that go through 2 foes and shove them back'}],
+[['melee',['Slagbreaker maul',94,44,260000,'cleave'],'#ff8a2a',wHv(.9,{er:.38,d:'heavy, wide blows; more than one in three makes the ground erupt'})],
+ ['ranged',['Bellowsbolt crossbow',95,45,270000],'#c8884a',wCr(1.2,.15,{sp:.85,pc:2,kb:26,v:680,vk:'hbolt',d:'heavy bolts that go through 2 foes and shove them back'})],
  ['melee',['Twinforge hammers',96,46,280000],'#ffd060',{sp:1.05,dm:.5,tw:1,sl:1,d:'strikes twice with every swing and slows what it hits'}],
- ['magic',['Crucible staff',97,46,290000],'#ff6a1a',{sp:.85,dm:1.1,rad:74,bu:1,v:300,vk:'glob',d:'globs of molten iron that burst wide and set foes alight'}],
- ['ranged',["Emberking's cannon",99,50,340000,'blast'],'#e83a1a',{sp:.62,dm:1.45,rad:72,bu:1,v:460,vk:'shell',d:'slow shells with a huge blast that set foes alight'}]].forEach(([s,w,c,a],f)=>{
+ ['magic',['Crucible staff',97,46,290000],'#ff6a1a',wHv(.935,{rad:74,bu:1,v:300,vk:'glob',d:'globs of molten iron that burst wide and set foes alight'})],
+ ['ranged',["Emberking's cannon",99,50,340000,'blast'],'#e83a1a',wHv(.9,{rad:72,bu:1,v:460,vk:'shell',d:'slow shells with a huge blast that set foes alight'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;DFWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const dfW=(s,w)=>DFWX[s+':'+w]!=null,dfWF=(s,w)=>DFWX[s+':'+w];
 ARMS.push(

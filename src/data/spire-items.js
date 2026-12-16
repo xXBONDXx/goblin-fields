@@ -4,11 +4,11 @@
    The armour gives movement speed and HP regen (rg: HP a second, shared over the pieces like the other bonuses), and its tier's
    normal set bonus, a little less (fb, it2: "just less to compensate for the other buffs") */
 const SPWX={},SPA0=ARMS.length;
-[['ranged',['Briarstorm bow',45,20,70000],'#6aa83a',{sp:1.5,dm:.6,bn:1.6,d:'quick thorn arrows that bounce off the walls'}],
- ['magic',['Moonrebound staff',55,26,90000],'#c8d8ff',{sp:1.4,dm:.65,bn:1.8,d:'quick moon orbs that bounce off the walls and burst'}],
- ['melee',['Galeleaf blade',65,30,120000],'#7ad8a8',{sp:1.9,dm:.5,lw:1,d:'very fast slashes, each sending out a leaf-blade wave'}],
- ['ranged',['Starshot bow',80,37,160000],'#9ab8ff',{sp:1.6,dm:.55,bn:2.4,pc:1,d:'fast star arrows that bounce and pierce a foe'}],
- ['magic',['Starfall sceptre',92,42,240000],'#ffe080',{sp:1.5,dm:.6,bn:2.8,d:'rapid star bolts that bounce off the walls and burst'}]].forEach(([s,w,c,a],f)=>{
+[['ranged',['Briarstorm bow',45,20,70000],'#6aa83a',wQk(.9,{bn:1.6,d:'quick thorn arrows that bounce off the walls'})],
+ ['magic',['Moonrebound staff',55,26,90000],'#c8d8ff',wQk(.91,{bn:1.8,hg:1,d:'quick moon orbs that bounce off the walls and burst'})],
+ ['melee',['Galeleaf blade',65,30,120000],'#7ad8a8',wQk(.95,{lw:.68,d:'very fast slashes, each sending out a leaf-blade wave'})],
+ ['ranged',['Starshot bow',80,37,160000],'#9ab8ff',wQk(.88,{bn:2.4,pc:1,hg:1,d:'fast star arrows that bounce and pierce a foe'})],
+ ['magic',['Starfall sceptre',92,42,240000],'#ffe080',wQk(.88,{bn:2.8,cr:.05,d:'rapid star bolts that bounce off the walls and burst'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;SPWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const spW=(s,w)=>SPWX[s+':'+w]!=null,spWF=(s,w)=>SPWX[s+':'+w];
 ARMS.push(

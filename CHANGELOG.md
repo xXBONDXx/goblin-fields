@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Guards on watch now stand at attention (not released yet): the garrison's guards by the town square and the gate guards hold their spears upright, butt on the ground, instead of pointing them forward as if about to attack. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/aacc49bb64e3abf934dcf6a578a9ae4739fb8a1f))
+
 - The world map and the minimap now show up on slower computers too (not released yet). Before, walking around could stop the map from ever being drawn, so the big map showed only its icons and the minimap was missing. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5c4df96890b37d111df8ab8715f4ef847730de7e))
 
 ## 2026-12-15

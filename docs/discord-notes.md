@@ -37,7 +37,7 @@ Asked for, in this order (map first, then the trees, then weapons):
 6. **All elven villages up in the trees** like the first one, with trees around them (to do).
 8. **Country borders** (done): they hug the terrain and each other and end at rivers and coasts; the Frostpeak Mountains are Forgotten territory.
 9. **Mage and ranged helms** should sit higher and be slightly bigger, so the head doesn't clip through. Legs should keep walking while you attack. (Both done.)
-7. **Boss sets** (to do): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
+7. **Boss sets** (done; it2 chose "2a": each new boss drops the full set in its own style plus its weapon): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.
 

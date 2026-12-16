@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-15
 
+- **New bosses drop complete sets.** Every boss in the Deepforge, the Sunspire Vault, the Hollow Throne and the Forgotten Realm now has a weapon and the whole armour set that goes with it: helm, body and legs, all melee, all ranged or all magic. On the map, the Forgotten Realm's bosses show which kind they have.
+
 - **Mage and ranged hats** sit higher and are a bit bigger, so your head and hair no longer poke through them.
 - **Your legs keep walking while you attack**, whichever weapon you use, and step backwards when you back away. Robes now swing with each step. Monsters and followers do the same.
 

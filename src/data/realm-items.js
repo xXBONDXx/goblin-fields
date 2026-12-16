@@ -1,6 +1,6 @@
 /* ===== the Forgotten Realm's uniques ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, parts 5-8). Every boss out there (world/realm-bosses.js)
-   has a weapon of its own, 1 in 20; and 1 in 20 for a piece of one of the three Forgotten sets: the easier bosses have the helms, the middle ones the
-   legs, the hardest the bodies. The best gear there is. A new boss: a line in RBW, and its pieces in RBPC */
+   has a weapon of its own, 1 in 20; and 1 in 20 for a piece of the Forgotten set in that weapon's style, helm, body or legs (it2: "a complete set").
+   The best gear there is. A new boss: a line in RBW, and its pieces in RBPC follow from it */
 const RBWX={},RBA0=ARMS.length,RBPC=[];
 const RBW=[ /* in the bosses' order (rb1, rb2 ..): style, the item, its colour, how it attacks, the model in your hand */
  ['melee',["The Captain's Vigil",99,60,640000],'#c8ccf0',{sp:1.05,dm:.57,tw:1,d:'two cuts with every swing'},'halberd'],
@@ -29,7 +29,7 @@ const rbW=(s,w)=>RBWX[s+':'+w]!=null,rbWF=(s,w)=>RBWX[s+':'+w],rbWid=f=>'w:'+Obj
 ARMS.push(
  {s:'melee',n:'Forgotten plate',req:99,cost:520000,dmg:.63,tk:.22,hpb:.27,mv:.08,rg:4,fb:.24,df:'ranged',dv:.61,d:'+24% melee damage',boss:'rb1',col:'#6e6a84',r0:99},
  {s:'ranged',n:'Forgotten hide',req:99,cost:520000,dmg:.63,tk:.14,hpb:.19,mv:.13,rg:4.5,fb:.24,df:'magic',dv:.61,d:'+24% ranged damage',boss:'rb2',col:'#5a6a5e',r0:99},
- {s:'magic',n:'Forgotten weave',req:99,cost:520000,dmg:.67,tk:.1,hpb:.16,mv:.13,rg:5,fb:.25,df:'melee',dv:.52,d:'+25% magic damage',boss:'rb3',col:'#a49ac0',r0:99});
+ {s:'magic',n:'Forgotten weave',req:99,cost:520000,dmg:.67,tk:.1,hpb:.16,mv:.13,rg:5,fb:.25,df:'melee',dv:.52,d:'+25% magic damage',boss:'rb4',col:'#a49ac0',r0:99});
 PN.push(['Forgotten plate helm','Forgotten plate cuirass','Forgotten plate greaves'],['Forgotten hide hood','Forgotten hide vest','Forgotten hide leggings'],['Forgotten weave hood','Forgotten weave robe top','Forgotten weave robe bottom']);
-/* which pieces a boss has: 0 helms, 1 bodies, 2 legs */
-RBW.forEach((w,f)=>{const p=f<7?0:f<14?2:1;RBPC[f]=[0,1,2].map(s=>'a:'+(RBA0+s)+':'+p);BOSSDROP['rb'+(f+1)]=[rbWid(f),...RBPC[f]]});
+/* a boss's pieces: helm, body and legs of the set that goes with its weapon */
+RBW.forEach((w,f)=>{RBPC[f]=[0,1,2].map(p=>'a:'+(RBA0+ST.indexOf(w[0]))+':'+p);BOSSDROP['rb'+(f+1)]=[rbWid(f),...RBPC[f]]});

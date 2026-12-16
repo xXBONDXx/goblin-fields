@@ -1,5 +1,5 @@
 /* ===== the Hollow Throne's uniques, the Riftstone and the grounds ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 3). Five floors, each
-   boss with a weapon of its own, three sets shared out over them and a cape from the Hollow King; 1 in 20 per kill, the best gear of the three dungeons.
+   boss with a weapon of its own and the whole set in that weapon's style, and a cape from the Hollow King; 1 in 20 per kill, the best gear of the three dungeons.
    Weapon flag (WATK, besides the others): ec an echo: a paler shot follows each shot, for ECHD of the damage (a melee weapon uses tw: it strikes twice) */
 const HTWX={},HTA0=ARMS.length,ECHD=.4;
 [['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',wHv(1.066,{d:'huge, slow sweeps'})],
@@ -16,7 +16,7 @@ ARMS.push(
 PN.push(['Hollowplate helm','Hollowplate cuirass','Hollowplate greaves'],['Duskhide hood','Duskhide vest','Duskhide leggings'],['Shroudweave hood','Shroudweave robe top','Shroudweave robe bottom']);
 BCAPE.push({n:'Mantle of the Hollow King',boss:'htb5',col:'#6a3ac8',dmg:.14,dv:.1,hpb:.12,mv:.07,rg:3,pr:10,sm:7});
 {const w=f=>'w:'+Object.keys(HTWX).find(q=>HTWX[q]===f),a=(s,p)=>'a:'+(HTA0+s)+':'+p,cp='d:b:'+(BCAPE.length-1);
- BOSSDROP.htb1=[w(0),a(0,0),a(0,2)];BOSSDROP.htb2=[w(1),a(2,0),a(2,2)];BOSSDROP.htb3=[w(2),a(0,1),a(1,1)];BOSSDROP.htb4=[w(3),a(1,0),a(1,2)];BOSSDROP.htb5=[w(4),a(2,1),cp];
+ for(let f=0;f<5;f++){const s=ST.indexOf(Object.keys(HTWX).find(q=>HTWX[q]===f).split(':')[0]);BOSSDROP['htb'+(f+1)]=[w(f),a(s,0),a(s,1),a(s,2)]}BOSSDROP.htb5.push(cp); /* it2 (2026-12-15): the whole set in the style of its weapon */
  BCROLL.htb5=[cp,1/20]}
 /* the Riftstone (it2: "a gem 1/10 that you can only get once unless you lose it"): from the Hollow King, for the broken portal by the Ember Volcano
    (part 4). Not while you have one anywhere, nor once your portal is repaired (G.rift) */

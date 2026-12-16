@@ -1,5 +1,5 @@
 /* ===== the Sunspire Vault's uniques and grounds ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 2). Five floors, each boss with a weapon
-   of its own, three sets shared out over them and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
+   of its own and the whole set in that weapon's style, and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
    Weapons (WATK, besides the Deepforge's flags): ci a blow goes all the way round you; fan a bow shoots 3 in a fan; pc on a staff goes through foes */
 const VTWX={},VTA0=ARMS.length;
 [['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',wQk(1.127,{bu:1,d:'quick, burning cuts'})],
@@ -16,7 +16,7 @@ ARMS.push(
 PN.push(['Sunplate helm','Sunplate cuirass','Sunplate greaves'],['Scarabhide hood','Scarabhide vest','Scarabhide leggings'],['Sunweave headdress','Sunweave robe top','Sunweave robe bottom']);
 BCAPE.push({n:'Mantle of the Last Sun',boss:'svb5',col:'#f0a820',dmg:.12,dv:.08,hpb:.1,mv:.06,rg:2.5,pr:8,sm:6});
 {const w=f=>'w:'+Object.keys(VTWX).find(q=>VTWX[q]===f),a=(s,p)=>'a:'+(VTA0+s)+':'+p,cp='d:b:'+(BCAPE.length-1);
- BOSSDROP.svb1=[w(0),a(0,0),a(0,2)];BOSSDROP.svb2=[w(1),a(1,0),a(1,2)];BOSSDROP.svb3=[w(2),a(2,0),a(2,2)];BOSSDROP.svb4=[w(3),a(0,1),a(1,1)];BOSSDROP.svb5=[w(4),a(2,1),cp];
+ for(let f=0;f<5;f++){const s=ST.indexOf(Object.keys(VTWX).find(q=>VTWX[q]===f).split(':')[0]);BOSSDROP['svb'+(f+1)]=[w(f),a(s,0),a(s,1),a(s,2)]}BOSSDROP.svb5.push(cp); /* it2 (2026-12-15): the whole set in the style of its weapon */
  BCROLL.svb5=[cp,1/20]}
 /* the grounds: open country just south of the Sunspire Ruins, so plain world coordinates (zone 0). A low sandstone wall with obelisks, and a
    stepped gate house over the stairs down. The wall (but its gap in the south) and the gate house are solid */

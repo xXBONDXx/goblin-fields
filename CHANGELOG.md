@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Captain Garrick's dungeon is nearer the town (not released yet): the keep on the north road now sits about 40% closer, a cobbled road runs straight up to it from the town's north gate, and a signpost outside the gate points the way. Roads out in the world now speed you up: dirt roads by 15%, paved roads and the city's streets by 30%. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/70c34d25d61af689b8dfbf43440c4aff23e160ee))
+
 - Guards on watch now stand at attention (not released yet): the garrison's guards by the town square and the gate guards hold their spears upright, butt on the ground, instead of pointing them forward as if about to attack. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/aacc49bb64e3abf934dcf6a578a9ae4739fb8a1f))
 
 - The world map and the minimap now show up on slower computers too (not released yet). Before, walking around could stop the map from ever being drawn, so the big map showed only its icons and the minimap was missing. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5c4df96890b37d111df8ab8715f4ef847730de7e))

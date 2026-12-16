@@ -136,7 +136,7 @@ function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,sx=(a*dx+c*dy)/l,sy=(b*dx+d*dy)/l,sl=Math.sqrt(sx*sx+sy*sy);if(sl>0)ms*=cl(ZM/sl,1,1.7)} /* it2 (2026-12-11): the same speed on screen every way, diagonals too (as in a fight and online) */
- if(devFly()){if(dx||dy)flyMove(P,dx,dy,ms,dt)}else zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
+ zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
  if(CBZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=aimW();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}

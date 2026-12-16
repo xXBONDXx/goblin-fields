@@ -121,6 +121,22 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     check(name + ': a fight where everyone is away waits, then retreats to town', inFight && waits && await ev(`WP === 'town' && !OVER`), JSON.stringify([inFight, waits]));
     await ev(`__turn([[-1, { k: 'back', slot: 0 }]])`);
 
+    // it2 (2026-12-16): dev mode's tools work online, but only for who is in dev mode: they travel in the kit, cleaned, and every computer plays them the same
+    const dv1 = await ev(`(() => { const was = PL.map(p => p && [p.zn, p.x, p.y, p.left, p.hp, p.max, p.kit]), r = {}, kit = (i, d) => [i, { k: 'kit', v: Object.assign(JSON.parse(JSON.stringify(__kits[i])), d ? { dev: d } : {}) }], at = p => [WO[p.zn][0] + p.x, WO[p.zn][1] + p.y];
+      PL[2].left = false; G.dev = null; r.off = !mkKit().dev; G.dev = { bak: '{}', t: { fly: 1, god: 1, gold: 5, mspd: 3 } }; r.kit = JSON.stringify(mkKit().dev) === '{"fly":1,"god":1,"mspd":3}'; G.dev = null;
+      __turn([kit(1, { fly: 1, god: 1, mspd: 4 }), kit(2, { fly: 'x', god: 7, mspd: 999, diff: -1, __proto__: 3, bad: 1 })]); r.clean = devFly(PL[1]) && !PL[2].kit.dev && !devFly(PL[2]) && !devFly(PL[0]);
+      let s = null; for (let i = 0; i < WGK.length && !s; i++) { const x = WGX0 + (i % WGW) * 128 + 64, y = WGY0 + Math.floor(i / WGW) * 128 + 64; if ((WGK[i] & 31) === WKI.river && !freeAt(x, y, x, y) && x > WX0 + 2000 && y > WY0 + 2000) s = [x, y] }
+      for (const i of [1, 2]) { PL[i].zn = 0; PL[i].x = s[0] - WO[0][0]; PL[i].y = s[1] - WO[0][1] } const x0 = at(PL[1])[0], x2 = at(PL[2])[0];
+      __turn([[1, { k: 'in', x: 1, y: 0, v: 100 }], [2, { k: 'in', x: 1, y: 0, v: 100 }]]); const step = at(PL[1])[0] - x0; r.over = Math.abs(step - kMove(PL[1]) * TK * TPT) < .01 && step > 55 && at(PL[2])[0] - x2 < step / 2;
+      PL[1].hp = 100; PL[1].max = 100; hurtPlayer(PL[1], 30, 'melee'); r.god = PL[1].hp === 100; PL[2].hp = PL[2].max; PL[2].ghost = false; const h2 = PL[2].hp; PL[2].kit.full = null; hurtPlayer(PL[2], 30, 'melee'); r.mortal = PL[2].hp < h2;
+      __turn([[1, { k: 'in', x: 0, y: 0, v: 100 }]]); PL[1].x = s[0] - WO[PL[1].zn][0]; PL[1].y = s[1] - WO[PL[1].zn][1]; const c = saveWorld(1), h = simHash(); r.copy = loadWorld(c) && devFly(PL[1]) && simHash() === h;
+      __turn([kit(1, null)]); const [a, b] = at(PL[1]); r.land = !devFly(PL[1]) && freeAt(a, b, a, b) && Math.hypot(a - s[0], b - s[1]) < 600; const spot = [PL[1].zn, PL[1].x, PL[1].y].join();
+      /* one of the team made the foes twice as tough */
+      PL[1].zn = 0; PL[1].x = 420; PL[1].y = 430; __turn([kit(1, { diff: 2 }), [1, { k: 'go', a: 0, m: 'run', mb: [] }]]); for (let i = 0; i < 105; i++) __turn([]); r.fight = WP === 'fight' && inF(PL[1]); const e = addEnemy(AREAS[0].pool[0][0], 1); r.tough = e.hp === Math.ceil(T[e.t].hp * 2);
+      const hs = simHash(); backToTown(); __turn([kit(1, null)]); PL.forEach((p, i) => { if (p && was[i]) [p.zn, p.x, p.y, p.left, p.hp, p.max, p.kit] = was[i] }); __turn([]); /* everyone back where they were */ return { r, sig: spot + ' ' + hs } })()`);
+    check(name + ': dev mode online: flying, speed, god mode and difficulty for who is in dev mode only, cleaned, kept in a world copy, and landing on firm ground', Object.values(dv1.r).every(Boolean), JSON.stringify(dv1.r));
+    runs[name].push('dev ' + dv1.sig);
+
     // a world copy can't pull us out of a shop: a countdown drops us, and a copy that has us fighting is refused
     const shop = await ev(`(() => { state = 'shop';
       const o = JSON.parse(saveWorld(__n)); o.GO = { t: 300, a: 0, m: 'run', mb: [], by: 1, in: [0, 1] }; o.PL[0].busy = 0;

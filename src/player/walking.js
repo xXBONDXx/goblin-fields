@@ -62,7 +62,7 @@ const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
 function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
- const now=pNow(),c={x:P.x,y:P.y,zn:P.zn},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
+ const now=pNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
  for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;const ms=kMove(P)/(P.iv||100)*(m.v||100);
   if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
@@ -86,5 +86,5 @@ function localInput(){
  const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.v!==(fr&&(dx||dy)?mv:100)||a.d!==(down&&aim?1:0)})();
  if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
  if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt,v:mv})}localInput.t=pNow();
- const kj=JSON.stringify(mkKit());if(kj!==lastKit){lastKit=kj;order({k:'kit',v:JSON.parse(kj)})}
+ const kj=JSON.stringify(mkKit());if(kj!==lastKit&&!(DEVDR&&down)){lastKit=kj; /* (a dev slider is sent when you let go of it) */order({k:'kit',v:JSON.parse(kj)})}
 }

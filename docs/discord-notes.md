@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-16 · it2 (dev mode online)
+
+"All dev mode tools should work online including god mode but only in dev mode." Built the same day (GF_SIM 135), on every server. Enemy health and spawn timers count for the whole team in a fight.
+
 ## 2026-12-15 · it2 (the sand people's town)
 
 "The sand people should have a full town in this style", with a picture of a red mud-brick kasbah town stacked up a hillside (like Ait Benhaddou). Built 2026-12-16: Redmesa Outpost grew into Redmesa.
@@ -25,7 +29,7 @@ other secrets here.
 ## 2026-12-15 · it2 (ground, rivers, dev mode, book)
 
 1. **Ground clutter everywhere and hills you can walk up:** built the same evening. Also: trees that looked like they were floating (willows, pines) now show their trunks.
-2. **Dev mode:** a fly mode that goes over any terrain and lands on the ground below when switched off, a movement speed setting, and zooming out a lot further. Built 2026-12-16 (solo only, but the zoom works online).
+2. **Dev mode:** a fly mode that goes over any terrain and lands on the ground below when switched off, a movement speed setting, and zooming out a lot further. Built 2026-12-16. Online too since the same day (see above).
 3. **Sir Tutor Orial's book:** once his quest is done, an icon shaped like a book on the left opens it. Built 2026-12-16.
 4. **Rivers** (it2's marked-up map): blue lines = rivers, yellow lines = shallow marshy rivers you can walk through slowly, green next to blue = a waterfall. The dark red ring round Frostpeak means nothing. Built 2026-12-16 (GF_SIM 132).
 

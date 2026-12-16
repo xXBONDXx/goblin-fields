@@ -22,7 +22,7 @@ BCAPE.push({n:'Mantle of the Hollow King',boss:'htb5',col:'#6a3ac8',dmg:.14,dv:.
    (part 4). Not while you have one anywhere, nor once your portal is repaired (G.rift) */
 CRM.rift={n:'Riftstone',p:0,d:'A cold, humming gem. Part of something far bigger'};
 const RIFTN=10,riftHas=()=>G.rift>0||[G.inv,G.stor,G.claim,G.lbx,G.sk,G.ward].some(L=>JSON.stringify(L||0).includes('F:rift'));
-function riftRoll(q,e,m){if(rnd()>=m*dvs('drop')/RIFTN||!mine(q)||riftHas())return; /* only this computer's save knows who has one: the roll itself is everyone's */
+function riftRoll(q,e,m){if(rnd()>=m*kdv(q,'drop')/RIFTN||!mine(q)||riftHas())return; /* only this computer's save knows who has one: the roll itself is everyone's */
  FX.push({x:e.x,y:e.y,r:170,t:.5,col:'#a060ff'});burst(e.x,e.y,90,['#a060ff','#e0c0ff','#40204a'],260,1.4,80);runDrops.push('F:rift');splat(e.x,e.y-92,'THE RIFTSTONE!','#c890ff');lootAdd('F:rift',cl(e.x,ab(0)+20,ab(1)-20),e.y+26);rareLog('The Hollow King dropped the Riftstone!','F:rift');save()}
 function riftIcon(){ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3('#9040ff'),-20,-22,40,40);ctx.globalCompositeOperation='source-over';
  const P_=(c,L)=>{ctx.fillStyle=c;ctx.beginPath();L.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};

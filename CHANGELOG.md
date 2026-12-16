@@ -9,7 +9,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **A waterfall** comes down the cliff at the foot of Frostpeak, into the north-west corner of Moonshadow Lake.
 - **Redmesa, the sand people's town.** Redmesa Outpost in the Blazing Desert has grown into a full town of red mud-brick: flat-roofed houses stacked up a hill, tapering towers with notched tops, a great kasbah at the top, a town wall with two gates, palms and narrow streets. In the market square are an arms dealer, a general trader who buys anything, a banker and a healer, with a fountain in the middle and an inn, The Dune Rose, beside it. Ten villagers have things to say, and the wandering trader now stops there. Monsters can't get in. A house that hides you turns see-through. The town stands a little away from where the outpost was; its teleport pad, carriage and inn still work if you had used them. Not on the arcade yet.
 - **Sir Tutor Orial's book has its own icon.** Once you've finished his quest, click the little book at the top left of the side panel (opposite the gear) to open the Beginner's Guide anywhere.
-- **Behind the scenes:** dev mode can fly over anything (V, or the Tuning page), set your movement speed and zoom out about four times further. Playing on your own only, except the zoom. Not on the arcade yet.
+- **Behind the scenes:** dev mode can fly over anything (V, or the Tuning page), set your movement speed and zoom out about four times further. All of dev mode's tools, god mode included, work online too, only for whoever is in dev mode. Not on the arcade yet.
 
 ## 2026-12-15
 

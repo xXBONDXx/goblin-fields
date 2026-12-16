@@ -654,7 +654,7 @@ BCAPE.push({n:'Mantle of the Hollow King',boss:'htb5',col:'#6a3ac8',dmg:.14,dv:.
    (part 4). Not while you have one anywhere, nor once your portal is repaired (G.rift) */
 CRM.rift={n:'Riftstone',p:0,d:'A cold, humming gem. Part of something far bigger'};
 const RIFTN=10,riftHas=()=>G.rift>0||[G.inv,G.stor,G.claim,G.lbx,G.sk,G.ward].some(L=>JSON.stringify(L||0).includes('F:rift'));
-function riftRoll(q,e,m){if(rnd()>=m*dvs('drop')/RIFTN||!mine(q)||riftHas())return; /* only this computer's save knows who has one: the roll itself is everyone's */
+function riftRoll(q,e,m){if(rnd()>=m*kdv(q,'drop')/RIFTN||!mine(q)||riftHas())return; /* only this computer's save knows who has one: the roll itself is everyone's */
  FX.push({x:e.x,y:e.y,r:170,t:.5,col:'#a060ff'});burst(e.x,e.y,90,['#a060ff','#e0c0ff','#40204a'],260,1.4,80);runDrops.push('F:rift');splat(e.x,e.y-92,'THE RIFTSTONE!','#c890ff');lootAdd('F:rift',cl(e.x,ab(0)+20,ab(1)-20),e.y+26);rareLog('The Hollow King dropped the Riftstone!','F:rift');save()}
 function riftIcon(){ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3('#9040ff'),-20,-22,40,40);ctx.globalCompositeOperation='source-over';
  const P_=(c,L)=>{ctx.fillStyle=c;ctx.beginPath();L.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};
@@ -1658,7 +1658,7 @@ const low=()=>!!(P&&P.hp<P.max/2);
 function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+phDm(s)+gemSt(GEMST[s],s);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+gwDm(s))*dmgMul(s)));
 function atkSpd(s){let a=sum('as',x=>x.s===s)+phAs(s)+gemSt('as',s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
-const moveSpd=()=>155*dvs('mspd')*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
+const moveSpd=()=>155*dv('mspd')*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
 const maxFol=()=>FOLCAP.filter(l=>sLv()>=l).length;
 const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
 const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));
@@ -1788,10 +1788,10 @@ function owned(id){if(G.inv.includes(id)||(G.lbx||[]).includes(id)||G.stor.some(
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
-/* dev sliders (it2): kept in G.dev.t, so leaving dev mode resets them. dv: your own rewards (online too); dvs: the fight itself, solo only */
+/* dev sliders (it2): kept in G.dev.t, so leaving dev mode resets them. dv: your own value (your own rewards, gathering). What the shared world needs goes in the kit: kdv / wdv (player/dev-fly.js) */
 const DVD={drop:1,spawn:1,gold:1,res:1,hunt:1,diff:1,god:0,mspd:1,fly:0};
-const dv=k=>G&&G.dev&&G.dev.t&&G.dev.t[k]!=null?G.dev.t[k]:DVD[k],dvs=k=>ONLINE?DVD[k]:dv(k);
-const DVS=[['drop','Boss drop chance',.25,20,1],['gold','Coins and rewards',.25,20,0],['res','Rock, tree, fish respawn',.1,4,0],['spawn','Chaos / Mayhem spawn timers',.1,4,1],['hunt','Trap catch time',.1,4,1],['diff','Enemy difficulty',.1,5,1],['mspd','Your movement speed',.5,12,1]];
+const dv=k=>G&&G.dev&&G.dev.t&&G.dev.t[k]!=null?G.dev.t[k]:DVD[k];
+const DVS=[['drop','Boss drop chance',.25,20],['gold','Coins and rewards',.25,20],['res','Rock, tree, fish respawn',.1,4],['spawn','Chaos / Mayhem spawn timers',.1,4,'the whole team'],['hunt','Trap catch time',.1,4],['diff','Enemy difficulty',.1,5,'their health: the whole team'],['mspd','Your movement speed',.5,12]];
 const DEVH='9e1b9c06252216f8c92700203e428448dc8ac0f8d14a6a9dc285adb467cd414e';let devEdit=false,devTxt='',devMsg='',DEVC='w',DEVPG=0;
 async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gf-dev:'+t)),h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1799,7 +1799,7 @@ async function devTry(){const t=devTxt.trim().toUpperCase();devEdit=false;
  devMsg='';devOn()}
 function devOn(){if(!G||G.dev)return;const bak=JSON.stringify(G);G.dev={bak};save();OPT=0;sfx('summon');note('Dev mode on. Turn it off in Options to put this character back as it was.',4);devOpen()}
 function devOff(){if(!G||!G.dev)return;let o;try{o=JSON.parse(G.dev.bak)}catch(e){return note('The saved copy is broken: dev mode stays on.',4)}
- const nt=G.nt,id=G.id;if(devFly())flyLand();G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
+ const nt=G.nt,id=G.id;if(!ONLINE&&devFly())flyLand(P);G=fixG(o);G.nt=nt;G.id=id;G.dev=null;if(typeof fixHp==='function')fixHp();save();OPT=0;if(state==='shop'&&tab==='dev')toTown();sfx('click');note('Dev mode off: your character is back as it was.',4)}
 function devOpen(){if(!G.dev)return;DEVP=false;if(state==='play'||state==='dead'||state==='won')return note('Open it in town.',2);if(state!=='town')toTown();open({id:'dev'})}
 /* every item the game has, by kind, for the Dev screen */
 const DEVK=[['w','Weapon'],['a','Armour'],['r','Artif.'],['f','Food'],['s','Skill'],['t','Tools'],['o','Other']];
@@ -1817,18 +1817,18 @@ function devGive(id,n){if(stk(id)){for(let i=0;i<n;i++)if(!invAdd(id)){G.claim.p
 function devLv(k,v){G.lv[k]=Math.max(1,Math.min(MAXLV,v));G.xp[k]=0;if(typeof fixHp==='function')fixHp();save()}
 let DEVP=false,DEVDR=null;
 function devTune(){if(!G.dev.t)G.dev.t={};const T_=G.dev.t,x=40,w=720;card(24,90,752,374);tx('TUNING (only while dev mode is on)',W/2,112,'#ffd860',13,'center');
- DVS.forEach(([k,l,lo,hi,solo],i)=>{const y=122+i*39,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
-  tx(l,x,y+18,solo&&ONLINE?'#777':'#fff',12);if(solo)tx(ONLINE?'solo only: off online':'solo only',x,y+32,'#999',9);
-  inset(bx,y+8,bw,12);ctx.fillStyle=solo&&ONLINE?'#555':'#c8a028';ctx.fillRect(bx+1,y+9,Math.max(0,Math.min(1,f))*(bw-2),10);
+ DVS.forEach(([k,l,lo,hi,sub],i)=>{const y=122+i*39,bx=x+250,bw=360,v=dv(k),lg=a=>Math.log(a),f=(lg(v)-lg(lo))/(lg(hi)-lg(lo));
+  tx(l,x,y+18,'#fff',12);if(sub)tx(sub,x,y+32,'#999',9);
+  inset(bx,y+8,bw,12);ctx.fillStyle='#c8a028';ctx.fillRect(bx+1,y+9,Math.max(0,Math.min(1,f))*(bw-2),10);
   const one=(0-lg(lo))/(lg(hi)-lg(lo));ctx.fillStyle='#fff';ctx.fillRect(bx+one*bw-1,y+4,2,20);
   const set=()=>{const q=cl((mx-bx)/bw,0,1),r=Math.exp(lg(lo)+q*(lg(hi)-lg(lo)));T_[k]=Math.abs(r-1)<.06?1:Math.round(r*100)/100};
   if(down&&my>=y&&my<=y+28&&mx>=bx-6&&mx<=bx+bw+6){set();DEVDR=1}BT.push({x:bx-6,y,w:bw+12,h:28,fn:set});
   tx('x'+v,bx+bw+16,y+19,'#ffd860',12);btn(bx+bw+70,y+4,50,22,'Reset',()=>{T_[k]=1})});
- {const y=124+DVS.length*39;tx('God mode',x,y+18,ONLINE?'#777':'#fff',12);tx(ONLINE?'solo only: off online':'solo only: you take no damage',x,y+32,'#999',9);
-  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1},dv('god')?'#3a6a30':null);
-  tx('Fly  [V]',x+390,y+18,ONLINE?'#777':'#fff',12);tx('solo only: over anything',x+390,y+32,'#999',9);btn(x+560,y+2,110,28,dvs('fly')?'On':'Off',()=>flySet(!dvs('fly')),dvs('fly')?'#3a6a30':null)}
+ {const y=124+DVS.length*39;tx('God mode',x,y+18,'#fff',12);tx('you take no damage',x,y+32,'#999',9);
+  btn(x+250,y+2,110,28,dv('god')?'On':'Off',()=>{T_.god=dv('god')?0:1;save()},dv('god')?'#3a6a30':null);
+  tx('Fly  [V]',x+390,y+18,'#fff',12);tx('over anything',x+390,y+32,'#999',9);btn(x+560,y+2,110,28,dv('fly')?'On':'Off',()=>flySet(!dv('fly')),dv('fly')?'#3a6a30':null)}
  if(!down&&DEVDR){DEVDR=null;save()}
- tx('Coins and respawn are your own, so they work online too. Dev mode also lets you zoom out much further outside.',W/2,456,'#bbb',10,'center')}
+ tx('All of it works online too, as long as you are in dev mode. Dev mode also lets you zoom out much further outside.',W/2,456,'#bbb',10,'center')}
 function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')||btn(218,H-54,80,38,'Items',()=>{DEVP=false},'#5a3a6a');
  /* levels */
  card(12,90,286,374);tx('LEVELS',155,110,'#ffd860',13,'center');
@@ -2040,24 +2040,36 @@ function addInsp(id){if(!menu||!menu.opts||menu.opts.some(o=>o[0]==='Inspect'))r
 function inspect(id){const L=[].concat(...insL(id).map(l=>wrap(l,54)));if(!L.length)L.push('Nothing special about it.');openMenu(iName(id),L.map(l=>[l,()=>{}]).concat([['Close',()=>{}]]))}
 function menuClick(){const m=menu;menu=null;if(!inR(m.x,m.y,m.w,m.h))return;const i=Math.floor((my-m.y-22)/20);if(i>=0&&i<m.opts.length)m.opts[i][1]()}
 
-/* dev mode: flying and zooming far out (it2, 2026-12-15: "a dev mode fly option that lets you not collide with any terrain ... coming out of the
-   fly mode just puts you on the ground below", "zoom out a lot more"). Solo only, like god mode: online everybody's computer walks everybody, so
-   flying would have to be one of the shared orders. G.dev.t.fly, G.dev.t.mspd (the Tuning page's speed) */
-const devFly=()=>!ONLINE&&!!dvs('fly')&&!!P&&state==='town'&&!!WO[P.zn];
+/* dev mode's tools in the world: flying, speed, god mode, difficulty ... and zooming far out (it2, 2026-12-15: "a dev mode fly option that lets you
+   not collide with any terrain ... coming out of the fly mode just puts you on the ground below", "zoom out a lot more"; 2026-12-16: "all dev mode
+   tools should work online including god mode but only in dev mode"). The Tuning page's values are G.dev.t. The ones every computer has to know
+   (DVN: value's range) travel in the kit as kit.dev, only while that character is in dev mode, so online everybody's world agrees.
+   Read them with kdv(p, key), or wdv(key) for what belongs to a whole fight */
+const DVN={fly:[0,1],god:[0,1],mspd:[.5,12],drop:[.25,20],spawn:[.1,4],hunt:[.1,4],diff:[.1,5]};
+/* the kit's dev part: only what isn't as normal; null when there's nothing (or no dev mode) */
+function devKit(t){if(!t||typeof t!=='object'||Array.isArray(t))return null;let o=null;for(const k in DVN){const [a,b]=DVN[k],v=own(t,k)?t[k]:DVD[k];if(v===DVD[k]||!fin(v,a,b)||(b===1&&a===0&&v!==1))continue;(o||(o={}))[k]=v}return o}
+const kdv=(p,k)=>!ONLINE&&p===P?dv(k):p&&p.kit&&p.kit.dev&&p.kit.dev[k]!=null?p.kit.dev[k]:DVD[k];
+/* a fight's own settings (how tough the foes are, how fast they come): the first player in it, by slot, who changed them */
+const wdv=k=>{if(!ONLINE)return dv(k);for(const p of PL)if(inF(p)&&kdv(p,k)!==DVD[k])return kdv(p,k);return DVD[k]};
+const devFly=(p=P)=>!!p&&!!WO[p.zn]&&!!kdv(p,'fly')&&(ONLINE?WP==='town'||!!p.tw:state==='town');
 const FLYH=26; /* how high you hover (show) */
-const flyH=p=>p===P&&devFly()?FLYH+2*Math.sin(performance.now()/300):0;
-/* the zoom: dev mode may go out to .3 in the outside world; VFR = how much farther than usual things are drawn then */
+const flyH=p=>state==='town'&&devFly(p)?FLYH+2*Math.sin(performance.now()/300+(p.slot||0)):0;
+/* the zoom: dev mode may go out to .3 in the outside world; VFR = how much farther than usual things are drawn then (yours only) */
 const ZMINP=()=>G&&G.dev&&P&&state==='town'&&WO[P.zn]?.3:ZMIN;
 let VFR=1;const vfrSet=()=>{VFR=Math.max(1,ZMIN/ZM)};
-function flyMove(p,dx,dy,ms,dt){const o=WO[p.zn],l=Math.hypot(dx,dy)||1,s=ms*dt,x=cl(o[0]+p.x+dx/l*s,WX0+20,WX1-20),y=cl(o[1]+p.y+dy/l*s,WY0+40,WY1-20);
+/* over anything. Part of the online world, as is landing: + - * / and sqrt only */
+function flyMove(p,dx,dy,ms,dt){const o=WO[p.zn],l=Math.sqrt(dx*dx+dy*dy)||1,s=ms*dt,x=cl(o[0]+p.x+dx/l*s,WX0+20,WX1-20),y=cl(o[1]+p.y+dy/l*s,WY0+40,WY1-20);
  const n=p.zn===RLM?RLM:Math.max(0,zAt(x,y));p.zn=n;p.x=x-WO[n][0];p.y=y-WO[n][1]}
-/* down again: the ground right below, or the nearest spot where you can stand */
-function flyLand(){const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y,rl=P.zn===RLM,ok=(a,b)=>{const f=rl?rlFree:freeAt;return f(a,b,a,b)&&[[14,0],[-14,0],[0,14],[0,-14]].some(([u,v])=>f(a+u,b+v,a,b))};
- for(let r=0;r<=9000;r+=r<600?12:60)for(let k=0,n=r?Math.max(8,Math.round(r/14)):1;k<n;k++){const a=x+Math.cos(k/n*6.2832)*r,b=y+Math.sin(k/n*6.2832)*r;if(!ok(a,b))continue;const z=rl?RLM:Math.max(0,zAt(a,b));P.zn=z;P.x=a-WO[z][0];P.y=b-WO[z][1];return true}
- return false}
-function flySet(v){if(!G||!G.dev)return;if(ONLINE)return note('Flying is solo only.',2);if(!G.dev.t)G.dev.t={};const on=devFly();
- if(v&&!on){if(state==='shop'&&tab==='dev')toTown();G.dev.t.fly=1;if(!WO[P.zn])note('You take off as soon as you are outside.',2.5);else note('Flying  [V] to land',2.5);GOTO=null;sfx('cast')}
- else if(!v&&G.dev.t.fly){G.dev.t.fly=0;if(P&&WO[P.zn]&&state!=='play'&&P.zn!==ELZ)flyLand();note('Back on the ground.',1.5);sfx('click')}save()}
+/* down again: the ground right below, or the nearest spot where you can stand (else the town square) */
+function flyLand(p){if(p.zn===ELZ||!WO[p.zn])return;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y,rl=p.zn===RLM,f=rl?rlFree:freeAt,ok=(a,b)=>f(a,b,a,b)&&[[14,0],[-14,0],[0,14],[0,-14]].some(([u,v])=>f(a+u,b+v,a,b));
+ for(let r=0;r<=9000;r+=r<600?12:60)for(let k=0,n=r?Math.max(8,Math.round(r/14)):1;k<n;k++){const a=x+dcos(k/n*6.2832)*r,b=y+dsin(k/n*6.2832)*r;
+  if(r){const q=gI(a,b);if(q<0||WGF[q]&3)continue} /* open water or rock: no need to look closer */
+  if(!ok(a,b))continue;const z=rl?RLM:Math.max(0,zAt(a,b));p.zn=z;p.x=a-WO[z][0];p.y=b-WO[z][1];return}
+ if(rl){p.x=RPE[0]+92-WX0;p.y=RPE[1]+24-WY0}else{p.zn=0;p.x=400;p.y=405}}
+/* V, or the Tuning page. Online the new kit tells everyone (setKit lands you) */
+function flySet(v){if(!G||!G.dev)return;if(!G.dev.t)G.dev.t={};const t=G.dev.t;
+ if(v&&!t.fly){if(state==='shop'&&tab==='dev')toTown();t.fly=1;if(!WO[P.zn])note('You take off as soon as you are outside.',2.5);else note('Flying  [V] to land',2.5);GOTO=null;sfx('cast')}
+ else if(!v&&t.fly){const up=!ONLINE&&P&&state!=='play'&&WO[P.zn];t.fly=0;if(up)flyLand(P);note('Back on the ground.',1.5);sfx('click')}save()}
 /* ================= combat =================
    The fight runs in fixed steps of TK seconds, with its own seeded random numbers and only maths that gives the
    same answer in every browser (no Math.random, sin, cos, atan2 or hypot here). So a list of orders played from the
@@ -2097,6 +2109,7 @@ function mkKit(){
   base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
+ {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
@@ -2122,6 +2135,7 @@ function cleanKit(k){
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
  o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
+ {const d=devKit(k.dev);if(d)o.dev=d}
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
  return o}
@@ -2133,14 +2147,14 @@ const kDragon=p=>!!(p.kit.full&&p.kit.full.sp==='dragon');
 function kMul(p,s){let m=p.kit.dm[s];if(kDragon(p))m+=.5;if(kPA(p,'focus'))m+=.2;if(kPA(p,'wrath'))m+=.3;if(kHas(p,s,'rage')&&kLow(p))m+=.3;return m}
 const kMh=(p,s)=>Math.max(1,Math.round(p.kit.base[s]*kMul(p,s)));
 function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return (1+a)*(WA(p,s).sp||1)}
-const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
+const kMove=p=>155*kdv(p,'mspd')*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
 const IVS=Array.from({length:71},(v,i)=>100+i);
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
 function mkPlayer(slot,kit){return{slot,kit,pty:-1,piv:-1,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:kit.pm,prMax:kit.pm,spec:100,cd:0,swing:0,sa:0,eat:0,gr:0,
  pray:false,prayer:kit.pid||'prot',flash:0,style:ST.includes(kit.st)?kit.st:'melee',ghost:false,away:false,left:false,ix:0,iy:0,dn:0,tx:W/2,ty:H/2,qc:0,zn:0}}
 /* a new kit: more max HP or prayer (a level up, an artifact) also tops those up by the same amount */
-function setKit(p,k){k=cleanKit(k);if(!k)return;p.kit=k;
+function setKit(p,k){k=cleanKit(k);if(!k)return;const up=devFly(p);p.kit=k;if(up&&ONLINE&&!devFly(p))flyLand(p); /* dev mode: done flying */
  /* the first real kit online also brings the player's chosen style and prayer */
  if(p.k0){p.k0=false;if(ST.includes(k.st))p.style=k.st;if(PRAY.some(q=>q.id===k.pid))p.prayer=k.pid}
  const dh=k.hp-p.max;p.max=k.hp;p.hp=Math.min(p.max,p.hp+Math.max(0,dh));
@@ -2316,7 +2330,7 @@ function addEnemy(t,sc){
  if(side===0){x=SR(ab(0),ab(1));y=inside?ab(2):-o}else if(side===1){x=SR(ab(0),ab(1));y=inside?ab(3):ab(3)+18+o}
  else if(side===2){x=inside?ab(0):-o;y=SR(ab(2),ab(3))}else{x=inside?ab(1):ab(1)+18+o;y=SR(ab(2),ab(3))}
  if(d.fixed){x=FIXX;y=FIXY}
- let hp=Math.ceil(d.hp*sc*dvs('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
+ let hp=Math.ceil(d.hp*sc*wdv('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};if(t==='dragon')e.intro=DRCT;E.push(e);return e; /* it2: the dragon does nothing and can't be hurt during its entrance */
 }
 /* Chaos (it2, 2026-12-06): endless waves of monsters (no bosses) from every dungeon you have cleared; each wave bigger and
@@ -2337,7 +2351,7 @@ function spawnMayhem(){
 function mayhemTick(dt){
  mT-=dt;mE+=dt;
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
- if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*dvs('spawn')}
+ if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*wdv('spawn')}
 }
 function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
 function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
@@ -2425,7 +2439,7 @@ function rollDrops(e,rate){
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)}
   {const br=BCROLL[e.t];if(br){const r=rnd();if(r<br[1]&&mine(q)&&!owned(br[0]))capeDrop(q,e,br[0])}} /* guaranteed until you own it (only this computer's save decides: no roll) */
   egRoll(q,e,rate/DROP_RATE);if(e.t==='htb5')riftRoll(q,e,rate/DROP_RATE);
-  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*dvs('drop'))continue;
+  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}continue}
@@ -2520,7 +2534,7 @@ function hurtPlayer(p,n,kind,src){
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);if(p.wd>0)n=Math.floor(n*.5); /* the Lunar ward */
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
- if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
+ n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
  p.hp-=n;p.flash=0.12;if(n>0&&p===P){sfx('hurt',120);TPHIT=performance.now()}
  splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
@@ -2784,7 +2798,7 @@ function step(){
   return}
  if(E.length===0){
   if(!spawning){spawning=true;timer=3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
-  timer-=dt/(mode==='chaos'?dvs('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
+  timer-=dt/(mode==='chaos'?wdv('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
  }
 }
 /* this computer's input, sent as orders when it changes */
@@ -2864,7 +2878,7 @@ const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
 function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
- const now=pNow(),c={x:P.x,y:P.y,zn:P.zn},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
+ const now=pNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
  for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;const ms=kMove(P)/(P.iv||100)*(m.v||100);
   if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
@@ -2888,7 +2902,7 @@ function localInput(){
  const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.v!==(fr&&(dx||dy)?mv:100)||a.d!==(down&&aim?1:0)})();
  if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
  if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt,v:mv})}localInput.t=pNow();
- const kj=JSON.stringify(mkKit());if(kj!==lastKit){lastKit=kj;order({k:'kit',v:JSON.parse(kj)})}
+ const kj=JSON.stringify(mkKit());if(kj!==lastKit&&!(DEVDR&&down)){lastKit=kj; /* (a dev slider is sent when you let go of it) */order({k:'kit',v:JSON.parse(kj)})}
 }
 /* the fight, solo: steps at a fixed rate, applying this computer's orders before each one */
 function fightUpdate(dt){
@@ -11695,7 +11709,7 @@ function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd();
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,sx=(a*dx+c*dy)/l,sy=(b*dx+d*dy)/l,sl=Math.sqrt(sx*sx+sy*sy);if(sl>0)ms*=cl(ZM/sl,1,1.7)} /* it2 (2026-12-11): the same speed on screen every way, diagonals too (as in a fight and online) */
- if(devFly()){if(dx||dy)flyMove(P,dx,dy,ms,dt)}else zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
+ zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */
  const q=SQ;SQ=[];for(const [s,o] of q)applyOrder(s,o);
  if(CBZ(P.zn)){P.kit=mkKit();P.max=P.kit.hp;P.dn=down?1:0;{const [a,b]=aimW();P.tx=Math.round(a);P.ty=Math.round(b)}}else{P.dn=0;P.tx=faceX}
@@ -13340,7 +13354,7 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||ridg
  return true}
 /* a long step is taken in pieces of at most 9 px, so you can't step through a thin wall (the shops' and the bank's, it2 2026-12-09).
    Online a step is never that long, so the world moves as before */
-function zoneMove(p,dx,dy,ms,dt){const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/9)):1;for(let i=0;i<n;i++)zoneMove1(p,dx,dy,ms,dt/n)}
+function zoneMove(p,dx,dy,ms,dt){if(devFly(p)){if(dx||dy)flyMove(p,dx,dy,ms,dt);return} /* dev mode */const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/9)):1;for(let i=0;i<n;i++)zoneMove1(p,dx,dy,ms,dt/n)}
 function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
  const z=p.zn||0,o=WO[z],l=Math.sqrt(dx*dx+dy*dy)||1,sp=ms*dt*(onRoad(z,p.x,p.y)?ROADX:z!==ELZ&&marshAt(o[0]+p.x,o[1]+p.y)?MARX:1),ox=o[0]+p.x,oy=o[1]+p.y;
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
@@ -13855,7 +13869,7 @@ let LAVAN=0; /* (for show: how soon the lava warning may show again) */
    their buckets, which every computer makes the same way */
 const HZW=new Set(WZ),HZF=5;
 function cactNear(x,y){let hit=false;forNear(x,y,50,t=>{if(!hit&&t[2]==='cactus'){const dx=x-t[0],dy=y-t[1]-20;if(dx*dx+dy*dy<22*22)hit=true}});return hit}
-function hazStep(p,dt){if(p===P&&devFly())return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
+function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
  if(p.zn!==RLM&&lavaNear(x,y)){ /* (in the Forgotten Realm it's long cold: in the grey it looked like a road) */f=.05;k='lava';p.onf=HZF}
  else{if(cactNear(x,y)){f=.01;k='cactus'}if(p.onf>0){p.onf=Math.max(0,p.onf-dt);f+=.02;k=k||'fire'}}
  if(!f)return false;p.hp-=p.max*f*dt;
@@ -13923,7 +13937,7 @@ const SCARE=160,scared=q=>PL.some(p=>p&&!p.left&&inTown(p)&&p.zn===q.z&&dist(p.x
 const TRW=6,trapTire=q=>(q.n||0)+(q.ag||0)/180;
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;
+ for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*kdv(PL[q.o],'hunt')||scared(q))continue;
   if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
   for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
@@ -13983,7 +13997,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){if(atMe(p.zn))splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(CBZ(p.zn)){if(kPA(p,'prot'))n=Math.floor(n*.5);else if(kPA(p,'iron'))n=Math.floor(n*.3)}
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');
- if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
+ n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');
@@ -16732,7 +16746,7 @@ const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
 const gemIn=(id,k)=>works(id)&&gemsOf(id).includes(k);
 function gemSt(k,s){if(!G.gem||!GMK[k])return 0;let n=0;s=s||G.style;if(G.eq[s]>=0&&gemIn('w:'+s+':'+G.eq[s],k))n++;for(let j=0;j<3;j++)if(G.wr[j]>=0&&gemIn('a:'+G.wr[j]+':'+j,k))n++;if(G.cape&&gemIn(G.cape,k))n++;for(const i of G.ae)if(gemIn('r:'+i,k))n++;return n*GMK[k].v}
 function gemW(s){const id='w:'+s+':'+G.eq[s];let b=0;if(G.eq[s]>=0&&works(id))for(const k of gemsOf(id))if(GBIT[k]&&GMK[k].st.includes(s))b|=GBIT[k];return b}
-function egRoll(q,e,m){for(const [k,n] of GEMD[e.t]||[]){if(rnd()>=m*taskUp(q,e)*dvs('drop')/n)continue;const id='J:'+k;
+function egRoll(q,e,m){for(const [k,n] of GEMD[e.t]||[]){if(rnd()>=m*taskUp(q,e)*kdv(q,'drop')/n)continue;const id='J:'+k;
   FX.push({x:e.x,y:e.y,r:130,t:.4,col:GEMC});burst(e.x,e.y,50,[GEMC,'#ffb0d8','#ffffff'],220,1.1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-76,pn(q)+': GEM DROP!',GEMC);rareLog(pn(q)+' got an enhanced gem!',id)}continue}
   runDrops.push(id);splat(e.x,e.y-76,'GEM DROP!',GEMC);lootAdd(id,cl(e.x+(GBIT[k]?-38:38),ab(0)+20,ab(1)-20),e.y);rareLog('An enhanced gem! Open the pink box to see which.',id);save()}}
@@ -16897,7 +16911,7 @@ SHOPFN.amb=shopAmb;
 /* what they drop: more coins than anything in the overworld, and now and then a fragment that repairs uniques */
 const RLFRAG=60;
 function rlDrop(t,d){if(d.rb)return; /* a boss: rbFall */const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
- if(Math.random()<dvs('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
+ if(Math.random()<dv('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
 /* ================= how it looks (show only) ================= */
 let RLD=false; /* drawing the realm's land: no people, animals, carriages, signs to press E at, or fires */
 function rlHide(f){const N=NPCS.splice(0),LN=LNPC.splice(0),a=A,h=HD,q=TR,pl=PL;A=[];HD=[];TR=[];PL=[];RLD=true;try{f()}finally{RLD=false;A=a;HD=h;TR=q;PL=pl;NPCS.push(...N);LNPC.push(...LN)}}
@@ -17120,7 +17134,7 @@ const RBRATE=20;
 function rbFall(a,d){if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x,a.y)>1100)return;const i=d.rb-1,nm=d.n.replace(/ \(.*/,''),c=Math.round(d.cl*(50+Math.random()*30)*(1+P.kit.coin)*dv('gold'));
  G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c.toLocaleString()+' coins','#e8c020');sfx('win');while(G.rbk.length<=i)G.rbk.push(0);G.rbk[i]++;burst(a.x,a.y-20,80,['#c8a0ff','#ffffff','#5a4a7a'],260,1.3,40);
  const fr=mkS('F:frag2',1+Math.floor(Math.random()*2));if(!invAdd(fr))G.claim.push(fr);G.log['F:frag2']=1;
- let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dvs('drop');
+ let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dv('drop');
  if(Math.random()<m/RBRATE)box(rbWid(i),'RARE DROP!');if(Math.random()<m/RBRATE)box(RBPC[i][Math.floor(Math.random()*3)],'RARE DROP!');for(const [k,q] of GEMD[a.t]||[])if(Math.random()<m/q)box('J:'+k,'GEM DROP!');
  note(nm+' falls! It will be back in about 3 minutes.',4);save()}
 /* a world copy's RZ from another computer: rebuilt, or null = refused */
@@ -17466,7 +17480,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=134; /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=135; /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -18259,7 +18273,7 @@ addEventListener('keydown',e=>{
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
  if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return} /* the world map (out in the world only) */
- if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dvs('fly'));return} /* dev mode: fly */
+ if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dv('fly'));return} /* dev mode: fly */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(menu&&k==='escape'){menu=null;return}

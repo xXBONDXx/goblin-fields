@@ -20,7 +20,7 @@ const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
 const gemIn=(id,k)=>works(id)&&gemsOf(id).includes(k);
 function gemSt(k,s){if(!G.gem||!GMK[k])return 0;let n=0;s=s||G.style;if(G.eq[s]>=0&&gemIn('w:'+s+':'+G.eq[s],k))n++;for(let j=0;j<3;j++)if(G.wr[j]>=0&&gemIn('a:'+G.wr[j]+':'+j,k))n++;if(G.cape&&gemIn(G.cape,k))n++;for(const i of G.ae)if(gemIn('r:'+i,k))n++;return n*GMK[k].v}
 function gemW(s){const id='w:'+s+':'+G.eq[s];let b=0;if(G.eq[s]>=0&&works(id))for(const k of gemsOf(id))if(GBIT[k]&&GMK[k].st.includes(s))b|=GBIT[k];return b}
-function egRoll(q,e,m){for(const [k,n] of GEMD[e.t]||[]){if(rnd()>=m*taskUp(q,e)*dvs('drop')/n)continue;const id='J:'+k;
+function egRoll(q,e,m){for(const [k,n] of GEMD[e.t]||[]){if(rnd()>=m*taskUp(q,e)*kdv(q,'drop')/n)continue;const id='J:'+k;
   FX.push({x:e.x,y:e.y,r:130,t:.4,col:GEMC});burst(e.x,e.y,50,[GEMC,'#ffb0d8','#ffffff'],220,1.1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-76,pn(q)+': GEM DROP!',GEMC);rareLog(pn(q)+' got an enhanced gem!',id)}continue}
   runDrops.push(id);splat(e.x,e.y-76,'GEM DROP!',GEMC);lootAdd(id,cl(e.x+(GBIT[k]?-38:38),ab(0)+20,ab(1)-20),e.y);rareLog('An enhanced gem! Open the pink box to see which.',id);save()}}

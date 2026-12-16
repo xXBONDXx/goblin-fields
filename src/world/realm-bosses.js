@@ -185,7 +185,7 @@ const RBRATE=20;
 function rbFall(a,d){if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x,a.y)>1100)return;const i=d.rb-1,nm=d.n.replace(/ \(.*/,''),c=Math.round(d.cl*(50+Math.random()*30)*(1+P.kit.coin)*dv('gold'));
  G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c.toLocaleString()+' coins','#e8c020');sfx('win');while(G.rbk.length<=i)G.rbk.push(0);G.rbk[i]++;burst(a.x,a.y-20,80,['#c8a0ff','#ffffff','#5a4a7a'],260,1.3,40);
  const fr=mkS('F:frag2',1+Math.floor(Math.random()*2));if(!invAdd(fr))G.claim.push(fr);G.log['F:frag2']=1;
- let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dvs('drop');
+ let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dv('drop');
  if(Math.random()<m/RBRATE)box(rbWid(i),'RARE DROP!');if(Math.random()<m/RBRATE)box(RBPC[i][Math.floor(Math.random()*3)],'RARE DROP!');for(const [k,q] of GEMD[a.t]||[])if(Math.random()<m/q)box('J:'+k,'GEM DROP!');
  note(nm+' falls! It will be back in about 3 minutes.',4);save()}
 /* a world copy's RZ from another computer: rebuilt, or null = refused */

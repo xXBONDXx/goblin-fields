@@ -75,7 +75,7 @@ SHOPFN.amb=shopAmb;
 /* what they drop: more coins than anything in the overworld, and now and then a fragment that repairs uniques */
 const RLFRAG=60;
 function rlDrop(t,d){if(d.rb)return; /* a boss: rbFall */const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
- if(Math.random()<dvs('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
+ if(Math.random()<dv('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
 /* ================= how it looks (show only) ================= */
 let RLD=false; /* drawing the realm's land: no people, animals, carriages, signs to press E at, or fires */
 function rlHide(f){const N=NPCS.splice(0),LN=LNPC.splice(0),a=A,h=HD,q=TR,pl=PL;A=[];HD=[];TR=[];PL=[];RLD=true;try{f()}finally{RLD=false;A=a;HD=h;TR=q;PL=pl;NPCS.push(...N);LNPC.push(...LN)}}

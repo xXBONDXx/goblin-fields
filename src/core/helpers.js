@@ -109,7 +109,7 @@ const low=()=>!!(P&&P.hp<P.max/2);
 function dmgMul(s){let m=1+sum('dmg',a=>a.s===s)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+phDm(s)+gemSt(GEMST[s],s);if(pA('focus'))m+=.2;if(pA('wrath'))m+=.3;if(has(s,'rage')&&low())m+=.3;return m}
 const mh=s=>Math.max(1,Math.round((3+Math.floor(G.lv[s]*0.6)+gwDm(s))*dmgMul(s)));
 function atkSpd(s){let a=sum('as',x=>x.s===s)+phAs(s)+gemSt('as',s);if(pA('wrath'))a+=.2;if(has(s,'rage')&&low())a+=.3;return 1+a}
-const moveSpd=()=>155*dvs('mspd')*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
+const moveSpd=()=>155*dv('mspd')*(1+sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv')+(pA('swift')?.25:0));
 const maxFol=()=>FOLCAP.filter(l=>sLv()>=l).length;
 const folHp=f=>Math.round(f.hp+f.hpl*G.lv.summ);
 const folMh=f=>Math.max(1,Math.round(f.mh+f.mhl*G.lv.summ));

@@ -16,7 +16,7 @@ function spawnMayhem(){
 function mayhemTick(dt){
  mT-=dt;mE+=dt;
  if(!E.some(e=>T[e.t].boss)&&mT>3)mT=3;
- if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*dvs('spawn')}
+ if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*wdv('spawn')}
 }
 function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
 function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
@@ -104,7 +104,7 @@ function rollDrops(e,rate){
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)}
   {const br=BCROLL[e.t];if(br){const r=rnd();if(r<br[1]&&mine(q)&&!owned(br[0]))capeDrop(q,e,br[0])}} /* guaranteed until you own it (only this computer's save decides: no roll) */
   egRoll(q,e,rate/DROP_RATE);if(e.t==='htb5')riftRoll(q,e,rate/DROP_RATE);
-  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*dvs('drop'))continue;
+  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}continue}
@@ -199,7 +199,7 @@ function hurtPlayer(p,n,kind,src){
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);if(p.wd>0)n=Math.floor(n*.5); /* the Lunar ward */
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
- if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
+ n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
  p.hp-=n;p.flash=0.12;if(n>0&&p===P){sfx('hurt',120);TPHIT=performance.now()}
  splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
@@ -463,7 +463,7 @@ function step(){
   return}
  if(E.length===0){
   if(!spawning){spawning=true;timer=3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
-  timer-=dt/(mode==='chaos'?dvs('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
+  timer-=dt/(mode==='chaos'?wdv('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
  }
 }
 /* this computer's input, sent as orders when it changes */

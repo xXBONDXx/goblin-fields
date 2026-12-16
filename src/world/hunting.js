@@ -385,7 +385,7 @@ let LAVAN=0; /* (for show: how soon the lava warning may show again) */
    their buckets, which every computer makes the same way */
 const HZW=new Set(WZ),HZF=5;
 function cactNear(x,y){let hit=false;forNear(x,y,50,t=>{if(!hit&&t[2]==='cactus'){const dx=x-t[0],dy=y-t[1]-20;if(dx*dx+dy*dy<22*22)hit=true}});return hit}
-function hazStep(p,dt){if(p===P&&devFly())return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
+function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
  if(p.zn!==RLM&&lavaNear(x,y)){ /* (in the Forgotten Realm it's long cold: in the grey it looked like a road) */f=.05;k='lava';p.onf=HZF}
  else{if(cactNear(x,y)){f=.01;k='cactus'}if(p.onf>0){p.onf=Math.max(0,p.onf-dt);f+=.02;k=k||'fire'}}
  if(!f)return false;p.hp-=p.max*f*dt;
@@ -453,7 +453,7 @@ const SCARE=160,scared=q=>PL.some(p=>p&&!p.left&&inTown(p)&&p.zn===q.z&&dist(p.x
 const TRW=6,trapTire=q=>(q.n||0)+(q.ag||0)/180;
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;
+ for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*kdv(PL[q.o],'hunt')||scared(q))continue;
   if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
   for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
@@ -513,7 +513,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){if(atMe(p.zn))splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(CBZ(p.zn)){if(kPA(p,'prot'))n=Math.floor(n*.5);else if(kPA(p,'iron'))n=Math.floor(n*.3)}
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');
- if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
+ n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');

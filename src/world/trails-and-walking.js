@@ -67,7 +67,7 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||ridg
  return true}
 /* a long step is taken in pieces of at most 9 px, so you can't step through a thin wall (the shops' and the bank's, it2 2026-12-09).
    Online a step is never that long, so the world moves as before */
-function zoneMove(p,dx,dy,ms,dt){const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/9)):1;for(let i=0;i<n;i++)zoneMove1(p,dx,dy,ms,dt/n)}
+function zoneMove(p,dx,dy,ms,dt){if(devFly(p)){if(dx||dy)flyMove(p,dx,dy,ms,dt);return} /* dev mode */const n=WO[p.zn||0]?Math.max(1,Math.ceil(ms*dt/9)):1;for(let i=0;i<n;i++)zoneMove1(p,dx,dy,ms,dt/n)}
 function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt);
  const z=p.zn||0,o=WO[z],l=Math.sqrt(dx*dx+dy*dy)||1,sp=ms*dt*(onRoad(z,p.x,p.y)?ROADX:z!==ELZ&&marshAt(o[0]+p.x,o[1]+p.y)?MARX:1),ox=o[0]+p.x,oy=o[1]+p.y;
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;

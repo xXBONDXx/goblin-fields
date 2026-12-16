@@ -6,6 +6,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 - **The elven villages are up in the trees too.** Mosswater Village, Riversend Village and Driftwood Cove are now towns in the treetops like the elven town: walk up the winding stairs by the fountain to wide decks with rope bridges, great trees, huts and lamps. Each has its own layout. Their inns and their elves are up there, and the wandering trader climbs up to visit the two villages. The teleport pad, carriage and fountain are on the ground, with a forest all round. If you slept at one of their inns, you still wake up there, now on its deck. Also fixed: Sylwen the healer in the elven town heals you again. Not on the arcade yet.
 
+- **New bosses drop complete sets.** Every boss in the Deepforge, the Sunspire Vault, the Hollow Throne and the Forgotten Realm now has a weapon and the whole armour set that goes with it: helm, body and legs, all melee, all ranged or all magic. On the map, the Forgotten Realm's bosses show which kind they have.
+
 - **Mage and ranged hats** sit higher and are a bit bigger, so your head and hair no longer poke through them.
 - **Your legs keep walking while you attack**, whichever weapon you use, and step backwards when you back away. Robes now swing with each step. Monsters and followers do the same.
 

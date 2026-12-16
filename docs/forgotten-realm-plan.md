@@ -133,8 +133,8 @@ level. They come back after a few minutes, like the overworld's.
 | Frostpeak | 299 | The Last Wyrm | a blizzard hides him; follow his breath |
 | Frostgale Isles | 299 | The Gale Unbound | winds blow you about; use them to dodge |
 
-**Drops:** each has its own weapon (1 in 20) and can drop a piece of the three Forgotten sets (1 in 20): melee, ranged or magic, the best gear
-in the game. The easier bosses drop helms, the middle ones legs, the hardest bodies *(pick)*.
+**Drops:** each has its own weapon (1 in 20) and can drop a piece of one Forgotten set (1 in 20): melee, ranged or magic, the best gear
+in the game. Since 2026-12-15 (it2) that is the whole set, helm, body and legs, in the style of the boss's weapon. The three dungeons' bosses work the same way.
 
 ## 5. Build order
 

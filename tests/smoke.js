@@ -1611,7 +1611,7 @@ function check(name, ok, detail) {
     cur = 7; reset('sboss'); spawnWave(); r.push(E.length === 2 && !dfRage(E[0])); for (const e of E) { e.intro = 0; e.ck = 5 } const [x, y] = E; x.hp = 1; dmgE(x, 'melee', 50, P); r.push(!G.spk[7] && E.length === 1 && dfRage(y)); y.hp = 1; dmgE(y, 'melee', 50, P); r.push(G.spk[7] === 1);
     /* every floor's pattern: some plates glow, never the whole floor at once */
     r.push([5, 6, 7, 8, 9].every(f => { cur = f; reset('sboss'); spawnWave(); for (const e of E) e.intro = 0; let ok = true; for (let n = 0; n < 9; n++) { DFP.a.fill(0); dfPat(f % 5); const h = DFP.a.filter(v => v > 0).length, s = DFP.a.filter(v => v > 0 && v <= DFWN + 20).length; ok = ok && h > 0 && s <= 60 } return ok }));
-    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['dfb' + i].length === 3 && BOSSDROP['dfb' + i].every(v => iName(v) && UNQ(v)) && GEMD['dfb' + i].length === 2) && iName('d:b:3') === "Emberking's mantle");
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['dfb' + i].length === (i === 5 ? 5 : 4) && BOSSDROP['dfb' + i].every(v => iName(v) && UNQ(v)) && GEMD['dfb' + i].length === 2) && iName('d:b:3') === "Emberking's mantle");
     r.push(Object.keys(DFWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length > 0 && PB.every(b => b.vk === WATK[q].vk) }));
     toTown(true); r.push(P.zn === 40 && Math.abs(P.x - DFDX) < 5);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
@@ -1636,7 +1636,7 @@ function check(name, ok, detail) {
     /* a world copy keeps the light; a made-up one is refused */
     r.push(JSON.stringify(vtClean(JSON.parse(JSON.stringify(VTP)), true, cur)) === JSON.stringify(VTP) && vtClean(VTP, false, cur) === null && vtClean({ o: [1] }, true, cur) === undefined && vtClean({ ...VTP, st: 4 }, true, cur) === undefined && vtClean({ ...VTP, w: [[9, 1]] }, true, cur) === undefined);
     cur = 10; reset('sboss'); spawnWave(); E[0].intro = 0; E[0].hp = 1; E[0].ck = 5; dmgE(E[0], 'ranged', 50, P); r.push(G.spk[10] === 1);
-    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['svb' + i].length === 3 && BOSSDROP['svb' + i].every(v => iName(v) && UNQ(v)) && GEMD['svb' + i].length === 2) && iName('d:b:4') === 'Mantle of the Last Sun');
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['svb' + i].length === (i === 5 ? 5 : 4) && BOSSDROP['svb' + i].every(v => iName(v) && UNQ(v)) && GEMD['svb' + i].length === 2) && iName('d:b:4') === 'Mantle of the Last Sun');
     r.push(Object.keys(VTWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length === (WATK[q].fan ? 3 : 1) && PB.every(b => b.vk === WATK[q].vk) }));
     toTown(true); r.push(!P.zn && Math.abs(P.x - VTDX) < 5 && Math.abs(P.y - VTDY) < 80 && VTP === null);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
@@ -1662,7 +1662,7 @@ function check(name, ok, detail) {
     for (let i = 0; i < 60; i++) htStep(); htRec(P); const c = JSON.parse(JSON.stringify(HTP)); r.push(JSON.stringify(htClean(c, true)) === JSON.stringify(HTP) && htClean(HTP, false) === null && htClean({ h: 1 }, true) === undefined && htClean({ ...c, tm: 9999 }, true) === undefined && htClean({ ...c, h: [[1, 2]] }, true) === undefined);
     /* the Riftstone: not while you have one, or once the portal is mended */
     G.rift = 0; G.inv = G.inv.map(() => null); G.lbx = []; G.claim = []; G.stor = []; const no = riftHas(); for (let i = 0; i < 400; i++) riftRoll(P, y, 1); r.push(!no && G.lbx.filter(v => v === 'F:rift').length === 1 && riftHas()); G.lbx = []; G.inv[0] = 'F:rift'; const a = riftHas(); G.inv[0] = null; G.rift = 1; r.push(a && riftHas() && iName('F:rift') === 'Riftstone' && iPrice('F:rift') === 0);
-    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['htb' + i].length === 3 && BOSSDROP['htb' + i].every(v => iName(v) && UNQ(v)) && GEMD['htb' + i].length === 2) && iName('d:b:5') === 'Mantle of the Hollow King');
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['htb' + i].length === (i === 5 ? 5 : 4) && BOSSDROP['htb' + i].every(v => iName(v) && UNQ(v)) && GEMD['htb' + i].length === 2) && iName('d:b:5') === 'Mantle of the Hollow King');
     r.push(Object.keys(HTWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length === 2 && PB[1].gh === 1 && PB.every(b => b.vk === WATK[q].vk) }));
     toTown(true); r.push(!P.zn && Math.abs(P.x - HTDX) < 5 && Math.abs(P.y - HTDY) < 80 && HTP === null);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx, G.rift, G.claim, G.stor] = JSON.parse(keep); toTown(); return r })()`);
@@ -1876,6 +1876,11 @@ function check(name, ok, detail) {
     r.walk = [by('magic')[0], by('ranged')[0], by('melee')[0]].every(w => at(w, 'staff', 0) !== at(w, 'staff', 2) && at(w, 'staff', 2) !== at(w, 'staff', 6));
     const ps = pose3(13); r.plain = ps.at === 1 && ps.w > 0 && wpFr({ mv: 1, ix: -8, iy: 0 }, 2, 0) !== wpFr({ mv: 1, ix: 8, iy: 0 }, 2, 0);
     const m = Object.values(MON3).find(S => S.wp === 'sword'); r.mon = wpFig(m, [0, .5], 2).k !== wpFig(m, [0, .5], 8).k; return r })()`);
+  const bset = await ev(`(() => { const bad = [], keys = ['dfb', 'svb', 'htb'].flatMap(k => [1, 2, 3, 4, 5].map(i => k + i)).concat(RBS.map((q, i) => 'rb' + (i + 1)));
+    for (const k of keys) { const L = BOSSDROP[k].filter(v => v[0] !== 'd'), w = L.filter(v => v[0] === 'w'), a = L.filter(v => v[0] === 'a').map(v => ip(v)), s = w.length === 1 && ip(w[0])[1];
+      if (!s || a.length !== 3 || !a.every(q => q[1] === a[0][1] && ARMS[q[1]].s === s) || new Set(a.map(q => q[2])).size !== 3) bad.push(k) }
+    return { n: keys.length, bad, where: whereItem(RBPC[0][0]), where2: whereItem(BOSSDROP.dfb1[1]), known: ARMS.every(A => !A.boss || BOSSDROP[A.boss].some(v => v[0] === 'a' && ARMS[ip(v)[1]] === A)) } })()`);
+  check('every new boss drops its weapon and the full set in the same style: helm, body and legs (it2)', bset.n === 36 && !bset.bad.length && bset.known && /7 bosses of the Forgotten Realm/.test(bset.where) && / or /.test(bset.where2), JSON.stringify(bset));
   check('hats: the head and hair stay inside; legs and robes keep walking while attacking (it2)', Object.values(hw).every(Boolean), JSON.stringify(hw));
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();

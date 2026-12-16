@@ -34,10 +34,10 @@ Asked for, in this order (map first, then the trees, then weapons):
 4. **Dawnwatch Keep** (done): the carriage stands just outside the gate, and there's no inn there. G gives anyone who had a room their 50,000 back.
 5. **Travel** (done): no carriages across the water. An island with one town and a port has a carriage between those two, then boats go port to port.
    The port's carriage stands on the road, not on the port itself.
-6. **All elven villages up in the trees** like the first one, with trees around them (done, GF_SIM 129: Mosswater Village, Riversend Village and Driftwood Cove; it2: Stonefield Fort stays on the ground).
+6. **All elven villages up in the trees** like the first one, with trees around them (done, GF_SIM 130: Mosswater Village, Riversend Village and Driftwood Cove; it2: Stonefield Fort stays on the ground).
 8. **Country borders** (done): they hug the terrain and each other and end at rivers and coasts; the Frostpeak Mountains are Forgotten territory.
 9. **Mage and ranged helms** should sit higher and be slightly bigger, so the head doesn't clip through. Legs should keep walking while you attack. (Both done.)
-7. **Boss sets** (to do): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
+7. **Boss sets** (done; it2 chose "2a": each new boss drops the full set in its own style plus its weapon): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
 
 Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.
 

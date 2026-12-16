@@ -257,7 +257,7 @@ function rbHud(){const a=A.find(a=>a.z===RLM&&!(a.dead>0)&&!a.fz&&ANI[a.t].rb&&a
  if(d.rb===5&&a.bn>0){const i=(a.bn-1)%12,n=i%3;for(let k=0;k<3;k++){const on=i<9&&k===n,x0=mxx-60+k*60,y0=92;ctx.fillStyle=on?(k===2?'#ff5a3a':'#ffc060'):'rgba(20,12,24,.8)';ctx.beginPath();ctx.arc(x0,y0,on?19:15,0,7);ctx.fill();ctx.strokeStyle='#e0a060';ctx.lineWidth=2;ctx.stroke();tx(k===2?'STOP':String(k+1),x0,y0+4,on?'#ffffff':'#e0a060',k===2?10:14,'center')}}
  return true}
 /* the realm's bosses on the big map */
-function rbMap(x0,y0,k){RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
+function rbMap(x0,y0,k){RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+', '+RBW[i][0]+' gear'+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
 /* ---- their figures ---- */
 CAVE3.rls0=RLM3.s;
 Object.assign(CAVE3,{

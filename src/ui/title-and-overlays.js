@@ -100,9 +100,9 @@ function winScr(){
 /* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */
 let skInfo=null;
 /* it2: hover an unlock on a skill's page to see where to find it */
-function whereItem(id){const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].includes(id));let w='';
- if(b&&b.startsWith('rb')){w=id[0]==='w'?'A rare drop from '+ANI[b].n+', in the Forgotten Realm':'A rare drop from the '+(+b.slice(2)<8?'easier':+b.slice(2)<15?'middling':'hardest')+' bosses of the Forgotten Realm'}
- else if(b){const a=AREAS.find(q=>q.boss===b);w='A rare drop from the '+T[b].nm+(a?' ('+a.n+')':'')}
+function whereItem(id){const bs=Object.keys(BOSSDROP).filter(q=>BOSSDROP[q].includes(id)),b=bs[0];let w='';
+ if(b&&b.startsWith('rb')){w=id[0]==='w'?'A rare drop from '+ANI[b].n+', in the Forgotten Realm':'A rare drop from '+(bs.length-1?bs.length+' bosses of the Forgotten Realm: the ones with a '+ARMS[ip(id)[1]].s+' weapon':ANI[b].n+', in the Forgotten Realm')}
+ else if(b){const a=AREAS.find(q=>q.boss===b);w='A rare drop from '+bs.map(q=>{const f=SPF.find(v=>v.boss===q);return f?(f.bn||T[q].nm).replace(/^The /,'the '):'the '+T[q].nm}).join(' or ')+(a?' ('+a.n+')':'')}
  else{const [t,x,y]=ip(id);if(t==='w'){let sr;const i=+y,cr={'magic:10':'an ent limb (tree ents), willow logs and earth runes','magic:11':'goblin ears (wild goblins) and oak logs','magic:12':'orc hearts (the orc lands), maple logs and a ruby','melee:10':'orc teeth (the orc lands) and steel bars','ranged:10':'orc bowstrings (orc archers), maple logs and an orc tooth','ranged:11':'vine strings (goblin archers) and oak logs','magic:13':'full bladders (wild goblins), willow logs and a goblin ear'}[x+':'+i];sr=x==='melee'&&SMR.find(r=>r.id==='w:melee:'+i);const mk=!sr&&CRR.some(r=>r.id==='w:'+x+':'+i)?', or craft it at the fletching bench':'';w=i===0?'You start with it'+mk:i<=3?'Smithy Brom sells it, in town'+mk:cr?'Crafted: '+cr:i>=8&&i<=9?"Smithy Brom's master stock (finish his big order)"+mk:sr?'':'A dungeon boss drop' /* the anvil is added below */}
   else if(t==='a'){const A=ARMS[+x];w=A.s==='magma'?'Forgekeeper Ignar sells it for Magma Behemoth points, in the Magma Hollow below the mine':A.skill?'A rare drop while '+{fish:'fishing',hunt:'trapping',cook:'cooking',mine:'mining'}[A.s]:A.t2?"Elda's master stock (finish her big order)":'Elda sells it, in town'}}
  if(SMR.some(r=>r.id===id))w+=(w?'. Or make':'Make')+' it at the anvil (the forge, south of the quarry)';return w}

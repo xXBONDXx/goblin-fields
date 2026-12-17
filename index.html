@@ -665,6 +665,24 @@ const htIn=(x,y,m)=>x>HTG.x0-m&&x<HTG.x1+m&&y>HTG.y0-m&&y<HTG.y1+m;
 function htBlk(x,y){if(!htIn(x,y,10))return false;if(x>HTG.sx-HTG.hw&&x<HTG.sx+HTG.hw&&y<HTG.sy+HTG.hd)return true;
  const t=8;if((x<HTG.x0+t&&x>HTG.x0-t)||(x>HTG.x1-t&&x<HTG.x1+t))return true;if(y<HTG.y0+t&&y>HTG.y0-t)return true;
  return y>HTG.y1-t&&y<HTG.y1+t&&(x<HTG.sx-HTG.gw||x>HTG.sx+HTG.gw)}
+/* ===== the Sunken Hoard's treasures and grounds ===== (it2, 2026-12-17: "a dungeon with unique mechanics focused around getting gold ... so this place
+   can be a gold farm"). Five floors, like the Deepforge; its bosses drop no gear but cursed treasures that sell for a fortune (they're uniques, so the
+   wandering trader pays their full worth), and the last one Redtide's cursed doubloon (an artifact: more coins from drops). 1 in 20 per kill */
+Object.assign(CRM,{
+ hdt1:{n:'Barnacled goblet',p:60000,d:'Gold under the barnacles. Some of them are still alive'},
+ hdt2:{n:'Pearl-crusted chalice',p:90000,d:'Every pearl a drowned sailor\'s tear, or so the story goes'},
+ hdt3:{n:'Drowned crown',p:130000,d:'Heavy, wet and cold. Whoever wore it last went down with it'},
+ hdt4:{n:'Kraken idol',p:180000,d:'Solid gold, eight arms, and it seems to be holding on to you'},
+ hdt5:{n:'Chest of black doubloons',p:260000,d:'The heart of the hoard. You can hear the coins whisper'},
+ hdt6:{n:'Sea-glass necklace',p:45000,d:'Green glass and gold wire, pretty and cursed in equal parts'}});
+ARTS.push({n:"Redtide's cursed doubloon",cost:150000,d:'+35% coins from drops',k:'coin',v:.35,q:'',hd:1}); /* (hd: from the Hoard's last boss; never in Sid's shop) */
+const HDART=ARTS.length-1;
+Object.assign(BOSSDROP,{hdb1:['F:hdt1','F:hdt6'],hdb2:['F:hdt2','F:hdt6'],hdb3:['F:hdt3','F:hdt1'],hdb4:['F:hdt4','F:hdt2'],hdb5:['F:hdt5','F:hdt3','r:'+HDART]});
+/* the grounds: a sea cave in the cliff by Redtide Stronghold, in plain world coordinates (they belong to zone 0, like the Vault's and the Throne's).
+   Placed at load by world/hoard-grounds.js, once the stronghold stands (null till then): the rock over the cave is solid, the rest is a shingle beach */
+let HDG=null,HDDX=0,HDDY=0;
+const hdIn=(x,y,m)=>!!HDG&&x>HDG.x0-m&&x<HDG.x1+m&&y>HDG.y0-m&&y<HDG.y1+m;
+function hdBlk(x,y){if(!hdIn(x,y,10))return false;return x>HDG.sx-HDG.hw&&x<HDG.sx+HDG.hw&&y<HDG.sy+HDG.hd&&y>HDG.y0-10}
 /* ===== the Forgotten Realm's uniques ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, parts 5-8). Every boss out there (world/realm-bosses.js)
    has a weapon of its own, 1 in 20; and 1 in 20 for a piece of the Forgotten set in that weapon's style, helm, body or legs (it2: "a complete set").
    The best gear there is. A new boss: a line in RBW, and its pieces in RBPC follow from it */
@@ -2227,7 +2245,7 @@ function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
- mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;HTP=htOn()?htNew():null;
+ mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;HTP=htOn()?htNew():null;HDP=hdOn()?hdNew():null;
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
@@ -2394,7 +2412,7 @@ function hgTurn(b,L,dt){const sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1,ux=b.vx/sp,uy
 function dmgE(e,s,base,p,nb,fol){
  if(e.hp<=0||e.intro>0||e.im>0)return;if(T[e.t].sv&&!(e.ck>0)){if(!nb)splat(e.x+R(-8,8),e.y-22,0,'#c8a050');return} /* a Vault boss's sand shield: nothing gets through */p=p||P;const K=p.kit;
  const weak=WEAK[T[e.t].s]===s&&!T[e.t].mir;
- let mu=weak?1.5:1;if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
+ let mu=weak?1.5:1;if(T[e.t].hd)mu*=hdMul(); /* a cursed keeper only bleeds for the greedy */if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
  if(d>0&&!nb&&!fol&&(kG(p,s,4)||WA(p,s).bu))gemFire(e,p,s);if(d>0&&!nb&&!fol&&WA(p,s).sl)e.slow=2.5;
  if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:0} /* the Elder Dragon's weapons */
@@ -2531,7 +2549,7 @@ function fire(p,spec){
 }
 const GODC='#c080ff'; /* a hit god mode took for you */
 function hurtPlayer(p,n,kind,src){
- if(!p||p.ghost||p.left||OVER)return;
+ if(!p||p.ghost||p.left||OVER)return;if(HDP&&inF(p)&&n>0)n=Math.round(n*(1+HDGD*HDP.gr)); /* the Hoard: greed makes everything hit harder */
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);if(p.wd>0)n=Math.floor(n*.5); /* the Lunar ward */
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
@@ -2635,7 +2653,7 @@ function keepLoot(team,d){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,
   const t=G.q;if(t&&t.rl&&!t.k&&f===t.f&&Math.random()*left<1){const id='i:'+t.ri;if(!invAdd(id))G.claim.push(id);G.log[id]=1;t.k=1;say('You found the '+LANT[t.ri][0].toLowerCase()+'! Take it to Sir Aldric.',4);sfx('drop');save()}}}
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'?CHAOSC:1); /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'?CHAOSC:1)*(HDP?HDCX*(1+HDGC*HDP.gr):1); /* the Hoard pays double, more with greed */ /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n*(mine(q)?dv('gold'):1)));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='chest'){keepLoot(team,d);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
@@ -2696,7 +2714,7 @@ function step(){
  }
  if(DFP)dfStep(); /* the Deepforge's floor */
  if(VTP)vtStep(); /* the Vault's light and storm */
- if(HTP)htStep(); /* the Throne's echoes */
+ if(HTP)htStep(); /* the Throne's echoes */if(HDP)hdStep(); /* the Hoard's gold */
  updateFol(dt);updatePets(dt);
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
@@ -2733,8 +2751,8 @@ function step(){
   if(d.bh){bhStep(e,d,dt);continue} /* a spire boss: its own bullet hell (the silverbough spire) */
   if(d.ht){htBoss(e,d,tg,dt,ux,uy);continue} /* a Throne boss: it goes from mark to mark */
   if(d.sv){vtBoss(e,d,tg,dt,ux,uy);continue} /* a Vault boss: it holds its spot */
-  if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}
-  if(d.boss&&!d.df){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
+  if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}if(HDP)sp*=1+HDGS*HDP.gr; /* the Hoard: greed makes them quicker */
+  if(d.boss&&!d.df&&!d.hd){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
   /* the dragon's fire breath: aims at its target, warns for 1.1 s (a red cone), then breathes for 0.7 s. Anyone in the
      cone then is burnt once per breath; step out of it to dodge */
   let brz=false;
@@ -2850,10 +2868,10 @@ let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 var PRED=false,PEND=[],ROLLX='',RD=null; /* var: save() and order() may run before this line during start-up */
 function rollOK(){return SET.roll&&ONLINE&&!ROLLX&&P&&P===PL[ME]&&!P.left&&(state==='town'||state==='play')}
 function rollDraw(){
- const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
- let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A:rlPack(A),TR,PA,HD,SEA,KM,DFP,VTP,HTP,RZ,G,ACP,TCP});{let k=0;const n=c.A;c.A=A.map(a=>a.fz?a:n[k++])} /* (the Forgotten Realm's creatures that stand still aren't copied: the run-ahead never touches them) */ /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
+ const keep={WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet},lg=LOGM.length;
+ let c;try{c=structuredClone({GO,MB,PL,E,D,B,PB,F,A:rlPack(A),TR,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,ACP,TCP});{let k=0;const n=c.A;c.A=A.map(a=>a.fz?a:n[k++])} /* (the Forgotten Realm's creatures that stand still aren't copied: the run-ahead never touches them) */ /* KM: the keep's maze (it2's 'Floor 0' bug: the run-ahead built a floor into the real world) */}catch(e){ROLLX='copy: '+e.message;logOnce('rollback',e);draw0();return}
  PRED=true;quiet=true;RWD=false;LIVE=false;let bad=false;
- try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,VTP,HTP,RZ,G,ACP,TCP}=c);P=PL[ME];
+ try{try{({GO,MB,PL,E,D,B,PB,F,A,TR,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,ACP,TCP}=c);P=PL[ME];
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
@@ -2866,7 +2884,7 @@ function rollDraw(){
   S=keep.S;FX=keep.FX;PRT=keep.PRT;QD=keep.QD;runDrops=keep.runDrops;
   rollDraw.t=now}catch(e){bad=true;ROLLX=String(e&&e.message||e);logOnce('rollback',e)} /* a fault in the run-ahead turns rollback off */
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
- finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
+ finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
 function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
@@ -2940,7 +2958,7 @@ function fightEnd(){
 /* a short fingerprint of the fight, to check two computers agree */
 function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
- if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);rzHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
+ if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);if(HDP)hdHash(add);rzHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
  /* online: the town, the countdown and each player's choices and kit too */
  if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
@@ -6338,6 +6356,48 @@ NPC({
     "Get a butchering knife from me at Hunter 20 and the bigger beasts give more meat.",
     "Cooked meat heals more than you'd think. Rhino steak is a whole meal.",
     "Hides go to Pip or Tobias, mind. I only want the meat.",
+  ],
+});
+/* ---- npcs/hoard-keeper.js ---- */
+/* Old Silas (Hoard keeper), at the sea cave of the Sunken Hoard, by Redtide Stronghold in Emerald Reach. Talk to him to go in. */
+NPC({
+  id: "hdk",
+  name: "Old Silas",
+  role: "Hoard keeper",
+  colour: "#e8c050",
+  where: { zone: 0, x: 46975, y: 29176 },  /* zone 0 = plain world coordinates: the Hoard's beach (world/hoard-grounds.js finds it at load) */
+  shape: 0,
+  title: "OLD SILAS: HOARD KEEPER",
+  look: {
+    top:'#5a4a3a',
+    arm:'#5a4a3a',
+    bot:'#3a3028',
+    boot:'#2a1e14',
+    sk:SKIN[2],
+    beard:'#d8d8d0',
+    belt:'#e8b830',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["tricorn #2a1a10", "eyepatch #1a1a1a"],
+  says: {
+    greet: [
+      "Gold, friend. More than you can carry.",
+      "In you go. Mind the greed, it bites.",
+    ],
+    idle: [
+      "Redtide sank it all in there. Then he sank himself.",
+      "Every coin you pick up, the hoard notices.",
+      "I'd go in myself, but I'm too greedy. I know my limits.",
+    ],
+    night: [
+      "You can hear the coins at night. Clinking.",
+    ],
+  },
+  chat: [
+    "Silas. I was Redtide's quartermaster, once. Now I keep his door.",
+    "Gold comes up through the sand down there. Grab it and you'll be rich, and every monster in the cave will want you dead the more of it you take.",
+    "The keepers are cursed. They hardly feel a timid blade. Only a greedy one cuts them.",
   ],
 });
 /* ---- npcs/ilyra.js ---- */
@@ -9838,7 +9898,7 @@ function drawGame3(){
  if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:spOn()?spBg(cur):BGS[cur],0,0);
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
- if(HTP)htFloor(); /* the Throne's mark */
+ if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -9890,7 +9950,7 @@ function drawGame3(){
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
- drawEShots();htShots();if(HTP)htDark();
+ drawEShots();htShots();if(HTP)htDark();if(HDP)hdHud();
  const pm=ctx.getTransform();for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */
@@ -10235,6 +10295,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  }else if(t==='F'){const FC={flax:'#7aa83a',wool:'#f4f0e8',string:'#e8e0c0',linen:'#e8e0c8',wcloth:'#c8a890',rcloth:'#8a9ae8',star:'#2a2a6a',clay:'#8a5a3a',sand:'#e8d8a0',upot:'#b89070',ujug:'#b89070',pot:'#a8502a',jug:'#a8502a',glass:'#a8e8f0',vial:'#c8f0ff',dhide:'#a82a1a',entl:'#5a4228',gear:'#5aa83a',otooth:'#e8e0c0',cstring:'#c8a060',oheart:'#a8202a',vine:'#4a8a2a',bladder:'#d8c060'},c=FC[a]||'#aaa';
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,15,15,4,0,0,7);ctx.fill();
   if(a==='rift')riftIcon();
+  else if(/^hdt\d$/.test(a))hdTIcon(+a[3]);
   else if(a==='flax'){for(let i=0;i<7;i++){ctx.strokeStyle='#5a8a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6+i*2,14);ctx.lineTo(-12+i*4,-12);ctx.stroke();ctx.fillStyle='#6a8ae8';ctx.fillRect(-13+i*4,-15,3,3)}ctx.fillStyle='#c8a060';ctx.fillRect(-7,4,14,4)}
   else if(a.startsWith('frag')){const r=+a[4],q=FRAGC[r];for(const [dx,dy,s_,an] of [[-6,5,9,-.5],[7,4,8,.6],[0,-5,11,.1]]){ctx.save();ctx.translate(dx,dy);ctx.rotate(an);ctx.fillStyle='#1a120a';ctx.beginPath();ctx.moveTo(0,-s_-1.5);ctx.lineTo(s_*.62+1.5,-1);ctx.lineTo(s_*.3,s_+1);ctx.lineTo(-s_*.5-1.5,s_*.5);ctx.closePath();ctx.fill();ctx.fillStyle=q;ctx.beginPath();ctx.moveTo(0,-s_);ctx.lineTo(s_*.62,-1);ctx.lineTo(s_*.25,s_);ctx.lineTo(-s_*.5,s_*.45);ctx.closePath();ctx.fill();ctx.fillStyle=shade(q,45);ctx.beginPath();ctx.moveTo(0,-s_);ctx.lineTo(1,s_*.1);ctx.lineTo(-s_*.5,s_*.45);ctx.closePath();ctx.fill();ctx.restore()}}
   else if(a==='wool'){ctx.fillStyle=c;ctx.beginPath();for(const [dx,dy] of [[-7,2],[0,-4],[7,2],[-3,8],[4,8]])ctx.arc(dx,dy,8,0,7);ctx.fill();ctx.fillStyle='rgba(0,0,0,.08)';ctx.beginPath();ctx.arc(3,6,6,0,7);ctx.fill()}
@@ -10568,7 +10629,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),rmb:()=>shopBank(1),rmh:shopHeal};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -12195,7 +12256,7 @@ function safeW(x,y){if(!SAFEW){if(typeof TPS==='undefined')return false;SAFEW=[]
   for(const S of STL)if(S.pl)SAFEW.push([S.x,S.y,S.r+SAFET])}
  if(x>CITY[0]-SAFET&&x<CITY[2]+SAFET&&y>CITY[1]-SAFET&&y<CITY[3]+SAFET)return true;
  for(const [cx,cy,r] of SAFEW){const dx=x-cx,dy=y-cy;if(dx>-r&&dx<r&&dy>-r&&dy<r&&dx*dx+dy*dy<r*r)return true}return false}
-const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&rmIn(o[0]+x,o[1]+y,60)} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&rmIn(o[0]+x,o[1]+y,60)} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -12206,7 +12267,7 @@ function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1
  const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
  if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
  if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
-function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y)||elWildBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
+function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y)||hdBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y)||elWildBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
  if(x<WX0+14||x>WX1-14||y<WY0+14||y>WY1-14)return true;
  if(gSm(x,y,1)>.5){if(onStn(x,y)||stlWalk(x,y))return false;for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&roadD(x,y)<44)return false}return true} /* water, but for the bridges (on the road) and stepping stones */
  if(gSm(x,y,2)>.5&&!fpOpen(x,y)&&roadD(x,y)>=70)return true; /* peaks, rocky hills, mesas, crags: a road goes through */
@@ -12927,6 +12988,15 @@ function stlFolk(S){if(RLD||S.tree||S.c==='pirate')return; /* (an elven village'
  const dt=Math.min(.1,now-S.ft);S.ft=now;
  for(const f of S.F){let mv=false;if(f.w>0)f.w-=dt;else{const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d<4){f.w=2+Math.random()*6;pick(f)}else{const st=Math.min(d,38*dt),nx=f.x+dx/d*st,ny=f.y+dy/d*st;if(ok(nx,ny)){f.x=nx;f.y=ny;f.a=Math.atan2(dy,dx);f.wk+=st*.18;mv=true}else{f.w=1;pick(f)}}}
   const x=f.x,y=f.y,K='folk:'+S.c+':'+stlHash(S.n)+':'+f.i,fr=fr3(mv,f.wk);UP3.push({wx:x,wy:y+10,f:()=>{OX3=OY3=0;U3(x,y+10);sh3(x,y+10,8);m3(K,po=>hum3(f.sp,po),x,y+10,yaw3(Math.cos(f.a),Math.sin(f.a)),fr,false)}})}}
+/* ===== the Sunken Hoard's grounds ===== (it2, 2026-12-17): a sea cave by Redtide Stronghold (places-bb.js), on dry land close to the water and clear
+   of the palisade. Found once at load from the land itself (no randomness), then HDG / HDDX / HDDY (data/hoard-items.js) say where it is */
+{const S=STL.find(q=>q.n==='Redtide Stronghold');if(S){let best=null;
+ const dry=(x0,y0,x1,y1)=>{for(let x=x0;x<=x1;x+=30)for(let y=y0;y<=y1;y+=30)if(gSm(x,y,1)>.25||wildBlk(x,y)||stlBlk(x,y))return false;return true};
+ for(const r of [560,640,720,820,940])for(let i=0;i<16;i++){const a=i*Math.PI/8,cx=Math.round(S.x+Math.cos(a)*r),cy=Math.round(S.y+Math.sin(a)*r*.9);
+  if(Math.abs(cx-S.x)<420&&Math.abs(cy-S.y)<340)continue;if(!dry(cx-150,cy-90,cx+150,cy+230))continue;
+  let w=0;for(let k=0;k<8;k++)if(gSm(cx+Math.cos(k*.785)*520,cy+Math.sin(k*.785)*520,1)>.6)w++; /* near the sea */
+  const sc=w*1000-r;if(!best||sc>best.sc)best={sc,cx,cy}}
+ if(best){const {cx,cy}=best;HDG={x0:cx-150,x1:cx+150,y0:cy-90,y1:cy+230,sx:cx,sy:cy,hw:96,hd:44};HDDX=cx;HDDY=cy+HDG.hd+30}}}
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
 const vNear=()=>{if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};
@@ -13060,7 +13130,7 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){if(Math.abs(x-470)<90&&y>-290&&y<-120)return false; /* the signpost to the dungeon (SG3[0]) */{const o=WO[28],lx=x-o[0],ly=y-o[1];if(elUnder(lx,ly,34)||elTrunk(lx,ly))return false} /* under the elven treetops */if(INNS)for(const I of INNS)if(!I.up&&Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */{const o=WO[30];if(o&&Math.abs(x-o[0]-RPT[0]-40)<170&&Math.abs(y-o[1]-RPT[1])<150)return false} /* the Forgotten Realm's portal */if(x<fpE(y)+30)return false;{const T=elTnAt(x-WO[28][0],y-WO[28][1],300),S=T&&T.S||stlAt(x,y);if(S){if(!S.tree)return false;const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.pl+50)*(S.pl+50))return false;for(const q of S.P)if((q.k==='pad'||q.k==='cart')&&x>q.x-100&&x<q.x+130&&y>q.y-70&&y<q.y+210)return false}} /* the new towns, forts and ruins; the forest comes right up to an elven village's square */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town's square */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+function treeOK(x,y){if(hdIn(x,y,90))return false; /* the Hoard's beach */if(Math.abs(x-470)<90&&y>-290&&y<-120)return false; /* the signpost to the dungeon (SG3[0]) */{const o=WO[28],lx=x-o[0],ly=y-o[1];if(elUnder(lx,ly,34)||elTrunk(lx,ly))return false} /* under the elven treetops */if(INNS)for(const I of INNS)if(!I.up&&Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */{const o=WO[30];if(o&&Math.abs(x-o[0]-RPT[0]-40)<170&&Math.abs(y-o[1]-RPT[1])<150)return false} /* the Forgotten Realm's portal */if(x<fpE(y)+30)return false;{const T=elTnAt(x-WO[28][0],y-WO[28][1],300),S=T&&T.S||stlAt(x,y);if(S){if(!S.tree)return false;const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.pl+50)*(S.pl+50))return false;for(const q of S.P)if((q.k==='pad'||q.k==='cart')&&x>q.x-100&&x<q.x+130&&y>q.y-70&&y<q.y+210)return false}} /* the new towns, forts and ruins; the forest comes right up to an elven village's square */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town's square */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
  if(gSm(x,y,1)>.25||gSm(x,y,2)>.45||gSm(x,y,4)>.2)return false;{const k=gK(x,y);if(k===WKI.ice||k===WKI.lava||k===WKI.beach)return false}
  if(roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
 /* the trees in buckets of 512 px, so a frame only looks at the ones near you */
@@ -13409,7 +13479,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/10
  const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700*VFR&&Math.abs(y-py)<600*VFR){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760*VFR,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
+ for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
  V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land();V3W=true;elCollect(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py);wfDraw(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  clDraw(px,py,RL);
@@ -13742,7 +13812,7 @@ function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
  const fr=z===RLM?rlFree:z===ELZ?elFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
  if(z===0||z===RLM){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
- const t=zAt(wx,wy);let n=z===RLM?z:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)?0:z:t; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
+ const t=zAt(wx,wy);let n=z===RLM?z:hdIn(wx,wy,200)?0:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)?0:z:t; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
 function zoneMove0(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
@@ -16368,7 +16438,7 @@ function spOrbs(L){if(!L.length)return;const lift=SHOTH*CP3,now=performance.now(
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='rgba(20,10,40,.75)';ctx.beginPath();ctx.arc(b.x,y,6.4,0,7);ctx.fill();ctx.fillStyle=SPCOL[b.bh-1];ctx.beginPath();ctx.arc(b.x,y,5,0,7);ctx.fill();ctx.fillStyle=SPCOL2[b.bh-1];ctx.beginPath();ctx.arc(b.x-1,y-1,2.2,0,7);ctx.fill()}ctx.restore();G3()}
 /* the arenas: a pale stone floor with a ring of leaves inlaid round the middle, each floor in its own light; elven pillars and crystals */
 const SPBG=[];
-function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);if(dgI(f)===2)return SPBG[f]=vtBg(f-SPFN*2);if(dgI(f)===3)return SPBG[f]=htBg(f-SPFN*3);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
+function spBg(f){if(SPBG[f])return SPBG[f];if(dgI(f)===1)return SPBG[f]=dfBg(f-SPFN);if(dgI(f)===2)return SPBG[f]=vtBg(f-SPFN*2);if(dgI(f)===3)return SPBG[f]=htBg(f-SPFN*3);if(dgI(f)===4)return SPBG[f]=hdBg(f-SPFN*4);const P_=[['#6a8a5a','#62824f','#2a3a1e','#a8d870'],['#7a84a0','#727c98','#2a2e48','#d8e4ff'],['#5a6a64','#52625c','#1e2a28','#9ae8c8'],['#3e4670','#383f66','#141a34','#b8c8ff'],['#a8a088','#9e967e','#3a3428','#ffe8a0']][f],
  c=mkBg(P_[0],P_[1],P_[2],g=>{const cx=AW/2,cy=SPBY,lc=P_[3];
   for(let y=34;y<AH;y+=48)for(let x=(y/48%2)*24;x<AW;x+=48){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,47,47)} /* big flagstones */
   for(let k=0;k<3;k++){g.strokeStyle=k===1?lc:'rgba(255,255,255,.25)';g.lineWidth=k===1?3:1;g.beginPath();g.arc(cx,cy,150+k*10,0,7);g.stroke()}
@@ -17024,6 +17094,125 @@ function htGround(){if(!HTGR){const D_=HTG,w=D_.x1-D_.x0+40,h=D_.y1-D_.y0+100,c=
   const px=D_.sx-D_.x0+20,y0=HTDY-D_.y0;for(let y=y0;y<h-8;y+=18){g.fillStyle=y/18%2<1?'#6a6276':'#5c5468';g.fillRect(px-34,y,68,16);g.fillStyle='#7a3ac8';g.fillRect(px-34,y,4,16);g.fillRect(px+30,y,4,16)}
   g.save();g.translate(px,y0+110);g.strokeStyle='#a060f0';g.lineWidth=4;g.beginPath();g.arc(0,0,34,0,7);g.stroke();g.fillStyle='#a060f0';g.beginPath();for(const [x,y] of[[-18,12],[-20,-12],[-9,-2],[0,-16],[9,-2],[20,-12],[18,12]])g.lineTo(x,y);g.fill();g.restore()}
  ctx.drawImage(HTGR,HTG.x0-20,HTG.y0-20)}
+/* ===== the Sunken Hoard ===== (it2, 2026-12-17: "a dungeon with unique mechanics focused around getting gold. this dungeon should give more gold than
+   the others so this place can be a gold farm"). The fifth dungeon with floors (floors 20-24 in SPF): Captain Redtide's treasure, sunk in a sea cave by
+   his stronghold in Emerald Reach. Gold is the mechanic. Piles of gold come up through the wet sand while there are monsters about; walk over one and
+   its coins are the team's, shared like any coins. But every pile makes the team greedier (HDP.gr, at most HDGM): the hoard's monsters hit harder and
+   move faster the greedier you are, and everything pays more. Greed fades a point every HDDC steps. Its bosses are cursed treasure-keepers: they take
+   HDB0 + HDBK x greed of your damage, so a timid team barely scratches them, and every HDCS steps they fling a coin storm of piles round themselves.
+   Coin drops pay HDCX times what they would elsewhere.
+   Part of the lockstep fight: whole steps, SR / rnd, + - * / sqrt only. HDP = the floor's state (null elsewhere): {k steps, g: piles [x, y, size 1-2,
+   steps left], gr greed, nt steps till the next pile, dc steps till greed fades, cs steps till the next coin storm} */
+let HDP=null;
+const HDN='The Sunken Hoard',HDMX=10,HDGM=10,HDDC=900,HDCS=720,HDLF=600,HDB0=.4,HDBK=.12,HDGD=.06,HDGS=.02,HDGC=.1,HDCX=2;
+const hdOn=()=>spOn()&&dgI()===4,hdOnW=o=>(o.mode==='spire'||o.mode==='sboss')&&Math.floor(o.cur/SPFN)===4;
+const hdMul=()=>HDP?Math.min(1.6,HDB0+HDBK*HDP.gr):1; /* how much of your damage a keeper takes */
+DGN.push({n:HDN,s:'Hoard',id:'hdk',z:0,x:HDDX,y:HDDY,go:'Dive in',door:'ENTER THE HOARD',end:'The hoard is yours, curse and all!',hc:'#ffe08a',
+ col:['#e8c860','#ffd84a','#f0b040','#ffe890','#ff9a3a'],tip:'Grab the gold piles for coins, but every pile makes you greedier: monsters hit harder. The keepers only bleed for the greedy.'});
+SPF.push(
+ {n:'The Wet Steps',rec:99,lv:90,pool:[['hd1m',1],['hd1m',1],['hd1r',2],['hd1g',3]],boss:'hdb1',bonus:520000,ci:9},
+ {n:'Smugglers\' Gallery',rec:99,lv:94,pool:[['hd2m',1],['hd2m',1],['hd2r',2],['hd2g',3]],boss:'hdb2',bonus:600000,ci:9},
+ {n:'The Wreck',rec:99,lv:98,pool:[['hd3m',1],['hd3m',1],['hd3r',2],['hd3g',3]],boss:'hdb3',bonus:690000,ci:9},
+ {n:'Pearl Grotto',rec:99,lv:102,pool:[['hd4m',1],['hd4m',1],['hd4r',2],['hd4g',3]],boss:'hdb4',bonus:800000,ci:9},
+ {n:'The Hoard',rec:99,lv:106,pool:[['hd5m',1],['hd5m',1],['hd5r',2],['hd5g',3]],boss:'hdb5',bonus:950000,ci:9});
+/* the drowned crew: cutlass hands, pistoleers and sea-witches, stronger floor by floor */
+[[270,38],[290,40],[310,42],[335,45],[360,48]].forEach(([hp,d],i)=>{const f=i+1,
+ N=[['Drowned deckhand','Drowned pistoleer','Brine witch'],['Smuggler cutthroat','Smuggler gunner','Smuggler hexer'],['Wreck boarder','Wreck musketeer','Wreck priest'],['Pearl diver','Pearl harpooner','Pearl siren'],['Hoard guard','Hoard gunner','Hoard warlock']][i],
+ c=['#5a7a6a','#6a5a4a','#4a5a6a','#7a8a9a','#a8883a'][i];
+ T['hd'+f+'m']={nm:N[0],s:'melee',hp,sp:88,d,r:12,c,a:'goblin'};T['hd'+f+'r']={nm:N[1],s:'ranged',hp:Math.round(hp*.8),sp:76,d:d+1,r:11,c,a:'archer'};T['hd'+f+'g']={nm:N[2],s:'magic',hp:Math.round(hp*.82),sp:68,d:d+1,r:11,c,a:'wizard'}});
+Object.assign(T,{ /* hd: which floor's keeper */
+ hdb1:{nm:'Bosun Barnacle',s:'melee',hp:8200,sp:90,d:98,r:24,c:'#5a7a6a',boss:1,hd:1,a:'giant'},
+ hdb2:{nm:'Mother Sly, the Smuggler Queen',s:'ranged',hp:9000,sp:84,d:90,r:22,c:'#6a4a3a',boss:1,hd:2,rof:.9,a:'archer'},
+ hdb3:{nm:'The Wreck-Hulk',s:'melee',hp:11000,sp:76,d:108,r:28,c:'#4a4a3a',boss:1,hd:3,a:'giant'},
+ hdb4:{nm:'Pearlmaw the Siren',s:'magic',hp:11500,sp:80,d:100,r:24,c:'#8aa8c8',boss:1,hd:4,a:'wizard'},
+ hdb5:{nm:'Captain Redtide\'s Ghost',s:'melee',hp:15000,sp:96,d:118,r:27,c:'#a8883a',boss:1,hd:5,a:'giant'}});
+[[90,170],[94,178],[98,186],[102,194],[106,204]].forEach(([m,b],i)=>{for(const k of['m','r','g'])CL['hd'+(i+1)+k]=m;CL['hdb'+(i+1)]=b});
+Object.assign(ZSP,{hdb1:[8,6,8,4,'Anchor drop'],hdb2:[7,7,9,5,'Powder keg'],hdb3:[8,6,8,4,'Hull crash'],hdb4:[3,7,9,5,'Pearl rain'],hdb5:[8,5,7,4,'Broadside']});
+/* ---- the gold ---- */
+const hdNew=()=>({k:0,g:[],gr:0,nt:180,dc:HDDC,cs:HDCS});
+function hdPile(x,y,v){if(HDP.g.length<HDMX)HDP.g.push([cl(x,AX0+30,AX1-30),cl(y,AY0+40,AY1-30),v,HDLF])}
+/* a pile is picked up: its coins are shared by the team like any coins (each computer pays its own player), and the team gets greedier */
+function hdTake(p,g){const q=HDP,team=PL.filter(o=>inF(o)&&!o.away),n=team.length||1,raw=g[2]*SR(120,220)*(1+(cur%SPFN)*.3)*(1+HDGC*q.gr)*HDCX/CSLOW;
+ q.gr=Math.min(HDGM,q.gr+g[2]);q.dc=HDDC;
+ for(const o of team){const c=Math.max(1,Math.round(raw*(1+o.kit.coin)/n*(mine(o)?dv('gold'):1)));if(mine(o)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#ffd84a')}}
+ FX.push({x:g[0],y:g[1],r:30+g[2]*10,t:.25,col:'#ffd84a'});if(!quiet){sfx('coin',60);if(q.gr>=HDGM&&p===P)say('You are as greedy as you can get!',1.5)}}
+function hdStep(){const q=HDP;q.k++;if(OVER||EXT>0)return;
+ if(E.some(e=>e.hp>0&&!(e.intro>0))&&--q.nt<=0){q.nt=SR(150,260);hdPile(SR(AX0+50,AX1-50),SR(AY0+60,AY1-40),SR(1,4)>3?2:1)}
+ for(const g of q.g)g[3]--;
+ for(const p of PL){if(!inF(p)||p.ghost||p.away)continue;for(const g of q.g)if(g[3]>0&&dist(p.x,p.y,g[0],g[1])<24+g[2]*4){hdTake(p,g);g[3]=0}}
+ q.g=q.g.filter(g=>g[3]>0);
+ if(q.gr>0&&--q.dc<=0){q.gr--;q.dc=HDDC}
+ const b=E.find(e=>T[e.t].hd&&e.hp>0&&!(e.intro>0));if(b&&--q.cs<=0){q.cs=HDCS;for(let i=0;i<5;i++){const a=i*1.2566+SR(0,60)/100,r=SR(90,200);hdPile(Math.round(b.x+dcos(a)*r),Math.round(b.y+dsin(a)*r),2)}
+  FX.push({x:b.x,y:b.y,r:160,t:.4,col:'#ffd84a'});if(!quiet){say(T[b.t].nm.split(',')[0]+' flings a coin storm!',2);sfx('coin',80)}}}
+/* a world copy's hoard from another computer: rebuilt, or undefined = refused */
+function hdClean(v,on){if(!on)return null;if(!v||typeof v!=='object')return undefined;
+ if(!Array.isArray(v.g)||v.g.length>HDMX||!v.g.every(g=>Array.isArray(g)&&g.length===4&&isI(g[0],-200,1500)&&isI(g[1],-200,1500)&&isI(g[2],1,2)&&isI(g[3],0,HDLF)))return undefined;
+ if(!isI(v.k,0,1e9)||!isI(v.gr,0,HDGM)||!isI(v.nt,-2,300)||!isI(v.dc,-2,HDDC)||!isI(v.cs,-2,HDCS))return undefined;
+ return {k:v.k,g:v.g.map(g=>g.slice()),gr:v.gr,nt:v.nt,dc:v.dc,cs:v.cs}}
+const hdHash=add=>{const q=HDP;add(q.k);add(q.gr);add(q.nt);add(q.dc);add(q.cs);for(const g of q.g){add(g[0]);add(g[1]);add(g[2]);add(g[3])}};
+/* ---- drawing ---- */
+/* the floors: wet sand and rock, pools of sea water, coins trodden in */
+function hdBg(f){const P_=[['#7a7a62','#72725a','#3a3a2a','#4a8a8a'],['#6a5a48','#625240','#2e2418','#4a7a7a'],['#5a5446','#524c3e','#26221a','#3a6a7a'],['#7a8a8a','#728282','#34403e','#6ac8d8'],['#8a7448','#826c40','#3a2e14','#4a8a8a']][f];
+ return mkBg(P_[0],P_[1],P_[2],g=>{for(let i=0;i<9;i++){const x=AX0+60+Math.random()*(AX1-AX0-120),y=AY0+60+Math.random()*(AY1-AY0-120),rx=30+Math.random()*50;g.fillStyle=P_[3];g.globalAlpha=.55;g.beginPath();g.ellipse(x,y,rx,rx*.55,Math.random()*3,0,7);g.fill();g.globalAlpha=.35;g.fillStyle='#e8f8f8';g.fillRect(x-rx*.4,y-2,rx*.5,2);g.globalAlpha=1}
+  for(let i=0;i<140;i++){const x=AX0+Math.random()*(AX1-AX0),y=AY0+Math.random()*(AY1-AY0);g.fillStyle=Math.random()<.5?'#d8b040':'#b88a28';g.fillRect(x,y,3,2)} /* coins */
+  for(let i=0;i<40;i++){const x=AX0+Math.random()*(AX1-AX0),y=AY0+Math.random()*(AY1-AY0);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y,6+Math.random()*10,4,0,0,7);g.fill()}})}
+/* the piles on the floor: bigger ones for size 2, fading out in their last 2 s */
+function hdFloor(){const t=performance.now()/1000;ctx.save();for(const g of HDP.g){const [x,y,v,l]=g,r=10+v*6;ctx.globalAlpha=l<120?.4+.6*Math.abs(Math.sin(t*8)):1;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+3,r+3,(r+3)*.45,0,0,7);ctx.fill();
+  ctx.fillStyle='#9a6a10';ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,7);ctx.fill();ctx.fillStyle='#e8b830';ctx.beginPath();ctx.ellipse(x,y-r*.25,r*.82,r*.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffe070';ctx.beginPath();ctx.ellipse(x-r*.15,y-r*.45,r*.5,r*.3,0,0,7);ctx.fill();
+  for(let k=0;k<3;k++){const a=t*2+k*2.1+x,s=(Math.sin(a*1.7)+1)/2;ctx.fillStyle='rgba(255,255,220,'+s+')';ctx.fillRect(x+Math.cos(a)*r*.6-1,y-r*.4+Math.sin(a)*r*.2-4,2,6);ctx.fillRect(x+Math.cos(a)*r*.6-3,y-r*.4+Math.sin(a)*r*.2-2,6,2)}}ctx.restore()}
+/* the greed meter */
+function hdHud(){const q=HDP,k=q.gr/HDGM,x=W/2-160,y=H-146; /* over the food bar, clear of the boss bar at the top */ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='rgba(20,14,4,.75)';ctx.fillRect(x-4,y-4,328,30);
+ ctx.fillStyle='#3a2a0a';ctx.fillRect(x,y+10,320,8);const g=ctx.createLinearGradient(x,0,x+320,0);g.addColorStop(0,'#ffe070');g.addColorStop(1,'#e04a1a');ctx.fillStyle=g;ctx.fillRect(x,y+10,320*k,8);
+ for(let i=1;i<HDGM;i++){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(x+i*32,y+10,1,8)}
+ tx('GREED '+q.gr+'  ·  foes +'+Math.round(q.gr*HDGD*100)+'% dmg  ·  keepers take '+Math.round(hdMul()*100)+'%',W/2,y+6,k>.6?'#ffb080':'#ffe8a0',9,'center');ctx.restore()}
+/* a treasure in the bag: 1 goblet, 2 chalice, 3 crown, 4 idol, 5 chest, 6 necklace */
+function hdTIcon(i){const gd='#e8b830',dk='#8a6010',lt='#fff0a0',P_=(c,L)=>{ctx.fillStyle=c;ctx.beginPath();L.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()};
+ if(i===1||i===2){P_(dk,[[-9,-14],[9,-14],[6,-2],[2,0],[2,8],[8,12],[-8,12],[-2,8],[-2,0],[-6,-2]]);P_(gd,[[-7,-13],[7,-13],[5,-3],[1,-1],[1,9],[6,11],[-6,11],[-1,9],[-1,-1],[-5,-3]]);ctx.fillStyle=lt;ctx.fillRect(-5,-12,3,8);
+  if(i===1){ctx.fillStyle='#d8d8c8';for(const [x,y] of [[4,-8],[-3,5],[5,9]]){ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill()}}else{ctx.fillStyle='#f8f0f0';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(-5+k*2.5,-6+(k%2),1.6,0,7);ctx.fill()}}}
+ else if(i===3){P_(dk,[[-13,8],[-14,-8],[-7,-1],[0,-12],[7,-1],[14,-8],[13,8]]);P_(gd,[[-11,7],[-12,-5],[-6,1],[0,-9],[6,1],[12,-5],[11,7]]);ctx.fillStyle='#3a8a6a';ctx.fillRect(-11,4,22,3);ctx.fillStyle='#e04a4a';ctx.beginPath();ctx.arc(0,1,2.4,0,7);ctx.fill();ctx.fillStyle='#4a8a7a';ctx.fillRect(-12,9,24,2)}
+ else if(i===4){ctx.fillStyle=dk;ctx.beginPath();ctx.ellipse(0,-6,8,9,0,0,7);ctx.fill();ctx.fillStyle=gd;ctx.beginPath();ctx.ellipse(0,-7,6.5,7.5,0,0,7);ctx.fill();ctx.strokeStyle=gd;ctx.lineWidth=3;ctx.lineCap='round';for(let k=0;k<6;k++){const a=Math.PI*(.15+k*.14);ctx.beginPath();ctx.moveTo(Math.cos(a)*4,1);ctx.quadraticCurveTo(Math.cos(a)*12,8,Math.cos(a)*14+(k%2?3:-3),14);ctx.stroke()}ctx.fillStyle='#2a1a08';ctx.fillRect(-4,-8,2,2);ctx.fillRect(2,-8,2,2)}
+ else if(i===5){ctx.fillStyle='#4a2a14';ctx.fillRect(-14,-6,28,18);ctx.fillStyle='#6a3e1e';ctx.fillRect(-13,-5,26,7);P_('#3a2010',[[-14,-6],[14,-6],[12,-13],[-12,-13]]);ctx.fillStyle=gd;ctx.fillRect(-14,-1,28,2);ctx.fillRect(-2,-4,4,6);
+  ctx.fillStyle='#1a1a1a';for(const [x,y] of [[-8,-11],[-2,-12],[4,-11],[9,-12]]){ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}ctx.fillStyle='#8a8a7a';for(const [x,y] of [[-8,-11],[4,-11]]){ctx.beginPath();ctx.arc(x,y,1.4,0,7);ctx.fill()}}
+ else{ctx.strokeStyle=gd;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-6,11,.2,Math.PI-.2);ctx.stroke();for(let k=0;k<7;k++){const a=.3+k*.42;ctx.fillStyle=k%2?'#4ad8a8':'#2a9a7a';ctx.beginPath();ctx.arc(Math.cos(a)*11,-6+Math.sin(a)*11,2.6,0,7);ctx.fill()}ctx.fillStyle='#6af0c0';ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(5,11);ctx.lineTo(0,16);ctx.lineTo(-5,11);ctx.fill()}}
+/* the arenas: wet rock walls, open chests, heaps of gold and a broken mast */
+const hdChest3=()=>[].concat(box3(-14,0,-9,14,12,9,'#4a2a14'),box3(-14,12,-9,14,14,9,'#c8a030'),grp3({y:14,z:-9,rx:-.9},box3(-14,0,0,14,3,16,'#5a3418')),sph3(0,12,0,9,'#e8b830',{n:8,m:5,sy:.45})),
+ hdGold3=()=>[].concat(sph3(0,0,0,16,'#c8981e',{n:10,m:6,sy:.5}),sph3(-5,4,3,9,'#e8b830',{n:8,m:5,sy:.5}),sph3(6,3,-2,7,'#ffd860',{n:8,m:5,sy:.5})),
+ hdMast3=()=>[].concat(grp3({rz:.35},lat3(0,0,0,4,3.4,60,6,'#5a3e22')),box3(-20,40,-1,14,42,1,'#4a3218'),box3(-18,30,-.3,8,40,.3,'#c8c0a8'));
+Object.assign(PROP3,{hdchest:hdChest3,hdgold:hdGold3,hdmast:hdMast3});
+ARN3S.push(...['#4a5a52','#5a4a3a','#3e3e34','#5a6a70','#6a5a34'].map((c,i)=>({w:'stone',c,p:[['hdgold',70,100],['hdchest',730,100],['hdchest',70,500],['hdgold',730,500],...(i===2||i===4?[['hdmast',400,60]]:[['hdgold',60,290],['hdchest',740,290]])]})));
+/* the drowned crew */
+{const a1=['#3a5a4a','#4a3a2a','#3a4a5a','#5a7080','#7a5a20'],a2=['#8ab8a0','#a88a5a','#8aa0c0','#c8e8f0','#ffd84a'],sk=['#8aa898','#c8a888','#9aa8a0','#b8d0d8','#a8b898'];
+ for(let i=0;i<5;i++){const f=i+1,o={sk:sk[i],eye:'#e8f8e0',bot:shade(a1[i],-20),boot:'#2a2018'};
+  MON3['hd'+f+'m']={...o,h:1.02,top:a1[i],arm:sk[i],hood:shade(a1[i],-24),belt:a2[i],wp:'sword',wc:'#c8c8d0'};
+  MON3['hd'+f+'r']={...o,h:.98,top:a1[i],arm:a1[i],hood:shade(a1[i],-16),belt:a2[i],wp:'bow',bowc:'#5a3a1a'};
+  MON3['hd'+f+'g']={...o,h:1,robe:a1[i],trim:a2[i],top:a1[i],arm:a1[i],hood:shade(a1[i],-20),wp:'staff',orb:a2[i],wc:'#2a2018',fem:i%2}}
+ Object.assign(MON3,{
+  hdb1:{h:1.55,shw:1.3,th:1.3,sk:'#7a9a88',top:'#3a5a4a',bot:'#2a3a32',arm:'#7a9a88',boot:'#1a2018',beard:'#4a6a5a',eye:'#e8f8e0',belt:'#8a6a2a',wp:'maul',wc:'#5a5a5a'},
+  hdb2:{h:1.4,fem:1,sk:'#c8a888',top:'#6a3a2a',bot:'#3a2a1e',arm:'#c8a888',boot:'#2a1a10',hair:{s:2,c:'#2a1a12'},hood:'#4a2418',eye:'#2a1a10',belt:'#e8b830',cape:'#2a1a12',wp:'bow',bowc:'#3a2a1a'},
+  hdb3:{h:1.8,shw:1.4,th:1.4,sk:'#5a5a48',top:'#4a4a3a',bot:'#3a3a2a',arm:'#5a5a48',boot:'#2a2a1e',head:'block',eye:'#ffd84a',eg:1,belt:'#6a4a2a',wp:'fist'},
+  hdb4:{h:1.5,fem:1,sk:'#a8c8d8',robe:'#4a7a9a',trim:'#f0f0ff',top:'#4a7a9a',arm:'#a8c8d8',hair:{s:5,c:'#3a8a9a'},eye:'#c8f8ff',eg:1,wp:'staff',orb:'#f8f8ff',wc:'#c8b8a0'},
+  hdb5:{h:1.7,shw:1.25,sk:'#c8d8c0',top:'#8a1a1a',bot:'#2a1a1a',arm:'#8a1a1a',boot:'#1a1008',beard:'#8a8a7a',eye:'#ffe070',eg:1,belt:'#e8b830',cape:'#3a0a0a',helm:{c:'#1a1a1a'},wp:'gsword',wc:'#e8d8a0'}})}
+/* ---- the grounds by Redtide Stronghold: a dark sea cave in a mound of wet rock, torches either side, a chest left on the beach ---- */
+function hdCave3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.push(q)},r1='#3a3a36',r2='#4a4a44',r3='#2a2a26';
+ a(sph3(0,0,-20,110,r1,{n:12,m:6,sy:.62,sz:.5}),sph3(-60,0,0,60,r2,{n:10,m:5,sy:.7}),sph3(66,0,-4,56,r2,{n:10,m:5,sy:.75}),sph3(10,40,-30,64,r3,{n:10,m:5,sy:.6}));
+ a(box3(-34,0,22,34,58,30,'#0a0c0e'),lat3(0,0,30,34,30,2,10,'#0e1416'),box3(-30,0,30,30,2,46,'#2a5a6a')); /* the mouth, and sea water running out of it */
+ for(const x of [-26,-10,10,26])a(lat3(x,58,26,3,0,-10,4,'#5a6a5a')); /* drips of weed */
+ a(box3(-44,34,28,-40,58,32,'#6a4a2a'),box3(40,34,28,44,58,32,'#6a4a2a'),box3(-46,58,30,46,62,34,'#5a3a1e')); /* old timbers holding it up */
+ a(grp3({x:-8,y:62,z:33},box3(-20,0,0,20,12,1,'#2a1a10'),box3(-16,3,1,16,9,1.4,'#e8b830',1))); /* a board: THE HOARD in gold */
+ return F}
+function hdTorch3(){return [].concat(lat3(0,0,0,2.4,2,40,6,'#4a3420'),lat3(0,40,0,4,5,5,6,'#2a1a10'),lat3(0,45,0,4.4,0,13,6,'#ffb040',{e:1}),lat3(0,45,0,2.4,0,8,5,'#fff0a0',{e:1}))}
+let HDGR=null;
+function hdGround(){if(!HDGR){const D_=HDG,w=D_.x1-D_.x0+40,h=D_.y1-D_.y0+40,c=HDGR=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');let sd=211;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<900;i++){const x=20+r()*(w-40),y=20+r()*(h-40),v=Math.floor(r()*30);g.fillStyle='rgb('+(110+v)+','+(104+v)+','+(88+v)+')';g.beginPath();g.ellipse(x,y,3+r()*5,2+r()*3,r()*3,0,7);g.fill()} /* shingle */
+  const px=D_.sx-D_.x0+20,y0=HDDY-D_.y0;g.fillStyle='rgba(42,90,106,.55)';g.beginPath();g.ellipse(px,y0+10,40,70,0,0,7);g.fill(); /* water running out */
+  for(let i=0;i<30;i++){g.fillStyle=r()<.5?'#e8b830':'#c8981e';g.fillRect(px-50+r()*100,y0-10+r()*120,3,2)}} /* coins washed out */
+ ctx.drawImage(HDGR,HDG.x0-20,HDG.y0-20)}
+function hdWorld(px,py){const g=HDG;if(!g||!V3W||RLD||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();hdGround();
+ const L=[{k:'hdcave',x:g.sx,y:g.sy+10,mk:hdCave3,lab:HDN.toUpperCase(),lh:130,sh:0},{k:'hdtorch',x:g.sx-70,y:HDDY,mk:hdTorch3,sh:6},{k:'hdtorch',x:g.sx+70,y:HDDY,mk:hdTorch3,sh:6},{k:'hdchest',x:g.sx-110,y:HDDY+70,mk:hdChest3,sh:12},{k:'hdgold',x:g.sx+120,y:HDDY+90,mk:hdGold3,sh:10}];
+ for(const [x,y] of [[g.sx-70,HDDY],[g.sx+70,HDDY]])litW(x,y,40,130,'255,180,80');
+ stand3(0,L);dgDoorSign(0)}
 /* ================= Sir Tutor Orial and the Beginner's Guide (it2, 2026-12-14) =================
    A very easy first quest from Sir Tutor Orial (npcs/sir-tutor-orial.js, id tu) in the town square. G.tut: 0 not started, 1 on it,
    2 done. He hands you a bronze axe if you have none; you chop 3 logs from any ordinary tree, make paper at the workshop's woodworking
@@ -17102,7 +17291,7 @@ SHOPFN.tu=shopTutor;
    its own kind, less if it is less worn, at the bench, Brom (weapons) or Elda (armour, capes). Skilling uniques take common ones, and can't be
    broken down (they can't be had again). Only this computer's save: the fight sees the kit */
 const FRAGN=['Common','Rare','Legendary'],FRAGC=['#b8c0b0','#3a8ae8','#f0a020'],UQHN=50,UQFIX=4,UFIX={w:id=>id[0]==='w',a:id=>id[0]==='a'||id[0]==='d'};
-const UCOM=['gking','lich','drake'],ULEG=['dragon','spb5','dfb5','svb5','htb5'];
+const UCOM=['gking','lich','drake'],ULEG=['dragon','spb5','dfb5','svb5','htb5','hdb5'];
 function URAR(id){if(id[0]==='d')return 2;if(id[0]==='r'||ugUniq(id))return 0;const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].includes(id));return ULEG.includes(b)||b&&b.startsWith('rb')?2:UCOM.includes(b)||!b?0:1}
 const uqLess=id=>{const [t,a,b]=ip(id);return t==='w'?'works like a '+iName('w:'+a+':'+plW(a,+b)):t==='a'?'works like '+iName('a:'+plA(+a)+':'+b):'it gives nothing'};
 const uqOn=all=>{const L=[];for(const s of ST)if(G.eq[s]>=0&&(all||s===P.style))L.push('w:'+s+':'+G.eq[s]);for(let j=0;j<3;j++)if(G.wr[j]>=0)L.push('a:'+G.wr[j]+':'+j);if(G.cape)L.push(G.cape);for(const i of G.ae)L.push('r:'+i);return L.filter(UNQ)};
@@ -17154,6 +17343,7 @@ const GEMD={gking:[['atk',50]],lich:[['mag',50]],drake:[['rng',50]],frostq:[['de
  spb1:[['rng',50]],spb2:[['mag',50]],spb3:[['as',70],['arc',150]],spb4:[['mv',70],['bounce',175]],spb5:[['def',60],['split',200]],
  dfb1:[['atk',50],['fire',125]],dfb2:[['rng',50],['pierce',150]],dfb3:[['as',70],['arc',150]],dfb4:[['mag',50],['split',200]],dfb5:[['def',60],['bounce',175]],
  svb1:[['atk',50],['fire',125]],svb2:[['rng',50],['split',200]],svb3:[['mag',50],['bounce',175]],svb4:[['mv',70],['arc',150]],svb5:[['def',60],['pierce',150]],
+ hdb1:[['atk',50],['bounce',175]],hdb2:[['rng',50],['arc',150]],hdb3:[['mag',50],['pierce',150]],hdb4:[['as',70],['split',200]],hdb5:[['def',60],['fire',125]], /* the Sunken Hoard */
  htb1:[['atk',50],['arc',150]],htb2:[['mag',50],['split',200]],htb3:[['as',70],['bounce',175]],htb4:[['rng',50],['pierce',150]],htb5:[['def',60],['fire',125]],
  rb1:[['atk',50],['bounce',150]],rb2:[['rng',50],['fire',125]],rb3:[['mag',50],['arc',150]],rb4:[['def',60],['split',175]],rb5:[['atk',50],['as',70]],rb6:[['mv',70],['pierce',150]],rb7:[['mag',50],['split',175]],rb8:[['rng',50],['bounce',150]],rb9:[['def',60],['fire',125]],rb10:[['mag',50],['as',70]],rb11:[['rng',50],['pierce',150]],rb12:[['mag',50],['split',175]],rb13:[['rng',50],['bounce',150]],rb14:[['mv',70],['arc',150]],rb15:[['def',60],['fire',125]],rb16:[['as',70],['fire',125]],rb17:[['atk',50],['arc',150]],rb18:[['def',60],['arc',150]],rb19:[['mag',50],['bounce',150]],rb20:[['mag',50],['split',175]],rb21:[['rng',50],['pierce',150]]};
 const gemsOf=id=>(G.gem&&G.gem[id]||[]).filter(k=>GMK[k]);
@@ -17894,7 +18084,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=137; /* 137: roads speed you up out in the world, paved ones more (it2), 2026-12-16; safe ground round towns and camps, fewer region monsters spread out, dungeon foes stay in (ia), 2026-12-17; monsters spread out, the Forgotten ruins, Snowhollow Camp, Emerald Watch and Redtide Stronghold (new solid places and monsters), 2026-12-17. */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=137; /* 137: roads speed you up out in the world, paved ones more (it2), 2026-12-16; safe ground round towns and camps, fewer region monsters spread out, dungeon foes stay in (ia), 2026-12-17; monsters spread out, the Forgotten ruins, Snowhollow Camp, Emerald Watch and Redtide Stronghold (new solid places and monsters), the Sunken Hoard (floors 20-24, HDP), 2026-12-17. */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -17995,7 +18185,7 @@ function leaveOnline(msg){
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
  NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
- RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];RZ=[];DFP=VTP=HTP=null;
+ RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];RZ=[];DFP=VTP=HTP=HDP=null;
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;PA=[];HD=[];SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
  PL=[];if(!SRV)for(const pl of s.players||[])if(isI(pl.slot,0,15)){const p=mkPlayer(pl.slot,kit0());p.k0=true;PL[pl.slot]=p}
@@ -18231,7 +18421,7 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,RZ})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem','chaos','keep','spire','sboss'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
@@ -18272,8 +18462,8 @@ function cleanWorld(o){
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
  w.PL=carr(o.PL,16,PSCH,true);w.E=carr(o.E,600,ESCH);w.D=carr(o.D,600,DSCH);w.B=carr(o.B,3000,BSCH);w.PB=carr(o.PB,3000,PBSCH);w.F=carr(o.F,64,FSCH);w.A=o.A===undefined?mkAnimals():rlUnpack(carr(o.A,5200,ASCH),o.AN); /* (256 until 2026-12-10: the new regions passed it) */w.TR=o.TR===undefined?[]:carr(o.TR,64,TRSCH);w.PA=o.PA===undefined?[]:carr(o.PA,600,PASCH);w.HD=o.HD===undefined?[]:carr(o.HD,600,HDSCH);w.TRN=isI(o.TRN,1,1e9)?o.TRN:1;
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
- w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));w.VTP=vtClean(o.VTP,vtOnW(o),o.cur);w.HTP=htClean(o.HTP,htOnW(o));w.RZ=rzClean(o.RZ);
- if(w.KM===undefined||w.DFP===undefined||w.VTP===undefined||w.HTP===undefined||!w.RZ||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
+ w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));w.VTP=vtClean(o.VTP,vtOnW(o),o.cur);w.HTP=htClean(o.HTP,htOnW(o));w.HDP=hdClean(o.HDP,hdOnW(o));w.RZ=rzClean(o.RZ);
+ if(w.KM===undefined||w.DFP===undefined||w.VTP===undefined||w.HTP===undefined||w.HDP===undefined||!w.RZ||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
  for(let i=0;i<w.PL.length;i++){const p=w.PL[i];if(p&&(p.slot!==i||!p.kit))return null}
  for(const e of w.E)if(!e.t||!(e.max>0))return null;
@@ -18295,7 +18485,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,RZ}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';

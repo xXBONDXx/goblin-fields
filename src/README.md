@@ -26,6 +26,7 @@ In the order they're joined:
 | `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
 | `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
+| `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
 | `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
 | `save/save.js` | the save object G: new, fixed up, saved |
@@ -74,6 +75,7 @@ In the order they're joined:
 | `world/redmesa.js` | Redmesa, the sand people's town: its hill, houses, kasbah, walls, market and ground |
 | `world/places-bb.js` | places added to it2's map's list (WPLACE): the Forgotten's ruins, and later ones |
 | `world/settlements.js` | villages, forts and outposts |
+| `world/hoard-grounds.js` | finds the Sunken Hoard's sea cave by Redtide Stronghold at load |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |
 | `world/ground.js` | the ground's colours, wild trees, the world map's picture |
 | `world/hills.js` | the hills you can walk up: where they are, how high, and how they're drawn |
@@ -103,6 +105,7 @@ In the order they're joined:
 | `combat/deepforge.js` | the Deepforge: its hot floor, bosses, pictures and grounds |
 | `combat/sunvault.js` | the Sunspire Vault: its mirrors, sunbeam, sandstorm, bosses, pictures and grounds |
 | `combat/hollow.js` | the Hollow Throne: your echoes, the marks and wards, its bosses, pictures and grounds |
+| `combat/hoard.js` | the Sunken Hoard: gold piles, greed, the cursed keepers, coin storms, pictures and grounds |
 | `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |

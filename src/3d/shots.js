@@ -159,7 +159,7 @@ function drawGame3(){
  if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:spOn()?spBg(cur):BGS[cur],0,0);
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
- if(HTP)htFloor(); /* the Throne's mark */
+ if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */
  for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -211,7 +211,7 @@ function drawGame3(){
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
- drawEShots();htShots();if(HTP)htDark();
+ drawEShots();htShots();if(HTP)htDark();if(HDP)hdHud();
  const pm=ctx.getTransform();for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */

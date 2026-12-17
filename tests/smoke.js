@@ -1494,6 +1494,19 @@ function check(name, ok, detail) {
     return W_.pl > 0 && INNS.some(I => I.t === W_.n) && TPS.some(t => t.n === W_.n) && TRSTOP.some(q => q[0] === W_.n) && VSTOP.some(v => v.kind === 'cart' && v.n === W_.n) && NPCS.filter(n => /^ew[1-3]$/.test(n.id)).length === 3 && safeW(W_.x, W_.y)
       && R_.c === 'pirate' && !R_.pl && !safeW(R_.x, R_.y) && !INNS.some(I => I.t === R_.n) && !TPS.some(t => t.n === R_.n) && !VSTOP.some(v => v.n === R_.n) && R_.P.some(q => q.k === 'pier') && R_.P.some(q => q.k === 'boat')
       && crew.filter(a => a.t === 'ecapt').length === 1 && crew.length >= 9 && crew.every(a => !wildBlk(WO[a.z][0] + a.hx, WO[a.z][1] + a.hy)) && stlWall('pirate', 48).length > 20 })()`));
+  // it2 (2026-12-17): the Sunken Hoard, a gold dungeon: piles pay coins and make you greedy, greed makes foes hit harder and keepers bleed more, double coins
+  check('the Sunken Hoard: its sea cave by the stronghold, gold piles pay and make you greedy, greed hurts, keepers bleed only for the greedy, coin storms, treasures and the online copy', await ev(`(() => { const r = [];
+    r.push(DGN.length === 5 && DGN[4].id === 'hdk' && SPF.length === 25 && !!HDG && freeAt(HDDX, HDDY) && !freeAt(HDG.sx, HDG.sy) && NPCS.concat(LNPC).some(n => n.id === 'hdk' && !n.z && freeAt(n.x, n.y) && Math.hypot(n.x - HDDX, n.y - HDDY) < 140));
+    r.push(Math.hypot(HDG.sx - STL.find(q => q.n === 'Redtide Stronghold').x, HDG.sy - STL.find(q => q.n === 'Redtide Stronghold').y) < 1000 && inElfT(zAt(HDG.sx, HDG.sy + 100) >= 0 ? zAt(HDG.sx, HDG.sy + 100) : 0, ...(z => [HDG.sx - WO[z][0], HDG.sy + 100 - WO[z][1]])(zAt(HDG.sx, HDG.sy + 100) >= 0 ? zAt(HDG.sx, HDG.sy + 100) : 0)));
+    r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['hdb' + i].every(v => iName(v) && UNQ(v)) && GEMD['hdb' + i].length === 2 && T['hdb' + i].hd === i) && BOSSDROP.hdb5.includes('r:' + HDART));
+    G.lv.hp = 99; cur = 20; reset('spire'); r.push(!!HDP && !HTP && hdOn()); spawnWave(); r.push(wave === 1 && E.every(e => /^hd1/.test(e.t)));
+    for (const e of E) e.intro = 0; HDP.nt = 1; step(); r.push(HDP.g.length === 1);
+    const g = HDP.g[0], p0 = G.purse || 0; P.x = g[0]; P.y = g[1]; step(); r.push(HDP.g.length === 0 && HDP.gr === g[2] && (G.purse || 0) > p0);
+    HDP.gr = 0; P.max = P.hp = 5000; hurtPlayer(P, 100, 'melee'); const h0 = 5000 - P.hp; P.hp = 5000; HDP.gr = 10; hurtPlayer(P, 100, 'melee'); const h1 = 5000 - P.hp; r.push(h1 > h0);
+    cur = 24; reset('sboss'); spawnWave(); const b = E.find(e => T[e.t].hd === 5); b.intro = 0; b.hp = b.max; HDP.gr = 0; dmgE(b, 'melee', 1000, P, true); const d0 = b.max - b.hp; b.hp = b.max; HDP.gr = 10; dmgE(b, 'melee', 1000, P, true); const d1 = b.max - b.hp; r.push(d0 > 0 && d1 > d0 * 3);
+    HDP.g = []; HDP.cs = 1; P.x = AX0 + 30; P.y = AY0 + 50; step(); r.push(HDP.g.length === 5);
+    const c = hdClean(JSON.parse(JSON.stringify(HDP)), true); r.push(!!c && c.g.length === 5 && hdClean({ ...HDP, gr: 99 }, true) === undefined && hdClean(null, false) === null);
+    EXT = 0; OVER = ''; toTown(); return r.join() })()`) === 'true,true,true,true,true,true,true,true,true,true,true');
   check('the Forgotten lands have 4 ruins of black basalt, each with 3 guards and 2 dig sites', await ev(`(() => { const R_ = STL.filter(S => S.k === 'ruins' && S.c === 'forgotten'), at = (h, S) => WO[h[0]] && Math.hypot(WO[h[0]][0] + h[2] - S.x, WO[h[0]][1] + h[3] - S.y) < S.r + 60;
     const dig = S => Object.keys(GSP).filter(z => WO[z]).reduce((n, z) => n + GSP[z].filter(g => g.tr === 2 && Math.hypot(WO[z][0] + g.x - S.x, WO[z][1] + g.y - S.y) < S.r).length, 0);
     return R_.length === 4 && R_.every(S => S.P.some(q => q.k === 'ruin' && q.fg) && HUNT.slice(0, RLA0).filter(h => at(h, S)).length >= 3 && dig(S) === 2 && R_.every(S => gCt(S.x, S.y) === 7)) && !!CRM.fidol })()`));
@@ -1696,7 +1709,7 @@ function check(name, ok, detail) {
   const htk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx, G.rift, G.claim, G.stor]), r = [];
     G.spc = []; G.spk = []; let k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 15, []) && !canGo(k, 'spire', 16, []) && !canGo(k, 'sboss', 15, []) && SPF.length === DGN.length * SPFN);
     r.push(freeAt(HTDX, HTDY) && freeAt(HTG.sx, HTG.y1) && !freeAt(HTG.sx, HTG.sy) && !freeAt(HTG.x0 + 60, HTG.y1) && ['htk', 'tg1', 'tg2', 'tg3', 'tg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && !n.z && freeAt(n.x, n.y))));
-    r.push(SPF.slice(15).every((f, i) => f.lv > SPF[14].lv && CL[f.boss] > CL.svb5 && T[f.boss].ht === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)) && HTLG.every(L => L.every(l => l * 6 >= HTDW && l <= HTMX)));
+    r.push(SPF.slice(15, 20).every((f, i) => f.lv > SPF[14].lv && CL[f.boss] > CL.svb5 && T[f.boss].ht === i + 1 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv)) && HTLG.every(L => L.every(l => l * 6 >= HTDW && l <= HTMX)));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); G.style = 'magic'; cur = 15; reset('spire'); r.push(!!HTP && !VTP); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^ht1/.test(e.t)));
     /* the echo: here after 6 s, where you stood, and it casts where you cast; it hurts a monster, and you if you're in the way */
     for (const e of E) { e.intro = 0; e.x = ab(0) + 10; e.y = ab(3) - 10 } const m = E[0]; P.style = 'magic'; P.hp = P.max = 900; P.x = 300; P.y = 300; P.tx = 500; P.ty = 300; htRec(P); for (let i = 0; i < 6; i++) htStep(); P.x = 300; P.y = 600; for (let i = 0; i < 342; i++) htStep();
@@ -1815,7 +1828,7 @@ function check(name, ok, detail) {
     RZ = []; PA = []; LBX = []; HD = []; A = mkAnimals(); [G.rift, G.rlw, G.purse, G.inv, G.claim, G.log, G.lbx, G.lv, G.eq, G.style, G.wr, G.rbk, G.inn] = JSON.parse(keep); P.style = G.style; P.kit = mkKit(); P.max = P.kit.hp; P.hp = P.max; toTown(); P.zn = 0; P.x = 400; P.y = 405; return r })()`);
   check('the Forgotten Realm bosses: the Captain\'s ranks, bombs that roll back, the Reaper\'s strips, cover from the blast, the third drum beat, the roots and their ring, the tide, the cold, the pools, the whirlpool, the turning gap, the sand, the broadsides, the coil, the trail, the fire, the hook, the stare, the stones, the blizzard, the wind, going home, drops and weapons (it2)', rbt.every(Boolean), rbt);
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
-  const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
+  const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk'], [HDG, 'hdk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };

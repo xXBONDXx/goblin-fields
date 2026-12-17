@@ -1163,6 +1163,15 @@ function check(name, ok, detail) {
     const b = BT.find(b => b.fn.toString().includes('rl:1')); if (!b) return 'no button'; b.fn();
     const ok = !!G.q && G.q.rl === 1 && tmsg.includes('Dark Oak Forest') && tmsg.includes('North woods') && questList()[0].l.join(' ').includes('Dark Oak Forest');
     G.q.k = 1; const gone = !questList()[0].l.join(' ').includes('Dark Oak'); toTown(); G = fixG(g); return ok && gone })()`));
+  // it2 (2026-12-17): abandoning a task costs reputation, down to -100; a lost keep relic goes back in the keep's chests
+  check('abandoning a task costs reputation down to -100; a lost keep relic is put back', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = []; G = newG(); toTown(); open(NPCS.find(n => n.id === 'q')); qGuide = false; qRep = false;
+    G.srep = 0; G.q = { t: 'goblin', n: 50, k: 3, coins: 10, xp: 10 }; qAbandon(); r.push(G.q === null && G.srep === -5);
+    G.q = { t: 'relic', rl: 1, ri: RL0, f: 2, n: 1, k: 0, coins: 10, xp: 10 }; qAbandon(); r.push(G.q === null && G.srep === -15);
+    G.srep = -92; G.q = { t: 'gking', n: 1, k: 0, coins: 10, xp: 10 }; qAbandon(); r.push(!!G.q && G.srep === -92);
+    G.q = { t: 'goblin', n: 50, k: 0, coins: 10, xp: 10 }; qAbandon(); r.push(G.q === null && G.srep === -97);
+    G.q = { t: 'relic', rl: 1, ri: RL0, f: 2, n: 1, k: 1, coins: 10, xp: 10 }; G.inv = Array(INV).fill(null); G.inv[0] = 'i:' + RL0; draw(); r.push(G.q.k === 1);
+    G.inv[0] = null; G.stor = ['i:' + RL0]; draw(); r.push(G.q.k === 1); G.stor = []; draw(); r.push(G.q.k === 0);
+    toTown(); G = fixG(g); return r.join() })()`) === 'true,true,true,true,true,true,true');
   check('combat level: 1 new, 99 maxed, on the kit and through the online check', await ev(`(() => { const g = newG(), m = newG(); for (const k in m.lv) m.lv[k] = 99; const t = newG(); t.lv.melee = 60; t.lv.ranged = 30; t.lv.magic = 30; t.lv.hp = 55; t.lv.pray = 40; t.lv.summ = 20;
     return cmbLv(g) === 1 && cmbLv(m) === 99 && cmbLv(t) === 41 && cleanKit(mkKit()).cl === cmbLv(G) })()`));
   check('drops last twice as long; a summon picks up coins for its owner; dungeons show a recommended combat level', await ev(`(() => { G = newG(); cur = 0; reset('run'); const p = P; E = [];

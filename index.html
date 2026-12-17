@@ -9906,6 +9906,15 @@ function genQ(){const bl=G.sblk||[],lm=G.slong&&G.slon?1.5:1;
  if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*2.25/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Slayer XP, then another +50% (2.25x, 2026-12-08) */
 }
 function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;const rp=q.rl||q.kc||qBt(q.t)?10:5;G.srep=(G.srep||0)+rp;G.q=null;QO=null;lvl('slay');splat(P.x,P.y-90,'+'+rp+' reputation','#b070d0');note('Task done! +'+rp+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
+/* abandoning a task costs reputation (it2, 2026-12-17): as much as finishing it gives (5, or 10 for a boss, mini-boss or keep task),
+   and reputation can go down to SRMIN, no further: then he won't let you give up a task */
+const SRMIN=-100,qCost=q=>q.rl||q.kc||qBt(q.t)?10:5,qCanAb=q=>(G.srep||0)-qCost(q)>=SRMIN;
+function qAbandon(){const q=G.q;if(!q)return;const c=qCost(q);if(!qCanAb(q))return note('Sir Aldric: "You have given up on me too often. Finish this one first."',3.5);
+ G.srep=(G.srep||0)-c;G.q=null;QO=null;splat(P.x,P.y-90,'-'+c+' reputation','#b070d0');note('Task abandoned: -'+c+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
+function qAbBtn(x,y,w,q){btn(x,y,w,30,'Abandon (-'+qCost(q)+' rep)',qAbandon,null,!qCanAb(q));if(inR(x,y,w,30))tip=['Abandon this task','Costs '+qCost(q)+' slayer reputation (you have '+(G.srep||0)+')','Reputation can drop to '+SRMIN+', no lower: then you must finish your task']}
+/* a keep relic you found and then lost (dropped, sold...): Sir Aldric has another put in the keep's chests (it2, 2026-12-17) */
+const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
+function relLost(){const q=G.q;if(!q||!q.rl||!q.k||relHas('i:'+q.ri))return;q.k=0;note('Sir Aldric: "Lost the '+LANT[q.ri][0].toLowerCase()+'? I have had another put in a chest on floor '+q.f+' of the old keep."',5);save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
 function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
@@ -9918,7 +9927,7 @@ function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
  let ly=y+28;for(const [t,c] of L){if(!t){ly+=8;continue}if(c==='#ffd860'){tx(t,x+24,ly,c,13);ly+=22;continue}for(const l of wrap(t,96)){tx(l,x+24,ly,c,11);ly+=16}ly+=6}
  btn(W/2-90,y+310,180,34,'Show my tasks',()=>{qGuide=false},'#3a5a30')}
 function shopRep(){const x=40,y=84,w=W-80,rp=G.srep||0;card(x,y,w,400);
- tx('SLAYER REPUTATION: '+rp,W/2,y+26,'#b070d0',16,'center');tx('Sir Aldric gives 5 for every task, and 10 for a boss, mini-boss or keep task.',W/2,y+46,'#bbb',11,'center');
+ tx('SLAYER REPUTATION: '+rp,W/2,y+26,'#b070d0',16,'center');tx('5 per task, 10 for a boss, mini-boss or keep task. Abandoning one takes as much back (down to '+SRMIN+').',W/2,y+46,'#bbb',10,'center');
  let ry=y+56,col=0;const cw=(w-32-16)/3,row=(n,d,lab,fn,off)=>{const cx=x+16+col++*(cw+8);inset(cx,ry,cw,84);tx(n,cx+cw/2,ry+17,'#fff',13,'center');wrap(d,30).forEach((l,i)=>tx(l,cx+cw/2,ry+33+i*12,'#aaa',10,'center'));btn(cx+cw/2-70,ry+52,140,26,lab,fn,null,off)};
  row('Longer tasks','Tasks ask for 50% more kills and pay 50% more',G.slong?(G.slon?'On: turn off':'Off: turn on'):'Buy: '+SREPL,()=>{if(G.slong)G.slon=G.slon?0:1;else{if(rp<SREPL)return;G.srep-=SREPL;G.slong=G.slon=1;sfx('coin')}QO=null;save()},!G.slong&&rp<SREPL);
  const hi=ARTS.findIndex(a=>a.n==='Slayer helm'),hid='r:'+hi,hv=owned(hid);
@@ -9931,7 +9940,7 @@ function shopRep(){const x=40,y=84,w=W-80,rp=G.srep||0;card(x,y,w,400);
 const EARC=40,EARX=15; /* Sir Aldric pays this much, and this Slayer XP, per goblin ear */
 function earsIn(){const n=takeId('F:gear',hasN('F:gear'));if(!n)return;G.purse=(G.purse||0)+n*EARC;G.xp.slay+=n*EARX;lvl('slay');sfx('coin');note('Sir Aldric takes '+n+' goblin ear'+(n>1?'s':'')+': +'+(n*EARC).toLocaleString()+' coins and +'+n*EARX+' Slayer XP.',3.5);save()}
 function shopQuest(){
- if(!QO)genQ();
+ if(!QO)genQ();relLost();
  if(qRep)return shopRep();
  btn(14,80,182,26,'Reputation: '+(G.srep||0),()=>{qRep=true},'#4a2a5a'); /* it2 (2026-12-10) */
  tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
@@ -9941,14 +9950,14 @@ function shopQuest(){
   tx('Current KEEP task',x+155,y+24,'#6ee0d0',14,'center');inset(x+20,y+38,44,44);drawIcon('i:'+q.ri,x+22,y+40,40);tx('Find the '+LANT[q.ri][0].toLowerCase(),x+190,y+56,'#fff',13,'center');tx('in a chest on floor '+q.f+' of the old keep',x+190,y+74,'#ddd',11,'center');
   tx(done?'Found! Hand it over.':'Not found yet',x+155,y+100,done?'#8f8':'#aaa',12,'center');
   tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+120,'#e8c020',13,'center');tx('+'+q.xp.toLocaleString()+' Slayer XP',x+155,y+140,'#b070d0',13,'center');
-  btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
+  if(done){btn(x+10,y+156,140,30,'Claim reward',claimTask);qAbBtn(x+156,y+156,144,q)}else qAbBtn(x+80,y+156,150,q); /* it2: a keep task can be abandoned, found or not */
   tx('The old keep is in the Dark Oak Forest, north of the North woods.',W/2,y+226,'#aaa',10,'center');tx('Any chest on that floor might hold it, and the last one always does.',W/2,y+242,'#aaa',10,'center')}
  else if(q){
   const x=245,y=112,done=q.k>=q.n,bt=qBt(q.t);card(x,y,310,200);
   tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+qLv(q.t)+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
   tx(q.kc?'Reward: the keep chest':'Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
-  btn(x+85,y+156,140,30,done?'Claim reward':'Abandon',done?claimTask:()=>{G.q=null;save()});
+  if(done)btn(x+85,y+156,140,30,'Claim reward',claimTask);else qAbBtn(x+80,y+156,150,q);
   {const h=q.t==='orc'?'Orcs and orc archers live in the orc lands.':q.t==='orcw'?'The orc warlord roams the orc lands.':q.t==='goblin'?'Goblins: any dungeon, the woodlands or the goblin camp.':bt?(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.'):'';if(h&&!done)tx(h,W/2,y+232,'#aaa',10,'center')}
  }else{
   if(QK){const x=12+2*262,y=108,KC='#6ee0d0';card(x,y,255,168);ctx.strokeStyle=KC;ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,245,158); /* teal, to tell it apart (it2) */

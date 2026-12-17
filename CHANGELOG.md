@@ -3,6 +3,7 @@
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
 ## 2026-12-16
+- **Every smelter has a smithy of its own** (not released yet): a building you walk into, on clear ground in its town: the cold forge at Snowhollow Camp, the sun kiln inside Redmesa's walls, the lava crucible inside Emberwatch Fort, the bellows forge just east of the dwarves' camp, and the elves' moonlit furnace on a new deck in the treetops, over a bridge from Veylin's. https://github.com/xXBONDXx/goblin-fields/commit/0d9315adaf3e37eb24d77992cd512deddd6a2a2e
 
 - **Every region has a metal of its own** (not released yet), each smelted only at that region's own smelter, and each makes a sword and a set of plate armour at any anvil. Icewind: cold steel (Mining 40), at the cold forge in Snowhollow Camp. The sand people: scorchite (50), at the sun kiln in Redmesa. The elves: pure silver (58), smelted with mithril into elven mithril at the moonlit furnace on Veylin's deck. The dwarves: dense iron (66) into dense iron and dense steel, runegold (74) and thunderite (80), at the bellows forge by the Deepforge. The Forgotten: obsidian and liquid metal (88), at the lava crucible in Emberwatch Fort. The gear is worn from about each region's own level (35 to 90) and is never better than the uniques found at that level. [cd30e7f](https://github.com/xXBONDXx/goblin-fields/commit/cd30e7f264521a062f9e12ad8e50c2bd72318df4)
 

@@ -389,7 +389,23 @@ const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{
  /* from the shores of Moonshadow Lake (it2, 2026-12-10) */
  moonfish:{n:'Moonfish',lv:55,xp:240,at:'moon',p:180,col:'#d0d8ff'},
  /* off Seafarer Isle (it2, 2026-12-10) */
- marlin:{n:'Marlin',lv:70,xp:300,at:'deepsea',p:260,col:'#3a5a9a'}};
+ marlin:{n:'Marlin',lv:70,xp:300,at:'deepsea',p:260,col:'#3a5a9a'},
+ /* each region's own (it2, 2026-12-17): at 'r<zone>', the region's water (FSREG in skills/cooking-and-fishing.js) */
+ ruincarp:{n:'Ruin carp',lv:15,xp:111,at:'r23',p:30,col:'#a8986a'},
+ bass:{n:'Sea bass',lv:20,xp:128,at:'r33',p:38,col:'#7a8a9a'},
+ pike:{n:'Elderwood pike',lv:25,xp:145,at:'r24',p:48,col:'#6a8a4a'},
+ bogeel:{n:'Bog eel',lv:35,xp:179,at:'r27',p:75,col:'#5a5a3a'},
+ sray:{n:'Sapphire ray',lv:40,xp:196,at:'r36',p:92,col:'#3a6ad8'},
+ silver:{n:'Silverscale',lv:45,xp:213,at:'r28',p:111,col:'#d8e0e8'},
+ sandfin:{n:'Sandfin',lv:50,xp:230,at:'r29',p:132,col:'#d8b878'},
+ grouper:{n:'Tidewall grouper',lv:55,xp:247,at:'r37',p:156,col:'#6a7a5a'},
+ ejack:{n:'Emerald jack',lv:60,xp:264,at:'r38',p:182,col:'#3ab86a'},
+ magmaeel:{n:'Magma eel',lv:62,xp:271,at:'r30',p:193,col:'#e8501a'},
+ etrout:{n:'Ember trout',lv:66,xp:284,at:'r39',p:216,col:'#d86a3a'},
+ ashcod:{n:'Ashfin cod',lv:75,xp:315,at:'r40',p:273,col:'#8a8a8a'},
+ stuna:{n:'Storm tuna',lv:80,xp:332,at:'r41',p:308,col:'#4a5a8a'},
+ char:{n:'Spring char',lv:85,xp:349,at:'r32',p:345,col:'#e89a8a'},
+ halibut:{n:'Frostgale halibut',lv:88,xp:359,at:'r42',p:368,col:'#c8d8e8'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020','#d02a2a','#2a2a3a','#e8e0c0','#8a8a92','#d8e8a0'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10','#7a5a2a','#c83030','#8a5a30','#4a8a2a','#c8e070'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010','#3ac0a0','#6a2ac8','#8ae84a','#c8ff3a','#d03020','#e8d050','#b8f0e0']};
 const bossW=w=>w>=4&&w<=7; /* tiers 4-7 are boss weapons; 8 and 9 are the shops' master stock */
@@ -400,7 +416,23 @@ const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,c
  shrimp:{n:'Shrimps',h:3,c:54,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:315,col:'#e8906a'},shark:{n:'Shark',h:20,c:900,col:'#a8b4c0'},
  icefish:{n:'Icefish',h:15,c:480,col:'#c8e8f8'},moonfish:{n:'Moonfish',h:18,c:720,col:'#e0e6ff'},marlin:{n:'Marlin',h:22,c:1100,col:'#6a8ac8'},
  lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1},
- snapper:{n:'Reef snapper',h:8,c:120,col:'#e06a5a'},glowfin:{n:'Glowfin',h:13,c:270,col:'#5ae0c8'},eel:{n:'Abyssal eel',h:19,c:480,col:'#4a5a8a'}};
+ snapper:{n:'Reef snapper',h:8,c:120,col:'#e06a5a'},glowfin:{n:'Glowfin',h:13,c:270,col:'#5ae0c8'},eel:{n:'Abyssal eel',h:19,c:480,col:'#4a5a8a'},
+ /* the regions' own fish (it2, 2026-12-17) */
+ ruincarp:{n:'Ruin carp',h:10,c:240,col:'#a8986a'},
+ bass:{n:'Sea bass',h:11,c:290,col:'#7a8a9a'},
+ pike:{n:'Elderwood pike',h:12,c:346,col:'#6a8a4a'},
+ bogeel:{n:'Bog eel',h:14,c:470,col:'#5a5a3a'},
+ sray:{n:'Sapphire ray',h:15,c:540,col:'#3a6ad8'},
+ silver:{n:'Silverscale',h:16,c:614,col:'#d8e0e8'},
+ sandfin:{n:'Sandfin',h:17,c:694,col:'#d8b878'},
+ grouper:{n:'Tidewall grouper',h:18,c:778,col:'#6a7a5a'},
+ ejack:{n:'Emerald jack',h:19,c:866,col:'#3ab86a'},
+ magmaeel:{n:'Magma eel',h:20,c:960,col:'#e8501a'},
+ etrout:{n:'Ember trout',h:21,c:1058,col:'#d86a3a'},
+ ashcod:{n:'Ashfin cod',h:23,c:1270,col:'#8a8a8a'},
+ stuna:{n:'Storm tuna',h:24,c:1382,col:'#4a5a8a'},
+ char:{n:'Spring char',h:25,c:1500,col:'#e89a8a'},
+ halibut:{n:'Frostgale halibut',h:26,c:1622,col:'#c8d8e8'}};
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[
@@ -13671,7 +13703,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]]&&h[0]!==RLM)L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
  for(const z in ROCKS)if(Array.isArray(ROCKS[z]))for(const r of ROCKS[z])add('rock',z,r.x,r.y,(rockO(r)||{}).n||'Rocks');
  for(const z in CHOPT)if(Array.isArray(CHOPT[z]))for(const t of CHOPT[z])add('tree',z,t.x,t.y,(TREES[t.k]||{}).n||'Trees');
- for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+f.at+')');
+ for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+(/^r\d/.test(f.at)?spotFish(f).map(k=>FISH[k].n).join(', '):f.at)+')');
  for(const z in GSP)if(Array.isArray(GSP[z]))for(const g of GSP[z])add(g.k==='herb'?'herb':'dig',z,g.x,g.y,g.k==='herb'?(HERBS[g.t]||{}).n||'Herbs':g.k==='relic'?(g.tr?'Treasure dig site':'Relic dig site'):GSPN[g.k]||g.k);
  L.push({t:'rock',x:WO[9][0]+MHILL[0]+800,y:WO[9][1]+MHILL[1]-560,n:'The mine: copper down to mithril'});L.push({t:'rock',x:DHILL[0],y:DHILL[1],n:'The Dark Oak mine: adamantite and runite'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});
@@ -14937,7 +14969,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
  if(ROCKS[z]&&RGZ(z)&&V3W){const o=WO[z];for(const r of ROCKS[z]){const e=r.dt>0,ro=rockO(r),y=r.y+12;UP3.push({wx:o[0]+r.x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(r.x,y);sh3(r.x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),r.x,y,CAMYAW,8,false,{st:1})}})}}
- if((z===25||z===26||z===31||NRG[z]&&NRG[z].fs)&&z===P.zn)drawSpots();
+ if(FSZ.has(z)&&z===P.zn)drawSpots();
  if(z===28){const t=performance.now()/1000;ctx.fillStyle='#3a8ac0';ctx.beginPath();ctx.arc(ELT.x,ELT.y,44,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,'+(.25+.1*Math.sin(t*2))+')';ctx.beginPath();ctx.arc(ELT.x-10,ELT.y-8,18,0,7);ctx.fill()} /* the fountain's water */
 /* Dawnwatch Keep: cobbled courtyard and a road out of the gate, then the castle standing up */
  if(z===33){if(!KPAVE){const c=KPAVE=document.createElement('canvas');c.width=CKW[2]-CKW[0];c.height=CKW[3]-CKW[1]+160;const g=c.getContext('2d');let sd=33;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -15691,7 +15723,7 @@ let FSH=null;
 /* it2: a spot runs out after about 30 fish (25-35), then needs 2 minutes to fill up again. Each player's own (not shared online) */
 const FDEP=[25,35],FREF=120000,fOut=f=>!!f.rt&&Date.now()<f.rt,fLeft=f=>{const s=Math.max(0,Math.ceil((f.rt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hasRod=()=>G.inv.some(v=>v&&v[0]==='o'&&works(v));
-function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=52;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;b=f}}return b}
+function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=1e9;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<(f.r||52)&&d<bd){bd=d;b=f}}return b} /* r: a longer reach (lava: you fish from beyond the heat) */
 const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
 /* fishing spots on the new land (2026-12-13): picked from the grid, spread through the area */
 const gSpots=(z,ok,n,st,m)=>{const o=WO[z],L=[];m=m||0;for(let y=60-m;y<zH(z)-40+m;y+=st)for(let x=60-m;x<zW(z)-40+m;x+=st)if(ok(o[0]+x,o[1]+y))L.push([x,y]);const out=[];for(let i=0;i<n&&L.length;i++)out.push(L[Math.floor((i+.5)*L.length/n)]);return out};
@@ -15700,6 +15732,21 @@ for(const [x,y] of gSpots(26,(x,y)=>gK(x,y)===WKI.lake&&shoreW(x,y),7,20))FSPOT.
 for(const [x,y] of gSpots(31,(x,y)=>gK(x,y)===WKI.sea&&shoreW(x,y),6,40,3200)) /* the isle is bigger than its area now: the sea round its shore */FSPOT.push({z:31,x,y,at:'deepsea'});
 for(const z in NRG)if(NRG[z].fs)for(const [x,y] of gSpots(+z,(x,y)=>gK(x,y)===WKI[NRG[z].fs==='ice'?'ice':'sea']&&shoreW(x,y),5,40,2400))FSPOT.push({z:+z,x,y,at:NRG[z].fs==='ice'?'ice':'deepsea'}); /* the new isles (2b) */
 for(const [x,y] of gSpots(25,(x,y)=>gK(x,y)===WKI.ice&&gK(x+60,y)===WKI.ice&&gK(x-60,y)===WKI.ice,6,40))FSPOT.push({z:25,x,y,at:'ice'});
+/* each region's own fish (it2, 2026-12-17: "each region should have unique fish"): FSREG = [zone, water]; 4 spots in that region's own water, found
+   on the map grid (gRg = the region of a cell): just off a shore of its kind (lava and marsh too), wherever it lies, in its area or out in the open
+   (zone 0). Frostpeak's char lives in its hot spring, Dawnwatch Keep's bass in the sea round its peninsula */
+const FSREG=[[23,'river'],[33,'sea'],[24,'river'],[27,'marsh'],[36,'sea'],[28,'lake'],[29,'lake'],[37,'sea'],[38,'sea'],[30,'lava'],[39,'river'],[40,'sea'],[41,'sea'],[32,'spring'],[42,'sea']];
+{const zOf=(x,y)=>{const z=zAt(x,y);return z>=0?z:0},put=(x,y,at,lx,ly,r)=>{const z=zOf(lx==null?x:lx,ly==null?y:ly),o=WO[z]; /* the zone of the land you fish from */FSPOT.push(Object.assign({z,x:Math.round(x-o[0]),y:Math.round(y-o[1]),at},r?{r}:{}))};
+ for(const [z,w] of FSREG){const o=WO[z];if(!o)continue;const at='r'+z;
+  if(w==='spring'){for(const a of [.4,3.6])put(o[0]+HSPR[0]+dcos(a)*(HSPR[2]-14),o[1]+HSPR[1]+dsin(a)*(HSPR[2]-14),at);continue}
+  const cx=o[0]+zW(z)/2,cy=o[1]+zH(z)/2,rg=gRg(cx,cy),L=[],kind=k=>w==='sea'?k==='sea':w==='lake'?k==='lake'||k==='river':w==='river'?k==='river'||k==='lake':k===w,
+   wet=(x,y)=>w==='lava'||w==='marsh'?WKIND[gK(x,y)]===w:gSm(x,y,1)>.5;
+  for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const x=WGX0+(i+.5)*WCELL,y=WGY0+(j+.5)*WCELL;if(rg?gRg(x,y)!==rg:Math.hypot(x-cx,y-cy)>2600)continue;if(WGF[gI(x,y)]&3)continue;
+   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!kind(WKIND[gK(x+a*WCELL,y+b*WCELL)]))continue;let d=0;while(d<200&&!wet(x+a*d,y+b*d))d+=8;if(d>=200)continue;
+    const hot=w==='lava',k=hot?12:26,bk=hot?-56:-20,sx=x+a*(d+k),sy=y+b*(d+k),lx=x+a*(d+bk),ly=y+b*(d+bk); /* lava: stand back past the heat (lavaNear) */
+    if(wet(sx,sy)&&!freeAt(sx,sy)===(w!=='marsh')&&freeAt(lx,ly)&&!(hot&&lavaNear(lx,ly))){L.push([sx,sy,lx,ly]);break}}}
+  for(let i=0;i<4&&L.length;i++){const [x,y,lx,ly]=L[Math.floor((i+.5)*L.length/4)];put(x,y,at,lx,ly,w==='lava'?95:0)}}}
+const FSZ=new Set(FSPOT.map(f=>f.z));
 function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
  if(bl('fish')<low)return note('You need Fishing level '+low+' to fish here.');
  if(!hasRod())return note('You need a fishing rod in your bag. Pip sells them.');
@@ -15787,8 +15834,8 @@ function drawSpots(){const t=performance.now()/1000;
   ctx.save();ctx.beginPath();if(f.z===1)ctx.ellipse(LAKE.x,LAKE.y,LAKE.rx-6,LAKE.ry-6,0,0,7);else ctx.rect(f.x-60,f.y-4,120,60);ctx.clip(); /* keep the fish in the water */
   spotFish(f).forEach((k,j)=>{for(let n=0;n<2;n++){const sp=(.5+j*.15+n*.2)*(n?-1:1),ph=t*sp+j*2.1+n*3.3+f.y*.02,rx=16+j*5+n*4,ry=rx/2;
    const x=f.x+Math.cos(ph)*rx,y=f.y+Math.sin(ph)*ry,dx=-Math.sin(ph)*rx*sp,dy=Math.cos(ph)*ry*sp;if(V3ON){const O=WO[DZ]||[0,0],c=FISH[k].col,L=FLEN[k]||12;UP3.push({wx:O[0]+x,wy:O[1]+y-40,f:()=>{OX3=O[0];OY3=O[1];U3(x,y);ctx.globalAlpha=.85;m3('sfish'+k,()=>swim3(L,c),x,y,yaw3(dx,dy),8,false);ctx.globalAlpha=1}})}else drawSwim(x,y,Math.atan2(dy,dx),FLEN[k]||12,FISH[k].col,.9)}});ctx.restore();
-for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1);ctx.strokeStyle='rgba(230,245,255,'+(.7*(1-r))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,4+r*18,2+r*8,0,0,7);ctx.stroke()}
-  for(let k=0;k<3;k++){const q=(t*1.3+k*.33+f.y*.01)%1;ctx.fillStyle='rgba(240,250,255,'+(.8*(1-q))+')';ctx.fillRect(Math.round(f.x-6+k*5),Math.round(f.y-q*6),2,2)}}
+for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1+1)%1; /* spots out in the open can lie at minus x */ctx.strokeStyle='rgba(230,245,255,'+(.7*(1-r))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,4+r*18,2+r*8,0,0,7);ctx.stroke()}
+  for(let k=0;k<3;k++){const q=((t*1.3+k*.33+f.y*.01)%1+1)%1;ctx.fillStyle='rgba(240,250,255,'+(.8*(1-q))+')';ctx.fillRect(Math.round(f.x-6+k*5),Math.round(f.y-q*6),2,2)}}
  if(FSH&&!V3ON){ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x+(FSH.f.x<P.x?-14:14),P.y-34);ctx.quadraticCurveTo((P.x+FSH.f.x)/2,P.y-40,FSH.f.x,FSH.f.y);ctx.stroke();
   ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(FSH.f.x,FSH.f.y+Math.sin(t*5)*1.5,2.5,0,7);ctx.fill()}}
 const ckR=v=>v?COOKR[gB(stk(v)?sBase(v):v)]:null; /* the recipe for a bag slot (a raw fish stack cooks one at a time) */
@@ -15949,7 +15996,7 @@ function drawNpc(n,hl){if(V3W&&!ibSee(DZ,n.x,n.y))return;
 function drawTown(){DZ=P.zn;
  if(inWorld(P.zn)){drawWorld();return}if(CVZ(P.zn)){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
 function drawTown0(){
- ctx.drawImage(V3W&&TGR0?gFade(TGR0,0):townBg,0,0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);
+ ctx.drawImage(V3W&&TGR0?gFade(TGR0,0):townBg,0,0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);if(P.zn===0&&FSZ.has(0))drawSpots(); /* the regions' fishing spots out in the open */
  zt(()=>tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center'));
  const nr=near(),all=NPCS.filter(n=>!n.z&&ibSee(0,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn&&ibSee(0,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
@@ -17225,7 +17272,7 @@ const GUIDE=[
  ['Controls',['WASD or the arrow keys: walk.','Hold the left mouse button: attack where you point.','1 / 2 / 3, or click the buttons at the top right: melee, ranged or magic.','Space: the special attack (it uses half your special bar).','F: eat the best food for the damage you have taken.','E: talk, open, chop, mine, fish and use things in front of you. In a fight, E drinks a prayer potion.','Q: turn your selected prayer on or off.','4: summon your follower.','N: the world map. M: sound on or off. T: emotes.','Right-click an item in your bag for more choices: sell it in a shop, store it, drop it.']],
  ['The combat triangle',['Every monster fights with one style, shown by its colour, and takes 1.5 times the damage from the style that beats it:','Magic beats melee foes.','Melee beats ranged foes.','Ranged beats magic foes.','Switch style any time with 1, 2 or 3. Each style has its own weapon, so keep one of each in your bag as you go.','Hitting foes trains the skill of the style you use (Attack, Ranged or Magic), and every hit trains Hitpoints too, which raises your health.']],
  ['Combat skills',['Attack, Ranged and Magic: better weapons and armour need higher levels. Smithy Brom in the town square sells weapons, Elda sells armour.','Hitpoints: your health. It grows with every hit you land.','Prayer: pick up bones in fights for Prayer XP. New prayers unlock as it rises: Protect at 1, Swift Feet at 5, Rapid Heal at 10, Battle Focus at 20, Iron Skin at 30 and Wrath at 40. Select one in the Pray tab and press Q in a fight. Prayers drain prayer points; prayer potions (E) fill them up.','Slayer: Sir Aldric in the town square gives you tasks to kill certain monsters. Finish them for XP and rewards. Boss tasks come later.','Summoning: followers that fight beside you. They cost prayer points once and stay until they fall. Melee at level 1, ranged at 15, a mage at 30, and more at once as you level.']],
- ['Gathering skills',['Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast.','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
+ ['Gathering skills',['Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
  ['Making things',['The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfires in the world, or light one from your own logs. Cooked food heals more.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square. Spin, weave, sew, fletch bows and arrows, cut gems, fire pots, and make paper at the woodworking bench. Aurelia there buys what you make.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],

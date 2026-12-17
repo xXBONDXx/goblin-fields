@@ -20,7 +20,7 @@ let FSH=null;
 /* it2: a spot runs out after about 30 fish (25-35), then needs 2 minutes to fill up again. Each player's own (not shared online) */
 const FDEP=[25,35],FREF=120000,fOut=f=>!!f.rt&&Date.now()<f.rt,fLeft=f=>{const s=Math.max(0,Math.ceil((f.rt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hasRod=()=>G.inv.some(v=>v&&v[0]==='o'&&works(v));
-function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=52;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;b=f}}return b}
+function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=1e9;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<(f.r||52)&&d<bd){bd=d;b=f}}return b} /* r: a longer reach (lava: you fish from beyond the heat) */
 const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
 /* fishing spots on the new land (2026-12-13): picked from the grid, spread through the area */
 const gSpots=(z,ok,n,st,m)=>{const o=WO[z],L=[];m=m||0;for(let y=60-m;y<zH(z)-40+m;y+=st)for(let x=60-m;x<zW(z)-40+m;x+=st)if(ok(o[0]+x,o[1]+y))L.push([x,y]);const out=[];for(let i=0;i<n&&L.length;i++)out.push(L[Math.floor((i+.5)*L.length/n)]);return out};
@@ -29,6 +29,21 @@ for(const [x,y] of gSpots(26,(x,y)=>gK(x,y)===WKI.lake&&shoreW(x,y),7,20))FSPOT.
 for(const [x,y] of gSpots(31,(x,y)=>gK(x,y)===WKI.sea&&shoreW(x,y),6,40,3200)) /* the isle is bigger than its area now: the sea round its shore */FSPOT.push({z:31,x,y,at:'deepsea'});
 for(const z in NRG)if(NRG[z].fs)for(const [x,y] of gSpots(+z,(x,y)=>gK(x,y)===WKI[NRG[z].fs==='ice'?'ice':'sea']&&shoreW(x,y),5,40,2400))FSPOT.push({z:+z,x,y,at:NRG[z].fs==='ice'?'ice':'deepsea'}); /* the new isles (2b) */
 for(const [x,y] of gSpots(25,(x,y)=>gK(x,y)===WKI.ice&&gK(x+60,y)===WKI.ice&&gK(x-60,y)===WKI.ice,6,40))FSPOT.push({z:25,x,y,at:'ice'});
+/* each region's own fish (it2, 2026-12-17: "each region should have unique fish"): FSREG = [zone, water]; 4 spots in that region's own water, found
+   on the map grid (gRg = the region of a cell): just off a shore of its kind (lava and marsh too), wherever it lies, in its area or out in the open
+   (zone 0). Frostpeak's char lives in its hot spring, Dawnwatch Keep's bass in the sea round its peninsula */
+const FSREG=[[23,'river'],[33,'sea'],[24,'river'],[27,'marsh'],[36,'sea'],[28,'lake'],[29,'lake'],[37,'sea'],[38,'sea'],[30,'lava'],[39,'river'],[40,'sea'],[41,'sea'],[32,'spring'],[42,'sea']];
+{const zOf=(x,y)=>{const z=zAt(x,y);return z>=0?z:0},put=(x,y,at,lx,ly,r)=>{const z=zOf(lx==null?x:lx,ly==null?y:ly),o=WO[z]; /* the zone of the land you fish from */FSPOT.push(Object.assign({z,x:Math.round(x-o[0]),y:Math.round(y-o[1]),at},r?{r}:{}))};
+ for(const [z,w] of FSREG){const o=WO[z];if(!o)continue;const at='r'+z;
+  if(w==='spring'){for(const a of [.4,3.6])put(o[0]+HSPR[0]+dcos(a)*(HSPR[2]-14),o[1]+HSPR[1]+dsin(a)*(HSPR[2]-14),at);continue}
+  const cx=o[0]+zW(z)/2,cy=o[1]+zH(z)/2,rg=gRg(cx,cy),L=[],kind=k=>w==='sea'?k==='sea':w==='lake'?k==='lake'||k==='river':w==='river'?k==='river'||k==='lake':k===w,
+   wet=(x,y)=>w==='lava'||w==='marsh'?WKIND[gK(x,y)]===w:gSm(x,y,1)>.5;
+  for(let j=0;j<WGH;j++)for(let i=0;i<WGW;i++){const x=WGX0+(i+.5)*WCELL,y=WGY0+(j+.5)*WCELL;if(rg?gRg(x,y)!==rg:Math.hypot(x-cx,y-cy)>2600)continue;if(WGF[gI(x,y)]&3)continue;
+   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!kind(WKIND[gK(x+a*WCELL,y+b*WCELL)]))continue;let d=0;while(d<200&&!wet(x+a*d,y+b*d))d+=8;if(d>=200)continue;
+    const hot=w==='lava',k=hot?12:26,bk=hot?-56:-20,sx=x+a*(d+k),sy=y+b*(d+k),lx=x+a*(d+bk),ly=y+b*(d+bk); /* lava: stand back past the heat (lavaNear) */
+    if(wet(sx,sy)&&!freeAt(sx,sy)===(w!=='marsh')&&freeAt(lx,ly)&&!(hot&&lavaNear(lx,ly))){L.push([sx,sy,lx,ly]);break}}}
+  for(let i=0;i<4&&L.length;i++){const [x,y,lx,ly]=L[Math.floor((i+.5)*L.length/4)];put(x,y,at,lx,ly,w==='lava'?95:0)}}}
+const FSZ=new Set(FSPOT.map(f=>f.z));
 function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
  if(bl('fish')<low)return note('You need Fishing level '+low+' to fish here.');
  if(!hasRod())return note('You need a fishing rod in your bag. Pip sells them.');
@@ -116,8 +131,8 @@ function drawSpots(){const t=performance.now()/1000;
   ctx.save();ctx.beginPath();if(f.z===1)ctx.ellipse(LAKE.x,LAKE.y,LAKE.rx-6,LAKE.ry-6,0,0,7);else ctx.rect(f.x-60,f.y-4,120,60);ctx.clip(); /* keep the fish in the water */
   spotFish(f).forEach((k,j)=>{for(let n=0;n<2;n++){const sp=(.5+j*.15+n*.2)*(n?-1:1),ph=t*sp+j*2.1+n*3.3+f.y*.02,rx=16+j*5+n*4,ry=rx/2;
    const x=f.x+Math.cos(ph)*rx,y=f.y+Math.sin(ph)*ry,dx=-Math.sin(ph)*rx*sp,dy=Math.cos(ph)*ry*sp;if(V3ON){const O=WO[DZ]||[0,0],c=FISH[k].col,L=FLEN[k]||12;UP3.push({wx:O[0]+x,wy:O[1]+y-40,f:()=>{OX3=O[0];OY3=O[1];U3(x,y);ctx.globalAlpha=.85;m3('sfish'+k,()=>swim3(L,c),x,y,yaw3(dx,dy),8,false);ctx.globalAlpha=1}})}else drawSwim(x,y,Math.atan2(dy,dx),FLEN[k]||12,FISH[k].col,.9)}});ctx.restore();
-for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1);ctx.strokeStyle='rgba(230,245,255,'+(.7*(1-r))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,4+r*18,2+r*8,0,0,7);ctx.stroke()}
-  for(let k=0;k<3;k++){const q=(t*1.3+k*.33+f.y*.01)%1;ctx.fillStyle='rgba(240,250,255,'+(.8*(1-q))+')';ctx.fillRect(Math.round(f.x-6+k*5),Math.round(f.y-q*6),2,2)}}
+for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1+1)%1; /* spots out in the open can lie at minus x */ctx.strokeStyle='rgba(230,245,255,'+(.7*(1-r))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,4+r*18,2+r*8,0,0,7);ctx.stroke()}
+  for(let k=0;k<3;k++){const q=((t*1.3+k*.33+f.y*.01)%1+1)%1;ctx.fillStyle='rgba(240,250,255,'+(.8*(1-q))+')';ctx.fillRect(Math.round(f.x-6+k*5),Math.round(f.y-q*6),2,2)}}
  if(FSH&&!V3ON){ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x+(FSH.f.x<P.x?-14:14),P.y-34);ctx.quadraticCurveTo((P.x+FSH.f.x)/2,P.y-40,FSH.f.x,FSH.f.y);ctx.stroke();
   ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(FSH.f.x,FSH.f.y+Math.sin(t*5)*1.5,2.5,0,7);ctx.fill()}}
 const ckR=v=>v?COOKR[gB(stk(v)?sBase(v):v)]:null; /* the recipe for a bag slot (a raw fish stack cooks one at a time) */

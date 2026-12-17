@@ -49,7 +49,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]]&&h[0]!==RLM)L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
  for(const z in ROCKS)if(Array.isArray(ROCKS[z]))for(const r of ROCKS[z])add('rock',z,r.x,r.y,(rockO(r)||{}).n||'Rocks');
  for(const z in CHOPT)if(Array.isArray(CHOPT[z]))for(const t of CHOPT[z])add('tree',z,t.x,t.y,(TREES[t.k]||{}).n||'Trees');
- for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+f.at+')');
+ for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+(/^r\d/.test(f.at)?spotFish(f).map(k=>FISH[k].n).join(', '):f.at)+')');
  for(const z in GSP)if(Array.isArray(GSP[z]))for(const g of GSP[z])add(g.k==='herb'?'herb':'dig',z,g.x,g.y,g.k==='herb'?(HERBS[g.t]||{}).n||'Herbs':g.k==='relic'?(g.tr?'Treasure dig site':'Relic dig site'):GSPN[g.k]||g.k);
  L.push({t:'rock',x:WO[9][0]+MHILL[0]+800,y:WO[9][1]+MHILL[1]-560,n:'The mine: copper down to mithril'});L.push({t:'rock',x:DHILL[0],y:DHILL[1],n:'The Dark Oak mine: adamantite and runite'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});

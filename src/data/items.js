@@ -346,7 +346,23 @@ const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{
  /* from the shores of Moonshadow Lake (it2, 2026-12-10) */
  moonfish:{n:'Moonfish',lv:55,xp:240,at:'moon',p:180,col:'#d0d8ff'},
  /* off Seafarer Isle (it2, 2026-12-10) */
- marlin:{n:'Marlin',lv:70,xp:300,at:'deepsea',p:260,col:'#3a5a9a'}};
+ marlin:{n:'Marlin',lv:70,xp:300,at:'deepsea',p:260,col:'#3a5a9a'},
+ /* each region's own (it2, 2026-12-17): at 'r<zone>', the region's water (FSREG in skills/cooking-and-fishing.js) */
+ ruincarp:{n:'Ruin carp',lv:15,xp:111,at:'r23',p:30,col:'#a8986a'},
+ bass:{n:'Sea bass',lv:20,xp:128,at:'r33',p:38,col:'#7a8a9a'},
+ pike:{n:'Elderwood pike',lv:25,xp:145,at:'r24',p:48,col:'#6a8a4a'},
+ bogeel:{n:'Bog eel',lv:35,xp:179,at:'r27',p:75,col:'#5a5a3a'},
+ sray:{n:'Sapphire ray',lv:40,xp:196,at:'r36',p:92,col:'#3a6ad8'},
+ silver:{n:'Silverscale',lv:45,xp:213,at:'r28',p:111,col:'#d8e0e8'},
+ sandfin:{n:'Sandfin',lv:50,xp:230,at:'r29',p:132,col:'#d8b878'},
+ grouper:{n:'Tidewall grouper',lv:55,xp:247,at:'r37',p:156,col:'#6a7a5a'},
+ ejack:{n:'Emerald jack',lv:60,xp:264,at:'r38',p:182,col:'#3ab86a'},
+ magmaeel:{n:'Magma eel',lv:62,xp:271,at:'r30',p:193,col:'#e8501a'},
+ etrout:{n:'Ember trout',lv:66,xp:284,at:'r39',p:216,col:'#d86a3a'},
+ ashcod:{n:'Ashfin cod',lv:75,xp:315,at:'r40',p:273,col:'#8a8a8a'},
+ stuna:{n:'Storm tuna',lv:80,xp:332,at:'r41',p:308,col:'#4a5a8a'},
+ char:{n:'Spring char',lv:85,xp:349,at:'r32',p:345,col:'#e89a8a'},
+ halibut:{n:'Frostgale halibut',lv:88,xp:359,at:'r42',p:368,col:'#c8d8e8'}};
 const UNARMED={melee:'Fists',ranged:'Thrown rocks',magic:'Bare hands'};
 const TIERC={melee:['#b87333','#c8c8d0','#6a7ae0','#45d0e8','#8ac040','#3ab0c8','#5a3a8a','#c02020','#d02a2a','#2a2a3a','#e8e0c0','#8a8a92','#d8e8a0'],ranged:['#d8c090','#b08050','#e0a040','#9a5ad0','#e04020','#e8e8f0','#f0e040','#e86a10','#7a5a2a','#c83030','#8a5a30','#4a8a2a','#c8e070'],magic:['#e8f0ff','#4a8cff','#a07a40','#ff6020','#b050ff','#a8e8ff','#ffb020','#ff4010','#3ac0a0','#6a2ac8','#8ae84a','#c8ff3a','#d03020','#e8d050','#b8f0e0']};
 const bossW=w=>w>=4&&w<=7; /* tiers 4-7 are boss weapons; 8 and 9 are the shops' master stock */
@@ -357,7 +373,23 @@ const FOOD={bread:{n:'Bread',h:5,c:8,col:'#c8964a'},trout:{n:'Trout',h:9,c:160,c
  shrimp:{n:'Shrimps',h:3,c:54,col:'#f08a70'},salmon:{n:'Salmon',h:12,c:315,col:'#e8906a'},shark:{n:'Shark',h:20,c:900,col:'#a8b4c0'},
  icefish:{n:'Icefish',h:15,c:480,col:'#c8e8f8'},moonfish:{n:'Moonfish',h:18,c:720,col:'#e0e6ff'},marlin:{n:'Marlin',h:22,c:1100,col:'#6a8ac8'},
  lion:{n:'Lion steak',h:21,c:2130,col:'#a8603a',m:1},rhino:{n:'Rhino steak',h:25,c:3375,col:'#7a5040',m:1},
- snapper:{n:'Reef snapper',h:8,c:120,col:'#e06a5a'},glowfin:{n:'Glowfin',h:13,c:270,col:'#5ae0c8'},eel:{n:'Abyssal eel',h:19,c:480,col:'#4a5a8a'}};
+ snapper:{n:'Reef snapper',h:8,c:120,col:'#e06a5a'},glowfin:{n:'Glowfin',h:13,c:270,col:'#5ae0c8'},eel:{n:'Abyssal eel',h:19,c:480,col:'#4a5a8a'},
+ /* the regions' own fish (it2, 2026-12-17) */
+ ruincarp:{n:'Ruin carp',h:10,c:240,col:'#a8986a'},
+ bass:{n:'Sea bass',h:11,c:290,col:'#7a8a9a'},
+ pike:{n:'Elderwood pike',h:12,c:346,col:'#6a8a4a'},
+ bogeel:{n:'Bog eel',h:14,c:470,col:'#5a5a3a'},
+ sray:{n:'Sapphire ray',h:15,c:540,col:'#3a6ad8'},
+ silver:{n:'Silverscale',h:16,c:614,col:'#d8e0e8'},
+ sandfin:{n:'Sandfin',h:17,c:694,col:'#d8b878'},
+ grouper:{n:'Tidewall grouper',h:18,c:778,col:'#6a7a5a'},
+ ejack:{n:'Emerald jack',h:19,c:866,col:'#3ab86a'},
+ magmaeel:{n:'Magma eel',h:20,c:960,col:'#e8501a'},
+ etrout:{n:'Ember trout',h:21,c:1058,col:'#d86a3a'},
+ ashcod:{n:'Ashfin cod',h:23,c:1270,col:'#8a8a8a'},
+ stuna:{n:'Storm tuna',h:24,c:1382,col:'#4a5a8a'},
+ char:{n:'Spring char',h:25,c:1500,col:'#e89a8a'},
+ halibut:{n:'Frostgale halibut',h:26,c:1622,col:'#c8d8e8'}};
 const POT={pray:{n:'Prayer potion',r:15,c:60,col:'#5ac8e8'}};
 const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon */
 const ARMS=[

@@ -16,7 +16,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
  if(ROCKS[z]&&RGZ(z)&&V3W){const o=WO[z];for(const r of ROCKS[z]){const e=r.dt>0,ro=rockO(r),y=r.y+12;UP3.push({wx:o[0]+r.x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(r.x,y);sh3(r.x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),r.x,y,CAMYAW,8,false,{st:1})}})}}
- if((z===25||z===26||z===31||NRG[z]&&NRG[z].fs)&&z===P.zn)drawSpots();
+ if(FSZ.has(z)&&z===P.zn)drawSpots();
  if(z===28){const t=performance.now()/1000;ctx.fillStyle='#3a8ac0';ctx.beginPath();ctx.arc(ELT.x,ELT.y,44,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,'+(.25+.1*Math.sin(t*2))+')';ctx.beginPath();ctx.arc(ELT.x-10,ELT.y-8,18,0,7);ctx.fill()} /* the fountain's water */
 /* Dawnwatch Keep: cobbled courtyard and a road out of the gate, then the castle standing up */
  if(z===33){if(!KPAVE){const c=KPAVE=document.createElement('canvas');c.width=CKW[2]-CKW[0];c.height=CKW[3]-CKW[1]+160;const g=c.getContext('2d');let sd=33;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;

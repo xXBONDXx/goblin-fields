@@ -1494,6 +1494,15 @@ function check(name, ok, detail) {
     return W_.pl > 0 && INNS.some(I => I.t === W_.n) && TPS.some(t => t.n === W_.n) && TRSTOP.some(q => q[0] === W_.n) && VSTOP.some(v => v.kind === 'cart' && v.n === W_.n) && NPCS.filter(n => /^ew[1-3]$/.test(n.id)).length === 3 && safeW(W_.x, W_.y)
       && R_.c === 'pirate' && !R_.pl && !safeW(R_.x, R_.y) && !INNS.some(I => I.t === R_.n) && !TPS.some(t => t.n === R_.n) && !VSTOP.some(v => v.n === R_.n) && R_.P.some(q => q.k === 'pier') && R_.P.some(q => q.k === 'boat')
       && crew.filter(a => a.t === 'ecapt').length === 1 && crew.length >= 9 && crew.every(a => !wildBlk(WO[a.z][0] + a.hx, WO[a.z][1] + a.hy)) && stlWall('pirate', 48).length > 20 })()`));
+  // it2 (2026-12-17): every region has a fish of its own, at a level that follows the region, with spots you can stand by (off lava's heat) in the zone you stand in
+  { const r_ = await ev(`(() => { const bad = [];
+    for (const [z, w] of FSREG) { const at = 'r' + z, k = Object.keys(FISH).filter(k => FISH[k].at === at), L = FSPOT.filter(f => f.at === at);
+      if (k.length !== 1 || !FOOD[k[0]] || !COOKR['q:' + k[0]] || L.length < 2) { bad.push(at + ' data ' + L.length); continue }
+      for (const f of L) { const o = WO[f.z]; let ok = false; for (let a = 0; a < 16 && !ok; a++) for (const r of [30, 40, 50, 70, 85]) { if (r >= (f.r || 52)) continue; const x = o[0] + f.x + dcos(a * .39) * r, y = o[1] + f.y + dsin(a * .39) * r;
+        if (freeAt(x, y) && (zAt(x, y) >= 0 ? zAt(x, y) : 0) === f.z && !lavaNear(x, y)) ok = true } if (!ok) bad.push(at + ' ' + f.z + ':' + f.x + ',' + f.y) } }
+    const R = FSREG.map(([z]) => FISH[Object.keys(FISH).find(k => FISH[k].at === 'r' + z)]), H = FSREG.map(([z]) => FOOD[Object.keys(FISH).find(k => FISH[k].at === 'r' + z)].h);
+    for (let i = 1; i < R.length; i++) if (R[i].lv < R[i - 1].lv || H[i] < H[i - 1]) bad.push('order ' + i);
+    return bad.length ? bad.join(' | ') : true })()`); check('region fish: each has its own spots in its region, you can reach them without burning, they cook and heal more as they get harder', r_ === true, r_ === true ? undefined : r_) }
   // it2 (2026-12-17): the Sunken Hoard, a gold dungeon: piles pay coins and make you greedy, greed makes foes hit harder and keepers bleed more, double coins
   check('the Sunken Hoard: its sea cave by the stronghold, gold piles pay and make you greedy, greed hurts, keepers bleed only for the greedy, coin storms, treasures and the online copy', await ev(`(() => { const r = [];
     r.push(DGN.length === 5 && DGN[4].id === 'hdk' && SPF.length === 25 && !!HDG && freeAt(HDDX, HDDY) && !freeAt(HDG.sx, HDG.sy) && NPCS.concat(LNPC).some(n => n.id === 'hdk' && !n.z && freeAt(n.x, n.y) && Math.hypot(n.x - HDDX, n.y - HDDY) < 140));

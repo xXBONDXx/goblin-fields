@@ -102,7 +102,7 @@ In the order they're joined:
 | `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |
 | `town/draw-villagers.js` | drawing villagers, opening their screens |
 | `skills/pharmacology.js` | potions: cauldron, distiller, barrel |
-| `skills/smelters.js` | the regions' smelters (`SMLT`: cold forge, sun kiln, moonlit furnace, bellows forge, lava crucible), their models, and where the regions' ores are mined |
+| `skills/smelters.js` | the regions' smelters (`SMLT`: cold forge, sun kiln, moonlit furnace, bellows forge, lava crucible), each in a smithy of its own (a walk-in building in `IB`, id `sm<key>`; the elves' on deck 7 of the treetops), their models, and where the regions' ores are mined |
 | `combat/spire.js` | the Silverbough Spire, and the list of dungeons with floors |
 | `combat/deepforge.js` | the Deepforge: its hot floor, bosses, pictures and grounds |
 | `combat/sunvault.js` | the Sunspire Vault: its mirrors, sunbeam, sandstorm, bosses, pictures and grounds |

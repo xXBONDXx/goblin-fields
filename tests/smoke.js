@@ -1399,7 +1399,7 @@ function check(name, ok, detail) {
     r.ring = go([[960, 700], [960, 620], [860, 560], [760, 620], [760, 700], [860, 752]], ELZ);
     r.down = go([[860, 850], [860, 965], [860, 1080], [860, 1260], [700, 1325], [640, 1420], [600, 1440], ...S.slice().reverse(), [690, 1580]], 28);
     /* the edges hold: walking any way for 4 seconds never takes you off into the air, and only the stairs lead down */
-    r.edges = [...Array(48).keys()].every(i => { const q = D(i % 7), a = i * .7; P.zn = ELZ; P.x = q[0]; P.y = q[1] + q[2] - 22; for (let k = 0; k < 130; k++) zoneMove(P, dcos(a), dsin(a), 155, .03); return P.zn === ELZ ? cnFree(P.x, P.y) : elStH(elSt(P.x, P.y)?.[1] ?? 0) < 15 && freeAt(o[0] + P.x, o[1] + P.y) });
+    r.edges = [...Array(48).keys()].every(i => { const q = D(i % 8), a = i * .7; P.zn = ELZ; P.x = q[0]; P.y = q[1] + q[2] - 22; for (let k = 0; k < 130; k++) zoneMove(P, dcos(a), dsin(a), 155, .03); return P.zn === ELZ ? cnFree(P.x, P.y) : elStH(elSt(P.x, P.y)?.[1] ?? 0) < 15 && freeAt(o[0] + P.x, o[1] + P.y) });
     toTown(); return r })()`); check('the elven treetops: on foot up the stairs to every deck, Veylin, the inn and the spire door, and back down; no way off the edge (it2)', Object.values(up).every(v => v === true) && !up.stuck, JSON.stringify(up));
   {const r = await ev(`(() => { const at = (z, x, y) => { P.zn = z; P.x = x; P.y = y }, c = NPCS.find(n => n.id === 'lc' && n.z === ELZ), f = RCAMP[ELZ].f, h0 = G.rch, l0 = LCZ, i = TRSTOP.findIndex(q => q[0] === 'the elven town'), p = trPlan(), q = {}; toTown(); state = 'town';
      at(ELZ, c.x, c.y + 20); q.chest = near() === c && cnFree(c.x, c.y + 20); G.rch = {}; q.locked = !lcOpen(c); G.rch = { 28: 1 }; q.opens = lcOpen(c); open(c); q.lock28 = LCZ === 28; toTown();
@@ -1509,6 +1509,18 @@ function check(name, ok, detail) {
     G.inv[5] = 'n:cold'; G.inv[6] = 'n:coal'; P.zn = 14; P.x = FORGE.x; P.y = FORGE.y + 30; SMP = null; startSmelt('cold'); const no = !SMP; startSmelt('steel'); 
     if (!on) bad.push('near'); if (!made) bad.push('smelt'); if (!no) bad.push('marcus');
     SMP = null; G = fixG(g); toTown(); return bad.length ? bad.join(' | ') : true })()`); check('region metals: ores in every region, a smelter each for its own bars only, a sword and plate set per metal, never better than a unique of its level', r_ === true, r_ === true ? undefined : r_) }
+  { const r_ = await ev(`(() => { toTown(); state = 'town'; const bad = [], z0 = [P.zn, P.x, P.y], walk = (x, y) => { let n = 0; while (n++ < 900) { const dx = x - P.x, dy = y - P.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) return true; zoneMove(P, dx / l, dy / l, 155, .03) } return false };
+    /* it2 (2026-12-17): each smelter in a smithy of its own: walk up to its door from outside, in to the furnace, and back out; solid walls, nothing in its way */
+    for (const s of SMLT) { const b = s.b, o = WO[s.z], fr = (x, y) => s.up ? cnFree(x - o[0], y - o[1]) : freeAt(x, y), [fx, fy] = ibW(b, 0, b.y1 + 60);
+      if (!b || IBI['sm' + s.k] !== b || !!b.up !== s.up) { bad.push(s.k + ' building'); continue }
+      if (fr(s.ox, s.oy - b.y1 + 10) || fr(...ibW(b, b.x1 - 2, 0)) || !fr(fx, fy)) bad.push(s.k + ' walls');
+      P.zn = s.z; P.x = fx - o[0]; P.y = fy - o[1]; if (ibMe() || nearForge()) bad.push(s.k + ' outside');
+      if (!walk(s.ox - o[0], s.oy - o[1] + 20) || ibMe() !== b || !walk(s.x, s.y + 30) || !(nearForge() && nearForge().sm === s.k)) bad.push(s.k + ' in ' + [P.x | 0, P.y | 0]);
+      if (!walk(s.ox - o[0], s.oy - o[1] + 20) || !walk(fx - o[0], fy - o[1]) || ibMe()) bad.push(s.k + ' out');
+      for (const t of SMLT) if (t !== s && t.up === s.up && Math.abs(t.ox - s.ox) < 300 && Math.abs(t.oy - s.oy) < 300) bad.push(s.k + ' near ' + t.k) }
+    /* the elves': across the bridge from Veylin's deck to its own */
+    P.zn = ELZ; P.x = 1390; P.y = 1340; if (!walk(1390, 1500) || !walk(1400, 1560) || !walk(1300, 1640) || !walk(1320, 1720) || elDk(P.x, P.y, 0) !== 7) bad.push('moon deck ' + [P.zn, P.x | 0, P.y | 0]);
+    [P.zn, P.x, P.y] = z0; toTown(); return bad.length ? bad.join(' | ') : true })()`); check('a smithy for each smelter: walk in at its door to the furnace and out; the elves\' on its own deck over a bridge from Veylin\'s (it2)', r_ === true, r_ === true ? undefined : r_) }
   // it2 (2026-12-17): every region has a fish of its own, at a level that follows the region, with spots you can stand by (off lava's heat) in the zone you stand in
   { const r_ = await ev(`(() => { const bad = [];
     for (const [z, w] of FSREG) { const at = 'r' + z, k = Object.keys(FISH).filter(k => FISH[k].at === at), L = FSPOT.filter(f => f.at === at);

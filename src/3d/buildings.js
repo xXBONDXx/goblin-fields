@@ -21,11 +21,11 @@ IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
 for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
-/* a building's own coordinates: an area's for a shop; for an inn (b.inn) from its middle, its door towards +y, turned by r (0 south,
+/* a building's own coordinates: an area's for a shop; for an inn or a smithy (b.ox, b.oy set) from its middle, its door towards +y, turned by r (0 south,
    1 east, 2 north, 3 west). [x, y] in the world -> in the building, and back */
 const IBF=[[0,1],[1,0],[0,-1],[-1,0]];
-const ibL=(b,wx,wy)=>{if(!b.inn){const o=WO[b.z];return [wx-o[0],wy-o[1]]}const [fx,fy]=IBF[b.r],dx=wx-b.ox,dy=wy-b.oy;return [fy*dx-fx*dy,fx*dx+fy*dy]};
-const ibW=(b,u,v)=>{if(!b.inn){const o=WO[b.z];return [o[0]+u,o[1]+v]}const [fx,fy]=IBF[b.r];return [b.ox+fy*u+fx*v,b.oy+fy*v-fx*u]};
+const ibL=(b,wx,wy)=>{if(b.ox==null){const o=WO[b.z];return [wx-o[0],wy-o[1]]}const [fx,fy]=IBF[b.r],dx=wx-b.ox,dy=wy-b.oy;return [fy*dx-fx*dy,fx*dx+fy*dy]};
+const ibW=(b,u,v)=>{if(b.ox==null){const o=WO[b.z];return [o[0]+u,o[1]+v]}const [fx,fy]=IBF[b.r];return [b.ox+fy*u+fx*v,b.oy+fy*v-fx*u]};
 /* the building whose walls (x, y) is inside, in area z, or null */
 function ibAt(z,x,y){const o=WO[z];return o?ibAtW(o[0]+x,o[1]+y,z===ELZ):null}
 /* the first building from number i on that is within 170 of the spot, or -1: most of the world is nowhere near one, so this comes first
@@ -149,8 +149,8 @@ const IBDEC=(()=>{
 /* the roof and chimney of a closed building (and the bank's gold sign) */
 function ibRoof(b){const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2;
  if(b.id==='bk')return [].concat(grp3({ry:Math.PI/2},pri3(-(Z1+24),56,X0-8,-(Z0-6),X1+8,24,'#d0c8b8')),ibB(box3(-8,60,Z1+24.2,8,74,Z1+25.2,'#e8c020')),ibB(box3(-4,63,Z1+25.2,4,71,Z1+25.6,'#b8901a')));
- const rf=IBS[b.id]?IBS[b.id].roof:b.id==='w'?'#8a3a2a':'#46587a',ch=b.sm?-44:b.id==='w'?50:-60,rh=b.sm?32:36;
- return [].concat(pri3(X0-9,b.h,Z0-10,X1+9,Z1+10,rh,rf),box3(ch-8,b.h,-6,ch+8,b.h+rh+12,6,'#7a4a3a'),box3(ch-9.5,b.h+rh+12,-7.5,ch+9.5,b.h+rh+15,7.5,'#4a2c22'))}
+ const rf=IBS[b.id]?IBS[b.id].roof:b.id==='w'?'#8a3a2a':'#46587a',ch=b.ch!=null?b.ch:b.sm?-44:b.id==='w'?50:-60,cz=b.chz||0,rh=b.sm?32:36;
+ return [].concat(pri3(X0-9,b.h,Z0-10,X1+9,Z1+10,rh,rf),box3(ch-8,b.h,cz-6,ch+8,b.h+rh+12,cz+6,'#7a4a3a'),box3(ch-9.5,b.h+rh+12,cz-7.5,ch+9.5,b.h+rh+15,cz+7.5,'#4a2c22'))}
 /* each side cut into pieces about 44 long, so you and the furniture sort in front of or behind each piece */
 function ibSegs(b){if(b.sg)return b.sg;const w=b.x1-b.x0,d=b.y1-b.y0,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,S=[];
  for(const s of ['n','s','w','e']){const ax=s==='n'||s==='s',L=ax?w:d,n=Math.ceil(L/44),A=-L/2;
@@ -238,7 +238,7 @@ function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=I
 const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
 function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
- const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=b.inn?IBF[b.r]:IBF[0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
+ const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=IBF[b.r||0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
 function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
   const cx=b.dx-b.x0;px(cx-17,50,34,h-50,'#c8a030');px(cx-15,50,30,h-50,'#8a2020');for(let y=54;y<h;y+=8)px(cx-13,y,26,1,'#a02828');px(cx-1,50,2,h-50,'#a83030')}
@@ -248,7 +248,7 @@ function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('c
  return c}
 /* draw a building: closed from far off; from inside and up close (b.cut), the cut-away walls, the furniture and the lights, with the closed
    one fading over them while you come and go */
-function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=b.cut||0,me=b===ibMe(),yw=b.inn?b.r*Math.PI/2:0,K=ibK(b);
+function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=b.cut||0,me=b===ibMe(),yw=(b.r||0)*Math.PI/2,K=ibK(b);
  if(c<1){let kx=X,ky=Y;if(c>0){let m=-1e18;for(const u of [b.x0,b.x1])for(const v of [b.y0,b.y1]){const [x,y]=ibW(b,u,v),d=GT[1]*x+GT[3]*y;if(d>m){m=d;kx=x;ky=y}}} /* fading: over everything inside */
   UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
    ctx.globalAlpha=(1-c)*ELA;U3(X,Y);m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});

@@ -82,8 +82,8 @@ function rmTown(S,put,solid){const X=RM.x,Y=RM.y,r=stlRng(90417),sol=(a,b,c,d)=>
  /* a row of houses from x = a to b, its middle at y: the widths are picked to fill it */
  let last=-1;const rmRow=(y,a,b,T)=>{let x=a;while(b-x>=56){const L=T.filter(i=>RMHS[i][0]<=b-x),ok=L.filter(i=>{const q=b-x-RMHS[i][0];return (q<5||q>=56)&&i!==last}),P_=ok.length?ok:L;if(!P_.length)break;const i=P_[Math.floor(r()*P_.length)%P_.length],w=RMHS[i][0];last=i;sol(x,y-27,x+w,y+27);add('rmh:'+i,x+w/2,y,w,54,RMHS[i][1],{i,lt:r()<.4});x+=w}};
  const lo=[0,4,6,3,1],mid=[0,1,3,4,5,2],hi=[2,5,7,1,3,0];
- for(const [a,b] of[[-388,-205],[-165,-32],[32,165],[205,388]])rmRow(178,a,b,lo);
- for(const [a,b] of[[-388,-150],[-110,110],[150,388]])rmRow(82,a,b,mid);
+ for(const [a,b] of[[-388,-205],[-165,-32],[32,165]])rmRow(178,a,b,lo); /* (east of these, the smithy with the sun kiln: it2 2026-12-17, skills/smelters.js) */
+ for(const [a,b] of[[-388,-150],[-110,110],[150,226]])rmRow(82,a,b,mid);
  for(const [a,b] of[[-388,-215],[-175,-35],[35,175],[215,388]])rmRow(-14,a,b,hi);
  for(const y of[-110,-205])for(const [a,b] of[[-388,-140],[140,388]])rmRow(y,a,b,hi);for(const [a,b] of[[-388,-22],[22,388]])rmRow(-300,a,b,mid);
  sol(-95,-215,95,-85);add('rmk',0,-150,190,130,172,{lt:2});

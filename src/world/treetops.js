@@ -11,18 +11,18 @@
    A new one: an entry in ELVT under its name in WPLACE; settlements.js calls elTown for it (its inn goes on deck `inn`, the trader stops at `tr`)
    cnFree(x, y) where you can stand up there; cnH(x, y) how high it is. Walking: + - * / and sqrt only (dcos / dsin once, at load) */
 Object.defineProperty(WO,ELZ,{value:WO[28].slice(),enumerable:false});ZSZ[ELZ]=ZSZ[28];
-const ELD=[[600,1400,92,100],[860,1210,150,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160]],ELRH=46, /* ELRH: the spire itself, through the ring */
+const ELD=[[600,1400,92,100],[860,1210,150,104],[1110,1390,92,100],[350,1270,128,98],[1390,1330,152,100],[860,965,50,108],[860,660,142,160],[1400,1650,125,100]],ELRH=46, /* 7: the smithy's, south of Veylin's (it2, 2026-12-17) */ /* ELRH: the spire itself, through the ring */
  elBridge=(a,b)=>{const A_=ELD[a],B_=ELD[b],dx=B_[0]-A_[0],dy=B_[1]-A_[1],l=Math.sqrt(dx*dx+dy*dy),ux=dx/l,uy=dy/l; /* its line from edge to edge, and the heights */
-  return {a,b,x0:A_[0]+ux*(A_[2]-4),y0:A_[1]+uy*(A_[2]-4),x1:B_[0]-ux*(B_[2]-4),y1:B_[1]-uy*(B_[2]-4),ux,uy,l:l-A_[2]-B_[2]+8,h0:A_[3],h1:B_[3]}},ELB=[[0,1],[1,2],[0,2],[0,3],[2,4],[1,5],[5,6]].map(([a,b])=>elBridge(a,b)),ELBW=14,
- ELT_=[[590,1300],[750,1072],[970,1072],[1125,1288],[320,1128],[1400,1166],[932,975],[735,540],[985,540],[682,655],[1038,655]],
- ELPO=[[545,1452],[655,1452],[778,1296],[942,1296],[1052,1442],[1168,1442],[273,1346],[427,1346],[1299,1420],[1481,1420],[775,745],[945,745]],
+  return {a,b,x0:A_[0]+ux*(A_[2]-4),y0:A_[1]+uy*(A_[2]-4),x1:B_[0]-ux*(B_[2]-4),y1:B_[1]-uy*(B_[2]-4),ux,uy,l:l-A_[2]-B_[2]+8,h0:A_[3],h1:B_[3]}},ELB=[[0,1],[1,2],[0,2],[0,3],[2,4],[1,5],[5,6],[4,7]].map(([a,b])=>elBridge(a,b)),ELBW=14,
+ ELT_=[[590,1300],[750,1072],[970,1072],[1125,1288],[320,1128],[1400,1166],[932,975],[735,540],[985,540],[682,655],[1038,655],[1545,1590]],
+ ELPO=[[545,1452],[655,1452],[778,1296],[942,1296],[1052,1442],[1168,1442],[273,1346],[427,1346],[1299,1420],[1481,1420],[775,745],[945,745],[1325,1721],[1475,1721]],
  ELSOL=[[564,1330,636,1374],[752,1136,848,1194],[1074,1320,1146,1364]], /* Faelan's hut, the elder's hall, Sylwen's hut (boxes; Veylin's shop and the inn are in IB) */
  ELSTS=[],ELHUT=[[1,0,600,1352,.58],[2,1,800,1165,.8,1],[0,2,1110,1342,.58]]; /* ELHUT: [its colours in ELV, its deck, x, y, size, the hall?] */
 /* stairs: round their own trunk from its east side by the south and west to the north, then straight on to deck 0 (118 px north) */
 function elStairs(x,y,h){const S={x,y,R:44,h,P:[],L:0,A:0};for(let i=0;i<=24;i++){const a=(-20+290*i/24)*Math.PI/180;S.P.push([S.x+dcos(a)*S.R,S.y+dsin(a)*S.R,0])}S.P.push([S.x,S.y-118,0]);
  for(let i=1;i<S.P.length;i++){const p=S.P[i-1],q=S.P[i],dx=q[0]-p[0],dy=q[1]-p[1];q[2]=p[2]+Math.sqrt(dx*dx+dy*dy)}S.A=S.P[24][2];S.L=S.P[25][2];ELSTS.push(S);return S}
-const ELST=elStairs(600,1600,ELD[0][3]),ELTN=[{i:0,n:'the elven town',d0:0,d1:7,b0:0,b1:7,t0:0,t1:11,p0:0,p1:12,st:ELST,huts:ELHUT.slice(),bb:[240,500,1500,1690],cx:870,cy:1080,hx:870,hy:1080,sign:[692,1646],
- lamps:[[525,1440],[677,1436],[736,1278],[984,1278],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596]]}];
+const ELST=elStairs(600,1600,ELD[0][3]),ELTN=[{i:0,n:'the elven town',d0:0,d1:8,b0:0,b1:8,t0:0,t1:12,p0:0,p1:14,st:ELST,huts:ELHUT.slice(),bb:[240,500,1580,1810],cx:870,cy:1080,hx:870,hy:1080,sign:[692,1646],
+ lamps:[[525,1440],[677,1436],[736,1278],[984,1278],[1040,1440],[1182,1436],[258,1340],[446,1336],[1262,1380],[1516,1392],[796,750],[924,750],[776,596],[944,596],[1295,1700],[1505,1700]]}];
 /* the villages' towns, round their fountain at (0, 0): st the stairs (deck 0 stands 200 north of them), d the decks [x, y, r, h], b the bridges, t the
    trunks, h the huts [colours, deck, dx, dy, size, hall?], inn [deck, dx, dy], tr the trader's stop [deck (a bridge from 0), dx, dy] */
 const ELVT={

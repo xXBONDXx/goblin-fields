@@ -137,28 +137,30 @@ function drawSign(){if(!CTYS||state!=='town')return;const a=(performance.now()-C
 /* roads from the old world out to the regions (for show: you can walk anywhere that's land) */
 const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the street from the square's south side round to the workshop (it2) */
 const LONGX=[];
+/* it2 (2026-12-17): the old areas' exits that no longer get a road out (zone + side) */
+const RDNO=new Set(['1n','1e','1s','2s','16n','16s','4n','4s']);
 function GROADS(){const L=[],seen=new Set(['0:15']) /* that street is laid by hand (CSTREET) */,pt=(z,d,lo,hi)=>{const o=WO[z],m=(lo+hi)/2;return d==='e'?[o[0]+zW(z),o[1]+m]:d==='w'?[o[0],o[1]+m]:d==='n'?[o[0]+m,o[1]]:[o[0]+m,o[1]+zH(z)]};
  for(const [a,b,d,lo,hi] of GATES){if(!WO[a]||!WO[b])continue;const k=Math.min(a,b)+':'+Math.max(a,b);if(seen.has(k))continue;const r=GATES.find(g=>g[0]===b&&g[1]===a);if(!r)continue;seen.add(k);
   const A_=pt(a,d,lo,hi),B_=pt(b,r[2],r[3],r[4]),h=d==='e'||d==='w',mx=(A_[0]+B_[0])/2,my=(A_[1]+B_[1])/2;
   const inw=(p,dd)=>dd==='e'?[p[0]-160,p[1]]:dd==='w'?[p[0]+160,p[1]]:dd==='n'?[p[0],p[1]+160]:[p[0],p[1]-160];
   if(k==='0:5'){const P0=[A_[0],A_[1]-420],P1=[B_[0],B_[1]+420],R_=[inw(A_,d),A_,P0,[P0[0]+(P1[0]-P0[0])*.35,P0[1]+(P1[1]-P0[1])*.5],[P0[0]+(P1[0]-P0[0])*.7,P0[1]+(P1[1]-P0[1])*.62],P1,B_,inw(B_,r[2])];R_.pave=1;L.push(R_);continue} /* it2 (2026-12-16): Captain Garrick's keep, nearer the town, and a paved road straight up to it from the north gate */
   if(Math.abs(A_[0]-B_[0])+Math.abs(A_[1]-B_[1])>2600){ /* the new world (2026-12-13): areas far apart get a road out of each exit, on to the picture's roads (PROADS) */
-   const out=(p,dd,k)=>dd==='e'?[p[0]+k,p[1]]:dd==='w'?[p[0]-k,p[1]]:dd==='n'?[p[0],p[1]-k]:[p[0],p[1]+k];for(const [P_,dd] of [[A_,d],[B_,r[2]]]){let k=420,e=out(P_,dd,k);while(k<3000&&e[0]>-1060&&e[0]<1460&&e[1]>-260&&e[1]<1940)e=out(P_,dd,k+=100); /* out past the city's palisade */L.push([inw(P_,dd),P_,e]);LONGX.push(e)}continue}
+   const out=(p,dd,k)=>dd==='e'?[p[0]+k,p[1]]:dd==='w'?[p[0]-k,p[1]]:dd==='n'?[p[0],p[1]-k]:[p[0],p[1]+k];for(const [P_,dd,zz] of [[A_,d,a],[B_,r[2],b]]){if(RDNO.has(zz+dd))continue;let k=420,e=out(P_,dd,k);while(k<3000&&e[0]>-1060&&e[0]<1460&&e[1]>-260&&e[1]<1940)e=out(P_,dd,k+=100); /* out past the city's palisade */L.push([inw(P_,dd),P_,e]);LONGX.push(e)}continue}
   /* bond (2026-12-12): each road ran up to an area's edge and stopped, so where the area's picture fades into the land the road faded out too.
      It now runs 160 px on into both areas, under the fade, and meets the area's own path */
   L.push([inw(A_,d)].concat(h?[A_,[mx,A_[1]],[mx,B_[1]],B_]:[A_,[A_[0],my],[B_[0],my],B_],[inw(B_,r[2])]))}
- {const e=[-1500,250];L.push([[-640,250],[-800,250],e]);LONGX.push(e)} /* the bank square's west road, out through the palisade's west gate */
+ L.push([[-640,250],[-800,250],[-1500,250]]); /* the bank square's west road, out through the palisade's west gate (it2, 2026-12-17: no longer on to the old road to the grove) */
  return L}
 /* it2's picture's roads (2026-12-13): cut where they reach the city (its palisade keeps its own gates) and joined to the nearest gate road;
    then every far exit of an old area gets a road to the nearest picture road */
 function PROADS(){const CB=[-860,-60,1260,1740] /* CITY's box (CITY is made further down) */,C0=CB[0]-160,C1=CB[1]-160,C2=CB[2]+160,C3_=CB[3]+160,inC=q=>q[0]>C0&&q[0]<C2&&q[1]>C1&&q[1]<C3_,out=[],G0=[CSTREET].concat(GROADS());
  const gates=[];for(const L of G0)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.ceil(Math.hypot(bx-ax,by-ay)/20);for(let k=0;k<=n;k++){const q=[ax+(bx-ax)*k/n,ay+(by-ay)*k/n];if(!inC(q)&&q[0]>C0-120&&q[0]<C2+120&&q[1]>C1-120&&q[1]<C3_+120)gates.push(q)}}
  const near=(q,P_)=>{let b=null,bd=1e18;for(const g of P_){const d=(g[0]-q[0])*(g[0]-q[0])+(g[1]-q[1])*(g[1]-q[1]);if(d<bd){bd=d;b=g}}return b};
- for(const R0 of WROADP){const L=R0.map(q=>PW(q[0],q[1])),D=[];for(let i=0;i<L.length;i++){if(!i){D.push(L[0]);continue}const a=L[i-1],q=L[i],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/60));for(let k=1;k<=n;k++)D.push([Math.round(a[0]+(q[0]-a[0])*k/n),Math.round(a[1]+(q[1]-a[1])*k/n)])}
-  let cur=[];const fin=()=>{if(cur.length>1)out.push(cur);cur=[]},gj=q=>{const g=near(q,gates);return g?[Math.round(g[0]),Math.round(g[1])]:null};
+ for(const [ri,R0] of WROADP.entries()){const pv=WROADV[ri],L=R0.map(q=>PW(q[0],q[1])),D=[];for(let i=0;i<L.length;i++){if(!i){D.push(L[0]);continue}const a=L[i-1],q=L[i],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/60));for(let k=1;k<=n;k++)D.push([Math.round(a[0]+(q[0]-a[0])*k/n),Math.round(a[1]+(q[1]-a[1])*k/n)])}
+  let cur=[];const fin=()=>{if(cur.length>1){if(pv)cur.pave=1;out.push(cur)}cur=[]},gj=q=>{const g=near(q,gates);return g?[Math.round(g[0]),Math.round(g[1])]:null};
   for(let i=0;i<D.length;i++){const q=D[i];if(inC(q)){if(cur.length){const g=gj(cur[cur.length-1]);if(g)cur.push(g);fin()}continue}if(!cur.length&&i&&inC(D[i-1])){const g=gj(q);if(g)cur.push(g)}cur.push(q)}fin()}
- const pts=[];for(const L of out)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/150));for(let k=0;k<=n;k++)pts.push([Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)])}
- const seenX=new Set();for(const q of LONGX){const kq=q[0]+','+q[1];if(inC(q)||seenX.has(kq))continue;seenX.add(kq);const g=near(q,pts);if(g&&Math.hypot(g[0]-q[0],g[1]-q[1])>60)out.push([[Math.round(q[0]),Math.round(q[1])],g])}
+ const pts=[];for(const L of out)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/150));for(let k=0;k<=n;k++){const q=[Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)];q.pv=L.pave;pts.push(q)}}
+ const seenX=new Set();for(const q of LONGX){const kq=q[0]+','+q[1];if(inC(q)||seenX.has(kq))continue;seenX.add(kq);const g=near(q,pts);if(g&&Math.hypot(g[0]-q[0],g[1]-q[1])>60){const C=[[Math.round(q[0]),Math.round(q[1])],[g[0],g[1]]];if(g.pv)C.pave=1;out.push(C)}} /* on to a paved road: paved too */
  return out}
 /* a road that would run a long way through water (a lake, the sea: it2's roads cross some on the picture) goes round by the shore instead;
    short crossings get bridges (below). The detour is found on the land grid with whole-number steps only, so every browser builds the same road */
@@ -177,6 +179,7 @@ function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
   if(len<1400||j>=L.length){for(let k=i;k<j;k++)out.push(L[k]);i=j;continue}
   const D=path(L[i-1],L[j]);if(D)for(const q of D.slice(1,-1))out.push(q);else for(let k=i;k<j;k++)out.push(L[k]);i=j}
  return out}
-const WROADS=[CSTREET].concat(GROADS(),PROADS()).map(L=>{const D=rdDry(L);D.pave=L.pave;return D}).map(L=>({L,pave:L.pave,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+const WROADS=(()=>{const A_=[CSTREET].concat(GROADS(),PROADS()); /* an exit's own short road is paved when the road it joins is */
+ for(const L of A_)if(!L.pave&&L.length===3&&A_.some(M=>M.pave&&M.length===2&&Math.abs(M[0][0]-L[2][0])<1&&Math.abs(M[0][1]-L[2][1])<1))L.pave=1;return A_})().map(L=>{const D=rdDry(L);D.pave=L.pave;return D}).map(L=>({L,pave:L.pave,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */

@@ -105,7 +105,7 @@ const WKT='${R.kt}';
 const WRC='${R.rc}';
 const WREGN=${JSON.stringify(WD.REGION.map(r=>[r.n,r.b,r.label]))},WCTY=${JSON.stringify(WD.COUNTRY.map(c=>[c.id,c.n,c.c,c.label]))};
 /* in picture px (x 64 = world px from the picture's corner): roads, places [name, kind, country, at, pier] */
-const WROADP=${JSON.stringify(WD.ROAD.map(r=>r.pts||r))},WROADV=${JSON.stringify(WD.ROAD.map(r=>r.pave?1:0))}; /* WROADV: 1 = paved */
+const WROADP=${JSON.stringify(WD.ROAD.map(r=>r.pts||r))},WROADV=${JSON.stringify(WD.ROAD.map(r=>r.pave?1:r.old?2:0))}; /* WROADV: 0 dirt, 1 paved, 2 gone */
 const WPLACE=${JSON.stringify(WD.PLACE.map(q=>[q.n,q.k,q.c,q.at,q.pier||null]))};
 `;
 fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);(await import('./borders.mjs')).borders(); /* the regions' and countries' real edges */

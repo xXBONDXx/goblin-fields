@@ -18,7 +18,7 @@ function hlHill(i,j){const k=i+','+j;let h=HLMAP.get(k);if(h!==undefined)return 
  for(let n=0;n<4&&!h;n++){const R=Math.round(190+r()*230-n*24),x=Math.round(i*HLK+R+30+r()*(HLK-2*R-60)),y=Math.round(j*HLK+R+30+r()*(HLK-2*R-60)),q=r();
   const kd=WKIND[gK(x,y)],hk=HLKD[kd];if(!hk||q>.8*Math.min(1,hk)||x<WX0+R||x>WX1-R||y<WY0+R||y>WY1-R)continue;
   if((x-RMH.x)*(x-RMH.x)+(y-RMH.y)*(y-RMH.y)<(R+RMH.R+60)*(R+RMH.R+60))continue; /* the hill Redmesa stands on */
-  if(roadD(x,y)<R+50||nearOld(x,y,R+90)||STL.some(S=>Math.abs(S.x-x)<S.w/2+R+160&&Math.abs(S.y-y)<S.h/2+R+160))continue;
+  if(roadV(x,y)<R+50||nearOld(x,y,R+90)||STL.some(S=>Math.abs(S.x-x)<S.w/2+R+160&&Math.abs(S.y-y)<S.h/2+R+160))continue;
   if(hlNo().some(([a,b,c])=>(a-x)*(a-x)+(b-y)*(b-y)<(R+c)*(R+c)))continue;
   let ok=true;for(const m of [0,.5,.82,1])for(let a=0;a<(m>.6?16:m?8:1)&&ok;a++){const [u,v]=HLDIR[a],X=x+u*(R+40)*m,Y=y+v*(R+40)*m;if(!treeOK(X,Y)||wildBlk(X,Y)||!HLKD[WKIND[gK(X,Y)]])ok=false}
   if(ok)h={x,y,R,kd,hk,s:[r(),r(),r(),r(),r(),r()]}}

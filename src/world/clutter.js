@@ -29,7 +29,7 @@ const CLM={
  shell:()=>[].concat(sph3(0,1,0,2.6,'#f0d8c8',{n:7,m:4,sy:.6}),sph3(2.2,.8,.6,1.4,'#e0b0a0',{n:5,m:3,sy:.6}))};
 const clMk=q=>CLM[q.k]?CLM[q.k](q):q.k==='log'&&q.c?grp3({rz:Math.PI/2,y:2.6},lat3(0,-9,0,2.6,2.2,18,7,'#2e2624')):PRM[q.k](q);
 /* may something lie at (x, y)? Open, dry ground with nothing built on it */
-const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadD(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
+const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadV(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
 const CLB=new Map();
 function clGen(bi,bj){const L=[];let sd=((Math.imul(bi+53,49979693)^Math.imul(bj+29,86028121))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
  for(let n=0;n<46;n++){let x=(bi+r())*FBK,y=(bj+r())*FBK;const a=r(),b=r(),c=r(),d=r(),C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[0]||!clOK(x,y))continue;const q=C[1][Math.floor(a*C[1].length)],v=Math.floor(b*4),s=q.k==='rock'?[.6,.85,1.15,1.6][Math.floor(c*c*4)]:q.k==='tuft'?[.8,1,1.25][Math.floor(c*3)]:q.k==='log'?.8:1;
@@ -54,5 +54,5 @@ const CLP={peb:(g,x,y,r,S)=>{for(let n=0;n<2+r()*4;n++){const a=x+Math.floor((r(
  ember:(g,x,y,r)=>{g.fillStyle='#2a201e';g.fillRect(x-1,y,4,1);g.fillRect(x,y+1,2,1);g.fillStyle=r()<.5?'#e8601a':'#f0a030';g.fillRect(x,y,2,1)}};
 function clPaint(t){const g=t.g,D=t.px,X0=WX0+t.i*TL,Y0=WY0+t.j*TL,S=(x,y,w,h,k)=>{const a=cl(x,0,TLPX-1),b=cl(y,0,TLPX-1),o=(b*TLPX+a)*4;g.fillStyle='rgb('+Math.min(255,D[o]*k|0)+','+Math.min(255,D[o+1]*k|0)+','+Math.min(255,D[o+2]*k|0)+')';g.fillRect(x,y,w,h)};
  for(let bj=Math.floor((Y0-80)/FBK);bj<=Math.floor((Y0+TL+80)/FBK);bj++)for(let bi=Math.floor((X0-80)/FBK);bi<=Math.floor((X0+TL+80)/FBK);bi++){let sd=((Math.imul(bi+17,15485863)^Math.imul(bj+71,32452843))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
-  for(let n=0;n<92;n++){const x=(bi+r())*FBK,y=(bj+r())*FBK,a=r(),s2=Math.floor(r()*2e9)+1,C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[2]||x<X0-80||x>X0+TL+80||y<Y0-80||y>Y0+TL+80||roadD(x,y)<34||gSm(x,y,1)>.3||gSm(x,y,2)>.5||stlAt(x,y)||inCity(x,y))continue;
+  for(let n=0;n<92;n++){const x=(bi+r())*FBK,y=(bj+r())*FBK,a=r(),s2=Math.floor(r()*2e9)+1,C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[2]||x<X0-80||x>X0+TL+80||y<Y0-80||y>Y0+TL+80||roadV(x,y)<34||gSm(x,y,1)>.3||gSm(x,y,2)>.5||stlAt(x,y)||inCity(x,y))continue;
    let s=s2;CLP[C[3][Math.floor(a*C[3].length)]](g,Math.floor((x-X0)/4),Math.floor((y-Y0)/4),()=>(s=(s*16807)%2147483647)/2147483647,S)}}}

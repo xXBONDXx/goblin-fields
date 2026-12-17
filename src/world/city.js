@@ -97,7 +97,7 @@ function cPaths(){const L=[];CHSE.forEach(([hx,hy],i)=>{const x=hx+HSPEC[i%HSPEC
 let CGND=null;const CG0=[CITY[0]-40,CITY[1]-40];
 /* the town's streets in one picture at full detail, so they're the same stones as the square's (made once, the first time you're near) */
 function cityGround(){if(CGND!==null)return CGND;const w=CITY[2]-CITY[0]+80,h=CITY[3]-CITY[1]+80,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
- const L=CSTR.concat(WROADS.filter(r=>r.L.some(p=>inCity(p[0],p[1]))||r.L===CSTREET).map(r=>r.L));
+ const L=CSTR.concat(WROADS.filter(r=>!r.gone&&r.L.some(p=>inCity(p[0],p[1]))||r.L===CSTREET).map(r=>r.L));
  cityPave(g,w,h,(q,ex)=>{q.save();q.translate(-CG0[0],-CG0[1]);q.beginPath();q.rect(CITY[0]+6,CITY[1]+6,CITY[2]-CITY[0]-12,CITY[3]-CITY[1]-12);q.clip();q.lineWidth=42+ex*2;q.lineCap=q.lineJoin='round';
   for(const P_ of L){q.beginPath();P_.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke()}q.restore()});
  /* a little different stone by stone: worn patches where people walk, darker mended patches, moss in the cracks, puddles, and drain grates at the corners */
@@ -114,7 +114,7 @@ const x0c=()=>CG0[0];
 function cityGroundDraw(px,py){if(px<CITY[0]-900||px>CITY[2]+900||py<CITY[1]-760||py>CITY[3]+760)return;ctx.drawImage(cityGround(),CG0[0],CG0[1])}
 
 var CITYD=null; /* set below once the roads exist (walking asks before then) */
-const cGap=(x,y)=>roadD(x,y)<40; /* where a road goes out through the palisade */
+const cGap=(x,y)=>roadD(x,y)<40; /* (a road it2 took away keeps its gate open: roadD) */ /* where a road goes out through the palisade */
 function cityBlk(x,y){if(!CITYD||x<CITY[0]-12||x>CITY[2]+12||y<CITY[1]-12||y>CITY[3]+12)return false;
  const [X0,Y0,X1,Y1]=CITY;if((Math.abs(y-Y0)<9||Math.abs(y-Y1)<9)||(Math.abs(x-X0)<9||Math.abs(x-X1)<9)){if(!cGap(x,y))return true}
  if(x>GAR[0]-9&&x<GAR[2]+9&&y>GAR[1]-9&&y<GAR[3]+9){const nx=Math.abs(x-GAR[0])<9||Math.abs(x-GAR[2])<9,ny=Math.abs(y-GAR[1])<9||(Math.abs(y-GAR[3])<9&&(x<GARG[0]||x>GARG[1]));if(nx||ny)return true}

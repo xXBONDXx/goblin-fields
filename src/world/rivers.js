@@ -3,7 +3,7 @@
    tools/worldmap (RIVER, MARSH in world.mjs); the marsh is its own kind of land, 'marsh' (WGF bit 4) */
 /* wading: slower on marsh, but not where a road goes through it. Part of the online world: + - * / only */
 const MARX=.55;
-const marshAt=(x,y)=>gSm(x,y,4)>.45&&roadD(x,y)>26;
+const marshAt=(x,y)=>gSm(x,y,4)>.45&&roadV(x,y)>26;
 const MARPAL=['#4c7470','#557d70','#43695f','#5f8674'],MARMUD=['#5a6238','#4e5832','#66703e'];
 /* the marsh's ground at (x, y): murky water with tufts of mud and grass in it, and a muddy edge; null outside */
 function marshCol(x,y,r,pk){const q=gSm(x,y,4);if(q<.13)return null;const m=q+(ART.vn(x/26,y/26,91)-.5)*.34;if(m<.3)return null;if(m<.42)return pk(MARMUD);

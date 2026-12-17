@@ -99,40 +99,43 @@ export const MARSH = [[[390, 495], [403, 492]], [[407, 502], [400, 514], [395, 5
 /* roads (the picture's tan lines). { pave: 1, pts } = a paved road (cobbles); a plain list = a dirt road.
    it2 (2026-12-17) redrew the roads round the town on the globe: green paved, blue dirt, red removed */
 const PV = pts => ({ pave: 1, pts });
+/* it2 (2026-12-17): "remove all the roads other than what we just did". OLD = a road that is gone: not drawn, no faster walking, no trees kept off it;
+   kept only so the towns along it are laid out as before and its bridges still cross the rivers */
+const OLD = pts => ({ old: 1, pts });
 export const ROAD = [
   PV([[640, 522], [560, 522], [490, 527], [452, 520], [430, 525]]),    /* town west to the Mire */
   PV([[640, 522], [718, 527]]),                                          /* town east to the crossroads */
-  [[718, 527], [800, 534], [880, 530], [918, 510], [942, 502], [968, 500], [1004, 512], [1045, 526], [1090, 532], [1150, 520]], /* on east, over the river, to the dwarves */
+  OLD([[718, 527], [800, 534], [880, 530], [918, 510], [942, 502], [968, 500], [1004, 512], [1045, 526], [1090, 532], [1150, 520]]), /* on east, over the river, to the dwarves */
   PV([[626, 559], [626, 569], [625, 581], [625, 596], [624, 604], [622, 618], [619, 636], [619, 642]]), /* out of the town's south side */
   PV([[619, 642], [602, 653], [590, 660], [584, 663]]),                 /* a short way west from there */
   PV([[619, 642], [630, 644], [644, 645], [658, 646], [671, 647], [686, 649], [701, 649], [715, 648], [719, 654], [717, 662], [714, 677], [712, 691],
     [710, 700], [706, 742]]),                                /* east, then south to the port */
-  [[718, 527], [716, 470], [720, 430], [760, 405], [800, 395]],          /* north-east */
-  [[490, 345], [560, 335], [620, 315], [700, 320], [760, 310], [822, 296], [880, 315], [952, 322], [1010, 325], [1080, 330], [1160, 335]], /* the north road to the desert */
-  [[620, 315], [608, 250], [640, 212], [700, 190], [770, 168], [830, 148]], /* through Icewind to Pinebrook */
-  [[830, 148], [880, 165], [940, 190], [1000, 205], [1080, 230], [1150, 260], [1230, 280], [1275, 288]], /* Pinebrook east to Sunspire */
-  [[1275, 288], [1300, 250], [1305, 225]],
-  [[1198, 140], [1195, 180], [1180, 230]],                                /* Starfall Cove south */
-  [[1160, 335], [1175, 360], [1170, 410], [1155, 460], [1150, 520], [1145, 545]], /* Redmesa south through the dwarves */
-  [[485, 110], [470, 150], [470, 250], [472, 330], [490, 345]],          /* Northwatch south */
-  [[485, 110], [470, 121], [445, 116], [432, 98], [423, 87], [424, 69]], /* north-west to the cape between the river's mouths */
-  [[325, 390], [270, 405], [200, 420], [140, 432]],
-  [[325, 390], [338, 350], [350, 310], [345, 272]],                      /* up from High Pass to the plateau */                      /* High Pass west to Stonefield */
-  [[325, 390], [360, 400], [390, 430], [425, 465]],                      /* High Pass east to the lake's pier */
-  [[130, 440], [132, 480], [120, 530], [124, 580], [128, 620], [140, 650]], /* Stonefield south to Driftwood */
-  [[140, 650], [190, 652], [230, 668]],                                   /* Driftwood to Mosswater */
+  OLD([[718, 527], [716, 470], [720, 430], [760, 405], [800, 395]]),          /* north-east */
+  OLD([[490, 345], [560, 335], [620, 315], [700, 320], [760, 310], [822, 296], [880, 315], [952, 322], [1010, 325], [1080, 330], [1160, 335]]), /* the north road to the desert */
+  OLD([[620, 315], [608, 250], [640, 212], [700, 190], [770, 168], [830, 148]]), /* through Icewind to Pinebrook */
+  OLD([[830, 148], [880, 165], [940, 190], [1000, 205], [1080, 230], [1150, 260], [1230, 280], [1275, 288]]), /* Pinebrook east to Sunspire */
+  OLD([[1275, 288], [1300, 250], [1305, 225]]),
+  OLD([[1198, 140], [1195, 180], [1180, 230]]),                                /* Starfall Cove south */
+  OLD([[1160, 335], [1175, 360], [1170, 410], [1155, 460], [1150, 520], [1145, 545]]), /* Redmesa south through the dwarves */
+  OLD([[485, 110], [470, 150], [470, 250], [472, 330], [490, 345]]),          /* Northwatch south */
+  OLD([[485, 110], [470, 121], [445, 116], [432, 98], [423, 87], [424, 69]]), /* north-west to the cape between the river's mouths */
+  OLD([[325, 390], [270, 405], [200, 420], [140, 432]]),
+  OLD([[325, 390], [338, 350], [350, 310], [345, 272]]),                      /* up from High Pass to the plateau */                      /* High Pass west to Stonefield */
+  OLD([[325, 390], [360, 400], [390, 430], [425, 465]]),                      /* High Pass east to the lake's pier */
+  OLD([[130, 440], [132, 480], [120, 530], [124, 580], [128, 620], [140, 650]]), /* Stonefield south to Driftwood */
+  OLD([[140, 650], [190, 652], [230, 668]]),                                   /* Driftwood to Mosswater */
   [[230, 668], [290, 690], [350, 700], [410, 700]],                       /* Mosswater east to the grove */
   [[430, 525], [422, 526], [414, 527], [408, 529], [401, 537], [391, 552], [378, 555], [376, 561], [377, 567], [387, 587], [402, 601], [405, 617],
     [403, 633], [403, 642], [406, 654], [408, 670], [409, 688], [410, 700]], /* through the Mire, by its west side */
   [[410, 700], [415, 713], [413, 722], [419, 737], [431, 748]],          /* the grove south (dirt) */
   PV([[431, 748], [442, 761], [448, 774], [453, 786], [458, 804], [460, 817], [460, 829], [462, 840], [462, 868]]), /* paved on to Dawnwatch */
   [[410, 700], [421, 688], [431, 679], [451, 667], [464, 662], [479, 660], [492, 664], [507, 671], [520, 678], [533, 678], [544, 677]], /* the grove east */
-  [[1004, 512], [1008, 540], [1014, 560], [1030, 585], [1050, 640], [1050, 715]],                   /* to Emberwatch */
-  [[1050, 715], [1120, 750], [1190, 790], [1230, 835]],                   /* Emberwatch to Southshore */
-  [[1255, 618], [1300, 590], [1340, 560]],                                /* to the Ashen Cliffs */
-  [[1255, 618], [1230, 660], [1215, 720], [1225, 790]],                   /* down through Cinderwood */
-  [[260, 930], [200, 950], [150, 975], [100, 990]],                       /* Windmere */
-  [[640, 522], [640, 470], [645, 440]]];                                  /* the north road out of town */
+  OLD([[1004, 512], [1008, 540], [1014, 560], [1030, 585], [1050, 640], [1050, 715]]),                   /* to Emberwatch */
+  OLD([[1050, 715], [1120, 750], [1190, 790], [1230, 835]]),                   /* Emberwatch to Southshore */
+  OLD([[1255, 618], [1300, 590], [1340, 560]]),                                /* to the Ashen Cliffs */
+  OLD([[1255, 618], [1230, 660], [1215, 720], [1225, 790]]),                   /* down through Cinderwood */
+  OLD([[260, 930], [200, 950], [150, 975], [100, 990]]),                       /* Windmere */
+  OLD([[640, 522], [640, 470], [645, 440]])];                                  /* the north road out of town */
 
 /* places: towns, villages, forts, keeps, coves, ruins (kind decides the buildings); pier: a boat stop next to it */
 export const PLACE = [

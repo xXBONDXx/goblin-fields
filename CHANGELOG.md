@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-17
 
+- **Ruined keeps and a ruined fort** (not released yet): by the north-west bay stand two ruined keeps, Greywater Keep and Gullrock Keep, and the ruined Fort Thornmoor just south of them. They have broken, ivy-covered walls, the stumps of towers, and roofless keeps you can walk into with a tree growing inside. Nobody lives there and no monster comes near. https://github.com/xXBONDXx/goblin-fields/commit/81e076d17b864d0d474f018b42e2d65ee2d755a1
+
 - **Roads all over the map** (not released yet): it2's new roads now link the towns across the whole map: paved roads, dirt paths, and old ruined roads of broken, mossy cobbles in the far west and east. Paved roads cross rivers on stone bridges and dirt paths on wooden ones. The old bridges with no road left are gone, except a wooden footbridge into the land between the rivers west of Icewind. https://github.com/xXBONDXx/goblin-fields/commit/09ae7782609ab52b485d893e0dd3840605f1e687
 
 - **Only the new roads are left** (not released yet): every other road out in the wild is gone, leaving only it2's new roads round the town, the Mire and grove paths, and the road from Mosswater into the grove. Woods grow back where the old roads ran. The bridges they used stay, so the rivers can still be crossed, and the town's own streets are unchanged. https://github.com/xXBONDXx/goblin-fields/commit/b4cfb1ea2d5381941ee97530c7ab627a80e92ba3

@@ -1457,9 +1457,18 @@ function check(name, ok, detail) {
     PL = [P]; a.hx = a.x = 330; a.hy = a.y = 400; a.tg = P.slot; a.rt = 0; a.sk = 0; a.hp = 1; P.x = 1400; P.y = 400; let gave = false; for (let i = 0; i < 1500 && !gave; i++) { P.hp = P.max; huntStep(1 / 60); gave = a.rt === 1 } /* past its area's edge: it can't get there */
     const stuckX = a.x; P.x = 1400; P.y = 900; for (let i = 0; i < 1500 && a.rt; i++) { P.hp = P.max; huntStep(1 / 60) } const healed = !a.rt && a.hp === ANI[a.t].hp && dist(a.x, a.y, a.hx, a.hy) < 130;
     toTown(); return gave && stuckX > 1000 && healed })()`), await ev('(() => { const a = A.find(a => a.z === 22 && ANI[a.t].b === "agg"); return [a.x, a.y, a.rt, a.sk, a.hp] })()'));
+  // it2 (2026-12-17): safe ground round towns and camps, region monsters spread out (at most one per 30 squares of 100 px of land), dungeon foes stay in, god mode still shows the hit
+  check('towns and camps are safe ground; region monsters spread out; foes stay in the arena; god mode shows the hit', await ev(`(() => { const r = [];
+    r.push(HUNT.slice(0, RLA0).every(h => !RGZ(h[0]) || ANI[h[1]].mb || !inElfT(h[0], h[2], h[3])));
+    r.push(TPS.filter(t => t.z !== RLM && RGZ(t.z) && t.z !== 28).every(t => inElfT(t.z, t.x + 300, t.y)) && !inElfT(41, 60, 60));
+    const by = {}; for (const h of HUNT.slice(0, RLA0)) if (RGZ(h[0]) && !ANI[h[1]].mb) (by[h[0]] = by[h[0]] || []).push(h);
+    r.push(Object.values(by).every(L => L.every((a, i) => L.every((b, j) => i === j || Math.abs(a[2] - b[2]) + Math.abs(a[3] - b[3]) >= 260))));
+    G = newG(); cur = 0; reset('run'); E = []; const e = { id: NID++, t: AREAS[0].pool[0][0], x: 300, y: 300, hp: 50, max: 50, cd: 9, flash: 0, wob: 0, dir: 1 }; E.push(e); step(); e.y = -200; step(); r.push(e.y >= ab(2));
+    const hp = P.hp; G.dev = { t: { god: 1 } }; P.kit = mkKit(); const nm = SET.nums; SET.nums = 1; const ns = S.length; hurtPlayer(P, 7, 'melee'); r.push(P.hp === hp && S.length > ns && S[S.length - 1].col === GODC && S[S.length - 1].n > 0); SET.nums = nm; G.dev = null; P.kit = mkKit();
+    toTown(); return r.join() })()`) === 'true,true,true,true,true');
   check('the new world\'s regions (2b): each has monsters on open ground, a roaming boss, a camp with a locked chest and a teleport stone, rocks, and a drop of its own', await ev(`(() => { const bad = [];
     for (const zs in NRG) { const z = +zs, L = A.filter(a => a.z === z), o = WO[z], q = RCAMP[z];
-      if (L.length < 20 || L.filter(a => ANI[a.t].mb).length !== 1) bad.push(z + ' monsters ' + L.length);
+      if (L.length < 6 || L.filter(a => ANI[a.t].mb).length !== 1 || NRG[z].m.some(([t]) => !L.some(a => a.t === t))) bad.push(z + ' monsters ' + L.length); /* (fewer since it2's 2026-12-17 thinning, but every kind) */
       if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy))) bad.push(z + ' in water/rock');
       if (!q || wildBlk(o[0] + q.f[0], o[1] + q.f[1]) || !TPS.some(t => t.z === z) || !RCNEED[z]) bad.push(z + ' camp');
       if (!(ROCKS[z] || []).length || !CHOPT[z] && !GSP[z] && !NRG[z].fs) bad.push(z + ' resources');
@@ -1698,7 +1707,7 @@ function check(name, ok, detail) {
   const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
     /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
     r.push(ZONES.length === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
-    const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1400 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
+    const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1200 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
     /* harder the further out: as the overworld, plus 100 */
     const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);
     /* the causeways reach from shore to shore */

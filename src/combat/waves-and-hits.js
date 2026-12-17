@@ -194,14 +194,15 @@ function fire(p,spec){
    for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!WA(p,'magic').hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});{const wa=WA(p,'magic');if(wa.ec)PB.push({id:NID++,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1})}sfx('cast')}
  }
 }
+const GODC='#c080ff'; /* a hit god mode took for you */
 function hurtPlayer(p,n,kind,src){
  if(!p||p.ghost||p.left||OVER)return;
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(kPA(p,'prot'))n=Math.floor(n*0.5);else if(kPA(p,'iron'))n=Math.floor(n*0.3);if(p.wd>0)n=Math.floor(n*.5); /* the Lunar ward */
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(src&&kHas(p,'melee','thorn'))dmgE(src,'melee',SR(1,4),p);
- n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
+ n=Math.round(n*kdv(p,'diff'));let gn=0;if(kdv(p,'god')){gn=n;n=0} /* dev: difficulty, god mode (it2: you still see what it would have done, in GODC) */
  p.hp-=n;p.flash=0.12;if(n>0&&p===P){sfx('hurt',120);TPHIT=performance.now()}
- splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');
+ splat(p.x+R(-6,6),p.y-30,gn>0?gn:n,gn>0?GODC:n>0?'#c0201c':'#2a5fd0');
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  if(p.hp<=0){p.hp=0;p.ghost=true;p.pray=false;p.swing=0;FX.push({x:p.x,y:p.y,r:40,t:.3,col:'#aaa'});if(NP>1)splat(p.x,p.y-44,pn(p)+' is down!','#ddd')}
 }
@@ -429,7 +430,8 @@ function step(){
   for(const o of E){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.sqrt(ox*ox+oy*oy);
    if(od>0&&od<d.r+T[o.t].r){e.x+=ox/od*40*dt;e.y+=oy/od*40*dt}}
   if(KG()){[e.x,e.y]=kClamp(kx,ky,e.x,e.y,Math.min(22,d.r*.7));e.kx=e.x;e.ky=e.y} /* the maze's walls (knock-backs too: from where it last stood) */
-  else if(d.s!=='melee'){e.x=cl(e.x,ab(0),ab(1));e.y=cl(e.y,ab(2),ab(3))} /* ranged + magic foes never leave the arena */
+  else if(d.s!=='melee'||e.ia){e.x=cl(e.x,ab(0),ab(1));e.y=cl(e.y,ab(2),ab(3))} /* ranged + magic foes never leave the arena */
+  else if(e.x>ab(0)&&e.x<ab(1)&&e.y>ab(2)&&e.y<ab(3))e.ia=1; /* it2 (2026-12-17): nor does a melee one once it's in (a knock-back pushed a boss out past the wall) */
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
  for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);

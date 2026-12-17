@@ -109,7 +109,20 @@ function tpsDraw(z){if(!V3W||RLD)return;const L=[];for(const t of TPS)if(t.z===z
  if(L.length)stand3(z,L)}
 const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&Math.abs(y-q.f[1])<r};
 {const n0=HUNT.length;for(let i=0;i<n0;i++){const [z,t,x,y]=HUNT[i];if(!RGZ(z)||z>=43||ANI[t].mb)continue;const o=WO[z];
- for(const [dx,dy] of [[230,170],[-210,190],[200,-200],[-220,-180],[320,0],[0,300]]){const nx=x+dx,ny=y+dy;if(nx>60&&ny>60&&nx<zW(z)-60&&ny<zH(z)-60&&freeAt(o[0]+nx,o[1]+ny)&&!inElfT(z,nx,ny)&&!rcampNear(z,nx,ny,220)){HUNT.push([z,t,nx,ny]);break}}}A=mkAnimals()}
+ for(const [dx,dy] of [[230,170],[-210,190],[200,-200],[-220,-180],[320,0],[0,300]]){const nx=x+dx,ny=y+dy;if(nx>60&&ny>60&&nx<zW(z)-60&&ny<zH(z)-60&&freeAt(o[0]+nx,o[1]+ny)&&!inElfT(z,nx,ny)&&!rcampNear(z,nx,ny,220)){HUNT.push([z,t,nx,ny]);break}}}
+ /* it2 (2026-12-17): too many monsters crowded together (Moonshadow Lake's shore, where spots in the water had moved to the nearest land) and
+    round the camps. A region monster now lives at least SPRG px from the one before it, and out of the safe ground round towns and camps;
+    one with no such spot within SPMV px is left out. Bosses stay where they are */
+ {const SPRG=260,SPMV=1600,SPL=30,keep=[],kz={},nz={},iz={},cap={}; /* SPL: at most one monster per SPL squares of 100 x 100 px of open land; picked evenly through the list, so every kind keeps some */
+  for(const h of HUNT)if(RGZ(h[0])&&!ANI[h[1]].mb)nz[h[0]]=(nz[h[0]]||0)+1;
+  for(const z in nz){const o=WO[z];let n=0;for(let x=50;x<zW(+z);x+=100)for(let y=50;y<zH(+z);y+=100)if(!wildBlk(o[0]+x,o[1]+y)&&!inElfT(+z,x,y))n++;cap[z]=Math.max(4,Math.floor(n/SPL))}
+  for(const h of HUNT){const [z,t]=h;if(!RGZ(z)||ANI[t].mb){keep.push(h);continue}
+   {const i=iz[z]=(iz[z]||0)+1,n=nz[z],c=Math.min(n,cap[z]);if(Math.floor(i*c/n)===Math.floor((i-1)*c/n))continue}const o=WO[z],L=kz[z]||(kz[z]=[]),
+    ok=(x,y)=>x>40&&y>40&&x<zW(z)-40&&y<zH(z)-40&&!wildBlk(o[0]+x,o[1]+y)&&!inElfT(z,x,y)&&!L.some(q=>Math.abs(q[2]-x)+Math.abs(q[3]-y)<SPRG);
+   let at=ok(h[2],h[3])?[0,0]:null;for(let r=40;!at&&r<=SPMV;r+=40)for(let k=-r;!at&&k<=r;k+=40)for(const [dx,dy] of [[k,-r],[k,r],[-r,k],[r,k]])if(ok(h[2]+dx,h[3]+dy)){at=[dx,dy];break}
+   if(at){h[2]+=at[0];h[3]+=at[1];keep.push(h);L.push(h)}}
+  HUNT.length=0;for(const h of keep)HUNT.push(h)}
+ A=mkAnimals()}
 Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.srock(),crys:()=>PROP3.crys(),obl:()=>PROP3.obl()});
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(const z of WZL){const c=document.createElement('canvas');c.width=c.height=4;HBG[z]=TGRZ[z]=c}

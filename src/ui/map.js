@@ -67,11 +67,14 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
  else if(t==='herb'){ctx.fillStyle='#90e060';ctx.beginPath();ctx.arc(x-1.5,y,2.5,0,7);ctx.arc(x+1.5,y-1,2.5,0,7);ctx.fill()}
  else if(t==='tps'){ctx.fillStyle='#b080ff';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+3,y+4);ctx.lineTo(x-3,y+4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-.5,y-2,1,3)}
  else if(t==='spring'){ctx.fillStyle='#60d8f0';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-1,y-7,2,3)}
- else if(t==='you'){ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,5,5)}
+ else if(t==='you')youDot(x,y,false)
  else if(t==='pl'){ctx.fillStyle='#4a8aff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
  else if(t==='npc'){ctx.fillStyle='#ffd040';ctx.fillRect(x-1,y-1,3,3)}
  ctx.globalAlpha=1}
-function mapDetail(x0,y0,k,hov){const ri=hov?regAt(...hov):-1;if(ri>=0){const b=mapBorder(ri,k);ctx.save();ctx.translate(x0,y0+1);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill(b);ctx.translate(0,-1);ctx.fillStyle='#ffe28a';ctx.fill(b);ctx.restore()}if(!MICO)MICO=mapIcons();MTIPS=[];
+/* you on the big map (it2, 2026-12-17: easier to see): a white dot ringed in black and red, and a red ring pulsing out round it */
+function youDot(x,y,pulse){x=Math.round(x);y=Math.round(y);if(pulse){const t=(performance.now()/1000)%1.2/1.2;ctx.strokeStyle='rgba(255,60,40,'+(1-t)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,7+t*14,0,7);ctx.stroke()}
+ ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#ff3a2a';ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
+function mapDetail(x0,y0,k,hov){ /* (the old yellow outline of the region under the mouse is gone: it2 2026-12-17, the countries' glow stays) */if(!MICO)MICO=mapIcons();MTIPS=[];
  for(const q of MICO){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k,dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}
  if(TRA){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
@@ -109,6 +112,6 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ
   if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk'||n.id==='rmb')continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
- if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);me(P,'#fff');
+ if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);{const q=WO[P.zn];if(q||RL)youDot(x0+((q?q[0]:0)+P.x-WX0)*k,y0+((q?q[1]:0)+P.y-WY0)*k,true)}
  ctx.restore();ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(V.x-.5,V.y-.5,V.w+1,V.h+1);mapScale(V.x,V.y,k);mapLegend(V.x,V.y+V.h+13,V.w);mapTip(V);
  if(VPICK)vilPickUI(V,hov);else BT.push({x:0,y:0,w:W,h:H,fn:()=>{BMDG={x:mx,y:my,wx:MZ.x,wy:MZ.y,on:false}}})}

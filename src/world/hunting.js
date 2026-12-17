@@ -513,9 +513,9 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){if(atMe(p.zn))splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(CBZ(p.zn)){if(kPA(p,'prot'))n=Math.floor(n*.5);else if(kPA(p,'iron'))n=Math.floor(n*.3)}
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');
- n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
+ n=Math.round(n*kdv(p,'diff'));let gn=0;if(kdv(p,'god')){gn=n;n=0} /* dev: difficulty, god mode (it2: you still see what it would have done, in GODC) */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
- p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
+ p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,gn>0?gn:n,gn>0?GODC:n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');
 }
 /* ---- drawing the hunting grounds ---- */

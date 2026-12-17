@@ -1479,9 +1479,13 @@ function check(name, ok, detail) {
   check('the wild country (2b): every stretch has animals or monsters on open ground away from the towns, keeps its woods, and is named for its country or region', await ev(`(() => { const bad = [];
     for (const z of WZL) { const L = A.filter(a => a.z === z), o = WO[z];
       if (L.length < 8) bad.push(z + ' few');
-      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot');
+      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => !(S.k === 'ruins' && S.c === 'forgotten') && Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot'); /* (the Forgotten's ruins have guards) */
       if (!ZONES[z] || !RGZ(z) || inArea(o[0] + zW(z) / 2, o[1] + zH(z) / 2, 0)) bad.push(z + ' name or woods'); }
     return !bad.length && WZL.length >= 40; })()`), await ev('[WZL.length, A.length]'));
+  // it2 (2026-12-17): ruins in the Forgotten lands, with guards among the stones and dig sites that give a Forgotten idol now and then
+  check('the Forgotten lands have 4 ruins of black basalt, each with 3 guards and 2 dig sites', await ev(`(() => { const R_ = STL.filter(S => S.k === 'ruins' && S.c === 'forgotten'), at = (h, S) => WO[h[0]] && Math.hypot(WO[h[0]][0] + h[2] - S.x, WO[h[0]][1] + h[3] - S.y) < S.r + 60;
+    const dig = S => Object.keys(GSP).filter(z => WO[z]).reduce((n, z) => n + GSP[z].filter(g => g.tr === 2 && Math.hypot(WO[z][0] + g.x - S.x, WO[z][1] + g.y - S.y) < S.r).length, 0);
+    return R_.length === 4 && R_.every(S => S.P.some(q => q.k === 'ruin' && q.fg) && HUNT.slice(0, RLA0).filter(h => at(h, S)).length >= 3 && dig(S) === 2 && R_.every(S => gCt(S.x, S.y) === 7)) && !!CRM.fidol })()`));
   await ev("toTown(); { const S = STL.find(q => q.n === 'Pinebrook Village'), z = zAt(S.x, S.y + 200) >= 0 ? zAt(S.x, S.y + 200) : 0; P.zn = z; P.x = S.x - WO[z][0]; P.y = S.y + 200 - WO[z][1]; }");
   await wait(600);
   check('townsfolk stroll round the new towns, dressed for their country, clear of the houses and the well', await ev(`(() => { const S = STL.find(q => q.n === 'Pinebrook Village'); return !!S.F && S.F.length === 5 && S.F.every(f => !stlBlk(f.x, f.y) && Math.hypot(f.x - S.x, f.y - S.y) > 70); })()`));

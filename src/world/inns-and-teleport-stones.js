@@ -107,6 +107,7 @@ function tpsDraw(z){if(!V3W||RLD)return;const L=[];for(const t of TPS)if(t.z===z
  L.push({k:'tps',x:t.x,y:t.y,sh:22,lab:nr?'[E] TELEPORT':'TELEPORT STONE',lab2:nr||tpsHas(t.id)?'':'walk up to attune',lh:-10,ly:t.y,fx:(x,y)=>{litW(x,y,60,110,'190,140,255');
   const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba('+(j%2?'200,160,255,':'255,255,255,')+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,3,3)}}})}
  if(L.length)stand3(z,L)}
+const FGRD=[['agarg','ashade','agarg'],['cwolf','vgolem','cimp']]; /* the Forgotten ruins' guards: west (by Frostpeak), east (by the volcano) */
 const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&Math.abs(y-q.f[1])<r};
 {const n0=HUNT.length;for(let i=0;i<n0;i++){const [z,t,x,y]=HUNT[i];if(!RGZ(z)||z>=43||ANI[t].mb)continue;const o=WO[z];
  for(const [dx,dy] of [[230,170],[-210,190],[200,-200],[-220,-180],[320,0],[0,300]]){const nx=x+dx,ny=y+dy;if(nx>60&&ny>60&&nx<zW(z)-60&&ny<zH(z)-60&&freeAt(o[0]+nx,o[1]+ny)&&!inElfT(z,nx,ny)&&!rcampNear(z,nx,ny,220)){HUNT.push([z,t,nx,ny]);break}}}
@@ -126,6 +127,12 @@ const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&M
    let at=ok(h[2],h[3])?[0,0]:null;for(let r=40;!at&&r<=SPMV;r+=40)for(let k=-r;!at&&k<=r;k+=40)for(const [dx,dy] of [[k,-r],[k,r],[-r,k],[r,k]])if(ok(h[2]+dx,h[3]+dy)){at=[dx,dy];break}
    if(at){h[2]+=at[0];h[3]+=at[1];keep.push(h);addG(o[0]+h[2],o[1]+h[3])}}
   HUNT.length=0;for(const h of keep)HUNT.push(h)}
+ /* the Forgotten's ruins (places-bb.js): 3 guards each, standing among the stones, and 2 dig sites (tr 2: a Forgotten idol now and then) */
+ {const wz=(x,y)=>{for(const k in WO){const z=+k,o=WO[k];if(z>=43&&z<43+WLD.length&&x>=o[0]+60&&x<o[0]+zW(z)-60&&y>=o[1]+60&&y<o[1]+zH(z)-60)return z}return -1},
+   near=(x,y)=>{for(let r=0;r<=200;r+=20)for(let a=0;a<8;a++){const X=x+Math.round(r*dcos(a*.785)),Y=y+Math.round(r*dsin(a*.785));if(!wildBlk(X,Y))return [X,Y]}return null};
+  for(const S of STL){if(S.k!=='ruins'||S.c!=='forgotten')continue;const G_=S.x<WX0+(WX1-WX0)/2?FGRD[0]:FGRD[1];
+   for(let i=0;i<3;i++){const q=near(Math.round(S.x+dcos(i*2.09+.5)*S.r*.6),Math.round(S.y+dsin(i*2.09+.5)*S.r*.6));if(!q)continue;const z=wz(q[0],q[1]);if(z>=0)HUNT.push([z,G_[i],q[0]-WO[z][0],q[1]-WO[z][1]])}
+   for(let i=0;i<2;i++){const q=near(Math.round(S.x+dcos(i*3.14+1.6)*S.r*.3),Math.round(S.y+dsin(i*3.14+1.6)*S.r*.3));if(!q)continue;const z=wz(q[0],q[1]);if(z>=0)(GSP[z]=GSP[z]||[]).push({k:'relic',tr:2,x:q[0]-WO[z][0],y:q[1]-WO[z][1],t:0,n:1,dt:0})}}}
  A=mkAnimals()}
 Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.srock(),crys:()=>PROP3.crys(),obl:()=>PROP3.obl()});
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;

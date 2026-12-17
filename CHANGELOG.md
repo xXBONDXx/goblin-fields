@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-17
+
+- **New roads round the town** (not released yet): it2 redrew them. Paved cobble roads now run west from the town to the Mire, east to the crossroads, out of the town's south side (with a short branch west) and on south to the port, and from the Elven Grove down to Dawnwatch Keep. Dirt paths run through the Mire by its west side and east out of the grove. The old diagonal road from the town to the grove and the road running north-south east of the town are gone. https://github.com/xXBONDXx/goblin-fields/commit/b652978f7f188a835d880074e3fe68769ea173f3
+
 ## 2026-12-16
 
 - **Every smelter has a smithy of its own** (not released yet): a building you walk into, on clear ground in its town: the cold forge at Snowhollow Camp, the sun kiln inside Redmesa's walls, the lava crucible inside Emberwatch Fort, the bellows forge just east of the dwarves' camp, and the elves' moonlit furnace on a new deck in the treetops, over a bridge from Veylin's. https://github.com/xXBONDXx/goblin-fields/commit/0d9315adaf3e37eb24d77992cd512deddd6a2a2e

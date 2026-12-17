@@ -10,7 +10,7 @@ var SMLT=[]; /* (var: treeOK asks it while the trees are first made, before this
 const SMB=[124,92],RMSM=[312,128],SMBK={cold:1,sun:1,moon:1,bell:1.1,crucible:1}; /* the box; how big each furnace is drawn inside */
 {const W2=SMB[0]/2,D2=SMB[1]/2,
   /* what the towns stand about (houses, walls, keeps, racks, braziers...): none by it, nor in the way out of its door. m: how far each reaches */
-  sp=(wx,wy)=>{for(const q of STL){if(Math.abs(q.x-wx)>1200||Math.abs(q.y-wy)>1200)continue;for(const o of q.P){const m=o.hw?Math.max(o.hw,o.hd)+30:o.k==='keep'?150:/^(tw|gate|h|hearth|pad|cart)$/.test(o.k)?70:36;
+  sp=(wx,wy)=>{for(const q of STL){if(Math.abs(q.x-wx)>1200||Math.abs(q.y-wy)>1200)continue;for(const o of q.P){const m=o.hw?Math.max(o.hw,o.hd)+30:o.k==='keep'||o.rw==='keep'?150:/^(tw|gate|h|hearth|pad|cart|rw)$/.test(o.k)?70:36;
     if(o.x>wx-W2-m&&o.x<wx+W2+m&&o.y>wy-D2-m&&o.y<wy+D2+100+m)return true}}return false},
   near=(wx,wy,up)=>{for(const t of TPS){const q=WO[t.z];if(q&&Math.abs(q[0]+t.x-wx)<W2+130&&Math.abs(q[1]+t.y+(t.pad?44:0)-wy)<D2+150)return true}
    for(const v of VSTOP)if(Math.abs(v.wx-wx)<W2+90&&Math.abs(v.wy-wy)<D2+90)return true;

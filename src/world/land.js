@@ -105,7 +105,7 @@ const ELT={z:28,x:860,y:1440,r:250},ELTRS=[815,1310] /* where the trader stops, 
    town and camp has one) SAFER px round it, each town of STL its own size + SAFET, and the city. Made once TPS exists; + - * / only (online) */
 const SAFER=450,SAFET=200;let SAFEW=null;
 function safeW(x,y){if(!SAFEW){if(typeof TPS==='undefined')return false;SAFEW=[];for(const t of TPS){if(t.z===RLM||!WO[t.z])continue;SAFEW.push([WO[t.z][0]+t.x,WO[t.z][1]+t.y,SAFER])}
-  for(const S of STL)if(S.pl)SAFEW.push([S.x,S.y,S.r+SAFET])}
+  for(const S of STL)if(S.pl||S.safe)SAFEW.push([S.x,S.y,S.r+SAFET])}
  if(x>CITY[0]-SAFET&&x<CITY[2]+SAFET&&y>CITY[1]-SAFET&&y<CITY[3]+SAFET)return true;
  for(const [cx,cy,r] of SAFEW){const dx=x-cx,dy=y-cy;if(dx>-r&&dx<r&&dy>-r&&dy<r&&dx*dx+dy*dy<r*r)return true}return false}
 const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&rmIn(o[0]+x,o[1]+y,60)} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */

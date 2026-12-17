@@ -1558,7 +1558,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
   const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };
       r.n = STL.length >= 14 && ['Pinebrook Village', 'Northwatch Fort', 'Stonefield Fort', 'Mosswater Village', 'Riversend Village', 'Redmesa', 'Emberwatch Fort', 'Southshore Village'].every(n => STL.some(S => S.n === n));
-      const towns = STL.filter(S => /village|fort|outpost|cove|camp/.test(S.k) && S.c !== 'pirate');
+      const towns = STL.filter(S => /^(village|fort|outpost|cove|camp)$/.test(S.k) && S.c !== 'pirate');
       r.pads = towns.every(S => TPS.some(t => t.pad && t.n === S.n)); r.carts = towns.every(S => VSTOP.some(v => v.kind === 'cart' && v.n === S.n));
       r.boats = VSTOP.filter(v => v.kind === 'boat').length >= 5;
       r.solid = STL.every(S => S.P.filter(q => q.k === 'h').every(q => !freeAt(q.x, q.y))) && STL.some(S => S.P.some(q => q.k === 'h'));
@@ -1568,6 +1568,9 @@ function check(name, ok, detail) {
       const a = VSTOP.find(v => v.kind === 'cart' && v.n === 'Pinebrook Village'), b = VSTOP.find(v => v.kind === 'cart' && v.n === 'The town square'); at(a.wx, a.wy); r.near = vNear() === a;
       const f = vFare(a, b), b0 = G.bank; G.bank = 100000; TPHIT = -1e9; vGo(a, b, f); r.ride = G.bank === 100000 - f && Math.hypot(WO[P.zn][0] + P.x - b.wx, WO[P.zn][1] + P.y - b.wy) < 2 && freeAt(b.wx, b.wy);
       G.bank = 5; at(b.wx, b.wy); vGo(b, a, vFare(b, a)); r.poor = G.bank === 5 && vNear() === b; G.bank = b0; G.tps = []; toTown(); return r })()`);
+  check('ruined keeps and a ruined fort (it2): broken walls and towers, overgrown, safe from monsters, nobody there, and you can walk into the keep', await ev(`(() => { const R_ = STL.filter(S => S.k === 'rkeep' || S.k === 'rfort');
+    return R_.length === 3 && R_.every(S => S.safe && safeW(S.x, S.y) && !S.F && S.P.filter(q => q.rw === 'wall').length > 6 && S.P.some(q => q.rw === 'tower') && S.P.some(q => /^t3:(bush|stump|logs|rock)$/.test(q.k))
+      && !TPS.some(t => t.n === S.n) && !VSTOP.some(v => v.n === S.n) && !INNS.some(I => I.t === S.n) && (k => freeAt(k.x, k.y) && !freeAt(k.x, k.y - 48) && freeAt(k.x, k.y + 60))(S.P.find(q => q.rw === 'keep'))) })()`));
   check('the map\'s towns and forts: pads, carriages, boats, solid houses, open gates, piers you can walk on, rides that cost coins', Object.values(tw).every(Boolean), tw);
 
   // it2 (2026-12-15): "the sand people should have a full town in this style": Redmesa Outpost grew into Redmesa, on its own hill

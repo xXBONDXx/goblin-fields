@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Melee swings no longer crouch so much (not released yet): with a sword, axe, spear or fists you lean into the blow a lot less and your knees bend less, so you stay standing tall, even with a big hat. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/9d6f6328e2d7c7a542aeac5e1bdc88edc99fc1f8))
+
+- Behind the scenes: BB's changes (the map fix, guards at attention, Captain Garrick's keep and the paved road, abandoning slayer tasks) are now on top of the live Version 136, together with G's animations, rivers and Redmesa. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/424bd59))
+
 - Giving up a slayer task now costs reputation with Sir Aldric (not released yet): as much as finishing it would give (5, or 10 for a boss, mini-boss or keep task). Reputation can drop as low as -100; after that he won't let you abandon a task until you finish one. Keep tasks can be abandoned even after you found the item, and if you lose a keep item before handing it in, visiting Sir Aldric puts another one in that floor's chests. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/be25e9dd7a6d47fb54cccfdfa49431cdbbe6768f))
 
 - Captain Garrick's dungeon is nearer the town (not released yet): the keep on the north road now sits about 40% closer, a cobbled road runs straight up to it from the town's north gate, and a signpost outside the gate points the way. Roads out in the world now speed you up: dirt roads by 15%, paved roads and the city's streets by 30%. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/70c34d25d61af689b8dfbf43440c4aff23e160ee))

@@ -14,3 +14,6 @@ function iglooM(i){const F=[],r=k=>ART.hash(i,k,341),R=34+r(1)*8,sn='#eef4f8',bl
  return grp3({k:1},F)}
 T3M.dryrack=()=>{const F=[],w='#6a4a30';for(const x of [-26,26])F.push(...box3(x-1.5,0,-1.5,x+1.5,34,1.5,w));F.push(...box3(-30,32,-1.2,30,34.4,1.2,w),...box3(-30,22,-1,30,23.6,1,w));
  for(let i=0;i<7;i++){const x=-22+i*7.3;F.push(...box3(x-1.6,(i%2?20:30)-12,-.8,x+1.6,i%2?20:30,.8,i%3?'#c8a07a':'#b88a6a'))}return F}; /* fish hung up to dry */
+/* Emerald Reach (it2 4a, 2026-12-17): Emerald Watch, a friendly fort town, and the pirates' stronghold on the south-east coast (hostile:
+   no safe ground, pad, carriage, inn or trader; its pirates and Captain Redtide are in HUNT, inns-and-teleport-stones.js) */
+BBPL.push(['Emerald Watch','fort','humans',[1272,985],[1254,985]],['Redtide Stronghold','fort','pirate',[1340,998],[1345,996]]);WPLACE.push(...BBPL.slice(-2));

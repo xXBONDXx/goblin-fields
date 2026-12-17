@@ -1461,7 +1461,7 @@ function check(name, ok, detail) {
   check('towns and camps are safe ground; region monsters spread out; foes stay in the arena; god mode shows the hit', await ev(`(() => { const r = [];
     r.push(HUNT.slice(0, RLA0).every(h => !RGZ(h[0]) || ANI[h[1]].mb || !inElfT(h[0], h[2], h[3])));
     r.push(TPS.filter(t => t.z !== RLM && RGZ(t.z) && t.z !== 28).every(t => inElfT(t.z, t.x + 300, t.y)) && !inElfT(41, 60, 60));
-    const by = {}; for (const h of HUNT.slice(0, RLA0)) if (RGZ(h[0]) && !ANI[h[1]].mb) (by[h[0]] = by[h[0]] || []).push(h);
+    const by = {}; for (const h of HUNT.slice(0, RLA0)) if (RGZ(h[0]) && !ANI[h[1]].mb && !h[4]) (by[h[0]] = by[h[0]] || []).push(h);
     r.push(Object.values(by).every(L => L.every((a, i) => L.every((b, j) => i === j || Math.abs(a[2] - b[2]) + Math.abs(a[3] - b[3]) >= 260))));
     G = newG(); cur = 0; reset('run'); E = []; const e = { id: NID++, t: AREAS[0].pool[0][0], x: 300, y: 300, hp: 50, max: 50, cd: 9, flash: 0, wob: 0, dir: 1 }; E.push(e); step(); e.y = -200; step(); r.push(e.y >= ab(2));
     const hp = P.hp; G.dev = { t: { god: 1 } }; P.kit = mkKit(); const nm = SET.nums; SET.nums = 1; const ns = S.length; hurtPlayer(P, 7, 'melee'); r.push(P.hp === hp && S.length > ns && S[S.length - 1].col === GODC && S[S.length - 1].n > 0); SET.nums = nm; G.dev = null; P.kit = mkKit();
@@ -1479,7 +1479,7 @@ function check(name, ok, detail) {
   check('the wild country (2b): every stretch has animals or monsters on open ground away from the towns, keeps its woods, and is named for its country or region', await ev(`(() => { const bad = [];
     for (const z of WZL) { const L = A.filter(a => a.z === z), o = WO[z];
       if (L.length < 8) bad.push(z + ' few');
-      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => !(S.k === 'ruins' && S.c === 'forgotten') && Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot'); /* (the Forgotten's ruins have guards) */
+      if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => !(S.k === 'ruins' && S.c === 'forgotten' || S.c === 'pirate') && Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot'); /* (the Forgotten's ruins have guards) */
       if (!ZONES[z] || !RGZ(z) || inArea(o[0] + zW(z) / 2, o[1] + zH(z) / 2, 0)) bad.push(z + ' name or woods'); }
     return !bad.length && WZL.length >= 40; })()`), await ev('[WZL.length, A.length]'));
   // it2 (2026-12-17): ruins in the Forgotten lands, with guards among the stones and dig sites that give a Forgotten idol now and then
@@ -1488,6 +1488,12 @@ function check(name, ok, detail) {
     const N = NPCS.filter(n => /^ic[1-4]$/.test(n.id));
     return S.P.filter(q => q.k === 'h').length >= 4 && S.P.some(q => q.k === 'hearth') && S.P.some(q => q.m === 'dryrack') && INNS.some(I => I.t === S.n) && TPS.some(t => t.n === S.n) && TRSTOP.some(q => q[0] === S.n)
       && N.length === 4 && N.every(n => Math.hypot(n.x - S.x, n.y - S.y) < 300 && freeAt(n.x, n.y)) && ZONES[RZL.find(z => z === 25)] && stlHouse('ice', 1).length > 50 })()`));
+  // it2 (2026-12-17): Emerald Reach's fort town (safe, inn, pad, trader, guards) and the pirates' stronghold (hostile: crew and captain inside, a pier and ship, no pad, inn or safe ground)
+  check('Emerald Reach: Emerald Watch is a safe fort town; Redtide Stronghold is a pirate palisade with its crew, Captain Redtide, a pier and a ship', await ev(`(() => { const W_ = STL.find(q => q.n === 'Emerald Watch'), R_ = STL.find(q => q.n === 'Redtide Stronghold'); if (!W_ || !R_) return false;
+    const crew = A.filter(a => /^e(pir|gun|capt)$/.test(a.t) && Math.hypot(WO[a.z][0] + a.hx - R_.x, WO[a.z][1] + a.hy - R_.y) < 400), wz = zAt(W_.x, W_.y + 100);
+    return W_.pl > 0 && INNS.some(I => I.t === W_.n) && TPS.some(t => t.n === W_.n) && TRSTOP.some(q => q[0] === W_.n) && VSTOP.some(v => v.kind === 'cart' && v.n === W_.n) && NPCS.filter(n => /^ew[1-3]$/.test(n.id)).length === 3 && safeW(W_.x, W_.y)
+      && R_.c === 'pirate' && !R_.pl && !safeW(R_.x, R_.y) && !INNS.some(I => I.t === R_.n) && !TPS.some(t => t.n === R_.n) && !VSTOP.some(v => v.n === R_.n) && R_.P.some(q => q.k === 'pier') && R_.P.some(q => q.k === 'boat')
+      && crew.filter(a => a.t === 'ecapt').length === 1 && crew.length >= 9 && crew.every(a => !wildBlk(WO[a.z][0] + a.hx, WO[a.z][1] + a.hy)) && stlWall('pirate', 48).length > 20 })()`));
   check('the Forgotten lands have 4 ruins of black basalt, each with 3 guards and 2 dig sites', await ev(`(() => { const R_ = STL.filter(S => S.k === 'ruins' && S.c === 'forgotten'), at = (h, S) => WO[h[0]] && Math.hypot(WO[h[0]][0] + h[2] - S.x, WO[h[0]][1] + h[3] - S.y) < S.r + 60;
     const dig = S => Object.keys(GSP).filter(z => WO[z]).reduce((n, z) => n + GSP[z].filter(g => g.tr === 2 && Math.hypot(WO[z][0] + g.x - S.x, WO[z][1] + g.y - S.y) < S.r).length, 0);
     return R_.length === 4 && R_.every(S => S.P.some(q => q.k === 'ruin' && q.fg) && HUNT.slice(0, RLA0).filter(h => at(h, S)).length >= 3 && dig(S) === 2 && R_.every(S => gCt(S.x, S.y) === 7)) && !!CRM.fidol })()`));
@@ -1503,7 +1509,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-13): the map's towns, forts and keeps stand where the map draws them, each with a teleport pad, a carriage, and on the coast a boat
   const tw = await ev(`(() => { toTown(); const r = {}, o = WO[0], at = (x, y) => { P.zn = 0; P.x = x - o[0]; P.y = y - o[1] };
       r.n = STL.length >= 14 && ['Pinebrook Village', 'Northwatch Fort', 'Stonefield Fort', 'Mosswater Village', 'Riversend Village', 'Redmesa', 'Emberwatch Fort', 'Southshore Village'].every(n => STL.some(S => S.n === n));
-      const towns = STL.filter(S => /village|fort|outpost|cove/.test(S.k));
+      const towns = STL.filter(S => /village|fort|outpost|cove|camp/.test(S.k) && S.c !== 'pirate');
       r.pads = towns.every(S => TPS.some(t => t.pad && t.n === S.n)); r.carts = towns.every(S => VSTOP.some(v => v.kind === 'cart' && v.n === S.n));
       r.boats = VSTOP.filter(v => v.kind === 'boat').length >= 5;
       r.solid = STL.every(S => S.P.filter(q => q.k === 'h').every(q => !freeAt(q.x, q.y))) && STL.some(S => S.P.some(q => q.k === 'h'));
@@ -1523,7 +1529,7 @@ function check(name, ok, detail) {
       let shut = 0; for (let y = RMW[1] + 20; y < RMW[3] - 16; y += 8) for (let x = RMW[0] + 20; x < RMW[2] - 16; x += 8) if (freeAt(RM.x + x, RM.y + y) && !ibBoxW(RM.x + x, RM.y + y, 4) && !at(RM.x + x, RM.y + y)) shut++; r.streets = shut < 12 || shut;
       const N = NPCS.filter(n => /^(rm[a-z]|rg[12])$/.test(n.id)); r.people = N.length === 10 && N.every(n => !n.z && rmIn(n.x, n.y, 60) && freeAt(n.x, n.y) && at(n.x, n.y)) && N.every(n => SKIN.includes(MON3X(n)));
       const R = NPCMOVE.rmc.path; r.carrier = R.every((q, i) => { const p = R[(i + 1) % R.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); for (let t = 0; t <= L; t += 6) if (!freeAt(q[0] + (p[0] - q[0]) * t / (L || 1), q[1] + (p[1] - q[1]) * t / (L || 1))) return false; return true });
-      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'the town,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
+      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'the town,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp,Emerald Watch' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
       r.trader = TRSTOP.some(t => t[0] === 'Redmesa' && rmIn(t[2], t[3], 0) && freeAt(t[2], t[3]) && at(t[2], t[3])); r.flat = [[INNS[10].x, INNS[10].y], [RM.mx, RM.my], [S.padT.x, S.padT.y + 44]].every(q => hlAt(...q) === 0) && hlAt(RM.x, RM.y - 150) > 120 && RMH.w.length === HLN + 1;
       let sl = 0; for (let k = 0; k < 4000; k++) { const a = k * 2.4, d = RMH.R * Math.sqrt(k / 4000), x = RMH.x + Math.cos(a) * d, y = RMH.y + Math.sin(a) * d; sl = Math.max(sl, Math.hypot(hlAt(x + 2, y) - hlAt(x - 2, y), hlAt(x, y + 2) - hlAt(x, y - 2)) / 4) } r.slope = sl < .68 || sl;
       r.quiet = HUNT.every(h => h[0] === RLM || !WO[h[0]] || !rmIn(WO[h[0]][0] + h[2], WO[h[0]][1] + h[3], 700)) && inElfT(0, RM.x, RM.y) && !inElfT(0, RM.x + 900, RM.y) && !treeOK(RM.x, RM.y + 300);

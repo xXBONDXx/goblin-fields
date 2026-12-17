@@ -40,7 +40,7 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
   else if(S.rm)put(S.x-290,S.y+335,0,S.n,'mesa'); /* Redmesa's, on its market */
-  else if(/^(village|fort|outpost|cove|camp)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
+  else if(/^(village|fort|outpost|cove|camp)$/.test(S.k)&&S.c!=='pirate')add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
 const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};
@@ -107,6 +107,10 @@ function tpsDraw(z){if(!V3W||RLD)return;const L=[];for(const t of TPS)if(t.z===z
  L.push({k:'tps',x:t.x,y:t.y,sh:22,lab:nr?'[E] TELEPORT':'TELEPORT STONE',lab2:nr||tpsHas(t.id)?'':'walk up to attune',lh:-10,ly:t.y,fx:(x,y)=>{litW(x,y,60,110,'190,140,255');
   const ph=(performance.now()/1000*.5)%1;for(let j=0;j<3;j++){const p=(ph+j/3)%1;ctx.fillStyle='rgba('+(j%2?'200,160,255,':'255,255,255,')+(1-p)+')';ctx.fillRect(x-12+j*12,y-20-p*90,3,3)}}})}
  if(L.length)stand3(z,L)}
+Object.assign(ANI,{epir:{n:'Redtide pirate (lvl 64)',lv:1,xp:0,hp:820,d:36,sp:105,r:13,b:'agg',c:'#a83a2a',p:0,hide:'claw',mon:1,cl:64,rg:'emer'},
+ egun:{n:'Redtide gunner (lvl 66)',lv:1,xp:0,hp:700,d:38,sp:95,r:13,b:'agg',c:'#3a4a6a',p:0,hide:'claw',mon:1,cl:66,rg:'emer',rng:200},
+ ecapt:{n:'Captain Redtide (lvl 78)',lv:1,xp:0,hp:5200,d:52,sp:100,r:22,b:'agg',c:'#8a1a1a',p:0,hide:'claw',mon:1,cl:78,rg:'emer',mb:1,big:1}}); /* the stronghold's crew: like Seafarer Isle's, in red */
+Object.assign(CAVE3,{epir:{...CAVE3.spir,top:'#a83a2a',hood:'#7a1a14',wp:'sword'},egun:{...CAVE3.sgun,top:'#6a3a2a',hood:'#4a2a1a'},ecapt:{...CAVE3.sboss,top:'#8a1a1a',arm:'#8a1a1a'}});
 const FGRD=[['agarg','ashade','agarg'],['cwolf','vgolem','cimp']]; /* the Forgotten ruins' guards: west (by Frostpeak), east (by the volcano) */
 const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&Math.abs(y-q.f[1])<r};
 {const n0=HUNT.length;for(let i=0;i<n0;i++){const [z,t,x,y]=HUNT[i];if(!RGZ(z)||z>=43||ANI[t].mb)continue;const o=WO[z];
@@ -131,8 +135,12 @@ const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&M
  {const wz=(x,y)=>{for(const k in WO){const z=+k,o=WO[k];if(z>=43&&z<43+WLD.length&&x>=o[0]+60&&x<o[0]+zW(z)-60&&y>=o[1]+60&&y<o[1]+zH(z)-60)return z}return -1},
    near=(x,y)=>{for(let r=0;r<=200;r+=20)for(let a=0;a<8;a++){const X=x+Math.round(r*dcos(a*.785)),Y=y+Math.round(r*dsin(a*.785));if(!wildBlk(X,Y))return [X,Y]}return null};
   for(const S of STL){if(S.k!=='ruins'||S.c!=='forgotten')continue;const G_=S.x<WX0+(WX1-WX0)/2?FGRD[0]:FGRD[1];
-   for(let i=0;i<3;i++){const q=near(Math.round(S.x+dcos(i*2.09+.5)*S.r*.6),Math.round(S.y+dsin(i*2.09+.5)*S.r*.6));if(!q)continue;const z=wz(q[0],q[1]);if(z>=0)HUNT.push([z,G_[i],q[0]-WO[z][0],q[1]-WO[z][1]])}
+   for(let i=0;i<3;i++){const q=near(Math.round(S.x+dcos(i*2.09+.5)*S.r*.6),Math.round(S.y+dsin(i*2.09+.5)*S.r*.6));if(!q)continue;const z=wz(q[0],q[1]);if(z>=0)HUNT.push([z,G_[i],q[0]-WO[z][0],q[1]-WO[z][1],1])} /* (1: placed on guard, not spread out) */
    for(let i=0;i<2;i++){const q=near(Math.round(S.x+dcos(i*3.14+1.6)*S.r*.3),Math.round(S.y+dsin(i*3.14+1.6)*S.r*.3));if(!q)continue;const z=wz(q[0],q[1]);if(z>=0)(GSP[z]=GSP[z]||[]).push({k:'relic',tr:2,x:q[0]-WO[z][0],y:q[1]-WO[z][1],t:0,n:1,dt:0})}}}
+ /* the pirates' stronghold in Emerald Reach (places-bb.js): pirates and gunners inside the palisade, Captain Redtide by his hall (it2 4a, 2026-12-17) */
+ {const S=STL.find(q=>q.n==='Redtide Stronghold'),z=S&&zAt(S.x,S.y);if(S&&z>=0){const o=WO[z],kp=S.P.find(q=>q.k==='keep'),put_=(t,x,y)=>{for(let r=0;r<=120;r+=20)for(let a=0;a<8;a++){const X=Math.round(x+r*dcos(a*.785)),Y=Math.round(y+r*dsin(a*.785));if(!wildBlk(X,Y)){HUNT.push([z,t,X-o[0],Y-o[1],1]);return}}};
+  for(let i=0;i<9;i++){const a=i*.698+.3,rr=i%2?150:230;put_(i%3===2?'egun':'epir',S.x+dcos(a)*rr*1.2,S.y+dsin(a)*rr*.85)}
+  if(kp)put_('ecapt',kp.x,kp.y+90)}}
  A=mkAnimals()}
 Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.srock(),crys:()=>PROP3.crys(),obl:()=>PROP3.obl()});
 (function(){let sd=23,k3=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;

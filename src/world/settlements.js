@@ -13,13 +13,15 @@ const STY={
  mesa:{w:'#c9683a',w2:'#d47a48',rf:'#e0a070',tr:'#8a4a2a',bn:'#2f7a8a',gr:['#c88452','#be7a4a','#d08e5c','#b87244'],lamp:'brazier',cart:'#9a3a5a'}, /* Redmesa's red mud brick (its inn) */
  dwarves:{w:'#6e6a74',w2:'#827e88',rf:'#4a4058',tr:'#b8863a',bn:'#8a5ac8',gr:['#5e5a62','#686470','#54505a','#726e78'],lamp:'brazier',cart:'#4a2a6a'},
  ice:{w:'#eef4f8',w2:'#ffffff',rf:'#c8dce8',tr:'#6a4a30',bn:'#3a8ac8',gr:['#e6ecf0','#dde5ea','#eef2f4','#d4dee4'],lamp:'brazier',cart:'#3a5a7a'}, /* the Icewind folk (it2, 2026-12-17) */
+ pirate:{w:'#6a4a2c',w2:'#7a5634',rf:'#3a2a1e',tr:'#2a1a10',bn:'#1a1a1a',gr:['#8a7a5a','#82724e','#927e60','#7a6a4a'],lamp:'brazier',cart:'#2a1a10'}, /* the pirates' stronghold: a log palisade (it2, 2026-12-17) */
  forgotten:{w:'#3a3236',w2:'#4c4246',rf:'#2a2226',tr:'#7a2a1e',bn:'#c83a2a',gr:['#3a3432','#44403c','#2e2a28','#4a4440'],lamp:'brazier',cart:'#3a1a16'},
  none:{w:'#8a8478',w2:'#a09a8e',rf:'#5a4a3a',tr:'#5a3a22',bn:'#8a8478',gr:['#7a7468','#86806e','#706a5e'],lamp:'lamp',cart:'#4a3018'}};
 const STLV=[['Pinebrook Village',5],['Northwatch Fort',10],['Stonefield Fort',25],['Mosswater Village',20],['Riversend Village',20],['Driftwood Cove',25],
- ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
+ ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Emerald Watch',60],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
 /* ---- the models: ground at y 0, the front (doors) towards +z ---- */
 const SM3={};
-function stlWall(s,ln){const S=STY[s],F=[].concat(box3(-ln/2,0,-7,ln/2,44,7,S.w),box3(-ln/2-.5,0,-8,ln/2+.5,6,8,shade(S.w,-14)));
+function stlWall(s,ln){if(s==='pirate'){const F=[];for(let x=-ln/2+4;x<ln/2;x+=8)F.push(...lat3(x,0,0,4.2,4,40+(x*13&7),6,(x&8)?'#6a4a2c':'#5e4226'),...lat3(x,40+(x*13&7),0,4,0,9,6,'#7a5634'));F.push(...box3(-ln/2,26,-4.6,ln/2,29,-3.6,'#3a2a1e'));return F} /* logs, sharpened */
+ const S=STY[s],F=[].concat(box3(-ln/2,0,-7,ln/2,44,7,S.w),box3(-ln/2-.5,0,-8,ln/2+.5,6,8,shade(S.w,-14)));
  for(let x=-ln/2+3;x<ln/2-6;x+=16)F.push(...box3(x,44,-7,x+9,s==='forgotten'?50:53,7,S.w2));
  if(s==='forgotten')for(let x=-ln/2+8;x<ln/2;x+=16)F.push(...lat3(x,50,0,2.6,0,14,4,'#1e1a1c'));
  if(s==='elves')F.push(...box3(-ln/2,40,-7.6,ln/2,42,7.6,S.tr));if(s==='dwarves')F.push(...box3(-ln/2,20,-7.8,ln/2,24,7.8,S.tr));
@@ -27,6 +29,7 @@ function stlWall(s,ln){const S=STY[s],F=[].concat(box3(-ln/2,0,-7,ln/2,44,7,S.w)
  for(let x=-ln/2+6;x<ln/2-4;x+=12)F.push(...box3(x,8+(x*7&7),7,x+7,12+(x*7&7),7.6,shade(S.w,(x&8)?-10:8))); /* stones */
  return F}
 function stlTower(s){const S=STY[s],F=[];
+ if(s==='pirate'){for(const [x,z] of [[-18,-18],[18,-18],[-18,18],[18,18]])F.push(...lat3(x,0,z,3.6,3,76,6,S.w));F.push(...box3(-24,70,-24,24,74,24,S.w2),...box3(-24,74,-24.6,24,86,-23.4,S.w),...box3(-24,74,23.4,24,86,24.6,S.w),...box3(-24.6,74,-24,-23.4,86,24,S.w),...box3(23.4,74,-24,24.6,86,24,S.w),...pri3(-27,96,-27,27,27,22,S.rf),...lat3(0,118,0,1.2,1.2,30,4,'#2a1a10'),...box3(.5,136,-.4,22,148,.4,'#141414'),...box3(8,140,-.6,12,144,.6,'#e8e0d0'));return F} /* a watchtower with the black flag */
  if(s==='humans'){F.push(...lat3(0,0,0,24,21,74,12,S.w),...lat3(0,74,0,25,25,6,12,S.w2),...lat3(0,80,0,27,0,40,12,S.rf),...lat3(0,118,0,1.2,1.2,16,4,'#4a3018'),...box3(.5,126,-.4,14,134,.4,S.bn));
   for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;F.push(...box3(Math.cos(a)*23-3,34+i*8,Math.sin(a)*23-3,Math.cos(a)*23+3,44+i*8,Math.sin(a)*23+3,'#2a1c10'))}}
  else if(s==='elves'){F.push(...lat3(0,0,0,18,14,96,10,S.w),...lat3(0,94,0,17,17,4,10,S.tr),...lat3(0,98,0,19,0,52,10,S.rf),...sph3(0,152,0,3,S.tr,{n:6,m:4}));
@@ -38,12 +41,15 @@ function stlTower(s){const S=STY[s],F=[];
  else{F.push(...lat3(0,0,0,24,16,86,4,S.w,{a0:Math.PI/4}),...lat3(0,86,0,18,0,30,4,'#1e1a1c',{a0:Math.PI/4}));for(const [x,z] of [[-14,-14],[14,-14],[-14,14],[14,14]])F.push(...lat3(x,82,z,3,0,20,4,'#1e1a1c'));
   F.push(...box3(-5,44,18,5,60,19,'#ff5a2a',1))}
  return F}
-function stlGate(s){const S=STY[s],F=[].concat(box3(-48,0,-12,-26,66,12,S.w),box3(26,0,-12,48,66,12,S.w),box3(-48,54,-12,48,74,12,S.w),box3(-48,0,-13,48,4,13,shade(S.w,-14)));
+function stlGate(s){if(s==='pirate'){const S=STY[s],F=[];for(const x of [-38,38])F.push(...lat3(x,0,0,9,8,74,8,S.w),...lat3(x,74,0,9,0,12,8,S.w2));F.push(...box3(-30,58,-6,30,66,6,S.w2),...box3(-28,0,-3,-1,52,3,'#4a3420'),...box3(1,0,-3,28,52,3,'#4a3420'),...box3(-6,66,-1,6,80,1,'#e8e0d0'));return F}
+ const S=STY[s],F=[].concat(box3(-48,0,-12,-26,66,12,S.w),box3(26,0,-12,48,66,12,S.w),box3(-48,54,-12,48,74,12,S.w),box3(-48,0,-13,48,4,13,shade(S.w,-14)));
  for(let x=-46;x<44;x+=14)F.push(...box3(x,74,-12,x+8,82,12,S.w2));F.push(...box3(-40,30,12.4,-34,64,13.4,S.bn),...box3(34,30,12.4,40,64,13.4,S.bn),...box3(-26,50,-10,26,54,10,'#2a1c10'));
  if(s==='elves')F.push(...box3(-48,72,-12.6,48,74,12.6,S.tr),...lat3(-37,82,0,10,0,30,8,S.rf),...lat3(37,82,0,10,0,30,8,S.rf));
  if(s==='sand')F.push(...sph3(0,74,0,16,S.rf,{n:10,m:6}));if(s==='forgotten')for(const x of [-37,37])F.push(...lat3(x,82,0,4,0,22,4,'#1e1a1c'));
  if(s==='dwarves')F.push(...box3(-26,44,12.2,26,48,13,S.tr),...box3(-6,58,12.2,6,70,13,S.tr));return F}
-function stlKeep(s){const S=STY[s],F=[].concat(box3(-62,0,-50,62,92,50,S.w),box3(-64,0,-52,64,8,52,shade(S.w,-14)));
+function stlKeep(s){if(s==='pirate'){const S=STY[s],F=[].concat(box3(-60,0,-46,60,6,46,'#4a3420'),box3(-56,6,-42,56,58,42,S.w),pri3(-62,58,-48,62,48,40,S.rf),box3(-14,6,42,14,40,43.5,'#2a1a10'));
+  for(const x of [-36,36])F.push(...box3(x-7,24,42,x+7,36,43,'#ffb050',1));F.push(...lat3(0,98,0,1.4,1.4,34,4,'#2a1a10'),...box3(.6,118,-.4,30,132,.4,'#141414'),...box3(12,122,-.6,18,128,.6,'#e8e0d0'));return F} /* the captain's hall */
+ const S=STY[s],F=[].concat(box3(-62,0,-50,62,92,50,S.w),box3(-64,0,-52,64,8,52,shade(S.w,-14)));
  for(let x=-60;x<58;x+=14)F.push(...box3(x,92,-50,x+8,101,-44,S.w2),...box3(x,92,44,x+8,101,50,S.w2));for(let z=-44;z<44;z+=14)F.push(...box3(-62,92,z,-56,101,z+8,S.w2),...box3(56,92,z,62,101,z+8,S.w2));
  for(const [x,z] of [[-62,-50],[62,-50],[-62,50],[62,50]]){if(s==='sand'||s==='dwarves'||s==='forgotten')F.push(...box3(x-12,0,z-12,x+12,112,z+12,S.w2));else F.push(...lat3(x,0,z,14,12,116,10,S.w2),...lat3(x,116,z,15,0,s==='elves'?44:28,10,S.rf))}
  for(const x of [-36,0,36])F.push(...box3(x-6,44,50,x+6,62,51,s==='forgotten'?'#ff5a2a':'#f0c860',1),...box3(x-6,70,50,x+6,82,51,s==='forgotten'?'#ff5a2a':'#f0c860',1));
@@ -101,14 +107,14 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   near=(x,y,R)=>{let b=null,bd=R;for(const W_ of WROADS){if(x<W_.x0-R||x>W_.x1+R||y<W_.y0-R||y>W_.y1+R)continue;const L=W_.L;for(let i=0;i+1<L.length;i++){const [ax,ay]=L[i],[bx,by]=L[i+1],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)),qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(x-qx,y-qy);if(d<bd){bd=d;b=[qx,qy,dx,dy]}}}return b},
   rot=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?0:2), /* which way a door faces: 0 south (+y), 1 east, 2 north, 3 west */
   put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
- for(const [n,k,c,at,pier] of WPLACE){LANDW=k==='ruins'&&c==='forgotten';if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
+ for(const [n,k,c,at,pier] of WPLACE){LANDW=k==='ruins'&&c==='forgotten'||c==='pirate';if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
    R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='camp'?200:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
-   S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
+   S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?(s==='pirate'?0:260):k==='lighthouse'?90:150}; /* (a pirate stronghold is no safe ground) */STL.push(S);if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
   const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
   if(tree){tree.S=S;const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
   const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
-  if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
+  if(rd&&s!=='pirate'&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
    WROADS.push({L,x0:Math.min(...L.map(q=>q[0]))-40,x1:Math.max(...L.map(q=>q[0]))+40,y0:Math.min(...L.map(q=>q[1]))-40,y1:Math.max(...L.map(q=>q[1]))+40});S.spur=L} /* a road in (it2: towns as on the map) */
   const house=(hx,hy,i)=>{if(s==='elves'&&i%2){const e=[0,1,3,4,5][i%5],k_=ELV[e].k,R2=ELV[e].r*k_+30;if(!free(hx-R2,hy-R2,hx+R2,hy+R2))return false;solid(S,hx-20*k_,hy-20*k_,hx+20*k_,hy+20*k_);boxes.push([hx-R2+20,hy-R2+20,hx+R2-20,hy+R2-20]);put(S,'eh',hx,hy,{e});return true}
    const r=rot(cx-hx,cy-hy),wd=s==='humans'?HSPEC[i%HSPEC.length][0]:s==='dwarves'?112:s==='ice'?80:96,dp=s==='humans'?HSPEC[i%HSPEC.length][1]:s==='dwarves'?80:s==='ice'?80:72,[w,d]=r%2?[dp,wd]:[wd,dp];
@@ -135,11 +141,11 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
    if(s==='forgotten')for(let q=0;q<5;q++){const a=q*Math.PI*2/5+.3,x=cx+Math.cos(a)*(R0*.55),y=cy+Math.sin(a)*(R0*.55);if(free(x-6,y-6,x+6,y+6,20))put(S,'t3:brazier',x,y,{m:'brazier',lamp:1,lc:'255,60,30'})}} /* red fire among the Forgotten's ruins */
   else if(k==='pass'){const d=rd?[rd[2],rd[3]]:[1,0],l=Math.hypot(d[0],d[1])||1,nx=-d[1]/l,ny=d[0]/l;for(const sg of [-1,1]){const x=cx+nx*70*sg,y=cy+ny*70*sg;solid(S,x-24,y-24,x+24,y+24);put(S,'tw',x,y)}S.c='elves'}
   /* the teleport pad, the carriage and the pier with its boat */
-  if(k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='keep'){let pd=null;const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
+  if(k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='keep'&&s!=='pirate'){let pd=null; /* (no pad or carriage at the pirates') */const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
    const ring=[];for(const rr of [110,150,190,240])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
    for(const [dx,dy] of pf.concat(ring)){const x=cx+dx,y=cy+dy;if(free(x-40,y-40,x+40,y+40,26)){pd=[x,y];break}}
    if(pd){boxes.push([pd[0]-40,pd[1]-40,pd[0]+40,pd[1]+40]);put(S,'pad',pd[0],pd[1],{lit:[0,10,120,'190,140,255']});const lv=(STLV.find(q=>q[0]===n)||[0,10])[1],o=WO[0];S.padT={id:'st'+stlHash(n).toString(36),n,z:0,x:pd[0]-o[0],y:pd[1]-o[1]-44,lv,pad:1} /* into TPS once it's made */}
-   if(rd&&k!=='lighthouse')cart:{for(const ex of [0,60,130])for(const sg of [1,-1])for(const off of [70,100,130,170,220]){const b0=k==='fort'?[cx+ox*(hx_+130+ex),cy+oy*(hy_+130+ex)]:[cx+ox*(S.pl+70+ex),cy+oy*(S.pl+70+ex)],x=b0[0]+oy*off*sg,y=b0[1]+ox*off*sg;if(free(x-22,y-40,x+22,y+40,40)){solid(S,x-16,y-30,x+16,y+30);put(S,'cart',x,y,{r:0});VSTOP.push({id:'c'+stlHash(n).toString(36),n,kind:'cart',wx:x+36,wy:y,c:s});break cart}}}}
+   if((rd||BBPL.some(q=>q[0]===n))&&k!=='lighthouse')cart:{ /* (BB's new places get one even with no road near: Emerald Watch) */for(const ex of [0,60,130])for(const sg of [1,-1])for(const off of [70,100,130,170,220]){const b0=k==='fort'?[cx+ox*(hx_+130+ex),cy+oy*(hy_+130+ex)]:[cx+ox*(S.pl+70+ex),cy+oy*(S.pl+70+ex)],x=b0[0]+oy*off*sg,y=b0[1]+ox*off*sg;if(free(x-22,y-40,x+22,y+40,40)){solid(S,x-16,y-30,x+16,y+30);put(S,'cart',x,y,{r:0});VSTOP.push({id:'c'+stlHash(n).toString(36),n,kind:'cart',wx:x+36,wy:y,c:s});break cart}}}}
   if(pier){let best=null;const p0=PW(pier[0],pier[1]);for(const [dx,dy,r] of [[0,1,0],[1,0,1],[0,-1,2],[-1,0,3]]){let x=p0[0],y=p0[1],t=0;while(t<3000&&gSm(x,y,1)>.45){x-=dx*32;y-=dy*32;t+=32} /* back up onto land first */
      let L=0;while(L<1600&&gSm(x+dx*L,y+dy*L,1)<.6)L+=24;if(L>=1600)continue;let m=0;while(m<600&&gSm(x+dx*(L+m),y+dy*(L+m),1)>.6)m+=24;if(m<240)continue;if(!best||L<best.L)best={x,y,dx,dy,r,L}}
    if(best){const {dx,dy,r}=best,s0=Math.max(0,best.L-90),x=best.x+dx*s0,y=best.y+dy*s0,L=best.L-s0+220, /* the pier starts at the shore */ex=x+dx*L,ey=y+dy*L;S.pier=[x,y,ex,ey];
@@ -147,7 +153,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
       b0=[x-dx*60,y-dy*60],o0=k==='keep'&&WO[33]?[WO[33][0]+(CKG[0]+CKG[1])/2,WO[33][1]+CKW[3]+150]:[cx,cy],tries=[[o0,b0],[o0,[b0[0],o0[1]],b0],[o0,[o0[0],b0[1]],b0]], /* (the keep's: from the end of the road out of its gate) */PL_=tries.find(T=>T.every((q,i)=>!i||dry(T[i-1][0],T[i-1][1],q[0],q[1]))); /* a path from the place down to its pier, if the pier is out of sight (it2's map draws some far off) */
      if(PL_)WROADS.push({L:PL_,x0:Math.min(...PL_.map(q=>q[0]))-40,x1:Math.max(...PL_.map(q=>q[0]))+40,y0:Math.min(...PL_.map(q=>q[1]))-40,y1:Math.max(...PL_.map(q=>q[1]))+40,path:1})}put(S,'pier',x,y,{r,L,sy:Math.min(y,ey)});
     const w=[Math.min(x,ex)-16,Math.min(y,ey)-16,Math.max(x,ex)+16,Math.max(y,ey)+16];S.W=[w];const bx=ex+dy*40,by=ey-dx*40;put(S,'boat',bx,by,{r});
-    if(k!=='pier')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
+    if(k!=='pier'&&s!=='pirate')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
   LANDW=false;
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
@@ -198,7 +204,7 @@ function folkSpec(c,i){const r=stlRng(i*7919+c.length*31),pk=L=>L[Math.floor(r()
  if(c==='dwarves')return {hum:1,h:.8,th:1.3,sk:pk(['#eec39a','#e8c090']),top:pk(['#6a4a2a','#4a5a6a','#7a2a1a']),bot:'#3a2a1a',arm:pk(['#eec39a','#e8c090']),boot:'#2a1a10',hair:{s:2,c:pk(['#8a3a1a','#c8641e','#4a3020','#9a9a9a'])},helm:r()<.4?{c:'#8a8a92'}:undefined,belly:'#5a3a1a',eye:'#2a1a10',wp:'fist'};
  if(c==='forgotten')return {hum:1,h:1.05,sk:'#c8b8a8',top:'#2a2224',bot:'#1a1416',arm:'#3a3034',boot:'#0e0a0a',helm:{c:'#3a3034'},eye:'#ff5020',eg:1,wp:r()<.5?'sword':'fist',wc:'#8a8a92'};
  return {hum:1,h:1,sk:pk(SKIN),top:pk(['#8a3a2a','#3a5a8a','#5a7a3a','#c8a868','#e8e0d0','#6a4a7a']),bot:pk(['#4a3a2a','#3a3a4a','#5a4a3a']),arm:pk(SKIN),boot:'#2a1a10',hair,fem,eye:'#2a1a10',wp:'fist'}}
-function stlFolk(S){if(RLD||S.tree)return; /* (an elven village's are up in its trees: elFolk) */const n=S.rm?9:FOLKN[S.k],[Cx,Cy]=S.m||[S.x,S.y],in_=S.rm?42:75;if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
+function stlFolk(S){if(RLD||S.tree||S.c==='pirate')return; /* (an elven village's are up in its trees: elFolk) */const n=S.rm?9:FOLKN[S.k],[Cx,Cy]=S.m||[S.x,S.y],in_=S.rm?42:75;if(!n||!V3W)return;const now=performance.now()/1000,R=Math.max(90,(S.pl||150)-20);
  const ok=(x,y)=>!stlBlk(x,y)&&!stlBlk(x,y+10)&&!ibBoxW(x,y,8)&&!ibBoxW(x,y+10,8)&&gSm(x,y,3)<.3&&Math.hypot(x-Cx,y-Cy)<R&&Math.hypot(x-Cx,y-Cy)>in_&&!S.P.some(q=>/^(hearth|light|cart|pad)$/.test(q.k)&&Math.abs(q.x-x)<48&&Math.abs(q.y-y)<48); /* not in the well, fountain or hearth in the middle, nor on the pad or the carriage */
  const pick=f=>{for(let t=0;t<20;t++){const a=Math.random()*Math.PI*2,d=Math.random()*R,x=Cx+Math.cos(a)*d,y=Cy+Math.sin(a)*d;if(ok(x,y)){f.tx=x;f.ty=y;return}}f.tx=f.x;f.ty=f.y};
  if(!S.F){S.F=[];for(let i=0;i<n;i++){const f={i,x:Cx,y:Cy,sp:folkSpec(S.c,stlHash(S.n)+i),w:0,wk:0,a:Math.PI/2};pick(f);f.x=f.tx;f.y=f.ty;pick(f);S.F.push(f)}S.ft=now}

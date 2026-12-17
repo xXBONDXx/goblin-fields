@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-17
 
+- **Only the new roads are left** (not released yet): every other road out in the wild is gone, leaving only it2's new roads round the town, the Mire and grove paths, and the road from Mosswater into the grove. Woods grow back where the old roads ran. The bridges they used stay, so the rivers can still be crossed, and the town's own streets are unchanged. https://github.com/xXBONDXx/goblin-fields/commit/b4cfb1ea2d5381941ee97530c7ab627a80e92ba3
+
 - **New roads round the town** (not released yet): it2 redrew them. Paved cobble roads now run west from the town to the Mire, east to the crossroads, out of the town's south side (with a short branch west) and on south to the port, and from the Elven Grove down to Dawnwatch Keep. Dirt paths run through the Mire by its west side and east out of the grove. The old diagonal road from the town to the grove and the road running north-south east of the town are gone. https://github.com/xXBONDXx/goblin-fields/commit/b652978f7f188a835d880074e3fe68769ea173f3
 
 ## 2026-12-16

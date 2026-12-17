@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-17
 
+- **Dwarven towns under the ground** (not released yet): Stonedeep, Hammerhold and Emberdelve are great halls under the ground. You go down through a stone gate in a hillside where each town's road ends, with a teleport pad and a carriage outside. Inside are stone pillars, a roaring hearth, houses cut into the walls, an inn where you can wake up, a bank chest, and a smith who sells weapons and armour. The Ashen Cliffs camp moved underground too: its fire, bank chest, teleport stone and bellows forge are now down its own steps. https://github.com/xXBONDXx/goblin-fields/commit/269199a9b2c693b11a30f55a73ce59bc3973e7eb
+
 - **Three new towns** (not released yet): Gullhaven, a port on the north bay with a pier and a boat; Crossway, where the middle roads meet; and Fernford, east of the elven grove. Each has an inn, a teleport pad, a carriage, a stop for Corwin the wandering trader, and three villagers. Two of them run shops: fish and bait, a harbour store, a general merchant, an armourer, a herbalist and a woodsman. https://github.com/xXBONDXx/goblin-fields/commit/e9848a83c66d5c22a93883ad720c99f39e53e03e
 
 - **Ruined keeps and a ruined fort** (not released yet): by the north-west bay stand two ruined keeps, Greywater Keep and Gullrock Keep, and the ruined Fort Thornmoor just south of them. They have broken, ivy-covered walls, the stumps of towers, and roofless keeps you can walk into with a tree growing inside. Nobody lives there and no monster comes near. https://github.com/xXBONDXx/goblin-fields/commit/81e076d17b864d0d474f018b42e2d65ee2d755a1

@@ -36,14 +36,14 @@ const SMB=[124,92],RMSM=[312,128],SMBK={cold:1,sun:1,moon:1,bell:1.1,crucible:1}
  const hand=(k,n,z,x,y)=>put(k,n,z,x,y,()=>true,0);
  hand('sun','Sun kiln',0,RM.x+RMSM[0],RM.y+RMSM[1]);
  {const S=STL.find(q=>q.n==='Emberwatch Fort');if(S)hand('crucible','Lava crucible',0,S.x-215,S.y-40)}
- {const c=RCAMP[40];if(c)hand('bell','Bellows forge',40,WO[40][0]+c.f[0]+340,WO[40][1]+c.f[1]-70)}
+ {const h=DH[3];SMLT.push({k:'bell',n:'Bellows forge',z:h.z,ox:-1e9,oy:-1e9,x:h.sm[0],y:h.sm[1],dh:1})} /* the dwarves': down in their camp's hall (world/dwarf-halls.js), not a building of its own */
  {const o=WO[28],q=ELD[7];put('moon','Moonlit furnace',ELZ,o[0]+q[0],o[1]+q[1]-12,uOk,0,1)} /* the elves': up in the trees, on a deck of its own south of Veylin's (world/treetops.js) */
  FB.clear();
  /* the buildings: in IB, the list every walk-in building is in (walls, seeing in, floors); the furnace is furniture at the back */
- for(const s of SMLT){const w=W2,d=D2,fx=s.k==='bell'?12:0,K=SMBK[s.k],b={id:'sm'+s.k,smt:s.k,z:s.z,up:s.up,ox:s.ox,oy:s.oy,r:0,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:44,T:4,lab:s.n.toUpperCase(),lh:66,ly:0,ch:fx,chz:-24,
+ for(const s of SMLT){if(s.dh)continue;const w=W2,d=D2,fx=s.k==='bell'?12:0,K=SMBK[s.k],b={id:'sm'+s.k,smt:s.k,z:s.z,up:s.up,ox:s.ox,oy:s.oy,r:0,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:44,T:4,lab:s.n.toUpperCase(),lh:66,ly:0,ch:fx,chz:-24,
    so:[[fx-31*K-(s.k==='bell'?28:0),-d,fx+31*K,-24+22*K],[w-30,-d,w,-d+30],[-w,-d,-w+28,-d+30]]};b.ly=d;b.blk=[-w-6,-d-6,w+6,d+3];IB.push(b);IBI[b.id]=b;s.b=b}
  IBM_=new Float64Array(IB.flatMap(b=>ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2)));
- for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!SMLT.some(s=>{if(s.up)return false;const [x,y]=ibL(s.b,WO[z][0]+q.x,WO[z][1]+q.y);return x>s.b.x0-14&&x<s.b.x1+14&&y>s.b.y0-40&&y<s.b.y1+12}))}
+ for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!SMLT.some(s=>{if(s.up||s.dh)return false;const [x,y]=ibL(s.b,WO[z][0]+q.x,WO[z][1]+q.y);return x>s.b.x0-14&&x<s.b.x1+14&&y>s.b.y0-40&&y<s.b.y1+12}))}
 function smltNear(){if(state!=='town'||!P)return null;for(const s of SMLT)if(s.z===P.zn&&Math.hypot(s.x-P.x,s.y+30-P.y)<72)return s;return null}
 /* the furnaces: stone, a glowing mouth, a chimney, and what makes each its own */
 const smFurn=(b,d,g,o)=>{const F=[].concat(box3(-24,0,-18,24,6,18,d),lat3(0,6,0,21,15,30,8,b),box3(-9,8,14,9,22,20,d),box3(-6,9,19.6,6,19,20.4,g,1),lat3(0,36,0,7,6,22,8,d),lat3(0,58,0,8.5,8.5,3,8,d));return o?F.concat(o):F};
@@ -65,7 +65,7 @@ const SMM0={
    for(const x of [26,34]){q.i('n',x-.6,16,z+.6,x+.6,34,z+1.4,'#3a3a40');q.i('n',x-2,14,z+.6,x+2,16,z+1.6,'#3a3a40')}q.i('n',38,24,z,56,25.4,z+6,q.st.trim);for(let k=0;k<3;k++)q.i('n',40+k*6,25.4,z+1,44+k*6,28,z+5,'#8a8478')};
   IBP[id]=[['smf_'+s.k,fx,-24],['crateX',46,-30]].concat(s.k==='bell'?[]:[['bsw',-47,-31]]);IBL[id]=[[fx,-10,24],[0,16,36]]}}
 function smltDraw(px,py,up){if(!V3W)return;const t=performance.now()/1000,me=smltNear();
- for(const s of SMLT){if(s.up!==!!up)continue;if(Math.abs(s.ox-px)+Math.abs(s.oy-py)>1500*VFR)continue;const b=s.b,open=(b.cut||0)>.5,hot=s.k==='cold'?'120,200,255':s.k==='moon'?'190,210,255':'255,140,50';
+ for(const s of SMLT){if(s.dh||s.up!==!!up)continue;if(Math.abs(s.ox-px)+Math.abs(s.oy-py)>1500*VFR)continue;const b=s.b,open=(b.cut||0)>.5,hot=s.k==='cold'?'120,200,255':s.k==='moon'?'190,210,255':'255,140,50';
   stand3(s.z,[{k:'none',mk:()=>[],x:s.x,y:s.y,sh:0,fx:(x,y)=>{if(open){const g=ctx.createRadialGradient(x,y,4,x,y,60*ZM);g.addColorStop(0,'rgba('+hot+','+(.22+.06*Math.sin(t*7))+')');g.addColorStop(1,'rgba('+hot+',0)');ctx.fillStyle=g;ctx.fillRect(x-60*ZM,y-60*ZM,120*ZM,120*ZM);if(me===s)phRing(x,y+30*ZM)}
    for(let i=0;i<3;i++){const k=(t*.4+i/3)%1;ctx.fillStyle=s.k==='cold'?'rgba(230,245,255,'+(.4*(1-k))+')':'rgba(90,80,80,'+(.35*(1-k))+')';ctx.beginPath();ctx.arc(x+dsin(i*2+t)*5,y-96*ZM-k*50*ZM,(3+k*9)*ZM,0,7);ctx.fill()}}}])}} /* smoke from the chimney, over the furnace */
 /* the ores' rocks: in each region's hunting area and the stretches of its country, on open ground away from camps and other rocks */

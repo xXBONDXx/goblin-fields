@@ -85,6 +85,7 @@ function zoneMove0(p,dx,dy,ms,dt){
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
+ else if(DHZ(z)&&!dhOK(z,x,y)){if(dhOK(z,x,p.y))y=p.y;else if(dhOK(z,p.x,y))x=p.x;else{x=p.x;y=p.y}} /* the dwarven halls */
  else if(z===MGZ){const fx=x-MGB[0],fy=y-MGB[1],fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<MGB[2]){x=MGB[0]+fx/fd*MGB[2];y=MGB[1]+fy/fd*MGB[2]}} /* round the Behemoth */
  else if(z===2&&penBlock(p.x,p.y,x,y)){if(!penBlock(p.x,p.y,x,p.y))y=p.y;else if(!penBlock(p.x,p.y,p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===15&&!workOK(x,y)){if(workOK(x,p.y))y=p.y;else if(workOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}

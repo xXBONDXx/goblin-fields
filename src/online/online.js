@@ -239,6 +239,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   else if((o.z===MGZ&&p.zn===13)||(o.z===13&&p.zn===MGZ)){const s=caveAt(o.z,o.z<p.zn,p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the Magma Hollow */
   else if(DKZ(o.z)||(o.z===18&&p.zn===DKM)){if(!(o.z===DKM&&p.zn===18||o.z===18||DKZ(p.zn)&&(o.z===p.zn+1||o.z===p.zn-1)))return;const s=caveAt(o.z,o.z<p.zn,p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the Dark Oak mine, one floor at a time */
   else if(o.z>=9&&o.z<=13){if(!(p.zn>=9&&p.zn<=13&&(o.z===p.zn+1||o.z===p.zn-1)))return;const s=caveAt(o.z,o.z<p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the quarry and the mine's levels, one step at a time */
+  else if(o.h!=null){if(isI(o.h,0,DH.length-1))dhGo(p,o.h,slot)} /* a dwarven hall's gate (world/dwarf-halls.js) */
   else if(o.z===1){p.zn=1;p.x=150+(slot%4)*20;p.y=455}else{p.zn=0;p.x=400+(slot%4)*30-45;p.y=405}p.ix=p.iy=p.dn=0;
   if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}
   return}

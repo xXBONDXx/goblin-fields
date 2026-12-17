@@ -91,6 +91,7 @@ In the order they're joined:
 | `world/hunting.js` | hunting grounds: animals, monsters, traps |
 | `world/animals-and-weather.js` | the sheep pen, animals' pictures, fog and wind |
 | `world/inns-and-teleport-stones.js` | the inns and the teleport stones |
+| `world/dwarf-halls.js` | the dwarven halls under the ground (Stonedeep, Hammerhold, Emberdelve and the Ashen Cliffs camp): zones, gates, walking, drawing |
 | `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |
 | `skills/woodcutting.js` | woodcutting |
 | `skills/mining.js` | mining, lanterns, the mine's monsters |

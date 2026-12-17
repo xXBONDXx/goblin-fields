@@ -219,6 +219,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(MNP){const f=MNP.r.x<P.x?-1:1,k=MNP.w/PICKS[MNP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: two swings per try (2x as fast); it starts again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=PICKC[MNP.a];ctx.fillRect(-10,-24,20,4);ctx.fillRect(-12,-22,3,4);ctx.fillRect(9,-22,3,4);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
+ {const d=dhNear();if(d>=0){hint(DHZ(P.zn)?'[E] climb the stairs back up':'[E] go down into '+(DH[d].camp?'the Ashen Cliffs camp':DH[d].n));return}}
  {const c=nearCave();if(c){hint(P.zn===13&&c==='dn'?'[E] step through the fiery gap':c==='up'&&P.zn===MGZ?'[E] back up to the mine':c==='up'?(caveOut(P.zn)?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'[E] go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(bl('mine')<o.lv?' (needs Mining '+o.lv+')':''))};return}}

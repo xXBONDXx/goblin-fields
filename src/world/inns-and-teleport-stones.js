@@ -41,10 +41,11 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
   else if(S.rm)put(S.x-290,S.y+335,0,S.n,'mesa'); /* Redmesa's, on its market */
   else if(/^(village|fort|outpost|cove|camp)$/.test(S.k)&&S.c!=='pirate')add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
+ for(const h of DH)if(h.town){const i=L.length,nm=INNNM.dwarves;L.push({i,n:nm[L.filter(q=>q.s==='dwarves').length%nm.length],t:h.n,s:'dwarves',x:-1e9,y:-1e9,r:0,w:INNSZ[0],d:INNSZ[1],kx:-1e9,ky:-1e9,sx:h.ik[0],sy:h.ik[1]+30,k:INNK[i%INNK.length],dh:h.i})} /* down in the dwarven halls: no building out in the world, you wake up by the innkeeper */
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
 const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};
-const innNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
+const innNear=()=>{if(P&&DHZ(P.zn))return state==='town'?dhInnNear():null;if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
 /* an inn, in its town's style: bigger than the houses, two floors, warm windows, a sign with a tankard on it and lanterns by the door */
 function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},W2=INNSZ[0]/2,D2=INNSZ[1]/2,gl=s==='forgotten'?'#ff6a2a':s==='elves'?'#e8f0a0':'#ffd27a',
   beam=s==='elves'?S.tr:s==='humans'?'#4a3018':S.tr,low=s==='humans'?'#9a948a':S.w,up=s==='humans'?'#e8dcc0':S.w2,roof=s==='humans'?'#8a3a2a':S.rf;
@@ -89,7 +90,7 @@ function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.le
   tx(cash()<INNFEE?'You need '+INNFEE.toLocaleString()+' coins (bank and pouch).':'Paid from your pouch first, then the bank. Each time you set it.',W/2,320,'#aaa',10,'center')}}
 SHOPFN.inn=shopInn;
 const tpsHas=id=>id==='town'||!!(G&&Array.isArray(G.tps)&&G.tps.includes(id));
-const nearTps=()=>{if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
+const nearTps=()=>{if(P&&DHZ(P.zn)){if(state!=='town')return null;for(const t of TPS)if(t.z===P.zn&&Math.abs(t.x-P.x)<44&&Math.abs(t.y+22-P.y)<40)return t;return null}if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
 function tpsTick(){const t=nearTps();if(!t||tpsHas(t.id))return;if(!Array.isArray(G.tps))G.tps=[];G.tps.push(t.id);save();sfx('summon');
  burst(t.x,t.y-40,24,['#c89aff','#ffffff','#7a4ad0'],120,.8,-50);note('You attune to the teleport stone. Any stone can bring you back here'+(t.lv>1?' (needs Magic '+t.lv+')':'')+'.',4)}
 const tpsOpts=fromHouse=>TPS.filter(t=>tpsHas(t.id)&&!(P&&!fromHouse&&t.z===P.zn&&nearTps()===t)).sort((a,b)=>a.lv-b.lv).map(t=>[t.n+(G.lv.magic<t.lv?' (Magic '+t.lv+')':''),()=>tpsGo(t.id,fromHouse)]);

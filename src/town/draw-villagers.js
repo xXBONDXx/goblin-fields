@@ -64,7 +64,7 @@ function drawNpc(n,hl){if(V3W&&!ibSee(DZ,n.x,n.y))return;
  {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center');if(n.say)sayBub(n.say,x,y-56-up)}
 }
 function drawTown(){DZ=P.zn;
- if(inWorld(P.zn)){drawWorld();return}if(CVZ(P.zn)){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
+ if(DHZ(P.zn)){drawHall(P.zn);return}if(inWorld(P.zn)){drawWorld();return}if(CVZ(P.zn)){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
 function drawTown0(){
  ctx.drawImage(V3W&&TGR0?gFade(TGR0,0):townBg,0,0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);if(P.zn===0&&FSZ.has(0))drawSpots(); /* the regions' fishing spots out in the open */
  zt(()=>tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center'));

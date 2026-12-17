@@ -1470,7 +1470,7 @@ function check(name, ok, detail) {
     for (const zs in NRG) { const z = +zs, L = A.filter(a => a.z === z), o = WO[z], q = RCAMP[z];
       if (L.length < 6 || L.filter(a => ANI[a.t].mb).length !== 1 || NRG[z].m.some(([t]) => !L.some(a => a.t === t))) bad.push(z + ' monsters ' + L.length); /* (fewer since it2's 2026-12-17 thinning, but every kind) */
       if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy))) bad.push(z + ' in water/rock');
-      if (!q || wildBlk(o[0] + q.f[0], o[1] + q.f[1]) || !TPS.some(t => t.z === z) || !RCNEED[z]) bad.push(z + ' camp');
+      if (!q || (z === 40 ? !RCAMP[DHZ0 + 3] || !TPS.some(t => t.z === DHZ0 + 3) : wildBlk(o[0] + q.f[0], o[1] + q.f[1]) || !TPS.some(t => t.z === z)) || !RCNEED[z]) bad.push(z + ' camp'); /* (the Ashen Cliffs camp went down into a hall: world/dwarf-halls.js) */
       if (!(ROCKS[z] || []).length || !CHOPT[z] && !GSP[z] && !NRG[z].fs) bad.push(z + ' resources');
       if (!RGMAT[ANI[L[0].t].rg] || !ARTS.some(a => a.bd === NRG[z].b) || !ZONES[z]) bad.push(z + ' drops'); }
     const r = Math.random, n0 = G.inv.filter(i => i === 'F:escale').length; Math.random = () => 0; rgDrop('elizard', ANI.elizard); Math.random = r;
@@ -1499,7 +1499,7 @@ function check(name, ok, detail) {
     for (const k in ORES) if (ORES[k].rg && Object.keys(ROCKS).reduce((s, z) => s + ROCKS[z].filter(r => r.k === k).length, 0) < 3) bad.push('rocks ' + k);
     for (const b in BARS) if (BARS[b].sm && !SMLT.some(s => s.k === BARS[b].sm)) bad.push('smelter ' + b);
     if (SMLT.length !== 5) bad.push('smelters ' + SMLT.length);
-    for (const s of SMLT) { const o = WO[s.z]; if (s.z === ELZ ? !cnFree(s.x, s.y + 40) : !freeAt(o[0] + s.x, o[1] + s.y + 40)) bad.push('stand ' + s.k) }
+    for (const s of SMLT) { const o = WO[s.z]; if (s.dh ? !DHZ(s.z) || !dhOK(s.z, s.x, s.y + 40) : s.z === ELZ ? !cnFree(s.x, s.y + 40) : !freeAt(o[0] + s.x, o[1] + s.y + 40)) bad.push('stand ' + s.k) } /* (the bellows forge is down in the Ashen Cliffs camp's hall) */
     ORG.forEach((q, i) => { const w = ITEMS.melee[ORW0 + i], A = ARMS[ORA0 + i]; if (!w || !A || A.n !== q[7]) bad.push('gear ' + q[0]);
       if (!SMR.some(r => r.id === 'w:melee:' + (ORW0 + i)) || [0, 1, 2].some(k => !SMR.some(r => r.id === 'a:' + (ORA0 + i) + ':' + k))) bad.push('recipe ' + q[0]);
       for (let j = 0; j < ITEMS.melee.length; j++) if (UNQ('w:melee:' + j) && ITEMS.melee[j][1] >= w[1] && ITEMS.melee[j][2] < w[2]) /* no unique worn at that level or above is weaker */ bad.push('weaker unique ' + ITEMS.melee[j][0] + ' < ' + w[0]) });
@@ -1511,7 +1511,7 @@ function check(name, ok, detail) {
     SMP = null; G = fixG(g); toTown(); return bad.length ? bad.join(' | ') : true })()`); check('region metals: ores in every region, a smelter each for its own bars only, a sword and plate set per metal, never better than a unique of its level', r_ === true, r_ === true ? undefined : r_) }
   { const r_ = await ev(`(() => { toTown(); state = 'town'; const bad = [], z0 = [P.zn, P.x, P.y], walk = (x, y) => { let n = 0; while (n++ < 900) { const dx = x - P.x, dy = y - P.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) return true; zoneMove(P, dx / l, dy / l, 155, .03) } return false };
     /* it2 (2026-12-17): each smelter in a smithy of its own: walk up to its door from outside, in to the furnace, and back out; solid walls, nothing in its way */
-    for (const s of SMLT) { const b = s.b, o = WO[s.z], fr = (x, y) => s.up ? cnFree(x - o[0], y - o[1]) : freeAt(x, y), [fx, fy] = ibW(b, 0, b.y1 + 60);
+    for (const s of SMLT) { if (s.dh) { P.zn = s.z; P.x = s.x; P.y = s.y + 40; if (!(nearForge() && nearForge().sm === s.k)) bad.push(s.k + ' hall'); continue } /* (the bellows forge: in the camp's hall, no building) */const b = s.b, o = WO[s.z], fr = (x, y) => s.up ? cnFree(x - o[0], y - o[1]) : freeAt(x, y), [fx, fy] = ibW(b, 0, b.y1 + 60);
       if (!b || IBI['sm' + s.k] !== b || !!b.up !== s.up) { bad.push(s.k + ' building'); continue }
       if (fr(s.ox, s.oy - b.y1 + 10) || fr(...ibW(b, b.x1 - 2, 0)) || !fr(fx, fy)) bad.push(s.k + ' walls');
       P.zn = s.z; P.x = fx - o[0]; P.y = fy - o[1]; if (ibMe() || nearForge()) bad.push(s.k + ' outside');
@@ -1572,6 +1572,19 @@ function check(name, ok, detail) {
     const pre = { Gullhaven: 'gh', Crossway: 'cw', Fernford: 'ff' }[n], folk = NPCREG.filter(o => o.id.startsWith(pre) && o.where.zone === 0 && Math.hypot(o.where.x - S.x, o.where.y - S.y) < 300 && freeAt(o.where.x, o.where.y));
     return S.P.filter(q => q.k === 'h').length >= 6 && TPS.some(t => t.pad && t.n === n) && VSTOP.some(v => v.kind === 'cart' && v.n === n) && INNS.some(I => I.t === n) && TRSTOP.some(t => t[0] === n)
       && folk.length === 3 && folk.filter(o => SHOPD[o.id] && SHOPD[o.id].L.filter(sdOK).length).length === 2 && (n !== 'Gullhaven' || VSTOP.some(v => v.kind === 'boat' && v.n === n)) }))()`));
+  { const r_ = await ev(`(() => { toTown(); const bad = [], z0 = [P.zn, P.x, P.y], s0 = state; state = 'town';
+    if (DHZ0 !== 101 || DH.length !== 4) bad.push('zones');
+    DH.forEach((h, i) => { const d = dhGates()[i]; if (!d) { bad.push(i + ' gate'); return } const z = zAt(d[0], d[1]), zz = z >= 0 ? z : 0; P.zn = zz; P.x = d[0] - WO[zz][0]; P.y = d[1] - WO[zz][1];
+      if (!freeAt(d[0], d[1]) || !freeAt(d[0] + d[2] * 50, d[1] + d[3] * 50) || freeAt(d[0] - d[2] * 60, d[1] - d[3] * 60) || dhNear() !== i) bad.push(i + ' door');
+      dhGo(P, i, 0); if (P.zn !== h.z || !dhOK(h.z, P.x, P.y)) bad.push(i + ' in'); if (dhNear() !== -1) bad.push(i + ' stairs too near');
+      P.x = h.st[0]; P.y = h.st[1] + 40; if (dhNear() !== i) bad.push(i + ' stairs'); dhGo(P, i, 0); const w = dhWorld(P); if (!w || Math.hypot(w[0] - d[0], w[1] - d[1]) > 80 || !freeAt(w[0], w[1])) bad.push(i + ' out');
+      const ch = NPCS.find(n => n.id === 'lc' && n.z === h.z); if (!ch || !dhOK(h.z, ch.x, ch.y + 30) || lcOpen(ch) !== (h.town ? true : !!(G.rch || {})[40])) bad.push(i + ' chest');
+      if (h.town) { const I = dhInn(i), folk = NPCS.filter(n => n.z === h.z && n.id !== 'lc'); if (!I || !dhOK(h.z, I.sx, I.sy) || folk.length !== 3 || !folk.every(n => dhOK(h.z, n.x, n.y)) || !folk.some(n => SHOPD[n.id] && SHOPD[n.id].L.filter(sdOK).length)) bad.push(i + ' town');
+        if (I) { const k0 = P.kit, g0 = G.inn; G.inn = I.i; P.kit = mkKit(); P.zn = 0; P.x = 400; P.y = 400; knockOut(P, 'Test.'); if (P.zn !== h.z || P.x !== I.sx) bad.push(i + ' wake'); P.zn = h.z; P.x = h.ik[0]; P.y = h.ik[1] + 20; if (innNear() !== I) bad.push(i + ' innkeeper'); G.inn = g0; P.kit = mkKit() } }
+      else { const t = TPS.find(q => q.z === h.z), sm = SMLT.find(q => q.dh && q.z === h.z); P.zn = h.z; if (!t || !RCAMP[h.z] || !sm || RCAMP[40].t.length || !RCAMP[40].nf) bad.push('camp');
+        if (t) { P.x = t.x; P.y = t.y + 44; if (nearTps() !== t) bad.push('camp stone') } if (sm) { P.x = sm.x; P.y = sm.y + 40; if (!(nearForge() && nearForge().sm === 'bell')) bad.push('camp forge') } P.x = RCAMP[h.z].f[0]; P.y = RCAMP[h.z].f[1] + 50; if (!nearFire()) bad.push('camp fire') } });
+    for (const n of NPCS) if (n.z > ELZ && !DHZ(n.z)) bad.push('npc zone ' + n.id);
+    [P.zn, P.x, P.y] = z0; state = s0; toTown(); return bad.length ? bad.join(' | ') : true })()`); check('dwarven halls (it2): each dwarven town and the Ashen Cliffs camp is a hall under the ground; in by its gate and out again, an inn you wake up in, a bank chest, the smith, the camp\'s fire, chest, stone and bellows forge', r_ === true, r_ === true ? undefined : r_) }
   check('ruined keeps and a ruined fort (it2): broken walls and towers, overgrown, safe from monsters, nobody there, and you can walk into the keep', await ev(`(() => { const R_ = STL.filter(S => S.k === 'rkeep' || S.k === 'rfort');
     return R_.length === 3 && R_.every(S => S.safe && safeW(S.x, S.y) && !S.F && S.P.filter(q => q.rw === 'wall').length > 6 && S.P.some(q => q.rw === 'tower') && S.P.some(q => /^t3:(bush|stump|logs|rock)$/.test(q.k))
       && !TPS.some(t => t.n === S.n) && !VSTOP.some(v => v.n === S.n) && !INNS.some(I => I.t === S.n) && (k => freeAt(k.x, k.y) && !freeAt(k.x, k.y - 48) && freeAt(k.x, k.y + 60))(S.P.find(q => q.rw === 'keep'))) })()`));
@@ -1585,7 +1598,7 @@ function check(name, ok, detail) {
       let shut = 0; for (let y = RMW[1] + 20; y < RMW[3] - 16; y += 8) for (let x = RMW[0] + 20; x < RMW[2] - 16; x += 8) if (freeAt(RM.x + x, RM.y + y) && !ibBoxW(RM.x + x, RM.y + y, 4) && !at(RM.x + x, RM.y + y)) shut++; r.streets = shut < 12 || shut;
       const N = NPCS.filter(n => /^(rm[a-z]|rg[12])$/.test(n.id)); r.people = N.length === 10 && N.every(n => !n.z && rmIn(n.x, n.y, 60) && freeAt(n.x, n.y) && at(n.x, n.y)) && N.every(n => SKIN.includes(MON3X(n)));
       const R = NPCMOVE.rmc.path; r.carrier = R.every((q, i) => { const p = R[(i + 1) % R.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); for (let t = 0; t <= L; t += 6) if (!freeAt(q[0] + (p[0] - q[0]) * t / (L || 1), q[1] + (p[1] - q[1]) * t / (L || 1))) return false; return true });
-      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'the town,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp,Emerald Watch,Gullhaven,Crossway,Fernford' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
+      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'the town,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp,Emerald Watch,Gullhaven,Crossway,Fernford,Stonedeep,Hammerhold,Emberdelve' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
       r.trader = TRSTOP.some(t => t[0] === 'Redmesa' && rmIn(t[2], t[3], 0) && freeAt(t[2], t[3]) && at(t[2], t[3])); r.flat = [[INNS[10].x, INNS[10].y], [RM.mx, RM.my], [S.padT.x, S.padT.y + 44]].every(q => hlAt(...q) === 0) && hlAt(RM.x, RM.y - 150) > 120 && RMH.w.length === HLN + 1;
       let sl = 0; for (let k = 0; k < 4000; k++) { const a = k * 2.4, d = RMH.R * Math.sqrt(k / 4000), x = RMH.x + Math.cos(a) * d, y = RMH.y + Math.sin(a) * d; sl = Math.max(sl, Math.hypot(hlAt(x + 2, y) - hlAt(x - 2, y), hlAt(x, y + 2) - hlAt(x, y - 2)) / 4) } r.slope = sl < .68 || sl;
       r.quiet = HUNT.every(h => h[0] === RLM || !WO[h[0]] || !rmIn(WO[h[0]][0] + h[2], WO[h[0]][1] + h[3], 700)) && inElfT(0, RM.x, RM.y) && !inElfT(0, RM.x + 900, RM.y) && !treeOK(RM.x, RM.y + 300);
@@ -1663,7 +1676,7 @@ function check(name, ok, detail) {
     const r = t('ruin'); P.zn = r.z; P.x = r.x; P.y = r.y + 44; tpsTick(); const att = G.tps.includes('ruin') && tpsHas('town') && !tpsHas('ice');
     const z = t('town'); P.zn = 0; P.x = z.x; P.y = z.y + 44; G.lv.magic = 1; tpsGo('ruin'); const low = P.zn === 0;
     G.lv.magic = 99; TPHIT = performance.now(); tpsGo('ruin'); const hit = P.zn === 0; TPHIT = -1e9; tpsGo('ruin'); const went = P.zn === 23 && P.x === r.x;
-    const house = tpsOpts(true).length === 2 && TPS.every(q => WO[q.z]);
+    const house = tpsOpts(true).length === 2 && TPS.every(q => WO[q.z] || DHZ(q.z));
     [G.lv.magic, G.tps] = keep; toTown(); return att && low && hit && went && house })()`));
   // it2 (2026-12-13): Pharmacology. A wrong pair is sludge with a hint; the right herb + partner at the herb's heat,
   // on the boil, is a new potion in the journal, usable at once; bottling takes one vial a dose; drinking it is a buff
@@ -1777,7 +1790,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-15): the Forgotten Realm: the same map, grey, through a portal the Riftstone repairs; what you lose when you fall there, and who keeps the rest
   const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
     /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
-    r.push(ZONES.length === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
+    r.push(ZONES.length === DHZ0 + 4 && DHZ0 === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
     const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1200 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
     /* harder the further out: as the overworld, plus 100 */
     const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);
@@ -1887,7 +1900,7 @@ function check(name, ok, detail) {
     const nb = !!JSON.parse(g0); Object.assign(G, JSON.parse(g0)); ptab = 'stats'; state = 'town'; draw(); const gone = !tutDone() || true; return [screen, axe, recOK, ql, done, turned, tabOK, still, gPages().p.length >= 14] })()`));
   check('an inn in every town with people, in its style, solid, with an innkeeper: 50,000 makes it where you wake when knocked out in the world; back to the town for free (it2)', await ev(`(() => { toTown(); const g0 = { bank: G.bank, purse: G.purse, inn: G.inn }, s0 = { zn: P.zn, x: P.x, y: P.y, kit: P.kit };
     const n = INNS.length, towns = INNS.map(I => I.t), stl = STL.filter(S => /^(village|fort|outpost|cove)$/.test(S.k)).every(S => towns.includes(S.n));
-    const solid = INNS.filter(I => !I.gone).every(I => { const b = IBI['inn' + I.i], w = (u, v) => ibW(b, u, v); const fr = (x, y) => I.up ? cnFree(x - WO[28][0], y - WO[28][1]) : freeAt(x, y); return !!ibAtW(I.x, I.y, I.up) && !fr(I.x, I.y) && fr(I.sx, I.sy) && !fr(I.kx, I.ky) && fr(...w(0, 20)) && fr(...w(0, 44)) && !fr(...w(40, 46)) && !fr(...w(0, -46)) }), styles = new Set(INNS.map(I => I.s)).size >= 4;
+    const solid = INNS.filter(I => !I.gone && I.dh == null).every(I => { const b = IBI['inn' + I.i], w = (u, v) => ibW(b, u, v); const fr = (x, y) => I.up ? cnFree(x - WO[28][0], y - WO[28][1]) : freeAt(x, y); return !!ibAtW(I.x, I.y, I.up) && !fr(I.x, I.y) && fr(I.sx, I.sy) && !fr(I.kx, I.ky) && fr(...w(0, 20)) && fr(...w(0, 44)) && !fr(...w(40, 46)) && !fr(...w(0, -46)) }), styles = new Set(INNS.map(I => I.s)).size >= 4;
     const I = INNS[3]; G.bank = 60000; G.purse = 0; innOpen(I); draw(); const b = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b.fn(); const paid = G.inn === 3 && G.bank === 10000;
     P.kit = mkKit(); G.purse = 10; knockOut(P, 'Test.'); const o = WO[P.zn], woke = o[0] + P.x === I.sx && o[1] + P.y === I.sy && G.purse === 5 && cleanKit(P.kit).inn === 3;
     state = 'town'; innOpen(INNS[0]); draw(); const b2 = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b2.fn(); const free = G.inn === -1 && G.bank === 10000;
@@ -1896,7 +1909,7 @@ function check(name, ok, detail) {
     r.push(y > CKW[3] + 40 && y < CKW[3] + 120 && x - CKG[1] < 100 && [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy))); P.zn = 33; P.x = (CKG[0] + CKG[1]) / 2; P.y = CKW[3] - 60; let n = 0; while (n++ < 400 && vNear() !== v) { const ty = P.y < y ? [0, 1] : [1, 0]; zoneMove(P, ty[0], ty[1], 155, .03) } r.push(vNear() === v);
     r.push(I.t === 'Dawnwatch Keep' && I.gone === 1 && !IBI.inn2 && !ibAtW(I.x, I.y) && freeAt(I.x, I.y) && !innOf({ kit: { inn: 2 } }) && INNS[3].t === 'Pinebrook Village');
     const s = Object.assign(newG(), { inn: 2, bank: 10 }); fixG(s); fixG(s); r.push(s.inn === -1 && s.bank === 50010); const q = Object.assign(newG(), { inn: 3, bank: 10 }); fixG(q); r.push(q.inn === 3 && q.bank === 10); [P.zn, P.x, P.y] = z0; return r })()`));
-  check('every inn: walk in at its door, talk at the counter, walk out; nothing grows, spawns or stands inside any building', await ev(`(() => { toTown(); const bad = []; for (const I of INNS) { if (I.gone) continue; const b = IBI['inn' + I.i], [fx, fy] = IBF[I.r], o0 = zAt(I.sx, I.sy), z = I.up ? ELZ : o0 < 0 ? 0 : o0, o = WO[z], go = s => { for (let i = 0; i < 60; i++) zoneMove(P, fx * s, fy * s, 155, .05) };
+  check('every inn: walk in at its door, talk at the counter, walk out; nothing grows, spawns or stands inside any building', await ev(`(() => { toTown(); const bad = []; for (const I of INNS) { if (I.gone || I.dh != null) continue; const b = IBI['inn' + I.i], [fx, fy] = IBF[I.r], o0 = zAt(I.sx, I.sy), z = I.up ? ELZ : o0 < 0 ? 0 : o0, o = WO[z], go = s => { for (let i = 0; i < 60; i++) zoneMove(P, fx * s, fy * s, 155, .05) };
       P.zn = z; P.x = I.sx - o[0]; P.y = I.sy - o[1]; const a = !ibMe() && !innNear(); go(-1); const c = ibMe() === b && innNear() === I; go(1); if (!a || !c || ibMe()) bad.push(I.t) }
     const L = []; for (const z in WO) { const o = WO[z]; for (const q of [].concat(ROCKS[z] || [], (CHOPT[z] || []).map(t => ({ x: t.x, y: t.y + 26 })), GSP[z] || [], HUNT.filter(h => h[0] === +z).map(h => ({ x: h[2], y: h[3] })))) if (ibBoxW(o[0] + q.x, o[1] + q.y, 4)) L.push(z + ':' + Math.round(q.x) + ',' + Math.round(q.y)) }
     for (const b of IB) if (!b.up) { const [x, y] = ibW(b, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2); forNear(x, y, 200, f => { if (ibBoxW(f[0], f[1] + 20, 4)) L.push('tree ' + b.id) }) }

@@ -5206,7 +5206,7 @@ for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
 for(const id of ['s','g','c','h','ap']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
-function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
+function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}
  IBM_=new Float64Array(IB.flatMap(b=>ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2)));
  for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{if(b.up)return false;const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
@@ -6257,6 +6257,147 @@ NPC({
     "Hold still, I'm measuring you. Hmm. Medium.",
   ],
 });
+/* ---- npcs/emberdelve-elder.js ---- */
+/* Old Grum (Hall elder), down in Emberdelve, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh2e",
+  name: "Old Grum",
+  role: "Hall elder",
+  colour: "#b8863a",
+  where: { zone: 103, x: 800, y: 630 },  /* zone 103 = Emberdelve's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 2) */
+  shape: 0,
+  title: "OLD GRUM: HALL ELDER",
+  look: {
+    top:'#6a3a2a',
+    arm:'#6a3a2a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[2],
+    h:.82,
+    th:1.25,
+    beard:'#e8e8e8',
+    bl:1.6,
+    hair:{s:1,c:'#e8e8e8'},
+    belt:'#b8863a',
+    wp:'walking stick',
+  },
+  move: { type: 'stand' },
+  accessories: ["circlet #b8863a"],
+  says: {
+    greet: [
+      "Welcome to Emberdelve, surface-walker.",
+      "Mind your head. We built for dwarves.",
+    ],
+    idle: [
+      "The hearth has burned since the hall was cut.",
+      "Stone remembers.",
+    ],
+    night: [
+      "Up top it's night, they say. Down here it's always the same.",
+    ],
+  },
+  chat: [
+    "I am Old Grum, elder of Emberdelve.",
+    "We came down out of the wind and the harpies. Stone keeps us safe. Stone keeps us warm.",
+    "The inn is by the stairs, the forge at the back. The chest by the hearth is linked to your bank, like the ones in the camps.",
+  ],
+});
+/* ---- npcs/emberdelve-miner.js ---- */
+/* Brokk (Miner), down in Emberdelve, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh2m",
+  name: "Brokk",
+  role: "Miner",
+  colour: "#6a6a72",
+  where: { zone: 103, x: 1000, y: 800 },  /* zone 103 = Emberdelve's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 2) */
+  shape: 0,
+  title: "BROKK: MINER",
+  look: {
+    top:'#6a5a4a',
+    arm:'#6a5a4a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[4],
+    h:.82,
+    th:1.25,
+    beard:'#2a1a12',
+    bl:1.6,
+    hair:{s:1,c:'#2a1a12'},
+    belt:'#b8863a',
+    wp:'pick',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["miner's helmet #c8a030"],
+  says: {
+    greet: [
+      "Off to the deep seams soon.",
+    ],
+    idle: [
+      "Copper, tin, iron. Then the good stuff.",
+      "My back aches. Good day's work, then.",
+    ],
+    night: [
+      "Night shift's the best shift. Quiet.",
+    ],
+  },
+  chat: [
+    "Brokk. I dig.",
+    "The seams under {town} run deep. Too deep for most.",
+    "If you want real ore, try the Dark Oak mine. Adamant. Rune, even.",
+  ],
+});
+/* ---- npcs/emberdelve-smith.js ---- */
+/* Runa (Smith), down in Emberdelve, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh2s",
+  name: "Runa",
+  role: "Smith",
+  colour: "#4a4a8a",
+  where: { zone: 103, x: 1290, y: 272 },  /* zone 103 = Emberdelve's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 2) */
+  shape: 0,
+  title: "RUNA: SMITH",
+  look: {
+    top:'#4a4a8a',
+    arm:'#4a4a8a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[1],
+    h:.82,
+    th:1.25,
+    beard:'#c8c0b0',
+    bl:1.6,
+    hair:{s:1,c:'#c8c0b0'},
+    belt:'#b8863a',
+    wp:'hammer',
+  },
+  move: { type: 'stand', job: 'smith' },
+  accessories: ["leather apron #5a3a22"],
+  says: {
+    greet: [
+      "The forge is hot. What do you need?",
+      "Dwarf steel. Nothing better under the mountain.",
+    ],
+    idle: [
+      "Clang. Clang.",
+      "Hotter... hotter...",
+      "My grandfather's hammer. Still true.",
+    ],
+    night: [
+      "Forge stays lit all night. Always has.",
+    ],
+  },
+  chat: [
+    "Runa. I keep the forge in Emberdelve.",
+    "Everything I sell is made right here, at town prices. I'm not a thief, whatever Brom says.",
+    "Bring me your old gear and I'll buy it. A third, same as anyone.",
+  ],
+  shop: {
+    greet: "Rune-cut staves and robes. Even dwarves need wizards.",
+    sells: ['w:magic:1', 'w:magic:2', 'w:magic:3', 'a:7:0', 'a:7:1', 'a:7:2', 'a:8:0', 'a:8:1', 'a:8:2'],
+    buys: 'wa',
+    sellText: 'weapons and armour',
+  },
+});
 /* ---- npcs/emerald-watch-captain.js ---- */
 /* Commander Isolde (Fort commander), at Emerald Watch, the fort town in Emerald Reach (it2, 2026-12-17) */
 NPC({
@@ -6780,6 +6921,147 @@ NPC({
     "My brother sails with the night boats.",
     "They say the sea took the old keep across the bay. I say the gulls did.",
   ],
+});
+/* ---- npcs/hammerhold-elder.js ---- */
+/* Hilde (Hall elder), down in Hammerhold, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh1e",
+  name: "Hilde",
+  role: "Hall elder",
+  colour: "#b8863a",
+  where: { zone: 102, x: 800, y: 630 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
+  shape: 0,
+  title: "HILDE: HALL ELDER",
+  look: {
+    top:'#3a5a6a',
+    arm:'#3a5a6a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[0],
+    h:.82,
+    th:1.25,
+    beard:'#e8e8e8',
+    bl:1.6,
+    hair:{s:1,c:'#e8e8e8'},
+    belt:'#b8863a',
+    wp:'walking stick',
+  },
+  move: { type: 'stand' },
+  accessories: ["circlet #b8863a"],
+  says: {
+    greet: [
+      "Welcome to Hammerhold, surface-walker.",
+      "Mind your head. We built for dwarves.",
+    ],
+    idle: [
+      "The hearth has burned since the hall was cut.",
+      "Stone remembers.",
+    ],
+    night: [
+      "Up top it's night, they say. Down here it's always the same.",
+    ],
+  },
+  chat: [
+    "I am Hilde, elder of Hammerhold.",
+    "We came down out of the wind and the harpies. Stone keeps us safe. Stone keeps us warm.",
+    "The inn is by the stairs, the forge at the back. The chest by the hearth is linked to your bank, like the ones in the camps.",
+  ],
+});
+/* ---- npcs/hammerhold-miner.js ---- */
+/* Nori (Miner), down in Hammerhold, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh1m",
+  name: "Nori",
+  role: "Miner",
+  colour: "#6a6a72",
+  where: { zone: 102, x: 1000, y: 800 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
+  shape: 0,
+  title: "NORI: MINER",
+  look: {
+    top:'#6a5a4a',
+    arm:'#6a5a4a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[2],
+    h:.82,
+    th:1.25,
+    beard:'#c88a3a',
+    bl:1.6,
+    hair:{s:1,c:'#c88a3a'},
+    belt:'#b8863a',
+    wp:'pick',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["miner's helmet #c8a030"],
+  says: {
+    greet: [
+      "Off to the deep seams soon.",
+    ],
+    idle: [
+      "Copper, tin, iron. Then the good stuff.",
+      "My back aches. Good day's work, then.",
+    ],
+    night: [
+      "Night shift's the best shift. Quiet.",
+    ],
+  },
+  chat: [
+    "Nori. I dig.",
+    "The seams under {town} run deep. Too deep for most.",
+    "If you want real ore, try the Dark Oak mine. Adamant. Rune, even.",
+  ],
+});
+/* ---- npcs/hammerhold-smith.js ---- */
+/* Kili (Smith), down in Hammerhold, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh1s",
+  name: "Kili",
+  role: "Smith",
+  colour: "#4a6a3a",
+  where: { zone: 102, x: 1290, y: 272 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
+  shape: 0,
+  title: "KILI: SMITH",
+  look: {
+    top:'#4a6a3a',
+    arm:'#4a6a3a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[3],
+    h:.82,
+    th:1.25,
+    beard:'#3a2a1a',
+    bl:1.6,
+    hair:{s:1,c:'#3a2a1a'},
+    belt:'#b8863a',
+    wp:'hammer',
+  },
+  move: { type: 'stand', job: 'smith' },
+  accessories: ["leather apron #5a3a22"],
+  says: {
+    greet: [
+      "The forge is hot. What do you need?",
+      "Dwarf steel. Nothing better under the mountain.",
+    ],
+    idle: [
+      "Clang. Clang.",
+      "Hotter... hotter...",
+      "My grandfather's hammer. Still true.",
+    ],
+    night: [
+      "Forge stays lit all night. Always has.",
+    ],
+  },
+  chat: [
+    "Kili. I keep the forge in Hammerhold.",
+    "Everything I sell is made right here, at town prices. I'm not a thief, whatever Brom says.",
+    "Bring me your old gear and I'll buy it. A third, same as anyone.",
+  ],
+  shop: {
+    greet: "Crossbows, bows and stout leather. Town prices.",
+    sells: ['w:ranged:1', 'w:ranged:2', 'w:ranged:3', 'a:4:0', 'a:4:1', 'a:4:2', 'a:5:0', 'a:5:1', 'a:5:2'],
+    buys: 'wa',
+    sellText: 'weapons and armour',
+  },
 });
 /* ---- npcs/hilda.js ---- */
 /* Hilda (Butcher), The Lakeside. */
@@ -8432,6 +8714,147 @@ NPC({
     "Their volleys never close the circle. There is always one way through. Stand in it.",
     "Elendra was our queen once. Now she wears the stars and knows no one.",
   ],
+});
+/* ---- npcs/stonedeep-elder.js ---- */
+/* Thrain (Hall elder), down in Stonedeep, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh0e",
+  name: "Thrain",
+  role: "Hall elder",
+  colour: "#b8863a",
+  where: { zone: 101, x: 800, y: 630 },  /* zone 101 = Stonedeep's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 0) */
+  shape: 0,
+  title: "THRAIN: HALL ELDER",
+  look: {
+    top:'#5a3a6a',
+    arm:'#5a3a6a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[1],
+    h:.82,
+    th:1.25,
+    beard:'#e8e8e8',
+    bl:1.6,
+    hair:{s:1,c:'#e8e8e8'},
+    belt:'#b8863a',
+    wp:'walking stick',
+  },
+  move: { type: 'stand' },
+  accessories: ["circlet #b8863a"],
+  says: {
+    greet: [
+      "Welcome to Stonedeep, surface-walker.",
+      "Mind your head. We built for dwarves.",
+    ],
+    idle: [
+      "The hearth has burned since the hall was cut.",
+      "Stone remembers.",
+    ],
+    night: [
+      "Up top it's night, they say. Down here it's always the same.",
+    ],
+  },
+  chat: [
+    "I am Thrain, elder of Stonedeep.",
+    "We came down out of the wind and the harpies. Stone keeps us safe. Stone keeps us warm.",
+    "The inn is by the stairs, the forge at the back. The chest by the hearth is linked to your bank, like the ones in the camps.",
+  ],
+});
+/* ---- npcs/stonedeep-miner.js ---- */
+/* Dvalin (Miner), down in Stonedeep, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh0m",
+  name: "Dvalin",
+  role: "Miner",
+  colour: "#6a6a72",
+  where: { zone: 101, x: 1000, y: 800 },  /* zone 101 = Stonedeep's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 0) */
+  shape: 0,
+  title: "DVALIN: MINER",
+  look: {
+    top:'#6a5a4a',
+    arm:'#6a5a4a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[3],
+    h:.82,
+    th:1.25,
+    beard:'#5a3a1a',
+    bl:1.6,
+    hair:{s:1,c:'#5a3a1a'},
+    belt:'#b8863a',
+    wp:'pick',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["miner's helmet #c8a030"],
+  says: {
+    greet: [
+      "Off to the deep seams soon.",
+    ],
+    idle: [
+      "Copper, tin, iron. Then the good stuff.",
+      "My back aches. Good day's work, then.",
+    ],
+    night: [
+      "Night shift's the best shift. Quiet.",
+    ],
+  },
+  chat: [
+    "Dvalin. I dig.",
+    "The seams under {town} run deep. Too deep for most.",
+    "If you want real ore, try the Dark Oak mine. Adamant. Rune, even.",
+  ],
+});
+/* ---- npcs/stonedeep-smith.js ---- */
+/* Borin (Smith), down in Stonedeep, the dwarven hall (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "dh0s",
+  name: "Borin",
+  role: "Smith",
+  colour: "#8a4a2a",
+  where: { zone: 101, x: 1290, y: 272 },  /* zone 101 = Stonedeep's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 0) */
+  shape: 0,
+  title: "BORIN: SMITH",
+  look: {
+    top:'#8a4a2a',
+    arm:'#8a4a2a',
+    bot:'#4a3a2a',
+    boot:'#2a1e14',
+    sk:SKIN[2],
+    h:.82,
+    th:1.25,
+    beard:'#a83a1a',
+    bl:1.6,
+    hair:{s:1,c:'#a83a1a'},
+    belt:'#b8863a',
+    wp:'hammer',
+  },
+  move: { type: 'stand', job: 'smith' },
+  accessories: ["leather apron #5a3a22"],
+  says: {
+    greet: [
+      "The forge is hot. What do you need?",
+      "Dwarf steel. Nothing better under the mountain.",
+    ],
+    idle: [
+      "Clang. Clang.",
+      "Hotter... hotter...",
+      "My grandfather's hammer. Still true.",
+    ],
+    night: [
+      "Forge stays lit all night. Always has.",
+    ],
+  },
+  chat: [
+    "Borin. I keep the forge in Stonedeep.",
+    "Everything I sell is made right here, at town prices. I'm not a thief, whatever Brom says.",
+    "Bring me your old gear and I'll buy it. A third, same as anyone.",
+  ],
+  shop: {
+    greet: "Axes, swords and good plate. Dwarf-made, town prices.",
+    sells: ['w:melee:1', 'w:melee:2', 'w:melee:3', 'a:1:0', 'a:1:1', 'a:1:2', 'a:2:0', 'a:2:1', 'a:2:2'],
+    buys: 'wa',
+    sellText: 'weapons and armour',
+  },
 });
 /* ---- npcs/sylwen.js ---- */
 /* Sylwen (Healer), the elven town in the Elven Grove.
@@ -10138,7 +10561,7 @@ function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};
 
 /* where the mouse points in the world during a fight (shortened along the line from you so it stays near the arena) */
-const w3z=z=>inWorld(z)||CVZ(z)||z===8; /* areas drawn with the 3D camera: the world and the mines */
+const w3z=z=>inWorld(z)||CVZ(z)||z===8||DHZ(z); /* areas drawn with the 3D camera: the world and the mines */
 function mwl(){if(state==='house'&&!BUILD)return s2w(mx,my);if(state==='town'&&P&&w3z(P.zn)){const o=WO[P.zn]||[0,0];let [x,y]=s2w(mx,my+(elUp(P)?cnH(P.x,P.y)*CP3*ZM:0));if(WO[P.zn]&&!elUp(P))for(let n=0;n<6;n++){const h=hlAt(x,y);if(!h&&!n)break;[x,y]=s2w(mx,my+h*CP3*ZM)} /* the ground under the mouse may be a hillside */return [x-o[0],y-o[1]]}return [mx+CX,my+CY]}
 /* it2 (2026-12-08): monsters stand up in 3D, so the mouse is usually over a body, not the feet. The ground under the mouse is then
    behind the monster and shots fly past it. With the mouse on a monster's body, aim at its feet (dungeons and outside alike) */
@@ -11359,7 +11782,7 @@ const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
  28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
 let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
-const lcOpen=n=>{const z=n&&(n.z===ELZ?28:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+const lcOpen=n=>{if(n&&DHZ(n.z)&&n.z!==DHZ0+3)return true; /* the dwarven towns' chests have no lock; the camp's (hall 3) keeps the Ashen Cliffs' */const z=n&&(n.z===ELZ?28:n.z===DHZ0+3?40:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
@@ -12572,7 +12995,7 @@ function open(n){sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;
  if(n.id==='hd'){if(G.house.own){state='house';HRM=0;if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}
- if(n.id==='lc')LCZ=n.z===ELZ?28:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
+ if(n.id==='lc')LCZ=n.z===ELZ?28:n.z===DHZ0+3?40:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
@@ -13298,6 +13721,10 @@ function rwLay(S,cx,cy,fr,R_,put,solid,free){const fort=S.k==='rfort',hx=fort?29
 /* three new human towns (it2's second drawing, 2026-12-17; 2a): Gullhaven, the port in the north bay (its pier and boat), Crossway where the
    middle roads meet, and Fernford east of the elven grove. Villages like Pinebrook: an inn, a pad, a carriage, a trader stop (trader.js) and
    their folk and shops in npcs/ (gullhaven-*, crossway-*, fernford-*). nw = laid out with the new roads (settlements.js) */
+/* the dwarven towns' gates (it2's second drawing; 3a): each town is a hall under the ground (world/dwarf-halls.js), its gate in a hillside where the
+   road ends. The Ashen Cliffs camp went down too: its gate stands where the camp was. DHNM = the halls in order (S.dh) */
+const DHNM=['Stonedeep','Hammerhold','Emberdelve','Ashen Cliffs camp'];
+BBPL.push(['Stonedeep','dgate','dwarves',[1055,462],null,1],['Hammerhold','dgate','dwarves',[1298,516],null,1],['Emberdelve','dgate','dwarves',[1303,758],null,1],['Ashen Cliffs camp','dcamp','dwarves',[1353,454],null]);WPLACE.push(...BBPL.slice(-4));
 BBPL.push(['Gullhaven','village','humans',[512,80],[526,76],1],['Crossway','village','humans',[669,315],null,1],['Fernford','village','humans',[565,670],null,1]);WPLACE.push(...BBPL.slice(-3));
 /* ===== settlements ===== */
 /* it2's map (2026-12-13): every village, fort, outpost, cove, lighthouse, ruin and pier on the picture stands where it is drawn, built in its
@@ -13407,15 +13834,15 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
    for(let r=64;r<=2400;r+=64)for(let k=0;k<Math.max(8,r/32);k++){const a=k*2*Math.PI/Math.max(8,r/32),cx=x+Math.cos(a)*r,cy=y+Math.sin(a)*r;if(ok(cx,cy))return [cx,cy]}return [x,y]},
   near=(x,y,R)=>{let b=null,bd=R;for(const W_ of WROADS){if(RDOLD&&W_.nw||x<W_.x0-R||x>W_.x1+R||y<W_.y0-R||y>W_.y1+R)continue;const L=W_.L;for(let i=0;i+1<L.length;i++){const [ax,ay]=L[i],[bx,by]=L[i+1],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l2)),qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(x-qx,y-qy);if(d<bd){bd=d;b=[qx,qy,dx,dy,W_]}}}return b},
   rot=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?0:2), /* which way a door faces: 0 south (+y), 1 east, 2 north, 3 west */
-  put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate|rw)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
- for(const [n,k,c,at,pier,nw] of WPLACE){RDOLD=!nw;LANDW=k==='ruins'&&c==='forgotten'||c==='pirate';if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
-   R0=k==='fort'||k==='rfort'?380:k==='rkeep'?240:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='camp'?200:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
-   S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'||k==='rkeep'||k==='rfort'?0:k==='fort'?(s==='pirate'?0:260):k==='lighthouse'?90:150}; /* (a pirate stronghold is no safe ground) */STL.push(S);if(nw)S.nw=1;if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
+  put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate|rw|dh|dg)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
+ for(const [n,k,c,at,pier,nw] of WPLACE){RDOLD=!nw;LANDW=k==='ruins'&&c==='forgotten'||c==='pirate'||k==='dgate'||k==='dcamp';if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
+   R0=k==='fort'||k==='rfort'?380:k==='rkeep'?240:k==='dgate'?260:k==='dcamp'?160:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='camp'?200:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='dcamp'?[WO[40][0]+1400,WO[40][1]+534] /* (the camp's gate: set into the crag just south of where its fire was, RCAMP[40]) */:k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
+   S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'||k==='rkeep'||k==='rfort'||k==='dcamp'?0:k==='dgate'?200:k==='fort'?(s==='pirate'?0:260):k==='lighthouse'?90:150}; /* (a pirate stronghold is no safe ground) */STL.push(S);if(nw)S.nw=1;if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
   const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
   if(tree){tree.S=S;const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
   const rd=near(cx,cy,1400),fx=rd?rd[0]-cx:0,fy=rd?rd[1]-cy:R0;const fr=rot(fx,fy); /* the side facing the road */
-  const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
-  if(rd&&s!=='pirate'&&k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
+  const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],ox_=ox,oy_=oy,fr_=fr,hx_=s==='forgotten'?320:290,hy_=230,e0=k==='fort'?[cx+ox*hx_,cy+oy*hy_]:[cx+ox*(S.pl-30),cy+oy*(S.pl-30)];
+  if(rd&&s!=='pirate'&&k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='dcamp'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
    WROADS.push({L,gone:rd[4].gone,x0:Math.min(...L.map(q=>q[0]))-40,x1:Math.max(...L.map(q=>q[0]))+40,y0:Math.min(...L.map(q=>q[1]))-40,y1:Math.max(...L.map(q=>q[1]))+40});S.spur=L} /* gone when the road it joins is */ /* a road in (it2: towns as on the map) */
   const house=(hx,hy,i)=>{if(s==='elves'&&i%2){const e=[0,1,3,4,5][i%5],k_=ELV[e].k,R2=ELV[e].r*k_+30;if(!free(hx-R2,hy-R2,hx+R2,hy+R2))return false;solid(S,hx-20*k_,hy-20*k_,hx+20*k_,hy+20*k_);boxes.push([hx-R2+20,hy-R2+20,hx+R2-20,hy+R2-20]);put(S,'eh',hx,hy,{e});return true}
    const r=rot(cx-hx,cy-hy),wd=s==='humans'?HSPEC[i%HSPEC.length][0]:s==='dwarves'?112:s==='ice'?80:96,dp=s==='humans'?HSPEC[i%HSPEC.length][1]:s==='dwarves'?80:s==='ice'?80:72,[w,d]=r%2?[dp,wd]:[wd,dp];
@@ -13440,10 +13867,15 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
    for(const [dx,dy,m] of [[-200,-150,'tent'],[200,-150,'tent'],[-200,150,'rack'],[200,150,'brazier'],[-140,170,'brazier'],[140,-170,'flag']]){const x=cx+dx,y=cy+dy;if(free(x-20,y-20,x+20,y+20,0))put(S,m==='flag'||m==='rack'?'cm:'+m:'t3:'+m,x,y,m==='flag'||m==='rack'?{cm:m}:{m,lamp:m==='brazier'?1:0})}
   }else if(k==='ruins'){for(let q=0;q<22;q++){const a=R_()*Math.PI*2,rr=40+R_()*R0,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;if(free(x-40,y-10,x+40,y+10,26)){put(S,'ruin',x,y,{i:q+stlHash(n)%97,r:R_()<.5?0:1,fg:s==='forgotten'?1:0});if(R_()<.5)solid(S,x-8,y-8,x+8,y+8)}}
    if(s==='forgotten')for(let q=0;q<5;q++){const a=q*Math.PI*2/5+.3,x=cx+Math.cos(a)*(R0*.55),y=cy+Math.sin(a)*(R0*.55);if(free(x-6,y-6,x+6,y+6,20))put(S,'t3:brazier',x,y,{m:'brazier',lamp:1,lc:'255,60,30'})}} /* red fire among the Forgotten's ruins */
-  else if(k==='rkeep'||k==='rfort')rwLay(S,cx,cy,fr,R_,put,solid,free); /* ruined keeps and fort (places-bb.js) */
+  else if(k==='rkeep'||k==='rfort')rwLay(S,cx,cy,fr,R_,put,solid,free);
+  else if(k==='dgate'||k==='dcamp'){const sm=k==='dcamp',[ox,oy,fr]=sm?[0,-1,2]:[ox_,oy_,fr_], /* (the camp's faces north, its hill south of it: the Deepforge's way out is just north) */hx=cx-ox*(sm?120:200),hy=cy-oy*(sm?120:200),gx=cx-ox*50,gy=cy-oy*50,px=oy,py=ox; /* (the camp's is a smaller hill: the Deepforge's fence is just behind it) */ /* the hill behind, the gate in its face towards the road (world/dwarf-halls.js) */
+   S.dh=DHNM.indexOf(n);put(S,'dh',hx,hy,{i:stlHash(n)%97,sm});solid(S,hx-(sm?70:130),hy-(sm?70:130),hx+(sm?70:130),hy+(sm?70:130));put(S,'dg',gx,gy,{r:fr});
+   for(const sg of [-1,1])solid(S,Math.min(gx+px*sg*34,gx+px*sg*64)-(px?0:24),Math.min(gy+py*sg*34,gy+py*sg*64)-(py?0:24),Math.max(gx+px*sg*34,gx+px*sg*64)+(px?0:24),Math.max(gy+py*sg*34,gy+py*sg*64)+(py?0:24));
+   solid(S,gx-ox*10-Math.abs(px)*34-Math.abs(ox)*20,gy-oy*10-Math.abs(py)*34-Math.abs(oy)*20,gx-ox*10+Math.abs(px)*34+Math.abs(ox)*20,gy-oy*10+Math.abs(py)*34+Math.abs(oy)*20); /* the doors themselves */
+   S.door=[gx+ox*44,gy+oy*44,ox,oy];for(const sg of [-1,1]){const x=gx+ox*60+px*sg*90,y=gy+oy*60+py*sg*90;put(S,'t3:brazier',x,y,{m:'brazier',lamp:1})}if(k==='dcamp')S.safe=1} /* ruined keeps and fort (places-bb.js) */
   else if(k==='pass'){const d=rd?[rd[2],rd[3]]:[1,0],l=Math.hypot(d[0],d[1])||1,nx=-d[1]/l,ny=d[0]/l;for(const sg of [-1,1]){const x=cx+nx*70*sg,y=cy+ny*70*sg;solid(S,x-24,y-24,x+24,y+24);put(S,'tw',x,y)}S.c='elves'}
   /* the teleport pad, the carriage and the pier with its boat */
-  if(k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='pier'&&k!=='pass'&&k!=='keep'&&s!=='pirate'){let pd=null; /* (no pad or carriage at the pirates') */const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
+  if(k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='dcamp'&&k!=='pier'&&k!=='pass'&&k!=='keep'&&s!=='pirate'){let pd=null; /* (no pad or carriage at the pirates') */const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
    const ring=[];for(const rr of [110,150,190,240,300,360])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
    for(const [dx,dy] of pf.concat(ring)){const x=cx+dx,y=cy+dy;if(free(x-40,y-40,x+40,y+40,26)){pd=[x,y];break}}
    if(pd){boxes.push([pd[0]-40,pd[1]-40,pd[0]+40,pd[1]+40]);put(S,'pad',pd[0],pd[1],{lit:[0,10,120,'190,140,255']});const lv=(STLV.find(q=>q[0]===n)||[0,10])[1],o=WO[0];S.padT={id:'st'+stlHash(n).toString(36),n,z:0,x:pd[0]-o[0],y:pd[1]-o[1]-44,lv,pad:1} /* into TPS once it's made */}
@@ -13500,6 +13932,9 @@ function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i
    if(k==='boat'){m3('sboat:'+s,()=>grp3({ry:Math.PI/2},boat3(70,STY[s].bn)),x,y,yw,8,false,{st:1});const v=VSTOP.find(v_=>v_.kind==='boat'&&v_.n===S.n),nr=v&&vNear()===v;if(v){U1(x,y);tx(nr?'[E] BOAT':'BOAT',x,y-70*ZM,'#f8e0a0',10,'center')}return}
    if(k==='hearth'){sh3(x,y,34);m3('shearth',stlHearth,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,150,'255,150,60');const t=performance.now()/1000;for(let j=0;j<5;j++){const p=(t*.7+j/5)%1;ctx.fillStyle='rgba(255,'+(160+j*15)+',60,'+(1-p)+')';ctx.fillRect(x-8+j*4+Math.sin(t*3+j)*3,y-40-p*50,3,3)}return}
    if(k==='light'){m3('slight',stlLight,x,y,CAMYAW,8,false,{st:1});litW(x,y,130,220,'255,230,140');return}
+   if(k==='dh'){const w=P&&WO[P.zn]?[WO[P.zn][0]+P.x,WO[P.zn][1]+P.y]:null,R=q.sm?110:200,see=w&&Math.abs(w[0]-x)<R&&w[1]<y-20&&w[1]>y-R-160; /* you behind it (a gate facing north): see through the hill */
+    if(see)ctx.globalAlpha=.35;m3('dhill:'+q.i+(q.sm?'s':''),()=>q.sm?grp3({k:.55},dhHill3(q.i)):dhHill3(q.i),x,y,CAMYAW,8,false,{st:1});ctx.globalAlpha=1;return}
+   if(k==='dg'){m3('dgate',dhGate3,x,y,yw,8,false,{st:1});const d=S.door,nr=d&&dhNear()===S.dh;U1(x,y);tx(nr?'[E] GO DOWN':S.k==='dcamp'?'THE CAMP, UNDERGROUND':S.n.toUpperCase(),x,y-130*ZM,'#f8e0a0',11,'center');return}
    if(k==='rw'){m3('rw:'+q.rw+':'+q.i,()=>RWM[q.rw](q.i),x,y,yw,8,false,{st:1});return}
    if(k==='ruin'){m3('sru:'+(q.fg?'f':'')+q.i,()=>stlRuin(q.i,q.fg),x,y,yw,8,false,{st:1});return}
    if(q.cm){m3('cm:'+q.cm,CM3[q.cm],x,y,CAMYAW,8,false,{st:1});return}
@@ -14362,6 +14797,7 @@ function zoneMove0(p,dx,dy,ms,dt){
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
+ else if(DHZ(z)&&!dhOK(z,x,y)){if(dhOK(z,x,p.y))y=p.y;else if(dhOK(z,p.x,y))x=p.x;else{x=p.x;y=p.y}} /* the dwarven halls */
  else if(z===MGZ){const fx=x-MGB[0],fy=y-MGB[1],fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<MGB[2]){x=MGB[0]+fx/fd*MGB[2];y=MGB[1]+fy/fd*MGB[2]}} /* round the Behemoth */
  else if(z===2&&penBlock(p.x,p.y,x,y)){if(!penBlock(p.x,p.y,x,p.y))y=p.y;else if(!penBlock(p.x,p.y,p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===15&&!workOK(x,y)){if(workOK(x,p.y))y=p.y;else if(workOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
@@ -14869,7 +15305,7 @@ function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],
 function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=performance.now()/1000;for(let k=0;k<12;k++){const ph=(t*1.6+k/12)%1,x=p.x-9+((k*37)%18)+Math.sin(t*7+k)*2,y=p.y-b-4-ph*40-(k%3)*4,s=4*(1-ph)+1.5;
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
-function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
@@ -15339,10 +15775,11 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
   else if(S.rm)put(S.x-290,S.y+335,0,S.n,'mesa'); /* Redmesa's, on its market */
   else if(/^(village|fort|outpost|cove|camp)$/.test(S.k)&&S.c!=='pirate')add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
+ for(const h of DH)if(h.town){const i=L.length,nm=INNNM.dwarves;L.push({i,n:nm[L.filter(q=>q.s==='dwarves').length%nm.length],t:h.n,s:'dwarves',x:-1e9,y:-1e9,r:0,w:INNSZ[0],d:INNSZ[1],kx:-1e9,ky:-1e9,sx:h.ik[0],sy:h.ik[1]+30,k:INNK[i%INNK.length],dh:h.i})} /* down in the dwarven halls: no building out in the world, you wake up by the innkeeper */
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
 const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};
-const innNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
+const innNear=()=>{if(P&&DHZ(P.zn))return state==='town'?dhInnNear():null;if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;const b=ibAtW(x,y,P.zn===ELZ);return b&&b.inn&&Math.hypot(b.I.kx-x,b.I.ky-y)<68?b.I:null}; /* inside, at the counter */
 /* an inn, in its town's style: bigger than the houses, two floors, warm windows, a sign with a tankard on it and lanterns by the door */
 function innModel(s){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},W2=INNSZ[0]/2,D2=INNSZ[1]/2,gl=s==='forgotten'?'#ff6a2a':s==='elves'?'#e8f0a0':'#ffd27a',
   beam=s==='elves'?S.tr:s==='humans'?'#4a3018':S.tr,low=s==='humans'?'#9a948a':S.w,up=s==='humans'?'#e8dcc0':S.w2,roof=s==='humans'?'#8a3a2a':S.rf;
@@ -15387,7 +15824,7 @@ function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.le
   tx(cash()<INNFEE?'You need '+INNFEE.toLocaleString()+' coins (bank and pouch).':'Paid from your pouch first, then the bank. Each time you set it.',W/2,320,'#aaa',10,'center')}}
 SHOPFN.inn=shopInn;
 const tpsHas=id=>id==='town'||!!(G&&Array.isArray(G.tps)&&G.tps.includes(id));
-const nearTps=()=>{if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
+const nearTps=()=>{if(P&&DHZ(P.zn)){if(state!=='town')return null;for(const t of TPS)if(t.z===P.zn&&Math.abs(t.x-P.x)<44&&Math.abs(t.y+22-P.y)<40)return t;return null}if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
 function tpsTick(){const t=nearTps();if(!t||tpsHas(t.id))return;if(!Array.isArray(G.tps))G.tps=[];G.tps.push(t.id);save();sfx('summon');
  burst(t.x,t.y-40,24,['#c89aff','#ffffff','#7a4ad0'],120,.8,-50);note('You attune to the teleport stone. Any stone can bring you back here'+(t.lv>1?' (needs Magic '+t.lv+')':'')+'.',4)}
 const tpsOpts=fromHouse=>TPS.filter(t=>tpsHas(t.id)&&!(P&&!fromHouse&&t.z===P.zn&&nearTps()===t)).sort((a,b)=>a.lv-b.lv).map(t=>[t.n+(G.lv.magic<t.lv?' (Magic '+t.lv+')':''),()=>tpsGo(t.id,fromHouse)]);
@@ -15457,6 +15894,104 @@ Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.sro
   if(z===31){place(24,(x,y)=>prop(z,'fern',x,y,{c:'#3a9a4a'}));place(14,(x,y)=>prop(z,'bush',x,y,{b:'#e86a4a'}));place(10,(x,y)=>prop(z,'rock',x,y,{c:'#a8a090',c2:'#888070'}))}
   if(NRG[z])for(const [n,k,op] of NRG[z].pr)place(n,(x,y)=>prop(z,k,x,y,op)); /* the new regions (2b) */
   if(z===28){const sv=place;place=(n,fn)=>sv(n,(x,y)=>{if(!inElfT(28,x,y)&&!elfBlk(WO[28][0]+x,WO[28][1]+y))fn(x,y)});place(34,(x,y)=>prop(z,'flower',x,y,{c:['#f0e070','#e8a0e0','#a0e0f0'][k3++%3]}));place(20,(x,y)=>prop(z,'fern',x,y,{c:'#3a9a4a'}));place(14,(x,y)=>prop(z,'bush',x,y,{b:'#f0d060'}));place(8,(x,y)=>prop(z,'crys',x,y))}}})();
+/* ===== the dwarven halls (it2's second drawing, 2026-12-17; 3a: "all the dwarven towns should be underground and have access to them from the surface") =====
+   Each dwarven town is a hall of its own under the ground, like the mine's floors: zones DHZ0.. (DKM+6.., written as 101-104 in the npcs/ files;
+   checked by the smoke test), no world position of their own (no WO), so nothing out in the world sees them. On the surface each has a stone gate in
+   a hillside where its road ends (settlements.js lays it out, kind 'dgate'; the camp's is 'dcamp'), with the town's pad and carriage before it.
+   Inside: houses cut into the walls, stone pillars, a great hearth, an inn (INNS, with dh = which hall: you wake up down here), a smithy with its
+   smith (npcs/), a bank chest (no lock in the towns) and the folk. The Ashen Cliffs camp moved down too (hall 3): its fire (RCAMP, non-enumerable,
+   like the elven town's), its chest (still the camp's lock, 40), its teleport stone and the bellows forge (SMLT, dh). In and out is the order
+   'tp' with h = the hall: dhGo, the same for everyone online. Walking: dhOK (in zoneMove0). Drawing: drawHall (show only). */
+const DHZ0=DKM+6,DHZ=z=>z>=DHZ0&&z<DHZ0+4;
+const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1},{n:'The Ashen Cliffs camp',camp:1}];
+{const T=[[1600,1000],[1600,1000],[1600,1000],[1200,800]];DH.forEach((h,i)=>{const z=DHZ0+i;h.z=z;h.i=i;ZSZ[z]=T[i];ZONES[z]=h.camp?'The Ashen Cliffs camp, underground':h.n+', the dwarven hall';
+  const w=T[i][0],c=w/2;h.st=[c,70];h.in=[c,220]; /* the stairs up to the gate, and where you come in */
+  h.B=[];h.C=[];h.P=[];const box=(x0,y0,x1,y1)=>h.B.push([x0,y0,x1,y1]),put=(k,x,y,o)=>h.P.push(Object.assign({k,x,y},o||{}));
+  box(c-70,0,c-44,120);box(c+44,0,c+70,120); /* the stair's side walls */
+  if(h.town){for(const [x,y] of [[420,360],[640,360],[960,360],[1180,360],[420,640],[640,640],[960,640],[1180,640]]){h.C.push([x,y,24]);put('pil',x,y)}
+   h.C.push([c,500,46]);put('hearth',c,500);h.fire=[c,500];
+   h.inn=[330,190];box(262,142,398,238);h.ik=[330,296]; /* the inn, its door to the south; the innkeeper stands before it */
+   h.sm=[1270,176];box(1224,140,1316,212);put('anvil',1214,262);h.C.push([1214,262,16]); /* the smithy: the forge against the back wall, an anvil */
+   [[130,470,1],[130,690,1],[130,880,1],[1470,470,3],[1470,690,3],[1470,880,3],[520,930,2],[1080,930,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(i*7+k*3)%997})});
+   h.chest=[c,870];
+   for(const [x,y] of [[300,100],[1300,100],[60,300],[1540,300],[60,780],[1540,780],[300,960],[1300,960],[c-130,120],[c+130,120]])put('braz',x,y)}
+  else{h.C.push([c,420,30]);h.fire=[c,420];put('camp',c,420);h.chest=[420,600];h.tps=[320,300];h.sm=[880,240];box(840,206,920,260);
+   [[110,560,1],[1090,560,3],[600,730,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
+   for(const [x,y] of [[200,100],[1000,100],[60,400],[1140,400],[c-130,120],[c+130,120]])put('braz',x,y)}})}
+/* the camp down here: its fire (cooking), its chest and its stone; the surface keeps only its gate */
+{const h=DH[3],o=RCAMP[40];if(o){Object.defineProperty(RCAMP,h.z,{value:{f:h.fire,c:h.chest,t:[]},enumerable:false});o.nf=1;o.t=[];
+  const k=NPCS.findIndex(n=>n.id==='lc'&&n.z===40);if(k>=0)NPCS.splice(k,1);
+  const t=TPS.find(q=>q.z===40&&!q.pad);if(t){t.z=h.z;t.x=h.tps[0];t.y=h.tps[1]-44}}}
+for(const h of DH)NPCS.push({id:'lc',z:h.z,x:h.chest[0],y:h.chest[1],n:'Bank chest',r:'Your bank',c:'#6a4a2a'});
+INNNM.dwarves.push('The Iron Flagon','The Stone Mug','The Glowing Forge');
+/* walking: inside the walls (zoneMove0 keeps you in the room), round the pillars, hearth, houses and the rest */
+function dhOK(z,x,y){const h=DH[z-DHZ0];if(!h)return true;for(const b of h.B)if(x>b[0]-10&&x<b[2]+10&&y>b[1]-6&&y<b[3]+12)return false;for(const [cx,cy,r] of h.C){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy<(r+10)*(r+10))return false}return true}
+/* the gates up top (from the places settlements.js laid out) */
+let DHG=null;
+function dhGates(){if(DHG)return DHG;DHG=[];for(let i=0;i<DH.length;i++){const S=STL.find(q=>(q.k==='dgate'||q.k==='dcamp')&&q.dh===i);if(S&&S.door)DHG[i]=S.door}return DHG}
+const dhWorld=p=>{const o=WO[p.zn];return o?[o[0]+p.x,o[1]+p.y]:null};
+/* where you are: by a gate, or at the stairs inside (-1 = neither) */
+function dhNear(p){p=p||P;if(!p||state!=='town')return -1;if(DHZ(p.zn)){const h=DH[p.zn-DHZ0];return Math.hypot(h.st[0]-p.x,h.st[1]+40-p.y)<80?p.zn-DHZ0:-1}
+ const w=dhWorld(p);if(!w||p.zn===RLM||p.zn===ELZ)return -1;const G_=dhGates();for(let i=0;i<G_.length;i++){const d=G_[i];if(d&&Math.hypot(d[0]-w[0],d[1]-w[1])<90)return i}return -1}
+/* in or out: the same on every computer (online it's the order 'tp' with h) */
+function dhGo(p,i,slot){const h=DH[i],d=dhGates()[i];if(!h||!d)return;slot=slot||0;
+ if(p.zn===h.z){const x=d[0]+d[2]*50,y=d[1]+d[3]*50,z=zAt(x,y),zz=z>=0?z:0,o=WO[zz];p.zn=zz;p.x=x-o[0]+(slot%4)*12-18;p.y=y-o[1]}
+ else{if(dhNear(p)!==i)return;p.zn=h.z;p.x=h.in[0]+(slot%4)*12-18;p.y=h.in[1]}p.ix=p.iy=p.dn=0}
+function dhUse(){const i=dhNear();if(i<0)return;MNP=CHP=null;if(ONLINE){order({k:'tp',h:i});return}const inn=DHZ(P.zn);dhGo(P,i,0);CX=CY=0;GOTO=null;save();
+ note(inn?'Back up in the daylight.':DH[i].camp?'Down the steps into the Ashen Cliffs camp.':'Down the steps into '+DH[i].n+'.',2)}
+/* the inn down here: the innkeeper stands before its door */
+const dhInn=i=>INNS&&INNS.find(I=>I.dh===i)||null;
+function dhInnNear(){if(!P||!DHZ(P.zn))return null;const h=DH[P.zn-DHZ0],I=dhInn(h.i);return I&&h.ik&&Math.hypot(h.ik[0]-P.x,h.ik[1]-P.y)<60?I:null}
+/* ---- the looks (show only) ---- */
+const DHS={w:'#6e6a74',w2:'#827e88',d:'#4a4650',tr:'#b8863a',fl:['#4e4a54','#545058','#48444e','#5a5660']};
+const dhPil3=()=>[].concat(box3(-26,0,-26,26,10,26,DHS.d),lat3(0,10,0,20,18,120,8,DHS.w),box3(-24,120,-24,24,132,24,DHS.w2),box3(-26,40,-26,26,44,26,DHS.tr),box3(-26,100,-26,26,104,26,DHS.tr));
+const dhHearth3=()=>[].concat(lat3(0,0,0,44,44,10,12,DHS.d),lat3(0,10,0,40,40,6,12,DHS.w2),lat3(0,16,0,30,30,2,12,'#2a1a10'),...[0,1,2,3,4,5].map(k=>grp3({ry:k*1.05,y:18},box3(-24,0,-3,24,6,3,'#5a3a1e'))),lat3(0,16,0,16,0,26,8,'#ff9a30',{e:1}),lat3(0,16,0,9,0,36,8,'#ffd060',{e:1}));
+const dhBraz3=()=>[].concat(lat3(0,0,0,10,6,6,8,DHS.d),lat3(0,6,0,3,3,26,6,'#3a3230'),lat3(0,32,0,10,13,8,8,'#3a3230'),lat3(0,40,0,8,0,14,8,'#ff8a2a',{e:1}));
+const dhStair3=w=>{const F=[];for(let k=0;k<7;k++)F.push(...box3(-42,0,-k*14-14,42,k*9+9,-k*14,k%2?DHS.w:DHS.w2));F.push(...box3(-70,0,-110,-44,150,40,DHS.d),...box3(44,0,-110,70,150,40,DHS.d),...box3(-70,130,-20,70,160,40,DHS.w2),...box3(-30,140,40,30,150,41,DHS.tr));return F};
+const dhForge3=()=>[].concat(box3(-46,0,-36,46,10,36,DHS.d),box3(-40,10,-30,40,56,30,DHS.w),box3(-18,12,29,18,36,31,'#ff6a20',1),box3(-14,56,-14,14,120,14,DHS.d),grp3({x:-58,y:14,rz:-.25},box3(-14,0,-12,14,12,12,'#7a4a2a')),grp3({x:-58,y:26,rz:-.25},box3(-15,0,-13,15,2,13,'#5a3a1e')));
+const dhAnvil3=()=>[].concat(box3(-8,0,-6,8,14,6,'#3a3230'),box3(-16,14,-7,16,22,7,'#4a4650'),box3(16,16,-4,24,21,4,'#4a4650'));
+/* the gate up top: a hill of rock, and a stone arch with iron-bound doors set into it, its front (+z) towards the road */
+function dhHill3(i){const F=[],r=k=>ART.hash(i,k,361);F.push(...sph3(0,0,0,175,'#6a6470',{sy:.8,n:14,m:7}),...sph3(-60,0,-40,120,'#625c68',{sy:.9,n:12,m:6}),...sph3(70,0,-50,110,'#6e6874',{sy:.85,n:12,m:6}));
+ for(let k=0;k<14;k++){const a=r(k)*Math.PI*2,d=40+r(k+20)*100,s=20+r(k+40)*30;F.push(...sph3(Math.cos(a)*d,30+r(k+60)*70,Math.sin(a)*d*.8-20,s,k%3?'#7a7480':'#5e5864',{sy:.7,n:7,m:4}))}
+ for(let k=0;k<10;k++){const a=r(k+80)*Math.PI*2,d=60+r(k+90)*80;F.push(...sph3(Math.cos(a)*d,70+r(k+70)*50,Math.sin(a)*d*.7-30,10+r(k+50)*8,'#5a7a3a',{n:6,m:4}))}return F}
+const dhGate3=()=>grp3({k:.8},[].concat(box3(-60,0,-30,60,10,30,DHS.d),box3(-60,10,-24,-30,96,24,DHS.w),box3(30,10,-24,60,96,24,DHS.w),box3(-60,80,-24,60,112,24,DHS.w2),box3(-66,112,-28,66,120,28,DHS.d),
+ box3(-30,10,-10,30,80,-6,'#2a1a10'),box3(-28,10,-6,-1,76,-3,'#5a3a22'),box3(1,10,-6,28,76,-3,'#5a3a22'),...[22,44,66].map(y=>box3(-28,y,-3,28,y+3,-2,'#3a3230')),box3(-8,88,24,8,104,25,DHS.tr),
+ lat3(-44,96,26,3,3,8,6,'#ffd060',{e:1}),lat3(44,96,26,3,3,8,6,'#ffd060',{e:1}),box3(-80,0,-60,80,120,-24,'#625c68')));
+/* the floor: dark flagstones, a red runner from the stairs to the hearth */
+const DHBG={};
+function dhBg(z){if(DHBG[z])return DHBG[z];const h=DH[z-DHZ0],w=zW(z),hh=zH(z),c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');
+ for(let y=0;y<hh;y+=32)for(let x=(y/32%2)*24;x<w;x+=48){g.fillStyle=DHS.fl[Math.floor(ART.hash(x,y,363)*4)];g.fillRect(x,y,47,31);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+30,48,2);g.fillRect(x+46,y,2,32)}
+ g.fillStyle='#7a2a22';g.fillRect(w/2-34,120,68,(h.fire[1]-150));g.fillStyle='#b8863a';g.fillRect(w/2-34,120,4,h.fire[1]-150);g.fillRect(w/2+30,120,4,h.fire[1]-150);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,w,40);return DHBG[z]=c}
+function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z);V3ON=true;
+ {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawHall.t||t2)));drawHall.t=t2}
+ if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
+ CX=Math.round(cl(P.x-W/2,0,w-W));CY=Math.round(cl(P.y-H/2,0,hh-H));
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#050403';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(dhBg(z),0,0);
+ UIQ=[];UP3=[];DZ=z;const nearP=(x,y)=>Math.abs(x-P.x)<900&&Math.abs(y-P.y)<700,up=(x,y,key,mk,r,sh)=>{if(nearP(x,y))UP3.push({wx:x,wy:y,f:()=>{U3(x,y);if(sh)sh3(x,y,sh);m3(key,mk,x,y,CAMYAW+(r||0)*Math.PI/2,8,false,{st:1})}})};
+ const wk='dhw';for(let x=20;x<w;x+=40)for(const y of [22,hh-8])if(Math.abs(x-w/2)>70||y>100)up(x,y,wk,()=>grp3({k:2.2},wall3('rock','#3a3640')));
+ for(let y=40;y<hh-20;y+=40)for(const x of [8,w-8])up(x,y,wk,()=>grp3({k:2.2},wall3('rock','#3a3640')),1);
+ up(h.st[0],h.st[1]+50,'dhstair',dhStair3);
+ for(const q of h.P){if(q.k==='pil')up(q.x,q.y,'dhpil',dhPil3,0,26);else if(q.k==='hearth'||q.k==='camp')up(q.x,q.y,'dhhearth',dhHearth3,0,40);else if(q.k==='braz')up(q.x,q.y,'dhbraz',dhBraz3);
+  else if(q.k==='anvil')up(q.x,q.y,'dhanvil',dhAnvil3);else if(q.k==='h')up(q.x,q.y,'sh:dwarves:'+q.i,()=>stlHouse('dwarves',q.i),q.r)}
+ if(h.inn){const I=dhInn(h.i);up(h.inn[0],h.inn[1],'innm:dwarves',()=>innModel('dwarves'));if(I&&nearP(h.ik[0],h.ik[1]))UP3.push({wx:h.ik[0],wy:h.ik[1],f:()=>{U3(h.ik[0],h.ik[1]);sh3(h.ik[0],h.ik[1],8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),h.ik[0],h.ik[1],CAMYAW,8,false,{});
+  const nr=dhInnNear()===I;U1(h.ik[0],h.ik[1]);tx(nr?'[E] TALK':'Innkeeper '+I.k,h.ik[0],h.ik[1]-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center');tx(I.n.toUpperCase(),h.inn[0],h.inn[1]-110*ZM,'#f8e0a0',11,'center')}})}
+ if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);
+ for(const s of SMLT)if(s.dh&&s.z===z)up(s.x,s.y,'dhsm:'+s.k,()=>grp3({k:SMBK[s.k]},SMM0[s.k]()));
+ for(const tq of TPS)if(tq.z===z&&nearP(tq.x,tq.y)){const nr=nearTps()===tq;UP3.push({wx:tq.x,wy:tq.y,f:()=>{U3(tq.x,tq.y);sh3(tq.x,tq.y,22);m3('t3:tps',T3M.tps,tq.x,tq.y,CAMYAW,8,false,{st:1});U1(tq.x,tq.y);tx(nr?'[E] TELEPORT':'TELEPORT STONE',tq.x,tq.y+10*ZM,'#f8e0a0',10,'center');if(!nr&&!tpsHas(tq.id))tx('walk up to attune',tq.x,tq.y+22*ZM,'#f8e0a0',10,'center')}})}
+ lootW(z,[0,0]);const all=[];
+ {const nr=near();for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
+ if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}else{all.push({f:()=>drawPlayer(P,true)});petFollow(P,all)}
+ V3W=true;try{all.forEach(o=>o.f())}finally{V3W=false}
+ UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];
+ OX3=OY3=0;G3();huntFx();ctx.setTransform(SCL,0,0,SCL,0,0);V3ON=false;
+ /* lit by braziers and the hearth: dim at the edges */
+ {const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.42)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
+  const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
+  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);ctx.drawImage(DKC,0,0)}
+ for(const f of UIQ)f();
+ huntHp(W-172,30);tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
+ const i=dhNear();tx(i>=0?'[E] climb the stairs back up':dhInnNear()?'[E] talk to the innkeeper':'',W/2,H-16,'#ff0',13,'center')}
 /* the regions' resources (it2, 2026-12-10): elder trees in the Elder Woods, rich rocks and holes in the ice in the Icewind Wilderness,
    dig sites in the Ancient Ruins (a relic now and then) */
 CHOPT[24]=[[600,900],[1040,600],[1360,1120],[2100,840],[2400,1300],[2760,660],[900,1560],[2200,1720]].map(([x,y])=>({x,y,k:'elder'}));
@@ -16429,6 +16964,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(MNP){const f=MNP.r.x<P.x?-1:1,k=MNP.w/PICKS[MNP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: two swings per try (2x as fast); it starts again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=PICKC[MNP.a];ctx.fillRect(-10,-24,20,4);ctx.fillRect(-12,-22,3,4);ctx.fillRect(9,-22,3,4);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
+ {const d=dhNear();if(d>=0){hint(DHZ(P.zn)?'[E] climb the stairs back up':'[E] go down into '+(DH[d].camp?'the Ashen Cliffs camp':DH[d].n));return}}
  {const c=nearCave();if(c){hint(P.zn===13&&c==='dn'?'[E] step through the fiery gap':c==='up'&&P.zn===MGZ?'[E] back up to the mine':c==='up'?(caveOut(P.zn)?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'[E] go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(bl('mine')<o.lv?' (needs Mining '+o.lv+')':''))};return}}
@@ -16501,7 +17037,7 @@ function drawNpc(n,hl){if(V3W&&!ibSee(DZ,n.x,n.y))return;
  {const up=(n.id==='c'&&!G.styled?14:0)+(npcBody(n)===2?10:npcBody(n)===1?6:0);tx(n.n,x,y-44-up,'#ff0',11,'center');tx(n.r,x,y-32-up,'#fff',9,'center');if(n.say)sayBub(n.say,x,y-56-up)}
 }
 function drawTown(){DZ=P.zn;
- if(inWorld(P.zn)){drawWorld();return}if(CVZ(P.zn)){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
+ if(DHZ(P.zn)){drawHall(P.zn);return}if(inWorld(P.zn)){drawWorld();return}if(CVZ(P.zn)){drawCave(P.zn);return}if(P.zn===8){drawIsle();return}}
 function drawTown0(){
  ctx.drawImage(V3W&&TGR0?gFade(TGR0,0):townBg,0,0);drawTownFx();if(V3W){town3();trees3(0)}else drawFelled(0);drawGsp(0);if(P.zn===0&&FSZ.has(0))drawSpots(); /* the regions' fishing spots out in the open */
  zt(()=>tx('TOWN SQUARE',230,20,'#f8e0a0',14,'center'));
@@ -16955,14 +17491,14 @@ const SMB=[124,92],RMSM=[312,128],SMBK={cold:1,sun:1,moon:1,bell:1.1,crucible:1}
  const hand=(k,n,z,x,y)=>put(k,n,z,x,y,()=>true,0);
  hand('sun','Sun kiln',0,RM.x+RMSM[0],RM.y+RMSM[1]);
  {const S=STL.find(q=>q.n==='Emberwatch Fort');if(S)hand('crucible','Lava crucible',0,S.x-215,S.y-40)}
- {const c=RCAMP[40];if(c)hand('bell','Bellows forge',40,WO[40][0]+c.f[0]+340,WO[40][1]+c.f[1]-70)}
+ {const h=DH[3];SMLT.push({k:'bell',n:'Bellows forge',z:h.z,ox:-1e9,oy:-1e9,x:h.sm[0],y:h.sm[1],dh:1})} /* the dwarves': down in their camp's hall (world/dwarf-halls.js), not a building of its own */
  {const o=WO[28],q=ELD[7];put('moon','Moonlit furnace',ELZ,o[0]+q[0],o[1]+q[1]-12,uOk,0,1)} /* the elves': up in the trees, on a deck of its own south of Veylin's (world/treetops.js) */
  FB.clear();
  /* the buildings: in IB, the list every walk-in building is in (walls, seeing in, floors); the furnace is furniture at the back */
- for(const s of SMLT){const w=W2,d=D2,fx=s.k==='bell'?12:0,K=SMBK[s.k],b={id:'sm'+s.k,smt:s.k,z:s.z,up:s.up,ox:s.ox,oy:s.oy,r:0,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:44,T:4,lab:s.n.toUpperCase(),lh:66,ly:0,ch:fx,chz:-24,
+ for(const s of SMLT){if(s.dh)continue;const w=W2,d=D2,fx=s.k==='bell'?12:0,K=SMBK[s.k],b={id:'sm'+s.k,smt:s.k,z:s.z,up:s.up,ox:s.ox,oy:s.oy,r:0,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:44,T:4,lab:s.n.toUpperCase(),lh:66,ly:0,ch:fx,chz:-24,
    so:[[fx-31*K-(s.k==='bell'?28:0),-d,fx+31*K,-24+22*K],[w-30,-d,w,-d+30],[-w,-d,-w+28,-d+30]]};b.ly=d;b.blk=[-w-6,-d-6,w+6,d+3];IB.push(b);IBI[b.id]=b;s.b=b}
  IBM_=new Float64Array(IB.flatMap(b=>ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2)));
- for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!SMLT.some(s=>{if(s.up)return false;const [x,y]=ibL(s.b,WO[z][0]+q.x,WO[z][1]+q.y);return x>s.b.x0-14&&x<s.b.x1+14&&y>s.b.y0-40&&y<s.b.y1+12}))}
+ for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!SMLT.some(s=>{if(s.up||s.dh)return false;const [x,y]=ibL(s.b,WO[z][0]+q.x,WO[z][1]+q.y);return x>s.b.x0-14&&x<s.b.x1+14&&y>s.b.y0-40&&y<s.b.y1+12}))}
 function smltNear(){if(state!=='town'||!P)return null;for(const s of SMLT)if(s.z===P.zn&&Math.hypot(s.x-P.x,s.y+30-P.y)<72)return s;return null}
 /* the furnaces: stone, a glowing mouth, a chimney, and what makes each its own */
 const smFurn=(b,d,g,o)=>{const F=[].concat(box3(-24,0,-18,24,6,18,d),lat3(0,6,0,21,15,30,8,b),box3(-9,8,14,9,22,20,d),box3(-6,9,19.6,6,19,20.4,g,1),lat3(0,36,0,7,6,22,8,d),lat3(0,58,0,8.5,8.5,3,8,d));return o?F.concat(o):F};
@@ -16984,7 +17520,7 @@ const SMM0={
    for(const x of [26,34]){q.i('n',x-.6,16,z+.6,x+.6,34,z+1.4,'#3a3a40');q.i('n',x-2,14,z+.6,x+2,16,z+1.6,'#3a3a40')}q.i('n',38,24,z,56,25.4,z+6,q.st.trim);for(let k=0;k<3;k++)q.i('n',40+k*6,25.4,z+1,44+k*6,28,z+5,'#8a8478')};
   IBP[id]=[['smf_'+s.k,fx,-24],['crateX',46,-30]].concat(s.k==='bell'?[]:[['bsw',-47,-31]]);IBL[id]=[[fx,-10,24],[0,16,36]]}}
 function smltDraw(px,py,up){if(!V3W)return;const t=performance.now()/1000,me=smltNear();
- for(const s of SMLT){if(s.up!==!!up)continue;if(Math.abs(s.ox-px)+Math.abs(s.oy-py)>1500*VFR)continue;const b=s.b,open=(b.cut||0)>.5,hot=s.k==='cold'?'120,200,255':s.k==='moon'?'190,210,255':'255,140,50';
+ for(const s of SMLT){if(s.dh||s.up!==!!up)continue;if(Math.abs(s.ox-px)+Math.abs(s.oy-py)>1500*VFR)continue;const b=s.b,open=(b.cut||0)>.5,hot=s.k==='cold'?'120,200,255':s.k==='moon'?'190,210,255':'255,140,50';
   stand3(s.z,[{k:'none',mk:()=>[],x:s.x,y:s.y,sh:0,fx:(x,y)=>{if(open){const g=ctx.createRadialGradient(x,y,4,x,y,60*ZM);g.addColorStop(0,'rgba('+hot+','+(.22+.06*Math.sin(t*7))+')');g.addColorStop(1,'rgba('+hot+',0)');ctx.fillStyle=g;ctx.fillRect(x-60*ZM,y-60*ZM,120*ZM,120*ZM);if(me===s)phRing(x,y+30*ZM)}
    for(let i=0;i<3;i++){const k=(t*.4+i/3)%1;ctx.fillStyle=s.k==='cold'?'rgba(230,245,255,'+(.4*(1-k))+')':'rgba(90,80,80,'+(.35*(1-k))+')';ctx.beginPath();ctx.arc(x+dsin(i*2+t)*5,y-96*ZM-k*50*ZM,(3+k*9)*ZM,0,7);ctx.fill()}}}])}} /* smoke from the chimney, over the furnace */
 /* the ores' rocks: in each region's hunting area and the stretches of its country, on open ground away from camps and other rocks */
@@ -18944,6 +19480,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   else if((o.z===MGZ&&p.zn===13)||(o.z===13&&p.zn===MGZ)){const s=caveAt(o.z,o.z<p.zn,p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the Magma Hollow */
   else if(DKZ(o.z)||(o.z===18&&p.zn===DKM)){if(!(o.z===DKM&&p.zn===18||o.z===18||DKZ(p.zn)&&(o.z===p.zn+1||o.z===p.zn-1)))return;const s=caveAt(o.z,o.z<p.zn,p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the Dark Oak mine, one floor at a time */
   else if(o.z>=9&&o.z<=13){if(!(p.zn>=9&&p.zn<=13&&(o.z===p.zn+1||o.z===p.zn-1)))return;const s=caveAt(o.z,o.z<p.zn);p.zn=o.z;p.x=s[0]+(slot%4)*12-18;p.y=s[1]} /* the quarry and the mine's levels, one step at a time */
+  else if(o.h!=null){if(isI(o.h,0,DH.length-1))dhGo(p,o.h,slot)} /* a dwarven hall's gate (world/dwarf-halls.js) */
   else if(o.z===1){p.zn=1;p.x=150+(slot%4)*20;p.y=455}else{p.zn=0;p.x=400+(slot%4)*30-45;p.y=405}p.ix=p.iy=p.dn=0;
   if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}
   return}
@@ -19522,7 +20059,7 @@ addEventListener('keydown',e=>{
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&CBZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
- if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&rlNear())return rlUse();if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
+ if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&rlNear())return rlUse();if(k==='e'&&dhNear()>=0)return dhUse();if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}

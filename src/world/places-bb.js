@@ -56,4 +56,8 @@ function rwLay(S,cx,cy,fr,R_,put,solid,free){const fort=S.k==='rfort',hx=fort?29
 /* three new human towns (it2's second drawing, 2026-12-17; 2a): Gullhaven, the port in the north bay (its pier and boat), Crossway where the
    middle roads meet, and Fernford east of the elven grove. Villages like Pinebrook: an inn, a pad, a carriage, a trader stop (trader.js) and
    their folk and shops in npcs/ (gullhaven-*, crossway-*, fernford-*). nw = laid out with the new roads (settlements.js) */
+/* the dwarven towns' gates (it2's second drawing; 3a): each town is a hall under the ground (world/dwarf-halls.js), its gate in a hillside where the
+   road ends. The Ashen Cliffs camp went down too: its gate stands where the camp was. DHNM = the halls in order (S.dh) */
+const DHNM=['Stonedeep','Hammerhold','Emberdelve','Ashen Cliffs camp'];
+BBPL.push(['Stonedeep','dgate','dwarves',[1055,462],null,1],['Hammerhold','dgate','dwarves',[1298,516],null,1],['Emberdelve','dgate','dwarves',[1303,758],null,1],['Ashen Cliffs camp','dcamp','dwarves',[1353,454],null]);WPLACE.push(...BBPL.slice(-4));
 BBPL.push(['Gullhaven','village','humans',[512,80],[526,76],1],['Crossway','village','humans',[669,315],null,1],['Fernford','village','humans',[565,670],null,1]);WPLACE.push(...BBPL.slice(-3));

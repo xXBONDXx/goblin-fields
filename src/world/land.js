@@ -138,6 +138,8 @@ function drawSign(){if(!CTYS||state!=='town')return;const a=(performance.now()-C
 const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the street from the square's south side round to the workshop (it2) */
 const LONGX=[];
 /* it2 (2026-12-17): the old areas' exits that no longer get a road out (zone + side) */
+/* while the towns that were there before 2026-12-17 are laid out, roadD doesn't see the new roads (nw), so they keep their layout */
+let RDOLD=false;
 const RDNO=new Set(['1n','1e','1s','2s','16n','16s','4n','4s']);
 /* the town's own areas: the roads between them are its streets, the only ones kept besides it2's new roads (2026-12-17) */
 const CITYZ=new Set([0,5,7,9,14,15]);
@@ -158,8 +160,8 @@ function GROADS(){const L=[],seen=new Set(['0:15']) /* that street is laid by ha
 function PROADS(){const CB=[-860,-60,1260,1740] /* CITY's box (CITY is made further down) */,C0=CB[0]-160,C1=CB[1]-160,C2=CB[2]+160,C3_=CB[3]+160,inC=q=>q[0]>C0&&q[0]<C2&&q[1]>C1&&q[1]<C3_,out=[],G0=[CSTREET].concat(GROADS());
  const gates=[];for(const L of G0)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.ceil(Math.hypot(bx-ax,by-ay)/20);for(let k=0;k<=n;k++){const q=[ax+(bx-ax)*k/n,ay+(by-ay)*k/n];if(!inC(q)&&q[0]>C0-120&&q[0]<C2+120&&q[1]>C1-120&&q[1]<C3_+120)gates.push(q)}}
  const near=(q,P_)=>{let b=null,bd=1e18;for(const g of P_){const d=(g[0]-q[0])*(g[0]-q[0])+(g[1]-q[1])*(g[1]-q[1]);if(d<bd){bd=d;b=g}}return b};
- for(const [ri,R0] of WROADP.entries()){const pv=WROADV[ri]===1,gn=WROADV[ri]===2,L=R0.map(q=>PW(q[0],q[1])),D=[];for(let i=0;i<L.length;i++){if(!i){D.push(L[0]);continue}const a=L[i-1],q=L[i],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/60));for(let k=1;k<=n;k++)D.push([Math.round(a[0]+(q[0]-a[0])*k/n),Math.round(a[1]+(q[1]-a[1])*k/n)])}
-  let cur=[];const fin=()=>{if(cur.length>1){if(pv)cur.pave=1;if(gn)cur.gone=1;out.push(cur)}cur=[]},gj=q=>{const g=near(q,gates);return g?[Math.round(g[0]),Math.round(g[1])]:null};
+ for(const [ri,R0] of WROADP.entries()){const v_=WROADV[ri]&7,pv=v_===1,gn=v_===2,ru=v_===3,nw=WROADV[ri]&8,L=R0.map(q=>PW(q[0],q[1])),D=[];for(let i=0;i<L.length;i++){if(!i){D.push(L[0]);continue}const a=L[i-1],q=L[i],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/60));for(let k=1;k<=n;k++)D.push([Math.round(a[0]+(q[0]-a[0])*k/n),Math.round(a[1]+(q[1]-a[1])*k/n)])}
+  let cur=[];const fin=()=>{if(cur.length>1){if(pv)cur.pave=1;if(gn)cur.gone=1;if(ru)cur.ruin=1;if(nw)cur.nw=1;out.push(cur)}cur=[]},gj=q=>{const g=near(q,gates);return g?[Math.round(g[0]),Math.round(g[1])]:null};
   for(let i=0;i<D.length;i++){const q=D[i];if(inC(q)){if(cur.length){const g=gj(cur[cur.length-1]);if(g)cur.push(g);fin()}continue}if(!cur.length&&i&&inC(D[i-1])){const g=gj(q);if(g)cur.push(g)}cur.push(q)}fin()}
  const pts=[];for(const L of out)for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/150));for(let k=0;k<=n;k++){const q=[Math.round(ax+(bx-ax)*k/n),Math.round(ay+(by-ay)*k/n)];q.pv=L.pave;q.gn=L.gone;pts.push(q)}}
  const seenX=new Set();for(const q of LONGX){const kq=q[0]+','+q[1];if(inC(q)||seenX.has(kq))continue;seenX.add(kq);const g=near(q,pts);if(g&&Math.hypot(g[0]-q[0],g[1]-q[1])>60){const C=[[Math.round(q[0]),Math.round(q[1])],[g[0],g[1]]];if(g.pv)C.pave=1;if(q.z||g.gn)C.gone=1;out.push(C)}} /* on to a paved road: paved too */
@@ -182,6 +184,6 @@ function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
   const D=path(L[i-1],L[j]);if(D)for(const q of D.slice(1,-1))out.push(q);else for(let k=i;k<j;k++)out.push(L[k]);i=j}
  return out}
 const WROADS=(()=>{ /* .gone: a road it2 took away (2026-12-17). It stays in this list so towns are laid out as before and its bridges stay, but it isn't drawn and doesn't speed you up: see roadV */const A_=[CSTREET].concat(GROADS(),PROADS()); /* an exit's own short road is paved when the road it joins is */
- for(const L of A_)if(!L.pave&&L.length===3&&A_.some(M=>M.pave&&!M.gone&&M.length===2&&Math.abs(M[0][0]-L[2][0])<1&&Math.abs(M[0][1]-L[2][1])<1))L.pave=1;return A_})().map(L=>{const D=rdDry(L);D.pave=L.pave;D.gone=L.gone;return D}).map(L=>({L,pave:L.pave,gone:L.gone,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
+ for(const L of A_)if(!L.pave&&L.length===3&&A_.some(M=>M.pave&&!M.gone&&M.length===2&&Math.abs(M[0][0]-L[2][0])<1&&Math.abs(M[0][1]-L[2][1])<1))L.pave=1;return A_})().map(L=>{const D=rdDry(L);D.pave=L.pave;D.gone=L.gone;D.ruin=L.ruin;D.nw=L.nw;return D}).map(L=>({L,pave:L.pave,gone:L.gone,ruin:L.ruin,nw:L.nw,x0:Math.min(...L.map(p=>p[0]))-40,x1:Math.max(...L.map(p=>p[0]))+40,y0:Math.min(...L.map(p=>p[1]))-40,y1:Math.max(...L.map(p=>p[1]))+40}));
 /* it2 (2026-12-10, the world 2x): a road across each new gap, from an area's exit to the area it used to open into */
 /* (GROADS is defined above WROADS) */

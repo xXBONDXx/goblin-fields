@@ -16,13 +16,13 @@ function vGo(a,b,f){if(!vTo(a).includes(b))return note('The carriage can\'t cros
  if(ONLINE){toTown();order({k:'tp',v:b.id});save();return}const o=WO[0];state='town';P.zn=0;P.x=b.wx-o[0];P.y=b.wy-o[1];CX=CY=0;GOTO=null;save();note((a.kind==='cart'?'The carriage rattles along the road to ':'You sail to ')+b.n+'.',3)}
 /* a bridge wherever a road crosses a river (+ - * / only) */
 /* a bridge wherever a road crosses a stretch of water shorter than 1,400 px (a river; not the sea): [x, y, r] (+ - * / only) */
-for(const R_ of WROADS){let run=null;const L=R_.L;for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay))/16));
- for(let k=(i>1?1:0);k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n,w=gSm(x,y,1)>.45;if(w){if(!run)run=[x,y,x,y,0];run[2]=x;run[3]=y;run[4]+=16}else if(run){if(run[4]<1400)BRG.push([Math.round((run[0]+run[2])/2),Math.round((run[1]+run[3])/2),Math.round(run[4]/2+70),run[0],run[1],run[2],run[3]]);run=null}}}}
+for(const R_ of WROADS){if(R_.gone)continue;let run=null;const L=R_.L; /* (it2, 2026-12-17: a road taken away takes its bridges with it) */for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],n=Math.max(1,Math.ceil(Math.sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay))/16));
+ for(let k=(i>1?1:0);k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n,w=gSm(x,y,1)>.45;if(w){if(!run)run=[x,y,x,y,0];run[2]=x;run[3]=y;run[4]+=16}else if(run){if(run[4]<1400)BRG.push([Math.round((run[0]+run[2])/2),Math.round((run[1]+run[3])/2),Math.round(run[4]/2+70),run[0],run[1],run[2],run[3],R_.pave||R_.ruin?1:0]);run=null}}}}
 /* the bridges in 3D (it2, 2026-12-14: "bridges modelled, some wood some stone, they shouldn't be flat"). Each BRG is [x, y, r, ax, ay, bx, by]:
    its middle, the radius walking uses, and the ends of the water it crosses. The deck rises in a gentle arch from the road at each end; you
    are drawn standing on it (brLift, for show only: walking is unchanged). Stone arches on the long crossings, wooden ones on the short (brStone) */
 const BRX=40,BRHW=40; /* how far past the water each end reaches; half the deck's width */
-const brStone=b=>{const dx=b[5]-b[3],dy=b[6]-b[4];return dx*dx+dy*dy>380*380};
+const brStone=b=>b[7]===1; /* it2 (2026-12-17): stone under a paved (or ruined) road, wood under a dirt path */
 const brH=b=>brStone(b)?22:8; /* the arch's height in the middle */
 function brGeo(b){const dx=b[5]-b[3],dy=b[6]-b[4],d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d;return {ux,uy,L:d+BRX*2,cx:(b[3]+b[5])/2,cy:(b[4]+b[6])/2}}
 const brHt=(H,L,z)=>{const t=z/L*2;return t<=-1||t>=1?0:H*(1-t*t)}; /* z from the middle */
@@ -59,6 +59,6 @@ function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0
 const PAVEX=1.3;
 function roadMul(x,y){let b=1e9,pv=false;for(const R_ of WROADS)if(!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<26&&R_.pave)pv=true;if(d<b)b=d}
  if(pv||inCity(x,y)&&(b<26||cstrD(x,y)<30))return PAVEX;return b<26?ROADX:1}
-function roadD(x,y){let b=1e9;for(const R_ of WROADS)if(x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}
+function roadD(x,y){let b=1e9;for(const R_ of WROADS)if(!(RDOLD&&R_.nw)&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}
 /* the roads you can see and walk faster on (it2, 2026-12-17: the ones taken away still lay out the towns, through roadD) */
 function roadV(x,y){let b=1e9;for(const R_ of WROADS)if(!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}

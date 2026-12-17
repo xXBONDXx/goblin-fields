@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Emerald Reach gets two new places (not released yet). **Emerald Watch** is a walled fort town with an inn, a teleport pad, a carriage, a boat, a stop for the wandering trader, and Commander Isolde and her gate guards. **Redtide Stronghold**, down the coast, is a pirate fort: a log palisade with watchtowers flying black flags, the captain's hall and their ship at the pier. It's crawling with pirates and gunners, and Captain Redtide himself waits by his hall. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/4370fa6f1cba43997994f2eea3cf0c7bacfa04a2))
+
 - Snowhollow Camp (not released yet): a little igloo camp in the Icewind Wilderness. Five igloos round a fire, racks of fish drying in the wind, a snowy inn (The Snowdrift Lodge), a teleport pad, a carriage, and the wandering trader now stops there too. Four of the Icewind folk live there: Old Ukko, Aila, Tarvo and little Pikku. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/40ee8deb14acfe03aeaaabaf9af01bae8e52db8c))
 
 - Ruins in the Forgotten lands (not released yet): four ruined sites of black basalt with spikes and red fires, two by Frostpeak (Ashfall Ruins, The Basalt Hall) and two by the volcano (Cinderspire Ruins, Blackthorn Ruins). Each is guarded by a few monsters and has two dig sites that turn up old coins and, now and then, a Forgotten idol worth a good price. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/250861176f39c017e286caf60c37f8bd64f37e59))

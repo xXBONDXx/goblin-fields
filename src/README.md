@@ -25,6 +25,7 @@ In the order they're joined:
 | `data/deepforge-items.js` | the Deepforge's uniques, monsters and grounds |
 | `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
 | `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
+| `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
@@ -101,6 +102,7 @@ In the order they're joined:
 | `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |
 | `town/draw-villagers.js` | drawing villagers, opening their screens |
 | `skills/pharmacology.js` | potions: cauldron, distiller, barrel |
+| `skills/smelters.js` | the regions' smelters (`SMLT`: cold forge, sun kiln, moonlit furnace, bellows forge, lava crucible), their models, and where the regions' ores are mined |
 | `combat/spire.js` | the Silverbough Spire, and the list of dungeons with floors |
 | `combat/deepforge.js` | the Deepforge: its hot floor, bosses, pictures and grounds |
 | `combat/sunvault.js` | the Sunspire Vault: its mirrors, sunbeam, sandstorm, bosses, pictures and grounds |

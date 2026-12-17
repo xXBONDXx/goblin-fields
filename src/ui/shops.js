@@ -193,7 +193,7 @@ function shopBrother(){const x=12,y=96;card(x,y,380,330);tx('THE OLD SHAFT',x+19
  ['Big rocks: coal, gold and mithril.','They give twice the ore before they are spent.','A gem rock: any gem your Mining level allows.','Ghouls, wraiths and a cave troll (level 80).','They attack if you come close.','','My unique pickaxes (Unique, above level 50):','Deepdelver (Mining 60), Runebreaker (Mining 80).'].forEach((l,i)=>tx(l,x2+192,y+58+i*22,i===6?'#ffd860':'#ddd',11,'center'))}
 function shopMiner(){toolList(PICKS,'y','mine');
  const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
- Object.keys(ORES).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
+ Object.keys(ORES).filter(k=>!ORES[k].rg).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
   tx(o.n+' (level '+o.lv+')',x+50,ry+14,bl('mine')>=o.lv?'#fff':'#f88',11);tx((o.dk?'Dark Oak mine, floor ':'Mine level ')+o.L+'  ·  '+PKN[o.pk]+' pickaxe or better',x+50,ry+27,'#999',9);
   tx(sellP(id)+' gp',x+364,ry+20,'#e8c020',11,'right')});
  tx('A rope from Pip takes you down each level.',206,420,'#bbb',10,'center');tx('I buy ore and pickaxes: click Sell items.',206,440,'#e8c020',11,'center')}

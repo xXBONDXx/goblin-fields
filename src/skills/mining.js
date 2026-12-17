@@ -58,6 +58,7 @@ const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0]
    barrel) to walk up and use it. In the house: the crafting room's benches, the forge and the anvil */
 const STVERB={gem:'Set gems, repair or break down uniques',cauldron:'Brew potions',distill:'Distil potions',barrel:'Ferment potions (casks)',obelisk:'Make air runes',eob:'Make earth runes'};
 function stationRC(){const L=[];for(const k in WST){const S=WST[k];if((S.z||15)===P.zn)L.push({x:S.x,y:S.y,k,n:S.n,gx:S.x,gy:S.y+30,go:()=>nearStation()===k&&stationMenu(k)})}
+ for(const s of SMLT)if(s.z===P.zn)L.push({x:s.x,y:s.y,n:s.n,v:'Smelt '+Object.values(BARS).filter(o=>o.sm===s.k).map(o=>o.n.toLowerCase()+'s').join(' and '),gx:s.x,gy:s.y+30,go:()=>nearForge()&&forgeMenu()}); /* the regions' smelters (skills/smelters.js; SMLT is made later, at load, but this runs on a click) */
  if(P.zn===14)L.push({x:FORGE.x,y:FORGE.y,n:'Forge',v:'Smelt ore into bars',gx:FORGE.x,gy:FORGE.y+48,go:()=>nearForge()&&forgeMenu()},{x:ANVIL.x,y:ANVIL.y,n:'Anvil',v:'Smith bars into gear',gx:ANVIL.x,gy:ANVIL.y+36,go:()=>nearAnvil()&&anvilMenu()});
  const t=gHit(L,40,70);if(!t)return false;
  openMenu(t.n,[[(t.v||STVERB[t.k]||'Use the '+t.n.toLowerCase())+(t.k&&WST[t.k].tool?' (needs a '+(WST[t.k].tool==='c'?'chisel':'needle')+')':''),()=>{if(t.go())return;goWay(t.gx,t.gy,()=>{if(!t.go())note('You could not reach the '+t.n.toLowerCase()+'.',2)})}],['Cancel',()=>{}]]);return true}

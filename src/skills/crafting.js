@@ -56,7 +56,7 @@ function cuiList(){const c=CUI,L=[];
  if(c.k==='cr')CRR.forEach((r,i)=>{if(r.st!==c.s||(r.lock&&!r.lock()))return;const low=bl('craft')<r.lv,f=r.f;
   L.push({id:r.id,nm:f!=null?FURN[f][0]:iName(r.id),n:r.n||1,lv:r.lv,low,need:r.need,f,has:f!=null&&!!G.house.it[f],
    can:f!=null?(G.house.it[f]||!G.house.own?0:Math.min(1,crCan(r))):crCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startCraft(i,g,n)})});
- else if(c.k==='fo')Object.keys(BARS).forEach(b=>{const o=BARS[b],low=bl('smith')<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})});
+ else if(c.k==='fo'){const sm=(nearForge()||{}).sm||'';Object.keys(BARS).filter(b=>(BARS[b].sm||'')===sm).forEach(b=>{const o=BARS[b],low=bl('smith')<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})})}
  else SMR.forEach((r,i)=>{if(r.g!==c.g)return;const low=bl('smith')<r.lv;L.push({id:r.id,nm:iName(r.id),n:1,lv:r.lv,low,need:r.need,can:smCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startSmith(i,g,n)})});
  return L}
 /* start it; the screen closes once you're working (a refusal leaves it open, with the reason in a toast) */
@@ -76,7 +76,7 @@ function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
  const [x,y,w,h]=CUIR,L=cuiList(),pgs=Math.max(1,Math.ceil(L.length/CUIP)),sk=c.k==='cr'?'craft':'smith';c.pgs=pgs;c.pg=Math.max(0,Math.min(c.pg|0,pgs-1));
  BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null; /* the world's buttons under the card don't take clicks */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
- tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?'Forge':'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
+ tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?(((nearForge()||{}).sm&&SMLT.find(s=>s.k===nearForge().sm))||{n:'Forge'}).n:'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
  tx((c.k==='fo'?'Smelt ore into bars.  ':'')+(sk==='craft'?'Crafting':'Smithing')+' level '+G.lv[sk]+'   ·   Click: make one   ·   Right-click: make 5, 10, all, inspect',x+16,y+44,'#c8b890',9);
  if(c.k==='an'){let bx=x+150;SMG.forEach((g,i)=>{const bw=g.length*8+20;btn(bx,y+10,bw,22,g,()=>{c.g=i;c.pg=0},i===c.g?'#8a6a24':'#3a2a18');bx+=bw+6})}
  if(pgs>1){const px=x+w-160;btn(px,y+10,28,22,'<',()=>{c.pg--},null,c.pg<1);tx('Page '+(c.pg+1)+'/'+pgs,px+64,y+25,'#e8d8b0',10,'center');btn(px+100,y+10,28,22,'>',()=>{c.pg++},null,c.pg>=pgs-1)}

@@ -101,9 +101,9 @@ function iTip0(id){if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?[g.n+(qty(id)
  if(t==='E')return [HERBS[+a].n+(qty(id)>1?' x'+qty(id):''),HERBS[+a].sw?'A swamp herb from The Mire':'A tier '+(+a+1)+' herb','Keep it: Herblore is coming'];
  if(t==='A'){const m=AMMO[a];return [m.n+(qty(id)>1?' x'+qty(id):''),'+'+m.b+' max hit with '+(m.s==='ranged'?'a bow':'a staff'),'Click it to put it in your ammo slot (Gear tab)','Each '+(m.s==='ranged'?'arrow you shoot':'spell you cast')+' uses one']}
  if(t==='C'&&+a<2)return [CTN[+a],+a?'Keep it in your bag to sew leather and robes':'Keep it in your bag to cut gems and make jewellery'];
- if(t==='B'){const o=BARS[a];return [o.n+(qty(id)>1?' x'+qty(id):''),'Smelted from '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' and '),'Smithing level '+o.lv,'Marcus the blacksmith buys bars']}
+ if(t==='B'){const o=BARS[a];return [o.n+(qty(id)>1?' x'+qty(id):''),'Smelted from '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' and ')+(o.sm?', at the '+((SMLT.find(s=>s.k===o.sm)||{}).n||'').toLowerCase():''),'Smithing level '+o.lv,'Marcus the blacksmith buys bars']}
  if(t==='H')return ['Hammer','Keep it in your bag to smith','at an anvil (Marcus has one, south of the quarry)'];
- if(t==='n'){const o=ORES[a];return [o.n+(qty(id)>1?' x'+qty(id):''),o.dk?'Mined from floor '+o.L+' of the Dark Oak mine down':'Mined from level '+o.L+' of the mine down','Dorrin the miner buys ore']}
+ if(t==='n'){const o=ORES[a];return [o.n+(qty(id)>1?' x'+qty(id):''),o.w?'Mined in '+o.w+' (Mining '+o.lv+')':o.dk?'Mined from floor '+o.L+' of the Dark Oak mine down':'Mined from level '+o.L+' of the mine down','Dorrin the miner buys ore']}
  if(t==='c')return ['Rope'+(qty(id)>1?' x'+qty(id):''),'Press E at a hole in the mine to tie it','and climb down to the next level.','Each hole needs one rope, once.'];
  if(t==='h')return [iName(id),b==='0'?'Can\'t be eaten raw':'From a '+ANI[a].n.toLowerCase(),'Pip at the General store buys it'];
  if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}

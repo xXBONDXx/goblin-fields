@@ -211,7 +211,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(SMP){smDraw();return}
  if(CRP||GTH){crDraw();return}
  {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
- {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?'[E] use the forge: smelt ore into bars':'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
+ {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();

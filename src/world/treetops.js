@@ -136,7 +136,7 @@ function elCollect(px,py){ELQ=null;const o=WO[28],T=ELT1=elTnAt(px-o[0],py-o[1],
  UP3=[];DZ=ELZ;try{
   if(!RL){const nr=up?near():null,all=[];for(const n of NPCS)if(n.z===ELZ&&elTnAt(n.x,n.y,60)===T)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});
    for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&elTnAt(p.x,p.y,60)===T&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());{const w=NPCS.find(n=>n.id==='wt');if(w&&w.tz===ELZ&&elTnAt(w.x,w.y,60)===T)UP3.push({wx:w.wx,wy:w.wy+2,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...w,x:w.wx,y:w.wy},w===nr);DZ=d}})} /* Corwin, when he's up here */
-   if(T.i)elFolk(T);lootW(ELZ,o);if(T0){phWorld();dgDoorSign(ELZ)}if(up)huntFx()}
+   if(T.i)elFolk(T);lootW(ELZ,o);if(T0){phWorld();smltDraw(px,py,1);dgDoorSign(ELZ)}if(up)huntFx()}
   innDraw(px,py,1);const np=UP3.length;if(T0)fireW(ELZ,...RCAMP[ELZ].f,1.2);ibDrawAll(px,py,1);
   stand3(ELZ,T.lamps.map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
   UP3.forEach((u,i)=>{const x=u.wx-o[0],y=u.wy-o[1],h=cnH(x,y),k=elNr(x,y),f=u.f,me=i<np;(h<ELLOW?keep:Q).push({wx:u.wx,wy:u.wy,f:()=>{const a=h<ELLOW?1:ELF[k];if(me&&a<.6)return;ELA=a;ctx.globalAlpha=a;try{atH(h,f)}finally{ELA=1;ctx.globalAlpha=1}}})}) /* people, and the words, aren't drawn on a faded deck */

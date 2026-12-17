@@ -750,6 +750,50 @@ ARMS.push(
 PN.push(['Forgotten plate helm','Forgotten plate cuirass','Forgotten plate greaves'],['Forgotten hide hood','Forgotten hide vest','Forgotten hide leggings'],['Forgotten weave hood','Forgotten weave robe top','Forgotten weave robe bottom']);
 /* a boss's pieces: helm, body and legs of the set that goes with its weapon */
 RBW.forEach((w,f)=>{RBPC[f]=[0,1,2].map(p=>'a:'+(RBA0+ST.indexOf(w[0]))+':'+p);BOSSDROP['rb'+(f+1)]=[rbWid(f),...RBPC[f]]});
+/* ===== the regions' ores and metals (it2, 2026-12-17: "1a 2a but each are seperate maby the forge has a bellows 3a 4a 5a"; sand ore 2, dwarven 1 and 3) =====
+   Every region of the new world gets a metal of its own, mined there (skills/smelters.js puts the rocks down) and smelted only at that region's own
+   smelter (SMLT, sm = its key): Icewind's cold forge, the sand people's sun kiln, the elves' moonlit furnace on Veylin's deck, the dwarves' bellows
+   forge by the Deepforge, the Forgotten's lava crucible at Emberwatch Fort. Ores: rg = the region it comes from, w = where (tooltips); they are never
+   on Dorrin's list, nor in the ore sack's upgrades. Each metal makes a sword and a plate set at any anvil, worn from about the region's starting level,
+   always weaker than the uniques of its region. Mining level = the region's level, as it2 asked (5a) */
+Object.assign(ORES,{
+ cold:{n:'Cold steel ore',lv:40,xp:70,p:180,t:40,pk:2,c:'#9ab8d0',c2:'#e8f6ff',rg:1,w:'Icewind Wilderness'},
+ scorch:{n:'Scorchite ore',lv:50,xp:78,p:230,t:50,pk:3,c:'#c8482a',c2:'#ffb040',rg:1,w:'the Blazing Desert and the sand people\'s lands'},
+ psilver:{n:'Pure silver ore',lv:58,xp:85,p:300,t:60,pk:3,c:'#dfe6ee',c2:'#a8bccc',rg:1,w:'the Elven Grove and the elven lands'},
+ dense:{n:'Dense iron ore',lv:66,xp:92,p:380,t:80,pk:3,c:'#54443e',c2:'#8a6a5a',rg:1,w:'Cinderwood and the dwarven lands'},
+ rgold:{n:'Runegold ore',lv:74,xp:100,p:520,t:100,pk:3,c:'#e0b030',c2:'#60d0f0',rg:1,w:'the Ashen Cliffs'},
+ thund:{n:'Thunderite ore',lv:80,xp:115,p:700,t:130,pk:4,c:'#3e3e7a',c2:'#a8e0ff',rg:1,w:'the Ashen Cliffs'},
+ liqm:{n:'Liquid metal',lv:88,xp:135,p:1000,t:170,pk:4,c:'#b0b8c2',c2:'#ffffff',rg:1,w:'the Forgotten lands'}});
+/* bars: the smelting rule still holds (XP 1.4 x the ore's, no bar above its ore's level). sm: the smelter that makes it */
+{const X=L=>Math.round(1.4*L.reduce((s,[q,n])=>{const k=q.split(':')[1];return s+(q[0]==='n'?ORES[k].xp:k==='obsid'?140:0)*n},0));
+ for(const [k,n,lv,p,ore,c,sm] of [
+  ['cold','Cold steel bar',40,520,[['n:cold',1],['n:coal',1]],'#a8c8e0','cold'],
+  ['scorch','Scorchite bar',50,680,[['n:scorch',1],['n:coal',1]],'#e0602a','sun'],
+  ['emith','Elven mithril bar',55,900,[['n:mithril',1],['n:psilver',1],['n:coal',1]],'#b8c8ff','moon'],
+  ['dense','Dense iron bar',62,980,[['n:dense',2]],'#5e504a','bell'],
+  ['dsteel','Dense steel bar',66,1250,[['n:dense',2],['n:coal',2]],'#7a8088','bell'],
+  ['rgold','Runegold bar',74,1700,[['n:rgold',1],['n:coal',2]],'#e8c040','bell'],
+  ['thund','Thunderite bar',78,2100,[['n:thund',1],['n:coal',3]],'#5a5ab0','bell'],
+  ['robs','Obsidian ingot',75,2300,[['F:obsid',2]],'#3a2a4a','crucible'],
+  ['liqm','Liquid metal ingot',86,2900,[['n:liqm',2]],'#c8d0d8','crucible']])BARS[k]={n,lv,xp:X(ore),p,ore,c,sm}}
+/* the gear: a sword (WHL gives some their own look) and a plate set per metal: [bar, sword, its look, worn at, max hit, smithed at, logs; set, worn at,
+   damage, defence, full-set bonus, colour, piece names]. Between the craftable tiers around them; under every unique of the region */
+const ORW0=ITEMS.melee.length,ORA0=ARMS.length,ORG=[
+ ['cold','Cold steel sword',null,35,8,42,'l:3','Cold steel plate',35,.22,.31,.12,'#8aa8c0',['Cold steel helm','Cold steel platebody','Cold steel platelegs']],
+ ['scorch','Scorchite scimitar',null,50,13,52,'l:4','Scorchite plate',50,.3,.38,.17,'#a8402a',['Scorchite helm','Scorchite platebody','Scorchite platelegs']],
+ ['emith','Elven mithril blade',null,58,17,60,'l:8','Elven mithril plate',58,.35,.42,.21,'#a8b8f0',['Elven mithril helm','Elven mithril platebody','Elven mithril platelegs']],
+ ['dense','Dense iron warhammer','maul',62,19,64,'l:6','Dense iron plate',62,.37,.43,.23,'#4e4440',['Dense iron helm','Dense iron platebody','Dense iron platelegs']],
+ ['dsteel','Dense steel battleaxe','axe',68,21,68,'l:6','Dense steel plate',68,.41,.46,.26,'#6a7078',['Dense steel helm','Dense steel platebody','Dense steel platelegs']],
+ ['rgold','Runegold sword',null,74,24,76,'l:5','Runegold plate',74,.43,.47,.27,'#d0a830',['Runegold helm','Runegold platebody','Runegold platelegs']],
+ ['thund','Thunderite sword',null,80,27,82,'l:7','Thunderite plate',80,.44,.48,.28,'#4a4a9a',['Thunderite helm','Thunderite platebody','Thunderite platelegs']],
+ ['robs','Obsidian glaive','halberd',84,30,85,'l:7','Riftglass plate',84,.45,.49,.29,'#2e2438',['Riftglass helm','Riftglass platebody','Riftglass platelegs']],
+ ['liqm','Quicksilver blade',null,90,34,90,'l:5','Liquid metal plate',90,.46,.5,.3,'#b8c0cc',['Liquid metal helm','Liquid metal platebody','Liquid metal platelegs']]];
+ORG.forEach(([b,wn,look,wr,mh,sl,lg,an,ar,dm,dv,fb,col,pn],i)=>{
+ ITEMS.melee.push([wn,wr,mh,Math.round(BARS[b].p*9)]);TIERC.melee.push(BARS[b].c);const w=ITEMS.melee.length-1;
+ SMR.push({id:'w:melee:'+w,lv:sl,need:[['B:'+b,3],[lg,2]],g:1});
+ ARMS.push({s:'melee',tk:.15,hpb:.15,n:an,req:ar,cost:Math.round(BARS[b].p*30),dmg:dm,df:'ranged',dv,fb,d:'+'+Math.round(fb*100)+'% melee damage',col,r0:ar,ore:b});PN.push(pn);
+ const a=ARMS.length-1;[0,1,2].forEach(k=>SMR.push({id:'a:'+a+':'+k,lv:sl,need:[['B:'+b,[2,4,3][k]]],g:2}))});
+const ORWL=Object.fromEntries(ORG.map((q,i)=>[ORW0+i,q[2]]).filter(q=>q[1])); /* the looks, for WHL (3d/player-and-monsters.js) */
 /* ================= prayer ================= */
 const PRAY=[
  {id:'prot',n:'Protect',lv:1,dr:2.2,d:'Take 50% less damage'},
@@ -951,8 +995,8 @@ function skOut(k,b){if(sackLock())return note('Sacks stay shut in a dungeon: tak
 /* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
 function sackItem(k,t){const L=sackLv(t);
  if(k==='craft'){let b='F:flax';for(const [id,l] of [['F:string',5],['F:linen',8],['F:wcloth',25],['F:rcloth',55]])if(l<=L)b=id;return b}
- if(k==='bar'){let b='bronze';for(const o in BARS)if(BARS[o].lv<=L)b=o;return 'B:'+b}
- if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L)b=o;return 'n:'+b}
+ if(k==='bar'){let b='bronze';for(const o in BARS)if(BARS[o].lv<=L&&!BARS[o].sm)b=o;return 'B:'+b}
+ if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L&&!ORES[o].rg)b=o;return 'n:'+b}
  if(k==='log'){let b=0;for(const r of Object.values(TREES))if(r.lv<=L)b=Math.max(b,r.log);return 'l:'+b}if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L&&FISH[f].at!=='isle')b=f;return 'q:'+b}
  if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a of hAni())if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
 function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id),k=SBK(id),r=SACK[k]&&!(k==='cook'&&g===G&&sackLock()&&g.inv.includes(null))?Math.min(qty(id),skRoom(g,k)):0; /* food picked up in a fight goes in the bag, to eat */let n=qty(id)-r,room=0;
@@ -1822,9 +1866,9 @@ function iTip0(id){if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?[g.n+(qty(id)
  if(t==='E')return [HERBS[+a].n+(qty(id)>1?' x'+qty(id):''),HERBS[+a].sw?'A swamp herb from The Mire':'A tier '+(+a+1)+' herb','Keep it: Herblore is coming'];
  if(t==='A'){const m=AMMO[a];return [m.n+(qty(id)>1?' x'+qty(id):''),'+'+m.b+' max hit with '+(m.s==='ranged'?'a bow':'a staff'),'Click it to put it in your ammo slot (Gear tab)','Each '+(m.s==='ranged'?'arrow you shoot':'spell you cast')+' uses one']}
  if(t==='C'&&+a<2)return [CTN[+a],+a?'Keep it in your bag to sew leather and robes':'Keep it in your bag to cut gems and make jewellery'];
- if(t==='B'){const o=BARS[a];return [o.n+(qty(id)>1?' x'+qty(id):''),'Smelted from '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' and '),'Smithing level '+o.lv,'Marcus the blacksmith buys bars']}
+ if(t==='B'){const o=BARS[a];return [o.n+(qty(id)>1?' x'+qty(id):''),'Smelted from '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' and ')+(o.sm?', at the '+((SMLT.find(s=>s.k===o.sm)||{}).n||'').toLowerCase():''),'Smithing level '+o.lv,'Marcus the blacksmith buys bars']}
  if(t==='H')return ['Hammer','Keep it in your bag to smith','at an anvil (Marcus has one, south of the quarry)'];
- if(t==='n'){const o=ORES[a];return [o.n+(qty(id)>1?' x'+qty(id):''),o.dk?'Mined from floor '+o.L+' of the Dark Oak mine down':'Mined from level '+o.L+' of the mine down','Dorrin the miner buys ore']}
+ if(t==='n'){const o=ORES[a];return [o.n+(qty(id)>1?' x'+qty(id):''),o.w?'Mined in '+o.w+' (Mining '+o.lv+')':o.dk?'Mined from floor '+o.L+' of the Dark Oak mine down':'Mined from level '+o.L+' of the mine down','Dorrin the miner buys ore']}
  if(t==='c')return ['Rope'+(qty(id)>1?' x'+qty(id):''),'Press E at a hole in the mine to tie it','and climb down to the next level.','Each hole needs one rope, once.'];
  if(t==='h')return [iName(id),b==='0'?'Can\'t be eaten raw':'From a '+ANI[a].n.toLowerCase(),'Pip at the General store buys it'];
  if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}
@@ -4318,7 +4362,7 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  else if(s==='ranged'){S.wp='bow';S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}
  else{S.wp='staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
  return S}
-const WHL={5:'spear',17:'scythe',18:'gsword'}; /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
+const WHL=Object.assign({5:'spear',17:'scythe',18:'gsword'},ORWL); /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
 const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.ix||0)*Math.cos(f)+(p.iy||0)*Math.sin(f)<-.1?(8-n)%8:n}; /* f: the way they face: walking away from it, the legs step backwards */
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S=heroSpec(L,wr,p.sh?'none':s,w);if(p.sh)S.wp=null; /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
@@ -10840,7 +10884,7 @@ function shopBrother(){const x=12,y=96;card(x,y,380,330);tx('THE OLD SHAFT',x+19
  ['Big rocks: coal, gold and mithril.','They give twice the ore before they are spent.','A gem rock: any gem your Mining level allows.','Ghouls, wraiths and a cave troll (level 80).','They attack if you come close.','','My unique pickaxes (Unique, above level 50):','Deepdelver (Mining 60), Runebreaker (Mining 80).'].forEach((l,i)=>tx(l,x2+192,y+58+i*22,i===6?'#ffd860':'#ddd',11,'center'))}
 function shopMiner(){toolList(PICKS,'y','mine');
  const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
- Object.keys(ORES).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
+ Object.keys(ORES).filter(k=>!ORES[k].rg).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
   tx(o.n+' (level '+o.lv+')',x+50,ry+14,bl('mine')>=o.lv?'#fff':'#f88',11);tx((o.dk?'Dark Oak mine, floor ':'Mine level ')+o.L+'  ·  '+PKN[o.pk]+' pickaxe or better',x+50,ry+27,'#999',9);
   tx(sellP(id)+' gp',x+364,ry+20,'#e8c020',11,'right')});
  tx('A rope from Pip takes you down each level.',206,420,'#bbb',10,'center');tx('I buy ore and pickaxes: click Sell items.',206,440,'#e8c020',11,'center')}
@@ -12498,7 +12542,7 @@ function elCollect(px,py){ELQ=null;const o=WO[28],T=ELT1=elTnAt(px-o[0],py-o[1],
  UP3=[];DZ=ELZ;try{
   if(!RL){const nr=up?near():null,all=[];for(const n of NPCS)if(n.z===ELZ&&elTnAt(n.x,n.y,60)===T)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});
    for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&elTnAt(p.x,p.y,60)===T&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());{const w=NPCS.find(n=>n.id==='wt');if(w&&w.tz===ELZ&&elTnAt(w.x,w.y,60)===T)UP3.push({wx:w.wx,wy:w.wy+2,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...w,x:w.wx,y:w.wy},w===nr);DZ=d}})} /* Corwin, when he's up here */
-   if(T.i)elFolk(T);lootW(ELZ,o);if(T0){phWorld();dgDoorSign(ELZ)}if(up)huntFx()}
+   if(T.i)elFolk(T);lootW(ELZ,o);if(T0){phWorld();smltDraw(px,py,1);dgDoorSign(ELZ)}if(up)huntFx()}
   innDraw(px,py,1);const np=UP3.length;if(T0)fireW(ELZ,...RCAMP[ELZ].f,1.2);ibDrawAll(px,py,1);
   stand3(ELZ,T.lamps.map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
   UP3.forEach((u,i)=>{const x=u.wx-o[0],y=u.wy-o[1],h=cnH(x,y),k=elNr(x,y),f=u.f,me=i<np;(h<ELLOW?keep:Q).push({wx:u.wx,wy:u.wy,f:()=>{const a=h<ELLOW?1:ELF[k];if(me&&a<.6)return;ELA=a;ctx.globalAlpha=a;try{atH(h,f)}finally{ELA=1;ctx.globalAlpha=1}}})}) /* people, and the words, aren't drawn on a faded deck */
@@ -13511,7 +13555,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/10
  const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700*VFR&&Math.abs(y-py)<600*VFR){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760*VFR,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
+ for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);smltDraw(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
  V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land();V3W=true;elCollect(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py);wfDraw(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  clDraw(px,py,RL);
@@ -15092,6 +15136,7 @@ const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0]
    barrel) to walk up and use it. In the house: the crafting room's benches, the forge and the anvil */
 const STVERB={gem:'Set gems, repair or break down uniques',cauldron:'Brew potions',distill:'Distil potions',barrel:'Ferment potions (casks)',obelisk:'Make air runes',eob:'Make earth runes'};
 function stationRC(){const L=[];for(const k in WST){const S=WST[k];if((S.z||15)===P.zn)L.push({x:S.x,y:S.y,k,n:S.n,gx:S.x,gy:S.y+30,go:()=>nearStation()===k&&stationMenu(k)})}
+ for(const s of SMLT)if(s.z===P.zn)L.push({x:s.x,y:s.y,n:s.n,v:'Smelt '+Object.values(BARS).filter(o=>o.sm===s.k).map(o=>o.n.toLowerCase()+'s').join(' and '),gx:s.x,gy:s.y+30,go:()=>nearForge()&&forgeMenu()}); /* the regions' smelters (skills/smelters.js; SMLT is made later, at load, but this runs on a click) */
  if(P.zn===14)L.push({x:FORGE.x,y:FORGE.y,n:'Forge',v:'Smelt ore into bars',gx:FORGE.x,gy:FORGE.y+48,go:()=>nearForge()&&forgeMenu()},{x:ANVIL.x,y:ANVIL.y,n:'Anvil',v:'Smith bars into gear',gx:ANVIL.x,gy:ANVIL.y+36,go:()=>nearAnvil()&&anvilMenu()});
  const t=gHit(L,40,70);if(!t)return false;
  openMenu(t.n,[[(t.v||STVERB[t.k]||'Use the '+t.n.toLowerCase())+(t.k&&WST[t.k].tool?' (needs a '+(WST[t.k].tool==='c'?'chisel':'needle')+')':''),()=>{if(t.go())return;goWay(t.gx,t.gy,()=>{if(!t.go())note('You could not reach the '+t.n.toLowerCase()+'.',2)})}],['Cancel',()=>{}]]);return true}
@@ -15240,14 +15285,14 @@ let SMP=null,SMSEL='bronze'; /* SMP: smelting {k:'f', b} or smithing {k:'a', r: 
 const hamT=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
 const smB=()=>HAMB[Math.max(0,hamT())]||{sp:0,nb:0};
 function nearForge(){if(!P)return null;if(state==='house'){if(!fIn(7))return null;const r=fRect(7);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<70?{home:1}:null}
- return state==='town'&&P.zn===14&&Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62?{}:null}
+ if(state==='town'&&P.zn===14&&Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62)return {};const s=smltNear();return s?{sm:s.k}:null} /* sm: a region's own smelter (skills/smelters.js) */
 function nearAnvil(){if(!P)return null;if(state==='house'){if(!fIn(8))return null;const r=fRect(8);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<62?{home:1}:null}
  return state==='town'&&P.zn===14&&Math.hypot(ANVIL.x-P.x,ANVIL.y+22-P.y)<56?{}:null}
 const barCan=b=>Math.min(...BARS[b].ore.map(([id,n])=>Math.floor(hasN(id)/n)));
 const smCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const needTxt=L=>L.map(([q,n])=>n+' '+iName(q).replace(/ ore$/,'').toLowerCase()).join(' + ');
 function forgeMenu(){menu=null;CUI={k:'fo',pg:0}} /* the crafting screen (drawCui) */
-function startSmelt(b,g,c){const o=BARS[b];if(bl('smith')<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
+function startSmelt(b,g,c){const o=BARS[b];{const f=nearForge();if(f&&(f.sm||'')!==(o.sm||''))return note(o.sm?'Only the '+((SMLT.find(s=>s.k===o.sm)||{}).n||'right smelter').toLowerCase()+' can smelt '+o.n.toLowerCase()+'s.':'This smelter is only for its own metal.',3)}if(bl('smith')<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
  if(g?!gIng(o.ore,'',GOK):barCan(b)<1)return note('You need '+needTxt(o.ore)+(g?', one golden':'')+' for a '+o.n.toLowerCase()+'.',3);SMP={k:'f',b,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
 function anvilMenu(){if(hamT()<0)return note('You need a hammer in your bag. Marcus sells them, at the forge south of the quarry.',3.5);
  menu=null;CUI={k:'an',g:CUI&&CUI.k==='an'?CUI.g:0,pg:0}} /* the crafting screen (drawCui), with a tab per group */
@@ -15290,14 +15335,14 @@ function shopSmith(){itemCard(12,96,380,'H:0');tx('Needed at an anvil',300,136,'
    if(l>0){tx('Ready in '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'),x+w/2,y+134,'#e8c020',12,'center');tx('Come back then, or wait here.',x+w/2,y+152,'#999',10,'center')}
    btn(x+w/2-90,y+170,180,36,l>0?'Not ready yet':'Collect your bars',smoCollect,'#3a6a30',l>0);
    tx('One job at a time.',x+w/2,y+228,'#999',10,'center');return}
-  Object.keys(BARS).forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*34,on=SMSEL===b;inset(x+10,ry,w-20,30,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,26);
+  Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*34,on=SMSEL===b;inset(x+10,ry,w-20,30,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,26);
    tx(o.n,x+46,ry+13,n?'#fff':'#999',11);tx(needTxt(o.ore)+' each',x+46,ry+26,'#999',9);tx(n?'You have ore for '+n:'No ore',x+w-16,ry+19,n?'#9d9':'#777',10,'right');
    BT.push({x:x+10,y:ry,w:w-20,h:30,fn:()=>{SMSEL=b}})});
   const n=barCan(SMSEL),f=SMOF(SMSEL,Math.max(1,n));
   btn(x+20,y+246,w-40,36,n?'Smelt '+n+' for '+f.toLocaleString()+' coins (~'+Math.round(SMOT(n)/1000)+' s)':'Pick a bar you have ore for',()=>smoStart(SMSEL),'#3a5a30',!n||cash()<f);
   tx('No Smithing XP, and any level: I do the work.',x+w/2,y+296,'#999',9,'center')}
  const x=404,y=96;card(x,y,384,364);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
- Object.keys(BARS).forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*44;inset(x+12,ry,360,40);drawIcon(id,x+16,ry+4,32);
+ Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*44;inset(x+12,ry,360,40);drawIcon(id,x+16,ry+4,32);
   tx(o.n+' (level '+o.lv+')',x+54,ry+17,bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+31,'#999',9);tx(sellP(id)+' gp',x+364,ry+24,'#e8c020',11,'right')});
  tx('My forge and anvil are free to use: press E by them.',x+192,y+316,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+336,'#e8c020',11,'center')}
 /* ---- crafting: ammo, gems, herb drops, gathering, the benches ---- */
@@ -15358,7 +15403,7 @@ function cuiList(){const c=CUI,L=[];
  if(c.k==='cr')CRR.forEach((r,i)=>{if(r.st!==c.s||(r.lock&&!r.lock()))return;const low=bl('craft')<r.lv,f=r.f;
   L.push({id:r.id,nm:f!=null?FURN[f][0]:iName(r.id),n:r.n||1,lv:r.lv,low,need:r.need,f,has:f!=null&&!!G.house.it[f],
    can:f!=null?(G.house.it[f]||!G.house.own?0:Math.min(1,crCan(r))):crCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startCraft(i,g,n)})});
- else if(c.k==='fo')Object.keys(BARS).forEach(b=>{const o=BARS[b],low=bl('smith')<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})});
+ else if(c.k==='fo'){const sm=(nearForge()||{}).sm||'';Object.keys(BARS).filter(b=>(BARS[b].sm||'')===sm).forEach(b=>{const o=BARS[b],low=bl('smith')<o.lv;L.push({id:'B:'+b,nm:o.n,n:1,lv:o.lv,low,need:o.ore,can:barCan(b),gq:!low&&gIng(o.ore,'',GOK),go:(n,g)=>startSmelt(b,g,n)})})}
  else SMR.forEach((r,i)=>{if(r.g!==c.g)return;const low=bl('smith')<r.lv;L.push({id:r.id,nm:iName(r.id),n:1,lv:r.lv,low,need:r.need,can:smCan(r),gq:!low&&gIng(r.need,r.id),go:(n,g)=>startSmith(i,g,n)})});
  return L}
 /* start it; the screen closes once you're working (a refusal leaves it open, with the reason in a toast) */
@@ -15378,7 +15423,7 @@ function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
  const [x,y,w,h]=CUIR,L=cuiList(),pgs=Math.max(1,Math.ceil(L.length/CUIP)),sk=c.k==='cr'?'craft':'smith';c.pgs=pgs;c.pg=Math.max(0,Math.min(c.pg|0,pgs-1));
  BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null; /* the world's buttons under the card don't take clicks */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
- tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?'Forge':'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
+ tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?(((nearForge()||{}).sm&&SMLT.find(s=>s.k===nearForge().sm))||{n:'Forge'}).n:'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
  tx((c.k==='fo'?'Smelt ore into bars.  ':'')+(sk==='craft'?'Crafting':'Smithing')+' level '+G.lv[sk]+'   ·   Click: make one   ·   Right-click: make 5, 10, all, inspect',x+16,y+44,'#c8b890',9);
  if(c.k==='an'){let bx=x+150;SMG.forEach((g,i)=>{const bw=g.length*8+20;btn(bx,y+10,bw,22,g,()=>{c.g=i;c.pg=0},i===c.g?'#8a6a24':'#3a2a18');bx+=bw+6})}
  if(pgs>1){const px=x+w-160;btn(px,y+10,28,22,'<',()=>{c.pg--},null,c.pg<1);tx('Page '+(c.pg+1)+'/'+pgs,px+64,y+25,'#e8d8b0',10,'center');btn(px+100,y+10,28,22,'>',()=>{c.pg++},null,c.pg>=pgs-1)}
@@ -15914,7 +15959,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(SMP){smDraw();return}
  if(CRP||GTH){crDraw();return}
  {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
- {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?'[E] use the forge: smelt ore into bars':'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
+ {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
@@ -16410,6 +16455,48 @@ function shopApo(){APOS.forEach(([id,c,d],k)=>{const x=40+k*370,y=96;card(x,y,35
   'Where you brew matters. Here in the grove, magic potions come out stronger.'].forEach((l,i)=>tx(l,x+20,y+48+i*17,i>2&&i<7?'#e8dcc0':'#c8b890',10));
  btn(x+250,y+206,220,30,"Open your journal",()=>{if(!G.ph)G.ph={j:{},bf:[],bar:[],hk:{}};PHJ={pg:0}},'#3a2a48')}
 var PHREADY=true;
+/* ===== the regions' smelters (it2, 2026-12-17, "each are seperate maby the forge has a bellows") and where their ores are mined =====
+   SMLT: one smelter per region, {k: its key (BARS[..].sm), n, z, x, y} in its zone's units, found at load near its town: Icewind's cold forge at
+   Snowhollow Camp, the sand people's sun kiln in Redmesa, the elves' moonlit furnace on Veylin's deck (the treetops, ELZ), the dwarves' bellows forge
+   at the Ashen Cliffs' camp by the Deepforge, the Forgotten's lava crucible at Emberwatch Fort. Each smelts only its own bars, and Marcus's forge and
+   your own only the old ones. Not solid, show only; smelting is your own, like mining */
+const SMLT=[];
+{const ring=(z,cx,cy,ok,r0)=>{for(let r=r0==null?70:r0;r<360;r+=14)for(let a=0;a<24;a++){const x=cx+dcos(a*.2618+r*.01)*r,y=cy+dsin(a*.2618+r*.01)*r;if(ok(x,y))return [x,y]}return null},
+  gOk=(z)=>(x,y)=>{const o=WO[z],wx=o[0]+x,wy=o[1]+y;for(const [a,b] of [[0,0],[40,0],[-40,0],[0,30],[0,-24],[30,44],[-30,44],[0,56]])if(!freeAt(wx+a,wy+b)||((zAt(wx+a,wy+b)>=0?zAt(wx+a,wy+b):0)!==z))return false;
+   if(roadD(wx,wy)<70||roadD(wx,wy+40)<70)return false; /* off the roads and through gates */
+   return !NPCS.some(n=>n.z===z&&Math.hypot(n.x-x,n.y-y)<100)&&!Object.values(WST).some(s=>(s.z||15)===z&&Math.hypot(s.x-x,s.y-y)<80)&&!(TPS||[]).some(t=>t.z===z&&Math.hypot(t.x-x,t.y-y)<90)},
+  put=(k,n,z,c,ok,r0)=>{const q=c&&ring(z,c[0],c[1],ok||gOk(z),r0);if(q)SMLT.push({k,n,z,x:Math.round(q[0]),y:Math.round(q[1])})},
+  stl=n=>{const s=STL.find(q=>q.n===n);if(!s)return null;const z=zAt(s.x,s.y)>=0?zAt(s.x,s.y):0;return [z,[s.x-WO[z][0],s.y-WO[z][1]]]},
+  at=(k,n,L,r0)=>{if(L)put(k,n,L[0],L[1],null,r0)};
+ at('cold','Cold forge',stl('Snowhollow Camp'),110);
+ at('sun','Sun kiln',[0,[RM.mx,RM.my]],100);
+ put('moon','Moonlit furnace',ELZ,[1290,1350],(x,y)=>Math.abs(x-1390)>80&& /* the deck's left side, out of the way to Veylin's door */[[0,0],[24,0],[-24,0],[0,20],[0,-14],[0,40]].every(([a,b])=>cnFree(x+a,y+b))&&[WST.cauldron,WST.distill,WST.barrel,{x:1284,y:1268}].every(s=>Math.hypot(s.x-x,s.y-y)>62)&&!NPCS.some(n=>n.z===ELZ&&Math.hypot(n.x-x,n.y-y)<60),0);
+ {const c=RCAMP[40];if(c)at('bell','Bellows forge',[40,c.f],110)}
+ at('crucible','Lava crucible',stl('Emberwatch Fort'),110)}
+function smltNear(){if(state!=='town'||!P)return null;for(const s of SMLT)if(s.z===P.zn&&Math.hypot(s.x-P.x,s.y+30-P.y)<72)return s;return null}
+/* the furnaces: stone, a glowing mouth, a chimney, and what makes each its own */
+const smFurn=(b,d,g,o)=>{const F=[].concat(box3(-24,0,-18,24,6,18,d),lat3(0,6,0,21,15,30,8,b),box3(-9,8,14,9,22,20,d),box3(-6,9,19.6,6,19,20.4,g,1),lat3(0,36,0,7,6,22,8,d),lat3(0,58,0,8.5,8.5,3,8,d));return o?F.concat(o):F};
+const SMK=f=>()=>grp3({k:1.5},f()), /* half as big again: they stand among houses */
+ SMM0={
+ cold:()=>smFurn('#9ab8d0','#5a7890','#60c8ff',[].concat(...[[-14,-8],[12,-10],[16,8],[-16,10],[0,-14]].map(([x,z],i)=>lat3(x,36,z,3.2,0,10+i*2,5,'#e0f4ff')),sph3(0,62,0,6,'#e8f8ff',{n:8,m:5}))),
+ sun:()=>[].concat(box3(-24,0,-18,24,6,18,'#9a6a3a'),dome3(6,22,30,'#d8b070',10,5),box3(-7,8,16,7,20,21,'#9a6a3a'),box3(-5,9,20.6,5,18,21.4,'#ffb030',1),
+  box3(26,0,-2,29,48,1,'#6a4a2a'),lat3(27.5,48,0,0,0,0,3,'#000'),grp3({x:27.5,y:56,rx:Math.PI/2},lat3(0,-1,0,11,11,2,14,'#ffd040',{e:1})),grp3({x:27.5,y:56,rx:Math.PI/2},lat3(0,-1.4,0,13,13,1,14,'#c89020'))),
+ moon:()=>smFurn('#c8d0dc','#7a8498','#a8d8ff',[].concat(grp3({y:70,rz:.5},sph3(0,0,0,6,'#eef4ff',{e:1,n:8,m:6,sx:.45})),sph3(16,8,12,4,'#a8d8ff',{e:1,n:6,m:4}),sph3(-17,8,10,3.4,'#c8b8ff',{e:1,n:6,m:4}))),
+ bell:()=>smFurn('#5a5048','#3a3230','#ff6a20',[].concat(grp3({x:-34,y:10,rz:-.25},box3(-12,0,-10,12,10,10,'#7a4a2a')),grp3({x:-34,y:20,rz:-.25},box3(-13,0,-11,13,2,11,'#5a3a1e')),box3(-50,22,-1.5,-38,25,1.5,'#4a3018'),box3(-24,8,-2,-20,11,2,'#3a3230'))),
+ crucible:()=>smFurn('#2a2430','#14101a','#ff4a10',[].concat(lat3(0,40,0,10,15,10,10,'#3a2a30'),lat3(0,49.5,0,13.5,13.5,1,10,'#ff6a20',{e:1}),box3(-30,0,-3,-26,20,3,'#14101a'),box3(-30,18,-3,-12,21,3,'#14101a')))},SMM=Object.fromEntries(Object.keys(SMM0).map(k=>[k,SMK(SMM0[k])]));
+function smltDraw(px,py,up){if(!V3W)return;const t=performance.now()/1000,me=smltNear();
+ for(const s of SMLT){if((s.z===ELZ)!==!!up)continue;const o=WO[s.z];if(!o||Math.abs(o[0]+s.x-px)+Math.abs(o[1]+s.y-py)>1500*VFR)continue;
+  stand3(s.z,[{k:'sm_'+s.k,mk:SMM[s.k],x:s.x,y:s.y,sh:22,lab:s.n.toUpperCase(),lh:112,fx:(x,y)=>{const c=s.k==='cold'?'120,200,255':s.k==='moon'?'190,210,255':'255,140,50',g=ctx.createRadialGradient(x,y,4,x,y,70);
+   g.addColorStop(0,'rgba('+c+','+(.22+.06*Math.sin(t*7))+')');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.fillRect(x-70,y-70,140,140);
+   for(let i=0;i<3;i++){const k=(t*.4+i/3)%1;ctx.fillStyle=s.k==='cold'?'rgba(230,245,255,'+(.4*(1-k))+')':'rgba(90,80,80,'+(.35*(1-k))+')';ctx.beginPath();ctx.arc(x+dsin(i*2+t)*5,y-95*ZM-k*50*ZM,(3+k*9)*ZM,0,7);ctx.fill()}
+   if(me===s)phRing(x,y)}}])}}
+/* the ores' rocks: in each region's hunting area and the stretches of its country, on open ground away from camps and other rocks */
+{const ORK={cold:[[25,4],[86,2]],scorch:[[29,3],[82,1],[84,1],[94,1],[44,1],[61,1],[65,1],[71,1],[73,1],[78,1]],psilver:[[28,3],[90,1],[48,1],[51,1],[55,1],[57,1],[66,1]],
+  dense:[[39,3],[92,1],[47,1],[62,1],[64,1],[72,1],[79,1]],rgold:[[40,3]],thund:[[40,3]],liqm:[[68,2],[70,2],[74,2],[77,2]],obs:[[68,1],[70,1],[74,1],[77,1]]};
+ for(const k in ORK)for(const [z,n] of ORK[k]){const o=WO[z];if(!o)continue;const R=ROCKS[z]||(ROCKS[z]=[]),c=RCAMP[z],
+   ok=(x,y)=>x>80&&y>80&&x<zW(z)-80&&y<zH(z)-80&&[[0,0],[0,30],[24,16],[-24,16]].every(([a,b])=>freeAt(o[0]+x+a,o[1]+y+b))&&!inElfT(z,x,y)&&!(c&&rcampNear(z,x,y,260))&&!R.some(r=>Math.hypot(r.x-x,r.y-y)<200)&&!SMLT.some(s=>s.z===z&&Math.hypot(s.x-x,s.y-y)<200),
+   L=[];for(let y=100;y<zH(z)-80;y+=90)for(let x=100+(y/90%2)*45;x<zW(z)-80;x+=90)if(ok(x,y))L.push([x,y]);
+  for(let i=0;i<n&&L.length;i++){const [x,y]=L[Math.floor((i+.37)*L.length/n)];if(ok(x,y))R.push({z,k,x,y,dt:0,big:0})}}}
 /* ===== the silverbough spire ===== (it2, 2026-12-14). A dungeon of 5 floors in the Elven Grove, north of the elven town, in its
    own fenced grounds with elven guards (npcs/: Keeper Caelith, id sw, at the door; guards g1-g4 at the gate and along the fence).
    it2's answers: "1a" each floor is 3 waves of the spire's elves, then its boss; beat a floor to open the next, and a beaten floor's

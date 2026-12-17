@@ -64,8 +64,8 @@ function skOut(k,b){if(sackLock())return note('Sacks stay shut in a dungeon: tak
 /* the upgrade to sack level t: a full sack (its current size) of the best catch you could have at its level */
 function sackItem(k,t){const L=sackLv(t);
  if(k==='craft'){let b='F:flax';for(const [id,l] of [['F:string',5],['F:linen',8],['F:wcloth',25],['F:rcloth',55]])if(l<=L)b=id;return b}
- if(k==='bar'){let b='bronze';for(const o in BARS)if(BARS[o].lv<=L)b=o;return 'B:'+b}
- if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L)b=o;return 'n:'+b}
+ if(k==='bar'){let b='bronze';for(const o in BARS)if(BARS[o].lv<=L&&!BARS[o].sm)b=o;return 'B:'+b}
+ if(k==='ore'){let b='copper';for(const o in ORES)if(ORES[o].lv<=L&&!ORES[o].rg)b=o;return 'n:'+b}
  if(k==='log'){let b=0;for(const r of Object.values(TREES))if(r.lv<=L)b=Math.max(b,r.log);return 'l:'+b}if(k==='fish'){let b='shrimp';for(const f in FISH)if(FISH[f].lv<=L&&FISH[f].at!=='isle')b=f;return 'q:'+b}
  if(k==='cook'){let b=null;for(const r of Object.values(COOKR))if(r.lv<=L&&(!b||r.lv>=b.lv))b=r;return b.o}let b='rabbit';for(const a of hAni())if(ANI[a].lv<=L)b=a;return 'h:'+b+(k==='meat'?':0':':1')}
 function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id),k=SBK(id),r=SACK[k]&&!(k==='cook'&&g===G&&sackLock()&&g.inv.includes(null))?Math.min(qty(id),skRoom(g,k)):0; /* food picked up in a fight goes in the bag, to eat */let n=qty(id)-r,room=0;

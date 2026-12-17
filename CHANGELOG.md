@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Ruins in the Forgotten lands (not released yet): four ruined sites of black basalt with spikes and red fires, two by Frostpeak (Ashfall Ruins, The Basalt Hall) and two by the volcano (Cinderspire Ruins, Blackthorn Ruins). Each is guarded by a few monsters and has two dig sites that turn up old coins and, now and then, a Forgotten idol worth a good price. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/250861176f39c017e286caf60c37f8bd64f37e59))
+
 - Monsters no longer swarm one spot anywhere in the world (not released yet): out in the wild they now live at least a short walk apart, even across the borders between areas. The small hunting grounds by the town (the goblin camp, the orc lands and the rest) stay busy but evenly spread. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/417bd21e6821a75b4b6f8de501a6281b4cf29107))
 
 - Towns and camps are safe now, and the wild is less crowded (not released yet): monsters don't live, wander or chase you within a safe area round every town, camp and teleport stone. Each region has fewer monsters (about a third fewer in the busy ones), spread out instead of piled up, as they were along Moonshadow Lake's shore. Monsters in a dungeon can no longer be knocked out past the walls. In dev mode's god mode you still see how much a hit would have done (in purple), without losing health. On the world map your marker is bigger and red, with a pulsing ring, and the old yellow outline when you point at a region is gone (the countries' glow stays). ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5a16b15ba4c0480a52948a04deea938d3d0b6d89))

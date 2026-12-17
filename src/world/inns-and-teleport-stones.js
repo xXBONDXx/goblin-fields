@@ -113,14 +113,18 @@ const rcampNear=(z,x,y,r)=>{const q=RCAMP[z];return !!q&&Math.abs(x-q.f[0])<r&&M
  /* it2 (2026-12-17): too many monsters crowded together (Moonshadow Lake's shore, where spots in the water had moved to the nearest land) and
     round the camps. A region monster now lives at least SPRG px from the one before it, and out of the safe ground round towns and camps;
     one with no such spot within SPMV px is left out. Bosses stay where they are */
- {const SPRG=260,SPMV=1600,SPL=30,keep=[],kz={},nz={},iz={},cap={}; /* SPL: at most one monster per SPL squares of 100 x 100 px of open land; picked evenly through the list, so every kind keeps some */
+ {const SPRG=380,SPMV=1600,SPL=30,keep=[],nz={},iz={},cap={},GR=new Map(),gk=(x,y)=>Math.floor(x/400)+','+Math.floor(y/400); /* SPL: at most one monster per SPL squares of 100 x 100 px of open land in a region; picked evenly through the list, so every kind keeps some */
+  /* it2 (2026-12-17, "in general"): everywhere out in the world (not caves, the isle or the realm), no two monsters live within SPRG px of each other, whatever area each is in */
+  const SPZ=z=>!!WO[z]&&!CVZ(z)&&z!==8&&z!==RLM&&z!==ELZ&&z!==MGZ,addG=(x,y)=>{const k=gk(x,y);if(!GR.has(k))GR.set(k,[]);GR.get(k).push([x,y])},
+   nearG=(x,y,g)=>{const i=Math.floor(x/400),j=Math.floor(y/400);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=GR.get(a+','+b);if(L)for(const q of L)if(Math.abs(q[0]-x)+Math.abs(q[1]-y)<g)return true}return false},SPRO=240; /* SPRO: the small old areas by the town (goblin camp, orc lands...) stay busier */
   for(const h of HUNT)if(RGZ(h[0])&&!ANI[h[1]].mb)nz[h[0]]=(nz[h[0]]||0)+1;
   for(const z in nz){const o=WO[z];let n=0;for(let x=50;x<zW(+z);x+=100)for(let y=50;y<zH(+z);y+=100)if(!wildBlk(o[0]+x,o[1]+y)&&!inElfT(+z,x,y))n++;cap[z]=Math.max(4,Math.floor(n/SPL))}
-  for(const h of HUNT){const [z,t]=h;if(!RGZ(z)||ANI[t].mb){keep.push(h);continue}
-   {const i=iz[z]=(iz[z]||0)+1,n=nz[z],c=Math.min(n,cap[z]);if(Math.floor(i*c/n)===Math.floor((i-1)*c/n))continue}const o=WO[z],L=kz[z]||(kz[z]=[]),
-    ok=(x,y)=>x>40&&y>40&&x<zW(z)-40&&y<zH(z)-40&&!wildBlk(o[0]+x,o[1]+y)&&!inElfT(z,x,y)&&!L.some(q=>Math.abs(q[2]-x)+Math.abs(q[3]-y)<SPRG);
+  for(const h of HUNT)if(SPZ(h[0])&&ANI[h[1]].mb)addG(WO[h[0]][0]+h[2],WO[h[0]][1]+h[3]); /* bosses stay where they are, and the others keep clear of them */
+  for(const h of HUNT){const [z,t]=h;if(!SPZ(z)||ANI[t].mb){keep.push(h);continue}
+   if(RGZ(z)){const i=iz[z]=(iz[z]||0)+1,n=nz[z],c=Math.min(n,cap[z]);if(Math.floor(i*c/n)===Math.floor((i-1)*c/n))continue}const o=WO[z],rg=RGZ(z),
+    ok=(x,y)=>x>40&&y>40&&x<zW(z)-40&&y<zH(z)-40&&(rg?!wildBlk(o[0]+x,o[1]+y):freeAt(o[0]+x,o[1]+y))&&!inElfT(z,x,y)&&!ibBoxW(o[0]+x,o[1]+y,6)&&!nearG(o[0]+x,o[1]+y,z<23?SPRO:SPRG);
    let at=ok(h[2],h[3])?[0,0]:null;for(let r=40;!at&&r<=SPMV;r+=40)for(let k=-r;!at&&k<=r;k+=40)for(const [dx,dy] of [[k,-r],[k,r],[-r,k],[r,k]])if(ok(h[2]+dx,h[3]+dy)){at=[dx,dy];break}
-   if(at){h[2]+=at[0];h[3]+=at[1];keep.push(h);L.push(h)}}
+   if(at){h[2]+=at[0];h[3]+=at[1];keep.push(h);addG(o[0]+h[2],o[1]+h[3])}}
   HUNT.length=0;for(const h of keep)HUNT.push(h)}
  A=mkAnimals()}
 Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.srock(),crys:()=>PROP3.crys(),obl:()=>PROP3.obl()});

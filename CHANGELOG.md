@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-16
 
+- Towns and camps are safe now, and the wild is less crowded (not released yet): monsters don't live, wander or chase you within a safe area round every town, camp and teleport stone. Each region has fewer monsters (about a third fewer in the busy ones), spread out instead of piled up, as they were along Moonshadow Lake's shore. Monsters in a dungeon can no longer be knocked out past the walls. In dev mode's god mode you still see how much a hit would have done (in purple), without losing health. On the world map your marker is bigger and red, with a pulsing ring, and the old yellow outline when you point at a region is gone (the countries' glow stays). ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5a16b15ba4c0480a52948a04deea938d3d0b6d89))
+
 - Melee swings no longer crouch so much (not released yet): with a sword, axe, spear or fists you lean into the blow a lot less and your knees bend less, so you stay standing tall, even with a big hat. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/9d6f6328e2d7c7a542aeac5e1bdc88edc99fc1f8))
 
 - Behind the scenes: BB's changes (the map fix, guards at attention, Captain Garrick's keep and the paved road, abandoning slayer tasks) are now on top of the live Version 136, together with G's animations, rivers and Redmesa. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/424bd59))

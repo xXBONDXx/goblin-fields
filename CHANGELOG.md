@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-17
 
+- **Three new towns** (not released yet): Gullhaven, a port on the north bay with a pier and a boat; Crossway, where the middle roads meet; and Fernford, east of the elven grove. Each has an inn, a teleport pad, a carriage, a stop for Corwin the wandering trader, and three villagers. Two of them run shops: fish and bait, a harbour store, a general merchant, an armourer, a herbalist and a woodsman. https://github.com/xXBONDXx/goblin-fields/commit/e9848a83c66d5c22a93883ad720c99f39e53e03e
+
 - **Ruined keeps and a ruined fort** (not released yet): by the north-west bay stand two ruined keeps, Greywater Keep and Gullrock Keep, and the ruined Fort Thornmoor just south of them. They have broken, ivy-covered walls, the stumps of towers, and roofless keeps you can walk into with a tree growing inside. Nobody lives there and no monster comes near. https://github.com/xXBONDXx/goblin-fields/commit/81e076d17b864d0d474f018b42e2d65ee2d755a1
 
 - **Roads all over the map** (not released yet): it2's new roads now link the towns across the whole map: paved roads, dirt paths, and old ruined roads of broken, mossy cobbles in the far west and east. Paved roads cross rivers on stone bridges and dirt paths on wooden ones. The old bridges with no road left are gone, except a wooden footbridge into the land between the rivers west of Icewind. https://github.com/xXBONDXx/goblin-fields/commit/09ae7782609ab52b485d893e0dd3840605f1e687

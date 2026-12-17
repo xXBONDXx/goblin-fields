@@ -12,10 +12,11 @@ const STY={
  sand:{w:'#d8b07a',w2:'#e8c690',rf:'#c86a3a',tr:'#9a5a30',bn:'#e05a9a',gr:['#e0c48a','#d8ba7e','#e8cc94','#d2b276'],lamp:'brazier',cart:'#9a3a5a'},
  mesa:{w:'#c9683a',w2:'#d47a48',rf:'#e0a070',tr:'#8a4a2a',bn:'#2f7a8a',gr:['#c88452','#be7a4a','#d08e5c','#b87244'],lamp:'brazier',cart:'#9a3a5a'}, /* Redmesa's red mud brick (its inn) */
  dwarves:{w:'#6e6a74',w2:'#827e88',rf:'#4a4058',tr:'#b8863a',bn:'#8a5ac8',gr:['#5e5a62','#686470','#54505a','#726e78'],lamp:'brazier',cart:'#4a2a6a'},
+ ice:{w:'#eef4f8',w2:'#ffffff',rf:'#c8dce8',tr:'#6a4a30',bn:'#3a8ac8',gr:['#e6ecf0','#dde5ea','#eef2f4','#d4dee4'],lamp:'brazier',cart:'#3a5a7a'}, /* the Icewind folk (it2, 2026-12-17) */
  forgotten:{w:'#3a3236',w2:'#4c4246',rf:'#2a2226',tr:'#7a2a1e',bn:'#c83a2a',gr:['#3a3432','#44403c','#2e2a28','#4a4440'],lamp:'brazier',cart:'#3a1a16'},
  none:{w:'#8a8478',w2:'#a09a8e',rf:'#5a4a3a',tr:'#5a3a22',bn:'#8a8478',gr:['#7a7468','#86806e','#706a5e'],lamp:'lamp',cart:'#4a3018'}};
 const STLV=[['Pinebrook Village',5],['Northwatch Fort',10],['Stonefield Fort',25],['Mosswater Village',20],['Riversend Village',20],['Driftwood Cove',25],
- ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
+ ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
 /* ---- the models: ground at y 0, the front (doors) towards +z ---- */
 const SM3={};
 function stlWall(s,ln){const S=STY[s],F=[].concat(box3(-ln/2,0,-7,ln/2,44,7,S.w),box3(-ln/2-.5,0,-8,ln/2+.5,6,8,shade(S.w,-14)));
@@ -51,7 +52,7 @@ function stlKeep(s){const S=STY[s],F=[].concat(box3(-62,0,-50,62,92,50,S.w),box3
  if(s==='dwarves')F.push(...box3(-40,101,-30,40,118,30,S.w2),...box3(-42,118,-32,42,122,32,S.tr),...box3(-8,122,-8,8,140,8,S.w),...box3(-9,140,-9,9,143,9,'#ff8a3a',1));if(s==='forgotten')for(const [x,z] of [[-30,-20],[20,10],[0,-30],[34,24]])F.push(...lat3(x,92,z,5,0,34,4,'#1e1a1c'));
  return F}
 function stlHouse(s,i){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},r=k=>ART.hash(i,k,331);
- if(s==='humans')return house3(i);
+ if(s==='humans')return house3(i);if(s==='ice')return iglooM(i);
  if(s==='elves'){const w=78+r(1)*18,d=56+r(2)*10,h=34+r(3)*10;a(box3(-w/2,0,-d/2,w/2,6,d/2,'#c8c2ae'),box3(-w/2+2,6,-d/2+2,w/2-2,h,d/2-2,S.w),grp3({ry:0},pri3(-w/2-8,h,-d/2-10,w/2+8,d/2+10,30+r(4)*12,S.rf)),box3(-w/2-8,h-1,d/2+8,w/2+8,h+1,d/2+11,S.tr));
   a(box3(-10,6,d/2-2,10,30,d/2-.8,'#5a3a22'),box3(-12,30,d/2-2,12,33,d/2-.6,S.tr));for(const x of [-w/4-6,w/4+6])a(lat3(x,22,d/2-1,7,7,1.5,10,'#f0e090',{}),box3(x-7,13,d/2-1.6,x+7,15,d/2-.4,S.tr));
   a(lat3(w/2-12,h,-6,5,4,26,8,S.w2),lat3(w/2-12,h+26,-6,7,0,14,8,S.rf));return F}
@@ -101,7 +102,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   rot=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?0:2), /* which way a door faces: 0 south (+y), 1 east, 2 north, 3 west */
   put=(S,k,x,y,o)=>{S.P.push(Object.assign({k,x,y},o||{}));if(!/^(h|wH|wV|pier|boat|keep|tw|gate)$/.test(k))boxes.push([x-10,y-10,x+10,y+10])},solid=(S,x0,y0,x1,y1)=>{S.B.push([x0,y0,x1,y1]);boxes.push([x0,y0,x1,y1])};
  for(const [n,k,c,at,pier] of WPLACE){LANDW=k==='ruins'&&c==='forgotten';if(n==='Town'||n==='The port'||n==='Dawnwatch Keep'&&!pier)continue; /* Dawnwatch Keep (its own area): only its pier and boat (it2: every pier is a boat stop) */const s=STY[c]?c:'none',R_=stlRng(stlHash(n)),
-   R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
+   R0=k==='fort'?380:k==='village'?300:k==='outpost'?280:k==='ruins'?260:k==='camp'?200:k==='pass'?120:k==='pier'||k==='keep'?60:160,c0=PW(at[0],at[1]),[cx,cy]=k==='pass'||k==='pier'||k==='keep'?c0:spot(c0[0],c0[1],R0),
    S={n:n===RMN?'Redmesa':n,k,c:s,x:cx,y:cy,r:R0,P:[],B:[],pl:k==='ruins'||k==='pier'||k==='pass'||k==='keep'?0:k==='fort'?260:k==='lighthouse'?90:150};STL.push(S);if(n===RMN){rmTown(S,put,solid);continue} /* the sand people's town (world/redmesa.js) */
   const tree=S.tree=elTown(n,cx,cy); /* an elven village: up in the trees (world/treetops.js), only its square on the ground */
   if(tree){tree.S=S;const o=WO[28],bx=(x,y,m)=>boxes.push([o[0]+x-m,o[1]+y-m,o[0]+x+m,o[1]+y+m]);for(let i=tree.d0;i<tree.d1;i++)bx(ELD[i][0],ELD[i][1],ELD[i][2]);for(let i=tree.t0;i<tree.t1;i++)bx(ELT_[i][0],ELT_[i][1],30);bx(tree.st.x+20,tree.st.y,90)}
@@ -110,17 +111,17 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   if(rd&&k!=='ruins'&&k!=='pier'&&k!=='pass'&&k!=='lighthouse'&&k!=='keep'&&Math.hypot(rd[0]-e0[0],rd[1]-e0[1])>40){const e1=[e0[0]+ox*80,e0[1]+oy*80],L=k==='fort'?[[e0[0]-ox*120,e0[1]-oy*120],e0,e1,[rd[0],rd[1]]]:[[cx,cy],e0,e1,[rd[0],rd[1]]];
    WROADS.push({L,x0:Math.min(...L.map(q=>q[0]))-40,x1:Math.max(...L.map(q=>q[0]))+40,y0:Math.min(...L.map(q=>q[1]))-40,y1:Math.max(...L.map(q=>q[1]))+40});S.spur=L} /* a road in (it2: towns as on the map) */
   const house=(hx,hy,i)=>{if(s==='elves'&&i%2){const e=[0,1,3,4,5][i%5],k_=ELV[e].k,R2=ELV[e].r*k_+30;if(!free(hx-R2,hy-R2,hx+R2,hy+R2))return false;solid(S,hx-20*k_,hy-20*k_,hx+20*k_,hy+20*k_);boxes.push([hx-R2+20,hy-R2+20,hx+R2-20,hy+R2-20]);put(S,'eh',hx,hy,{e});return true}
-   const r=rot(cx-hx,cy-hy),wd=s==='humans'?HSPEC[i%HSPEC.length][0]:s==='dwarves'?112:96,dp=s==='humans'?HSPEC[i%HSPEC.length][1]:s==='dwarves'?80:72,[w,d]=r%2?[dp,wd]:[wd,dp];
+   const r=rot(cx-hx,cy-hy),wd=s==='humans'?HSPEC[i%HSPEC.length][0]:s==='dwarves'?112:s==='ice'?80:96,dp=s==='humans'?HSPEC[i%HSPEC.length][1]:s==='dwarves'?80:s==='ice'?80:72,[w,d]=r%2?[dp,wd]:[wd,dp];
    if(!free(hx-w/2-26,hy-d/2-30,hx+w/2+26,hy+d/2+30))return false;solid(S,hx-w/2,hy-d/2,hx+w/2,hy+d/2);put(S,'h',hx,hy,{r,i,sy:hy-d/2});return true};
-  if(k==='village'||k==='cove'||k==='outpost'||k==='lighthouse'){
+  if(k==='village'||k==='cove'||k==='outpost'||k==='lighthouse'||k==='camp'){
    if(k==='lighthouse'){const lx=cx+(R_()-.5)*60,ly=cy;solid(S,lx-24,ly-24,lx+24,ly+24);put(S,'light',lx,ly,{lit:[0,130,140,'255,230,140']})}
-   else if(s==='dwarves'){solid(S,cx-30,cy-30,cx+30,cy+30);put(S,'hearth',cx,cy);put(S,'t3:anvil',cx+58,cy+36,{m:'anvil'})}
+   else if(s==='dwarves'||s==='ice'){solid(S,cx-30,cy-30,cx+30,cy+30);put(S,'hearth',cx,cy);if(s!=='ice')put(S,'t3:anvil',cx+58,cy+36,{m:'anvil'})}
    else if(s==='sand'||s==='elves'){solid(S,cx-30,cy-30,cx+30,cy+30);put(S,'t3:fount',cx,cy,{m:'fount'})}else{solid(S,cx-22,cy-22,cx+22,cy+22);put(S,'cm:well',cx,cy,{cm:'well'})}
-   const want=tree?0:k==='village'?9:k==='outpost'?6:k==='lighthouse'?1:4;let got=0;
-   for(const rr of [230,340,450,560])for(let q=0;q<10&&got<want;q++){const a=q*Math.PI*2/10+rr/170+R_()*.3,hx=cx+Math.cos(a)*rr,hy=cy+Math.sin(a)*rr*.85;if(house(hx,hy,(stlHash(n)+got*5)%(s==='humans'?HSPEC.length:997)))got++}
+   const want=tree?0:k==='camp'?5:k==='village'?9:k==='outpost'?6:k==='lighthouse'?1:4;let got=0;
+   for(const rr of k==='camp'?[170,240,310]:[230,340,450,560])for(let q=0;q<10&&got<want;q++){const a=q*Math.PI*2/10+rr/170+R_()*.3,hx=cx+Math.cos(a)*rr,hy=cy+Math.sin(a)*rr*.85;if(house(hx,hy,(stlHash(n)+got*5)%(s==='humans'?HSPEC.length:997)))got++}
    for(let q=0;q<6;q++){const a=q*Math.PI/3+.5,lx=cx+Math.cos(a)*(S.pl-20),ly=cy+Math.sin(a)*(S.pl-20);if(free(lx-6,ly-6,lx+6,ly+6,20))put(S,STY[s].lamp==='lamp'?'t3:lamp':'t3:'+STY[s].lamp,lx,ly,{m:STY[s].lamp,lamp:1})}
-   if(!tree)for(let q=0;q<5;q++){const a=R_()*Math.PI*2,rr=60+R_()*70,px_=cx+Math.cos(a)*rr,py_=cy+Math.sin(a)*rr,m=['barrel','crate','crates','sack',s==='sand'?'amph':'bench'][q];if(free(px_-8,py_-8,px_+8,py_+8,20))put(S,'t3:'+m,px_,py_,{m})}
-   if(k!=='lighthouse'&&!tree)for(let q=0;q<2;q++){const a=R_()*Math.PI*2,px_=cx+Math.cos(a)*115,py_=cy+Math.sin(a)*115;if(free(px_-30,py_-20,px_+30,py_+20,20)){solid(S,px_-24,py_-14,px_+24,py_+14);put(S,'t3:'+(s==='sand'?'tent':'stall'),px_,py_,{m:s==='sand'?'tent':'stall'})}}
+   if(!tree)for(let q=0;q<5;q++){const a=R_()*Math.PI*2,rr=60+R_()*70,px_=cx+Math.cos(a)*rr,py_=cy+Math.sin(a)*rr,m=s==='ice'?['dryrack','barrel','dryrack','crates','dryrack'][q]:['barrel','crate','crates','sack',s==='sand'?'amph':'bench'][q];if(free(px_-8,py_-8,px_+8,py_+8,20))put(S,'t3:'+m,px_,py_,{m})}
+   if(k!=='lighthouse'&&!tree)for(let q=0;q<2;q++){const a=R_()*Math.PI*2,px_=cx+Math.cos(a)*115,py_=cy+Math.sin(a)*115;if(free(px_-30,py_-20,px_+30,py_+20,20)){solid(S,px_-24,py_-14,px_+24,py_+14);put(S,'t3:'+(s==='sand'?'tent':s==='ice'?'dryrack':'stall'),px_,py_,{m:s==='sand'?'tent':s==='ice'?'dryrack':'stall'})}}
   }else if(k==='fort'){const gd=fr; /* the gate faces the road */
    const hx=hx_,hy=hy_,W_=(x0,y0,x1,y1,v,gap)=>{const L=Math.abs(x1-x0+y1-y0),nseg=Math.round(L/48);for(let i=0;i<nseg;i++){const t=(i+.5)/nseg,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(gap&&Math.abs(v?y-cy:x-cx)<56)continue;put(S,v?'wV':'wH',x,y)}};
    const sides=[[cx-hx,cy+hy,cx+hx,cy+hy,0,gd===0],[cx-hx,cy-hy,cx+hx,cy-hy,0,gd===2],[cx-hx,cy-hy,cx-hx,cy+hy,1,gd===3],[cx+hx,cy-hy,cx+hx,cy+hy,1,gd===1]];

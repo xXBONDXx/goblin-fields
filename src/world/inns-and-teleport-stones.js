@@ -20,7 +20,7 @@ for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads *
    you set it, and back to the town square for free. A dungeon death still takes you out by its door, in its own town */
 const INNFEE=50000,INNSZ=[128,88];
 const INNNM={humans:['The Gilded Goblet','The Sleeping Fox','The Oak and Ale','The Wayfarer\'s Rest','The Copper Kettle'],elves:['The Silver Leaf','The Moonpetal','The Starbloom Hall','The Willow Lantern','The Dewdrop House','The Fern and Feather'],
- sand:['The Oasis House','The Dune Rose'],mesa:['The Dune Rose'],dwarves:['The Anvil and Tankard','The Deep Hearth'],forgotten:['The Ember Hearth']};
+ sand:['The Oasis House','The Dune Rose'],mesa:['The Dune Rose'],dwarves:['The Anvil and Tankard','The Deep Hearth'],forgotten:['The Ember Hearth'],ice:['The Snowdrift Lodge']};
 const INNK=['Bram','Mirella','Osric','Tilda','Fenwick Jr.','Hollis','Greta','Aldo','Maeve','Corran','Isolde','Dunstan','Perrin','Wren'];
 var INNS=null; /* (var: walking asks innBlk before the inns are placed, below with the trees) */
 function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i=0;i<=8;i++)for(let j=0;j<=6;j++){const px=x-w/2-24+(w+48)*i/8,py=y-d/2-24+(d+48)*j/6;
@@ -40,7 +40,7 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
  {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
   else if(S.rm)put(S.x-290,S.y+335,0,S.n,'mesa'); /* Redmesa's, on its market */
-  else if(/^(village|fort|outpost|cove)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
+  else if(/^(village|fort|outpost|cove|camp)$/.test(S.k))add(S.n,S.c,S.x,S.y,S.k==='fort'?140:160,620,null,S);
  return L})()}
 function innBlk(x,y){return ibBlkW(x,y)} /* (in wildBlk: every building you walk into, the inns and Veylin's shop) */
 const innOf=p=>{const i=p&&p.kit?p.kit.inn:-1;return isI(i,0,INNS.length-1)&&!INNS[i].gone?INNS[i]:null};

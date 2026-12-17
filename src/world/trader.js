@@ -7,7 +7,7 @@
 /* it2 (2026-12-13): every new village, fort and outpost is a stop too, on a tour round the land: north from the town, west, south, then east */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;if(S.rm)return [n,0,S.m[0]+60,S.m[1]+85];if(S.tree)return [n,ELZ,...S.tree.stop,S.tree.i];const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
 const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
- TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa'),TRNEW('Starfall Cove')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
+ TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa'),TRNEW('Starfall Cove'),TRNEW('Snowhollow Camp')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
 let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
 /* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */

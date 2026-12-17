@@ -1,4 +1,4 @@
-/* Veylin (Apothecary), his workshop east of the elven town in the Elven Grove.
+/* Veylin (Apothecary), his own tree in the elven town's treetops, in the Elven Grove.
    it2 (2026-12-13): Pharmacology. He teaches brewing, sells vials and the travelling cauldron, and buys potions and herbs.
    His cauldron, distiller and fermenting barrel stand in front of his tree house (the code: section "pharmacology"). */
 NPC({
@@ -6,7 +6,7 @@ NPC({
   name: "Veylin",
   role: "Apothecary",
   colour: "#d0608a",
-  where: { zone: 28, x: 1270, y: 1580 },  /* zone 28 = Elven Grove: in his shop, behind the counter */
+  where: { zone: 100, x: 1390, y: 1220 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js): in his shop, behind the counter */
   shape: 2,
   title: "VEYLIN: APOTHECARY",
   look: {
@@ -37,7 +37,7 @@ NPC({
       "Your hands are learning. Good.",
     ],
     lowHp: [
-      "You look dreadful. Sylwen is just across the town.",
+      "You look dreadful. Sylwen is one bridge west of here.",
     ],
     taskDone: [
       "Well done. Celebrate with a tonic.",

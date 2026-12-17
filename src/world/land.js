@@ -10,8 +10,8 @@ const WGK=(()=>{const b=atob(WKT),o=new Uint8Array(WGW*WGH);let k=0;for(let i=0;
 const WKI=Object.fromEntries(WKIND.map((k,i)=>[k,i]));
 const gI=(x,y)=>{const i=Math.floor((x-WGX0)/WCELL),j=Math.floor((y-WGY0)/WCELL);return i<0||j<0||i>=WGW||j>=WGH?-1:j*WGW+i};
 const gK=(x,y)=>{const q=gI(x,y);return q<0?0:WGK[q]&31},gTr=(x,y)=>{const q=gI(x,y);return q<0?0:WGK[q]>>5},gRg=(x,y)=>{const q=gI(x,y);return q<0?0:WGC[q]&31},gCt=(x,y)=>{const q=gI(x,y);return q<0?0:WGC[q]>>5};
-/* per cell: 1 water (the sea, lakes, rivers; ice is walkable), 2 solid (peaks, rocky hills, mesas, crags, cliffs, lava) */
-const WGF=(()=>{const o=new Uint8Array(WGW*WGH),wet=new Set(['sea','lake','river'].map(k=>WKI[k])),sol=new Set(['peak','hill','mesa','crag','cliff','lava'].map(k=>WKI[k]));for(let i=0;i<o.length;i++){const k=WGK[i]&31;o[i]=wet.has(k)?1:sol.has(k)?2:0}return o})();
+/* per cell: 4 marsh (walkable, slow: world/rivers.js), 1 water (the sea, lakes, rivers; ice is walkable), 2 solid (peaks, rocky hills, mesas, crags, cliffs, lava) */
+const WGF=(()=>{const o=new Uint8Array(WGW*WGH),wet=new Set(['sea','lake','river'].map(k=>WKI[k])),sol=new Set(['peak','hill','mesa','crag','cliff','lava'].map(k=>WKI[k]));for(let i=0;i<o.length;i++){const k=WGK[i]&31;o[i]=wet.has(k)?1:sol.has(k)?2:k===WKI.marsh?4:0}return o})();
 /* how much of flag f is at (x, y): the four nearest cells' centres, blended (a smooth coast, not 128 px steps); off the grid is sea */
 function gSm(x,y,f){const u=(x-WGX0)/WCELL-.5,v=(y-WGY0)/WCELL-.5,i=Math.floor(u),j=Math.floor(v),fx=u-i,fy=v-j;
  const c=(a,b)=>a<0||b<0||a>=WGW||b>=WGH?(f===1?1:0):(WGF[b*WGW+a]&f?1:0);return (c(i,j)*(1-fx)+c(i+1,j)*fx)*(1-fy)+(c(i,j+1)*(1-fx)+c(i+1,j+1)*fx)*fy}
@@ -98,11 +98,11 @@ const FPV=[[[-2500,-4300],[-3400,-4300],[-4000,-4000],[-4500,-4300],[-5000,-4700
  FPB=[[-4500,-4300,520],[-5240,-5160,500],[-4300,-3400,400]].map(q=>[...MVZ(32,q),q[2]]);
 const fpOpen=(x,y)=>{for(const [a,b,r] of FPB){const dx=x-a,dy=y-b;if(dx*dx+dy*dy<r*r)return true}for(let k=0;k<FPV.length;k++){const L=FPV[k],r=FPVR[k];for(let i=1;i<L.length;i++)if(segD2(x,y,L[i-1][0],L[i-1][1],L[i][0],L[i][1])<r*r)return true}return false};
 const fpVq=(x,y)=>{let b=1e9;for(const [a,c,r] of FPB)b=Math.min(b,Math.hypot(x-a,y-c)-r);for(let k=0;k<FPV.length;k++)b=Math.min(b,polyD(x,y,FPV[k])-FPVR[k]);return b}; /* (for show) */
-/* the elven town in the Elven Grove (it2, 2026-12-10): a square with a fountain, five houses, lanterns; no monster may enter it */
-const ELT={z:28,x:860,y:1440,r:250},ELH=[[700,1300],[1020,1300],[860,1210],[680,1580],[1040,1580],[1300,1330]],ELHW=110,ELHD=64,
- ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[610,1440],[1110,1440]];
-const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28)return false;if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-1270,ay=y-1440;return ax*ax+ay*ay<205*205||(x>1090&&x<1450&&y>1530&&y<1810)}; /* + Veylin's workshop (APO, pharmacology) */
-const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;for(const [hx,hy] of ELH){const ex=lx-hx,ey=ly-hy,tr=hy===1210?40:30;if(ex*ex+ey*ey<tr*tr)return true} /* tree houses: only the trunk is in the way (it2) */const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62};
+/* the elven town in the Elven Grove (it2, 2026-12-10): on the ground a square with a fountain, lanterns, the fire, the bank chest, the
+   teleport stone and the carriage; the town itself is up in the trees (world/treetops.js, it2 2026-12-15). No monster may enter it */
+const ELT={z:28,x:860,y:1440,r:250},ELTRS=[815,1310] /* where the trader stops, up there */,ELL=[[775,1375],[945,1375],[730,1480],[990,1480],[860,1600],[1110,1500]];
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&rmIn(o[0]+x,o[1]+y,60)} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
+const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
 const CKW=[250,200,850,740],CKG=[500,600],CKT=[[250,200],[850,200],[250,740],[850,740],[478,740],[622,740]],CKK=[550,360,111,75];
@@ -112,7 +112,7 @@ function keepBlk(x,y){const o=WO[33];if(!o)return false;const lx=x-o[0],ly=y-o[1
  const inX=lx>CKW[0]-12&&lx<CKW[2]+12,inY=ly>CKW[1]-12&&ly<CKW[3]+12;
  if(inX&&ly>CKW[1]-12&&ly<CKW[1]+12)return true;if(inX&&ly>CKW[3]-12&&ly<CKW[3]+12&&!(lx>CKG[0]&&lx<CKG[1]))return true;
  if(inY&&lx>CKW[0]-12&&lx<CKW[0]+12)return true;if(inY&&lx>CKW[2]-12&&lx<CKW[2]+12)return true;return false}
-function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
+function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return true;if(innBlk(x,y))return true; /* the inns */ /* the spire and its fence */if(keepBlk(x,y))return true;if(stlBlk(x,y)||elWildBlk(x,y))return true;if(cityBlk(x,y))return true;if(x<fpE(y)&&!fpOpen(x,y))return true;if(elfBlk(x,y))return true;{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<MHILL[2]*MHILL[2])return true}{const dx=x-EHILL[0],dy=y-EHILL[1];if(dx*dx+dy*dy<EHILL[2]*EHILL[2])return true}{const dx=x-DHILL[0],dy=y-DHILL[1];if(dx*dx+dy*dy<DHILL[2]*DHILL[2])return true}
  if(x<WX0+14||x>WX1-14||y<WY0+14||y>WY1-14)return true;
  if(gSm(x,y,1)>.5){if(onStn(x,y)||stlWalk(x,y))return false;for(const b of BRG){const dx=x-b[0],dy=y-b[1];if(dx*dx+dy*dy<b[2]*b[2]&&roadD(x,y)<44)return false}return true} /* water, but for the bridges (on the road) and stepping stones */
  if(gSm(x,y,2)>.5&&!fpOpen(x,y)&&roadD(x,y)>=70)return true; /* peaks, rocky hills, mesas, crags: a road goes through */
@@ -120,7 +120,7 @@ function wildBlk(x,y){if(spBlk(x,y)||dfBlk(x,y)||vtBlk(x,y)||htBlk(x,y))return t
  return polyD(x,y,LAVA)<26}
 /* the countries (it2's picture, 3a): each one's land, as named out in the wilds and on the border signs (by WCTY's order, 1 up) */
 const CTYN=[null,'The Human lands','The Human lands','The Elven lands','The Elven lands','The Sand People\'s lands','The Dwarven lands','The Forgotten lands'];
-function wildName(){if(!P||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:CTYN[gCt(o[0]+P.x,o[1]+P.y)]||'The wilds').toUpperCase()}
+function wildName(){if(!P||P.zn===ELZ||!WO[P.zn])return null;if(P.x>=0&&P.x<zW(P.zn)&&P.y>=0&&P.y<zH(P.zn))return null;const o=WO[P.zn],i=regAt(o[0]+P.x,o[1]+P.y);return (i>=0?REG[i][0]:CTYN[gCt(o[0]+P.x,o[1]+P.y)]||'The wilds').toUpperCase()}
 /* "Now entering ...": a sign when you cross into another country (yours only). Human and Elven lands in two parts count as one each */
 let CTYS=null,CTYC=-1;
 function ctyCheck(x,y){const c=gCt(x,y),n=c?CTYN[c]:null;if(c&&n!==(CTYC>0?CTYN[CTYC]:null)&&CTYC!==-1&&(!CTYS||CTYS.n!==n||performance.now()-CTYS.t>20000)){CTYS={n,c,t:performance.now()};sfx('click')}if(c)CTYC=c;else if(CTYC===-1)CTYC=0}
@@ -156,7 +156,7 @@ function PROADS(){const CB=[-860,-60,1260,1740] /* CITY's box (CITY is made furt
 /* a road that would run a long way through water (a lake, the sea: it2's roads cross some on the picture) goes round by the shore instead;
    short crossings get bridges (below). The detour is found on the land grid with whole-number steps only, so every browser builds the same road */
 function rdDry(L){const wet=(x,y)=>gSm(x,y,1)>.45,out=[];let i=0;
- const cell=(x,y)=>[Math.floor((x-WGX0)/WCELL),Math.floor((y-WGY0)/WCELL)],okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&!WGF[y*WGW+x];
+ const cell=(x,y)=>[Math.floor((x-WGX0)/WCELL),Math.floor((y-WGY0)/WCELL)],okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&!(WGF[y*WGW+x]&3);
  const snap=(x,y)=>{for(let r=0;r<5;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)if(okC(x+k,y+j))return [x+k,y+j];return null},path=(a,b)=>{const s0=snap(...cell(a[0],a[1])),s1=snap(...cell(b[0],b[1]));if(!s0||!s1)return null;const [ax,ay]=s0,[bx,by]=s1;const S=ay*WGW+ax,E=by*WGW+bx,g=new Map(),fr=new Map(),dn=new Set(),H=[];g.set(S,0);
   const hh=i=>{const dx=Math.abs(i%WGW-bx),dy=Math.abs(Math.floor(i/WGW)-by);return 10*(dx+dy)-6*Math.min(dx,dy)};
   const push=(f,i)=>{H.push([f,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}},pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<H.length&&H[x][0]<H[m][0])m=x;if(y<H.length&&H[y][0]<H[m][0])m=y;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};

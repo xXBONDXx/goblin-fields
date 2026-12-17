@@ -1,12 +1,12 @@
 /* ===== the Sunspire Vault's uniques and grounds ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 2). Five floors, each boss with a weapon
-   of its own, three sets shared out over them and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
+   of its own and the whole set in that weapon's style, and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
    Weapons (WATK, besides the Deepforge's flags): ci a blow goes all the way round you; fan a bow shoots 3 in a fan; pc on a staff goes through foes */
 const VTWX={},VTA0=ARMS.length;
-[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',{sp:1.15,dm:.98,bu:1,d:'quick, burning cuts'}],
+[['melee',['Khopesh of Dawn',96,49,360000],'#ffd24a',wQk(1.127,{bu:1,d:'quick, burning cuts'})],
  ['ranged',['Prism bow',97,50,370000],'#9af0ff',{sp:1,dm:.62,fan:1,pc:1,v:640,vk:'prism',d:'splits into 3 rays of light that go through a foe'}],
  ['magic',['Sandweaver staff',97,50,380000],'#e8b860',{sp:.9,dm:1.12,rad:80,sl:1,v:330,vk:'sand',d:'whirls of sand that burst wide and slow foes'}],
- ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',{sp:.8,dm:1.2,ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'}],
- ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',{sp:.85,dm:1.12,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'}]].forEach(([s,w,c,a],f)=>{
+ ['melee',['Scythe of Hours',98,52,400000,'cleave'],'#c8a0ff',wHv(.96,{ci:1,sl:1,d:'sweeps all the way round you and slows what it hits'})],
+ ['magic',['Sceptre of the Last Sun',99,56,460000],'#ffb01a',wCr(1.12,.1,{sp:.85,pc:4,bu:1,v:560,vk:'sun',d:'a spear of sunlight that goes through 4 foes and burns them'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;VTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const vtW=(s,w)=>VTWX[s+':'+w]!=null,vtWF=(s,w)=>VTWX[s+':'+w];
 ARMS.push(
@@ -16,7 +16,7 @@ ARMS.push(
 PN.push(['Sunplate helm','Sunplate cuirass','Sunplate greaves'],['Scarabhide hood','Scarabhide vest','Scarabhide leggings'],['Sunweave headdress','Sunweave robe top','Sunweave robe bottom']);
 BCAPE.push({n:'Mantle of the Last Sun',boss:'svb5',col:'#f0a820',dmg:.12,dv:.08,hpb:.1,mv:.06,rg:2.5,pr:8,sm:6});
 {const w=f=>'w:'+Object.keys(VTWX).find(q=>VTWX[q]===f),a=(s,p)=>'a:'+(VTA0+s)+':'+p,cp='d:b:'+(BCAPE.length-1);
- BOSSDROP.svb1=[w(0),a(0,0),a(0,2)];BOSSDROP.svb2=[w(1),a(1,0),a(1,2)];BOSSDROP.svb3=[w(2),a(2,0),a(2,2)];BOSSDROP.svb4=[w(3),a(0,1),a(1,1)];BOSSDROP.svb5=[w(4),a(2,1),cp];
+ for(let f=0;f<5;f++){const s=ST.indexOf(Object.keys(VTWX).find(q=>VTWX[q]===f).split(':')[0]);BOSSDROP['svb'+(f+1)]=[w(f),a(s,0),a(s,1),a(s,2)]}BOSSDROP.svb5.push(cp); /* it2 (2026-12-15): the whole set in the style of its weapon */
  BCROLL.svb5=[cp,1/20]}
 /* the grounds: open country just south of the Sunspire Ruins, so plain world coordinates (zone 0). A low sandstone wall with obelisks, and a
    stepped gate house over the stairs down. The wall (but its gap in the south) and the gate house are solid */

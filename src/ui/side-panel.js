@@ -9,7 +9,7 @@ function slot(x,y,s,id,fn,rc,hl,iv){let sn=0;if(id&&String(id).includes('*')){sn
  BT.push({x,y,w:s,h:s,fn:fn||(()=>{}),rc,iv,iid:id&&insL(id).length?id:null});
 }
 /* the options menu (.bond567 and it2, 2026-12-06): settings, controls and the version. The game doesn't pause, also in solo */
-const GF_DATE='2026-12-10'; /* the release this page is from: change it with GF_SIM */
+const GF_DATE='2026-12-16'; /* the release this page is from: change it with GF_SIM */
 const GF_PT=0,GF_VER=()=>GF_SIM+(GF_PT?'.'+GF_PT:''); /* it2: a release that keeps GF_SIM shows 76.1, 76.2...: add 1 to GF_PT; set it back to 0 when GF_SIM goes up */
 let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
@@ -48,7 +48,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
-  row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'The screen shakes when you are hit');
+  row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
   row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
@@ -102,6 +102,11 @@ function panel0(){
  {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
+ /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
+ if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
+  ctx.fillStyle='#8a6a3a';ctx.fillRect(bx+9.5,by+5,1,9);for(let k=0;k<3;k++){ctx.fillRect(bx+4.5,by+6+k*2,3.5,.8);ctx.fillRect(bx+12,by+6+k*2,3.5,.8)}
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Sir Tutor Orial's Beginner's Guide",'Click to read it']}
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
   inset(bx,by,bw,bh,act?'#5a4228':hov?'#33261a':'#1c140c');

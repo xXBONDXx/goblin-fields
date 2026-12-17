@@ -170,7 +170,7 @@ function npc3(n,hl){const x=n.x,y=n.y;
   U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
  sh3(x,y+10,8);const S=npcSpec(n),jk=w?null:npcJob(n),jp=jk?jobPose(n,jk):null;let S2=S,key='npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),fr=w?w.pk?10:fr3(1,w.wk):8,ya=a; /* a job: their tool and pose (the owner) */
- if(jp){ya=jp.a;fr=jp.fr;if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});key+=':j'+jp.wp+jp.ra}}
+ if(jp){ya=jp.a;fr=jp.fr;if(jp.tr){const w=wpFig(S.wp?S:Object.assign({},S,{wp:'fist'}),jp.tr);if(w){S2=w.S;key+=w.k}}else if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});if(jp.jq!=null)S2.J=tlPose(jp.wp,jp.jq/TLN);key+=':j'+jp.wp+(jp.jq!=null?'q'+jp.jq:jp.ra)}}
  m3(key,po=>hum3(S2,po),x,y+10,yaw3(Math.cos(ya),Math.sin(ya)),fr,false,fr===10?{dy:1.5}:undefined);if(jp&&jp.line)npcLine(x,y+10,jp.line,jp.bite);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');

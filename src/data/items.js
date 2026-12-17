@@ -13,13 +13,20 @@ const ITEMS={
  for(const s in ML)ML[s].forEach((i,t)=>{ITEMS[s][i][1]=U[t];ITEMS[s][i][2]=M[t]});const y=ITEMS.ranged[8][3];ITEMS.ranged[8][3]=ITEMS.ranged[3][3];ITEMS.ranged[3][3]=y}
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
    dm: damage per hit, so the weapon stays about as strong as before overall */
-const WATK={'melee:4':{sp:.8,d:'slow, heavy swings that also send out a shockwave'},'melee:5':{d:'a long thrust that reaches much further'},
- 'melee:6':{sp:1.6,dm:.65,d:'very fast, lighter slashes'},'melee:7':{dm:.55,d:'strikes twice with every swing'},
- 'ranged:4':{sp:.8,dm:1.25,d:'slow, heavy flaming arrows'},'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
- 'ranged:6':{sp:.7,dm:1.3,d:'slow bolts that pierce and chain lightning to 2 more foes'},'ranged:7':{dm:.6,d:'2 arrows side by side'},
- 'magic:4':{d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
- 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':{dm:.8,d:'a big, slow fireball with a wide blast'}};
+/* it2 (2026-12-15): every unique's speed, criticals and homing are its own and never change. q = what it would do per hit at a plain speed.
+   wHv slow: 30% slower, 40% more per hit, and its blows shake the screen (hv); wQk fast: 40% faster, 30% less per hit (qk);
+   wCr: a chance (cr) of double damage, half paid for with the damage per hit; hg: shots curve gently towards a foe near their path (hgTurn).
+   The shops' weapons have none of these. A worn-out unique counts as a plain one (efW), so it loses them */
+const wR3=x=>Math.round(x*1000)/1000,wHv=(q,o)=>Object.assign({sp:.7,dm:wR3(q*1.4),hv:1,q},o),wQk=(q,o)=>Object.assign({sp:1.4,dm:wR3(q*.7),qk:1,q},o),wCr=(q,c,o)=>Object.assign({dm:wR3(q/(1+c/2)),cr:c},o);
+const WATK={'melee:4':wHv(.8,{d:'slow, heavy swings that also send out a shockwave'}),'melee:5':wCr(1,.1,{d:'a long thrust that reaches much further'}),
+ 'melee:6':wQk(1.04,{d:'very fast, lighter slashes'}),'melee:7':{dm:.55,d:'strikes twice with every swing'},
+ 'ranged:4':wHv(1,{d:'slow, heavy flaming arrows'}),'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
+ 'ranged:6':wHv(.91,{d:'slow bolts that pierce and chain lightning to 2 more foes'}),'ranged:7':wCr(.6,.1,{d:'2 arrows side by side'}),
+ 'magic:4':{hm:1,d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
+ 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':wHv(.8,{d:'a big, slow fireball with a wide blast'})};
 const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>Math.max(1,Math.round(m*(WA(p,s).dm||1)));
+/* what a weapon's tooltip says about all that */
+const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
 const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
@@ -180,7 +187,7 @@ const WLD=[[863,109,2],[1000,159,5],[550,334,2],[663,409,1],[1225,459,6],[138,48
 const RGZ=z=>(z>=23&&z<=33)||(z>=35&&z<=42)||(z>=43&&z<43+WLD.length),RZL=[23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42]; /* 35-42: the new world's regions (it2, 2026-12-14, 2b) */ /* 33: Dawnwatch Keep on the south-west peninsula (it2, 2026-12-11) */ /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
 /* the Dark Oak mine (it2, 2026-12-15: 4a): 3 floors, the only place with adamantite and runite; its rocks last longer on each floor down
    (VEINZ). DKM is its first floor's zone, after the wild country's; DKE its mouth in the Dark Oak Forest (zone 18's units) */
-const DKM=43+WLD.length,DKE=[1200,480],DKZ=z=>z>=DKM&&z<DKM+3,MGZ=DKM+3,RLM=DKM+4,RPT=[220,1940],RPE=[400,320],CVZ=z=>(z>=10&&z<=13)||z===19||z===34||DKZ(z)||z===MGZ; /* MGZ: the Magma Hollow, through a fiery gap on the mine's last level (zone 13). RLM: the Forgotten Realm (world/realm.js); RPT its portal by the Ember Volcano (zone 30's units), RPE the far end, in the middle of town */
+const DKM=43+WLD.length,DKE=[1200,480],DKZ=z=>z>=DKM&&z<DKM+3,MGZ=DKM+3,RLM=DKM+4,ELZ=DKM+5,RPT=[220,1940],RPE=[400,320],CVZ=z=>(z>=10&&z<=13)||z===19||z===34||DKZ(z)||z===MGZ; /* ELZ: the elven town's treetops (world/treetops.js). MGZ: the Magma Hollow, through a fiery gap on the mine's last level (zone 13). RLM: the Forgotten Realm (world/realm.js); RPT its portal by the Ember Volcano (zone 30's units), RPE the far end, in the middle of town */
 const HUNTZ=z=>HZ(z)||z===8||CVZ(z)||z===RLM; /* + the mine's levels: bats, vampires, werewolves */
 const CBZ=z=>z!=null; /* it2: you fight as in a dungeon everywhere outside the dungeons (town too); HUNTZ is still where traps go and healing is slow */
 const hAni=()=>Object.keys(ANI).filter(k=>!ANI[k].mon); /* the animals you hunt (not the mine's monsters) */ /* where you can hunt and set traps: the hunting grounds, and the sea monster isle's lion and rhino (it2) */

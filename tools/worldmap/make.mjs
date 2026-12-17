@@ -32,7 +32,9 @@ const R=await p.evaluate(async([d,WD])=>{const img=new Image();img.src=d;await i
   const OP=di(er(WM,6),8);for(let i=0;i<N;i++){const core=a[i*4+2]>165&&a[i*4]<70&&a[i*4+1]>100; /* a real river's bright middle */WM[i]=WM[i]&&(OP[i]||core)?1:0}}
  const RIV=new Uint8Array(N);
  /* traced rivers: water a little wider than the line (most rivers are found from colour already) */
- {const q=document.createElement('canvas');q.width=W;q.height=H;const t=q.getContext('2d');t.strokeStyle='#fff';t.lineCap=t.lineJoin='round';for(const r of WD.RIVER){t.lineWidth=r.w/32;t.beginPath();r.pts.forEach((pt,k)=>k?t.lineTo(pt[0],pt[1]):t.moveTo(pt[0],pt[1]));t.stroke()}
+ {const q=document.createElement('canvas');q.width=W;q.height=H;const t=q.getContext('2d');t.strokeStyle='#fff';t.lineCap=t.lineJoin='round';
+  t.lineWidth=26;for(const L of WD.DRY){t.beginPath();L.forEach((pt,k)=>k?t.lineTo(pt[0],pt[1]):t.moveTo(pt[0],pt[1]));t.stroke()}{const D=t.getImageData(0,0,W,H).data;for(let i=0;i<N;i++)if(D[i*4]>100)WM[i]=0}t.clearRect(0,0,W,H);
+  for(const r of WD.RIVER){t.lineWidth=r.w/32;t.beginPath();r.pts.forEach((pt,k)=>k?t.lineTo(pt[0],pt[1]):t.moveTo(pt[0],pt[1]));t.stroke()}
   const D=t.getImageData(0,0,W,H).data;for(let i=0;i<N;i++)if(D[i*4]>100)WM[i]=1;
   /* RIV: the band round each river (water in it is river, not sea or lake) */
   t.clearRect(0,0,W,H);for(const r of WD.RIVER){t.lineWidth=r.w/32+6;t.beginPath();r.pts.forEach((pt,k)=>k?t.lineTo(pt[0],pt[1]):t.moveTo(pt[0],pt[1]));t.stroke()}
@@ -46,6 +48,9 @@ const R=await p.evaluate(async([d,WD])=>{const img=new Image();img.src=d;await i
  /* small lakes the opening ate (the oasis): the whole piece of first-pass water round each LAKES point comes back */
  for(const [x,y] of WD.LAKES||[]){const st=[y*W+x];while(st.length){const i=st.pop();if(WM[i]||!WM0[i])continue;WM[i]=1;const X=i%W,Y=(i/W)|0;if(X>0)st.push(i-1);if(X<W-1)st.push(i+1);if(Y>0)st.push(i-W);if(Y<H-1)st.push(i+W)}}
  for(const L of WD.LAKEPOLY||[]){const M=new Uint8Array(N);poly(L,1,M);for(let i=0;i<N;i++)if(M[i])WM[i]=1}
+ /* the marshy rivers: land, so never over water */
+ const MAR=new Uint8Array(N);{const q=document.createElement('canvas');q.width=W;q.height=H;const t=q.getContext('2d');t.strokeStyle='#fff';t.lineCap=t.lineJoin='round';for(const r of WD.MARSH){t.lineWidth=r.w/32;t.beginPath();r.pts.forEach((pt,k)=>k?t.lineTo(pt[0],pt[1]):t.moveTo(pt[0],pt[1]));t.stroke()}
+  const D=t.getImageData(0,0,W,H).data;for(let i=0;i<N;i++)MAR[i]=D[i*4]>100&&!WM[i]?1:0}
  /* how wooded each pixel is: dark, green-ish pixels in a 7x7 box */
  const DK=new Uint8Array(N);for(let i=0;i<N;i++){const r=a[i*4],g_=a[i*4+1],b_=a[i*4+2],l=(r+g_+b_)/3;DK[i]=l<95&&g_>=r-12?1:0}
  const box=(M,x,y,r)=>{let c=0,n=0;for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){const X=x+k,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;n++;c+=M[Y*W+X]}return c/n};
@@ -75,24 +80,24 @@ const R=await p.evaluate(async([d,WD])=>{const img=new Image();img.src=d;await i
   else if(reg==='farm')k=KI.farm;else if(reg==='isle')k=wood>.35?KI.isle:KI.meadow;
   else if(reg==='frost')k=l>150?KI.snow:KI.peak;else if(reg==='tidewall')k=KI.ruins;
   else if(cty==='dwarves')k=wood>.4?KI.pine:KI.highland;else if(cty==='sand')k=wood>.4?KI.forest:KI.steppe;
-  if(PKM[i])k=PKM[i];
+  if(PKM[i])k=PKM[i];if(MAR[i]){k=KI.marsh;TR[i]=0}
   PK[i]=k}
  /* down to cells of 2 x 2 picture px: the most common kind (water wins ties near the coast), the mean trees, the region and country at the centre */
  const GW=W/2,GH=H/2,CK=new Uint8Array(GW*GH),CT=new Uint8Array(GW*GH),CR=new Uint8Array(GW*GH),CC=new Uint8Array(GW*GH);
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const cnt={};let tr=0,wat=0;for(const [dx,dy] of [[0,0],[1,0],[0,1],[1,1]]){const i=(y*2+dy)*W+x*2+dx;cnt[PK[i]]=(cnt[PK[i]]||0)+1;tr+=TR[i];if(WM[i])wat++}
-  let bk=0,bc=-1;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];bk=+k}if(wat>=2){const wk=[KI.sea,KI.lake,KI.river,KI.ice];let bw=-1;for(const k of wk)if((cnt[k]||0)>bw){bw=cnt[k]||0;bk=k}}
+  let bk=0,bc=-1;for(const k in cnt)if(cnt[k]>bc){bc=cnt[k];bk=+k}if(wat>=2){const wk=[KI.sea,KI.lake,KI.river,KI.ice];let bw=-1;for(const k of wk)if((cnt[k]||0)>bw){bw=cnt[k]||0;bk=k}}else if((cnt[KI.marsh]||0)>=2)bk=KI.marsh;
   const j=y*GW+x,ci=(y*2+1)*W+x*2+1;CK[j]=bk;CT[j]=Math.round(tr/4);CR[j]=RJ[ci];CC[j]=CTYM[ci]&&!WM[ci]?CTYM[ci]:0}
  /* beaches: land next to the sea, outside the snow and the rocks */
  const SOL=new Set([KI.peak,KI.hill,KI.mesa,KI.crag,KI.lava,KI.cliff,KI.snow,KI.ice]);const CK2=CK.slice();
- for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const j=y*GW+x;if(CK[j]===KI.sea||CK[j]===KI.lake||CK[j]===KI.river||SOL.has(CK[j]))continue;let sea=false;for(const q of [j-1,j+1,j-GW,j+GW])if(CK[q]===KI.sea)sea=true;if(sea){CK2[j]=KI.beach;CT[j]=0}}
+ for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const j=y*GW+x;if(CK[j]===KI.sea||CK[j]===KI.lake||CK[j]===KI.river||SOL.has(CK[j])||CK[j]===KI.marsh)continue;let sea=false;for(const q of [j-1,j+1,j-GW,j+GW])if(CK[q]===KI.sea)sea=true;if(sea){CK2[j]=KI.beach;CT[j]=0}}
  /* run-length code each plane: [value, run] pairs as bytes (runs over 255 split), then base64 */
  const rle=A=>{const o=[];for(let i=0;i<A.length;){let n=1;while(i+n<A.length&&A[i+n]===A[i]&&n<255)n++;o.push(A[i],n);i+=n}let s='';for(const v of o)s+=String.fromCharCode(v);return btoa(s)};
  const kt=new Uint8Array(GW*GH),rc=new Uint8Array(GW*GH);for(let j=0;j<GW*GH;j++){kt[j]=CK2[j]|(CT[j]<<5);rc[j]=CR[j]|(CC[j]<<5)}
  /* a preview: the cells in plain colours */
  const PC={sea:'#1f4f8a',lake:'#3a78b8',meadow:'#7aae4a',forest:'#3e7a2e',pine:'#2e5e36',elder:'#1e3a1e',snow:'#eef2f6',ice:'#b8dcf0',peak:'#8a8a92',hill:'#8a7458',sand:'#e8c080',mesa:'#a8583a',steppe:'#b8b468',
-  ash:'#4a3a34',lava:'#ff6a1a',mire:'#4a5634',grove:'#2e9a7e',farm:'#d8c860',ruins:'#8a8090',crag:'#8a6aa8',highland:'#5a7a4a',beach:'#e8d498',isle:'#3a8a4a',cliff:'#6a5a50',river:'#4a90d0',road:'#b08050'};
+  ash:'#4a3a34',lava:'#ff6a1a',mire:'#4a5634',grove:'#2e9a7e',farm:'#d8c860',ruins:'#8a8090',crag:'#8a6aa8',highland:'#5a7a4a',beach:'#e8d498',isle:'#3a8a4a',cliff:'#6a5a50',river:'#4a90d0',marsh:'#c8c84a',road:'#b08050'};
  const pv=document.createElement('canvas');pv.width=GW*2;pv.height=GH*2;const pg=pv.getContext('2d');for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const j=y*GW+x;pg.fillStyle=PC[K[CK2[j]]];pg.fillRect(x*2,y*2,2,2);if(CT[j]>3&&!SOL.has(CK2[j])&&CK2[j]>1){pg.fillStyle='rgba(0,40,0,'+(CT[j]-3)*.08+')';pg.fillRect(x*2,y*2,2,2)}}
- return {GW,GH,kt:rle(kt),rc:rle(rc),png:pv.toDataURL(),LAKEINFO}},[d,{KIND:WD.KIND,COUNTRY:WD.COUNTRY,REGION:WD.REGION,PEAKS:WD.PEAKS,RIVER:WD.RIVER,LABELS:WD.LABELS,LAKES:WD.LAKES,LAKEPOLY:WD.LAKEPOLY}]);
+ return {GW,GH,kt:rle(kt),rc:rle(rc),png:pv.toDataURL(),LAKEINFO}},[d,{KIND:WD.KIND,COUNTRY:WD.COUNTRY,REGION:WD.REGION,PEAKS:WD.PEAKS,RIVER:WD.RIVER,MARSH:WD.MARSH,DRY:WD.DRY,LABELS:WD.LABELS,LAKES:WD.LAKES,LAKEPOLY:WD.LAKEPOLY}]);
 await b.close();
 const out=`/* ===== the new world's land (it2, 2026-12-13): made by tools/worldmap/make.mjs from it2's map picture; do not edit by hand ===== */
 const WGW=${R.GW},WGH=${R.GH},WCELL=128,WKIND=${JSON.stringify(WD.KIND)};
@@ -103,6 +108,6 @@ const WREGN=${JSON.stringify(WD.REGION.map(r=>[r.n,r.b,r.label]))},WCTY=${JSON.s
 const WROADP=${JSON.stringify(WD.ROAD)};
 const WPLACE=${JSON.stringify(WD.PLACE.map(q=>[q.n,q.k,q.c,q.at,q.pier||null]))};
 `;
-fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);
+fs.writeFileSync(path.join(ROOT,'src/world-terrain.js'),out);(await import('./borders.mjs')).borders(); /* the regions' and countries' real edges */
 if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(R.png.split(',')[1],'base64'));
 if(process.argv.includes('--lakes'))console.log(JSON.stringify(R.LAKEINFO.filter(q=>q[2]>30)));console.log('world-terrain.js:',Math.round(out.length/1024),'KB; grid',R.GW,'x',R.GH);

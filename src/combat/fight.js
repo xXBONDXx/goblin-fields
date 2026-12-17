@@ -37,6 +37,7 @@ function mkKit(){
   base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
+ {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
@@ -62,6 +63,7 @@ function cleanKit(k){
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
  o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
+ {const d=devKit(k.dev);if(d)o.dev=d}
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
  return o}
@@ -73,14 +75,14 @@ const kDragon=p=>!!(p.kit.full&&p.kit.full.sp==='dragon');
 function kMul(p,s){let m=p.kit.dm[s];if(kDragon(p))m+=.5;if(kPA(p,'focus'))m+=.2;if(kPA(p,'wrath'))m+=.3;if(kHas(p,s,'rage')&&kLow(p))m+=.3;return m}
 const kMh=(p,s)=>Math.max(1,Math.round(p.kit.base[s]*kMul(p,s)));
 function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return (1+a)*(WA(p,s).sp||1)}
-const kMove=p=>155*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
+const kMove=p=>155*kdv(p,'mspd')*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
 const IVS=Array.from({length:71},(v,i)=>100+i);
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
 function mkPlayer(slot,kit){return{slot,kit,pty:-1,piv:-1,x:W/2,y:H/2,hp:kit.hp,max:kit.hp,pr:kit.pm,prMax:kit.pm,spec:100,cd:0,swing:0,sa:0,eat:0,gr:0,
  pray:false,prayer:kit.pid||'prot',flash:0,style:ST.includes(kit.st)?kit.st:'melee',ghost:false,away:false,left:false,ix:0,iy:0,dn:0,tx:W/2,ty:H/2,qc:0,zn:0}}
 /* a new kit: more max HP or prayer (a level up, an artifact) also tops those up by the same amount */
-function setKit(p,k){k=cleanKit(k);if(!k)return;p.kit=k;
+function setKit(p,k){k=cleanKit(k);if(!k)return;const up=devFly(p);p.kit=k;if(up&&ONLINE&&!devFly(p))flyLand(p); /* dev mode: done flying */
  /* the first real kit online also brings the player's chosen style and prayer */
  if(p.k0){p.k0=false;if(ST.includes(k.st))p.style=k.st;if(PRAY.some(q=>q.id===k.pid))p.prayer=k.pid}
  const dh=k.hp-p.max;p.max=k.hp;p.hp=Math.min(p.max,p.hp+Math.max(0,dh));

@@ -26,7 +26,7 @@ const MCHK=(()=>{const n=Math.ceil(WGW*WCELL/MCH),m=Math.ceil(WGH*WCELL/MCH),o=n
 function mtnH(x,y){const u=(x-WGX0)/WCELL-.5,v=(y-WGY0)/WCELL-.5,i=Math.floor(u),j=Math.floor(v),fx=u-i,fy=v-j,c=(a,b)=>a<0||b<0||a>=WGW||b>=WGH?0:WGD[b*WGW+a];
  const d=(c(i,j)*(1-fx)+c(i+1,j)*fx)*(1-fy)+(c(i,j+1)*(1-fx)+c(i+1,j+1)*fx)*fy-.4;if(d<=0)return 0;const vn=ART.vn,K=mtnK(x,y);
  if(K==='mesa'){const t=Math.min(1,d/.7),rd=roadD(x,y);return rd<90?0:t*t*(3-2*t)*(78+22*vn(x/300,y/300,55))}
- const t=Math.min(1,d/4.5),a=t*t*(3-2*t),r=Math.min(1,d/1.6),hh=a*(170+130*vn(x/560,y/560,51))+r*(60+40*a)*vn(x/170,y/170,53)+r*24*vn(x/60,y/60,57);
+ const t=Math.min(1,d/(4.5-3.1*wfK(x,y))),a=t*t*(3-2*t),r=Math.min(1,d/1.6),hh=a*(170+130*vn(x/560,y/560,51))+r*(60+40*a)*vn(x/170,y/170,53)+r*24*vn(x/60,y/60,57);
  const rd=roadD(x,y),cv=rd<70?0:rd<260?(rd-70)/190:1; /* a road cuts its way through (you can walk it: wildBlk) */
  return hh*(K==='peak'?1:K==='crag'?.62:K==='cliff'?.5:.34)*cv*cv*(3-2*cv)}
 /* the colour of a mountain face: Frostpeak's rock and snow (rngC), the others in their own colours */
@@ -44,7 +44,7 @@ function rngChunk(ci,cj){const hs=ART.hash,N=MCH/MST,pal=RNG3.pm,rows=[];
  const L=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const A=rows[i][j],B=rows[i][j+1],C=rows[i+1][j+1],D=rows[i+1][j];for(const t of (hs(ci*N+j,cj*N+i,87)<.5?[[A,B,C],[A,C,D]]:[[A,B,D],[B,C,D]])){
   const [p,q,r]=t,h=(p[2]+q[2]+r[2])/3,n=rngNrm(t),cx=(p[0]+q[0]+r[0])/3,cy=(p[1]+q[1]+r[1])/3;if(Math.max(p[2],q[2],r[2])<1)continue;
   L.push({v:t,n,ci:pal(mtnC(h,n[1],hs(i*31+j+ci*977,L.length+cj*131,89),cx,cy))});
-  if(h>6&&h<110&&n[1]>.72&&WKIND[gK(cx,cy)]!=='mesa'&&hs(i*37+j+ci,L.length,93)<.22){const k=.8+hs(i,j*7+L.length,95)*.5,rr=8*k,th=24*k,top=[cx,cy,h+th],c0=pal(hs(i,j,97)<.5?'#2c5a28':'#336430'); /* pines on the lower slopes */
+  if(h>6&&h<110&&n[1]>.72&&WKIND[gK(cx,cy)]!=='mesa'&&hs(i*37+j+ci,L.length,93)<.22&&polyD(cx,cy,WFP)>90){const k=.8+hs(i,j*7+L.length,95)*.5,rr=8*k,th=24*k,top=[cx,cy,h+th],c0=pal(hs(i,j,97)<.5?'#2c5a28':'#336430'); /* pines on the lower slopes */
    for(let a=0;a<6;a++){const a0=a*Math.PI/3+.3,a1=a0+Math.PI/3,f=[[cx+Math.cos(a0)*rr,cy+Math.sin(a0)*rr,h-1],[cx+Math.cos(a1)*rr,cy+Math.sin(a1)*rr,h-1],top];L.push({v:f,n:rngNrm(f),ci:c0})}}}}
  return {x0:WGX0+ci*MCH,y0:WGY0+cj*MCH,L}}
 /* is there a mountain within R of (x, y)? */
@@ -67,7 +67,7 @@ function rngPaint(g,px,py,X0,Y0,X1,Y1){const [a,b,c,d,e,f]=GT,hz=ZM*CP3,cy=Math.
    only painted again when the camera turns, tilts or zooms, or moves far enough to need more of it: walking just slides the picture.
    While the camera turns it's painted at half size (quicker), then sharp again once it stops */
 let RNGC=null;
-function drawRng3(px,py){if(!mtnNear(px,py,1800))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
+function drawRng3(px,py){if(!mtnNear(px,py,1800*VFR))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
  ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);
  if(C){const [sx,sy]=w2s(C.a[0],C.a[1]),s=ZM/C.zm,x0=sx+s*(C.x0-C.s0[0]),y0=sy+s*(C.y0-C.s0[1]),w=C.w*s,h=C.h*s;
   if(C.k===k&&Math.abs(s-1)<.08&&x0<=V0&&y0<=0&&x0+w>=V1&&y0+h>=H){rngPut(C.cv,x0,y0,w,h,px,py);ctx.restore();return}}

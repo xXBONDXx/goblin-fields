@@ -92,12 +92,12 @@ function htFloor(){const q=HTP,b=E.find(e=>T[e.t].ht&&!T[e.t].mir);if(!b||b.intr
  ctx.beginPath();ctx.moveTo(x-12,y);ctx.lineTo(x+12,y);ctx.moveTo(x,y-12);ctx.lineTo(x,y+12);ctx.stroke();ctx.restore()}
 /* a player's figure as a shadow: every colour pulled towards c */
 const htMix=(h,c,k)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),a=p(h),b=p(c);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
-function htFig(p,tint,k,ms){const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,S=heroSpec(L,wr,p.style,(me?G.eq:p.kit.eq)[p.style]),f=o=>{for(const i in o){const v=o[i];if(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))o[i]=htMix(v,tint,k);else if(v&&typeof v==='object')f(o[i]=Object.assign({},v))}return o};delete S.body;delete S.legx;f(S);S.eye='#e8d0ff';S.eg=1;if(ms!=null){S.rax=-1.35;S.tr=3;S.ray=ms}
- return [S,'hte:'+tint+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,p.style,(me?G.eq:p.kit.eq)[p.style],ms==null?'':ms])]}
+function htFig(p,tint,k,ms,wk){const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,S=heroSpec(L,wr,p.style,(me?G.eq:p.kit.eq)[p.style]),f=o=>{for(const i in o){const v=o[i];if(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))o[i]=htMix(v,tint,k);else if(v&&typeof v==='object')f(o[i]=Object.assign({},v))}return o};delete S.body;delete S.legx;f(S);S.eye='#e8d0ff';S.eg=1;if(ms!=null)S.J=wpPose(wpMv(S.wp)||'slash',0,ms/WMM,wk>7||wk==null?null:wk);
+ return [S,'hte:'+tint+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr,p.style,(me?G.eq:p.kit.eq)[p.style],ms==null?'':ms,ms==null||wk==null?8:wk])]}
 function htEchoes(all){if(!HTP)return;for(const p of PL){if(!inF(p)||p.ghost||p.away)continue;for(const l of htLags()){const r=htAt_(p.slot,l);if(!r)continue;const n=l>1?htAt_(p.slot,l-1):null,u=(HTP.k%6)/6,x=n?r[0]+(n[0]-r[0])*u:r[0],y=n?r[1]+(n[1]-r[1])*u:r[1],mv=!!n&&(n[0]!==r[0]||n[1]!==r[1]);
-   all.push({x,y,f:()=>{const id='ht'+p.slot+'_'+l;let tr=TR3[id]||(TR3[id]={yw:0,at:0,ax:0,ay:1});const now=performance.now();if(r[2]){tr.at=now;const [a,b]=unit(r[3]-r[0],r[4]-r[1]);tr.yw=yaw3(a,b)}else if(mv&&now-tr.at>350)tr.yw=yaw3(n[0]-r[0],n[1]-r[1]);const me=p===P,sw=now-tr.at<200&&p.style==='melee'?[1.15,0,-1.15][Math.min(2,Math.floor((now-tr.at)/67))]:null,[S,key]=htFig(p,'#8a58e0',.7,sw);
+   all.push({x,y,f:()=>{const id='ht'+p.slot+'_'+l;let tr=TR3[id]||(TR3[id]={yw:0,at:0,ax:0,ay:1});const now=performance.now();if(r[2]){tr.at=now;const [a,b]=unit(r[3]-r[0],r[4]-r[1]);tr.yw=yaw3(a,b)}else if(mv&&now-tr.at>350)tr.yw=yaw3(n[0]-r[0],n[1]-r[1]);const me=p===P,sw=now-tr.at<420?Math.floor((now-tr.at)/420*WUP*WMM):null,[S,key]=htFig(p,'#8a58e0',.7,sw,fr3(mv,now/90));
     const pb=HTP.h[p.slot],warn=me&&htWarn(p.slot,l);if(warn){G3();ctx.strokeStyle='rgba(255,70,90,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.stroke()}
-    U3(x,y);sh3(x,y,8);ctx.globalAlpha=me?.72:.3;m3(key,po=>hum3(S,po),x,y,tr.yw,now-tr.at<250?9:fr3(mv,now/90),false);ctx.globalAlpha=1;G3()}})}}}
+    U3(x,y);sh3(x,y,8);ctx.globalAlpha=me?.72:.3;m3(key,po=>hum3(S,po),x,y,tr.yw,sw!=null?8:fr3(mv,now/90),false);ctx.globalAlpha=1;G3()}})}}}
 /* your echo is about to attack (within a third of a second): a red ring under it */
 function htWarn(o,l){for(let i=1;i<4&&l-i>0;i++){const r=htAt_(o,l-i);if(r&&r[2])return true}return false}
 function htShots(){if(!HTP)return;ctx.save();for(const b of HTP.s){const mine_=PL[b[5]]===P,[sx,sy]=[b[0],b[1]-16];ctx.globalAlpha=mine_?.95:.35;ctx.save();ctx.translate(sx,sy);if(b[4]===1){ctx.rotate(Math.atan2(b[3],b[2]));ctx.fillStyle='rgba(140,70,230,.5)';ctx.fillRect(-24,-4,28,8);ctx.fillStyle='#e0c0ff';ctx.fillRect(-18,-1.5,24,3)}
@@ -166,7 +166,7 @@ function htGate3(){const F=[],a=(...A)=>{for(const L of A)for(const q of L)F.pus
  for(const x of[-66,-46,46,66])a(box3(x-3,16,28,x+3,44,29,'#8a3ae0',1));
  a(lat3(0,84,26,11,11,3,8,l),box3(-9,87,24,9,92,28,'#8a7ab0'),box3(-9,92,24,-6,99,28,'#8a7ab0'),box3(-1.5,92,24,1.5,101,28,'#8a7ab0'),box3(6,92,24,9,96,28,'#8a7ab0')); /* a stone crown with a broken point */
  return F}
-function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100||Math.abs(g.sy+120-py)>1000)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
+function htWorld(px,py){const g=HTG;if(!V3W||Math.abs(g.sx-px)>1100*VFR||Math.abs(g.sy+120-py)>1000*VFR)return;OX3=OY3=0;G3();htGround();const L=[{k:'htgate',x:g.sx,y:g.sy+24,mk:htGate3,lab:HTN.toUpperCase(),lh:150,sh:0}];
  for(let x=g.x0+20;x<=g.x1-20;x+=40){if(Math.abs(x-g.sx)>g.hw+16)L.push({k:'htwn',x,y:g.y0,mk:htWall3,sh:0});if(Math.abs(x-g.sx)>g.gw+10)L.push({k:'htws',x,y:g.y1,mk:htWall3,sh:0})}
  for(let y=g.y0+20;y<=g.y1-20;y+=40)for(const x of[g.x0,g.x1])L.push({k:'htww',x,y,mk:htWall3,sh:0,r:1});
  for(const [x,y] of[[g.sx-60,g.y1],[g.sx+60,g.y1],[g.x0+60,g.y0+250],[g.x1-60,g.y0+250]])L.push({k:'htpost',x,y,mk:htPost3,sh:10});

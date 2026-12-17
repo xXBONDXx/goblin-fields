@@ -178,7 +178,7 @@ function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);hunt
 /* the outside fights' effects: blast rings on the ground, shots in the air. In 3D (it2, 2026-12-08) they're drawn over the trees,
    and a shot flies at chest height (SHOTH) instead of the old flat 14 px up */
 function drawHV(){HV=HV.filter(h=>performance.now()-h.t0<220); /* it2: in town and the forge nothing else cleared them, so rings grew forever */const now=performance.now(),m=ctx.getTransform(),d3=V3ON,lift=()=>{if(d3){ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL)}};
- for(const h0 of HV){const h=d3&&!h0.ring&&!h0.ln?Object.assign({},h0,{y:h0.y+14,ty:h0.ty+14}):h0;ctx.setTransform(m);if(!h.ring)lift();const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
+ for(const h0 of HV){let h=d3&&!h0.ring&&!h0.ln?Object.assign({},h0,{y:h0.y+14,ty:h0.ty+14}):h0;if(HLW&&!h.en&&P&&WO[P.zn]){const o=WO[P.zn],[a,b]=hlOff(o[0]+h.x,o[1]+h.y),[c,d]=hlOff(o[0]+h.tx,o[1]+h.ty);if(a||b||c||d)h=Object.assign({},h,{x:h.x+a,y:h.y+b,tx:h.tx+c,ty:h.ty+d})} /* over a hill */ctx.setTransform(m);if(!h.ring)lift();const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
   if(h.ring){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.ring*(.4+.6*k),0,7);ctx.stroke();ctx.globalAlpha=1}
   else if(h.ln){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=h.w||3;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(h.tx,h.ty);ctx.stroke();ctx.globalAlpha=1}
   else if(d3&&h.en){ctx.setTransform(m); /* it2 (2026-12-12): every enemy shot in 3D, out in the world too: the dungeon's arrows and glowing orbs */
@@ -194,7 +194,7 @@ function drawHV(){HV=HV.filter(h=>performance.now()-h.t0<220); /* it2: in town a
 function drawHits(){const m0=ctx.getTransform();
  for(const s of S){const q=m0.transformPoint({x:s.x,y:s.y});ctx.setTransform(SCL,0,0,SCL,q.x,q.y);ctx.translate(-s.x,-s.y);
   ctx.globalAlpha=Math.min(1,s.t*2);
-  if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');
+  if(typeof s.n==='number'){splDot(s)}else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1}
  ctx.setTransform(m0)}
 function huntHp(){} /* replaced by the orbs (hudOrbs) */
@@ -291,4 +291,8 @@ const RCAMP0={'23':{'f':[520,1520],'t':[[410,1440],[640,1450],[500,1640]],'c':[5
 const RCAMP=Object.assign(RCAMP0,Object.fromEntries(Object.keys(NRG).map(z=>[z,NRG[z].camp]))); /* + the new regions' camps (2b) */
 for(const z in RCAMP){const q=RCAMP[z],pts=[q.f,q.c].concat(q.t,[[q.f[0]-120,q.f[1]-120],[q.f[0]+120,q.f[1]+120],[q.f[0]-120,q.f[1]+120],[q.f[0]+120,q.f[1]-120]]),[dx,dy]=fixSpot(+z,pts);if(dx||dy){for(const p_ of [q.f,q.c].concat(q.t)){p_[0]+=dx;p_[1]+=dy}}} /* a camp on open ground (the new world) */
 for(const z in RCAMP){const q=RCAMP[z];NPCS.push({id:'lc',z:+z,x:q.c[0],y:q.c[1],n:'Bank chest',r:'Your bank',c:'#6a4a2a'})}
+/* the bank chest, the cooking fire and the wandering trader's stop are on the elder's deck too (it2, 2026-12-15). The grove's camp (RCAMP[28]) keeps
+   its spot on the ground for the teleport stone and the monsters, but its fire is out (nf): RCAMP[ELZ] has the one up here (not enumerable) */
+RCAMP[28].nf=1;Object.defineProperty(RCAMP,ELZ,{value:{f:[955,1240],c:[945,1150],t:[]},enumerable:false});
+{const n=NPCS.find(n=>n.id==='lc'&&n.z===28);n.z=ELZ;[n.x,n.y]=RCAMP[ELZ].c}
 /* it2 (2026-12-10, the world 2x, 3a): about twice as many monsters out in the regions: a second of each (not the bosses) close to the first */

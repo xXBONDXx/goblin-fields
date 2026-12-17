@@ -12,7 +12,52 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 - The world map and the minimap now show up on slower computers too (not released yet). Before, walking around could stop the map from ever being drawn, so the big map showed only its icons and the minimap was missing. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5c4df96890b37d111df8ab8715f4ef847730de7e))
 
+- **Released to the arcade** (online version 136): everything below down to the 15th that came after the dungeons and the Forgotten Realm.
+- **The banker in the bank square has a new name:** Yosef Abramowitz.
+- **Boats online put everyone on the pier.** Half the team used to land in the water beside a narrow pier and couldn't walk.
+- **After this update your character starts in the town square once**, because the new rivers changed the land.
+- **Phones:** pinching the world map no longer closes it.
+- **New rivers, marshes and a waterfall.** The rivers on the map are redrawn: a long river from the north coast past the Ancient Ruins and the volcano to the east coast, one between the desert and the dwarves, one through Icewind into Moonshadow Lake, and streams out of Frostpeak, with river mouths and two new small lakes. Roads cross them on bridges.
+- **Marshy rivers** run from Moonshadow Lake through The Mire. You can wade through them, but you go a little over half as fast.
+- **A waterfall** comes down the cliff at the foot of Frostpeak, into the north-west corner of Moonshadow Lake.
+- **Redmesa, the sand people's town.** Redmesa Outpost in the Blazing Desert has grown into a full town of red mud-brick: flat-roofed houses stacked up a hill, tapering towers with notched tops, a great kasbah at the top, a town wall with two gates, palms and narrow streets. In the market square are an arms dealer, a general trader who buys anything, a banker and a healer, with a fountain in the middle and an inn, The Dune Rose, beside it. Ten villagers have things to say, and the wandering trader now stops there. Monsters can't get in. A house that hides you turns see-through. The town stands a little away from where the outpost was; its teleport pad, carriage and inn still work if you had used them.
+- **Sir Tutor Orial's book has its own icon.** Once you've finished his quest, click the little book at the top left of the side panel (opposite the gear) to open the Beginner's Guide anywhere.
+- **Behind the scenes:** dev mode can fly over anything (V, or the Tuning page), set your movement speed and zoom out about four times further. All of dev mode's tools, god mode included, work online too, only for whoever is in dev mode.
+
 ## 2026-12-15
+
+- **Hills you can walk up.** The open land between the towns now has grassy hills, rocky rises and sand dunes, thousands of them all over the world. You, the trees, the monsters and your shots all go up and over them, and they show on the map. They're only for looks: you don't walk slower or hit harder on one.
+- **More on the ground everywhere.** Rocks, pebbles, tufts of grass, flowers, ferns, logs, stumps, mushrooms, fallen leaves, bones, ice shards, old stone blocks and more, different for each kind of land. You can walk over all of it. The Ember Volcano has glowing embers.
+- **Trees stand on the ground.** Willows and pines looked like they were floating, because their leaves hid the trunk. Their trunks show now, and round trees have a wider foot.
+
+- **The elven villages are up in the trees too.** Mosswater Village, Riversend Village and Driftwood Cove are now towns in the treetops like the elven town: walk up the winding stairs by the fountain to wide decks with rope bridges, great trees, huts and lamps. Each has its own layout. Their inns and their elves are up there, and the wandering trader climbs up to visit the two villages. The teleport pad, carriage and fountain are on the ground, with a forest all round. If you slept at one of their inns, you still wake up there, now on its deck. Also fixed: Sylwen the healer in the elven town heals you again.
+
+- **New bosses drop complete sets.** Every boss in the Deepforge, the Sunspire Vault, the Hollow Throne and the Forgotten Realm now has a weapon and the whole armour set that goes with it: helm, body and legs, all melee, all ranged or all magic. On the map, the Forgotten Realm's bosses show which kind they have.
+
+- **Mage and ranged hats** sit higher and are a bit bigger, so your head and hair no longer poke through them.
+- **Your legs keep walking while you attack**, whichever weapon you use, and step backwards when you back away. Robes now swing with each step. Monsters and followers do the same.
+
+- **Country borders follow the land.** They run along the edges of woods, mountains, snow and sand, stop at rivers and coasts, and neighbouring countries touch, with no unclaimed land between them on the mainland. The **Frostpeak Mountains now belong to the Forgotten**. The regions' own borders hug their land the same way.
+
+- **Carriages don't cross the sea any more.** They go to the towns and ports on the same land. On the island with Riversend Village, the carriage goes between the village and its port by the lighthouse, and you sail from port to port. The port's carriage now stands on the road in, not on the boards.
+
+- **Every weapon has its own swing, and the uniques feel different from each other.** Swords cut one way and then back, great swords and mauls come down from over your shoulder, spears are thrust, scythes sweep, bows are drawn and loosed, staffs are thrown forward, and bare fists punch left and right. Monsters and followers do it too, so you can see a blow coming. The blow you see lands when the hit does. Each unique weapon now has its own feel, shown when you point at it:
+  - **Slow** ones (the Warlord's Cleaver, the Slagbreaker maul, Nobody's greatsword, The Blank Verdict and more) swing 30% slower and hit 40% harder, with a thud that shakes your screen. You can turn the shaking off in Options.
+  - **Fast** ones (the Duskblade, the Khopesh of Dawn, No-One's Cutlass, The Unbound and more) strike 40% faster for 30% less a hit.
+  - Some have a 5 to 15% chance of a **critical hit** for double damage, with a big gold-rimmed number.
+  - Some bows and staffs shoot **homing** shots that curve a little towards a foe. You still have to aim.
+  - A worn-out unique loses all of this until it's repaired. Shop weapons are as they were.
+
+
+- **Dawnwatch Keep's carriage waits just outside the gate**, beside the road, instead of in the courtyard. The keep no longer has an inn: if you had a room there, your 50,000 coins go back to your bank and you wake up in the town again.
+
+- **The elven town is up in the trees.** Walk up the winding stairs by the teleport stone (no key to press) and you're on wide wooden decks among the crowns of great trees, joined by rope bridges you can walk across. Faelan, Sylwen, Liriel, Thandor and Nim live up there now, and so does the innkeeper of the Silver Leaf. Veylin has a tree of his own in the east, with his shop, the cauldron, the distiller and the fermenting barrel. The Silverbough Spire is entered from up there too: over the north bridge, past two guards, to the ring of planks round its top, where Keeper Caelith waits. You come back out at that door. The bank chest, a cooking fire and Corwin the wandering trader's stop are on the elder's deck, and Corwin walks up the stairs to get there. The carriage and the teleport stone are still on the ground. No monster can climb up, and the trees fade when they'd hide you. Not on the arcade yet
+
+- **Zoom the world map.** Roll the mouse wheel over the big map (N) to zoom in where you point, up to 8 times, and hold the button and drag to move it about. On a phone, pinch and drag. A country's colour and border now only show while your mouse is over it, so the map is easier to read.
+
+- **People move like people, and every tool has its own swing.** Players, villagers and people-shaped monsters now bend their elbows and knees when they walk. The axe winds up over your shoulder in both hands and bites into the tree, the pickaxe bounces back off the rock, the hammer rings off the anvil, and you draw the fishing rod right back to cast. Villagers shovel, hoe, rake, sweep, cut crops, saw and stir with real moves too. Nothing works faster or slower than before. Not on the arcade yet; the weapons come next.
+
+- **Much less lag.** Online, your computer was copying all 3,000 creatures in the world every frame, even ones far away from everyone. Creatures with nobody near now stand still at home until someone comes by. Turning the camera is smoother too: the graphics card now draws the buildings and trees as the view turns, and old pictures are thrown away instead of filling up the memory. "Catching up with the game" after a refresh is several times faster, and a tab in the background keeps up by itself. Everyone needs to refresh to play together.
 
 - **Everything below, back to the teleport stones, is now live** on the arcade: https://sidequestarcade.games/games/goblin-fields/
 

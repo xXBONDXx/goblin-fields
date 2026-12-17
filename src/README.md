@@ -33,6 +33,7 @@ In the order they're joined:
 | `core/sound.js` | music and sound effects |
 | `core/particles.js` | particles, fireworks, delayed actions |
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |
+| `player/dev-fly.js` | dev mode's flying and far zoom |
 | `player/inventory.js` | item names and prices, buying, using, eating, selling |
 | `combat/fight.js` | the fight: kits, orders, starting a run |
 | `combat/keep.js` | the old keep's maze |
@@ -43,6 +44,8 @@ In the order they're joined:
 | `draw/bosses-flat.js` | the flat pictures of bosses and monsters |
 | `draw/hero-flat.js` | the flat picture of the player, follower pictures |
 | `3d/engine.js` | the 3D camera, shapes and picture store |
+| `3d/joints.js` | elbows, knees and waist: the poses (`S.J`) and each tool's move (`TLM`) |
+| `3d/weapon-moves.js` | each weapon's move (`WPMV`), timed from its cooldown (`wpU`, `wpM`), and the drawn bow |
 | `3d/people.js` | the builder for every two-legged figure |
 | `3d/player-and-monsters.js` | the player and monster models |
 | `3d/arenas.js` | the dungeon arenas' walls and props |
@@ -66,10 +69,15 @@ In the order they're joined:
 | `town/north-road-and-talking.js` | the north road, how villagers walk and talk, coming back to town (toTown) |
 | `town/lakeside-and-gates.js` | lakeside, port, the ways between areas |
 | `world/land.js` | the world's land, coast, rivers, regions, roads |
+| `world/treetops.js` | the elven town up in the trees: its decks, bridges and stairs, where you can walk up there, and how it's drawn |
 | `world/city.js` | the city's walls, houses and gardens |
+| `world/redmesa.js` | Redmesa, the sand people's town: its hill, houses, kasbah, walls, market and ground |
 | `world/settlements.js` | villages, forts and outposts |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |
 | `world/ground.js` | the ground's colours, wild trees, the world map's picture |
+| `world/hills.js` | the hills you can walk up: where they are, how high, and how they're drawn |
+| `world/clutter.js` | rocks, grass, flowers, leaves and so on, for each kind of land |
+| `world/rivers.js` | wading through marsh, and the waterfall |
 | `world/mountains.js` | the mountains in 3D |
 | `world/draw-world.js` | the world in 3D, day and night |
 | `world/trader.js` | the wandering trader |

@@ -10,7 +10,7 @@ const fpHt=(x,y)=>{const u=fpE(y)-x;if(u<=0)return 0;const q=fpVq(x,y),w=q<=0?0:
 /* the ground's colour at world (x, y) as [r, g, b]; r is a random 0..1 */
 /* each kind of land's colours (meadow, forest and ruins use the areas' flowing grass, darker under trees) */
 const KPAL={pine:['#4e6e40','#4a683c','#547444','#466238'],elder:['#1f3a1e','#24421f','#2a4a26','#1c3a1c','#26402a'],snow:WPAL.snow,ice:WPAL.ice,peak:['#8a8a92','#9a9aa2','#7a7a84','#6e6e78'],hill:['#8a7458','#7e6a50','#967e60','#6e5c46'],
- mesa:['#a8583a','#b46440','#9a4e34','#c07048'],steppe:['#b8b468','#aca85e','#c2be72','#a49c58'],ash:WPAL.volc,lava:WPAL.lava,mire:WPAL.mire,grove:WPAL.grove,crag:['#7e6e8e','#726284','#8a7a98','#665a78'],
+ mesa:['#a8583a','#b46440','#9a4e34','#c07048'],steppe:['#b8b468','#aca85e','#c2be72','#a49c58'],ash:WPAL.volc,lava:WPAL.lava,mire:WPAL.mire,marsh:WPAL.mire,grove:WPAL.grove,crag:['#7e6e8e','#726284','#8a7a98','#665a78'],
  highland:['#5e8048','#587a44','#66884e','#527240'],beach:['#e8d498','#e0cc90','#d8c488'],isle:['#3a8a4a','#348044','#44944e'],cliff:['#6a5a50','#5e5048','#766458']};
 /* each country's tint on its land, as on it2's picture: [r, g, b] added (by WCTY's order) */
 const CTINT=[null,null,null,[18,16,-14],[18,16,-14],null,[12,-2,20],[24,-12,-12]];
@@ -27,6 +27,7 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  {const g=stlGround(x,y,r);if(g)return g} /* a town's paving */
  {for(const R_ of WROADS)if(R_.pave&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const rd=polyD(x,y,R_.L);if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(rd>21)return C3('#6a6356');if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}} /* a paved road: the town's cobbles (it2) */
  {const rd=roadD(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
+ {const m=marshCol(x,y,r,pk);if(m)return m} /* a marshy river */
  {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return pk(WPAL.lava);if(cd<CRATER[2]+30)return pk(['#2a201c','#3a2a24'])}
  let c;const tr=gTr(x,y);
  if(K==='peak'||K==='crag'){const sl=gSm(x,y,2),v=ART.vn(x/160,y/160,51),sh=ART.vn(x/60,y/60,53);if(K==='peak'&&sl>.85&&v+sh*.4>.78)c=pk(WPAL.snow);else{const b=pk(KPAL[K]),q=.62+sh*.36+v*.16;c=[Math.min(255,b[0]*q|0),Math.min(255,b[1]*q|0),Math.min(255,b[2]*q|0)]}}
@@ -35,7 +36,8 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
  else if(K==='ruins'&&ART.hash(Math.floor(x/28),Math.floor(y/28),5)<.24)c=pk(WPAL.stone);
  else if(KPAL[K]){c=pk(KPAL[K]);if(tr>2){const q=1-(tr-2)*.04;c=[c[0]*q|0,c[1]*q|0,c[2]*q|0]}}
  else c=C3(ART.gcol(x,y,ART.fbm(x/110,y/110,1)*1.25-.12+(r-.5)*.22-(K==='forest'?.18+tr*.03:tr*.025)));
- const ct=CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
+ const ct=K==='snow'||K==='ice'||K==='peak'?null:CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
+ const sh=hlSh(x,y);if(sh!==1)c=[cl(c[0]*sh|0,0,255),cl(c[1]*sh|0,0,255),cl(c[2]*sh|0,0,255)]; /* a hill's light and dark sides */
  return c}
 /* the ground in tiles of 1024 x 1024 world px (one pixel per 4 px), made a slice at a time, nearest first */
 const TL=1024,TLPX=TL/4,TILES=new Map(),TQ=[];
@@ -44,18 +46,19 @@ function tileNew(i,j){const k=i+','+j;let t=TILES.get(k);if(t)return t;const c=d
  t={i,j,c,g,row:0,id:g.createImageData(TLPX,TLPX),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
 function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.now()-t0<ms){const t=TQ[0],D=t.id.data;let sd=t.sd;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let n=0;n<8&&t.row<TLPX;n++,t.row++){const j=t.row;for(let i=0;i<TLPX;i++){const v=wcol(WX0+t.i*TL+i*4+2,WY0+t.j*TL+j*4+2,r()),o=(j*TLPX+i)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
-  t.sd=sd;if(t.row>=TLPX){t.g.putImageData(t.id,0,0);t.id=null;TQ.shift()}}}
+  t.sd=sd;if(t.row>=TLPX){t.g.putImageData(t.id,0,0);t.px=t.id.data;clPaint(t);t.px=t.id=null;TQ.shift()}}}
 /* make the tiles near (x, y) first */
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)L.push(tileNew(i,j));
  const d=t=>{const dx=WX0+t.i*TL+TL/2-x,dy=WY0+t.j*TL+TL/2-y;return dx*dx+dy*dy};
- if(TILES.size>70)for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
+ if(TILES.size>(VFR>1?140:70))for(const [k,t] of TILES)if(d(t)>4200*4200){TILES.delete(k);const q=TQ.indexOf(t);if(q>=0)TQ.splice(q,1)} /* far away tiles are dropped (made again if you come back) */
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
-let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height;if(TQ.length&&!mDone){tileWork(ms*.6);mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
+let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height,cam=performance.now()-CTT>400; /* the world map waits while the camera turns (it2: lag) */if(TQ.length&&!mDone){tileWork(cam?ms*.6:ms);if(cam)mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else if(cam)mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
-function wTiles(px,py){const L=tileNear(px,py,1700);for(const t of L)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
+function wTiles(px,py){const far=VFR>1.3&&mapReady();if(far){ctx.drawImage(MAPR.c,WX0,WY0,WX1-WX0,WY1-WY0)} /* dev mode, zoomed far out: the world map's picture lies under the tiles still being made */
+ const L=tileNear(px,py,Math.min(2600,1700*VFR));for(const t of L)if(!far||!t.id)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
 {const mix=(c,t,to)=>{if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=[parseInt(to.slice(1,3),16),parseInt(to.slice(3,5),16),parseInt(to.slice(5,7),16)];return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*t).toString(16).padStart(2,'0')).join('')};
  TREE3.spine=()=>pine3(1.25).map(f=>{const c=f.c;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);if((n>>8&255)>(n>>16)+8)return {...f,c:mix(c,.38,'#f0f4f8')}}return f});
@@ -66,8 +69,8 @@ const ATREE={w:[1,[0,1,0,1,0,1,0,1,0]],g:[.2,[0,0,0,1]],f:[.85,[0,1,0,1,0]],p:[.
 const WTREE={keep:[.3,[0,1,0,0,1]],snow:[.32,['spine','spine','spine','spine',1]],elder:[.36,['doak','doak','doak','doak','doak','doak','doak',1,1,1,1,1,1,'magic']],desert:[.04,['cactus','cactus','acacia']],
  mire:[.35,['willow','willow',0]],volc:[.08,['doak']],grove:[.6,['willow','willow','magic','magic','magic','silver','silver','glowb','glowb',0,1,1]],ruins:[.22,[0,'maple',0,0]],isle:[.22,['palm','palm',0,'acacia']],peak:[.6,['spine',1]],lake:[.9,[1,1,0]]};
 /* is a tree allowed here (dry land, not in the mountains)? */
-function treeOK(x,y){if(Math.abs(x-470)<90&&y>-290&&y<-120)return false; /* the signpost to the dungeon (SG3[0]) */{const b=IBI.ap,[lx,ly]=ibL(b,x,y);if(lx>b.x0-50&&lx<b.x1+50&&ly>b.y0-40&&ly<b.y1+120)return false} /* Veylin's shop */if(INNS)for(const I of INNS)if(Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */{const o=WO[30];if(o&&Math.abs(x-o[0]-RPT[0]-40)<170&&Math.abs(y-o[1]-RPT[1])<150)return false} /* the Forgotten Realm's portal */if(x<fpE(y)+30)return false;if(stlAt(x,y))return false; /* the new towns, forts and ruins */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false;const ax=x-o[0]-1270,ay=y-o[1]-1440;if(ax*ax+ay*ay<260*260)return false} /* no forest in the elven town, or Veylin's workshop */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
- if(gSm(x,y,1)>.25||gSm(x,y,2)>.45)return false;{const k=gK(x,y);if(k===WKI.ice||k===WKI.lava||k===WKI.beach)return false}
+function treeOK(x,y){if(Math.abs(x-470)<90&&y>-290&&y<-120)return false; /* the signpost to the dungeon (SG3[0]) */{const o=WO[28],lx=x-o[0],ly=y-o[1];if(elUnder(lx,ly,34)||elTrunk(lx,ly))return false} /* under the elven treetops */if(INNS)for(const I of INNS)if(!I.up&&Math.abs(x-I.x)<I.w/2+50&&y>I.y-I.d/2-30&&y<I.y+I.d/2+130)return false; /* the inns */{const o=WO[28];if(o){const lx=x-o[0],ly=y-o[1];if(spIn(lx,ly,50)||(lx>SPG.sx-110&&lx<SPG.sx+110&&ly>SPG.y1&&ly<ELT.y-ELT.r+40))return false}} /* the spire's grounds, and the way down to the elven town */{const o=WO[40];if(o&&dfIn(x-o[0],y-o[1],60)||vtIn(x,y,60)||Math.abs(x-VTG.sx)<130&&y>VTG.y1&&y<VTG.y1+300||htIn(x,y,60)||Math.abs(x-HTG.sx)<130&&y>HTG.y1&&y<HTG.y1+300)return false} /* the Deepforge's */{const o=WO[30];if(o&&Math.abs(x-o[0]-RPT[0]-40)<170&&Math.abs(y-o[1]-RPT[1])<150)return false} /* the Forgotten Realm's portal */if(x<fpE(y)+30)return false;{const T=elTnAt(x-WO[28][0],y-WO[28][1],300),S=T&&T.S||stlAt(x,y);if(S){if(!S.tree)return false;const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.pl+50)*(S.pl+50))return false;for(const q of S.P)if((q.k==='pad'||q.k==='cart')&&x>q.x-100&&x<q.x+130&&y>q.y-70&&y<q.y+210)return false}} /* the new towns, forts and ruins; the forest comes right up to an elven village's square */if(inCity(x,y))return false; /* the city has no wild trees */{const dx=x-EHILL[0],dy=y-EHILL[1]-60;if(dx*dx+dy*dy<240*240)return false} /* a clearing round the essence mine */if(x>WO[0][0]+60&&x<WO[0][0]+740&&y>WO[0][1]+530&&y<WO[0][1]+960)return false; /* a clearing in front of your house (it2) */{const o=WO[33];if(o&&x>o[0]+CKW[0]-110&&x<o[0]+CKW[2]+110&&y>o[1]+CKW[1]-110&&y<o[1]+CKW[3]+190)return false} /* no forest in or right round the castle */{const o=WO[28],dx=x-o[0]-ELT.x,dy=y-o[1]-ELT.y;if(dx*dx+dy*dy<(ELT.r+60)*(ELT.r+60))return false} /* no forest in the elven town's square */{const dx=x-MHILL[0],dy=y-MHILL[1];if(dx*dx+dy*dy<(MHILL[2]+40)*(MHILL[2]+40))return false}
+ if(gSm(x,y,1)>.25||gSm(x,y,2)>.45||gSm(x,y,4)>.2)return false;{const k=gK(x,y);if(k===WKI.ice||k===WKI.lava||k===WKI.beach)return false}
  if(roadD(x,y)<46)return false;{const dx=x-CRATER[0],dy=y-CRATER[1];if(dx*dx+dy*dy<500*500)return false}if(polyD(x,y,LAVA)<60)return false;return true}
 /* the trees in buckets of 512 px, so a frame only looks at the ones near you */
 const FBK=512;let FB=new Map();
@@ -104,6 +107,7 @@ const WGR=['#346a24','#3a7228','#417c2c','#488632','#509036','#589a3c']; /* the 
 /* which trees grow on each kind of land: [chance, more per tree-level (0-7, how wooded the picture is there), the looks] */
 const LTREE={meadow:[.01,.03,[0,1,0]],forest:[.1,.065,[0,1,0,1,0]],pine:[.12,.065,[1,1,1,'spine']],elder:[.12,.07,WTREE.elder[1]],snow:[.05,.07,['spine','spine',1]],sand:[.03,0,['cactus','cactus','acacia']],
  steppe:[.03,.03,['acacia',0]],mire:[.25,.06,['willow','willow',0]],grove:[.2,.06,WTREE.grove[1]],ruins:[.1,.05,[0,'maple',0]],isle:[.15,.1,['palm','palm',0,'acacia']],highland:[.08,.08,[1,0,1]],ash:[.04,.02,['doak']],farm:[0,.02,[0]]};
+const ELWD=[.46,0,['willow','willow',0,1,0,1,'maple','silver','glowb']];
 const nearOld=(x,y,m)=>{for(const z in WO){if(RGZ(+z))continue;const o=WO[z];if(x>o[0]-m&&x<o[0]+zW(+z)+m&&y>o[1]-m&&y<o[1]+zH(+z)+m)return true}return false};
 function fbGen(bi,bj){const L=[];let sd=((Math.imul(bi,73856093)^Math.imul(bj,19349663))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(let y=bj*FBK;y<(bj+1)*FBK;y+=46)for(let x=bi*FBK;x<(bi+1)*FBK;x+=50){const tx_=x+25+r()*30-15,ty=y+23+r()*24-12,q_=r(),q2=r(),q3=r();if(tx_<WX0||tx_>WX1||ty<WY0||ty>WY1)continue;
@@ -112,11 +116,11 @@ function fbGen(bi,bj){const L=[];let sd=((Math.imul(bi,73856093)^Math.imul(bj,19
   else{const rg=ART.vn(tx_/240,ty/240,23)*240; /* it2 (2026-12-11): the clearing round each area has a ragged edge */
    const thin=(q_<.85&&inArea(tx_,ty,70+rg))||(q_<.6&&inArea(tx_,ty,150+rg))||(q_<.3&&inArea(tx_,ty,250+rg)); /* fewer trees near the areas: the woods thicken gradually (it2) */
    if(thin||inArea(tx_,ty,34+rg*.6)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
-   if(GLD&&q_<.8&&gladeAt(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
+   if(GLD&&q_<.8&&gladeAt(tx_,ty)||q_<.65&&hlOn(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
    if(nearOld(tx_,ty,900)){const [,BW]=ART.bioW(tx_,ty);if(BW){
     let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
     let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];L.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}}}
-  const T_=LTREE[WKIND[gK(tx_,ty)]];if(!T_)continue;if(q3<T_[0]+T_[1]*gTr(tx_,ty))L.push([Math.round(tx_),Math.round(ty),T_[2][Math.floor(q2*T_[2].length)]])}
+  let T_=LTREE[WKIND[gK(tx_,ty)]];{const T=elTnAt(tx_-WO[28][0],ty-WO[28][1],500);if(T&&T.i)T_=ELWD} /* a wood of its own round each elven village */if(!T_)continue;if(q3<T_[0]+T_[1]*gTr(tx_,ty))L.push([Math.round(tx_),Math.round(ty),T_[2][Math.floor(q2*T_[2].length)]])}
  for(const [x,y] of CTREE)if(Math.floor(x/FBK)===bi&&Math.floor(y/FBK)===bj)L.push([x,y,0]); /* the city's own trees */
  return L.sort((a,b)=>a[1]-b[1])}
 /* each region's box (from the grid) */

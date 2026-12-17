@@ -220,7 +220,7 @@ function drawGame3(){
  for(const s of S){
   {const [sx,sy]=w2s(s.x,s.y);ctx.setTransform(SCL,0,0,SCL,SCL*sx,SCL*sy);ctx.translate(-s.x,-s.y)}
   ctx.globalAlpha=Math.min(1,s.t*2);
-  if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}
+  if(typeof s.n==='number'){splDot(s)}
   else tx(s.n,s.x,s.y,s.col,13,'center');
   ctx.globalAlpha=1;
  }

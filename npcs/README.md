@@ -19,7 +19,7 @@ then drag them about in the world. Under **Moves**, pick **Walks a path** and ad
 **Click to add points** and click the ground): they walk from point to point and back round. In the bank square, a point
 by one of the coin piles in front of the bank makes them stop and count the coins (players can't take them).
 **Jobs:** a villager can work instead of standing idle: chop wood, mine, fish, hammer at the anvil, dig, hoe, cut crops,
-rake, sweep, saw, stir a pot, pick things up or count coins. Standing still: pick a **Job**; by a tree, rock, water or the
+rake, sweep, saw, stir a pot, pick things up, count coins or practise with the weapon in their look. Standing still: pick a **Job**; by a tree, rock, water or the
 forge's anvil they face it and work. On a path: a point you add by a tree, rock, water, the anvil or the coins gets that job
 by itself, and you can pick a job for any point in the list (they work there for its seconds, then walk on). In a file it's
 `move: { type: 'stand', job: 'chop' }`, or a path point `[x, y, 'fish', 8]` (8 seconds). The NPC Builder has both too.

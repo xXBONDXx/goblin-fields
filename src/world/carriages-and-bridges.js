@@ -1,9 +1,17 @@
 /* the carriages and boats: stand by one and press E; pick where to go; the fare comes off your bank */
-const vNear=()=>{if(!P||rlIn(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
+const vNear=()=>{if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(const v of VSTOP)if(Math.abs(v.wx-x)<60&&Math.abs(v.wy-y)<60)return v;return null};
 const vFare=(a,b)=>{const d=Math.hypot(a.wx-b.wx,a.wy-b.wy);return a.kind==='cart'?Math.round(30+d/120):Math.round(60+d/100)};
-function vMenu(v){const L=VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
+/* carriages can't cross the sea (it2, 2026-12-15): they only go to stops on the same land. vLand(v) = which land a stop is on, found once by
+   spreading over the map's squares from each stop (a river is no barrier, the sea and the lakes are) */
+let VLND=null;
+function vLand(v){if(!VLND){VLND=new Map();const N=WGW*WGH,id=new Int16Array(N).fill(-1),wet=new Uint8Array(N);for(let j=0,s=0;j<WGH;j++)for(let i=0;i<WGW;i++,s++){const k=WKIND[gK(WGX0+(i+.5)*WCELL,WGY0+(j+.5)*WCELL)];wet[s]=k==='sea'||k==='lake'?1:0}
+  for(const b of BRG)for(let t=0;t<=20;t++){const i=Math.floor((b[3]+(b[5]-b[3])*t/20-WGX0)/WCELL),j=Math.floor((b[4]+(b[6]-b[4])*t/20-WGY0)/WCELL);if(i>=0&&j>=0&&i<WGW&&j<WGH)wet[j*WGW+i]=0}
+  VSTOP.forEach((q,n)=>{const ci=Math.floor((q.wx-WGX0)/WCELL),cj=Math.floor((q.wy-WGY0)/WCELL);let s=-1,bd=1e9;for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++){const i=ci+a,j=cj+b,d=a*a+b*b;if(i>=0&&j>=0&&i<WGW&&j<WGH&&d<bd&&!wet[j*WGW+i]){bd=d;s=j*WGW+i}}
+   if(s<0){VLND.set(q,-1-n);return}if(id[s]<0){id[s]=n;const Q=[s];while(Q.length){const u=Q.pop(),i=u%WGW;for(const w of [i?u-1:-1,i<WGW-1?u+1:-1,u-WGW,u+WGW])if(w>=0&&w<N&&!wet[w]&&id[w]<0){id[w]=n;Q.push(w)}}}VLND.set(q,id[s])})}return VLND.get(v)}
+const vTo=v=>VSTOP.filter(q=>q.kind===v.kind&&q.n!==v.n&&(v.kind!=='cart'||vLand(q)===vLand(v)));
+function vMenu(v){const L=vTo(v).map(q=>[q,vFare(v,q)]).sort((a,b)=>a[1]-b[1]).map(([q,f])=>[q.n+': '+f.toLocaleString()+' coins',()=>vGo(v,q,f)]);
  if(!L.length)return note('Nowhere to go from here yet.',2);openMenu(v.kind==='cart'?'Take the carriage to':'Sail to',L.concat([['Cancel',()=>{}]]))}
-function vGo(a,b,f){if(vNear()!==a)return note('Stand by the '+(a.kind==='cart'?'carriage':'boat')+' first.',2);if(performance.now()-TPHIT<8000)return note('You are in a fight! Get away from the monsters first.',2);
+function vGo(a,b,f){if(!vTo(a).includes(b))return note('The carriage can\'t cross the sea. Take a boat from a port.',3);if(vNear()!==a)return note('Stand by the '+(a.kind==='cart'?'carriage':'boat')+' first.',2);if(performance.now()-TPHIT<8000)return note('You are in a fight! Get away from the monsters first.',2);
  if(G.bank<f)return note('The fare is '+f.toLocaleString()+' coins. You have '+G.bank.toLocaleString()+'.',3);G.bank-=f;sfx('coin');MNP=CHP=null;
  if(ONLINE){toTown();order({k:'tp',v:b.id});save();return}const o=WO[0];state='town';P.zn=0;P.x=b.wx-o[0];P.y=b.wy-o[1];CX=CY=0;GOTO=null;save();note((a.kind==='cart'?'The carriage rattles along the road to ':'You sail to ')+b.n+'.',3)}
 /* a bridge wherever a road crosses a river (+ - * / only) */
@@ -43,7 +51,7 @@ function brStoneM(L,H,n){const F=[],a=q=>{for(const f of q)F.push(f)},h=z=>brHt(
  for(const z of[-L/2+2,L/2-2])for(const x of[-w+2,w-2])a(box3(x-2.6,0,z-2.6,x+2.6,12,z+2.6,s3),box3(x-3,12,z-3,x+3,13.4,z+3,s2)); /* end pillars */
  return F}
 const BR3={};
-function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100+b[2]||Math.abs(b[1]-py)>900+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
+function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0]-px)>1100*VFR+b[2]||Math.abs(b[1]-py)>900*VFR+b[2])return;const g=brGeo(b),sk=brStone(b),H=brH(b),
   ang=Math.atan2(g.ux,g.uy);let wx=0,wy=0,dm=1e18;
   for(const a of[-1,1])for(const c of[-1,1]){const x=g.cx+a*g.ux*g.L/2-c*g.uy*BRHW,y=g.cy+a*g.uy*g.L/2+c*g.ux*BRHW,d=GT[1]*x+GT[3]*y;if(d<dm){dm=d;wx=x;wy=y}} /* sorted at its farthest corner, so whoever walks on it is drawn on top */
   UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(g.cx,g.cy);m3('brg'+i,()=>grp3({ry:ang},sk?brStoneM(g.L,H,Math.max(1,Math.round((g.L-BRX*2)/90))):brWood(g.L,H)),g.cx,g.cy,CAMYAW,8,false,{st:1})}})})}

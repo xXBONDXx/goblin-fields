@@ -183,7 +183,7 @@ function vilHere(){const o=vilCur();if(!o)return;if(state!=='town'||!P){VMSG='Go
  if(!VZ().includes(P.zn)){VMSG='Villagers live in towns, villages and camps, not in '+ZONES[P.zn]+'.';return vilRender()}
  o.where={zone:P.zn,x:Math.round(P.x+28),y:Math.round(P.y)};vilChange(true);VMSG='Placed next to you. Drag them to fine-tune.';vilRender()}
 function vilPlace(z,x,y){const o=vilCur();if(!o)return;o.where={zone:z,x:Math.round(x),y:Math.round(y)};vilChange(true);VMSG='Placed in '+ZONES[z]+'.'+(state==='town'&&P&&P.zn===z?' Drag them to fine-tune.':' Go there to see them.');vilRender()}
-function vilPickUI(x0,y0,k,mw,mh){const inM=mx>=x0&&mx<x0+mw&&my>=y0&&my<y0+mh,wx=WX0+(mx-x0)/k,wy=WY0+(my-y0)/k,z=inM?zAt(wx,wy):-1,ok=z>=0&&VZ().includes(z),o=vilCur(),nm=o?o.name:'they';
+function vilPickUI(V,hov){const y0=V.y,inM=!!hov,[wx,wy]=hov||[0,0],z=inM?zAt(wx,wy):-1,ok=z>=0&&VZ().includes(z),o=vilCur(),nm=o?o.name:'they';
  const s=!inM?'Click on the map where '+nm+' should live (click outside to cancel)':ok?'Put '+nm+' here, in '+ZONES[z]:z>=0?ZONES[z]+': villagers live in towns, villages and camps':'Not out in the wilds: pick a town, village or camp',w=s.length*6.6+20;
  ctx.fillStyle='rgba(20,14,6,.94)';ctx.fillRect(W/2-w/2,y0+4,w,22);ctx.strokeStyle='#a8843c';ctx.strokeRect(W/2-w/2+.5,y0+4.5,w-1,21);tx(s,W/2,y0+19,ok?'#9fe8a0':'#ffe8a8',11,'center');
  if(inM){ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mx,my,6,0,7);ctx.stroke();ctx.strokeStyle=ok?'#60ff60':'#ff6060';ctx.lineWidth=2;ctx.stroke()}

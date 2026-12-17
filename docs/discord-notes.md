@@ -18,6 +18,44 @@ other secrets here.
 
 ---
 
+## 2026-12-16 · it2 (dev mode online)
+
+"All dev mode tools should work online including god mode but only in dev mode." Built the same day (GF_SIM 135), on every server. Enemy health and spawn timers count for the whole team in a fight.
+
+## 2026-12-15 · it2 (the sand people's town)
+
+"The sand people should have a full town in this style", with a picture of a red mud-brick kasbah town stacked up a hillside (like Ait Benhaddou). Built 2026-12-16: Redmesa Outpost grew into Redmesa.
+
+## 2026-12-15 · it2 (ground, rivers, dev mode, book)
+
+1. **Ground clutter everywhere and hills you can walk up:** built the same evening. Also: trees that looked like they were floating (willows, pines) now show their trunks.
+2. **Dev mode:** a fly mode that goes over any terrain and lands on the ground below when switched off, a movement speed setting, and zooming out a lot further. Built 2026-12-16. Online too since the same day (see above).
+3. **Sir Tutor Orial's book:** once his quest is done, an icon shaped like a book on the left opens it. Built 2026-12-16.
+4. **Rivers** (it2's marked-up map): blue lines = rivers, yellow lines = shallow marshy rivers you can walk through slowly, green next to blue = a waterfall. The dark red ring round Frostpeak means nothing. Built 2026-12-16 (GF_SIM 132).
+
+## 2026-12-15 · it2 (map, elven trees, weapons)
+
+Asked for, in this order (map first, then the trees, then weapons):
+
+1. **Map** (built the same evening): country borders and highlights only under the mouse; the wheel zooms (.bond567 asked for that too).
+2. **Elven town up in the trees:** you walk up the stairs, and there's room to walk around up there ("these can be big trees if needed"). Everyone
+   lives up there except the carriage man. The apothecary (Veylin) gets a tree of its own. The spire's entrance and guards are "also in trees at the
+   top of the spire and you acced it from the top in the trees". Built the same evening; then it2 asked for the bank chest, the fire and the
+   trader's stop up there too (done).
+3. **Weapons:** their own moves, after the tools (smooth and realistic, for everyone). Unique stats are fixed for each item, not rolled per drop. Slow
+   ones about 30% slower with 40% more damage per hit, and "make them have a shake effect to i want them felling powerfull". Fast ones about 40% faster
+   with 30% less damage, and some uniques can be fast. Crits 5 to 15% for double damage. Homing for ranged and magic curves gently, so you still have to
+   aim. Shop weapons keep today's speed.
+4. **Dawnwatch Keep** (done): the carriage stands just outside the gate, and there's no inn there. G gives anyone who had a room their 50,000 back.
+5. **Travel** (done): no carriages across the water. An island with one town and a port has a carriage between those two, then boats go port to port.
+   The port's carriage stands on the road, not on the port itself.
+6. **All elven villages up in the trees** like the first one, with trees around them (done, GF_SIM 130: Mosswater Village, Riversend Village and Driftwood Cove; it2: Stonefield Fort stays on the ground).
+8. **Country borders** (done): they hug the terrain and each other and end at rivers and coasts; the Frostpeak Mountains are Forgotten territory.
+9. **Mage and ranged helms** should sit higher and be slightly bigger, so the head doesn't clip through. Legs should keep walking while you attack. (Both done.)
+7. **Boss sets** (done; it2 chose "2a": each new boss drops the full set in its own style plus its weapon): "each set fromthe new bosses should be a complete set so ranger top bottom and chest and wepon same for mele and mage".
+
+Also: hold the lag fix and the animations until the next release, and ask about the banker's name then.
+
 ## 2026-12-15 · it2 (dungeons, the portal, the Forgotten Realm)
 
 Asked for (plan with it2's answers: `docs/forgotten-realm-plan.md`; approved by it2 the same day, "any order is fine"; being built in 8 parts): a dungeon for the Dwarves, the Sand People and the

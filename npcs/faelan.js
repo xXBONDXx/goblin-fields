@@ -5,7 +5,7 @@ NPC({
   name: "Faelan",
   role: "Elven trader",
   colour: "#3a8a4a",  /* their stall / map colour */
-  where: { zone: 28, x: 710, y: 1370 },  /* zone 28 = Elven Grove */
+  where: { zone: 100, x: 600, y: 1396 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "FAELAN: ELVEN TRADER",  /* the heading of their screen */
   look: {  /* how they look in 3D */
@@ -44,8 +44,8 @@ NPC({
     ],
   },
   chat: [
-    "Welcome to our town. No monster of the grove may cross into it: the old trees will not let them.",
+    "Welcome to our town in the trees. No monster of the grove may cross into it: the old trees will not let them.",
     "I sell elven weapons: a blade, a longbow and a crystal staff. Each needs level 60 in its style, and none comes cheap.",
-    "If you are hurt, Sylwen the healer stands across the square. She mends anyone who asks.",
+    "If you are hurt, Sylwen the healer is across the long bridge. She mends anyone who asks.",
   ],
 });

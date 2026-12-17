@@ -17,8 +17,9 @@ IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
- sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',28,1270,1560,'APOTHECARY')}
+ sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY')}
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
+for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
 /* a building's own coordinates: an area's for a shop; for an inn (b.inn) from its middle, its door towards +y, turned by r (0 south,
    1 east, 2 north, 3 west). [x, y] in the world -> in the building, and back */
@@ -26,16 +27,16 @@ const IBF=[[0,1],[1,0],[0,-1],[-1,0]];
 const ibL=(b,wx,wy)=>{if(!b.inn){const o=WO[b.z];return [wx-o[0],wy-o[1]]}const [fx,fy]=IBF[b.r],dx=wx-b.ox,dy=wy-b.oy;return [fy*dx-fx*dy,fx*dx+fy*dy]};
 const ibW=(b,u,v)=>{if(!b.inn){const o=WO[b.z];return [o[0]+u,o[1]+v]}const [fx,fy]=IBF[b.r];return [b.ox+fy*u+fx*v,b.oy+fy*v-fx*u]};
 /* the building whose walls (x, y) is inside, in area z, or null */
-function ibAt(z,x,y){const o=WO[z];return o?ibAtW(o[0]+x,o[1]+y):null}
+function ibAt(z,x,y){const o=WO[z];return o?ibAtW(o[0]+x,o[1]+y,z===ELZ):null}
 /* the first building from number i on that is within 170 of the spot, or -1: most of the world is nowhere near one, so this comes first
    (IBM_: each one's middle x, y in one flat list, made once at load by ibInns) */
 let IBM_=null;
 function ibNext(i,wx,wy){if(!IBM_)return i<IB.length?i:-1;for(let j=i*2;j<IBM_.length;j+=2){const dx=wx-IBM_[j],dy=wy-IBM_[j+1];if(dx<170&&dx>-170&&dy<170&&dy>-170)return j/2}return -1}
-function ibAtW(wx,wy){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];const [x,y]=ibL(b,wx,wy);if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b}return null}
+function ibAtW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b}return null}
 /* is this spot (world, feet) in a building's walls or furniture (walking: the online world, so only + - * < >) */
-function ibBlkW(wx,wy){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];const [x,y]=ibL(b,wx,wy);if(x>b.blk[0]&&x<b.blk[2]&&y>b.blk[1]&&y<b.blk[3])return !(ibWalk(b,x,y)||(b.id==='bk'&&bkPorch(x,y)))}return false}
+function ibBlkW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.blk[0]&&x<b.blk[2]&&y>b.blk[1]&&y<b.blk[3])return !(ibWalk(b,x,y)||(b.id==='bk'&&bkPorch(x,y)))}return false}
 /* in or right at a building at all (m: how close): monsters and wandering townsfolk keep out */
-function ibBoxW(wx,wy,m){m=m||0;for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];const [x,y]=ibL(b,wx,wy);if(x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m)return b}return null}
+function ibBoxW(wx,wy,m){m=m||0;for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(b.up)continue;const [x,y]=ibL(b,wx,wy);if(x>b.x0-m&&x<b.x1+m&&y>b.y0-m&&y<b.y1+m)return b}return null}
 /* can you stand here (feet) in or at building b: in its room (less the furniture), or in its doorway */
 function ibWalk(b,x,y){if(x>b.dx-b.dw/2+5&&x<b.dx+b.dw/2-5&&y>b.y1-14&&y<b.y1+30)return true;
  if(!(x>b.x0+10&&x<b.x1-10&&y>b.y0+14&&y<b.y1-10))return false;for(const r of b.so)if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return false;return true}
@@ -46,8 +47,8 @@ const bkPorch=(x,y)=>x>298&&x<502&&y>172&&y<196&&!(y<192&&[311,345,455,489].some
 const ibMe=()=>P&&WO[P.zn]?ibAt(P.zn,P.x,P.y):null;
 function ibSee(z,x,y){const b=ibAt(z,x,y);return !b||b===ibMe()||b.cut>.5}
 /* it2 ("2a"): the door always stands open; come up close and the roof fades and the front wall drops, so you see in. b.cut 0..1 (show only) */
-const IBNR=80;let IBT=0;
-function ibCuts(px,py){const t=performance.now()/1000,dt=Math.min(.1,t-IBT);IBT=t;const me=ibMe();for(const b of IB){const [x,y]=ibL(b,px,py),dx=Math.max(b.x0-x,0,x-b.x1),dy=Math.max(b.y0-y,0,y-b.y1),on=b===me||dx*dx+dy*dy<IBNR*IBNR?1:0;
+const IBNR=80;let IBT=0,ELA=1; /* ELA: how solid the treetops are drawn (they fade when you stand behind them on the ground) */
+function ibCuts(px,py){const t=performance.now()/1000,dt=Math.min(.1,t-IBT);IBT=t;const me=ibMe();for(const b of IB){const [x,y]=ibL(b,px,py),dx=Math.max(b.x0-x,0,x-b.x1),dy=Math.max(b.y0-y,0,y-b.y1),on=b===me||!!b.up===elUp(P)&&dx*dx+dy*dy<IBNR*IBNR?1:0;
   if(b===me)b.cut=1;else{const c=b.cut||0;b.cut=c<on?Math.min(1,c+dt*4):Math.max(on,c-dt*4)}}}
 const IBLOW=9; /* how high the cut-away walls are */
 /* a building's walls, roof and fittings: a list of boxes {s: side n/s/w/e, b: box (building-local: x, height, y), c, e: glows,
@@ -60,8 +61,8 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
  h:{wall:'#a8a094',beam:'#34302c',door:'#3a3a48',frame:'#1e1a18',base:'#6a665e',trim:'#3a2a1e',roof:'#4a4a58',pl:['#6a4a30','#60422a','#725034','#664830'],rug:['#2a4a3a','#c8a050']},
  ap:{wall:'#e0dcc8',beam:'#4a6a5a',door:'#5a3a7a',frame:'#2e2440',base:'#7a8a78',trim:'#5a3a7a',roof:'#7a4a8a',pl:['#7a7a68','#6e6e5c','#848472','#747462'],rug:['#5a3a8a','#9ae0c0']}};
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
-  pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:b.s==='sand'?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
-  rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:b.s==='sand'?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
+  pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
+  rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:/^(sand|mesa)$/.test(b.s)?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
 function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
   bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
   pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
@@ -140,7 +141,7 @@ const IBDEC=(()=>{
   for(const s of [-1,1]){const a=s<0?-62:30,b=a+32;for(const y of [12,22,32]){shelf(q,a,b,y);for(let k=0;k<5;k++){const x=a+4+k*6;if((k+y)%3)q.i('n',x-2,y+1.4,q.zi+.5,x+2,y+6.5+(k%2),q.zi+5,['#7a2a2a','#2a4a7a','#2a6a4a','#8a6a2a'][(k+y)%4]);else q.pt('n',x,grp3({x,y:y+3.4,z:q.zi,rx:Math.PI/2},lat3(0,0,0,1.8,1.8,5.6,7,'#efe6cc')))}}}},
  ap(q){for(const s of [-1,1]){const a=s<0?-60:20,b=a+40;shelf(q,a,b,12);shelf(q,a,b,24);const C=['#d0608a','#6ae0b0','#7a8ae8','#e8c040','#c86aff','#5ad0e8'];for(let k=0;k<5;k++){bot(q,a+5+k*7.6,13.4,C[(k+(s>0?2:0))%6],1);bot(q,a+5+k*7.6,25.4,C[(k+3+(s>0?1:0))%6],k%2)}}
   HERBS.slice(0,5).forEach((hb,k)=>q.pt('n',-12+k*6,[].concat(lat3(-12+k*6,27,q.zi+2,.4,.4,9,4,'#c8b080'),sph3(-12+k*6,25,q.zi+2,2.3,hb.c,{sy:1.6,n:6,m:4}))))},
- inn(q){const c=q.b.s==='forgotten'?'#4a4044':q.b.s==='sand'?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
+ inn(q){const c=q.b.s==='forgotten'?'#4a4044':/^(sand|mesa)$/.test(q.b.s)?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
   q.i('n',-54,0,q.zi,-24,26,q.zi+5,c);q.i('n',-48,0,q.zi+5,-30,17,q.zi+5.4,'#1a1210');q.i('n',-57,26,q.zi,-21,29,q.zi+7,q.st.trim);q.i('n',-47,0,q.zi+5,-31,2,q.zi+9,'#4a3018');
   q.i('n',-45,2,q.zi+5.4,-33,8,q.zi+7,'#ff8a2a',1);q.i('n',-42,7,q.zi+5.6,-36,12.5,q.zi+6.8,'#ffd050',1);
   shelf(q,-14,18,25);for(let k=0;k<5;k++)q.pt('n',-10+k*6,lat3(-10+k*6,26.4,q.zi+3,1.8,1.8,4,7,k%2?'#c8a050':'#a8a8b0'));
@@ -230,14 +231,14 @@ for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
 for(const id of ['s','g','c','h','ap']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
-function ibInns(){for(const I of INNS){const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
+function ibInns(){for(const I of INNS){if(I.gone)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}
  IBM_=new Float64Array(IB.flatMap(b=>ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2)));
- for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
+ for(const z in PROPS)if(WO[z])PROPS[z]=PROPS[z].filter(q=>!IB.some(b=>{if(b.up)return false;const [x,y]=ibL(b,WO[z][0]+q.x,WO[z][1]+q.y);return x>b.x0-14&&x<b.x1+14&&y>b.y0-40&&y<b.y1+12}))} /* no flowers or rocks in or right behind them */
 const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
-function ibFloors(px,py){for(const b of IB){const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000||Math.abs(cy-py)>800)continue;if(!b.fl)b.fl=ibFloorPic(b);
- OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=b.inn?IBF[b.r]:IBF[0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)}}
+function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
+ const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=b.inn?IBF[b.r]:IBF[0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
 function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
   const cx=b.dx-b.x0;px(cx-17,50,34,h-50,'#c8a030');px(cx-15,50,30,h-50,'#8a2020');for(let y=54;y<h;y+=8)px(cx-13,y,26,1,'#a02828');px(cx-1,50,2,h-50,'#a83030')}
@@ -250,7 +251,7 @@ function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('c
 function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=b.cut||0,me=b===ibMe(),yw=b.inn?b.r*Math.PI/2:0,K=ibK(b);
  if(c<1){let kx=X,ky=Y;if(c>0){let m=-1e18;for(const u of [b.x0,b.x1])for(const v of [b.y0,b.y1]){const [x,y]=ibW(b,u,v),d=GT[1]*x+GT[3]*y;if(d>m){m=d;kx=x;ky=y}}} /* fading: over everything inside */
   UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
-   ctx.globalAlpha=1-c;U3(X,Y);m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
+   ctx.globalAlpha=(1-c)*ELA;U3(X,Y);m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
    if(b.inn){U1(X,Y);tx(b.lab,X,Y-118*ZM,'#f8e0a0',11,'center')}else{const ly=Y-cy+(b.ly||b.y1);U1(X,ly);tx(b.lab,X,ly-b.lh*ZM,'#f8e0a0',13,'center')}ctx.globalAlpha=1}})}
  if(!c)return;
  const [ox,oy]=ibW(b,0,0);
@@ -258,14 +259,14 @@ function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=
   UP3.push({wx:gx+nx*k,wy:gy+ny*k,f:()=>{OX3=OY3=0;U3(gx,gy);m3('ibs:'+K+':'+g.k+(low?'l':'h'),()=>ibSegM(b,g,low),gx,gy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [k,x,y] of IBP[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);UP3.push({wx,wy,f:()=>{OX3=OY3=0;U3(wx,wy);m3('ibp:'+k,IBM[k],wx,wy,CAMYAW+yw,8,false,{st:1})}})}
  for(const [x,y,h] of IBL[b.dec||b.id]){const [wx,wy]=ibW(b,x,y);litW(wx,wy,h,80,b.s==='forgotten'?'255,110,60':'255,200,120')}}
-function ibDrawAll(px,py){OX3=OY3=0;ibCuts(px,py);for(const b of IB){const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100&&Math.abs(y-py)<900)ibDraw(b)}}
+function ibDrawAll(px,py,u){OX3=OY3=0;if(!u){const o=WO[P.zn]||[0,0];ibCuts(o[0]+P.x,o[1]+P.y)}for(const b of IB){if(!!b.up!==!!u)continue;const [x,y]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(x-px)<1100*VFR&&Math.abs(y-py)<900*VFR)ibDraw(b)}}
 let NORTH3=null;
 function north3(t){if(!NORTH3){const L=NORTH3=[{k:'keep',x:400,y:116,lab:'DUNGEON',lh:74,ly:168},{k:'sign',x:344,y:494,lab:'v TOWN',lh:20}];
   for(let x=40;x<=360;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let x=450;x<=770;x+=40)L.push({k:'fence',x,y:304,mk:()=>wall3('fence','#8a6440')});for(let y=44;y<=284;y+=40)for(const x of [20,780])L.push({k:'fenceV',x,y,mk:()=>grp3({ry:Math.PI/2},wall3('fence','#8a6440'))}); /* it2 (2026-12-09): the fence goes round the dungeon */
   for(const tx_ of[344,456])L.push({k:'none',x:tx_,y:172,mk:()=>[],fx:(x,y)=>flame(x,y-50,performance.now()/1000,1)})}
  stand3(5,NORTH3);const o=WO[5];
  for(const g of guards(t)){const a=g.mv?(g.f>0?0:Math.PI):Math.PI/2;UP3.push({wx:o[0]+g.x,wy:o[1]+g.y,f:()=>{OX3=o[0];OY3=o[1];U3(g.x,g.y);sh3(g.x,g.y,8);m3('guard3',po=>hum3(GUARD3,po),g.x,g.y,yaw3(Math.cos(a),Math.sin(a)),g.mv?Math.floor(t*10)%8:8,false)}})}}
-const GUARD3={top:'#7a7a88',bot:'#4a4a58',arm:'#8a8a98',sk:SKIN[2],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'spear',tr:.08,h:1.12,lg:1.12};
+const GUARD3={top:'#7a7a88',bot:'#4a4a58',arm:'#8a8a98',sk:SKIN[2],helm:{c:'#9aa0b0'},cape:'#7a2020',belt:'#3a2614',wp:'spear',uw:.08,h:1.12,lg:1.12};
 function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=RLD?TOWN3.filter(q=>q.k!=="fount"):TOWN3.slice();
  for(const q0 of L){const q=mapQ(0,q0);if(!q)continue;const {x,y}=q,mk_=q.mk||T3M[q.k];if(MAPED)MAPH.push({z:0,q:q0,x,y,key:mapK(0,q0)});UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];if(MAPED)mapRing(0,mapK(0,q0),x,y);if(q.k==='lamp')litW(x,y,40,90,'255,200,110');else if(BWIN[q.k]){const [a,b]=BWIN[q.k];litW(x-a,y+b,26,70,'255,190,90');litW(x+a,y+b,26,70,'255,190,90')}if(q.house)for(const d of[-26,26])litW(x+d,y+47,30,80,'255,210,110'); /* the porch lanterns */U3(x,y);if(q.sh)sh3(x,y,q.sh);m3('t3:'+q.k,mk_,x,y,CAMYAW+(q.r||0)*Math.PI/2,8,false,{st:1});
   const lab=q.house?(G.house.own?'YOUR HOUSE':'FOR SALE'):q.lab;if(signText(q,x,y)){}else if(lab){U1(x,q.ly||y);tx(lab,x,(q.ly||y)-q.lh*ZM,q.house?(G.house.own?'#8f8':'#f88'):'#f8e0a0',q.lh>30?13:10,'center')}}})}}

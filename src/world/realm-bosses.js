@@ -185,7 +185,7 @@ const RBRATE=20;
 function rbFall(a,d){if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x,a.y)>1100)return;const i=d.rb-1,nm=d.n.replace(/ \(.*/,''),c=Math.round(d.cl*(50+Math.random()*30)*(1+P.kit.coin)*dv('gold'));
  G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c.toLocaleString()+' coins','#e8c020');sfx('win');while(G.rbk.length<=i)G.rbk.push(0);G.rbk[i]++;burst(a.x,a.y-20,80,['#c8a0ff','#ffffff','#5a4a7a'],260,1.3,40);
  const fr=mkS('F:frag2',1+Math.floor(Math.random()*2));if(!invAdd(fr))G.claim.push(fr);G.log['F:frag2']=1;
- let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dvs('drop');
+ let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dv('drop');
  if(Math.random()<m/RBRATE)box(rbWid(i),'RARE DROP!');if(Math.random()<m/RBRATE)box(RBPC[i][Math.floor(Math.random()*3)],'RARE DROP!');for(const [k,q] of GEMD[a.t]||[])if(Math.random()<m/q)box('J:'+k,'GEM DROP!');
  note(nm+' falls! It will be back in about 3 minutes.',4);save()}
 /* a world copy's RZ from another computer: rebuilt, or null = refused */
@@ -234,7 +234,7 @@ const rsnd3=()=>[].concat(lat3(0,-2,0,21,15,9,10,'#cdb078'),lat3(0,7,0,15,9,8,10
 const rhook3=()=>[].concat(lat3(0,10,-8,1.1,1.1,2,6,'#c8ccd8'),box3(-1.2,9,-10,1.2,11.4,4,'#b8bcc8'),...[-1,0,1].map(s=>grp3({y:10,z:4,rz:s*1.9,rx:s?0:-1},box3(-.9,0,-1,.9,9,1,'#d8dce8'),box3(-.8,7.4,-6,.8,9,.6,'#d8dce8')))),
  rston3=()=>[].concat(lat3(0,0,0,13,11,6,7,'#4a5468'),lat3(0,6,0,9,4,30,6,'#5a6680'),lat3(0,36,0,4,0,7,6,'#a0d0ff',{e:1}),box3(-1,12,7,1,28,8.6,'#a0d0ff',{e:1}));
 const rice3=()=>[].concat(lat3(0,0,0,13,10,30,6,'#c8ecff'),lat3(0,30,0,10,0,9,6,'#e8f8ff'),grp3({x:11,z:5,rz:-.3},lat3(0,0,0,5,0,18,5,'#b0e0f8')),grp3({x:-11,z:3,rz:.35},lat3(0,0,0,4.6,0,15,5,'#b0e0f8')));
-function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100||Math.abs(o[1]+z.y-py)>1000)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
+function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100*VFR||Math.abs(o[1]+z.y-py)>1000*VFR)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
   if(z.k===1&&rb===1&&z.w<=0){const dx=z.u-z.x,dy=z.v-z.y,f=1-z.l/z.g,S=CAVE3.rls0;for(let j=0;j<2;j++){const q=f-j*.07;if(q>0&&q<1)put(z.x+dx*q,z.y+dy*q,'ani:rls',po=>hum3(S,po),yaw3(dx,dy),Math.floor(t/60+j*3)%8,{al:.6,ns:1})}}
   else if(z.k===1&&rb===4&&z.w>0&&z.w<.35){const q=1-z.w/.35;put((z.x+z.u)/2,(z.y+z.v)/2,'rb:col',rcol3,0,8,{al:.4+.6*q})}
   else if(z.k===2&&z.w<=0)put(z.x,z.y,'rb:col',rcol3,0,8,{sh:20});
@@ -257,7 +257,7 @@ function rbHud(){const a=A.find(a=>a.z===RLM&&!(a.dead>0)&&!a.fz&&ANI[a.t].rb&&a
  if(d.rb===5&&a.bn>0){const i=(a.bn-1)%12,n=i%3;for(let k=0;k<3;k++){const on=i<9&&k===n,x0=mxx-60+k*60,y0=92;ctx.fillStyle=on?(k===2?'#ff5a3a':'#ffc060'):'rgba(20,12,24,.8)';ctx.beginPath();ctx.arc(x0,y0,on?19:15,0,7);ctx.fill();ctx.strokeStyle='#e0a060';ctx.lineWidth=2;ctx.stroke();tx(k===2?'STOP':String(k+1),x0,y0+4,on?'#ffffff':'#e0a060',k===2?10:14,'center')}}
  return true}
 /* the realm's bosses on the big map */
-function rbMap(x0,y0,k){RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
+function rbMap(x0,y0,k){RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+', '+RBW[i][0]+' gear'+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
 /* ---- their figures ---- */
 CAVE3.rls0=RLM3.s;
 Object.assign(CAVE3,{

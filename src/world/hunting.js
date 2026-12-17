@@ -2,7 +2,7 @@
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
 const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains','Dawnwatch Keep','The essence mine','Windmere Plains','Sapphire Isles','Tidewall Ruins','Emerald Reach','Cinderwood','Ashen Cliffs','Stormreach Isles','Frostgale Isles'];
-for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow'; /* the wild country: its region's or its country's name */
+for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]||gCt(...PW(q[0],q[1]))]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow';ZONES[ELZ]='The elven town'; /* the wild country: its region's or its country's name */
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const BIGB=['boar','wolf','bear','lion','rhino','orc','orca','orcw'];
@@ -204,7 +204,7 @@ function drawIsle(){const t=performance.now()/1000;huntMsg-=1/60;V3ON=true;CX=CY
  V3W=true;try{all.forEach(o=>o.f())}finally{V3W=false}
  UP3.forEach(o=>o.dp=GT[1]*o.wx+GT[3]*o.wy);UP3.sort((a,b)=>a.dp-b.dp);for(const u of UP3)u.f();UP3=[];OX3=OY3=0;G3();huntBones();drawShots(PA.filter(b=>b.z===8));
  {const now=performance.now();HV=HV.filter(h=>now-h.t0<220);for(const h of HV){const k=(now-h.t0)/220;ctx.fillStyle=h.s==='ranged'?'#e8d8a0':'#59f';ctx.beginPath();ctx.arc(h.x+(h.tx-h.x)*k,h.y+(h.ty-h.y)*k,3,0,7);ctx.fill()}}
- for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,10,0,7);ctx.fill();tx(String(s.n),s.x,s.y+5,'#fff',13,'center')}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
+ for(const s of S){U1(s.x,s.y);ctx.globalAlpha=Math.min(1,s.t*2);if(typeof s.n==='number'){ctx.fillStyle=s.col;ctx.beginPath();splDot(s)}else tx(s.n,s.x,s.y,s.col,13,'center');ctx.globalAlpha=1}
  ctx.setTransform(SCL,0,0,SCL,0,0);headBar();V3ON=false;
  /* HP: the orbs (hudOrbs) */
  for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t;U1(x,y);drawIcon('f:'+s.f,x-10,y-10-Math.sin(s.t*Math.PI)*60*ZM,20)}ctx.setTransform(SCL,0,0,SCL,0,0);
@@ -304,7 +304,7 @@ const RGOF={peak:'frost',plateau:'frost',snow:'ice',elder:'elder',desert:'sand',
 for(const z in NRG)RCNEED[z]=NRG[z].need; /* their chests' locks */
 for(const h of HUNT)if(RGZ(h[0])&&h[1]!=='mboss'){const [dx,dy]=fixSpot(h[0],[[h[2],h[3]]]);h[2]+=dx;h[3]+=dy}
 for(const q of [[0,'ghoul',330,230],[0,'ghoul',560,380],[0,'wraith',480,200],[1,'ghoul',600,240],[1,'wraith',330,250],[1,'wraith',260,460],[1,'troll',480,380],[2,'troll',560,360],[2,'troll',330,230],[2,'wraith',480,200],[2,'wraith',250,470]])HUNT.push([DKM+q[0],q[1],q[2],q[3]]); /* the Dark Oak mine's: the old shaft's kinds */
-const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0};if(z===RLM)a.fz=1;return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: one of the Forgotten Realm's, with nobody near: it stands still (rlRest) */
+const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:ANI[t].hp,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0,fz:1};return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: nobody is near, so it stands still at home (rlRest) and costs nothing: everywhere since 2026-12-15 (it2: online lag, 3,000 creatures) */
 let PA=[],HD=[]; /* it2: out hunting, shots fly (PA) and animals drop bones (HD), as in a dungeon */
 let TR=[],TRN=1,TCP=new Set(); /* TCP: catches that came in a private room's repair copy pay nothing */
  /* set traps: {id, o (owner slot), z, x, y, k (kind), t (age), c (caught animal kind or ''), a (animal walking to it, -1)} */
@@ -320,16 +320,16 @@ const atMe=z=>!!P&&!PRED&&inTown(P)&&state==='town'&&P.zn===z;
 /* an attack out in the wilds or the mine, as in a dungeon (it2, 2026-12-06): melee arcs, arrows and spells along your aim (they hit at
    once; the shot you see is for show), blasts, every boss weapon's own attack and the special (Space). Shared: SR only */
 const SCR=240;
-function scareNear(p){if(!HZ(p.zn))return;for(const a of A){if(a.z!==p.zn||a.dead>0||a.tg>=0||ANI[a.t].mon||ANI[a.t].b==='agg'||dist(a.x,a.y,p.x,p.y)>=SCR)continue;
+function scareNear(p){if(!HZ(p.zn))return;for(const a of A){if(a.fz||a.z!==p.zn||a.dead>0||a.tg>=0||ANI[a.t].mon||ANI[a.t].b==='agg'||dist(a.x,a.y,p.x,p.y)>=SCR)continue;
  if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=p.x;a.fy=p.y}}
-function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
+function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p))ammoUse(p.style);const s=p.style,[ux,uy]=unit(p.tx-p.x,p.ty-p.y),m=kMh(p,s),L=A.filter(a=>!a.fz&&!(a.dead>0)&&a.z===p.zn),here=atMe(p.zn),ar=a=>ANI[a.t].r,now=performance.now();
  p.sa=Math.atan2(uy,ux); /* sa is only for drawing */
  const vis=(x,y,tx,ty,c,w,ln)=>{if(here&&HV.length<80)HV.push({x,y,tx,ty,t0:now,s,c,w,ln})},ring=(x,y,r,c)=>{if(here&&HV.length<80)HV.push({x,y,tx:x,ty:y,t0:now,s,c,ring:r})};
  const ray=(ox,oy,dx,dy,len)=>L.map(a=>{const vx=a.x-ox,vy=a.y-oy,t=vx*dx+vy*dy,px=vx-dx*t,py=vy-dy*t;return [a,t,Math.sqrt(px*px+py*py)]}).filter(([a,t,d])=>t>0&&t<len&&d<ar(a)+6).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
  const hit=(a,n)=>{if(!(a.dead>0))hitAnimal(a,p,n,s)};
  if(s==='melee'){
   const cv_=p.kit.w.melee==='cleave',wk=spec?-1:p.kit.eq.melee,ga=!spec&&kG(p,'melee',2),ca=!spec&&WA(p,'melee').ci?-1.01:wk===5?(ga?.4:.75):cv_?(ga?-.5:0):ga?0:.5,range=spec?95:wk===5?120:cv_?70:62,mm=spec?m:wDm(p,'melee',m),hitI=[];
-  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':'swing',60);
+  p.swing=p.swT=spec?.36:.18;p.spec_=spec;p.arc=!spec&&WA(p,'melee').ci?Math.PI:ga?(wk===5?1.16:cv_?Math.PI*2/3:Math.PI/2):wk===5?Math.PI/5:cv_?Math.PI/2:Math.PI/3;p.rng=range;if(here)sfx(spec?'specm':WA(p,'melee').hv?'heave':'swing',60);
   if(wk===6)ring(p.x+ux*34,p.y+uy*34,24,'#8a5ad0');if(wk===7)ring(p.x+ux*36,p.y+uy*36,20,'#e03020');if(wk===5)ring(p.x+ux*100,p.y+uy*100,14,'#5ac8e8'); /* as in a dungeon (it2, 2026-12-09) */
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
@@ -341,15 +341,15 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
  if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
   for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
-   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
-  if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
+   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:.8,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]});if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
- if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1});
+ for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!wa.hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
 function shotStep(dt){const now=performance.now();
@@ -357,6 +357,7 @@ function shotStep(dt){const now=performance.now();
   if(!p||p.left||!inTown(p)||p.zn!==(b.oz!=null?b.oz:b.z)){b.life=0;continue}
   if(b.hm&&L.length){let t=null,td=1e9;for(const a of L){const d=dist(a.x,a.y,b.x,b.y);if(d<td){td=d;t=a}}
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
+  if(b.hg)hgTurn(b,L,dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(RZ.length&&b.z===RLM&&rbBat(p,b.x,b.y,12)){b.life=0;continue}
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
@@ -368,7 +369,7 @@ function shotStep(dt){const now=performance.now();
     if(n&&!p.ghost&&p.kit.w.magic==='drain')p.hp=Math.min(p.max,p.hp+Math.min(3,n))}
    if(b.pierce>0){b.pierce--;b.hit.push(a.id);continue}if(gemBounce(b,a,L))break;b.life=0;break}}
  /* it2 (2026-12-09): a shot that leaves its area flies on into the next one (shots stopped dead at the North woods' edge) */
- for(const b of PA){if(b.life<=0||(b.x>=0&&b.x<zW(b.z)&&b.y>=0&&b.y<zH(b.z)))continue;const q=WO[b.z];if(!q)continue;const wx=q[0]+b.x,wy=q[1]+b.y;
+ for(const b of PA){if(b.life<=0||b.z===ELZ||(b.x>=0&&b.x<zW(b.z)&&b.y>=0&&b.y<zH(b.z)))continue;const q=WO[b.z];if(!q)continue;const wx=q[0]+b.x,wy=q[1]+b.y;
   for(const z in WO){const r=WO[z];if(+z!==b.z&&wx>=r[0]&&wx<r[0]+zW(+z)&&wy>=r[1]&&wy<r[1]+zH(+z)){if(b.oz==null)b.oz=b.z;b.z=+z;b.x=wx-r[0];b.y=wy-r[1];break}}}
  PA=PA.filter(b=>b.life>0&&(WO[b.z]||(b.x>-20&&b.x<zW(b.z)+20&&b.y>-20&&b.y<zH(b.z)+20))); /* out in the one world a shot flies on over the land between areas (it2, the world 2x) until it runs out */
  for(const d of HD){d.life-=dt;if(d.life<=0)continue;
@@ -384,7 +385,7 @@ let LAVAN=0; /* (for show: how soon the lava warning may show again) */
    their buckets, which every computer makes the same way */
 const HZW=new Set(WZ),HZF=5;
 function cactNear(x,y){let hit=false;forNear(x,y,50,t=>{if(!hit&&t[2]==='cactus'){const dx=x-t[0],dy=y-t[1]-20;if(dx*dx+dy*dy<22*22)hit=true}});return hit}
-function hazStep(p,dt){const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
+function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
  if(p.zn!==RLM&&lavaNear(x,y)){ /* (in the Forgotten Realm it's long cold: in the grey it looked like a road) */f=.05;k='lava';p.onf=HZF}
  else{if(cactNear(x,y)){f=.01;k='cactus'}if(p.onf>0){p.onf=Math.max(0,p.onf-dt);f+=.02;k=k||'fire'}}
  if(!f)return false;p.hp-=p.max*f*dt;
@@ -394,7 +395,7 @@ function hazStep(p,dt){const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y;let f=0,k='';
 function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=performance.now()/1000;for(let k=0;k<12;k++){const ph=(t*1.6+k/12)%1,x=p.x-9+((k*37)%18)+Math.sin(t*7+k)*2,y=p.y-b-4-ph*40-(k%3)*4,s=4*(1-ph)+1.5;
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
-function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
@@ -410,9 +411,10 @@ function huntStep(dt){LAVAN-=dt;
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
   if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
+ if(!PRED)nearSet();
  for(const a of A){if(a.fz){if(PRED||!rlNearP(a))continue;a.fz=0}const d=ANI[a.t];a.flash-=dt;
   if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=d.hp;a.tg=-1;a.fl=0;a.ff=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
-  if(a.z===RLM&&!PRED&&!rlNearP(a)){rlRest(a);continue}
+  if(!PRED&&!rlNearP(a)){rlRest(a);continue}
   a.cd-=dt;a.fl-=dt;a.wt-=dt;
   if(a.burn>0){a.burn-=dt;a.bt=(a.bt||0)-dt;if(a.bt<=0){a.bt=.6;const q=PL[a.bo];if(q&&!q.left&&inTown(q)&&q.zn===a.z)hitAnimal(a,q,SR(1,a.bd>3?a.bd:3),'ranged',true);else a.burn=0}if(a.dead>0)continue} /* burning, bleeding: as in a dungeon */
   let tp=a.tg>=0?PL[a.tg]:null;
@@ -451,12 +453,12 @@ const SCARE=160,scared=q=>PL.some(p=>p&&!p.left&&inTown(p)&&p.zn===q.z&&dist(p.x
 const TRW=6,trapTire=q=>(q.n||0)+(q.ag||0)/180;
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
- for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*dvs('hunt')||scared(q))continue;
+ for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*kdv(PL[q.o],'hunt')||scared(q))continue;
   if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
-  for(const a of A){if(a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
+  for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
- for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
- for(const a of A){if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
+ for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(!a.fz&&a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
+ for(const a of A){if(a.fz)continue;if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
   if(scared(q)){a.lure=-1;q.a=-1;a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y;if(PL[q.o]===P)note('You scared the '+ANI[a.t].n.toLowerCase()+' off! Stand back from your trap.',2.5);continue}
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
    if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
@@ -484,19 +486,19 @@ const nearTrap=()=>state==='town'&&P&&HUNTZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&
 const aniS=d=>d.mag?'magic':d.rng?'ranged':'melee'; /* mag: the regions' wisps, mages, the Bog Hag and the Moonshadow Wraith (it2, 2026-12-10) */
 function hitAnimal(a,p,n,s,nb){
  if(p===P)MUSF=performance.now(); /* for the music: you're in a fight (sound only) */
- const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);
- {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const crit=kHas(p,s,'crit')&&rnd()<.2;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
+ const d=ANI[a.t],was=a.hp,K=p.kit,base=n,weak=WEAK[aniS(d)]===s,here0=atMe(a.z);let crit=false;
+ {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<d.hp/2)mu*=1.4;const wc=!nb&&WA(p,s).cr||0;crit=kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
   if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
   if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
-  if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
+  if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&!o.fz&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
    if(b){if(here0&&HV.length<80)HV.push({x:b.x,y:b.y,tx:b.x,ty:b.y,t0:performance.now(),s,c:'#9ad0ff',ring:22});hitAnimal(b,p,Math.max(1,Math.round(base*.5)),s,true)}}
   if(here0&&n>0&&!nb&&weak)splat(a.x,a.y-d.r*2-20,'Weak!','#fd6');if(here0&&crit&&n>0)splat(a.x,a.y-d.r*2-34,'Crit!','#f8f')}
  if((p.kit.hlv||1)<d.lv){const gap=d.lv-(p.kit.hlv||1);n=Math.floor(n*Math.max(10,100-5*gap)/100); /* it2: the further below its Hunter level, the weaker your hits (5% a level, at least 10%) */
   if(p===P&&huntMsg<=0){huntMsg=6;note('A '+d.n.toLowerCase()+' needs Hunter level '+d.lv+': your hits on it are weaker.',2.5)}}
  if(d.rb)n=rbGuard(a,p,n);
- a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0');if(n>0)sfx('hit',60)}
+ a.hp-=n;a.flash=.1;const here=atMe(a.z);if(here){if(n>0&&!nb)hvHit(p,s,a.x,a.y,crit);splat(a.x+R(-6,6),a.y-d.r*2,n,n>0?'#c0201c':'#2a5fd0',crit);if(n>0)sfx('hit',60)}
  /* it2 (2026-12-09, "5a"): hit an animal you have the Hunter level for and it runs off; monsters, and animals above your level, fight back */
  if(!d.mon&&(p.kit.hlv||1)>=d.lv){a.fl=3;a.ff=1;a.fx=p.x;a.fy=p.y;a.tg=-1}else{a.tg=p.slot;a.fl=0;a.ff=0}
  const me=p===P&&RWD&&!ACP.has(a.id);
@@ -511,7 +513,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){if(atMe(p.zn))splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(CBZ(p.zn)){if(kPA(p,'prot'))n=Math.floor(n*.5);else if(kPA(p,'iron'))n=Math.floor(n*.3)}
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');
- if(!ONLINE&&p===P){n=Math.round(n*dv('diff'));if(dv('god'))n=0} /* dev: difficulty, god mode (solo) */
+ n=Math.round(n*kdv(p,'diff'));if(kdv(p,'god'))n=0; /* dev: difficulty, god mode */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
  p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,n,n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');

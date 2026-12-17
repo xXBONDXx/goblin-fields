@@ -1,6 +1,6 @@
 /* ---- villager jobs (the owner, 2026-12-12): what a villager does at their spot (move: stand, job) or at a point on their
    path ([x, y, job, seconds]) instead of standing idle. t: what they work at, the nearest within reach (none: they face you).
-   m: sw swings a tool (chips fly at each hit), swp sweeps, saw goes to and fro, fish casts a line, bend stoops over the ground.
+   m: sw swings a tool (chips fly at each hit), swp sweeps, saw goes to and fro, fish casts a line, bend stoops over the ground, train practises blows.
    For show only, like all villager walking (Math.random is fine here) ---- */
 const JOBS={chop:{n:'Chop wood',wp:'axe',m:'sw',t:'tree',fx:['#c8a070','#8a6038','#e8d0a0']},
  mine:{n:'Mine rocks',wp:'pick',m:'sw',t:'rock',fx:['#9a9a9a','#6a6a6a','#c8c8c8']},
@@ -14,7 +14,8 @@ const JOBS={chop:{n:'Chop wood',wp:'axe',m:'sw',t:'tree',fx:['#c8a070','#8a6038'
  saw:{n:'Saw wood',wp:'saw',m:'saw',fx:['#e8d0a0','#c8a070']},
  stir:{n:'Stir a pot',wp:'ladle',m:'saw'},
  gather:{n:'Pick things up',m:'bend'},
- coins:{n:'Count coins',m:'bend',t:'coins'}};
+ coins:{n:'Count coins',m:'bend',t:'coins'},
+ train:{n:'Practise with their weapon',m:'train'}}; /* their own weapon's move (weapon-moves.js), or their fists */
 const JREACH={tree:[50,64],rock:[50,64],water:[80,160],anvil:[56,72],coins:[18,24]},JSTAND={tree:24,rock:26,water:34,anvil:28,coins:12}; /* [guess, work] reach; how far from it they stand */
 function jobThings(z,t){if(t==='tree')return (CHOPT[z]||[]).map(q=>({x:q.x,y:q.y+26}));if(t==='rock')return (ROCKS[z]||[]).map(q=>({x:q.x,y:q.y+16})); /* their foot, as nearTree / nearRock see it */if(t==='water')return FSPOT.filter(f=>f.z===z);
  if(t==='anvil')return z===14?[{x:ANVIL.x,y:ANVIL.y+22}]:[];if(t==='coins')return z===CPZ?CPILE.map(c=>({x:c[0],y:c[1],c})):[];return []}
@@ -30,15 +31,16 @@ function npcJob(n){if(n.jb&&performance.now()<n.jb.until)return n.jb.k;const M=N
 function jobPose(n,k){const J=JOBS[k],now=performance.now()/1000,sd=n.jsd||(n.jsd=Math.random()*9),z=n.z||0;
  if(!n.jt||n.jt.k!==k||n.jt.x!==n.x||n.jt.y!==n.y)n.jt={k,x:n.x,y:n.y,t:jobAt(P?P.zn:z,n.x,n.y+10,k,1)};const t=n.jt.t,a=t?Math.atan2(t.y-n.y-10,t.x-n.x):Math.PI/2;
  const per=(J.m==='sw'?1.1:J.m==='bend'?2.4:J.m==='fish'?9:1.4)/(J.r||1),q=(now/per+sd)%1,lq=n.jq==null?q:n.jq;n.jq=q;
+ if(J.m==='train'){const L=now/.95+sd;return {a,fr:8,tr:[Math.floor(L),L%1]}}
  const hit=x=>lq<x&&q>=x||lq>q&&(q>=x||lq<x),fx=(x,y,c,s)=>{if(J.fx)burst(x,y,c,J.fx,s,.4,200)},close=P&&Math.hypot(P.x-n.x,P.y-n.y)<130;
  const fwd=[n.x+Math.cos(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18),n.y+10+Math.sin(a)*(t?Math.min(26,Math.hypot(t.x-n.x,t.y-n.y-10)):18)];
  if(J.m==='bend'){if(t&&t.c){n.cnt=t.c;n.cntT=performance.now()+300}if(close&&k==='coins'&&hit(.05))sfx('coin');return {a,fr:q<.7?10:8}}
- if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:c?-2.6:-.5,line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
+ if(J.m==='fish'){const c=q>.9&&q<.95;if(hit(.9)&&t)burst(n.x+Math.cos(a)*76,n.y+10+Math.sin(a)*76,4,['#bfe8ff','#ffffff'],40,.4,120);return {a,fr:8,wp:'rod',ra:0,jq:rodQ(c?-2.6:-.5),line:{x:n.x+Math.cos(a)*76,y:n.y+10+Math.sin(a)*76},bite:q>.85&&q<.9}} /* the float lands out past the spot, beyond the rod's tip */
  const qq=Math.floor(q*8)/8;let ra;
  if(J.m==='sw'){ra=qq<.75?-.4-qq/.75*2.4:-2.8+(qq-.75)/.25*2;if(hit(.75)){fx(fwd[0],fwd[1]-(k==='chop'?6:0),k==='smith'?6:5,k==='smith'?90:70);if(close&&k!=='dig'&&k!=='hoe')sfx('hit',60)}}
  else if(J.m==='swp'){ra=-.9+.45*Math.sin(qq*Math.PI*2);if(hit(.25))fx(fwd[0],fwd[1],3,40)}
  else{ra=-1.1+.3*Math.sin(qq*Math.PI*2);if(hit(.5))fx(fwd[0],fwd[1]-8,2,30)}
- return {a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
+ return TLM[J.wp]?{a,fr:8,wp:J.wp,ra:0,jq:Math.floor(q*TLN)%TLN}:{a,fr:8,wp:J.wp,ra:Math.round(ra*10)/10}}
 /* a villager's fishing line, from the rod's tip to the float (as fishLine3 does for you) */
 function npcLine(x,y,f,bite){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d,RT=RODTIP;U3(x+u*RT[0],y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:x+u*RT[0],y:y+v*RT[0]-RT[1]});G3();
  const bob=bite?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});

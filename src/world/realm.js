@@ -7,7 +7,7 @@
 Object.defineProperty(WO,RLM,{value:[WX0,WY0],enumerable:false});ZSZ[RLM]=[WX1-WX0,WY1-WY0];HZW.add(RLM);
 const rlIn=p=>!!p&&p.zn===RLM,rlSafe=(x,y)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<330*330}; /* round the portal in town they leave you alone */
 /* the islands with monsters on them are joined up by old causeways (no boats here): [x0, y0, x1, y1], found with a flood fill over the land */
-const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20320,27488,-20128,27552],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
+const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20416,27456,-19776,27616],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
  [43040,-26080,44512,-27808],[-30368,-23904,-32096,-27168],[21472,31392,15392,30048],[12896,28192,9760,26208]],RLWW=46;
 function rlWay(x,y){for(const [a,b,c,d] of RLWAY){const ux=c-a,uy=d-b,l=ux*ux+uy*uy;let t=((x-a)*ux+(y-b)*uy)/l;t=t<0?0:t>1?1:t;const dx=x-a-ux*t,dy=y-b-uy*t;if(dx*dx+dy*dy<RLWW*RLWW)return true}return false}
 const rlFree=(x,y,ox,oy)=>freeAt(x,y,ox,oy)||rlWay(x,y);
@@ -34,11 +34,16 @@ const RLA0=HUNT.length; /* the realm's creatures come after every other one, so 
  let sd=99,k=0;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<600&&k<14;i++){const x=Math.round(CITY[0]+60+r()*(CITY[2]-CITY[0]-120)),y=Math.round(CITY[1]+60+r()*(CITY[3]-CITY[1]-120));if(!ok(x,y)||HUNT.slice(RLA0).some(h=>Math.abs(h[2]+WX0-x)+Math.abs(h[3]+WY0-y)<260))continue;k++;add(rlType('sahsm'[k%5],100+k%5),x,y)}}
 A=mkAnimals();
 /* nobody near: a creature goes home, whole again, and stands still (fz). It costs nothing then, and isn't sent in a copy of the world */
-const rlNearP=a=>{for(const p of PL)if(p&&p.zn===RLM&&inTown(p)&&Math.abs(p.x-a.x)<RLFAR&&Math.abs(p.y-a.y)<RLFAR)return true;return false};
+/* it2 (2026-12-15): and so does every creature in the world (3,000 of them made online play lag). Near = a player within RLFAR in the
+   realm, WDFAR out in the world (whatever area they stand in), the same cave, or a trap within 700 that could draw it in */
+const WDFAR=1800;let NRS=[];
+function nearSet(){NRS=[];const put=(z,x,y,r)=>{const o=z===RLM?null:WO[z];NRS.push([z,x,y,r,!!o,o?o[0]+x:0,o?o[1]+y:0])};
+ for(const p of PL)if(p&&inTown(p))put(p.zn||0,p.x,p.y,p.zn===RLM?RLFAR:WDFAR);for(const q of TR)put(q.z,q.x,q.y,700)}
+const rlNearP=a=>{const o=a.z===RLM?null:WO[a.z];for(const n of NRS){if(o&&n[4]){if(Math.abs(n[5]-o[0]-a.x)<n[3]&&Math.abs(n[6]-o[1]-a.y)<n[3])return true}else if(n[0]===a.z&&Math.abs(n[1]-a.x)<n[3]&&Math.abs(n[2]-a.y)<n[3])return true}return false};
 function rlRest(a){const n=mkAni(HUNT[a.id],a.id);for(const k of Object.keys(a))if(!(k in n))delete a[k];Object.assign(a,n)}
 /* a copy of the world leaves the ones standing still out; cleaning it puts them back */
 const rlPack=L=>L.filter(a=>!a.fz);
-function rlUnpack(L){if(!L)return L;const out=mkAnimals();let last=-1,n=0;for(const a of L){if(!a||!isI(a.id,0,HUNT.length-1)||a.id<=last)return null;last=a.id;out[a.id]=a;if(a.id<RLA0)n++}return n===RLA0?out:null}
+function rlUnpack(L,n){if(!L||L.length!==n)return null;const out=mkAnimals();let last=-1;for(const a of L){if(!a||!isI(a.id,0,HUNT.length-1)||a.id<=last)return null;last=a.id;a.fz=0;out[a.id]=a}return out} /* n: how many were awake, so a copy with some missing is refused */
 /* ---- the portal ---- */
 const rlAt=(p,r)=>{if(!p)return false;if(p.zn===RLM){const dx=p.x+WX0-RPE[0],dy=p.y+WY0-RPE[1];return dx*dx+dy*dy<(r+44)*(r+44)}if(p.zn!==30)return false;const dx=p.x-RPT[0],dy=p.y-RPT[1]-16;return dx*dx+dy*dy<r*r}; /* (the far end stands in the dry fountain, so you can't get closer to it) */
 const p0R=()=>rlIn(P)?76:58,rlNear=()=>!!P&&state==='town'&&rlAt(P,p0R()),rlMay=p=>inTown(p)&&!p.ghost&&rlAt(p,120)&&(p.zn===RLM||p.kit.rf===1);
@@ -70,7 +75,7 @@ SHOPFN.amb=shopAmb;
 /* what they drop: more coins than anything in the overworld, and now and then a fragment that repairs uniques */
 const RLFRAG=60;
 function rlDrop(t,d){if(d.rb)return; /* a boss: rbFall */const c=Math.max(1,Math.round(d.cl*(3+Math.random()*4)*(d.big?1.5:1)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
- if(Math.random()<dvs('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
+ if(Math.random()<dv('drop')/RLFRAG){const id=d.cl>=150?'F:frag2':'F:frag1';if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops a '+iName(id).toLowerCase()+'!',3.5)}save()}
 /* ================= how it looks (show only) ================= */
 let RLD=false; /* drawing the realm's land: no people, animals, carriages, signs to press E at, or fires */
 function rlHide(f){const N=NPCS.splice(0),LN=LNPC.splice(0),a=A,h=HD,q=TR,pl=PL;A=[];HD=[];TR=[];PL=[];RLD=true;try{f()}finally{RLD=false;A=a;HD=h;TR=q;PL=pl;NPCS.push(...N);LNPC.push(...LN)}}
@@ -91,12 +96,12 @@ function ringFx(x,y){const t=performance.now()/1000,o=ctx.globalCompositeOperati
  const g=ctx.createRadialGradient(0,0,2,0,0,40);g.addColorStop(0,'#f4e8ff');g.addColorStop(.25,'#b070ff');g.addColorStop(.7,'#4a1e90');g.addColorStop(1,'#1a0a38');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,37,0,7);ctx.fill();
  ctx.globalCompositeOperation='lighter';ctx.lineWidth=2.4;for(let k=0;k<5;k++){ctx.strokeStyle='rgba('+(k%2?'230,200,255':'150,90,255')+','+(.5-.06*k)+')';ctx.beginPath();for(let i=0;i<=26;i++){const a=t*(1.1+.1*k)+k*1.26+i*.17,r=4+i*1.28;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.stroke()}
  for(let i=0;i<12;i++){const p=(t*.4+i*.083)%1,a=i*2.4+t;ctx.fillStyle='rgba(220,180,255,'+(1-p)+')';ctx.fillRect(Math.cos(a)*(38+p*26)-1.5,Math.sin(a)*(38+p*26)-1.5,3,3)}ctx.restore();ctx.globalCompositeOperation=o}
-function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0]-px)>900||Math.abs(o[1]+RPT[1]-py)>800)return;const w=G.rift===1,nr=rlNear();
+function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0]-px)>900*VFR||Math.abs(o[1]+RPT[1]-py)>800*VFR)return;const w=G.rift===1,nr=rlNear();
  stand3(30,[{k:w?'rring1':'rring0',x:RPT[0],y:RPT[1],mk:w?ring3F:ring3B,sh:0,lab:nr?(w?'[E] STEP THROUGH':'[E] THE BROKEN RING'):w?'THE FORGOTTEN REALM':'A BROKEN RING',lh:-14,fx:w?(x,y)=>{litW(x,y,50,150,'170,100,255');ringFx(x,y)}:null}])}
 /* the realm itself, after its land: the way home, its creatures, its players, what they dropped */
 function rlDraw(px,py){const o=WO[RLM],nr=rlNear();DZ=RLM;LIT=[];
- if(Math.abs(RPE[0]-px)<900&&Math.abs(RPE[1]-py)<800)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
- OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000&&Math.abs(o[1]+a.y-py)<900)all.push({y:a.y,f:()=>drawAnimal(a)});
+ if(Math.abs(RPE[0]-px)<900*VFR&&Math.abs(RPE[1]-py)<800*VFR)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
+ OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000*VFR&&Math.abs(o[1]+a.y-py)<900*VFR)all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}rzThings(px,py);all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
  zt(()=>{rbHud();const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
 /* the grey: the colour drains out of everything on the screen, and ash drifts across */

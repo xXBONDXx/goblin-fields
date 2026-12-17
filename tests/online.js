@@ -121,6 +121,28 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     check(name + ': a fight where everyone is away waits, then retreats to town', inFight && waits && await ev(`WP === 'town' && !OVER`), JSON.stringify([inFight, waits]));
     await ev(`__turn([[-1, { k: 'back', slot: 0 }]])`);
 
+    // it2 (2026-12-16): dev mode's tools work online, but only for who is in dev mode: they travel in the kit, cleaned, and every computer plays them the same
+    const dv1 = await ev(`(() => { const was = PL.map(p => p && [p.zn, p.x, p.y, p.left, p.hp, p.max, p.kit]), r = {}, kit = (i, d) => [i, { k: 'kit', v: Object.assign(JSON.parse(JSON.stringify(__kits[i])), d ? { dev: d } : {}) }], at = p => [WO[p.zn][0] + p.x, WO[p.zn][1] + p.y];
+      PL[2].left = false; G.dev = null; r.off = !mkKit().dev; G.dev = { bak: '{}', t: { fly: 1, god: 1, gold: 5, mspd: 3 } }; r.kit = JSON.stringify(mkKit().dev) === '{"fly":1,"god":1,"mspd":3}'; G.dev = null;
+      __turn([kit(1, { fly: 1, god: 1, mspd: 4 }), kit(2, { fly: 'x', god: 7, mspd: 999, diff: -1, __proto__: 3, bad: 1 })]); r.clean = devFly(PL[1]) && !PL[2].kit.dev && !devFly(PL[2]) && !devFly(PL[0]);
+      let s = null; for (let i = 0; i < WGK.length && !s; i++) { const x = WGX0 + (i % WGW) * 128 + 64, y = WGY0 + Math.floor(i / WGW) * 128 + 64; if ((WGK[i] & 31) === WKI.river && !freeAt(x, y, x, y) && x > WX0 + 2000 && y > WY0 + 2000) s = [x, y] }
+      for (const i of [1, 2]) { PL[i].zn = 0; PL[i].x = s[0] - WO[0][0]; PL[i].y = s[1] - WO[0][1] } const x0 = at(PL[1])[0], x2 = at(PL[2])[0];
+      __turn([[1, { k: 'in', x: 1, y: 0, v: 100 }], [2, { k: 'in', x: 1, y: 0, v: 100 }]]); const step = at(PL[1])[0] - x0; r.over = Math.abs(step - kMove(PL[1]) * TK * TPT) < .01 && step > 55 && at(PL[2])[0] - x2 < step / 2;
+      PL[1].hp = 100; PL[1].max = 100; hurtPlayer(PL[1], 30, 'melee'); r.god = PL[1].hp === 100; PL[2].hp = PL[2].max; PL[2].ghost = false; const h2 = PL[2].hp; PL[2].kit.full = null; hurtPlayer(PL[2], 30, 'melee'); r.mortal = PL[2].hp < h2;
+      __turn([[1, { k: 'in', x: 0, y: 0, v: 100 }]]); PL[1].x = s[0] - WO[PL[1].zn][0]; PL[1].y = s[1] - WO[PL[1].zn][1]; const c = saveWorld(1), h = simHash(); r.copy = loadWorld(c) && devFly(PL[1]) && simHash() === h;
+      __turn([kit(1, null)]); const [a, b] = at(PL[1]); r.land = !devFly(PL[1]) && freeAt(a, b, a, b) && Math.hypot(a - s[0], b - s[1]) < 600; const spot = [PL[1].zn, PL[1].x, PL[1].y].join();
+      /* one of the team made the foes twice as tough */
+      PL[1].zn = 0; PL[1].x = 420; PL[1].y = 430; __turn([kit(1, { diff: 2 }), [1, { k: 'go', a: 0, m: 'run', mb: [] }]]); for (let i = 0; i < 105; i++) __turn([]); r.fight = WP === 'fight' && inF(PL[1]); const e = addEnemy(AREAS[0].pool[0][0], 1); r.tough = e.hp === Math.ceil(T[e.t].hp * 2);
+      const hs = simHash(); backToTown(); __turn([kit(1, null)]); PL.forEach((p, i) => { if (p && was[i]) [p.zn, p.x, p.y, p.left, p.hp, p.max, p.kit] = was[i] }); __turn([]); /* everyone back where they were */ return { r, sig: spot + ' ' + hs } })()`);
+    check(name + ': dev mode online: flying, speed, god mode and difficulty for who is in dev mode only, cleaned, kept in a world copy, and landing on firm ground', Object.values(dv1.r).every(Boolean), JSON.stringify(dv1.r));
+    runs[name].push('dev ' + dv1.sig);
+
+    // boats: wherever you sail, whichever player you are, you can walk off (half of them used to land in the water beside a narrow pier)
+    const sail_ = await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of VSTOP) if (t.kind === 'boat') for (let s = 0; s < 4; s++) { const q = PL[s], mine_ = q || null; PL[s] = p; p.slot = s; worldOrder(s, { k: 'tp', v: t.id }); PL[s] = mine_; PL[1] = p; p.slot = 1;
+      const o = [p.zn, p.x, p.y], at = WO[p.zn], ok = Math.abs(at[0] + p.x - t.wx) < 30 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => { p.zn = o[0]; p.x = o[1]; p.y = o[2]; for (let i = 0; i < 30; i++) zoneMove(p, x, y, 155, TK); return Math.abs(WO[p.zn][0] + p.x - at[0] - o[1]) + Math.abs(WO[p.zn][1] + p.y - at[1] - o[2]) > 40 });
+      if (!ok) bad.push(t.n + ' ' + s) } [p.zn, p.x, p.y] = was; return bad })()`);
+    check(name + ': boats put every player on the pier, where they can walk', sail_.length === 0, sail_.join(', '));
+
     // a world copy can't pull us out of a shop: a countdown drops us, and a copy that has us fighting is refused
     const shop = await ev(`(() => { state = 'shop';
       const o = JSON.parse(saveWorld(__n)); o.GO = { t: 300, a: 0, m: 'run', mb: [], by: 1, in: [0, 1] }; o.PL[0].busy = 0;
@@ -200,6 +222,24 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const bo = A[RBA]; bo.fz = 0; PL[1].x = bo.x + 100; PL[1].y = bo.y; PL[1].hp = PL[1].max = 1e4; for (let i = 0; i < 140; i++) huntStep(TK); const w2 = saveWorld(__n), s2 = simHash(), nz = RZ.length; RZ = []; r.push(nz >= 7 && loadWorld(w2) && RZ.length === nz && simHash() === s2); const w3 = JSON.parse(w2); w3.RZ[0].h = 1e9; r.push(!loadWorld(JSON.stringify(w3)));
       const b = PL[1]; b.x = RPE[0] + 92 - WX0; b.y = RPE[1] + 24 - WY0; worldOrder(1, { k: 'tp', r: 1 }); r.push(b.zn === 30); loadWorld(w0); return r })()`);
     check(name + ': the Forgotten Realm: only through a repaired portal, only out by it, not pulled into fights, and the copy keeps it', rl.every(Boolean), JSON.stringify(rl));
+    // the elven treetops: a teammate walks up the stairs in the lockstep world; a copy keeps them up there; the healer only heals up there; nothing on the ground can reach them
+    const elv = await ev(`(() => { const w0 = saveWorld(__n), r = []; WP = 'town'; GO = null; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.ghost = false; q.zn = 0 } const a = PL[1], b = PL[0]; a.zn = 28; a.x = 690; a.y = 1590; a.max = 100; a.hp = 50;
+      worldOrder(1, { k: 'eh' }); r.push(a.hp === 50); const walk = L => { for (const [x, y] of L) for (let i = 0; i < 900; i++) { const dx = x - a.x, dy = y - a.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) break; a.ix = dx / l; a.iy = dy / l; townStep() } a.ix = a.iy = 0 };
+      walk(ELST.P.filter((q, i) => i % 2 === 1 || i > 23)); walk([[600, 1440]]); r.push(a.zn === ELZ && Math.abs(a.x - 600) < 9 && a.hp > 0); const h = simHash(), w = saveWorld(__n); a.zn = 28; r.push(simHash() !== h); r.push(loadWorld(w) && PL[1].zn === ELZ && simHash() === h);
+      const c = PL[1]; c.hp = 50; worldOrder(1, { k: 'eh' }); r.push(c.hp === c.max); const bad = JSON.parse(w); bad.PL[1].zn = ELZ + 1; r.push(!loadWorld(JSON.stringify(bad)));
+      const m = A.find(q => q.z === 28 && ANI[q.t].b === 'agg'); c.x = m.x; c.y = m.y; c.hp = c.max; for (let i = 0; i < 120; i++) huntStep(TK); r.push(m.tg !== 1 && c.hp === c.max); worldOrder(1, { k: 'tp' }); r.push(PL[1].zn === 0); loadWorld(w0); return r })()`);
+    check(name + ': the elven treetops: walking up the stairs in the shared world, the copy keeps you up there, Sylwen heals only up there, no monster reaches you', elv.every(Boolean), JSON.stringify(elv));
+    // creatures with nobody near stand still everywhere: they aren't stepped or copied; a player or a trap wakes them; a copy with some missing is refused
+    const rest = await ev(`(() => { const w0 = saveWorld(__n), r = []; WP = 'town'; GO = null; TR = []; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.ghost = false; q.zn = 0; q.x = 400; q.y = 405; q.hp = q.max = 1e5 } A = mkAnimals(); huntStep(TK);
+      r.push(A.filter(a => !a.fz).length < 400); const i = A.findIndex(a => a.z === 29), b = A[i], far = JSON.stringify(b); r.push(!!b && b.fz === 1); for (let k = 0; k < 60; k++) huntStep(TK); r.push(JSON.stringify(b) === far);
+      const z = PL[1]; z.zn = b.z; z.x = b.hx + 900; z.y = b.hy; huntStep(TK); r.push(b.fz === 0); for (let k = 0; k < 300; k++) huntStep(TK); b.hp -= 1; const w = saveWorld(__n), h = simHash(); r.push(w.length < 200000 && loadWorld(w) && simHash() === h && A[i].hp === b.hp);
+      const c = JSON.parse(w); c.A.splice(0, 1); r.push(!loadWorld(JSON.stringify(c))); A[i].dead = 5; PL[1].zn = 0; PL[1].x = 400; PL[1].y = 405; huntStep(TK); r.push(A[i].dead < 5 && !A[i].fz); for (let k = 0; k < 320; k++) huntStep(TK); r.push(A[i].dead === 0 && A[i].fz === 1 && A[i].hp === ANI[A[i].t].hp);
+      TR = [{ id: 1, o: 0, k: Object.keys(TRAPS)[0], z: 29, x: A[i].hx + 300, y: A[i].hy, t: 0, a: -1, c: '' }]; huntStep(TK); r.push(!A[i].fz); TR = []; loadWorld(w0); return r })()`);
+    check(name + ': creatures with nobody near stand still, wake for a player or a trap, respawn, and are left out of the copy', rest.every(Boolean), JSON.stringify(rest));
+    // a hidden tab keeps playing the turns that come in
+    const hid = await ev(`(() => { const w0 = saveWorld(__n), on = {}, R0 = ROOM; enterRoom(Object.assign({}, __room, { on(k, f) { on[k] = f } })); ROOM = R0; NQ = []; curTicks = 0; const was = { n: __n }; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      for (let i = 0; i < 200; i++) on.turn({ n: __n++, orders: [] }); const left = NQ.length; delete document.hidden; for (let i = 0; i < 40; i++) on.turn({ n: __n++, orders: [] }); const r = [left <= 12, NQ.length >= 40]; NQ = []; curTicks = 0; CATCH = null; loadWorld(w0); return r })()`);
+    check(name + ': a hidden tab keeps up with the game instead of falling behind', hid.every(Boolean), JSON.stringify(hid));
     // never stuck on the win / lose screen: a fault in this page's rewards still lets the world go back to town, and a
     // screen the world has finished with is closed
     const stuck = await ev(`(() => { const w0 = saveWorld(__n), fe = fightEnd; WP = 'fight'; OVER = 'won'; AFT = 1; for (const q of PL) if (q) { q.tw = false; q.left = false }
@@ -248,14 +288,14 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       state = st; loadWorld(snap); return r })()`);
     check(name + ": a fight you're not in shows no numbers from other players' orders; your own fight still does", oq.every(Boolean), JSON.stringify(oq));
     // it2: on a server, 2 players whose games split apart are put back in step (the arcade only tells 3 or more)
-    const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1';
+    const fh = await ev(`(() => { const sv = SRV, rs = window.srvResync; let n = 0; window.srvResync = () => n++; SRV = 'official-1'; const l2 = PL[2].left; PL[2].left = false;
       FHN.clear(); FHS = 0; const r = [];
       fhMine(49, 'aa'); fhHear(1, { n: 49, h: 'aa' }); fhJudge(49); r.push(n === 0);
       fhMine(99, 'aa'); fhHear(1, { n: 99, h: 'bb' }); fhJudge(99); r.push(n === 0);
       fhMine(149, 'aa'); fhHear(1, { n: 149, h: 'bb' }); fhJudge(149); r.push(n === 1);
       FHS = 0; n = 0; fhMine(199, 'aa'); fhHear(1, { n: 199, h: 'bb' }); fhHear(2, { n: 199, h: 'aa' }); fhJudge(199); fhJudge(199); r.push(n === 0);
       const h0 = simHash(); worldOrder(1, { k: 'fh', n: 249, h: 'zz' }); r.push(simHash() === h0);
-      SRV = sv; window.srvResync = rs; FHN.clear(); FHS = 0; return r })()`);
+      PL[2].left = l2; SRV = sv; window.srvResync = rs; FHN.clear(); FHS = 0; return r })()`);
     check(name + ': a server game that splits from the other player rejoins (twice running, not in a majority); the check never changes the world', fh.every(Boolean), JSON.stringify(fh));
     check(name + ": hunting can't be farmed from a crafted copy, and real kills still pay", hunt.every(Boolean), JSON.stringify(hunt));
 

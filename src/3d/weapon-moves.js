@@ -41,7 +41,9 @@ const WPMV=(()=>{
 const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
 const wpMv=(wp,at)=>at&&at.ci?'sweep':at&&at.qk&&wp==='gsword'?'slash':WPK[wp]||null;
 /* the pose for move m, beat n, at u (0-1); wk: the walking frame (0-7) under it, or null */
-function wpPose(m,n,u,wk){const L=WPMV[m];if(!L)return null;const J={...kf3(L[((n%L.length)+L.length)%L.length],u),s1:1};
+/* it2 (2026-12-17): a melee blow crouched too much (most of all on a chibi body under a big hat): a third of the lean, and the knees bend less */
+const WMEL={slash:1,chop:1,maul:1,club:1,sweep:1,stab:1,fist:1},WLN=1/3;
+function wpPose(m,n,u,wk){const L=WPMV[m];if(!L)return null;const J={...kf3(L[((n%L.length)+L.length)%L.length],u),s1:1};if(WMEL[m]){J.ln=(J.ln||0)*WLN;if(J.lg)J.lg=J.lg.map(([h,k])=>[h*.7,k*.6])}
  if(wk!=null){const a=wk/8*Math.PI*2;J.wk=a;J.lg=[-1,1].map(d=>[-Math.sin(a)*d*.5,.12+.75*Math.max(0,Math.cos(a)*d)])}return J}
 /* where in the loop somebody is. id: who; cd: seconds to their next attack, I: between two; on: they keep at it. [beat, u], or null: not fighting.
    A blow that came out of nowhere (the first click) has no wind-up behind it, so its swing is caught up in the first WCU seconds */

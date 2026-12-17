@@ -53,3 +53,7 @@ function rwLay(S,cx,cy,fr,R_,put,solid,free){const fort=S.k==='rfort',hx=fort?29
  for(let q=0;q<(fort?26:12);q++){const a=R_()*Math.PI*2,rr=60+R_()*(Math.max(hx,hy)+60),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.85,m=['bush','bush','stump','rock','bush','logs'][q%6];if(free(x-14,y-14,x+14,y+14,20))put(S,'t3:'+m,x,y,{m})} /* overgrown */
  for(let q=0;q<(fort?6:3);q++){const a=R_()*Math.PI*2,rr=hx*.5+R_()*hx*.4,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.8;if(free(x-40,y-10,x+40,y+10,20))put(S,'ruin',x,y,{i:Math.floor(R_()*97),r:R_()<.5?0:1})}
  S.safe=1}
+/* three new human towns (it2's second drawing, 2026-12-17; 2a): Gullhaven, the port in the north bay (its pier and boat), Crossway where the
+   middle roads meet, and Fernford east of the elven grove. Villages like Pinebrook: an inn, a pad, a carriage, a trader stop (trader.js) and
+   their folk and shops in npcs/ (gullhaven-*, crossway-*, fernford-*). nw = laid out with the new roads (settlements.js) */
+BBPL.push(['Gullhaven','village','humans',[512,80],[526,76],1],['Crossway','village','humans',[669,315],null,1],['Fernford','village','humans',[565,670],null,1]);WPLACE.push(...BBPL.slice(-3));

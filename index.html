@@ -225,8 +225,8 @@ const COOKR={};
 const TOOLS_LV=22; /* recipes from this level up need cooking tools */
 const CAMP={x:212,y:300}; /* the campfire at the Lakeside, with a spit (it2, 2026-12-07: south of Tobias, west of Hilda, by the lake) */
 const HZ=z=>(z>=2&&z<=4)||z===18||z===20||z===21||z===22||RGZ(z);/* the wild country (it2, 2026-12-14, 2b): 5600 x 3600 stretches of open land between and inside the regions, zones 43 on, picture px of their
-   middles and what lives there (a country's number in WCTY, or 'r' + a region's index in WREGN). Picked once with a tool: away from the towns and the other areas */
-const WLD=[[863,109,2],[1000,159,5],[550,334,2],[663,409,1],[1225,459,6],[138,484,3],[513,497,1],[900,547,1],[175,572,3],[538,584,1],[650,609,1],[800,634,1],[438,784,3],[75,397,0],[138,709,3],[613,697,1],[550,109,2],[275,984,4],[1113,147,5],[1300,609,6],[738,97,2],[1175,809,6],[1250,159,5],[250,722,3],[200,872,4],[325,459,0],[775,422,1],[438,359,0],[1338,359,5],[1188,547,6],[1363,222,5],[100,284,0],[663,322,2],[288,622,3],[1013,572,0],[975,372,5],[1113,722,6],[750,184,2],[888,197,2],[1225,372,"r5"],[75,984,"r13"],[1113,384,"r5"],[950,459,"r9"],[500,247,"r3"],[988,659,"r10"],[1188,634,"r10"],[925,284,"r4"],[475,672,"r8"],[1088,959,"r15"],[1300,697,"r11"],[1325,984,"r15"],[1200,284,"r5"]],WZL=WLD.map((q,i)=>43+i);
+   middles and what lives there (a country's number in WCTY, or 'r' + a region's index in WREGN). Picked once with a tool: away from the towns and the other areas (number 32 moved east from 663,322 to make room for Crossway, it2's new town: 2026-12-17) */
+const WLD=[[863,109,2],[1000,159,5],[550,334,2],[663,409,1],[1225,459,6],[138,484,3],[513,497,1],[900,547,1],[175,572,3],[538,584,1],[650,609,1],[800,634,1],[438,784,3],[75,397,0],[138,709,3],[613,697,1],[550,109,2],[275,984,4],[1113,147,5],[1300,609,6],[738,97,2],[1175,809,6],[1250,159,5],[250,722,3],[200,872,4],[325,459,0],[775,422,1],[438,359,0],[1338,359,5],[1188,547,6],[1363,222,5],[100,284,0],[738,322,2],[288,622,3],[1013,572,0],[975,372,5],[1113,722,6],[750,184,2],[888,197,2],[1225,372,"r5"],[75,984,"r13"],[1113,384,"r5"],[950,459,"r9"],[500,247,"r3"],[988,659,"r10"],[1188,634,"r10"],[925,284,"r4"],[475,672,"r8"],[1088,959,"r15"],[1300,697,"r11"],[1325,984,"r15"],[1200,284,"r5"]],WZL=WLD.map((q,i)=>43+i);
 const RGZ=z=>(z>=23&&z<=33)||(z>=35&&z<=42)||(z>=43&&z<43+WLD.length),RZL=[23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42]; /* 35-42: the new world's regions (it2, 2026-12-14, 2b) */ /* 33: Dawnwatch Keep on the south-west peninsula (it2, 2026-12-11) */ /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
 /* the Dark Oak mine (it2, 2026-12-15: 4a): 3 floors, the only place with adamantite and runite; its rocks last longer on each floor down
    (VEINZ). DKM is its first floor's zone, after the wild country's; DKE its mouth in the Dark Oak Forest (zone 18's units) */
@@ -5678,6 +5678,139 @@ NPC({
     "Boss Mayhem? Madness. Glorious madness. The longer you last, the more you earn.",
   ],
 });
+/* ---- npcs/crossway-armourer.js ---- */
+/* Gerda (Armourer), in Crossway, the market town where the middle roads meet (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "cw2",
+  name: "Gerda",
+  role: "Armourer",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 3256, y: -14611 },  /* zone 0 = plain world coordinates: Crossway (src/world/places-bb.js) */
+  shape: 0,
+  title: "GERDA: ARMOURER",
+  look: {
+    top:'#5a5a62',
+    arm:'#a8a8b0',
+    bot:'#3a3a42',
+    boot:'#2a1e14',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:2,c:'#2a1a12'},
+    wp:'hammer',
+  },
+  move: { type: 'stand' },
+  accessories: ["leather apron #6a4a2a"],
+  says: {
+    greet: [
+      "Steel and leather, same prices as Brom and Elda.",
+      "Need a blade? A bow? A staff?",
+    ],
+    idle: [
+      "Clang. Clang. Clang.",
+      "A good blade is worth its weight.",
+    ],
+    night: [
+      "The forge is banked for the night.",
+    ],
+  },
+  chat: [
+    "Gerda. I trained under Brom in the town, then came out here where the roads meet.",
+    "Travellers break things. I sell them new ones.",
+    "If you want the rare stuff, you'll have to take it off a boss.",
+  ],
+  shop: {
+    greet: "Good steel and good leather, at town prices.",
+    sells: ['w:melee:1', 'w:melee:2', 'w:melee:3', 'w:ranged:1', 'w:ranged:2', 'w:ranged:3', 'w:magic:1', 'w:magic:2', 'w:magic:3', 'a:1:0', 'a:1:1', 'a:1:2', 'a:4:0', 'a:4:1', 'a:4:2', 'a:7:0', 'a:7:1', 'a:7:2'],
+  },
+});
+/* ---- npcs/crossway-merchant.js ---- */
+/* Odo (Merchant), in Crossway, the market town where the middle roads meet (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "cw1",
+  name: "Odo",
+  role: "Merchant",
+  colour: "#a87a3a",
+  where: { zone: 0, x: 3144, y: -14445 },  /* zone 0 = plain world coordinates: Crossway (src/world/places-bb.js) */
+  shape: 0,
+  title: "ODO: MERCHANT",
+  look: {
+    top:'#7a4a2a',
+    arm:'#7a4a2a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[3],
+    beard:'#4a2a1a',
+    hair:{s:1,c:'#4a2a1a'},
+    belt:'#c8a040',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["coin bag", "flat cap #5a3a22"],
+  says: {
+    greet: [
+      "Four roads meet here, and every one of them brings customers.",
+      "Food, tools, rope. Name it.",
+    ],
+    idle: [
+      "Bread! Fresh bread!",
+      "I buy, I sell, I don't ask where it came from.",
+    ],
+    night: [
+      "One more sale before the lamps go out?",
+    ],
+  },
+  chat: [
+    "Odo. I sell everything the road needs.",
+    "North to Pinebrook, west to the town, south and east to who knows where. Everyone stops in Crossway.",
+    "I'll buy anything with a price. A third of it, mind.",
+  ],
+  shop: {
+    greet: "Food for the road, tools for the work. I buy anything with a price.",
+    sells: ['f:bread', 'f:trout', 'f:sword', 'p:pray', 't:0', 'o:0', 'b:0', 'u:0', 'c:0'],
+    buys: 'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ',
+    sellText: 'anything with a price',
+  },
+});
+/* ---- npcs/crossway-stablehand.js ---- */
+/* Wilf (Stable hand), in Crossway, the market town where the middle roads meet (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "cw3",
+  name: "Wilf",
+  role: "Stable hand",
+  colour: "#6a5a3a",
+  where: { zone: 0, x: 3386, y: -14490 },  /* zone 0 = plain world coordinates: Crossway (src/world/places-bb.js) */
+  shape: 0,
+  title: "WILF: STABLE HAND",
+  look: {
+    top:'#6a5a3a',
+    arm:'#6a5a3a',
+    bot:'#4a3a2a',
+    boot:'#3a2a1e',
+    sk:SKIN[1],
+    hair:{s:0,c:'#c88a3a'},
+    wp:'pitchfork',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["straw hat #d8c070"],
+  says: {
+    greet: [
+      "The carriage horses need feeding.",
+      "Mind where you step.",
+    ],
+    idle: [
+      "Hay, water, hay, water.",
+      "The horses like it here. Lots of travellers, lots of apples.",
+    ],
+    night: [
+      "Even horses sleep.",
+    ],
+  },
+  chat: [
+    "Wilf. I look after the carriage horses.",
+    "The carriage goes to every town with a road. For a fare.",
+    "Crossway's new. Five years ago this was just a signpost.",
+  ],
+});
 /* ---- npcs/deepforge-guard-1.js ---- */
 /* Hroth (Deepforge guard), at the gate. */
 NPC({
@@ -6299,6 +6432,140 @@ NPC({
     "If you are hurt, Sylwen the healer is across the long bridge. She mends anyone who asks.",
   ],
 });
+/* ---- npcs/fernford-farmer.js ---- */
+/* Mabel (Farmer), in Fernford, the village by the ford, east of the elven grove (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "ff3",
+  name: "Mabel",
+  role: "Farmer",
+  colour: "#8a8a3a",
+  where: { zone: 0, x: -3458, y: 8416 },  /* zone 0 = plain world coordinates: Fernford (src/world/places-bb.js) */
+  shape: 0,
+  title: "MABEL: FARMER",
+  look: {
+    top:'#c8a868',
+    arm:'#c8a868',
+    bot:'#5a4a3a',
+    boot:'#3a2a1e',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#c88a3a'},
+    wp:'hoe',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["straw hat #d8c070", "egg basket"],
+  says: {
+    greet: [
+      "Fresh eggs, if the hens behave.",
+    ],
+    idle: [
+      "The cabbages are coming on.",
+      "Rain tomorrow, my knee says.",
+    ],
+    night: [
+      "Hens are in. Goodnight.",
+    ],
+  },
+  chat: [
+    "Mabel. I farm the fields by the ford.",
+    "The road brings travellers, travellers buy eggs. Good road.",
+    "Have you seen the elves' town up in the trees? Gives me a crick in the neck.",
+  ],
+});
+/* ---- npcs/fernford-herbalist.js ---- */
+/* Brynn (Herbalist), in Fernford, the village by the ford, east of the elven grove (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "ff1",
+  name: "Brynn",
+  role: "Herbalist",
+  colour: "#4a8a4a",
+  where: { zone: 0, x: -3602, y: 8365 },  /* zone 0 = plain world coordinates: Fernford (src/world/places-bb.js) */
+  shape: 0,
+  title: "BRYNN: HERBALIST",
+  look: {
+    top:'#4a6a3a',
+    arm:'#4a6a3a',
+    bot:'#5a4a3a',
+    boot:'#3a2a1e',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:3,c:'#5a3a1a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["flower crown #e8c0d0", "potion"],
+  says: {
+    greet: [
+      "Prayer potions, fresh brewed.",
+      "The elves taught my grandmother. She taught me.",
+    ],
+    idle: [
+      "Comfrey for bruises, mint for the stomach.",
+      "Don't touch the purple one.",
+    ],
+    night: [
+      "Moonflower opens at night. Good for brewing.",
+    ],
+  },
+  chat: [
+    "Brynn. I brew what the woods give me.",
+    "The elves across the river know more. But they charge more too.",
+    "Bring me herbs and I'll pay for them.",
+  ],
+  shop: {
+    greet: "Potions, food, and I'll buy your herbs.",
+    sells: ['p:pray', 'f:bread', 'f:trout'],
+    buys: 'pEOf',
+    sellText: 'herbs, potions and food',
+  },
+});
+/* ---- npcs/fernford-woodsman.js ---- */
+/* Aldo (Woodsman), in Fernford, the village by the ford, east of the elven grove (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "ff2",
+  name: "Aldo",
+  role: "Woodsman",
+  colour: "#6a4a2a",
+  where: { zone: 0, x: -3602, y: 8199 },  /* zone 0 = plain world coordinates: Fernford (src/world/places-bb.js) */
+  shape: 0,
+  title: "ALDO: WOODSMAN",
+  look: {
+    top:'#7a3a2a',
+    arm:'#7a3a2a',
+    bot:'#3a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[3],
+    beard:'#3a2a1a',
+    hair:{s:1,c:'#3a2a1a'},
+    wp:'axe',
+  },
+  move: { type: 'stand' },
+  accessories: ["firewood"],
+  says: {
+    greet: [
+      "Axes, rope, a tinderbox. Everything for the woods.",
+      "The grove's trees are the elves'. Ours are fair game.",
+    ],
+    idle: [
+      "Timber!",
+      "A sharp axe is a safe axe.",
+    ],
+    night: [
+      "Fire's going. Sit a while.",
+    ],
+  },
+  chat: [
+    "Aldo. I cut wood and sell what you need to cut your own.",
+    "The ford's shallow in summer. In spring it'll take your boots.",
+    "I'll buy logs off you. Good ones.",
+  ],
+  shop: {
+    greet: "Tools for the woods. And I buy logs.",
+    sells: ['t:0', 'x:0', 'x:1', 'c:0', 'f:bread'],
+    buys: 'lxtc',
+    sellText: 'logs and tools',
+  },
+});
 /* ---- npcs/forgekeeper.js ---- */
 /* Forgekeeper Ignar, in the Magma Hollow under the mine's last level. Trades the Magma Behemoth's points for the Magma set. */
 NPC({
@@ -6378,6 +6645,140 @@ NPC({
     "Fall there and your coins are gone, and most of what you carry. What matters, I bring back here. The fee is a tenth of what it's worth, and never under a thousand.",
     "What you wear, you keep. Nobody has ever managed to forget their own boots.",
     "The closer to the town's heart, the weaker they are. The far corners are for people with nothing left to learn.",
+  ],
+});
+/* ---- npcs/gullhaven-fishmonger.js ---- */
+/* Maren (Fishmonger), in Gullhaven, the port town on the north bay (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "gh1",
+  name: "Maren",
+  role: "Fishmonger",
+  colour: "#5a8ab0",
+  where: { zone: 0, x: -7002, y: -29956 },  /* zone 0 = plain world coordinates: Gullhaven (src/world/places-bb.js) */
+  shape: 0,
+  title: "MAREN: FISHMONGER",
+  look: {
+    top:'#4a6a8a',
+    arm:'#4a6a8a',
+    bot:'#3a3a42',
+    boot:'#3a2a1e',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:3,c:'#8a5a2a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["apron #c8c0a8", "fish"],
+  says: {
+    greet: [
+      "Fresh off the boats this morning!",
+      "Trout, swordfish, and a rod if you want your own.",
+    ],
+    idle: [
+      "Smell that? That's the sea. And the fish.",
+      "Gulls steal more than the cats do.",
+    ],
+    night: [
+      "The night boats are out. Fish tomorrow.",
+    ],
+  },
+  chat: [
+    "Maren. My father fished, his father fished, and I sell what they caught.",
+    "Gullhaven was a handful of huts round a pier once. Then the road came.",
+    "Buy a rod and some bait, and the bay will feed you. If you're patient.",
+  ],
+  shop: {
+    greet: "Fresh fish, a rod and bait. And I'll buy your catch.",
+    sells: ['f:trout', 'f:sword', 'o:0', 'b:0', 'c:0'],
+    buys: 'fq',
+    sellText: 'fish and food',
+  },
+});
+/* ---- npcs/gullhaven-harbourmaster.js ---- */
+/* Captain Holt (Harbourmaster), in Gullhaven, the port town on the north bay (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "gh2",
+  name: "Captain Holt",
+  role: "Harbourmaster",
+  colour: "#2a4a7a",
+  where: { zone: 0, x: -7036, y: -29740 },  /* zone 0 = plain world coordinates: Gullhaven (src/world/places-bb.js) */
+  shape: 0,
+  title: "CAPTAIN HOLT: HARBOURMASTER",
+  look: {
+    top:'#2a3a5a',
+    arm:'#2a3a5a',
+    bot:'#3a3a42',
+    boot:'#1e1a16',
+    sk:SKIN[1],
+    beard:'#c8c0b0',
+    hair:{s:1,c:'#c8c0b0'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["tricorn #1e2a3a"],
+  says: {
+    greet: [
+      "Mind the ropes on the pier.",
+      "Every boat that comes in, I know about it.",
+    ],
+    idle: [
+      "Tide's turning.",
+      "Thirty years at sea. Now I count barrels.",
+    ],
+    night: [
+      "Lamps lit on the pier. Good.",
+    ],
+  },
+  chat: [
+    "Holt. I keep the harbour and its store: who comes, who goes, what they carry.",
+    "The boat at the end of the pier will take you along the coast, for a fare.",
+    "The old keeps across the bay? Nobody's lived there in a hundred years. Only gulls.",
+  ],
+  shop: {
+    greet: "Supplies for the road or the sea. And I'll take whatever you're carrying, for a third.",
+    sells: ['f:bread', 'f:trout', 'p:pray', 't:0', 'c:0', 'u:0'],
+    buys: 'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ',
+    sellText: 'anything with a price',
+  },
+});
+/* ---- npcs/gullhaven-netmender.js ---- */
+/* Tamsin (Net mender), in Gullhaven, the port town on the north bay (it2's second drawing, 2026-12-17) */
+NPC({
+  id: "gh3",
+  name: "Tamsin",
+  role: "Net mender",
+  colour: "#8a7a5a",
+  where: { zone: 0, x: -7133, y: -29910 },  /* zone 0 = plain world coordinates: Gullhaven (src/world/places-bb.js) */
+  shape: 0,
+  title: "TAMSIN: NET MENDER",
+  look: {
+    top:'#8a6a4a',
+    arm:'#8a6a4a',
+    bot:'#5a4a3a',
+    boot:'#3a2a1e',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#d8b060'},
+    wp:'fist',
+  },
+  move: { type: 'wander', radius: 60 },
+  accessories: ["kerchief #a83a2a", "fishing net"],
+  says: {
+    greet: [
+      "Careful, don't step on the nets!",
+    ],
+    idle: [
+      "A hole here, a hole there.",
+      "The bay's calm today.",
+    ],
+    night: [
+      "Too dark to mend. Tomorrow.",
+    ],
+  },
+  chat: [
+    "Tamsin. I mend the nets.",
+    "My brother sails with the night boats.",
+    "They say the sea took the old keep across the bay. I say the gulls did.",
   ],
 });
 /* ---- npcs/hilda.js ---- */
@@ -12894,6 +13295,10 @@ function rwLay(S,cx,cy,fr,R_,put,solid,free){const fort=S.k==='rfort',hx=fort?29
  for(let q=0;q<(fort?26:12);q++){const a=R_()*Math.PI*2,rr=60+R_()*(Math.max(hx,hy)+60),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.85,m=['bush','bush','stump','rock','bush','logs'][q%6];if(free(x-14,y-14,x+14,y+14,20))put(S,'t3:'+m,x,y,{m})} /* overgrown */
  for(let q=0;q<(fort?6:3);q++){const a=R_()*Math.PI*2,rr=hx*.5+R_()*hx*.4,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.8;if(free(x-40,y-10,x+40,y+10,20))put(S,'ruin',x,y,{i:Math.floor(R_()*97),r:R_()<.5?0:1})}
  S.safe=1}
+/* three new human towns (it2's second drawing, 2026-12-17; 2a): Gullhaven, the port in the north bay (its pier and boat), Crossway where the
+   middle roads meet, and Fernford east of the elven grove. Villages like Pinebrook: an inn, a pad, a carriage, a trader stop (trader.js) and
+   their folk and shops in npcs/ (gullhaven-*, crossway-*, fernford-*). nw = laid out with the new roads (settlements.js) */
+BBPL.push(['Gullhaven','village','humans',[512,80],[526,76],1],['Crossway','village','humans',[669,315],null,1],['Fernford','village','humans',[565,670],null,1]);WPLACE.push(...BBPL.slice(-3));
 /* ===== settlements ===== */
 /* it2's map (2026-12-13): every village, fort, outpost, cove, lighthouse, ruin and pier on the picture stands where it is drawn, built in its
    country's style: the Humans grey stone and timber under blue slate, the Elves pale walls, green roofs and tree houses, the Sand People adobe
@@ -12913,7 +13318,7 @@ const STY={
  forgotten:{w:'#3a3236',w2:'#4c4246',rf:'#2a2226',tr:'#7a2a1e',bn:'#c83a2a',gr:['#3a3432','#44403c','#2e2a28','#4a4440'],lamp:'brazier',cart:'#3a1a16'},
  none:{w:'#8a8478',w2:'#a09a8e',rf:'#5a4a3a',tr:'#5a3a22',bn:'#8a8478',gr:['#7a7468','#86806e','#706a5e'],lamp:'lamp',cart:'#4a3018'}};
 const STLV=[['Pinebrook Village',5],['Northwatch Fort',10],['Stonefield Fort',25],['Mosswater Village',20],['Riversend Village',20],['Driftwood Cove',25],
- ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Emerald Watch',60],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
+ ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Emerald Watch',60],['Stormreach Lighthouse',30],['The lighthouse',15],['Gullhaven',15],['Crossway',5],['Fernford',10]]; /* the pads' Magic level */
 /* ---- the models: ground at y 0, the front (doors) towards +z ---- */
 const SM3={};
 function stlWall(s,ln){if(s==='pirate'){const F=[];for(let x=-ln/2+4;x<ln/2;x+=8)F.push(...lat3(x,0,0,4.2,4,40+(x*13&7),6,(x&8)?'#6a4a2c':'#5e4226'),...lat3(x,40+(x*13&7),0,4,0,9,6,'#7a5634'));F.push(...box3(-ln/2,26,-4.6,ln/2,29,-3.6,'#3a2a1e'));return F} /* logs, sharpened */
@@ -13039,7 +13444,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   else if(k==='pass'){const d=rd?[rd[2],rd[3]]:[1,0],l=Math.hypot(d[0],d[1])||1,nx=-d[1]/l,ny=d[0]/l;for(const sg of [-1,1]){const x=cx+nx*70*sg,y=cy+ny*70*sg;solid(S,x-24,y-24,x+24,y+24);put(S,'tw',x,y)}S.c='elves'}
   /* the teleport pad, the carriage and the pier with its boat */
   if(k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='pier'&&k!=='pass'&&k!=='keep'&&s!=='pirate'){let pd=null; /* (no pad or carriage at the pirates') */const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
-   const ring=[];for(const rr of [110,150,190,240])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
+   const ring=[];for(const rr of [110,150,190,240,300,360])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
    for(const [dx,dy] of pf.concat(ring)){const x=cx+dx,y=cy+dy;if(free(x-40,y-40,x+40,y+40,26)){pd=[x,y];break}}
    if(pd){boxes.push([pd[0]-40,pd[1]-40,pd[0]+40,pd[1]+40]);put(S,'pad',pd[0],pd[1],{lit:[0,10,120,'190,140,255']});const lv=(STLV.find(q=>q[0]===n)||[0,10])[1],o=WO[0];S.padT={id:'st'+stlHash(n).toString(36),n,z:0,x:pd[0]-o[0],y:pd[1]-o[1]-44,lv,pad:1} /* into TPS once it's made */}
    if((rd||BBPL.some(q=>q[0]===n))&&k!=='lighthouse')cart:{ /* (BB's new places get one even with no road near: Emerald Watch) */for(const ex of [0,60,130])for(const sg of [1,-1])for(const off of [70,100,130,170,220]){const b0=k==='fort'?[cx+ox*(hx_+130+ex),cy+oy*(hy_+130+ex)]:[cx+ox*(S.pl+70+ex),cy+oy*(S.pl+70+ex)],x=b0[0]+oy*off*sg,y=b0[1]+ox*off*sg;if(free(x-22,y-40,x+22,y+40,40)){solid(S,x-16,y-30,x+16,y+30);put(S,'cart',x,y,{r:0});VSTOP.push({id:'c'+stlHash(n).toString(36),n,kind:'cart',wx:x+36,wy:y,c:s});break cart}}}}
@@ -13650,7 +14055,7 @@ function mDot(x,y,n,fs,big){x=Math.round(x);y=Math.round(y);const r=big?4:3;ctx.
 /* it2 (2026-12-13): every new village, fort and outpost is a stop too, on a tour round the land: north from the town, west, south, then east */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;if(S.rm)return [n,0,S.m[0]+60,S.m[1]+85];if(S.tree)return [n,ELZ,...S.tree.stop,S.tree.i];const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
 const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
- TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa'),TRNEW('Starfall Cove'),TRNEW('Snowhollow Camp'),TRNEW('Emerald Watch')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
+ TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa'),TRNEW('Starfall Cove'),TRNEW('Snowhollow Camp'),TRNEW('Emerald Watch'),TRNEW('Gullhaven'),TRNEW('Crossway'),TRNEW('Fernford')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
 let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
 /* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */

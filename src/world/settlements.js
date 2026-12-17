@@ -17,7 +17,7 @@ const STY={
  forgotten:{w:'#3a3236',w2:'#4c4246',rf:'#2a2226',tr:'#7a2a1e',bn:'#c83a2a',gr:['#3a3432','#44403c','#2e2a28','#4a4440'],lamp:'brazier',cart:'#3a1a16'},
  none:{w:'#8a8478',w2:'#a09a8e',rf:'#5a4a3a',tr:'#5a3a22',bn:'#8a8478',gr:['#7a7468','#86806e','#706a5e'],lamp:'lamp',cart:'#4a3018'}};
 const STLV=[['Pinebrook Village',5],['Northwatch Fort',10],['Stonefield Fort',25],['Mosswater Village',20],['Riversend Village',20],['Driftwood Cove',25],
- ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Emerald Watch',60],['Stormreach Lighthouse',30],['The lighthouse',15]]; /* the pads' Magic level */
+ ['Starfall Cove',50],['Redmesa Outpost',50],['Emberwatch Fort',60],['Southshore Village',70],['Snowhollow Camp',35],['Emerald Watch',60],['Stormreach Lighthouse',30],['The lighthouse',15],['Gullhaven',15],['Crossway',5],['Fernford',10]]; /* the pads' Magic level */
 /* ---- the models: ground at y 0, the front (doors) towards +z ---- */
 const SM3={};
 function stlWall(s,ln){if(s==='pirate'){const F=[];for(let x=-ln/2+4;x<ln/2;x+=8)F.push(...lat3(x,0,0,4.2,4,40+(x*13&7),6,(x&8)?'#6a4a2c':'#5e4226'),...lat3(x,40+(x*13&7),0,4,0,9,6,'#7a5634'));F.push(...box3(-ln/2,26,-4.6,ln/2,29,-3.6,'#3a2a1e'));return F} /* logs, sharpened */
@@ -143,7 +143,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   else if(k==='pass'){const d=rd?[rd[2],rd[3]]:[1,0],l=Math.hypot(d[0],d[1])||1,nx=-d[1]/l,ny=d[0]/l;for(const sg of [-1,1]){const x=cx+nx*70*sg,y=cy+ny*70*sg;solid(S,x-24,y-24,x+24,y+24);put(S,'tw',x,y)}S.c='elves'}
   /* the teleport pad, the carriage and the pier with its boat */
   if(k!=='ruins'&&k!=='rkeep'&&k!=='rfort'&&k!=='pier'&&k!=='pass'&&k!=='keep'&&s!=='pirate'){let pd=null; /* (no pad or carriage at the pirates') */const ox=[0,1,0,-1][fr],oy=[1,0,-1,0][fr],pf=k==='fort'&&S.gate?[[S.gate[0]-ox*110+oy*100-cx,S.gate[1]-oy*110+ox*100-cy],[S.gate[0]-ox*110-oy*100-cx,S.gate[1]-oy*110-ox*100-cy]]:[];
-   const ring=[];for(const rr of [110,150,190,240])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
+   const ring=[];for(const rr of [110,150,190,240,300,360])for(let q=0;q<12;q++)ring.push([Math.round(Math.cos(q*Math.PI/6+.26)*rr),Math.round(Math.sin(q*Math.PI/6+.26)*rr)]);
    for(const [dx,dy] of pf.concat(ring)){const x=cx+dx,y=cy+dy;if(free(x-40,y-40,x+40,y+40,26)){pd=[x,y];break}}
    if(pd){boxes.push([pd[0]-40,pd[1]-40,pd[0]+40,pd[1]+40]);put(S,'pad',pd[0],pd[1],{lit:[0,10,120,'190,140,255']});const lv=(STLV.find(q=>q[0]===n)||[0,10])[1],o=WO[0];S.padT={id:'st'+stlHash(n).toString(36),n,z:0,x:pd[0]-o[0],y:pd[1]-o[1]-44,lv,pad:1} /* into TPS once it's made */}
    if((rd||BBPL.some(q=>q[0]===n))&&k!=='lighthouse')cart:{ /* (BB's new places get one even with no road near: Emerald Watch) */for(const ex of [0,60,130])for(const sg of [1,-1])for(const off of [70,100,130,170,220]){const b0=k==='fort'?[cx+ox*(hx_+130+ex),cy+oy*(hy_+130+ex)]:[cx+ox*(S.pl+70+ex),cy+oy*(S.pl+70+ex)],x=b0[0]+oy*off*sg,y=b0[1]+ox*off*sg;if(free(x-22,y-40,x+22,y+40,40)){solid(S,x-16,y-30,x+16,y+30);put(S,'cart',x,y,{r:0});VSTOP.push({id:'c'+stlHash(n).toString(36),n,kind:'cart',wx:x+36,wy:y,c:s});break cart}}}}

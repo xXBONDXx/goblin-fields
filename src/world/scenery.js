@@ -5,14 +5,8 @@ const LPAD=[],LSHINE=[];
  const g=lakeBg.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)];
  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  ART.ground(g,W,H,'bio',800,0); /* the new grass, lined up with the world */
- /* dirt path from the town gate down to the jetty, with a ragged edge */
- const PTS=[[-20,347],[110,352],[230,410],[360,452],[486,448],[500,436]];
- const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
- pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=36;pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke();
- /* the hunting trails: north to the woods, east to the plains, south to the savanna */
- pq.lineWidth=30;for(const L of [[[110,352],[160,280],[205,200],[210,150],[210,-20]],[[486,448],[600,478],[700,498],[830,498]],[[600,478],[630,520],[630,580]]]){pq.beginPath();L.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke()}
- const pm=pq.getImageData(0,0,W,H).data,onPath=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&pm[((y|0)*W+(x|0))*4+3]>0;
- ART.path(g,W,H,onPath,null,800,0);
+ /* no dirt paths here any more (it2, 2026-12-18): the paved road runs round the south of the lake */
+ const onPath=(x,y)=>roadD(WO[1][0]+x,WO[1][1]+y)<44; /* keep things off the road */
  /* the lake: a muddy, sandy shore, then water getting deeper toward the middle */
  for(let y=60;y<460;y+=4)for(let x=200;x<800;x+=4){
   const d=lakeD(x+2,y+2)+(ART.fbm(x/30,y/30,31)-.5)*.12;
@@ -94,5 +88,5 @@ function drawLake(){
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  drawChop();
- zt(()=>tx('Hunting trails lead north, east and south. Town is back west.',W/2,H-16,'#ff0',13,'center'));
+ zt(()=>tx('The road leads back west to town.',W/2,H-16,'#ff0',13,'center'));
 }

@@ -112,7 +112,7 @@ export const ROAD = [
   PV([[626, 559], [626, 569], [625, 581], [625, 596], [624, 604], [622, 618], [619, 636], [619, 642]]), /* out of the town's south side */
   PV([[619, 642], [602, 653], [590, 660], [584, 663]]),                 /* a short way west from there */
   PV([[619, 642], [630, 644], [644, 645], [658, 646], [671, 647], [686, 649], [701, 649], [715, 648], [719, 654], [717, 662], [714, 677], [712, 691],
-    [710, 700], [706, 742]]),                                /* east, then south to the port */
+    [710, 700], [707, 742], [707, 749]]),                    /* east, then south to the port (on to the coast, where it2 moved it, 2026-12-18) */
   OLD([[718, 527], [716, 470], [720, 430], [760, 405], [800, 395]]),          /* north-east */
   OLD([[490, 345], [560, 335], [620, 315], [700, 320], [760, 310], [822, 296], [880, 315], [952, 322], [1010, 325], [1080, 330], [1160, 335]]), /* the north road to the desert */
   OLD([[620, 315], [608, 250], [640, 212], [700, 190], [770, 168], [830, 148]]), /* through Icewind to Pinebrook */
@@ -188,7 +188,7 @@ export const PLACE = [
   { n: 'Tidewall Ruins', k: 'ruins', c: null, at: [828, 1000] },
   { n: 'Stormreach Lighthouse', k: 'lighthouse', c: null, at: [84, 80], pier: [100, 110] },
   { n: 'The lighthouse', k: 'lighthouse', c: null, at: [497, 968], pier: [500, 985] },
-  { n: 'The port', k: 'port', c: 'humans', at: [706, 742], pier: [706, 750] },
+  { n: 'The port', k: 'port', c: 'humans', at: [706, 751], pier: [706, 759] },
   { n: 'Moonshadow pier', k: 'pier', c: null, at: [425, 468], pier: [425, 470] }];
 
 /* lakes: a point in each real one (inland water anywhere else is the countries' glow and becomes land) */

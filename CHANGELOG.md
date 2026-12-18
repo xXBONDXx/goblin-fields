@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **The carved story** (not released yet): the whole back wall of every dwarf hall is now one long carving, read from the far right, past the stairs, to the far left. The elves and dwarves at peace, a feast, the quarrel over a great gem, the civil war, the serpents rising from the deep, and the flight over the sea. https://github.com/xXBONDXx/goblin-fields/commit/e9778525bb7fc1776d804c06b3a29a5642e4e4fc
 - **Serpent carvings** (not released yet): every dwarf hall now has two carved stones on its back wall, showing the four-legged serpent falling on dwarves and elves. https://github.com/xXBONDXx/goblin-fields/commit/0ec22b26a186f4331e0f00b6882598618c2d561b
 - **The Deepforge goes underground** (not released yet): its door is now down in the Ashen Cliffs camp's hall (go down through the camp's gate), with its keeper and guards. The hall is four times bigger, and the fire, bank chest, teleport stone, bellows forge and houses are spread out. Nothing is left of the old grounds up top. https://github.com/xXBONDXx/goblin-fields/commit/b5bf461cd0c252ca2f73bb1d807ea7984b9c8a25
 - **Pinebrook's pad and carriage** (not released yet): the teleport pad and the carriage now stand just south of the road, and the dirt track that ran under the paved road east of the village is gone. https://github.com/xXBONDXx/goblin-fields/commit/fb710c86d0db17d2d11f12deeb88192fd2998bad

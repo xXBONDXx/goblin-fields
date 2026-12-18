@@ -14761,7 +14761,7 @@ const ROADS={0:[['e',400,330,172,104],['l',19,[400,330],[300,272],[195,216],[150
  9:[['l',24,[400,-20],[400,580]],['e',430,330,170,70]],14:[['l',24,[400,-20],[400,120]]],
  1:[['l',18,[-20,347],[110,352],[230,410],[360,452],[486,448],[500,436]],['l',15,[110,352],[160,280],[205,200],[210,150],[210,-20]],['l',15,[486,448],[600,478],[700,498],[830,498]],['l',15,[600,478],[630,520],[630,580]]],
  2:[['l',17,[206,860],[214,700],[260,560],[360,460],[520,400],[800,380],[1100,300],[1380,240],[1410,140],[1420,40],[1420,-20]]],
- 18:[['l',15,...DOFR.main],['l',12,...DOFR.mine],['l',12,...DOFR.keep],['l',12,...DOFR.dmine]],3:[['l',17,[-20,498],[120,492],[240,450],[360,390],[560,350],[900,420],[1200,360],[1450,300]]],
+ 18:[['l',15,...DOFR.main],['l',12,...DOFR.mine],['l',12,...DOFR.keep],['l',12,...DOFR.dmine]],3:[] /* the East plains' dirt path is gone (it2, 2026-12-18) */,
  4:[['l',17,[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,860]]],16:[['l',18,[630,-20],[630,300]]],17:[['l',32,[300,-20],[300,580]]]},ROADX=1.15;
 function onRoad(z,x,y){const L=ROADS[z];if(!L)return false;for(const r of L){if(r[0]==='e'){const a=(x-r[1])/r[3],b=(y-r[2])/r[4];if(a*a+b*b<1)return true;continue}
   const w=r[1]*r[1];for(let i=3;i<r.length;i++){const [ax,ay]=r[i-1],[bx,by]=r[i],vx=bx-ax,vy=by-ay,q=vx*vx+vy*vy,t=cl(((x-ax)*vx+(y-ay)*vy)/(q||1),0,1),ex=ax+vx*t-x,ey=ay+vy*t-y;if(ex*ex+ey*ey<w)return true}}return false}
@@ -15460,7 +15460,7 @@ const OCAMP=[{x:470,y:380},{x:730,y:390},{x:600,y:580}],OCAMPF={x:600,y:470}; /*
   const PTS={2:[[206,H+20],[214,700],[260,560],[360,460],[520,400],[800,380],[1100,300],[1380,240],[1410,140],[1420,40],[1420,-20]],3:[[-20,498],[120,492],[240,450],[360,390],[560,350],[900,420],[1200,360],[1450,300]],4:[[630,-20],[626,100],[580,190],[470,270],[380,320],[320,400],[300,470],[300,H+20]],
    20:[[280,-20],[300,120],[420,240],[640,300],[900,330],[1100,320],[1340,300]],21:[[-20,300],[200,330],[400,370],[420,200],[330,60],[300,-20]],22:[[1220,520],[1000,500],[800,470],[600,470],[420,420],[260,330]]}[z];
   const pc=document.createElement('canvas');pc.width=W;pc.height=H;const pq=pc.getContext('2d');
-  pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=34;if(z!==20){pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke()} /* it2: no paths in the woodlands */if(z===21){pq.beginPath();pq.ellipse(400,370,150,110,0,0,7);pq.fill()}if(z===22){pq.beginPath();pq.ellipse(OCAMPF.x,OCAMPF.y,170,120,0,0,7);pq.fill()} /* the camp's trampled clearing */
+  pq.strokeStyle='#000';pq.lineCap=pq.lineJoin='round';pq.lineWidth=34;if(z!==20&&z!==3){pq.beginPath();PTS.forEach(([x,y],i)=>i?pq.lineTo(x,y):pq.moveTo(x,y));pq.stroke()} /* it2: no paths in the woodlands, nor across the East plains (2026-12-18) */if(z===21){pq.beginPath();pq.ellipse(400,370,150,110,0,0,7);pq.fill()}if(z===22){pq.beginPath();pq.ellipse(OCAMPF.x,OCAMPF.y,170,120,0,0,7);pq.fill()} /* the camp's trampled clearing */
   const pm=pq.getImageData(0,0,W,H).data,onPath=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&pm[((y|0)*W+(x|0))*4+3]>0;
   const DIRT=z===4?['#8a7048','#80683f','#947a50']:['#7d6444','#735a3a','#866c4a'];
   ART.path(g,W,H,onPath,z===4?['#6e5838','#7a6240','#8a7048','#947a50','#a08658']:null,0,0);

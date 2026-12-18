@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-18
+
+- **One road fewer in the woods north of the town** (not released yet): the diagonal stretch of the keep road between the east-west road and the north road is gone. The road from the town now stops where it meets the east-west road. https://github.com/xXBONDXx/goblin-fields/commit/985e125fe6e862b35e70f08140e16b638a8ea208
+
 ## 2026-12-17
 
 - **Released to the arcade** (online version 137): everything below down to the release of version 136, including the Sunken Hoard, the region metals, fish and smithies, the new roads, the ruined keeps, the three new towns and the dwarven towns under the ground.

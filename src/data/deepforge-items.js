@@ -24,7 +24,4 @@ BCAPE.push({n:"Emberking's mantle",boss:'dfb5',col:'#a82a14',dmg:.1,dv:.08,hpb:.
    its gate) and the forge are solid; monsters keep out (inElfT) */
 const DFG={x0:1200,x1:1680,y0:20,y1:400,gw:44,sx:1440,sy:120,hw:96,hd:62},DFDX=1440,DFDY=208;
 const dfIn=(x,y,m)=>x>DFG.x0-m&&x<DFG.x1+m&&y>DFG.y0-m&&y<DFG.y1+m;
-function dfBlk(x,y){const o=WO[40];if(!o)return false;const lx=x-o[0],ly=y-o[1];if(!dfIn(lx,ly,10))return false;
- if(lx>DFG.sx-DFG.hw&&lx<DFG.sx+DFG.hw&&ly<DFG.sy+DFG.hd)return true; /* the forge's front, and the rock behind it */
- const t=7;if((lx<DFG.x0+t&&lx>DFG.x0-t)||(lx>DFG.x1-t&&lx<DFG.x1+t))return true;if(ly<DFG.y0+t&&ly>DFG.y0-t)return true;
- if(ly>DFG.y1-t&&ly<DFG.y1+t&&(lx<DFG.sx-DFG.gw||lx>DFG.sx+DFG.gw))return true;return false}
+function dfBlk(){return false} /* nothing stands up top now: the Deepforge is down in the Ashen Cliffs camp's hall (world/dwarf-halls.js; it2, 2026-12-18) */

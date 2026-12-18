@@ -1715,7 +1715,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-15): the Deepforge, 5 floors in the Ashen Cliffs; hot plates erupt, the bosses' rune armour cracks only on one
   const dfk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
     G.spc = [0, 0, 0, 0, 0]; G.spk = [0, 0, 0, 0, 0]; let k = mkKit(); r.push(canGo(k, 'spire', 5, []) && !canGo(k, 'spire', 6, []) && !canGo(k, 'sboss', 5, []) && !canGo(k, 'sboss', 6, [])); /* its first floor is open to anyone */
-    const o = WO[40]; r.push(freeAt(o[0] + DFDX, o[1] + DFDY) && freeAt(o[0] + DFG.sx, o[1] + DFG.y1) && !freeAt(o[0] + DFG.sx, o[1] + DFG.sy) && !freeAt(o[0] + DFG.x0 + 60, o[1] + DFG.y1) && inElfT(40, DFG.sx, 300) && ['dk', 'dg1', 'dg2', 'dg3', 'dg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && n.z === 40)));
+    const hd = DH[3], D_ = DGN.find(d => d.id === 'dk'); r.push(D_.z === hd.z && dhOK(hd.z, D_.x, D_.y) && dhOK(hd.z, D_.x, D_.y + 40) && !dhOK(hd.z, hd.df[0], hd.df[1]) && !dfBlk(WO[40][0] + DFG.sx, WO[40][1] + DFG.sy) && ['dk', 'dg1', 'dg2', 'dg3', 'dg4'].every(i => NPCS.concat(LNPC).some(n => n.id === i && n.z === hd.z))); /* it2 (2026-12-18): its door is down in the Ashen Cliffs camp's hall, nothing up top */
     r.push(!A.some(a => a.z === 40 && dfIn(a.x, a.y, 0)) && SPF.length === DGN.length * SPFN && SPF.slice(5, 10).every((f, i) => f.lv > 99 && CL[f.boss] > CL.spb5 && f.pool.every(q => T[q[0]] && CL[q[0]] === f.lv) && (!f.boss2 || T[f.boss2].df === i + 1)));
     ['melee', 'ranged', 'magic', 'hp'].forEach(s => G.lv[s] = 99); cur = 5; reset('spire'); r.push(!!DFP && DFP.a.length === 96); spawnWave(); r.push(wave === 1 && E.length === 5 && E.every(e => /^df1/.test(e.t)));
     /* a plate: glows, erupts, burns whoever is on it and scalds a monster, then cools */
@@ -1733,9 +1733,9 @@ function check(name, ok, detail) {
     r.push([5, 6, 7, 8, 9].every(f => { cur = f; reset('sboss'); spawnWave(); for (const e of E) e.intro = 0; let ok = true; for (let n = 0; n < 9; n++) { DFP.a.fill(0); dfPat(f % 5); const h = DFP.a.filter(v => v > 0).length, s = DFP.a.filter(v => v > 0 && v <= DFWN + 20).length; ok = ok && h > 0 && s <= 60 } return ok }));
     r.push([1, 2, 3, 4, 5].every(i => BOSSDROP['dfb' + i].length === (i === 5 ? 5 : 4) && BOSSDROP['dfb' + i].every(v => iName(v) && UNQ(v)) && GEMD['dfb' + i].length === 2) && iName('d:b:3') === "Emberking's mantle");
     r.push(Object.keys(DFWX).every(q => { const [s, t] = q.split(':'); G.eq[s] = +t; P.style = s; P.kit = mkKit(); PB = []; fire(P, false); return s === 'melee' || PB.length > 0 && PB.every(b => b.vk === WATK[q].vk) }));
-    toTown(true); r.push(P.zn === 40 && Math.abs(P.x - DFDX) < 5);
+    toTown(true); r.push(P.zn === DH[3].z && Math.abs(P.x - DGN.find(d => d.id === 'dk').x) < 5);
     [G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx] = JSON.parse(keep); toTown(); return r })()`);
-  check('the Deepforge: floors open in order, fenced grounds, hot plates burn you and scald monsters, rune armour cracks only on one, the twins drop once, its weapons and the way out (it2)', dfk.every(Boolean), dfk);
+  check('the Deepforge: floors open in order, its door in the Ashen Cliffs camp\'s hall, hot plates burn you and scald monsters, rune armour cracks only on one, the twins drop once, its weapons and the way out (it2)', dfk.every(Boolean), dfk);
   // it2 (2026-12-15): the Sunspire Vault, 5 floors by the Sunspire Ruins; mirrors turn a sunbeam on to the bosses, whose shields nothing else gets through
   const vtk = await ev(`(() => { const keep = JSON.stringify([G.spc, G.spk, G.lv, G.eq, G.style, G.wr, G.inv, G.log, G.lbx]), r = [];
     G.spc = []; G.spk = []; let k = cleanKit(mkKit()); r.push(canGo(k, 'spire', 10, []) && !canGo(k, 'spire', 11, []) && !canGo(k, 'sboss', 10, []));

@@ -11,6 +11,7 @@ const DFN='The Deepforge',DFC=12,DFR=8,DFWN=92,DFLV=30,DFAR=.1,DFGP=96;
 const dfOn=()=>spOn()&&dgI()===1,spOnW=o=>(o.mode==='spire'||o.mode==='sboss')&&Math.floor(o.cur/SPFN)===1;
 DGN.push({n:DFN,s:'Deepforge',id:'dk',z:40,x:DFDX,y:DFDY,go:'Go in',door:'ENTER THE DEEPFORGE',end:'You have put out the heart of the forge!',hc:'#ffd8a8',
  col:['#ff9a4a','#ffc060','#ffe08a','#ff7a3a','#ff4a2a'],tip:'Glowing plates erupt. Bosses wear rune armour: lure them on to a hot plate to crack it, then hit them with everything.'});
+{const d=DGN[DGN.length-1],h=DH[3];d.z=h.z;d.x=h.df[0];d.y=h.df[1]+66} /* its door is down in the Ashen Cliffs camp's hall (world/dwarf-halls.js; it2, 2026-12-18) */
 SPF.push(
  {n:'Slag Gate',rec:99,lv:100,pool:[['df1m',1],['df1m',1],['df1r',2],['df1g',3]],boss:'dfb1',bonus:260000,ci:9},
  {n:'The Bellows',rec:99,lv:103,pool:[['df2m',1],['df2m',1],['df2r',2],['df2g',3]],boss:'dfb2',bonus:290000,ci:9},

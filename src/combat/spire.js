@@ -172,7 +172,7 @@ function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,
  for(const [x,y] of[[680,590],[1040,590],[680,860],[1040,860],[800,950],[920,950]])L.push({k:'elfl',x,y,sh:6}); /* elven lanterns */
  stand3(28,L)}
 /* the ring and the words at a dungeon's door, when you're at it */
-function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
+function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z]||[0,0] /* (a dwarf hall has no place in the world) */,t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
   U1(d.x,d.y);tx('[E] '+d.door,d.x,d.y+28,'#ffe890',11,'center')}})}
 /* the ground: a lawn inside the fence, a white flagstone path from the town up to the door, a ring round the spire's foot */
 let SPGR=null;

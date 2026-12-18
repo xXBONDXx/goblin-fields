@@ -4,7 +4,7 @@ NPC({
   name: "Dagna",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1496, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1806, y: 1286 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "DAGNA",
   look: {

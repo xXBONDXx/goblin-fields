@@ -4,7 +4,7 @@ NPC({
   name: "Korrin",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1176, y: 420 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1486, y: 1278 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "KORRIN",
   look: {
@@ -22,7 +22,7 @@ NPC({
     ath:1.25,
     dep:1.2,
   },
-  move: { type: 'route', path: [[1176, 420], [1176, 60]], wait: 4 },
+  move: { type: 'route', path: [[1486, 1278], [1486, 918]], wait: 4 },
   accessories: [],
   says: {
     greet: [

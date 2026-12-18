@@ -4,7 +4,7 @@ NPC({
   name: "Hroth",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1384, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1694, y: 1286 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "HROTH",
   look: {

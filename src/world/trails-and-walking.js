@@ -62,7 +62,7 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||ridg
  if(z===18)return dofOK(x,y);
  if(z===20||z===21)return true;
  if(z===22)return !(Math.abs(x-OCAMPF.x)<26&&Math.abs(y-OCAMPF.y)<20);
- if(RGZ(z))return !wildBlk(wx,wy)&&!rcampNear(z,x,y,22);
+ if(RGZ(z))return !wildBlk(wx,wy)&&!(!(RCAMP[z]||{}).nf&&rcampNear(z,x,y,22)); /* (a camp with no fire there has nothing to bump into: the Ashen Cliffs' gate stands on its old spot) */
  if(z===15)return workOK(x,y);if(z===14)return forgeOK(x,y);if(z===9)return quarryOK(x,y);if(z===6)return portOK(x,y);if(z===1)return !lakeBlock(x,y);
  return true}
 /* a long step is taken in pieces of at most 9 px, so you can't step through a thin wall (the shops' and the bank's, it2 2026-12-09).

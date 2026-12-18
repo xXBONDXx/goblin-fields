@@ -4,7 +4,7 @@ NPC({
   name: "Thyra",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1704, y: 60 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 2014, y: 918 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "THYRA",
   look: {
@@ -23,7 +23,7 @@ NPC({
     ath:1.25,
     dep:1.2,
   },
-  move: { type: 'route', path: [[1704, 60], [1704, 420]], wait: 4 },
+  move: { type: 'route', path: [[2014, 918], [2014, 1278]], wait: 4 },
   accessories: [],
   says: {
     greet: [

@@ -8,7 +8,7 @@
    'tp' with h = the hall: dhGo, the same for everyone online. Walking: dhOK (in zoneMove0). Drawing: drawHall (show only). */
 const DHZ0=DKM+6,DHZ=z=>z>=DHZ0&&z<DHZ0+4;
 const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1},{n:'The Ashen Cliffs camp',camp:1}];
-{const T=[[1600,1000],[1600,1000],[1600,1000],[1200,800]];DH.forEach((h,i)=>{const z=DHZ0+i;h.z=z;h.i=i;ZSZ[z]=T[i];ZONES[z]=h.camp?'The Ashen Cliffs camp, underground':h.n+', the dwarven hall';
+{const T=[[1600,1000],[1600,1000],[1600,1000],[2400,1600]]; /* the camp's hall: twice as wide and deep, with the Deepforge in it (it2, 2026-12-18) */DH.forEach((h,i)=>{const z=DHZ0+i;h.z=z;h.i=i;ZSZ[z]=T[i];ZONES[z]=h.camp?'The Ashen Cliffs camp, underground':h.n+', the dwarven hall';
   const w=T[i][0],c=w/2;h.st=[c,70];h.in=[c,220]; /* the stairs up to the gate, and where you come in */
   h.B=[];h.C=[];h.P=[];const box=(x0,y0,x1,y1)=>h.B.push([x0,y0,x1,y1]),put=(k,x,y,o)=>h.P.push(Object.assign({k,x,y},o||{}));
   box(c-70,0,c-44,120);box(c+44,0,c+70,120); /* the stair's side walls */
@@ -19,9 +19,10 @@ const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1}
    [[130,470,1],[130,690,1],[130,880,1],[1470,470,3],[1470,690,3],[1470,880,3],[520,930,2],[1080,930,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(i*7+k*3)%997})});
    h.chest=[c,870];
    for(const [x,y] of [[300,100],[1300,100],[60,300],[1540,300],[60,780],[1540,780],[300,960],[1300,960],[c-130,120],[c+130,120]])put('braz',x,y)}
-  else{h.C.push([c,420,30]);h.fire=[c,420];put('camp',c,420);h.chest=[420,600];h.tps=[320,300];h.sm=[880,240];box(840,206,920,260);
-   [[110,560,1],[1090,560,3],[600,730,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
-   for(const [x,y] of [[200,100],[1000,100],[60,400],[1140,400],[c-130,120],[c+130,120]])put('braz',x,y)}})}
+  else{h.C.push([c,640,30]);h.fire=[c,640];put('camp',c,640);h.chest=[640,1000];h.tps=[520,460];h.sm=[1700,380];box(1660,346,1740,400);
+   [[110,900,1],[110,1250,1],[2290,500,3],[640,1480,2],[1100,1480,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
+   h.df=[1750,1000];box(1654,860,1846,1040); /* the Deepforge, cut into the rock (it2, 2026-12-18: moved down here from the Ashen Cliffs); its door just in front, DGN's entry below */
+   for(const [x,y] of [[300,100],[2100,100],[60,600],[2340,700],[60,1400],[2340,1400],[c-130,120],[c+130,120],[1630,1100],[1870,1100],[900,1200],[1300,300]])put('braz',x,y)}})}
 /* the camp down here: its fire (cooking), its chest and its stone; the surface keeps only its gate */
 {const h=DH[3],o=RCAMP[40];if(o){Object.defineProperty(RCAMP,h.z,{value:{f:h.fire,c:h.chest,t:[]},enumerable:false});o.nf=1;o.t=[];
   const k=NPCS.findIndex(n=>n.id==='lc'&&n.z===40);if(k>=0)NPCS.splice(k,1);
@@ -80,7 +81,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
   else if(q.k==='anvil')up(q.x,q.y,'dhanvil',dhAnvil3);else if(q.k==='h')up(q.x,q.y,'sh:dwarves:'+q.i,()=>stlHouse('dwarves',q.i),q.r)}
  if(h.inn){const I=dhInn(h.i);up(h.inn[0],h.inn[1],'innm:dwarves',()=>innModel('dwarves'));if(I&&nearP(h.ik[0],h.ik[1]))UP3.push({wx:h.ik[0],wy:h.ik[1],f:()=>{U3(h.ik[0],h.ik[1]);sh3(h.ik[0],h.ik[1],8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),h.ik[0],h.ik[1],CAMYAW,8,false,{});
   const nr=dhInnNear()===I;U1(h.ik[0],h.ik[1]);tx(nr?'[E] TALK':'Innkeeper '+I.k,h.ik[0],h.ik[1]-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center');tx(I.n.toUpperCase(),h.inn[0],h.inn[1]-110*ZM,'#f8e0a0',11,'center')}})}
- if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);
+ if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);if(h.df){up(h.df[0],h.df[1],'dfforge',dfForge3);if(nearP(h.df[0],h.df[1]))UIQ.push(()=>{const [x,y]=w2s(h.df[0],h.df[1]);tx(DFN.toUpperCase(),x,y-170*ZM,'#ffd8a8',12,'center')});dgDoorSign(z)}
  for(const s of SMLT)if(s.dh&&s.z===z)up(s.x,s.y,'dhsm:'+s.k,()=>grp3({k:SMBK[s.k]},SMM0[s.k]()));
  for(const tq of TPS)if(tq.z===z&&nearP(tq.x,tq.y)){const nr=nearTps()===tq;UP3.push({wx:tq.x,wy:tq.y,f:()=>{U3(tq.x,tq.y);sh3(tq.x,tq.y,22);m3('t3:tps',T3M.tps,tq.x,tq.y,CAMYAW,8,false,{st:1});U1(tq.x,tq.y);tx(nr?'[E] TELEPORT':'TELEPORT STONE',tq.x,tq.y+10*ZM,'#f8e0a0',10,'center');if(!nr&&!tpsHas(tq.id))tx('walk up to attune',tq.x,tq.y+22*ZM,'#f8e0a0',10,'center')}})}
  lootW(z,[0,0]);const all=[];
@@ -92,7 +93,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  /* lit by braziers and the hearth: dim at the edges */
  {const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.42)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
-  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);ctx.drawImage(DKC,0,0)}
+  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);if(h.df)hole(h.df[0],h.df[1]+60,60,320);ctx.drawImage(DKC,0,0)}
  for(const f of UIQ)f();
  huntHp(W-172,30);tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
  const i=dhNear();tx(i>=0?'[E] climb the stairs back up':dhInnNear()?'[E] talk to the innkeeper':'',W/2,H-16,'#ff0',13,'center')}

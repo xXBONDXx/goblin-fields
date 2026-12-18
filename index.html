@@ -634,10 +634,7 @@ BCAPE.push({n:"Emberking's mantle",boss:'dfb5',col:'#a82a14',dmg:.1,dv:.08,hpb:.
    its gate) and the forge are solid; monsters keep out (inElfT) */
 const DFG={x0:1200,x1:1680,y0:20,y1:400,gw:44,sx:1440,sy:120,hw:96,hd:62},DFDX=1440,DFDY=208;
 const dfIn=(x,y,m)=>x>DFG.x0-m&&x<DFG.x1+m&&y>DFG.y0-m&&y<DFG.y1+m;
-function dfBlk(x,y){const o=WO[40];if(!o)return false;const lx=x-o[0],ly=y-o[1];if(!dfIn(lx,ly,10))return false;
- if(lx>DFG.sx-DFG.hw&&lx<DFG.sx+DFG.hw&&ly<DFG.sy+DFG.hd)return true; /* the forge's front, and the rock behind it */
- const t=7;if((lx<DFG.x0+t&&lx>DFG.x0-t)||(lx>DFG.x1-t&&lx<DFG.x1+t))return true;if(ly<DFG.y0+t&&ly>DFG.y0-t)return true;
- if(ly>DFG.y1-t&&ly<DFG.y1+t&&(lx<DFG.sx-DFG.gw||lx>DFG.sx+DFG.gw))return true;return false}
+function dfBlk(){return false} /* nothing stands up top now: the Deepforge is down in the Ashen Cliffs camp's hall (world/dwarf-halls.js; it2, 2026-12-18) */
 /* ===== the Sunspire Vault's uniques and grounds ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, part 2). Five floors, each boss with a weapon
    of its own and the whole set in that weapon's style, and a cape from the last one; 1 in 20 per kill, a little better than the Deepforge's.
    Weapons (WATK, besides the Deepforge's flags): ci a blow goes all the way round you; fan a bow shoots 3 in a fan; pc on a staff goes through foes */
@@ -5821,7 +5818,7 @@ NPC({
   name: "Hroth",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1384, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1694, y: 1286 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "HROTH",
   look: {
@@ -5868,7 +5865,7 @@ NPC({
   name: "Dagna",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1496, y: 428 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1806, y: 1286 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "DAGNA",
   look: {
@@ -5916,7 +5913,7 @@ NPC({
   name: "Korrin",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1176, y: 420 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1486, y: 1278 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "KORRIN",
   look: {
@@ -5934,7 +5931,7 @@ NPC({
     ath:1.25,
     dep:1.2,
   },
-  move: { type: 'route', path: [[1176, 420], [1176, 60]], wait: 4 },
+  move: { type: 'route', path: [[1486, 1278], [1486, 918]], wait: 4 },
   accessories: [],
   says: {
     greet: [
@@ -5963,7 +5960,7 @@ NPC({
   name: "Thyra",
   role: "Deepforge guard",
   colour: "#b8863a",
-  where: { zone: 40, x: 1704, y: 60 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 2014, y: 918 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "THYRA",
   look: {
@@ -5982,7 +5979,7 @@ NPC({
     ath:1.25,
     dep:1.2,
   },
-  move: { type: 'route', path: [[1704, 60], [1704, 420]], wait: 4 },
+  move: { type: 'route', path: [[2014, 918], [2014, 1278]], wait: 4 },
   accessories: [],
   says: {
     greet: [
@@ -6005,13 +6002,13 @@ NPC({
   ],
 });
 /* ---- npcs/deepforge-keeper.js ---- */
-/* Forgewarden Bryndis (Deepforge keeper), at the door of the Deepforge in the Ashen Cliffs. Talk to her to go in. */
+/* Forgewarden Bryndis (Deepforge keeper), at the door of the Deepforge, down in the Ashen Cliffs camp's hall. Talk to her to go in. */
 NPC({
   id: "dk",
   name: "Forgewarden Bryndis",
   role: "Deepforge keeper",
   colour: "#b8863a",
-  where: { zone: 40, x: 1506, y: 226 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1960, y: 1070 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "FORGEWARDEN BRYNDIS",
   look: {
@@ -14779,7 +14776,7 @@ function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||ridg
  if(z===18)return dofOK(x,y);
  if(z===20||z===21)return true;
  if(z===22)return !(Math.abs(x-OCAMPF.x)<26&&Math.abs(y-OCAMPF.y)<20);
- if(RGZ(z))return !wildBlk(wx,wy)&&!rcampNear(z,x,y,22);
+ if(RGZ(z))return !wildBlk(wx,wy)&&!(!(RCAMP[z]||{}).nf&&rcampNear(z,x,y,22)); /* (a camp with no fire there has nothing to bump into: the Ashen Cliffs' gate stands on its old spot) */
  if(z===15)return workOK(x,y);if(z===14)return forgeOK(x,y);if(z===9)return quarryOK(x,y);if(z===6)return portOK(x,y);if(z===1)return !lakeBlock(x,y);
  return true}
 /* a long step is taken in pieces of at most 9 px, so you can't step through a thin wall (the shops' and the bank's, it2 2026-12-09).
@@ -15903,7 +15900,7 @@ Object.assign(PRM,{pil:()=>PROP3.pil(),tomb:()=>PROP3.tomb(),srock:()=>PROP3.sro
    'tp' with h = the hall: dhGo, the same for everyone online. Walking: dhOK (in zoneMove0). Drawing: drawHall (show only). */
 const DHZ0=DKM+6,DHZ=z=>z>=DHZ0&&z<DHZ0+4;
 const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1},{n:'The Ashen Cliffs camp',camp:1}];
-{const T=[[1600,1000],[1600,1000],[1600,1000],[1200,800]];DH.forEach((h,i)=>{const z=DHZ0+i;h.z=z;h.i=i;ZSZ[z]=T[i];ZONES[z]=h.camp?'The Ashen Cliffs camp, underground':h.n+', the dwarven hall';
+{const T=[[1600,1000],[1600,1000],[1600,1000],[2400,1600]]; /* the camp's hall: twice as wide and deep, with the Deepforge in it (it2, 2026-12-18) */DH.forEach((h,i)=>{const z=DHZ0+i;h.z=z;h.i=i;ZSZ[z]=T[i];ZONES[z]=h.camp?'The Ashen Cliffs camp, underground':h.n+', the dwarven hall';
   const w=T[i][0],c=w/2;h.st=[c,70];h.in=[c,220]; /* the stairs up to the gate, and where you come in */
   h.B=[];h.C=[];h.P=[];const box=(x0,y0,x1,y1)=>h.B.push([x0,y0,x1,y1]),put=(k,x,y,o)=>h.P.push(Object.assign({k,x,y},o||{}));
   box(c-70,0,c-44,120);box(c+44,0,c+70,120); /* the stair's side walls */
@@ -15914,9 +15911,10 @@ const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1}
    [[130,470,1],[130,690,1],[130,880,1],[1470,470,3],[1470,690,3],[1470,880,3],[520,930,2],[1080,930,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(i*7+k*3)%997})});
    h.chest=[c,870];
    for(const [x,y] of [[300,100],[1300,100],[60,300],[1540,300],[60,780],[1540,780],[300,960],[1300,960],[c-130,120],[c+130,120]])put('braz',x,y)}
-  else{h.C.push([c,420,30]);h.fire=[c,420];put('camp',c,420);h.chest=[420,600];h.tps=[320,300];h.sm=[880,240];box(840,206,920,260);
-   [[110,560,1],[1090,560,3],[600,730,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
-   for(const [x,y] of [[200,100],[1000,100],[60,400],[1140,400],[c-130,120],[c+130,120]])put('braz',x,y)}})}
+  else{h.C.push([c,640,30]);h.fire=[c,640];put('camp',c,640);h.chest=[640,1000];h.tps=[520,460];h.sm=[1700,380];box(1660,346,1740,400);
+   [[110,900,1],[110,1250,1],[2290,500,3],[640,1480,2],[1100,1480,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
+   h.df=[1750,1000];box(1654,860,1846,1040); /* the Deepforge, cut into the rock (it2, 2026-12-18: moved down here from the Ashen Cliffs); its door just in front, DGN's entry below */
+   for(const [x,y] of [[300,100],[2100,100],[60,600],[2340,700],[60,1400],[2340,1400],[c-130,120],[c+130,120],[1630,1100],[1870,1100],[900,1200],[1300,300]])put('braz',x,y)}})}
 /* the camp down here: its fire (cooking), its chest and its stone; the surface keeps only its gate */
 {const h=DH[3],o=RCAMP[40];if(o){Object.defineProperty(RCAMP,h.z,{value:{f:h.fire,c:h.chest,t:[]},enumerable:false});o.nf=1;o.t=[];
   const k=NPCS.findIndex(n=>n.id==='lc'&&n.z===40);if(k>=0)NPCS.splice(k,1);
@@ -15975,7 +15973,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
   else if(q.k==='anvil')up(q.x,q.y,'dhanvil',dhAnvil3);else if(q.k==='h')up(q.x,q.y,'sh:dwarves:'+q.i,()=>stlHouse('dwarves',q.i),q.r)}
  if(h.inn){const I=dhInn(h.i);up(h.inn[0],h.inn[1],'innm:dwarves',()=>innModel('dwarves'));if(I&&nearP(h.ik[0],h.ik[1]))UP3.push({wx:h.ik[0],wy:h.ik[1],f:()=>{U3(h.ik[0],h.ik[1]);sh3(h.ik[0],h.ik[1],8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),h.ik[0],h.ik[1],CAMYAW,8,false,{});
   const nr=dhInnNear()===I;U1(h.ik[0],h.ik[1]);tx(nr?'[E] TALK':'Innkeeper '+I.k,h.ik[0],h.ik[1]-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center');tx(I.n.toUpperCase(),h.inn[0],h.inn[1]-110*ZM,'#f8e0a0',11,'center')}})}
- if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);
+ if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);if(h.df){up(h.df[0],h.df[1],'dfforge',dfForge3);if(nearP(h.df[0],h.df[1]))UIQ.push(()=>{const [x,y]=w2s(h.df[0],h.df[1]);tx(DFN.toUpperCase(),x,y-170*ZM,'#ffd8a8',12,'center')});dgDoorSign(z)}
  for(const s of SMLT)if(s.dh&&s.z===z)up(s.x,s.y,'dhsm:'+s.k,()=>grp3({k:SMBK[s.k]},SMM0[s.k]()));
  for(const tq of TPS)if(tq.z===z&&nearP(tq.x,tq.y)){const nr=nearTps()===tq;UP3.push({wx:tq.x,wy:tq.y,f:()=>{U3(tq.x,tq.y);sh3(tq.x,tq.y,22);m3('t3:tps',T3M.tps,tq.x,tq.y,CAMYAW,8,false,{st:1});U1(tq.x,tq.y);tx(nr?'[E] TELEPORT':'TELEPORT STONE',tq.x,tq.y+10*ZM,'#f8e0a0',10,'center');if(!nr&&!tpsHas(tq.id))tx('walk up to attune',tq.x,tq.y+22*ZM,'#f8e0a0',10,'center')}})}
  lootW(z,[0,0]);const all=[];
@@ -15987,7 +15985,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  /* lit by braziers and the hearth: dim at the edges */
  {const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.42)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
-  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);ctx.drawImage(DKC,0,0)}
+  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);if(h.df)hole(h.df[0],h.df[1]+60,60,320);ctx.drawImage(DKC,0,0)}
  for(const f of UIQ)f();
  huntHp(W-172,30);tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
  const i=dhNear();tx(i>=0?'[E] climb the stairs back up':dhInnNear()?'[E] talk to the innkeeper':'',W/2,H-16,'#ff0',13,'center')}
@@ -16020,7 +16018,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
   ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===28){spGround();elGround();spWorld()} /* the Silverbough Spire; the foot of the elven town's trees */
- if(z===40){dfGround();dfWorld()} /* the Deepforge */
+ /* (the Deepforge's grounds moved down into the Ashen Cliffs camp's hall, it2 2026-12-18) */
  if(z===32){const t=performance.now()/1000,[hx,hy,hr]=HSPR; /* the hot spring: drawn on the ground, in the zone's own units like the fishing spots */
   ctx.fillStyle='#7a8088';ctx.beginPath();ctx.arc(hx,hy,hr+9,0,7);ctx.fill();ctx.fillStyle='#3a9ac0';ctx.beginPath();ctx.arc(hx,hy,hr,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,.4)';ctx.beginPath();ctx.ellipse(hx-8,hy-8,hr*.55,hr*.3,0,0,7);ctx.fill();
   for(let i=0;i<7;i++){const k=(t*.35+i/7)%1;ctx.fillStyle='rgba(245,250,255,'+(.45*(1-k))+')';ctx.beginPath();ctx.arc(hx+Math.sin(i*2.1+t*.7)*hr*.55,hy-k*30,5+k*8,0,7);ctx.fill()}}
@@ -17703,7 +17701,7 @@ function spWorld(){if(!V3W)return;const L=[{k:'sptower',x:SPG.sx,y:SPG.sy,sh:70,
  for(const [x,y] of[[680,590],[1040,590],[680,860],[1040,860],[800,950],[920,950]])L.push({k:'elfl',x,y,sh:6}); /* elven lanterns */
  stand3(28,L)}
 /* the ring and the words at a dungeon's door, when you're at it */
-function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z],t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
+function dgDoorSign(z){const d=dgDoor();if(!d||d.z!==z)return;const o=WO[z]||[0,0] /* (a dwarf hall has no place in the world) */,t=performance.now()/1000;UP3.push({wx:o[0]+d.x,wy:o[1]+d.y,f:()=>{OX3=o[0];OY3=o[1];U3(d.x,d.y);ctx.strokeStyle='rgba(255,236,140,'+(.6+.3*Math.sin(t*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(d.x,d.y,30,30*SP3,0,0,7);ctx.stroke();
   U1(d.x,d.y);tx('[E] '+d.door,d.x,d.y+28,'#ffe890',11,'center')}})}
 /* the ground: a lawn inside the fence, a white flagstone path from the town up to the door, a ring round the spire's foot */
 let SPGR=null;
@@ -17743,6 +17741,7 @@ const DFN='The Deepforge',DFC=12,DFR=8,DFWN=92,DFLV=30,DFAR=.1,DFGP=96;
 const dfOn=()=>spOn()&&dgI()===1,spOnW=o=>(o.mode==='spire'||o.mode==='sboss')&&Math.floor(o.cur/SPFN)===1;
 DGN.push({n:DFN,s:'Deepforge',id:'dk',z:40,x:DFDX,y:DFDY,go:'Go in',door:'ENTER THE DEEPFORGE',end:'You have put out the heart of the forge!',hc:'#ffd8a8',
  col:['#ff9a4a','#ffc060','#ffe08a','#ff7a3a','#ff4a2a'],tip:'Glowing plates erupt. Bosses wear rune armour: lure them on to a hot plate to crack it, then hit them with everything.'});
+{const d=DGN[DGN.length-1],h=DH[3];d.z=h.z;d.x=h.df[0];d.y=h.df[1]+66} /* its door is down in the Ashen Cliffs camp's hall (world/dwarf-halls.js; it2, 2026-12-18) */
 SPF.push(
  {n:'Slag Gate',rec:99,lv:100,pool:[['df1m',1],['df1m',1],['df1r',2],['df1g',3]],boss:'dfb1',bonus:260000,ci:9},
  {n:'The Bellows',rec:99,lv:103,pool:[['df2m',1],['df2m',1],['df2r',2],['df2g',3]],boss:'dfb2',bonus:290000,ci:9},
@@ -18396,7 +18395,7 @@ const GUIDE=[
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
- ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, north of the camp in the Ashen Cliffs, is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
+ ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, down in the Ashen Cliffs camp\'s hall under the ground (go down through its gate), is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square sells the house for 10,000 coins. Then build a storage chest, decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
  ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */

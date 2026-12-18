@@ -1,10 +1,10 @@
-/* Forgewarden Bryndis (Deepforge keeper), at the door of the Deepforge in the Ashen Cliffs. Talk to her to go in. */
+/* Forgewarden Bryndis (Deepforge keeper), at the door of the Deepforge, down in the Ashen Cliffs camp's hall. Talk to her to go in. */
 NPC({
   id: "dk",
   name: "Forgewarden Bryndis",
   role: "Deepforge keeper",
   colour: "#b8863a",
-  where: { zone: 40, x: 1506, y: 226 },  /* zone 40 = Ashen Cliffs: the Deepforge's grounds */
+  where: { zone: 104, x: 1960, y: 1070 },  /* zone 104 = the Ashen Cliffs camp's hall, underground: by the Deepforge's door */
   shape: 1,
   title: "FORGEWARDEN BRYNDIS",
   look: {

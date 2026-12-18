@@ -17,10 +17,11 @@ const DH=[{n:'Stonedeep',town:1},{n:'Hammerhold',town:1},{n:'Emberdelve',town:1}
    h.inn=[330,190];box(262,142,398,238);h.ik=[330,296]; /* the inn, its door to the south; the innkeeper stands before it */
    h.sm=[1270,176];box(1224,140,1316,212);put('anvil',1214,262);h.C.push([1214,262,16]); /* the smithy: the forge against the back wall, an anvil */
    [[130,470,1],[130,690,1],[130,880,1],[1470,470,3],[1470,690,3],[1470,880,3],[520,930,2],[1080,930,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(i*7+k*3)%997})});
-   h.chest=[c,870];
+   h.chest=[c,870];for(const x of [600,1000]){put('carv',x,48);box(x-106,30,x+106,66)} /* carvings of the serpent on the back wall */
    for(const [x,y] of [[300,100],[1300,100],[60,300],[1540,300],[60,780],[1540,780],[300,960],[1300,960],[c-130,120],[c+130,120]])put('braz',x,y)}
   else{h.C.push([c,640,30]);h.fire=[c,640];put('camp',c,640);h.chest=[640,1000];h.tps=[520,460];h.sm=[1700,380];box(1660,346,1740,400);
    [[110,900,1],[110,1250,1],[2290,500,3],[640,1480,2],[1100,1480,2]].forEach(([x,y,r],k)=>{const [a,b]=r%2?[40,56]:[56,40];box(x-a,y-b,x+a,y+b);put('h',x,y,{r,i:(k*11+5)%997})});
+   for(const x of [760,1640]){put('carv',x,48);box(x-106,30,x+106,66)} /* carvings of the serpent on the back wall */
    h.df=[1750,1000];box(1654,860,1846,1040); /* the Deepforge, cut into the rock (it2, 2026-12-18: moved down here from the Ashen Cliffs); its door just in front, DGN's entry below */
    for(const [x,y] of [[300,100],[2100,100],[60,600],[2340,700],[60,1400],[2340,1400],[c-130,120],[c+130,120],[1630,1100],[1870,1100],[900,1200],[1300,300]])put('braz',x,y)}})}
 /* the camp down here: its fire (cooking), its chest and its stone; the surface keeps only its gate */
@@ -54,6 +55,23 @@ const dhHearth3=()=>[].concat(lat3(0,0,0,44,44,10,12,DHS.d),lat3(0,10,0,40,40,6,
 const dhBraz3=()=>[].concat(lat3(0,0,0,10,6,6,8,DHS.d),lat3(0,6,0,3,3,26,6,'#3a3230'),lat3(0,32,0,10,13,8,8,'#3a3230'),lat3(0,40,0,8,0,14,8,'#ff8a2a',{e:1}));
 const dhStair3=w=>{const F=[];for(let k=0;k<7;k++)F.push(...box3(-42,0,-k*14-14,42,k*9+9,-k*14,k%2?DHS.w:DHS.w2));F.push(...box3(-70,0,-110,-44,150,40,DHS.d),...box3(44,0,-110,70,150,40,DHS.d),...box3(-70,130,-20,70,160,40,DHS.w2),...box3(-30,140,40,30,150,41,DHS.tr));return F};
 const dhForge3=()=>[].concat(box3(-46,0,-36,46,10,36,DHS.d),box3(-40,10,-30,40,56,30,DHS.w),box3(-18,12,29,18,36,31,'#ff6a20',1),box3(-14,56,-14,14,120,14,DHS.d),grp3({x:-58,y:14,rz:-.25},box3(-14,0,-12,14,12,12,'#7a4a2a')),grp3({x:-58,y:26,rz:-.25},box3(-15,0,-13,15,2,13,'#5a3a1e')));
+/* a carved stone (it2, 2026-12-18): the four-legged serpent that drove the dwarves and the elves from their old lands, falling on both. Its face (+z) is the relief */
+function dhCarv3(){const F=[],a=L=>{for(const q of L)F.push(q)},sl='#6a6670',sp='#2e2a34',fg='#d8d2c4',dk='#3a3640';
+ a(box3(-66,0,-10,66,8,10,dk));for(let y=8;y<104;y+=8)for(let x=-60;x<60;x+=24)a(box3(x,y,-6,x+24,y+8,6,sl)); /* (in small pieces, so the faces sort right behind the figures) */a(box3(-63,104,-8,63,111,8,DHS.w2));a(box3(-63,8,-8,-59,104,8,DHS.w2));a(box3(59,8,-8,63,104,8,DHS.w2)); /* the slab and its frame */
+ for(let x=-52;x<52;x+=8)a(box3(x,106,8,x+4,109,8.6,DHS.tr)); /* a band of gilded runes along the top */
+ a(box3(-58,10,6,58,14,9,sp)); /* the ground line */
+ const by=x=>58+10*dsin((x+54)/14); /* the serpent: a long winding body, four legs, a crest and open jaws */
+ for(let x=-54;x<14;x+=6){const y=by(x);a(box3(x,y-5,6,x+7,y+5,10,sp));if(((x+54)/6)%2===0)a(box3(x+2,y+5,7,x+5,y+9,9,sp))}
+ a(box3(-60,by(-54)-2,6,-54,by(-54)+12,9,sp));a(box3(-62,by(-54)+10,6,-57,by(-54)+16,9,sp)); /* the tail curls up */
+ for(const x of [-44,-30,-10,4]){const y=by(x);a(box3(x,30,6,x+5,y-3,9.5,sp));a(box3(x-3,26,6,x+8,30,9.5,sp))} /* legs and clawed feet */
+ {const y=by(14);a(box3(14,y-4,6,32,y+8,10.5,sp));a(box3(16,y-12,6,32,y-7,10,sp));a(box3(26,y+2,10.5,28,y+4,11,dk));for(const t of [20,25,30])a(box3(t,y-7,8,t+1.5,y-4,10,fg))} /* head, lower jaw, eye, fangs */
+ const dwarf=(x,y0,ax)=>{a(box3(x-4,y0,6,x+4,y0+8,9,fg));a(box3(x-6,y0+8,6,x+6,y0+20,10,fg));a(box3(x-4,y0+20,6,x+4,y0+27,10,fg));a(box3(x-4,y0+13,10,x+4,y0+21,11.5,fg));
+  if(ax){a(box3(x-9,y0+8,9,x-7,y0+32,10.5,fg));a(box3(x-15,y0+25,9,x-9,y0+32,10.5,fg))}};
+ const elf=(x,y0)=>{a(box3(x-3,y0,6,x+3,y0+15,9,fg));a(box3(x-4,y0+15,6,x+4,y0+31,9.5,fg));a(box3(x-3,y0+31,6,x+3,y0+38,9.5,fg));a(box3(x+3,y0+34,7,x+6,y0+37,8.5,fg));
+  a(box3(x-8,y0+4,8,x-6.5,y0+50,10,fg));a(box3(x-9,y0+50,8,x-5.5,y0+56,10,fg))};
+ dwarf(38,14,1);elf(52,14);dwarf(-46,14,1);elf(-26,14); /* a dwarf with his axe up and an elf with her spear before the jaws; more behind it */
+ a(box3(-14,14,6,8,20,9.5,fg));a(box3(8,14,6,14,20,9.5,fg)); /* one fallen beneath it */
+ return F}
 const dhAnvil3=()=>[].concat(box3(-8,0,-6,8,14,6,'#3a3230'),box3(-16,14,-7,16,22,7,'#4a4650'),box3(16,16,-4,24,21,4,'#4a4650'));
 /* the gate up top: a hill of rock, and a stone arch with iron-bound doors set into it, its front (+z) towards the road */
 function dhHill3(i){const F=[],r=k=>ART.hash(i,k,361);F.push(...sph3(0,0,0,175,'#6a6470',{sy:.8,n:14,m:7}),...sph3(-60,0,-40,120,'#625c68',{sy:.9,n:12,m:6}),...sph3(70,0,-50,110,'#6e6874',{sy:.85,n:12,m:6}));
@@ -77,7 +95,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  const wk='dhw';for(let x=20;x<w;x+=40)for(const y of [22,hh-8])if(Math.abs(x-w/2)>70||y>100)up(x,y,wk,()=>grp3({k:2.2},wall3('rock','#3a3640')));
  for(let y=40;y<hh-20;y+=40)for(const x of [8,w-8])up(x,y,wk,()=>grp3({k:2.2},wall3('rock','#3a3640')),1);
  up(h.st[0],h.st[1]+50,'dhstair',dhStair3);
- for(const q of h.P){if(q.k==='pil')up(q.x,q.y,'dhpil',dhPil3,0,26);else if(q.k==='hearth'||q.k==='camp')up(q.x,q.y,'dhhearth',dhHearth3,0,40);else if(q.k==='braz')up(q.x,q.y,'dhbraz',dhBraz3);
+ for(const q of h.P){if(q.k==='pil')up(q.x,q.y,'dhpil',dhPil3,0,26);else if(q.k==='hearth'||q.k==='camp')up(q.x,q.y,'dhhearth',dhHearth3,0,40);else if(q.k==='braz')up(q.x,q.y,'dhbraz',dhBraz3);else if(q.k==='carv')up(q.x,q.y,'dhcarv',()=>grp3({k:1.6},dhCarv3()),0,40);
   else if(q.k==='anvil')up(q.x,q.y,'dhanvil',dhAnvil3);else if(q.k==='h')up(q.x,q.y,'sh:dwarves:'+q.i,()=>stlHouse('dwarves',q.i),q.r)}
  if(h.inn){const I=dhInn(h.i);up(h.inn[0],h.inn[1],'innm:dwarves',()=>innModel('dwarves'));if(I&&nearP(h.ik[0],h.ik[1]))UP3.push({wx:h.ik[0],wy:h.ik[1],f:()=>{U3(h.ik[0],h.ik[1]);sh3(h.ik[0],h.ik[1],8);const sp=innSpec(I);m3('innk:'+I.i,po=>hum3(sp,po),h.ik[0],h.ik[1],CAMYAW,8,false,{});
   const nr=dhInnNear()===I;U1(h.ik[0],h.ik[1]);tx(nr?'[E] TALK':'Innkeeper '+I.k,h.ik[0],h.ik[1]-44*ZM,nr?'#ffe890':'#f8e0a0',10,'center');tx(I.n.toUpperCase(),h.inn[0],h.inn[1]-110*ZM,'#f8e0a0',11,'center')}})}
@@ -93,7 +111,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  /* lit by braziers and the hearth: dim at the edges */
  {const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.42)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
   const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
-  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);if(h.df)hole(h.df[0],h.df[1]+60,60,320);ctx.drawImage(DKC,0,0)}
+  hole(P.x,P.y,60,240);hole(h.fire[0],h.fire[1],80,300+6*Math.sin(t*9));for(const q of h.P)if(q.k==='braz')hole(q.x,q.y,30,170+4*Math.sin(t*11+q.x));else if(q.k==='carv')hole(q.x,q.y+30,50,190);if(h.inn)hole(h.ik[0],h.ik[1]-20,40,200);if(h.sm)hole(h.sm[0],h.sm[1]+40,40,200);if(h.df)hole(h.df[0],h.df[1]+60,60,320);ctx.drawImage(DKC,0,0)}
  for(const f of UIQ)f();
  huntHp(W-172,30);tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
  const i=dhNear();tx(i>=0?'[E] climb the stairs back up':dhInnNear()?'[E] talk to the innkeeper':'',W/2,H-16,'#ff0',13,'center')}

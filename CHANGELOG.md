@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **The port is on the coast** (not released yet): the port has moved south to the sea's edge, and the road from the town runs on down to it. https://github.com/xXBONDXx/goblin-fields/commit/44c6ea76f72611bf60fffcfa7109ec4e9ef2a585
+
 - **The road reaches Pinebrook's square** (not released yet): the paved road used to stop at the edge of Pinebrook Village. It now runs right past the village square. The Oak and Ale inn and a few houses moved to make room. https://github.com/xXBONDXx/goblin-fields/commit/09746fbe10e1fe8444afa1c89cee89502bc1805f
 
 - **Paths to the goblin camp** (not released yet): dirt paths now lead from the goblin camp north to the ruined road and west to the South savanna. https://github.com/xXBONDXx/goblin-fields/commit/9fece3756a9be914132b11497fd9fbb9a1bac702

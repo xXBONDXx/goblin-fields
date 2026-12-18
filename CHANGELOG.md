@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **Pinebrook's pad and carriage** (not released yet): the teleport pad and the carriage now stand just south of the road, and the dirt track that ran under the paved road east of the village is gone. https://github.com/xXBONDXx/goblin-fields/commit/fb710c86d0db17d2d11f12deeb88192fd2998bad
 - **Northwatch Fort's road** (not released yet): the paved road from the north-east now runs down the fort's east side and round the south to its gate, and the road east joins it. https://github.com/xXBONDXx/goblin-fields/commit/d12f8ddc46676f8cb1e43737d81b20e9917e2f34
 - **The Lakeside's road** (not released yet): the dirt paths round the Lakeside camp are gone, and so is the stone road that cut through it. The paved road from the west now runs on round the south of the lake and joins the road to the north-east. https://github.com/xXBONDXx/goblin-fields/commit/1dd594e1fcdfb2f78f2c0e571c6dc5cb6c3add19
 - **No path across the East plains** (not released yet): the dirt path through the East plains, where the wolves and boars roam, is gone. https://github.com/xXBONDXx/goblin-fields/commit/45f07a103b13b1cd9dad5da85a6f83860f7e5460

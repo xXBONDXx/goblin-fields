@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **The Lakeside's road** (not released yet): the dirt paths round the Lakeside camp are gone, and so is the stone road that cut through it. The paved road from the west now runs on round the south of the lake and joins the road to the north-east. https://github.com/xXBONDXx/goblin-fields/commit/1dd594e1fcdfb2f78f2c0e571c6dc5cb6c3add19
 - **No path across the East plains** (not released yet): the dirt path through the East plains, where the wolves and boars roam, is gone. https://github.com/xXBONDXx/goblin-fields/commit/45f07a103b13b1cd9dad5da85a6f83860f7e5460
 
 - **The port is on the coast** (not released yet): the port has moved south to the sea's edge, and the road from the town runs on down to it. https://github.com/xXBONDXx/goblin-fields/commit/44c6ea76f72611bf60fffcfa7109ec4e9ef2a585

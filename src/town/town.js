@@ -36,6 +36,7 @@ const ART=(()=>{
  const REACH0=520,REACH1=640,BIOB2=300;
  function bioW(x,y){const z=zoneOf(x,y),rch=REACH0+(fbm(x/300,y/300,33)-.5)*REACH1,L=rch+BIOB2,D={};let dm=1e9; /* one rule inside and outside the areas, so the two sides of an edge always meet */
   for(const k in ZR){const [a,b,w,h,q]=ZR[k],dx=Math.max(a-x,0,x-a-w),dy=Math.max(b-y,0,y-b-h);if(dx>L||dy>L)continue;const d=+k===z?0:Math.sqrt(dx*dx+dy*dy);if(d<L&&(D[q]==null||d<D[q]))D[q]=d;if(d<dm)dm=d}
+  {const d=dofD(x,y)+rch*.7;if(d<L){if(D.d==null||d<D.d)D.d=d;if(d<dm)dm=d}} /* the Dark Oak Forest's wider woods (DOFX): its ground right to the outline, then the usual fade */
   if(dm>=L)return ['w',null];const W={};let best='w',bw=-1;
   for(const k in D){const v=Math.max(0,Math.min(1,D[k]/L+(fbm(x/120,y/120,21+KI[k])-.5)*.3));W[k]=1-v*v*(3-2*v);if(W[k]>bw){bw=W[k];best=k}}
   {const v=Math.max(0,Math.min(1,(dm-rch)/BIOB2+(fbm(x/120,y/120,27)-.5)*.4)),ww=v*v*(3-2*v);if(ww>0)W.w=ww;if(ww>bw)best='w'}

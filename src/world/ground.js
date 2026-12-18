@@ -118,8 +118,8 @@ function fbGen(bi,bj){const L=[];let sd=((Math.imul(bi,73856093)^Math.imul(bj,19
    const thin=(q_<.85&&inArea(tx_,ty,70+rg))||(q_<.6&&inArea(tx_,ty,150+rg))||(q_<.3&&inArea(tx_,ty,250+rg)); /* fewer trees near the areas: the woods thicken gradually (it2) */
    if(thin||inArea(tx_,ty,34+rg*.6)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
    if(GLD&&q_<.8&&gladeAt(tx_,ty)||q_<.65&&hlOn(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
-   if(nearOld(tx_,ty,900)){const [,BW]=ART.bioW(tx_,ty);if(BW){
-    let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
+   if(nearOld(tx_,ty,900)||dofD(tx_,ty)<900){const [bk,BW0]=ART.bioW(tx_,ty),BW=BW0||(bk==='d'?{d:1}:null);if(BW){ /* (deep in the Dark Oak Forest's wider woods there is only its kind: dark oaks) */
+    let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(!BW0)dn=.32; /* (thinner there, so you can see yourself) */if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
     let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];L.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}}}
   let T_=LTREE[WKIND[gK(tx_,ty)]];{const T=elTnAt(tx_-WO[28][0],ty-WO[28][1],500);if(T&&T.i)T_=ELWD} /* a wood of its own round each elven village */if(!T_)continue;if(q3<T_[0]+T_[1]*gTr(tx_,ty))L.push([Math.round(tx_),Math.round(ty),T_[2][Math.floor(q2*T_[2].length)]])}
  for(const [x,y] of CTREE)if(Math.floor(x/FBK)===bi&&Math.floor(y/FBK)===bj)L.push([x,y,0]); /* the city's own trees */

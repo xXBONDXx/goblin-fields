@@ -493,6 +493,9 @@ const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10
  frostq:['w:magic:5'],webq:['w:ranged:5','d:b:1'],serpent:['w:melee:5'],pharaoh:['a:25:0','a:25:1','a:25:2','w:magic:6'],dknight:['a:26:0','a:26:1','a:26:2','w:melee:6'],stormg:['a:27:0','a:27:1','a:27:2','w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7','d:b:0']};
 /* boss capes (it2): guaranteed from their boss until you own one, never from the normal drop roll. The Elder Dragon was made much harder for it */
 const BCDROP={dragon:'d:b:0'},BCROLL={webq:['d:b:1',.1]}; /* BCROLL: a cape rolled each kill (every player rolls, so the worlds stay the same), given if you don't own one */
+/* the Dark Oak Forest's wider woods (it2, 2026-12-18, the red outline on the map): its dark ground and dark oaks reach out to here. Show only (ground and trees). Here, not in world/land.js: the ground (town/town.js) asks while the page loads */
+const DOFX=(L=>{L.push(L[0]);L.x0=Math.min(...L.map(p=>p[0]));L.x1=Math.max(...L.map(p=>p[0]));L.y0=Math.min(...L.map(p=>p[1]));L.y1=Math.max(...L.map(p=>p[1]));return L})([[6310,-8963],[7121,-9089],[8472,-9396],[9643,-9179],[10724,-8603],[11986,-8459],[13787,-8819],[15769,-8963],[17751,-9450],[19193,-9450],[20184,-9936],[20130,-8639],[19914,-6837],[19823,-4855],[20274,-2333],[20995,-747],[20454,-711],[18472,-891],[17391,-1612],[16760,-2837],[13877,-2963],[13067,-3504],[12076,-3558],[11625,-3143],[10544,-2873],[9373,-2657],[8832,-3774],[8652,-4675],[8022,-6333],[7445,-7197],[6544,-8729]]);
+function dofD(x,y){const L=DOFX;if(x<L.x0-1500||x>L.x1+1500||y<L.y0-1500||y>L.y1+1500)return 1e9;let ins=false;for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i];if((ay>y)!==(by>y)&&x<ax+(bx-ax)*(y-ay)/(by-ay))ins=!ins}if(ins)return 0;let b=1e18;for(let i=1;i<L.length;i++){const [ax,ay]=L[i-1],[bx,by]=L[i],vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),ex=ax+vx*t-x,ey=ay+vy*t-y,d=ex*ex+ey*ey;if(d<b)b=d}return Math.sqrt(b)} /* 0 inside, else how far out */
 /* ===== the Silverbough Spire's uniques ===== (it2, 2026-12-14: "1a 2a 3a 4a 5a"). Five floors, each boss with its own set and a
    weapon (styles turn: bow, staff, blade, bow, sceptre), the last boss a cape as well. 1 in 20 per kill, like the dungeon bosses.
    The weapons attack fast; the bows' and staves' shots bounce off the arena's walls until they hit or run out (SPWX: 'style:tier' -> floor).
@@ -12528,6 +12531,7 @@ const ART=(()=>{
  const REACH0=520,REACH1=640,BIOB2=300;
  function bioW(x,y){const z=zoneOf(x,y),rch=REACH0+(fbm(x/300,y/300,33)-.5)*REACH1,L=rch+BIOB2,D={};let dm=1e9; /* one rule inside and outside the areas, so the two sides of an edge always meet */
   for(const k in ZR){const [a,b,w,h,q]=ZR[k],dx=Math.max(a-x,0,x-a-w),dy=Math.max(b-y,0,y-b-h);if(dx>L||dy>L)continue;const d=+k===z?0:Math.sqrt(dx*dx+dy*dy);if(d<L&&(D[q]==null||d<D[q]))D[q]=d;if(d<dm)dm=d}
+  {const d=dofD(x,y)+rch*.7;if(d<L){if(D.d==null||d<D.d)D.d=d;if(d<dm)dm=d}} /* the Dark Oak Forest's wider woods (DOFX): its ground right to the outline, then the usual fade */
   if(dm>=L)return ['w',null];const W={};let best='w',bw=-1;
   for(const k in D){const v=Math.max(0,Math.min(1,D[k]/L+(fbm(x/120,y/120,21+KI[k])-.5)*.3));W[k]=1-v*v*(3-2*v);if(W[k]>bw){bw=W[k];best=k}}
   {const v=Math.max(0,Math.min(1,(dm-rch)/BIOB2+(fbm(x/120,y/120,27)-.5)*.4)),ww=v*v*(3-2*v);if(ww>0)W.w=ww;if(ww>bw)best='w'}
@@ -14152,8 +14156,8 @@ function fbGen(bi,bj){const L=[];let sd=((Math.imul(bi,73856093)^Math.imul(bj,19
    const thin=(q_<.85&&inArea(tx_,ty,70+rg))||(q_<.6&&inArea(tx_,ty,150+rg))||(q_<.3&&inArea(tx_,ty,250+rg)); /* fewer trees near the areas: the woods thicken gradually (it2) */
    if(thin||inArea(tx_,ty,34+rg*.6)||inArea(tx_,ty-40,34)||!treeOK(tx_,ty+30))continue;
    if(GLD&&q_<.8&&gladeAt(tx_,ty)||q_<.65&&hlOn(tx_,ty))continue; /* a glade round each wild creature's home, so you can see them in the woods (2b) */
-   if(nearOld(tx_,ty,900)){const [,BW]=ART.bioW(tx_,ty);if(BW){
-    let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
+   if(nearOld(tx_,ty,900)||dofD(tx_,ty)<900){const [bk,BW0]=ART.bioW(tx_,ty),BW=BW0||(bk==='d'?{d:1}:null);if(BW){ /* (deep in the Dark Oak Forest's wider woods there is only its kind: dark oaks) */
+    let n=0,dn=0;for(const k in BW){n+=BW[k];dn+=BW[k]*ATREE[k][0]}dn/=n;if(!BW0)dn=.32; /* (thinner there, so you can see yourself) */if(q3>=dn)continue; /* round an old area, its own kind of trees: they thin or thicken into the woods */
     let u=q2*n,pick='w';for(const k in BW){u-=BW[k];if(u<=0){pick=k;break}}const L_=ATREE[pick][1];L.push([Math.round(tx_),Math.round(ty),L_[Math.floor(ART.hash(Math.round(tx_),Math.round(ty),91)*L_.length)]]);continue}}}
   let T_=LTREE[WKIND[gK(tx_,ty)]];{const T=elTnAt(tx_-WO[28][0],ty-WO[28][1],500);if(T&&T.i)T_=ELWD} /* a wood of its own round each elven village */if(!T_)continue;if(q3<T_[0]+T_[1]*gTr(tx_,ty))L.push([Math.round(tx_),Math.round(ty),T_[2][Math.floor(q2*T_[2].length)]])}
  for(const [x,y] of CTREE)if(Math.floor(x/FBK)===bi&&Math.floor(y/FBK)===bj)L.push([x,y,0]); /* the city's own trees */

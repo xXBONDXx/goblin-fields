@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **The road reaches Pinebrook's square** (not released yet): the paved road used to stop at the edge of Pinebrook Village. It now runs right past the village square. The Oak and Ale inn and a few houses moved to make room. https://github.com/xXBONDXx/goblin-fields/commit/09746fbe10e1fe8444afa1c89cee89502bc1805f
+
 - **Paths to the goblin camp** (not released yet): dirt paths now lead from the goblin camp north to the ruined road and west to the South savanna. https://github.com/xXBONDXx/goblin-fields/commit/9fece3756a9be914132b11497fd9fbb9a1bac702
 
 - **The Dark Oak Forest is much bigger** (not released yet): its dark ground and tall dark oaks now spread over all the land north of the North woods, east to the river. https://github.com/xXBONDXx/goblin-fields/commit/1bebdd94ca563702d281f3b750c32c7bf743401a

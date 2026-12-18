@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **The Deepforge goes underground** (not released yet): its door is now down in the Ashen Cliffs camp's hall (go down through the camp's gate), with its keeper and guards. The hall is four times bigger, and the fire, bank chest, teleport stone, bellows forge and houses are spread out. Nothing is left of the old grounds up top. https://github.com/xXBONDXx/goblin-fields/commit/b5bf461cd0c252ca2f73bb1d807ea7984b9c8a25
 - **Pinebrook's pad and carriage** (not released yet): the teleport pad and the carriage now stand just south of the road, and the dirt track that ran under the paved road east of the village is gone. https://github.com/xXBONDXx/goblin-fields/commit/fb710c86d0db17d2d11f12deeb88192fd2998bad
 - **Northwatch Fort's road** (not released yet): the paved road from the north-east now runs down the fort's east side and round the south to its gate, and the road east joins it. https://github.com/xXBONDXx/goblin-fields/commit/d12f8ddc46676f8cb1e43737d81b20e9917e2f34
 - **The Lakeside's road** (not released yet): the dirt paths round the Lakeside camp are gone, and so is the stone road that cut through it. The paved road from the west now runs on round the south of the lake and joins the road to the north-east. https://github.com/xXBONDXx/goblin-fields/commit/1dd594e1fcdfb2f78f2c0e571c6dc5cb6c3add19

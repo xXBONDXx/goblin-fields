@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **No path across the East plains** (not released yet): the dirt path through the East plains, where the wolves and boars roam, is gone. https://github.com/xXBONDXx/goblin-fields/commit/45f07a103b13b1cd9dad5da85a6f83860f7e5460
+
 - **The port is on the coast** (not released yet): the port has moved south to the sea's edge, and the road from the town runs on down to it. https://github.com/xXBONDXx/goblin-fields/commit/44c6ea76f72611bf60fffcfa7109ec4e9ef2a585
 
 - **The road reaches Pinebrook's square** (not released yet): the paved road used to stop at the edge of Pinebrook Village. It now runs right past the village square. The Oak and Ale inn and a few houses moved to make room. https://github.com/xXBONDXx/goblin-fields/commit/09746fbe10e1fe8444afa1c89cee89502bc1805f

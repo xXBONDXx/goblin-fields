@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **A smoother road south of Crossway** (not released yet): the paved road from Crossway down to the town used to turn a sharp corner. It now bends round in a gradual curve. https://github.com/xXBONDXx/goblin-fields/commit/dcb912b1cb6128b599e47176ab856d2e00ce98ad
+
 - **One road fewer in the woods north of the town** (not released yet): the diagonal stretch of the keep road between the east-west road and the north road is gone. The road from the town now stops where it meets the east-west road. https://github.com/xXBONDXx/goblin-fields/commit/985e125fe6e862b35e70f08140e16b638a8ea208
 
 ## 2026-12-17

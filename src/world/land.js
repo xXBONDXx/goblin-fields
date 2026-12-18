@@ -139,7 +139,7 @@ const CSTREET=[[580,560],[580,1000],[880,1000],[880,1520],[800,1520]]; /* the st
 const LONGX=[];
 /* it2 (2026-12-17): the old areas' exits that no longer get a road out (zone + side) */
 /* while the towns that were there before 2026-12-17 are laid out, roadD doesn't see the new roads (nw), so they keep their layout */
-let RDOLD=false;const RDNEW=new Set(['Pinebrook Village']); /* old towns laid out round the new roads all the same, so a road runs in to the square (it2, 2026-12-18: Pinebrook, its inn moved aside) */
+let RDOLD=false;const RDNEW=new Set(['Pinebrook Village']),RDGATE=new Set(['Northwatch Fort']); /* RDGATE: forts whose roads are cut at the walls, not 500 px out, so a road can reach the gate (it2, 2026-12-18) */ /* old towns laid out round the new roads all the same, so a road runs in to the square (it2, 2026-12-18: Pinebrook, its inn moved aside) */
 const RDNO=new Set(['1n','1e','1s','2s','16n','16s','4n','4s']);
 /* the town's own areas: the roads between them are its streets, the only ones kept besides it2's new roads (2026-12-17) */
 const CITYZ=new Set([0,5,7,9,14,15]);

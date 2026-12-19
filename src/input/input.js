@@ -19,7 +19,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
- if(SXB){sxClick();return} /* the Sell X box is open */
+ if(SXB||OFR){sxClick();return} /* the Sell X box or a shopkeeper's offer is open */
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}

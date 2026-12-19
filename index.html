@@ -2089,6 +2089,7 @@ function drinkSlot(i){
  order({k:'dr',i})}
 function drink(){if(state!=='play'&&!hunting())return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
 function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: sell from that sack instead of the bag */if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n,left=slLeft(tab),each=sellP(id);n=Math.min(n||qty(id),qty(id),Math.floor(left/each));
+ if(n<1&&left>0&&each>left){OFR={i,sk,id,c:left,nm};menu=null;return} /* it2 (2026-12-18): worth more than the wallet holds: offer all that's left */
  if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3);
  if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};
  const k=sk?skTake(G,sk,i,n):takeN(G.inv,i,n),c=sellP(id)*k;G.sl[tab].n+=c;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
@@ -2097,13 +2098,21 @@ function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: se
 const sKey=v=>stk(v)?sBase(v):v,kHave=(b,sk)=>(sk?skL(G,sk):G.inv).reduce((t,v)=>t+(v&&sKey(v)===b?qty(v):0),0);
 function sellK(b,n,sk){const L=()=>sk?skL(G,sk):G.inv,want=n||kHave(b,sk),p0=G.purse||0;let k=0,j;
  while(k<want&&(j=L().findIndex(v=>v&&sKey(v)===b))>=0){const q=qty(L()[j]),t=Math.min(q,want-k),before=kHave(b,sk);sell(j,t,sk);const d=before-kHave(b,sk);k+=d;if(d<t)break}
- if(k>1){const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n;note('Sold '+k+'x '+iName(b)+' for '+((G.purse||0)-p0).toLocaleString()+' coins (into your pouch)'+(k<want?'. '+nm+' has no coins left for the rest.':''),3)}}
+ if(k>1){const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n;note('Sold '+k+'x '+iName(b)+' for '+((G.purse||0)-p0).toLocaleString()+' coins (into your pouch)'+(k<want&&!OFR?'. '+nm+' has no coins left for the rest.':''),3)}}
 /* Sell X: type how many (keys or the buttons) */
-let SXB=null,SXBT=[],CLKM=0;
+let SXB=null,SXBT=[],CLKM=0,OFR=null;
+/* the shopkeeper's offer: one item for every coin left in the wallet. Accept sells it, decline keeps it */
+function ofrTake(){const o=OFR;OFR=null;if(!o||state!=='shop')return;const L=o.sk?skL(G,o.sk):G.inv;if(L[o.i]!==o.id||!canSell(o.id))return;const c=Math.min(o.c,slLeft(tab));if(c<1)return note(o.nm+' has no coins left for now.',3);
+ if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};o.sk?skTake(G,o.sk,o.i,1):takeN(G.inv,o.i,1);G.sl[tab].n+=c;G.purse=(G.purse||0)+c;sfx('coin');note('Sold '+iName(o.id)+' for '+c.toLocaleString()+' coins (into your pouch)',3);save()}
 function sellX(b,sk){SXB={b,sk,s:''};menu=null}
-function sxKey(e,k){if(!SXB)return false;e.preventDefault();if(k==='escape')SXB=null;else if(k==='enter')sxGo();else if(k==='backspace')SXB.s=SXB.s.slice(0,-1);else if(/^[0-9]$/.test(e.key)&&SXB.s.length<7)SXB.s=(SXB.s+e.key).replace(/^0+/,'');return true}
+function sxKey(e,k){if(OFR){e.preventDefault();if(k==='escape')OFR=null;else if(k==='enter')ofrTake();return true}if(!SXB)return false;e.preventDefault();if(k==='escape')SXB=null;else if(k==='enter')sxGo();else if(k==='backspace')SXB.s=SXB.s.slice(0,-1);else if(/^[0-9]$/.test(e.key)&&SXB.s.length<7)SXB.s=(SXB.s+e.key).replace(/^0+/,'');return true}
 function sxGo(){const o=SXB;SXB=null;if(!o||!+o.s)return;sellK(o.b,Math.min(+o.s,kHave(o.b,o.sk)),o.sk);}
-function drawSellX(){SXBT=[];if(!SXB)return;if(state!=='shop'||!kHave(SXB.b,SXB.sk)){SXB=null;return}const o=SXB,have=kHave(o.b,o.sk),n0=BT.length,w=300,h=262,x=W/2-w/2,y=150;
+function drawSellX(){SXBT=[];if(OFR){if(state!=='shop'){OFR=null;return}const o=OFR,n0=BT.length,w=380,h=150,x=W/2-w/2,y=180;
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,14,8,.97)';ctx.fillRect(x,y,w,h);frame(x,y,w,h);
+  tx(o.nm+':',x+w/2,y+24,'#ff0',12,'center');tx('"This is worth more than I got,',x+w/2,y+46,'#fff',12,'center');tx('but I\'ll give you all I have for it."',x+w/2,y+64,'#fff',12,'center');
+  tx(iName(o.id)+': worth '+sellP(o.id).toLocaleString()+', offered '+o.c.toLocaleString()+' coins',x+w/2,y+86,'#e8c020',11,'center');
+  btn(x+24,y+100,156,36,'Accept '+o.c.toLocaleString(),ofrTake,'#3a5a30');btn(x+w-180,y+100,156,36,'Decline',()=>{OFR=null});SXBT=BT.slice(n0);return}
+ if(!SXB)return;if(state!=='shop'||!kHave(SXB.b,SXB.sk)){SXB=null;return}const o=SXB,have=kHave(o.b,o.sk),n0=BT.length,w=300,h=262,x=W/2-w/2,y=150;
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,14,8,.97)';ctx.fillRect(x,y,w,h);frame(x,y,w,h);
  tx('Sell how many?',x+w/2,y+22,'#ff0',13,'center');tx(iName(o.b)+' (you have '+have.toLocaleString()+')',x+w/2,y+40,'#ddd',11,'center');
  inset(x+20,y+50,w-40,30);const v=Math.min(+o.s||0,have);tx((o.s||'')+(Date.now()%1000<500?'_':' '),x+30,y+71,'#fff',16);
@@ -20043,7 +20052,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
- if(SXB){sxClick();return} /* the Sell X box is open */
+ if(SXB||OFR){sxClick();return} /* the Sell X box or a shopkeeper's offer is open */
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}

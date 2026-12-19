@@ -76,7 +76,7 @@ function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,9
   wrap(iName(id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,sold?'#777':'#fff',10));btn(x+108,y+30,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
 setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
-function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now()),z=a.up?ELZ:zAt(a.x,a.y);n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
+function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now());let z=a.up?ELZ:zAt(a.x,a.y);if(z<0)z=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn]?P.zn:0; /* out in the open country there's no zone: you keep the one you walked out of (zoneMove1), so he takes yours, or nobody could talk to him at the wild stops (it2, 2026-12-18) */n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
  if(z>=0){n.x=a.x-WO[z][0];n.y=a.y-WO[z][1]}n.bw=a.st<0?{fx:a.fx,fy:a.fy,wk:performance.now()/90}:null;
  const k=a.st>=0?(a.left<=60?'l':'a')+a.visit:'w';if(WTK!==null&&k!==WTK&&k!=='w'&&state!=='title'&&state!=='lobby'){const m=k[0]==='a'?'The wandering trader Corwin has arrived in '+TRSTOP[a.st][0]+'! He stays for 10 minutes.':'Corwin the wandering trader leaves '+TRSTOP[a.st][0]+' in 1 minute!';note(m,5);{const L=LOGM[LOGM.length-1];if(L&&L.t===m)L.c='#ffb040'} /* note() logs it already: just colour it (it showed twice) */sfx('coin')}WTK=k;TRA=a;return n}
 /* drawn standing in the world with everything else */

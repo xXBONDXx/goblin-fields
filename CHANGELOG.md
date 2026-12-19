@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-19
+
+- **NPCs with no job are just called "Villager"** (not released yet): townsfolk with nothing to sell and no screen of their own (guards, elders, miners, farmers and the like) now show the name "Villager". Their role still shows under it. https://github.com/xXBONDXx/goblin-fields/commit/2d3f9e2f731c672dbcc5b6cad0e8867b3988bb57
+
 ## 2026-12-18
 
 - **Investments are riskier, wins capped at +50%** (not released yet): what you can win and lose both grow with the length and the risk you pick. 1 day at 50% risk is a coin flip between +50% and -50%. You never win more than +50%, and at very high risk you can lose it all. https://github.com/xXBONDXx/goblin-fields/commit/144689d9a50b7ddb046360a7614f5f4151d74bcd

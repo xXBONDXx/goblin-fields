@@ -2099,7 +2099,7 @@ function sellK(b,n,sk){const L=()=>sk?skL(G,sk):G.inv,want=n||kHave(b,sk),p0=G.p
  while(k<want&&(j=L().findIndex(v=>v&&sKey(v)===b))>=0){const q=qty(L()[j]),t=Math.min(q,want-k),before=kHave(b,sk);sell(j,t,sk);const d=before-kHave(b,sk);k+=d;if(d<t)break}
  if(k>1){const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n;note('Sold '+k+'x '+iName(b)+' for '+((G.purse||0)-p0).toLocaleString()+' coins (into your pouch)'+(k<want?'. '+nm+' has no coins left for the rest.':''),3)}}
 /* Sell X: type how many (keys or the buttons) */
-let SXB=null,SXBT=[];
+let SXB=null,SXBT=[],CLKM=0;
 function sellX(b,sk){SXB={b,sk,s:''};menu=null}
 function sxKey(e,k){if(!SXB)return false;e.preventDefault();if(k==='escape')SXB=null;else if(k==='enter')sxGo();else if(k==='backspace')SXB.s=SXB.s.slice(0,-1);else if(/^[0-9]$/.test(e.key)&&SXB.s.length<7)SXB.s=(SXB.s+e.key).replace(/^0+/,'');return true}
 function sxGo(){const o=SXB;SXB=null;if(!o||!+o.s)return;sellK(o.b,Math.min(+o.s,kHave(o.b,o.sk)),o.sk);}
@@ -2124,7 +2124,7 @@ function depositAll(){for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-
  for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]!=='s'&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v&&v[0]!=='s')||SKEYS.some(k=>skL(G,k).length))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
-function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode)sell(i);else useItem(i)}
+function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode){if(CLKM)sellK(sKey(G.inv[i]),Math.min(CLKM,kHave(sKey(G.inv[i]))));else sell(i)}else useItem(i)}
 /* it2: a golden item can be swapped for 10 of its normal version at that skill's villager (the one who buys that kind) */
 const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
  gxWho=id=>{const L=GXN.filter(t=>gxOK(t,id)).map(t=>{const n=NPCS.concat(LNPC).find(n=>n.id===t);return n&&n.n}).filter(Boolean);return L.join(' or ')};
@@ -11450,7 +11450,7 @@ function pInv(x){
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+(invCount('f')+G.inv.filter(v=>v&&v.startsWith('v:f:')).length)+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
- (state==='stor'?['Click: store in chest','Right-click: more options']:state==='ward'?['Click a set piece: hang it up','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
+ (state==='stor'?['Click: store in chest','Right-click: more options']:state==='ward'?['Click a set piece: hang it up','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click: sell  Shift: 5  Ctrl: 10','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
  if(G.claim.length)tx(G.claim.length+' item(s) held by Captain Garrick',x+100,530,'#ffd84a',9,'center');
 }
 function pGear(x){
@@ -11594,9 +11594,9 @@ function shopSell(){
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
   tx(iName(id).length>17?iName(id).slice(0,16)+'…':iName(id),x+50,y+20,'#fff',11);const q=kHave(sKey(id),sk),b=sKey(id);tx(q>1?'x'+q+' · '+sellP(id).toLocaleString()+' each':'Sell for '+sellP(id).toLocaleString(),x+50,y+38,'#e8c020',11);if(q>1)tx(String(q),x+6,y+16,'#ffe060',11);
   if(sk){ctx.save();ctx.globalAlpha=.9;drawIcon('s:'+sk,x+164,y+26,22);ctx.restore()}
-  BT.push({x,y,w:188,h:50,fn:()=>sellK(b,0,sk),rc:()=>openMenu(iName(id)+(q>1?' x'+q:''),(q>1?[1,5,10].filter(n=>n<q).map(n=>['Sell '+n,()=>sellK(b,n,sk)]).concat([['Sell X...',()=>sellX(b,sk)],['Sell all ('+q+')',()=>sellK(b,0,sk)]]):[['Sell',()=>sellK(b,0,sk)]]).concat([['Cancel',()=>{}]]))});if(hov)tip=iTip(id).concat([q>1?'Click to sell all '+q+' for '+(sellP(id)*q).toLocaleString()+' coins':'Click to sell for '+sellP(id).toLocaleString()+' coins',q>1?'Right-click to sell some':'']).filter(Boolean);
+  BT.push({x,y,w:188,h:50,fn:()=>sellK(b,CLKM?Math.min(CLKM,kHave(b,sk)):0,sk),rc:()=>openMenu(iName(id)+(q>1?' x'+q:''),(q>1?[1,5,10].filter(n=>n<q).map(n=>['Sell '+n,()=>sellK(b,n,sk)]).concat([['Sell X...',()=>sellX(b,sk)],['Sell all ('+q+')',()=>sellK(b,0,sk)]]):[['Sell',()=>sellK(b,0,sk)]]).concat([['Cancel',()=>{}]]))});if(hov)tip=iTip(id).concat([q>1?'Click to sell all '+q+' for '+(sellP(id)*q).toLocaleString()+' coins':'Click to sell for '+sellP(id).toLocaleString()+' coins',q>1?'Shift-click: 5, ctrl-click: 10, right-click: more':'']).filter(Boolean);
  });
- tx('Click an item to sell it. You can also click items in your inventory.',W/2,H-72,'#aaa',10,'center');
+ tx('Click an item to sell it all, shift-click to sell 5, ctrl-click to sell 10. Your inventory works too.',W/2,H-72,'#aaa',10,'center');
 }
 /* a one-item shop card: icon, name, price or "In your bag", Buy */
 function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&owned(id);card(x,y,w,56,hov);drawIcon(id,x+6,y+6,44);
@@ -20041,7 +20041,7 @@ addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboard
  if(devEdit)devTxt=(devTxt+t.replace(/[^A-Za-z0-9-]/g,'')).toUpperCase().slice(0,20);else codeTxt=(codeTxt+t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase().slice(0,6)});
 cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
- pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
+ pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
  if(SXB){sxClick();return} /* the Sell X box is open */
  if(e.button===2&&TRD)return;

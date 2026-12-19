@@ -169,7 +169,7 @@ function pInv(x){
  const fr=invFree();
  tx('Free slots '+fr+'/'+INV,x+100,446,fr?'#ddd':'#f66',11,'center');
  tx('Food '+(invCount('f')+G.inv.filter(v=>v&&v.startsWith('v:f:')).length)+'  ·  Prayer potions '+invCount('p'),x+100,462,'#9d9',9,'center');
- (state==='stor'?['Click: store in chest','Right-click: more options']:state==='ward'?['Click a set piece: hang it up','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click an item to sell it','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
+ (state==='stor'?['Click: store in chest','Right-click: more options']:state==='ward'?['Click a set piece: hang it up','Right-click: more options']:state==='pets'?['Click a pet: put it in the pet house','Right-click: more options']:state==='shop'&&sellMode?['Click: sell  Shift: 5  Ctrl: 10','Right-click: more options']:state==='shop'&&BUYS[tab]?['Click: use or wear','Right-click: sell or drop']:['Click: eat, drink or wear','Right-click: more options']).forEach((l,i)=>tx(l,x+100,484+i*14,'#aaa',9,'center'));
  if(G.claim.length)tx(G.claim.length+' item(s) held by Captain Garrick',x+100,530,'#ffd84a',9,'center');
 }
 function pGear(x){

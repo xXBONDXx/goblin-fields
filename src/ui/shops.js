@@ -58,9 +58,9 @@ function shopSell(){
   card(x,y,188,50,hov);drawIcon(id,x+4,y+4,42);
   tx(iName(id).length>17?iName(id).slice(0,16)+'…':iName(id),x+50,y+20,'#fff',11);const q=kHave(sKey(id),sk),b=sKey(id);tx(q>1?'x'+q+' · '+sellP(id).toLocaleString()+' each':'Sell for '+sellP(id).toLocaleString(),x+50,y+38,'#e8c020',11);if(q>1)tx(String(q),x+6,y+16,'#ffe060',11);
   if(sk){ctx.save();ctx.globalAlpha=.9;drawIcon('s:'+sk,x+164,y+26,22);ctx.restore()}
-  BT.push({x,y,w:188,h:50,fn:()=>sellK(b,0,sk),rc:()=>openMenu(iName(id)+(q>1?' x'+q:''),(q>1?[1,5,10].filter(n=>n<q).map(n=>['Sell '+n,()=>sellK(b,n,sk)]).concat([['Sell X...',()=>sellX(b,sk)],['Sell all ('+q+')',()=>sellK(b,0,sk)]]):[['Sell',()=>sellK(b,0,sk)]]).concat([['Cancel',()=>{}]]))});if(hov)tip=iTip(id).concat([q>1?'Click to sell all '+q+' for '+(sellP(id)*q).toLocaleString()+' coins':'Click to sell for '+sellP(id).toLocaleString()+' coins',q>1?'Right-click to sell some':'']).filter(Boolean);
+  BT.push({x,y,w:188,h:50,fn:()=>sellK(b,CLKM?Math.min(CLKM,kHave(b,sk)):0,sk),rc:()=>openMenu(iName(id)+(q>1?' x'+q:''),(q>1?[1,5,10].filter(n=>n<q).map(n=>['Sell '+n,()=>sellK(b,n,sk)]).concat([['Sell X...',()=>sellX(b,sk)],['Sell all ('+q+')',()=>sellK(b,0,sk)]]):[['Sell',()=>sellK(b,0,sk)]]).concat([['Cancel',()=>{}]]))});if(hov)tip=iTip(id).concat([q>1?'Click to sell all '+q+' for '+(sellP(id)*q).toLocaleString()+' coins':'Click to sell for '+sellP(id).toLocaleString()+' coins',q>1?'Shift-click: 5, ctrl-click: 10, right-click: more':'']).filter(Boolean);
  });
- tx('Click an item to sell it. You can also click items in your inventory.',W/2,H-72,'#aaa',10,'center');
+ tx('Click an item to sell it all, shift-click to sell 5, ctrl-click to sell 10. Your inventory works too.',W/2,H-72,'#aaa',10,'center');
 }
 /* a one-item shop card: icon, name, price or "In your bag", Buy */
 function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&owned(id);card(x,y,w,56,hov);drawIcon(id,x+6,y+6,44);

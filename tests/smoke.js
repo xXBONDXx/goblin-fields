@@ -776,6 +776,7 @@ function check(name, ok, detail) {
       G.sl.lj.t -= SLT; sell(0); r.push(qty(G.inv[0] || 'l:5:0') < n0);                                          /* refilled */
       G.sl = {}; G.inv = Array(INV).fill(null); for (let i = 0; i < 6; i++) G.inv[i] = 'l:1';                     /* it2 (2026-12-18): sell many, sell X */
       sellK('l:1', 2); r.push(kHave('l:1') === 4); sellX('l:1', null); SXB.s = '3'; sxGo(); r.push(kHave('l:1') === 1 && !SXB);
+      G.inv = Array(INV).fill(null); for (let i = 0; i < 12; i++) G.inv[i] = 'l:1'; CLKM = 5; invClick(3); r.push(kHave('l:1') === 7); CLKM = 10; invClick(9); r.push(kHave('l:1') === 0); CLKM = 0; /* shift / ctrl-click */
       sellK('l:1', 0); r.push(kHave('l:1') === 0);
       sellMode = false; toTown(); G.inv = inv0; G.purse = purse; G.sl = {};
       G.kch = 0; G.q = { t: 'webq', n: KCN, k: KCN, coins: 0, xp: 1, kc: 1 }; claimTask(); r.push(G.kch === 1 && !G.q && NPCS.some(n => n.id === 'kc' && n.z === 5));

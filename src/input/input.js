@@ -17,7 +17,7 @@ addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboard
  if(devEdit)devTxt=(devTxt+t.replace(/[^A-Za-z0-9-]/g,'')).toUpperCase().slice(0,20);else codeTxt=(codeTxt+t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase().slice(0,6)});
 cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
- pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
+ pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
  if(SXB){sxClick();return} /* the Sell X box is open */
  if(e.button===2&&TRD)return;

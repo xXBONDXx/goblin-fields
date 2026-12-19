@@ -17,7 +17,7 @@ IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
- sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY')}
+ sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY');sm('au',7,170,100,'AUCTION HOUSE')} /* the market (it2, 2026-12-18): its own building by the bank */
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
 for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
@@ -59,6 +59,7 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
  g:{wall:'#c0a880',beam:'#5a3a1e',door:'#3a5a7a',frame:'#2e1c10',base:'#7d776b',trim:'#5a3a1e',roof:'#3a6a9a',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#2e5a8a','#e0d0a0']},
  c:{wall:'#ecdce4',beam:'#8a3a6a',door:'#b04a8a',frame:'#5a2040',base:'#a89aa0',trim:'#b04a8a',roof:'#9a3a7a',pl:['#c8b0a0','#bca494','#d0b8a8','#c2aa9a'],rug:['#c85a9a','#f8e0ec']},
  h:{wall:'#a8a094',beam:'#34302c',door:'#3a3a48',frame:'#1e1a18',base:'#6a665e',trim:'#3a2a1e',roof:'#4a4a58',pl:['#6a4a30','#60422a','#725034','#664830'],rug:['#2a4a3a','#c8a050']},
+ au:{wall:'#d8c8a4',beam:'#5a2a1a',door:'#7a2a1a',frame:'#2e1410',base:'#7d776b',trim:'#5a2a1a',roof:'#8a2a24',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#8a2a24','#e8c060']},
  ap:{wall:'#e0dcc8',beam:'#4a6a5a',door:'#5a3a7a',frame:'#2e2440',base:'#7a8a78',trim:'#5a3a7a',roof:'#7a4a8a',pl:['#7a7a68','#6e6e5c','#848472','#747462'],rug:['#5a3a8a','#9ae0c0']}};
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
   pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
@@ -139,6 +140,8 @@ const IBDEC=(()=>{
  h(q){q.i('n',-24,12,q.zi,24,37,q.zi+1,'#5a3a1e');q.i('n',-22,14,q.zi+1,22,35,q.zi+1.5,'#e8d8a8');q.i('n',-18,17,q.zi+1.5,-4,30,q.zi+1.8,'#8ab06a');q.i('n',-4,20,q.zi+1.5,12,33,q.zi+1.8,'#a8c07a');q.i('n',12,15,q.zi+1.5,20,27,q.zi+1.8,'#7aa8c8');q.i('n',-16,23,q.zi+1.8,16,24,q.zi+2,'#b89a60');
   for(const [x,y] of [[-10,26],[3,28],[7,22]])q.i('n',x-1,y-1,q.zi+1.8,x+1,y+1,q.zi+3,'#d83a2a');
   for(const s of [-1,1]){const a=s<0?-62:30,b=a+32;for(const y of [12,22,32]){shelf(q,a,b,y);for(let k=0;k<5;k++){const x=a+4+k*6;if((k+y)%3)q.i('n',x-2,y+1.4,q.zi+.5,x+2,y+6.5+(k%2),q.zi+5,['#7a2a2a','#2a4a7a','#2a6a4a','#8a6a2a'][(k+y)%4]);else q.pt('n',x,grp3({x,y:y+3.4,z:q.zi,rx:Math.PI/2},lat3(0,0,0,1.8,1.8,5.6,7,'#efe6cc')))}}}},
+ au(q){q.i('n',-40,10,q.zi,40,36,q.zi+1.2,'#7a4e2a');for(let k=0;k<8;k++){const x=-34+(k%4)*18,y=13+Math.floor(k/4)*11;q.i('n',x,y,q.zi+1.2,x+12,y+9,q.zi+1.6,k%3?'#efe6cc':'#f8e0a0');q.i('n',x+5,y+7,q.zi+1.6,x+7,y+8.6,q.zi+2,'#c83a3a')} /* the back wall: a board of pinned notices, and a red banner either side */
+  for(const a of [-62,50]){q.i('n',a,6,q.zi,a+12,36,q.zi+1.2,'#8a2a24');q.i('n',a+2,30,q.zi+1.2,a+10,33,q.zi+1.6,'#e8c020');q.i('n',a+4,12,q.zi+1.2,a+8,26,q.zi+1.6,'#c8a030')}},
  ap(q){for(const s of [-1,1]){const a=s<0?-60:20,b=a+40;shelf(q,a,b,12);shelf(q,a,b,24);const C=['#d0608a','#6ae0b0','#7a8ae8','#e8c040','#c86aff','#5ad0e8'];for(let k=0;k<5;k++){bot(q,a+5+k*7.6,13.4,C[(k+(s>0?2:0))%6],1);bot(q,a+5+k*7.6,25.4,C[(k+3+(s>0?1:0))%6],k%2)}}
   HERBS.slice(0,5).forEach((hb,k)=>q.pt('n',-12+k*6,[].concat(lat3(-12+k*6,27,q.zi+2,.4,.4,9,4,'#c8b080'),sph3(-12+k*6,25,q.zi+2,2.3,hb.c,{sy:1.6,n:6,m:4}))))},
  inn(q){const c=q.b.s==='forgotten'?'#4a4044':/^(sand|mesa)$/.test(q.b.s)?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
@@ -220,16 +223,17 @@ const IBM={
  globe:()=>[].concat(lat3(0,0,0,6,4,2,10,'#5a3a1e'),lat3(0,2,0,1.4,1.4,8,8,'#6a4426'),sph3(0,18,0,7.6,'#4a8ac0',{n:12,m:8}),sph3(3,20,4.4,3.6,'#6aa04a',{n:7,m:5}),sph3(-4,16,4.2,3.2,'#6aa04a',{n:7,m:5}),lat3(0,25,0,.8,.8,3,6,'#d8b040')),
  scrolls:()=>[].concat(box3(-7,0,-7,7,12,7,'#6a4424'),...[[-3,-3],[3,-2],[0,3],[-4,3],[4,4]].map(([x,z],k)=>grp3({x,y:6,z,rz:(k%2?.12:-.12)},lat3(0,0,0,1.8,1.8,16+k,7,'#efe6cc')))),
  herbp:()=>[].concat(box3(-8,0,-8,8,8,8,'#6a4424'),...[[-4,-3,'#d0608a'],[3,-4,'#e8c040'],[0,3,'#9ae8f0'],[5,4,'#c86aff'],[-5,5,'#6ae0b0']].map(([x,z,c])=>J3(lat3(x,8,z,.6,.6,7,5,'#3a6a2a'),sph3(x,16,z,2.8,c,{n:7,m:4})))),
+ cntU:()=>[].concat(IBM.cnt(),box3(-42,16.5,-4,-26,17.6,4,'#efe6cc'),box3(-40,17.6,-3,-28,18.2,3,'#f8f0d8'),lat3(-6,16.5,0,3.6,3.6,1.2,10,'#6a4424'),grp3({x:4,y:18.6,ry:.5},box3(-1,-.6,-.6,10,.6,.6,'#7a5230'),box3(8,-2.2,-2.2,12,2.2,2.2,'#5a3a1e')),lat3(28,16.5,0,3,3,1.8,8,'#e8c020'),lat3(28,18.3,0,2,2,1.6,8,'#d8b018'),lat3(40,16.5,-2,2.6,2.6,2.4,8,'#e8c020')), /* the auctioneer's counter: papers, a gavel on its block, coins */
  potV:()=>[].concat(lat3(0,0,0,6,9,9,12,'#3a3a44'),lat3(0,9,0,9.6,9.6,1.8,12,'#4a4a56'),lat3(0,10,0,8.4,8.4,1,12,'#c86aff',{e:1}))};
 /* where each building's furniture stands, and the lights inside at night ([x, y, height]) */
 const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['crateX',212,74],['anvil',84,118],['rackR',238,118]],
  a:[['cntA',650,80],['mannB',570,64],['mannD',730,64],['mannS',574,108],['mannC',574,132],['shStand',732,120]],
  bk:[['cntB',400,104],['chest',314,84],['chestO',318,104],['bags',486,80],['coins',482,102],['plant',317,153],['plant',483,153]],
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
-for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp']]){const x=IBI[id].dx,y=IBI[id].y0;
+for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
-for(const id of ['s','g','c','h','ap']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
+for(const id of ['s','g','c','h','ap','au']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}

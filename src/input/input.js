@@ -17,7 +17,7 @@ addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboard
  if(devEdit)devTxt=(devTxt+t.replace(/[^A-Za-z0-9-]/g,'')).toUpperCase().slice(0,20);else codeTxt=(codeTxt+t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase().slice(0,6)});
 cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
- pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
+ pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;mkEdit=false;audioOn();
  if(menu){menuClick();return}
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
@@ -59,6 +59,7 @@ addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();
  if(MAPED&&state==='town'&&!nameEdit&&!devEdit){if(k==='r'){mapTurn();return}if(k==='delete'||k==='backspace'){e.preventDefault();mapDel();return}if(k==='escape'){if(MPAL)MPAL=false;else MSEL=null;return}if((e.ctrlKey||e.metaKey)&&k==='z'){mapUndo();return}if(k==='e')return}
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
+ if(mkEdit){if(state!=='shop'||!mkTab()||MKV!==1)mkEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')mkEdit=false;else if(k==='backspace')MKP=Math.floor(MKP/10);else if(/^[0-9]$/.test(e.key))MKP=Math.min(MKPMAX,MKP*10+(+e.key));return}} /* the market's price */
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}

@@ -795,7 +795,7 @@ function check(name, ok, detail) {
 
   // 5b4. Chatting with merchants, and Tobias's contracts
   await ev("open(NPCS.find(n => n.id === 'w'))"); await wait(150);
-  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc' && n.id !== 'lb' && n.id !== 'mg').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
+  check('every merchant has something to say', await ev("NPCS.concat(LNPC).filter(n => n.id !== 'hd' && n.id !== 'lc' && n.id !== 'kc' && n.id !== 'lb' && n.id !== 'mk' && n.id !== 'mg').every(n => CHAT[n.id] && CHAT[n.id].length >= 3)"));
   await ev("chatI = 0"); await wait(150);
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;

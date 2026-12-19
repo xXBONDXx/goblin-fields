@@ -117,6 +117,7 @@ In the order they're joined:
 | `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |
+| `online/market.js` | the market: players sell to each other in an online world (the auction house by the bank, the board in the town square) |
 | `ui/villager-maker.js` | the villager maker |
 | `input/input.js` | mouse and keys |
 | `input/phones.js` | touch controls |

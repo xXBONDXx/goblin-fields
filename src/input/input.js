@@ -19,6 +19,7 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
  pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();
  if(menu){menuClick();return}
+ if(SXB){sxClick();return} /* the Sell X box is open */
  if(e.button===2&&TRD)return;
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
@@ -57,6 +58,7 @@ addEventListener('mouseup',e=>{if(e.button===1){MMDR=null;return}down=false;if(e
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();
+ if(sxKey(e,k))return;
  if(MAPED&&state==='town'&&!nameEdit&&!devEdit){if(k==='r'){mapTurn();return}if(k==='delete'||k==='backspace'){e.preventDefault();mapDel();return}if(k==='escape'){if(MPAL)MPAL=false;else MSEL=null;return}if((e.ctrlKey||e.metaKey)&&k==='z'){mapUndo();return}if(k==='e')return}
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}

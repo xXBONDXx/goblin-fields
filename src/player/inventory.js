@@ -327,6 +327,27 @@ function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: se
  if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3);
  if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};
  const k=sk?skTake(G,sk,i,n):takeN(G.inv,i,n),c=sellP(id)*k;G.sl[tab].n+=c;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
+/* it2 (2026-12-18): sell many at once. A kind = one item, however many bag slots it fills (logs, ores and fish take a slot
+   each outside their sacks, weapons and armour too); sellK sells n of a kind (0 = all) from the bag, or from sack sk */
+const sKey=v=>stk(v)?sBase(v):v,kHave=(b,sk)=>(sk?skL(G,sk):G.inv).reduce((t,v)=>t+(v&&sKey(v)===b?qty(v):0),0);
+function sellK(b,n,sk){const L=()=>sk?skL(G,sk):G.inv,want=n||kHave(b,sk),p0=G.purse||0;let k=0,j;
+ while(k<want&&(j=L().findIndex(v=>v&&sKey(v)===b))>=0){const q=qty(L()[j]),t=Math.min(q,want-k),before=kHave(b,sk);sell(j,t,sk);const d=before-kHave(b,sk);k+=d;if(d<t)break}
+ if(k>1){const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n;note('Sold '+k+'x '+iName(b)+' for '+((G.purse||0)-p0).toLocaleString()+' coins (into your pouch)'+(k<want?'. '+nm+' has no coins left for the rest.':''),3)}}
+/* Sell X: type how many (keys or the buttons) */
+let SXB=null,SXBT=[];
+function sellX(b,sk){SXB={b,sk,s:''};menu=null}
+function sxKey(e,k){if(!SXB)return false;e.preventDefault();if(k==='escape')SXB=null;else if(k==='enter')sxGo();else if(k==='backspace')SXB.s=SXB.s.slice(0,-1);else if(/^[0-9]$/.test(e.key)&&SXB.s.length<7)SXB.s=(SXB.s+e.key).replace(/^0+/,'');return true}
+function sxGo(){const o=SXB;SXB=null;if(!o||!+o.s)return;sellK(o.b,Math.min(+o.s,kHave(o.b,o.sk)),o.sk);}
+function drawSellX(){SXBT=[];if(!SXB)return;if(state!=='shop'||!kHave(SXB.b,SXB.sk)){SXB=null;return}const o=SXB,have=kHave(o.b,o.sk),n0=BT.length,w=300,h=262,x=W/2-w/2,y=150;
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,14,8,.97)';ctx.fillRect(x,y,w,h);frame(x,y,w,h);
+ tx('Sell how many?',x+w/2,y+22,'#ff0',13,'center');tx(iName(o.b)+' (you have '+have.toLocaleString()+')',x+w/2,y+40,'#ddd',11,'center');
+ inset(x+20,y+50,w-40,30);const v=Math.min(+o.s||0,have);tx((o.s||'')+(Date.now()%1000<500?'_':' '),x+30,y+71,'#fff',16);
+ tx(v?'= '+(sellP(o.b)*v).toLocaleString()+' coins':'Type a number',x+w-28,y+70,'#e8c020',10,'right');
+ for(let d=0;d<10;d++){const c=d?(d-1)%3:1,r=d?Math.floor((d-1)/3):3;btn(x+20+c*56,y+90+r*34,50,30,String(d),()=>{if(o.s.length<7)o.s=(o.s+d).replace(/^0+/,'')})}
+ btn(x+20,y+90+3*34,50,30,'All',()=>{o.s=String(have)});btn(x+132,y+90+3*34,50,30,'<',()=>{o.s=o.s.slice(0,-1)});
+ btn(x+196,y+90,84,64,'Sell',sxGo,'#3a5a30',!v);btn(x+196,y+158,84,64,'Cancel',()=>{SXB=null});
+ SXBT=BT.slice(n0)}
+function sxClick(){for(const b of SXBT)if(inR(b.x,b.y,b.w,b.h)){sfx('click');b.fn();return}}
 function deposit(i,n){const id=G.inv[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!storAdd(mkS(b,q)))return note('Your storage is full! Upgrade it at the land agent.');takeN(G.inv,i,q);save()}
 function withdraw(i,n){const id=G.stor[i];if(!id)return;
  if(!stk(id)){const b=sid(id),have=sq(id),c=Math.min(n||1,have);let k=0;while(k<c&&invAdd(b))k++;if(!k)return note('Your inventory is full!');const left=have-k;if(left>1)G.stor[i]=b+'*'+left;else if(left===1)G.stor[i]=b;else G.stor.splice(i,1);save();return}
@@ -354,7 +375,7 @@ function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLa
  if(state==='stor')for(const n of amts)o.push(['Store'+al(n),()=>deposit(i,n)]);
  if(state==='pets'&&id[0]==='e')o.push(['Put in the pet house',()=>petIn(i)]);
  if(state==='ward'&&wardOK(id))o.push(['Store in wardrobe',()=>wardIn(i)]);
- if(canSell(id))for(const n of amts)o.push(['Sell'+al(n)+' for '+(sellP(id)*(n||q)).toLocaleString()+' gp',()=>sell(i,n)]);
+ if(canSell(id)){const b=sKey(id),t=kHave(b),e=sellP(id);if(t<2)o.push(['Sell for '+e.toLocaleString()+' gp',()=>sell(i,0)]);else{for(const n of [1,5,10])if(n<t)o.push(['Sell '+n+' for '+(e*n).toLocaleString()+' gp',()=>sellK(b,n)]);o.push(['Sell X...',()=>sellX(b)],['Sell all ('+t+') for '+(e*t).toLocaleString()+' gp',()=>sellK(b,0)])}} /* it2 (2026-12-18): every copy in the bag, not just this slot */
  if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);if(insL(id).length)o.push(['Inspect',()=>inspect(id)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
 function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)return;

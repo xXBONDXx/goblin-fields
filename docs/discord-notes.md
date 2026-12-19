@@ -18,6 +18,10 @@ other secrets here.
 
 ---
 
+## 2026-12-18 · it2 (auction house)
+
+An auction house. Answers (it2, with .bond567's OK): build the market board first (seller online, in your own world), max 4 listings each, accept the cheating risk for now, 5% of each sale taken, an auctioneer with his own building near the bank plus a board in the town square. The arcade-server version (listings that stay while you're offline, the same on every server) is OK'd for later. Built 2026-12-18 on branch `auction-house` (GF_SIM 138).
+
 ## 2026-12-16 · it2 (dev mode online)
 
 "All dev mode tools should work online including god mode but only in dev mode." Built the same day (GF_SIM 135), on every server. Enemy health and spawn timers count for the whole team in a fight.

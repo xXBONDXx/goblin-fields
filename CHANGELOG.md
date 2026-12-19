@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-18
+
+- **The market: sell to other players.** In an online world, visit Ambrose Quill's new auction house, just west of the bank, or the market board north-east of the fountain in the town square. Put up to four things from your bag on the market at your own price, and anyone in your world can buy them there. When something sells, the coins go straight to your bank, less a 5% cut for the auctioneer. You can take things back any time. Stay in the world while your things are up: if you leave, whatever hasn't sold comes back to your bag. Pets and the Elder Dragon's gear can't be sold. The market works in online worlds only.
+
 ## 2026-12-17
 
 - **Released to the arcade** (online version 137): everything below down to the release of version 136, including the Sunken Hoard, the region metals, fish and smithies, the new roads, the ruined keeps, the three new towns and the dwarven towns under the ground.

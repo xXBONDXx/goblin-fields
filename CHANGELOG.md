@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-19
 
+- **Cartographers and a blacked-out map** (not released yet): the world map is black outside your home lands, though the borders and names still show. Walking clears the fog around you. Every town has a cartographer by its teleport stone: do a job for them (kill a few of their land's monsters, or bring some of its ore or logs) and they map their whole land. Do a second job and they mark the way to the nearest town in a land you haven't mapped yet. Characters you already have keep every land where they know a teleport stone. https://github.com/xXBONDXx/goblin-fields/commit/3ae135566ba33f00b3ff037de6a61d02b496fadd
 - **NPCs with no job are just called "Villager"** (not released yet): townsfolk with nothing to sell and no screen of their own (guards, elders, miners, farmers and the like) now show the name "Villager". Their role still shows under it. https://github.com/xXBONDXx/goblin-fields/commit/2d3f9e2f731c672dbcc5b6cad0e8867b3988bb57
 
 ## 2026-12-18

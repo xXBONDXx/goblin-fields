@@ -504,7 +504,7 @@ function hitAnimal(a,p,n,s,nb){
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}
  if(n>0&&a.hp<=0){a.dead=d.rb?SR(170,190):d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);if(d.rb)rbFall(a,d);
-  if(me){caveDrop(a.t);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
+  if(me){caveDrop(a.t);cgKill(a);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
   if(!d.mon||d.gob||d.orc||d.rg)HD.push({id:NID++,z:a.z,x:a.x,y:a.y,k:BIGB.includes(a.t)||a.t==='gob30'||a.t==='gobr'||d.big?'bbone':'bone',life:28,lv:d.cl||d.lv}); /* it2: animals drop only bones (hides and meat come from traps) */
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Animals only drop bones: use traps for hides and meat (Tobias at the Lakeside sells them).',3)}}
 }

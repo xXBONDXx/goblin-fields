@@ -22,6 +22,7 @@ const SHOPD={};
 function shopHook(o){const s=o.shop;if(!s||SHOPFN[o.id])return;if(NAME[o.id]==null)NAME[o.id]=String(o.title||o.name||'Shop').toUpperCase();
  const L=(s.sells||[]).map(e=>{const w=String(e).trim().split(/\s+/);return {id:w[0],p:Math.max(0,Math.round(+w[1])||0)}});
  SHOPD[o.id]={L,txt:s.sellText||''};if(s.buys)BUYS[o.id]=String(s.buys);if(s.pays)SELLX[o.id]=Object.assign({},s.pays);if(s.wallet>0)SLIMX[o.id]=+s.wallet;if(s.greet&&GREET[o.id]==null)GREET[o.id]=String(s.greet)}
+for(const o of NPCREG)if(/^cg\d+$/.test(o.id))SHOPFN[o.id]=shopCarto; /* the cartographers (world/cartographers.js) */
 for(const o of NPCREG)shopHook(o);
 NJOB=o=>!!(SHOPFN[o.id]||SHOPD[o.id]);
 const sdPrice=e=>e.p||bPrice(e.id);

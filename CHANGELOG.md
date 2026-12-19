@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **Fix: the wandering trader trades again** (not released yet): at his stops in the villages, forts and camps out in the country (12 of his 17), Corwin stood there but you couldn't talk to him or trade. Now you can at every stop. https://github.com/xXBONDXx/goblin-fields/commit/c70afb41b02c171eae354eabfb3167b37fcca6c2
 - **Shopkeepers make an offer** (not released yet): if something is worth more than a shopkeeper has left to pay, they say "This is worth more than I got, but I'll give you all I have for it" and offer every coin they have left. Accept or decline. https://github.com/xXBONDXx/goblin-fields/commit/3ce400a4bf6abee5e7b91696ad9ba8559237b80a
 - **Shift-click and ctrl-click to sell** (not released yet): in every shop, shift-click an item to sell 5 and ctrl-click to sell 10, on the sell screen or in your inventory. https://github.com/xXBONDXx/goblin-fields/commit/27ce6087abe6d187d7e35fb73640ff4ca45d522e
 - **Sell many at once** (not released yet): in a shop, Sell 1, 5, 10 and Sell all now count every bag slot of that item, so a bag full of logs, ore or swords sells in one click. Sell X lets you type how many. The sell screen shows one card per item. https://github.com/xXBONDXx/goblin-fields/commit/0f946fa4414691ccc85857723421e12a929be11e

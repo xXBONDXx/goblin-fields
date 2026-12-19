@@ -207,13 +207,13 @@ function shopButcher(){
   tx(iName(id),x+48,ry+19,'#fff',11);tx(sellP(id)+' gp',x+300,ry+19,'#e8c020',11,'right');tx('Pip: '+Math.floor(sellP(id)/2),x+366,ry+19,'#888',10,'right')});
  tx('Click Sell items to sell your raw meat.',206,250,'#aaa',11,'center');
 }
-/* investments (it2, 2026-12-09, from their Investments sheet): pick any amount, 1 hour to 365 days, and a risk from 0 to 100%.
+/* investments (it2, 2026-12-09, from their Investments sheet): pick an amount up to IVMA (100k), 1 hour to IVMH (1 day; it2, 2026-12-18: was any amount, up to 365 days), and a risk from 0 to 100%.
    Base return 3% an hour at 10% risk. Reward = amount x 3%/h x hours x (risk/10%)^2; loss = amount x min(1, 3%/h x hours x (risk/10%)^1.5).
    Success chance = 1 - risk. One at a time, real time (also while you're away) */
-const IVR=.03,IVG=.5; /* it2 (2026-12-09): rewards are half the sheet's; losses stay the same */let ivAm=1000,ivHr=1,ivRk=10;
+const IVR=.03,IVG=.5; /* it2 (2026-12-09): rewards are half the sheet's; losses stay the same */let ivAm=1000,ivHr=1,ivRk=10;const IVMH=24,IVMA=100000;
 const ivCalc=(a,h,rk)=>{const r=IVR*h,q=rk/10;return{g:Math.round(a*r*q*q*IVG),l:Math.round(a*Math.min(1,r*Math.pow(q,1.5)))}};
 const ivHrs=h=>h<24?h+' hour'+(h>1?'s':''):Math.floor(h/24)+' day'+(h>=48?'s':'')+(h%24?' '+h%24+'h':'');
-function invest(){const a=Math.floor(ivAm),h=ivHr,rk=ivRk;if(G.iv||a<1||cash()<a)return;const {g,l}=ivCalc(a,h,rk);spend(a);
+function invest(){const a=Math.min(IVMA,Math.floor(ivAm)),h=cl(ivHr,1,IVMH),rk=ivRk;if(G.iv||a<1||cash()<a)return;const {g,l}=ivCalc(a,h,rk);spend(a);
  G.iv={a,h,p:rk,g,l,t:Date.now(),w:Math.random()<1-rk/100?1:0};save();sfx('coin');note('Yosef invests '+a.toLocaleString()+' coins for '+ivHrs(h)+' at '+rk+'% risk.',3)}
 const ivLeft=()=>G.iv?Math.max(0,G.iv.t+G.iv.h*3600000-Date.now()):0;
 function ivCollect(){const v=G.iv;if(!v||ivLeft()>0)return;const g=v.g!=null?v.g:Math.round(v.a*v.r),l=v.l!=null?v.l:Math.round(v.a*v.r),back=Math.max(0,v.w?v.a+g:v.a-l);
@@ -229,15 +229,15 @@ function ivPanel(x,y){const w=230,cx=x+w/2;card(x,y,w,345);tx('INVESTMENTS',cx,y
   const l=ivLeft();if(l>0){const m=Math.ceil(l/60000),d=Math.floor(m/1440);tx('Ready in '+(d?d+'d '+Math.floor(m%1440/60)+'h':m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'),cx,y+160,'#bbb',12,'center')}
   else btn(x+25,y+144,w-50,36,'Collect',ivCollect,'#3a6a30');
   tx('It keeps going while you are away.',cx,y+206,'#999',10,'center');return}
- const c=cash();ivAm=cl(Math.floor(ivAm)||0,0,1e12);
- tx('Amount',x+12,y+46,'#bbb',11);btn(x+w-52,y+34,42,18,'Max',()=>{ivAm=cash()});
+ const c=cash();ivAm=cl(Math.floor(ivAm)||0,0,IVMA);ivHr=cl(ivHr,1,IVMH);
+ tx('Amount (max 100k)',x+12,y+46,'#bbb',11);btn(x+w-52,y+34,42,18,'Max',()=>{ivAm=Math.min(IVMA,cash())});
  btn(x+6,y+56,38,22,'-10k',()=>{ivAm=Math.max(0,ivAm-10000)});btn(x+46,y+56,30,22,'-1k',()=>{ivAm=Math.max(0,ivAm-1000)});
  tx(ivAm.toLocaleString(),cx,y+72,ivAm>c?'#f88':'#e8c020',ivAm>=1e8?10:12,'center');
  btn(x+w-76,y+56,30,22,'+1k',()=>{ivAm+=1000});btn(x+w-44,y+56,38,22,'+10k',()=>{ivAm+=10000});
- tx('Length',x+12,y+98,'#bbb',11);btn(x+w-74,y+86,30,18,'<',()=>{ivHr=Math.max(1,ivHr-1)});btn(x+w-40,y+86,30,18,'>',()=>{ivHr=Math.min(8760,ivHr+1)});
+ tx('Length',x+12,y+98,'#bbb',11);btn(x+w-74,y+86,30,18,'<',()=>{ivHr=Math.max(1,ivHr-1)});btn(x+w-40,y+86,30,18,'>',()=>{ivHr=Math.min(IVMH,ivHr+1)});
  tx(ivHrs(ivHr),cx,y+120,'#fff',12,'center');
- ivSlider('h',x+14,y+128,w-28,Math.log(ivHr)/Math.log(8760),q=>{ivHr=cl(Math.round(Math.pow(8760,q)),1,8760)});
- tx('1 hour',x+14,y+152,'#888',9);tx('365 days',x+w-14,y+152,'#888',9,'right');
+ ivSlider('h',x+14,y+128,w-28,(ivHr-1)/(IVMH-1),q=>{ivHr=cl(Math.round(1+q*(IVMH-1)),1,IVMH)});
+ tx('1 hour',x+14,y+152,'#888',9);tx('1 day',x+w-14,y+152,'#888',9,'right');
  tx('Risk: '+ivRk+'%',x+12,y+172,'#bbb',11);btn(x+w-74,y+160,30,18,'<',()=>{ivRk=Math.max(0,ivRk-1)});btn(x+w-40,y+160,30,18,'>',()=>{ivRk=Math.min(100,ivRk+1)});
  ivSlider('r',x+14,y+182,w-28,ivRk/100,q=>{ivRk=Math.round(q*100)});
  const a=ivAm,{g,l}=ivCalc(a,ivHr,ivRk),e=Math.round((1-ivRk/100)*g-ivRk/100*l),row=(n,t,c2,i)=>{tx(n,x+12,y+212+i*15,'#bbb',10);tx(t,x+w-12,y+212+i*15,c2,10,'right')};

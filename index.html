@@ -14519,10 +14519,11 @@ function mDot(x,y,n,fs,big){x=Math.round(x);y=Math.round(y);const r=big?4:3;ctx.
    Where he is comes from the clock (Date.now), so every player sees him in the same place; nothing about him is in the online world.
    At each stop he has WTN items picked at random (seeded by the visit) from every shop's stock, at TRUP x the shop price; each can be
    bought once a visit (G.trb). He buys anything with a price: uniques (UNQ) at their full value, the rest at the usual 1/3; wallet 250k */
-/* it2 (2026-12-13): every new village, fort and outpost is a stop too, on a tour round the land: north from the town, west, south, then east */
+/* it2 (2026-12-13): every new village, fort and outpost is a stop too (2026-12-18: on the main continent only, in the order that's shortest by road) */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;if(S.rm)return [n,0,S.m[0]+60,S.m[1]+85];if(S.tree)return [n,ELZ,...S.tree.stop,S.tree.i];const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
-const TRSTOP=[['the town square',0,490,380],TRNEW('Pinebrook Village'),TRNEW('Northwatch Fort'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],TRNEW('Riversend Village'),['Dawnwatch Keep',33,640,560],
- TRNEW('Emberwatch Fort'),TRNEW('Southshore Village'),TRNEW('Redmesa'),TRNEW('Starfall Cove'),TRNEW('Snowhollow Camp'),TRNEW('Emerald Watch'),TRNEW('Gullhaven'),TRNEW('Crossway'),TRNEW('Fernford')].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
+const TRSTOP=[ /* it2 (2026-12-18): the shortest loop along the roads, mainland only (Riversend Village and Emerald Watch are across the water: skipped) */
+ ['the town square',0,490,380],TRNEW('Crossway'),TRNEW('Snowhollow Camp'),TRNEW('Gullhaven'),TRNEW('Northwatch Fort'),TRNEW('Pinebrook Village'),TRNEW('Starfall Cove'),TRNEW('Redmesa'),
+ TRNEW('Southshore Village'),TRNEW('Emberwatch Fort'),TRNEW('Fernford'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],['Dawnwatch Keep',33,640,560]].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
 let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
 /* a walk from a to b on a TRG grid: roads cost 1, elsewhere 3; each step checked every 10 px. Then pulled straight where it can be */
@@ -14542,22 +14543,28 @@ function trPath(a,b){const TRG=Math.max(40,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a
  if(from[s1]<0&&s1!==s0)return [a,b];const L=[];for(let i=s1;i>=0;i=from[i])L.push([cx(i),cy(i)]);L.reverse();L.unshift(a);L.push(b);
  const out=[L[0]];let i=0;while(i<L.length-1){let j=i+1;while(j+1<L.length&&Math.hypot(L[j+1][0]-L[i][0],L[j+1][1]-L[i][1])<320&&seg(L[i][0],L[i][1],L[j+1][0],L[j+1][1]))j++;out.push(L[j]);i=j}return out}
 /* the new world is big: far stops are joined along the roads (a graph of the roads' points, joined where roads meet); the grid walk only for the ends */
-let TRGR=null;
-function trGraph(){if(TRGR)return TRGR;const N=[],E=[],H=new Map(),key=(x,y)=>Math.floor(x/60)*65536+Math.floor(y/60);
+let TRGR=null;const TLK=new Set();
+function trGraph(){if(TRGR)return TRGR;const RS=WROADS.filter(r=>!r.gone); /* only the roads that are there (it2, 2026-12-18) */const N=[],E=[],H=new Map(),key=(x,y)=>Math.floor(x/60)*65536+Math.floor(y/60);
  const node=(x,y)=>{N.push([x,y]);E.push([]);const i=N.length-1,k=key(x,y);if(!H.has(k))H.set(k,[]);H.get(k).push(i);return i},link=(a,b)=>{const d=Math.hypot(N[a][0]-N[b][0],N[a][1]-N[b][1]);E[a].push([b,d]);E[b].push([a,d])};
- for(const R_ of WROADS){const L=R_.L;let prev=-1;for(let k=0;k+1<L.length||k===L.length-1;k++){const [ax,ay]=L[k];if(k===L.length-1){const i=node(ax,ay);if(prev>=0)link(prev,i);break}const [bx,by]=L[k+1],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/80));for(let j=0;j<n;j++){const i=node(ax+(bx-ax)*j/n,ay+(by-ay)*j/n);if(prev>=0)link(prev,i);prev=i}}}
+ for(const R_ of RS){const L=R_.L;let prev=-1;for(let k=0;k+1<L.length||k===L.length-1;k++){const [ax,ay]=L[k];if(k===L.length-1){const i=node(ax,ay);if(prev>=0)link(prev,i);break}const [bx,by]=L[k+1],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/80));for(let j=0;j<n;j++){const i=node(ax+(bx-ax)*j/n,ay+(by-ay)*j/n);if(prev>=0)link(prev,i);prev=i}}}
  for(let i=0;i<N.length;i++){const [x,y]=N[i],gx=Math.floor(x/60),gy=Math.floor(y/60);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=H.get((gx+a)*65536+gy+b);if(L)for(const j of L)if(j>i&&Math.hypot(N[j][0]-x,N[j][1]-y)<70)link(i,j)}}
  /* a road that ends short of another joins the nearest point of a different road (the picture's roads don't always quite meet) */
- {let r0=0;const rid=[];for(const R_ of WROADS){const n0=r0;r0=n0;rid.push(n0)}const own=new Int32Array(N.length);let ri=0,c=0;for(const R_ of WROADS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;for(let j=0;j<n&&c<N.length;j++)own[c++]=ri;ri++}
-  const ends=[];{let c2=0;for(const R_ of WROADS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;ends.push(c2,c2+n-1);c2+=n}}
+ {let r0=0;const rid=[];for(const R_ of RS){const n0=r0;r0=n0;rid.push(n0)}const own=new Int32Array(N.length);let ri=0,c=0;for(const R_ of RS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;for(let j=0;j<n&&c<N.length;j++)own[c++]=ri;ri++}
+  const ends=[];{let c2=0;for(const R_ of RS){const L=R_.L;let n=0;for(let k=0;k+1<L.length;k++)n+=Math.max(1,Math.ceil(Math.hypot(L[k+1][0]-L[k][0],L[k+1][1]-L[k][1])/80));n+=1;ends.push(c2,c2+n-1);c2+=n}}
   const dry=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/64);for(let k=1;k<n;k++)if(gSm(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,3)>.5)return false;return true}; /* never across water or rock */
-  for(const e of ends){if(e>=N.length)continue;let bj=-1,bd=5000;for(let j=0;j<N.length;j++){if(own[j]===own[e])continue;const d=Math.abs(N[j][0]-N[e][0])+Math.abs(N[j][1]-N[e][1]);if(d<bd&&dry(N[e],N[j])){bd=d;bj=j}}if(bj>=0)link(e,bj)}}
+  for(const e of ends){if(e>=N.length)continue;let bj=-1,bd=5000;for(let j=0;j<N.length;j++){if(own[j]===own[e])continue;const d=Math.abs(N[j][0]-N[e][0])+Math.abs(N[j][1]-N[e][1]);if(d<bd&&dry(N[e],N[j])){bd=d;bj=j}}if(bj>=0)link(e,bj)}
+  /* it2 (2026-12-18): roads stop at a town's edge, so a town joined the roads only by chance. Each stop is a point on the graph, joined to the
+     nearest point of every road within 1500 px; he walks those bits on the grid (TLK, trPath) */
+  const N0=N.length;TRSTOP.forEach((q,si)=>{const h=q[1]===ELZ?elTrWay(ELTN[q[4]||0])[0]:wtW(si),hi=node(h[0],h[1]),best=new Map();
+   for(let e=0;e<N0;e++){const d=Math.hypot(N[e][0]-h[0],N[e][1]-h[1]);if(d<1500&&(!best.has(own[e])||d<best.get(own[e])[1]))best.set(own[e],[e,d])}
+   for(const [e] of best.values())if(dry(h,N[e])){link(hi,e);TLK.add(hi+','+e);TLK.add(e+','+hi)}})}
  return TRGR={N,E,H}}
 function trRoad(a,b){const {N,E}=trGraph(),near_=p=>{let bi=-1,bd=900;for(let i=0;i<N.length;i++){const d=Math.abs(N[i][0]-p[0])+Math.abs(N[i][1]-p[1]);if(d<bd){bd=d;bi=i}}return bi},s0=near_(a),s1=near_(b);if(s0<0||s1<0)return null;
  const g=new Float64Array(N.length).fill(1e18),fr=new Int32Array(N.length).fill(-1),Hp=[[0,s0]];g[s0]=0;
  const push=(f,i)=>{Hp.push([f,i]);let k=Hp.length-1;while(k){const p=(k-1)>>1;if(Hp[p][0]<=Hp[k][0])break;[Hp[p],Hp[k]]=[Hp[k],Hp[p]];k=p}},pop=()=>{const t=Hp[0],l=Hp.pop();if(Hp.length){Hp[0]=l;let k=0;for(;;){const x=2*k+1,y=x+1;let m=k;if(x<Hp.length&&Hp[x][0]<Hp[m][0])m=x;if(y<Hp.length&&Hp[y][0]<Hp[m][0])m=y;if(m===k)break;[Hp[m],Hp[k]]=[Hp[k],Hp[m]];k=m}}return t};
  while(Hp.length){const [f,i]=pop();if(i===s1)break;if(f>g[i])continue;for(const [j,d] of E[i]){const v=g[i]+d;if(v<g[j]){g[j]=v;fr[j]=i;push(v,j)}}}if(g[s1]>=1e18)return null;
- const P_=[];for(let i=s1;i>=0;i=fr[i]){P_.push(N[i]);if(i===s0)break}P_.reverse();const st=trPath(a,P_[0]),en=trPath(P_[P_.length-1],b);return st.concat(P_.slice(1,-1),en)}
+ const I_=[];for(let i=s1;i>=0;i=fr[i]){I_.push(i);if(i===s0)break}I_.reverse();const P_=[N[I_[0]]];for(let k=1;k<I_.length;k++){if(TLK.has(I_[k-1]+','+I_[k]))P_.push(...trPath(N[I_[k-1]],N[I_[k]]).slice(1,-1));P_.push(N[I_[k]])} /* through a town on the grid */
+ const st=trPath(a,P_[0]),en=trPath(P_[P_.length-1],b);return st.concat(P_.slice(1,-1),en)}
 /* no road joins the two: over open land on the world grid (128 px cells, round water and rock), straightened (show only) */
 function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]-WGY0)/WCELL)],[ax,ay]=ci(a),[bx,by]=ci(b),N=WGW*WGH,RV=WKI.river,okC=(x,y)=>x>=0&&y>=0&&x<WGW&&y<WGH&&(!(WGF[y*WGW+x]&3)||(WGK[y*WGW+x]&31)===RV); /* he fords a river where there's no bridge */
  const snap=(x,y)=>{for(let r=0;r<12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(okC(x+i,y+j))return [x+i,y+j];return null},s=snap(ax,ay),e=snap(bx,by);if(!s||!e)return null;
@@ -14568,7 +14575,7 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(!okC(X,Y)||dx&&dy&&(!okC(x+dx,y)||!okC(x,y+dy)))continue;const j=Y*WGW+X,c=g[i]+(dx&&dy?1.414:1)*(WGF[j]&3?12:1);if(c<g[j]){g[j]=c;fr[j]=i;push(c+hh(j),j)}}}
  if(!dn[E_])return null;const C=[];for(let i=E_;i>=0;i=fr[i]){C.push([WGX0+(i%WGW+.5)*WCELL,WGY0+(Math.floor(i/WGW)+.5)*WCELL]);if(i===S)break}C.reverse();
  const out=[a];for(let k=4;k<C.length-1;k+=4)out.push(C[k]);out.push(b);return out}
-function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,U_=ua?elTrWay(ELTN[q[4]||0]):null,V_=ub?elTrWay(ELTN[r[4]||0]):null,A_=ua?U_[0]:wtW(i),B_=ub?V_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>6000?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?U_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?V_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
+function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,U_=ua?elTrWay(ELTN[q[4]||0]):null,V_=ub?elTrWay(ELTN[r[4]||0]):null,A_=ua?U_[0]:wtW(i),B_=ub?V_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>1500?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?U_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?V_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
 function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);

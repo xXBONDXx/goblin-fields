@@ -488,9 +488,9 @@ function check(name, ok, detail) {
       Math.random = () => 0; mjDrop({ t: 'nosuch' }); r.push(mjHave(j) < 0); mjDrop({ t: MJ[j.i][2] }); r.push(mjHave(j) >= 0);
       const b0 = G.bank; mjHand('w'); r.push(G.bank === b0 + mjPay(j) && !G.mj.w && !G.inv.includes('m:' + j.i));
       ivAm = 5000; ivHr = 1; ivRk = 10; Math.random = () => .5; invest(); r.push(G.bank === b0 + mjPay(j) - 5000 && !!G.iv && G.iv.w === 1);
-      const b1 = G.bank; ivCollect(); r.push(G.bank === b1 && !!G.iv); G.iv.t -= 3600001; ivCollect(); r.push(G.bank === b1 + 5075 && !G.iv);
-      Math.random = () => .95; invest(); G.iv.t -= 3600001; const b2 = G.bank; ivCollect(); r.push(G.bank === b2 + 4850);
-      { const c = ivCalc(1000, 24, 30); r.push(c.g === 3240 && c.l === 1000); } /* it2's sheet: 1,000 for 24 h at 30% risk */
+      const b1 = G.bank; ivCollect(); r.push(G.bank === b1 && !!G.iv); G.iv.t -= 3600001; ivCollect(); r.push(G.bank === b1 + 5021 && !G.iv);
+      Math.random = () => .95; invest(); G.iv.t -= 3600001; const b2 = G.bank; ivCollect(); r.push(G.bank === b2 + 4979);
+      { const c = ivCalc(1000, 24, 30), d = ivCalc(1000, 24, 50), e = ivCalc(1000, 24, 90); r.push(c.g === 300 && c.l === 300 && d.g === 500 && d.l === 500 && e.g === 500 && e.l === 900); } /* it2 (2026-12-18): 1 day at 50% = +-50%, wins capped at +50% */
       { const bk = G.bank, i0 = G.iv; G.iv = null; G.bank = 1e7; ivAm = 5e5; ivHr = 500; invest(); r.push(G.iv && G.iv.a === 100000 && G.iv.h === 24 && G.bank === 1e7 - 100000); G.iv = i0; G.bank = bk; ivAm = 1000; ivHr = 1 } /* at most 100k for 1 day (it2, 2026-12-18) */
       G.iv = { a: 1000, h: 1, r: .1, t: Date.now() - 3600001, w: 1 }; const b3 = G.bank; ivCollect(); r.push(G.bank === b3 + 1100); /* an old investment still pays */
       Math.random = R0; const k = JSON.parse(keep); [G.mj, G.iv, G.bank, G.purse, G.inv, G.xp.slay] = k; return r; })()`);

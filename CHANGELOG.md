@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-18
 
+- **Shift-click and ctrl-click to sell** (not released yet): in every shop, shift-click an item to sell 5 and ctrl-click to sell 10, on the sell screen or in your inventory. https://github.com/xXBONDXx/goblin-fields/commit/27ce6087abe6d187d7e35fb73640ff4ca45d522e
 - **Sell many at once** (not released yet): in a shop, Sell 1, 5, 10 and Sell all now count every bag slot of that item, so a bag full of logs, ore or swords sells in one click. Sell X lets you type how many. The sell screen shows one card per item. https://github.com/xXBONDXx/goblin-fields/commit/0f946fa4414691ccc85857723421e12a929be11e
 - **The carved story** (not released yet): the whole back wall of every dwarf hall is now one long carving, read from the far right, past the stairs, to the far left. The elves and dwarves at peace, a feast, the quarrel over a great gem, the civil war, the serpents rising from the deep, and the flight over the sea. https://github.com/xXBONDXx/goblin-fields/commit/e9778525bb7fc1776d804c06b3a29a5642e4e4fc
 - **Serpent carvings** (not released yet): every dwarf hall now has two carved stones on its back wall, showing the four-legged serpent falling on dwarves and elves. https://github.com/xXBONDXx/goblin-fields/commit/0ec22b26a186f4331e0f00b6882598618c2d561b

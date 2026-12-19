@@ -16,7 +16,9 @@ const BOSSREG=[];
 function BOSS(o){if(!o||!o.t||!T[o.t])throw new Error('Boss file with an unknown monster code: '+JSON.stringify(o&&o.t));if(BOSSREG.some(q=>q.t===o.t))throw new Error('Two boss files for '+o.t);BOSSREG.push(o)}
 /* @@NPC_FILES@@ */
 const npcTable=k=>{const T={};for(const o of NPCREG)if(o[k]!=null)T[o.id]=o[k];return T};
-const npcObj=o=>{const n={id:o.id,x:o.where.x,y:o.where.y,n:o.name,r:o.role||'',c:o.colour||'#555',shape:o.shape};if(o.where.zone&&o.where.zone!==1)n.z=o.where.zone;return n};
+/* it2 (2026-12-19): an NPC with no job (no shop or screen of its own) is just called Villager; NJOB is set once the screens are known (ui/shops.js) */
+let NJOB=null;
+const npcObj=o=>{const n={id:o.id,x:o.where.x,y:o.where.y,r:o.role||'',c:o.colour||'#555',shape:o.shape};Object.defineProperty(n,'n',{get(){return NJOB&&!NJOB(o)?'Villager':o.name},set(v){o.name=v},enumerable:true,configurable:true});if(o.where.zone&&o.where.zone!==1)n.z=o.where.zone;return n};
 const npcList=zone=>NPCREG.filter(o=>(zone===1)===(o.where.zone===1)).map(npcObj);
 const LNPC=npcList(1).concat([{id:'lc',x:580,y:432,n:'Bank chest',r:'Your bank',c:'#6a4a2a'}]); /* the Lakeside's people (npcs/ files with zone 1), then the bank chest (it2: a chest linked to the bank, unlocked with LCNEED) */
 /* ---- the accessories library (.bond567's NPC files plan, step 5): any NPC file can list these in accessories,

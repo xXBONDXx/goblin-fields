@@ -23,6 +23,7 @@ function shopHook(o){const s=o.shop;if(!s||SHOPFN[o.id])return;if(NAME[o.id]==nu
  const L=(s.sells||[]).map(e=>{const w=String(e).trim().split(/\s+/);return {id:w[0],p:Math.max(0,Math.round(+w[1])||0)}});
  SHOPD[o.id]={L,txt:s.sellText||''};if(s.buys)BUYS[o.id]=String(s.buys);if(s.pays)SELLX[o.id]=Object.assign({},s.pays);if(s.wallet>0)SLIMX[o.id]=+s.wallet;if(s.greet&&GREET[o.id]==null)GREET[o.id]=String(s.greet)}
 for(const o of NPCREG)shopHook(o);
+NJOB=o=>!!(SHOPFN[o.id]||SHOPD[o.id]);
 const sdPrice=e=>e.p||bPrice(e.id);
 function sdBuy(e){const c=sdPrice(e);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(e.id))return note('Your inventory is full!',3);spend(c);G.log[e.id]=1;sfx('coin');save()}
 const sdOK=e=>{try{const n=iName(e.id);return !!n&&n!==e.id&&bPrice(e.id)>=0}catch(x){return false}}; /* an id the game doesn't know is left out */

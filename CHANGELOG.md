@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-20
+
+- **Behind the scenes:** a list of every picture in the game, sorted into 18 groups, with a sheet of each group drawn by the game itself (`docs/asset-list.md`), so the art can be redone one group at a time.
+
 ## 2026-12-19
 
 - **Cartographers and a blacked-out map** (not released yet): the world map is black outside your home lands, though the borders and names still show. Walking clears the fog around you. Every town has a cartographer by its teleport stone: do a job for them (kill a few of their land's monsters, or bring some of its ore or logs) and they map their whole land. Do a second job and they mark the way to the nearest town in a land you haven't mapped yet. Characters you already have keep every land where they know a teleport stone. https://github.com/xXBONDXx/goblin-fields/commit/3ae135566ba33f00b3ff037de6a61d02b496fadd

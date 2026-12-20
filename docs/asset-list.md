@@ -1,0 +1,94 @@
+# Goblin Fields: every asset, by category
+
+it2 asked (2026-12-20, #development) for a list of every asset to redo, in categories to work on one at a time. Every picture in the game is drawn by code (no image files): each category below says where it lives, and has a sheet in `docs/asset-sheets/` made with the game's own drawing.
+
+Tick a category off here when it has been redone.
+
+## 1. Trees (16)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/trees.png`
+- Code: `TREE3` in `src/3d/trees.js`
+- What: oak, pine, acacia, willow, maple, yew, magic, silver, glowing blue, elder, palm, elven yew, dark oak, spine, cactus, dead tree
+
+## 2. Ground props (16)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/ground-props.png`
+- Code: `PRM` in `src/town/town.js`, `CLM` in `src/world/clutter.js`
+- What: rock, flower, shroom, fern, grass, bush, reed, stump, log, mound, bones, pil, tomb, srock, crys, obl; clutter: tuft, ice, slab, shell
+
+## 3. Town and camp scenery (73)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/scenery.png`
+- Code: `T3M` in `src/3d/town.js`
+- What: bh, tower, barrel, crate, crates, sack, bench, lamp, bush, stump, sign, sign3, elfh, elfl, fount, stall, stallG, anvil, amph, cyp, eob, tps, tent, mstand, cart2, block, logs, rock, keep, stallX, cart, hall, hall2, hallf, hallend, dyev, dyevB, dyevR, wbask, skein, bolts, tbl, staves, qbarrel, jars, planter, spin, loom, wbench, sew, fletch, gem, jewel, wood, potter, kiln, obelisk, obl, forge, heap, ore, csack, fanvil, trough, rack, shield, mstall, fgrind, brazier, dryrack, cauldron, distill, phbarrel
+
+## 4. Palisade, garrison and city pieces (9)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/camp-and-city.png`
+- Code: `CM3` in `src/world/trader.js`
+- What: palH, palV, tower, tent, dummy, flag, rack, well, gpost
+
+## 5. Shop and inn furniture (41)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/shop-furniture.png`
+- Code: `IBM` in `src/3d/buildings.js`
+- What: cnt, cntW, cntA, cntB, grind, bsw, crateX, anvil, rackR, mann, mannS, mannB, mannD, mannC, shStand, chest, chestO, coins, bags, plant, bench, cntS, cntG, cntF, cntL, cntV, cntI, tbl, appl, crateF, chairF, dress, globe, scrolls, herbp, potV, smf_cold, smf_sun, smf_crucible, smf_bell, smf_moon
+
+## 6. Animals (8)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/animals.png`
+- Code: `ANI3` in `src/3d/animals-and-pets.js`
+- What: Rabbit, Fox, Deer, Boar, Wolf, Bear, Lion, Rhino
+
+## 7. Villagers (112)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/villagers.png`
+- Code: `npcs/*.js` (looks), drawn by `hum3`
+- What: every villager in `npcs/`; their 141 accessories are in `ACC` / `WARD` (`src/3d/wardrobe.js`): wide hat, top hat, cap, sou'wester, headband, wizard hat, crown, bandana, flower, glasses, eyepatch, moustache, soot, flour, apron, scarf, necklace, tool belt, satchel, lantern, book, mug, straw hat, hood, pointed hood, coif, flat cap, feathered cap, jester hat, hennin, circlet, tiara, kettle helm, nasal helm, horned helm, mail coif, fur hat, nightcap, baker's hat, miner's helmet, tricorn, witch hat, kerchief, feather plume, flower crown, earrings, monk cowl, nun's veil, wimple, mitre, cardinal hat, skullcap, kippah, turban, headscarf, pilgrim hat, antler crown, halo, sun disc, holy symbol, cross pendant, prayer beads, stole, rope belt, templar tabard, prayer shawl, tabard, heraldic tabard, vest, bodice, fur mantle, ermine collar, ruff, collar, sash, shawl, smock, skirt, kilt, gambeson, chainmail, breastplate, pauldrons, leather apron, butcher's apron, half apron, braces, buttons, patches, belt pouch, coin purse, keyring, bandolier, long scarf, quiver, backpack, sword on back, shield on back, lute, firewood, sack, fishing net, hunting horn, scabbard, spectacles, monocle, freckles, scar, war paint, tattoo, beauty mark, nose ring, face veil, bandit mask, plague mask, eye mask, bucket, egg basket, chicken, wheat sheaf, milk pail, apple basket, piglet, carrots, scales, ledger, quill, scroll, coin bag, bread loaf, cheese wheel, fish, potion, goblet, tray of mugs, key, candle, hand bell, flowers, scripture, censer
+
+## 8. Wild monsters (overworld regions) (113)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/wild-monsters.png`
+- Code: `CAVE3` in `src/3d/animals-and-pets.js`
+- What: Tree ent (lvl 30), Vampire, Ghoul (lvl 80), Werewolf, Wraith (lvl 80), Cave troll (lvl 80), Bat, Goblin (lvl 5), Goblin archer (lvl 10), Goblin ravager (lvl 20), Goblin warrior (lvl 10), Goblin raider (lvl 20), Orc (lvl 20), Orc archer (lvl 20), Orc warlord (lvl 45), Skeleton guard (lvl 18), Skeleton archer (lvl 22), Stone golem (lvl 28), The Forgotten King (lvl 35), Elder wolf (lvl 28), Treant (lvl 35), Dark elf archer (lvl 38), The Elder Treant (lvl 45), Ice wolf (lvl 38), Frost troll (lvl 45), Yeti (lvl 50), The Frost Troll King (lvl 55), Goblin brute (lvl 30), Werewolf (lvl 32), Will-o'-wisp (lvl 36), Lake serpent (lvl 42), The Moonshadow Wraith (lvl 50), Bog zombie (lvl 36), Swamp lurker (lvl 42), Giant leech (lvl 47), The Bog Hag (lvl 55), Elf ranger (lvl 48), Elf mage (lvl 52), Grove guardian (lvl 58), The Elven Warden (lvl 65), Giant scorpion (lvl 52), Mummy (lvl 58), Sand priest (lvl 62), The Sand Pharaoh (lvl 70), Fire imp (lvl 62), Magma golem (lvl 68), Fire drake (lvl 72), The Ember Drake (lvl 80), Pirate (lvl 72), Pirate gunner (lvl 76), Sea witch (lvl 80), Frost giant (lvl 88), Mountain troll (lvl 92), Ice wraith (lvl 95), The Frost Wyrm (lvl 99), Captain Blackbrine (lvl 88), Bandit (lvl 8), Bandit archer (lvl 12), Scarecrow (lvl 16), Mad bull (lvl 20), Varro the Brigand (lvl 28), Reef crab (lvl 40), Deep one (lvl 44), Siren (lvl 48), The Tide Queen (lvl 58), Drowned knight (lvl 56), Drowned archer (lvl 60), Coral golem (lvl 66), The Drowned Admiral (lvl 72), Lizardman (lvl 60), Jungle stalker (lvl 64), Lizard shaman (lvl 68), The Emerald Serpent (lvl 78), Ash wolf (lvl 66), Charred treant (lvl 74), Cinder sprite (lvl 70), The Cinder Ent (lvl 84), Harpy (lvl 76), Gargoyle (lvl 82), Ash wraith (lvl 86), The Gargoyle Lord (lvl 92), Storm imp (lvl 80), Sea giant (lvl 88), Thunder caller (lvl 92), The Storm Lord (lvl 97), Gale wolf (lvl 86), Frost harpy (lvl 90), Ice walrus (lvl 94), The Gale Wyrm (lvl 99), Redtide pirate (lvl 64), Redtide gunner (lvl 66), Captain Redtide (lvl 78), The Hollow Captain (lvl 210), The Goblin That Was (lvl 220), The Pale Reaper (lvl 228), The King Without a Name (lvl 235), Warlord of Ash (lvl 245), The Rootless (lvl 245), The Drowned Moon (lvl 250), The Frozen Scream (lvl 255), Mother Rot (lvl 255), The Empty Queen (lvl 258), The Withered Warden (lvl 265), The Sunless Pharaoh (lvl 270), The Admiral's Ghost (lvl 272), The Hollow Serpent (lvl 278), The Burnt Drake (lvl 280), The Cinder Widow (lvl 284), Captain No-One (lvl 288), The Faceless (lvl 292), The Silent Storm (lvl 297), The Last Wyrm (lvl 299), The Gale Unbound (lvl 299)
+
+## 9. Dungeon monsters and bosses (48)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/dungeon-monsters.png`
+- Code: `MON3` in `src/3d/player-and-monsters.js`
+- What: goblin, archer, wizard, giant, gking, zombie, bonearcher, necro, golem, imp, ember, frostling, icearcher, frostmage, spiderling, webshooter, broodwitch, merfolk, harpooner, seawitch, mummy, scorpio, sandpriest, shade, nightbow, voidcaller, stormimp, skyarcher, thunderer, drakeling, firebow, flamecaller, colossus, brute, yeti, giantspider, crabking, sphinx, darkhound, rocgiant, wyvern, lich, drake, frostq, webq, serpent, pharaoh, dknight, stormg, dragon
+
+## 10. Spire, Deepforge, Vault, Hollow Throne and Hoard monsters (103)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/tower-and-vault-monsters.png`
+- Code: `MON3` (ids sp*, df*, sv*, ht*, hd*)
+- What: 5 floors x (melee, ranged, magic foe + boss) for each of the 5 dungeons, plus spiderling and sphinx
+
+## 11. Item icons (715)
+
+- [ ] redone
+- Sheet: `docs/asset-sheets/item-icons.png`
+- Code: `drawIcon` in `src/draw/item-icons.js`
+- What: **Weapons** (91); **Armour** (165); **Food, fish and other goods** (37); **Other** (335); **Potions** (36); **Artifacts and jewellery** (39); **Tools** (4); **Summoning** (8)
+
+## Not on a sheet (drawn where they stand)
+
+These are built in place rather than as one model each, so they have no sheet yet. I can make sheets for any of them when we get there.
+
+12. **Buildings**: your house, Brom's, Elda's, the bank, the small shops and the inns (`IB`, `src/3d/buildings.js`), city houses (`CHSE`), elven tree houses (`ELV`) and treetop decks, Redmesa's 8 house designs (`RMHS`), Dawnwatch Keep, the castle, the Silverbough Spire tower, the dungeon doors
+13. **The player and their gear on the body**: the hero (`src/draw/hero-flat.js`, `hum3`), armour and weapons as worn (55 armour sets in `ARMS`, every weapon look in `WPK`)
+14. **Ground and world**: grass, roads, cobbles, water, lava, ice, marsh, the hills and the world map (`src/world/*`, painted tiles)
+15. **Dungeon floors and arenas**: 25 floors (`ARN3S`, `spBg`, `src/draw/floors.js`)
+16. **Realm creatures and bosses**: the grey Forgotten Realm copies (they share the overworld models) and its 21 bosses (`CAVE3.rb*`)
+17. **Effects**: shots, spells, special attacks, particles, hit numbers (`src/3d/shots.js`, `src/core/particles.js`)
+18. **The UI**: side panel, shop screens, buttons, the book, the map (`src/ui/*`)

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-20
 
+- **New, more detailed trees** (not released yet): oaks (and the woods' plain trees), maples, willows, magic trees, pines and palms are new 3D models made in Godot, with about ten times the detail: root flares, branches, crowns of many leafy clumps with shade inside, drooping pine boughs, hanging willow strands and palm fronds. Maples now have their own slim grey trunk. With Detail set to Low (or on a computer without a graphics card) you get simpler copies.
 - **Behind the scenes:** a list of every picture in the game, sorted into 18 groups, with a sheet of each group drawn by the game itself (`docs/asset-list.md`), so the art can be redone one group at a time.
 
 ## 2026-12-19

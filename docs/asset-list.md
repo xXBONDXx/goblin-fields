@@ -2,11 +2,11 @@
 
 it2 asked (2026-12-20, #development) for a list of every asset to redo, in categories to work on one at a time. Every picture in the game is drawn by code (no image files): each category below says where it lives, and has a sheet in `docs/asset-sheets/` made with the game's own drawing.
 
-Tick a category off here when it has been redone.
+Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = made in Godot (`tools/godot-models`), with more detail where needed, packed into the page as 3D models (`src/3d/models.js`), with a low-poly copy of each.
 
 ## 1. Trees (16)
 
-- [ ] redone
+- [ ] redone. In Godot so far (`tools/godot-models/trees.gd`): oak, maple, willow, magic, pine, palm (6 of 16)
 - Sheet: `docs/asset-sheets/trees.png`
 - Code: `TREE3` in `src/3d/trees.js`
 - What: oak, pine, acacia, willow, maple, yew, magic, silver, glowing blue, elder, palm, elven yew, dark oak, spine, cactus, dead tree

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { packModels } from './models.mjs';
 const MARK = '/* @@NPC_FILES@@ */';
 const lf = s => s.replace(/\r\n/g, '\n');
 const read = p => lf(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -48,6 +49,10 @@ export function build() {
     if (page.split(MARK).length !== 2) throw new Error('the code must hold ' + MARK + ' exactly once');
     page = page.replace(MARK, MARK + '\n' + parts.join('\n'));
   }
+  /* the Godot models (assets/models, tools/models.mjs) */
+  const MMARK = '/* @@MODELS@@ */';
+  if (page.split(MMARK).length !== 2) throw new Error('the code must hold ' + MMARK + ' exactly once');
+  page = page.replace(MMARK, MMARK + '\n' + packModels(ROOT));
   /* the new world's land (made by tools/worldmap/make.mjs from it2's map picture) */
   const WMARK = '/* @@WORLD_TERRAIN@@ */';
   if (page.split(WMARK).length !== 2) throw new Error('the code must hold ' + WMARK + ' exactly once');

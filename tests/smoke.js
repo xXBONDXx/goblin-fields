@@ -40,9 +40,16 @@ function check(name, ok, detail) {
   check('inventory has 28 slots', await ev('G.inv.length') === 28);
   check('starts with 4 trout', await ev("invCount('f')") === 4);
 
-  check('the Godot trees are packed in and read back, one for every tree (models.js)', await ev(`(() => { const L = Object.keys(MDLS); if (L.length < 16) return false;
+  check('the Godot trees are packed in and read back, one for every tree (models.js)', await ev(`(() => { const L = Object.keys(MDLS).filter(k => k.startsWith('tree_')); if (L.length < 16) return false;
     for (const k of L) { const F = mdl(k); if (!F || F.length < 100 || !F.every(f => f.p.length === 3 && /^#[0-9a-f]{6}$/.test(f.c))) return k }
     return Object.keys(TREE3).every(k => TREE3[k]() === mdl('tree_' + (k === 'tree' ? 'pine' : k))) })()`) === true);
+  { const r = await ev(`(() => {
+    const has = (F, c) => F.some(f => f.c === c), r = PRM.rock({ c: '#ff0000', c2: '#0000ff' });
+    if (!r.some(f => /^#[0-9a-f]{2}0000$/.test(f.c)) || !r.some(f => /^#0000[0-9a-f]{2}$/.test(f.c))) return 'rock colours';
+    if (PRM.bush({}).length >= PRM.bush({ b: '#c02040' }).length) return 'berries';
+    for (const k of ['rock', 'flower', 'shroom', 'fern', 'grass', 'bush', 'reed', 'stump', 'log', 'mound', 'bones', 'pil', 'tomb', 'srock', 'crys', 'obl']) { const F = PRM[k]({ c: '#d8a040' }); if (!F || F.length < 60 || F.some(f => f.s)) return k }
+    for (const k of ['tuft', 'ice', 'slab', 'shell']) if (CLM[k]({}).length < 60) return k;
+    return true })()`); check('the Godot ground props are in, with each spot\'s own colours (models.js)', r === true, r); }
   // 2. Town, every shop and NPC screen, and the side panel tabs
   await ev('toTown()');
   await wait(300);

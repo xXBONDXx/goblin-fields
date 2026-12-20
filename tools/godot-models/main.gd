@@ -2,6 +2,7 @@
 # godot --path tools/godot-models -- <out dir for samples> [names]
 extends Node
 
+const PROPS := ["rock", "flower", "shroom", "fern", "grass", "tuft", "bush", "reed", "stump", "log", "mound", "bones", "pil", "tomb", "srock", "crys", "obl", "ice", "slab", "shell"]
 const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
 func _ready() -> void:
@@ -10,18 +11,31 @@ func _ready() -> void:
 	var only: Array = (args[1] as String).split(",") if args.size() > 1 else JOBS
 	var dir := ProjectSettings.globalize_path("res://").path_join("../../assets/models")
 	DirAccess.make_dir_recursive_absolute(dir); DirAccess.make_dir_recursive_absolute(out)
+	if only == ["props"]: only = PROPS
 	for name in only:
 		# it2 (2026-12-20): "stick to the high detail models for now": no low-poly copies (ML.LO = true makes one)
-		var m: ML = Callable(Trees, name).call()
+		var prop: bool = PROPS.has(name)
+		var m: ML = Callable(Props if prop else Trees, name).call()
 		var mesh := m.mesh()
+		var file: String = ("prop_" if prop else "tree_") + name
 		var node := MeshInstance3D.new(); node.mesh = mesh; node.name = name
 		var root := Node3D.new(); root.name = name; root.add_child(node)
 		var doc := GLTFDocument.new(); var st := GLTFState.new()
 		doc.append_from_scene(root, st)
-		doc.write_to_filesystem(st, dir.path_join("tree_" + name + ".glb"))
-		await shoot(root, out.path_join("tree_" + name + ".png"))
-		print("made ", name, " faces ", m.nb + m.ng,)
+		doc.write_to_filesystem(st, dir.path_join(file + ".glb"))
+		# the sample picture shows the slots in their usual colours
+		for i in mesh.get_surface_count():
+			var mt := mesh.surface_get_material(i) as StandardMaterial3D
+			if mt and mt.resource_name.begins_with("slot") and DEF.has(name):
+				mt.albedo_color = Color(DEF[name][int(mt.resource_name.substr(4)) - 1])
+		var tall: bool = ["mound", "pil", "obl", "tomb", "crys"].has(name)
+		await shoot(root, out.path_join(file + ".png"), (44.0 if tall else 26.0) if prop else 64.0, (15.0 if tall else 7.0) if prop else 22.0)
+		print("made ", name, " faces ", m.faces())
 	get_tree().quit()
+
+# the slots' usual colours (as in the game when a spot gives none)
+const DEF := {"rock": ["#8a8a8a", "#767676"], "flower": ["#e84848"], "shroom": ["#c83030", "#ffffff"], "fern": ["#2e7a2a"], "grass": ["#4e8a32", "#5ea040", "#3e7a2a"],
+	"tuft": ["#6aa83e", "#7cbc4a", "#5a9636"], "bush": ["#c02040"], "log": ["#6e4c2c"]}
 
 func save(mesh: ArrayMesh, name: String, dir: String) -> void:
 	var node := MeshInstance3D.new(); node.mesh = mesh; node.name = name
@@ -31,14 +45,14 @@ func save(mesh: ArrayMesh, name: String, dir: String) -> void:
 	doc.write_to_filesystem(st, dir.path_join("tree_" + name + ".glb"))
 	root.free()
 
-func shoot(model: Node3D, path: String) -> void:
+func shoot(model: Node3D, path: String, size: float = 64.0, cy: float = 22.0) -> void:
 	var vp := SubViewport.new(); vp.size = Vector2i(360, 400); vp.transparent_bg = true; vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.msaa_3d = Viewport.MSAA_8X
 	add_child(vp); vp.add_child(model)
-	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = 64
+	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.size = size
 	var pit := deg_to_rad(36.0)
-	cam.position = Vector3(0, 22, 0) + Vector3(0, sin(pit), cos(pit)) * 200
-	vp.add_child(cam); cam.look_at(Vector3(0, 22, 0))
+	cam.position = Vector3(0, cy, 0) + Vector3(0, sin(pit), cos(pit)) * 200
+	vp.add_child(cam); cam.look_at(Vector3(0, cy, 0))
 	var sun := DirectionalLight3D.new(); sun.shadow_enabled = true; sun.light_energy = 1.3
 	vp.add_child(sun); sun.look_at_from_position(Vector3(-0.5, 0.7, 0.55) * 100, Vector3.ZERO)
 	var env := Environment.new(); env.background_mode = Environment.BG_CLEAR_COLOR

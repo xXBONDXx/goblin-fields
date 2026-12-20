@@ -13,7 +13,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 2. Ground props (16)
 
-- [ ] redone
+- [x] redone (2026-12-20): all 20 (with the clutter) in Godot (`tools/godot-models/props.gd`), with colour slots for each spot's colours; about 96 KB
 - Sheet: `docs/asset-sheets/ground-props.png`
 - Code: `PRM` in `src/town/town.js`, `CLM` in `src/world/clutter.js`
 - What: rock, flower, shroom, fern, grass, bush, reed, stump, log, mound, bones, pil, tomb, srock, crys, obl; clutter: tuft, ice, slab, shell

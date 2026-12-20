@@ -1,6 +1,6 @@
 /* Pack the Godot models (assets/models/*.glb, made by tools/godot-models) into the page.
    Each becomes a small binary in base64: the corners once each (int16, 1/64 unit), then the triangles
-   (3 corner numbers, a colour and a flag: 1 = glows, not lit by the sun). src/3d/models.js reads it back into the
+   (3 corner numbers, a colour and a flag: bit 0 = glows, not lit by the sun; bits 1-2 = colour slot, see models.js). src/3d/models.js reads it back into the
    game's own faces, so the game draws them like any other model. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +31,8 @@ function glb(buf) {
   /* glTF colours are linear: Godot was told they're sRGB (vertex_color_is_srgb), and wrote them as given */
   const hex = v => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (const m of json.meshes) for (const pr of m.primitives) {
-    const glow = pr.material != null && /glow/.test(json.materials[pr.material].name || '') ? 1 : 0;
+    const mn = pr.material != null ? json.materials[pr.material].name || '' : '', sl = /^slot([1-3])$/.exec(mn);
+    const glow = (/glow/.test(mn) ? 1 : 0) | (sl ? +sl[1] << 1 : 0); /* bit 0: glows; bits 1-2: colour slot (the colour is then a shade of grey) */
     const [pos] = acc(pr.attributes.POSITION), [col, cn] = acc(pr.attributes.COLOR_0);
     const idx = pr.indices != null ? acc(pr.indices)[0] : Float64Array.from({ length: pos.length / 3 }, (_, i) => i);
     for (let t = 0; t < idx.length; t += 3) {

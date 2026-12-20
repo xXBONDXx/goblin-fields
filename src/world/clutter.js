@@ -27,7 +27,7 @@ const CLM={
  tuft:q=>{const C=q.cs||['#6aa83e','#7cbc4a','#5a9636'],r=[];for(let k=0;k<11;k++){const a=k*2.4,d=1+(k%4)*1.1,h=5+(k*31)%5;r.push(...grp3({x:Math.cos(a)*d*1.5,z:Math.sin(a)*d,ry:-a,rz:-.16-d*.1},lat3(0,0,0,1,.15,h,4,C[k%3])))}return r},ice:()=>[].concat(lat3(0,0,0,3.4,0,11,5,'#bfe4f4'),grp3({x:4,z:1,rz:-.35},lat3(0,0,0,2.2,0,7,5,'#a6d4ea')),grp3({x:-3.4,z:2,rz:.4},lat3(0,0,0,1.9,0,5.5,5,'#d6f0fa'))),
  slab:()=>[].concat(grp3({ry:.3,rz:.12},box3(-8,0,-4,6,4.4,4,'#9a9a90')),grp3({x:9,z:4,ry:1.1},box3(-3.4,0,-3,3.4,3.4,3,'#86867c'))),
  shell:()=>[].concat(sph3(0,1,0,2.6,'#f0d8c8',{n:7,m:4,sy:.6}),sph3(2.2,.8,.6,1.4,'#e0b0a0',{n:5,m:3,sy:.6}))};
-const clMk=q=>CLM[q.k]?CLM[q.k](q):q.k==='log'&&q.c?grp3({rz:Math.PI/2,y:2.6},lat3(0,-9,0,2.6,2.2,18,7,'#2e2624')):PRM[q.k](q);
+const clMk=q=>CLM[q.k]?CLM[q.k](q):q.k==='log'&&q.c?(mdl('prop_log')?grp3({k:.82},mq('prop_log',['#2e2624'])):grp3({rz:Math.PI/2,y:2.6},lat3(0,-9,0,2.6,2.2,18,7,'#2e2624'))):PRM[q.k](q);
 /* may something lie at (x, y)? Open, dry ground with nothing built on it */
 const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadV(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
 const CLB=new Map();

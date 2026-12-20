@@ -12,7 +12,7 @@ function mdl(name){let F=MDLF.get(name);if(F!==undefined)return F;const s=MDLS[n
  const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=new DataView(b.buffer),nv=d.getUint32(0,true),nt=d.getUint32(4,true),P=[];let o=8;
  for(let i=0;i<nv;i++){P.push([d.getInt16(o,true)/64,d.getInt16(o+2,true)/64,d.getInt16(o+4,true)/64]);o+=6}
  const h=v=>v.toString(16).padStart(2,'0');F=[];
- for(let i=0;i<nt;i++){const p=[P[d.getUint16(o,true)],P[d.getUint16(o+2,true)],P[d.getUint16(o+4,true)]],c='#'+h(b[o+6])+h(b[o+7])+h(b[o+8]);F.push(b[o+9]&1?{p,c,e:1}:{p,c});o+=10}
+ for(let i=0;i<nt;i++){const p=[P[d.getUint16(o,true)],P[d.getUint16(o+2,true)],P[d.getUint16(o+4,true)]],c='#'+h(b[o+6])+h(b[o+7])+h(b[o+8]);const fl=b[o+9];F.push(fl&1?{p,c,e:1}:fl>>1?{p,c,s:fl>>1}:{p,c});o+=10}
  MDLF.set(name,F);return F}
 /* the low-poly copies? (they swap in at once: mLoCheck forgets the pictures made of the others) */
 const mLo=()=>!gl3()||SET.dq===2||(!SET.dq&&DQA>0);
@@ -23,3 +23,23 @@ const mdlOr=(name,old)=>()=>(MLOV&&mdl(name+'_lo'))||mdl(name)||old();
 /* the trees: model name -> the tree's key in TREE3 */
 for(const [n,k] of [['oak','oak'],['maple','maple'],['willow','willow'],['magic','magic'],['pine','tree'],['palm','palm'],['acacia','acacia'],['yew','yew'],['silver','silver'],['glowb','glowb'],['elder','elder'],['eyew','eyew'],['doak','doak'],['spine','spine'],['cactus','cactus'],['rdead','rdead']])if(MDLS['tree_'+n]&&TREE3[k])TREE3[k]=mdlOr('tree_'+n,TREE3[k]);
 PROP3.tree=TREE3.oak; /* the woods' plain trees */
+
+/* ---- the ground props (list 2): a model with colour slots. A slot face's colour is a grey shade; mq gives it the spot's own
+   colour (cols[slot-1]) times that shade, and leaves the face out when that colour is null (a bush without berries) ---- */
+const MDLQ=new Map();
+function mq(name,cols){const F=mdl(name);if(!F)return null;cols=cols||[];const K=name+'|'+cols.join(',');let R=MDLQ.get(K);if(R)return R;
+ const mul=(c,g)=>{const a=parseInt(c.slice(1),16),b=parseInt(g.slice(1),16),h=v=>Math.min(255,Math.round(v)).toString(16).padStart(2,'0');return '#'+h((a>>16)*(b>>16)/255)+h((a>>8&255)*(b>>8&255)/255)+h((a&255)*(b&255)/255)};
+ R=[];for(const f of F){if(!f.s){R.push(f);continue}const c=cols[f.s-1];if(c)R.push({p:f.p,c:typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?mul(c,f.c):c})}
+ if(MDLQ.size>400)MDLQ.delete(MDLQ.keys().next().value);MDLQ.set(K,R);return R}
+{const P=(o,k,f)=>{const old=o[k];if(old)o[k]=q=>{q=q||{};return f(q)||old(q)}},sk=(q,F)=>F&&q.s&&q.s!==1?grp3({k:q.s},F):F;
+ P(PRM,'rock',q=>sk(q,mq('prop_rock',[q.c||'#8a8a8a',q.c2||'#767676'])));
+ P(PRM,'flower',q=>mq('prop_flower',[q.c||'#e84848']));
+ P(PRM,'shroom',q=>{const c=q.c||'#c83030';return mq('prop_shroom',[c,q.c&&q.c!=='#c83030'?c:'#ffffff'])});
+ P(PRM,'fern',q=>mq('prop_fern',[q.c||'#2e7a2a']));
+ P(PRM,'grass',q=>sk(q,mq('prop_grass',q.cs||['#4e8a32','#5ea040','#3e7a2a'])));
+ P(PRM,'bush',q=>mq('prop_bush',[q.b||null]));
+ for(const k of ['reed','stump','mound','bones'])P(PRM,k,()=>mq('prop_'+k));
+ P(PRM,'log',q=>sk(q,mq('prop_log',['#6e4c2c'])));
+ for(const k of ['pil','tomb','srock','crys','obl'])P(PROP3,k,()=>mq('prop_'+k)); /* the arenas' props too; PRM's ask PROP3 */
+ P(CLM,'tuft',q=>mq('prop_tuft',q.cs||['#6aa83e','#7cbc4a','#5a9636']));
+ for(const k of ['ice','slab','shell'])P(CLM,k,()=>mq('prop_'+k))}

@@ -9,6 +9,11 @@ static var LO := false
 
 var body := SurfaceTool.new()
 var glow := SurfaceTool.new()
+# colour slots (props whose colour each spot picks: a rock's stone, a flower's petals): while slot is 1-3, faces go to that
+# slot, and their colour is only the shade (grey) that the game multiplies the spot's colour by
+var slot := 0
+var slots: Array = [SurfaceTool.new(), SurfaceTool.new(), SurfaceTool.new()]
+var ns: Array = [0, 0, 0]
 var nb := 0
 var ng := 0
 var rng := RandomNumberGenerator.new()
@@ -20,18 +25,20 @@ func _init(seed_: int = 1) -> void:
 	noise.frequency = 0.08
 	body.begin(Mesh.PRIMITIVE_TRIANGLES)
 	glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for t in slots: (t as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
 
 func tri(a: Vector3, b: Vector3, c: Vector3, col: Color, g: bool = false) -> void:
 	var n := (b - a).cross(c - a)
 	if n.length() < 1e-6:
 		return
 	n = n.normalized()
-	var s := glow if g else body
+	var s: SurfaceTool = slots[slot - 1] if slot > 0 and not g else (glow if g else body)
 	s.set_color(col)
 	s.set_normal(n)
 	# Godot winds faces clockwise: give them in the order that faces outward for it
 	s.add_vertex(a); s.add_vertex(c); s.add_vertex(b)
-	if g: ng += 1
+	if slot > 0 and not g: ns[slot - 1] += 1
+	elif g: ng += 1
 	else: nb += 1
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color, g: bool = false) -> void:
@@ -134,4 +141,14 @@ func mesh() -> ArrayMesh:
 		body.set_material(mb); body.commit(m)
 	if ng > 0:
 		glow.set_material(mg); glow.commit(m)
+	for i in 3:
+		if ns[i] > 0:
+			var ms := StandardMaterial3D.new(); ms.vertex_color_use_as_albedo = true; ms.vertex_color_is_srgb = true; ms.resource_name = "slot" + str(i + 1)
+			(slots[i] as SurfaceTool).set_material(ms); (slots[i] as SurfaceTool).commit(m)
 	return m
+
+func faces() -> int:
+	return nb + ng + ns[0] + ns[1] + ns[2]
+
+# greys for slot parts: the game multiplies the spot's colour by these
+const GREY := [Color(0.78, 0.78, 0.78), Color(0.88, 0.88, 0.88), Color(0.95, 0.95, 0.95), Color(1, 1, 1)]

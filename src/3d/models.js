@@ -45,3 +45,6 @@ function mq(name,cols){const F=mdl(name);if(!F)return null;cols=cols||[];const K
  for(const k of ['ice','slab','shell'])P(CLM,k,()=>mq('prop_'+k))}
 /* ---- town and camp scenery (list 3) ---- */
 for(const k of ['tower','barrel','crate','crates','sack','bench','lamp','bush','stump','sign','sign3','anvil','amph','cyp','tent','block','logs','rock','heap','ore','csack','trough','brazier','jars','planter','qbarrel','wbask']){const old=T3M[k];if(old&&MDLS['scen_'+k])T3M[k]=(...a)=>mdl('scen_'+k)||old(...a)}
+/* the rest of T3M: the game's own models refined in Godot (tools/export-faces.mjs, then tools/godot-models/refine.gd: finer faces,
+   grain, ambient occlusion baked by Godot's physics). One called with its own colours (wbench('#4a3a52'), dyev(c)) keeps the old */
+for(const k of ['dyev','dyevB','dyevR','skein','bolts','tbl','staves','spin','loom','wbench','sew','fletch','gem','jewel','wood','potter','kiln','fgrind','fanvil','cauldron','distill','phbarrel','rack','shield','dryrack','mstand','cart2','cart','stall','stallG','stallX','mstall','hall','hall2','hallf','hallend','bh','elfh','elfl','fount','eob','tps','obelisk','keep','forge']){const old=T3M[k];if(old&&MDLS['scen_'+k])T3M[k]=(...a)=>typeof a[0]==='string'?old(...a):mdl('scen_'+k)||old(...a)}

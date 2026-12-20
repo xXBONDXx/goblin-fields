@@ -14,6 +14,28 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(dir); DirAccess.make_dir_recursive_absolute(out)
 	if only == ["props"]: only = PROPS
 	if only == ["scen"]: only = SCEN
+	if only[0] == "refine":
+		# refine the game's own models: godot ... -- <out> refine <table> <keys|all>
+		var table: String = args[2]
+		var keys: Array = []
+		if args[3] == "all":
+			for f in DirAccess.get_files_at("res://src"):
+				if f.begins_with(table + "_") and f.ends_with(".json"): keys.append(f.substr(table.length() + 1, f.length() - table.length() - 6))
+		else: keys = (args[3] as String).split(",")
+		for k in keys:
+			var F: Array = Refine.load_faces("res://src/" + table + "_" + k + ".json")
+			var m: ML = await Refine.build(self, F, hash(k) % 1000)
+			var file: String = "scen_" + k
+			var mesh := m.mesh()
+			var node := MeshInstance3D.new(); node.mesh = mesh
+			var root := Node3D.new(); root.name = k; root.add_child(node)
+			var doc := GLTFDocument.new(); var st := GLTFState.new()
+			doc.append_from_scene(root, st); doc.write_to_filesystem(st, dir.path_join(file + ".glb"))
+			var big: bool = ["bh", "keep", "forge", "fount", "elfh", "hall", "hall2", "hallf", "mstall", "stall", "stallG", "stallX", "eob", "tps", "obelisk"].has(k)
+			await shoot(root, out.path_join(file + ".png"), 260.0 if big else 90.0, 50.0 if big else 26.0)
+			print("refined ", k, " faces ", F.size(), " -> ", m.faces())
+		get_tree().quit()
+		return
 	for name in only:
 		# it2 (2026-12-20): "stick to the high detail models for now": no low-poly copies (ML.LO = true makes one)
 		var prop: bool = PROPS.has(name) or SCEN.has(name)

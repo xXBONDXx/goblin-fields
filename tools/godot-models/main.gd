@@ -3,6 +3,7 @@
 extends Node
 
 const PROPS := ["rock", "flower", "shroom", "fern", "grass", "tuft", "bush", "reed", "stump", "log", "mound", "bones", "pil", "tomb", "srock", "crys", "obl", "ice", "slab", "shell"]
+const SCEN := ["tower", "barrel", "crate", "crates", "sack", "bench", "lamp", "bush", "stump", "sign", "sign3", "anvil", "amph", "cyp", "tent", "block", "logs", "rock", "heap", "ore", "csack", "trough", "brazier", "jars", "planter", "qbarrel", "wbask"]
 const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
 func _ready() -> void:
@@ -12,12 +13,13 @@ func _ready() -> void:
 	var dir := ProjectSettings.globalize_path("res://").path_join("../../assets/models")
 	DirAccess.make_dir_recursive_absolute(dir); DirAccess.make_dir_recursive_absolute(out)
 	if only == ["props"]: only = PROPS
+	if only == ["scen"]: only = SCEN
 	for name in only:
 		# it2 (2026-12-20): "stick to the high detail models for now": no low-poly copies (ML.LO = true makes one)
-		var prop: bool = PROPS.has(name)
-		var m: ML = Callable(Props if prop else Trees, name).call()
+		var prop: bool = PROPS.has(name) or SCEN.has(name)
+		var m: ML = Callable(Scenery if SCEN.has(name) else (Props if prop else Trees), name).call()
 		var mesh := m.mesh()
-		var file: String = ("prop_" if prop else "tree_") + name
+		var file: String = ("scen_" if SCEN.has(name) else ("prop_" if prop else "tree_")) + name
 		var node := MeshInstance3D.new(); node.mesh = mesh; node.name = name
 		var root := Node3D.new(); root.name = name; root.add_child(node)
 		var doc := GLTFDocument.new(); var st := GLTFState.new()
@@ -28,8 +30,8 @@ func _ready() -> void:
 			var mt := mesh.surface_get_material(i) as StandardMaterial3D
 			if mt and mt.resource_name.begins_with("slot") and DEF.has(name):
 				mt.albedo_color = Color(DEF[name][int(mt.resource_name.substr(4)) - 1])
-		var tall: bool = ["mound", "pil", "obl", "tomb", "crys"].has(name)
-		await shoot(root, out.path_join(file + ".png"), (44.0 if tall else 26.0) if prop else 64.0, (15.0 if tall else 7.0) if prop else 22.0)
+		var tall: bool = ["mound", "pil", "obl", "tomb", "crys"].has(name) or SCEN.has(name)
+		await shoot(root, out.path_join(file + ".png"), (90.0 if SCEN.has(name) else (44.0 if tall else 26.0)) if prop else 64.0, (26.0 if SCEN.has(name) else (15.0 if tall else 7.0)) if prop else 22.0)
 		print("made ", name, " faces ", m.faces())
 	get_tree().quit()
 

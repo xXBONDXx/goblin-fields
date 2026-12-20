@@ -20,7 +20,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 3. Town and camp scenery (73)
 
-- [ ] redone
+- [ ] redone. In Godot so far (`tools/godot-models/scenery.gd`, 27 of 73): tower, barrel, crate(s), sack, bench, lamp, bush, stump, signs, anvil, amphora, cypress, tent, chopping block, log pile, rock, coal and ore bins, coal sack, trough, brazier, jars, planter, arrow barrel, wool basket
 - Sheet: `docs/asset-sheets/scenery.png`
 - Code: `T3M` in `src/3d/town.js`
 - What: bh, tower, barrel, crate, crates, sack, bench, lamp, bush, stump, sign, sign3, elfh, elfl, fount, stall, stallG, anvil, amph, cyp, eob, tps, tent, mstand, cart2, block, logs, rock, keep, stallX, cart, hall, hall2, hallf, hallend, dyev, dyevB, dyevR, wbask, skein, bolts, tbl, staves, qbarrel, jars, planter, spin, loom, wbench, sew, fletch, gem, jewel, wood, potter, kiln, obelisk, obl, forge, heap, ore, csack, fanvil, trough, rack, shield, mstall, fgrind, brazier, dryrack, cauldron, distill, phbarrel

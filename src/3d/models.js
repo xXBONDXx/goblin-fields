@@ -43,3 +43,5 @@ function mq(name,cols){const F=mdl(name);if(!F)return null;cols=cols||[];const K
  for(const k of ['pil','tomb','srock','crys','obl'])P(PROP3,k,()=>mq('prop_'+k)); /* the arenas' props too; PRM's ask PROP3 */
  P(CLM,'tuft',q=>mq('prop_tuft',q.cs||['#6aa83e','#7cbc4a','#5a9636']));
  for(const k of ['ice','slab','shell'])P(CLM,k,()=>mq('prop_'+k))}
+/* ---- town and camp scenery (list 3) ---- */
+for(const k of ['tower','barrel','crate','crates','sack','bench','lamp','bush','stump','sign','sign3','anvil','amph','cyp','tent','block','logs','rock','heap','ore','csack','trough','brazier','jars','planter','qbarrel','wbask']){const old=T3M[k];if(old&&MDLS['scen_'+k])T3M[k]=(...a)=>mdl('scen_'+k)||old(...a)}

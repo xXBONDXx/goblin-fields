@@ -49,6 +49,7 @@ function check(name, ok, detail) {
     if (PRM.bush({}).length >= PRM.bush({ b: '#c02040' }).length) return 'berries';
     for (const k of ['rock', 'flower', 'shroom', 'fern', 'grass', 'bush', 'reed', 'stump', 'log', 'mound', 'bones', 'pil', 'tomb', 'srock', 'crys', 'obl']) { const F = PRM[k]({ c: '#d8a040' }); if (!F || F.length < 60 || F.some(f => f.s)) return k }
     for (const k of ['tuft', 'ice', 'slab', 'shell']) if (CLM[k]({}).length < 60) return k;
+    for (const k of Object.keys(MDLS).filter(k => k.startsWith('scen_')).map(k => k.slice(5))) if (T3M[k]() !== mdl('scen_' + k)) return 'T3M.' + k;
     return true })()`); check('the Godot ground props are in, with each spot\'s own colours (models.js)', r === true, r); }
   // 2. Town, every shop and NPC screen, and the side panel tabs
   await ev('toTown()');

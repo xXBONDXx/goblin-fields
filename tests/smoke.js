@@ -40,9 +40,9 @@ function check(name, ok, detail) {
   check('inventory has 28 slots', await ev('G.inv.length') === 28);
   check('starts with 4 trout', await ev("invCount('f')") === 4);
 
-  check('the Godot trees are packed in and read back, with low-poly copies (models.js)', await ev(`(() => { const L = Object.keys(MDLS); if (L.length < 12) return false;
+  check('the Godot trees are packed in and read back, one for every tree (models.js)', await ev(`(() => { const L = Object.keys(MDLS); if (L.length < 16) return false;
     for (const k of L) { const F = mdl(k); if (!F || F.length < 100 || !F.every(f => f.p.length === 3 && /^#[0-9a-f]{6}$/.test(f.c))) return k }
-    return TREE3.oak() === mdl('tree_oak') && mdl('tree_oak_lo').length * 3 < mdl('tree_oak').length })()`) === true);
+    return Object.keys(TREE3).every(k => TREE3[k]() === mdl('tree_' + (k === 'tree' ? 'pine' : k))) })()`) === true);
   // 2. Town, every shop and NPC screen, and the side panel tabs
   await ev('toTown()');
   await wait(300);

@@ -2,7 +2,7 @@
 # godot --path tools/godot-models -- <out dir for samples> [names]
 extends Node
 
-const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm"]
+const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -11,10 +11,7 @@ func _ready() -> void:
 	var dir := ProjectSettings.globalize_path("res://").path_join("../../assets/models")
 	DirAccess.make_dir_recursive_absolute(dir); DirAccess.make_dir_recursive_absolute(out)
 	for name in only:
-		ML.LO = true
-		var lo: ML = Callable(Trees, name).call()
-		save(lo.mesh(), name + "_lo", dir)
-		ML.LO = false
+		# it2 (2026-12-20): "stick to the high detail models for now": no low-poly copies (ML.LO = true makes one)
 		var m: ML = Callable(Trees, name).call()
 		var mesh := m.mesh()
 		var node := MeshInstance3D.new(); node.mesh = mesh; node.name = name
@@ -23,7 +20,7 @@ func _ready() -> void:
 		doc.append_from_scene(root, st)
 		doc.write_to_filesystem(st, dir.path_join("tree_" + name + ".glb"))
 		await shoot(root, out.path_join("tree_" + name + ".png"))
-		print("made ", name, " faces ", m.nb + m.ng, " low-poly ", lo.nb + lo.ng)
+		print("made ", name, " faces ", m.nb + m.ng,)
 	get_tree().quit()
 
 func save(mesh: ArrayMesh, name: String, dir: String) -> void:

@@ -6,7 +6,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 1. Trees (16)
 
-- [ ] redone. In Godot so far (`tools/godot-models/trees.gd`): oak, maple, willow, magic, pine, palm (6 of 16)
+- [x] redone (2026-12-20): all 16 in Godot (`tools/godot-models/trees.gd`), high detail only for now (it2); about 610 KB in the page
 - Sheet: `docs/asset-sheets/trees.png`
 - Code: `TREE3` in `src/3d/trees.js`
 - What: oak, pine, acacia, willow, maple, yew, magic, silver, glowing blue, elder, palm, elven yew, dark oak, spine, cactus, dead tree

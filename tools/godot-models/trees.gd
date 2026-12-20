@@ -5,12 +5,12 @@ extends RefCounted
 static func C(h: String) -> Color: return Color(h)
 
 # a broadleaf: trunk with root flare, 3-5 branches, a crown of many lumpy clumps
-static func broad(seed_: int, leaves: Array, bark: Array, k: float = 1.1, tw: float = 1.0, shape: String = "round") -> ML:
+static func broad(seed_: int, leaves: Array, bark: Array, k: float = 1.1, tw: float = 1.0, csy: float = 1.0, csx: float = 1.0) -> ML:
 	var m := ML.new(seed_)
 	var H := 13.0 * k
 	m.pole(m.curve(Vector3(0, 0, 0), Vector3(0.6, H + 4 * k, -0.3), Vector3(0.8, 0, 0.4), 6), [3.1 * k * tw, 2.4 * k * tw, 2.1 * k * tw, 1.9 * k * tw, 1.6 * k * tw, 1.3 * k * tw, 1.0 * k * tw], 9, bark, 0.55, true, 0.55)
-	var cr := Vector3(0, 23 * k, 0)
-	var crR := 13.0 * k
+	var cr := Vector3(0, (23.0 + 9.0 * (csy - 1.0)) * k, 0)
+	var crR := 13.0 * k * csx
 	var nbr := 4
 	for i in nbr:
 		var a := TAU * i / nbr + m.rng.randf_range(-0.4, 0.4)
@@ -24,12 +24,12 @@ static func broad(seed_: int, leaves: Array, bark: Array, k: float = 1.1, tw: fl
 		var y := 1.0 - 2.0 * (i + 0.5) / n
 		var rr := sqrt(1.0 - y * y); var a := i * 2.39996
 		pts.append(Vector3(cos(a) * rr, y * 0.78, sin(a) * rr))
-	m.clump(cr, crR * 0.72, 0.85, leaves, cr, crR, 2, 0.22)
+	m.clump(cr, crR * 0.72, 0.85 * csy, leaves, cr, crR, 2, 0.22)
 	for p in pts:
 		var q: Vector3 = p
 		if q.y < -0.55 or m.thin(): continue
 		var r := crR * m.rng.randf_range(0.3, 0.5)
-		m.clump(cr + q * crR * m.rng.randf_range(0.7, 0.86), r, 0.8, leaves, cr, crR, 1, 0.45)
+		m.clump(cr + Vector3(q.x, q.y * csy, q.z) * crR * m.rng.randf_range(0.7, 0.86), r, 0.8, leaves, cr, crR, 1, 0.45)
 	return m
 
 static func oak() -> ML:
@@ -172,4 +172,117 @@ static func palm() -> ML:
 		var a := TAU * i / 4 + 0.5
 		var p := top + Vector3(cos(a) * 1.6, -1.6, sin(a) * 1.6)
 		m.clump(p, 1.2, 1.0, [C("#4a3018"), C("#5e3e20")], p, 1.2, 1, 0.1)
+	return m
+
+# glowing streams down a trunk and lights in the crown (magic, glowing blue)
+static func streams(m: ML, col: Color, motes: Array, mote: Color, h: float = 12.0) -> void:
+	for t in [[-1.4, 2.9], [1.8, 2.6], [-3.2, 1.2]]:
+		var x: float = t[0]; var z: float = t[1]
+		m.box(Vector3(x - 0.25, 1.0, z - 0.18), Vector3(x + 0.25, h, z + 0.18), col, true)
+	for p in motes:
+		m.clump(p, 1.3, 1.0, [mote], p, 1.3, 1, 0.0, true)
+
+static func yew() -> ML:
+	return broad(15, [C("#0c2614"), C("#10301a"), C("#183e22"), C("#204c2a"), C("#2a5c32")], [C("#3a2414"), C("#2e1c10"), C("#44301c")], 1.2, 1.0, 1.55, 0.85)
+
+static func silver() -> ML:
+	var m := broad(16, [C("#a8b4c8"), C("#b8c4d8"), C("#d4dcea"), C("#e8eef8"), C("#ffffff")], [C("#e8e4dc"), C("#d4cec4"), C("#f2eee6")], 1.2)
+	for p in [Vector3(-7, 28, 7), Vector3(8, 24, -5), Vector3(3, 36, -3), Vector3(-9, 19, -4), Vector3(6, 31, 6)]:
+		m.clump(p, 1.2, 1.0, [C("#fffbe0")], p, 1.2, 1, 0.0, true)
+	return m
+
+static func glowb() -> ML:
+	var m := broad(17, [C("#124e9a"), C("#1a6ac8"), C("#2a8ae8"), C("#4ab0ff"), C("#8ad8ff")], [C("#1a2a3a"), C("#22364a"), C("#141e2a")], 1.15, 1.1)
+	streams(m, C("#a8e8ff"), [Vector3(-6, 31, 7), Vector3(7, 24, -4), Vector3(2, 36, -2)], C("#e0f8ff"))
+	return m
+
+static func elder() -> ML:
+	return broad(18, [C("#20142c"), C("#2a1a3a"), C("#3a2450"), C("#4a2e66"), C("#5e3c80")], [C("#2a2030"), C("#221a28"), C("#342838")], 1.3, 1.6)
+
+static func eyew() -> ML:
+	return broad(19, [C("#3a6a2a"), C("#4a8a34"), C("#5a9a3a"), C("#7aa63e"), C("#a8b048"), C("#c8b850")], [C("#8a6a3a"), C("#7a5c30"), C("#9a7844")], 1.25, 1.3)
+
+# the dark oak: a black-green crown on a huge trunk with roots that grip the ground
+static func doak() -> ML:
+	var m := broad(20, [C("#0b160e"), C("#0f1c12"), C("#152418"), C("#1b2e1e"), C("#223826")], [C("#2a1e14"), C("#22180f"), C("#33251a")], 1.35, 2.0)
+	var bark: Array = [C("#2a1e14"), C("#22180f")]
+	for i in 6:
+		var a := TAU * i / 6 + 0.4
+		var s := Vector3(cos(a) * 2.5, 3.0, sin(a) * 2.5)
+		var e := Vector3(cos(a) * 10, -0.6, sin(a) * 10)
+		m.pole(m.curve(s, e, Vector3(0, 2.0, 0), 5), [2.0, 1.6, 1.2, 0.9, 0.6, 0.25], 6, bark, 0.7)
+	return m
+
+static func spine() -> ML:
+	var pale: Array = []
+	for h in ["#22481f", "#2e5e2a", "#367034", "#3e7a3a", "#4a8a44"]:
+		pale.append(C(h).lerp(C("#f0f4f8"), 0.38))
+	return pine(22, pale)
+
+# an acacia: a leaning trunk that forks into a flat, wide umbrella of leaves
+static func acacia() -> ML:
+	var m := ML.new(24)
+	var bark: Array = [C("#6a4a2a"), C("#5a3e22"), C("#765432")]
+	var fork := Vector3(3, 24, 0)
+	m.pole(m.curve(Vector3.ZERO, fork, Vector3(-1.5, 0, 0), 6), [2.6, 1.9, 1.7, 1.55, 1.45, 1.35, 1.25], 8, bark, 0.6, false, 0.3)
+	var cr := Vector3(4, 38, 0); var R := 19.0
+	var leaves: Array = [C("#4a6a1e"), C("#5a7a24"), C("#6a8a2c"), C("#7a9a34"), C("#8aa83c")]
+	for i in 4:
+		var a := TAU * i / 4 + 0.5
+		var e := cr + Vector3(cos(a) * R * 0.55, -2.5, sin(a) * R * 0.55)
+		m.pole(m.curve(fork, e, Vector3(0, 2, 0), 5), [1.2, 1.0, 0.8, 0.6, 0.45, 0.3], 6, bark, 0.8)
+	for i in 30:
+		var rr := sqrt((i + 0.5) / 30.0); var a := i * 2.39996
+		var p := cr + Vector3(cos(a) * rr * R, m.rng.randf_range(-1.0, 1.5) - rr * 1.5, sin(a) * rr * R)
+		m.clump(p, m.rng.randf_range(4.5, 6.5), 0.32, leaves, cr, R, 1, 0.35)
+	return m
+
+# a saguaro: a ribbed column and two arms that bend up, with a few flowers on top
+static func rib(m: ML, a: Vector3, b: Vector3, bend: Vector3, r: float, cols: Array) -> void:
+	var pts := m.curve(a, b, bend, 8); var n := 16
+	var rings: Array = []
+	for i in pts.size():
+		var p: Vector3 = pts[i]
+		var t: Vector3 = ((pts[min(i + 1, pts.size() - 1)] as Vector3) - (pts[max(i - 1, 0)] as Vector3)).normalized()
+		var u := Vector3.RIGHT if absf(t.dot(Vector3.RIGHT)) < 0.9 else Vector3.FORWARD
+		var a1 := t.cross(u).normalized(); var a2 := t.cross(a1).normalized()
+		var f := float(i) / (pts.size() - 1); var rr := r * (1.0 if f < 0.8 else sqrt(maxf(0.05, 1.0 - (f - 0.8) / 0.2)))
+		var ring: Array = []
+		for k in n:
+			var an := TAU * k / n
+			ring.append(p + (a1 * cos(an) + a2 * sin(an)) * rr * (1.0 if k % 2 == 0 else 0.84))
+		rings.append(ring)
+	for i in pts.size() - 1:
+		for k in n:
+			var c: Color = cols[0] if k % 2 == 0 else cols[1]
+			m.quad(rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k], m.ao(m.jit(c, 0.02), lerpf(0.75, 1.0, float(i) / pts.size())))
+	var top: Array = rings[rings.size() - 1]; var e: Vector3 = pts[pts.size() - 1]
+	for k in n: m.tri(top[k], top[(k + 1) % n], e + Vector3(0, 0.2, 0), cols[1])
+
+static func cactus() -> ML:
+	var m := ML.new(25)
+	var cols: Array = [C("#56963e"), C("#3e7a30")]
+	rib(m, Vector3.ZERO, Vector3(0, 26, 0), Vector3(0.4, 0, 0), 2.7, cols)
+	rib(m, Vector3(1.5, 9, 0), Vector3(6.5, 19, 0.3), Vector3(2.5, -3.5, 0), 1.35, cols)
+	rib(m, Vector3(-1.5, 13, 0), Vector3(-5.5, 21, -0.2), Vector3(-2, -3, 0), 1.2, cols)
+	for p in [Vector3(0.8, 26.3, 0.6), Vector3(-0.7, 26.2, -0.5), Vector3(6.6, 19.3, 0.4)]:
+		m.clump(p, 0.7, 0.8, [C("#f070a0"), C("#ff90b8")], p, 0.7, 0, 0.1)
+	return m
+
+# the Forgotten Realm's dead tree: grey, bare, twisted branches with twigs
+static func rdead() -> ML:
+	var m := ML.new(26)
+	var bark: Array = [C("#5a5450"), C("#4e4946"), C("#64605c")]
+	var twig: Array = [C("#46413e"), C("#3e3a37")]
+	m.pole(m.curve(Vector3.ZERO, Vector3(0.5, 31, 0.3), Vector3(1.2, 0, -0.5), 7), [3.6, 2.6, 2.2, 1.9, 1.6, 1.3, 0.9, 0.4], 8, bark, 0.6, true, 0.6)
+	for b in [[16, 0.4, 15], [20, 2.5, 14], [13, 4.2, 12], [26, 1.5, 13], [27, 3.9, 12], [29, 5.4, 11]]:
+		var y: float = b[0]; var a: float = b[1]; var L: float = b[2]
+		var s := Vector3(0.3, y, 0.1)
+		var e := s + Vector3(cos(a) * L * 0.8, L * 0.6, sin(a) * L * 0.8)
+		var pts := m.curve(s, e, Vector3(0, -1.5, 0) + Vector3(-sin(a), 0, cos(a)) * 1.5, 5)
+		m.pole(pts, [1.3, 1.05, 0.85, 0.6, 0.4, 0.15], 6, twig, 0.85)
+		for j in 3:
+			var p0: Vector3 = pts[2 + j]
+			var d := Vector3(cos(a + m.rng.randf_range(-1, 1)), m.rng.randf_range(0.3, 0.9), sin(a + m.rng.randf_range(-1, 1))).normalized()
+			m.pole(m.curve(p0, p0 + d * m.rng.randf_range(3, 5.5), Vector3(0, 0.4, 0), 3), [0.4, 0.3, 0.18, 0.05], 5, twig, 0.9)
 	return m

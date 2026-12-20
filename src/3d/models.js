@@ -1,8 +1,9 @@
 /* ---- the Godot models (it2, 2026-12-20: "lets make the assets in godot ... more detail and lighting") ----
    Made by tools/godot-models (one function per model), saved as assets/models/<name>.glb, and packed into the page by
    tools/models.mjs at the line below. Each comes back here as the game's own faces, so it is drawn like any other
-   model (on the graphics card, at every camera angle, with its outline). <name>_lo is the low-poly copy: used with
-   Detail: Low, when Auto has lowered the detail, and without a graphics card (mLo). Drawing only. */
+   model (on the graphics card, at every camera angle, with its outline). <name>_lo would be a low-poly copy (used with
+   Detail: Low, when Auto has lowered the detail, and without a graphics card: mLo); it2 (2026-12-20): "stick to the high detail
+   models for now", so there are none yet. Drawing only. */
 const MDLS={
 /* @@MODELS@@ */
 };
@@ -20,5 +21,5 @@ function mLoCheck(){const v=mLo();if(v===MLOV)return;const was=MLOV;MLOV=v;if(wa
 /* a model by name, the low-poly copy when asked for; or, if the page has none, the old one */
 const mdlOr=(name,old)=>()=>(MLOV&&mdl(name+'_lo'))||mdl(name)||old();
 /* the trees: model name -> the tree's key in TREE3 */
-for(const [n,k] of [['oak','oak'],['maple','maple'],['willow','willow'],['magic','magic'],['pine','tree'],['palm','palm']])if(MDLS['tree_'+n]&&TREE3[k])TREE3[k]=mdlOr('tree_'+n,TREE3[k]);
+for(const [n,k] of [['oak','oak'],['maple','maple'],['willow','willow'],['magic','magic'],['pine','tree'],['palm','palm'],['acacia','acacia'],['yew','yew'],['silver','silver'],['glowb','glowb'],['elder','elder'],['eyew','eyew'],['doak','doak'],['spine','spine'],['cactus','cactus'],['rdead','rdead']])if(MDLS['tree_'+n]&&TREE3[k])TREE3[k]=mdlOr('tree_'+n,TREE3[k]);
 PROP3.tree=TREE3.oak; /* the woods' plain trees */

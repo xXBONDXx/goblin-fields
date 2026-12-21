@@ -4,7 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
-- **An auction house that never closes, on it2's server** (not released yet): on a server that keeps its own auction house, what you put up stays for sale while you're offline, until it sells or you take it back. Your coins wait for you there, and you're told what sold when you come back. Still four things each and 5% to the auctioneer. On the arcade the market works as before.
+- **An auction house that never closes, on it2's server** (live there since 2026-12-21, with everything below that isn't on the arcade yet): on a server that keeps its own auction house, what you put up stays for sale while you're offline, until it sells or you take it back. Your coins wait for you there, and you're told what sold when you come back. Still four things each and 5% to the auctioneer. On the arcade the market works as before.
 
 ## 2026-12-20
 

@@ -57,7 +57,12 @@ function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))retur
   if(STEPN>m.sn){const t=(STEPN-m.sn)*TK;m.vx=(e.x-m.px)/t;m.vy=(e.y-m.py)/t;m.px=e.x;m.py=e.y;m.sn=STEPN}
   const tx=e.x+m.vx*ex,ty=e.y+m.vy*ex;if(Math.abs(tx-m.dx)+Math.abs(ty-m.dy)>40){m.dx=tx;m.dy=ty}else{m.dx+=(tx-m.dx)*k;m.dy+=(ty-m.dy)*k}
   SMS.push([e,e.x,e.y]);e.x=m.dx;e.y=m.dy};
- for(const L of [E,PL,PB,F,A])if(L)for(const e of L)one(e)}
+ /* our own shots leave the world from where the world has us, which is behind where we're drawn while walking (65-95 px
+    through the public address, it2 2026-12-21): start each one at our hand and ease it onto its real path in SHE s */
+ const now=frNow(),own=b=>{let m=SMO.get(b);if(!m){const ok=PD&&PD.zn===P.zn&&Math.abs(PD.x-P.x)+Math.abs(PD.y-P.y)<200;m={t:now,ox:ok?PD.x-P.x:0,oy:ok?PD.y-P.y:0};SMO.set(b,m)}
+  const f=Math.max(0,1-(now-m.t)/SHE);if(f>0){SMS.push([b,b.x,b.y]);b.x+=m.ox*f;b.y+=m.oy*f}};
+ for(const L of [E,PL,PB,PA,F,A])if(L)for(const e of L){if((L===PB||L===PA)&&e.o===ME)own(e);else one(e)}}
+const SHE=.25;
 function smoothOff(){for(const [e,x,y] of SMS){e.x=x;e.y=y}SMS=[]}
 const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}

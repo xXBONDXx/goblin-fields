@@ -120,6 +120,7 @@ In the order they're joined:
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |
 | `online/market.js` | the market: players sell to each other in an online world (the auction house by the bank, the board in the town square) |
+| `online/server-market.js` | the same market where the server keeps it (it2's own server): listings stay up while the seller is away |
 | `ui/villager-maker.js` | the villager maker |
 | `input/input.js` | mouse and keys |
 | `input/phones.js` | touch controls |

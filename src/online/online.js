@@ -54,7 +54,7 @@ function netRejoin(){NET.rejoin({saved:true}).then(r=>r?enterRoom(r):lobbyMsg='N
 function enterRoom(room){
  ROOM=room;lobbyMsg='';codeEdit=false;netNameEdit=false;if(state==='title')state='lobby';
  lsSet('gf.online',{ch:CH}); /* a reload comes back into this game as this character */
- room.on('start',s=>guard('start',()=>netBuild(s)));
+ smEnter(room);room.on('start',s=>guard('start',()=>netBuild(s)));
  room.on('turn',t=>{NQ.push(t);if(document.hidden&&ONLINE&&NQ.length>10)guard('turn',()=>netFrame(.1))}); /* it2, .bond567 (2026-12-15): a hidden tab draws nothing, but it keeps playing the turns as they come, so there is nothing to catch up on when you are back */
  /* a stored snapshot (a reload, or catching up): checked before use; it never pays anything (LIVE) */
  room.on('snapshot',s=>guard('snapshot',()=>{if(!loadWorld(s.text)){pendLeave="This game's world couldn't be loaded. Try joining again.";return}NQ=[];curTicks=0}));

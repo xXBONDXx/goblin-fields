@@ -934,7 +934,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,mapu:null,fog:'',cg:{},cgt:[],bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -19362,7 +19362,7 @@ const GUIDE=[
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
  ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, down in the Ashen Cliffs camp\'s hall under the ground (go down through its gate), is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square sells the house for 10,000 coins. Then build a storage chest, decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
- ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','To trade, right-click another player in town. To sell to anyone in your world, visit Ambrose Quill\'s auction house, west of the bank, or the market board in the town square: put up to four things on the market at your own price, and the coins go to your bank when they sell (he keeps 5%). Stay in the world while they are up: if you leave, what hasn\'t sold comes back to your bag.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
+ ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','To trade, right-click another player in town. To sell to anyone in your world, visit Ambrose Quill\'s auction house, west of the bank, or the market board in the town square: put up to four things on the market at your own price, and the coins go to your bank when they sell (he keeps 5%). Stay in the world while they are up: if you leave, what hasn\'t sold comes back to your bag. (On a server that keeps its own auction house, they stay for sale while you are away and your coins wait for you. The Sell page says which it is.)','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */
 const tutDone=()=>(G.tut|0)>=2;
 function gPages(){if(GPG)return GPG;const P_=[],MAXL=24,CW=48;GPG={p:P_,ch:[]};
@@ -20258,7 +20258,7 @@ function netRejoin(){NET.rejoin({saved:true}).then(r=>r?enterRoom(r):lobbyMsg='N
 function enterRoom(room){
  ROOM=room;lobbyMsg='';codeEdit=false;netNameEdit=false;if(state==='title')state='lobby';
  lsSet('gf.online',{ch:CH}); /* a reload comes back into this game as this character */
- room.on('start',s=>guard('start',()=>netBuild(s)));
+ smEnter(room);room.on('start',s=>guard('start',()=>netBuild(s)));
  room.on('turn',t=>{NQ.push(t);if(document.hidden&&ONLINE&&NQ.length>10)guard('turn',()=>netFrame(.1))}); /* it2, .bond567 (2026-12-15): a hidden tab draws nothing, but it keeps playing the turns as they come, so there is nothing to catch up on when you are back */
  /* a stored snapshot (a reload, or catching up): checked before use; it never pays anything (LIVE) */
  room.on('snapshot',s=>guard('snapshot',()=>{if(!loadWorld(s.text)){pendLeave="This game's world couldn't be loaded. Try joining again.";return}NQ=[];curTicks=0}));
@@ -20726,7 +20726,7 @@ function netGo(m){
    the market at your own price, and anyone in the same world can buy them: at the auction house by the bank (Ambrose Quill,
    npcs/auctioneer.js, id au) or at the market board in the town square (id mk). Both open shopMarket.
    The seller has to stay in the world: their listings go when they leave, and what they listed comes back to their bag.
-   (The arcade-server version, listings that stay up while you're offline, is for later: it2 OK'd it, it isn't built.)
+   A server that keeps the market itself (it2's own, 2026-12-21) uses server-market.js instead: same screens, other listings.
    MKT = the listings {l: number, s: the seller's slot, id: the item, p: the price}. They are part of the online world, made
    only by the orders ml (list), mu (take back) and mb (buy), so every computer has the same list; saveWorld / loadWorld
    carry it to a newcomer. Never while PRED (the run-ahead).
@@ -20762,7 +20762,7 @@ function mkSold(e,b){const k=G.mk.findIndex(m=>m.l===e.l&&m.w===MSID);
  if(k>=0)G.mk.splice(k,1);else{const j=G.inv.indexOf(e.id);if(j<0)return;G.inv[j]=null} /* never paid for something we no longer had */
  const c=Math.floor(e.p*(1-MKFEE));G.bank+=c;save();if(!quiet){note((PL[b]?pn(PL[b]):'Someone')+' bought your '+mkName(e.id)+': '+c.toLocaleString()+' coins went to your bank.',4);sfx('coin')}}
 /* every frame: anything we listed whose listing is gone comes back (solo, a new world, a reload into a new slot). Not while catching up */
-function mkSync(){if(!G||!Array.isArray(G.mk)||!G.mk.length||state==='title'||state==='lobby'||state==='make')return;
+function mkSync(){if(!G||state==='title'||state==='lobby'||state==='make')return;smSync();if(!Array.isArray(G.mk)||!G.mk.length)return;
  if(ONLINE&&(!ROOM||CATCH||NQ.length>2||!PL[ME]||PL[ME].left||PRED))return;
  const keep=m=>ONLINE&&m.w===MSID&&MKT.some(e=>e.l===m.l&&e.s===ME&&e.id===m.id),back=G.mk.filter(m=>!keep(m));if(!back.length)return;
  G.mk=G.mk.filter(keep);let held=0;for(const m of back)if(!invAdd(m.id)){G.claim.push(m.id);held++}save();
@@ -20770,23 +20770,26 @@ function mkSync(){if(!G||!Array.isArray(G.mk)||!G.mk.length||state==='title'||st
 const mkSug=id=>{try{return Math.max(1,Math.round(bPrice(id))||1)}catch(e){return 100}};
 function mkPick(i){const id=G.inv[i];if(!id)return;if(!okTrade(id))return note(noTrade(id)?'That can\'t be traded.':'That can\'t go on the market.',2.5);MKSEL=i;MKID=id;MKP=mkSug(id);mkEdit=false;sfx('click')}
 function mkList(){const id=G.inv[MKSEL];if(MKSEL<0||!id||id!==MKID){MKSEL=-1;return note('Pick something from your bag first.',2)}
- if(mkMine(ME).length>=MKMAX)return note('You can have '+MKMAX+' things on the market at once.',2.5);if(!isI(MKP,1,MKPMAX))return note('Set a price first.',2);
- order({k:'ml',i:MKSEL,id,p:MKP});note(mkName(id)+' is on the market for '+MKP.toLocaleString()+' coins.',3);MKSEL=-1;MKID=null;mkEdit=false;sfx('coin')}
-function mkBuy(e){if(MKB.has(e.l))return;if(cash()<e.p)return note('Not enough coins.',2.5);if(!invFree())return note('Your inventory is full!',2.5);MKB.add(e.l);order({k:'mb',l:e.l,id:e.id,p:e.p});sfx('click')}
-function mkUnlist(e){if(MKB.has(e.l))return;MKB.add(e.l);order({k:'mu',l:e.l});sfx('click')}
+ if(mkOurs().length>=MKMAX)return note('You can have '+MKMAX+' things on the market at once.',2.5);if(!isI(MKP,1,MKPMAX))return note('Set a price first.',2);
+ if(smOn()){if(!smList(MKSEL,id,MKP))return}else order({k:'ml',i:MKSEL,id,p:MKP});note(mkName(id)+' is on the market for '+MKP.toLocaleString()+' coins.',3);MKSEL=-1;MKID=null;mkEdit=false;sfx('coin')}
+function mkBuy(e){if(MKB.has(e.l))return;if(cash()<e.p)return note('Not enough coins.',2.5);if(!invFree())return note('Your inventory is full!',2.5);if(smOn())return smBuy(e);MKB.add(e.l);order({k:'mb',l:e.l,id:e.id,p:e.p});sfx('click')}
+function mkUnlist(e){if(MKB.has(e.l)||e.wait)return;if(smOn())return smUnlist(e);MKB.add(e.l);order({k:'mu',l:e.l});sfx('click')}
+/* what's for sale, and what of it is ours: from the server where it keeps the market */
+const mkAll=()=>smOn()?smL():MKT,mkOurs=()=>smOn()?smMine():mkMine(ME);
 /* the screen: Buy (everything for sale in this world) and Sell (your bag, a price, your listings) */
 function shopMarket(){
  if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
- for(const l of MKB)if(!MKT.some(e=>e.l===l))MKB.delete(l);
- const mine=mkMine(ME);
- btn(W/2-150,84,140,26,'Buy ('+(MKT.length-mine.length)+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
+ if(smOn()&&SM.hi!==2){card(W/2-260,150,520,70);tx(SM.off||'Asking the auction house what is for sale...',W/2,190,'#ffe8a8',13,'center');return}
+ const all=mkAll();for(const l of MKB)if(!all.some(e=>e.l===l))MKB.delete(l);
+ const mine=mkOurs();
+ btn(W/2-150,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
  btn(W/2+10,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
  if(MKV===0)mkBuyView();else mkSellView(mine)}
-function mkBuyView(){const L=MKT.slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||a.l-b.l),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
+function mkBuyView(){const L=mkAll().slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||(smOn()?b.l-a.l:a.l-b.l)),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
  if(!L.length){card(W/2-240,170,480,90);tx('Nothing for sale yet.',W/2,206,'#ffe8a8',14,'center');tx('Anyone in this world can put things up: click Sell.',W/2,232,'#ccc',11,'center');return}
  if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx('Page '+(MKPG+1)+' / '+pg,W-130,102,'#ccc',11,'center')}
  L.slice(MKPG*16,MKPG*16+16).forEach((e,k)=>{const x=12+(k%4)*196,y=118+Math.floor(k/4)*92,hov=inR(x,y,188,86),own=e.s===ME,q=PL[e.s],pend=MKB.has(e.l);card(x,y,188,86,hov);drawIcon(e.id,x+6,y+8,44);
-  wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(q?pn(q):'?')).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
+  wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(e.n||(q?pn(q):'?'))).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
   if(own)btn(x+8,y+58,172,22,pend?'Taking back...':'Take back ('+e.p.toLocaleString()+')',()=>mkUnlist(e),'#5a3a20',pend);
   else btn(x+8,y+58,172,22,pend?'Buying...':'Buy '+e.p.toLocaleString(),()=>mkBuy(e),cash()>=e.p?'#3a5a30':'#5a2a2a',pend);
   if(hov)tip=iTip(e.id)})}
@@ -20804,14 +20807,72 @@ function mkSellView(mine){
   [[-10000,'-10k'],[-1000,'-1k'],[-100,'-100'],[100,'+100'],[1000,'+1k'],[10000,'+10k']].forEach(([n,l],k)=>btn(408+k*62,244,58,24,l,()=>{MKP=Math.max(1,Math.min(MKPMAX,MKP+n));mkEdit=false}));
   tx('When it sells you get '+Math.floor(MKP*(1-MKFEE)).toLocaleString()+' coins in your bank',592,290,'#9d9',11,'center');tx('('+Math.round(MKFEE*100)+'% goes to the auctioneer).',592,305,'#9d9',11,'center');
   btn(408,320,368,36,mine.length>=MKMAX?'You have '+MKMAX+' things up already':'Put it on the market',mkList,'#3a6a30',mine.length>=MKMAX||MKP<1)}
- card(12,392,776,106);tx('ON THE MARKET ('+mine.length+'/'+MKMAX+')',24,410,'#fd8',12);tx('Unsold things come back to your bag when you leave this world.',776,410,'#aaa',10,'right');
+ card(12,392,776,106);tx('ON THE MARKET ('+mine.length+'/'+MKMAX+')',24,410,'#fd8',12);tx(smOn()?'They stay for sale while you are away. Your coins wait for you here.':'Unsold things come back to your bag when you leave this world.',776,410,'#aaa',10,'right');
  if(!mine.length)tx('Nothing yet.',24,452,'#888',11);
- mine.forEach((e,k)=>{const x=20+k*192,y=418,pend=MKB.has(e.l);drawIcon(e.id,x,y,34);tx(wrap(mkName(e.id),20)[0],x+40,y+12,'#fff',10);tx(e.p.toLocaleString()+' coins',x+40,y+28,'#e8c020',10);
-  btn(x,y+44,180,22,pend?'Taking back...':'Take back',()=>mkUnlist(e),'#5a3a20',pend);if(inR(x,y,34,34))tip=iTip(e.id)})}
+ mine.forEach((e,k)=>{const x=20+k*192,y=418,pend=MKB.has(e.l)||!!e.wait;drawIcon(e.id,x,y,34);tx(wrap(mkName(e.id),20)[0],x+40,y+12,'#fff',10);tx(e.p.toLocaleString()+' coins',x+40,y+28,'#e8c020',10);
+  btn(x,y+44,180,22,e.wait?'Putting it up...':pend?'Taking back...':'Take back',()=>mkUnlist(e),'#5a3a20',pend);if(inR(x,y,34,34))tip=iTip(e.id)})}
 SHOPFN.au=SHOPFN.mk=shopMarket;
 NAME.mk='MARKET BOARD';
 GREET.mk='Everything players in this world have put up for sale. Buy it here, or at the auction house by the bank.';
 GREET.au='Put your goods before every adventurer in this world. I take a small cut of each sale, nothing more.';
+/* ---- the market kept by a server (it2, 2026-12-21: "move the auction house to my server"). Where the server keeps the
+   market itself, the room has a `market` function; the arcade's hasn't, and its market stays the one in market.js. Listings
+   then stay up while you are away, until they sell or you take them back, and your coins wait for you on the server.
+   Nothing here is part of the shared world: it is a conversation between this page and the server, about your own save.
+   G.mo = {k: this character's secret key on the market, n: the last parcel taken in, p: what we asked for and haven't heard back about}
+   So nothing is lost or paid twice, whatever drops out in between:
+   - asking (list, buy): the item or the coins leave the save first, into G.mo.p, with a random number r. It is asked again
+     after every reconnect until the server answers, and the server answers the same r the same way, doing it only once;
+   - parcels (coins of a sale, a bought or returned item) have rising numbers. They go into the save first and are signed
+     for after, so one that comes twice is known by its number. ---- */
+let SM=null; /* {room, hi: 0 not asked, 1 asked, 2 in, me: our mark on listings, L: the listings, Q: news to take in, sent, ack, off, V, t} */
+const smOn=()=>!!(ONLINE&&SM&&SM.room===ROOM&&ROOM.market);
+const smRnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const smSaved=()=>{const e=CH&&chEntry(CH);return !!e&&e.data===JSON.stringify(G)};
+const smPend=k=>G.mo?G.mo.p.filter(o=>o.k===k):[];
+function smEnter(room){SM=null;if(typeof room.market!=='function')return;
+ const m=SM={room,hi:0,me:'',L:new Map(),Q:[],sent:new Set(),ack:0,off:'',V:null,t:0};
+ room.on('market',o=>guard('market',()=>{if(SM===m)smHear(o)}));room.on('connection',()=>{m.hi=0})}
+function smHear(o){const m=SM;m.V=null;
+ if(o.k==='all'){m.hi=2;m.off='';m.me=o.me;m.L=new Map(o.L.map(e=>[e.l,e]));m.Q=o.M.map(q=>({k:'mail',m:q}));m.sent.clear();MKB.clear()}
+ else if(o.k==='add')m.L.set(o.e.l,o.e);
+ else if(o.k==='del'){m.L.delete(o.l);MKB.delete(o.l)}
+ else if(o.k==='off'){m.hi=1;m.off=String(o.msg||'The auction house is closed for now.');m.L.clear()}
+ else if(o.k==='mail'||o.k==='res')m.Q.push(o)}
+/* the listings as market.js draws them: s = ME for ours; the newest first */
+function smL(){const m=SM;if(!m.V)m.V=[...m.L.values()].map(e=>({l:e.l,s:e.o===m.me?ME:-1,id:e.id,p:e.p,n:e.n})).sort((a,b)=>b.l-a.l);return m.V}
+const smMine=()=>smL().filter(e=>e.s===ME).reverse().concat(smPend('list').map(o=>({l:o.r,s:ME,id:o.id,p:o.p,wait:1})));
+/* every frame while we are in the world (from mkSync) */
+function smSync(){if(!smOn()||!CH||!PL[ME]||PL[ME].left||PRED)return;const m=SM;
+ if(!G.mo){G.mo={k:smRnd(),n:0,p:[]};save()}
+ if(!m.hi&&ROOM.market({k:'hi',key:G.mo.k}))m.hi=1;
+ if(m.Q.length)smTakeIn();
+ if(m.hi!==2||!(m.ack||G.mo.p.some(o=>!m.sent.has(o.r)))||Date.now()<m.t)return;
+ if(!smSaved()){save();if(!smSaved()){m.t=Date.now()+3000;return}} /* never tell the server what this browser hasn't kept */
+ if(m.ack&&ROOM.market({k:'got',n:m.ack}))m.ack=0;
+ for(const o of G.mo.p)if(!m.sent.has(o.r)&&ROOM.market(o))m.sent.add(o.r)}
+const SMWHY={gone:'Too late: someone else bought it.',max:'You can have '+MKMAX+' things on the market at once.',full:'The auction house is full right now.',own:'That is your own.',bad:'The auctioneer can\'t take that.'};
+function smTakeIn(){const m=SM,Q=m.Q,sold=[],got=[];let held=0,ch=false;
+ const give=id=>{if(!invAdd(id)){G.claim.push(id);held++}};
+ while(Q.length){const o=Q[0];
+  if(o.k==='mail'){const q=o.m;
+   if(q.n>G.mo.n){if(q.id!==undefined&&!okTrade(q.id)){Q.length=0;break} /* made by a newer version: it waits on the server */
+    G.mo.n=q.n;ch=true;if(q.c){G.bank+=q.c;sold.push(q)}else{give(q.id);got.push(q)}}
+   m.ack=Math.max(m.ack,q.n)}
+  else{const k=G.mo.p.findIndex(w=>w.r===o.r);
+   if(k>=0){const w=G.mo.p.splice(k,1)[0];ch=true;if(w.l)MKB.delete(w.l);
+    if(!o.ok){if(w.k==='buy')G.bank+=w.p;else give(w.id);note((SMWHY[o.why]||SMWHY.bad)+(w.k==='buy'?' Your coins are back in your bank.':' '+mkName(w.id)+' is back in your bag.'),3.5)}}}
+  Q.shift()}
+ if(!ch)return;save();
+ if(sold.length){const c=sold.reduce((a,q)=>a+q.c,0).toLocaleString();sfx('coin');
+  note(sold.length>1?sold.length+' of your things sold at the auction house: '+c+' coins went to your bank.':(sold[0].by||'Someone')+' bought your '+mkName(sold[0].s)+': '+c+' coins went to your bank.',5)}
+ else if(got.length){const q=got[0];if(q.w==='buy')sfx('coin');note(got.length>1?got.length+' things arrived from the auction house.':q.w==='buy'?'You bought '+mkName(q.id)+' for '+q.p.toLocaleString()+' coins.':mkName(q.id)+' is back in your bag.',3)}
+ if(held)note('Your bag is full: Captain Garrick holds '+(held>1?held+' things':'it')+' for you.',4)}
+function smReady(){if(SM.hi===2)return true;note(SM.off||'Waiting for the auction house...',2.5);return false}
+function smList(i,id,p){if(!smReady())return false;G.inv[i]=null;G.mo.p.push({r:smRnd(),k:'list',id,p});save();return true}
+function smBuy(e){if(!smReady())return;if(invFree()<=smPend('buy').length)return note('Your inventory is full!',2.5);
+ spend(e.p);MKB.add(e.l);G.mo.p.push({r:smRnd(),k:'buy',l:e.l,id:e.id,p:e.p});save();sfx('click')}
+function smUnlist(e){if(smReady()&&ROOM.market({k:'take',l:e.l})){MKB.add(e.l);sfx('click')}}
 /* ===== the villager maker ===== (the owner, 2026-12-12): make villagers in the game itself. Options > Villagers, behind a
    password (only its SHA-256 is in the page, like dev mode). Your villagers are kept in this browser (SET.vil, inside
    gf.settings: no new storage key) and stand in the world at once, on your screen only (online too: nobody else sees them).

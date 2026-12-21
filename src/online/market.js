@@ -2,7 +2,7 @@
    the market at your own price, and anyone in the same world can buy them: at the auction house by the bank (Ambrose Quill,
    npcs/auctioneer.js, id au) or at the market board in the town square (id mk). Both open shopMarket.
    The seller has to stay in the world: their listings go when they leave, and what they listed comes back to their bag.
-   (The arcade-server version, listings that stay up while you're offline, is for later: it2 OK'd it, it isn't built.)
+   A server that keeps the market itself (it2's own, 2026-12-21) uses server-market.js instead: same screens, other listings.
    MKT = the listings {l: number, s: the seller's slot, id: the item, p: the price}. They are part of the online world, made
    only by the orders ml (list), mu (take back) and mb (buy), so every computer has the same list; saveWorld / loadWorld
    carry it to a newcomer. Never while PRED (the run-ahead).
@@ -38,7 +38,7 @@ function mkSold(e,b){const k=G.mk.findIndex(m=>m.l===e.l&&m.w===MSID);
  if(k>=0)G.mk.splice(k,1);else{const j=G.inv.indexOf(e.id);if(j<0)return;G.inv[j]=null} /* never paid for something we no longer had */
  const c=Math.floor(e.p*(1-MKFEE));G.bank+=c;save();if(!quiet){note((PL[b]?pn(PL[b]):'Someone')+' bought your '+mkName(e.id)+': '+c.toLocaleString()+' coins went to your bank.',4);sfx('coin')}}
 /* every frame: anything we listed whose listing is gone comes back (solo, a new world, a reload into a new slot). Not while catching up */
-function mkSync(){if(!G||!Array.isArray(G.mk)||!G.mk.length||state==='title'||state==='lobby'||state==='make')return;
+function mkSync(){if(!G||state==='title'||state==='lobby'||state==='make')return;smSync();if(!Array.isArray(G.mk)||!G.mk.length)return;
  if(ONLINE&&(!ROOM||CATCH||NQ.length>2||!PL[ME]||PL[ME].left||PRED))return;
  const keep=m=>ONLINE&&m.w===MSID&&MKT.some(e=>e.l===m.l&&e.s===ME&&e.id===m.id),back=G.mk.filter(m=>!keep(m));if(!back.length)return;
  G.mk=G.mk.filter(keep);let held=0;for(const m of back)if(!invAdd(m.id)){G.claim.push(m.id);held++}save();
@@ -46,23 +46,26 @@ function mkSync(){if(!G||!Array.isArray(G.mk)||!G.mk.length||state==='title'||st
 const mkSug=id=>{try{return Math.max(1,Math.round(bPrice(id))||1)}catch(e){return 100}};
 function mkPick(i){const id=G.inv[i];if(!id)return;if(!okTrade(id))return note(noTrade(id)?'That can\'t be traded.':'That can\'t go on the market.',2.5);MKSEL=i;MKID=id;MKP=mkSug(id);mkEdit=false;sfx('click')}
 function mkList(){const id=G.inv[MKSEL];if(MKSEL<0||!id||id!==MKID){MKSEL=-1;return note('Pick something from your bag first.',2)}
- if(mkMine(ME).length>=MKMAX)return note('You can have '+MKMAX+' things on the market at once.',2.5);if(!isI(MKP,1,MKPMAX))return note('Set a price first.',2);
- order({k:'ml',i:MKSEL,id,p:MKP});note(mkName(id)+' is on the market for '+MKP.toLocaleString()+' coins.',3);MKSEL=-1;MKID=null;mkEdit=false;sfx('coin')}
-function mkBuy(e){if(MKB.has(e.l))return;if(cash()<e.p)return note('Not enough coins.',2.5);if(!invFree())return note('Your inventory is full!',2.5);MKB.add(e.l);order({k:'mb',l:e.l,id:e.id,p:e.p});sfx('click')}
-function mkUnlist(e){if(MKB.has(e.l))return;MKB.add(e.l);order({k:'mu',l:e.l});sfx('click')}
+ if(mkOurs().length>=MKMAX)return note('You can have '+MKMAX+' things on the market at once.',2.5);if(!isI(MKP,1,MKPMAX))return note('Set a price first.',2);
+ if(smOn()){if(!smList(MKSEL,id,MKP))return}else order({k:'ml',i:MKSEL,id,p:MKP});note(mkName(id)+' is on the market for '+MKP.toLocaleString()+' coins.',3);MKSEL=-1;MKID=null;mkEdit=false;sfx('coin')}
+function mkBuy(e){if(MKB.has(e.l))return;if(cash()<e.p)return note('Not enough coins.',2.5);if(!invFree())return note('Your inventory is full!',2.5);if(smOn())return smBuy(e);MKB.add(e.l);order({k:'mb',l:e.l,id:e.id,p:e.p});sfx('click')}
+function mkUnlist(e){if(MKB.has(e.l)||e.wait)return;if(smOn())return smUnlist(e);MKB.add(e.l);order({k:'mu',l:e.l});sfx('click')}
+/* what's for sale, and what of it is ours: from the server where it keeps the market */
+const mkAll=()=>smOn()?smL():MKT,mkOurs=()=>smOn()?smMine():mkMine(ME);
 /* the screen: Buy (everything for sale in this world) and Sell (your bag, a price, your listings) */
 function shopMarket(){
  if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
- for(const l of MKB)if(!MKT.some(e=>e.l===l))MKB.delete(l);
- const mine=mkMine(ME);
- btn(W/2-150,84,140,26,'Buy ('+(MKT.length-mine.length)+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
+ if(smOn()&&SM.hi!==2){card(W/2-260,150,520,70);tx(SM.off||'Asking the auction house what is for sale...',W/2,190,'#ffe8a8',13,'center');return}
+ const all=mkAll();for(const l of MKB)if(!all.some(e=>e.l===l))MKB.delete(l);
+ const mine=mkOurs();
+ btn(W/2-150,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
  btn(W/2+10,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
  if(MKV===0)mkBuyView();else mkSellView(mine)}
-function mkBuyView(){const L=MKT.slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||a.l-b.l),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
+function mkBuyView(){const L=mkAll().slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||(smOn()?b.l-a.l:a.l-b.l)),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
  if(!L.length){card(W/2-240,170,480,90);tx('Nothing for sale yet.',W/2,206,'#ffe8a8',14,'center');tx('Anyone in this world can put things up: click Sell.',W/2,232,'#ccc',11,'center');return}
  if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx('Page '+(MKPG+1)+' / '+pg,W-130,102,'#ccc',11,'center')}
  L.slice(MKPG*16,MKPG*16+16).forEach((e,k)=>{const x=12+(k%4)*196,y=118+Math.floor(k/4)*92,hov=inR(x,y,188,86),own=e.s===ME,q=PL[e.s],pend=MKB.has(e.l);card(x,y,188,86,hov);drawIcon(e.id,x+6,y+8,44);
-  wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(q?pn(q):'?')).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
+  wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(e.n||(q?pn(q):'?'))).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
   if(own)btn(x+8,y+58,172,22,pend?'Taking back...':'Take back ('+e.p.toLocaleString()+')',()=>mkUnlist(e),'#5a3a20',pend);
   else btn(x+8,y+58,172,22,pend?'Buying...':'Buy '+e.p.toLocaleString(),()=>mkBuy(e),cash()>=e.p?'#3a5a30':'#5a2a2a',pend);
   if(hov)tip=iTip(e.id)})}
@@ -80,10 +83,10 @@ function mkSellView(mine){
   [[-10000,'-10k'],[-1000,'-1k'],[-100,'-100'],[100,'+100'],[1000,'+1k'],[10000,'+10k']].forEach(([n,l],k)=>btn(408+k*62,244,58,24,l,()=>{MKP=Math.max(1,Math.min(MKPMAX,MKP+n));mkEdit=false}));
   tx('When it sells you get '+Math.floor(MKP*(1-MKFEE)).toLocaleString()+' coins in your bank',592,290,'#9d9',11,'center');tx('('+Math.round(MKFEE*100)+'% goes to the auctioneer).',592,305,'#9d9',11,'center');
   btn(408,320,368,36,mine.length>=MKMAX?'You have '+MKMAX+' things up already':'Put it on the market',mkList,'#3a6a30',mine.length>=MKMAX||MKP<1)}
- card(12,392,776,106);tx('ON THE MARKET ('+mine.length+'/'+MKMAX+')',24,410,'#fd8',12);tx('Unsold things come back to your bag when you leave this world.',776,410,'#aaa',10,'right');
+ card(12,392,776,106);tx('ON THE MARKET ('+mine.length+'/'+MKMAX+')',24,410,'#fd8',12);tx(smOn()?'They stay for sale while you are away. Your coins wait for you here.':'Unsold things come back to your bag when you leave this world.',776,410,'#aaa',10,'right');
  if(!mine.length)tx('Nothing yet.',24,452,'#888',11);
- mine.forEach((e,k)=>{const x=20+k*192,y=418,pend=MKB.has(e.l);drawIcon(e.id,x,y,34);tx(wrap(mkName(e.id),20)[0],x+40,y+12,'#fff',10);tx(e.p.toLocaleString()+' coins',x+40,y+28,'#e8c020',10);
-  btn(x,y+44,180,22,pend?'Taking back...':'Take back',()=>mkUnlist(e),'#5a3a20',pend);if(inR(x,y,34,34))tip=iTip(e.id)})}
+ mine.forEach((e,k)=>{const x=20+k*192,y=418,pend=MKB.has(e.l)||!!e.wait;drawIcon(e.id,x,y,34);tx(wrap(mkName(e.id),20)[0],x+40,y+12,'#fff',10);tx(e.p.toLocaleString()+' coins',x+40,y+28,'#e8c020',10);
+  btn(x,y+44,180,22,e.wait?'Putting it up...':pend?'Taking back...':'Take back',()=>mkUnlist(e),'#5a3a20',pend);if(inR(x,y,34,34))tip=iTip(e.id)})}
 SHOPFN.au=SHOPFN.mk=shopMarket;
 NAME.mk='MARKET BOARD';
 GREET.mk='Everything players in this world have put up for sale. Buy it here, or at the auction house by the bank.';

@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-21
+
+- **An auction house that never closes, on it2's server** (not released yet): on a server that keeps its own auction house, what you put up stays for sale while you're offline, until it sells or you take it back. Your coins wait for you there, and you're told what sold when you come back. Still four things each and 5% to the auctioneer. On the arcade the market works as before.
+
 ## 2026-12-20
 
 - **New monsters in the Spire, the Deepforge, the Vault, the Hollow Throne and the Hoard** (not released yet): all 75 foes and 26 bosses have new, detailed models. Every floor has its own crest and colours, from budding antlers to a crown of violet flame, and every boss is one of a kind: Hargrim carries a boiling crucible, Sekhar a scythe and a clock, Bosun Barnacle a ship's anchor. Looks only, they're as strong as before. Computers without a graphics card, and Detail: Low, keep the old shapes.

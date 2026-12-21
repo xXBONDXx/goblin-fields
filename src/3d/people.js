@@ -35,6 +35,7 @@ function beard3(S,HY,HR,hs){const c=S.beard,bl=S.bl||1,bw=S.bdw||1,st=S.bst||0;
    sizes are in world pixels for a figure of normal size (k scales it): legs to 12, body to 22, head at about 27 */
 function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k=S.th||1,sk=S.sk||'#e8c0a0',top=S.top||'#8a5a34',bot=S.bot||top,bt=S.boot||'#3a2614',arm=S.arm||top;
  const L=12*(S.lg||1),T0=L-1,T1=L+10*(S.tl||1),hs=S.hs||1,HR=5.4*hs,HY=T1+4.4*hs+(S.neck||0),sx=S.fem?.92:1;
+ const G=q=>S.gp?mpt(S.gp,q):null; /* a creature sculpted in Godot (S.gp): its parts instead of the shapes below (models.js) */
  /* the NPC Builder's body controls (2026-12-12): shoulders (shw), hips (hip), chest depth (dep), arm and leg thickness (ath, lth).
     All default to 1, so a look without them is drawn exactly as before */
  const shw=S.shw||1,hip=S.hip||1,dep=S.dep||1,ath=S.ath||1,lth=S.lth||1,hnd=S.hnd||1,ft=S.ft||1,fw=(1+ft)/2,stn=S.stn||1; /* hnd hands, ft feet, stn stance */
@@ -43,6 +44,9 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  const lgA=d=>J&&J.lg?J.lg[d<0?0:1]:wk?[-Math.sin(po.w)*d*.5,.12+.75*Math.max(0,Math.cos(po.w)*d)]:[0,0],lgY=S.noLegs||S.robe?0:Math.min(...[-1,1].map(d=>{const [h,n]=lgA(d);return L-L/2*(Math.cos(h)+Math.cos(h+n))}));
  /* legs, or a robe */
  if(S.noLegs){}
+ else if(G('robe')){const s=ph==null?0:Math.sin(ph);add(G('robe').map(f=>({...f,p:f.p.map(([x,y,z])=>{const t=Math.max(0,1-y/(L+5)),g=Math.max(-1,Math.min(1,x/(4*k)))*s;return ph==null?[x,y,z]:[x*(1+.05*t*Math.abs(s)),y+2.3*t,z+t*(g*3.4*k+(z>0?.8:-.8)*Math.abs(s))]})})));
+  if(ph!=null)for(const d of[-1,1]){const z=d*s*6.6*k,up=1.7*Math.max(0,Math.cos(ph)*d);add(box3(d*2.8*k-1.9*k,up,z-2.4*k,d*2.8*k+1.9*k,up+2.6,z+3.4*k,bt))}}
+ else if(G('leg')){for(const d of[-1,1]){const [h,n]=lgA(d),j=mjt(S.gp,'leg',-L/2);add(grp3({x:d*(S.bone?2.3:2.5)*k*hip*stn,y:L,rx:h},bend3(d<0?mptL(S.gp,'leg'):G('leg'),-L/2,n,j[0],j[1])))}}
  else if(S.robe){const R0=[].concat(lat3(0,0,0,7.2*k*hip,4.4*k,L+5,12,S.robe),S.trim?lat3(0,0,0,7.35*k*hip,7.3*k*hip,1.4,12,S.trim):[],S.hem?S.hem(k,L):[]);
   if(ph==null)add(R0);else{const s=Math.sin(ph); /* it2 (2026-12-15): you can see the legs walk in a robe: each knee pushes its side of the skirt out, the hem lifts a little, and the boots step out under it */
    add(R0.map(f=>({...f,p:f.p.map(([x,y,z])=>{const t=Math.max(0,1-y/(L+5)),g=Math.max(-1,Math.min(1,x/(4*k)))*s;return [x*(1+.05*t*Math.abs(s)),y+2.3*t,z+t*(g*3.4*k+(z>0?.8:-.8)*Math.abs(s))]})})));
@@ -51,29 +55,32 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  else for(const d of[-1,1]){const [h,n]=lgA(d);add(grp3({x:d*2.5*k*hip*stn,y:L,rx:h},bend3([].concat(box3(-1.75*k*lth,-L+3,-1.9*k*lth,1.75*k*lth,0,1.9*k*lth,bot),box3(-2*k*lth*fw,-L,-2.3*k*lth,2*k*lth*fw,-L+3,3*k*lth*ft,bt),S.legx?S.legx(k,L,d):[]),-L/2,n,1.85*k*lth,bot)))}
  const FL=F.length; /* everything from here leans with hun (a hunch) */
  /* body */
- if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
+ const gb=G('body');if(gb)add(gb);
+ else if(S.bone){add(box3(-3.6,T0,-1.8,3.6,T0+2.4,1.8,top));add(box3(-.8,T0+2.4,-.8,.8,T1,.8,top));for(let i=0;i<4;i++)add(box3(-4.4+i*.2,T0+4+i*2.2,-2.1,4.4-i*.2,T0+5.1+i*2.2,2.1,top));add(box3(-5.2,T1-1.6,-1.4,5.2,T1,1.4,top))}
  else if(S.robe)add(lat3(0,L+4,0,4.6*k*hip,4.2*k*shw,T1-L-4,10,top));
  else{add(shw!==1||hip!==1?tap3(5.6*k*sx*hip,5.6*k*sx*shw,T0,T1,3*k*dep,top):box3(-5.6*k*sx,T0,-3*k*dep,5.6*k*sx,T1,3*k*dep,top));if(S.belly){const by=S.bys||1;add(sph3(0,T0+4,2.2*k*dep+(by-1)*2.4*k,4.2*k*by,S.belly,{sz:.6,n:8,m:5}))}}
- if(S.belt)add(box3(-5.8*k*sx*hip,T0+.4,-3.2*k*dep,5.8*k*sx*hip,T0+2.6,3.2*k*dep,S.belt));
- if(S.body)add(shw!==1||hip!==1||dep!==1?fitB(S.body(k,L,T0,T1),T0,T1,hip*sx,shw*sx,dep):S.body(k,L,T0,T1)); /* aprons, belts... follow the body's shape */
+ if(S.belt&&!gb)add(box3(-5.8*k*sx*hip,T0+.4,-3.2*k*dep,5.8*k*sx*hip,T0+2.6,3.2*k*dep,S.belt));
+ if(S.body&&!gb)add(shw!==1||hip!==1||dep!==1?fitB(S.body(k,L,T0,T1),T0,T1,hip*sx,shw*sx,dep):S.body(k,L,T0,T1)); /* aprons, belts... follow the body's shape */
  /* arms: they swing as you walk; the weapon arm comes forward to attack */
  const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx*shw),aw=S.bone?.7:1.7*k*ath,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k*ath*hnd,S.bone?top:S.glove||sk,{n:8,m:5});
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
+ const gA=G('arm')&&[mptL(S.gp,'arm'),G('arm')],gj=gA&&mjt(S.gp,'arm',-al/2),armH=d=>gA?gA[d>0?1:0]:armB().concat(hand),gO=G('off'); /* armH: an arm and its hand */
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
- const er=(S.bone?1:1.75)*k*ath,eb=wk?-.42:-.16; /* the elbow: a little bent, more when walking */
+ const er=gj?gj[0]:(S.bone?1:1.75)*k*ath,ac=gj?gj[1]:arm,eb=wk?-.42:-.16; /* the elbow: a little bent, more when walking */
  if(J&&J.o){ /* both hands on a tool */
   const jy=J.s1?T1-21:0,jx=J.s1?AX/6.9:1,jz=J.s1?3*(k-1):0,jp=q=>[q[0]*jx,q[1]+jy,q[2]+jz],Jo=jp(J.o); /* s1: at this body's own shoulders (weapon-moves.js) */
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
-  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=grp3({k:1},armB(),hand).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
-   add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,arm,S.off&&d<0&&typeof gr!=='number'&&!J.bow?S.off(k,al):[])))))}
+  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
+   add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
   if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0))))}
  else{
- add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armB().concat(hand),-al/2,ranged||S.off||pk?0:eb,er,arm,[].concat(S.off?S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]))));
- add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armB(),hand,wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armB().concat(hand),-al/2,at||ranged||pk?0:eb,er,arm,wp&&!ranged?wpn3(S,al,at):[])))} /* ray: the arm sweeps round (a melee swing) */
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]))));
+ add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at):[])))} /* ray: the arm sweeps round (a melee swing) */
  /* head (from here to the crown it can be stretched: hw wider, hh taller) */
+ const gh=G('head'),F0=F.length;if(gh)add(grp3({y:HY},gh));else{
  if(S.nkw)add(lat3(0,T1-.5,0,1.6*k*S.nkw,1.6*k*S.nkw,HY-HR*.55-T1+.5,8,sk)); /* a visible neck */
- const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg,F0=F.length;
+ const hd=S.head||'hum',ey=S.eye||'#2a1a10',eg=!!S.eg;
  const skc=S.skc||top;if(hd==='skull'){add(sph3(0,HY,.3,HR*.82,skc,{n:9,m:6}));add(box3(-2.4,HY-3.8,1,2.4,HY-2.2,3.9,skc));add(box3(-2.7,HY-.4,3.5,-.7,HY+1.6,4.5,'#101010'));add(box3(.7,HY-.4,3.5,2.7,HY+1.6,4.5,'#101010'));
   add(box3(-2.1,HY+.2,4.3,-1.3,HY+1,4.7,ey,eg));add(box3(1.3,HY+.2,4.3,2.1,HY+1,4.7,ey,eg));add(box3(-.5,HY-1.8,3.9,.5,HY-.8,4.5,'#202020'))}
  else if(hd==='void'){add(sph3(0,HY,0,HR*.92,S.face||'#0a0410',{n:9,m:6}));add(sph3(-1.7,HY+.4,HR*.78,.9,ey,{e:1,n:6,m:4}));add(sph3(1.7,HY+.4,HR*.78,.9,ey,{e:1,n:6,m:4}))}
@@ -105,12 +112,15 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.helm){if(S.helm.vis){const r2=(HR*1.17-.05)*(HR*1.17-.05);for(let i=F.length-1;i>=0;i--)if(F[i].p.every(([x,y,z])=>y>HY-5.9&&y<HY+6&&x*x+z*z<r2))F.splice(i,1)} /* nothing of the head inside a melee helm: it can't poke through */add(helm3(S.helm,HY,HR))}
  if(S.hat){const y=HY+HR*.56;under(()=>y+.4);add(lat3(0,y,0,HR*1.85,HR*1.8,1,16,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:y+.7,rx:-.2},lat3(0,0,0,HR*1.2,0,14.5*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*1.23,HR*1.1,1.8,12,S.hat.band):[]))}
  if(S.crown){add(lat3(0,HY+HR*.6,0,HR*1.02,HR*1.02,2.4,12,'#e8c040'));for(let i=0;i<6;i++)add(lat3(Math.cos(i*Math.PI/3)*HR*.85,HY+HR*.6+2.4,Math.sin(i*Math.PI/3)*HR*.85,1.3,0,3.4,4,'#f0d050'));add(sph3(0,HY+HR*.6+1.2,HR*1.02,1,'#e83030',{e:1,n:6,m:4}))}
+ }
  const C0=F.length; /* the head ends here */
- if(S.cape){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*.3; /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
+ if(G('cape'))add(grp3({y:T1+.4,z:-3.3*k,rx:.1+Math.abs(sw)*.3},G('cape')));
+ else if(S.cape){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*.3; /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
   add(grp3({y:T1+.4,z:-3.3*k,rx:fl},box3(-5.6*k,-ln*.55,-.45,5.6*k,0,.45,cc),box3(-6.6*k,-ln,-.45,6.6*k,-ln*.55,.45,cc),box3(-6.7*k,-ln-.9,-.5,6.7*k,-ln,.5,cd)));
   add(box3(-6.6*k*sx,T1-.6,-3.9*k,6.6*k*sx,T1+1.2,-.6*k,cc)); /* over the shoulders */
   for(const d of[-1,1])add(box3(d*3.4*k-.8,T1-1.2,2.9*k,d*3.4*k+.8,T1+.4,3.5*k,'#e8c040'))} /* gold clasps at the front */
- const X0=F.length;if(S.extra)add(S.extra(k,L,T0,T1,HY,HR,po));
+ const X0=F.length;if(G('wing')){const fl=.12+(ph==null?0:Math.sin(ph*2)*.28)+(at?.2:0);for(const d of[-1,1])add(grp3({x:d*2,y:T1-2,z:-3*k,ry:d*.45,rz:d*fl},d<0?mptL(S.gp,'wing'):G('wing')))}
+ if(S.extra&&!gb)add(S.extra(k,L,T0,T1,HY,HR,po));
  /* the NPC Builder's head and posture settings (2026-12-12; all show only, and nothing changes without them):
     hw / hh a wider or taller head, htl tilt, hnod nod, hty turn; worn things above the shoulders (hats, glasses) go with the head. hun: a hunch */
  const hw=S.hw||1,hh=S.hh||1;if(hw!==1||hh!==1||S.htl||S.hnod||S.hty){const up=f=>{let y=0;for(const q of f.p)y+=q[1];return y/f.p.length>T1+1.2};
@@ -126,7 +136,7 @@ function turnF(F,i0,i1,cy,cz,rx,ry,rz,keep){const ca=Math.cos(rx),sa=Math.sin(rx
 /* things worn on the body follow its shape: x scaled from the hips (T0) to the shoulders (T1), z by the chest depth */
 function fitB(A,T0,T1,hip,shw,dep){return A.map(f=>({p:f.p.map(([x,y,z])=>{const t=y<=T0?0:y>=T1?1:(y-T0)/(T1-T0);return[x*(hip+(shw-hip)*t),y,z*dep]}),c:f.c,e:f.e}))}
 /* a hand weapon, in the hand's own space (the hand is at y = -al - 1) */
-function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85; /* it2: blades point forward, the way the face looks (they used to lean backwards) */
+function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt(S.gp,'wpn');if(gw)return grp3({y,rx:w==='spear'?S.tr===0?0:at?2.6:1.1:w==='staff'||w==='wand'?S.tr===0?0:at?1.6:.45:R},gw); /* it2: blades point forward, the way the face looks (they used to lean backwards) */
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));

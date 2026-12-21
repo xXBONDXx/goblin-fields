@@ -36,6 +36,19 @@ func _ready() -> void:
 			print("refined ", k, " faces ", F.size(), " -> ", m.faces())
 		get_tree().quit()
 		return
+	if only[0] == "mon":
+		# the monsters, one glb each with a node per part: godot ... -- <out> mon <keys>
+		for k in (args[2] as String).split(","):
+			var D: Dictionary = Callable(Monsters, k).call()
+			var rt := Node3D.new(); rt.name = k; var tot := 0; var note := ""
+			for part in D:
+				var pm: ML = D[part]; var ni := MeshInstance3D.new(); ni.mesh = pm.mesh(); ni.name = part; rt.add_child(ni)
+				tot += pm.faces(); note += " " + str(part) + " " + str(pm.faces())
+			var gd := GLTFDocument.new(); var gs := GLTFState.new()
+			gd.append_from_scene(rt, gs); gd.write_to_filesystem(gs, dir.path_join("mon_" + k + ".glb")); rt.free()
+			print("made ", k, " faces ", tot, ":", note)
+		get_tree().quit()
+		return
 	for name in only:
 		# it2 (2026-12-20): "stick to the high detail models for now": no low-poly copies (ML.LO = true makes one)
 		var prop: bool = PROPS.has(name) or SCEN.has(name)

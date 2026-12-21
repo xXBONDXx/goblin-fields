@@ -14,6 +14,13 @@ function mdl(name){let F=MDLF.get(name);if(F!==undefined)return F;const s=MDLS[n
  const h=v=>v.toString(16).padStart(2,'0');F=[];
  for(let i=0;i<nt;i++){const p=[P[d.getUint16(o,true)],P[d.getUint16(o+2,true)],P[d.getUint16(o+4,true)]],c='#'+h(b[o+6])+h(b[o+7])+h(b[o+8]);const fl=b[o+9];F.push(fl&1?{p,c,e:1}:fl>>1?{p,c,s:fl>>1}:{p,c});o+=10}
  MDLF.set(name,F);return F}
+/* ---- creatures (list 9): parts named mon_<who>.<part>; what each part is: tools/godot-models/monsters.gd ----
+   mpt a part, mptL its mirror image (the left arm, leg or wing, unless it has its own), mjt a joint's plug: how thick the limb
+   is at height y, and its colour there (bend3 puts a ball in the bend) */
+const mpt=(n,q)=>mdl(n+'.'+q),MPL=new Map(),MJT=new Map();
+function mptL(n,q){const own=mpt(n,q+'L');if(own)return own;const K=n+'.'+q;let R=MPL.get(K);if(!R){R=(mdl(K)||[]).map(f=>({...f,p:f.p.map(([x,y,z])=>[-x,y,z]).reverse()}));MPL.set(K,R)}return R}
+function mjt(n,q,y){const K=n+'.'+q+y;let R=MJT.get(K);if(R)return R;let r=0,m=0,c=null,b=1e9;for(const f of mpt(n,q))if(!f.e)for(const p of f.p){const d=Math.abs(p[1]-y);if(d<b){b=d;c=f.c}if(d<1.4){r+=Math.hypot(p[0],p[2]);m++}}
+ R=[m?r/m*.96:1,c||'#808080'];MJT.set(K,R);return R}
 /* the low-poly copies? (they swap in at once: mLoCheck forgets the pictures made of the others) */
 const mLo=()=>!gl3()||SET.dq===2||(!SET.dq&&DQA>0);
 let MLOV=null;
@@ -48,3 +55,5 @@ for(const k of ['tower','barrel','crate','crates','sack','bench','lamp','bush','
 /* the rest of T3M: the game's own models refined in Godot (tools/export-faces.mjs, then tools/godot-models/refine.gd: finer faces,
    grain, ambient occlusion baked by Godot's physics). One called with its own colours (wbench('#4a3a52'), dyev(c)) keeps the old */
 for(const k of ['dyev','dyevB','dyevR','skein','bolts','tbl','staves','spin','loom','wbench','sew','fletch','gem','jewel','wood','potter','kiln','fgrind','fanvil','cauldron','distill','phbarrel','rack','shield','dryrack','mstand','cart2','cart','stall','stallG','stallX','mstall','hall','hall2','hallf','hallend','bh','elfh','elfl','fount','eob','tps','obelisk','keep','forge']){const old=T3M[k];if(old&&MDLS['scen_'+k])T3M[k]=(...a)=>typeof a[0]==='string'?old(...a):mdl('scen_'+k)||old(...a)}
+/* ---- the dungeon monsters and bosses (list 9) ---- (looks copied from one of them, like the wild goblins, keep the old shapes till their own turn) */
+for(const k in MON3)if(MDLS['mon_'+k+'.body'])MON3[k].gp='mon_'+k;

@@ -27,7 +27,14 @@ func _init(seed_: int = 1) -> void:
 	glow.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for t in slots: (t as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
 
+# where new pieces go (creatures' horns, plates, blades): moved, turned, or mirrored
+var xf := Transform3D.IDENTITY
+
 func tri(a: Vector3, b: Vector3, c: Vector3, col: Color, g: bool = false) -> void:
+	if xf != Transform3D.IDENTITY:
+		a = xf * a; b = xf * b; c = xf * c
+		if xf.basis.determinant() < 0.0:
+			var t := b; b = c; c = t
 	var n := (b - a).cross(c - a)
 	if n.length() < 1e-6:
 		return
@@ -132,6 +139,72 @@ func box(a: Vector3, b: Vector3, col: Color, g: bool = false) -> void:
 	var p := [Vector3(a.x, a.y, a.z), Vector3(b.x, a.y, a.z), Vector3(b.x, a.y, b.z), Vector3(a.x, a.y, b.z), Vector3(a.x, b.y, a.z), Vector3(b.x, b.y, a.z), Vector3(b.x, b.y, b.z), Vector3(a.x, b.y, b.z)]
 	for q in [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]:
 		quad(p[q[0]], p[q[1]], p[q[2]], p[q[3]], col, g)
+
+# a plain round ball (eyes, gems, beads)
+func orb(c: Vector3, r: Vector3, col: Color, g: bool = false, sub: int = 1) -> void:
+	var I := ico(sub)
+	for q in I[1]:
+		var p: Array = []
+		for i in 3: p.append(c + (I[0][q[i]] as Vector3) * r)
+		tri(p[0], p[1], p[2], col if g else jit(col, 0.02), g)
+
+# rings of radius r[i] at height y[i] round the y axis (n sides): hats, crowns, shields, robes. sz squashes the depth.
+# cols: one colour per ring step (the last repeats)
+func turned(ys: Array, rs: Array, n: int, cols: Array, sz: float = 1.0, g: bool = false) -> void:
+	for i in ys.size() - 1:
+		var col: Color = cols[mini(i, cols.size() - 1)]
+		for k in n:
+			var a0 := TAU * k / n; var a1 := TAU * (k + 1) / n
+			var p0 := Vector3(cos(a0) * rs[i], ys[i], sin(a0) * rs[i] * sz); var p1 := Vector3(cos(a1) * rs[i], ys[i], sin(a1) * rs[i] * sz)
+			var q0 := Vector3(cos(a0) * rs[i + 1], ys[i + 1], sin(a0) * rs[i + 1] * sz); var q1 := Vector3(cos(a1) * rs[i + 1], ys[i + 1], sin(a1) * rs[i + 1] * sz)
+			var c := col if g else jit(col, 0.025)
+			tri(p0, q0, q1, c, g); tri(p0, q1, p1, c, g)
+
+# a spike from a to b, r thick at the foot, bending by `bend` (horns, claws, teeth)
+func spike(a: Vector3, b: Vector3, r: float, n: int, c0: Color, c1: Color, bend: Vector3 = Vector3.ZERO, steps: int = 1, g: bool = false) -> void:
+	var P := curve(a, b, bend, steps); var prev: Array = []
+	for i in steps + 1:
+		var t: Vector3 = ((P[mini(i + 1, steps)] as Vector3) - (P[maxi(i - 1, 0)] as Vector3)).normalized()
+		var u := t.cross(Vector3.RIGHT if absf(t.x) < 0.8 else Vector3.UP).normalized(); var v := t.cross(u)
+		var ring: Array = []; var rr := r * (1.0 - float(i) / steps)
+		for k in n: ring.append((P[i] as Vector3) + (u * cos(TAU * k / n) + v * sin(TAU * k / n)) * rr)
+		if i > 0:
+			var c := c0.lerp(c1, (i - 0.5) / steps)
+			for k in n:
+				var k1 := (k + 1) % n; var cc := c if g else jit(c, 0.03)
+				if i == steps: tri(prev[k], prev[k1], P[i], cc, g)
+				else: quad(prev[k], prev[k1], ring[k1], ring[k], cc, g)
+		prev = ring
+
+# a glowing seam: a thin four-sided bar from a to b
+func limb_box(a: Vector3, b: Vector3, r: float, col: Color, g: bool = true) -> void:
+	var t := (b - a).normalized(); var u := t.cross(Vector3.BACK if absf(t.z) < 0.9 else Vector3.UP).normalized(); var w := t.cross(u)
+	var o := [u * r, w * r, -u * r, -w * r]
+	for k in 4: quad(a + o[k], a + o[(k + 1) % 4], b + o[(k + 1) % 4], b + o[k], col, g)
+
+# a flat outline (x, y) from z0 to z1 thick, with its middle bulging by `bul` (wings, fins, blades, plates)
+func plate(o: Array, z0: float, z1: float, col: Color, bul: float = 0.0, g: bool = false, edge: Color = Color(0, 0, 0, 0)) -> void:
+	var n := o.size(); var ar := 0.0; var mid := Vector2.ZERO
+	for i in n:
+		var p: Vector2 = o[i]; var q: Vector2 = o[(i + 1) % n]
+		ar += p.cross(q); mid += p / n
+	var pts := o.duplicate()
+	if ar < 0: pts.reverse()
+	var idx := Geometry2D.triangulate_polygon(PackedVector2Array(pts))
+	var ec := edge if edge.a > 0 else ao(col, 0.8)
+	for i in n:
+		var p: Vector2 = pts[i]; var q: Vector2 = pts[(i + 1) % n]
+		quad(Vector3(p.x, p.y, z0), Vector3(q.x, q.y, z0), Vector3(q.x, q.y, z1), Vector3(p.x, p.y, z1), ec, g)
+		if bul > 0.0:
+			var c := col if g else jit(col, 0.02)
+			tri(Vector3(p.x, p.y, z1), Vector3(q.x, q.y, z1), Vector3(mid.x, mid.y, z1 + bul), c, g)
+			tri(Vector3(q.x, q.y, z0), Vector3(p.x, p.y, z0), Vector3(mid.x, mid.y, z0 - bul), c, g)
+	if bul <= 0.0:
+		for i in range(0, idx.size(), 3):
+			var t: Array[Vector2] = [pts[idx[i]], pts[idx[i + 1]], pts[idx[i + 2]]]
+			if (t[1] - t[0]).cross(t[2] - t[0]) < 0: t.reverse()
+			tri(Vector3(t[0].x, t[0].y, z1), Vector3(t[1].x, t[1].y, z1), Vector3(t[2].x, t[2].y, z1), jit(col, 0.02), g)
+			tri(Vector3(t[0].x, t[0].y, z0), Vector3(t[2].x, t[2].y, z0), Vector3(t[1].x, t[1].y, z0), jit(col, 0.02), g)
 
 func mesh() -> ArrayMesh:
 	var m := ArrayMesh.new()

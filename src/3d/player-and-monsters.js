@@ -49,6 +49,10 @@ const tail3=(c,L,len)=>grp3({y:L*.85,z:-2.6,rx:-2.2},lat3(0,0,0,1.6,0,len||10,6,
 const horn3=(c,HY,HR,sz)=>[].concat(...[-1,1].map(d=>grp3({x:d*HR*.55,y:HY+HR*.6,rz:-d*.35},lat3(0,0,0,1.2*(sz||1),0,4.2*(sz||1),5,c))));
 /* an eight-legged spider (abdomen behind, legs that step as it walks) */
 function spd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,lc=S.lc||shade(c,-20);
+ if(S.gp&&mpt(S.gp,'leg2')){const lg=mpt(S.gp,'leg'),sh=mpt(S.gp,'leg2'); /* sculpted in Godot: the knees stand high, a stepping foot lifts */
+  add(mpt(S.gp,'body'));for(const d of[-1,1])for(let i=0;i<4;i++){const a=(i-1.5)*.42,ph=w+i*Math.PI/2+(d>0?Math.PI:0),st=Math.sin(ph)*.25,up=po.w==null?0:Math.max(0,Math.cos(ph))*.22,e=.55+up;
+   add(grp3({x:d*3.2,y:6.2,z:3.4-i*1.6,ry:d*(Math.PI/2)-d*a+st},grp3({rx:-e,k:1.2},lg,grp3({z:7,rx:1.08+e,k:1.24},sh))))}
+  return grp3({k:S.h||1},F)}
  add(sph3(0,7,-6,7.4,c,{sx:.95,sy:.8,n:10,m:7}));if(S.mark)add(sph3(0,9.6,-4.4,2.4,S.mark,{sy:.6,n:7,m:4}));
  add(sph3(0,6,3.2,4.6,shade(c,10),{n:9,m:6}));
  for(const [x,z] of [[-1.4,7.4],[1.4,7.4],[-.6,7.8],[.6,7.8]])add(sph3(x,7.4,z,.8,S.eye||'#ff3030',{e:1,n:5,m:4}));
@@ -116,6 +120,12 @@ function qd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0
  if(S.hd)add(S.hd(L));if(S.ex)add(S.ex(L));return grp3({k:S.h||1},F)}
 /* a dragon: four legs, a long neck, horns, wings and a tail (the wyvern has two legs) */
 function drg3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,bl=S.belly||'#e8d090',L=S.leg||9,fl=Math.sin((po.w||0)*.5)*.15;
+ if(S.gp&&mpt(S.gp,'wing')){const G=q=>mpt(S.gp,q),b=Math.sin(w)*.12,at=po.at?1:0; /* sculpted in Godot: the wings beat once a stride, the head nods as it walks */
+  add(G('body'));for(const [x,z,ph] of S.two?[[-3.6,-1,0],[3.6,-1,Math.PI]]:[[-4.2,5.6,0],[4.2,5.6,Math.PI],[-4.3,-5.6,Math.PI],[4.3,-5.6,0]]){const a=po.w==null?0:Math.sin(w+ph)*.45,n=po.w==null?0:.15+.5*Math.max(0,Math.cos(w+ph)),j=mjt(S.gp,'leg',-(L+2)/2);
+   add(grp3({x,y:L+2,z,rx:a},bend3(x<0?mptL(S.gp,'leg'):G('leg'),-(L+2)/2,n,j[0],j[1])))}
+  add(grp3({y:L+17.6,z:11.6,rx:.28+b*.6+at*.25},G('head')));
+  for(const d of[-1,1])add(grp3({x:d*3,y:L+8,z:2,ry:d*.3,rz:d*(.12+(po.w==null?0:Math.sin(w)*.3)+at*.3)},d<0?mptL(S.gp,'wing'):G('wing')));
+  return grp3({k:S.h||1},F)}
  add(sph3(0,L+4,0,7,c,{sx:.85,sy:.8,sz:1.4,n:10,m:7}));add(sph3(0,L+2.6,2,5,bl,{sx:.7,sy:.7,sz:1.1,n:9,m:6}));
  const legs=S.two?[[-3.4,-1,0],[3.4,-1,Math.PI]]:[[-3.2,6,0],[3.2,6,Math.PI],[-3.4,-6,Math.PI],[3.4,-6,0]];
  for(const [x,z,ph] of legs)add(grp3({x,y:L+2,z,rx:Math.sin(w+ph)*.45},box3(-1.6,-L-2,-1.6,1.6,0,1.6,c),box3(-2,-L-2,-1.4,2,-L-.6,3,shade(c,-25))));

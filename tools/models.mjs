@@ -8,7 +8,7 @@ import path from 'node:path';
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
-function glb(buf) {
+function glb(buf, node) {
   if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error('not a glb');
   let o = 12, json = null, bin = null;
   while (o < buf.length) {
@@ -30,7 +30,8 @@ function glb(buf) {
   const vid = (x, y, z) => { const q = [Math.round(x * 64), Math.round(y * 64), Math.round(z * 64)]; if (q.some(v => v < -32768 || v > 32767)) throw new Error('model too big'); const k = q.join(','); let i = V.get(k); if (i == null) { i = P.length / 3; V.set(k, i); P.push(...q) } return i };
   /* glTF colours are linear: Godot was told they're sRGB (vertex_color_is_srgb), and wrote them as given */
   const hex = v => Math.max(0, Math.min(255, Math.round(v * 255)));
-  for (const m of json.meshes) for (const pr of m.primitives) {
+  const meshes = node == null ? json.meshes : [json.meshes[node]];
+  for (const m of meshes) for (const pr of m.primitives) {
     const mn = pr.material != null ? json.materials[pr.material].name || '' : '', sl = /^slot([1-3])$/.exec(mn);
     const glow = (/glow/.test(mn) ? 1 : 0) | (sl ? +sl[1] << 1 : 0); /* bit 0: glows; bits 1-2: colour slot (the colour is then a shade of grey) */
     const [pos] = acc(pr.attributes.POSITION), [col, cn] = acc(pr.attributes.COLOR_0);
@@ -56,5 +57,10 @@ function glb(buf) {
 export function packModels(root) {
   const d = path.join(root, 'assets', 'models');
   if (!fs.existsSync(d)) return '';
-  return fs.readdirSync(d).filter(f => f.endsWith('.glb')).sort().map(f => JSON.stringify(f.slice(0, -4)) + ':' + JSON.stringify(glb(fs.readFileSync(path.join(d, f))).toString('base64')) + ',').join('\n');
+  return fs.readdirSync(d).filter(f => f.endsWith('.glb')).sort().flatMap(f => {
+    const buf = fs.readFileSync(path.join(d, f)), name = f.slice(0, -4), row = (k, n) => JSON.stringify(k) + ':' + JSON.stringify(glb(buf, n).toString('base64')) + ',';
+    /* a creature is made of parts, one node each: mon_goblin.head, mon_goblin.arm ... */
+    if (!name.startsWith('mon_')) return [row(name)];
+    return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8')).nodes.filter(n => n.mesh != null).map(n => row(name + '.' + n.name, n.mesh));
+  }).join('\n');
 }

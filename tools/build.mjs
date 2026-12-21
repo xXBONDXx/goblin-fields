@@ -97,6 +97,7 @@ if (process.argv.includes('--server')) {
   fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(path.join(d, 'models'), { recursive: true });
   for (const f in files) fs.writeFileSync(path.join(d, f), files[f]);
   fs.writeFileSync(path.join(d, 'index.html'), p);
+  fs.writeFileSync(path.join(d, 'up.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')); /* what the arcade's doorway asks for to see if the server is up (src/save/doorway.js) */
   console.log('built dist/server: index.html (' + (Buffer.byteLength(p) / MB).toFixed(1) + ' MB) and ' + Object.keys(files).length + ' model files (' + (Object.values(files).reduce((a, t) => a + t.length, 0) / MB).toFixed(1) + ' MB)');
 } else if (process.argv.includes('--check')) {
   const now = fs.existsSync(out) ? lf(fs.readFileSync(out, 'utf8')) : '';

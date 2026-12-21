@@ -33,6 +33,7 @@ In the order they're joined:
 | `save/save.js` | the save object G: new, fixed up, saved |
 | `save/characters.js` | the character list and cloud saves |
 | `save/move-character.js` | Move and Load a character on the title screen: a file to carry a character to another web address |
+| `save/doorway.js` | on the arcade's address: sends players to it2's server (`DOORTO`) with copies of their characters; at the server: takes them in. Does nothing at any other address |
 | `core/sound.js` | music and sound effects |
 | `core/particles.js` | particles, fireworks, delayed actions |
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |

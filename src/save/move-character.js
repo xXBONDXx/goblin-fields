@@ -17,13 +17,13 @@ function chFileRead(t){const bad={err:"That file isn't a Goblin Fields character
   if(!Object.values(g.look).every(v=>v===null||typeof v!=='object'))return bad;g.look.name=String(g.look.name||'Adventurer').replace(/[^\x20-\x7e\u00a0-\u024f]/g,'').trim().slice(0,24)||'Adventurer';
   const st0=ST.includes(g.style)?g.style:'melee';if(!hum3(heroSpec(g.look,g.wr,st0,g.eq[st0]),pose3(8)).length)return bad;chSum(g);JSON.stringify(g); /* it must draw on the list */
   return {g,mid:chMid(typeof f.id==='string'&&/^[a-z0-9]{8,12}$/.test(f.id)?f.id:'',g)}}catch(e){return bad}}
-/* puts it on the list; the message to show */
-function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;const g=r.g;
- const same=r.mid&&chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===r.mid});
- if(same)return g.look.name+' is already here. To use the one from the file, delete the one here first.';
- if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
- const id=chNewId();g.id=id;g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
+/* the character here that is the same one, if there is one */
+const chSame=mid=>mid?chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===mid}):undefined;
+/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js) */
+function chFileAdd(r,again){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
+ const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
  chList(id);return ''}
+function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;if(chSame(r.mid))return r.g.look.name+' is already here. To use the one from the file, delete the one here first.';return chFileAdd(r)}
 function loadChar(){if(busyT())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
  i.addEventListener('change',async()=>{const f=i.files&&i.files[0];i.remove();if(!f||state!=='title')return;let t=null;try{t=f.size>MVMAX?null:await f.text()}catch(e){}if(state!=='title'||busyT())return;
   const m=chFileIn(t);if(m)TMSG=m;else{titleSync();TMSG='Your character is here. Welcome!'}});i.addEventListener('cancel',()=>i.remove());i.click()}

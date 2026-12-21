@@ -1046,7 +1046,7 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,xpp:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,xpp:SET.xpp?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined,vil:Array.isArray(SET.vil)&&SET.vil.length?SET.vil:undefined,mz:SET.mz&&typeof SET.mz==='object'&&!Array.isArray(SET.mz)?SET.mz:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+function saveSettings(){lsSet('gf.settings',{moved:SET.moved&&typeof SET.moved==='object'&&!Array.isArray(SET.moved)?SET.moved:{} /* doorway.js */,bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,xpp:SET.xpp?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined,vil:Array.isArray(SET.vil)&&SET.vil.length?SET.vil:undefined,mz:SET.mz&&typeof SET.mz==='object'&&!Array.isArray(SET.mz)?SET.mz:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -1253,16 +1253,48 @@ function chFileRead(t){const bad={err:"That file isn't a Goblin Fields character
   if(!Object.values(g.look).every(v=>v===null||typeof v!=='object'))return bad;g.look.name=String(g.look.name||'Adventurer').replace(/[^\x20-\x7e\u00a0-\u024f]/g,'').trim().slice(0,24)||'Adventurer';
   const st0=ST.includes(g.style)?g.style:'melee';if(!hum3(heroSpec(g.look,g.wr,st0,g.eq[st0]),pose3(8)).length)return bad;chSum(g);JSON.stringify(g); /* it must draw on the list */
   return {g,mid:chMid(typeof f.id==='string'&&/^[a-z0-9]{8,12}$/.test(f.id)?f.id:'',g)}}catch(e){return bad}}
-/* puts it on the list; the message to show */
-function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;const g=r.g;
- const same=r.mid&&chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===r.mid});
- if(same)return g.look.name+' is already here. To use the one from the file, delete the one here first.';
- if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
- const id=chNewId();g.id=id;g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
+/* the character here that is the same one, if there is one */
+const chSame=mid=>mid?chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===mid}):undefined;
+/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js) */
+function chFileAdd(r,again){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
+ const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
  chList(id);return ''}
+function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;if(chSame(r.mid))return r.g.look.name+' is already here. To use the one from the file, delete the one here first.';return chFileAdd(r)}
 function loadChar(){if(busyT())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
  i.addEventListener('change',async()=>{const f=i.files&&i.files[0];i.remove();if(!f||state!=='title')return;let t=null;try{t=f.size>MVMAX?null:await f.text()}catch(e){}if(state!=='title'||busyT())return;
   const m=chFileIn(t);if(m)TMSG=m;else{titleSync();TMSG='Your character is here. Welcome!'}});i.addEventListener('cancel',()=>i.remove());i.click()}
+/* ---- the doorway from the arcade to it2's server (it2 and .bond567, 2026-12-21) ----
+   Goblin Fields now lives on it2's server. On the arcade's address this page collects your characters (the arcade's saves are synced first, so the
+   ones in your account come too) and passes COPIES of them along in the link, after the #, which is never sent over the network. The arcade keeps its own.
+   If the server doesn't answer, or the player would rather stay, the arcade's own copy of the game opens as always. An invite to a private room
+   (#join=) stays on the arcade: that is where the room is.
+   At the other end doorIn puts them on the list, checked like any character file (chFileRead). SET.moved (in gf.settings) = { first id: time of the copy that came },
+   so nothing arrives twice; one that was played on the arcade since then comes as "<name> (arcade)", so neither progress is lost. */
+const DOORH=['sidequestarcade.games','www.sidequestarcade.games'],DOORTO='https://games.tail0b7fff.ts.net/goblin-fields/',DOORMAX=9e5;
+const b64u=b=>{let s='';for(let i=0;i<b.length;i+=4096)s+=String.fromCharCode.apply(null,b.subarray(i,i+4096));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const zipTo=async(t,S)=>new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(S)).arrayBuffer());
+async function doorPack(){const L=chIds().map(id=>({id,e:chEntry(id)})).filter(q=>q.e).map(q=>({at:q.e.at,f:chFileOut(q.id)}));if(!L.length)return '';const t=JSON.stringify(L);
+ return typeof CompressionStream==='function'?'z'+b64u(await zipTo(t,new CompressionStream('deflate-raw'))):'t'+b64u(new TextEncoder().encode(t))}
+/* unpacks no more than MVMAX x 3, however small the packed text was */
+async function doorUnpack(s){const b=unb64u(s.slice(1));if(s[0]!=='z')return new TextDecoder().decode(b);const r=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),P_=[];let n=0;
+ for(;;){const {done,value}=await r.read();if(done)break;n+=value.length;if(n>MVMAX*3){r.cancel();throw new Error('too big')}P_.push(value)}return new TextDecoder().decode(await new Blob(P_).arrayBuffer())}
+const doorUp=()=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(false),7000);i.onload=()=>{clearTimeout(t);ok(true)};i.onerror=()=>{clearTimeout(t);ok(false)};i.src=DOORTO+'up.png?t='+Date.now()}); /* a picture: any page may ask for one, and it only loads if the server really is up */
+let DOOR=null;
+async function doorOut(){const E=(t,css,x)=>{const e=document.createElement(t);e.style.cssText=css;if(x)e.textContent=x;return e},d=E('div','position:fixed;inset:0;z-index:5;background:#14100c;color:#f0c040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:16px "Courier New",monospace;text-align:center;padding:20px;box-sizing:border-box');
+ const stay=E('button','margin-top:18px;background:#2a2018;color:#ddd;border:1px solid #5a4630;padding:10px 16px;font:13px "Courier New",monospace;cursor:pointer','Stay and play on the arcade');d.append(E('div','font-size:30px;font-weight:bold','GOBLIN FIELDS'),E('div','','Taking you to the game\'s own server...'),E('div','color:#bbb;font-size:13px;max-width:520px;line-height:1.5','Your characters come with you, and copies stay here on the arcade.'),stay);
+ let on=true;const back=m=>{on=false;d.remove();DOOR=null;if(m)TMSG=m};DOOR=d;stay.onclick=()=>back('You\'re playing the arcade\'s own copy of the game.');document.body.appendChild(d);
+ try{const up=doorUp();while(TSYNC&&on)await new Promise(r=>setTimeout(r,80));if(!await up)return on&&back('The game\'s own server isn\'t answering right now, so this is the arcade\'s copy. Your characters are here.');
+  const p=await doorPack();if(!on||state!=='title')return;if(p.length>DOORMAX)return back('Your characters are too big to bring along by themselves. Use Move to save them to files.');
+  location.replace(DOORTO+(p?'#gfmove='+p:''))}catch(e){if(on)back('Something went wrong on the way to the game\'s own server, so this is the arcade\'s copy.')}}
+/* the characters in a link: on to the list */
+async function doorIn(s){let L;try{L=JSON.parse(await doorUnpack(s))}catch(e){L=null}while(TSYNC)await new Promise(r=>setTimeout(r,80));if(!Array.isArray(L)){TMSG='Your characters couldn\'t be read from the link. They are still on the arcade.';return}
+ let M=SET.moved;if(!M||typeof M!=='object'||Array.isArray(M))M={};const came=[],full=[];let bad=0;
+ for(const q of L.slice(0,8)){const at=q&&q.at,r=q&&typeof at==='number'?chFileRead(q.f):{err:1};if(r.err||!r.mid){bad++;continue}const k='m'+r.mid;if(M[k]===at)continue;
+  if(!Object.prototype.hasOwnProperty.call(M,k)&&chSame(r.mid)){M[k]=at;continue}const again=Object.prototype.hasOwnProperty.call(M,k);if(again&&at<M[k])continue;
+  const m=chFileAdd(r,again);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
+ SET.moved=M;saveSettings();if(state==='title'){titleList();const T_=[];if(came.length)T_.push(came.join(' and ')+(came.length>1?' have':' has')+' arrived from the arcade.');if(full.length)T_.push('No room for '+full.join(' and ')+': still safe on the arcade.');if(bad)T_.push('One character couldn\'t be read: still on the arcade.');if(T_.length)TMSG=T_.join(' ')}}
+setTimeout(()=>{const at=DOORH.includes(location.hostname),h=location.hash||'';if(at){if(!/(^#|&)(join=|stay)/.test(h)&&!/[?&]join=/.test(location.search||''))doorOut();return}
+ const m=/^#gfmove=([zt][\w-]+)$/.exec(h);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(m[1].length<=DOORMAX+10)doorIn(m[1])}},0);
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
 /* browsers only allow sound after the player clicks or presses a key */

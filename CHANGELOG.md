@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **From the arcade straight to the game's own server** (not live yet): clicking Goblin Fields on the arcade takes you to the server, and copies of your characters come along by themselves. Your characters on the arcade stay there too. If the server is off, or you press Stay, you play the arcade's copy as before.
 - **Move your character** (not released yet): on the title screen, Move saves a character to a file, and Load a character brings it in at another web address or on another computer, with all its levels, items and coins. The first one stays where it was. Hover over the buttons to see why you'd use them.
 - **Behind the scenes** (not released yet): the game can now also be built with its 3D models in files of their own, for it2's server. After an update, players there only download the models that changed. The arcade's version is still one page, and nothing looks or plays differently.
 - **Dev mode shows the whole map** (not released yet): the world map and the minimap have no black parts while dev mode is on. Turning it off brings back what your character had explored.

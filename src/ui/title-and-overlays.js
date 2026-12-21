@@ -25,14 +25,15 @@ function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.sty
  if(f.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
   try{f.pic=pic3(f.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}f.pk=pk}
  const p=f.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
+let TPG=0;
 function drawTitle(){
  ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
- suggestBtn(W-134,8);
+ suggestBtn(W-134,8);acTitle(busyT());
  const acct=!!SV&&SV.where()==='account',dis=busyT();
- tx(TSYNC?'Checking your saves…':acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
- const n=TLIST.length,rh=n>3?80:96;
- TLIST.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
+ tx(TSYNC?'Checking your saves…':ACC_?acLine():acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
+ const pgs=Math.ceil(TLIST.length/4),pg=TPG<pgs?TPG:0,SH=TLIST.slice(pg*4,pg*4+4),n=SH.length,rh=TLIST.length>3?80:96; /* more than four (an account's and this browser's together): four at a time */
+ SH.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
   card(x,y,540,rh);
   charFig(c,x+46,y+rh-14,rh<96?1.45:1.75,i*2.1);
   tx(g.look.name||'Adventurer',x+90,y+30,'#fff',17);
@@ -40,18 +41,19 @@ function drawTitle(){
   tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);
   btn(x+330,y+12,96,32,'Play',()=>openChar(c.id),'#3a5a30',dis);
   if(NET)btn(x+432,y+12,96,32,'Online',()=>openChar(c.id,'online'),'#2a4a6a',dis);
-  btn(x+330,y+rh-32,96,22,'Move',()=>moveChar(c),'#4a3a5a',dis);if(!TDEL&&inR(x+330,y+rh-32,96,22))tip=['Move this character','Your character only lives in this browser, at this web address. This saves a copy to a file, so you can carry on somewhere else without losing progress.'];
+  btn(x+330,y+rh-32,96,22,'Move',()=>moveChar(c),'#4a3a5a',dis);if(!TDEL&&inR(x+330,y+rh-32,96,22))tip=['Move this character','This saves a copy of your character to a file, so you can carry on at another web address, or just keep a spare, without losing progress.'];
   btn(x+432,y+rh-32,96,22,'Delete',()=>{TDEL=c},'#5a2a2a',dis)});
  const my=104+n*(rh+8)+6;
- if(n<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
- if(n<MAXCH){btn(W/2-110,my+46,220,28,'Load a character',loadChar,'#4a3a5a',dis);if(!TDEL&&inR(W/2-110,my+46,220,28))tip=['Load a character','Played at another address or on another computer? Press Move there, then pick that file here to keep all your levels, items and coins.']}
+ const all=TLIST.length;if(pgs>1)btn(W/2+215,my+6,104,24,'More ('+(pg+1)+'/'+pgs+')',()=>{TPG=(pg+1)%pgs},'#4a3a5a',dis);
+ if(all<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
+ if(all<MAXCH){btn(W/2-110,my+46,220,28,'Load a character',loadChar,'#4a3a5a',dis);if(!TDEL&&inR(W/2-110,my+46,220,28))tip=['Load a character','Played at another address or on another computer? Press Move there, then pick that file here to keep all your levels, items and coins.']}
  else tx(MAXCH+' characters is the most: delete one to make another.',W/2,my+22,'#aaa',12,'center');
  if(OPENING)tx('Opening…',W/2,H-62,'#fc8',13,'center');
  if(TMSG)wrap(TMSG,84).forEach((l,i)=>tx(l,W/2,H-44+i*15,'#fc8',12,'center'));
  if(TDEL){BT.length=0; /* only the question's buttons take clicks */
   const g=TDEL.g;ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(-VX,0,VWD(),H);card(W/2-230,H/2-90,460,180);
   tx('Delete '+(g.look.name||'Adventurer')+"? This can't be undone here.",W/2,H/2-50,'#ff0',14,'center');
-  if(acct)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
+  if(acct&&!ACC_)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
   btn(W/2-150,H/2+30,130,36,'Delete',()=>delChar(TDEL.id),'#5a2a2a',dis);btn(W/2+20,H/2+30,130,36,'Keep',()=>{TDEL=null},'#3a5a30')}
 }
 /* the side panel on the title screen: the controls */

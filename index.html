@@ -1255,9 +1255,9 @@ function chFileRead(t){const bad={err:"That file isn't a Goblin Fields character
   return {g,mid:chMid(typeof f.id==='string'&&/^[a-z0-9]{8,12}$/.test(f.id)?f.id:'',g)}}catch(e){return bad}}
 /* the character here that is the same one, if there is one */
 const chSame=mid=>mid?chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===mid}):undefined;
-/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js) */
-function chFileAdd(r,again){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
- const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
+/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js). from: 1 = straight from the arcade, not played here yet (account.js); the first save forgets it */
+function chFileAdd(r,again,from){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
+ const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g),arr:from}))return 'This browser has no room left to save another character.';
  chList(id);return ''}
 function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;if(chSame(r.mid))return r.g.look.name+' is already here. To use the one from the file, delete the one here first.';return chFileAdd(r)}
 function loadChar(){if(busyT())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
@@ -1291,10 +1291,45 @@ async function doorIn(s){let L;try{L=JSON.parse(await doorUnpack(s))}catch(e){L=
  let M=SET.moved;if(!M||typeof M!=='object'||Array.isArray(M))M={};const came=[],full=[];let bad=0;
  for(const q of L.slice(0,8)){const at=q&&q.at,r=q&&typeof at==='number'?chFileRead(q.f):{err:1};if(r.err||!r.mid){bad++;continue}const k='m'+r.mid;if(M[k]===at)continue;
   if(!Object.prototype.hasOwnProperty.call(M,k)&&chSame(r.mid)){M[k]=at;continue}const again=Object.prototype.hasOwnProperty.call(M,k);if(again&&at<M[k])continue;
-  const m=chFileAdd(r,again);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
+  const m=chFileAdd(r,again,again?undefined:1);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
  SET.moved=M;saveSettings();if(state==='title'){titleList();const T_=[];if(came.length)T_.push(came.join(' and ')+(came.length>1?' have':' has')+' arrived from the arcade.');if(full.length)T_.push('No room for '+full.join(' and ')+': still safe on the arcade.');if(bad)T_.push('One character couldn\'t be read: still on the arcade.');if(T_.length)TMSG=T_.join(' ')}}
 setTimeout(()=>{const at=DOORH.includes(location.hostname),h=location.hash||'';if(at){if(!/(^#|&)(join=|stay)/.test(h)&&!/[?&]join=/.test(location.search||''))doorOut();return}
  const m=/^#gfmove=([zt][\w-]+)$/.exec(h);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(m[1].length<=DOORMAX+10)doorIn(m[1])}},0);
+/* ---- accounts on our own server (it2, 2026-12-21: "just make it a username and password login") ----
+   Only where the server's kit.js gives window.SideQuest.account; the arcade has its own accounts. Once you are logged in, the save code in
+   characters.js keeps your characters there by itself (kit.js answers it as the arcade's kit does). Here: the window to log in, make an
+   account, change the password and log out. Characters already in this browser join the account when you log in. Logging out takes them
+   off this browser, but only once every one of them is safely on the server. */
+const ACC_=(()=>{try{return (window.SideQuest&&window.SideQuest.account)||null}catch(e){return null}})();
+let ACW=null;
+/* a copy that only just came from the arcade and hasn't been played (arr, doorway.js) makes way for the same character in the account */
+async function acMerge(){const l=await SV.list();if(!l.ok)return;for(const s of l.saves){const r=await SV.load(s.name),g=r.ok&&chParse(r.data);if(!g)continue;const id=s.name.slice(5),mid=chMid(id,g);
+ for(const o of chIds()){const e=chEntry(o),h=e&&e.arr&&o!==id&&chParse(e.data);if(h&&chMid(o,h)===mid){lsDel(CHK+o);chList(null,o)}}}}
+async function acIn(r){if(state!=='title')return;const had=chIds().length;while(TSYNC)await new Promise(q=>setTimeout(q,60));await acMerge();titleSync();
+ TMSG='Welcome, '+ACC_.user()+'! '+(had?'The characters in this browser are in your account now.':'Your characters are kept in your account from now on.')}
+/* '' when it worked, else what to say */
+async function acOut(){titleSync();while(TSYNC)await new Promise(q=>setTimeout(q,60));const l=await SV.list();if(!l.ok||ACC_.ended())return 'The server can\'t be reached, so you are still logged in. Try again in a moment.';
+ const on=new Map(l.saves.map(s=>[s.name,s.h])),out=chIds().filter(id=>{const e=chEntry(id);return e&&(!e.sq||on.get('char.'+id)!==e.sq)});if(out.length)return 'Not every character could be saved to your account yet, so you are still logged in. Use Move to save them to files first, or delete one.';
+ const r=await ACC_.logout();if(!r.ok)return r.msg||'That didn\'t work. Try again.';for(const id of chIds()){lsDel(CHK+id);chList(null,id)}titleSync();TMSG='You are logged out. Your characters are safe in your account.';return ''}
+function acWin(m){if(ACW)ACW.remove();if(!ACC_||state!=='title'||busyT())return;const E=(t,css,x)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(x)e.textContent=x;return e},F='"Courier New",monospace';
+ const d=ACW=E('div','position:fixed;inset:0;z-index:20;background:rgba(10,7,4,.75);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;font:15px '+F+';color:#ddd'),f=E('form','background:#2a2018;border:3px solid #7a5c34;border-radius:6px;padding:20px;width:min(380px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;margin:auto');
+ for(const e of ['keydown','keyup','keypress','mousedown','mouseup','mousemove','click','wheel','touchstart','touchmove','touchend','contextmenu'])d.addEventListener(e,v=>v.stopPropagation());
+ const close=()=>{d.remove();if(ACW===d)ACW=null;if(document.activeElement)document.activeElement.blur()};d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const T={login:'Log in',make:'Make an account',change:'Change password',me:ACC_.user()||'Account'}[m];f.append(E('div','color:#ffd860;font-size:20px;font-weight:bold;text-align:center',T));
+ const inp=(l,type,ac,v)=>{const b=E('label','display:flex;flex-direction:column;gap:4px;font-size:13px',l),i=E('input','background:#14100c;color:#fff;border:1px solid #7a5c34;border-radius:4px;padding:9px;font:16px '+F);i.type=type;i.autocomplete=ac;i.maxLength=type==='password'?128:16;i.spellcheck=false;i.setAttribute('autocapitalize','off');if(v)i.value=v;b.append(i);f.append(b);return i};
+ const but=(t,col,fn)=>{const b=E('button','background:'+col+';color:#ffe9a0;border:2px solid #7a5c34;border-radius:4px;padding:10px;font:bold 15px '+F+';cursor:pointer',t);b.type=fn?'button':'submit';if(fn)b.onclick=fn;f.append(b);return b},say=E('div','color:#f99;font-size:13px;line-height:1.4;min-height:18px;text-align:center'),small=t=>f.append(E('div','font-size:12px;line-height:1.45;color:#bbb',t));
+ say.setAttribute('role','alert');let run=false;const go=async(b,fn)=>{if(run)return;run=true;b.style.opacity=.5;say.style.color='#ddd';say.textContent='One moment...';let w;try{w=await fn()}catch(e){w='Something went wrong. Try again.'}run=false;b.style.opacity=1;if(w){say.style.color='#f99';say.textContent=w}else close()};let first=null;
+ if(m==='me'){small('Your characters are kept on the server. Log in on any computer to play them there.');f.append(say);but('Change password','#4a3a5a',()=>acWin('change'));const b=but('Log out','#5a2a2a',()=>go(b,acOut));small('Logging out takes your characters off this browser. They stay in your account.')}
+ else{const u=m==='change'?null:inp('Username','text','username',ACC_.ended()?ACC_.user():''),old=m==='change'?inp('Your password now','password','current-password'):null,p=inp(m==='change'?'New password':'Password','password',m==='login'?'current-password':'new-password'),p2=m==='login'?null:inp('The same password again','password','new-password');first=u&&!u.value?u:old||p;
+  if(m==='make')small('Pick a password you don\'t use anywhere else. There is no email, so if you forget it, ask on our Discord.');f.append(say);const b=but(T,'#3a5a30');
+  f.onsubmit=e=>{e.preventDefault();go(b,async()=>{if(p2&&p2.value!==p.value)return 'The two passwords aren\'t the same.';if(m==='change'){const r=await ACC_.change(old.value,p.value);if(!r.ok)return r.msg||'That didn\'t work.';TMSG='Your password is changed. Other computers have to log in again.';return ''}
+   const r=await ACC_[m](u.value,p.value);if(!r.ok)return r.msg||'That didn\'t work. Try again.';await acIn(r);return ''})};
+  if(m==='login')but('Make an account','#4a3a5a',()=>acWin('make'));if(m==='make')but('I already have one','#4a3a5a',()=>acWin('login'))}
+ but('Close','#3a3028',close);d.append(f);document.body.append(d);if(first)first.focus()}
+/* the title screen's corner, and the line under the game's name */
+function acTitle(dis){if(!ACC_)return;const u=ACC_.user();if(u&&!ACC_.ended()){btn(10,8,150,26,u,()=>acWin('me'),'#3a5a30',dis);if(!TDEL&&inR(10,8,150,26))tip=['Your account','Change your password or log out.'];return}
+ btn(10,8,150,26,u?'Log in again':'Log in',()=>acWin('login'),'#3a5a30',dis);if(!TDEL&&inR(10,8,150,26))tip=['Log in','Your characters are kept on the server, so you can play them on any computer and never lose them.'];if(!u)btn(10,38,150,24,'Make an account',()=>acWin('make'),'#4a3a5a',dis)}
+const acLine=()=>!ACC_?'':ACC_.user()&&ACC_.ended()?'Your log-in has ended. Log in again to keep your characters safe.':!ACC_.user()?'Your characters are only in this browser. Make an account to keep them safe.':SV.where()==='account'?'Your characters are kept in your account.':'The server can\'t be reached, so your characters are saved in this browser for now.';
 /* ================= sound (made in code, no audio files) ================= */
 let AC=null,MG=null,NB=null;const sfxT={};
 /* browsers only allow sound after the player clicks or presses a key */
@@ -20215,14 +20250,15 @@ function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.sty
  if(f.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
   try{f.pic=pic3(f.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}f.pk=pk}
  const p=f.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
+let TPG=0;
 function drawTitle(){
  ctx.drawImage(townBg,0,0);ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  tx('GOBLIN FIELDS',W/2,60,'#ff0',36,'center');
- suggestBtn(W-134,8);
+ suggestBtn(W-134,8);acTitle(busyT());
  const acct=!!SV&&SV.where()==='account',dis=busyT();
- tx(TSYNC?'Checking your saves…':acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
- const n=TLIST.length,rh=n>3?80:96;
- TLIST.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
+ tx(TSYNC?'Checking your saves…':ACC_?acLine():acct?'Your characters are kept with your Side Quest account.':'Your characters are saved in this browser.',W/2,88,TSYNC?'#fc8':'#bbb',12,'center');
+ const pgs=Math.ceil(TLIST.length/4),pg=TPG<pgs?TPG:0,SH=TLIST.slice(pg*4,pg*4+4),n=SH.length,rh=TLIST.length>3?80:96; /* more than four (an account's and this browser's together): four at a time */
+ SH.forEach((c,i)=>{const g=c.g,y=104+i*(rh+8),x=130;
   card(x,y,540,rh);
   charFig(c,x+46,y+rh-14,rh<96?1.45:1.75,i*2.1);
   tx(g.look.name||'Adventurer',x+90,y+30,'#fff',17);
@@ -20230,18 +20266,19 @@ function drawTitle(){
   tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);
   btn(x+330,y+12,96,32,'Play',()=>openChar(c.id),'#3a5a30',dis);
   if(NET)btn(x+432,y+12,96,32,'Online',()=>openChar(c.id,'online'),'#2a4a6a',dis);
-  btn(x+330,y+rh-32,96,22,'Move',()=>moveChar(c),'#4a3a5a',dis);if(!TDEL&&inR(x+330,y+rh-32,96,22))tip=['Move this character','Your character only lives in this browser, at this web address. This saves a copy to a file, so you can carry on somewhere else without losing progress.'];
+  btn(x+330,y+rh-32,96,22,'Move',()=>moveChar(c),'#4a3a5a',dis);if(!TDEL&&inR(x+330,y+rh-32,96,22))tip=['Move this character','This saves a copy of your character to a file, so you can carry on at another web address, or just keep a spare, without losing progress.'];
   btn(x+432,y+rh-32,96,22,'Delete',()=>{TDEL=c},'#5a2a2a',dis)});
  const my=104+n*(rh+8)+6;
- if(n<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
- if(n<MAXCH){btn(W/2-110,my+46,220,28,'Load a character',loadChar,'#4a3a5a',dis);if(!TDEL&&inR(W/2-110,my+46,220,28))tip=['Load a character','Played at another address or on another computer? Press Move there, then pick that file here to keep all your levels, items and coins.']}
+ const all=TLIST.length;if(pgs>1)btn(W/2+215,my+6,104,24,'More ('+(pg+1)+'/'+pgs+')',()=>{TPG=(pg+1)%pgs},'#4a3a5a',dis);
+ if(all<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
+ if(all<MAXCH){btn(W/2-110,my+46,220,28,'Load a character',loadChar,'#4a3a5a',dis);if(!TDEL&&inR(W/2-110,my+46,220,28))tip=['Load a character','Played at another address or on another computer? Press Move there, then pick that file here to keep all your levels, items and coins.']}
  else tx(MAXCH+' characters is the most: delete one to make another.',W/2,my+22,'#aaa',12,'center');
  if(OPENING)tx('Opening…',W/2,H-62,'#fc8',13,'center');
  if(TMSG)wrap(TMSG,84).forEach((l,i)=>tx(l,W/2,H-44+i*15,'#fc8',12,'center'));
  if(TDEL){BT.length=0; /* only the question's buttons take clicks */
   const g=TDEL.g;ctx.fillStyle='rgba(20,12,6,.7)';ctx.fillRect(-VX,0,VWD(),H);card(W/2-230,H/2-90,460,180);
   tx('Delete '+(g.look.name||'Adventurer')+"? This can't be undone here.",W/2,H/2-50,'#ff0',14,'center');
-  if(acct)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
+  if(acct&&!ACC_)wrap('Your account keeps a deleted character for 90 days on your account page, where you can restore it.',62).forEach((l,i)=>tx(l,W/2,H/2-24+i*15,'#ddd',11,'center'));
   btn(W/2-150,H/2+30,130,36,'Delete',()=>delChar(TDEL.id),'#5a2a2a',dis);btn(W/2+20,H/2+30,130,36,'Keep',()=>{TDEL=null},'#3a5a30')}
 }
 /* the side panel on the title screen: the controls */

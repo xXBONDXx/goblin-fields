@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **Accounts on the game's own server** (not released yet): make a username and password on the title screen and your characters are kept on the server, so you can play them on any computer. Characters you already have join your account when you log in. You can still play without one. Forgot your password? Ask on Discord.
 - **From the arcade straight to the game's own server** (live since 2026-12-21, version 140): clicking Goblin Fields on the arcade takes you to the server, and copies of your characters come along by themselves. Your characters on the arcade stay there too. If the server is off, or you press Stay, you play the arcade's copy as before.
 - **Move your character** (not released yet): on the title screen, Move saves a character to a file, and Load a character brings it in at another web address or on another computer, with all its levels, items and coins. The first one stays where it was. Hover over the buttons to see why you'd use them.
 - **Behind the scenes** (not released yet): the game can now also be built with its 3D models in files of their own, for it2's server. After an update, players there only download the models that changed. The arcade's version is still one page, and nothing looks or plays differently.

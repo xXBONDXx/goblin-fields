@@ -19,9 +19,9 @@ function chFileRead(t){const bad={err:"That file isn't a Goblin Fields character
   return {g,mid:chMid(typeof f.id==='string'&&/^[a-z0-9]{8,12}$/.test(f.id)?f.id:'',g)}}catch(e){return bad}}
 /* the character here that is the same one, if there is one */
 const chSame=mid=>mid?chIds().find(id=>{const e=chEntry(id),o=e&&chParse(e.data);return o&&chMid(id,o)===mid}):undefined;
-/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js) */
-function chFileAdd(r,again){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
- const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g)}))return 'This browser has no room left to save another character.';
+/* puts one that was read on the list; the message to show if it can't. again: a second copy of one that came before (doorway.js). from: 1 = straight from the arcade, not played here yet (account.js); the first save forgets it */
+function chFileAdd(r,again,from){const g=r.g;if(chIds().length>=MAXCH)return MAXCH+' characters is the most: delete one first.';
+ const id=chNewId();g.id=id;if(again){g.mid=id;g.look.name=g.look.name.slice(0,15)+' (arcade)'}else g.mid=r.mid;if(!chWrite(id,{data:JSON.stringify(g),sq:null,at:Date.now(),summary:chSum(g),arr:from}))return 'This browser has no room left to save another character.';
  chList(id);return ''}
 function chFileIn(t){const r=chFileRead(t);if(r.err)return r.err;if(chSame(r.mid))return r.g.look.name+' is already here. To use the one from the file, delete the one here first.';return chFileAdd(r)}
 function loadChar(){if(busyT())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);

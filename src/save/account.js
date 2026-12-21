@@ -1,0 +1,35 @@
+/* ---- accounts on our own server (it2, 2026-12-21: "just make it a username and password login") ----
+   Only where the server's kit.js gives window.SideQuest.account; the arcade has its own accounts. Once you are logged in, the save code in
+   characters.js keeps your characters there by itself (kit.js answers it as the arcade's kit does). Here: the window to log in, make an
+   account, change the password and log out. Characters already in this browser join the account when you log in. Logging out takes them
+   off this browser, but only once every one of them is safely on the server. */
+const ACC_=(()=>{try{return (window.SideQuest&&window.SideQuest.account)||null}catch(e){return null}})();
+let ACW=null;
+/* a copy that only just came from the arcade and hasn't been played (arr, doorway.js) makes way for the same character in the account */
+async function acMerge(){const l=await SV.list();if(!l.ok)return;for(const s of l.saves){const r=await SV.load(s.name),g=r.ok&&chParse(r.data);if(!g)continue;const id=s.name.slice(5),mid=chMid(id,g);
+ for(const o of chIds()){const e=chEntry(o),h=e&&e.arr&&o!==id&&chParse(e.data);if(h&&chMid(o,h)===mid){lsDel(CHK+o);chList(null,o)}}}}
+async function acIn(r){if(state!=='title')return;const had=chIds().length;while(TSYNC)await new Promise(q=>setTimeout(q,60));await acMerge();titleSync();
+ TMSG='Welcome, '+ACC_.user()+'! '+(had?'The characters in this browser are in your account now.':'Your characters are kept in your account from now on.')}
+/* '' when it worked, else what to say */
+async function acOut(){titleSync();while(TSYNC)await new Promise(q=>setTimeout(q,60));const l=await SV.list();if(!l.ok||ACC_.ended())return 'The server can\'t be reached, so you are still logged in. Try again in a moment.';
+ const on=new Map(l.saves.map(s=>[s.name,s.h])),out=chIds().filter(id=>{const e=chEntry(id);return e&&(!e.sq||on.get('char.'+id)!==e.sq)});if(out.length)return 'Not every character could be saved to your account yet, so you are still logged in. Use Move to save them to files first, or delete one.';
+ const r=await ACC_.logout();if(!r.ok)return r.msg||'That didn\'t work. Try again.';for(const id of chIds()){lsDel(CHK+id);chList(null,id)}titleSync();TMSG='You are logged out. Your characters are safe in your account.';return ''}
+function acWin(m){if(ACW)ACW.remove();if(!ACC_||state!=='title'||busyT())return;const E=(t,css,x)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(x)e.textContent=x;return e},F='"Courier New",monospace';
+ const d=ACW=E('div','position:fixed;inset:0;z-index:20;background:rgba(10,7,4,.75);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow:auto;font:15px '+F+';color:#ddd'),f=E('form','background:#2a2018;border:3px solid #7a5c34;border-radius:6px;padding:20px;width:min(380px,100%);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;margin:auto');
+ for(const e of ['keydown','keyup','keypress','mousedown','mouseup','mousemove','click','wheel','touchstart','touchmove','touchend','contextmenu'])d.addEventListener(e,v=>v.stopPropagation());
+ const close=()=>{d.remove();if(ACW===d)ACW=null;if(document.activeElement)document.activeElement.blur()};d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const T={login:'Log in',make:'Make an account',change:'Change password',me:ACC_.user()||'Account'}[m];f.append(E('div','color:#ffd860;font-size:20px;font-weight:bold;text-align:center',T));
+ const inp=(l,type,ac,v)=>{const b=E('label','display:flex;flex-direction:column;gap:4px;font-size:13px',l),i=E('input','background:#14100c;color:#fff;border:1px solid #7a5c34;border-radius:4px;padding:9px;font:16px '+F);i.type=type;i.autocomplete=ac;i.maxLength=type==='password'?128:16;i.spellcheck=false;i.setAttribute('autocapitalize','off');if(v)i.value=v;b.append(i);f.append(b);return i};
+ const but=(t,col,fn)=>{const b=E('button','background:'+col+';color:#ffe9a0;border:2px solid #7a5c34;border-radius:4px;padding:10px;font:bold 15px '+F+';cursor:pointer',t);b.type=fn?'button':'submit';if(fn)b.onclick=fn;f.append(b);return b},say=E('div','color:#f99;font-size:13px;line-height:1.4;min-height:18px;text-align:center'),small=t=>f.append(E('div','font-size:12px;line-height:1.45;color:#bbb',t));
+ say.setAttribute('role','alert');let run=false;const go=async(b,fn)=>{if(run)return;run=true;b.style.opacity=.5;say.style.color='#ddd';say.textContent='One moment...';let w;try{w=await fn()}catch(e){w='Something went wrong. Try again.'}run=false;b.style.opacity=1;if(w){say.style.color='#f99';say.textContent=w}else close()};let first=null;
+ if(m==='me'){small('Your characters are kept on the server. Log in on any computer to play them there.');f.append(say);but('Change password','#4a3a5a',()=>acWin('change'));const b=but('Log out','#5a2a2a',()=>go(b,acOut));small('Logging out takes your characters off this browser. They stay in your account.')}
+ else{const u=m==='change'?null:inp('Username','text','username',ACC_.ended()?ACC_.user():''),old=m==='change'?inp('Your password now','password','current-password'):null,p=inp(m==='change'?'New password':'Password','password',m==='login'?'current-password':'new-password'),p2=m==='login'?null:inp('The same password again','password','new-password');first=u&&!u.value?u:old||p;
+  if(m==='make')small('Pick a password you don\'t use anywhere else. There is no email, so if you forget it, ask on our Discord.');f.append(say);const b=but(T,'#3a5a30');
+  f.onsubmit=e=>{e.preventDefault();go(b,async()=>{if(p2&&p2.value!==p.value)return 'The two passwords aren\'t the same.';if(m==='change'){const r=await ACC_.change(old.value,p.value);if(!r.ok)return r.msg||'That didn\'t work.';TMSG='Your password is changed. Other computers have to log in again.';return ''}
+   const r=await ACC_[m](u.value,p.value);if(!r.ok)return r.msg||'That didn\'t work. Try again.';await acIn(r);return ''})};
+  if(m==='login')but('Make an account','#4a3a5a',()=>acWin('make'));if(m==='make')but('I already have one','#4a3a5a',()=>acWin('login'))}
+ but('Close','#3a3028',close);d.append(f);document.body.append(d);if(first)first.focus()}
+/* the title screen's corner, and the line under the game's name */
+function acTitle(dis){if(!ACC_)return;const u=ACC_.user();if(u&&!ACC_.ended()){btn(10,8,150,26,u,()=>acWin('me'),'#3a5a30',dis);if(!TDEL&&inR(10,8,150,26))tip=['Your account','Change your password or log out.'];return}
+ btn(10,8,150,26,u?'Log in again':'Log in',()=>acWin('login'),'#3a5a30',dis);if(!TDEL&&inR(10,8,150,26))tip=['Log in','Your characters are kept on the server, so you can play them on any computer and never lose them.'];if(!u)btn(10,38,150,24,'Make an account',()=>acWin('make'),'#4a3a5a',dis)}
+const acLine=()=>!ACC_?'':ACC_.user()&&ACC_.ended()?'Your log-in has ended. Log in again to keep your characters safe.':!ACC_.user()?'Your characters are only in this browser. Make an account to keep them safe.':SV.where()==='account'?'Your characters are kept in your account.':'The server can\'t be reached, so your characters are saved in this browser for now.';

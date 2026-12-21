@@ -26,7 +26,7 @@ async function doorIn(s){let L;try{L=JSON.parse(await doorUnpack(s))}catch(e){L=
  let M=SET.moved;if(!M||typeof M!=='object'||Array.isArray(M))M={};const came=[],full=[];let bad=0;
  for(const q of L.slice(0,8)){const at=q&&q.at,r=q&&typeof at==='number'?chFileRead(q.f):{err:1};if(r.err||!r.mid){bad++;continue}const k='m'+r.mid;if(M[k]===at)continue;
   if(!Object.prototype.hasOwnProperty.call(M,k)&&chSame(r.mid)){M[k]=at;continue}const again=Object.prototype.hasOwnProperty.call(M,k);if(again&&at<M[k])continue;
-  const m=chFileAdd(r,again);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
+  const m=chFileAdd(r,again,again?undefined:1);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
  SET.moved=M;saveSettings();if(state==='title'){titleList();const T_=[];if(came.length)T_.push(came.join(' and ')+(came.length>1?' have':' has')+' arrived from the arcade.');if(full.length)T_.push('No room for '+full.join(' and ')+': still safe on the arcade.');if(bad)T_.push('One character couldn\'t be read: still on the arcade.');if(T_.length)TMSG=T_.join(' ')}}
 setTimeout(()=>{const at=DOORH.includes(location.hostname),h=location.hash||'';if(at){if(!/(^#|&)(join=|stay)/.test(h)&&!/[?&]join=/.test(location.search||''))doorOut();return}
  const m=/^#gfmove=([zt][\w-]+)$/.exec(h);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(m[1].length<=DOORMAX+10)doorIn(m[1])}},0);

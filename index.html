@@ -1045,8 +1045,8 @@ let CH=null; /* the open character's id; null on the title screen */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
-function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined,vil:Array.isArray(SET.vil)&&SET.vil.length?SET.vil:undefined,mz:SET.mz&&typeof SET.mz==='object'&&!Array.isArray(SET.mz)?SET.mz:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
+const SET=Object.assign({bub:1,mm:1,mms:1,lo:0,chs:0,chh:0,chl:100,chz:1,gopop:1,mute:0,roll:0,vol:1,shake:1,nums:1,xpp:1,kb:{},mus:1,mvol:.6},lsGet('gf.settings')||{});if(!SET.kb||typeof SET.kb!=='object')SET.kb={};if(!SET.lb||typeof SET.lb!=='object'||Array.isArray(SET.lb))SET.lb={};
+function saveSettings(){lsSet('gf.settings',{bub:SET.bub?1:0,gopop:SET.gopop?1:0,mute:SET.mute?1:0,roll:SET.roll?1:0,vol:cl(Math.round((+SET.vol||0)*10)/10,0,1),shake:SET.shake?1:0,nums:SET.nums?1:0,xpp:SET.xpp?1:0,kb:SET.kb,mus:SET.mus?1:0,mvol:cl(Math.round((+SET.mvol||0)*10)/10,0,1),lb:SET.lb&&typeof SET.lb==='object'?SET.lb:{},chs:cl(SET.chs|0,0,4),chh:cl(Math.round(+SET.chh||0),0,359),chl:cl(Math.round(SET.chl==null?100:+SET.chl),0,100),chz:cl(SET.chz|0,0,2),dq:cl(SET.dq|0,0,2),tl:SET.tl&&typeof SET.tl==='object'&&!Array.isArray(SET.tl)?SET.tl:{},mm:SET.mm?1:0,mms:cl(Math.round((+SET.mms||1)*10)/10,.6,1.6),mmp:cl(SET.mmp|0,0,3),map:SET.map&&typeof SET.map==='object'&&SET.map.mv?SET.map:undefined,vil:Array.isArray(SET.vil)&&SET.vil.length?SET.vil:undefined,mz:SET.mz&&typeof SET.mz==='object'&&!Array.isArray(SET.mz)?SET.mz:undefined});if(MG)MG.gain.value=.25*SET.vol;musVol()}
 function chIds(){const l=lsGet(CHL);return Array.isArray(l)?l.filter(x=>typeof x==='string'&&/^[a-z0-9]{8,12}$/.test(x)):[]}
 function chEntry(id){const e=lsGet(CHK+id);return e&&typeof e.data==='string'&&typeof e.at==='number'?e:null}
 function chWrite(id,e){return lsSet(CHK+id,e)}
@@ -2478,7 +2478,7 @@ function mayhemTick(dt){
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*wdv('spawn')}
 }
 function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
-function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
+function lvl(k){phXp(k);xpGot(k);lvl0(k);if(XPL)XPL[k]=G.xp[k];XPS[k]=G.xp[k]}
 function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
@@ -12013,7 +12013,8 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
-  row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
+  {const yy=y0+3*31;tx('Hit numbers, XP pop-ups',L,yy+18,'#fff',13);tx('Damage you do; XP you gain',L,yy+33,'#999',9);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
+   btn(x+w-190,yy+2,140,29,'XP: '+(SET.xpp?'On':'Off'),()=>{SET.xpp=SET.xpp?0:1;XPP=[];saveSettings()},'#3a5a30')}
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
@@ -12211,6 +12212,15 @@ function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
  tx(m.title,m.x+8,m.y+16,'#ff0',11);
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
+/* XP pop-ups (it2, 2026-12-20; Options > Settings, SET.xpp): '+12 Mining' at the right edge, in the skill's colour. Every gain of XP ends in lvl(k), which
+   calls xpGot(k): what the skill has now less what it had (XPS, put right every frame, so loading a character or dev mode never pops up).
+   Gains in one skill add up in its pop-up while it's fresh, and less than 1 XP (prayer draining) waits until it's a whole one. Your own screen only */
+var XPS={},XPSG=null,XPP=[],XPF={};
+function xpGot(k){if(XPSG!==G)return;const d=G.xp[k]-XPS[k];if(!SET.xpp||!(d>0)||G.lv[k]>=MAXLV)return;const n=(XPF[k]||0)+d,now=performance.now(),o=XPP.find(q=>q.k===k&&now-q.at<900);
+ if(o){o.n+=n;XPF[k]=0;o.hit=now}else if(n<1)XPF[k]=n;else{XPF[k]=0;XPP.push({k,n,at:now,hit:now});if(XPP.length>6)XPP.shift()}}
+function drawXpp(){if(XPSG!==G){XPSG=G;XPP=[];XPF={}}for(const k in G.xp)XPS[k]=G.xp[k];const now=performance.now();XPP=XPP.filter(q=>now-q.at<2200);if(!SET.xpp||OPT)return;
+ XPP.forEach((q,i)=>{const a=(now-q.at)/2200,t='+'+Math.floor(q.n+1e-6).toLocaleString()+' '+SK[q.k],w=t.length*7.3+26,x=W-10-w,y=H/2+20-(XPP.length-1-i)*22-a*26,big=now-q.hit<120;
+  ctx.globalAlpha=Math.min(1,(1-a)*3);ctx.fillStyle='rgba(20,12,6,.78)';ctx.fillRect(x,y-14,w,19);ctx.fillStyle=COL[q.k];ctx.fillRect(x+6,y-9,9,9);tx(t,x+20,y,big?'#fff':'#ffe9a8',12)});ctx.globalAlpha=1}
 function drawToast(){
  if(tmT<=0)return;const sh=state==='shop',L=wrap(tmsg,94),n=L.length,lh=17,y1=state==='play'?168+(bannerT>0?wrap(bannerTxt,56).length-1:0)*26:sh?74:state==='stor'||state==='pets'||state==='ward'?H-86:H-42,y=y1>H/2?y1-(n-1)*lh:y1, /* it2: a long message carries on onto the next line */
   w=sh?W-24:Math.min(W-20,Math.max(...L.map(l=>l.length))*7.9+24);
@@ -20084,7 +20094,7 @@ function draw0(){
  if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook(); /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
- drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
+ drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawXpp();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
 }
 
 /* ================= online co-op =================

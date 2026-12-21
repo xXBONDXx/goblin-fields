@@ -19,7 +19,7 @@ function mayhemTick(dt){
  if(mT<=0){spawnMayhem();mT=Math.max(5,25*pw(.9,mN))*wdv('spawn')}
 }
 function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
-function lvl(k){phXp(k);lvl0(k);if(XPL)XPL[k]=G.xp[k]}
+function lvl(k){phXp(k);xpGot(k);lvl0(k);if(XPL)XPL[k]=G.xp[k];XPS[k]=G.xp[k]}
 function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
  if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){

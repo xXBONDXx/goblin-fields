@@ -195,6 +195,6 @@ function draw0(){
  if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook(); /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
- drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
+ drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawXpp();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
 }
 

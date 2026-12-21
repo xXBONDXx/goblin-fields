@@ -49,7 +49,8 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
-  row(3,'Damage numbers',SET.nums?'On':'Off',()=>{SET.nums=SET.nums?0:1;saveSettings()},'Hit numbers over enemies and you');
+  {const yy=y0+3*31;tx('Hit numbers, XP pop-ups',L,yy+18,'#fff',13);tx('Damage you do; XP you gain',L,yy+33,'#999',9);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
+   btn(x+w-190,yy+2,140,29,'XP: '+(SET.xpp?'On':'Off'),()=>{SET.xpp=SET.xpp?0:1;XPP=[];saveSettings()},'#3a5a30')}
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
@@ -247,6 +248,15 @@ function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
  tx(m.title,m.x+8,m.y+16,'#ff0',11);
  m.opts.forEach((o,i)=>{const y=m.y+22+i*20;if(inR(m.x,y,m.w,20)){ctx.fillStyle='#5a4630';ctx.fillRect(m.x+2,y,m.w-4,20)}tx(o[0],m.x+10,y+14,'#fff',11)});
 }
+/* XP pop-ups (it2, 2026-12-20; Options > Settings, SET.xpp): '+12 Mining' at the right edge, in the skill's colour. Every gain of XP ends in lvl(k), which
+   calls xpGot(k): what the skill has now less what it had (XPS, put right every frame, so loading a character or dev mode never pops up).
+   Gains in one skill add up in its pop-up while it's fresh, and less than 1 XP (prayer draining) waits until it's a whole one. Your own screen only */
+var XPS={},XPSG=null,XPP=[],XPF={};
+function xpGot(k){if(XPSG!==G)return;const d=G.xp[k]-XPS[k];if(!SET.xpp||!(d>0)||G.lv[k]>=MAXLV)return;const n=(XPF[k]||0)+d,now=performance.now(),o=XPP.find(q=>q.k===k&&now-q.at<900);
+ if(o){o.n+=n;XPF[k]=0;o.hit=now}else if(n<1)XPF[k]=n;else{XPF[k]=0;XPP.push({k,n,at:now,hit:now});if(XPP.length>6)XPP.shift()}}
+function drawXpp(){if(XPSG!==G){XPSG=G;XPP=[];XPF={}}for(const k in G.xp)XPS[k]=G.xp[k];const now=performance.now();XPP=XPP.filter(q=>now-q.at<2200);if(!SET.xpp||OPT)return;
+ XPP.forEach((q,i)=>{const a=(now-q.at)/2200,t='+'+Math.floor(q.n+1e-6).toLocaleString()+' '+SK[q.k],w=t.length*7.3+26,x=W-10-w,y=H/2+20-(XPP.length-1-i)*22-a*26,big=now-q.hit<120;
+  ctx.globalAlpha=Math.min(1,(1-a)*3);ctx.fillStyle='rgba(20,12,6,.78)';ctx.fillRect(x,y-14,w,19);ctx.fillStyle=COL[q.k];ctx.fillRect(x+6,y-9,9,9);tx(t,x+20,y,big?'#fff':'#ffe9a8',12)});ctx.globalAlpha=1}
 function drawToast(){
  if(tmT<=0)return;const sh=state==='shop',L=wrap(tmsg,94),n=L.length,lh=17,y1=state==='play'?168+(bannerT>0?wrap(bannerTxt,56).length-1:0)*26:sh?74:state==='stor'||state==='pets'||state==='ward'?H-86:H-42,y=y1>H/2?y1-(n-1)*lh:y1, /* it2: a long message carries on onto the next line */
   w=sh?W-24:Math.min(W-20,Math.max(...L.map(l=>l.length))*7.9+24);

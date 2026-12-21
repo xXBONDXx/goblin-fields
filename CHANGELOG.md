@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-20
 
+- **XP pop-ups** (not released yet): whenever you gain XP in any skill, a small pop-up at the right edge of the play area says how much and in which skill. Gains in quick succession add up into one. Turn them on or off in Options > Settings.
 - **Smelt a whole batch with one click** (not released yet): at any forge or smelter, clicking a bar now smelts all you have ore for. The new Smelt everything button does every metal in your bag, one after the other, the hardest first. Right-click still lets you make just 1, 5 or 10.
 - **New town and camp scenery, part 2** (not released yet): every other piece of town and camp scenery (the work stations, market stalls and halls, carts, your house, the forge, the keep, the fountain, the obelisks and teleport stones, the elven houses and lanterns) has been through Godot: the same shapes, with soft shading in corners, under tables and in doorways, and a little grain in wood and stone.
 - **New town and camp scenery, part 1** (not released yet): towers, barrels, crates, sacks, benches, street lamps, bushes, stumps, signposts, the big anvil, amphoras, cypresses, tents, chopping blocks, log piles, rocks, coal and ore bins, troughs, braziers, jars, planters, arrow barrels and wool baskets are new, more detailed Godot models: stone blocks, planks and iron hoops, a lantern with a glowing pane, an axe in the chopping block, flames in the brazier, water in the trough.

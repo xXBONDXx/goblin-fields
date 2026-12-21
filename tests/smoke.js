@@ -1111,6 +1111,11 @@ function check(name, ok, detail) {
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);
     const ok = st.chs === 4 && st.chh === 200 && st.chl === 40 && st.chz === 2 && CHS.length === 5 && chCol() === 'hsl(200,100%,40%)';
     Object.assign(SET, JSON.parse(s0)); saveSettings(); return ok })()`));
+  // it2: XP pop-ups: what you gained in a skill, adding up while fresh, small bits saved up, off in Options, nothing when a character loads
+  check('XP pop-ups', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), x0 = SET.xpp; SET.xpp = 1; G = newG(); toTown(); G.xp.mine = 40; drawXpp(); const none = XPP.length === 0;
+    G.xp.mine += 12; lvl('mine'); G.xp.mine += 3; lvl('mine'); const add = XPP.length === 1 && XPP[0].k === 'mine' && XPP[0].n === 15;
+    G.xp.pray += .6; lvl('pray'); const wait = XPP.length === 1; G.xp.pray += .6; lvl('pray'); const pop = XPP.length === 2; G.xp.cook += need(G.lv.cook, 'cook') + 5; const c0 = need(G.lv.cook, 'cook') + 5; lvl('cook'); const up = XPP[2] && XPP[2].n === c0; drawXpp();
+    SET.xpp = 0; saveSettings(); const st = JSON.parse(localStorage.getItem('gf.settings')).xpp === 0; XPP = []; G.xp.mine += 5; lvl('mine'); const off = XPP.length === 0; SET.xpp = x0; saveSettings(); G = fixG(g); toTown(); return !!(none && add && wait && pop && up && st && off) })()`));
   // it2: dev tuning sliders (kept in G.dev, so leaving dev mode resets them); god mode takes no damage (solo)
   check('dev tuning sliders and god mode', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); toTown(); devOn(); G.dev.t = { god: 1, gold: 3, diff: 2 };
     reset('wave'); const h = P.hp; hurtPlayer(P, 5, 'melee'); const god = P.hp === h; const e = addEnemy(AREAS[0].pool[0][0], 1), hard = e.hp === Math.ceil(T[e.t].hp * 2);

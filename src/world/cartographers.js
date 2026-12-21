@@ -20,16 +20,16 @@ function fogSync(){if(!G||FOGG===G)return;FOGG=G;FOGD=true;FOGB=new Uint8Array(F
 const fogMapped=u=>u<0||(G&&Array.isArray(G.mapu)&&G.mapu.includes(u));
 const fogCell=(x,y)=>{const i=Math.floor((x-WX0)/FOGS),j=Math.floor((y-WY0)/FOGS);return i<0||j<0||i>=FOGW||j>=FOGH?-1:j*FOGW+i};
 /* is this world spot still black on your map? */
-function fogHid(x,y){if(!G)return false;fogSync();const c=fogCell(x,y);if(c>=0&&FOGB[c])return false;return !fogMapped(fogU(x,y))}
+function fogHid(x,y){if(!G||G.dev)return false; /* (dev mode shows the whole map, it2) */fogSync();const c=fogCell(x,y);if(c>=0&&FOGB[c])return false;return !fogMapped(fogU(x,y))}
 function fogSave(){const b=new Uint8Array(Math.ceil(FOGB.length/8));for(let i=0;i<FOGB.length;i++)if(FOGB[i])b[i>>3]|=1<<(i&7);G.fog=fogB64(b)}
 function fogOpen(x,y,r){let n=0;const ci=Math.floor((x-WX0)/FOGS),cj=Math.floor((y-WY0)/FOGS),R_=Math.ceil(r);for(let j=-R_;j<=R_;j++)for(let i=-R_;i<=R_;i++){if(i*i+j*j>r*r)continue;const a=ci+i,b=cj+j;if(a<0||b<0||a>=FOGW||b>=FOGH)continue;const q=b*FOGW+a;if(!FOGB[q]){FOGB[q]=1;n++}}
  if(n){FOGD=true;fogSave()}return n}
 /* walking clears the fog around you, out in the world (not in dungeons, caves or the realm) */
 function fogStep(dt){if(state!=='town'||!P||!G)return;fogSync();FOGT-=dt;if(FOGT>0)return;FOGT=.4;if(CVZ(P.zn)||rlIn(P))return;const q=WO[P.zn];if(!q)return;fogOpen(q[0]+P.x,q[1]+P.y,FOGR)}
-function fogCanvas(){if(MFOGC&&!FOGD)return MFOGC;FOGD=false;if(!MFOGC){MFOGC=document.createElement('canvas');MFOGC.width=FOGW;MFOGC.height=FOGH}
+let FOGDV=false;function fogCanvas(){const dev=!!G.dev;if(dev!==FOGDV){FOGDV=dev;FOGD=true}if(MFOGC&&!FOGD)return MFOGC;FOGD=false;if(!MFOGC){MFOGC=document.createElement('canvas');MFOGC.width=FOGW;MFOGC.height=FOGH}
  if(!FOGUN){FOGUN=new Int8Array(FOGW*FOGH);for(let j=0;j<FOGH;j++)for(let i=0;i<FOGW;i++)FOGUN[j*FOGW+i]=fogU(WX0+(i+.5)*FOGS,WY0+(j+.5)*FOGS)}
  const g=MFOGC.getContext('2d'),im=g.createImageData(FOGW,FOGH),d=im.data;
- for(let q=0;q<FOGW*FOGH;q++){const vis=FOGB[q]||fogMapped(FOGUN[q]);d[q*4]=16;d[q*4+1]=12;d[q*4+2]=8;d[q*4+3]=vis?0:255}g.putImageData(im,0,0);return MFOGC}
+ for(let q=0;q<FOGW*FOGH;q++){const vis=dev||FOGB[q]||fogMapped(FOGUN[q]);d[q*4]=16;d[q*4+1]=12;d[q*4+2]=8;d[q*4+3]=vis?0:255}g.putImageData(im,0,0);return MFOGC}
 /* the edges between lands, drawn over the fog so the borders always show */
 function fogBorders(k){if(FUB&&FUB.k===k)return FUB.p;if(!FUE){FUE=[];const u=q=>WGF[q]&1?-1:fogUq(q);for(let j=0;j<WGH-1;j++)for(let i=0;i<WGW-1;i++){const q=j*WGW+i,a=u(q),r=u(q+1),d=u(q+WGW);if(a>=0&&r>=0&&a!==r)FUE.push(i,j,1);if(a>=0&&d>=0&&a!==d)FUE.push(i,j,0)}}
  const p=new Path2D(),c=WCELL*k,per=Math.max(4,Math.round(14/c));for(let n=0;n<FUE.length;n+=3){const i=FUE[n],j=FUE[n+1];if((i+j)%per>=per*.7)continue;if(FUE[n+2])p.rect((i+1)*c-1,j*c,2,Math.max(c,2));else p.rect(i*c,(j+1)*c-1,Math.max(c,2),2)}FUB={k,p};return p}

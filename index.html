@@ -15628,7 +15628,9 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
 function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,U_=ua?elTrWay(ELTN[q[4]||0]):null,V_=ub?elTrWay(ELTN[r[4]||0]):null,A_=ua?U_[0]:wtW(i),B_=ub?V_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>1500?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?U_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?V_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
-function trAt(ms){const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
+/* it2 (2026-12-21): "make him be in the main town so i can test": while TRHOLD is on he stays in the town square, new stock every TRSTAY s. Turn it off to send him on his rounds again */
+let TRHOLD=1;
+function trAt(ms){if(TRHOLD){const [x,y]=wtW(0),s=ms/1000,v=Math.floor(s/TRSTAY);return {st:0,left:TRSTAY-(s-v*TRSTAY),visit:v,x,y,up:false}}const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
  for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y,up:TRSTOP[i][1]===ELZ};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
   if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1],up:!!(a[2]&&b[2])}}t-=L.len/TRSPD}
  const [x,y]=wtW(0);return {st:0,left:TRSTAY,visit:0,x,y}}
@@ -15645,7 +15647,7 @@ function trBuy(k,id,visit){if(!G.trb||G.trb.v!==visit)G.trb={v:visit,b:[]};if(G.
 function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,90);tx("I'm on the road to "+TRSTOP[a.to][0]+'.',W/2,178,'#ffe8a8',14,'center');tx('Catch me there to see my wares, or sell me something now.',W/2,204,'#ccc',11,'center');return}
  const L=trStock(a.visit),b=G.trb&&G.trb.v===a.visit?G.trb.b:[];tx('In '+TRSTOP[a.st][0]+' for '+Math.ceil(a.left/60)+' more min  ·  new stock at every stop',W/2,90,'#9d9',11,'center');
  L.forEach((id,k)=>{const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,sold=b.includes(k),c=trPrice(id),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(id,x+6,y+7,44);
-  wrap(iName(id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,sold?'#777':'#fff',10));btn(x+108,y+30,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
+  wrap(iName(id),17).slice(0,2).forEach((l,j)=>txFit(l,x+56,y+15+j*11,sold?'#777':'#fff',10,'left',126));btn(x+108,y+31,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
 setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
 function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now());let z=a.up?ELZ:zAt(a.x,a.y);if(z<0)z=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn]?P.zn:0; /* out in the open country there's no zone: you keep the one you walked out of (zoneMove1), so he takes yours, or nobody could talk to him at the wild stops (it2, 2026-12-18) */n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;

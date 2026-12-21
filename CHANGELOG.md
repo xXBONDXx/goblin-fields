@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- For testing, Corwin the wandering trader stays in the town square for now, with new stock every 10 minutes. Long item names in his shop no longer run into the prices.
+
 - Screens no longer overlap: Jack's tree list and Marcus's two bar lists fit above the buttons, long lines at the cartographers and on Tobias's trap cards shrink to fit, Pharmacology's level no longer covers "Weaknesses" in the Stats tab, the Options labels stop before their buttons, and the message box no longer covers Options' Close button. A shop page that doesn't fit now scrolls (mouse wheel). Elda no longer lists the armour you smith from ore: it's made at the anvil.
 
 - **Look before you buy the tool**: the sewing bench (and the jeweller's bench) now open without a needle (or chisel), so you can see what they make. You still need the tool to make anything.

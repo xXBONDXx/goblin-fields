@@ -4,8 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
-- **Restart warnings online**: before the server restarts for an update, everyone playing sees a message and a 60-second countdown, so nobody is caught mid-fight.
-- **Shots leave your hand online**: when you walked and shot online, each shot started where the game had you a moment earlier, up to about 95 px behind you, so it seemed to fly from nowhere. It now starts at your hand and settles onto its real path within a quarter of a second.
+- **Restart warnings online** (live since 2026-12-21): before the server restarts for an update, everyone playing sees a message and a 60-second countdown, so nobody is caught mid-fight.
+- **Shots leave your hand online** (live since 2026-12-21): when you walked and shot online, each shot started where the game had you a moment earlier, up to about 95 px behind you, so it seemed to fly from nowhere. It now starts at your hand and settles onto its real path within a quarter of a second.
 - **Smoother online play** (live since 2026-12-21): you and everyone else now move evenly on screen, even on a patchy connection. Before, your own character wobbled a little all the time and others stuttered whenever the connection hiccupped. The price is a very short extra delay (about a twentieth of a second) before your attacks land.
 - **A message when you come from the arcade** (live since 2026-12-21): it tells you the game has moved to its own server and that an account keeps your characters safe. You see it once.
 - **Accounts on the game's own server** (live since 2026-12-21): make a username and password on the title screen and your characters are kept on the server, so you can play them on any computer. Characters you already have join your account when you log in. You can still play without one. Forgot your password? Ask on Discord.

@@ -249,7 +249,7 @@ function ivPanel(x,y){const w=230,cx=x+w/2;card(x,y,w,345);tx('INVESTMENTS',cx,y
  btn(x+25,y+274,w-50,32,'Invest',invest,'#3a6a30',a<1||c<a||ivRk>=100);tx('Real time. Paid into your bank.',cx,y+322,'#999',10,'center');tx('One investment at a time.',cx,y+336,'#999',10,'center')}
 function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments there, only at the bank (it2, 2026-12-09) */
  if(ch!==1)ivPanel(540,100);
- const x=ch===1?W/2-250:20,y=100;card(x,y,500,330);
+ const x=ch===1?W/2-250:20,y=100;card(x,y,500,ch===1?330:346);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
  tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
@@ -258,8 +258,9 @@ function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments ther
  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
  tx('Your storage',x+250,y+214,'#ffd860',16,'center');
  const c=G.house.chest>0;
- tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?'Build a storage chest with Barnaby Deeds to use it here.':'Buy the house and build a storage chest with Barnaby Deeds first.',x+250,y+238,c?'#ddd':'#f88',11,'center');
+ tx(c?CHEST[G.house.chest-1].n+': '+G.stor.length+' / '+chestCap()+' slots (the same one as in your house)':G.house.own?ch===1?'Build a storage chest at the bank or with Barnaby Deeds to use it here.':'Build a storage chest to use it here and in your house.':'Buy the house from Barnaby Deeds first: your storage chest stands there.',x+250,y+238,c?'#ddd':'#f88',11,'center');
  btn(x+150,y+256,200,36,'Open storage',()=>{STORB=tab;openStor()},null,!c);
+ if(ch!==1&&G.house.own){if(G.house.chest<CHEST.length)chestBtn(x+30,y+302,440,28);else tx('Your chest is the biggest there is.',x+250,y+314,'#8f8',11,'center')}
  if(ch===1)tx('Investments are only made at the bank in town.',x+250,y+316,'#999',10,'center');
 }
 var STORB=false; /* storage opened at the bank: closing it goes back to the bank, not the house */
@@ -531,6 +532,9 @@ function shopCraftRoom(){const h=G.house;
 function fMoveTo(i,rm){const h=G.house;h.fr[i]=rm;if(h.it[i]!==1)return true;fSet(i,rm?[i===7?110:250,i===7?452:494,0]:[FBOX[i][0],FBOX[i][1],0]);return fSpot(i)}
 /* after building the crafting room: anything standing in the new doorway moves */
 function crFix(){const h=G.house,r0=HRM;HRM=0;for(let i=0;i<FURN.length;i++)if(h.it[i]===1&&!fFree(i)&&!fSpot(i))h.it[i]=2;if(!chFree())delete h.cp;if(!phFree())delete h.pp;HRM=r0}
+/* the next size of storage chest: at Barnaby's, and at the bank (it2, 2026-12-21: "upgrade your personal chest at the bank as well") */
+function chestBtn(x,y,w,h){const c=G.house.chest,q=CHEST[c];if(!q)return;
+ btn(x,y,w,h,(c?'Upgrade to ':'Build a ')+q.n+' ('+q.cap+' slots) - '+q.c.toLocaleString()+' gp',()=>{if(!G.house.own||G.house.chest!==c||cash()<q.c)return;spend(q.c);G.house.chest=c+1;save();sfx('coin');note(q.n+' built! Find it in your house.')},'#3a5a30',cash()<q.c)}
 function shopLand(){
  const h=G.house;
  if(!h.own){
@@ -550,7 +554,7 @@ function shopLand(){
  FURN.forEach((f,i)=>{if(i>=12)return;const y=124+i*31,v=h.it[i];if(!v&&!f[1]){btn(536,y,255,28,f[0]+' - craft it',()=>note('Craft it at Aurelia\'s workshop, east of the forge.',3),'#4a3a5a');return}btn(536,y,255,28,v===1?f[0]+' [placed] - store':v===2?f[0]+' - place':f[0]+' - '+f[1]+' gp',()=>{if(!v){spend(f[1]);h.it[i]=1}else h.it[i]=v===1?2:1;if(h.it[i]===1&&!fSpot(i)){h.it[i]=2;note('There is no room for that in your house. Move things round in build mode.',3)}save()},null,!v&&cash()<f[1])});
  const c=h.chest;
  tx('STORAGE',270,312,'#ff0',13,'center');
- if(c<3)btn(12,322,517,36,(c?'Upgrade to ':'Build a ')+CHEST[c].n+' ('+CHEST[c].cap+' slots) - '+CHEST[c].c.toLocaleString()+' gp',()=>{spend(CHEST[c].c);h.chest=c+1;save();note(CHEST[c].n+' built! Find it in your house.')},'#3a5a30',cash()<CHEST[c].c);
+ if(c<3)chestBtn(12,322,517,36);
  else tx('Treasure vault built (80 slots). Fully upgraded!',270,346,'#8f8',12,'center');
  tx(c?'You have a '+CHEST[c-1].n+' ('+CHEST[c-1].cap+' slots) by the back wall of your house.':'Keep spare weapons, armour and supplies safe at home.',270,378,'#aaa',10,'center');
  /* the house forge's look (it2) */

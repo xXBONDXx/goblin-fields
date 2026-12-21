@@ -639,6 +639,11 @@ function check(name, ok, detail) {
       P.x = 605; P.y = 200; const ok2 = !nearChest(); P.x = 306; P.y = 380; const ok3 = nearChest();
       mx = 300; my = 260; buildDown(); mx = 400; my = 530; buildMove(); buildUp(); const ok4 = CHB()[0] === 256 && CHB()[1] === 248; /* not over the door */
       BUILD = null; G.house = JSON.parse(h0); state = s0; return ok1 && ok2 && ok3 && ok4; })()`));
+  // it2 (2026-12-21): the storage chest is built and upgraded at the bank too, at Barnaby's prices, once you own the house
+  check('the bank builds and upgrades your storage chest', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, p0 = G.purse, r = {}; G.purse = 0; const up = ch => { BT = []; shopBank(ch); return BT.find(b => b.y === 402 && b.h === 28) };
+    G.house.own = 0; G.house.chest = 0; G.bank = 1e6; r.noHouse = !up(); G.house.own = 1; G.bank = 1999; const poor = up(); if (poor) poor.fn(); r.poor = G.house.chest === 0 && G.bank === 1999; G.bank = 30000;
+    for (let i = 0; i < 3; i++) { const b = up(); b.fn(); b.fn(); } r.built = G.house.chest === 3 && G.bank === 30000 - 23000 && chestCap() === 80; r.done = !up(); G.house.chest = 1; r.onlyBank = !up(1);
+    G.house = JSON.parse(h0); G.bank = b0; G.purse = p0; save(); window.__cb = r; return Object.values(r).every(Boolean) })()`), await ev('JSON.stringify(window.__cb)'));
   check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
   check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
   check('items go back in their sack by right-click or by dropping them on it', skBack.every(Boolean), skBack);

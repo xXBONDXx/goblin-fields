@@ -29,4 +29,6 @@ async function doorIn(s){let L;try{L=JSON.parse(await doorUnpack(s))}catch(e){L=
   const m=chFileAdd(r,again,again?undefined:1);if(m){full.push(r.g.look.name);continue}M[k]=at;came.push(r.g.look.name)}
  SET.moved=M;saveSettings();if(state==='title'){titleList();const T_=[];if(came.length)T_.push(came.join(' and ')+(came.length>1?' have':' has')+' arrived from the arcade.');if(full.length)T_.push('No room for '+full.join(' and ')+': still safe on the arcade.');if(bad)T_.push('One character couldn\'t be read: still on the arcade.');if(T_.length)TMSG=T_.join(' ')}}
 setTimeout(()=>{const at=DOORH.includes(location.hostname),h=location.hash||'';if(at){if(!/(^#|&)(join=|stay)/.test(h)&&!/[?&]join=/.test(location.search||''))doorOut();return}
- const m=/^#gfmove=([zt][\w-]+)$/.exec(h);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(m[1].length<=DOORMAX+10)doorIn(m[1])}},0);
+ const m=/^#gfmove=([zt][\w-]+)$/.exec(h);if(m){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ let from=!!m;try{from=from||DOORH.includes(new URL(document.referrer).hostname)}catch(e){}
+ (async()=>{if(m&&m[1].length<=DOORMAX+10)await doorIn(m[1]);if(from)await acMoved()})()},0);

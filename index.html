@@ -934,7 +934,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,mapu:null,fog:'',cg:{},cgt:[],bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -2133,7 +2133,7 @@ function depositAll(){for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-
  for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]!=='s'&&storAdd(G.inv[i]))G.inv[i]=null;if(G.inv.some(v=>v&&v[0]!=='s')||SKEYS.some(k=>skL(G,k).length))note('Your storage is full!');save()}
 function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.claim.shift();k++}note(k?'Collected '+k+' item'+(k>1?'s':''):'Your inventory is full!');save()}
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
-function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&sellMode){if(CLKM)sellK(sKey(G.inv[i]),Math.min(CLKM,kHave(sKey(G.inv[i]))));else sell(i)}else useItem(i)}
+function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&mkTab()&&MKV===1&&ONLINE)mkPick(i);else if(state==='shop'&&sellMode){if(CLKM)sellK(sKey(G.inv[i]),Math.min(CLKM,kHave(sKey(G.inv[i]))));else sell(i)}else useItem(i)}
 /* it2: a golden item can be swapped for 10 of its normal version at that skill's villager (the one who buys that kind) */
 const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
  gxWho=id=>{const L=GXN.filter(t=>gxOK(t,id)).map(t=>{const n=NPCS.concat(LNPC).find(n=>n.id===t);return n&&n.n}).filter(Boolean);return L.join(' or ')};
@@ -3080,7 +3080,7 @@ function selPrayer(q){
  if(state==='play'||hunting())order({k:'pr',id:q.id});else if(ONLINE)order({k:'ps',id:q.id});else if(P)P.prayer=q.id}
 function summonKey(i){if(state!=='play')return note('Summon followers in a dungeon fight.');order({k:'sm',i})}
 function update(dt){
- if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt)} /* the wandering trader walks (and says when he arrives) wherever you are */
+ if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync()} /* the wandering trader walks (and says when he arrives) wherever you are */
  if(bannerT>0)bannerT-=dt;if(tmT>0)tmT-=dt;if(fullT>0)fullT-=dt;
  if(shake>0)shake=Math.max(0,shake-dt*30);
  for(const s of S){s.t-=dt;s.y-=18*dt}
@@ -5022,7 +5022,7 @@ IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
- sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY')}
+ sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY');sm('au',7,170,100,'AUCTION HOUSE')} /* the market (it2, 2026-12-18): its own building by the bank */
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
 for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
@@ -5064,6 +5064,7 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
  g:{wall:'#c0a880',beam:'#5a3a1e',door:'#3a5a7a',frame:'#2e1c10',base:'#7d776b',trim:'#5a3a1e',roof:'#3a6a9a',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#2e5a8a','#e0d0a0']},
  c:{wall:'#ecdce4',beam:'#8a3a6a',door:'#b04a8a',frame:'#5a2040',base:'#a89aa0',trim:'#b04a8a',roof:'#9a3a7a',pl:['#c8b0a0','#bca494','#d0b8a8','#c2aa9a'],rug:['#c85a9a','#f8e0ec']},
  h:{wall:'#a8a094',beam:'#34302c',door:'#3a3a48',frame:'#1e1a18',base:'#6a665e',trim:'#3a2a1e',roof:'#4a4a58',pl:['#6a4a30','#60422a','#725034','#664830'],rug:['#2a4a3a','#c8a050']},
+ au:{wall:'#d8c8a4',beam:'#5a2a1a',door:'#7a2a1a',frame:'#2e1410',base:'#7d776b',trim:'#5a2a1a',roof:'#8a2a24',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#8a2a24','#e8c060']},
  ap:{wall:'#e0dcc8',beam:'#4a6a5a',door:'#5a3a7a',frame:'#2e2440',base:'#7a8a78',trim:'#5a3a7a',roof:'#7a4a8a',pl:['#7a7a68','#6e6e5c','#848472','#747462'],rug:['#5a3a8a','#9ae0c0']}};
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
   pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
@@ -5144,6 +5145,8 @@ const IBDEC=(()=>{
  h(q){q.i('n',-24,12,q.zi,24,37,q.zi+1,'#5a3a1e');q.i('n',-22,14,q.zi+1,22,35,q.zi+1.5,'#e8d8a8');q.i('n',-18,17,q.zi+1.5,-4,30,q.zi+1.8,'#8ab06a');q.i('n',-4,20,q.zi+1.5,12,33,q.zi+1.8,'#a8c07a');q.i('n',12,15,q.zi+1.5,20,27,q.zi+1.8,'#7aa8c8');q.i('n',-16,23,q.zi+1.8,16,24,q.zi+2,'#b89a60');
   for(const [x,y] of [[-10,26],[3,28],[7,22]])q.i('n',x-1,y-1,q.zi+1.8,x+1,y+1,q.zi+3,'#d83a2a');
   for(const s of [-1,1]){const a=s<0?-62:30,b=a+32;for(const y of [12,22,32]){shelf(q,a,b,y);for(let k=0;k<5;k++){const x=a+4+k*6;if((k+y)%3)q.i('n',x-2,y+1.4,q.zi+.5,x+2,y+6.5+(k%2),q.zi+5,['#7a2a2a','#2a4a7a','#2a6a4a','#8a6a2a'][(k+y)%4]);else q.pt('n',x,grp3({x,y:y+3.4,z:q.zi,rx:Math.PI/2},lat3(0,0,0,1.8,1.8,5.6,7,'#efe6cc')))}}}},
+ au(q){q.i('n',-40,10,q.zi,40,36,q.zi+1.2,'#7a4e2a');for(let k=0;k<8;k++){const x=-34+(k%4)*18,y=13+Math.floor(k/4)*11;q.i('n',x,y,q.zi+1.2,x+12,y+9,q.zi+1.6,k%3?'#efe6cc':'#f8e0a0');q.i('n',x+5,y+7,q.zi+1.6,x+7,y+8.6,q.zi+2,'#c83a3a')} /* the back wall: a board of pinned notices, and a red banner either side */
+  for(const a of [-62,50]){q.i('n',a,6,q.zi,a+12,36,q.zi+1.2,'#8a2a24');q.i('n',a+2,30,q.zi+1.2,a+10,33,q.zi+1.6,'#e8c020');q.i('n',a+4,12,q.zi+1.2,a+8,26,q.zi+1.6,'#c8a030')}},
  ap(q){for(const s of [-1,1]){const a=s<0?-60:20,b=a+40;shelf(q,a,b,12);shelf(q,a,b,24);const C=['#d0608a','#6ae0b0','#7a8ae8','#e8c040','#c86aff','#5ad0e8'];for(let k=0;k<5;k++){bot(q,a+5+k*7.6,13.4,C[(k+(s>0?2:0))%6],1);bot(q,a+5+k*7.6,25.4,C[(k+3+(s>0?1:0))%6],k%2)}}
   HERBS.slice(0,5).forEach((hb,k)=>q.pt('n',-12+k*6,[].concat(lat3(-12+k*6,27,q.zi+2,.4,.4,9,4,'#c8b080'),sph3(-12+k*6,25,q.zi+2,2.3,hb.c,{sy:1.6,n:6,m:4}))))},
  inn(q){const c=q.b.s==='forgotten'?'#4a4044':/^(sand|mesa)$/.test(q.b.s)?'#c89a64':'#7a746a'; /* a hearth with a fire, a shelf of mugs, and the stairs up */
@@ -5225,16 +5228,17 @@ const IBM={
  globe:()=>[].concat(lat3(0,0,0,6,4,2,10,'#5a3a1e'),lat3(0,2,0,1.4,1.4,8,8,'#6a4426'),sph3(0,18,0,7.6,'#4a8ac0',{n:12,m:8}),sph3(3,20,4.4,3.6,'#6aa04a',{n:7,m:5}),sph3(-4,16,4.2,3.2,'#6aa04a',{n:7,m:5}),lat3(0,25,0,.8,.8,3,6,'#d8b040')),
  scrolls:()=>[].concat(box3(-7,0,-7,7,12,7,'#6a4424'),...[[-3,-3],[3,-2],[0,3],[-4,3],[4,4]].map(([x,z],k)=>grp3({x,y:6,z,rz:(k%2?.12:-.12)},lat3(0,0,0,1.8,1.8,16+k,7,'#efe6cc')))),
  herbp:()=>[].concat(box3(-8,0,-8,8,8,8,'#6a4424'),...[[-4,-3,'#d0608a'],[3,-4,'#e8c040'],[0,3,'#9ae8f0'],[5,4,'#c86aff'],[-5,5,'#6ae0b0']].map(([x,z,c])=>J3(lat3(x,8,z,.6,.6,7,5,'#3a6a2a'),sph3(x,16,z,2.8,c,{n:7,m:4})))),
+ cntU:()=>[].concat(IBM.cnt(),box3(-42,16.5,-4,-26,17.6,4,'#efe6cc'),box3(-40,17.6,-3,-28,18.2,3,'#f8f0d8'),lat3(-6,16.5,0,3.6,3.6,1.2,10,'#6a4424'),grp3({x:4,y:18.6,ry:.5},box3(-1,-.6,-.6,10,.6,.6,'#7a5230'),box3(8,-2.2,-2.2,12,2.2,2.2,'#5a3a1e')),lat3(28,16.5,0,3,3,1.8,8,'#e8c020'),lat3(28,18.3,0,2,2,1.6,8,'#d8b018'),lat3(40,16.5,-2,2.6,2.6,2.4,8,'#e8c020')), /* the auctioneer's counter: papers, a gavel on its block, coins */
  potV:()=>[].concat(lat3(0,0,0,6,9,9,12,'#3a3a44'),lat3(0,9,0,9.6,9.6,1.8,12,'#4a4a56'),lat3(0,10,0,8.4,8.4,1,12,'#c86aff',{e:1}))};
 /* where each building's furniture stands, and the lights inside at night ([x, y, height]) */
 const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['crateX',212,74],['anvil',84,118],['rackR',238,118]],
  a:[['cntA',650,80],['mannB',570,64],['mannD',730,64],['mannS',574,108],['mannC',574,132],['shStand',732,120]],
  bk:[['cntB',400,104],['chest',314,84],['chestO',318,104],['bags',486,80],['coins',482,102],['plant',317,153],['plant',483,153]],
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
-for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp']]){const x=IBI[id].dx,y=IBI[id].y0;
+for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
-for(const id of ['s','g','c','h','ap']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
+for(const id of ['s','g','c','h','ap','au']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}
@@ -5440,6 +5444,58 @@ NPC({
     "I am Aldwyn, captain of Dawnwatch Keep. We hold this peninsula for the town and for the Elven Grove alike.",
     "The elves came to us when the Warden turned on them. Now they stand our walls with us, and I would not trade one of them for ten of my own.",
     "From the towers you can see the whole coast. Nothing lands on these shores without Dawnwatch knowing.",
+  ],
+});
+/* ---- npcs/auctioneer.js ---- */
+/* Ambrose Quill (Auctioneer), the auction house by the bank: the market, where players sell to each other (src/online/market.js). */
+NPC({
+  id: "au",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Ambrose Quill",
+  role: "Auctioneer",
+  colour: "#8a2a24",  /* their stall / map colour */
+  where: { zone: 7, x: 170, y: 120 },  /* zone 7 = The bank square: the auction house, west of the bank */
+  shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
+  title: "AMBROSE QUILL: AUCTION HOUSE",  /* the heading of their screen */
+  look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
+    top:'#8a2a24',
+    bot:'#2e2a30',
+    sk:SKIN[1],
+    hair:{s:2,c:'#9a9a9a'},
+    beard:'#9a9a9a',
+    wp:'hammer',
+  },
+  move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
+  accessories: ["monocle", "satchel #5a3a1e"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
+  says: {                 /* speech bubbles (only on your own screen) */
+    greet: [  /* when you walk up to them */
+      "Buying or selling today?",
+      "Welcome to the auction house!",
+    ],
+    idle: [  /* a random line every 20-40 s while you are near */
+      "Everything here was put up by adventurers like you.",
+      "Name your price. Somebody may pay it.",
+      "Going once... going twice...",
+      "A fair cut for a fair market. Five in the hundred.",
+      "Rare finds fetch rare prices.",
+    ],
+    night: [  /* instead of a random line at night */
+      "The market never sleeps. Neither do I, it seems.",
+    ],
+    levelUp: [  /* after you level up */
+      "Stronger already! Your old gear might sell well.",
+    ],
+    lowHp: [  /* when you are low on health */
+      "You look worn out. Food first, bargains after.",
+    ],
+    taskDone: [  /* when your slayer task is finished */
+      "Task done? Anything good to sell from it?",
+    ],
+  },
+  chat: [  /* what they say when you click Chat, one line at a time */
+    "Put up to four things on the market at your own price. Anyone in this world can buy them, here or at the board in the town square.",
+    "When something sells, the coins go straight to your bank. I keep five coins in every hundred.",
+    "Stay in the world while your goods are up. If you leave, whatever hasn't sold comes back to your bag.",
+    "Pets and the Elder Dragon's gear can't be sold here. Everything else, name your price.",
   ],
 });
 /* ---- npcs/aurelia.js ---- */
@@ -11038,8 +11094,8 @@ const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.
 function npc3(n,hl){const x=n.x,y=n.y;
  if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke();if(n.id===VED)vilPath3()}
  U3(x,y+10);
- if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
-  U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
+ if((n.id==='lb'||n.id==='mk')||n.id==='lc'||n.id==='kc'){const op=(n.id==='lb'||n.id==='mk')||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3((n.id==='lb'||n.id==='mk')?'npc:board':'npc:chest'+(op?1:0),(n.id==='lb'||n.id==='mk')?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
+  U1(x,y+10);tx(n.n,x,y+10-((n.id==='lb'||n.id==='mk')?50:30)*ZM/2-16,'#ff0',11,'center');tx((n.id==='lb'||n.id==='mk')?n.r:op?n.r:'Locked',x,y+10-((n.id==='lb'||n.id==='mk')?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
  sh3(x,y+10,8);const S=npcSpec(n),jk=w?null:npcJob(n),jp=jk?jobPose(n,jk):null;let S2=S,key='npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),fr=w?w.pk?10:fr3(1,w.wk):8,ya=a; /* a job: their tool and pose (the owner) */
  if(jp){ya=jp.a;fr=jp.fr;if(jp.tr){const w=wpFig(S.wp?S:Object.assign({},S,{wp:'fist'}),jp.tr);if(w){S2=w.S;key+=w.k}}else if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});if(jp.jq!=null)S2.J=tlPose(jp.wp,jp.jq/TLN);key+=':j'+jp.wp+(jp.jq!=null?'q'+jp.jq:jp.ra)}}
@@ -13214,6 +13270,7 @@ const NPCS=npcList(0).concat([ /* the people come from npcs/ (one file each); th
  {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'} /* it2: the top 10 of Boss Mayhem and Chaos */,
  {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'} /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */,
  {id:'mg',x:MGB[0],y:MGB[1]+78,z:MGZ,n:'Magma Behemoth',r:'Feed it',c:'#b83a12'},
+ {id:'mk',x:530,y:226,n:'Market board',r:'Buy & sell',c:'#6a4a2a'} /* it2 (2026-12-18): the market, as at the auction house by the bank (online/market.js) */,
  {id:'hd',x:400,y:515,n:'the door',r:'enter house',c:'#000'}
 ]);
 /* ---- town scenery: drawn once into townBg. Lights, smoke, water and butterflies animate in drawTownFx ---- */
@@ -17869,14 +17926,14 @@ function npcFig(n,x,y){const ctx=HX;
 function drawNpc(n,hl){if(V3W&&!ibSee(DZ,n.x,n.y))return;
  if(V3W){if(n.id==='hd')return;const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+n.x,wy:o[1]+n.y+10,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;npc3(n,hl);DZ=d}});return}
  const x=n.x,y=n.y;if(n.id==='hd')return;
- if(n.id==='lb'){ /* a notice board: two posts, a roof, pinned scores */
+ if(n.id==='lb'||n.id==='mk'){ /* a notice board: two posts, a roof, pinned scores */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,24,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,28,7,0,0,7);ctx.stroke()}
   ctx.fillStyle='#4a2e18';ctx.fillRect(x-20,y-30,4,42);ctx.fillRect(x+16,y-30,4,42);ctx.fillStyle='#7a4e2a';ctx.fillRect(x-22,y-30,44,26);ctx.fillStyle='#5a3a20';ctx.fillRect(x-22,y-30,44,2);ctx.fillRect(x-22,y-6,44,2);
   ctx.fillStyle='#6a2a1a';ctx.beginPath();ctx.moveTo(x-26,y-30);ctx.lineTo(x,y-40);ctx.lineTo(x+26,y-30);ctx.fill();
   ctx.fillStyle='#efe6cc';ctx.fillRect(x-18,y-26,16,18);ctx.fillRect(x+2,y-26,16,18);ctx.fillStyle='#f8a';ctx.fillRect(x-16,y-24,12,2);ctx.fillStyle='#f86';ctx.fillRect(x+4,y-24,12,2);
   ctx.fillStyle='#8a7a5a';for(let i=0;i<4;i++){ctx.fillRect(x-16,y-20+i*3,10-(i%2)*3,1);ctx.fillRect(x+4,y-20+i*3,10-(i%2)*3,1)}
-  tx('Leaderboards',x,y-46,'#ffd860',11,'center');return}
+  tx(n.n,x,y-46,'#ffd860',11,'center');return}
  if(n.id==='lc'||n.id==='kc'){const op=n.id==='lc'?lcOpen(n):G.kch; /* the Lakeside and keep bank chests: iron-bound, a gold lock (a padlock until it's unlocked) */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,20,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,24,7,0,0,7);ctx.stroke()}
@@ -19257,7 +19314,7 @@ const GUIDE=[
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
  ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, down in the Ashen Cliffs camp\'s hall under the ground (go down through its gate), is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square sells the house for 10,000 coins. Then build a storage chest, decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
- ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
+ ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','To trade, right-click another player in town. To sell to anyone in your world, visit Ambrose Quill\'s auction house, west of the bank, or the market board in the town square: put up to four things on the market at your own price, and the coins go to your bank when they sell (he keeps 5%). Stay in the world while they are up: if you leave, what hasn\'t sold comes back to your bag.','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */
 const tutDone=()=>(G.tut|0)>=2;
 function gPages(){if(GPG)return GPG;const P_=[],MAXL=24,CW=48;GPG={p:P_,ch:[]};
@@ -20109,7 +20166,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=138; /* 138: the keep road's diagonal stops at the east-west road, the bend south of Crossway is a curve (it2, 2026-12-18). 137: roads speed you up out in the world, paved ones more (it2), 2026-12-16; safe ground round towns and camps, fewer region monsters spread out, dungeon foes stay in (ia), 2026-12-17; monsters spread out, the Forgotten ruins, Snowhollow Camp, Emerald Watch and Redtide Stronghold (new solid places and monsters), the Sunken Hoard (floors 20-24, HDP), 2026-12-17. */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=139; /* 139: the market (sell to other players in your world, it2, 2026-12-18) together with 138's roads. 138: the keep road's diagonal stops at the east-west road, the bend south of Crossway is a curve (it2, 2026-12-18). 137: roads speed you up out in the world, paved ones more (it2), 2026-12-16; safe ground round towns and camps, fewer region monsters spread out, dungeon foes stay in (ia), 2026-12-17; monsters spread out, the Forgotten ruins, Snowhollow Camp, Emerald Watch and Redtide Stronghold (new solid places and monsters), the Sunken Hoard (floors 20-24, HDP), 2026-12-17. */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -20209,7 +20266,7 @@ function leaveOnline(msg){
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
- NQ=[];curTicks=0;nAcc=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
+ NQ=[];curTicks=0;nAcc=0;MKT=[];MKN=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];RZ=[];DFP=VTP=HTP=HDP=null;
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;PA=[];HD=[];SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
@@ -20289,11 +20346,11 @@ function presence(o){if(!o||typeof o!=='object'||!isI(o.slot,0,15))return;
  const p=PL[o.slot];if(!p)return;
  if(o.k==='away'){p.away=true;p.ix=p.iy=p.dn=0}
  else if(o.k==='back'){p.away=false;if(o.slot===ME){lastIn='';lastKit=''}}
- else if(o.k==='left'){p.left=true;F=F.filter(f=>f.o!==o.slot);goOut(o.slot);if(SRV&&!quiet&&p!==P)note(pn(p)+' left.',2)}}
+ else if(o.k==='left'){p.left=true;mkGone(o.slot);F=F.filter(f=>f.o!==o.slot);goOut(o.slot);if(SRV&&!quiet&&p!==P)note(pn(p)+' left.',2)}}
 /* someone arrives on a server: in town by the fountain (a fight that is on carries on without them) */
 function joinWorld(slot,name,away){
  while(PL.length<slot)PL.push(null);
- const p=mkPlayer(slot,kit0());p.k0=true;p.away=away;NMS[slot]=name;
+ mkGone(slot);const p=mkPlayer(slot,kit0());p.k0=true;p.away=away;NMS[slot]=name;
  p.x=355+(slot%4)*30;p.y=382+Math.floor(slot/4)*26;
  if(WP==='fight')p.tw=true;
  PL[slot]=p;F=F.filter(f=>f.o!==slot);goOut(slot);
@@ -20317,7 +20374,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
     everyone. A player on another version is out of this page's world; if this page is the odd one out it drifts, and a
     server reloads it into the newest page. A newer version heard here says so */
  if(o.k==='v'){if(!isI(o.v,1,1e6))return;WV=GF_SIM;p.v=o.v;
-  if(o.v!==GF_SIM&&slot!==ME){p.left=true;F=F.filter(f=>f.o!==slot);goOut(slot);if(o.v<GF_SIM)OLDV=true;
+  if(o.v!==GF_SIM&&slot!==ME){p.left=true;mkGone(slot);F=F.filter(f=>f.o!==slot);goOut(slot);if(o.v<GF_SIM)OLDV=true;
    if(o.v>GF_SIM)note('Someone here has a newer version of Goblin Fields. If the game goes out of sync, reload the page.',4)}
   return}
  if(o.k==='fh'){fhHear(slot,o);return}
@@ -20343,6 +20400,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   if(slot===ME&&!PRED){if(state==='play'||state==='dead'||state==='won')state='town';P=PL[ME];CX=CY=0;GOTO=null;if(HOMEW){HOMEW=false;if(!quiet)goHome()}}
   return}
  if(TRK.includes(o.k)){if(!PRED)tradeOrder(slot,o);return}
+ if(MKK.includes(o.k)){if(!PRED)mkOrder(slot,o);return} /* the market (online/market.js) */
  if(o.k==='pi'){const q=PL[o.s|0];if(!isI(o.s,0,15)||o.s===slot||!q||q.left||(ptyOf(p)>=0&&ptyOf(q)===ptyOf(p)))return;q.piv=slot;return}
  if(o.k==='pa'){const q=PL[p.piv];p.piv=-1;if(!q||q.left||q===p)return;if(ptyOf(q)<0){q.pty=q.slot;if(q.slot===ME&&!PRED)ptyMine(q.pty)}leaveParty(p);p.pty=q.pty;if(slot===ME&&!PRED)ptyMine(p.pty);return}
  if(o.k==='pn'){p.piv=-1;return}
@@ -20447,7 +20505,7 @@ function turnDone(n){
  }
 }
 const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','kills','timer','spawning','mS','mN','mK','mT','mE','mC','WV','AWS','PL','E','D','B','PB','F','A','TR','TRN'];
-function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ})}
+function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,MKT,MKN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
 const MODES=['run','boss','mayhem','chaos','keep','spire','sboss'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
@@ -20491,6 +20549,7 @@ function cleanWorld(o){
  w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));w.VTP=vtClean(o.VTP,vtOnW(o),o.cur);w.HTP=htClean(o.HTP,htOnW(o));w.HDP=hdClean(o.HDP,hdOnW(o));w.RZ=rzClean(o.RZ);
  if(w.KM===undefined||w.DFP===undefined||w.VTP===undefined||w.HTP===undefined||w.HDP===undefined||!w.RZ||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
+ w.MKT=o.MKT===undefined?[]:mkClean(o.MKT);w.MKN=isI(o.MKN,0,1e9)?o.MKN:0;if(!w.MKT||w.MKT.some(e=>e.l>w.MKN))return null; /* the market */
  for(let i=0;i<w.PL.length;i++){const p=w.PL[i];if(p&&(p.slot!==i||!p.kit))return null}
  for(const e of w.E)if(!e.t||!(e.max>0))return null;
  for(const d of w.D)if(!d.k||(d.k==='food'&&!d.f))return null;
@@ -20511,7 +20570,7 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
  if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
- ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ}=w);
+ ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,MKT,MKN}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
  menu=null;lastKit='';lastIn='';
@@ -20615,6 +20674,96 @@ function netGo(m){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
  order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
+/* ---- the market (it2, 2026-12-18): sell to other players. In an online world you put up to MKMAX things from your bag on
+   the market at your own price, and anyone in the same world can buy them: at the auction house by the bank (Ambrose Quill,
+   npcs/auctioneer.js, id au) or at the market board in the town square (id mk). Both open shopMarket.
+   The seller has to stay in the world: their listings go when they leave, and what they listed comes back to their bag.
+   (The arcade-server version, listings that stay up while you're offline, is for later: it2 OK'd it, it isn't built.)
+   MKT = the listings {l: number, s: the seller's slot, id: the item, p: the price}. They are part of the online world, made
+   only by the orders ml (list), mu (take back) and mb (buy), so every computer has the same list; saveWorld / loadWorld
+   carry it to a newcomer. Never while PRED (the run-ahead).
+   G.mk = what this save has on the market, [{l, id, w: the match (MSID)}]: out of the bag, waiting. mkSync gives back
+   anything whose listing is gone (the seller left, reloaded, or is playing solo). Coins and items only change hands when
+   the turn's rewards count (RWD), so a reload never pays or trades twice. The auctioneer keeps MKFEE of every sale.
+   Saves live on each player's computer, so the market trusts the seller's item, like trading does (it2 OK'd that). ---- */
+const MKMAX=4,MKFEE=.05,MKPMAX=1e8,MKK=['ml','mu','mb'];
+let MKT=[],MKN=0; /* the listings; the last listing number */
+let MKV=0,MKSEL=-1,MKID=null,MKP=0,mkEdit=false,MKPG=0;const MKB=new Set(); /* this screen only: buy / sell view, the picked bag slot, the price, typing it, the page, listings we've asked to buy or take back */
+const mkMine=s=>MKT.filter(e=>e.s===s);
+const mkName=id=>{try{return iName(id)}catch(e){return String(id)}};
+const mkTab=()=>tab==='au'||tab==='mk';
+function mkGone(slot){MKT=MKT.filter(e=>e.s!==slot)} /* a seller left (or a new player took the slot): their listings go */
+function mkClean(a){if(!Array.isArray(a)||a.length>16*MKMAX)return null;const out=[];
+ for(const e of a){if(!e||typeof e!=='object'||!isI(e.l,1,1e9)||!isI(e.s,0,15)||!isI(e.p,1,MKPMAX)||!okTrade(e.id))return null;out.push({l:e.l,s:e.s,id:e.id,p:e.p})}
+ return out}
+function mkOrder(slot,o){const me=slot===ME;
+ if(o.k==='ml'){if(!isI(o.p,1,MKPMAX)||!isI(o.i,0,INV-1)||!okTrade(o.id)||mkMine(slot).length>=MKMAX)return;
+  const l=++MKN;MKT.push({l,s:slot,id:o.id,p:o.p});if(me&&RWD)mkTake(o.i,o.id,l);return}
+ const e=MKT.find(q=>q.l===o.l);
+ if(!e){if(me&&o.k==='mb'&&RWD&&!quiet)note('Too late: someone else bought it.',2.5);return}
+ if(o.k==='mu'){if(e.s!==slot)return;MKT=MKT.filter(q=>q!==e);if(me&&RWD)mkBack(e.l,true);return}
+ if(o.k==='mb'){if(e.s===slot||o.p!==e.p||o.id!==e.id)return;MKT=MKT.filter(q=>q!==e);
+  if(me&&RWD){spend(Math.min(e.p,cash()));if(!invAdd(e.id))G.claim.push(e.id);save();if(!quiet){note('You bought '+mkName(e.id)+' for '+e.p.toLocaleString()+' coins.',3);sfx('coin')}}
+  if(e.s===ME&&RWD)mkSold(e,slot)}}
+/* our own listing came round: the item leaves the bag and waits in G.mk. If it has left the bag already, the listing comes down */
+function mkTake(i,id,l){const j=G.inv[i]===id?i:G.inv.indexOf(id);if(j<0){order({k:'mu',l});return}
+ G.inv[j]=null;G.mk.push({l,id,w:MSID});save()}
+function mkBack(l,say){const k=G.mk.findIndex(m=>m.l===l&&m.w===MSID);if(k<0)return;const m=G.mk.splice(k,1)[0];
+ if(!invAdd(m.id)){G.claim.push(m.id);if(!quiet)note('Your bag is full: Captain Garrick holds '+mkName(m.id)+' for you.',3.5)}else if(say&&!quiet)note(mkName(m.id)+' is back in your bag.',2.5);save()}
+function mkSold(e,b){const k=G.mk.findIndex(m=>m.l===e.l&&m.w===MSID);
+ if(k>=0)G.mk.splice(k,1);else{const j=G.inv.indexOf(e.id);if(j<0)return;G.inv[j]=null} /* never paid for something we no longer had */
+ const c=Math.floor(e.p*(1-MKFEE));G.bank+=c;save();if(!quiet){note((PL[b]?pn(PL[b]):'Someone')+' bought your '+mkName(e.id)+': '+c.toLocaleString()+' coins went to your bank.',4);sfx('coin')}}
+/* every frame: anything we listed whose listing is gone comes back (solo, a new world, a reload into a new slot). Not while catching up */
+function mkSync(){if(!G||!Array.isArray(G.mk)||!G.mk.length||state==='title'||state==='lobby'||state==='make')return;
+ if(ONLINE&&(!ROOM||CATCH||NQ.length>2||!PL[ME]||PL[ME].left||PRED))return;
+ const keep=m=>ONLINE&&m.w===MSID&&MKT.some(e=>e.l===m.l&&e.s===ME&&e.id===m.id),back=G.mk.filter(m=>!keep(m));if(!back.length)return;
+ G.mk=G.mk.filter(keep);let held=0;for(const m of back)if(!invAdd(m.id)){G.claim.push(m.id);held++}save();
+ note((back.length>1?'Your '+back.length+' unsold market things are':mkName(back[0].id)+' (unsold on the market) is')+' back'+(held?': Captain Garrick holds what didn\'t fit in your bag.':' in your bag.'),4)}
+const mkSug=id=>{try{return Math.max(1,Math.round(bPrice(id))||1)}catch(e){return 100}};
+function mkPick(i){const id=G.inv[i];if(!id)return;if(!okTrade(id))return note(noTrade(id)?'That can\'t be traded.':'That can\'t go on the market.',2.5);MKSEL=i;MKID=id;MKP=mkSug(id);mkEdit=false;sfx('click')}
+function mkList(){const id=G.inv[MKSEL];if(MKSEL<0||!id||id!==MKID){MKSEL=-1;return note('Pick something from your bag first.',2)}
+ if(mkMine(ME).length>=MKMAX)return note('You can have '+MKMAX+' things on the market at once.',2.5);if(!isI(MKP,1,MKPMAX))return note('Set a price first.',2);
+ order({k:'ml',i:MKSEL,id,p:MKP});note(mkName(id)+' is on the market for '+MKP.toLocaleString()+' coins.',3);MKSEL=-1;MKID=null;mkEdit=false;sfx('coin')}
+function mkBuy(e){if(MKB.has(e.l))return;if(cash()<e.p)return note('Not enough coins.',2.5);if(!invFree())return note('Your inventory is full!',2.5);MKB.add(e.l);order({k:'mb',l:e.l,id:e.id,p:e.p});sfx('click')}
+function mkUnlist(e){if(MKB.has(e.l))return;MKB.add(e.l);order({k:'mu',l:e.l});sfx('click')}
+/* the screen: Buy (everything for sale in this world) and Sell (your bag, a price, your listings) */
+function shopMarket(){
+ if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
+ for(const l of MKB)if(!MKT.some(e=>e.l===l))MKB.delete(l);
+ const mine=mkMine(ME);
+ btn(W/2-150,84,140,26,'Buy ('+(MKT.length-mine.length)+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
+ btn(W/2+10,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
+ if(MKV===0)mkBuyView();else mkSellView(mine)}
+function mkBuyView(){const L=MKT.slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||a.l-b.l),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
+ if(!L.length){card(W/2-240,170,480,90);tx('Nothing for sale yet.',W/2,206,'#ffe8a8',14,'center');tx('Anyone in this world can put things up: click Sell.',W/2,232,'#ccc',11,'center');return}
+ if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx('Page '+(MKPG+1)+' / '+pg,W-130,102,'#ccc',11,'center')}
+ L.slice(MKPG*16,MKPG*16+16).forEach((e,k)=>{const x=12+(k%4)*196,y=118+Math.floor(k/4)*92,hov=inR(x,y,188,86),own=e.s===ME,q=PL[e.s],pend=MKB.has(e.l);card(x,y,188,86,hov);drawIcon(e.id,x+6,y+8,44);
+  wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(q?pn(q):'?')).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
+  if(own)btn(x+8,y+58,172,22,pend?'Taking back...':'Take back ('+e.p.toLocaleString()+')',()=>mkUnlist(e),'#5a3a20',pend);
+  else btn(x+8,y+58,172,22,pend?'Buying...':'Buy '+e.p.toLocaleString(),()=>mkBuy(e),cash()>=e.p?'#3a5a30':'#5a2a2a',pend);
+  if(hov)tip=iTip(e.id)})}
+function mkSellView(mine){
+ if(MKSEL>=0&&G.inv[MKSEL]!==MKID){MKSEL=-1;MKID=null;mkEdit=false}
+ card(12,118,372,268);tx('YOUR BAG: click what to sell',198,138,'#fd8',12,'center');
+ for(let i=0;i<INV;i++){const id=G.inv[i],x=24+(i%7)*50,y=148+Math.floor(i/7)*56;slot(x,y,44,id,id?()=>mkPick(i):()=>{},undefined,i===MKSEL);
+  if(id&&!okTrade(id)){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,44,44)}}
+ card(396,118,392,268);const id=MKSEL>=0?G.inv[MKSEL]:null;
+ if(!id){tx('Pick something from your bag,',592,220,'#ccc',12,'center');tx('then set your price.',592,240,'#ccc',12,'center')}
+ else{drawIcon(id,408,128,44);wrap(mkName(id),30).slice(0,2).forEach((l,j)=>tx(l,462,146+j*15,'#fff',12));if(stk(id)&&qty(id)>1)tx('The price is for all '+qty(id).toLocaleString(),462,176,'#aaa',10);
+  tx('PRICE',408,200,'#fd8',11);ctx.fillStyle=mkEdit?'#1a140c':'#2a1f14';ctx.fillRect(408,206,240,30);ctx.strokeStyle=mkEdit?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(408,206,240,30);
+  tx(MKP.toLocaleString()+(mkEdit&&Math.floor(Date.now()/400)%2?'_':''),418,226,'#e8c020',14);if(!mkEdit)tx('click to type',640,226,'#777',9,'right');BT.push({x:408,y:206,w:240,h:30,fn:()=>{mkEdit=true;MKP=0}});
+  btn(656,206,60,30,'x2',()=>{MKP=Math.min(MKPMAX,MKP*2)});btn(722,206,60,30,'/2',()=>{MKP=Math.max(1,Math.floor(MKP/2))});
+  [[-10000,'-10k'],[-1000,'-1k'],[-100,'-100'],[100,'+100'],[1000,'+1k'],[10000,'+10k']].forEach(([n,l],k)=>btn(408+k*62,244,58,24,l,()=>{MKP=Math.max(1,Math.min(MKPMAX,MKP+n));mkEdit=false}));
+  tx('When it sells you get '+Math.floor(MKP*(1-MKFEE)).toLocaleString()+' coins in your bank',592,290,'#9d9',11,'center');tx('('+Math.round(MKFEE*100)+'% goes to the auctioneer).',592,305,'#9d9',11,'center');
+  btn(408,320,368,36,mine.length>=MKMAX?'You have '+MKMAX+' things up already':'Put it on the market',mkList,'#3a6a30',mine.length>=MKMAX||MKP<1)}
+ card(12,392,776,106);tx('ON THE MARKET ('+mine.length+'/'+MKMAX+')',24,410,'#fd8',12);tx('Unsold things come back to your bag when you leave this world.',776,410,'#aaa',10,'right');
+ if(!mine.length)tx('Nothing yet.',24,452,'#888',11);
+ mine.forEach((e,k)=>{const x=20+k*192,y=418,pend=MKB.has(e.l);drawIcon(e.id,x,y,34);tx(wrap(mkName(e.id),20)[0],x+40,y+12,'#fff',10);tx(e.p.toLocaleString()+' coins',x+40,y+28,'#e8c020',10);
+  btn(x,y+44,180,22,pend?'Taking back...':'Take back',()=>mkUnlist(e),'#5a3a20',pend);if(inR(x,y,34,34))tip=iTip(e.id)})}
+SHOPFN.au=SHOPFN.mk=shopMarket;
+NAME.mk='MARKET BOARD';
+GREET.mk='Everything players in this world have put up for sale. Buy it here, or at the auction house by the bank.';
+GREET.au='Put your goods before every adventurer in this world. I take a small cut of each sale, nothing more.';
 /* ===== the villager maker ===== (the owner, 2026-12-12): make villagers in the game itself. Options > Villagers, behind a
    password (only its SHA-256 is in the page, like dev mode). Your villagers are kept in this browser (SET.vil, inside
    gf.settings: no new storage key) and stand in the world at once, on your screen only (online too: nobody else sees them).
@@ -20844,7 +20993,7 @@ addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboard
  if(devEdit)devTxt=(devTxt+t.replace(/[^A-Za-z0-9-]/g,'')).toUpperCase().slice(0,20);else codeTxt=(codeTxt+t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase().slice(0,6)});
 cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
- pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
+ pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;mkEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
  if(SXB||OFR){sxClick();return} /* the Sell X box or a shopkeeper's offer is open */
  if(e.button===2&&TRD)return;
@@ -20888,6 +21037,7 @@ addEventListener('keydown',e=>{
  if(sxKey(e,k))return;
  if(MAPED&&state==='town'&&!nameEdit&&!devEdit){if(k==='r'){mapTurn();return}if(k==='delete'||k==='backspace'){e.preventDefault();mapDel();return}if(k==='escape'){if(MPAL)MPAL=false;else MSEL=null;return}if((e.ctrlKey||e.metaKey)&&k==='z'){mapUndo();return}if(k==='e')return}
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
+ if(mkEdit){if(state!=='shop'||!mkTab()||MKV!==1)mkEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')mkEdit=false;else if(k==='backspace')MKP=Math.floor(MKP/10);else if(/^[0-9]$/.test(e.key))MKP=Math.min(MKPMAX,MKP*10+(+e.key));return}} /* the market's price */
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}
@@ -21020,7 +21170,7 @@ cv.addEventListener('touchend',tEnd,{passive:false});cv.addEventListener('touchc
 /* a held finger: a drag in the bag or build mode starts as a mouse press; held still for a moment, it's a right click */
 /* typing on a phone (a name, a room code): a hidden text box brings up the phone's keyboard, and each letter goes in as a key press */
 let TKB=null;
-function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit;
+function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit||mkEdit;
  if(want&&!TKB){TKB=document.createElement('input');TKB.setAttribute('autocapitalize','off');TKB.setAttribute('autocomplete','off');TKB.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(TKB);
   TKB.addEventListener('input',e=>{const v=TKB.value;TKB.value='';if(e.inputType==='deleteContentBackward')tKey('Backspace');else for(const ch of v)tKey(ch)});
   TKB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Backspace'&&!TKB.value){e.preventDefault();tKey(e.key)}});TKB.addEventListener('keyup',e=>e.stopPropagation());TKB.focus()}

@@ -321,6 +321,32 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       return { state, online: localStorage.getItem('gf.online') }; })()`);
     check(name + ': leaving an online game goes back to the title once, and saving still works', left.state === 'title' && left.online === null, JSON.stringify(left));
     if (errs.length) { console.log(name, 'page errors:', errs); failed++; }
+    // it2 (2026-12-18): the market. List, buy, take back, limits, a world copy, a seller leaving, and a replayed turn pays nothing
+    await ev(SETUP);
+    const mk = await ev(`(() => { const r = {};
+      __turn([0, 1, 2].map(i => [i, { k: 'v', v: GF_SIM }]));
+      G.inv[5] = 'w:melee:2'; const bank0 = G.bank;
+      __turn([[0, { k: 'ml', i: 5, id: 'w:melee:2', p: 500 }]]);
+      r.listed = MKT.length === 1 && MKT[0].s === 0 && G.inv[5] === null && G.mk.length === 1;
+      __turn([[1, { k: 'mb', l: MKT[0].l, id: 'w:melee:2', p: 400 }]]); r.wrongPrice = MKT.length === 1;
+      __turn([[1, { k: 'mb', l: MKT[0].l, id: 'w:melee:2', p: 500 }]]);
+      r.sold = MKT.length === 0 && G.mk.length === 0 && G.bank === bank0 + 475;
+      __turn([1, 2, 3, 4, 5].map(i => [1, { k: 'ml', i, id: 'f:trout', p: 50 + i }])); r.max4 = mkMine(1).length === 4;
+      const l1 = MKT[0].l, cash0 = cash(), bag0 = G.inv.filter(Boolean).length;
+      __turn([[0, { k: 'mb', l: l1, id: 'f:trout', p: MKT[0].p }]]);
+      r.bought = mkMine(1).length === 3 && cash() === cash0 - 51 && G.inv.filter(Boolean).length + (G.inv.some(v => v && String(v).startsWith('f:trout:')) ? 1 : 0) >= bag0;
+      const n0 = __n - 1, b1 = G.bank; applyTurn({ n: n0, orders: [[0, { k: 'mb', l: MKT[0].l, id: 'f:trout', p: MKT[0].p }]] });
+      r.replayFree = G.bank === b1 && cash() === cash0 - 51;
+      const copy = saveWorld(__n); MKT = []; MKN = 0; r.copy = loadWorld(copy) && MKT.length === 2 && MKN === 5;
+      __turn([[1, { k: 'ml', i: 0, id: 'x', p: 5 }], [1, { k: 'ml', i: 0, id: 'f:trout', p: -5 }], [2, { k: 'ml', i: 0, id: 'e:1', p: 5 }]]); r.junk = MKT.length === 2;
+      G.inv[9] = 'w:ranged:1'; __turn([[0, { k: 'ml', i: 9, id: 'w:ranged:1', p: 900 }]]); const mine = mkMine(0)[0];
+      __turn([[1, { k: 'mu', l: mine.l }]]); r.notTheirs = mkMine(0).length === 1;
+      __turn([[0, { k: 'mu', l: mine.l }]]); r.back = !mkMine(0).length && G.inv.includes('w:ranged:1') && !G.mk.length;
+      __turn([[-1, { k: 'left', slot: 1 }]]); r.leftGone = MKT.length === 0;
+      G.inv[9] = null; G.mk = [{ l: 999, id: 'w:ranged:1', w: MSID }]; const st0 = state; state = 'town'; mkSync(); state = st0;
+      r.sync = !G.mk.length && G.inv.includes('w:ranged:1');
+      return r; })()`);
+    check(name + ': the market: list, buy at the listed price only, 4 each, 5% fee, take back, junk refused, kept in a world copy, gone when the seller leaves, a replay pays nothing, unsold things come back (it2)', Object.values(mk).every(Boolean), JSON.stringify(mk));
     await b.close();
   }
   const a = runs.chromium, w = runs.webkit;

@@ -166,8 +166,8 @@ const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.
 function npc3(n,hl){const x=n.x,y=n.y;
  if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke();if(n.id===VED)vilPath3()}
  U3(x,y+10);
- if(n.id==='lb'||n.id==='lc'||n.id==='kc'){const op=n.id==='lb'||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3(n.id==='lb'?'npc:board':'npc:chest'+(op?1:0),n.id==='lb'?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
-  U1(x,y+10);tx(n.n,x,y+10-(n.id==='lb'?50:30)*ZM/2-16,'#ff0',11,'center');tx(n.id==='lb'?n.r:op?n.r:'Locked',x,y+10-(n.id==='lb'?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
+ if((n.id==='lb'||n.id==='mk')||n.id==='lc'||n.id==='kc'){const op=(n.id==='lb'||n.id==='mk')||(n.id==='lc'?lcOpen(n):G.kch);sh3(x,y+10,20);m3((n.id==='lb'||n.id==='mk')?'npc:board':'npc:chest'+(op?1:0),(n.id==='lb'||n.id==='mk')?BOARD3:()=>CHEST3(op),x,y+10,CAMYAW,8,false,{st:1});
+  U1(x,y+10);tx(n.n,x,y+10-((n.id==='lb'||n.id==='mk')?50:30)*ZM/2-16,'#ff0',11,'center');tx((n.id==='lb'||n.id==='mk')?n.r:op?n.r:'Locked',x,y+10-((n.id==='lb'||n.id==='mk')?50:30)*ZM/2-4,!op?'#f88':'#fff',9,'center');return}
  const pz=P&&WO[P.zn]&&WO[DZ]?[WO[P.zn][0]+P.x-WO[DZ][0],WO[P.zn][1]+P.y-WO[DZ][1]]:[x,y+60],dx=pz[0]-x,dy=pz[1]-y,near_=dx*dx+dy*dy<140*140,w=n.bw,a=w?Math.atan2(w.fy,w.fx):near_?Math.atan2(dy,dx):Math.PI/2;
  sh3(x,y+10,8);const S=npcSpec(n),jk=w?null:npcJob(n),jp=jk?jobPose(n,jk):null;let S2=S,key='npc:'+n.id+':'+npcBody(n)+(n.uv?':'+n.mv:''),fr=w?w.pk?10:fr3(1,w.wk):8,ya=a; /* a job: their tool and pose (the owner) */
  if(jp){ya=jp.a;fr=jp.fr;if(jp.tr){const w=wpFig(S.wp?S:Object.assign({},S,{wp:'fist'}),jp.tr);if(w){S2=w.S;key+=w.k}}else if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});if(jp.jq!=null)S2.J=tlPose(jp.wp,jp.jq/TLN);key+=':j'+jp.wp+(jp.jq!=null?'q'+jp.jq:jp.ra)}}

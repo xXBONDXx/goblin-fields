@@ -39,14 +39,14 @@ function npcFig(n,x,y){const ctx=HX;
 function drawNpc(n,hl){if(V3W&&!ibSee(DZ,n.x,n.y))return;
  if(V3W){if(n.id==='hd')return;const o=WO[DZ]||[0,0],z=DZ;UP3.push({wx:o[0]+n.x,wy:o[1]+n.y+10,f:()=>{OX3=o[0];OY3=o[1];const d=DZ;DZ=z;npc3(n,hl);DZ=d}});return}
  const x=n.x,y=n.y;if(n.id==='hd')return;
- if(n.id==='lb'){ /* a notice board: two posts, a roof, pinned scores */
+ if(n.id==='lb'||n.id==='mk'){ /* a notice board: two posts, a roof, pinned scores */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,24,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,28,7,0,0,7);ctx.stroke()}
   ctx.fillStyle='#4a2e18';ctx.fillRect(x-20,y-30,4,42);ctx.fillRect(x+16,y-30,4,42);ctx.fillStyle='#7a4e2a';ctx.fillRect(x-22,y-30,44,26);ctx.fillStyle='#5a3a20';ctx.fillRect(x-22,y-30,44,2);ctx.fillRect(x-22,y-6,44,2);
   ctx.fillStyle='#6a2a1a';ctx.beginPath();ctx.moveTo(x-26,y-30);ctx.lineTo(x,y-40);ctx.lineTo(x+26,y-30);ctx.fill();
   ctx.fillStyle='#efe6cc';ctx.fillRect(x-18,y-26,16,18);ctx.fillRect(x+2,y-26,16,18);ctx.fillStyle='#f8a';ctx.fillRect(x-16,y-24,12,2);ctx.fillStyle='#f86';ctx.fillRect(x+4,y-24,12,2);
   ctx.fillStyle='#8a7a5a';for(let i=0;i<4;i++){ctx.fillRect(x-16,y-20+i*3,10-(i%2)*3,1);ctx.fillRect(x+4,y-20+i*3,10-(i%2)*3,1)}
-  tx('Leaderboards',x,y-46,'#ffd860',11,'center');return}
+  tx(n.n,x,y-46,'#ffd860',11,'center');return}
  if(n.id==='lc'||n.id==='kc'){const op=n.id==='lc'?lcOpen(n):G.kch; /* the Lakeside and keep bank chests: iron-bound, a gold lock (a padlock until it's unlocked) */
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,20,5,0,0,7);ctx.fill();
   if(hl){ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,24,7,0,0,7);ctx.stroke()}

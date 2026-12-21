@@ -53,10 +53,10 @@ const dhInn=i=>INNS&&INNS.find(I=>I.dh===i)||null;
 function dhInnNear(){if(!P||!DHZ(P.zn))return null;const h=DH[P.zn-DHZ0],I=dhInn(h.i);return I&&h.ik&&Math.hypot(h.ik[0]-P.x,h.ik[1]-P.y)<60?I:null}
 /* ---- the looks (show only) ---- */
 const DHS={w:'#6e6a74',w2:'#827e88',d:'#4a4650',tr:'#b8863a',fl:['#4e4a54','#545058','#48444e','#5a5660']};
-const dhPil3=()=>[].concat(box3(-26,0,-26,26,10,26,DHS.d),lat3(0,10,0,20,18,120,8,DHS.w),box3(-24,120,-24,24,132,24,DHS.w2),box3(-26,40,-26,26,44,26,DHS.tr),box3(-26,100,-26,26,104,26,DHS.tr));
+const dhPil3=()=>kSkin([].concat(box3(-26,0,-26,26,10,26,DHS.d),lat3(0,10,0,20,18,120,8,DHS.w),box3(-24,120,-24,24,132,24,DHS.w2),box3(-26,40,-26,26,44,26,DHS.tr),box3(-26,100,-26,26,104,26,DHS.tr)),{m:kM([DHS.w,DHS.w2,DHS.d],'block'),win:0});
 const dhHearth3=()=>[].concat(lat3(0,0,0,44,44,10,12,DHS.d),lat3(0,10,0,40,40,6,12,DHS.w2),lat3(0,16,0,30,30,2,12,'#2a1a10'),...[0,1,2,3,4,5].map(k=>grp3({ry:k*1.05,y:18},box3(-24,0,-3,24,6,3,'#5a3a1e'))),lat3(0,16,0,16,0,26,8,'#ff9a30',{e:1}),lat3(0,16,0,9,0,36,8,'#ffd060',{e:1}));
 const dhBraz3=()=>[].concat(lat3(0,0,0,10,6,6,8,DHS.d),lat3(0,6,0,3,3,26,6,'#3a3230'),lat3(0,32,0,10,13,8,8,'#3a3230'),lat3(0,40,0,8,0,14,8,'#ff8a2a',{e:1}));
-const dhStair3=w=>{const F=[];for(let k=0;k<7;k++)F.push(...box3(-42,0,-k*14-14,42,k*9+9,-k*14,k%2?DHS.w:DHS.w2));F.push(...box3(-70,0,-110,-44,150,40,DHS.d),...box3(44,0,-110,70,150,40,DHS.d),...box3(-70,130,-20,70,160,40,DHS.w2),...box3(-30,140,40,30,150,41,DHS.tr));return F};
+const dhStair3=w=>{const F=[];for(let k=0;k<7;k++)F.push(...box3(-42,0,-k*14-14,42,k*9+9,-k*14,k%2?DHS.w:DHS.w2));F.push(...box3(-70,0,-110,-44,150,40,DHS.d),...box3(44,0,-110,70,150,40,DHS.d),...box3(-70,130,-20,70,160,40,DHS.w2),...box3(-30,140,40,30,150,41,DHS.tr));return kSkin(F,{m:kM([DHS.w,DHS.w2,DHS.d],'block'),win:0})};
 const dhForge3=()=>[].concat(box3(-46,0,-36,46,10,36,DHS.d),box3(-40,10,-30,40,56,30,DHS.w),box3(-18,12,29,18,36,31,'#ff6a20',1),box3(-14,56,-14,14,120,14,DHS.d),grp3({x:-58,y:14,rz:-.25},box3(-14,0,-12,14,12,12,'#7a4a2a')),grp3({x:-58,y:26,rz:-.25},box3(-15,0,-13,15,2,13,'#5a3a1e')));
 /* the carved story along each hall's back wall (it2, 2026-12-18): read from the far right, past the stairs, to the far left. The elves and the dwarves at peace,
    their quarrel and civil war, then the four-legged serpents they dug up, and the flight over the sea from their old continent. One slab per scene; its face (+z) is the relief */
@@ -95,9 +95,9 @@ const dhAnvil3=()=>[].concat(box3(-8,0,-6,8,14,6,'#3a3230'),box3(-16,14,-7,16,22
 function dhHill3(i){const F=[],r=k=>ART.hash(i,k,361);F.push(...sph3(0,0,0,175,'#6a6470',{sy:.8,n:14,m:7}),...sph3(-60,0,-40,120,'#625c68',{sy:.9,n:12,m:6}),...sph3(70,0,-50,110,'#6e6874',{sy:.85,n:12,m:6}));
  for(let k=0;k<14;k++){const a=r(k)*Math.PI*2,d=40+r(k+20)*100,s=20+r(k+40)*30;F.push(...sph3(Math.cos(a)*d,30+r(k+60)*70,Math.sin(a)*d*.8-20,s,k%3?'#7a7480':'#5e5864',{sy:.7,n:7,m:4}))}
  for(let k=0;k<10;k++){const a=r(k+80)*Math.PI*2,d=60+r(k+90)*80;F.push(...sph3(Math.cos(a)*d,70+r(k+70)*50,Math.sin(a)*d*.7-30,10+r(k+50)*8,'#5a7a3a',{n:6,m:4}))}return F}
-const dhGate3=()=>grp3({k:.8},[].concat(box3(-60,0,-30,60,10,30,DHS.d),box3(-60,10,-24,-30,96,24,DHS.w),box3(30,10,-24,60,96,24,DHS.w),box3(-60,80,-24,60,112,24,DHS.w2),box3(-66,112,-28,66,120,28,DHS.d),
+const dhGate3=()=>grp3({k:.8},kSkin([].concat(box3(-60,0,-30,60,10,30,DHS.d),box3(-60,10,-24,-30,96,24,DHS.w),box3(30,10,-24,60,96,24,DHS.w),box3(-60,80,-24,60,112,24,DHS.w2),box3(-66,112,-28,66,120,28,DHS.d),
  box3(-30,10,-10,30,80,-6,'#2a1a10'),box3(-28,10,-6,-1,76,-3,'#5a3a22'),box3(1,10,-6,28,76,-3,'#5a3a22'),...[22,44,66].map(y=>box3(-28,y,-3,28,y+3,-2,'#3a3230')),box3(-8,88,24,8,104,25,DHS.tr),
- lat3(-44,96,26,3,3,8,6,'#ffd060',{e:1}),lat3(44,96,26,3,3,8,6,'#ffd060',{e:1}),box3(-80,0,-60,80,120,-24,'#625c68')));
+ lat3(-44,96,26,3,3,8,6,'#ffd060',{e:1}),lat3(44,96,26,3,3,8,6,'#ffd060',{e:1}),box3(-80,0,-60,80,120,-24,'#625c68')),{m:kM([DHS.w,DHS.w2,DHS.d],'block'),win:0}));
 /* the floor: dark flagstones, a red runner from the stairs to the hearth */
 const DHBG={};
 function dhBg(z){if(DHBG[z])return DHBG[z];const h=DH[z-DHZ0],w=zW(z),hh=zH(z),c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');

@@ -64,7 +64,7 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
   pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
   rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:/^(sand|mesa)$/.test(b.s)?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
-function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
+function ibWalls(b){if(b.wl&&b.wlh===KHI())return b.wl;b.wlh=KHI();const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
   bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
   pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
   st=ibSt(b)||(bank?{wall:'#b8b0a0',beam:'#a8a090',door:'#6a4424',frame:'#4a3018',base:'#a8a090',trim:'#6a4424'}:b.id==='w'?{wall:'#b49a76',beam:'#4a2e1a',door:'#6a4226',frame:'#2e1c10',base:'#7d776b',trim:'#4a2e1a'}:{wall:'#c8c2b4',beam:'#34344a',door:'#4a4a5e',frame:'#2e1c10',base:'#7d776b',trim:'#34344a'});
@@ -78,9 +78,9 @@ function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1
  /* the doorway: a frame, the door standing open against the wall inside, and from outside a dark way in */
  for(const q of [[dl-2.5,0,dl,bank?39:34],[dr,0,dr+2.5,bank?39:34],[dl-2.5,bank?36:31,dr+2.5,bank?39:34]])bx('s',q[0],q[1],Z1-T-.6,q[2],q[3],Z1+1.2,st.frame,'f');
  if(bank){i('s',dl-14,0,Z1-T-1.6,dl-.5,35,Z1-T,st.door);i('s',dr+.5,0,Z1-T-1.6,dr+14,35,Z1-T,st.door);i('s',dl-3,15,Z1-T-2.2,dl-1.5,19,Z1-T-1.6,'#e8c020');i('s',dr+1.5,15,Z1-T-2.2,dr+3,19,Z1-T-1.6,'#e8c020')}
- else{i('s',dl-b.dw+3,0,Z1-T-1.6,dl-.5,30,Z1-T,st.door);i('s',dl-b.dw+5,14,Z1-T-2.4,dl-b.dw+7,16,Z1-T-1.6,'#e8c040')}
+ else if(KHI())pt('s',dl-b.dw/2+1.2,kp('leaf',{x:dl-b.dw/2+1.2,z:Z1-T,ry:Math.PI,sx:1.08,cols:[st.door]}));else{i('s',dl-b.dw+3,0,Z1-T-1.6,dl-.5,30,Z1-T,st.door);i('s',dl-b.dw+5,14,Z1-T-2.4,dl-b.dw+7,16,Z1-T-1.6,'#e8c040')}
  /* it2 (2026-12-15): the doorway is open from outside too (no dark box in it); the door stands open against the front wall */
- if(!bank){bx('s',dl-b.dw+1,0,Z1+1.2,dl-2.6,30,Z1+2.6,st.door,'c');bx('s',dl-b.dw+4,14,Z1+2.6,dl-b.dw+6,16,Z1+3.4,'#e8c040','c')}
+ if(!bank&&KHI())pt('s',dl-b.dw/2-.8,kp('leaf',{x:dl-b.dw/2-.8,z:Z1+1.2,sx:1.08,cols:[st.door]}),'c');else if(!bank){bx('s',dl-b.dw+1,0,Z1+1.2,dl-2.6,30,Z1+2.6,st.door,'c');bx('s',dl-b.dw+4,14,Z1+2.6,dl-b.dw+6,16,Z1+3.4,'#e8c040','c')}
  if(!bank){
   /* timber framing outside, like the old shop fronts */
   for(const q of [X0+2.5,X0+w*.3,X0+w*.7,X1-2.5]){o('s',q-2.5,3,Z1-.2,q+2.5,H_,Z1+1,st.beam);o('n',q-2.5,3,Z0-1,q+2.5,H_,Z0+.2,st.beam)}
@@ -89,11 +89,11 @@ function ibWalls(b){if(b.wl)return b.wl;const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1
   o('s',X0-.5,3,Z1-1,dl-2.5,6,Z1+1,st.beam);o('s',dr+2.5,3,Z1-1,X1+.5,6,Z1+1,st.beam);
   o('w',X0-1,H_-3,Z0,X0+1,H_,Z1,st.beam);o('w',X0-1,3,Z0,X0+1,6,Z1,st.beam);o('e',X1-1,H_-3,Z0,X1+1,H_,Z1,st.beam);o('e',X1-1,3,Z0,X1+1,6,Z1,st.beam);
   /* two front windows with flower boxes, lit inside too */
-  for(const q of [X0+w*.15,X1-w*.15]){o('s',q-13,17,Z1,q+13,35,Z1+1,'#2e1c10');o('s',q-11,19,Z1+.3,q+11,33,Z1+1.3,'#f0c860',1);o('s',q-13,13,Z1,q+13,16,Z1+5,'#6a4426');
+  for(const q of [X0+w*.15,X1-w*.15])if(KHI()){pt('s',q,[].concat(kp('win',{x:q,y:17,z:Z1,sx:.92,sy:.88,cols:[st.frame,st.beam]}),kp('fbox',{x:q,y:10.8,z:Z1,b:30,cols:['#6a4426']})),'o');pt('s',q,kp('win',{x:q,y:17,z:Z1-T,ry:Math.PI,sx:.92,sy:.88,cols:[st.frame,st.trim]}))}else{o('s',q-13,17,Z1,q+13,35,Z1+1,'#2e1c10');o('s',q-11,19,Z1+.3,q+11,33,Z1+1.3,'#f0c860',1);o('s',q-13,13,Z1,q+13,16,Z1+5,'#6a4426');
    o('s',q-11,16,Z1+1,q-7,19,Z1+4,'#e04848');o('s',q-3,16,Z1+1,q+1,19,Z1+4,'#f0d040');o('s',q+5,16,Z1+1,q+9,19,Z1+4,'#e070c0');
    i('s',q-13,17,Z1-T-1,q+13,35,Z1-T,'#2e1c10');i('s',q-11,19,Z1-T-1.3,q+11,33,Z1-T-.3,'#f4e4b0',1);i('s',q-.6,19,Z1-T-1.6,q+.6,33,Z1-T-1,'#2e1c10');i('s',q-11,25.4,Z1-T-1.6,q+11,26.6,Z1-T-1,'#2e1c10')}
   /* lanterns on the side walls inside */
-  for(const [s,x] of [['w',X0+T],['e',X1-T]]){const k=s==='w'?1:-1,m=x+k*3;i(s,Math.min(x,x+k*5),26,-1,Math.max(x,x+k*5),27.4,1,'#2a2a30');i(s,m-2,19,-2,m+2,25,2,'#ffd070',1);i(s,m-2.5,25,-2.5,m+2.5,26.4,2.5,'#2a2a30');i(s,m-2.5,17.6,-2.5,m+2.5,19,2.5,'#2a2a30')}
+  for(const [s,x] of [['w',X0+T],['e',X1-T]]){const k=s==='w'?1:-1,m=x+k*3;if(KHI()){pt(s,0,kp('lamp',{x,y:27,ry:k*Math.PI/2,k:.8,fr:1}));continue}i(s,Math.min(x,x+k*5),26,-1,Math.max(x,x+k*5),27.4,1,'#2a2a30');i(s,m-2,19,-2,m+2,25,2,'#ffd070',1);i(s,m-2.5,25,-2.5,m+2.5,26.4,2.5,'#2a2a30');i(s,m-2.5,17.6,-2.5,m+2.5,19,2.5,'#2a2a30')}
  }else{
   /* the bank: stone bands outside, dark wood panelling inside, a porch on four columns, and a vault door behind the counter */
   for(const y of [16,32]){o('n',X0-.4,y,Z0-.4,X1+.4,y+1.2,Z0,'#a49c8c');o('w',X0-.4,y,Z0,X0,y+1.2,Z1,'#a49c8c');o('e',X1,y,Z0,X1+.4,y+1.2,Z1,'#a49c8c');o('s',X0-.4,y,Z1,dl-2.5,y+1.2,Z1+.4,'#a49c8c');o('s',dr+2.5,y,Z1,X1+.4,y+1.2,Z1+.4,'#a49c8c')}
@@ -153,7 +153,10 @@ const IBDEC=(()=>{
 function ibRoof(b){const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2;
  if(b.id==='bk')return [].concat(grp3({ry:Math.PI/2},pri3(-(Z1+24),56,X0-8,-(Z0-6),X1+8,24,'#d0c8b8')),ibB(box3(-8,60,Z1+24.2,8,74,Z1+25.2,'#e8c020')),ibB(box3(-4,63,Z1+25.2,4,71,Z1+25.6,'#b8901a')));
  const rf=IBS[b.id]?IBS[b.id].roof:b.id==='w'?'#8a3a2a':'#46587a',ch=b.ch!=null?b.ch:b.sm?-44:b.id==='w'?50:-60,cz=b.chz||0,rh=b.sm?32:36;
- return [].concat(pri3(X0-9,b.h,Z0-10,X1+9,Z1+10,rh,rf),box3(ch-8,b.h,cz-6,ch+8,b.h+rh+12,cz+6,'#7a4a3a'),box3(ch-9.5,b.h+rh+12,cz-7.5,ch+9.5,b.h+rh+15,cz+7.5,'#4a2c22'))}
+ return [].concat(pri3(X0-9,b.h,Z0-10,X1+9,Z1+10,rh,rf),kRidge(X0-9,X1+9,b.h+rh,0,shade(rf,-10))||[],box3(ch-8,b.h,cz-6,ch+8,b.h+rh+12,cz+6,'#7a4a3a'),kp('chcap',{x:ch,y:b.h+rh+11.6,z:cz,fr:1,b:0,sx:1.1,cols:['#8a5444','#b06a48']},box3(ch-9.5,b.h+rh+12,cz-7.5,ch+9.5,b.h+rh+15,cz+7.5,'#4a2c22')))}
+/* the kit's look for one of these: its plaster (the bank: blocks of stone), its roof */
+const ibLook=b=>{const bank=b.id==='bk',st=ibSt(b)||(bank?{wall:'#b8b0a0',trim:'#a8a090'}:b.id==='w'?{wall:'#b49a76',beam:'#4a2e1a'}:{wall:'#c8c2b4',beam:'#34344a'}),q=b.inn?KST[b.s]:null,sf=q&&b.s!=='humans'?q[0]:'plast',rf=IBS[b.id]?IBS[b.id].roof:b.id==='w'?'#8a3a2a':'#46587a';
+ return {m:bank?kM(['#b8b0a0','#c8c0b0'],'block','#d0c8b8','slate'):kM(st.wall,sf,rf,b.id==='ap'?'scale':/^(a|h)$/.test(b.id)?'slate':'tile','#7a4a3a','brick'),win:0,amp:bank?.45:0,gab:bank?'#c8c0b0':st.wall,trim:bank?'#e4dccc':st.beam}};
 /* each side cut into pieces about 44 long, so you and the furniture sort in front of or behind each piece */
 function ibSegs(b){if(b.sg)return b.sg;const w=b.x1-b.x0,d=b.y1-b.y0,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,S=[];
  for(const s of ['n','s','w','e']){const ax=s==='n'||s==='s',L=ax?w:d,n=Math.ceil(L/44),A=-L/2;
@@ -173,8 +176,8 @@ function ibSegM(b,g,low){const F=[],ax=g.s==='n'||g.s==='s';
   let [x0,y0,z0,x1,y1,z1]=q.b;if(ax){x0=Math.max(x0,g.a);x1=Math.min(x1,g.e)}else{z0=Math.max(z0,g.a);z1=Math.min(z1,g.e)}
   if(low&&q.m!=='L'){if(y0>=IBLOW)continue;y1=Math.min(y1,IBLOW)}if(x1<=x0||z1<=z0||y1<=y0)continue;
   F.push(...ibB(box3(x0-g.lx,y0,z0-g.lz,x1-g.lx,y1,z1-g.lz,q.c,q.e),q.m?IBB:0))}
- return F}
-function ibClosed(b){if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return F.concat(ibRoof(b))}
+ return kSkin(F,ibLook(b),g.lx,g.lz)}
+function ibClosed(b){if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return kSkin(F.concat(ibRoof(b)),ibLook(b))}
 /* ---- the furniture: [model, x, y] in the area's coordinates ---- */
 const IBM={
  cnt:()=>{const F=[].concat(box3(-52,0,-7,52,14,7,'#6a4424'),box3(-54,14,-8,54,16.5,8,'#a87a4a'),ibB(box3(-52,0,6.6,52,1.6,7.4,'#3a2414'),10));for(let x=-44;x<=44;x+=11)F.push(...ibB(box3(x-.5,1.6,7,x+.5,14,7.5,'#4a2e1a'),10));return F},

@@ -52,12 +52,12 @@ func _ready() -> void:
 			print("made ", k, " faces ", tot, ":", note)
 		get_tree().quit()
 		return
-	if only[0] == "city" or only[0] == "furn": # all of a list, or just the ones named after it
+	if only[0] in ["city", "furn", "kit"]: # all of a list, or just the ones named after it
 		var fu: bool = only[0] == "furn"
-		for k in ((args[2] as String).split(",") if args.size() > 2 else (Furniture.ALL + Smelters.ALL if fu else CITY)):
-			var cm: ML = Callable(CityPieces if not fu else (Smelters if (k as String).begins_with("smf") else Furniture), k).call(); var cn := MeshInstance3D.new(); cn.mesh = cm.mesh(); cn.name = k
+		for k in ((args[2] as String).split(",") if args.size() > 2 else (Furniture.ALL + Smelters.ALL if fu else (BuildingKit.ALL if only[0] == "kit" else CITY))):
+			var cm: ML = Callable((BuildingKit if only[0] == "kit" else CityPieces) if not fu else (Smelters if (k as String).begins_with("smf") else Furniture), k).call(); var cn := MeshInstance3D.new(); cn.mesh = cm.mesh(); cn.name = k
 			var cr := Node3D.new(); cr.name = k; cr.add_child(cn); var cd := GLTFDocument.new(); var ct := GLTFState.new()
-			cd.append_from_scene(cr, ct); cd.write_to_filesystem(ct, dir.path_join(("furn_" if fu else "city_") + k + ".glb")); cr.free()
+			cd.append_from_scene(cr, ct); cd.write_to_filesystem(ct, dir.path_join(only[0] + "_" + k + ".glb")); cr.free()
 			print("made ", k, " faces ", cm.faces())
 		get_tree().quit()
 		return

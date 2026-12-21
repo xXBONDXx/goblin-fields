@@ -87,3 +87,5 @@ for(const k in CM3){const old=CM3[k];if(MDLS['city_'+k])CM3[k]=()=>mdl('city_'+k
  G('rackR',()=>turn('rackR',-Math.PI/2));G('shStand',()=>turn('shStand',-Math.PI/2));
  G('anvil',()=>{const b=one('hotbox');return b&&grp3({ry:Math.PI/2},T3M.anvil(),b)});
  for(const k in SMBK)G('smf_'+k,()=>{const F=one('smf_'+k);return F&&(SMBK[k]===1?F:grp3({k:SMBK[k]},F))})}
+/* ---- buildings (list 12): made by the kit (building-kit.js) from their own plain shapes, so not from the refined copies ---- */
+for(const k in KOLD){const low=T3M[k],S={keep:{any:'block',win:0,no:['#8a1a2a','#0c0a0e']}}[k];T3M[k]=()=>KHI()?S?kSkin(KOLD[k](),S):KOLD[k]():low()}

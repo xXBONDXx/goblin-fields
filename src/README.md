@@ -49,6 +49,7 @@ In the order they're joined:
 | `3d/joints.js` | elbows, knees and waist: the poses (`S.J`) and each tool's move (`TLM`) |
 | `3d/weapon-moves.js` | each weapon's move (`WPMV`), timed from its cooldown (`wpU`, `wpM`), and the drawn bow |
 | `3d/people.js` | the builder for every two-legged figure |
+| `3d/building-kit.js` | the building kit: Godot-made roof and wall surfaces, windows, doors and so on (`kp`, `kPiece`) laid over the plain buildings by colour (`kSkin`, `kSty`); plain when detail is low (`KHI`). Its models have `o`, which turns on real depth in `bake3` |
 | `3d/models.js` | the Godot models (`tools/godot-models`, packed from `assets/models` by `tools/models.mjs` into `MDLS`), read back as faces by `mdl`; `_lo` = low-poly copies (`mLo`) |
 | `3d/player-and-monsters.js` | the player and monster models |
 | `3d/arenas.js` | the dungeon arenas' walls and props |

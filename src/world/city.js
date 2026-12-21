@@ -31,14 +31,15 @@ function house3(i){const [w,d,two,wl,rf,gf,chim,dc,shc,bx,po,dx]=HSPEC[i%HSPEC.l
  else{const fl=[[FH,H1]].concat(two?[[H1,Hh]]:[]);for(const [ya,yb] of fl){const zf=ya>=H1?z1+J:z1,zb=ya>=H1?z0-J:z0;
    for(const bxp of [x0+2.5,x0+w*.33,x0+w*.67,x1-2.5])a(box3(bxp-2.2,ya,zf-.2,bxp+2.2,yb,zf+1,bm),box3(bxp-2.2,ya,zb-1,bxp+2.2,yb,zb+.2,bm));
    for(const bz of [zb,zf])a(box3(x0-.5,yb-3,bz-1,x1+.5,yb,bz+1,bm),box3(x0-.5,ya,bz-1,x1+.5,ya+3,bz+1,bm));
-   if((i+ya)%2===0)for(const [p,q] of [[x0+2.5,x0+w*.33],[x0+w*.67,x1-2.5]]){const n=5;for(let k=0;k<n;k++){const u=k/n,bxx=p+(q-p)*u,byy=ya+3+(yb-ya-6)*u;a(box3(bxx-1.2,byy,zf+.1,bxx+(q-p)/n+1.2,byy+(yb-ya-6)/n+1.4,zf+.9,bm))}}}
+   if((i+ya)%2===0)for(const [p,q] of [[x0+2.5,x0+w*.33],[x0+w*.67,x1-2.5]]){if(KHI()){const L=Math.hypot(q-p,yb-ya-6);a(grp3({x:(p+q)/2,y:(ya+yb)/2,z:zf,rz:Math.atan2(yb-ya-6,q-p)},box3(-L/2,-1.6,.05,L/2,1.6,.65,bm)));continue}const n=5;for(let k=0;k<n;k++){const u=k/n,bxx=p+(q-p)*u,byy=ya+3+(yb-ya-6)*u;a(box3(bxx-1.2,byy,zf+.1,bxx+(q-p)/n+1.2,byy+(yb-ya-6)/n+1.4,zf+.9,bm))}}}
   for(const sx of [x0,x1])a(box3(sx-1,FH,z0+2,sx+1,H1,z0+5,bm),box3(sx-1,FH,z1-5,sx+1,H1,z1-2,bm))}
  /* the door (with two stone steps up from the street), maybe a little porch roof over it */
- a(box3(dx-12,FH,z1,dx+12,FH+25,z1+1.2,'#2e1c10'),box3(dx-10,FH,z1+.2,dx+10,FH+23,z1+1.6,HDR[dc]),box3(dx+5,FH+11,z1+1.6,dx+7,FH+13,z1+2.2,'#e8c040'),box3(dx-10,FH+7,z1+1.6,dx+10,FH+8,z1+1.9,shade(HDR[dc],-25)),box3(dx-10,FH+16,z1+1.6,dx+10,FH+17,z1+1.9,shade(HDR[dc],-25)));
+ a(kp('door',{x:dx,y:FH,z:z1,cols:[HDR[dc],bm]},box3(dx-12,FH,z1,dx+12,FH+25,z1+1.2,'#2e1c10'),box3(dx-10,FH,z1+.2,dx+10,FH+23,z1+1.6,HDR[dc]),box3(dx+5,FH+11,z1+1.6,dx+7,FH+13,z1+2.2,'#e8c040'),box3(dx-10,FH+7,z1+1.6,dx+10,FH+8,z1+1.9,shade(HDR[dc],-25)),box3(dx-10,FH+16,z1+1.6,dx+10,FH+17,z1+1.9,shade(HDR[dc],-25))));
  a(box3(dx-14,0,z1+3,dx+14,FH*.62,z1+8,'#8e887c'),box3(dx-16,0,z1+8,dx+16,FH*.3,z1+13,'#7e786e'));
  if(po)a(box3(dx-16,FH+27,z1+1,dx-14,FH+29,z1+9,bm),box3(dx+14,FH+27,z1+1,dx+16,FH+29,z1+9,bm),grp3({x:dx,y:FH+28,z:z1+5.5},pri3(-17,0,-5,17,5,5,shade(roof,-12))));
  /* windows: kept clear of the door; lit glass, a sill, maybe shutters and a box of flowers */
  const WX=[x0+w*.17,x1-w*.17].concat(w>=100&&!dx?[]:[]).filter(q=>Math.abs(q-dx)>22),win=(wx,y0_,zf,small)=>{const hw=small?9:12,hh=small?14:17;
+  if(KHI()){zf+=.7;a(kp('win',{x:wx,y:y0_,z:zf,sx:hw/12,sy:hh/17,cols:['#4a3018',stone?'#b4aea2':'#6a4426']}));if(HSH[shc]&&!small)for(const s of [-1,1])a(kp('shut',{x:wx+s*(hw+6.4),y:y0_+1,z:zf,cols:[HSH[shc]]}));if(bx&&!small)a(kp('fbox',{x:wx,y:y0_-6.4,z:zf,b:30,cols:['#6a4426']}));return}
   a(box3(wx-hw-1.5,y0_,zf,wx+hw+1.5,y0_+hh+3,zf+1,'#2e1c10'),box3(wx-hw,y0_+1.5,zf+.3,wx+hw,y0_+hh+1.5,zf+1.3,'#f0c860',1),box3(wx-.6,y0_+1.5,zf+1.3,wx+.6,y0_+hh+1.5,zf+1.6,'#2e1c10'),box3(wx-hw,y0_+hh/2+1,zf+1.3,wx+hw,y0_+hh/2+2,zf+1.6,'#2e1c10'),
    box3(wx-hw-2.5,y0_-2.5,zf,wx+hw+2.5,y0_,zf+3.5,stone?'#b4aea2':'#6a4426'));
   if(HSH[shc]&&!small)a(box3(wx-hw-8,y0_+1,zf+.4,wx-hw-1.5,y0_+hh+2,zf+1.4,HSH[shc]),box3(wx+hw+1.5,y0_+1,zf+.4,wx+hw+8,y0_+hh+2,zf+1.4,HSH[shc]));
@@ -46,14 +47,16 @@ function house3(i){const [w,d,two,wl,rf,gf,chim,dc,shc,bx,po,dx]=HSPEC[i%HSPEC.l
  for(const wx of WX)win(wx,FH+11,z1,false);if(two)for(const wx of [x0+w*.2,0,x1-w*.2])win(wx,H1+8,z1+J,true);
  /* the roof: tiles, slate or thatch (thicker, its ridge bound); along the street, or its gable end turned to face it */
  const ov=th?12:9,rh=gf?w*.42:d*.42+(th?4:0);
- if(gf){a(grp3({ry:Math.PI/2},pri3(z0-J-ov,Hh,x0-ov,z1+J+ov,x1+ov,rh,roof)));a(grp3({ry:Math.PI/2},pri3(z0-J-ov-.5,Hh+rh-2.2,-2.5,z1+J+ov+.5,2.5,2.6,shade(roof,-22))));
+ if(gf){a(grp3({ry:Math.PI/2},pri3(z0-J-ov,Hh,x0-ov,z1+J+ov,x1+ov,rh,roof)));a(grp3({ry:Math.PI/2},pri3(z0-J-ov-.5,Hh+rh-2.2,-2.5,z1+J+ov+.5,2.5,2.6,shade(roof,-22))).filter(()=>th||!KHI()));if(!th)a(kRidge(z0-J-ov,z1+J+ov,Hh+rh,0,shade(roof,-10),1)||[]);
   a(box3(-w*.12,Hh+rh*.28,z1+J+.2,w*.12,Hh+rh*.5,z1+J+1.2,'#2e1c10'),box3(-w*.1,Hh+rh*.3,z1+J+.5,w*.1,Hh+rh*.48,z1+J+1.5,'#f0c860',1))}
- else{a(pri3(x0-ov,Hh,z0-J-ov,x1+ov,z1+J+ov,rh,roof),pri3(x0-ov-.5,Hh+rh-2.2,-2.5,x1+ov+.5,2.5,2.6,shade(roof,-22)));
-  if(!th&&(i%3)===1)a(box3(-7,Hh+rh*.2,z1+J+ov*.4,7,Hh+rh*.55,z1+J+ov*.4+8,wall),grp3({x:0,y:Hh+rh*.55,z:z1+J+ov*.4+4},pri3(-9,0,-6,9,6,6,roof)),box3(-4,Hh+rh*.27,z1+J+ov*.4+8,4,Hh+rh*.5,z1+J+ov*.4+8.8,'#f0c860',1))} /* a dormer window */
- if(th){const dk=shade(roof,-18),lt=shade(roof,10);for(let k=1;k<5;k++){const t=k/5,y=Hh+rh*t+.9,c=k%2?dk:lt; /* thatch: courses of straw down each slope */
+ else{a(pri3(x0-ov,Hh,z0-J-ov,x1+ov,z1+J+ov,rh,roof),pri3(x0-ov-.5,Hh+rh-2.2,-2.5,x1+ov+.5,2.5,2.6,shade(roof,-22)).filter(()=>th||!KHI()));if(!th)a(kRidge(x0-ov,x1+ov,Hh+rh,0,shade(roof,-10))||[]);
+  if(!th&&(i%3)===1&&KHI()){const D=d/2+J+ov,y=Hh+rh*.16,zD=D*.84+1,yt=Hh+rh*.62; /* a dormer window, its little roof running back into the big one */
+   a(box3(-8,y,4,8,yt,zD,wall),grp3({ry:Math.PI/2},pri3(-zD-2.5,yt,-10.5,-3,10.5,8,roof)),kp('win',{y:y+1.4,z:zD,sx:.46,sy:(yt-y-4)/19,cols:[bm,bm]}))}
+  else if(!th&&(i%3)===1)a(box3(-7,Hh+rh*.2,z1+J+ov*.4,7,Hh+rh*.55,z1+J+ov*.4+8,wall),grp3({x:0,y:Hh+rh*.55,z:z1+J+ov*.4+4},pri3(-9,0,-6,9,6,6,roof)),box3(-4,Hh+rh*.27,z1+J+ov*.4+8,4,Hh+rh*.5,z1+J+ov*.4+8.8,'#f0c860',1))} /* a dormer window */
+ if(th&&!KHI()){const dk=shade(roof,-18),lt=shade(roof,10);for(let k=1;k<5;k++){const t=k/5,y=Hh+rh*t+.9,c=k%2?dk:lt; /* thatch: courses of straw down each slope */
    if(gf){const x=(w/2+ov)*(1-t);a(box3(x-.9,y-.9,z0-J-ov,x+.9,y+.9,z1+J+ov,c),box3(-x-.9,y-.9,z0-J-ov,-x+.9,y+.9,z1+J+ov,c))}
    else{const z=(d/2+J+ov)*(1-t);a(box3(x0-ov,y-.9,z-.9,x1+ov,y+.9,z+.9,c),box3(x0-ov,y-.9,-z-.9,x1+ov,y+.9,-z+.9,c))}}}
- if(chim!=null)a(box3(chim-7,Hh,-6,chim+7,Hh+rh+14,6,stone?'#8a8478':'#7a4a3a'),box3(chim-8.5,Hh+rh+14,-7.5,chim+8.5,Hh+rh+17,7.5,'#4a2c22'));
+ if(chim!=null)a(box3(chim-7,Hh,-6,chim+7,Hh+rh+14,6,stone?'#8a8479':'#7a4a3a'),kp('chcap',{x:chim,y:Hh+rh+13.6,fr:1,b:0,cols:[stone?'#9a948a':'#8a5444','#b06a48']},box3(chim-8.5,Hh+rh+14,-7.5,chim+8.5,Hh+rh+17,7.5,'#4a2c22')));
  return F}
 /* front windows, for their glow at night */
 const houseWin=i=>{const [w,,,,,,,,,,,dx]=HSPEC[i%HSPEC.length];return [-w/2+w*.17,w/2-w*.17].filter(q=>Math.abs(q-dx)>22)};

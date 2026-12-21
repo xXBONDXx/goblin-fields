@@ -69,16 +69,16 @@ function rot3(p,o){let [x,y,z]=p;const rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1
 /* a group: parts moved, turned (about the group's own origin) and scaled (k) together */
 function grp3(o,...parts){const r=[],rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1,X=o.x||0,Y=o.y||0,Z=o.z||0,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
  /* rot3's sums with the angles worked out once: the sculpted creatures have thousands of corners */
- for(const P of parts)for(const f of P){const A=f.p,n=A.length,B=new Array(n);for(let i=0;i<n;i++){const q=A[i];let x=q[0]*k,y=q[1]*k,z=q[2]*k,t;if(rz){t=x*cz-y*sz;y=x*sz+y*cz;x=t}if(rx){t=y*cx-z*sx;z=y*sx+z*cx;y=t}if(ry){t=x*cy+z*sy;z=-x*sy+z*cy;x=t}B[i]=[x+X,y+Y,z+Z]}r.push({p:B,c:f.c,e:f.e})}return r}
+ for(const P of parts)for(const f of P){const A=f.p,n=A.length,B=new Array(n);for(let i=0;i<n;i++){const q=A[i];let x=q[0]*k,y=q[1]*k,z=q[2]*k,t;if(rz){t=x*cz-y*sz;y=x*sz+y*cz;x=t}if(rx){t=y*cx-z*sx;z=y*sx+z*cx;y=t}if(ry){t=x*cy+z*sy;z=-x*sy+z*cy;x=t}B[i]=[x+X,y+Y,z+Z]}const g={p:B,c:f.c,e:f.e};if(f.o){g.o=rot3(f.o,o);g.b=f.b}r.push(g)}return r}
 /* ---- drawing a model to a picture ---- */
 const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=c[0]==='#'?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:(c.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number));
 /* it2 (2026-12-15): turning the camera lagged. A model's shape is worked out once (cmp3: its points, and each face's middle and
    the way it faces, in flat lists) and kept with its faces, so a picture from a new angle only turns and paints it */
 const CMP3=new WeakMap();let PT3=null;
 function cmp3(faces){let m=CMP3.get(faces);if(m)return m;const n=faces.length,P=[],I=new Uint32Array(n+1),N=new Float64Array(n*3),C=new Float64Array(n*3),B=new Float64Array(n),R=new Float64Array(n*3),E=new Uint8Array(n);
- faces.forEach((f,i)=>{for(const q of f.p)P.push(q[0],q[1],q[2]);I[i+1]=P.length/3;const v=v3x(v3s(f.p[1],f.p[0]),v3s(f.p[2],f.p[0])),l=Math.hypot(v[0],v[1],v[2])||1,c=v3c(f.p),r=rgb3(f.c);
+ faces.forEach((f,i)=>{for(const q of f.p)P.push(q[0],q[1],q[2]);I[i+1]=P.length/3;const v=v3x(v3s(f.p[1],f.p[0]),v3s(f.p[2],f.p[0])),l=Math.hypot(v[0],v[1],v[2])||1,c=f.o||v3c(f.p),r=rgb3(f.c);
   for(let j=0;j<3;j++){N[i*3+j]=v[j]/l;C[i*3+j]=c[j];R[i*3+j]=r[j]}B[i]=f.b||0;E[i]=f.e?1:0});
- m={n,P:new Float64Array(P),I,N,C,B,R,E,V:new Float64Array(P.length/3*2),D:new Float64Array(n),L:new Float64Array(n)};CMP3.set(faces,m);return m}
+ m={n,P:new Float64Array(P),I,N,C,B,R,E,V:new Float64Array(P.length/3*2),D:new Float64Array(n),L:new Float64Array(n),zb:faces.some(f=>f.o)};CMP3.set(faces,m);return m}
 function look3(M,yaw,k,ow){const {P,I,N,C,B,V,D,L}=M,c=Math.cos(yaw),sn=Math.sin(yaw),O=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(let i=0;i<M.n;i++){const j=i*3,nx=N[j]*c+N[j+2]*sn,nz=-N[j]*sn+N[j+2]*c,ny=N[j+1]*CP3-nz*SP3,nn=nz*CP3+N[j+1]*SP3;if(nn<=.001)continue;
   for(let q=I[i];q<I[i+1];q++){const X=P[q*3]*c+P[q*3+2]*sn,Z=-P[q*3]*sn+P[q*3+2]*c,sx=X*k,sy=-(P[q*3+1]*CP3-Z*SP3)*k;V[q*2]=sx;V[q*2+1]=sy;if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy}
@@ -101,12 +101,12 @@ function pic3(faces,yaw,k,ow,flash){const M=cmp3(faces),lk=look3(M,yaw,k,ow);if(
    colours as pic3, which still paints everything when there is no graphics card to use (GL3 === false) */
 let GL3=null;const GLW=2048;
 function gl3(){if(GL3!==null)return GL3;GL3=false;try{const cv=document.createElement('canvas');cv.width=cv.height=GLW;
-  const g=cv.getContext('webgl',{alpha:true,antialias:true,depth:false,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});if(!g||!g.getExtension('OES_element_index_uint')||g.getContextAttributes().antialias===false)return false;
+  const g=cv.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});if(!g||!g.getExtension('OES_element_index_uint')||g.getContextAttributes().antialias===false)return false;
   {const i=g.getExtension('WEBGL_debug_renderer_info'),n=i?String(g.getParameter(i.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|basic render/i.test(n))return false} /* a graphics card played by the processor: slower than painting by hand */
   const sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},pr=g.createProgram();
   g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec3 p,n;attribute vec4 c;uniform vec4 r;uniform vec4 o;uniform vec3 l;uniform float f;varying vec3 v;'+
    'vec3 t(vec3 q){float X=q.x*r.x+q.z*r.y,Z=-q.x*r.y+q.z*r.x;return vec3(X,q.y*r.z-Z*r.w,Z*r.z+q.y*r.w);}'+
-   'void main(){vec3 a=t(p);gl_Position=vec4((a.x*o.x+o.y)/'+GLW/2+'.-1.,1.-(-a.y*o.x+o.z)/'+GLW/2+'.,0.,1.);float q=c.a>.5?1.:.5+.62*max(0.,dot(t(n),l));v=f>1.5?vec3(1.):f>.5?vec3(18.,10.,4.)/255.:min(vec3(255.),floor(c.rgb*q))/255.;}'));
+   'void main(){vec3 a=t(p);gl_Position=vec4((a.x*o.x+o.y)/'+GLW/2+'.-1.,1.-(-a.y*o.x+o.z)/'+GLW/2+'.,clamp(-a.z/4096.,-1.,1.),1.);float q=c.a>.5?1.:.5+.62*max(0.,dot(t(n),l));v=f>1.5?vec3(1.):f>.5?vec3(18.,10.,4.)/255.:min(vec3(255.),floor(c.rgb*q))/255.;}'));
   g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error('link');g.useProgram(pr);
   const a=n=>g.getAttribLocation(pr,n),u=n=>g.getUniformLocation(pr,n);GL3={cv,g,p:a('p'),n:a('n'),c:a('c'),r:u('r'),o:u('o'),l:u('l'),f:u('f'),ib:g.createBuffer()};for(const k of ['p','n','c'])g.enableVertexAttribArray(GL3[k]);g.viewport(0,0,GLW,GLW);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.BLEND);
   cv.addEventListener('webglcontextlost',()=>{GL3=false})}catch(e){GL3=false}return GL3}
@@ -117,17 +117,18 @@ function glMesh(M){if(M.vb&&M.gl===GL3)return;const {g}=GL3,A=[],T=new Uint32Arr
 function bake3(J){const {g,cv}=GL3;let x=0,y=0,row=0,out=[];
  const flush=()=>{for(const [j,q,X,Y] of out){const o=document.createElement('canvas');o.width=q.w;o.height=q.h;o.getContext('2d').drawImage(cv,X,Y,q.w,q.h,0,0,q.w,q.h);j.done({cv:o,ax:q.ax,ay:q.ay,w:q.w,h:q.h})}out=[];x=y=row=0};
  for(const j of J){const M=cmp3(j.F),q=look3(M,j.yaw,j.k,j.ow);if(!q){j.done(null);continue}if(q.w>GLW||q.h>GLW){j.done(pic3(j.F,j.yaw,j.k,j.ow,j.flash));continue}
-  if(x+q.w>GLW){x=0;y+=row;row=0}if(y+q.h>GLW)flush();if(!out.length){g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT)}
+  if(x+q.w>GLW){x=0;y+=row;row=0}if(y+q.h>GLW)flush();if(!out.length){g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)}
   glMesh(M);let n=0;for(const i of q.O){const a=M.I[i],b=M.I[i+1];for(let v=a+1;v<b-1;v++){M.X[n++]=a;M.X[n++]=v;M.X[n++]=v+1}}
   g.bindBuffer(g.ARRAY_BUFFER,M.vb);g.vertexAttribPointer(GL3.p,3,g.FLOAT,false,40,0);g.vertexAttribPointer(GL3.n,3,g.FLOAT,false,40,12);g.vertexAttribPointer(GL3.c,4,g.FLOAT,false,40,24);
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,GL3.ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,M.X.subarray(0,n),g.STREAM_DRAW);
   g.uniform4f(GL3.r,Math.cos(j.yaw),Math.sin(j.yaw),CP3,SP3);g.uniform3f(GL3.l,LT3[0],LT3[1],LT3[2]);const X=x+q.ax,Y=y+q.ay;
   if(j.ow>0){g.uniform1f(GL3.f,1);const w=j.ow+.4;for(let i=0;i<8;i++){g.uniform4f(GL3.o,j.k,X+Math.cos(i*Math.PI/4)*w,Y+Math.sin(i*Math.PI/4)*w,0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0)}}
-  g.uniform1f(GL3.f,j.flash?2:0);g.uniform4f(GL3.o,j.k,X,Y,0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
+  g.uniform1f(GL3.f,j.flash?2:0);g.uniform4f(GL3.o,j.k,X,Y,0);if(M.zb){g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)} /* buildings from the kit (zb): nothing behind shows through, whatever the order */
+  g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);if(M.zb)g.disable(g.DEPTH_TEST);
   out.push([j,q,x,y]);x+=q.w;row=Math.max(row,q.h)}
  flush()}
 /* one picture now: big models on the graphics card (the same picture, much sooner), small ones by hand */
-function pnt3(F,yaw,k,ow,fl){if(F.length<1200||!gl3())return pic3(F,yaw,k,ow,fl);let r=null;bake3([{F,yaw,k,ow,flash:fl,done:p=>{r=p}}]);return r}
+function pnt3(F,yaw,k,ow,fl){if(F.length<1200&&!cmp3(F).zb||!gl3())return pic3(F,yaw,k,ow,fl);let r=null;bake3([{F,yaw,k,ow,flash:fl,done:p=>{r=p}}]);return r}
 /* a model's faces, by look and frame: kept, so a new angle doesn't build the model again. The longest unused go first */
 const F3=new Map();let F3N=0;
 function faces3(key,fr,mk){const K=key+'|'+fr;let F=F3.get(K);if(F)F3.delete(K);else{F=mk(pose3(fr));F3N+=F.length;while(F3N>5e5&&F3.size){const [a,b]=F3.entries().next().value;F3N-=b.length;F3.delete(a)}}F3.set(K,F);return F}

@@ -4,11 +4,11 @@ function bld3(w,d,o){const x0=-w/2,x1=w/2,z0=-d/2,z1=d/2,Hh=40,bm=o.beam,F=[],a=
  a(box3(x0-2,0,z0-2,x1+2,7,z1+2,'#7d776b'),box3(x0,7,z0,x1,Hh,z1,o.wall));
  for(const bx of [x0+2.5,x0+w*.3,x0+w*.7,x1-2.5])a(box3(bx-2.5,7,z1-.2,bx+2.5,Hh,z1+1,bm),box3(bx-2.5,7,z0-1,bx+2.5,Hh,z0+.2,bm));
  for(const bz of [z0,z1])a(box3(x0-.5,Hh-3,bz-1,x1+.5,Hh,bz+1,bm),box3(x0-.5,7,bz-1,x1+.5,10,bz+1,bm));
- a(box3(-13,7,z1,13,33,z1+1.2,'#2e1c10'),box3(-11,7,z1+.2,11,31,z1+1.6,o.door),box3(6,18,z1+1.6,8,20,z1+2.2,'#e8c040'));
+ a(kp('door',{y:7,z:z1,sx:1.1,sy:1.04,cols:[o.door,o.beam]},box3(-13,7,z1,13,33,z1+1.2,'#2e1c10'),box3(-11,7,z1+.2,11,31,z1+1.6,o.door),box3(6,18,z1+1.6,8,20,z1+2.2,'#e8c040')));
  for(const wx of [x0+w*.15,x1-w*.15])a(box3(wx-13,17,z1,wx+13,35,z1+1,'#2e1c10'),box3(wx-11,19,z1+.3,wx+11,33,z1+1.3,'#f0c860',1),box3(wx-13,13,z1,wx+13,16,z1+5,'#6a4426'),
-  box3(wx-11,16,z1+1,wx-7,19,z1+4,'#e04848'),box3(wx-3,16,z1+1,wx+1,19,z1+4,'#f0d040'),box3(wx+5,16,z1+1,wx+9,19,z1+4,'#e070c0'));
- a(pri3(x0-9,Hh,z0-10,x1+9,z1+10,rh,o.roof));
- if(o.chim!=null)a(box3(o.chim-8,Hh,-6,o.chim+8,Hh+rh+12,6,'#7a4a3a'),box3(o.chim-9.5,Hh+rh+12,-7.5,o.chim+9.5,Hh+rh+15,7.5,'#4a2c22'));
+  kp('fbox',{x:wx,y:11.6,z:z1,b:30,cols:['#6a4426']},box3(wx-11,16,z1+1,wx-7,19,z1+4,'#e04848'),box3(wx-3,16,z1+1,wx+1,19,z1+4,'#f0d040'),box3(wx+5,16,z1+1,wx+9,19,z1+4,'#e070c0')));
+ a(pri3(x0-9,Hh,z0-10,x1+9,z1+10,rh,o.roof),kRidge(x0-9,x1+9,Hh+rh,0,shade(o.roof,-10))||[]);
+ if(o.chim!=null)a(box3(o.chim-8,Hh,-6,o.chim+8,Hh+rh+12,6,'#7a4a3a'),kp('chcap',{x:o.chim,y:Hh+rh+11.6,fr:1,b:0,sx:1.1,cols:['#8a5444','#b06a48']},box3(o.chim-9.5,Hh+rh+12,-7.5,o.chim+9.5,Hh+rh+15,7.5,'#4a2c22')));
  return F}
 const T3M={
  /* your house (it2, 2026-12-11: clearer where the door is): a porch over the door on two posts with a lantern each, a step and a mat,

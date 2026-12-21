@@ -85,7 +85,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 These are built in place rather than as one model each, so they have no sheet yet. I can make sheets for any of them when we get there.
 
-12. **Buildings**: your house, Brom's, Elda's, the bank, the small shops and the inns (`IB`, `src/3d/buildings.js`), city houses (`CHSE`), elven tree houses (`ELV`) and treetop decks, Redmesa's 8 house designs (`RMHS`), Dawnwatch Keep, the castle, the Silverbough Spire tower, the dungeon doors
+12. **Buildings** - [x] redone (2026-12-21) with a building kit modelled in Godot (`tools/godot-models/building_kit.gd`: 10 roof and wall surfaces, 11 pieces such as windows, doors, lanterns and chimney tops), laid over every building in its own colours by `src/3d/building-kit.js`; about 0.1 MB in the page. (Not yet: the treetops' decks, trunks and stairs; the carved story and houses' insides in the dwarven halls): your house, Brom's, Elda's, the bank, the small shops and the inns (`IB`, `src/3d/buildings.js`), city houses (`CHSE`), elven tree houses (`ELV`) and treetop decks, Redmesa's 8 house designs (`RMHS`), Dawnwatch Keep, the castle, the Silverbough Spire tower, the dungeon doors
 13. **The player and their gear on the body**: the hero (`src/draw/hero-flat.js`, `hum3`), armour and weapons as worn (55 armour sets in `ARMS`, every weapon look in `WPK`)
 14. **Ground and world**: grass, roads, cobbles, water, lava, ice, marsh, the hills and the world map (`src/world/*`, painted tiles)
 15. **Dungeon floors and arenas**: 25 floors (`ARN3S`, `spBg`, `src/draw/floors.js`)

@@ -53,25 +53,25 @@ function stlKeep(s){if(s==='pirate'){const S=STY[s],F=[].concat(box3(-60,0,-46,6
  for(let x=-60;x<58;x+=14)F.push(...box3(x,92,-50,x+8,101,-44,S.w2),...box3(x,92,44,x+8,101,50,S.w2));for(let z=-44;z<44;z+=14)F.push(...box3(-62,92,z,-56,101,z+8,S.w2),...box3(56,92,z,62,101,z+8,S.w2));
  for(const [x,z] of [[-62,-50],[62,-50],[-62,50],[62,50]]){if(s==='sand'||s==='dwarves'||s==='forgotten')F.push(...box3(x-12,0,z-12,x+12,112,z+12,S.w2));else F.push(...lat3(x,0,z,14,12,116,10,S.w2),...lat3(x,116,z,15,0,s==='elves'?44:28,10,S.rf))}
  for(const x of [-36,0,36])F.push(...box3(x-6,44,50,x+6,62,51,s==='forgotten'?'#ff5a2a':'#f0c860',1),...box3(x-6,70,50,x+6,82,51,s==='forgotten'?'#ff5a2a':'#f0c860',1));
- F.push(...box3(-14,0,50,14,34,51.5,'#2e1c10'),...box3(-12,0,50.5,12,32,52,'#5a3a22'),...box3(-32,40,50.6,-24,86,51.4,S.bn),...box3(24,40,50.6,32,86,51.4,S.bn));
+ F.push(...kp('doorA',{z:50,sx:1.05,cols:['#5a3a22',S.w2]},box3(-14,0,50,14,34,51.5,'#2e1c10'),box3(-12,0,50.5,12,32,52,'#5a3a22')),...box3(-32,40,50.6,-24,86,51.4,S.bn),...box3(24,40,50.6,32,86,51.4,S.bn));
  if(s==='humans')F.push(...pri3(-54,92,-42,54,42,46,S.rf));if(s==='elves')F.push(...lat3(0,92,0,34,0,90,12,S.rf),...sph3(0,184,0,4,S.tr,{n:6,m:4}));if(s==='sand')F.push(...sph3(0,92,0,40,S.rf,{n:14,m:8}),...lat3(0,130,0,2,0,18,4,S.tr));
  if(s==='dwarves')F.push(...box3(-40,101,-30,40,118,30,S.w2),...box3(-42,118,-32,42,122,32,S.tr),...box3(-8,122,-8,8,140,8,S.w),...box3(-9,140,-9,9,143,9,'#ff8a3a',1));if(s==='forgotten')for(const [x,z] of [[-30,-20],[20,10],[0,-30],[34,24]])F.push(...lat3(x,92,z,5,0,34,4,'#1e1a1c'));
  return F}
 function stlHouse(s,i){const S=STY[s],F=[],a=(...q)=>{for(const L of q)F.push(...L)},r=k=>ART.hash(i,k,331);
  if(s==='humans')return house3(i);if(s==='ice')return iglooM(i);
  if(s==='elves'){const w=78+r(1)*18,d=56+r(2)*10,h=34+r(3)*10;a(box3(-w/2,0,-d/2,w/2,6,d/2,'#c8c2ae'),box3(-w/2+2,6,-d/2+2,w/2-2,h,d/2-2,S.w),grp3({ry:0},pri3(-w/2-8,h,-d/2-10,w/2+8,d/2+10,30+r(4)*12,S.rf)),box3(-w/2-8,h-1,d/2+8,w/2+8,h+1,d/2+11,S.tr));
-  a(box3(-10,6,d/2-2,10,30,d/2-.8,'#5a3a22'),box3(-12,30,d/2-2,12,33,d/2-.6,S.tr));for(const x of [-w/4-6,w/4+6])a(lat3(x,22,d/2-1,7,7,1.5,10,'#f0e090',{}),box3(x-7,13,d/2-1.6,x+7,15,d/2-.4,S.tr));
+  a(kp('doorA',{y:6,z:d/2-2,sx:.62,sy:.66,cols:['#3a6a4a',S.tr]},box3(-10,6,d/2-2,10,30,d/2-.8,'#5a3a22'),box3(-12,30,d/2-2,12,33,d/2-.6,S.tr)));for(const x of [-w/4-6,w/4+6])a(kp('winA',{x,y:12.5,z:d/2-2,sx:1,sy:.85,cols:[S.tr]},lat3(x,22,d/2-1,7,7,1.5,10,'#f0e090',{}),box3(x-7,13,d/2-1.6,x+7,15,d/2-.4,S.tr)));
   a(lat3(w/2-12,h,-6,5,4,26,8,S.w2),lat3(w/2-12,h+26,-6,7,0,14,8,S.rf));return F}
  if(s==='sand'){const w=72+r(1)*26,d=56+r(2)*16,h=30+r(3)*16,dome=r(4)<.45;a(box3(-w/2,0,-d/2,w/2,h,d/2,S.w),box3(-w/2-1,h,-d/2-1,w/2+1,h+4,d/2+1,S.w2));
   for(let x=-w/2;x<w/2-4;x+=12)a(box3(x,h+4,-d/2-1,x+6,h+9,-d/2+5,S.w2),box3(x,h+4,d/2-5,x+6,h+9,d/2+1,S.w2));
   if(dome)a(sph3(-w/6,h+4,0,Math.min(w,d)*.3,r(5)<.5?S.rf:'#f0e6d0',{n:12,m:7}));else a(box3(w/2-26,h+4,-d/2+6,w/2-6,h+20,-d/2+24,S.w));
-  a(box3(-10,0,d/2,10,24,d/2+1,'#3a2414'),lat3(0,24,d/2+.5,10,0,1,10,'#3a2414'));for(const x of [-w/2+14,w/2-14])a(box3(x-5,h*.5,d/2,x+5,h*.5+9,d/2+1,'#2a1a10'));
+  a(kp('doorA',{z:d/2,sx:.66,sy:.66,cols:['#6a4426',S.w2]},box3(-10,0,d/2,10,24,d/2+1,'#3a2414'),lat3(0,24,d/2+.5,10,0,1,10,'#3a2414')));for(const x of [-w/2+14,w/2-14])a(kp('winA',{x,y:h*.5-2,z:d/2,k:.68,cols:[S.w2]},box3(x-5,h*.5,d/2,x+5,h*.5+9,d/2+1,'#2a1a10')));
   /* a striped awning on poles */
   if(r(6)<.7){const z1=d/2+22;a(box3(-30,0,z1-1,-28,24,z1+1,'#6a4426'),box3(28,0,z1-1,30,24,z1+1,'#6a4426'));for(let k=0;k<6;k++)a(box3(-32+k*64/6,22+k*0,d/2,-32+(k+1)*64/6,24,z1+2,k%2?S.bn:'#f4ead8'))}
   for(let k=0;k<3;k++)a(lat3(-w/2+8+k*9,0,d/2+8,4,2.4,10,8,['#b8623a','#c8844a','#a85a34'][k]));return F}
  if(s==='dwarves'){const w=92+r(1)*20,d=64+r(2)*10,h=30+r(3)*6;a(box3(-w/2-4,0,-d/2-4,w/2+4,8,d/2+4,shade(S.w,-16)),box3(-w/2,8,-d/2,w/2,h,d/2,S.w));
   for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])a(box3(x-6,0,z-6,x+6,h+4,z+6,S.w2));a(pri3(-w/2-6,h,-d/2-8,w/2+6,d/2+8,22,S.rf),box3(-w/2-6,h-2,d/2+6,w/2+6,h+1,d/2+9,S.tr));
-  a(box3(-14,8,d/2,14,32,d/2+1,'#3a2a1e'),box3(-12,8,d/2+.4,12,30,d/2+1.6,'#5a4030'),box3(-12,16,d/2+1.6,12,18,d/2+2,S.tr),box3(-12,24,d/2+1.6,12,26,d/2+2,S.tr),box3(-16,32,d/2,16,36,d/2+2,S.tr));
+  a(kp('door',{y:8,z:d/2,sx:1.15,cols:['#5a4030',S.w2]},box3(-14,8,d/2,14,32,d/2+1,'#3a2a1e'),box3(-12,8,d/2+.4,12,30,d/2+1.6,'#5a4030'),box3(-12,16,d/2+1.6,12,18,d/2+2,S.tr),box3(-12,24,d/2+1.6,12,26,d/2+2,S.tr)),box3(-16,KHI()?35:32,d/2,16,KHI()?38:36,d/2+2,S.tr));
   for(const x of [-w/3,w/3])a(box3(x-7,16,d/2,x+7,26,d/2+1,'#ffb050',1));const cx=r(4)<.5?-w/3:w/3;a(box3(cx-10,h,-10,cx+10,h+34,10,S.w2),box3(cx-12,h+34,-12,cx+12,h+38,12,S.tr),box3(cx-6,h+37,-6,cx+6,h+38.5,6,'#ff7a2a',1));return F}
  if(s==='forgotten'){const w=80+r(1)*20,d=56+r(2)*10,h=28+r(3)*18;a(box3(-w/2,0,-d/2,w/2,h,d/2,S.w));for(let x=-w/2;x<w/2-6;x+=10)a(box3(x,h,-d/2,x+10,h+4+r(10+x)*14,-d/2+6,S.w2),box3(x,h,d/2-6,x+10,h+2+r(30+x)*10,d/2,S.w2));
   if(r(4)<.5)a(grp3({rz:.25,x:0,y:h+4},pri3(-w/2,0,-d/2-4,w/2-20,d/2+4,18,'#1e1a1c')));a(box3(-9,0,d/2,9,22,d/2+1,'#ff6a2a',1),box3(-8,0,d/2+1,8,21,d/2+1.6,'#2a0e08'));for(const x of [-w/3,w/3])a(box3(x-5,h*.5,d/2,x+5,h*.5+8,d/2+1,'#ff5a2a',1));return F}

@@ -3,7 +3,10 @@ for(const k of hAni())COOKR['h:'+k+':0']={o:'f:'+k,lv:ANI[k].lv,xp:30+ANI[k].lv*
 for(const k in FISH)COOKR['q:'+k]={o:'f:'+k,lv:FISH[k].lv,xp:30+FISH[k].lv*5};
 let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
+/* the garrison's campfire in the zone you are in (the town's zones share its streets), or null */
+function garFire(){const o=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn];return o?{x:GFIR[0]-o[0],y:GFIR[1]-o[1],camp:1}:null}
 function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
+ {const g=garFire();if(g&&Math.hypot(g.x-P.x,g.y+8-P.y)<52)return g}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
  if(nearFire())return note('There is already a fire here.');
@@ -212,7 +215,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(CRP||GTH){crDraw();return}
  {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
  {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
- const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
+ const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){if(P.zn)/* (the town square says it in its own line, over the night) */hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#7aa83a';ctx.fillRect(P.x-19,P.y-63,38*k,4);return}

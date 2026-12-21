@@ -1,6 +1,7 @@
 /* ---- one city (it2, 2026-12-11): a palisade round the town, bank square, quarry, forge and workshop, with gates where the roads go out; houses and lamps
    on the streets between; a small garrison east of the square. Walls and houses are solid (+ - * / only); the rest is for show ---- */
-const CITY=[-860,-60,1260,1740],GAR=[880,40,1220,280],GARG=[1030,1070],inCity=(x,y)=>x>CITY[0]-30&&x<CITY[2]+30&&y>CITY[1]-30&&y<CITY[3]+30;
+const CITY=[-860,-60,1260,1740],GAR=[880,40,1220,280],GARG=[1030,1070],GFIR=[1052,212], /* the garrison's campfire: anyone can cook there (it2, 2026-12-21; not solid) */
+ inCity=(x,y)=>x>CITY[0]-30&&x<CITY[2]+30&&y>CITY[1]-30&&y<CITY[3]+30;
 const CHSE=[[110,650,0],[110,830,1],[110,1010,2],[290,1010,3],[450,1010,0],[720,690,1],[720,860,2],[1010,1100,3],[1010,1280,0],[1010,1460,1],[1160,1100,2],[1160,1280,3],[1160,1460,0],
  [960,480,1],[1150,480,2],[960,650,3],[1150,650,0],[960,830,1],[1150,830,2],[1080,1640,3],[930,1640,0]]; /* houses: x, y, which look */
 const CHV=[{wall:'#e4d6b8',beam:'#5a3a22',roof:'#7a4a3a',door:'#8a3226',chim:30},{wall:'#d8cfb8',beam:'#4a3020',roof:'#5a5a6a',door:'#3a5a7a'},{wall:'#e8dcc0',beam:'#6a4426',roof:'#8a3a2a',door:'#4a6a3a',chim:-30},{wall:'#dcd2bc',beam:'#5a3a22',roof:'#6a5a3a',door:'#7a4a2a'}];

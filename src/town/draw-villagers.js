@@ -72,7 +72,7 @@ function drawTown0(){
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&!p.zn&&ibSee(0,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();
- zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');}); /* it2: the Characters button is now Leave game in the options, as online */
+ zt(()=>{tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':nearFire()&&!CKP&&G.inv.some(v=>ckR(v))?'[E] cook your raw food on the campfire':'WASD to walk. Press E or click a villager to talk.',W/2,H-16,'#ff0',13,'center');}); /* it2: the Characters button is now Leave game in the options, as online */
  if(!V3W)tx(G.house.own?'YOUR HOUSE':'FOR SALE',400,482,G.house.own?'#8f8':'#f88',13,'center');
 }
 

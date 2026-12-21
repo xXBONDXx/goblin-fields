@@ -1087,6 +1087,10 @@ function check(name, ok, detail) {
     G.inv = Array(INV).fill(null); G.shq.w = { g: SHQ.w.map(() => 0), k: 0 }; SHQ.w.forEach(([id, n], i) => { G.inv[i] = mkS(id, n) });
     const rnd = Math.random; Math.random = () => 0; cur = 4; const e = { t: AREAS[4].pool[0][0], x: 100, y: 100 }; for (let i = 0; i < 10; i++) shqDrop(e); Math.random = rnd;
     shqHand('w'); const ok = names && stock && G.shu.w === 1 && !G.shq.w && G.inv.every(v => v === null); G = fixG(g); return ok })()`));
+  // it2 (2026-12-21): a campfire in the town's garrison: walk in through its gate from the square and cook on it
+  check('the garrison campfire: walk to it from the town square and cook', await ev(`(() => { toTown(); FIRES = []; const inv0 = G.inv.slice(), lv0 = G.lv.cook; G.lv.cook = 99; P.zn = 0; P.x = 400; P.y = 396; const r = { far: !nearFire() };
+    G.inv[20] = 'h:rabbit:0'; walkCook(garFire()); for (let i = 0; i < 6000 && GOTO; i++) townUpdate(1 / 60); r.there = !!nearFire() && nearFire().camp === 1; for (let i = 0; i < 40 && CKP; i++) cookUpdate(.5); r.cooked = !G.inv.includes('h:rabbit:0') && G.inv.includes('f:rabbit');
+    r.free = !cityBlk(GFIR[0], GFIR[1]) && cityPal().every(q => q.k[0] === 'p' || Math.hypot(q.x - GFIR[0], q.y - GFIR[1]) > 38); window.__gf = r; G.inv = inv0; G.lv.cook = lv0; toTown(); return Object.values(r).every(Boolean) })()`), await ev('JSON.stringify(window.__gf)'));
   // it2: dev mode (behind a secret code) gives items and sets levels; leaving puts the character back exactly
   check('dev mode: give and set, then leave restores the character', await ev(`(async () => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.bank = 321; G.lv.fish = 9; toTown();
     devTxt = 'NOT-THE-CODE'; await devTry(); const refused = !G.dev; const before = JSON.stringify(G); devOn(); const on = !!G.dev && state === 'shop' && tab === 'dev';

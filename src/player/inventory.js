@@ -274,7 +274,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  else if(t==='n')return note('Dorrin the miner in the quarry buys ore.');
  else if(t==='c')return note('Press E at a hole in the mine to tie your rope and climb down.',3);
  else if(t==='l')return lightFire(i);
- else if(t==='q')return nearFire()?startCook(sBase(id)):note('Cook raw fish on a fire: the campfire at the Lakeside, or light one from logs.',3);
+ else if(t==='q')return nearFire()?startCook(sBase(id)):note('Cook raw fish on a fire: the campfire in the town\'s garrison or at the Lakeside, or light one from logs.',3);
  else if(t==='s')return sackMenu(a);
  else if(t==='z')return stickMenu();
  else if(t==='i')return lantUse(i,+a);
@@ -289,7 +289,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
   order({k:'ts',t:+a});G.inv[i]=null;G.tset.push({k:+a,t:Date.now()});save();return note('You set a '+r.n.toLowerCase()+'. Stand back and wait.',2.5)}
  else if(t==='k')return note(bl('hunt')<KNIFE_LV?'You need Hunter level '+KNIFE_LV+' to use the butchering knife.':'Keep the knife in your bag while you hunt.');
  else if(t==='t')return note('Keep your cooking tools in your bag. They let you cook the best food.');
- else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: the campfire at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
+ else if(t==='h')return b==='0'?(nearFire()?startCook(sBase(id)):note('Cook raw meat on a fire: the campfire in the town\'s garrison or at the Lakeside, or light one from logs.',3)):note('Sell hides and furs to Pip at the General store.');
  else if(t==='e'){const o=G.pet;G.inv[i]=o>=0?'e:'+o:null;G.pet=+a;fixHp();note('Your '+PETS[+a].n+' follows you now.')}
  save()}
 function useGold(i){const id=G.inv[i],b=gB(id),[t,,c]=ip(b);

@@ -109,7 +109,7 @@ let CPAL_=null;function cityPal(){if(CPAL_)return CPAL_;const L=CPAL_=[],[X0,Y0,
  for(const [x,y] of CLAMP)L.push({k:'lamp',x,y,lamp:1});L.push({k:'well',x:538,y:912}); /* beside the inn */
  CHSE.forEach(([x,y],i)=>L.push({k:'chs',x,y,i}));CYARD.forEach(([x,y,w,d],j)=>{L.push({k:'yd',x,y,j,sy:y-d/2},{k:'ydf',x,y,j,sy:y+d/2})});return L}
 const CGUARD=[[1022,306],[1078,306],[1100,190],[960,160]]; /* the garrison's guards, dressed like Dawnwatch's gate guard (for show) */
-function cityDraw(px,py){for(const q of cityPal()){if(Math.abs(q.x-px)>900*VFR||Math.abs(q.y-py)>760*VFR)continue;const {x,y,k}=q;
+function cityDraw(px,py){if(Math.abs(GFIR[0]-px)<900*VFR&&Math.abs(GFIR[1]-py)<760*VFR)fireW(0,GFIR[0],GFIR[1],1.3,undefined,true);for(const q of cityPal()){if(Math.abs(q.x-px)>900*VFR||Math.abs(q.y-py)>760*VFR)continue;const {x,y,k}=q;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);if(k==='lamp'){m3('t3:lamp',T3M.lamp,x,y,CAMYAW,8,false,{st:1});litW(x,y,40,90,'255,200,110');return}
    if(k==='chs'){const i=q.i,d=HSPEC[i%HSPEC.length][1];m3('hs3:'+i,()=>house3(i),x,y,CAMYAW,8,false,{st:1});for(const wx of houseWin(i))litW(x+wx,y+d/2+4,26,60,'255,190,90');return}
    if(k==='yd'||k==='ydf'){m3('yd3:'+q.j+k,()=>yard3(q.j,k==='ydf'?'f':'b'),x,y,CAMYAW,8,false,{st:1});return}

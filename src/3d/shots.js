@@ -156,7 +156,7 @@ function drawGame3(){
  CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
- if(KG()){ctx.fillStyle=ctx.createPattern(kFloor(),'repeat');ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep')ctx.drawImage(mode==='mayhem'?MBG:spOn()?spBg(cur):BGS[cur],0,0);
+ if(KG()){ctx.fillStyle=kFloorP();ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep'){const f=arFloor();if(f)ctx.drawImage(f,0,0,AW,AH);else ctx.drawImage(mode==='mayhem'?MBG():spOn()?spBg(cur):BGS[cur],0,0)}
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
  if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */

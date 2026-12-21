@@ -107,7 +107,7 @@ function vtArm(e,top){if(e.intro>0)return;const t=performance.now()/1000,cy=(e.y
  ctx.fillStyle='rgba(226,184,104,.26)';ctx.beginPath();ctx.ellipse(e.x,cy,rx*1.15,ry*1.05,0,0,7);ctx.fill();for(let i=0;i<30;i++){const a=t*(2.4+i%3*.5)+i*2.1,h=((i*.618+t*.35)%1)*2-1,k=Math.sqrt(1-h*h);ctx.fillStyle=i%3?'rgba(240,206,130,.85)':'rgba(170,124,56,.85)';ctx.fillRect(e.x+Math.cos(a)*rx*1.2*k-3,cy+h*ry+Math.sin(a)*5,6,2.5)}
  ctx.restore();tx('SAND SHIELD',e.x,top-22,'#f0d890',9,'center')}
 /* a mirror: a tall bright disc in a gold frame on a turntable; o: / or \ */
-const vtMir3=o=>()=>[].concat(lat3(0,0,0,15,13,4,12,'#7a5a34'),lat3(0,4,0,12,12,2,12,'#d8a83a'),grp3({ry:o?-Math.PI/4:Math.PI/4},box3(-17,6,-2.2,-14,44,2.2,'#d8a83a'),box3(14,6,-2.2,17,44,2.2,'#d8a83a'),box3(-17,42,-2.4,17,46,2.4,'#f0c860'),box3(-17,6,-2.4,17,9,2.4,'#b8862a'),box3(-14,9,-1.2,14,42,1.2,'#e8fbff',1),box3(-9,14,-1.5,-5,37,1.5,'#ffffff',1),lat3(0,46,0,4,0,7,6,'#ffe890',{e:1})));
+const vtMir3=o=>()=>arP('vmir',{ry:o?-Math.PI/4:Math.PI/4})||[].concat(lat3(0,0,0,15,13,4,12,'#7a5a34'),lat3(0,4,0,12,12,2,12,'#d8a83a'),grp3({ry:o?-Math.PI/4:Math.PI/4},box3(-17,6,-2.2,-14,44,2.2,'#d8a83a'),box3(14,6,-2.2,17,44,2.2,'#d8a83a'),box3(-17,42,-2.4,17,46,2.4,'#f0c860'),box3(-17,6,-2.4,17,9,2.4,'#b8862a'),box3(-14,9,-1.2,14,42,1.2,'#e8fbff',1),box3(-9,14,-1.5,-5,37,1.5,'#ffffff',1),lat3(0,46,0,4,0,7,6,'#ffe890',{e:1})));
 function vtProps(L){VTM[cur%SPFN].forEach(([x,y],i)=>L.push({x,y,k:'vtmir'+VTP.o[i],mk:vtMir3(VTP.o[i]),yw:CAMYAW,sh:12}))}
 /* the weapons' shots and pictures */
 function vtShotDraw(b){const v=b.vk;if(v!=='prism'&&v!=='sand'&&v!=='sun')return false;const l=Math.atan2(b.vy,b.vx),now=performance.now();ctx.save();ctx.translate(b.x,b.y);

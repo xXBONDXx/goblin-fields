@@ -52,6 +52,14 @@ func _ready() -> void:
 			print("made ", k, " faces ", tot, ":", note)
 		get_tree().quit()
 		return
+	if only[0] in ["flr", "arn"]: # the dungeons: floor pieces, or walls and props
+		for k in ((args[2] as String).split(",") if args.size() > 2 else (Arenas.FLOORS if only[0] == "flr" else Arenas.PIECES)):
+			var am: ML = Callable(Arenas, k).call(); var an := MeshInstance3D.new(); an.mesh = am.mesh(); an.name = k
+			var ar := Node3D.new(); ar.name = k; ar.add_child(an); var ad := GLTFDocument.new(); var at := GLTFState.new()
+			ad.append_from_scene(ar, at); ad.write_to_filesystem(at, dir.path_join(only[0] + "_" + k + ".glb")); ar.free()
+			print("made ", k, " faces ", am.faces())
+		get_tree().quit()
+		return
 	if only[0] in ["city", "furn", "kit"]: # all of a list, or just the ones named after it
 		var fu: bool = only[0] == "furn"
 		for k in ((args[2] as String).split(",") if args.size() > 2 else (Furniture.ALL + Smelters.ALL if fu else (BuildingKit.ALL if only[0] == "kit" else CITY))):

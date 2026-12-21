@@ -51,6 +51,7 @@ In the order they're joined:
 | `3d/people.js` | the builder for every two-legged figure |
 | `3d/building-kit.js` | the building kit: Godot-made roof and wall surfaces, windows, doors and so on (`kp`, `kPiece`) laid over the plain buildings by colour (`kSkin`, `kSty`); plain when detail is low (`KHI`). Its models have `o`, which turns on real depth in `bake3` |
 | `3d/models.js` | the Godot models (`tools/godot-models`, packed from `assets/models` by `tools/models.mjs` into `MDLS`), read back as faces by `mdl`; `_lo` = low-poly copies (`mLo`) |
+| `3d/arena-floors.js` | the dungeons' floors (`ARFL`: a line for each, `flMake` paints it from Godot models seen from above, with its light), walls (`wall3`, `ARW`) and props (`arP`); the old painted floors (`BGS`, `spBg`) are for low detail |
 | `3d/player-and-monsters.js` | the player and monster models |
 | `3d/arenas.js` | the dungeon arenas' walls and props |
 | `3d/town.js` | the town's 3D models, forge, workshop, Dark Oak Forest |

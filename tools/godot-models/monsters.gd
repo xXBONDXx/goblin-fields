@@ -306,7 +306,8 @@ static func dragony(c: Color, belly: Color, hornc: Color, wc: Color, ec: Color, 
 		s.ball(v(d * 2.3, 1.0, 2.7), v(0.8, 0.7, 1.0), h("#1a0808"), 0.2, Basis.IDENTITY, -1); s.ball(v(d * 0.75, 1.0, 8.9), v(0.4, 0.35, 0.5), h("#1a0808"), 0.1, Basis.IDENTITY, -1)
 	q = m(13); s.bake(q, 0.95)
 	for d in [-1, 1]:
-		q.orb(v(d * 1.95, 1.0, 2.75), v(0.75, 0.72, 0.85), ec, true); q.plate([Vector2(d * 2.45 - 0.15, 0.4), Vector2(d * 2.45 + 0.15, 0.4), Vector2(d * 2.45 + 0.15, 1.6), Vector2(d * 2.45 - 0.15, 1.6)], 2.9, 3.35, h("#140806"))
+		# the eye looks out and forward, half under a heavy lid
+		q.xf = Transform3D(Sculpt.turn(0, d * 0.85, 0), v(d * 2.05, 0.95, 2.6)); eye(q, v(0, 0, 0), 0.76, ec, true, 0.36, true); var ex := q.xf; q.xf = ex * Transform3D(Sculpt.turn(0, 0, d * 0.42), v(0, 0.6, 0)); q.orb(v(0, 0, -0.02), v(1.1, 0.36, 0.76), dk(c, 0.75)); q.xf = ex; q.orb(v(0, -0.62, -0.05), v(0.8, 0.26, 0.6), dk(c, 0.6)); q.xf = Transform3D.IDENTITY
 		q.spike(v(d * 1.7, 2.4, -1.6), v(d * 3.6, 6.4, -8.4), 1.15, 7, dk(hornc, 0.6), hornc, v(d * 0.8, -1.0, 0), 5) # great swept horns
 		q.spike(v(d * 2.9, 0.3, -2.0), v(d * 5.0, 1.0, -5.6), 0.75, 6, dk(hornc, 0.6), hornc, v(d * 0.4, -0.3, 0), 3); q.spike(v(d * 2.7, -1.9, -1.2), v(d * 4.4, -2.9, -4.0), 0.6, 5, dk(hornc, 0.6), hornc)
 		q.spike(v(d * 0.5, 1.2, 8.4), v(d * 0.6, 2.7, 8.0), 0.45, 5, c, hornc)

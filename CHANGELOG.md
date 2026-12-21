@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-20
 
+- **Fiercer dragon eyes** (not released yet): the Wyvern and the Elder Dragon now have slit eyes under an angry brow, instead of bulging ones.
 - **New dungeon monsters and bosses** (not released yet): all 50 monsters, mini-bosses and bosses of the dungeons are now sculpted in Godot, with faces, robes that fold, armour, scales, claws and crowns. They keep all their moves, and some gained a few: wings beat, tails sway, knees bend and the Tide Serpent's coils slither. Looks only: they are as strong as before. Computers without a graphics card, and Detail: Low, keep the old shapes so fights stay smooth.
 - **The forge's east path reaches the mosaic** (not released yet): the brick path from the workshop now runs right up to the round mosaic in the forge's courtyard, like the paths from the north and west.
 - **XP pop-ups** (not released yet): whenever you gain XP in any skill, a small pop-up at the right edge of the play area says how much and in which skill. Gains in quick succession add up into one. Turn them on or off in Options > Settings.

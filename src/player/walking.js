@@ -21,9 +21,10 @@ function walkCook(f,b){goWay(f.x+(P.x<f.x?-26:26),f.y+10,()=>{if(nearFire())star
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */
-let LMV=[],LAT=.2,SENT=[],PD=null;
-/* C: online, the world steps in bursts as turns arrive. Between steps, enemies, other players, shots, followers and
-   animals keep gliding along their last speed (for up to 0.12 s), and any correction is eased in. Only for show */
+let LMV=[],LAT=.2,SENT=[],PD=null,LP0=null; /* LP0: where the world had us before its last step */
+/* C: online, enemies, other players, shots, followers and animals are drawn between the world's last two steps, by its clock
+   (PCK, online.js). When the next turn is late they keep gliding along their last speed (for up to 0.12 s), and any
+   correction is eased in. Only for show */
 let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 /* rollback (a test, switched on in the online badge; only changes what this computer shows): each frame a copy of
    the shared world is run ahead by about our delay (LAT), with our own orders that haven't come back yet (PEND)
@@ -39,7 +40,7 @@ function rollDraw(){
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
-  const now=pNow(),n=Math.max(0,Math.min(45,Math.round((LAT+Math.min(.3,now-LSTEP))/TK))),t0=now-n*TK;let k=0;const L=PEND.slice();
+  const now=pNow(),n=Math.max(0,Math.min(45,Math.round((LAT+PCK.dry)/TK))),t0=now-n*TK;let k=0;const L=PEND.slice();
   for(let i=0;i<n;i++){const t=t0+i*TK;while(k<L.length&&L[k].t<=t){applyOrder(ME,JSON.parse(L[k].s));k++}
    if(WP==='town')townStep();else if(WP==='fight'){townStep();if(!OVER)step()}}
   while(k<L.length){applyOrder(ME,JSON.parse(L[k].s));k++}
@@ -50,7 +51,7 @@ function rollDraw(){
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
  finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
-function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
+function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const ex=Math.min(.12,PCK.dry)-(1-pcA())*TK,k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
   if(!m){m={px:e.x,py:e.y,sn:STEPN,vx:0,vy:0,dx:e.x,dy:e.y};SMO.set(e,m)}
   if(STEPN>m.sn){const t=(STEPN-m.sn)*TK;m.vx=(e.x-m.px)/t;m.vy=(e.y-m.py)/t;m.px=e.x;m.py=e.y;m.sn=STEPN}
@@ -62,8 +63,9 @@ const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
 function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
- const now=pNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
- for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;const ms=kMove(P)/(P.iv||100)*(m.v||100);
+ const now=frNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},fight=state==='play';const win=LAT+PCK.dry;LMV=LMV.filter(m=>now-m.t<win+.2);
+ {const o=LP0,q=1-pcA();if(o&&o.zn===P.zn&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<40){c.x+=(o.x-P.x)*q;c.y+=(o.y-P.y)*q}} /* between the last two steps, like everyone else */
+ for(const v of LMV){const m={dx:v.dx,dy:v.dy,v:v.v,dt:Math.min(v.dt,v.t-now+win)};if(m.dt<=0||!(m.dx||m.dy))continue; /* only the part of a frame that is inside the window, or we'd wobble by a frame */const ms=kMove(P)/(P.iv||100)*(m.v||100);
   if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
@@ -85,6 +87,6 @@ function localInput(){
  if(ONLINE&&state==='town'&&!TRD&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
  const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.v!==(fr&&(dx||dy)?mv:100)||a.d!==(down&&aim?1:0)})();
  if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
- if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt,v:mv})}localInput.t=pNow();
+ if(ONLINE&&fr&&P){const t=frNow(),dt=cl(t-(localInput.t||t),0,.05);LMV.push({t,dx,dy,dt,v:mv})}localInput.t=frNow();
  const kj=JSON.stringify(mkKit());if(kj!==lastKit&&!(DEVDR&&down)){lastKit=kj; /* (a dev slider is sent when you let go of it) */order({k:'kit',v:JSON.parse(kj)})}
 }

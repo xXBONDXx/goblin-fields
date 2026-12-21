@@ -3071,9 +3071,10 @@ function walkCook(f,b){goWay(f.x+(P.x<f.x?-26:26),f.y+10,()=>{if(nearFire())star
 /* online: your own character is drawn where it will be once your latest key presses come back in a turn.
    Only for show: the world isn't touched. LMV: this computer's moves in the last moments; LAT: how long a key press
    takes to come back (measured from our own 'in' orders, SENT); PD: where we draw ourselves */
-let LMV=[],LAT=.2,SENT=[],PD=null;
-/* C: online, the world steps in bursts as turns arrive. Between steps, enemies, other players, shots, followers and
-   animals keep gliding along their last speed (for up to 0.12 s), and any correction is eased in. Only for show */
+let LMV=[],LAT=.2,SENT=[],PD=null,LP0=null; /* LP0: where the world had us before its last step */
+/* C: online, enemies, other players, shots, followers and animals are drawn between the world's last two steps, by its clock
+   (PCK, online.js). When the next turn is late they keep gliding along their last speed (for up to 0.12 s), and any
+   correction is eased in. Only for show */
 let STEPN=0,LSTEP=0,SMO=new WeakMap(),SMS=[];
 /* rollback (a test, switched on in the online badge; only changes what this computer shows): each frame a copy of
    the shared world is run ahead by about our delay (LAT), with our own orders that haven't come back yet (PEND)
@@ -3089,7 +3090,7 @@ function rollDraw(){
   /* the run-ahead's own hit numbers, effects, particles and delayed actions go into throwaway lists: only the real world's are shown or run */
   S=S.slice();FX=FX.slice();PRT=PRT.slice();QD=QD.slice();runDrops=runDrops.slice();
   /* the real world is LAT behind its last step, and that step was (now - LSTEP) ago: run that far ahead */
-  const now=pNow(),n=Math.max(0,Math.min(45,Math.round((LAT+Math.min(.3,now-LSTEP))/TK))),t0=now-n*TK;let k=0;const L=PEND.slice();
+  const now=pNow(),n=Math.max(0,Math.min(45,Math.round((LAT+PCK.dry)/TK))),t0=now-n*TK;let k=0;const L=PEND.slice();
   for(let i=0;i<n;i++){const t=t0+i*TK;while(k<L.length&&L[k].t<=t){applyOrder(ME,JSON.parse(L[k].s));k++}
    if(WP==='town')townStep();else if(WP==='fight'){townStep();if(!OVER)step()}}
   while(k<L.length){applyOrder(ME,JSON.parse(L[k].s));k++}
@@ -3100,7 +3101,7 @@ function rollDraw(){
   if(!bad)draw0()} /* a fault in drawing is an ordinary bad frame */
  finally{({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,KM,DFP,VTP,HTP,HDP,RZ,G,P,state,S,FX,PRT,QD,runDrops,menu,newBest,tmsg,tmT,bannerTxt,bannerT,shake,wonBonus,huntMsg,HV,ACP,TCP,RWD,LIVE,quiet}=keep);LOGM.length=Math.min(LOGM.length,lg);PRED=false}
  if(bad)draw0()}
-function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const now=pNow(),ex=Math.min(.12,Math.max(0,now-LSTEP)),k=Math.min(1,dt*25);
+function smoothOn(dt){SMS=[];if(!ONLINE||!(state==='play'||state==='town'))return;const ex=Math.min(.12,PCK.dry)-(1-pcA())*TK,k=Math.min(1,dt*25);
  const one=e=>{if(!e||e===P||typeof e.x!=='number')return;let m=SMO.get(e);
   if(!m){m={px:e.x,py:e.y,sn:STEPN,vx:0,vy:0,dx:e.x,dy:e.y};SMO.set(e,m)}
   if(STEPN>m.sn){const t=(STEPN-m.sn)*TK;m.vx=(e.x-m.px)/t;m.vy=(e.y-m.py)/t;m.px=e.x;m.py=e.y;m.sn=STEPN}
@@ -3112,8 +3113,9 @@ const pNow=()=>performance.now()/1000;
 function predOK(){return ONLINE&&P&&P===PL[ME]&&!P.left&&!P.away&&((state==='town'&&inTown(P))||(state==='play'&&inF(P)&&P.hp>0))}
 function predPos(dt){
  if(!predOK()){PD=null;LMV=[];return}
- const now=pNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},ms=kMove(P),fight=state==='play';const win=LAT+.02;LMV=LMV.filter(m=>now-m.t<win+.1);
- for(const m of LMV){if(m.t<=now-win||!(m.dx||m.dy))continue;const ms=kMove(P)/(P.iv||100)*(m.v||100);
+ const now=frNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},fight=state==='play';const win=LAT+PCK.dry;LMV=LMV.filter(m=>now-m.t<win+.2);
+ {const o=LP0,q=1-pcA();if(o&&o.zn===P.zn&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<40){c.x+=(o.x-P.x)*q;c.y+=(o.y-P.y)*q}} /* between the last two steps, like everyone else */
+ for(const v of LMV){const m={dx:v.dx,dy:v.dy,v:v.v,dt:Math.min(v.dt,v.t-now+win)};if(m.dt<=0||!(m.dx||m.dy))continue; /* only the part of a frame that is inside the window, or we'd wobble by a frame */const ms=kMove(P)/(P.iv||100)*(m.v||100);
   if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
@@ -3135,7 +3137,7 @@ function localInput(){
  if(ONLINE&&state==='town'&&!TRD&&P&&P.busy&&ROOM&&ROOM.turn-busyAt>10){busyAt=ROOM.turn;order({k:'busy',v:0})}
  const keyCh=!lastIn||(()=>{const a=JSON.parse(lastIn);return a.x!==(fr?dx:0)||a.y!==(fr?dy:0)||a.v!==(fr&&(dx||dy)?mv:100)||a.d!==(down&&aim?1:0)})();
  if(s!==lastIn&&(typeof netReady!=='function'||(keyCh&&typeof netBurst==='function'?netBurst():netReady()))){lastIn=s;order(JSON.parse(s));if(ONLINE){SENT.push({s,t:pNow()});if(SENT.length>30)SENT.shift()}}
- if(ONLINE&&fr&&P){const dt=Math.min(.05,pNow()-(localInput.t||pNow()));LMV.push({t:pNow(),dx,dy,dt,v:mv})}localInput.t=pNow();
+ if(ONLINE&&fr&&P){const t=frNow(),dt=cl(t-(localInput.t||t),0,.05);LMV.push({t,dx,dy,dt,v:mv})}localInput.t=frNow();
  const kj=JSON.stringify(mkKit());if(kj!==lastKit&&!(DEVDR&&down)){lastKit=kj; /* (a dev slider is sent when you let go of it) */order({k:'kit',v:JSON.parse(kj)})}
 }
 /* the fight, solo: steps at a fixed rate, applying this computer's orders before each one */
@@ -20452,7 +20454,7 @@ const TPT=6; /* steps per turn */
    different versions of the page never share a world (they would drift apart) */
 const GF_SIM=140; /* 140: the town's carriage stands outside the east gate, past the garrison (it2, 2026-12-21). 139: the market (sell to other players in your world, it2, 2026-12-18) together with 138's roads. 138: the keep road's diagonal stops at the east-west road, the bend south of Crossway is a curve (it2, 2026-12-18). 137: roads speed you up out in the world, paved ones more (it2), 2026-12-16; safe ground round towns and camps, fewer region monsters spread out, dungeon foes stay in (ia), 2026-12-17; monsters spread out, the Forgotten ruins, Snowhollow Camp, Emerald Watch and Redtide Stronghold (new solid places and monsters), the Sunken Hoard (floors 20-24, HDP), 2026-12-17. */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
-let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,nAcc=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
+let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
  WV=0,NMS={},netName='',netNameEdit=false,badCode='',leaveAsk=false,wantFix=false,pendLeave=null,busyAt=-99,faceX=1;
 const SERVERS=[{id:'official-1',n:'Official 1'}];
@@ -20495,9 +20497,9 @@ function enterRoom(room){
  ROOM=room;lobbyMsg='';codeEdit=false;netNameEdit=false;if(state==='title')state='lobby';
  lsSet('gf.online',{ch:CH}); /* a reload comes back into this game as this character */
  smEnter(room);room.on('start',s=>guard('start',()=>netBuild(s)));
- room.on('turn',t=>{NQ.push(t);if(document.hidden&&ONLINE&&NQ.length>10)guard('turn',()=>netFrame(.1))}); /* it2, .bond567 (2026-12-15): a hidden tab draws nothing, but it keeps playing the turns as they come, so there is nothing to catch up on when you are back */
+ room.on('turn',t=>{NQ.push(t);pcHear(t);if(document.hidden&&ONLINE&&NQ.length>10)guard('turn',()=>netFrame(.1))}); /* it2, .bond567 (2026-12-15): a hidden tab draws nothing, but it keeps playing the turns as they come, so there is nothing to catch up on when you are back */
  /* a stored snapshot (a reload, or catching up): checked before use; it never pays anything (LIVE) */
- room.on('snapshot',s=>guard('snapshot',()=>{if(!loadWorld(s.text)){pendLeave="This game's world couldn't be loaded. Try joining again.";return}NQ=[];curTicks=0}));
+ room.on('snapshot',s=>guard('snapshot',()=>{if(!loadWorld(s.text)){pendLeave="This game's world couldn't be loaded. Try joining again.";return}NQ=[];curTicks=0;PCK=PCNEW()}));
  /* a repair from the host: only in private servers, only after the server said we are the odd one out, and only for
    a turn near ours. Open servers never repair from anyone: a device that drifts rejoins and replays the turns */
  room.on('blob',b=>guard('blob',()=>{if(SRV||!wantFix||b.from!==hostSlot())return;let o;try{o=JSON.parse(b.text)}catch(e){return}
@@ -20550,7 +20552,7 @@ function leaveOnline(msg){
 /* the match starts: everyone builds the same world from the start's seed and players */
 function netBuild(s){
  ONLINE=true;MSID=(s.seed>>>0)+':'+s.s; /* tells one match from another without keeping the room's code */
- NQ=[];curTicks=0;nAcc=0;MKT=[];MKN=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
+ NQ=[];curTicks=0;PCK=PCNEW();MKT=[];MKN=0;WP='town';GO=null;MYGO=false;OLDV=false;FHN.clear();FHS=0;FHGONE=false;ACP=new Set();AFT=0;AWS=0;lastSnap=0;fixFor=[];WV=0;wantFix=false;pendLeave=null;RWD=LIVE=true;
  RS=s.seed|0;NID=1;OVER='';EXT=0;mode='run';cur=0;E=[];D=[];B=[];PB=[];F=[];RZ=[];DFP=VTP=HTP=HDP=null;
  wave=0;kills=0;timer=0;spawning=false;mS=mN=mK=0;mT=0;mE=0;mC=0;NP=1;MB=[];acc=0;MYPTY=ptyLoad(); /* a solo game before this left its own counters */A=mkAnimals();TR=[];TRN=1;PA=[];HD=[];SEA=newSea();HV=[];SRV=s.open||null;
  NMS={};for(const pl of s.players||[])if(isI(pl.slot,0,15))NMS[pl.slot]=String(pl.name||'').slice(0,24);
@@ -20716,7 +20718,7 @@ function applyTurn(t){
  for(const it of os){if(!Array.isArray(it))continue;const slot=it[0],o=it[1];
   try{if(slot===-1)presence(o);else if(isI(slot,0,15))worldOrder(slot,o)}catch(e){logOnce('order',e)}}
 }
-function worldStep(){LSTEP=pNow();
+function worldStep(){LSTEP=pNow();if(P&&P===PL[ME])LP0={x:P.x,y:P.y,zn:P.zn};
  if(WP==='town'){townStep();if(GO&&--GO.t<=0)beginFight()}
  else if(WP==='fight'){
   /* sounds only from where you are: the fight's for those in it, the town's for those in town */
@@ -20752,33 +20754,45 @@ function backToTown(){
  if(wasIn&&PL[ME]&&(state==='won'||state==='dead')&&!quiet&&!CATCH){try{const c=document.createElement('canvas');c.width=Math.round(cv.width*W/CW);c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);RESC=c}catch(e){}} /* it2: the end screen stays until you close it */
  townSpots(back,out);if(wasIn&&PL[ME]){P=PL[ME];state='town';menu=null;sellMode=false}
 }
-/* run the turns that have arrived, at the game's own pace (faster while catching up) */
+/* The world's clock (it2, 2026-12-21: "the online play jitteriness/lag"). Turns leave the server exactly every 100 ms but arrive unevenly, so
+   they are not played the moment they come: PCK keeps just enough in reserve for this connection (j: how late turns have been lately, from
+   the last 10 s; about 20 ms at home, 60 or so through the internet) and the world runs evenly on top of it.
+   L: when each turn came less when it was due; b: the earliest of them; c: the world time we show; w: the world time played so far;
+   dry: how long we have been waiting for a turn that is late. Only how this computer shows and paces the turns: never the turns themselves */
+const PCNEW=()=>({L:[],b:0,j:.03,c:null,w:0,dry:0,t:0});let PCK=PCNEW(),FRT=0;const TNS=TPT*TK;
+const frNow=()=>{const n=pNow();return n-FRT>=0&&n-FRT<.25?FRT:n}; /* the time of this frame: even steps, however long the drawing took */
+function pcHear(t){const m=PCK;if(t.backlog||CATCH||!isI(t.n,0,1e12))return;m.L.push(pNow()-t.n*TNS);if(m.L.length>100)m.L.shift();const s=m.L.slice().sort((a,b)=>a-b);m.b=s[0];const j=cl(s[Math.floor((s.length-1)*.98)]-s[0]+.012,.02,.25);m.j+=(j-m.j)*(j>m.j?.25:.03)}
+const pcOK=()=>NQ.length<=2+Math.ceil(PCK.j/TNS); /* caught up: nothing waiting but the reserve */
+const pcA=()=>PCK.c===null?1:cl((PCK.c-PCK.w)/TK,0,1); /* how far we are from the last step to the next */
+/* run the turns that have arrived, on the world's clock (at full speed while catching up) */
 var CATCH=null; /* {max}: the backlog we are replaying, for the progress bar */
 function netFrame(dt){
  if(!ROOM||!ONLINE)return;
  if(PL[ME]&&PL[ME]===P)localInput();
  if(NQ.length>15){if(!CATCH)CATCH={max:NQ.length,t:pNow()};CATCH.max=Math.max(CATCH.max,NQ.length);CATCH.t=Math.max(CATCH.t,pNow()-.3)}
- /* A: turns play as they come. A turn or two waiting speeds the world up a little (no reserve kept); more than 3 catch up at once */
- nAcc=Math.min(nAcc+dt*(NQ.length>=2?1.6:NQ.length===1?1.2:1),.25);
+ const m=PCK,now=frNow(),fd=m.t?cl(now-m.t,0,.25):dt;m.t=now;
+ if(m.L.length){const aim=now-m.b-m.j;if(m.c===null||Math.abs(aim-m.c)>.6)m.c=aim;else m.c+=fd*(1+cl((aim-m.c)*1.5,-.12,.3))}
+ let ran=false;const wait=()=>m.c!==null&&NQ.length<=1+Math.ceil(m.j/TNS)&&m.w+TK>m.c; /* never while more is waiting than the reserve: a clock that is off can't hold the world up */
  const t0=performance.now(),budget=NQ.length>100?90:NQ.length>20?40:8; /* a long catch-up is behind a calm screen: it may use nearly all the time */let n=0;
  for(;;){
-  if(curTicks===0){if(!NQ.length)break;curT=NQ.shift();applyTurn(curT);curTicks=TPT}
-  if(NQ.length<=3&&nAcc<TK)break;
+  if(curTicks===0){if(!NQ.length)break;m.w=NQ[0].n*TNS;if(wait())break;curT=NQ.shift();applyTurn(curT);curTicks=TPT}
+  if(wait())break;
   if(n&&performance.now()-t0>budget)break;
   try{worldStep()}catch(e){logOnce('step',e)}STEPN++;
-  curTicks--;n++;nAcc=Math.max(0,nAcc-TK);
+  curTicks--;n++;m.w+=TK;ran=true;
   if(curTicks===0)turnDone(curT.n);
   if(pendLeave!==null||!ROOM)break;
  }
+ if(m.c!==null&&m.c>m.w+TK&&!curTicks&&!NQ.length){m.dry=Math.min(.3,m.dry+fd);m.c=m.w+TK}else if(ran)m.dry=0; /* the next turn is late: hold the clock (smoothOn lets things glide on for a moment) */
  quiet=false;
  /* catching up (joining or rejoining replays the game so far at speed): hide it behind a calm screen until we are live */
- if(CATCH&&NQ.length<=2&&pNow()-CATCH.t>.6)CATCH=null; /* shown at least 0.6 s: no one-frame flicker */
+ if(CATCH&&pcOK()&&pNow()-CATCH.t>.6)CATCH=null; /* shown at least 0.6 s: no one-frame flicker */
  if(pendLeave!==null||!ROOM)return; /* update() leaves the game at the start of the next frame */
  /* back to the normal queue: tell the server we have caught up (it answers false while turns are still coming) */
- if(ROOM&&NQ.length<=2)ROOM.caughtUp();
+ if(ROOM&&pcOK())ROOM.caughtUp();
 }
 function turnDone(n){
- const live=NQ.length<=2;
+ const live=pcOK();
  /* fingerprints only for live turns: catching up a long backlog must not flood the server */
  if((n+1)%50===0){const h=simHash();if(NQ.length<=20)ROOM.hash(n,h);if(SRV){fhMine(n,h);if(live&&PL[ME]&&!PL[ME].left)order({k:'fh',n,h})}}
  if(SRV&&(n+1)%50===40&&live)fhJudge(n-40);
@@ -22897,7 +22911,7 @@ function drawSplash(dt){if(!SPL.on)return;if(!SPL.go)splStart();if(SPL.wait){SPL
  if(SPL.img.complete&&SPL.img.naturalWidth){const sw=SPL.img.naturalWidth,sh=Math.round(SPL.img.naturalHeight*.74),k=Math.max(1,Math.floor(Math.min(w/sw,h/sh)*.9));
   ctx.globalAlpha=Math.min(1,t/IN)*(1-outA);ctx.imageSmoothingEnabled=false;ctx.drawImage(SPL.img,0,0,sw,sh,(w-sw*k)/2,(h-sh*k)/2,sw*k,sh*k)}
  ctx.restore()}
-function loop(t){const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
+function loop(t){FRT=t/1000;const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **Smoother online play** (not released yet): you and everyone else now move evenly on screen, even on a patchy connection. Before, your own character wobbled a little all the time and others stuttered whenever the connection hiccupped. The price is a very short extra delay (about a twentieth of a second) before your attacks land.
 - **A message when you come from the arcade** (not released yet): it tells you the game has moved to its own server and that an account keeps your characters safe. You see it once.
 - **Accounts on the game's own server** (live since 2026-12-21): make a username and password on the title screen and your characters are kept on the server, so you can play them on any computer. Characters you already have join your account when you log in. You can still play without one. Forgot your password? Ask on Discord.
 - **From the arcade straight to the game's own server** (live since 2026-12-21, version 140): clicking Goblin Fields on the arcade takes you to the server, and copies of your characters come along by themselves. Your characters on the arcade stay there too. If the server is off, or you press Stay, you play the arcade's copy as before.

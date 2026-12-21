@@ -70,7 +70,7 @@ function enterRoom(room){
  room.on('connection',c=>{netConn=c.connected;if(c.connected){lastIn='';lastKit=''}}); /* send our input and kit again */
  room.on('drop',d=>{if(d&&d.local){lastIn='';lastKit=''}});
  room.on('end',()=>{pendLeave='This game has ended.'});
- room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)}); /* our own Leave already ran leaveOnline: never twice */
+ room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)});room.on('notice',m=>guard('notice',()=>{if(room===ROOM)NOTICE={msg:String(m.msg||'').slice(0,200),end:pNow()+cl(+m.left||0,0,3600)}})); /* our own Leave already ran leaveOnline: never twice */
 }
 /* a server's out-of-sync page rejoins: the replay of the server's turns puts it back in step */
 function srvResync(){if(FHGONE)return;FHGONE=true;if(oldHere())OLDV=true;
@@ -530,3 +530,10 @@ function netGo(m){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
  order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
+/* an announcement from the server to everyone in it, with a countdown (it2, 2026-12-21: a 60 s warning before a restart).
+   Sent by the game server's restart-notice.sh; the arcade's kit never sends one. Show only */
+let NOTICE=null;
+function noticeDraw(){if(!NOTICE)return;if(!ONLINE||pNow()>NOTICE.end+15){NOTICE=null;return}const left=Math.ceil(NOTICE.end-pNow());
+ ctx.font='bold 12px "Courier New",monospace';const L=[],w=480;let ln='';for(const wd of NOTICE.msg.split(/\s+/)){const t=ln?ln+' '+wd:wd;if(ln&&ctx.measureText(t).width>w-24){L.push(ln);ln=wd}else ln=t}if(ln)L.push(ln);L.length=Math.min(L.length,4);
+ const h=30+L.length*16,x=W/2-w/2,y=52,fl=left<=10&&left>0&&Math.floor(pNow()*2)%2;inset(x,y,w,h,'rgba(28,20,12,.94)');frame(x,y,w,h,fl);
+ L.forEach((t,i)=>tx(t,W/2,y+18+i*16,'#f8e0a0',12,'center'));tx(left>0?'Restarting in '+left+' s':'Restarting now...',W/2,y+h-9,left<=10?'#ff9a6a':'#ffd860',12,'center')}

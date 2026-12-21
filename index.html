@@ -20517,7 +20517,7 @@ function enterRoom(room){
  room.on('connection',c=>{netConn=c.connected;if(c.connected){lastIn='';lastKit=''}}); /* send our input and kit again */
  room.on('drop',d=>{if(d&&d.local){lastIn='';lastKit=''}});
  room.on('end',()=>{pendLeave='This game has ended.'});
- room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)}); /* our own Leave already ran leaveOnline: never twice */
+ room.on('closed',c=>{if(room===ROOM)leaveOnline(c.msg)});room.on('notice',m=>guard('notice',()=>{if(room===ROOM)NOTICE={msg:String(m.msg||'').slice(0,200),end:pNow()+cl(+m.left||0,0,3600)}})); /* our own Leave already ran leaveOnline: never twice */
 }
 /* a server's out-of-sync page rejoins: the replay of the server's turns puts it back in step */
 function srvResync(){if(FHGONE)return;FHGONE=true;if(oldHere())OLDV=true;
@@ -20977,6 +20977,13 @@ function netGo(m){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
  order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
+/* an announcement from the server to everyone in it, with a countdown (it2, 2026-12-21: a 60 s warning before a restart).
+   Sent by the game server's restart-notice.sh; the arcade's kit never sends one. Show only */
+let NOTICE=null;
+function noticeDraw(){if(!NOTICE)return;if(!ONLINE||pNow()>NOTICE.end+15){NOTICE=null;return}const left=Math.ceil(NOTICE.end-pNow());
+ ctx.font='bold 12px "Courier New",monospace';const L=[],w=480;let ln='';for(const wd of NOTICE.msg.split(/\s+/)){const t=ln?ln+' '+wd:wd;if(ln&&ctx.measureText(t).width>w-24){L.push(ln);ln=wd}else ln=t}if(ln)L.push(ln);L.length=Math.min(L.length,4);
+ const h=30+L.length*16,x=W/2-w/2,y=52,fl=left<=10&&left>0&&Math.floor(pNow()*2)%2;inset(x,y,w,h,'rgba(28,20,12,.94)');frame(x,y,w,h,fl);
+ L.forEach((t,i)=>tx(t,W/2,y+18+i*16,'#f8e0a0',12,'center'));tx(left>0?'Restarting in '+left+' s':'Restarting now...',W/2,y+h-9,left<=10?'#ff9a6a':'#ffd860',12,'center')}
 /* ---- the market (it2, 2026-12-18): sell to other players. In an online world you put up to MKMAX things from your bag on
    the market at your own price, and anyone in the same world can buy them: at the auction house by the bank (Ambrose Quill,
    npcs/auctioneer.js, id au) or at the market board in the town square (id mk). Both open shopMarket.
@@ -22916,7 +22923,7 @@ function drawSplash(dt){if(!SPL.on)return;if(!SPL.go)splStart();if(SPL.wait){SPL
  if(SPL.img.complete&&SPL.img.naturalWidth){const sw=SPL.img.naturalWidth,sh=Math.round(SPL.img.naturalHeight*.74),k=Math.max(1,Math.floor(Math.min(w/sw,h/sh)*.9));
   ctx.globalAlpha=Math.min(1,t/IN)*(1-outA);ctx.imageSmoothingEnabled=false;ctx.drawImage(SPL.img,0,0,sw,sh,(w-sw*k)/2,(h-sh*k)/2,sw*k,sh*k)}
  ctx.restore()}
-function loop(t){FRT=t/1000;const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
+function loop(t){FRT=t/1000;const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();noticeDraw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -22,5 +22,5 @@ function drawSplash(dt){if(!SPL.on)return;if(!SPL.go)splStart();if(SPL.wait){SPL
  if(SPL.img.complete&&SPL.img.naturalWidth){const sw=SPL.img.naturalWidth,sh=Math.round(SPL.img.naturalHeight*.74),k=Math.max(1,Math.floor(Math.min(w/sw,h/sh)*.9));
   ctx.globalAlpha=Math.min(1,t/IN)*(1-outA);ctx.imageSmoothingEnabled=false;ctx.drawImage(SPL.img,0,0,sw,sh,(w-sw*k)/2,(h-sh*k)/2,sw*k,sh*k)}
  ctx.restore()}
-function loop(t){FRT=t/1000;const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
+function loop(t){FRT=t/1000;const dt=Math.min(0.05,(t-last)/1000||0);try{if(last)dqWatch(Math.min(.25,(t-last)/1000))}catch(e){}last=t;try{update(dt)}catch(e){logOnce('frame (update)',e)}try{musUpdate()}catch(e){}M3T=performance.now()+6;M3S=[];LOT=SET.lo&&performance.now()-CTT<250?1:0;try{draw();noticeDraw();drawTouch()}catch(e){logOnce('frame (draw)',e)}try{drawSplash(dt)}catch(e){SPL.on=false}try{touchTick()}catch(e){}camTurn();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

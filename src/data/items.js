@@ -156,7 +156,7 @@ const CHOPT=[]; /* choppable trees per zone: {x, y, k} (trunk at x, base at y+26
    The scenery has the trees baked in, so tcap keeps the ground under each one (copied before the trees are drawn) to paint over it */
 const TCAP={},TBG={},TVEIN=5,TREG=[8,15,25,40,60,90,75],TFT=.9;
 const CITYC=['#a8a090','#9c9484','#b2aa98','#948c7c','#aaa292','#a09888','#b4aa96','#8e8678']; /* the town's cobbles, used all over the city */
-const TGRZ={},bgz=(c,z)=>V3W&&TGRZ[z]?gFade(TGRZ[z],z):c; /* TGRZ: each area's ground before its trees were painted on (3D stands them up) */
+const TGRZ={},bgz=(c,z)=>V3W&&TGRZ[z]?gFade(grArea(TGRZ[z],z),z):c; /* TGRZ: each area's ground before its trees were painted on (3D stands them up) */
 /* it2 (2026-12-11): no squares in the world. Out in the world each area's ground fades into the land round it over a ragged band,
    except on a side where it meets another area. (Drawing only; the fade is made once per area.) */
 const zSides=z=>{const o=WO[z],w=zW(z),h=zH(z),at=(x,y)=>{for(const q in WO){if(+q===z||RGZ(+q))continue;const r=WO[q];if(x>=r[0]&&x<r[0]+zW(+q)&&y>=r[1]&&y<r[1]+zH(+q))return true}return false};

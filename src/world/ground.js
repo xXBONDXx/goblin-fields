@@ -16,25 +16,25 @@ const KPAL={pine:['#4e6e40','#4a683c','#547444','#466238'],elder:['#1f3a1e','#24
 const CTINT=[null,null,null,[18,16,-14],[18,16,-14],null,[12,-2,20],[24,-12,-12]];
 /* the ground's colour at world (x, y) as [r, g, b]; r is a random 0..1 */
 function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
- const wet=gSm(x,y,1)+(r-.5)*.03;
- if(wet>.5){if(x>WSTNB[0]&&x<WSTNB[1]&&y>WSTNB[2]&&y<WSTNB[3]){let sd=1e9;for(const q of WSTN){const dx=x-q[0],dy=y-q[1],d=Math.sqrt(dx*dx+dy*dy)-14+ART.hash(q[0],q[1],7)*3;if(d<sd)sd=d}if(sd<2)return pk(sd<-7?['#a6a298','#b0aca2']:sd<-2?['#8a867c','#94908a','#7e7a72']:['#4a4a46','#3e3e3a'])}
+ GKD=0;const wet=gSm(x,y,1)+(r-.5)*.03;
+ if(wet>.5){GKD=GD.water;if(x>WSTNB[0]&&x<WSTNB[1]&&y>WSTNB[2]&&y<WSTNB[3]){let sd=1e9;for(const q of WSTN){const dx=x-q[0],dy=y-q[1],d=Math.sqrt(dx*dx+dy*dy)-14+ART.hash(q[0],q[1],7)*3;if(d<sd)sd=d}if(sd<2){GKD=GD.keep;return pk(sd<-7?['#a6a298','#b0aca2']:sd<-2?['#8a867c','#94908a','#7e7a72']:['#4a4a46','#3e3e3a'])}}
   const d=(wet-.5)*128;if(d<4)return C3('#8ac8d4');return C3(ART.sea(x,y,gK(x,y)===WKI.sea?d*2.4:d*1.4,r))}
  const n1=ART.vn(x/70,y/70,71)-.5,n2=ART.vn(x/70,y/70,73)-.5;let kd=gK(x+n1*150,y+n2*150);if(MTK.has(kd)){for(const [a,b] of [[192,0],[-192,0],[0,192],[0,-192],[384,0],[-384,0],[0,384],[0,-384]]){const k=gK(x+a,y+b);if(!MTK.has(k)&&!(WGF[gI(x+a,y+b)]&1)){kd=k;break}}}const K=WKIND[kd];
- if(wet>.4&&K!=='snow'&&K!=='ice'&&K!=='peak'&&K!=='crag'&&K!=='cliff')return pk(wet>.46?['#d8c488','#e0cc90','#e8d49c']:['#c8c078','#bcb868','#b8b070']);
+ if(wet>.4&&K!=='snow'&&K!=='ice'&&K!=='peak'&&K!=='crag'&&K!=='cliff')return GKD=GD.sand,pk(wet>.46?['#d8c488','#e0cc90','#e8d49c']:['#c8c078','#bcb868','#b8b070']);
  {const od=Math.max(CITY[0]-30-x,x-CITY[2]-30,CITY[1]-30-y,y-CITY[3]-30,0);if(od<90){const rd=Math.min(roadV(x,y),cstrD(x,y));if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);
   /* bond (2026-12-12): the cobbles stopped dead at the city's edge. Past it they thin out stone by stone into the dirt road */
-  if(od<=0||ART.hash(bx,by,79)>od/90+(ART.vn(x/30,y/30,81)-.5)*.3){if(rd>21)return od>0?pk(['#7a6a3a','#6e6236']):C3('#6a6356');if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}}} /* one city: cobbled streets */
- {const g=stlGround(x,y,r);if(g)return g} /* a town's paving */
- {for(const R_ of WROADS)if(R_.pave&&!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const rd=polyD(x,y,R_.L);if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(rd>21)return C3('#6a6356');if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}} /* a paved road: the town's cobbles (it2) */
- {for(const R_ of WROADS)if(R_.ruin&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const rd=polyD(x,y,R_.L);if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(ART.hash(bx,by,97)+rd/52+(ART.vn(x/90,y/90,98)-.5)*.5<.72){if(y-by*12<3&&r<.6)return C3('#5c6448');return C3(['#7c786c','#6e6a5e','#868276','#646e4c','#747a5c'][Math.floor(ART.hash(bx,by,99)*5)])}return pk(['#5a7a32','#4e6e2c','#66843a','#6e6a4a'])}}} /* a ruined road: broken, mossy cobbles with grass between (it2, 2026-12-17) */
- {const rd=roadV(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
- {const m=marshCol(x,y,r,pk);if(m)return m} /* a marshy river */
- {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return pk(WPAL.lava);if(cd<CRATER[2]+30)return pk(['#2a201c','#3a2a24'])}
- let c;const tr=gTr(x,y);
- if(K==='peak'||K==='crag'){const sl=gSm(x,y,2),v=ART.vn(x/160,y/160,51),sh=ART.vn(x/60,y/60,53);if(K==='peak'&&sl>.85&&v+sh*.4>.78)c=pk(WPAL.snow);else{const b=pk(KPAL[K]),q=.62+sh*.36+v*.16;c=[Math.min(255,b[0]*q|0),Math.min(255,b[1]*q|0),Math.min(255,b[2]*q|0)]}}
+  if(od<=0||ART.hash(bx,by,79)>od/90+(ART.vn(x/30,y/30,81)-.5)*.3){if(rd>21)return od>0?(GKD=GD.dirt,pk(['#7a6a3a','#6e6236'])):(GKD=GD.cobble,C3('#6a6356'));GKD=GD.cobble;if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}}} /* one city: cobbled streets */
+ {GKD=GD.flag;const g=stlGround(x,y,r);if(g)return g;GKD=0} /* a town's paving */
+ {for(const R_ of WROADS)if(R_.pave&&!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const rd=polyD(x,y,R_.L);if(rd<26){GKD=GD.cobble;const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(rd>21)return C3('#6a6356');if(y-by*12<3&&r<.6)return C3('#7a7468');return C3(CITYC[Math.floor(ART.hash(bx,by,77)*8)])}}} /* a paved road: the town's cobbles (it2) */
+ {for(const R_ of WROADS)if(R_.ruin&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const rd=polyD(x,y,R_.L);if(rd<26){const by=Math.floor(y/12),bx=Math.floor((x+(by&1)*8)/16);if(ART.hash(bx,by,97)+rd/52+(ART.vn(x/90,y/90,98)-.5)*.5<.72){GKD=GD.cobble;if(y-by*12<3&&r<.6)return C3('#5c6448');return C3(['#7c786c','#6e6a5e','#868276','#646e4c','#747a5c'][Math.floor(ART.hash(bx,by,99)*5)])}GKD=GD.grass;return pk(['#5a7a32','#4e6e2c','#66843a','#6e6a4a'])}}} /* a ruined road: broken, mossy cobbles with grass between (it2, 2026-12-17) */
+ {const rd=roadV(x,y)+(ART.vn(x/40,y/40,67)-.5)*8+(r-.5)*4;if(rd<24)return GKD=GD.dirt,pk(rd<18?['#9a7a4a','#8e7044','#a48452','#94764a']:['#7a6a3a','#6e6236','#86744a'])}
+ {const m=marshCol(x,y,r,pk);if(m){GKD=m[2]>m[0]?GD.marsh:GD.mud;return m}} /* a marshy river */
+ {const dx=x-CRATER[0],dy=y-CRATER[1],cd=Math.sqrt(dx*dx+dy*dy);if(cd<CRATER[2]||polyD(x,y,LAVA)<26)return GKD=GD.lava,pk(WPAL.lava);if(cd<CRATER[2]+30)return GKD=GD.rock,pk(['#2a201c','#3a2a24'])}
+ let c;const tr=gTr(x,y);GKD=GKK[K]||GD.grass;
+ if(K==='peak'||K==='crag'){const sl=gSm(x,y,2),v=ART.vn(x/160,y/160,51),sh=ART.vn(x/60,y/60,53);if(K==='peak'&&sl>.85&&v+sh*.4>.78){c=pk(WPAL.snow);GKD=GD.snow}else{const b=pk(KPAL[K]),q=.62+sh*.36+v*.16;c=[Math.min(255,b[0]*q|0),Math.min(255,b[1]*q|0),Math.min(255,b[2]*q|0)]}}
  else if(K==='sand'){const v=ART.vn(x/260,y/120,63);c=pk(v<.35?['#d8b05c','#cfa452','#d4aa58']:v>.68?['#ecd086','#e8c878','#f0d48c']:WPAL.desert)}
- else if(K==='farm'){const st=Math.floor((x*.8+y*.6)/90),fd=ART.hash(Math.floor(x/700),Math.floor(y/520),87);c=fd<.25?C3(ART.gcol(x,y,.5)):pk((st&1)?['#c8b850','#d8c860']:fd<.6?['#a8a040','#b4ac48']:['#8a9a40','#7a8a38'])}
- else if(K==='ruins'&&ART.hash(Math.floor(x/28),Math.floor(y/28),5)<.24)c=pk(WPAL.stone);
+ else if(K==='farm'){const st=Math.floor((x*.8+y*.6)/90),fd=ART.hash(Math.floor(x/700),Math.floor(y/520),87);if(fd<.25)GKD=GD.grass;c=fd<.25?C3(ART.gcol(x,y,.5)):pk((st&1)?['#c8b850','#d8c860']:fd<.6?['#a8a040','#b4ac48']:['#8a9a40','#7a8a38'])}
+ else if(K==='ruins'&&ART.hash(Math.floor(x/28),Math.floor(y/28),5)<.24){c=pk(WPAL.stone);GKD=GD.flag}
  else if(KPAL[K]){c=pk(KPAL[K]);if(tr>2){const q=1-(tr-2)*.04;c=[c[0]*q|0,c[1]*q|0,c[2]*q|0]}}
  else c=C3(ART.gcol(x,y,ART.fbm(x/110,y/110,1)*1.25-.12+(r-.5)*.22-(K==='forest'?.18+tr*.03:tr*.025)));
  const ct=K==='snow'||K==='ice'||K==='peak'?null:CTINT[gCt(x,y)];if(ct)c=[cl(c[0]+ct[0],0,255),cl(c[1]+ct[1],0,255),cl(c[2]+ct[2],0,255)];
@@ -44,10 +44,10 @@ function wcol(x,y,r){const pk=a=>C3(a[Math.floor(r*a.length)%a.length]);
 const TL=1024,TLPX=TL/4,TILES=new Map(),TQ=[];
 function tileNew(i,j){const k=i+','+j;let t=TILES.get(k);if(t)return t;const c=document.createElement('canvas');c.width=c.height=TLPX;const g=c.getContext('2d');
  const m=wcol(WX0+i*TL+TL/2,WY0+j*TL+TL/2,.5);g.fillStyle='rgb('+m.join(',')+')';g.fillRect(0,0,TLPX,TLPX); /* a plain colour until it's made */
- t={i,j,c,g,row:0,id:g.createImageData(TLPX,TLPX),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
+ const M=KHI()?GRM:0,n=TLPX+M*2;t={i,j,c,g,row:0,M,id:g.createImageData(n,n),k:new Uint8Array(n*n),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
 function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.now()-t0<ms){const t=TQ[0],D=t.id.data;let sd=t.sd;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let n=0;n<8&&t.row<TLPX;n++,t.row++){const j=t.row;for(let i=0;i<TLPX;i++){const v=wcol(WX0+t.i*TL+i*4+2,WY0+t.j*TL+j*4+2,r()),o=(j*TLPX+i)*4;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
-  t.sd=sd;if(t.row>=TLPX){t.g.putImageData(t.id,0,0);t.px=t.id.data;clPaint(t);t.px=t.id=null;TQ.shift()}}}
+  const M=t.M,N=TLPX+M*2;for(let n=0;n<8&&t.row<N;n++,t.row++){const j=t.row;for(let i=0;i<N;i++){const v=wcol(WX0+t.i*TL+(i-M)*4+2,WY0+t.j*TL+(j-M)*4+2,r()),q=j*N+i,o=q*4;t.k[q]=GKD;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
+  t.sd=sd;if(t.row>=N){t.g.putImageData(t.id,-M,-M);t.px=M?t.g.getImageData(0,0,TLPX,TLPX).data:t.id.data;clPaint(t);if(M)t.raw=t.id;else t.k=null;t.px=t.id=null;TQ.shift()}}}
 /* make the tiles near (x, y) first */
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)L.push(tileNew(i,j));
@@ -56,10 +56,10 @@ function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.m
  TQ.sort((a,b)=>d(a)-d(b));return L}
 /* the ground and the map are made in the browser's spare time between frames, so the game never slows down for them */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(()=>f(null),12);
-let TPUMP=0;function tilePump(dl){const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height,cam=performance.now()-CTT>400; /* the world map waits while the camera turns (it2: lag) */if(TQ.length&&!mDone){tileWork(cam?ms*.6:ms);if(cam)mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else if(cam)mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
+let TPUMP=0;function tilePump(dl){grWork();const ms=dl&&!dl.didTimeout?Math.max(1,dl.timeRemaining()-1):5,mDone=MAPR&&MAPR.row>=MAPR.c.height,cam=performance.now()-CTT>400; /* the world map waits while the camera turns (it2: lag) */if(TQ.length&&!mDone){tileWork(cam?ms*.6:ms);if(cam)mapWork(Math.max(1,ms*.4))}else if(TQ.length)tileWork(ms);else if(cam)mapWork(ms); /* it2 (2026-12-16): the map gets a share even while you walk, or on a slower computer new ground tiles kept it from ever starting */if(TQ.length||!MAPR||MAPR.row<MAPR.c.height)TPUMP=idle(tilePump)||1;else{TPUMP=0;mapReady()}}
 /* draw the ground around (px, py), under the 3D ground transform */
 function wTiles(px,py){const far=VFR>1.3&&mapReady();if(far){ctx.drawImage(MAPR.c,WX0,WY0,WX1-WX0,WY1-WY0)} /* dev mode, zoomed far out: the world map's picture lies under the tiles still being made */
- const L=tileNear(px,py,Math.min(2600,1700*VFR));for(const t of L)if(!far||!t.id)ctx.drawImage(t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
+ const L=tileNear(px,py,Math.min(2600,1700*VFR));for(const t of L)if(!far||!t.id)ctx.drawImage(grTile(t,px,py)||t.c,WX0+t.i*TL-3,WY0+t.j*TL-3,TL+6,TL+6); /* a little overlap, so no seam shows between tiles (it2) */if(TQ.length&&!TPUMP)TPUMP=idle(tilePump)||1}
 /* new tree looks for the new lands: a snowy pine and a cactus */
 {const mix=(c,t,to)=>{if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))return c;const n=parseInt(c.slice(1),16),T=[parseInt(to.slice(1,3),16),parseInt(to.slice(3,5),16),parseInt(to.slice(5,7),16)];return '#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(T[i]-v)*t).toString(16).padStart(2,'0')).join('')};
  TREE3.spine=()=>pine3(1.25).map(f=>{const c=f.c;if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)){const n=parseInt(c.slice(1),16);if((n>>8&255)>(n>>16)+8)return {...f,c:mix(c,.38,'#f0f4f8')}}return f});
@@ -129,6 +129,6 @@ const REGBB=REG.map(()=>[1e9,1e9,-1e9,-1e9]);for(let j=0;j<WGH;j++)for(let i=0;i
 function mkForest(){FOREST=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;FILL=true;mkMtn();
  {GLOWF=[];WISP=[];const gi=REG.findIndex(q=>q[5]==='grove'),b=REGBB[gi];for(let i=0;i<40000;i++){const x=b[0]+r()*(b[2]-b[0]),y=b[1]+r()*(b[3]-b[1]),k=r(),c=r();if(regAt(x,y)!==gi||!freeAt(x,y)||inArea(x,y,0)&&!(WO[28]&&x>WO[28][0]&&y>WO[28][1]&&x<WO[28][0]+zW(28)&&y<WO[28][1]+zH(28)))continue;if(k<.82)GLOWF.push([Math.round(x),Math.round(y),k<.4?0:1,Math.floor(c*4),r()*6.3]);else WISP.push([x,y,r()*6.3,c])}GLOWF.sort((a,b)=>a[1]-b[1])}
  for(let i=0;i<60000&&SPK.length<20000;i++){const x=WX0+r()*(WX1-WX0),y=WY0+r()*(WY1-WY0);if(gSm(x,y,1)>.99&&gK(x,y)===WKI.sea)SPK.push([Math.round(x),Math.round(y),r()*7])}
- tileNear(400,280,1800);if(!TPUMP)TPUMP=idle(tilePump)||1}
+ tileNear(400,280,1800);if(KHI())grWarm();if(!TPUMP)TPUMP=idle(tilePump)||1}
 setTimeout(()=>{try{if(!FOREST)mkForest()}catch(e){}},300); /* build the world's woods, ground and mountains while the title shows, not on the first step into town */
 let MTN=null; /* the mountain range seen from above (shaded by its heights), for the maps and the flat view; the 3D view stands it up (drawRng3) */

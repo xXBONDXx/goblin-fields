@@ -52,7 +52,10 @@ const CLP={peb:(g,x,y,r,S)=>{for(let n=0;n<2+r()*4;n++){const a=x+Math.floor((r(
  rip:(g,x,y,r,S)=>{const w=7+Math.floor(r()*12);for(let n=0;n<w;n++){const b=y+Math.round(Math.sin(n*.5+x)*1.2);S(x+n,b,1,1,1.09);S(x+n,b+1,1,1,.87)}},
  pud:(g,x,y,r)=>{const w=4+r()*6,h=2+r()*2.5;g.fillStyle='#2e3a30';g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill();g.fillStyle='#5a7468';g.fillRect(Math.round(x-w*.4),Math.round(y-h*.4),Math.round(w*.6),1)},
  ember:(g,x,y,r)=>{g.fillStyle='#2a201e';g.fillRect(x-1,y,4,1);g.fillRect(x,y+1,2,1);g.fillStyle=r()<.5?'#e8601a':'#f0a030';g.fillRect(x,y,2,1)}};
-function clPaint(t){const g=t.g,D=t.px,X0=WX0+t.i*TL,Y0=WY0+t.j*TL,S=(x,y,w,h,k)=>{const a=cl(x,0,TLPX-1),b=cl(y,0,TLPX-1),o=(b*TLPX+a)*4;g.fillStyle='rgb('+Math.min(255,D[o]*k|0)+','+Math.min(255,D[o+1]*k|0)+','+Math.min(255,D[o+2]*k|0)+')';g.fillRect(x,y,w,h)};
+/* f(x, y, which mark, its seed) for every mark in or near the tile whose corner is (X0, Y0) */
+function clEach(X0,Y0,f){
  for(let bj=Math.floor((Y0-80)/FBK);bj<=Math.floor((Y0+TL+80)/FBK);bj++)for(let bi=Math.floor((X0-80)/FBK);bi<=Math.floor((X0+TL+80)/FBK);bi++){let sd=((Math.imul(bi+17,15485863)^Math.imul(bj+71,32452843))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
   for(let n=0;n<92;n++){const x=(bi+r())*FBK,y=(bj+r())*FBK,a=r(),s2=Math.floor(r()*2e9)+1,C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[2]||x<X0-80||x>X0+TL+80||y<Y0-80||y>Y0+TL+80||roadV(x,y)<34||gSm(x,y,1)>.3||gSm(x,y,2)>.5||stlAt(x,y)||inCity(x,y))continue;
-   let s=s2;CLP[C[3][Math.floor(a*C[3].length)]](g,Math.floor((x-X0)/4),Math.floor((y-Y0)/4),()=>(s=(s*16807)%2147483647)/2147483647,S)}}}
+   f(x,y,C[3][Math.floor(a*C[3].length)],s2)}}}
+function clPaint(t){const g=t.g,D=t.px,X0=WX0+t.i*TL,Y0=WY0+t.j*TL,S=(x,y,w,h,k)=>{const a=cl(x,0,TLPX-1),b=cl(y,0,TLPX-1),o=(b*TLPX+a)*4;g.fillStyle='rgb('+Math.min(255,D[o]*k|0)+','+Math.min(255,D[o+1]*k|0)+','+Math.min(255,D[o+2]*k|0)+')';g.fillRect(x,y,w,h)};
+ clEach(X0,Y0,(x,y,m,s2)=>{let s=s2;CLP[m](g,Math.floor((x-X0)/4),Math.floor((y-Y0)/4),()=>(s=(s*16807)%2147483647)/2147483647,S)})}

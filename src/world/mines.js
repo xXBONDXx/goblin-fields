@@ -12,7 +12,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
  {const t2=performance.now()/1000;camKeys(Math.min(.05,t2-(drawCave.t||t2)));drawCave.t=t2}
  if(!CAM3||Math.abs(CAM3.x-P.x)+Math.abs(CAM3.y-P.y)>300)CAM3={x:P.x,y:P.y};CAM3.x+=(P.x-CAM3.x)*.15;CAM3.y+=(P.y-CAM3.y)*.15;camSet(CAM3.x,CAM3.y);
  CX=Math.round(cl(P.x-W/2,0,w-W));CY=Math.round(cl(P.y-H/2,0,h-H));
- ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#050403';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(CBG[z],0,0);
+ ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='#050403';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();ctx.drawImage(grCave(z,CBG[z]),0,0);
  const lv=z===19?4:z===34?-3:DKZ(z)?z-DKM+2:z===MGZ?-4:z-9,dn=CAVE[z].dn;
  UIQ=[];UP3=[];DZ=z;const nearP=(x,y)=>Math.abs(x-P.x)<760&&Math.abs(y-P.y)<640;
  for(const q of TR)if(q.z===z)drawTrap(q);

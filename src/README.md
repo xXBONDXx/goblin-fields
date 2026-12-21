@@ -81,6 +81,7 @@ In the order they're joined:
 | `world/settlements.js` | villages, forts and outposts |
 | `world/hoard-grounds.js` | finds the Sunken Hoard's sea cave by Redtide Stronghold at load |
 | `world/carriages-and-bridges.js` | carriages, boats and bridges |
+| `world/ground-art.js` | the ground in detail: kinds of ground (`GD`), their Godot patches (`GDP`), the painter (`grPaint`) for tiles, old areas (`grArea`) and the world map (`grMap`); low detail keeps the plain ground |
 | `world/ground.js` | the ground's colours, wild trees, the world map's picture |
 | `world/hills.js` | the hills you can walk up: where they are, how high, and how they're drawn |
 | `world/clutter.js` | rocks, grass, flowers, leaves and so on, for each kind of land |

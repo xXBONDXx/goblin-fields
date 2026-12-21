@@ -181,7 +181,7 @@ function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPG
   const px=SPG.sx-SPG.x0+20;for(let y=SPG.y1-SPG.y0-70;y<h;y+=12)for(let k=-1;k<=1;k++){const v=Math.floor(200+r()*30);g.fillStyle='rgb('+v+','+(v-4)+','+(v-14)+')';g.fillRect(px+k*16-7+(y/12%2)*4,y,14,10)}
   g.strokeStyle='#e8e2d4';g.lineWidth=14;g.beginPath();g.arc(px,SPG.sy-SPG.y0+20,SPG.sr+16,0,7);g.stroke();
   for(let i=0;i<60;i++){const a=r()*6.283,q=SPG.sr+40+r()*40;g.fillStyle=['#f0e070','#e8a0e0','#a0e0f0','#ffffff'][i%4];g.fillRect(px+Math.cos(a)*q,SPG.sy-SPG.y0+20+Math.sin(a)*q,3,3)}}
- ctx.drawImage(SPGR,SPG.x0-20,SPG.y0-20)}
+ ctx.drawImage(grArea(SPGR,'sp',grDoor),SPG.x0-20,SPG.y0-20)}
 /* ---- going in: the keeper's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone. k: which dungeon (DGN) ---- */
 const spC=i=>!!(G.spc&&G.spc[i]),spU=i=>i%SPFN===0||spC(i-1);
 function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;cur=i;reset(m)}

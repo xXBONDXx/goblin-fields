@@ -177,4 +177,4 @@ function htGround(){if(!HTGR){const D_=HTG,w=D_.x1-D_.x0+40,h=D_.y1-D_.y0+100,c=
   for(let y=20;y<D_.y1-D_.y0+20;y+=28)for(let x=20;x<w-22;x+=30){if(r()<.1)continue;const v=Math.floor(r()*16);g.fillStyle='rgb('+(62+v)+','+(57+v)+','+(70+v)+')';g.fillRect(x,y,Math.min(28,w-20-x),26)}
   const px=D_.sx-D_.x0+20,y0=HTDY-D_.y0;for(let y=y0;y<h-8;y+=18){g.fillStyle=y/18%2<1?'#6a6276':'#5c5468';g.fillRect(px-34,y,68,16);g.fillStyle='#7a3ac8';g.fillRect(px-34,y,4,16);g.fillRect(px+30,y,4,16)}
   g.save();g.translate(px,y0+110);g.strokeStyle='#a060f0';g.lineWidth=4;g.beginPath();g.arc(0,0,34,0,7);g.stroke();g.fillStyle='#a060f0';g.beginPath();for(const [x,y] of[[-18,12],[-20,-12],[-9,-2],[0,-16],[9,-2],[20,-12],[18,12]])g.lineTo(x,y);g.fill();g.restore()}
- ctx.drawImage(HTGR,HTG.x0-20,HTG.y0-20)}
+ ctx.drawImage(grArea(HTGR,'ht',grDoor),HTG.x0-20,HTG.y0-20)}

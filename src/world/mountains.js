@@ -36,15 +36,22 @@ function mtnC(h,ny,r,x,y){const K=mtnK(x,y);if(K==='peak'){const sn=270+60*ART.v
  if(K==='crag')return ny<.55?(r<.5?'#5e5070':'#665878'):['#7e6e8e','#726284','#8a7a98','#6a5c7c'][r*4|0];
  if(K==='hill')return ny>.8&&r<.5?(r<.25?'#6a7444':'#76784c'):['#8a7458','#7e6a50','#967e60','#6e5c46'][r*4|0];
  return ['#6a5a50','#5e5048','#766458'][r*3|0]}
-function mkRng3(){const PL_=[],PM=new Map(),pal=s=>{if(!PM.has(s)){PM.set(s,PL_.length);PL_.push(rgb3(s))}return PM.get(s)};RNG3={T:new Map(),pal:PL_,pm:pal,cs:new Map()}}
+/* with high detail: rock from Godot (gnd_crag) and pines (gnd_pine) stand on the slopes, colours come in patches instead of face by face, and the
+   ground's rock patch lies over it all (rngTex) */
+function rngPut3(L,n,x,y,z,k,a,c,pal){const F=mdl(n);if(!F)return false;const s=Math.sin(a)*k,q=Math.cos(a)*k;for(const f of F){const v=f.p.slice(0,3).map(p=>[x+p[0]*q+p[2]*s,y-p[0]*s+p[2]*q,z+p[1]*k]);L.push({v,n:rngNrm(v),ci:pal(kTint(c,parseInt(f.c.slice(1,3),16)/191))})}return true}
+/* (snow a little darker, so its slopes and the patch still show) */
+const RNGS={'#f2f4f6':'#d6dee8','#e0e6ee':'#cbd6e2','#e6eaf0':'#c4cfdb'};let RNGM=null;
+function rngTex(cv,rs,x0,y0){const pt=grPatch(GD.rock);if(!pt)return;if(!RNGM)RNGM=document.createElement('canvas');RNGM.width=cv.width;RNGM.height=cv.height;RNGM.getContext('2d').drawImage(cv,0,0);const g=cv.getContext('2d');g.save();const p=g.createPattern(pt,'repeat'),[a,b,c,d,e,f]=GT;p.setTransform(new DOMMatrix([a*rs*1.5,b*rs*1.5,c*rs*2.1,d*rs*2.1,(e-x0)*rs,(f-y0)*rs]));g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='overlay';g.fillStyle=p;g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-in';g.drawImage(RNGM,0,0);g.restore()}
+function mkRng3(){const PL_=[],PM=new Map(),hi=KHI(),pal=s=>{if(hi)s=RNGS[s]||s;if(!PM.has(s)){PM.set(s,PL_.length);PL_.push(rgb3(s))}return PM.get(s)};RNG3={hi:KHI(),T:new Map(),pal:PL_,pm:pal,cs:new Map()}}
 const rngNrm=t=>{const [p,q,r]=t,ux=q[0]-p[0],uy=q[2]-p[2],uz=q[1]-p[1],vx=r[0]-p[0],vy=r[2]-p[2],vz=r[1]-p[1];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const m=Math.hypot(nx,ny,nz)||1;return ny<0?[-nx/m,-ny/m,-nz/m]:[nx/m,ny/m,nz/m]};
 /* one chunk of the mesh: a grid of MST px, each point nudged a little (the same nudge in both chunks at an edge), two faces a square */
 function rngChunk(ci,cj){const hs=ART.hash,N=MCH/MST,pal=RNG3.pm,rows=[];
  for(let i=0;i<=N;i++){const R_=[];for(let j=0;j<=N;j++){const gx=ci*N+j,gy=cj*N+i,x=WGX0+gx*MST+(hs(gx,gy,181)-.5)*MST*.5,y=WGY0+gy*MST+(hs(gx,gy,183)-.5)*MST*.5;R_.push([x,y,mtnH(x,y)])}rows.push(R_)}
  const L=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const A=rows[i][j],B=rows[i][j+1],C=rows[i+1][j+1],D=rows[i+1][j];for(const t of (hs(ci*N+j,cj*N+i,87)<.5?[[A,B,C],[A,C,D]]:[[A,B,D],[B,C,D]])){
   const [p,q,r]=t,h=(p[2]+q[2]+r[2])/3,n=rngNrm(t),cx=(p[0]+q[0]+r[0])/3,cy=(p[1]+q[1]+r[1])/3;if(Math.max(p[2],q[2],r[2])<1)continue;
-  L.push({v:t,n,ci:pal(mtnC(h,n[1],hs(i*31+j+ci*977,L.length+cj*131,89),cx,cy))});
-  if(h>6&&h<110&&n[1]>.72&&WKIND[gK(cx,cy)]!=='mesa'&&hs(i*37+j+ci,L.length,93)<.22&&polyD(cx,cy,WFP)>90){const k=.8+hs(i,j*7+L.length,95)*.5,rr=8*k,th=24*k,top=[cx,cy,h+th],c0=pal(hs(i,j,97)<.5?'#2c5a28':'#336430'); /* pines on the lower slopes */
+  const hi=RNG3.hi,rk=hi?cl((ART.vn(cx/150,cy/150,89)-.5)*1.7+.5,0,.999):hs(i*31+j+ci*977,L.length+cj*131,89);L.push({v:t,n,ci:pal(mtnC(h,n[1],rk,cx,cy))});
+  if(hi&&h>14&&n[1]<.86&&hs(i*41+j+ci,cj*17+L.length,99)<.075&&polyD(cx,cy,WFP)>110)rngPut3(L,'gnd_crag',cx,cy,h-3,.7+hs(i,j+L.length,101)*.9,hs(j,i+L.length,103)*6.3,mtnC(Math.min(h,120),.5,rk,cx,cy),pal);
+  if(h>6&&h<110&&n[1]>.72&&WKIND[gK(cx,cy)]!=='mesa'&&hs(i*37+j+ci,L.length,93)<.22&&polyD(cx,cy,WFP)>90){const k=.8+hs(i,j*7+L.length,95)*.5,rr=8*k,th=24*k,top=[cx,cy,h+th],cp=hs(i,j,97)<.5?'#2c5a28':'#336430',c0=pal(cp);if(RNG3.hi&&rngPut3(L,'gnd_pine',cx,cy,h-2,k*1.15,hs(j,i,95)*6,cp,pal))continue; /* pines on the lower slopes */
    for(let a=0;a<6;a++){const a0=a*Math.PI/3+.3,a1=a0+Math.PI/3,f=[[cx+Math.cos(a0)*rr,cy+Math.sin(a0)*rr,h-1],[cx+Math.cos(a1)*rr,cy+Math.sin(a1)*rr,h-1],top];L.push({v:f,n:rngNrm(f),ci:c0})}}}}
  return {x0:WGX0+ci*MCH,y0:WGY0+cj*MCH,L}}
 /* is there a mountain within R of (x, y)? */
@@ -67,13 +74,13 @@ function rngPaint(g,px,py,X0,Y0,X1,Y1){const [a,b,c,d,e,f]=GT,hz=ZM*CP3,cy=Math.
    only painted again when the camera turns, tilts or zooms, or moves far enough to need more of it: walking just slides the picture.
    While the camera turns it's painted at half size (quicker), then sharp again once it stops */
 let RNGC=null;
-function drawRng3(px,py){if(!mtnNear(px,py,1800*VFR))return;if(!RNG3)mkRng3();const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
+function drawRng3(px,py){if(!mtnNear(px,py,1800*VFR))return;if(!RNG3||RNG3.hi!==KHI()){mkRng3();RNGC=null}const lo=LOT||performance.now()-CTT<300,k=CAMYAW+'|'+PITD+'|'+SCL+'|'+VX+'|'+(lo?1:0),V0=-VX,V1=VWD()-VX;let C=RNGC;
  ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);
  if(C){const [sx,sy]=w2s(C.a[0],C.a[1]),s=ZM/C.zm,x0=sx+s*(C.x0-C.s0[0]),y0=sy+s*(C.y0-C.s0[1]),w=C.w*s,h=C.h*s;
   if(C.k===k&&Math.abs(s-1)<.08&&x0<=V0&&y0<=0&&x0+w>=V1&&y0+h>=H){rngPut(C.cv,x0,y0,w,h,px,py);ctx.restore();return}}
  const M=200,x0=V0-M,y0=-M,w=V1-V0+2*M,h=H+2*M,rs=SCL*(lo?.5:1),cw=Math.ceil(w*rs),ch=Math.ceil(h*rs);let cv=C&&C.cv;
  if(!cv||cv.width!==cw||cv.height!==ch){cv=document.createElement('canvas');cv.width=cw;cv.height=ch}
- const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(rs,0,0,rs,-x0*rs,-y0*rs);rngPaint(g,px,py,x0,y0,x0+w,y0+h);
+ const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(rs,0,0,rs,-x0*rs,-y0*rs);rngPaint(g,px,py,x0,y0,x0+w,y0+h);if(KHI())rngTex(cv,rs,x0,y0);
  const a=[px,py];RNGC={cv,k,a,s0:w2s(a[0],a[1]),zm:ZM,x0,y0,w,h};rngPut(cv,x0,y0,w,h,px,py);
  ctx.restore()}
 /* put the range's picture on the screen. Seen from the west it stands in front of you: then it's see-through round you, as trees are */

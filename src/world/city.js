@@ -115,7 +115,7 @@ function cityGround(){if(CGND!==null)return CGND;const w=CITY[2]-CITY[0]+80,h=CI
  for(const [x,y0,y1] of cPaths())for(let y=y0,k=0;y<y1;y+=9,k++){const ox=(k%2?3:-3),sx=x+ox-x0c(),sy=y-CG0[1];g.fillStyle='#5e5a52';g.fillRect(sx-7,sy-3,14,8);g.fillStyle=k%2?'#a8a298':'#b4aea4';g.fillRect(sx-6,sy-3,12,6);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(sx-6,sy-3,12,1)}
  g.restore();return CGND=c}
 const x0c=()=>CG0[0];
-function cityGroundDraw(px,py){if(px<CITY[0]-900||px>CITY[2]+900||py<CITY[1]-760||py>CITY[3]+760)return;ctx.drawImage(cityGround(),CG0[0],CG0[1])}
+function cityGroundDraw(px,py){if(px<CITY[0]-900||px>CITY[2]+900||py<CITY[1]-760||py>CITY[3]+760)return;ctx.drawImage(grArea(cityGround(),'city',grCity),CG0[0],CG0[1])}
 
 var CITYD=null; /* set below once the roads exist (walking asks before then) */
 const cGap=(x,y)=>roadD(x,y)<40; /* (a road it2 took away keeps its gate open: roadD) */ /* where a road goes out through the palisade */

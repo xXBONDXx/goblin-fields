@@ -160,4 +160,4 @@ function vtGround(){if(!VTGR){const D_=VTG,w=D_.x1-D_.x0+40,h=D_.y1-D_.y0+100,c=
   for(let y=20;y<D_.y1-D_.y0+20;y+=24)for(let x=20+(y/24%2<1?0:16);x<w-22;x+=34){if(r()<.07)continue;const v=Math.floor(r()*18);g.fillStyle='rgb('+(196+v)+','+(160+v)+','+(104+v)+')';g.fillRect(x,y,Math.min(32,w-20-x),22)}
   const px=D_.sx-D_.x0+20,y0=VTDY-D_.y0;for(let y=y0;y<h-8;y+=18){g.fillStyle=y/18%2<1?'#e8cc90':'#dcbc7c';g.fillRect(px-34,y,68,16);g.fillStyle='#3a7a8a';g.fillRect(px-34,y,5,16);g.fillRect(px+29,y,5,16)}
   g.save();g.translate(px,y0+110);g.fillStyle='#ffd24a';for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(26,-7);g.lineTo(46,0);g.lineTo(26,7);g.fill()}g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle='#fff0b0';g.beginPath();g.arc(0,0,13,0,7);g.fill();g.restore()}
- ctx.drawImage(VTGR,VTG.x0-20,VTG.y0-20)}
+ ctx.drawImage(grArea(VTGR,'vt',grDoor),VTG.x0-20,VTG.y0-20)}

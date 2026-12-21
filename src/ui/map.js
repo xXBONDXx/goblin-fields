@@ -97,7 +97,7 @@ function ctyGlow(n){n=ctyOne(n);if(CTYG[n])return CTYG[n];const ct=(i,j)=>i<0||j
   const al=e?Math.round(150*e):34;for(let y=0;y<2;y++)for(let x=0;x<2;x++){const o=((j*2+y)*w*2+i*2+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];D[o+3]=al}}
  g.putImageData(I,0,0);const c2=document.createElement('canvas');c2.width=w*2;c2.height=h*2;const g2=c2.getContext('2d');g2.filter='blur(1.5px)';g2.drawImage(cv1,0,0);g2.filter='none';g2.globalAlpha=.6;g2.drawImage(cv1,0,0);return CTYG[n]={c:c2,a,b,w,h}}
 function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ.at>400){MZ.z=1;BMDG=null}MZ.at=t} /* just opened: the whole world */
- const V=mapView(),{x0,y0,k,mw,mh}=V,hov=inR(V.x,V.y,V.w,V.h)?[WX0+(mx-x0)/k,WY0+(my-y0)/k]:null,rdy=mapReady()||(mapNeed(12),mapReady());if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=MMC;
+ const V=mapView(),{x0,y0,k,mw,mh}=V,hov=inR(V.x,V.y,V.w,V.h)?[WX0+(mx-x0)/k,WY0+(my-y0)/k]:null,rdy=mapReady()||(mapNeed(12),mapReady());if(!rdy&&!TPUMP)TPUMP=idle(tilePump)||1;MMB=rdy?grMap():MMC;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-VX,0,VWD(),H);card(V.x-10,V.y-28,V.w+20,V.h+48);const RL=rlIn(P);tx(RL?'THE REALM':'THE WORLD',W/2,V.y-10,RL?'#d8c0ff':'#ffd860',14,'center');
  ctx.save();ctx.beginPath();ctx.rect(V.x,V.y,V.w,V.h);ctx.clip(); /* the map itself, inside its frame */
  if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(V.x,V.y,V.w,V.h);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,V.y+V.h/2,'#e8d8b0',12,'center')}

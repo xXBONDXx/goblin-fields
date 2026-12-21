@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-20
 
+- **The forge's east path reaches the mosaic** (not released yet): the brick path from the workshop now runs right up to the round mosaic in the forge's courtyard, like the paths from the north and west.
 - **XP pop-ups** (not released yet): whenever you gain XP in any skill, a small pop-up at the right edge of the play area says how much and in which skill. Gains in quick succession add up into one. Turn them on or off in Options > Settings.
 - **Smelt a whole batch with one click** (not released yet): at any forge or smelter, clicking a bar now smelts all you have ore for. The new Smelt everything button does every metal in your bag, one after the other, the hardest first. Right-click still lets you make just 1, 5 or 10.
 - **New town and camp scenery, part 2** (not released yet): every other piece of town and camp scenery (the work stations, market stalls and halls, carts, your house, the forge, the keep, the fountain, the obelisks and teleport stones, the elven houses and lanterns) has been through Godot: the same shapes, with soft shading in corners, under tables and in doorways, and a little grain in wood and stone.

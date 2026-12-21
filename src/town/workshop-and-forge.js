@@ -94,6 +94,7 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
  /* the road in from the quarry */
  cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,310)); /* the owner (2026-12-13): on down to the mosaic */
  cityPave(g,W,H,(q,ex)=>{q.lineWidth=46+ex*2;q.lineCap=q.lineJoin='round';q.beginPath();q.moveTo(-30,284);q.lineTo(300,292);q.lineTo(350,330);q.stroke()}); /* and west, out through the west gate */
+ cityPave(g,W,H,(q,ex)=>q.fillRect(440,378-ex,W-440,48+ex*2)); /* and east to the workshop, right up to the mosaic, which lies on its end (it2, 2026-12-20) */
  /* a mosaic in the middle of the courtyard: rings of red, white and black tesserae */
  for(let y=300;y<460;y+=4)for(let x=320;x<480;x+=4){const d=Math.hypot(x+2-400,(y+2-380)*1.15);if(d>78)continue;
   const c=d>72?'#2a2420':d>64?'#e8dcc4':d>58?'#a8382a':d>40?((Math.floor((Math.atan2(y-380,x-400)+3.2)*4)%2)?'#e8dcc4':'#c8a060'):d>34?'#2a2420':d>12?'#a8382a':'#e8c040';px(x,y,4,4,c);if(Math.random()<.2)px(x,y,4,1,'rgba(0,0,0,.12)')}
@@ -103,7 +104,6 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
  {const R=Math.random;for(let i=0;i<40;i++){const a=R()*6.283,r=R();px(206+Math.cos(a)*r*80,262+Math.sin(a)*r*30,1,1,pick(['#2a2420','#3a3430']))}
   blotG(g,480,322,46,22,'30,26,24',.4);for(let i=0;i<46;i++){const a=R()*6.283,r=Math.sqrt(R());px(480+Math.cos(a)*r*46,322+Math.sin(a)*r*22,2,1,pick(['#2a2a30','#4a4a52','#6a5a50']))}}
  blotG(g,549,332,48,24,'60,80,96',.35);
- cityPave(g,W,H,(q,ex)=>q.fillRect(500,378-ex,W-500,48+ex*2));
  for(let y=150;y<300;y+=16)wearG(g,400+(Math.random()-.5)*8,y,24,12,.12);wearG(g,668,246,50,14,.12);wearG(g,480,344,30,12,.16);wearG(g,205,288,40,14,.12);
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(FBG,0,0);TGRZ[14]=c} /* 3D: the courtyard before the portico */
  /* the portico: a stepped platform, the brick back wall, the furnace's dome, marble columns and a red tiled roof */

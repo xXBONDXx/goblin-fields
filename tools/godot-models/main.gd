@@ -4,6 +4,7 @@ extends Node
 
 const PROPS := ["rock", "flower", "shroom", "fern", "grass", "tuft", "bush", "reed", "stump", "log", "mound", "bones", "pil", "tomb", "srock", "crys", "obl", "ice", "slab", "shell"]
 const SCEN := ["tower", "barrel", "crate", "crates", "sack", "bench", "lamp", "bush", "stump", "sign", "sign3", "anvil", "amph", "cyp", "tent", "block", "logs", "rock", "heap", "ore", "csack", "trough", "brazier", "jars", "planter", "qbarrel", "wbask"]
+const ANIMALS := ["rabbit", "fox", "deer", "boar", "wolf", "bear", "lion", "rhino"]
 const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _ready() -> void:
 		# the monsters, one glb each with a node per part: godot ... -- <out> mon <keys>
 		for k in (args[2] as String).split(","):
 			ML.KEY = Towers.keyed(k)
-			var D: Dictionary = Callable(Towers if ["sp", "df", "sv", "ht", "hd"].has(k.left(2)) and (ML.KEY or k[2] == "b") or k == "w" else Monsters, k).call()
+			var D: Dictionary = Callable(Animals if ANIMALS.has(k) else Towers if ["sp", "df", "sv", "ht", "hd"].has(k.left(2)) and (ML.KEY or k[2] == "b") or k == "w" else Monsters, k).call()
 			var rt := Node3D.new(); rt.name = k; var tot := 0; var note := ""
 			for part in D:
 				var pm: ML = D[part]; var ni := MeshInstance3D.new(); ni.mesh = pm.mesh(); ni.name = part; rt.add_child(ni)

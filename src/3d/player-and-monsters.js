@@ -121,8 +121,8 @@ Object.assign(MON3,{
 /* four legs: a body, legs that walk, a tail, and a head made by S.hd(add) at the front */
 function qd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,L=S.leg||9,lc=S.lc||c;
  if(S.gp&&mpt(S.gp,'head')){const G=q=>mpt(S.gp,q),mv=po.w!=null,at=po.at?1:0,[hy,hz]=S.gh||[6,8.6];add(G('body')); /* sculpted in Godot: knees bend, the head bobs, the tail sways */
-  for(const [x,z,ph] of [[-3.2,5.6,0],[3.2,5.6,Math.PI],[-3.2,-5.6,Math.PI],[3.2,-5.6,0]]){const j=mjt(S.gp,'leg',-(L+1)/2);add(grp3({x,y:L+1,z,rx:mv?Math.sin(w+ph)*.5:0},bend3(x<0?mptL(S.gp,'leg'):G('leg'),-(L+1)/2,mv?.12+.55*Math.max(0,Math.cos(w+ph)):0,j[0],j[1])))}
-  add(grp3({y:L+hy,z:hz,rx:(mv?Math.sin(w*2)*.06:0)+at*.2},G('head')));if(G('tail'))add(grp3({y:L+3.6,z:-8.6,ry:mv?Math.sin(w)*.25:.1},G('tail')));
+  const [lx,z1,z2,tz]=S.gl||[3.2,5.6,-5.6,-8.6],gs=S.gs||.5;for(const [x,z,ph] of [[-lx,z1,0],[lx,z1,Math.PI],[-lx,z2,Math.PI],[lx,z2,0]]){const lg=z===z2&&G('hind')?'hind':'leg',j=mjt(S.gp,lg,-(L+1)/2);add(grp3({x,y:L+1,z,rx:mv?Math.sin(w+ph)*gs:0},bend3(x<0?mptL(S.gp,lg):G(lg),-(L+1)/2,mv?gs*(.24+1.1*Math.max(0,Math.cos(w+ph))):0,j[0],j[1])))}
+  add(grp3({y:L+hy,z:hz,rx:(mv?Math.sin(w*2)*.06:0)+at*.2},G('head')));if(G('tail'))add(grp3({y:L+(S.gty||3.6),z:tz,ry:mv?Math.sin(w)*.25:.1},G('tail')));
   if(G('wing'))for(const d of[-1,1])add(grp3({x:d*3.2,y:L+6.4,z:1.6,ry:d*1.05,rz:d*(-.1+(mv?Math.sin(w)*.12:0)+at*.35)},d<0?mptL(S.gp,'wing'):G('wing')));
   return grp3({k:S.h||1},F)}
  add(sph3(0,L+3,0,6,c,{sx:.8,sy:.75,sz:1.45,n:10,m:7}));

@@ -41,7 +41,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 6. Animals (8)
 
-- [ ] redone
+- [x] redone (2026-12-21): all 8 sculpted in Godot (`tools/godot-models/animals.gd`), as body, head, front leg, hind leg and tail; where the parts go is `ANG` in `src/3d/models.js`. About 0.3 MB in the page. Recoloured copies (elder wolf, jungle stalker ...) belong to list 8, the skill pets keep their own shapes
 - Sheet: `docs/asset-sheets/animals.png`
 - Code: `ANI3` in `src/3d/animals-and-pets.js`
 - What: Rabbit, Fox, Deer, Boar, Wolf, Bear, Lion, Rhino

@@ -355,9 +355,15 @@ const sk2x=k=>{const n=skPc(k);return n===3?.1:n*.025};
 function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}
 const sxp=(k,n)=>n*(1+skB(k)+(G.pet>=0&&PETS[G.pet]&&(PETS[G.pet].sk===k||PETS[G.pet].sk==='magma'&&MAGK.includes(k))?PETS[G.pet].v:0)); /* + a skill pet's 3% (the Magma pup: in three skills) */
 const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
-function skPet(k){if(Math.random()>=SKPET)return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;G.log[id]=1;wLoot(id);
+function skPetCh(k,lv){const L=k==='wc'?Object.values(TREES).map(t=>t.lv):SKLV(k),a=Math.min(...L),b=Math.max(...L),t=b>a&&isFinite(lv)?cl((lv-a)/(b-a),0,1):0,
+ l=cl(((G.lv[k]||1)-1)/(MAXLV-1),0,1),f=(t+l)/2;return 1/(SKPET[0]-(SKPET[0]-SKPET[1])*f)} /* lv: the level the log, ore, fish ... needs */
+function skPet(k,lv){if(Math.random()>=skPetCh(k,lv))return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;
+ if(G.log[id]){if((G.lv[k]||1)<MAXLV){const x=Math.round(need(G.lv[k],k)*SKPXP);G.xp[k]+=x;lvl(k);splat(P.x,P.y-96,'+'+x.toLocaleString()+' XP','#9fe8ff');note('You have a feeling you would have gotten a pet... '+x.toLocaleString()+' '+SK[k]+' XP instead.',6)}
+  else{G.bank+=SKPGP;splat(P.x,P.y-96,'+'+SKPGP.toLocaleString()+' coins','#ffd860');note('You have a feeling you would have gotten a pet... '+SKPGP.toLocaleString()+' coins went to your bank instead.',6)}
+  sfx('drop');save();return true} /* it2: no second copy of a pet you've had */
+ G.log[id]=1;wLoot(id);
  note('A pet! A '+PETS[i].n.toLowerCase()+' wants to follow you. Press E to open the box.',6);splat(P.x,P.y-96,'PET DROP!','#9fe8ff');rareLog('You got a pet: '+PETS[i].n+'!',id);save();return true}
-function skDrop(k,lv,xp){skPet(k);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
+function skDrop(k,lv,xp){skPet(k,lv);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
  const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
  note('A rare find: '+iName(id)+'! Press E to open the box.'+(dup?' A spare one? '+sqmN(k)+' gives '+SK[k]+' XP for it.':''),5);
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
@@ -561,7 +567,7 @@ const PETS=[
  {t:'darkhound',n:'Hellhound pup',a:7,k:'dmg',v:.03,d:'+3% damage, all styles'},
  {t:'rocgiant',n:'Mini cloud giant',a:8,k:'mhp',v:.05,d:'+5% max HP'},
  {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'},
- /* skill pets (it2, 2026-12-10): 1 in 500 on every fish, ore, log, catch, cook, bar and craft (SKPET). sk: their skill, +3% XP in it
+ /* skill pets (it2, 2026-12-10): a chance (SKPET, skPetCh) on every fish, ore, log, catch, cook, bar and craft (SKPET). sk: their skill, +3% XP in it
     while out. s: how they fight; m: their 3D model (a little animal, SPET3) */
  {t:'@fish',sk:'fish',n:'Otter pup',a:-1,k:'sx',v:.03,d:'+3% Fishing XP',s:'melee',m:'otter'},
  {t:'@mine',sk:'mine',n:'Rock mole',a:-1,k:'sx',v:.03,d:'+3% Mining XP',s:'melee',m:'mole'},
@@ -574,7 +580,9 @@ const PETS=[
 ];
 const petS=i=>PETS[i].s||T[PETS[i].t].s,petC=i=>PETS[i].sk?(SPETC[PETS[i].m]||'#888'):T[PETS[i].t].c;
 const SPETC={otter:'#6a4a30',mole:'#3a3438',beaver:'#7a5030',fox:'#d0702a',cat:'#d89040',sala:'#c84a20',squir:'#b8602a',mpup:'#3a2a2e'};
-const SKPET=1/500;
+/* skill pets' odds (it2, 2026-12-21): 1 in SKPET[0] at level 1 on the easiest thing, rising to 1 in SKPET[1] at the top level
+   on the hardest, half by your level and half by what you work on (skPetCh). One you've had before: SKPXP of a level's XP, or SKPGP coins at the top level */
+const SKPET=[1000,250],SKPXP=.25,SKPGP=25000;
 const PET_RATE=[1/250,1/150]; /* it2 (2026-12-08): the same in every dungeon: a boss's pet 1 in 250, a mini-boss's 1 in 150 */
 const petRate=t=>PET_RATE[T[t].boss?0:1];
 const ARTS=[
@@ -17262,7 +17270,7 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc');splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back

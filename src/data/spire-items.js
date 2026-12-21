@@ -63,7 +63,7 @@ const PETS=[
  {t:'darkhound',n:'Hellhound pup',a:7,k:'dmg',v:.03,d:'+3% damage, all styles'},
  {t:'rocgiant',n:'Mini cloud giant',a:8,k:'mhp',v:.05,d:'+5% max HP'},
  {t:'wyvern',n:'Baby wyvern',a:9,k:'dmg',v:.05,d:'+5% damage, all styles'},
- /* skill pets (it2, 2026-12-10): 1 in 500 on every fish, ore, log, catch, cook, bar and craft (SKPET). sk: their skill, +3% XP in it
+ /* skill pets (it2, 2026-12-10): a chance (SKPET, skPetCh) on every fish, ore, log, catch, cook, bar and craft (SKPET). sk: their skill, +3% XP in it
     while out. s: how they fight; m: their 3D model (a little animal, SPET3) */
  {t:'@fish',sk:'fish',n:'Otter pup',a:-1,k:'sx',v:.03,d:'+3% Fishing XP',s:'melee',m:'otter'},
  {t:'@mine',sk:'mine',n:'Rock mole',a:-1,k:'sx',v:.03,d:'+3% Mining XP',s:'melee',m:'mole'},
@@ -76,7 +76,9 @@ const PETS=[
 ];
 const petS=i=>PETS[i].s||T[PETS[i].t].s,petC=i=>PETS[i].sk?(SPETC[PETS[i].m]||'#888'):T[PETS[i].t].c;
 const SPETC={otter:'#6a4a30',mole:'#3a3438',beaver:'#7a5030',fox:'#d0702a',cat:'#d89040',sala:'#c84a20',squir:'#b8602a',mpup:'#3a2a2e'};
-const SKPET=1/500;
+/* skill pets' odds (it2, 2026-12-21): 1 in SKPET[0] at level 1 on the easiest thing, rising to 1 in SKPET[1] at the top level
+   on the hardest, half by your level and half by what you work on (skPetCh). One you've had before: SKPXP of a level's XP, or SKPGP coins at the top level */
+const SKPET=[1000,250],SKPXP=.25,SKPGP=25000;
 const PET_RATE=[1/250,1/150]; /* it2 (2026-12-08): the same in every dungeon: a boss's pet 1 in 250, a mini-boss's 1 in 150 */
 const petRate=t=>PET_RATE[T[t].boss?0:1];
 const ARTS=[

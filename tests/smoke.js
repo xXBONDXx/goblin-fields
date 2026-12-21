@@ -570,15 +570,20 @@ function check(name, ok, detail) {
       const k = JSON.parse(keep); [G.inv, G.wr, G.xp, G.lv, G.claim, G.log, G.tset, G.lbx] = k; LBX = []; P.zn = 0; P.x = W / 2; P.y = 405; return r; })()`);
   check('skilling sets: XP bonus, rare drops in a loot box (mining 1 in 125), spares handed in for XP; set traps leave the bag and come back', sks.every(Boolean), sks);
 
-  // 5c5b. Skill pets (it2, 2026-12-10): one per gathering skill, 1 in 500, in a loot box; +3% XP in their skill; they fight
-  const spt = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.log, G.pet, G.pets]), R0 = Math.random, r = [];
-      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k).length === 1) && SKPET === 1 / 500);
-      G.lbx = []; Math.random = () => .0021; r.push(!skPet('mine')); Math.random = () => .0019; r.push(skPet('mine')); Math.random = R0;
-      const i = PETS.findIndex(q => q.sk === 'mine'), id = 'e:' + i; r.push(G.lbx[0] === id && G.log[id] === 1);
+  // 5c5b. Skill pets (it2, 2026-12-10): one per gathering skill, in a loot box; +3% XP in their skill; they fight.
+  // Odds (it2, 2026-12-21): 1 in 1000 at level 1 on the easiest, 1 in 250 at the top level on the hardest; one you've had gives XP, or coins at the top level
+  const spt = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.log, G.pet, G.pets, G.lv, G.xp, G.bank]), R0 = Math.random, r = [];
+      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k).length === 1));
+      const lo = Math.min(...SKLV('mine')), hi = Math.max(...SKLV('mine')); G.lv.mine = 1; r.push(Math.abs(1 / skPetCh('mine', lo) - 1000) < .5);
+      G.lv.mine = MAXLV; r.push(Math.abs(1 / skPetCh('mine', hi) - 250) < .5); G.lv.wc = MAXLV; r.push(Math.abs(1 / skPetCh('wc', TREES.spine.lv) - 250) < .5);
+      G.lv.mine = 1; const i = PETS.findIndex(q => q.sk === 'mine'), id = 'e:' + i; delete G.log[id];
+      G.lbx = []; Math.random = () => .00101; r.push(!skPet('mine', lo)); Math.random = () => .00099; r.push(skPet('mine', lo)); r.push(G.lbx[0] === id && G.log[id] === 1);
+      G.lv.mine = 50; G.xp.mine = 0; r.push(skPet('mine', lo) && G.lbx.length === 1 && G.xp.mine === Math.round(need(50, 'mine') * SKPXP));
+      G.lv.mine = MAXLV; const b0 = G.bank; r.push(skPet('mine', hi) && G.lbx.length === 1 && G.bank === b0 + SKPGP); Math.random = R0;
       G.pet = -1; const a = sxp('mine', 100); G.pet = i; r.push(Math.round(sxp('mine', 100)) === Math.round(a + 3) && sxp('fish', 100) === 100);
       r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
-      LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets] = k; return r; })()`);
-  check('skill pets: one per skill, 1 in 500 in a loot box, +3% XP in their skill', spt.every(Boolean), spt);
+      LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets, G.lv, G.xp, G.bank] = k; return r; })()`);
+  check('skill pets: one per skill, 1 in 1000 to 1 in 250, in a loot box, XP or coins for one you have had, +3% XP in their skill', spt.every(Boolean), spt);
   // Slayer reputation (it2, 2026-12-10)
   const srp = await ev(`(() => { const keep = JSON.stringify([G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best]), r = [];
       G.srep = 0; G.q = { t: 'goblin', n: 5, k: 5, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 5);

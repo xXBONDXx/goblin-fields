@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **Skilling pets are rarer**: from 1 in 1000 at level 1 on the easiest trees, rocks and fish, up to 1 in 250 at the top level on the hardest (it was 1 in 500 for everything). If you'd get a pet you've already had, you get a big chunk of XP in that skill instead, or 25,000 coins if the skill is maxed.
 - **Restart warnings online** (live since 2026-12-21): before the server restarts for an update, everyone playing sees a message and a 60-second countdown, so nobody is caught mid-fight.
 - **Shots leave your hand online** (live since 2026-12-21): when you walked and shot online, each shot started where the game had you a moment earlier, up to about 95 px behind you, so it seemed to fly from nowhere. It now starts at your hand and settles onto its real path within a quarter of a second.
 - **Smoother online play** (live since 2026-12-21): you and everyone else now move evenly on screen, even on a patchy connection. Before, your own character wobbled a little all the time and others stuttered whenever the connection hiccupped. The price is a very short extra delay (about a twentieth of a second) before your attacks land.

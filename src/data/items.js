@@ -312,9 +312,15 @@ const sk2x=k=>{const n=skPc(k);return n===3?.1:n*.025};
 function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}
 const sxp=(k,n)=>n*(1+skB(k)+(G.pet>=0&&PETS[G.pet]&&(PETS[G.pet].sk===k||PETS[G.pet].sk==='magma'&&MAGK.includes(k))?PETS[G.pet].v:0)); /* + a skill pet's 3% (the Magma pup: in three skills) */
 const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
-function skPet(k){if(Math.random()>=SKPET)return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;G.log[id]=1;wLoot(id);
+function skPetCh(k,lv){const L=k==='wc'?Object.values(TREES).map(t=>t.lv):SKLV(k),a=Math.min(...L),b=Math.max(...L),t=b>a&&isFinite(lv)?cl((lv-a)/(b-a),0,1):0,
+ l=cl(((G.lv[k]||1)-1)/(MAXLV-1),0,1),f=(t+l)/2;return 1/(SKPET[0]-(SKPET[0]-SKPET[1])*f)} /* lv: the level the log, ore, fish ... needs */
+function skPet(k,lv){if(Math.random()>=skPetCh(k,lv))return false;const i=PETS.findIndex(q=>q.sk===k);if(i<0)return false;const id='e:'+i;
+ if(G.log[id]){if((G.lv[k]||1)<MAXLV){const x=Math.round(need(G.lv[k],k)*SKPXP);G.xp[k]+=x;lvl(k);splat(P.x,P.y-96,'+'+x.toLocaleString()+' XP','#9fe8ff');note('You have a feeling you would have gotten a pet... '+x.toLocaleString()+' '+SK[k]+' XP instead.',6)}
+  else{G.bank+=SKPGP;splat(P.x,P.y-96,'+'+SKPGP.toLocaleString()+' coins','#ffd860');note('You have a feeling you would have gotten a pet... '+SKPGP.toLocaleString()+' coins went to your bank instead.',6)}
+  sfx('drop');save();return true} /* it2: no second copy of a pet you've had */
+ G.log[id]=1;wLoot(id);
  note('A pet! A '+PETS[i].n.toLowerCase()+' wants to follow you. Press E to open the box.',6);splat(P.x,P.y-96,'PET DROP!','#9fe8ff');rareLog('You got a pet: '+PETS[i].n+'!',id);save();return true}
-function skDrop(k,lv,xp){skPet(k);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
+function skDrop(k,lv,xp){skPet(k,lv);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
  const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
  note('A rare find: '+iName(id)+'! Press E to open the box.'+(dup?' A spare one? '+sqmN(k)+' gives '+SK[k]+' XP for it.':''),5);
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}

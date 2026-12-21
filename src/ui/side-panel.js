@@ -43,19 +43,20 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['vil','Villagers'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*106,y+44,100,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
+ if(OPTT==='set'){const lab=(yy,l,sub,r)=>{txFit(l,L,yy+18,'#fff',13,'left',r-L-8);if(sub)txFit(sub,L,yy+33,'#999',9,'left',r-L-8)}; /* labels stop short of their buttons (it2, 2026-12-21) */
+  const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;lab(yy,l,sub,x+w-190);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;lab(yy,l,sub,x+w-330);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
    btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
-  {const yy=y0+3*31;tx('Hit numbers, XP pop-ups',L,yy+18,'#fff',13);tx('Damage you do; XP you gain',L,yy+33,'#999',9);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
+  {const yy=y0+3*31;lab(yy,'Hit numbers, XP pop-ups','Damage you do; XP you gain',x+w-330);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
    btn(x+w-190,yy+2,140,29,'XP: '+(SET.xpp?'On':'Off'),()=>{SET.xpp=SET.xpp?0:1;XPP=[];saveSettings()},'#3a5a30')}
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
   row(7,'Detail',['Auto','High','Low'][SET.dq|0]+(SET.dq?'':DQA?' (lower)':''),()=>{SET.dq=((SET.dq|0)+1)%3;DQA=0;saveSettings()},'Auto: less detail if it stutters');
-  {const yy=y0+8*31;tx('Minimap',L,yy+18,'#fff',13);tx('Corner, on / off, size',L,yy+33,'#999',9);btn(x+w-452,yy+2,116,29,MMPN[SET.mmp|0],()=>{SET.mmp=((SET.mmp|0)+1)%4;saveSettings()},'#3a5a30');btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
+  {const yy=y0+8*31;lab(yy,'Minimap','Corner, on/off, size',x+w-452);btn(x+w-452,yy+2,116,29,MMPN[SET.mmp|0],()=>{SET.mmp=((SET.mmp|0)+1)%4;saveSettings()},'#3a5a30');btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
    btn(x+w-190,yy+2,40,29,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}
   row(9,'Speech bubbles',SET.bub?'On':'Off',()=>{SET.bub=SET.bub?0:1;saveSettings()},'What the villagers say as you pass')}
  else if(OPTT==='ch'){
@@ -145,10 +146,10 @@ function pStats(x){
  /* every skill in a two-column grid: name, level and progress; hover for the details */
  const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook','fish','mine','smith','craft','pharm'];
  SKL.forEach((k,i)=>{
-  const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(232/Math.ceil(SKL.length/2)|0),ch=(232/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k);
+  const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(226/Math.ceil(SKL.length/2)|0),ch=(226/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k); /* (226: clear of WEAKNESSES below) */
   inset(cx,y,92,ch);
   ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+5,6,6);
-  tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
+  {ctx.font='bold 13px "Courier New",monospace';const lw=ctx.measureText(String(G.lv[k])).width;ctx.font='bold 9px "Courier New",monospace';const nw=ctx.measureText(SK[k]).width,room=92-13-4;tx(SK[k],cx+13,y+12,'#fff',nw>room?Math.max(6,Math.floor(9*room/nw)):9);tx(String(G.lv[k]),cx+88,y+ch-3,'#ff0',lw>30?11:13,'right')} /* the name on top, the level under it at the right: never on top of each other (it2, 2026-12-21) */
   ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,G.lv[k]>=MAXLV?58:58*Math.min(1,G.xp[k]/nd),4);
   const info=k==='pharm'?'Potions found: '+PHR.filter(r=>G.ph.j[r.k]).length+' of '+PHR.length:k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=bl('cook')).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=bl('fish')).map(f=>f.n.toLowerCase()).join(', '):k==='craft'?'Can make up to '+iName(CRR.filter(r=>r.lv<=bl('craft')).sort((a,b)=>b.lv-a.lv)[0].id).toLowerCase():k==='smith'?'Can smelt '+Object.values(BARS).filter(o=>o.lv<=bl('smith')).map(o=>o.n.toLowerCase()+'s').join(', '):k==='mine'?'Can mine '+Object.values(ORES).filter(o=>o.lv<=bl('mine')).map(o=>o.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=bl('wc')).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=bl('hunt')).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
   BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}

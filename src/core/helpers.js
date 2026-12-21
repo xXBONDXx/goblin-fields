@@ -78,7 +78,7 @@ function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','war
 function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
-function drawLog(){if(!['town','play','house'].includes(state)||CUI||BRW||GSU||PHJ)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
+function drawLog(){if(!['town','play','house'].includes(state)||CUI||BRW||GSU||PHJ||OPT)return; /* nor over Options' Close button */ /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
  const Q=L.flatMap(m=>wrap(m.t,42).map((t,j)=>({t:j?'  '+t:t,c:m.c,at:m.at}))).slice(-8); /* it2: long lines carry on below (they used to be cut off) */
  const x=8,lh=15,y0=H-58-Q.length*lh-(tmT>0&&state==='town'?wrap(tmsg,94).length-1:0)*17; /* above a long message at the bottom */ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,Q.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,Q.length*lh+7);
  Q.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);tx(m.t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}

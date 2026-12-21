@@ -78,8 +78,10 @@ function shade(c,a){if(c[0]==='r'){const m=c.match(/\d+/g);c='#'+((1<<24)|(m[0]<
 function frame(x,y,w,h,hl){ctx.strokeStyle='#120a04';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.strokeStyle=hl?'#ffd860':'#a8843c';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,w-3,h-3);ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeRect(x+2.5,y+2.5,w-5,h-5)}
 function studs(x,y,w,h){ctx.fillStyle='#d8b060';for(const [cx,cy] of [[x+5,y+5],[x+w-5,y+5],[x+5,y+h-5],[x+w-5,y+h-5]]){ctx.fillRect(cx-1.5,cy-1.5,3,3);ctx.fillStyle='#fff0b0';ctx.fillRect(cx-1.5,cy-1.5,1,1);ctx.fillStyle='#d8b060'}}
 /* sunken stone-dark box for rows and slots */
-function inset(x,y,w,h,col){ctx.fillStyle=col||'#1c140c';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y,2,h);ctx.fillStyle='rgba(255,220,160,.07)';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h)}
-function btn(x,y,w,h,l,fn,col,off){
+function inset(x,y,w,h,col){if(SHON&&y<H-60)SHM=Math.max(SHM,y+h);ctx.fillStyle=col||'#1c140c';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y,2,h);ctx.fillStyle='rgba(255,220,160,.07)';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h)}
+/* tx, with the font made smaller (to 6 px at least) when the text is wider than mw */
+function txFit(s,x,y,col,sz,al,mw){sz=sz||14;ctx.font='bold '+sz+'px "Courier New",monospace';const w=ctx.measureText(s).width;tx(s,x,y,col,w>mw?Math.max(6,Math.floor(sz*mw/w)):sz,al)}
+function btn(x,y,w,h,l,fn,col,off){if(SHON&&y<H-60)SHM=Math.max(SHM,y+h); /* a shop page's height, for its scrolling (shScroll) */
  const hov=!off&&inR(x,y,w,h),fs=h<24?11:13,base=off?'#2c2a28':col||'#5a3e22';
  const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,shade(base,hov?45:22));gr.addColorStop(1,shade(base,hov?5:-18));
  ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,240,200,.14)';ctx.fillRect(x+3,y+3,w-6,1);
@@ -87,7 +89,7 @@ function btn(x,y,w,h,l,fn,col,off){
  tx(l,x+w/2,y+h/2+fs*.36,off?'#8a8478':hov?'#fff2c0':'#f8d860',fs,'center');
  if(!off)BT.push({x,y,w,h,fn});
 }
-function card(x,y,w,h,hl,dim){
+function card(x,y,w,h,hl,dim){if(SHON)SHM=Math.max(SHM,y+h);
  const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,dim?'#2c2a28':hl?'#5e4628':'#3e2e1c');gr.addColorStop(1,dim?'#1e1d1c':hl?'#44321c':'#2a1e12');
  ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);frame(x,y,w,h,hl);if(!dim)studs(x,y,w,h);
 }

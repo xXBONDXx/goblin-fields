@@ -31,11 +31,23 @@ const sdOK=e=>{try{const n=iName(e.id);return !!n&&n!==e.id&&bPrice(e.id)>=0}cat
 function shopData(){const D=SHOPD[tab];if(!D.ok)D.ok=D.L.filter(sdOK);if(!D.ok.length){shopVil();return}
  D.ok.forEach((e,k)=>{if(k>=24)return;const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,c=sdPrice(e),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(e.id,x+6,y+7,44);
   wrap(iName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));btn(x+108,y+30,74,22,c.toLocaleString(),()=>sdBuy(e),cash()>=c?'#3a5a30':'#5a2a2a');if(hov)tip=iTip(e.id)})}
+/* a shop's page scrolls when it's taller than the room between the greeting and the bottom buttons (it2, 2026-12-21: Elda's 4th set
+   ran under the buttons). Measured from the cards and buttons drawn (SHM, in card / btn), so a page that fits draws exactly as before.
+   The mouse wheel or the bar on the right moves it; buttons scrolled out of sight can't be clicked */
+let SHS={k:'',y:0,max:0,lim:0},SHON=false,SHM=0;const SHT=82,SHB=()=>H-60;
+function shScroll(fn){const k=tab+'|'+sellMode+'|'+T2V+'|'+UGV;if(SHS.k!==k)SHS={k,y:0,max:0,lim:0};
+ const over=SHS.max>SHB()+2;SHS.lim=over?SHS.max-SHB()+10:0;SHS.y=cl(SHS.y,0,SHS.lim);const y=SHS.y,n0=BT.length,my0=my;SHM=0;SHON=true;
+ if(over){ctx.save();ctx.beginPath();ctx.rect(0,SHT,W,SHB()-SHT);ctx.clip();ctx.translate(0,-y);my=my<SHT||my>SHB()?-9999:my+y}
+ try{fn()}finally{SHON=false;if(over){ctx.restore();my=my0;const nb=BT.splice(n0);for(const b of nb){b.y-=y;if(b.y>=SHT-1&&b.y+b.h<=SHB()+1)BT.push(b)}}SHS.max=SHM}
+ if(over){const bh=SHB()-SHT,th=Math.max(30,bh*bh/(bh+SHS.lim)),ty=SHT+(bh-th)*(SHS.lim?y/SHS.lim:0);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(W-9,SHT,6,bh);ctx.fillStyle='#a8843c';ctx.fillRect(W-9,ty,6,th);
+  if(inR(W-14,SHT,14,bh))BT.push({x:W-14,y:SHT,w:14,h:bh,fn:()=>{SHS.y=cl((my-SHT-th/2)/(bh-th)*SHS.lim,0,SHS.lim)}});
+  if(y<SHS.lim)tx('▼ scroll for more',W-14,SHB()-4,'#ffd860',10,'right')}}
+const shWheel=e=>{if(state!=='shop'||!SHS.lim)return false;SHS.y=cl(SHS.y+(e.deltaY>0?60:-60),0,SHS.lim);return true};
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();
+ shScroll(()=>{if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
@@ -154,17 +166,17 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
  hcPanel();
- TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10)});
+ TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);txFit('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10,'left',160)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(bl('hunt'))+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
  tx('The higher your Hunter level, the less often a catch slips free.',W/2,388,'#bbb',10,'center');
  tx('I buy hides and furs for a bit more than Pip: click Sell items.',W/2,412,'#e8c020',11,'center')}
 /* Jack the lumberjack and Dorrin the miner, in the quarry (it2, 2026-12-06): tools on the left, what they pay on the right */
 function toolList(L,c,sk){L.forEach((r,i)=>{if(i>=5)return;const id=c+':'+i,y=96+i*62;itemCard(12,y,380,id);tx(SK[sk]+' '+r[1],300,y+40,G.lv[sk]>=r[1]?'#9d9':'#f88',10,'right')})}
 function shopLumber(){toolList(AXES,'x','wc');
- const x=404,y=96;card(x,y,384,320);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center');
- Object.values(TREES).forEach((t,i)=>{const id='l:'+t.log,ry=y+40+i*40;inset(x+12,ry,360,36);drawIcon(id,x+16,ry+4,28);
-  tx(t.n+' (level '+t.lv+')',x+50,ry+15,bl('wc')>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
-  tx(sellP(id)+' gp',x+364,ry+22,'#e8c020',11,'right')});
+ const L=Object.values(TREES),x=404,y=96,h=H-64-y,rh=Math.min(40,Math.floor((h-46)/L.length));card(x,y,384,h);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center'); /* rows shrink to fit them all (it2, 2026-12-21: they ran under the buttons) */
+ L.forEach((t,i)=>{const id='l:'+t.log,ry=y+38+i*rh,k=(rh-4)/36;inset(x+12,ry,360,rh-4);drawIcon(id,x+16,ry+3,Math.round(28*k));
+  tx(t.n+' (level '+t.lv+')',x+50,ry+Math.round(13*k)+1,bl('wc')>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+Math.round(26*k)+1,'#999',9);
+  tx(sellP(id)+' gp',x+364,ry+(rh-4)/2+4,'#e8c020',11,'right')});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center')}
 /* Durrik's quest, The old shaft (it2, 2026-12-07; Dorrin's brother, by the shaft): at Mining 30 he asks for OQN support beams (which you can make once you have
    the quest, at Crafting 30), OQL lanterns and OQO lamp oil, to open the boarded-up shaft in the Dark Oak Forest. G.oq: 0 not
@@ -323,22 +335,22 @@ function shopW(){
  });
  tx(T2V?'Master stock: unlocked with my big order.':'Axes are sold by Jack the lumberjack now: the quarry, south of the bank square.',W/2,480,'#bbb',11,'center');
 }
-function shopArm(){
+function shopArm(){let rows=0;
  ST.forEach((s,ci)=>{
   const x=12+ci*262;
   tx(SK[s].toUpperCase()+' ARMOUR (lvl '+G.lv[s]+')',x+127,98,COL[s],12,'center');
-  let row=0;ARMS.forEach((a,i)=>{if(a.s!==s||a.boss||!!a.t2!==T2V)return;
+  let row=0;ARMS.forEach((a,i)=>{if(a.s!==s||a.boss||a.ore||!!a.t2!==T2V)return;rows=Math.max(rows,row+1);
    const y=106+(row++)*122;
    card(x,y,255,116,full()===a);
    tx(a.n,x+8,y+16,'#fff',13);tx('needs '+a.req,x+247,y+16,G.lv[s]>=a.req?'#9d9':'#f88',10,'right');
-   {const t=bonus(a,1);tx(t,x+8,y+31,'#9d9',t.length>40?8:10)} /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
+   {const t=bonus(a,1);ctx.font='bold 10px "Courier New",monospace';const f=Math.max(7,Math.min(10,Math.floor(10*239/Math.max(1,ctx.measureText(t).width))));tx(t,x+8,y+31,'#9d9',f)} /* shrunk to fit the card */ /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
    for(let j=0;j<3;j++){const py=y+52+j*21,id='a:'+i+':'+j,pr=iPrice(id),wn=G.wr[j]===i;
     tx(PN[i][j],x+8,py+14,wn?'#ff0':'#ddd',10);
     if(owned(id))tx(wn?'worn':'owned',x+150,py+14,wn?'#ff0':'#8a8',9,'right');
     btn(x+156,py,90,19,'Buy '+pr.toLocaleString(),()=>buy(id),null,cash()<pr||!invFree())}
   });
  });
- tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,H-72,'#aaa',10,'center');
+ {const y=Math.max(H-72,106+rows*122+10);tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,y,'#aaa',10,'center');if(SHON)SHM=Math.max(SHM,y+6)}
 }
 function shopSup(){
  /* her food is bread and the fish you can catch yourself */

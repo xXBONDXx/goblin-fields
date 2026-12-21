@@ -1,7 +1,7 @@
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(shWheel(e)){e.preventDefault();return}if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BMDG)mapDragTo();if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;

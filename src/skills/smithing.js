@@ -51,19 +51,19 @@ function smoStart(b){if(G.smo)return;const o=BARS[b],n=barCan(b);if(n<1)return n
 function smoCollect(){const s=G.smo;if(!s||Date.now()<s.t)return;let g=0;while(s.n>0&&invAdd('B:'+s.b)){s.n--;g++}if(g)G.log['B:'+s.b]=1;if(!s.n)G.smo=null;save();
  note(g?'You collect '+g+' '+BARS[s.b].n.toLowerCase()+(g>1?'s':'')+(G.smo?'. Make room for the other '+G.smo.n+'!':'.'):'Your inventory is full!',3);if(g)sfx('drop')}
 function shopSmith(){itemCard(12,96,380,'H:0');tx('Needed at an anvil',300,136,'#bbb',10,'right');
- {const x=12,y=160,w=380;card(x,y,w,300);tx('LET ME SMELT IT FOR YOU',x+w/2,y+22,'#ffd860',12,'center');
+ {const x=12,y=160,w=380,h=H-64-y;card(x,y,w,h); /* sized to the room above the buttons, rows to fit (it2, 2026-12-21) */tx('LET ME SMELT IT FOR YOU',x+w/2,y+22,'#ffd860',12,'center');
   const s=G.smo;
   if(s){drawIcon('B:'+s.b,x+w/2-26,y+40,52);tx(s.n+' x '+BARS[s.b].n,x+w/2,y+112,'#fff',13,'center');const l=smoLeft();
    if(l>0){tx('Ready in '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'),x+w/2,y+134,'#e8c020',12,'center');tx('Come back then, or wait here.',x+w/2,y+152,'#999',10,'center')}
    btn(x+w/2-90,y+170,180,36,l>0?'Not ready yet':'Collect your bars',smoCollect,'#3a6a30',l>0);
    tx('One job at a time.',x+w/2,y+228,'#999',10,'center');return}
-  Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*34,on=SMSEL===b;inset(x+10,ry,w-20,30,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,26);
-   tx(o.n,x+46,ry+13,n?'#fff':'#999',11);tx(needTxt(o.ore)+' each',x+46,ry+26,'#999',9);tx(n?'You have ore for '+n:'No ore',x+w-16,ry+19,n?'#9d9':'#777',10,'right');
-   BT.push({x:x+10,y:ry,w:w-20,h:30,fn:()=>{SMSEL=b}})});
+  {const L=Object.keys(BARS).filter(b=>!BARS[b].sm),rh=Math.min(34,Math.floor((h-34-86)/L.length));L.forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*rh,on=SMSEL===b,ih=rh-4;inset(x+10,ry,w-20,ih,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,ih-4);
+   tx(o.n,x+46,ry+Math.round(ih*.43),n?'#fff':'#999',11);tx(needTxt(o.ore)+' each',x+46,ry+ih-4,'#999',9);tx(n?'You have ore for '+n:'No ore',x+w-16,ry+ih/2+4,n?'#9d9':'#777',10,'right');
+   BT.push({x:x+10,y:ry,w:w-20,h:ih,fn:()=>{SMSEL=b}})})}
   const n=barCan(SMSEL),f=SMOF(SMSEL,Math.max(1,n));
-  btn(x+20,y+246,w-40,36,n?'Smelt '+n+' for '+f.toLocaleString()+' coins (~'+Math.round(SMOT(n)/1000)+' s)':'Pick a bar you have ore for',()=>smoStart(SMSEL),'#3a5a30',!n||cash()<f);
-  tx('No Smithing XP, and any level: I do the work.',x+w/2,y+296,'#999',9,'center')}
- const x=404,y=96;card(x,y,384,364);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
- Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*44;inset(x+12,ry,360,40);drawIcon(id,x+16,ry+4,32);
-  tx(o.n+' (level '+o.lv+')',x+54,ry+17,bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+31,'#999',9);tx(sellP(id)+' gp',x+364,ry+24,'#e8c020',11,'right')});
- tx('My forge and anvil are free to use: press E by them.',x+192,y+316,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+336,'#e8c020',11,'center')}
+  btn(x+20,y+h-78,w-40,36,n?'Smelt '+n+' for '+f.toLocaleString()+' coins (~'+Math.round(SMOT(n)/1000)+' s)':'Pick a bar you have ore for',()=>smoStart(SMSEL),'#3a5a30',!n||cash()<f);
+  tx('No Smithing XP, and any level: I do the work.',x+w/2,y+h-28,'#999',9,'center')}
+ const x=404,y=96,h=H-64-y,L=Object.keys(BARS).filter(b=>!BARS[b].sm),rh=Math.min(44,Math.floor((h-38-52)/L.length));card(x,y,384,h);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
+ L.forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*rh,ih=rh-4;inset(x+12,ry,360,ih);drawIcon(id,x+16,ry+3,Math.min(32,ih-6));
+  tx(o.n+' (level '+o.lv+')',x+54,ry+Math.round(ih*.42),bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+ih-5,'#999',9);tx(sellP(id)+' gp',x+364,ry+ih/2+4,'#e8c020',11,'right')});
+ tx('My forge and anvil are free to use: press E by them.',x+192,y+h-34,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+h-14,'#e8c020',11,'center')}

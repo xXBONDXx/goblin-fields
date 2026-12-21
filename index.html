@@ -1836,7 +1836,7 @@ function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','war
 function drawRare(){if(!RAREP||!['play','town','house'].includes(state))return;const a=(performance.now()-RAREP.at)/1000;if(a>3){RAREP=null;return}
  const sc=a<.18?.6+a/.18*.55:a<.3?1.15-(a-.18)/.12*.15:1,al=a>2.6?(3-a)/.4:1;ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.translate(W/2,H*.3);ctx.scale(sc,sc);
  ctx.font='bold 76px "Courier New", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#000';ctx.strokeText('RARE',0,0);ctx.fillStyle=RAREP.c;ctx.fillText('RARE',0,0);ctx.restore()}
-function drawLog(){if(!['town','play','house'].includes(state)||CUI||BRW||GSU||PHJ)return; /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
+function drawLog(){if(!['town','play','house'].includes(state)||CUI||BRW||GSU||PHJ||OPT)return; /* nor over Options' Close button */ /* not over the crafting screen's tiles */const now=performance.now(),L=LOGM.filter(m=>now-m.at<12000).slice(-5);if(!L.length)return;
  const Q=L.flatMap(m=>wrap(m.t,42).map((t,j)=>({t:j?'  '+t:t,c:m.c,at:m.at}))).slice(-8); /* it2: long lines carry on below (they used to be cut off) */
  const x=8,lh=15,y0=H-58-Q.length*lh-(tmT>0&&state==='town'?wrap(tmsg,94).length-1:0)*17; /* above a long message at the bottom */ctx.fillStyle='rgba(16,10,4,.62)';ctx.fillRect(x,y0-4,316,Q.length*lh+8);ctx.strokeStyle='rgba(200,160,80,.5)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y0-3.5,315,Q.length*lh+7);
  Q.forEach((m,i)=>{ctx.globalAlpha=Math.min(1,(12000-(now-m.at))/1500);tx(m.t,x+7,y0+11+i*lh,m.c,11);ctx.globalAlpha=1})}
@@ -3298,8 +3298,10 @@ function shade(c,a){if(c[0]==='r'){const m=c.match(/\d+/g);c='#'+((1<<24)|(m[0]<
 function frame(x,y,w,h,hl){ctx.strokeStyle='#120a04';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.strokeStyle=hl?'#ffd860':'#a8843c';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,w-3,h-3);ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeRect(x+2.5,y+2.5,w-5,h-5)}
 function studs(x,y,w,h){ctx.fillStyle='#d8b060';for(const [cx,cy] of [[x+5,y+5],[x+w-5,y+5],[x+5,y+h-5],[x+w-5,y+h-5]]){ctx.fillRect(cx-1.5,cy-1.5,3,3);ctx.fillStyle='#fff0b0';ctx.fillRect(cx-1.5,cy-1.5,1,1);ctx.fillStyle='#d8b060'}}
 /* sunken stone-dark box for rows and slots */
-function inset(x,y,w,h,col){ctx.fillStyle=col||'#1c140c';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y,2,h);ctx.fillStyle='rgba(255,220,160,.07)';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h)}
-function btn(x,y,w,h,l,fn,col,off){
+function inset(x,y,w,h,col){if(SHON&&y<H-60)SHM=Math.max(SHM,y+h);ctx.fillStyle=col||'#1c140c';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y,w,2);ctx.fillRect(x,y,2,h);ctx.fillStyle='rgba(255,220,160,.07)';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h)}
+/* tx, with the font made smaller (to 6 px at least) when the text is wider than mw */
+function txFit(s,x,y,col,sz,al,mw){sz=sz||14;ctx.font='bold '+sz+'px "Courier New",monospace';const w=ctx.measureText(s).width;tx(s,x,y,col,w>mw?Math.max(6,Math.floor(sz*mw/w)):sz,al)}
+function btn(x,y,w,h,l,fn,col,off){if(SHON&&y<H-60)SHM=Math.max(SHM,y+h); /* a shop page's height, for its scrolling (shScroll) */
  const hov=!off&&inR(x,y,w,h),fs=h<24?11:13,base=off?'#2c2a28':col||'#5a3e22';
  const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,shade(base,hov?45:22));gr.addColorStop(1,shade(base,hov?5:-18));
  ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,240,200,.14)';ctx.fillRect(x+3,y+3,w-6,1);
@@ -3307,7 +3309,7 @@ function btn(x,y,w,h,l,fn,col,off){
  tx(l,x+w/2,y+h/2+fs*.36,off?'#8a8478':hov?'#fff2c0':'#f8d860',fs,'center');
  if(!off)BT.push({x,y,w,h,fn});
 }
-function card(x,y,w,h,hl,dim){
+function card(x,y,w,h,hl,dim){if(SHON)SHM=Math.max(SHM,y+h);
  const gr=ctx.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,dim?'#2c2a28':hl?'#5e4628':'#3e2e1c');gr.addColorStop(1,dim?'#1e1d1c':hl?'#44321c':'#2a1e12');
  ctx.fillStyle=gr;ctx.fillRect(x,y,w,h);frame(x,y,w,h,hl);if(!dim)studs(x,y,w,h);
 }
@@ -12238,19 +12240,20 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
  [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['vil','Villagers'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*106,y+44,100,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
- if(OPTT==='set'){const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
-  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;tx(l,L,yy+18,'#fff',13);if(sub)tx(sub,L,yy+33,'#999',9);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
+ if(OPTT==='set'){const lab=(yy,l,sub,r)=>{txFit(l,L,yy+18,'#fff',13,'left',r-L-8);if(sub)txFit(sub,L,yy+33,'#999',9,'left',r-L-8)}; /* labels stop short of their buttons (it2, 2026-12-21) */
+  const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;lab(yy,l,sub,x+w-190);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
+  const vrow=(i,l,on,tg,get,set,sub)=>{const yy=y0+i*31;lab(yy,l,sub,x+w-330);btn(x+w-330,yy+2,110,29,on?'On':'Off',tg,'#3a5a30');
    btn(x+w-190,yy+2,40,29,'-',()=>{set(Math.max(0,get()-.1));saveSettings()});tx(Math.round(get()*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{set(Math.min(1,get()+.1));saveSettings();sfx('coin')})};
   vrow(0,'Sound',!SET.mute,()=>{SET.mute=SET.mute?0:1;saveSettings();MUSK=''},()=>SET.vol,v=>{SET.vol=v},'M turns all sound on or off');
   vrow(1,'Music',SET.mus,()=>{SET.mus=SET.mus?0:1;saveSettings();MUSK=''},()=>SET.mvol,v=>{SET.mvol=v},'New tunes for every area, faster in a fight');
   row(2,'Screen shake',SET.shake?'On':'Off',()=>{SET.shake=SET.shake?0:1;saveSettings()},'When you are hit, and when a heavy weapon lands');
-  {const yy=y0+3*31;tx('Hit numbers, XP pop-ups',L,yy+18,'#fff',13);tx('Damage you do; XP you gain',L,yy+33,'#999',9);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
+  {const yy=y0+3*31;lab(yy,'Hit numbers, XP pop-ups','Damage you do; XP you gain',x+w-330);btn(x+w-330,yy+2,130,29,'Hits: '+(SET.nums?'On':'Off'),()=>{SET.nums=SET.nums?0:1;saveSettings()},'#3a5a30');
    btn(x+w-190,yy+2,140,29,'XP: '+(SET.xpp?'On':'Off'),()=>{SET.xpp=SET.xpp?0:1;XPP=[];saveSettings()},'#3a5a30')}
   row(4,'Rollback (smooth online movement)',SET.roll?'On':'Off',()=>{SET.roll=SET.roll?0:1;PEND=[];ROLLX='';saveSettings()},'Online: you, enemies and your shots react at once (test)');
   row(5,'Team join pop-ups',SET.gopop?'On':'Off',()=>{SET.gopop=SET.gopop?0:1;saveSettings()},'Online: the box when a team heads into a dungeon (J still joins)');
   row(6,'Quick camera turning',SET.lo?'On':'Off',()=>{SET.lo=SET.lo?0:1;saveSettings()},'Less detail while the camera turns, for slower computers');
   row(7,'Detail',['Auto','High','Low'][SET.dq|0]+(SET.dq?'':DQA?' (lower)':''),()=>{SET.dq=((SET.dq|0)+1)%3;DQA=0;saveSettings()},'Auto: less detail if it stutters');
-  {const yy=y0+8*31;tx('Minimap',L,yy+18,'#fff',13);tx('Corner, on / off, size',L,yy+33,'#999',9);btn(x+w-452,yy+2,116,29,MMPN[SET.mmp|0],()=>{SET.mmp=((SET.mmp|0)+1)%4;saveSettings()},'#3a5a30');btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
+  {const yy=y0+8*31;lab(yy,'Minimap','Corner, on/off, size',x+w-452);btn(x+w-452,yy+2,116,29,MMPN[SET.mmp|0],()=>{SET.mmp=((SET.mmp|0)+1)%4;saveSettings()},'#3a5a30');btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
    btn(x+w-190,yy+2,40,29,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}
   row(9,'Speech bubbles',SET.bub?'On':'Off',()=>{SET.bub=SET.bub?0:1;saveSettings()},'What the villagers say as you pass')}
  else if(OPTT==='ch'){
@@ -12340,10 +12343,10 @@ function pStats(x){
  /* every skill in a two-column grid: name, level and progress; hover for the details */
  const SKL=['melee','ranged','magic','hp','pray','slay','summ','hunt','wc','cook','fish','mine','smith','craft','pharm'];
  SKL.forEach((k,i)=>{
-  const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(232/Math.ceil(SKL.length/2)|0),ch=(232/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k);
+  const cx=x+7+(i%2)*94,y=122+Math.floor(i/2)*(226/Math.ceil(SKL.length/2)|0),ch=(226/Math.ceil(SKL.length/2)|0)-3,nd=need(G.lv[k],k); /* (226: clear of WEAKNESSES below) */
   inset(cx,y,92,ch);
   ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+5,6,6);
-  tx(SK[k],cx+13,y+12,'#fff',9);tx(String(G.lv[k]),cx+88,y+ch-4,'#ff0',13,'right');
+  {ctx.font='bold 13px "Courier New",monospace';const lw=ctx.measureText(String(G.lv[k])).width;ctx.font='bold 9px "Courier New",monospace';const nw=ctx.measureText(SK[k]).width,room=92-13-4;tx(SK[k],cx+13,y+12,'#fff',nw>room?Math.max(6,Math.floor(9*room/nw)):9);tx(String(G.lv[k]),cx+88,y+ch-3,'#ff0',lw>30?11:13,'right')} /* the name on top, the level under it at the right: never on top of each other (it2, 2026-12-21) */
   ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,G.lv[k]>=MAXLV?58:58*Math.min(1,G.xp[k]/nd),4);
   const info=k==='pharm'?'Potions found: '+PHR.filter(r=>G.ph.j[r.k]).length+' of '+PHR.length:k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=bl('cook')).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=bl('fish')).map(f=>f.n.toLowerCase()).join(', '):k==='craft'?'Can make up to '+iName(CRR.filter(r=>r.lv<=bl('craft')).sort((a,b)=>b.lv-a.lv)[0].id).toLowerCase():k==='smith'?'Can smelt '+Object.values(BARS).filter(o=>o.lv<=bl('smith')).map(o=>o.n.toLowerCase()+'s').join(', '):k==='mine'?'Can mine '+Object.values(ORES).filter(o=>o.lv<=bl('mine')).map(o=>o.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=bl('wc')).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=bl('hunt')).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
   BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}
@@ -12491,11 +12494,23 @@ const sdOK=e=>{try{const n=iName(e.id);return !!n&&n!==e.id&&bPrice(e.id)>=0}cat
 function shopData(){const D=SHOPD[tab];if(!D.ok)D.ok=D.L.filter(sdOK);if(!D.ok.length){shopVil();return}
  D.ok.forEach((e,k)=>{if(k>=24)return;const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,c=sdPrice(e),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(e.id,x+6,y+7,44);
   wrap(iName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));btn(x+108,y+30,74,22,c.toLocaleString(),()=>sdBuy(e),cash()>=c?'#3a5a30':'#5a2a2a');if(hov)tip=iTip(e.id)})}
+/* a shop's page scrolls when it's taller than the room between the greeting and the bottom buttons (it2, 2026-12-21: Elda's 4th set
+   ran under the buttons). Measured from the cards and buttons drawn (SHM, in card / btn), so a page that fits draws exactly as before.
+   The mouse wheel or the bar on the right moves it; buttons scrolled out of sight can't be clicked */
+let SHS={k:'',y:0,max:0,lim:0},SHON=false,SHM=0;const SHT=82,SHB=()=>H-60;
+function shScroll(fn){const k=tab+'|'+sellMode+'|'+T2V+'|'+UGV;if(SHS.k!==k)SHS={k,y:0,max:0,lim:0};
+ const over=SHS.max>SHB()+2;SHS.lim=over?SHS.max-SHB()+10:0;SHS.y=cl(SHS.y,0,SHS.lim);const y=SHS.y,n0=BT.length,my0=my;SHM=0;SHON=true;
+ if(over){ctx.save();ctx.beginPath();ctx.rect(0,SHT,W,SHB()-SHT);ctx.clip();ctx.translate(0,-y);my=my<SHT||my>SHB()?-9999:my+y}
+ try{fn()}finally{SHON=false;if(over){ctx.restore();my=my0;const nb=BT.splice(n0);for(const b of nb){b.y-=y;if(b.y>=SHT-1&&b.y+b.h<=SHB()+1)BT.push(b)}}SHS.max=SHM}
+ if(over){const bh=SHB()-SHT,th=Math.max(30,bh*bh/(bh+SHS.lim)),ty=SHT+(bh-th)*(SHS.lim?y/SHS.lim:0);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(W-9,SHT,6,bh);ctx.fillStyle='#a8843c';ctx.fillRect(W-9,ty,6,th);
+  if(inR(W-14,SHT,14,bh))BT.push({x:W-14,y:SHT,w:14,h:bh,fn:()=>{SHS.y=cl((my-SHT-th/2)/(bh-th)*SHS.lim,0,SHS.lim)}});
+  if(y<SHS.lim)tx('▼ scroll for more',W-14,SHB()-4,'#ffd860',10,'right')}}
+const shWheel=e=>{if(state!=='shop'||!SHS.lim)return false;SHS.y=cl(SHS.y+(e.deltaY>0?60:-60),0,SHS.lim);return true};
 function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();
+ shScroll(()=>{if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
@@ -12614,17 +12629,17 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
  hcPanel();
- TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);tx('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10)});
+ TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);txFit('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10,'left',160)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(bl('hunt'))+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');
  tx('The higher your Hunter level, the less often a catch slips free.',W/2,388,'#bbb',10,'center');
  tx('I buy hides and furs for a bit more than Pip: click Sell items.',W/2,412,'#e8c020',11,'center')}
 /* Jack the lumberjack and Dorrin the miner, in the quarry (it2, 2026-12-06): tools on the left, what they pay on the right */
 function toolList(L,c,sk){L.forEach((r,i)=>{if(i>=5)return;const id=c+':'+i,y=96+i*62;itemCard(12,y,380,id);tx(SK[sk]+' '+r[1],300,y+40,G.lv[sk]>=r[1]?'#9d9':'#f88',10,'right')})}
 function shopLumber(){toolList(AXES,'x','wc');
- const x=404,y=96;card(x,y,384,320);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center');
- Object.values(TREES).forEach((t,i)=>{const id='l:'+t.log,ry=y+40+i*40;inset(x+12,ry,360,36);drawIcon(id,x+16,ry+4,28);
-  tx(t.n+' (level '+t.lv+')',x+50,ry+15,bl('wc')>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+29,'#999',9);
-  tx(sellP(id)+' gp',x+364,ry+22,'#e8c020',11,'right')});
+ const L=Object.values(TREES),x=404,y=96,h=H-64-y,rh=Math.min(40,Math.floor((h-46)/L.length));card(x,y,384,h);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center'); /* rows shrink to fit them all (it2, 2026-12-21: they ran under the buttons) */
+ L.forEach((t,i)=>{const id='l:'+t.log,ry=y+38+i*rh,k=(rh-4)/36;inset(x+12,ry,360,rh-4);drawIcon(id,x+16,ry+3,Math.round(28*k));
+  tx(t.n+' (level '+t.lv+')',x+50,ry+Math.round(13*k)+1,bl('wc')>=t.lv?'#fff':'#f88',11);tx(t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+Math.round(26*k)+1,'#999',9);
+  tx(sellP(id)+' gp',x+364,ry+(rh-4)/2+4,'#e8c020',11,'right')});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center')}
 /* Durrik's quest, The old shaft (it2, 2026-12-07; Dorrin's brother, by the shaft): at Mining 30 he asks for OQN support beams (which you can make once you have
    the quest, at Crafting 30), OQL lanterns and OQO lamp oil, to open the boarded-up shaft in the Dark Oak Forest. G.oq: 0 not
@@ -12783,22 +12798,22 @@ function shopW(){
  });
  tx(T2V?'Master stock: unlocked with my big order.':'Axes are sold by Jack the lumberjack now: the quarry, south of the bank square.',W/2,480,'#bbb',11,'center');
 }
-function shopArm(){
+function shopArm(){let rows=0;
  ST.forEach((s,ci)=>{
   const x=12+ci*262;
   tx(SK[s].toUpperCase()+' ARMOUR (lvl '+G.lv[s]+')',x+127,98,COL[s],12,'center');
-  let row=0;ARMS.forEach((a,i)=>{if(a.s!==s||a.boss||!!a.t2!==T2V)return;
+  let row=0;ARMS.forEach((a,i)=>{if(a.s!==s||a.boss||a.ore||!!a.t2!==T2V)return;rows=Math.max(rows,row+1);
    const y=106+(row++)*122;
    card(x,y,255,116,full()===a);
    tx(a.n,x+8,y+16,'#fff',13);tx('needs '+a.req,x+247,y+16,G.lv[s]>=a.req?'#9d9':'#f88',10,'right');
-   {const t=bonus(a,1);tx(t,x+8,y+31,'#9d9',t.length>40?8:10)} /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
+   {const t=bonus(a,1);ctx.font='bold 10px "Courier New",monospace';const f=Math.max(7,Math.min(10,Math.floor(10*239/Math.max(1,ctx.measureText(t).width))));tx(t,x+8,y+31,'#9d9',f)} /* shrunk to fit the card */ /* the column already says the style */tx('Set: '+a.d,x+8,y+44,'#fa4',9);
    for(let j=0;j<3;j++){const py=y+52+j*21,id='a:'+i+':'+j,pr=iPrice(id),wn=G.wr[j]===i;
     tx(PN[i][j],x+8,py+14,wn?'#ff0':'#ddd',10);
     if(owned(id))tx(wn?'worn':'owned',x+150,py+14,wn?'#ff0':'#8a8',9,'right');
     btn(x+156,py,90,19,'Buy '+pr.toLocaleString(),()=>buy(id),null,cash()<pr||!invFree())}
   });
  });
- tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,H-72,'#aaa',10,'center');
+ {const y=Math.max(H-72,106+rows*122+10);tx("Pieces give Hat 25% · Body 45% · Legs 30% of a set's bonus. Wear all 3 of one set for its special.",W/2,y,'#aaa',10,'center');if(SHON)SHM=Math.max(SHM,y+6)}
 }
 function shopSup(){
  /* her food is bread and the fish you can catch yourself */
@@ -17053,7 +17068,7 @@ function shopCarto(){const c=cgOf(tab);if(!c)return shopVil();fogSync();const s=
   else if(!g.on)bt=['I\'ll do it',()=>cgTake(c)];
   else if(j.k==='kill'){L.push('Killed so far: '+(g.n||0)+' / '+j.need);if((g.n||0)>=j.need)bt=['Report back',()=>cgDone(c)]}
   else{const h=hasN(j.id);L.push('You have '+Math.min(h,j.need)+' / '+j.need);if(h>=j.need)bt=['Hand them over',()=>cgDone(c)]}}
- tx(hd,W/2,y0+32,'#ffe8a8',13,'center');L.forEach((l,i)=>tx(l,W/2,y0+64+i*17,i===3&&s<2?'#fff':'#ddd',i===3&&s<2?13:11,'center'));
+ txFit(hd,W/2,y0+32,'#ffe8a8',13,'center',w-24);L.forEach((l,i)=>txFit(l,W/2,y0+64+i*17,i===3&&s<2?'#fff':'#ddd',i===3&&s<2?13:11,'center',w-24)); /* long land names: smaller, not past the card */
  if(bt)btn(W/2-100,y0+190,200,38,bt[0],bt[1],'#3a6a30');
  tx('Lands on your map: '+mapped+' of '+cgLands().length+'.  Walking clears the fog around you, too.',W/2,y0+272,'#b8a880',10,'center')}
 let CGL=null;const cgLands=()=>CGL||(CGL=(()=>{const S_=new Set();for(let q=0;q<WGW*WGH;q+=7)if(!(WGF[q]&1)){const u=fogUq(q);if(u>=0)S_.add(u)}return [...S_]})());
@@ -17530,22 +17545,22 @@ function smoStart(b){if(G.smo)return;const o=BARS[b],n=barCan(b);if(n<1)return n
 function smoCollect(){const s=G.smo;if(!s||Date.now()<s.t)return;let g=0;while(s.n>0&&invAdd('B:'+s.b)){s.n--;g++}if(g)G.log['B:'+s.b]=1;if(!s.n)G.smo=null;save();
  note(g?'You collect '+g+' '+BARS[s.b].n.toLowerCase()+(g>1?'s':'')+(G.smo?'. Make room for the other '+G.smo.n+'!':'.'):'Your inventory is full!',3);if(g)sfx('drop')}
 function shopSmith(){itemCard(12,96,380,'H:0');tx('Needed at an anvil',300,136,'#bbb',10,'right');
- {const x=12,y=160,w=380;card(x,y,w,300);tx('LET ME SMELT IT FOR YOU',x+w/2,y+22,'#ffd860',12,'center');
+ {const x=12,y=160,w=380,h=H-64-y;card(x,y,w,h); /* sized to the room above the buttons, rows to fit (it2, 2026-12-21) */tx('LET ME SMELT IT FOR YOU',x+w/2,y+22,'#ffd860',12,'center');
   const s=G.smo;
   if(s){drawIcon('B:'+s.b,x+w/2-26,y+40,52);tx(s.n+' x '+BARS[s.b].n,x+w/2,y+112,'#fff',13,'center');const l=smoLeft();
    if(l>0){tx('Ready in '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'),x+w/2,y+134,'#e8c020',12,'center');tx('Come back then, or wait here.',x+w/2,y+152,'#999',10,'center')}
    btn(x+w/2-90,y+170,180,36,l>0?'Not ready yet':'Collect your bars',smoCollect,'#3a6a30',l>0);
    tx('One job at a time.',x+w/2,y+228,'#999',10,'center');return}
-  Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*34,on=SMSEL===b;inset(x+10,ry,w-20,30,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,26);
-   tx(o.n,x+46,ry+13,n?'#fff':'#999',11);tx(needTxt(o.ore)+' each',x+46,ry+26,'#999',9);tx(n?'You have ore for '+n:'No ore',x+w-16,ry+19,n?'#9d9':'#777',10,'right');
-   BT.push({x:x+10,y:ry,w:w-20,h:30,fn:()=>{SMSEL=b}})});
+  {const L=Object.keys(BARS).filter(b=>!BARS[b].sm),rh=Math.min(34,Math.floor((h-34-86)/L.length));L.forEach((b,i)=>{const o=BARS[b],n=barCan(b),ry=y+34+i*rh,on=SMSEL===b,ih=rh-4;inset(x+10,ry,w-20,ih,on?'#3a3018':null);drawIcon('B:'+b,x+14,ry+2,ih-4);
+   tx(o.n,x+46,ry+Math.round(ih*.43),n?'#fff':'#999',11);tx(needTxt(o.ore)+' each',x+46,ry+ih-4,'#999',9);tx(n?'You have ore for '+n:'No ore',x+w-16,ry+ih/2+4,n?'#9d9':'#777',10,'right');
+   BT.push({x:x+10,y:ry,w:w-20,h:ih,fn:()=>{SMSEL=b}})})}
   const n=barCan(SMSEL),f=SMOF(SMSEL,Math.max(1,n));
-  btn(x+20,y+246,w-40,36,n?'Smelt '+n+' for '+f.toLocaleString()+' coins (~'+Math.round(SMOT(n)/1000)+' s)':'Pick a bar you have ore for',()=>smoStart(SMSEL),'#3a5a30',!n||cash()<f);
-  tx('No Smithing XP, and any level: I do the work.',x+w/2,y+296,'#999',9,'center')}
- const x=404,y=96;card(x,y,384,364);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
- Object.keys(BARS).filter(b=>!BARS[b].sm).forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*44;inset(x+12,ry,360,40);drawIcon(id,x+16,ry+4,32);
-  tx(o.n+' (level '+o.lv+')',x+54,ry+17,bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+31,'#999',9);tx(sellP(id)+' gp',x+364,ry+24,'#e8c020',11,'right')});
- tx('My forge and anvil are free to use: press E by them.',x+192,y+316,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+336,'#e8c020',11,'center')}
+  btn(x+20,y+h-78,w-40,36,n?'Smelt '+n+' for '+f.toLocaleString()+' coins (~'+Math.round(SMOT(n)/1000)+' s)':'Pick a bar you have ore for',()=>smoStart(SMSEL),'#3a5a30',!n||cash()<f);
+  tx('No Smithing XP, and any level: I do the work.',x+w/2,y+h-28,'#999',9,'center')}
+ const x=404,y=96,h=H-64-y,L=Object.keys(BARS).filter(b=>!BARS[b].sm),rh=Math.min(44,Math.floor((h-38-52)/L.length));card(x,y,384,h);tx('BARS, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
+ L.forEach((b,i)=>{const o=BARS[b],id='B:'+b,ry=y+38+i*rh,ih=rh-4;inset(x+12,ry,360,ih);drawIcon(id,x+16,ry+3,Math.min(32,ih-6));
+  tx(o.n+' (level '+o.lv+')',x+54,ry+Math.round(ih*.42),bl('smith')>=o.lv?'#fff':'#f88',11);tx(needTxt(o.ore),x+54,ry+ih-5,'#999',9);tx(sellP(id)+' gp',x+364,ry+ih/2+4,'#e8c020',11,'right')});
+ tx('My forge and anvil are free to use: press E by them.',x+192,y+h-34,'#bbb',10,'center');tx('I buy bars and hammers: click Sell items.',x+192,y+h-14,'#e8c020',11,'center')}
 /* ---- crafting: ammo, gems, herb drops, gathering, the benches ---- */
 const ammoB=s=>{const a=G&&G.ammo;if(!a)return 0;const m=AMMO[a.split(':')[1]];return m&&m.s===s?m.b:0};
 function ammoUse(s){if(!ammoB(s))return;const b=sBase(G.ammo),n=qty(G.ammo)-1;G.ammo=n>0?mkS(b,n):null;if(!G.ammo)note('Out of '+AMMO[b.split(':')[1]].n.toLowerCase()+'!',2.5)}
@@ -21357,7 +21372,7 @@ SET.vil=vilClean(SET.vil);vilSync();
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(shWheel(e)){e.preventDefault();return}if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BMDG)mapDragTo();if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;

@@ -88,7 +88,7 @@ function shopCarto(){const c=cgOf(tab);if(!c)return shopVil();fogSync();const s=
   else if(!g.on)bt=['I\'ll do it',()=>cgTake(c)];
   else if(j.k==='kill'){L.push('Killed so far: '+(g.n||0)+' / '+j.need);if((g.n||0)>=j.need)bt=['Report back',()=>cgDone(c)]}
   else{const h=hasN(j.id);L.push('You have '+Math.min(h,j.need)+' / '+j.need);if(h>=j.need)bt=['Hand them over',()=>cgDone(c)]}}
- tx(hd,W/2,y0+32,'#ffe8a8',13,'center');L.forEach((l,i)=>tx(l,W/2,y0+64+i*17,i===3&&s<2?'#fff':'#ddd',i===3&&s<2?13:11,'center'));
+ txFit(hd,W/2,y0+32,'#ffe8a8',13,'center',w-24);L.forEach((l,i)=>txFit(l,W/2,y0+64+i*17,i===3&&s<2?'#fff':'#ddd',i===3&&s<2?13:11,'center',w-24)); /* long land names: smaller, not past the card */
  if(bt)btn(W/2-100,y0+190,200,38,bt[0],bt[1],'#3a6a30');
  tx('Lands on your map: '+mapped+' of '+cgLands().length+'.  Walking clears the fog around you, too.',W/2,y0+272,'#b8a880',10,'center')}
 let CGL=null;const cgLands=()=>CGL||(CGL=(()=>{const S_=new Set();for(let q=0;q<WGW*WGH;q+=7)if(!(WGF[q]&1)){const u=fogUq(q);if(u>=0)S_.add(u)}return [...S_]})());

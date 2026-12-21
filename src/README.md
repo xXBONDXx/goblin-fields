@@ -32,6 +32,7 @@ In the order they're joined:
 | `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
 | `save/save.js` | the save object G: new, fixed up, saved |
 | `save/characters.js` | the character list and cloud saves |
+| `save/move-character.js` | Move and Load a character on the title screen: a file to carry a character to another web address |
 | `core/sound.js` | music and sound effects |
 | `core/particles.js` | particles, fireworks, delayed actions |
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |

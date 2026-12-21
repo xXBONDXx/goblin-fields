@@ -40,9 +40,11 @@ function drawTitle(){
   tx(fmt(g.bank)+' coins  ·  best wave '+(g.best||0),x+90,y+70,'#e8c020',12);
   btn(x+330,y+12,96,32,'Play',()=>openChar(c.id),'#3a5a30',dis);
   if(NET)btn(x+432,y+12,96,32,'Online',()=>openChar(c.id,'online'),'#2a4a6a',dis);
+  btn(x+330,y+rh-32,96,22,'Move',()=>moveChar(c),'#4a3a5a',dis);if(!TDEL&&inR(x+330,y+rh-32,96,22))tip=['Move this character','Your character only lives in this browser, at this web address. This saves a copy to a file, so you can carry on somewhere else without losing progress.'];
   btn(x+432,y+rh-32,96,22,'Delete',()=>{TDEL=c},'#5a2a2a',dis)});
  const my=104+n*(rh+8)+6;
  if(n<MAXCH)btn(W/2-110,my,220,40,n?'Make a character':'Make your first character',makeChar,'#5a4a20',dis);
+ if(n<MAXCH){btn(W/2-110,my+46,220,28,'Load a character',loadChar,'#4a3a5a',dis);if(!TDEL&&inR(W/2-110,my+46,220,28))tip=['Load a character','Played at another address or on another computer? Press Move there, then pick that file here to keep all your levels, items and coins.']}
  else tx(MAXCH+' characters is the most: delete one to make another.',W/2,my+22,'#aaa',12,'center');
  if(OPENING)tx('Opening…',W/2,H-62,'#fc8',13,'center');
  if(TMSG)wrap(TMSG,84).forEach((l,i)=>tx(l,W/2,H-44+i*15,'#fc8',12,'center'));

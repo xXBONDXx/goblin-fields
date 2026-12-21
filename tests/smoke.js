@@ -924,6 +924,12 @@ function check(name, ok, detail) {
   check('three characters, newest first', await ev("TLIST.length === 3 && TLIST[0].g.look.name === 'Cy'"));
   await ev('makeChar()');
   check('no fourth character', await ev("state === 'title' && TLIST.length === 3"));
+  { const mv = await ev(`(() => { const r = {}, c = TLIST.find(c => c.g.look.name === 'Bo'), t = chFileOut(c.id), n0 = chIds().length, k0 = chEntry(c.id); r.same = / already here/.test(chFileIn(t)) && chIds().length === n0;
+      const F = f => JSON.stringify({ kind: MVF, v: 1, id: 'zzzzzzzz01', data: f(JSON.parse(k0.data)) }); const bad = ['', 'x', '{}', null, 'null', F(g => 'x'), F(g => { g.look = 5; return JSON.stringify(g) }), F(g => { g.look.name = { a: 1 }; return JSON.stringify(g) }), F(g => { g.lv.melee = 'x'; return JSON.stringify(g) }), F(g => { g.bank = null; return JSON.stringify(g) }), F(g => { g.inv = {}; return JSON.stringify(g) })];
+      r.bad = bad.every(b => chFileIn(b) !== '') && chIds().length === n0;
+      const keep = [localStorage.getItem(CHL), localStorage.getItem(CHK + c.id)]; chList(null, c.id); lsDel(CHK + c.id); const m = chFileIn(t), id = chIds().find(i => { const e = chEntry(i); return e && chParse(e.data).mid === c.id }), g = id && chParse(chEntry(id).data), o = chParse(k0.data); r.in = m === '' && !!g && id !== c.id && g.id === id;
+      const w = q => { const z = JSON.parse(JSON.stringify(q)); delete z.id; delete z.mid; return JSON.stringify(z) }; r.whole = !!g && w(g) === w(o); r.twice = chFileIn(t) !== ''; r.again = !!id && chFileIn(chFileOut(id)) !== ''; if (id) lsDel(CHK + id); localStorage.setItem(CHL, keep[0]); localStorage.setItem(CHK + c.id, keep[1]); titleList(); return r })()`);
+    check('a character moves to another address in a file with everything it has, the same one is not loaded twice, and bad files are refused (it2)', Object.values(mv).every(Boolean), JSON.stringify(mv)); }
   await ev(`delChar(TLIST.find(c => c.g.look.name === 'Bo').id)`);
   await wait(200);
   check('deleting a character', await ev("TLIST.length === 2 && !TLIST.some(c => c.g.look.name === 'Bo')"));

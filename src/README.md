@@ -129,3 +129,8 @@ In the order they're joined:
 | `input/input.js` | mouse and keys |
 | `input/phones.js` | touch controls |
 | `ui/welcome.js` | the welcome splash, and the game loop (loop) |
+
+## Two builds
+
+`npm run build` writes `index.html`, one page with everything in it (the arcade; it warns from 20 of the arcade's 25 MB). `npm run build:server` writes `dist/server/`
+(not committed): the same page with the Godot models beside it in `models/`, for it2's server. Test that one with `GF_PAGE=dist/server/index.html node tests/smoke.js`.

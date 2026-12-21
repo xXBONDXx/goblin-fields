@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const PAGE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+const PAGE = pathToFileURL(process.env.GF_PAGE ? path.resolve(process.env.GF_PAGE) : path.join(__dirname, '..', 'index.html')).href; /* GF_PAGE=dist/server/index.html tests the server's version */
 let failed = 0;
 function check(name, ok, detail) {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`);

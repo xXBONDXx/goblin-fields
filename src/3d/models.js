@@ -79,3 +79,11 @@ const ANG={rabbit:{up:13,gs:.38,gh:[6,7.2],gl:[2.2,4.4,-3.6,-7.8],gty:3},fox:{up
 for(const k in ANG)if(MDLS['mon_'+k+'.body'])Object.assign(ANI3[k],ANG[k],{gp:'mon_'+k});
 /* ---- the palisade, the garrison and the city's pieces (list 4): tools/godot-models/city_pieces.gd ---- (palV is palH turned) */
 for(const k in CM3){const old=CM3[k];if(MDLS['city_'+k])CM3[k]=()=>mdl('city_'+k)||old()}
+/* ---- shop and inn furniture, and the regions' smelters (list 5): tools/godot-models/furniture.gd and smelters.gd ---- a counter is the one
+   counter (cnt) with its shop's goods on it; the rack, the shields and the anvil's coals are turned here as the old ones were */
+{const G=(k,f)=>{const old=IBM[k];if(old)IBM[k]=()=>f()||old()},one=k=>mdl('furn_'+k),turn=(k,ry)=>{const F=one(k);return F&&grp3({ry},F)};
+ for(const k of ['cnt','cntB','grind','bsw','crateX','mannS','mannB','mannD','mannC','chest','chestO','coins','bags','plant','tbl','appl','crateF','chairF','dress','globe','scrolls','herbp','potV'])G(k,()=>one(k));
+ for(const k of 'WASGFLVIU')G('cnt'+k,()=>{const a=one('cnt'),b=one('goods'+k);return a&&b&&a.concat(b)});
+ G('rackR',()=>turn('rackR',-Math.PI/2));G('shStand',()=>turn('shStand',-Math.PI/2));
+ G('anvil',()=>{const b=one('hotbox');return b&&grp3({ry:Math.PI/2},T3M.anvil(),b)});
+ for(const k in SMBK)G('smf_'+k,()=>{const F=one('smf_'+k);return F&&(SMBK[k]===1?F:grp3({k:SMBK[k]},F))})}

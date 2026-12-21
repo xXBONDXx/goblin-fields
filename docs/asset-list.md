@@ -34,7 +34,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 5. Shop and inn furniture (41)
 
-- [ ] redone
+- [x] redone (2026-12-21): modelled in Godot (`tools/godot-models/furniture.gd`, `smelters.gd`), same footprint and height; also the auctioneer's counter (`cntU`) and the world's bank chests (`CHEST3`). The shops' counters are one counter with each shop's goods on it; `bench` and the anvil itself are list 3's. About 1.1 MB in the page
 - Sheet: `docs/asset-sheets/shop-furniture.png`
 - Code: `IBM` in `src/3d/buildings.js`
 - What: cnt, cntW, cntA, cntB, grind, bsw, crateX, anvil, rackR, mann, mannS, mannB, mannD, mannC, shStand, chest, chestO, coins, bags, plant, bench, cntS, cntG, cntF, cntL, cntV, cntI, tbl, appl, crateF, chairF, dress, globe, scrolls, herbp, potV, smf_cold, smf_sun, smf_crucible, smf_bell, smf_moon

@@ -161,7 +161,7 @@ function npcSpec(n){return shapeSpec(npcBody(n),Object.assign({},NPC3[n.id]))}
 /* a body shape scales the file's own sizes (NPC Builder: a Chibi with long legs keeps them longer than other Chibis) */
 function shapeSpec(b,S){const m=(k,v)=>{S[k]=(S[k]||1)*v};if(b===1){m('hs',1.35);m('lg',.75);m('tl',.8)}else if(b===2){m('h',1.12);m('lg',1.12)}else if(b===4)m('h',.82);return S}
 const BOARD3=()=>[].concat(box3(-20,0,-1.5,-16,30,1.5,'#4a2e18'),box3(16,0,-1.5,20,30,1.5,'#4a2e18'),box3(-22,12,-1,22,38,1,'#7a4e2a'),box3(-18,16,1,-2,34,1.4,'#efe6cc'),box3(2,16,1,18,34,1.4,'#efe6cc'),pri3(-26,38,-6,26,6,10,'#6a2a1a'));
-const CHEST3=op=>[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
+const CHEST3=op=>mdl('furn_chest'+(op?'U':''))||[].concat(box3(-17,0,-11,17,14,11,'#7a4e2a'),box3(-17.4,14,-11.4,17.4,21,11.4,'#8e5e34'),box3(-13,0,-11.6,-9,21.4,11.6,'#4a4a52'),box3(9,0,-11.6,13,21.4,11.6,'#4a4a52'),box3(-3,9,11.4,3,16,12.4,op?'#e8c040':'#888888'));
 /* a villager in 3D: faces you when you're close, otherwise looks south */
 function npc3(n,hl){const x=n.x,y=n.y;
  if(hl||n.id===VED){G3();ctx.strokeStyle='#ff0';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,18,18,0,0,7);ctx.stroke();if(n.id===VED)vilPath3()}

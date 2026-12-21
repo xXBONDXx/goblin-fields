@@ -12,6 +12,9 @@ const needTxt=L=>L.map(([q,n])=>n+' '+iName(q).replace(/ ore$/,'').toLowerCase()
 function forgeMenu(){menu=null;CUI={k:'fo',pg:0}} /* the crafting screen (drawCui) */
 function startSmelt(b,g,c){const o=BARS[b];{const f=nearForge();if(f&&(f.sm||'')!==(o.sm||''))return note(o.sm?'Only the '+((SMLT.find(s=>s.k===o.sm)||{}).n||'right smelter').toLowerCase()+' can smelt '+o.n.toLowerCase()+'s.':'This smelter is only for its own metal.',3)}if(bl('smith')<o.lv)return note('You need Smithing level '+o.lv+' to smelt '+o.n.toLowerCase()+'s.',3);
  if(g?!gIng(o.ore,'',GOK):barCan(b)<1)return note('You need '+needTxt(o.ore)+(g?', one golden':'')+' for a '+o.n.toLowerCase()+'.',3);SMP={k:'f',b,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=null}
+/* it2 (2026-12-20): smelt everything in your bag, one metal after the other, the hardest first (so the coal goes to the best bars). SMP.all = on */
+function smNext(){const sm=(nearForge()||{}).sm||'';return Object.keys(BARS).filter(b=>(BARS[b].sm||'')===sm&&bl('smith')>=BARS[b].lv&&barCan(b)>0).sort((a,b)=>BARS[b].lv-BARS[a].lv)[0]||null}
+function smeltAll(){const b=smNext();if(!b)return note('You have nothing to smelt here.',3);startSmelt(b);if(SMP)SMP.all=1}
 function anvilMenu(){if(hamT()<0)return note('You need a hammer in your bag. Marcus sells them, at the forge south of the quarry.',3.5);
  menu=null;CUI={k:'an',g:CUI&&CUI.k==='an'?CUI.g:0,pg:0}} /* the crafting screen (drawCui), with a tab per group */
 function startSmith(i,g,c){const r=SMR[i];if(bl('smith')<r.lv)return note('You need Smithing level '+r.lv+' to make that.',3);
@@ -31,7 +34,8 @@ function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||
  const x=sxp('smith',f?o.xp:smrXp(r));G.log[id]=1;G.xp.smith+=x;lvl('smith');skDrop('smith',lv,x);if(!gq&&id[0]==='B')skDbl('smith',id);
  splat(P.x,P.y-48,'+1 '+iName(gq?'v:'+id:id).toLowerCase(),gq?'#ffd84a':f?o.c:'#d8d8e0');if(keep)splat(P.x,P.y-64,f?'Ore saved!':'Bars saved!','#9fe8ff');sfx('hit',50);
  if(!f){const a=nearAnvil(),ax=state==='house'?fRect(8)[0]+35:ANVIL.x,ay=state==='house'?fRect(8)[1]+8:ANVIL.y;burst(ax,ay,8,['#ffd060','#ff8a20','#fff'],120,.4,-40)}
- if(SMP.c>0&&--SMP.c<=0)SMP=null; /* made as many as asked for (the crafting screen's Make 1 / 5 / 10; 0 = until you run out) */
+ if(SMP.all&&barCan(SMP.b)<1){const b=smNext();if(b)SMP.b=b;else{note('Everything is smelted.',3);SMP=null}}
+ else if(SMP.c>0&&--SMP.c<=0)SMP=null; /* made as many as asked for (the crafting screen's Make 1 / 5 / 10; 0 = until you run out) */
  save()}
 /* the hammer or the glow while you work, and the progress bar */
 function smDraw(){if(!SMP||!P)return;const k=Math.min(1,SMP.w/smT());

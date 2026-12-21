@@ -1121,6 +1121,7 @@ function check(name, ok, detail) {
     P.x = FORGE.x; P.y = FORGE.y; for (let i = 0; i < 3; i++) { invAdd('n:copper'); invAdd('n:tin') } invAdd('n:gold');
     startSmelt('bronze'); for (let i = 0; i < 20 && SMP; i++) smithUpdate(1); const bars = hasN('B:bronze') === 3 && G.xp.smith > 0;
     G.lv.smith = 99; startSmelt('gold'); const coal = !SMP;
+    { const g0 = JSON.stringify(G.inv); G.inv.fill(null); invAdd(mkS('n:copper', 3)); invAdd(mkS('n:tin', 3)); invAdd(mkS('n:iron', 2)); SMP = null; smeltAll(); const first = SMP && SMP.b; let n = 0; while (SMP && n++ < 40) smithUpdate(2); const got = [first, hasN('B:iron'), hasN('B:bronze'), n]; G.inv = JSON.parse(g0); SMP = null; if (got[0] !== 'iron' || got[1] < 1 || got[2] !== 3 || n > 39) { console.error('smelt everything: ' + got); return false } }
     P.x = ANVIL.x; P.y = ANVIL.y + 22; invAdd('l:0'); invAdd('l:0'); const r = SMR.findIndex(q => q.id === 'x:0');
     startSmith(r); for (let i = 0; i < 4 && SMP; i++) smithUpdate(3); const noHam = !G.inv.includes('x:0');
     invAdd('H:0'); startSmith(r); for (let i = 0; i < 4 && SMP; i++) smithUpdate(3); const axe = G.inv.includes('x:0') && hasN('B:bronze') === 2;

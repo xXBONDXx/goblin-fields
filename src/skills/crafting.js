@@ -46,7 +46,7 @@ const crName=r=>r.f!=null?FURN[r.f][0]+' (furniture)':(r.n>1?r.n+' ':'')+iName(r
 function stationMenu(k){if(PHST.includes(k))return phOpen(k);if(k==='gem')return gsOpen();const S=WST[k];if(S.tool&&!hasTool(S.tool))return note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag. Aurelia sells them.',3);
  menu=null;CUI={k:'cr',s:k,pg:0}} /* the crafting screen (drawCui) */
 /* the crafting screen (it2, 2026-12-09, '3a'): every bench, the forge and the anvil show a grid of what you can make, with the cost
-   under each as pictures and have / need (red when short). Click a tile: make one. Right-click: make 5, 10 or all, (g), or inspect.
+   under each as pictures and have / need (red when short). Click a tile: make one (at a forge: smelt all you can, it2 2026-12-20). Right-click: make 1, 5, 10 or all, (g), or inspect.
    Only the menu is new: making things is still startCraft / startSmelt / startSmith (c = how many, 0 = until you run out).
    CUI (with the globals at the top) = {k: 'cr' a bench | 'fo' the forge | 'an' the anvil, s: the bench, g: the anvil's group (SMG), pg: page}. Your own screen only */
 const CUIR=[12,56,776,436],CUIP=18; /* the card (x, y, w, h: clear of the arcade's back tab and the toasts), tiles per page (6 x 3) */
@@ -77,7 +77,8 @@ function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
  BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null; /* the world's buttons under the card don't take clicks */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
  tx((c.k==='cr'?WST[c.s].n:c.k==='fo'?(((nearForge()||{}).sm&&SMLT.find(s=>s.k===nearForge().sm))||{n:'Forge'}).n:'Anvil').toUpperCase(),x+16,y+26,'#ffd860',14);
- tx((c.k==='fo'?'Smelt ore into bars.  ':'')+(sk==='craft'?'Crafting':'Smithing')+' level '+G.lv[sk]+'   ·   Click: make one   ·   Right-click: make 5, 10, all, inspect',x+16,y+44,'#c8b890',9);
+ tx((c.k==='fo'?'Smelt ore into bars.  ':'')+(sk==='craft'?'Crafting':'Smithing')+' level '+G.lv[sk]+(c.k==='fo'?'   ·   Click: smelt all   ·   Right-click: smelt 1, 5, 10, inspect':'   ·   Click: make one   ·   Right-click: make 5, 10, all, inspect'),x+16,y+44,'#c8b890',9);
+ if(c.k==='fo')btn(x+w-330,y+10,160,22,'Smelt everything',()=>{const b=SMP;smeltAll();if(SMP!==b)CUI=null},'#3a5a30',!smNext());
  if(c.k==='an'){let bx=x+150;SMG.forEach((g,i)=>{const bw=g.length*8+20;btn(bx,y+10,bw,22,g,()=>{c.g=i;c.pg=0},i===c.g?'#8a6a24':'#3a2a18');bx+=bw+6})}
  if(pgs>1){const px=x+w-160;btn(px,y+10,28,22,'<',()=>{c.pg--},null,c.pg<1);tx('Page '+(c.pg+1)+'/'+pgs,px+64,y+25,'#e8d8b0',10,'center');btn(px+100,y+10,28,22,'>',()=>{c.pg++},null,c.pg>=pgs-1)}
  btn(x+w-34,y+10,24,22,'X',()=>{CUI=null},'#6a2a1a');
@@ -94,7 +95,7 @@ function drawCui(){const c=CUI;if(!cuiNear()){CUI=null;return}
    tx(cuiFit(iName(q).toLowerCase(),tw-st-14-cw,8),X+st+10+cw,ry+st-5,'#a8a090',8);
    if(inR(X,ry,tw,st))tip=[iName(q),'You have '+hv+', it takes '+n+(sh?' (short by '+(n-hv)+')':'')]});
   if(hov&&!tip)tip=e.f!=null?[FURN[e.f][0],'Furniture for your house: place it in build mode']:(iTip(e.id)||[e.nm]);
-  c.T.push({x:X,y:Y,w:tw,h:th,id:e.id});BT.push({x:X,y:Y,w:tw,h:th,fn:()=>cuiGo(e,1),rc:()=>cuiMenu(e)})})}
+  c.T.push({x:X,y:Y,w:tw,h:th,id:e.id});BT.push({x:X,y:Y,w:tw,h:th,fn:()=>cuiGo(e,c.k==='fo'?0:1),rc:()=>cuiMenu(e)})})}
 function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;if(bl('craft')<r.lv)return note('You need Crafting level '+r.lv+' to make that.',3);
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
  if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=SMP=GTH=null}

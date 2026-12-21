@@ -1320,8 +1320,12 @@ function check(name, ok, detail) {
       await page.keyboard.press('Escape'); await wait(60); await page.keyboard.press('Escape'); await wait(100); R.push(await ev('!menu && !CUI && !OPT')); }
     R.push(await ev(`(() => { G.lv.smith = 1; P.zn = 14; P.x = FORGE.x; P.y = FORGE.y + 30; forgeMenu(); draw(); const a = CUI && CUI.k === 'fo' && CUI.T.length === Object.keys(BARS).filter(b => !BARS[b].sm).length; /* the regions' bars are smelted at their own smelters */
       invAdd('H:0'); P.x = ANVIL.x; P.y = ANVIL.y + 22; anvilMenu(); CUI.g = 2; draw(); const b = CUI && CUI.k === 'an' && CUI.T.length === Math.min(CUIP, SMR.filter(r => r.g === 2).length); /* a page at a time */
-      P.x += 300; draw(); const c = !CUI; G = fixG(window.__g); toTown(); return a && b && c })()`));
-    check('crafting screen: a real click makes one, right-click offers what you can afford, Esc closes; the forge and anvil use it too', R.every(Boolean), JSON.stringify(R)) }
+      P.x += 300; draw(); const c = !CUI;
+      /* it2 (2026-12-21): without a needle the sewing bench still opens, shows what it makes, and makes nothing */
+      G.inv = Array(INV).fill(null); G.lv.craft = 99; P.zn = 15; P.x = WST.sew.x; P.y = WST.sew.y + 18; CRP = null; stationMenu('sew'); draw(); const d = !!CUI && CUI.s === 'sew' && CUI.T.length > 0 && cuiNoTool(CUI) === 'needle';
+      const i = CRR.findIndex(r => r.st === 'sew'); startCraft(i, 0, 1); const e = !CRP; CUI = null;
+      G = fixG(window.__g); toTown(); return a && b && c && d && e })()`));
+    check('crafting screen: a real click makes one, right-click offers what you can afford, Esc closes; the forge and anvil use it too; the sewing bench opens without a needle but makes nothing', R.every(Boolean), JSON.stringify(R)) }
   check('sheep pen in the North woods: shear wool, walk in through the gate, not the fence', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.inv = Array(INV).fill(null); toTown(); P.zn = 2; P.x = PEN[0] + 80; P.y = PEN[1] + PEN[3] + 20;
     const n = nearPen(); startShear(); for (let i = 0; i < 4; i++) craftUpdate(.5); const w = hasN('F:wool') === 1; const fence = penBlock(PEN[0] - 20, PEN[1] + 50, PEN[0] + 10, PEN[1] + 50) && !penBlock(PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] + 20, PEN[0] + PEN[2] / 2, PEN[1] + PEN[3] - 10); G = fixG(g); toTown(); return n && w && fence })()`));
   check('golden food heals 1.5x, then a 5 s boost', await ev(`(() => { const p = mkPlayer(9, mkKit()); p.max = 100; p.hp = 10; p.pr = 0; p.prMax = 50; eatOrder(p, {f: 'trout', g: 1, i: -1}); const h1 = p.hp === 10 + Math.floor(FOOD.trout.h * 1.5) && p.gr === 5;

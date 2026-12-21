@@ -27,7 +27,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 4. Palisade, garrison and city pieces (9)
 
-- [ ] redone
+- [x] redone (2026-12-21): modelled in Godot (`tools/godot-models/city_pieces.gd`), same footprint and height; `palV` is `palH` turned by the game. About 0.25 MB in the page
 - Sheet: `docs/asset-sheets/camp-and-city.png`
 - Code: `CM3` in `src/world/trader.js`
 - What: palH, palV, tower, tent, dummy, flag, rack, well, gpost

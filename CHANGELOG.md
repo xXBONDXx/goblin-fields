@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **New palisade, garrison and city pieces** (not released yet): the town's log walls are lashed with rope, the watchtowers have ladders, cross-beams and shingle roofs, and the gateposts carry a lantern and the town's shield. The garrison has new red-trimmed tents, straw dummies with a target, a full weapon rack and a waving banner, and the wells have a bucket on a windlass. Looks only: walls and gates are where they were.
 - **New animals** (not released yet): the rabbit, fox, deer, boar, wolf, bear, lion and rhino are now sculpted in Godot. The deer has real antlers and a spotted coat, the lion a thick mane, the boar bristles and curled tusks, and the fox a bushy tail, and their legs bend as they walk. Looks only: they are as strong and as fast as before. Computers without a graphics card, or with Detail set to Low, keep the old shapes.
 - **The town's carriage has moved** (not released yet): it now waits outside the town's east gate, just past the garrison, instead of in the square by the fountain. You arrive there too when you ride to town.
 - **Upgrade your storage chest at the bank** (not released yet): once you own the house, the bank's screen builds and upgrades your personal storage chest too, at the same prices as Barnaby Deeds.

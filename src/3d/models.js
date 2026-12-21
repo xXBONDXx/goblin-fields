@@ -77,3 +77,5 @@ for(const k in MON3){const m=/^(sp|df|sv|ht|hd)([1-5])([mrg])$/.exec(k);if(!m||!
 const ANG={rabbit:{up:13,gs:.38,gh:[6,7.2],gl:[2.2,4.4,-3.6,-7.8],gty:3},fox:{up:13,gs:.42,gh:[8.4,9.8],gl:[2.2,5,-5.4,-8.4],gty:4.4},deer:{up:25,gs:.42,gh:[13.6,9.8],gl:[2.3,5,-5.6,-8.8],gty:5},boar:{up:10,gs:.34,gh:[3.6,10.4],gl:[2.9,4.6,-5.4,-8.6],gty:4},
  wolf:{up:13,gs:.42,gh:[8.6,10.4],gl:[2.5,5,-5.6,-8.8],gty:4.6},bear:{up:11,gs:.3,gh:[5.8,11.4],gl:[3.4,4.6,-5.4,-9]},lion:{up:12,gs:.38,gh:[7.6,10.4],gl:[2.6,4.8,-5.6,-9],gty:4.8},rhino:{up:11,gs:.27,gh:[4,11.6],gl:[3.3,4.4,-5.4,-9.2],gty:5.4}};
 for(const k in ANG)if(MDLS['mon_'+k+'.body'])Object.assign(ANI3[k],ANG[k],{gp:'mon_'+k});
+/* ---- the palisade, the garrison and the city's pieces (list 4): tools/godot-models/city_pieces.gd ---- (palV is palH turned) */
+for(const k in CM3){const old=CM3[k];if(MDLS['city_'+k])CM3[k]=()=>mdl('city_'+k)||old()}

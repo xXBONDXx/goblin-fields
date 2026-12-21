@@ -4,6 +4,7 @@ extends Node
 
 const PROPS := ["rock", "flower", "shroom", "fern", "grass", "tuft", "bush", "reed", "stump", "log", "mound", "bones", "pil", "tomb", "srock", "crys", "obl", "ice", "slab", "shell"]
 const SCEN := ["tower", "barrel", "crate", "crates", "sack", "bench", "lamp", "bush", "stump", "sign", "sign3", "anvil", "amph", "cyp", "tent", "block", "logs", "rock", "heap", "ore", "csack", "trough", "brazier", "jars", "planter", "qbarrel", "wbask"]
+const CITY := ["palH", "tower", "tent", "dummy", "flag", "rack", "well", "gpost"]
 const ANIMALS := ["rabbit", "fox", "deer", "boar", "wolf", "bear", "lion", "rhino"]
 const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
@@ -49,6 +50,14 @@ func _ready() -> void:
 			var gd := GLTFDocument.new(); var gs := GLTFState.new()
 			gd.append_from_scene(rt, gs); gd.write_to_filesystem(gs, dir.path_join("mon_" + k + ".glb")); rt.free()
 			print("made ", k, " faces ", tot, ":", note)
+		get_tree().quit()
+		return
+	if only[0] == "city":
+		for k in CITY:
+			var cm: ML = Callable(CityPieces, k).call(); var cn := MeshInstance3D.new(); cn.mesh = cm.mesh(); cn.name = k
+			var cr := Node3D.new(); cr.name = k; cr.add_child(cn); var cd := GLTFDocument.new(); var ct := GLTFState.new()
+			cd.append_from_scene(cr, ct); cd.write_to_filesystem(ct, dir.path_join("city_" + k + ".glb")); cr.free()
+			print("made ", k, " faces ", cm.faces())
 		get_tree().quit()
 		return
 	for name in only:

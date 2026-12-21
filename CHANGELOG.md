@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **The town's carriage has moved** (not released yet): it now waits outside the town's east gate, just past the garrison, instead of in the square by the fountain. You arrive there too when you ride to town.
 - **Upgrade your storage chest at the bank** (not released yet): once you own the house, the bank's screen builds and upgrades your personal storage chest too, at the same prices as Barnaby Deeds.
 - **A campfire in the town's garrison** (not released yet): walk in through the garrison's gate, east of the town square, and cook your raw meat and fish on the fire there. Press E by it, or right-click it to choose what to cook. No more walk to the Lakeside.
 - **An auction house that never closes, on it2's server** (live there since 2026-12-21, with everything below that isn't on the arcade yet): on a server that keeps its own auction house, what you put up stays for sale while you're offline, until it sells or you take it back. Your coins wait for you there, and you're told what sold when you come back. Still four things each and 5% to the auctioneer. On the arcade the market works as before.

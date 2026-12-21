@@ -29,7 +29,7 @@ const CLM={
  shell:()=>[].concat(sph3(0,1,0,2.6,'#f0d8c8',{n:7,m:4,sy:.6}),sph3(2.2,.8,.6,1.4,'#e0b0a0',{n:5,m:3,sy:.6}))};
 const clMk=q=>CLM[q.k]?CLM[q.k](q):q.k==='log'&&q.c?(mdl('prop_log')?grp3({k:.82},mq('prop_log',['#2e2624'])):grp3({rz:Math.PI/2,y:2.6},lat3(0,-9,0,2.6,2.2,18,7,'#2e2624'))):PRM[q.k](q);
 /* may something lie at (x, y)? Open, dry ground with nothing built on it */
-const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadV(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y);
+const clOK=(x,y)=>(gK(x,y)===WKI.marsh?roadV(x,y)>40&&gSm(x,y,1)<.3:treeOK(x,y))&&!nearOld(x,y,24)&&!cityBlk(x,y)&&!wildBlk(x,y)&&!VSTOP.some(v=>v.old&&v.kind==='cart'&&Math.abs(x-v.wx+36)<84&&Math.abs(y-v.wy)<50); /* nothing growing through a carriage */
 const CLB=new Map();
 function clGen(bi,bj){const L=[];let sd=((Math.imul(bi+53,49979693)^Math.imul(bj+29,86028121))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;r();r();
  for(let n=0;n<46;n++){let x=(bi+r())*FBK,y=(bj+r())*FBK;const a=r(),b=r(),c=r(),d=r(),C=CLUT[WKIND[gK(x,y)]];if(!C||n>=C[0]||!clOK(x,y))continue;const q=C[1][Math.floor(a*C[1].length)],v=Math.floor(b*4),s=q.k==='rock'?[.6,.85,1.15,1.6][Math.floor(c*c*4)]:q.k==='tuft'?[.8,1,1.25][Math.floor(c*3)]:q.k==='log'?.8:1;

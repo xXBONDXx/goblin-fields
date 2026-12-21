@@ -163,7 +163,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
   LANDW=false;
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
- old('The town square',0,560,420,'cart','humans');old('The port',6,520,-60,'cart','humans') /* on the road in, not on the boards (it2, 2026-12-15) */;old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
+ old('The town square',0,1384,282,'cart','humans') /* outside the east gate, just past the garrison (it2, 2026-12-21; it stood south-east of the fountain) */;old('The port',6,520,-60,'cart','humans') /* on the road in, not on the boards (it2, 2026-12-15) */;old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
  old('The port',6,440,330,'boat','humans');
  /* a pier on an island whose town has a carriage needs one too, or you couldn't get from the boat to the town (it2, 2026-12-15): the lighthouse's, beside its path, by the shore end of the pier */
  {const S=STL.find(q=>q.n==='The lighthouse'),o=WO[0];if(S&&S.pier){const [x,y,ex,ey]=S.pier,l=Math.hypot(ex-x,ey-y)||1,dx=(ex-x)/l,dy=(ey-y)/l;

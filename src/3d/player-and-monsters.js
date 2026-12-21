@@ -62,7 +62,13 @@ function spd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?
  if(S.spin)add(sph3(0,4,-13,1.6,'#f0f0f0',{n:6,m:4}));
  return grp3({k:S.h||1},F)}
 /* a scorpion: flat body, six legs, two claws and a tail that curls over */
-function scp3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,dk=shade(c,-30);
+/* a crab's or a scorpion's sculpted parts: claws that open and reach, six stepping legs, a scorpion's tail that whips over */
+function clw3(S,po,LX,LY,DZ,CX,CY,CZ){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w||0,mv=po.w!=null,at=po.at?1:0,G=q=>mpt(S.gp,q);add(G('body'));
+ for(const d of[-1,1]){for(let i=0;i<3;i++){const ph=w+i*2+(d>0?Math.PI:0);add(grp3({x:d*LX,y:LY,z:2-i*DZ,ry:d*(Math.PI/2-(1-i)*.45)+(mv?Math.sin(ph)*.3:0),rx:mv?-Math.max(0,Math.cos(ph))*.2:0},G('leg')))}
+  add(grp3({x:d*CX,y:CY,z:CZ,ry:d*(.62-at*.3+(mv?Math.sin(w+d)*.1:0)),rx:-.12-at*.25},grp3({ry:-d*.2},d<0?mptL(S.gp,'claw'):G('claw'))))}
+ if(G('tail'))add(grp3({y:4.6,z:-9,rx:at*.45+(mv?Math.sin(w)*.08:0)},G('tail')));
+ return grp3({k:S.h||1},F)}
+function scp3(S,po){if(S.gp&&mpt(S.gp,'claw'))return clw3(S,po,3.4,3.7,3,3.2,4.2,5);const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,dk=shade(c,-30);
  for(let i=0;i<4;i++)add(sph3(0,4,4-i*3.4,4.2-i*.4,i%2?c:shade(c,8),{sy:.55,n:9,m:5}));
  for(const d of[-1,1])for(let i=0;i<3;i++){const st=Math.sin(w+i*2+(d>0?Math.PI:0))*.3;add(grp3({x:d*3,y:3.6,z:2-i*3,ry:d*Math.PI/2+st},box3(-.5,-.5,0,.5,.5,5,dk),grp3({z:5,rx:.9},box3(-.4,-.4,0,.4,.4,4.6,dk))))}
  for(const d of[-1,1])add(grp3({x:d*3.4,y:4,z:5,ry:d*.5},box3(-.7,-.7,0,.7,.7,6,c),grp3({z:6,ry:-d*.9},box3(-.8,-.8,0,.8,.8,4,c),sph3(0,0,5,2.2,c,{sx:.8,sy:.6,n:7,m:5}),grp3({x:d*1.2,z:5},lat3(0,0,0,1,0,3.4,4,dk,{sz:.5})))));
@@ -114,6 +120,11 @@ Object.assign(MON3,{
   off:(k,al)=>[sph3(0,-al-2.6,0,2.2,'#ff6a1a',{e:1,n:7,m:5}),sph3(0,-al-2.2,0,1.1,'#ffd060',{e:1,n:6,m:4})].flat()}});
 /* four legs: a body, legs that walk, a tail, and a head made by S.hd(add) at the front */
 function qd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,L=S.leg||9,lc=S.lc||c;
+ if(S.gp&&mpt(S.gp,'head')){const G=q=>mpt(S.gp,q),mv=po.w!=null,at=po.at?1:0,[hy,hz]=S.gh||[6,8.6];add(G('body')); /* sculpted in Godot: knees bend, the head bobs, the tail sways */
+  for(const [x,z,ph] of [[-3.2,5.6,0],[3.2,5.6,Math.PI],[-3.2,-5.6,Math.PI],[3.2,-5.6,0]]){const j=mjt(S.gp,'leg',-(L+1)/2);add(grp3({x,y:L+1,z,rx:mv?Math.sin(w+ph)*.5:0},bend3(x<0?mptL(S.gp,'leg'):G('leg'),-(L+1)/2,mv?.12+.55*Math.max(0,Math.cos(w+ph)):0,j[0],j[1])))}
+  add(grp3({y:L+hy,z:hz,rx:(mv?Math.sin(w*2)*.06:0)+at*.2},G('head')));if(G('tail'))add(grp3({y:L+3.6,z:-8.6,ry:mv?Math.sin(w)*.25:.1},G('tail')));
+  if(G('wing'))for(const d of[-1,1])add(grp3({x:d*3.2,y:L+6.4,z:1.6,ry:d*1.05,rz:d*(-.1+(mv?Math.sin(w)*.12:0)+at*.35)},d<0?mptL(S.gp,'wing'):G('wing')));
+  return grp3({k:S.h||1},F)}
  add(sph3(0,L+3,0,6,c,{sx:.8,sy:.75,sz:1.45,n:10,m:7}));
  for(const [x,z,ph] of [[-3,6,0],[3,6,Math.PI],[-3,-6,Math.PI],[3,-6,0]])add(grp3({x,y:L+1,z,rx:Math.sin(w+ph)*.5},box3(-1.4,-L-1,-1.4,1.4,0,1.4,lc),box3(-1.7,-L-1,-1.2,1.7,-L+.6,2.6,S.paw||shade(lc,-25))));
  add(grp3({y:L+3.5,z:-8,rx:-2.1+Math.sin(w)*.1},lat3(0,0,0,1.5,.5,S.tail||10,6,c)));
@@ -121,7 +132,7 @@ function qd3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0
 /* a dragon: four legs, a long neck, horns, wings and a tail (the wyvern has two legs) */
 function drg3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,bl=S.belly||'#e8d090',L=S.leg||9,fl=Math.sin((po.w||0)*.5)*.15;
  if(S.gp&&mpt(S.gp,'wing')){const G=q=>mpt(S.gp,q),b=Math.sin(w)*.12,at=po.at?1:0; /* sculpted in Godot: the wings beat once a stride, the head nods as it walks */
-  add(G('body'));for(const [x,z,ph] of S.two?[[-3.6,-1,0],[3.6,-1,Math.PI]]:[[-4.2,5.6,0],[4.2,5.6,Math.PI],[-4.3,-5.6,Math.PI],[4.3,-5.6,0]]){const a=po.w==null?0:Math.sin(w+ph)*.45,n=po.w==null?0:.15+.5*Math.max(0,Math.cos(w+ph)),j=mjt(S.gp,'leg',-(L+2)/2);
+  add(G('body'));for(const [x,z,ph] of S.two?[[-4.2,-1,0],[4.2,-1,Math.PI]]:[[-4.2,5.6,0],[4.2,5.6,Math.PI],[-4.3,-5.6,Math.PI],[4.3,-5.6,0]]){const a=po.w==null?0:Math.sin(w+ph)*.45,n=po.w==null?0:.15+.5*Math.max(0,Math.cos(w+ph)),j=mjt(S.gp,'leg',-(L+2)/2);
    add(grp3({x,y:L+2,z,rx:a},bend3(x<0?mptL(S.gp,'leg'):G('leg'),-(L+2)/2,n,j[0],j[1])))}
   add(grp3({y:L+17.6,z:11.6,rx:.28+b*.6+at*.25},G('head')));
   for(const d of[-1,1])add(grp3({x:d*3,y:L+8,z:2,ry:d*.3,rz:d*(.12+(po.w==null?0:Math.sin(w)*.3)+at*.3)},d<0?mptL(S.gp,'wing'):G('wing')));
@@ -137,14 +148,25 @@ function drg3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?
  if(S.spikes)for(let i=0;i<5;i++)add(lat3(0,L+9.6-i*.4,4-i*3,1.1,0,3,4,S.spikes,{e:S.sg}));
  return grp3({k:S.h||1},F)}
 /* a crab: a wide shell, eyes on stalks, two great claws and six legs */
-function crb3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,dk=shade(c,-30);
+function crb3(S,po){if(S.gp&&mpt(S.gp,'claw'))return clw3(S,po,7,5.9,3.4,7.2,7.2,4);const F=[],add=a=>{for(const f of a)F.push(f)},w=po.w==null?0:po.w,c=S.c,dk=shade(c,-30);
  add(sph3(0,7,0,9,c,{sy:.5,sz:.8,n:12,m:7}));for(let i=0;i<5;i++)add(sph3(-5+i*2.5,10.4,-1+(i%2)*2,.9,'#f0e0d0',{n:5,m:3}));
  for(const d of[-1,1]){add(box3(d*2.6-.4,8,5,d*2.6+.4,12,5.8,dk));add(sph3(d*2.6,12.6,5.4,1.2,'#101010',{n:6,m:4}));
   for(let i=0;i<3;i++){const st=Math.sin(w+i*2+(d>0?Math.PI:0))*.3;add(grp3({x:d*7,y:6,z:2-i*3.4,ry:d*Math.PI/2+st},box3(-.7,-.7,0,.7,.7,6,c),grp3({z:6,rx:.9},box3(-.6,-.6,0,.6,.6,6.6,dk))))}
   add(grp3({x:d*7.6,y:7,z:4,ry:d*.6},box3(-1.2,-1.2,0,1.2,1.2,6,c),grp3({z:6,ry:-d*.9},sph3(0,0,4,3.6,c,{sx:.8,sy:.7,sz:1.2,n:9,m:6}),grp3({x:d*1.8,z:7,ry:d*.3},lat3(0,0,0,1.6,0,4,5,dk,{sz:.5})),grp3({x:-d*1.4,z:7,ry:-d*.5},lat3(0,0,0,1.3,0,3.4,5,dk,{sz:.5})))))}
  return grp3({k:S.h||1},F)}
 /* a sea serpent: coils on the ground, a long neck up, a finned head */
+/* a scaly tube along Q [x, y, z, radius]: scales in rows, the belly in the colour bl on its front and underside */
+function tub3(Q,n,c,bl){const F=[],R=[];for(let i=0;i<Q.length;i++){const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,t=[(b[0]-a[0])/m,(b[1]-a[1])/m,(b[2]-a[2])/m];
+  const g=[0,-(1-Math.abs(t[1])),Math.max(.001,t[1])],k=v3d(g,t);let u=[g[0]-t[0]*k,g[1]-t[1]*k,g[2]-t[2]*k];const l=Math.hypot(...u)||1;u=u.map(q=>q/l);const v=v3x(t,u),r=Q[i][3]; /* u: the belly's side */
+  R.push(Array.from({length:n},(_,j)=>{const h=j/n*Math.PI*2,x=Math.cos(h)*r,y=Math.sin(h)*r;return [Q[i][0]+u[0]*x+v[0]*y,Q[i][1]+u[1]*x+v[1]*y,Q[i][2]+u[2]*x+v[2]*y]}))}
+ for(let i=0;i<Q.length-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n,b=j<2||j>n-3,sc=(i+j)%2?0:-16;F.push({p:[R[i][j],R[i][k],R[i+1][k],R[i+1][j]],c:b?shade(bl,i%2?-14:0):shade(c,sc+(i%3?0:12))})}
+ F.push({p:R[0].slice().reverse(),c},{p:R[R.length-1],c});return F}
 function srp3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=(po.w||0)*.4,c=S.c,bl=S.belly||'#a8e0c8';
+ if(S.gp&&mpt(S.gp,'head')){const Q=[],w2=po.w||0,at=po.at?1:0;for(let i=0;i<=26;i++){const t=i/26,a=.4+t*8.6+Math.sin(w2+t*6)*.05,r=1.2+Math.min(1,t*3)*5.6*(1-.25*t);Q.push([Math.cos(a)*r,1.6+Math.min(1,t*2)*.8+t*t*4.6,Math.sin(a)*r-2,.6+Math.min(1,t*2.4)*2.6])}
+  const e=Q[26];for(let i=1;i<=14;i++){const t=i/14,u=t*t*(3-2*t);Q.push([e[0]*(1-u)+Math.sin(w2+t*3)*.7*t,e[1]+t*22,e[2]*(1-u)+(2.4+Math.sin(t*3.1)*-2.6+t*3.4+at*t*4)*u,3.2-t*.7])} /* its coils, then the neck rising out of them */
+  add(tub3(Q,12,c,bl));const n=Q[Q.length-1];add(grp3({x:n[0],y:n[1]+.8,z:n[2]+.8,rx:.22+at*.2},mpt(S.gp,'head')));
+  for(let i=16;i<39;i+=2){const p=Q[i],q=Q[i+1],up=Math.min(1,Math.max(0,(i-25)/5));add(grp3({x:p[0]*(1),y:p[1]+p[3]*(1-up)*.8,z:p[2]-p[3]*up*.85,ry:Math.atan2(q[0]-p[0],q[2]-p[2])*(1-up),rx:-up*1.35,k:.9},mpt(S.gp,'body')))}
+  return grp3({k:S.h||1},F)}
  for(let i=0;i<9;i++){const a=i*.7+w,r=7-i*.2;add(sph3(Math.cos(a)*r,2.6+i*.15,Math.sin(a)*r-2,3.2,i%2?c:shade(c,10),{n:8,m:5}))}
  let y=4,z=2,x=0;for(let i=0;i<7;i++){add(sph3(x,y,z,3-i*.12,c,{n:8,m:5}));add(sph3(x,y-.4,z+1.6,1.8,bl,{n:6,m:4}));y+=3.6;z+=.6+Math.sin(w+i)*.3}
  add(sph3(0,y+1,z+1.6,3.8,c,{sz:1.4,n:10,m:6}));add(box3(-2.4,y-1.8,z+4,2.4,y+.4,z+9,c));add(box3(-2.2,y-3,z+4.4,2.2,y-1.8,z+8.6,shade(c,-30)));
@@ -152,7 +174,7 @@ function srp3(S,po){const F=[],add=a=>{for(const f of a)F.push(f)},w=(po.w||0)*.
  add(grp3({y:y+3,z:z-1},ext3([0,0,0,5,-5,3,-8,0],-.3,.3,S.fin||'#4ac8a8')));
  return grp3({k:S.h||1},F)}
 /* the Web Queen: a woman's body on a great spider */
-const drd3=(S,po)=>[].concat(spd3({h:S.h,c:S.c,lc:S.lc,mark:S.mark,eye:S.eye},po),grp3({k:S.h,y:9.6,z:3.2},hum3(Object.assign({},S.up,{noLegs:1,h:1}),{at:po.at})));
+const drd3=(S,po)=>[].concat(spd3({h:S.h,c:S.c,lc:S.lc,mark:S.mark,eye:S.eye,gp:S.gp},po),grp3(S.gp&&mpt(S.gp,'body')?{k:S.h*.94,y:S.h*-2.6,z:S.h*2.6}:{k:S.h,y:9.6,z:3.2},hum3(Object.assign({},S.up,{noLegs:1,h:1,gp:S.gp&&S.gp+'u'}),{at:po.at})));
 const NEMES=(HY,HR,c1,c2)=>[].concat(sph3(0,HY+1,-.6,HR*1.12,c1,{m:6}),...[0,1,2].map(i=>box3(-HR*1.16,HY+1.6-i*1.8,-HR*.9,HR*1.16,HY+2.4-i*1.8,HR*.4,c2)),...[-1,1].map(d=>box3(d*HR*.9-1.6,HY-7,-1,d*HR*.9+1.6,HY,2.4,c1)),box3(-.8,HY+HR*.8,HR*.6,.8,HY+HR*1.2+1.4,HR*1.05,'#e8c040'));
 const FIRE3=(L,n,c)=>[].concat(...Array.from({length:n},(_,i)=>lat3((i-(n-1)/2)*2.4,L,-1-Math.abs(i-(n-1)/2)*.6,1.3,0,3+((i*7)%3)*1.4,4,c||'#ffa030',{e:1})));
 Object.assign(MON3,{
@@ -164,7 +186,7 @@ Object.assign(MON3,{
   extra:(k,L,T0,T1,HY,HR)=>[sph3(0,HY+1.6,-1,HR*1.08,'#eef2f6',{m:6}),box3(-1.6,HY-3.6,HR*.84,-.8,HY-2.2,HR*.84+.6,'#f8f8f8'),box3(.8,HY-3.6,HR*.84,1.6,HY-2.2,HR*.84+.6,'#f8f8f8')].flat()},
  giantspider:{spider:1,h:1.55,c:'#2a1a1a',lc:'#1a1010',mark:'#c02020',ht:16},
  crabking:{crab:1,h:1.7,c:'#c84a2a',ht:14},
- sphinx:{quad:1,h:1.9,c:'#c8a868',lc:'#c8a868',leg:7,tail:12,ht:22,
+ sphinx:{quad:1,gh:[9.6,8],h:1.9,c:'#c8a868',lc:'#c8a868',leg:7,tail:12,ht:22,
   hd:L=>grp3({y:L+9,z:8},sph3(0,0,0,4.6,'#c89a6a'),NEMES(0,4.6,'#e8c040','#3a5ab0'),box3(-1.8,-.2,3.7,-.6,.8,4.4,'#202020'),box3(.6,-.2,3.7,1.8,.8,4.4,'#202020'),box3(-.7,-4.6,3.4,.7,-2.4,4.2,'#5a3a1a'))},
  darkhound:{quad:1,h:1.8,c:'#4a1a1a',lc:'#3a1010',paw:'#1a0808',leg:8,tail:12,ht:20,
   hd:L=>grp3({y:L+6,z:8.6},sph3(0,0,0,3.4,'#4a1a1a',{n:9,m:6}),box3(-1.8,-1.8,2,1.8,.6,7,'#3a1010'),box3(-1.4,-2.6,2.4,1.4,-1.8,6.6,'#1a0808'),sph3(-1.4,1,2.6,.7,'#ffb020',{e:1,n:5,m:4}),sph3(1.4,1,2.6,.7,'#ffb020',{e:1,n:5,m:4}),
@@ -179,7 +201,7 @@ Object.assign(MON3,{
  frostq:{h:1.75,robe:'#6ab0e8',trim:'#f4fbff',top:'#8ac8f0',arm:'#8ac8f0',sk:'#d8ecf8',fem:1,hair:{s:3,c:'#f4f8ff'},eye:'#2a6ab0',wp:'staff',orb:'#e0f8ff',wc:'#c8e8ff',cape:'#a8d8f8',
   extra:(k,L,T0,T1,HY,HR)=>[].concat(...[-2,-1,0,1,2].map(i=>grp3({x:i*1.9,y:HY+HR*.6,z:-.4,rz:-i*.22},lat3(0,0,0,1.1,0,3.5+(2-Math.abs(i))*1.8,4,'#e0f8ff',{e:1})))),
   body:(k,L,T0,T1)=>lat3(0,T1-1.4,0,5.4,5.2,2,12,'#f4fbff')},
- webq:{drider:1,h:1.5,c:'#3a1a2a',lc:'#2a1020',mark:'#c03060',eye:'#ff40a0',ht:36,
+ webq:{drider:1,h:1.5,c:'#3a1a2a',lc:'#2a1020',mark:'#c03060',eye:'#ff40a0',ht:30,
   up:{sk:'#c8a0c8',top:'#5a1a3a',arm:'#5a1a3a',fem:1,hair:{s:3,c:'#1a0a14'},crown:1,eye:'#ff40a0',eg:1,wp:'bow',bowc:'#5a1a3a'}},
  serpent:{serp:1,h:2.1,c:'#1a7a6a',fin:'#4ac8a8',ht:36},
  pharaoh:{h:1.85,robe:'#f0e8d0',trim:'#e8c040',top:'#f0e8d0',arm:'#c89a6a',sk:'#c89a6a',eye:'#202020',wp:'staff',orb:'#40e0ff',wc:'#e8c040',

@@ -33,7 +33,7 @@ class Prim:
 		return q2.max(Vector3.ZERO).length() + minf(maxf(q2.x, maxf(q2.y, q2.z)), 0.0) - rnd
 
 # how coarse everything is: bigger = fewer faces
-static var Q := 1.08
+static var Q := 1.17
 
 var P: Array[Prim] = []
 var paints: Array = []

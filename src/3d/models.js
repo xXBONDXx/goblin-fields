@@ -17,10 +17,15 @@ function mdl(name){let F=MDLF.get(name);if(F!==undefined)return F;const s=MDLS[n
 /* ---- creatures (list 9): parts named mon_<who>.<part>; what each part is: tools/godot-models/monsters.gd ----
    mpt a part, mptL its mirror image (the left arm, leg or wing, unless it has its own), mjt a joint's plug: how thick the limb
    is at height y, and its colour there (bend3 puts a ball in the bend) */
-const mpt=(n,q)=>mdl(n+'.'+q),MPL=new Map(),MJT=new Map();
+/* without a graphics card, or with Detail: Low, creatures keep their old plain shapes: painting thousands of faces by hand took
+   twice as long a frame. MONHI = 1 shows the sculpted ones anyway (the smoke test) */
+let MONHI=0;
+const mpt=(n,q)=>MONHI||gl3()&&SET.dq!==2?mdl(n+'.'+q):null,MPL=new Map(),MJT=new Map();
 function mptL(n,q){const own=mpt(n,q+'L');if(own)return own;const K=n+'.'+q;let R=MPL.get(K);if(!R){R=(mdl(K)||[]).map(f=>({...f,p:f.p.map(([x,y,z])=>[-x,y,z]).reverse()}));MPL.set(K,R)}return R}
 function mjt(n,q,y){const K=n+'.'+q+y;let R=MJT.get(K);if(R)return R;let r=0,m=0,c=null,b=1e9;for(const f of mpt(n,q))if(!f.e)for(const p of f.p){const d=Math.abs(p[1]-y);if(d<b){b=d;c=f.c}if(d<1.4){r+=Math.hypot(p[0],p[2]);m++}}
  R=[m?r/m*.96:1,c||'#808080'];MJT.set(K,R);return R}
+/* unpack these monsters' parts a few at a time, before they walk on: all at once they made the first frame of a fight jump */
+function mWarm(T){const L=Object.keys(MDLS).filter(k=>{const n=k.split('.')[0];return k[3]==='_'&&T.some(t=>n==='mon_'+t||n==='mon_'+t+'u')&&!MDLF.has(k)}),f=()=>{const e=performance.now()+4;while(L.length&&performance.now()<e)mdl(L.shift());if(L.length)setTimeout(f,12)};f()}
 /* the low-poly copies? (they swap in at once: mLoCheck forgets the pictures made of the others) */
 const mLo=()=>!gl3()||SET.dq===2||(!SET.dq&&DQA>0);
 let MLOV=null;

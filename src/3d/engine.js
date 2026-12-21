@@ -67,7 +67,9 @@ function rot3(p,o){let [x,y,z]=p;const rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1
  if(ry){const c=Math.cos(ry),s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c]}
  return [x+(o.x||0),y+(o.y||0),z+(o.z||0)]}
 /* a group: parts moved, turned (about the group's own origin) and scaled (k) together */
-function grp3(o,...parts){const r=[];for(const P of parts)for(const f of P)r.push({p:f.p.map(q=>rot3(q,o)),c:f.c,e:f.e});return r}
+function grp3(o,...parts){const r=[],rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1,X=o.x||0,Y=o.y||0,Z=o.z||0,cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+ /* rot3's sums with the angles worked out once: the sculpted creatures have thousands of corners */
+ for(const P of parts)for(const f of P){const A=f.p,n=A.length,B=new Array(n);for(let i=0;i<n;i++){const q=A[i];let x=q[0]*k,y=q[1]*k,z=q[2]*k,t;if(rz){t=x*cz-y*sz;y=x*sz+y*cz;x=t}if(rx){t=y*cx-z*sx;z=y*sx+z*cx;y=t}if(ry){t=x*cy+z*sy;z=-x*sy+z*cy;x=t}B[i]=[x+X,y+Y,z+Z]}r.push({p:B,c:f.c,e:f.e})}return r}
 /* ---- drawing a model to a picture ---- */
 const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=c[0]==='#'?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:(c.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number));
 /* it2 (2026-12-15): turning the camera lagged. A model's shape is worked out once (cmp3: its points, and each face's middle and
@@ -100,6 +102,7 @@ function pic3(faces,yaw,k,ow,flash){const M=cmp3(faces),lk=look3(M,yaw,k,ow);if(
 let GL3=null;const GLW=2048;
 function gl3(){if(GL3!==null)return GL3;GL3=false;try{const cv=document.createElement('canvas');cv.width=cv.height=GLW;
   const g=cv.getContext('webgl',{alpha:true,antialias:true,depth:false,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});if(!g||!g.getExtension('OES_element_index_uint')||g.getContextAttributes().antialias===false)return false;
+  {const i=g.getExtension('WEBGL_debug_renderer_info'),n=i?String(g.getParameter(i.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|softpipe|basic render/i.test(n))return false} /* a graphics card played by the processor: slower than painting by hand */
   const sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},pr=g.createProgram();
   g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec3 p,n;attribute vec4 c;uniform vec4 r;uniform vec4 o;uniform vec3 l;uniform float f;varying vec3 v;'+
    'vec3 t(vec3 q){float X=q.x*r.x+q.z*r.y,Z=-q.x*r.y+q.z*r.x;return vec3(X,q.y*r.z-Z*r.w,Z*r.z+q.y*r.w);}'+
@@ -123,9 +126,11 @@ function bake3(J){const {g,cv}=GL3;let x=0,y=0,row=0,out=[];
   g.uniform1f(GL3.f,j.flash?2:0);g.uniform4f(GL3.o,j.k,X,Y,0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
   out.push([j,q,x,y]);x+=q.w;row=Math.max(row,q.h)}
  flush()}
+/* one picture now: big models on the graphics card (the same picture, much sooner), small ones by hand */
+function pnt3(F,yaw,k,ow,fl){if(F.length<1200||!gl3())return pic3(F,yaw,k,ow,fl);let r=null;bake3([{F,yaw,k,ow,flash:fl,done:p=>{r=p}}]);return r}
 /* a model's faces, by look and frame: kept, so a new angle doesn't build the model again. The longest unused go first */
 const F3=new Map();let F3N=0;
-function faces3(key,fr,mk){const K=key+'|'+fr;let F=F3.get(K);if(F)F3.delete(K);else{F=mk(pose3(fr));F3N+=F.length;while(F3N>3e5&&F3.size){const [a,b]=F3.entries().next().value;F3N-=b.length;F3.delete(a)}}F3.set(K,F);return F}
+function faces3(key,fr,mk){const K=key+'|'+fr;let F=F3.get(K);if(F)F3.delete(K);else{F=mk(pose3(fr));F3N+=F.length;while(F3N>5e5&&F3.size){const [a,b]=F3.entries().next().value;F3N-=b.length;F3.delete(a)}}F3.set(K,F);return F}
 /* the picture store: one per model look, facing, frame, flash and size. Kept small by forgetting the oldest */
 const S3=new Map();let S3K=0,S3B=0;const S3MAX=3e8; /* it2 (2026-12-15): capped by memory (300 MB), the longest unused go first: it used to keep every angle of everything, over 1 GB */
 function s3Put(K,s){S3.set(K,s);S3B+=(s.w||0)*(s.h||0)*4;while(S3B>S3MAX&&S3.size>1){const [k,o]=S3.entries().next().value;S3B-=(o.w||0)*(o.h||0)*4;S3.delete(k)}}
@@ -144,9 +149,9 @@ function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};mLoCheck();const q=Math.max(1,Math.mi
  if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;
- const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);const ow=o.ow==null?Math.max(1.2,1.1*q):o.ow*q;if(o.cy!=null){if(s)return s;const put=p=>{s=p||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s)};if(GLJ){if(!GLJ.has(K))GLJ.set(K,{F:faces3(key,fr,mk),yaw:ry,k,ow,flash:fl,done:put});return null}if(performance.now()<M3T)put(pic3(faces3(key,fr,mk),ry,k,ow,fl));return s}
+ const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);const ow=o.ow==null?Math.max(1.2,1.1*q):o.ow*q;if(o.cy!=null){if(s)return s;const put=p=>{s=p||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s)};if(GLJ){if(!GLJ.has(K))GLJ.set(K,{F:faces3(key,fr,mk),yaw:ry,k,ow,flash:fl,done:put});return null}if(performance.now()<M3T)put(pnt3(faces3(key,fr,mk),ry,k,ow,fl));return s}
  if(s){S3.delete(K);S3.set(K,s);m3lPut(LK,s)}else{const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
-  else{s=pic3(faces3(key,fr,mk),ry,k,ow,fl)||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s);m3lPut(LK,s)}}
+  else{s=pnt3(faces3(key,fr,mk),ry,k,ow,fl)||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s);m3lPut(LK,s)}}
  if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}

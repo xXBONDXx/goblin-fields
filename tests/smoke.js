@@ -50,8 +50,8 @@ function check(name, ok, detail) {
     for (const k of ['rock', 'flower', 'shroom', 'fern', 'grass', 'bush', 'reed', 'stump', 'log', 'mound', 'bones', 'pil', 'tomb', 'srock', 'crys', 'obl']) { const F = PRM[k]({ c: '#d8a040' }); if (!F || F.length < 60 || F.some(f => f.s)) return k }
     for (const k of ['tuft', 'ice', 'slab', 'shell']) if (CLM[k]({}).length < 60) return k;
     for (const k of Object.keys(MDLS).filter(k => k.startsWith('scen_')).map(k => k.slice(5))) if (T3M[k]() !== mdl('scen_' + k)) return 'T3M.' + k;
-    for (const k in MON3) if (MON3[k].gp) for (const fr of [2, 8, 9, 13]) { const F = mon3(k, pose3(fr)); if (F.length < 1000 || !F.every(f => f.p.length > 2 && f.p.every(q => q.every(Number.isFinite)))) return 'MON3.' + k + ' in pose ' + fr }
-    if (!MON3.goblin.gp || !MON3.dragon.gp) return 'no sculpted monsters';
+    MONHI = 1; for (const k in MON3) if (MON3[k].gp) for (const fr of [2, 8, 9, 13]) { const F = mon3(k, pose3(fr)); if (F.length < 1000 || !F.every(f => f.p.length > 2 && f.p.every(q => q.every(Number.isFinite)))) return 'MON3.' + k + ' in pose ' + fr }
+    MONHI = 0; if (Object.keys(MON3).filter(k => MON3[k].gp).length < 50) return 'a sculpted monster is missing';
     return true })()`); check('the Godot ground props are in, with each spot\'s own colours (models.js)', r === true, r); }
   // 2. Town, every shop and NPC screen, and the side panel tabs
   await ev('toTown()');

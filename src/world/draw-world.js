@@ -30,7 +30,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/10
  if(!CAM3||Math.abs(CAM3.x-px)+Math.abs(CAM3.y-py)>300)CAM3={x:px,y:py};CAM3.x+=(px-CAM3.x)*.15;CAM3.y+=(py-CAM3.y)*.15;{const k=shake>0&&SET.shake?shake:0;camSet(CAM3.x,CAM3.y,k?R(-k,k)/2:0,k?R(-k,k)/2:0)} /* hits shake the screen out here too */
  const cx=Math.round(cl(px-W/2,WX0,WX1-W)),cy=Math.round(cl(py-H/2,WY0,WY1-H));CX=cx-o[0];CY=cy-o[1];
  ctx.fillStyle='#0e0a07';ctx.fillRect(-VX,0,VWD(),H);OX3=OY3=0;G3();
- const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}
+ const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}fxWater(px,py,RL);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700*VFR&&Math.abs(y-py)<600*VFR){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760*VFR,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
  for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);lootW(z,q)}if(!RL)trDraw(px,py);cityDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);smltDraw(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};

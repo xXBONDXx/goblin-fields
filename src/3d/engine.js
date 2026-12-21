@@ -71,7 +71,7 @@ function grp3(o,...parts){const r=[],rx=o.rx||0,ry=o.ry||0,rz=o.rz||0,k=o.k||1,X
  /* rot3's sums with the angles worked out once: the sculpted creatures have thousands of corners */
  for(const P of parts)for(const f of P){const A=f.p,n=A.length,B=new Array(n);for(let i=0;i<n;i++){const q=A[i];let x=q[0]*k,y=q[1]*k,z=q[2]*k,t;if(rz){t=x*cz-y*sz;y=x*sz+y*cz;x=t}if(rx){t=y*cx-z*sx;z=y*sx+z*cx;y=t}if(ry){t=x*cy+z*sy;z=-x*sy+z*cy;x=t}B[i]=[x+X,y+Y,z+Z]}const g={p:B,c:f.c,e:f.e};if(f.o){g.o=rot3(f.o,o);g.b=f.b}r.push(g)}return r}
 /* ---- drawing a model to a picture ---- */
-const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=c[0]==='#'?[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:(c.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number));
+const RGB3={};const rgb3=c=>RGB3[c]||(RGB3[c]=c[0]==='#'?c.length===4?[1,2,3].map(i=>parseInt(c[i]+c[i],16)):[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]:(c.match(/[\d.]+/g)||[128,128,128]).slice(0,3).map(Number));
 /* it2 (2026-12-15): turning the camera lagged. A model's shape is worked out once (cmp3: its points, and each face's middle and
    the way it faces, in flat lists) and kept with its faces, so a picture from a new angle only turns and paints it */
 const CMP3=new WeakMap();let PT3=null;

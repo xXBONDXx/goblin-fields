@@ -197,7 +197,8 @@ const rzHash=add=>{add(RZ.length);for(const z of RZ){add(z.k);add(z.x);add(z.y);
 /* on the ground, over the grey so the warnings keep their colour: red is where it will hurt */
 function rzDraw(){if(!RZ.length&&!A.some(a=>a.z===RLM&&a.bs>0))return;const o=WO[RLM],t=performance.now()/1000,pu=.5+.5*Math.sin(t*12);OX3=OY3=0;G3();ctx.save();ctx.translate(o[0],o[1]);
  for(const z of RZ){if(Math.abs(z.x-P.x)>1300||Math.abs(z.y-P.y)>1100)continue;const wr=z.w>0,k=wr?Math.max(0,1-z.w/1.4):1;ctx.globalAlpha=1;
-  if(z.k===0){const fr_=(q=>q&&ANI[q.t].rb>14)(A[z.o]);ctx.fillStyle=wr?'rgba(255,70,70,'+(.12+.22*k)+')':fr_?'rgba(225,50,10,'+(.3+.1*pu)+')':'rgba(120,200,70,.22)';ctx.strokeStyle=wr?'rgba(255,120,100,.95)':fr_?'rgba(255,90,40,.8)':'rgba(150,220,90,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();ctx.stroke();if(wr){ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,7);ctx.stroke()}}
+  if(z.k===0&&wr&&KHI())fxWarn(z.x,z.y,z.r,k);
+  else if(z.k===0){const fr_=(q=>q&&ANI[q.t].rb>14)(A[z.o]);ctx.fillStyle=wr?'rgba(255,70,70,'+(.12+.22*k)+')':fr_?'rgba(225,50,10,'+(.3+.1*pu)+')':'rgba(120,200,70,.22)';ctx.strokeStyle=wr?'rgba(255,120,100,.95)':fr_?'rgba(255,90,40,.8)':'rgba(150,220,90,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();ctx.stroke();if(wr){ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,7);ctx.stroke()}}
   else if(z.k===1){const a=Math.atan2(z.v-z.y,z.u-z.x),L=Math.hypot(z.u-z.x,z.v-z.y);ctx.save();ctx.translate(z.x,z.y);ctx.rotate(a);ctx.fillStyle=wr?'rgba(255,70,70,'+(.1+.2*k)+')':'rgba(255,120,90,.26)';ctx.fillRect(0,-z.r,L,z.r*2);ctx.strokeStyle='rgba(255,130,110,'+(wr?.5+.4*pu:.4)+')';ctx.lineWidth=2;ctx.strokeRect(0,-z.r,L,z.r*2);
    if(wr){ctx.strokeStyle='rgba(255,220,200,.6)';for(let x=((t*160)%80);x<L;x+=80){ctx.beginPath();ctx.moveTo(x-8,-10);ctx.lineTo(x+4,0);ctx.lineTo(x-8,10);ctx.stroke()}}
    else if(A[z.o]&&ANI[A[z.o].t].rb===3){const f=(1-z.l/z.g)*L;ctx.fillStyle='rgba(240,250,230,.8)';ctx.beginPath();ctx.moveTo(f-90,-z.r);ctx.quadraticCurveTo(f+30,0,f-90,z.r);ctx.quadraticCurveTo(f-20,0,f-90,-z.r);ctx.fill()}ctx.restore()}
@@ -225,15 +226,15 @@ function rzDraw(){if(!RZ.length&&!A.some(a=>a.z===RLM&&a.bs>0))return;const o=WO
   ctx.strokeStyle='rgba(255,230,150,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,40+160*(1-f),0,7);ctx.stroke()}
  ctx.restore()}
 /* what stands up: guards running their lane, bombs, fallen columns, roots */
-const rbomb3=()=>[].concat(sph3(0,9,0,9,'#3a3640',{n:10,m:8}),lat3(0,17,0,2.4,2.4,3,6,'#8a8690'),lat3(0,20,0,.7,.4,5,5,'#c8a070'),sph3(0,26,0,1.8,'#ffffff',{e:1,n:6,m:4})),
- rcol3=()=>[].concat(lat3(0,0,0,21,19,7,10,'#8a8690'),lat3(0,7,0,16,15,26,10,'#a09ca8'),lat3(0,33,0,15,9,9,10,'#8a8690'),grp3({x:24,z:8,ry:.6,rz:1.4},lat3(0,0,0,11,11,20,8,'#96929e')),box3(-30,0,6,-19,9,17,'#7a7682')),
- rroot3=()=>[].concat(...[[0,0,0,22],[9,5,.5,15],[-9,4,-.45,17],[3,-8,.2,14],[-5,-9,-.3,12]].map(([x,z,q,h])=>grp3({x,z,rz:-q},lat3(0,-2,0,3.4,.3,h,5,'#b0a080'))));
-const rsnd3=()=>[].concat(lat3(0,-2,0,21,15,9,10,'#cdb078'),lat3(0,7,0,15,9,8,10,'#dcc28c'),lat3(0,15,0,9,2,4,9,'#e8d2a0'),sph3(14,2,9,6,'#c0a268',{n:8,m:6}),sph3(-13,2,10,5,'#c8aa70',{n:8,m:6})),
- rcoil3=()=>[].concat(sph3(0,13,0,15,'#8c9c94',{n:10,m:8}),sph3(0,11,4,12.5,'#c4ccb4',{n:8,m:6}),lat3(0,25,-2,3,0,11,4,'#c0d4b4')),
- rcan3=()=>sph3(0,9,0,9,'#34323c',{n:10,m:8});
-const rhook3=()=>[].concat(lat3(0,10,-8,1.1,1.1,2,6,'#c8ccd8'),box3(-1.2,9,-10,1.2,11.4,4,'#b8bcc8'),...[-1,0,1].map(s=>grp3({y:10,z:4,rz:s*1.9,rx:s?0:-1},box3(-.9,0,-1,.9,9,1,'#d8dce8'),box3(-.8,7.4,-6,.8,9,.6,'#d8dce8')))),
- rston3=()=>[].concat(lat3(0,0,0,13,11,6,7,'#4a5468'),lat3(0,6,0,9,4,30,6,'#5a6680'),lat3(0,36,0,4,0,7,6,'#a0d0ff',{e:1}),box3(-1,12,7,1,28,8.6,'#a0d0ff',{e:1}));
-const rice3=()=>[].concat(lat3(0,0,0,13,10,30,6,'#c8ecff'),lat3(0,30,0,10,0,9,6,'#e8f8ff'),grp3({x:11,z:5,rz:-.3},lat3(0,0,0,5,0,18,5,'#b0e0f8')),grp3({x:-11,z:3,rz:.35},lat3(0,0,0,4.6,0,15,5,'#b0e0f8')));
+const rbomb3=()=>fxP('bomb')||[].concat(sph3(0,9,0,9,'#3a3640',{n:10,m:8}),lat3(0,17,0,2.4,2.4,3,6,'#8a8690'),lat3(0,20,0,.7,.4,5,5,'#c8a070'),sph3(0,26,0,1.8,'#ffffff',{e:1,n:6,m:4})),
+ rcol3=()=>fxP('column')||[].concat(lat3(0,0,0,21,19,7,10,'#8a8690'),lat3(0,7,0,16,15,26,10,'#a09ca8'),lat3(0,33,0,15,9,9,10,'#8a8690'),grp3({x:24,z:8,ry:.6,rz:1.4},lat3(0,0,0,11,11,20,8,'#96929e')),box3(-30,0,6,-19,9,17,'#7a7682')),
+ rroot3=()=>fxP('root')||[].concat(...[[0,0,0,22],[9,5,.5,15],[-9,4,-.45,17],[3,-8,.2,14],[-5,-9,-.3,12]].map(([x,z,q,h])=>grp3({x,z,rz:-q},lat3(0,-2,0,3.4,.3,h,5,'#b0a080'))));
+const rsnd3=()=>fxP('mound')||[].concat(lat3(0,-2,0,21,15,9,10,'#cdb078'),lat3(0,7,0,15,9,8,10,'#dcc28c'),lat3(0,15,0,9,2,4,9,'#e8d2a0'),sph3(14,2,9,6,'#c0a268',{n:8,m:6}),sph3(-13,2,10,5,'#c8aa70',{n:8,m:6})),
+ rcoil3=()=>fxP('coil')||[].concat(sph3(0,13,0,15,'#8c9c94',{n:10,m:8}),sph3(0,11,4,12.5,'#c4ccb4',{n:8,m:6}),lat3(0,25,-2,3,0,11,4,'#c0d4b4')),
+ rcan3=()=>fxP('ball',{cols:['#4a4854'],turn:{y:9,k:1.3}})||sph3(0,9,0,9,'#34323c',{n:10,m:8});
+const rhook3=()=>fxP('hook')||[].concat(lat3(0,10,-8,1.1,1.1,2,6,'#c8ccd8'),box3(-1.2,9,-10,1.2,11.4,4,'#b8bcc8'),...[-1,0,1].map(s=>grp3({y:10,z:4,rz:s*1.9,rx:s?0:-1},box3(-.9,0,-1,.9,9,1,'#d8dce8'),box3(-.8,7.4,-6,.8,9,.6,'#d8dce8')))),
+ rston3=()=>fxP('ston')||[].concat(lat3(0,0,0,13,11,6,7,'#4a5468'),lat3(0,6,0,9,4,30,6,'#5a6680'),lat3(0,36,0,4,0,7,6,'#a0d0ff',{e:1}),box3(-1,12,7,1,28,8.6,'#a0d0ff',{e:1}));
+const rice3=()=>fxP('ice')||[].concat(lat3(0,0,0,13,10,30,6,'#c8ecff'),lat3(0,30,0,10,0,9,6,'#e8f8ff'),grp3({x:11,z:5,rz:-.3},lat3(0,0,0,5,0,18,5,'#b0e0f8')),grp3({x:-11,z:3,rz:.35},lat3(0,0,0,4.6,0,15,5,'#b0e0f8')));
 function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100*VFR||Math.abs(o[1]+z.y-py)>1000*VFR)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
   if(z.k===1&&rb===1&&z.w<=0){const dx=z.u-z.x,dy=z.v-z.y,f=1-z.l/z.g,S=CAVE3.rls0;for(let j=0;j<2;j++){const q=f-j*.07;if(q>0&&q<1)put(z.x+dx*q,z.y+dy*q,'ani:rls',po=>hum3(S,po),yaw3(dx,dy),Math.floor(t/60+j*3)%8,{al:.6,ns:1})}}
   else if(z.k===1&&rb===4&&z.w>0&&z.w<.35){const q=1-z.w/.35;put((z.x+z.u)/2,(z.y+z.v)/2,'rb:col',rcol3,0,8,{al:.4+.6*q})}

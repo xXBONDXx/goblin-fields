@@ -52,9 +52,9 @@ func _ready() -> void:
 			print("made ", k, " faces ", tot, ":", note)
 		get_tree().quit()
 		return
-	if only[0] in ["flr", "arn", "gnd"]: # the dungeons: floor pieces, or walls and props
-		for k in ((args[2] as String).split(",") if args.size() > 2 else (Ground.LIST if only[0] == "gnd" else Arenas.FLOORS if only[0] == "flr" else Arenas.PIECES)):
-			var am: ML = Callable(Ground if only[0] == "gnd" else Arenas, k).call(); var an := MeshInstance3D.new(); an.mesh = am.mesh(); an.name = k
+	if only[0] in ["flr", "arn", "gnd", "fx"]: # the dungeons: floor pieces, or walls and props
+		for k in ((args[2] as String).split(",") if args.size() > 2 else (Effects.LIST if only[0] == "fx" else Ground.LIST if only[0] == "gnd" else Arenas.FLOORS if only[0] == "flr" else Arenas.PIECES)):
+			var am: ML = Callable(Effects if only[0] == "fx" else Ground if only[0] == "gnd" else Arenas, k).call(); var an := MeshInstance3D.new(); an.mesh = am.mesh(); an.name = k
 			var ar := Node3D.new(); ar.name = k; ar.add_child(an); var ad := GLTFDocument.new(); var at := GLTFState.new()
 			ad.append_from_scene(ar, at); ad.write_to_filesystem(at, dir.path_join(only[0] + "_" + k + ".glb")); ar.free()
 			print("made ", k, " faces ", am.faces())

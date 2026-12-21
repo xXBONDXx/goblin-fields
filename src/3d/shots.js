@@ -42,9 +42,9 @@ const DROP3={coin:()=>[].concat(lat3(0,0,0,4,4,1.2,10,'#c89a18'),lat3(.8,1.2,.4,
    picked (the one it flies straight away from) and remembered. Models point along +z (yaw3 turns them to the flight) */
 const fc3=(z,r,h,n,c,a0)=>grp3({rx:Math.PI/2,z},lat3(0,0,0,r,0,h,n,c,{a0:a0||0})), /* a cone pointing forwards */
  bc3=(z,r,h,n,c)=>grp3({rx:-Math.PI/2,z},lat3(0,0,0,r,0,h,n,c)); /* ... and backwards */
-const arrow3=(fl,hd)=>()=>[].concat(box3(-.45,-.45,-9,.45,.45,5,'#7a5a32'),fc3(5,1.7,5,4,hd,Math.PI/4),box3(-.12,-2,-9.6,.12,2,-5.4,fl),box3(-2,-.12,-9.6,2,.12,-5.4,fl));
-const orb3=c=>()=>sph3(0,0,0,4.5,c,{n:12,m:8});
-const fbolt3=()=>[].concat(bc3(0,3,12,8,'#e8501a'),sph3(0,0,1.6,3.6,'#ffc040',{n:10,m:7,sz:1.25}));
+const arrow3=(fl,hd)=>()=>fxP('arrow',{cols:['#8a6638',hd,fl]})||[].concat(box3(-.45,-.45,-9,.45,.45,5,'#7a5a32'),fc3(5,1.7,5,4,hd,Math.PI/4),box3(-.12,-2,-9.6,.12,2,-5.4,fl),box3(-2,-.12,-9.6,2,.12,-5.4,fl));
+const orb3=c=>()=>fxP('orb',{cols:[shade(c,-50),shade(c,50),'#ffffff'],gl:'123'})||sph3(0,0,0,4.5,c,{n:12,m:8});
+const fbolt3=()=>fxP('fbolt')||[].concat(bc3(0,3,12,8,'#e8501a'),sph3(0,0,1.6,3.6,'#ffc040',{n:10,m:7,sz:1.25}));
 const lump3=(r,L)=>L.map(([x,y,z,c])=>{const q=Math.hypot(x,y,z)||1;return sph3(x/q*r,y/q*r,z/q*r,r*.36,c,{n:7,m:5})});
 const BSHOT={ /* the bosses' own shots */
  lich:{mk:()=>[].concat(sph3(0,1,0,5,'#e8e4d8',{n:12,m:8}),box3(-3,-4,.5,3,-1.5,4.4,'#d0ccbc'),box3(-2.4,-2,4.3,2.4,-1.4,4.7,'#f4f0e4'),
@@ -160,7 +160,7 @@ function drawGame3(){
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
  if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */
- for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
+ if(KHI())fxRings();else for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
   if(V3ON&&(d.k==='coin'||d.k==='bone'||d.k==='bbone')){const k=d.k,yw=CAMYAW+(k==='coin'?0:.7); /* 3D drops (it2, 2026-12-08) */
@@ -176,7 +176,7 @@ function drawGame3(){
  drawLoot();
  for(const e of E)if(e.zk>0&&(e.zw>0||e.zt>0)){zfxSeen(e);const warn=e.zw>0,k=e.zk,now=performance.now(); /* a boss special: red marker, then the hit */
   for(const [x,y,r] of zSpots(e)){
-   if(warn){const f=1-e.zw/ZWARN;ctx.fillStyle='rgba(255,40,30,'+(.12+.18*f)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,70,50,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+   if(warn&&KHI())fxWarn(x,y,r,1-e.zw/ZWARN);else if(warn){const f=1-e.zw/ZWARN;ctx.fillStyle='rgba(255,40,30,'+(.12+.18*f)+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='rgba(255,70,50,'+(.5+.4*Math.sin(now/60))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(255,200,180,.7)';ctx.beginPath();ctx.arc(x,y,r*f,0,7);ctx.stroke()}
    else if(k===3){const lv=e.t==='brute'||!!T[e.t].df;ctx.fillStyle=(lv?'rgba(240,100,20,':'rgba(90,200,60,')+(.28+.08*Math.sin(now/120))+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle=lv?'rgba(255,220,90,.6)':'rgba(170,255,120,.5)';for(let i=0;i<6;i++){const a=i*1.05+now/700;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.5,4,0,7);ctx.fill()}}
    else{const c=['','#bfefff','#e8e0f0','','#e8c040','#a060ff','#fff8a0','#ff8030','#d8c8a8'][k],a=Math.max(0,e.zt/.35);ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
@@ -187,7 +187,7 @@ function drawGame3(){
   if(warn){g.addColorStop(0,'rgba(255,60,40,.35)');g.addColorStop(1,'rgba(255,60,40,.08)')}else{g.addColorStop(0,'rgba(255,250,200,.9)');g.addColorStop(.35,'rgba(255,170,40,.75)');g.addColorStop(1,'rgba(200,40,10,.15)')}
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,400,-.61,.61);ctx.closePath();ctx.fill();
   if(warn){ctx.strokeStyle='rgba(255,80,60,'+(.5+.4*Math.sin(performance.now()/50))+')';ctx.lineWidth=2;ctx.stroke()}
-  else for(let k=0;k<18;k++){const r=R(30,390),q=R(-.55,.55);ctx.fillStyle=Math.random()<.5?'#ffd040':'#ff6a1a';ctx.fillRect(Math.cos(q)*r,Math.sin(q)*r,6,6)}
+  else if(KHI())fxBreath();else for(let k=0;k<18;k++){const r=R(30,390),q=R(-.55,.55);ctx.fillStyle=Math.random()<.5?'#ffd040':'#ff6a1a';ctx.fillRect(Math.cos(q)*r,Math.sin(q)*r,6,6)}
   ctx.restore()}
  if(spOn())spWedge(); /* the spire: the safe gap glows on the floor */
  const all=E.map(e=>({x:e.x,y:e.y,f:()=>{
@@ -212,7 +212,7 @@ function drawGame3(){
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
  drawEShots();htShots();if(HTP)htDark();if(HDP)hdHud();
- const pm=ctx.getTransform();for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
+ const pm=ctx.getTransform();if(KHI())fxParts();else for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */
   if(dist(P.x,P.y,kcx(KM.st),kcy(KM.st))<260){U1(kcx(KM.st),kcy(KM.st));tx(KM.f>=KF?'WAY OUT':'STAIRS UP',kcx(KM.st),kcy(KM.st)-50*ZM,'#ffd860',12,'center');G3()}

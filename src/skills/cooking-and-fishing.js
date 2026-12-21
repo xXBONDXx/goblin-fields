@@ -178,7 +178,7 @@ const flame3=f=>{const w=[[0,1.5,-.8],[.8,-1,.6],[-.6,.8,1],[.4,0,-1.2]][f],F=[]
 const spit3=f=>{const W='#8a5a2e',F=[];for(const sx of [-19,19]){F.push(...lat3(sx,0,0,1.8,1.4,34,6,W));for(const r of [-.55,.55])F.push(...grp3({x:sx,y:33,rz:r},lat3(0,0,0,1.1,.8,7,5,W)))}
  F.push(...grp3({rz:Math.PI/2,y:36},lat3(0,-24,0,.9,.9,48,6,'#6a4424')),...grp3({rz:Math.PI/2,rx:f*Math.PI/9,y:36},lat3(0,-8,0,5.8,5.8,16,6,'#b8642e'),lat3(0,-9.4,0,4,5.8,1.4,6,'#7a3a18'),lat3(0,8,0,5.8,4,1.4,6,'#7a3a18')));return F};
 function drawFire(x,y,sz,left,spit){const t=performance.now()/1000;
- if(V3ON){litHere(x,y,12,sz>1?150:110,'255,140,50');m3('fire3'+(sz>1?1:0),()=>fire3(sz>1),x,y,CAMYAW,8,false,{st:1,sc:sz>1?1:.8});const fade=left===undefined?1:Math.min(1,left/8),fq=Math.max(.25,Math.ceil(fade*4)/4),f=Math.floor(t*8+x)%4;
+ if(V3ON&&KHI())return fxFire(x,y,sz,left,spit);if(V3ON){litHere(x,y,12,sz>1?150:110,'255,140,50');m3('fire3'+(sz>1?1:0),()=>fire3(sz>1),x,y,CAMYAW,8,false,{st:1,sc:sz>1?1:.8});const fade=left===undefined?1:Math.min(1,left/8),fq=Math.max(.25,Math.ceil(fade*4)/4),f=Math.floor(t*8+x)%4;
   m3('flame'+f,()=>flame3(f),x,y-1,CAMYAW,8,false,{st:1,sc:(spit?.8:sz>1?1.1:.85)*fq,ow:.8});
   if(spit){const g=Math.floor(t*1.5)%3;m3('spit'+g,()=>spit3(g),x,y,CAMYAW,8,false,{st:1,sc:1})}
   const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,150,60,'+(.12+.05*Math.sin(t*6))+')';ctx.beginPath();if(V3W)ctx.ellipse(x,y,34*sz,34*sz*SP3,0,0,7);else ctx.arc(x,y-8,30*sz,0,7);ctx.fill();ctx.globalCompositeOperation=o;return}

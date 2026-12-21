@@ -179,7 +179,7 @@ function huntFx(){const now=performance.now();HV=HV.filter(h=>now-h.t0<220);hunt
    and a shot flies at chest height (SHOTH) instead of the old flat 14 px up */
 function drawHV(){HV=HV.filter(h=>performance.now()-h.t0<220); /* it2: in town and the forge nothing else cleared them, so rings grew forever */const now=performance.now(),m=ctx.getTransform(),d3=V3ON,lift=()=>{if(d3){ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL)}};
  for(const h0 of HV){let h=d3&&!h0.ring&&!h0.ln?Object.assign({},h0,{y:h0.y+14,ty:h0.ty+14}):h0;if(HLW&&!h.en&&P&&WO[P.zn]){const o=WO[P.zn],[a,b]=hlOff(o[0]+h.x,o[1]+h.y),[c,d]=hlOff(o[0]+h.tx,o[1]+h.ty);if(a||b||c||d)h=Object.assign({},h,{x:h.x+a,y:h.y+b,tx:h.tx+c,ty:h.ty+d})} /* over a hill */ctx.setTransform(m);if(!h.ring)lift();const k=(now-h.t0)/220,x=h.x+(h.tx-h.x)*k,y=h.y+(h.ty-h.y)*k;
-  if(h.ring){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.ring*(.4+.6*k),0,7);ctx.stroke();ctx.globalAlpha=1}
+  if(d3&&KHI()&&!(h.en&&!h.ring&&!h.ln))fxHV(h,k,x,y,m,lift);else if(h.ring){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.ring*(.4+.6*k),0,7);ctx.stroke();ctx.globalAlpha=1}
   else if(h.ln){ctx.globalAlpha=1-k;ctx.strokeStyle=h.c;ctx.lineWidth=h.w||3;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(h.tx,h.ty);ctx.stroke();ctx.globalAlpha=1}
   else if(d3&&h.en){ctx.setTransform(m); /* it2 (2026-12-12): every enemy shot in 3D, out in the world too: the dungeon's arrows and glowing orbs */
    const c=h.c||(h.s==='ranged'?'#c8a060':'#59f'),l=h.s==='ranged'?{key:'shot:ha:'+c,mk:arrow3('#7a5a32',c),sh:3}:{key:'shot:o:'+c,mk:orb3(c),gl:c,gr:12,sh:4.5},oo=state==='town'&&P&&WO[P.zn]?WO[P.zn]:[0,0],lf=SHOTH*CP3;

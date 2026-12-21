@@ -36,6 +36,7 @@ static func m(seed_: int = 3) -> ML:
 static func mottle(c2: Color, amt: float, f: float = 1.0) -> Callable:
 	var n := FastNoiseLite.new(); n.seed = 11; n.frequency = 0.16 * f
 	return func(p: Vector3, _n: Vector3, c: Color) -> Color:
+		if ML.KEY: return dk(c, 1.0 - 0.3 * clampf(n.get_noise_3dv(p * 2.0) * 1.6 + 0.1, 0.0, 1.0) * amt)
 		return c.lerp(c2, clampf(n.get_noise_3dv(p * 2.0) * 1.6 + 0.1, 0.0, 1.0) * amt)
 
 # a glowing or plain eye with a dark slit or round pupil, looking along +z

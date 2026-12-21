@@ -1,6 +1,6 @@
 /* Pack the Godot models (assets/models/*.glb, made by tools/godot-models) into the page.
    Each becomes a small binary in base64: the corners once each (int16, 1/64 unit), then the triangles
-   (3 corner numbers, a colour and a flag: bit 0 = glows, not lit by the sun; bits 1-2 = colour slot, see models.js). src/3d/models.js reads it back into the
+   (3 corner numbers, a colour and a flag: bit 0 = glows, not lit by the sun; bits 1-3 = colour slot, see models.js). src/3d/models.js reads it back into the
    game's own faces, so the game draws them like any other model. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,11 @@ import path from 'node:path';
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
-function glb(buf, node) {
+/* the key colours of tools/godot-models/towers.gd: which of red, green and blue there is says the slot, how bright it is the shade */
+const KEYS = { 4: 1, 2: 2, 1: 3, 6: 4, 5: 5, 3: 6 };
+const key = c => { const m = Math.max(...c), sl = KEYS[(c[0] > m / 2 ? 4 : 0) | (c[1] > m / 2 ? 2 : 0) | (c[2] > m / 2 ? 1 : 0)]; return Math.min(...c) <= 1 && m > 3 && sl ? [sl, m] : null }; /* a blend of two: the nearer */
+
+function glb(buf, node, keyed) {
   if (buf.readUInt32LE(0) !== 0x46546c67) throw new Error('not a glb');
   let o = 12, json = null, bin = null;
   while (o < buf.length) {
@@ -39,8 +43,8 @@ function glb(buf, node) {
     for (let t = 0; t < idx.length; t += 3) {
       const c = [idx[t], idx[t + 1], idx[t + 2]], ids = c.map(i => vid(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]));
       if (ids[0] === ids[1] || ids[1] === ids[2] || ids[0] === ids[2]) continue;
-      const k = c[0] * cn;
-      T.push(ids, [hex(col[k]), hex(col[k + 1]), hex(col[k + 2]), glow]);
+      const k = c[0] * cn, rgb = [hex(col[k]), hex(col[k + 1]), hex(col[k + 2])], ky = keyed && key(rgb);
+      T.push(ids, ky ? [ky[1], ky[1], ky[1], glow | ky[0] << 1] : [...rgb, glow]);
     }
   }
   const nv = P.length / 3, nt = T.length / 2;
@@ -58,7 +62,7 @@ export function packModels(root) {
   const d = path.join(root, 'assets', 'models');
   if (!fs.existsSync(d)) return '';
   return fs.readdirSync(d).filter(f => f.endsWith('.glb')).sort().flatMap(f => {
-    const buf = fs.readFileSync(path.join(d, f)), name = f.slice(0, -4), row = (k, n) => JSON.stringify(k) + ':' + JSON.stringify(glb(buf, n).toString('base64')) + ',';
+    const buf = fs.readFileSync(path.join(d, f)), name = f.slice(0, -4), row = (k, n) => JSON.stringify(k) + ':' + JSON.stringify(glb(buf, n, /^mon_(w|(sp|df|sv|ht|hd)[mrgx])$/.test(name)).toString('base64')) + ',';
     /* a creature is made of parts, one node each: mon_goblin.head, mon_goblin.arm ... */
     if (!name.startsWith('mon_')) return [row(name)];
     return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8')).nodes.filter(n => n.mesh != null).map(n => row(name + '.' + n.name, n.mesh));

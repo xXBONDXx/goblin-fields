@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-20
 
+- **New monsters in the Spire, the Deepforge, the Vault, the Hollow Throne and the Hoard** (not released yet): all 75 foes and 26 bosses have new, detailed models. Every floor has its own crest and colours, from budding antlers to a crown of violet flame, and every boss is one of a kind: Hargrim carries a boiling crucible, Sekhar a scythe and a clock, Bosun Barnacle a ship's anchor. Looks only, they're as strong as before. Computers without a graphics card, and Detail: Low, keep the old shapes.
 - **Fiercer dragon eyes** (not released yet): the Wyvern and the Elder Dragon now have slit eyes under an angry brow, instead of bulging ones.
 - **New dungeon monsters and bosses** (not released yet): all 50 monsters, mini-bosses and bosses of the dungeons are now sculpted in Godot, with faces, robes that fold, armour, scales, claws and crowns. They keep all their moves, and some gained a few: wings beat, tails sway, knees bend and the Tide Serpent's coils slither. Looks only: they are as strong as before. Computers without a graphics card, and Detail: Low, keep the old shapes so fights stay smooth.
 - **The forge's east path reaches the mosaic** (not released yet): the brick path from the workshop now runs right up to the round mosaic in the forge's courtyard, like the paths from the north and west.

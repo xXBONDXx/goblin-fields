@@ -69,7 +69,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 10. Spire, Deepforge, Vault, Hollow Throne and Hoard monsters (103)
 
-- [ ] redone
+- [x] redone (2026-12-20): the 75 foes and 26 bosses, sculpted in Godot (`tools/godot-models/towers.gd`). Each dungeon has one melee, ranged and magic figure, made once in key colours and given each floor's colours, crest and weapon in the page (`MREC` in `src/3d/models.js`); every boss is its own model. About 3.8 MB. The bows are still the game's own (list 13)
 - Sheet: `docs/asset-sheets/tower-and-vault-monsters.png`
 - Code: `MON3` (ids sp*, df*, sv*, ht*, hd*)
 - What: 5 floors x (melee, ranged, magic foe + boss) for each of the 5 dungeons, plus spiderling and sphinx

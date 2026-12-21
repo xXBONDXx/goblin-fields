@@ -6,6 +6,8 @@ extends RefCounted
 
 # the low-poly copy (the game's Detail: Low, and computers without a graphics card): fewer, plainer pieces
 static var LO := false
+# painting in key colours (towers.gd): grain only makes them lighter or darker, never another colour
+static var KEY := false
 
 var body := SurfaceTool.new()
 var glow := SurfaceTool.new()
@@ -53,6 +55,7 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color, g: bool = 
 
 func jit(c: Color, amt: float) -> Color:
 	var k := rng.randf_range(-amt, amt)
+	if KEY and minf(c.r, minf(c.g, c.b)) <= 0.0: return Color(c.r * (1.0 + k * 1.6), c.g * (1.0 + k * 1.6), c.b * (1.0 + k * 1.6))
 	return Color(clampf(c.r + k, 0, 1), clampf(c.g + k, 0, 1), clampf(c.b + k * 0.8, 0, 1))
 
 func ao(c: Color, k: float) -> Color:

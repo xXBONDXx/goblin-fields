@@ -39,7 +39,8 @@ func _ready() -> void:
 	if only[0] == "mon":
 		# the monsters, one glb each with a node per part: godot ... -- <out> mon <keys>
 		for k in (args[2] as String).split(","):
-			var D: Dictionary = Callable(Monsters, k).call()
+			ML.KEY = Towers.keyed(k)
+			var D: Dictionary = Callable(Towers if ["sp", "df", "sv", "ht", "hd"].has(k.left(2)) and (ML.KEY or k[2] == "b") or k == "w" else Monsters, k).call()
 			var rt := Node3D.new(); rt.name = k; var tot := 0; var note := ""
 			for part in D:
 				var pm: ML = D[part]; var ni := MeshInstance3D.new(); ni.mesh = pm.mesh(); ni.name = part; rt.add_child(ni)

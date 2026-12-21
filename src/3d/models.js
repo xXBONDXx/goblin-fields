@@ -12,7 +12,7 @@ function mdl(name){let F=MDLF.get(name);if(F!==undefined)return F;const s=MDLS[n
  const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),d=new DataView(b.buffer),nv=d.getUint32(0,true),nt=d.getUint32(4,true),P=[];let o=8;
  for(let i=0;i<nv;i++){P.push([d.getInt16(o,true)/64,d.getInt16(o+2,true)/64,d.getInt16(o+4,true)/64]);o+=6}
  const h=v=>v.toString(16).padStart(2,'0');F=[];
- for(let i=0;i<nt;i++){const p=[P[d.getUint16(o,true)],P[d.getUint16(o+2,true)],P[d.getUint16(o+4,true)]],c='#'+h(b[o+6])+h(b[o+7])+h(b[o+8]);const fl=b[o+9];F.push(fl&1?{p,c,e:1}:fl>>1?{p,c,s:fl>>1}:{p,c});o+=10}
+ for(let i=0;i<nt;i++){const p=[P[d.getUint16(o,true)],P[d.getUint16(o+2,true)],P[d.getUint16(o+4,true)]],c='#'+h(b[o+6])+h(b[o+7])+h(b[o+8]);const fl=b[o+9];F.push(fl>>1?fl&1?{p,c,s:fl>>1,e:1}:{p,c,s:fl>>1}:fl&1?{p,c,e:1}:{p,c});o+=10}
  MDLF.set(name,F);return F}
 /* ---- creatures (list 9): parts named mon_<who>.<part>; what each part is: tools/godot-models/monsters.gd ----
    mpt a part, mptL its mirror image (the left arm, leg or wing, unless it has its own), mjt a joint's plug: how thick the limb
@@ -20,12 +20,18 @@ function mdl(name){let F=MDLF.get(name);if(F!==undefined)return F;const s=MDLS[n
 /* without a graphics card, or with Detail: Low, creatures keep their old plain shapes: painting thousands of faces by hand took
    twice as long a frame. MONHI = 1 shows the sculpted ones anyway (the smoke test) */
 let MONHI=0;
-const mpt=(n,q)=>MONHI||gl3()&&SET.dq!==2?mdl(n+'.'+q):null,MPL=new Map(),MJT=new Map();
-function mptL(n,q){const own=mpt(n,q+'L');if(own)return own;const K=n+'.'+q;let R=MPL.get(K);if(!R){R=(mdl(K)||[]).map(f=>({...f,p:f.p.map(([x,y,z])=>[-x,y,z]).reverse()}));MPL.set(K,R)}return R}
+const mpt=(n,q)=>MONHI||gl3()&&SET.dq!==2?mdp(n,q):null,MPL=new Map(),MJT=new Map();
+/* a part by name. The dungeons with floors (list 10): one figure for all five floors (MREC['mon_sp3m'] = {b its figure, x its floor's
+   crest, w its weapon, c its six colours, wc the weapon's four}), made in shades that take the floor's colours here (128 = the colour itself) */
+const MREC={};
+function mdp(n,q){const R=MREC[n];if(!R)return mdl(n+'.'+q);const K=n+'.'+q;let F=MDLF.get(K);if(F!==undefined)return F;
+ const num=c=>{if(c&&c[0]==='#')return parseInt(c.slice(1),16);const q=/(\d+)\D+(\d+)\D+(\d+)/.exec(c||'');return q?q[1]<<16|q[2]<<8|q[3]:0x808080},tint=(A,C)=>A&&A.map(f=>{if(!f.s)return f;const c=num(C[f.s-1]),g=parseInt(f.c.slice(1,3),16)/128,h=v=>Math.min(255,Math.round(v*g)).toString(16).padStart(2,'0'),o={p:f.p,c:'#'+h(c>>16)+h(c>>8&255)+h(c&255)};if(f.e)o.e=1;return o});
+ F=q==='wpn'?R.w?tint(mdl('mon_w.'+R.w),R.wc):null:tint(mdl(R.b+'.'+q),R.c);if(q==='head'&&F&&R.x)F=F.concat(tint(mdl(R.x),R.c)||[]);MDLF.set(K,F||null);return F||null}
+function mptL(n,q){const own=mpt(n,q+'L');if(own)return own;const K=n+'.'+q;let R=MPL.get(K);if(!R){R=(mdp(n,q)||[]).map(f=>({...f,p:f.p.map(([x,y,z])=>[-x,y,z]).reverse()}));MPL.set(K,R)}return R}
 function mjt(n,q,y){const K=n+'.'+q+y;let R=MJT.get(K);if(R)return R;let r=0,m=0,c=null,b=1e9;for(const f of mpt(n,q))if(!f.e)for(const p of f.p){const d=Math.abs(p[1]-y);if(d<b){b=d;c=f.c}if(d<1.4){r+=Math.hypot(p[0],p[2]);m++}}
  R=[m?r/m*.96:1,c||'#808080'];MJT.set(K,R);return R}
 /* unpack these monsters' parts a few at a time, before they walk on: all at once they made the first frame of a fight jump */
-function mWarm(T){const L=Object.keys(MDLS).filter(k=>{const n=k.split('.')[0];return k[3]==='_'&&T.some(t=>n==='mon_'+t||n==='mon_'+t+'u')&&!MDLF.has(k)}),f=()=>{const e=performance.now()+4;while(L.length&&performance.now()<e)mdl(L.shift());if(L.length)setTimeout(f,12)};f()}
+function mWarm(T){const L=Object.keys(MDLS).filter(k=>{const n=k.split('.')[0];return k[3]==='_'&&T.some(t=>n==='mon_'+t||n==='mon_'+t+'u')&&!MDLF.has(k)}).map(k=>()=>mdl(k)).concat(...T.filter(t=>MREC['mon_'+t]).map(t=>['head','body','robe','arm','leg','cape','wpn'].map(q=>()=>mdp('mon_'+t,q)))),f=()=>{const e=performance.now()+4;while(L.length&&performance.now()<e)L.shift()();if(L.length)setTimeout(f,12)};f()}
 /* the low-poly copies? (they swap in at once: mLoCheck forgets the pictures made of the others) */
 const mLo=()=>!gl3()||SET.dq===2||(!SET.dq&&DQA>0);
 let MLOV=null;
@@ -62,3 +68,7 @@ for(const k of ['tower','barrel','crate','crates','sack','bench','lamp','bush','
 for(const k of ['dyev','dyevB','dyevR','skein','bolts','tbl','staves','spin','loom','wbench','sew','fletch','gem','jewel','wood','potter','kiln','fgrind','fanvil','cauldron','distill','phbarrel','rack','shield','dryrack','mstand','cart2','cart','stall','stallG','stallX','mstall','hall','hall2','hallf','hallend','bh','elfh','elfl','fount','eob','tps','obelisk','keep','forge']){const old=T3M[k];if(old&&MDLS['scen_'+k])T3M[k]=(...a)=>typeof a[0]==='string'?old(...a):mdl('scen_'+k)||old(...a)}
 /* ---- the dungeon monsters and bosses (list 9) ---- (looks copied from one of them, like the wild goblins, keep the old shapes till their own turn) */
 for(const k in MON3)if(MDLS['mon_'+k+'.body'])MON3[k].gp='mon_'+k;
+/* ---- the dungeons with floors (list 10) ---- the bosses are above; their foes: skin, cloth, metal, eyes, hair, dark cloth */
+for(const k in MON3){const m=/^(sp|df|sv|ht|hd)([1-5])([mrg])$/.exec(k);if(!m||!MDLS['mon_'+m[1]+m[3]+'.body'])continue;const S=MON3[k],[,d,f,r]=m,B=MON3[d+f+'m'],mt=d==='hd'?B.belt:B.helm.c,cl=d==='sv'&&r==='m'?MON3[d+f+'r'].top:d==='df'&&r==='m'?MON3[d+f+'r'].top:S.top,hr=S.hair&&S.hair.c||S.beard||(d==='hd'?['#5a8a5a','#6a4a2a','#a8b8a0','#b8d8e0','#c8a860'][f-1]:B.hair&&B.hair.c||'#3a2c24');
+ MREC['mon_'+k]={b:'mon_'+d+r,x:'mon_'+d+'x.f'+f,w:r==='r'?null:r==='g'?'staff'+{sp:'e',df:'d',sv:'s',ht:'h',hd:'p'}[d]:{sp:{spear:'speare',sword:'sworde',halberd:'halberd'}[S.wp],df:S.wp,sv:'spears',ht:'swordh',hd:'cutlass'}[d],
+  c:[S.sk,cl,mt,d==='hd'?['#a0ffc0','#ffd070','#a0d0ff','#e0ffff','#ffe880'][f-1]:S.eye,hr,S.hood||shade(d==='sv'?B.belt:S.bot||cl,-6)],wc:[r==='g'&&S.wc||'#5a3e26',S.wc||S.hd||mt,mt,S.orb||S.eye]};S.gp='mon_'+k}

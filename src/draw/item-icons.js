@@ -53,6 +53,12 @@ function archIcon(k,c,d,l){const P=(L,col,st)=>{ctx.beginPath();ctx.moveTo(L[0],
  if(k==='chichak'){P([3,-1,12,-1,17,11,4,10],shade(c,-15));P([-12,0,-11,-9,-4,-13,-1,-17,1,-13,8,-9,11,0],c);ctx.fillStyle=gold;ctx.fillRect(-13,-1,25,3); /* neck guard, bowl, band */
   P([-13,1,-22,4,-13,4],shade(c,-25));ctx.fillStyle=gold;ctx.fillRect(-11,-1,2,12);P([-7,1,1,1,0,10,-4,11],c); /* peak, nasal bar, cheek piece */
   for(const [x,y] of[[-6,-6],[1,-8],[6,-4]])spStar(x,y,2,-Math.PI/2,gold);spStar(-1,-19,3.6,-Math.PI/2,'#ffe890');return}}finally{ctx.restore()}}
+/* the Godot axes and pickaxes as bag and shop pictures (it2, 2026-12-22: "anywhere they are shown"): drawn once each, seen from the side and
+   tilted like the old ones; null without the models (the old flat drawing then) */
+const TICO=new Map();
+function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const F=mdl('tool_'+w+'0')&&mq('tool_'+w+i,[(w==='axe'?AXEC:PICKC)[i]]);
+ if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='axe'?.7:-.7},grp3({y:-7},F)),w==='axe'?0:-1.25,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
+ if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}
  if(isGG(id)){ctx.drawImage(ggIcon(gB(id),s),x-4,y-4,s+8,s+8); /* it2: (g) gear keeps its look, with a golden trim round its shape */
   const t=performance.now()/500+x*.1,a=t%6.28,px=x+s/2+Math.cos(a)*(s/2-5),py=y+s/2+Math.sin(a)*(s/2-5);ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(px)-1,Math.round(py),3,1);ctx.fillRect(Math.round(px),Math.round(py)-1,1,3);return}
@@ -254,6 +260,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  }else if(t==='t'){ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.ellipse(-3,6,15,11,0,0,7);ctx.fill();ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.ellipse(-3,5,13,9,0,0,7);ctx.fill();
   ctx.fillStyle='#3a3a44';ctx.beginPath();ctx.ellipse(-3,-2,13,4,0,0,7);ctx.fill();ctx.fillStyle='#7a7a88';ctx.fillRect(-17,0,4,3);ctx.fillRect(7,0,4,3);ctx.fillStyle='#8a8a98';ctx.fillRect(-12,2,3,8);
   ctx.save();ctx.rotate(.5);ctx.fillStyle='#6e4c2c';ctx.fillRect(8,-20,3,22);ctx.fillStyle='#b8b8c4';ctx.fillRect(5,-28,9,9);ctx.fillStyle='#d8d8e0';ctx.fillRect(6,-27,3,7);ctx.restore();if(+a){ctx.fillStyle=['','#c87a3a','#6a7ae0','#e04010'][+a];ctx.beginPath();ctx.ellipse(-3,5,13,9,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-12,2,4,6)}
+ }else if((t==='x'||t==='y')&&toolIco(t==='x'?'axe':'pick',+a)){const c=toolIco(t==='x'?'axe':'pick',+a).cv,q=42/Math.max(c.width,c.height);ctx.drawImage(c,-c.width*q/2,-c.height*q/2,c.width*q,c.height*q)
  }else if(t==='x'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#3a2414';ctx.fillRect(-3,-18,6,38);ctx.fillStyle='#8a5a30';ctx.fillRect(-2,-17,4,36);
   const c=AXEC[+a];ctx.fillStyle=shade(c,-50);ctx.beginPath();ctx.moveTo(-2,-18);ctx.lineTo(-17,-24);ctx.quadraticCurveTo(-21,-11,-17,0);ctx.lineTo(-2,-6);ctx.fill();
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-2,-16);ctx.lineTo(-15,-21);ctx.quadraticCurveTo(-18,-11,-15,-2);ctx.lineTo(-2,-8);ctx.fill();ctx.fillStyle=shade(c,50);ctx.fillRect(-17,-19,2,15)

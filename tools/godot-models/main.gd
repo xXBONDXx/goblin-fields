@@ -60,6 +60,21 @@ func _ready() -> void:
 			print("made ", k, " faces ", am.faces())
 		get_tree().quit()
 		return
+	if only[0] == "tool": # skilling tools (tool_models.gd): godot ... -- <out> tool [names]; samples show the metal in its usual colour
+		const MET := ["#b87333", "#8a8a90", "#c8c8d0", "#6a7ae0", "#45d0e8"]
+		for k in ((args[2] as String).split(",") if args.size() > 2 else ToolModels.ALL):
+			var tm: ML = Callable(ToolModels, k).call(); var tmesh := tm.mesh(); var tn := MeshInstance3D.new(); tn.mesh = tmesh; tn.name = k
+			var tr := Node3D.new(); tr.name = k; tr.add_child(tn); var td := GLTFDocument.new(); var ts := GLTFState.new()
+			td.append_from_scene(tr, ts); td.write_to_filesystem(ts, dir.path_join("tool_" + k + ".glb"))
+			var ti := int(k.right(1))
+			for i in tmesh.get_surface_count():
+				var mt := tmesh.surface_get_material(i) as StandardMaterial3D
+				if mt and mt.resource_name == "slot1" and ti < 5: mt.albedo_color = Color(MET[ti])
+			tr.rotation = Vector3(0, -1.25 if k.begins_with("pick") else 0.35, 0)
+			await shoot(tr, out.path_join("tool_" + k + ".png"), 28.0, 7.0)
+			print("made ", k, " faces ", tm.faces())
+		get_tree().quit()
+		return
 	if only[0] in ["city", "furn", "kit"]: # all of a list, or just the ones named after it
 		var fu: bool = only[0] == "furn"
 		for k in ((args[2] as String).split(",") if args.size() > 2 else (Furniture.ALL + Smelters.ALL if fu else (BuildingKit.ALL if only[0] == "kit" else CITY))):

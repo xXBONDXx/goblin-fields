@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-22
+
+- **New axes and pickaxes**: every axe and pickaxe has a new, more detailed look, in your hands, on villagers and in the bag and shops. Bronze to rune share a shape that gains rivets, a leather grip, a brass collar and finally glowing runes as you go up. Jack's and Dorrin's uniques each have their own: the Timberwolf axe's wolf head, the Ironbark's twin blades in bark, the Worldroot's crystal in roots, the Goldvein's gold veins, the Deepdelver's dwarven hammer and pick, and the Runebreaker's glowing red tines.
+
 ## 2026-12-21
 
 - **OK takes you out of the dungeon** online: on the boss-defeated (or everyone-down) screen, press OK to leave for town straight away. The rest of your team stays until they press it too, or the usual 6 seconds run out.

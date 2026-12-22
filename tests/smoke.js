@@ -43,6 +43,10 @@ function check(name, ok, detail) {
   check('the Godot trees are packed in and read back, one for every tree (models.js)', await ev(`(() => { const L = Object.keys(MDLS).filter(k => k.startsWith('tree_')); if (L.length < 16) return false;
     for (const k of L) { const F = mdl(k); if (!F || F.length < 100 || !F.every(f => f.p.length === 3 && /^#[0-9a-f]{6}$/.test(f.c))) return k }
     return Object.keys(TREE3).every(k => TREE3[k]() === mdl('tree_' + (k === 'tree' ? 'pine' : k))) })()`) === true);
+  check('the Godot axes and pickaxes: one per tier, held in the hand and drawn as bag pictures (people.js, item-icons.js)', await ev(`(() => {
+    for (const [w, L] of [['axe', AXEC], ['pick', PICKC]]) for (let i = 0; i < 8; i++) { if (!mdl('tool_' + w + i)) return w + i + ' missing'; const g = wpn3({ wp: w, hd: L[i] }, 10, 0);
+      if (g.length !== mq('tool_' + w + i, [L[i]]).length) return w + i + ' not in the hand'; if (!toolIco(w, i)) return w + i + ' no picture' }
+    return !!wpn3({ wp: 'axe' }, 10, 0) })()`) === true, 'tools');
   { const r = await ev(`(() => {
     const has = (F, c) => F.some(f => f.c === c), r = PRM.rock({ c: '#ff0000', c2: '#0000ff' });
     if (!r.some(f => /^#[0-9a-f]{2}0000$/.test(f.c)) || !r.some(f => /^#0000[0-9a-f]{2}$/.test(f.c))) return 'rock colours';

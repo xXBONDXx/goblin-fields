@@ -145,6 +145,8 @@ function wpn3(S,al,at){const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:
  if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62'));
+ /* the Godot axes and pickaxes (it2, 2026-12-22): which one from the head's colour (AXEC / PICKC); villagers without one hold iron (4a) */
+ if((w==='axe'||w==='pick')&&mdl('tool_'+w+'0')){const L=w==='axe'?AXEC:PICKC,i=S.hd?L.indexOf(S.hd):1,F=mq('tool_'+w+(i<0?1:i),[i<0?S.hd:L[i]]);if(F)return grp3({y,rx:R},F)}
  if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,S.hd||'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,S.hd?shade(S.hd,25):'#e8e8f0'));
  if(w==='pick')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-.6,-.6,-6,.6,.6,6,S.hd||'#8a8a94'),grp3({rx:Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94')),grp3({rx:-Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94'))));
  if(w==='rod')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,6,6,'#c8a070'),lat3(0,2,0,.6,.25,30,5,'#6a4424'),grp3({y:3,z:1.4},box3(-1.2,-1.2,-.4,1.2,1.2,.8,'#5a5a62')),lat3(0,31,0,.3,.1,4,4,S.hd||'#e04040')); /* it2 (2026-12-10): the fishing rod */

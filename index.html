@@ -15645,8 +15645,8 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
 function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,U_=ua?elTrWay(ELTN[q[4]||0]):null,V_=ub?elTrWay(ELTN[r[4]||0]):null,A_=ua?U_[0]:wtW(i),B_=ub?V_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>1500?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?U_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?V_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
-/* it2 (2026-12-21): "make him be in the main town so i can test": while TRHOLD is on he stays in the town square, new stock every TRSTAY s. Turn it off to send him on his rounds again */
-let TRHOLD=1;
+/* it2 (2026-12-21): "make him be in the main town so i can test": while TRHOLD is on he stays in the town square, new stock every TRSTAY s. Turn it off to send him on his rounds again. it2 (2026-12-22): "corwin can return to his rounds" */
+let TRHOLD=0;
 function trAt(ms){if(TRHOLD){const [x,y]=wtW(0),s=ms/1000,v=Math.floor(s/TRSTAY);return {st:0,left:TRSTAY-(s-v*TRSTAY),visit:v,x,y,up:false}}const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
  for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y,up:TRSTOP[i][1]===ELZ};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;
   if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1],up:!!(a[2]&&b[2])}}t-=L.len/TRSPD}

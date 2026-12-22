@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **World events.** Every 20 to 40 minutes something happens out in the world, announced a minute before and marked with a star on your maps: a **goblin raid** on a village (beat the raiders for 2,500 coins), a **fallen star** to mine (stardust and Mining XP), a **treasure ship** washed up on a beach to search (coins, doubloons and more), a **golden stag** to hunt for its golden antlers, a **gold rush** on a river (three times the nuggets) or a **blood moon** (monsters hit harder and drop twice as much). Online, everyone sees the same event and can join in.
+
 - **Townsfolk at work.** Three new villagers keep the town square going: Mabel sweeps the cobbles, Old Tom rakes and tends the flowerbeds, and Wick walks from lamp to lamp. Talk to them for a chat.
 
 - **The goblin camp is much closer.** Goblins are starter enemies, so their camp has moved from the far east to the meadows just east of town, about a seventh of the old distance, near the road. Its sign now points back to town.

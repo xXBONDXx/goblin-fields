@@ -198,6 +198,21 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('world events: each of the six starts, works and pays, and they come round on their own (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, b = G.bank, r = RWD, inv = G.inv.slice(); RWD = true;
+    const goW = (X, Y) => { const q = zAt(X, Y); if (q < 0) { P.zn = 0; P.x = X; P.y = Y } else { P.zn = q; P.x = X - WO[q][0]; P.y = Y - WO[q][1] } };
+    const force = (k, s) => { WEV = newWev(); WEV.nk = k; WEV.s = s; WEV.w = 1; WEV.cd = .001; evStep(.02); return WEV.k === k };
+    const ok = [];
+    { const q = EVS[0][2]; goW(q.x + 150, q.y); ok.push(force(0, 2)); const L = EVA[0][2]; ok.push(L.length === 6 && L.every(i => A[i].dead === 0)); const b0 = G.bank;
+      for (const i of L) { const a = A[i]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'melee') } evStep(.02); ok.push(WEV.k === -1 && G.bank - b0 === 2500 && L.every(i => A[i].dead > 0)) }
+    { const q = EVS[1][0]; goW(q.x + 40, q.y); ok.push(force(1, 0) && evNear()); const b0 = G.bank; let n = 0; while (WEV.k === 1 && n++ < 99) evHit(P, { d: 80 }); ok.push(G.bank - b0 === 1500) }
+    { const q = EVS[2][0]; goW(q.x + 40, q.y); ok.push(force(2, 0) && evNear()); goW(q.x + 4000, q.y); evHit(P, { d: 1 }); ok.push(WEV.hp === WEV.max); goW(q.x + 40, q.y); let n = 0; while (WEV.k === 2 && n++ < 99) evHit(P, { d: 1 }); ok.push(WEV.k === -1) }
+    { const q = EVS[3][0]; goW(q.x + 100, q.y); ok.push(force(3, 0)); const a = A[EVA[3][0][0]]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'ranged'); ok.push(WEV.k === -1 && (G.inv.includes('F:gant') || G.claim.includes('F:gant'))); evStep(.02); ok.push(a.dead > 0) }
+    { const q = EVS[4][0]; goW(q.x, q.y); force(4, 0); const g = evGold(); goW(q.x + 5000, q.y); ok.push(g === 3 && evGold() === 1) }
+    { force(5, 0); ok.push(evBite({ mon: 1 }) === 1.25 && evBite({}) === 1); evStep(400); ok.push(WEV.k === -1 && WEV.cd >= 1200 - 400) }
+    { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 30000 && seen.size < 6; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 6) }
+    { const w = JSON.parse(saveWorld(1, false)); ok.push(!!w.WEV && !!cleanWorld(w)) }
+    WEV = newWev(); for (const L of EVA) for (const s of L) for (const i of s || []) rlRest(A[i]);
+    P.zn = z; P.x = x; P.y = y; G.bank = b; G.inv = inv; G.claim = G.claim.filter(v => v !== 'F:gant'); RWD = r; return ok.every(Boolean) || ok.join() })()`));
   check('wildlife wanders the wild round you (show only) and runs off when you come close (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0]; P.zn = 0; P.x = 11377 - o[0]; P.y = 31341 - o[1]; WLA = []; const R0 = Math.random;
     for (let i = 0; i < 400 && WLA.length < 3; i++) wlStep(1); const n = WLA.length; const a = WLA[0]; if (a) { a.x = o[0] + P.x + 60; a.y = o[1] + P.y; a.tx = a.x; a.ty = a.y; a.run = 0; wlStep(.1) }
     const ran = !!a && a.run > 0; P.zn = 1; wlStep(.1); const gone = WLA.length === 0; P.zn = z; P.x = x; P.y = y; return n >= 3 && ran && gone })()`));
@@ -1586,7 +1601,7 @@ function check(name, ok, detail) {
   check('towns and camps are safe ground; region monsters spread out; foes stay in the arena; god mode shows the hit', await ev(`(() => { const r = [];
     r.push(HUNT.slice(0, RLA0).every(h => !RGZ(h[0]) || ANI[h[1]].mb || !inElfT(h[0], h[2], h[3])));
     r.push(TPS.filter(t => t.z !== RLM && RGZ(t.z) && t.z !== 28).every(t => inElfT(t.z, t.x + 300, t.y)) && !inElfT(41, 60, 60));
-    const by = {}; for (const h of HUNT.slice(0, RLA0)) if (RGZ(h[0]) && !ANI[h[1]].mb && !h[4]) (by[h[0]] = by[h[0]] || []).push(h);
+    const by = {}; for (const h of HUNT.slice(0, RLA0)) if (RGZ(h[0]) && !ANI[h[1]].mb && !h[4] && !ANI[h[1]].ev) (by[h[0]] = by[h[0]] || []).push(h);
     r.push(Object.values(by).every(L => L.every((a, i) => L.every((b, j) => i === j || Math.abs(a[2] - b[2]) + Math.abs(a[3] - b[3]) >= 260))));
     G = newG(); cur = 0; reset('run'); E = []; const e = { id: NID++, t: AREAS[0].pool[0][0], x: 300, y: 300, hp: 50, max: 50, cd: 9, flash: 0, wob: 0, dir: 1 }; E.push(e); step(); e.y = -200; step(); r.push(e.y >= ab(2));
     const hp = P.hp; G.dev = { t: { god: 1 } }; P.kit = mkKit(); const nm = SET.nums; SET.nums = 1; const ns = S.length; hurtPlayer(P, 7, 'melee'); r.push(P.hp === hp && S.length > ns && S[S.length - 1].col === GODC && S[S.length - 1].n > 0); SET.nums = nm; G.dev = null; P.kit = mkKit();
@@ -1602,7 +1617,7 @@ function check(name, ok, detail) {
     if (G.inv.filter(i => i === 'F:escale').length !== n0 + 1) bad.push('drop');
     return !bad.length; })()`), await ev("A.length"));
   check('the wild country (2b): every stretch has animals or monsters on open ground away from the towns, keeps its woods, and is named for its country or region', await ev(`(() => { const bad = [];
-    for (const z of WZL) { const L = A.filter(a => a.z === z), o = WO[z];
+    for (const z of WZL) { const L = A.filter(a => a.z === z && !ANI[a.t].ev), o = WO[z]; /* (not world events' raiders and stags: they gather by villages on purpose) */
       if (L.length < 8) bad.push(z + ' few');
       if (L.some(a => wildBlk(o[0] + a.hx, o[1] + a.hy) || STL.some(S => !(S.k === 'ruins' && S.c === 'forgotten' || S.c === 'pirate') && Math.abs(S.x - o[0] - a.hx) + Math.abs(S.y - o[1] - a.hy) < 1300))) bad.push(z + ' spot'); /* (the Forgotten's ruins have guards) */
       if (!ZONES[z] || !RGZ(z) || inArea(o[0] + zW(z) / 2, o[1] + zH(z) / 2, 0)) bad.push(z + ' name or woods'); }

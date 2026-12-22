@@ -21,7 +21,7 @@ function panUpdate(dt){if(!PNP)return;const mv=JMV()||keys.w||keys.a||keys.s||ke
  if(mv||state!=='town'||!P||!panNear()){PNP=null;return}PNP.w+=dt;if(PNP.w<PANT)return;PNP.w=0;
  burst(P.x,P.y-6,8,['#8ac8e8','#c8e8f8','#e8d8a0'],60,.5,120);sfx('splash',40);
  const L=bl('mine'),xp=6+L*.3;G.xp.mine+=sxp('mine',xp);lvl('mine');
- if(Math.random()<.04+L*.0004){if(gotIt('F:nugget')){G.log['F:nugget']=1;sfx('drop');splat(P.x,P.y-48,'+1 gold nugget','#ffd84a');note('A gold nugget glints in your pan!',2.5)}}
+ if(Math.random()<(.04+L*.0004)*evGold()){ /* x3 in a gold rush (world/world-events.js) */if(gotIt('F:nugget')){G.log['F:nugget']=1;sfx('drop');splat(P.x,P.y-48,'+1 gold nugget','#ffd84a');note('A gold nugget glints in your pan!',2.5)}}
  else if(Math.random()<.35){if(gotIt('F:paydirt')){G.log['F:paydirt']=1;splat(P.x,P.y-48,'+1 pay dirt','#c8a878')}else{note('Your inventory is full!');PNP=null}}
  else splat(P.x,P.y-48,'just sand','#999');save()}
 /* sift pay dirt (click it in your bag): an ore your Mining level allows, the lower ones more often */

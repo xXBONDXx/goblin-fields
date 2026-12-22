@@ -60,7 +60,7 @@ function update(dt){
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);lfwStep(dt);
  for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
- if(state==='town'){chopUpdate(dt);panUpdate(dt);skbUpdate(dt);brushNote();wlStep(dt);fishUpdate(dt);tpsTick()}mkpTick(dt);phUpdate(dt);phTick(dt);doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
+ if(state==='town'){chopUpdate(dt);panUpdate(dt);skbUpdate(dt);evUpdate(dt);brushNote();wlStep(dt);fishUpdate(dt);tpsTick()}mkpTick(dt);phUpdate(dt);phTick(dt);doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){LBT-=dt;if(LBT<=0){LBT=5;try{lbSeen()}catch(e){}}netFrame(dt);if(state==='house')houseUpdate(dt);return}
  if(state==='town'){townUpdate(dt);return}if(state==='house'){houseUpdate(dt);return}

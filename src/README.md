@@ -98,6 +98,7 @@ In the order they're joined:
 | `world/trader.js` | the wandering trader |
 | `world/stable.js` | the stable outside the east gate: Hollis's saddle quest, buying a horse, riding (the whistle key, `p.rd`) |
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
+| `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
 | `ui/map.js` | the minimap and the world map |
 | `world/trails-and-walking.js` | the trails, and where you can stand |
 | `world/scenery.js` | lakeside and trail scenery |

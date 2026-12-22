@@ -313,7 +313,7 @@ const CVUP=[120,110],CVSAFE=190,CVD0=260,CVD1=900;
 function cvSafe(z,x,y){if(!CVZ(z))return false;const dx=x-CVUP[0],dy=y-CVUP[1];return dx*dx+dy*dy<CVSAFE*CVSAFE}
 function aDk(a){if(!CVZ(a.z))return 1;const dx=a.hx-CVUP[0],dy=a.hy-CVUP[1],d=Math.sqrt(dx*dx+dy*dy);return 1+Math.min(1,Math.max(0,(d-CVD0)/(CVD1-CVD0)))}
 function aMax(a){return Math.round(ANI[a.t].hp*aDk(a))}
-const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:0,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0,fz:1};a.hp=aMax(a);return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: nobody is near, so it stands still at home (rlRest) and costs nothing: everywhere since 2026-12-15 (it2: online lag, 3,000 creatures) */
+const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:0,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0,fz:1};a.hp=aMax(a);if(ANI[t].ev)a.dead=30; /* a world event's creature sleeps until its event (world/world-events.js) */return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: nobody is near, so it stands still at home (rlRest) and costs nothing: everywhere since 2026-12-15 (it2: online lag, 3,000 creatures) */
 let PA=[],HD=[]; /* it2: out hunting, shots fly (PA) and animals drop bones (HD), as in a dungeon */
 let TR=[],TRN=1,TCP=new Set(); /* TCP: catches that came in a private room's repair copy pay nothing */
  /* set traps: {id, o (owner slot), z, x, y, k (kind), t (age), c (caught animal kind or ''), a (animal walking to it, -1)} */
@@ -408,7 +408,7 @@ function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;co
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
- trapStep(dt);seaStep(dt);skbStep(dt);shotStep(dt);rzStep(dt);
+ trapStep(dt);seaStep(dt);skbStep(dt);evStep(dt);shotStep(dt);rzStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;if(p.wd>0)p.wd=Math.max(0,p.wd-dt);
   if(!(HZW.has(p.zn)&&hazStep(p,dt)))p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* lava and cactus hurt, and you don't heal while they do (it2, 2026-12-14) */ /* slow healing out hunting, quick in town and at the lake */
@@ -424,8 +424,8 @@ function huntStep(dt){LAVAN-=dt;
  }
  if(!PRED)nearSet();
  for(const a of A){if(a.fz){if(PRED||!rlNearP(a))continue;a.fz=0}const d=ANI[a.t];a.flash-=dt;
-  if(a.dead>0){a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=aMax(a);a.tg=-1;a.fl=0;a.ff=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
-  if(!PRED&&!rlNearP(a)){rlRest(a);continue}
+  if(a.dead>0){if(d.ev){a.dead=30;continue} /* events' creatures never come back by themselves */a.dead-=dt;if(a.dead<=0){a.dead=0;a.x=a.hx;a.y=a.hy;a.hp=aMax(a);a.tg=-1;a.fl=0;a.ff=0;a.burn=0;a.slow=0;a.rt=0;ACP.delete(a.id)}continue}
+  if(!PRED&&!rlNearP(a)&&!d.ev){rlRest(a);continue}
   a.cd-=dt;a.fl-=dt;a.wt-=dt;
   if(a.burn>0){a.burn-=dt;a.bt=(a.bt||0)-dt;if(a.bt<=0){a.bt=.6;const q=PL[a.bo];if(q&&!q.left&&inTown(q)&&q.zn===a.z)hitAnimal(a,q,SR(1,a.bd>3?a.bd:3),'ranged',true);else a.burn=0}if(a.dead>0)continue} /* burning, bleeding: as in a dungeon */
   let tp=a.tg>=0?PL[a.tg]:null;
@@ -442,7 +442,7 @@ function huntStep(dt){LAVAN-=dt;
   else if(tp){const q=dist(tp.x,tp.y,a.x,a.y);if(q>(d.rng||d.r+16)){gx=tp.x;gy=tp.y;
     /* it2 (2026-12-12): you could pull a monster to where it couldn't get at you (behind water, rocks, the edge of its area) and it just stood there.
        Now a monster that stops getting closer steps round to one side, then the other; after 3 s it gives up, walks home and heals */
-    if(a.sk>.6){const [ux,uy]=unit(tp.x-a.x,tp.y-a.y),sd=a.sk>1.8?-(a.sd||1):(a.sd||1);gx=a.x-uy*sd*60+ux*20;gy=a.y+ux*sd*60+uy*20}}else if(a.cd<=0){a.cd=d.rng?2:1.6;biteP(tp,SR(0,Math.max(Math.round(d.d*aDk(a)),2)),a);if(d.rng&&atMe(a.z)&&HV.length<80)HV.push({x:a.x,y:a.y-14,tx:tp.x,ty:tp.y-14,t0:performance.now(),s:aniS(d),c:d.mag?'#b0a0ff':'#c8a060',en:1})}} /* archers shoot from range */
+    if(a.sk>.6){const [ux,uy]=unit(tp.x-a.x,tp.y-a.y),sd=a.sk>1.8?-(a.sd||1):(a.sd||1);gx=a.x-uy*sd*60+ux*20;gy=a.y+ux*sd*60+uy*20}}else if(a.cd<=0){a.cd=d.rng?2:1.6;biteP(tp,SR(0,Math.max(Math.round(d.d*aDk(a)*evBite(d)),2)),a);if(d.rng&&atMe(a.z)&&HV.length<80)HV.push({x:a.x,y:a.y-14,tx:tp.x,ty:tp.y-14,t0:performance.now(),s:aniS(d),c:d.mag?'#b0a0ff':'#c8a060',en:1})}} /* archers shoot from range */
   else{if(a.wt<=0){a.wt=SR(2,6);a.wx=a.hx+SR(-90,90);a.wy=a.hy+SR(-60,60)}if(dist(a.wx,a.wy,a.x,a.y)>6){gx=a.wx;gy=a.wy;sp*=.35}}
   const ch=!!tp&&gx!==null&&!a.rt&&!(a.fl>0),sx0=a.x,sy0=a.y,tu=tp?unit(tp.x-a.x,tp.y-a.y):null;
   if(gx!==null){const [ux,uy]=unit(gx-a.x,gy-a.y),x0=a.x,y0=a.y;a.x+=ux*sp*dt;a.y+=uy*sp*dt;if(ux>0)a.f=1;else if(ux<0)a.f=-1;
@@ -515,7 +515,8 @@ function hitAnimal(a,p,n,s,nb){
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}
  if(n>0&&a.hp<=0){a.dead=d.rb?SR(170,190):d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);if(d.rb)rbFall(a,d);
-  if(me){caveDrop(a.t);if(aDk(a)>1&&Math.random()<aDk(a)-1)caveDrop(a.t); /* a deep one may drop twice */cgKill(a);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
+  if(d.ev)evKill(a,p,me);
+  if(me){caveDrop(a.t);if(aDk(a)>1&&Math.random()<aDk(a)-1)caveDrop(a.t); /* a deep one may drop twice */if(evBlood()&&d.mon)caveDrop(a.t); /* the blood moon */cgKill(a);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
   if(!d.mon||d.gob||d.orc||d.rg)HD.push({id:NID++,z:a.z,x:a.x,y:a.y,k:BIGB.includes(a.t)||a.t==='gob30'||a.t==='gobr'||d.big?'bbone':'bone',life:28,lv:d.cl||d.lv}); /* it2: animals drop only bones (hides and meat come from traps) */
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Animals only drop bones: use traps for hides and meat (Tobias at the Lakeside sells them).',3)}}
 }

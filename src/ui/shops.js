@@ -47,8 +47,8 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- shScroll(()=>{if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
-  if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
+ shScroll(()=>{if(UGV===3&&tab==='mn')shopNuggets();else if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
+  if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]||(UGV===3&&tab==='mn')))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
  if(tab==='h'&&G.house.own)btn(12,H-54,200,38,UGV?'Back to the house':'Crafting room',()=>{UGV=!UGV},UGV?null:'#5a4a20');
@@ -210,7 +210,7 @@ function shopBrother(){const x=12,y=96;card(x,y,380,330);tx('THE OLD SHAFT',x+19
  const x2=404;card(x2,y,384,330);tx('WHAT\'S DOWN THERE',x2+192,y+26,'#ffd860',13,'center');
  ['Big rocks: coal, gold and mithril.','They give twice the ore before they are spent.','A gem rock: any gem your Mining level allows.','Ghouls, wraiths and a cave troll (level 80).','They attack if you come close.','','My unique pickaxes (Unique, above level 50):','Deepdelver (Mining 60), Runebreaker (Mining 80).'].forEach((l,i)=>tx(l,x2+192,y+58+i*22,i===6?'#ffd860':'#ddd',11,'center'))}
 function shopMiner(){toolList(PICKS,'y','mine');
- const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
+ const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');btn(x+82,y+346,220,26,'Gold panning and nuggets',()=>{UGV=3},'#6a5a20'); /* skills/panning.js */
  Object.keys(ORES).filter(k=>!ORES[k].rg).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
   tx(o.n+' (level '+o.lv+')',x+50,ry+14,bl('mine')>=o.lv?'#fff':'#f88',11);txFit((o.dk?'Dark Oak mine ':'Mine level ')+o.L+' · '+PKN[o.pk]+' pick or better',x+50,ry+27,'#999',9,'left',172);
   stBuy(id,x+232,ry+6);tx('pays '+sellP(id),x+364,ry+20,'#e8c020',10,'right');mkpMark(id,x+374,ry+20)});

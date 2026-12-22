@@ -267,6 +267,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  if(t==='p')return drinkSlot(i);
  if(t==='O')return phDrink(i);
  if(t==='F'&&a==='guide')return bookOpen(); /* Sir Tutor Orial's book */
+ if(t==='F'&&a==='paydirt')return siftDirt(i); /* gold panning: sift it for ore (skills/panning.js) */
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?(G.eg[a]?'v:':'')+'w:'+a+':'+o:null;G.eq[a]=+b;G.eg[a]=gd?1:0;setStyle(a);note('Wielding '+iName(id))}
  else if(t==='a'){const A=ARMS[+a],j=+b;if(A.all?Math.max(G.lv.melee,G.lv.ranged,G.lv.magic)<A.req:G.lv[A.s]<A.req)return note('You need '+(A.all?'a combat':SK[A.s])+' level of '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?(G.wg[j]?'v:':'')+'a:'+o+':'+j:null;G.wr[j]=+a;G.wg[j]=gd?1:0;if(gSet())note('(g) set complete! +'+Math.round(GSETB*100)+'% damage in every style, and '+Math.round(GSETB*100)+'% less damage taken.',3.5);else if(full())note(full().n+' set complete! '+full().d,3.5)}
  else if(t==='A'){const o=G.ammo;if(o&&sBase(o)===sBase(id)){G.ammo=mkS(sBase(id),qty(o)+qty(id));G.inv[i]=null}else{G.inv[i]=o;G.ammo=id}note(AMMO[a].n+' in your ammo slot.',2)}

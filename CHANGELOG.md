@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Gold panning.** Buy a gold pan from Dorrin, stand by any river and press E to pan. It trains Mining. You'll find pay dirt (click it to sift out ore your Mining level allows) and now and then a gold nugget. Dorrin trades nuggets for things to wear: a Prospector's hat, gold earrings, a gold chain and a golden crown, up to 3 at once, and other players see them.
+
 - **Shifty Sid's cousins** have set up shop in other towns, each selling three artifacts you can't get anywhere else: Sly Silas in Redmesa (Scarab of Plenty, Sun-baked idol, Prospector's lodestone), Shady Sadie in Northwatch Fort (Frostbitten rune, Hearthstone, Woodsman's token) and Crooked Cormac in Starfall Cove (Mermaid's comb, Drowned captain's charm, Fisher's luck). The lodestone, token and Fisher's luck are the first skilling artifacts: +10% Mining, Woodcutting or Fishing XP.
 
 - **Prices now move with the merchants' stock.** Each log, ore, bar, fish, food or hide you sell makes the next one pay a little less, and each one you buy makes the next a little dearer. Rare things like rune ore swing much faster than common ones. While you play, prices drift back to normal: common things in about 10 minutes, rare ones over about an hour. A red or green arrow in Jack's and Dorrin's lists shows when a price is off normal.

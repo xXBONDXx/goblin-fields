@@ -33,7 +33,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    It goes to every other player online, so it never holds anything the player typed (no name: names come from the
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
- const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
+ const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
@@ -50,7 +50,7 @@ function cleanKit(k){
  if(!k||typeof k!=='object'||Array.isArray(k))return null;
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
- const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
+ const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
   eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;

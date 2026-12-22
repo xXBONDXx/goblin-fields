@@ -426,6 +426,12 @@ function check(name, ok, detail) {
     r.push(mkpH('n:rune') > mkpH('n:copper') * 3, sellP('w:melee:1') === 100); mkpTick(mkpH('n:rune')); r.push(Math.abs(G.mkp['n:rune'] - 15) < .5);
     G.mkp = {}; const b0 = bPrice('n:iron'); mkpAdd('n:iron', -400); r.push(bPrice('n:iron') > b0 * 1.2 && bPrice('n:iron') <= b0 * 1.5);
     G.mkp = m0; state = st; tab = tb; return r.every(Boolean) })()`));
+  check('Gold panning: a pan by a river gives Mining XP, pay dirt sifts into ore, nuggets buy a cosmetic that the kit carries (it2, 2026-12-22)', await ev(`(() => { const s = JSON.stringify(G), x = P.x, y = P.y, z = P.zn, o = WO[0];
+    P.zn = 0; P.x = -7072 - o[0]; P.y = -8746 - o[1]; const near = panNear(); G.inv = G.inv.map(() => null); G.inv[0] = 'F:pan'; panStart(); const x0 = G.xp.mine;
+    for (let i = 0; i < 40; i++) panUpdate(1); const xp = G.xp.mine > x0; G.inv[1] = 'F:paydirt'; useItem(1); const ore = G.inv.some(v => v && v[0] === 'n');
+    G.inv[2] = 'F:nugget:15'; cosBuy(0); const k = cleanKit(JSON.parse(JSON.stringify(mkKit()))).look.ac;
+    PNP = null; P.x = x; P.y = y; P.zn = z; const g = JSON.parse(s); for (const q in G) delete G[q]; Object.assign(G, g);
+    return near && xp && ore && k.length === 1 && k[0] === 0 })()`));
   check('Sid\'s three cousins (Redmesa, Northwatch Fort, Starfall Cove) each sell three artifacts Sid never has; a skilling one adds its XP (it2, 2026-12-22)', await ev(`(() => { const ae = G.ae; const r = [];
     for (const d of ['s1', 's2', 's3']) { const n = NPCS.find(q => q.id === d); r.push(!!n && !!SHOPFN[d] && BUYS[d] === 'r' && ARTS.filter(a => a.dl === d).length === 3 && !wildBlk(WO[0][0] + n.x, WO[0][1] + n.y)) }
     const sx = ARTS.findIndex(a => a.k === 'sx' && a.s === 'fish'); G.ae = []; const x0 = sxp('fish', 100); G.ae = [sx]; r.push(Math.abs(sxp('fish', 100) - x0 - 10) < 1e-9 && sxp('wc', 100) === x0); G.ae = ae; return r.every(Boolean) })()`));

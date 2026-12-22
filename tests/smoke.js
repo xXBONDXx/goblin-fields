@@ -122,7 +122,7 @@ function check(name, ok, detail) {
       toTown(); const r = {};
       go(b.dx, out, 0, -1, 80); r.walkIn = ibAt(z, P.x, P.y) === b; r.counter = P.y > b.so[0][3] - 1;
       const n = near(); r.talk = !!n && n.id === '${id}' && ibSee(z, n.x, n.y); if (n) open(n); r.shop = state === 'shop' && tab === '${id}'; toTown();
-      go(b.dx, b.so[0][3] + 4, 0, 1, 80); b.cut = 0; r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
+      go(b.dx, b.so[0][3] + 4, 0, 1, 80); b.cut = 0; r.walkOut = !ibAt(z, P.x, P.y) && (P.y > b.y1 || P.zn !== z); /* (from Jack's lodge you walk on into the forge) */
       const sh = NPCS.find(q => q.id === '${id}') || LNPC.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
       go(b.dx - 50, out, 0, -1, 80); r.frontWall = !ibAt(z, P.x, P.y) && P.y > b.y1;
       go(b.dx - 50, b.y1 + 1, 0, -1, 20, 450); r.noTunnel = !ibAt(z, P.x, P.y);
@@ -2035,6 +2035,16 @@ function check(name, ok, detail) {
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
   const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk'], [HDG, 'hdk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
+  // it2's item 27 (2026-12-22): the skill masters' buildings; their stations work where they stand now, Marcus's smithy has a hearth and the anvil, Old Marlo a cooking range
+  const mst = await ev(`(() => { toTown(); const r = {};
+    const at = (z, x, y) => { P.zn = z; P.x = x; P.y = y };
+    for (const k of ['wood', 'potter', 'kiln', 'fletch', 'sew', 'gem']) { const s = WST[k], z = s.z || 15; let ok = false; for (const [dx, dy] of [[0, 30], [0, 24], [0, 18], [30, 0], [-30, 0], [0, -24]]) { at(z, s.x + dx, s.y + dy); if (freeAt(WO[z][0] + P.x, WO[z][1] + P.y) && nearStation() === k) { ok = true; break } } r[k] = ok }
+    at(14, FORGE2.x, FORGE2.y + 40); r.hearth = !!nearForge(); at(14, ANVIL.x, ANVIL.y + 22); r.anvil = !!nearAnvil() && freeAt(WO[14][0] + P.x, WO[14][1] + P.y);
+    at(14, 668, 270); const n = near(); r.marcus = !!n && n.id === 'sm';
+    r.walls = !freeAt(WO[14][0] + 600, WO[14][1] + 156) && !freeAt(WO[14][0] + 475, WO[14][1] + 240) && freeAt(WO[14][0] + 600, WO[14][1] + 290);
+    at(6, RANGE[0].x, RANGE[0].y + 30); r.range = !!nearFire();
+    toTown(); return r })()`);
+  check('the skill masters\' buildings: moved benches work where they stand, the smithy\'s hearth smelts and its anvil smiths, Old Marlo\'s range cooks, walls are solid (it2)', Object.values(mst).every(v => v), JSON.stringify(mst));
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };

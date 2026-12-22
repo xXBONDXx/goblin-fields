@@ -5204,7 +5204,7 @@ function forge3(t){if(!FORGE3){const hot=()=>!!(SMP&&SMP.k==='f'&&P&&P.zn===14);
   {k:'none',x:241,y:174,mk:()=>[],fx:()=>smoke3(241,128,117,1.1)},
   ...[80,330].map(x=>({k:'none',x,y:229,mk:()=>[],fx:(x,y)=>{fireFx(x,y,50,.55,false);litW(x,y,50,90,'255,180,90')}})),
   {k:'heap',x:120,y:228},{k:'ore',x:292,y:228},{k:'csack',x:152,y:236},{k:'csack',x:165,y:241},
-  {k:'fanvil',x:480,y:304,sh:22},{k:'trough',x:549,y:327},{k:'rack',x:470,y:238},{k:'shield',x:540,y:236},{k:'mstall',x:668,y:212},{k:'fgrind',x:590,y:252,sh:10},
+  ...smithy3(), /* Marcus's smithy with the anvil, trough, grindstone and racks (town/masters.js) */
   {k:'sign',x:486,y:44,lab:'QUARRY ^',lab2:'FORGE v',lh:26},...[[770,300],[760,340],[776,372]].map(([x,y])=>({k:'amph',x,y:y+14,sh:8})),
   ...[[40,330],[44,450],[760,470],[640,520],[150,520]].map(([x,y])=>({k:'cyp',x,y:y+28,sh:9})),
   ...[358,442].map(x=>({k:'brazier',x,y:136,sh:6,fx:(x,y)=>{fireFx(x,y,30,.75,false);litW(x,y,32,110,'255,170,80')}})),
@@ -5597,6 +5597,29 @@ IBDEC.cr=q=>{const C=['#c83a3a','#3a6ac8','#e8c040','#3a9a5a','#9a4ac8','#e8e0d0
   for(let k=0;k<5;k++){const x=a+3+k*8.4;q.i('n',x,13.4,q.zi+.6,x+6.6,19,q.zi+5,C[(k+(s>0?2:0))%6]);q.i('n',x,27.4,q.zi+.6,x+6.6,32,q.zi+5,C[(k+3)%6])}}
  q.i('n',-30,16,q.zi,30,36,q.zi+1.2,'#4a2e3a');q.i('n',-28,18,q.zi+1.2,28,34,q.zi+1.6,'#2a1a24');for(let k=0;k<6;k++){const x=-22+k*8.6;q.pt('n',x,sph3(x,24+(k%2)*4,q.zi+2.4,2,['#e83a5a','#3ac8e8','#e8d040','#5ae87a','#c86aff','#ffffff'][k],{n:6,m:4}))}};
 Object.assign(IBM,{cntC:()=>[].concat(IBM.cnt(),box3(-40,16.5,-5,-14,18,5,'#9a4ac8'),box3(-38,18,-4,-16,19.2,4,'#c88ae8'),lat3(14,16.5,0,3,3,5,8,'#8a8a96'),sph3(26,19,0,3,'#3ac8e8',{n:7,m:5})),sewI:()=>T3M.sew(),gemI:()=>T3M.gem()});
+/* Marcus's smithy in the forge (it2, 2026-12-22, item 27, 4a): a timber shop on the east side with a big open front, a stone hearth and chimney at the back
+   (a second furnace: FORGE2, nearForge), the anvil by the hearth, the trough and grindstone inside, weapon racks on the back wall, Marcus at a counter.
+   Shown by forge3 (3d/town.js) through smithy3(); solid through smBlk (forgeOK). Its box: x 470..730, y 150..300, open towards +y */
+const FORGE2={x:600,y:178},SMTH=[[470,150,730,166],[470,150,482,300],[718,150,730,300],[566,150,634,196],[517,214,573,242],[478,258,522,284],[688,292,716,312],[626,244,708,264],[472,166,560,194],[650,166,720,194]];
+const smBlk=(x,y)=>SMTH.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d);
+function smithy3(){const tim='#6a4424',dk='#4a2e18',st='#8a8478',st2='#6e6a62',rf='#5a3a24';
+ const back=()=>{const F=[],a=(...L)=>{for(const q of L)F.push(...q)};
+  for(let i=0;i<13;i++)a(box3(-130+i*20,0,-10,-110+i*20,60,-2,i%2?tim:'#744c2a'));a(box3(-132,0,-11,-126,64,-1,dk),box3(126,0,-11,132,64,-1,dk),box3(-132,26,-11,132,30,-1,dk));
+  for(const s of [-1,1]){const x0=s<0?-130:122;a(box3(x0,0,-10,x0+8,60,60,tim),box3(x0-1,0,58,x0+9,62,64,dk),box3(x0,0,60,x0+8,22,140,'#744c2a'),box3(x0-1,20,60,x0+9,24,140,dk),box3(x0-1,0,136,x0+9,24,142,dk))}
+  for(let k=0;k<4;k++)a(grp3({y:66-k*4.6,z:k*18-2,rx:.24},box3(-140,0,-12,140,3,12,k%2?rf:shade(rf,-12))));
+  a(box3(-32,0,0,32,26,34,st),box3(-34,0,32,34,6,38,st2),box3(-20,4,33.6,20,20,34.8,'#1a1010'),box3(-15,4,34,15,8,35.2,'#ff7a20'),box3(-10,8,34.2,10,11,35.4,'#ffc860'),
+   box3(-38,26,-4,38,34,38,st2),box3(-30,34,-4,30,46,30,st),box3(-20,46,-8,20,128,20,st),box3(-24,126,-12,24,134,24,st2));
+  for(let k=0;k<8;k++){const y=50+k*10;a(box3(-20.4,y,-8,20.4,y+1,20.4,st2))}
+  [[-96,'#3a3a40'],[-84,'#5a5a62'],[-72,'#3a3a40'],[86,'#5a5a62'],[98,'#3a3a40']].forEach(([x,c])=>a(box3(x-1,30,-2,x+1,50,0,c),box3(x-4,30,-2,x+4,34,0,c)));
+  a(box3(30,0,86,106,15,102,tim),box3(28,15,84,108,18,104,'#8a5e34'));['#c08040','#8a8a92','#f0c828','#6070e0'].forEach((c,i)=>{const x=44+i*16;a(box3(x-5,18,90,x+5,20.4,97,shade(c,-22)),box3(x-4,20.4,91,x+4,22.4,96,c))});
+  return F};
+ const front=()=>{const F=[],a=(...L)=>{for(const q of L)F.push(...q)};for(const x of [-131,125])a(box3(x,0,-4,x+7,50,2,dk),box3(x-2,0,-6,x+9,4,4,st2),grp3({x:x+3.5,y:40,z:-1,rz:x<0?-.7:.7},box3(-1.6,0,-1.6,1.6,22,1.6,dk)));
+  a(box3(-134,44,-6,134,54,2,tim),box3(-134,43,-6.4,134,45,2.4,dk));return F};
+ const hot=()=>!!(SMP&&SMP.k==='f'&&P&&P.zn===14);
+ return [{k:'smithyB',x:600,y:160,mk:back,sh:40,lab:'SMITHY',lh:140},{k:'smithyF',x:600,y:226,mk:front,sh:0},
+  {k:'none',x:600,y:195,mk:()=>[],fx:(x,y)=>{const h=hot();fireFx(x,y,6,h?1.3:1,h);litW(x,y,10,h?190:140,'255,140,60')}},
+  {k:'none',x:600,y:160,mk:()=>[],fx:()=>smoke3(600,146,134,.9)},
+  {k:'rack',x:516,y:182},{k:'shield',x:686,y:184},{k:'fanvil',x:ANVIL.x,y:ANVIL.y-14,sh:22},{k:'trough',x:500,y:272},{k:'fgrind',x:702,y:304,sh:10}]}
 /* ---- the villagers in 3D (phase 2): each one built like the player, from their old look ---- */
 const hatTop=(c,b)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.55,0,HR*1.6,HR*1.6,.8,12,b||c),lat3(0,HY+HR*.6,0,HR*.95,HR*.95,9,12,c),lat3(0,HY+HR*.6+.8,0,HR*.97,HR*.97,1.2,12,'#8a2020'));
 const hatBowl=c=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.5,0,HR*1.45,HR*1.45,.7,12,c),sph3(0,HY+HR*.55,0,HR*1.02,c,{sy:.75,n:10,m:5}));
@@ -8430,7 +8453,7 @@ NPC({
   name: "Marcus",
   role: "Blacksmith",
   colour: "#8a3a1a",  /* their stall / map colour */
-  where: { zone: 14, x: 640, y: 300 },  /* zone 14 = The forge */
+  where: { zone: 14, x: 668, y: 234 },  /* zone 14 = The forge; behind the counter in his smithy (it2, 2026-12-22, item 27) */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "MARCUS: BLACKSMITH",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
@@ -14407,8 +14430,8 @@ const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
 const portOK=(x,y)=>y<=112||inR_(x,y,PDOCK)||PIERS.some(r=>inR_(x,y,r));
 const quarryOK=(x,y)=>{const dx=x+WO[9][0]-MHILL[0],dy=y+WO[9][1]-MHILL[1];return dx*dx+dy*dy>=MHILL[2]*MHILL[2]}; /* the mine's hill (it2, 2026-12-10) */
 /* the forge (zn 14), south of the quarry (it2): the portico with the furnace, Marcus's stall, the anvil and the trough are solid */
-const FORGE={x:205,y:268},ANVIL={x:480,y:318};
-const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||(x>606&&x<730&&y>194&&y<228)|| /* Marcus's stall (it was a wall over the whole east side) */(x>452&&x<508&&y>300&&y<328)||(x>520&&x<578&&y>312&&y<342));
+const FORGE={x:205,y:268},ANVIL={x:545,y:232}; /* the anvil is in Marcus's smithy since 2026-12-22 (town/masters.js) */
+const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||smBlk(x,y)); /* + Marcus's smithy (town/masters.js) */
 const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522;
 /* the house in town (feet), door at its front middle */
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows
@@ -18108,7 +18131,7 @@ const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0]
 const STVERB={gem:'Set gems, repair or break down uniques',cauldron:'Brew potions',distill:'Distil potions',barrel:'Ferment potions (casks)',obelisk:'Make air runes',eob:'Make earth runes'};
 function stationRC(){const L=[];for(const k in WST){const S=WST[k];if((S.z||15)===P.zn)L.push({x:S.x,y:S.y,k,n:S.n,gx:S.x,gy:S.y+30,go:()=>nearStation()===k&&stationMenu(k)})}
  for(const s of SMLT)if(s.z===P.zn)L.push({x:s.x,y:s.y,n:s.n,v:'Smelt '+Object.values(BARS).filter(o=>o.sm===s.k).map(o=>o.n.toLowerCase()+'s').join(' and '),gx:s.x,gy:s.y+30,go:()=>nearForge()&&forgeMenu()}); /* the regions' smelters (skills/smelters.js; SMLT is made later, at load, but this runs on a click) */
- if(P.zn===14)L.push({x:FORGE.x,y:FORGE.y,n:'Forge',v:'Smelt ore into bars',gx:FORGE.x,gy:FORGE.y+48,go:()=>nearForge()&&forgeMenu()},{x:ANVIL.x,y:ANVIL.y,n:'Anvil',v:'Smith bars into gear',gx:ANVIL.x,gy:ANVIL.y+36,go:()=>nearAnvil()&&anvilMenu()});
+ if(P.zn===14)L.push({x:FORGE.x,y:FORGE.y,n:'Forge',v:'Smelt ore into bars',gx:FORGE.x,gy:FORGE.y+48,go:()=>nearForge()&&forgeMenu()},{x:FORGE2.x,y:FORGE2.y,n:'Hearth',v:'Smelt ore into bars',gx:FORGE2.x,gy:FORGE2.y+40,go:()=>nearForge()&&forgeMenu()},{x:ANVIL.x,y:ANVIL.y,n:'Anvil',v:'Smith bars into gear',gx:ANVIL.x,gy:ANVIL.y+36,go:()=>nearAnvil()&&anvilMenu()});
  const t=gHit(L,40,70);if(!t)return false;
  openMenu(t.n,[[(t.v||STVERB[t.k]||'Use the '+t.n.toLowerCase())+(t.k&&WST[t.k].tool?' (needs a '+(WST[t.k].tool==='c'?'chisel':'needle')+')':''),()=>{if(t.go())return;goWay(t.gx,t.gy,()=>{if(!t.go())note('You could not reach the '+t.n.toLowerCase()+'.',2)})}],['Cancel',()=>{}]]);return true}
 function houseStationRC(hx,hy){const L=[];if(HRM===1)for(let j=0;j<CBN.length;j++){const i=12+j,k=CBN[j];if(fIn(i)){const [x,y]=fAt(i);L.push({x,y,n:WST[k].n,k,go:()=>nearStation()===k&&(stationMenu(k),1)})}}
@@ -18256,7 +18279,7 @@ let SMP=null,SMSEL='bronze'; /* SMP: smelting {k:'f', b} or smithing {k:'a', r: 
 const hamT=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
 const smB=()=>HAMB[Math.max(0,hamT())]||{sp:0,nb:0};
 function nearForge(){if(!P)return null;if(state==='house'){if(!fIn(7))return null;const r=fRect(7);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<70?{home:1}:null}
- if(state==='town'&&P.zn===14&&Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62)return {};const s=smltNear();return s?{sm:s.k}:null} /* sm: a region's own smelter (skills/smelters.js) */
+ if(state==='town'&&P.zn===14&&(Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62||Math.hypot(FORGE2.x-P.x,FORGE2.y+40-P.y)<44))return {}; /* FORGE2: the smithy's hearth */const s=smltNear();return s?{sm:s.k}:null} /* sm: a region's own smelter (skills/smelters.js) */
 function nearAnvil(){if(!P)return null;if(state==='house'){if(!fIn(8))return null;const r=fRect(8);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<62?{home:1}:null}
  return state==='town'&&P.zn===14&&Math.hypot(ANVIL.x-P.x,ANVIL.y+22-P.y)<56?{}:null}
 const barCan=b=>Math.min(...BARS[b].ore.map(([id,n])=>Math.floor(hasN(id)/n)));

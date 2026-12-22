@@ -18,8 +18,8 @@ const inR_=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
 const portOK=(x,y)=>y<=112||inR_(x,y,PDOCK)||PIERS.some(r=>inR_(x,y,r));
 const quarryOK=(x,y)=>{const dx=x+WO[9][0]-MHILL[0],dy=y+WO[9][1]-MHILL[1];return dx*dx+dy*dy>=MHILL[2]*MHILL[2]}; /* the mine's hill (it2, 2026-12-10) */
 /* the forge (zn 14), south of the quarry (it2): the portico with the furnace, Marcus's stall, the anvil and the trough are solid */
-const FORGE={x:205,y:268},ANVIL={x:480,y:318};
-const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||(x>606&&x<730&&y>194&&y<228)|| /* Marcus's stall (it was a wall over the whole east side) */(x>452&&x<508&&y>300&&y<328)||(x>520&&x<578&&y>312&&y<342));
+const FORGE={x:205,y:268},ANVIL={x:545,y:232}; /* the anvil is in Marcus's smithy since 2026-12-22 (town/masters.js) */
+const forgeOK=(x,y)=>!((x>56&&x<354&&y<246)||smBlk(x,y)); /* + Marcus's smithy (town/masters.js) */
 const inHouse=(x,y)=>x>298&&x<502&&y>412&&y<522;
 /* the house in town (feet), door at its front middle */
 /* ---- one world (it2, 2026-12-07): every area above ground has a place on one map (WO: its top-left), the camera follows

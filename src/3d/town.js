@@ -339,7 +339,7 @@ function forge3(t){if(!FORGE3){const hot=()=>!!(SMP&&SMP.k==='f'&&P&&P.zn===14);
   {k:'none',x:241,y:174,mk:()=>[],fx:()=>smoke3(241,128,117,1.1)},
   ...[80,330].map(x=>({k:'none',x,y:229,mk:()=>[],fx:(x,y)=>{fireFx(x,y,50,.55,false);litW(x,y,50,90,'255,180,90')}})),
   {k:'heap',x:120,y:228},{k:'ore',x:292,y:228},{k:'csack',x:152,y:236},{k:'csack',x:165,y:241},
-  {k:'fanvil',x:480,y:304,sh:22},{k:'trough',x:549,y:327},{k:'rack',x:470,y:238},{k:'shield',x:540,y:236},{k:'mstall',x:668,y:212},{k:'fgrind',x:590,y:252,sh:10},
+  ...smithy3(), /* Marcus's smithy with the anvil, trough, grindstone and racks (town/masters.js) */
   {k:'sign',x:486,y:44,lab:'QUARRY ^',lab2:'FORGE v',lh:26},...[[770,300],[760,340],[776,372]].map(([x,y])=>({k:'amph',x,y:y+14,sh:8})),
   ...[[40,330],[44,450],[760,470],[640,520],[150,520]].map(([x,y])=>({k:'cyp',x,y:y+28,sh:9})),
   ...[358,442].map(x=>({k:'brazier',x,y:136,sh:6,fx:(x,y)=>{fireFx(x,y,30,.75,false);litW(x,y,32,110,'255,170,80')}})),

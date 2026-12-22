@@ -44,3 +44,26 @@ IBDEC.cr=q=>{const C=['#c83a3a','#3a6ac8','#e8c040','#3a9a5a','#9a4ac8','#e8e0d0
   for(let k=0;k<5;k++){const x=a+3+k*8.4;q.i('n',x,13.4,q.zi+.6,x+6.6,19,q.zi+5,C[(k+(s>0?2:0))%6]);q.i('n',x,27.4,q.zi+.6,x+6.6,32,q.zi+5,C[(k+3)%6])}}
  q.i('n',-30,16,q.zi,30,36,q.zi+1.2,'#4a2e3a');q.i('n',-28,18,q.zi+1.2,28,34,q.zi+1.6,'#2a1a24');for(let k=0;k<6;k++){const x=-22+k*8.6;q.pt('n',x,sph3(x,24+(k%2)*4,q.zi+2.4,2,['#e83a5a','#3ac8e8','#e8d040','#5ae87a','#c86aff','#ffffff'][k],{n:6,m:4}))}};
 Object.assign(IBM,{cntC:()=>[].concat(IBM.cnt(),box3(-40,16.5,-5,-14,18,5,'#9a4ac8'),box3(-38,18,-4,-16,19.2,4,'#c88ae8'),lat3(14,16.5,0,3,3,5,8,'#8a8a96'),sph3(26,19,0,3,'#3ac8e8',{n:7,m:5})),sewI:()=>T3M.sew(),gemI:()=>T3M.gem()});
+/* Marcus's smithy in the forge (it2, 2026-12-22, item 27, 4a): a timber shop on the east side with a big open front, a stone hearth and chimney at the back
+   (a second furnace: FORGE2, nearForge), the anvil by the hearth, the trough and grindstone inside, weapon racks on the back wall, Marcus at a counter.
+   Shown by forge3 (3d/town.js) through smithy3(); solid through smBlk (forgeOK). Its box: x 470..730, y 150..300, open towards +y */
+const FORGE2={x:600,y:178},SMTH=[[470,150,730,166],[470,150,482,300],[718,150,730,300],[566,150,634,196],[517,214,573,242],[478,258,522,284],[688,292,716,312],[626,244,708,264],[472,166,560,194],[650,166,720,194]];
+const smBlk=(x,y)=>SMTH.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d);
+function smithy3(){const tim='#6a4424',dk='#4a2e18',st='#8a8478',st2='#6e6a62',rf='#5a3a24';
+ const back=()=>{const F=[],a=(...L)=>{for(const q of L)F.push(...q)};
+  for(let i=0;i<13;i++)a(box3(-130+i*20,0,-10,-110+i*20,60,-2,i%2?tim:'#744c2a'));a(box3(-132,0,-11,-126,64,-1,dk),box3(126,0,-11,132,64,-1,dk),box3(-132,26,-11,132,30,-1,dk));
+  for(const s of [-1,1]){const x0=s<0?-130:122;a(box3(x0,0,-10,x0+8,60,60,tim),box3(x0-1,0,58,x0+9,62,64,dk),box3(x0,0,60,x0+8,22,140,'#744c2a'),box3(x0-1,20,60,x0+9,24,140,dk),box3(x0-1,0,136,x0+9,24,142,dk))}
+  for(let k=0;k<4;k++)a(grp3({y:66-k*4.6,z:k*18-2,rx:.24},box3(-140,0,-12,140,3,12,k%2?rf:shade(rf,-12))));
+  a(box3(-32,0,0,32,26,34,st),box3(-34,0,32,34,6,38,st2),box3(-20,4,33.6,20,20,34.8,'#1a1010'),box3(-15,4,34,15,8,35.2,'#ff7a20'),box3(-10,8,34.2,10,11,35.4,'#ffc860'),
+   box3(-38,26,-4,38,34,38,st2),box3(-30,34,-4,30,46,30,st),box3(-20,46,-8,20,128,20,st),box3(-24,126,-12,24,134,24,st2));
+  for(let k=0;k<8;k++){const y=50+k*10;a(box3(-20.4,y,-8,20.4,y+1,20.4,st2))}
+  [[-96,'#3a3a40'],[-84,'#5a5a62'],[-72,'#3a3a40'],[86,'#5a5a62'],[98,'#3a3a40']].forEach(([x,c])=>a(box3(x-1,30,-2,x+1,50,0,c),box3(x-4,30,-2,x+4,34,0,c)));
+  a(box3(30,0,86,106,15,102,tim),box3(28,15,84,108,18,104,'#8a5e34'));['#c08040','#8a8a92','#f0c828','#6070e0'].forEach((c,i)=>{const x=44+i*16;a(box3(x-5,18,90,x+5,20.4,97,shade(c,-22)),box3(x-4,20.4,91,x+4,22.4,96,c))});
+  return F};
+ const front=()=>{const F=[],a=(...L)=>{for(const q of L)F.push(...q)};for(const x of [-131,125])a(box3(x,0,-4,x+7,50,2,dk),box3(x-2,0,-6,x+9,4,4,st2),grp3({x:x+3.5,y:40,z:-1,rz:x<0?-.7:.7},box3(-1.6,0,-1.6,1.6,22,1.6,dk)));
+  a(box3(-134,44,-6,134,54,2,tim),box3(-134,43,-6.4,134,45,2.4,dk));return F};
+ const hot=()=>!!(SMP&&SMP.k==='f'&&P&&P.zn===14);
+ return [{k:'smithyB',x:600,y:160,mk:back,sh:40,lab:'SMITHY',lh:140},{k:'smithyF',x:600,y:226,mk:front,sh:0},
+  {k:'none',x:600,y:195,mk:()=>[],fx:(x,y)=>{const h=hot();fireFx(x,y,6,h?1.3:1,h);litW(x,y,10,h?190:140,'255,140,60')}},
+  {k:'none',x:600,y:160,mk:()=>[],fx:()=>smoke3(600,146,134,.9)},
+  {k:'rack',x:516,y:182},{k:'shield',x:686,y:184},{k:'fanvil',x:ANVIL.x,y:ANVIL.y-14,sh:22},{k:'trough',x:500,y:272},{k:'fgrind',x:702,y:304,sh:10}]}

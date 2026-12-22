@@ -18471,6 +18471,7 @@ for(const [x,y] of gSpots(25,(x,y)=>gK(x,y)===WKI.ice&&gK(x+60,y)===WKI.ice&&gK(
 /* each region's own fish (it2, 2026-12-17: "each region should have unique fish"): FSREG = [zone, water]; 4 spots in that region's own water, found
    on the map grid (gRg = the region of a cell): just off a shore of its kind (lava and marsh too), wherever it lies, in its area or out in the open
    (zone 0). Frostpeak's char lives in its hot spring, Dawnwatch Keep's bass in the sea round its peninsula */
+const FSRN=12; /* spots per region: 4 until it2's list item 22 (2026-12-22, "more fishing spots on bodies of water") */
 const FSREG=[[23,'river'],[33,'sea'],[24,'river'],[27,'marsh'],[36,'sea'],[28,'lake'],[29,'lake'],[37,'sea'],[38,'sea'],[30,'lava'],[39,'river'],[40,'sea'],[41,'sea'],[32,'spring'],[42,'sea']];
 {const zOf=(x,y)=>{const z=zAt(x,y);return z>=0?z:0},put=(x,y,at,lx,ly,r)=>{const z=zOf(lx==null?x:lx,ly==null?y:ly),o=WO[z]; /* the zone of the land you fish from */FSPOT.push(Object.assign({z,x:Math.round(x-o[0]),y:Math.round(y-o[1]),at},r?{r}:{}))};
  for(const [z,w] of FSREG){const o=WO[z];if(!o)continue;const at='r'+z;
@@ -18481,7 +18482,7 @@ const FSREG=[[23,'river'],[33,'sea'],[24,'river'],[27,'marsh'],[36,'sea'],[28,'l
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){if(!kind(WKIND[gK(x+a*WCELL,y+b*WCELL)]))continue;let d=0;while(d<200&&!wet(x+a*d,y+b*d))d+=8;if(d>=200)continue;
     const hot=w==='lava',k=hot?12:26,bk=hot?-56:-20,sx=x+a*(d+k),sy=y+b*(d+k),lx=x+a*(d+bk),ly=y+b*(d+bk); /* lava: stand back past the heat (lavaNear) */
     if(wet(sx,sy)&&!freeAt(sx,sy)===(w!=='marsh')&&freeAt(lx,ly)&&!(hot&&lavaNear(lx,ly))){L.push([sx,sy,lx,ly]);break}}}
-  for(let i=0;i<4&&L.length;i++){const [x,y,lx,ly]=L[Math.floor((i+.5)*L.length/4)];put(x,y,at,lx,ly,w==='lava'?95:0)}}}
+  const n=Math.min(FSRN,L.length);for(let i=0;i<n;i++){const [x,y,lx,ly]=L[Math.floor((i+.5)*L.length/n)];put(x,y,at,lx,ly,w==='lava'?95:0)}}}
 const FSZ=new Set(FSPOT.map(f=>f.z));
 function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
  if(bl('fish')<low)return note('You need Fishing level '+low+' to fish here.');

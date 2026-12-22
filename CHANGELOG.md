@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Three times as many fishing spots.** Every region now has 12 spots for its own fish (was 4), spread along its rivers, lakes and coast.
+
 - **The woods slow you down.** Off the roads, walking through forest and pine woods out in the wild is 20% slower, so the roads are the quick way round. Towns, camps and meadows are as before.
 
 - **Deeper caves are more dangerous.** The area around every cave's ladder is now safe: monsters stop chasing you there. Monsters further in are tougher, up to twice as strong at the far end, give more XP for the extra health, and can drop loot twice. Their names say "(deep)".

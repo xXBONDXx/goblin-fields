@@ -2035,6 +2035,12 @@ function check(name, ok, detail) {
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
   const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk'], [HDG, 'hdk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
+  // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
+  check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
+    const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;
+    draw(); const s = w2s(WO[z][0] + P.x - 200, WO[z][1] + P.y); mx = s[0]; my = s[1]; P.x += 0; P.dn = true; drawPlayer3(P); const aim = Math.abs(Math.abs(a()) - Math.PI) < .3;
+    P.dn = false; drawPlayer3(P); const keepA = Math.abs(Math.abs(a()) - Math.PI) < .3; P.x += 6; drawPlayer3(P); const walk2 = Math.abs(a()) < .05;
+    [mx, my] = keep; toTown(); return CBZ(z) && walk && aim && keepA && walk2 })()`));
   // it2's item 27 (2026-12-22): the skill masters' buildings; their stations work where they stand now, Marcus's smithy has a hearth and the anvil, Old Marlo a cooking range
   const mst = await ev(`(() => { toTown(); const r = {};
     const at = (z, x, y) => { P.zn = z; P.x = x; P.y = y };

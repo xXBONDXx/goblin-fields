@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Your character faces the way you walk.** Out in the wild and in dungeons you used to always face the mouse; now you only turn to your aim while you attack, and otherwise face where you're going.
+
 - **Marcus has a proper smithy** in the forge: a timber shop with an open front, a stone hearth and chimney at the back (it smelts ore like the big furnace), the anvil by the hearth, a quenching trough and grindstone, and weapon racks on the back wall. Marcus sells from his counter at the front.
 
 - **Aurelia has her own crafter's house** in the workshop: walk in to find her at the counter, with the sewing bench and the gemsetter's bench inside, and shelves of coloured thread.

@@ -52,8 +52,10 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,20,0,7);ctx.stroke()}
  const mel=p.swing>0&&p.style==='melee',sw=p.swT||.18,pr=mel?1-Math.max(0,p.swing)/sw:0,arc=p.arc||Math.PI/3;
  let wa;const fight=state==='play'||CBZ(p.zn);
- if(!fight){let tr=TR3['pl'+(p.slot||0)];if(!tr||Math.abs(tr.x-p.x)+Math.abs(tr.y-p.y)>80)tr=TR3['pl'+(p.slot||0)]={x:p.x,y:p.y,a:Math.PI/2};const dx=p.x-tr.x,dy=p.y-tr.y;if(Math.abs(dx)+Math.abs(dy)>.3)tr.a=Math.atan2(dy,dx);tr.x=p.x;tr.y=p.y;wa=tr.a}
- else if(p.swing>0)wa=p.sa;else if(me){const [x,y]=aimW();wa=Math.atan2(y-p.y,x-p.x)}else wa=Math.atan2(p.ty-p.y,p.tx-p.x);
+ /* it2 (2026-12-22, item 30): you face the way you walk; only while attacking (the button held, or a swing) do you face your aim. Standing still keeps the last way you faced */
+ let tr=TR3['pl'+(p.slot||0)];if(!tr||Math.abs(tr.x-p.x)+Math.abs(tr.y-p.y)>80)tr=TR3['pl'+(p.slot||0)]={x:p.x,y:p.y,a:Math.PI/2};const dx=p.x-tr.x,dy=p.y-tr.y;tr.x=p.x;tr.y=p.y;
+ if(fight&&p.swing>0)tr.a=wa=p.sa;else if(fight&&p.dn&&!p.ghost){if(me){const [x,y]=aimW();tr.a=Math.atan2(y-p.y,x-p.x)}else tr.a=Math.atan2(p.ty-p.y,p.tx-p.x);wa=tr.a}
+ else{if(Math.abs(dx)+Math.abs(dy)>.3)tr.a=Math.atan2(dy,dx);wa=tr.a}
  let face=wa,tl=null;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  /* it2: chopping, mining and hammering: you stand still facing your work and swing a 3D tool until you stop */
  if(me&&state!=='play'&&!mel){const job=CHP?{t:CHP.t,k:CHP.w/AXES[CHP.a][2],wp:'axe',hd:AXEC[CHP.a]}:MNP?{t:MNP.r,k:MNP.w/PICKS[MNP.a][2],wp:'pick',hd:PICKC[MNP.a]}:SMP&&SMP.k==='a'?{t:state==='house'?{x:fRect(8)[0]+35,y:fRect(8)[1]+30}:ANVIL,k:Math.min(1,SMP.w/smT()),wp:'hammer',hd:null}:FSH?{t:FSH.f,k:0,wp:'rod',hd:RODC[bestOf('o')|0]||RODC[0]}:SKBP?{t:SKBD[SKBP.i],k:SKBP.w/SKBP.iv,wp:SKBP.i?'hammer':'pick',hd:SKBP.i?null:PICKC[Math.max(0,bestPick())]}:null;

@@ -34,7 +34,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
@@ -61,7 +61,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.hr=isI(k.hr,0,3)?k.hr:-1; /* hr: your horse's coat (world/stable.js), -1 none */o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  {const d=devKit(k.dev);if(d)o.dev=d}
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
@@ -75,7 +75,7 @@ const kDragon=p=>!!(p.kit.full&&p.kit.full.sp==='dragon');
 function kMul(p,s){let m=p.kit.dm[s];if(kDragon(p))m+=.5;if(kPA(p,'focus'))m+=.2;if(kPA(p,'wrath'))m+=.3;if(kHas(p,s,'rage')&&kLow(p))m+=.3;return m}
 const kMh=(p,s)=>Math.max(1,Math.round(p.kit.base[s]*kMul(p,s)));
 function kAtk(p,s){let a=p.kit.as[s];if(kPA(p,'wrath'))a+=.2;if(kHas(p,s,'rage')&&kLow(p))a+=.3;return (1+a)*(WA(p,s).sp||1)}
-const kMove=p=>155*kdv(p,'mspd')*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100; /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
+const kMove=p=>155*kdv(p,'mspd')*(1+p.kit.mv+(kPA(p,'swift')?.25:0))*(p.iv||100)/100*(p.rd?HRSPD:1); /* rd: on horseback (world/stable.js) */ /* iv: it2 (2026-12-09), up and down the screen look as fast as left and right (the camera's tilt) */
 const IVS=Array.from({length:71},(v,i)=>100+i);
 const kFolCap=p=>FOLCAP.filter(l=>p.kit.slv>=l).length;
 const kPray=p=>PRAY.find(q=>q.id===p.prayer)||PRAY[0];
@@ -127,11 +127,12 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
     if(!TRAPS[q.k].u&&SR(0,999)<TBRK[1]){TCP.delete(q.id);TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapGone(q.k);break}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapBack(q.k)}break}
   case 'em':if(isI(o.e,0,EMOS.length-1))EMO[slot]={e:o.e,t:performance.now()};break;
   case 'pr':prayOrder(p,o.id);break;
-  case 'sp':if(p.sh)break;if(HTP&&HTP.sl>0&&inF(p)){if(p===P&&!quiet)note('You have no name to call it with: no specials for a moment.',1.5);break}if(outFight(p)&&CBZ(p.zn)){if(!p.ghost&&p.spec>=50){p.spec-=50;fireA(p,true);p.cd=Math.max(p.cd||0,.4)}}else if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
+  case 'sp':if(p.sh||p.rd)break;if(HTP&&HTP.sl>0&&inF(p)){if(p===P&&!quiet)note('You have no name to call it with: no specials for a moment.',1.5);break}if(outFight(p)&&CBZ(p.zn)){if(!p.ghost&&p.spec>=50){p.spec-=50;fireA(p,true);p.cd=Math.max(p.cd||0,.4)}}else if(!OVER&&!p.ghost&&p.spec>=50){p.spec-=50;fire(p,true);p.cd=Math.max(p.cd,.4)}break; /* works mid-swing too (it2): the special doesn't wait for your normal attack */
   case 'eat':eatOrder(p,o);break;
   case 'dr':drinkOrder(p,o);break;
   case 'sm':summon(p,o.i|0);break;
   case 'kit':setKit(p,o.v);break;
+  case 'hr':horseOrder(p);break; /* whistle for your horse, or get off (world/stable.js) */
  }}
 function prayOrder(p,id){const q=PRAY.find(x=>x.id===id);if(!q||p.kit.plv<q.lv||p.ghost)return;
  if(outFight(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note('Prayers only work in dungeons until you receive the blessing.',2.5);return} /* it2 (2026-12-08): no prayers out in the world */
@@ -154,7 +155,7 @@ function reset(m){
 function startFight(m,area,mb,seed){
  mode=m;cur=area;MB=mb;RS=seed|0;NID=1;OVER='';AWS=0;EXT=0;
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
- live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null})});
+ live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null,rd:0,rw:0})});
  mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;HTP=htOn()?htNew():null;HDP=hdOn()?hdNew():null;
  if(!spOn()&&AREAS[area]){const a=AREAS[area];setTimeout(()=>{if(state==='play')mWarm([...new Set(a.pool.map(q=>q[0]).concat(a.mini,a.boss))])},0)} /* show only */
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */

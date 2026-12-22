@@ -395,7 +395,7 @@ function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],
 function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=performance.now()/1000;for(let k=0;k<12;k++){const ph=(t*1.6+k/12)%1,x=p.x-9+((k*37)%18)+Math.sin(t*7+k)*2,y=p.y-b-4-ph*40-(k%3)*4,s=4*(1-ph)+1.5;
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
-function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
@@ -407,7 +407,9 @@ function huntStep(dt){LAVAN-=dt;
   if(CBZ(p.zn))p.spec=Math.min(100,(p.spec||0)+(kPA(p,'fury')?8:4)*dt); /* the special refills out here too */
   if(CBZ(p.zn)){p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);if(kPA(p,'heal'))p.hp=Math.min(p.max,p.hp+1.5*dt); /* prayer points refill out here, but prayers stay off (it2, 2026-12-08) */
    p.pray=false}
+  rideStep(p,dt); /* the horse (world/stable.js) */
   if(!(CBZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
+  if(p.rd){if(p===P&&!PRED&&!quiet)rideNo();continue} /* no fighting from the saddle (it2's 1a) */
   p.cd=CD[p.style]/kAtk(p,p.style);fireA(p,false); /* it2: attacks work as in a dungeon */
   if(p===P&&(CHP||FSH||MNP||GTH)){CHP=FSH=MNP=GTH=null} /* it2 (2026-12-09): shooting stops woodcutting, fishing, mining and gathering (only this computer's own) */
  }
@@ -515,7 +517,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');
  n=Math.round(n*kdv(p,'diff'));let gn=0;if(kdv(p,'god')){gn=n;n=0} /* dev: difficulty, god mode (it2: you still see what it would have done, in GODC) */
  if(n>0&&p===P)shake=Math.max(shake,n>6?8:3);
- p.hp-=n;p.flash=.12;if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,gn>0?gn:n,gn>0?GODC:n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
+ p.hp-=n;p.flash=.12;if(n>0&&p.rd)horseOff(p,'You fall off your horse!');if(atMe(p.zn))splat(p.x+R(-6,6),p.y-30,gn>0?gn:n,gn>0?GODC:n>0?'#c0201c':'#2a5fd0');if(n>0&&p===P)sfx('hurt',120);
  if(p.hp<=0)knockOut(p,'You were knocked out by '+(ANI[a.t].rb?ANI[a.t].n.replace(/ \(.*/,'').replace(/^The /,'the '):(/^The /.test(ANI[a.t].n)?'':'a ')+ANI[a.t].n.toLowerCase())+'.');
 }
 /* ---- drawing the hunting grounds ---- */

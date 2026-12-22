@@ -78,7 +78,8 @@ addEventListener('keydown',e=>{
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
- if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return} /* the world map (out in the world only) */
+ if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return}
+ if(k==='h'&&state==='town'&&!e.repeat&&G){horseKey();return} /* whistle for your horse (world/stable.js) */ /* the world map (out in the world only) */
  if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dv('fly'));return} /* dev mode: fly */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();

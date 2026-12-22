@@ -15,7 +15,7 @@ let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
 const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
- ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map']]; /* it2 (2026-12-11): a key for the big map */
+ ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map'],['horse','h','Whistle for horse']]; /* it2 (2026-12-22): the horse's key, changeable like the rest */ /* it2 (2026-12-11): a key for the big map */
 /* it2: C (or the Options button) puts the camera back: facing as at the start, normal zoom and tilt */
 function camReset(){CAMT=0;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
 const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];

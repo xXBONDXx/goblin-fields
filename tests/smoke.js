@@ -2056,6 +2056,18 @@ function check(name, ok, detail) {
     G.gem = { 'w:melee:10': ['atk'] }; r.push(gemNo('w:melee:10', 'as') !== null);
     r.push(ST.every(s => ITEMS[s][ELW[s]][2] === 17) && ITEMS.melee[ELW.melee][4] === 'bleed' && !!WATK['ranged:' + ELW.ranged].hg && !!WATK['magic:' + ELW.magic].hg);
     G = fixG(g); return JSON.stringify(r) })()`) === '[true,true,true,true,true,true]', 'extras');
+  // it2 (2026-12-22): the stable, Hollis's saddle quest, buying a horse, riding
+  const stb = await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [], p0 = [P.zn, P.x, P.y, P.rd, P.rw];
+    r.push(['stable', 'fence', 'post', 'hay', 'saddle'].every(k => !!mdl('stb_' + k)) && HRSK.every(k => !!MDLS['mon_horse' + k + '.body']) && HRSN.length === 4 && !HRSN.some(n => /black/i.test(n)));
+    r.push(!freeAt(STB.x, STB.y) && !freeAt(STPD[0], STPD[1] + 40) && freeAt((STPD[0] + STPD[2]) / 2, (STPD[1] + STPD[3]) / 2) && !treeOK(STB.x, STB.y) && NPCS.some(n => n.id === 'sb') && SHOPFN.sb === shopStable);
+    G.stb = 1; G.horse = -1; G.inv = Array(INV).fill(null); r.push(!stbHave()); for (const [id, n] of STBQ) for (let i = 0; i < n; i++) invAdd(id); r.push(stbHave()); stbHand(); r.push(G.stb === 2 && STBQ.every(([id]) => hasN(id) === 0));
+    G.bank = 29999; G.purse = 0; stbBuy(3); r.push(G.horse === -1); G.bank = 30000; stbBuy(3); r.push(G.horse === 3 && G.bank === 0 && mkKit().hr === 3 && cleanKit(JSON.parse(JSON.stringify(mkKit()))).hr === 3);
+    r.push(KACT.some(q => q[0] === 'horse' && q[1] === 'h') && kOf('horse') === 'h');
+    P.kit = mkKit(); P.zn = 0; P.x = 1700; P.y = 420; P.rd = 0; P.rw = 0; r.push(rideOK(P)); const w = kMove(P); horseOrder(P); r.push(P.rw > 0); rideStep(P, 2); r.push(P.rd === 1 && Math.abs(kMove(P) / w - HRSPD) < .001);
+    P.x = 400; P.y = 396; r.push(!rideOK(P)); rideStep(P, .1); r.push(P.rd === 0);
+    P.x = 1700; P.y = 420; P.rd = 1; const a = A.find(q => !q.fz) || A[0]; biteP(P, 1, a); r.push(P.rd === 0); P.hp = P.max;
+    [P.zn, P.x, P.y, P.rd, P.rw] = p0; G = fixG(g); P.kit = mkKit(); return JSON.stringify(r) })()`);
+  check('the stable: models, solid, no trees; the saddle quest takes its materials; a horse costs 30,000; the whistle key can be changed; riding is faster, only outdoors, and stops when hit', stb === '[' + Array(14).fill('true').join(',') + ']', stb);
   check('uniques: slow ones 30% slower and 40% harder, fast ones 40% faster and 30% lighter, criticals of 5 to 15%, homing only on bows and staffs, all in their tooltips; shop weapons as they were', wst.every(Boolean), wst);
   const wfi = JSON.parse(await ev(`(() => { const r = [], keep = JSON.stringify([G.lv, G.eq, G.style, G.dur, G.wr, G.xp]), s0 = [cur]; G.wr = [-1, -1, -1]; /* no armour set: one of them has criticals of its own */ for (const k in G.lv) G.lv[k] = 99; quiet = false;
     const foe = (x, y) => ({ id: NID++, t: 'goblin', x, y, hp: 1e8, max: 1e8, cd: 1e8, flash: 0, wob: 0, dir: 1 });

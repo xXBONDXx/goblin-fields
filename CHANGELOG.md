@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- A stable now stands outside the east gate, beside the carriage. Hollis the stablemaster will make you a saddle from 3 lion hides, 2 mithril bars, 2 dragonhide, 4 maple logs and 5 bowstrings, and then sells horses for 30,000 coins: bay, chestnut, white or grey. Press H anywhere outdoors to whistle (you can change the key in Options > Controls): your horse gallops over and you ride 60% faster. You get off in towns, buildings and caves, or when something hits you, and you can't fight from the saddle.
+
 - **Four new crafted weapons**: the Antler bow and Batwing staff (level 12, from deer antlers and bat wings) and the Golemfist mace and Bone longbow (level 30, from the Ancient Ruins' stone golems and skeleton archers). Deer, bats, stone golems and skeleton archers now sometimes drop what you need.
 - **A gem slot on crafted weapons**: every crafted weapon (the Razor tooth, Composite bow, Vine bow, the goblin, orc and Entwood staffs, and the four new ones) has one slot for a stat gem, set at the Gemsetter's bench.
 - **The elven weapons, reworked**: they now hit as hard over time as any other level 60 weapon, each in its own way. The Elven blade swings much faster with lighter blows that make foes bleed; the Elven longbow and crystal staff shoot further, and their shots curve gently towards a foe.

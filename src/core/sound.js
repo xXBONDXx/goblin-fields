@@ -372,6 +372,8 @@ const SFX={
  beam:()=>{tone(220,880,.15,'sawtooth',.08);tone(880,660,.45,'sine',.12,.12);noise(.4,2000,.12,.1,.8)},
  meteor:()=>{tone(1200,200,.3,'sine',.08);noise(.6,180,.45,.28,.6);tone(90,40,.6,'sine',.35,.28)},
  click:()=>tone(900,0,.03,'square',.05),
+ whistle:()=>{tone(1400,2400,.18,'sine',.12);tone(2400,1800,.22,'sine',.12,.22)}, /* whistling for your horse (it2, 2026-12-22) */
+ hooves:()=>{[0,.09,.3,.39].forEach(t=>noise(.04,900,.12,t,2))}, /* your horse arrives */
  win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,0,.3,'square',.1,i*.12)),
  die:()=>[400,300,200,120].forEach((f,i)=>tone(f,f*.9,.25,'square',.1,i*.18))
 };

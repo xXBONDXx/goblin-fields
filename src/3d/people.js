@@ -166,6 +166,7 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='crook'||w==='crozier'){const c=w==='crozier'?S.hd||'#e8c040':wd;return grp3({y,rx:S.tr===0?0:at?1.6:.4},lat3(0,-12,0,.6,.6,34,6,c),...[0,1,2,3,4,5,6].map(i=>{const a=i*.52;return grp3({z:3.2-Math.cos(a)*3.2,y:22+Math.sin(a)*3.2,rx:-a},box3(-.55,-.2,-.55,.55,1.8,.55,c))}),w==='crozier'?sph3(0,21,0,1.3,c,{n:8,m:5}):[])}
  if(w==='torch')return grp3({y,rx:S.tr===0?0:at?2:.8},...(TMQ('torch',[hd,wd])||[lat3(0,-2,0,.6,.9,11,6,wd),lat3(0,9,0,1.2,1.2,1.4,6,'#3a2a1a'),sph3(0,11.6,0,1.5,'#ff9020',{e:1,sy:1.4,n:7,m:5}),sph3(0,12.4,0,.9,'#ffe080',{e:1,sy:1.4,n:6,m:4})]));
  if(w==='walking stick')return grp3({y,rx:S.tr===0?0:at?2:.2},lat3(0,-14,0,.6,.45,20,6,wd),sph3(0,6,0,.9,shade(wd,-20),{n:6,m:4}));
+ if(w==='brush')return grp3({y,rx:R},box3(-1.6,6,-1,1.6,8.4,1,'#7a5230'),box3(-1.8,4.6,-.4,1.8,6,.4,'#3a2a1e'),box3(-.5,8.4,-.6,.5,10.4,.6,'#5e4028')); /* a curry brush: Hollis the stablemaster's (it2, 2026-12-22) */
  if(w==='ladle')return grp3({y,rx:R},...(TMQ('ladle',[hd])||[lat3(0,-2,0,.35,.35,11,5,hd),sph3(0,10,1,1.6,hd,{sy:.6,n:8,m:4})]));
  if(w==='rolling pin')return grp3({y,rx:R},lat3(0,-1.8,0,.4,.4,1.8,6,wd),lat3(0,0,0,1.1,1.1,9,8,S.hd||'#d8b880'),lat3(0,9,0,.4,.4,1.8,6,wd));
  if(w==='tongs')return grp3({y,rx:R},...(TMQ('tongs',[])||[...[-1,1].map(d=>grp3({rz:d*.06},box3(d*.5-.25,-2,-.25,d*.5+.25,13,.25,'#3a3a40'))),box3(-1.2,12,-.5,1.2,13.4,.5,'#c04020',1)]));

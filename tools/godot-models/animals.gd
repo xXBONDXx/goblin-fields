@@ -212,3 +212,40 @@ static func rhino() -> Dictionary:
 	var o := {"tone": coat(c, c, low, -7.0, 1.0, 0.2), "paw": low, "foot": 1.0, "sh": 1.5, "th": 1.6, "hock": 0.35, "claw": h("#d8d0bc"), "claws": 0.01}; D["leg"] = fore(L, 1.9, c, c, o); D["hind"] = hind(L, 1.9, c, c, o)
 	for k in ["leg", "hind"]: for i in 3: (D[k] as ML).orb(v((i - 1) * 1.35, -L - 0.5, 4.2 - absf(i - 1) * 0.5), v(0.72, 0.62, 0.45), h("#d0c8b2"), false, 0)
 	q = ML.new(33); q.pole([v(0, 0, 0.8), v(0, -1.2, -1.2), v(0, -4.2, -1.9), v(0, -6.0, -1.8)], [0.75, 0.55, 0.4, 0.34], 6, [c, low], 1.0); locks(q, v(0, -6.2, -1.8), v(0.45, 0.5, 0.45), 10, 1.6, 0.4, [h("#3a3834"), fold], v(0, -1.4, 0), func(_d): return true); D["tail"] = q; return D
+
+# The horse (it2, 2026-12-22: the stable's horses, "no black"). One build, four coats: bay, chestnut, white, grey.
+# Where its parts go: HRS in src/world/stable.js (keep the two in step: L 15, head at [12.4, 13.6], legs [2.6, 7.0, -8.0, -11.6], tail up 6.2)
+static func horseb() -> Dictionary: return horse(h("#8a5228"), h("#6a3c1c"), h("#a8703c"), h("#3a2618"), h("#4a3020"), 81)
+static func horsec() -> Dictionary: return horse(h("#b0602a"), h("#8e4a1e"), h("#c8804a"), h("#d8a060"), h("#a05828"), 82)
+static func horsew() -> Dictionary: return horse(h("#ece6dc"), h("#dcd4c8"), h("#f6f2ea"), h("#f2eee6"), h("#d8d0c4"), 83)
+static func horseg() -> Dictionary: return horse(h("#a8a8aa"), h("#8a8a8e"), h("#cacaca"), h("#5e5e62"), h("#6e6e72"), 84)
+
+static func horse(c: Color, top: Color, pale: Color, mane: Color, low: Color, sd: int) -> Dictionary:
+	var L := 15.0; var D := {}; var hf := h("#3a2e24")
+	var s := Sculpt.new(); s.tone = coat(c, top, pale, L - 1.0, L + 9.0, 0.12)
+	s.ball(v(0, L + 3.8, 6.6), v(4.0, 5.0, 4.6), c, 1.5); s.ball(v(0, L + 3.5, -0.8), v(3.8, 4.1, 8.8), c, 1.8); s.ball(v(0, L + 4.2, -8.0), v(4.2, 4.6, 4.6), c, 1.5)
+	s.limb(v(0, L + 6.0, 8.0), v(0, L + 9.6, 11.4), 3.0, 2.4, c, 1.4); s.limb(v(0, L + 9.6, 11.4), v(0, L + 11.8, 13.0), 2.4, 2.0, c, 0.8)
+	var q := ML.new(sd); s.bake(q, 1.15)
+	# the mane along the top of the neck, falling to one side
+	for i in 12:
+		var t := i / 11.0; var p := v(0.4, L + 6.6 + t * 5.6, 7.4 + t * 5.4); var ln := 2.6 - t * 0.8
+		q.spike(p, p + v(1.6, -ln, -0.6), 0.62, 4, dk(mane, 0.85), mane, v(0.4, 0, 0), 2)
+		q.spike(p + v(-0.5, 0.2, 0), p + v(-0.4, 1.0, -1.0), 0.45, 4, dk(mane, 0.85), mane)
+	D["body"] = q
+	# the head: a long face sloping down to the muzzle, ears up, a forelock
+	s = Sculpt.new(); s.tone = coat(c, top, pale, -3.0, 3.0, 0.12)
+	s.ball(v(0, 0.8, -0.4), v(2.0, 2.2, 2.4), c); s.limb(v(0, 0.4, 1.0), v(0, -2.6, 6.0), 1.8, 1.35, c, 0.9); s.ball(v(0, -2.8, 6.2), v(1.45, 1.2, 1.5), c, 0.5)
+	q = ML.new(sd + 10); s.bake(q, 0.75)
+	for d in [-1, 1]: q.orb(v(d * 0.7, -2.7, 7.6), v(0.32, 0.4, 0.18), h("#2a1e18"), false, 0)
+	eyes(q, 1.75, 0.9, 1.0, 0.5, h("#2a1a10"), 0.6)
+	ear(q, v(1.0, 2.8, -0.8), 2.6, 0.85, v(-0.1, 0.25, 0.25), c, dk(pale, 1.05), top, 0.3)
+	for i in 5: q.spike(v((i - 2) * 0.35, 2.6, 0.2), v((i - 2) * 0.5, 1.2, 2.4), 0.4, 4, dk(mane, 0.85), mane)
+	D["head"] = q
+	var o := {"tone": coat(c, c, low, -16.0, 0.0, 0.12), "hoof": hf, "th": 1.8, "sh": 1.6, "hock": 0.9}
+	D["leg"] = fore(L, 1.0, c, low, o); D["hind"] = hind(L, 1.05, c, low, o)
+	# the tail: a short dock, then long hair falling
+	q = ML.new(sd + 20); q.pole([v(0, 0, 0.6), v(0, -0.4, -1.2), v(0, -1.8, -2.0)], [0.9, 0.8, 0.6], 6, [c, dk(c, 0.9)], 1.0)
+	for i in 14:
+		var a := i * 2.4; var r := 0.3 + (i % 3) * 0.25
+		q.spike(v(cos(a) * r, -1.4, -1.8 + sin(a) * r), v(cos(a) * r * 1.8, -9.5 - (i % 4) * 0.6, -2.6 + sin(a) * r * 1.6), 0.4, 4, dk(mane, 0.85), mane, v(0, 0, -0.8), 2)
+	D["tail"] = q; return D

@@ -134,7 +134,7 @@ function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||sta
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=DOUT[0];P.y=DOUT[1];P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(out&&spx){P.zn=spx.z;P.x=spx.x;P.y=spx.y+30}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}
 function townUpdate(dt){npcTalk();npcMove(dt);
  let [dx,dy]=kAx();
- if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd();
+ if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,det=a*d-b*c,wx=(d*dx-c*dy)/det,wy=(-b*dx+a*dy)/det,l=Math.hypot(wx,wy)||1;dx=wx/l;dy=wy/l} /* it2: W walks up your screen, whichever way the camera faces */{const a=autoWalk(dx,dy,dt);if(a)[dx,dy]=a}const l=Math.hypot(dx,dy)||1;let ms=moveSpd()*(P&&P.rd?HRSPD:1); /* on horseback (world/stable.js) */
  if((dx||dy)&&P&&w3z(P.zn)){const [a,b,c,d]=GT,sx=(a*dx+c*dy)/l,sy=(b*dx+d*dy)/l,sl=Math.sqrt(sx*sx+sy*sy);if(sl>0)ms*=cl(ZM/sl,1,1.7)} /* it2 (2026-12-11): the same speed on screen every way, diagonals too (as in a fight and online) */
  zoneMove(P,dx,dy,ms,dt);walk(dx,dy,dt);
  /* solo hunting: this computer's player is the world's only player */

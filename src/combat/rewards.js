@@ -38,7 +38,7 @@ function simHash(cut){let h=2166136261;const C=(n,w)=>{if(cut)cut(n,h>>>0,w)};co
  /* online: the town, the countdown and each player's choices and kit too */
  if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}C('keep')}
  word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}C('town',[WP,OVER,mode,cur,NP,AFT,AWS,WV,GO?GO.t+'/'+GO.in.length:''].join(','));
- for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
+ for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(p.rd|0);add(p.rw||0);add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic);
   if(cut)C('P'+p.slot,[p.zn|0,Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.hp,Math.round(p.pr*10)/10,Math.round(p.spec),p.ghost?1:0,p.max,p.style,p.prayer,ptyOf(p),(p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0),k.hp+k.pm].join(','))}
  for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0);if(cut)C('E'+e.id,[e.t,Math.round(e.x),Math.round(e.y),e.hp].join(','))}for(const f of F){add(f.x);add(f.y);add(f.hp)}C('F')

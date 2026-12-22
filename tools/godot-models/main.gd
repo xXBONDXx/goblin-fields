@@ -5,7 +5,7 @@ extends Node
 const PROPS := ["rock", "flower", "shroom", "fern", "grass", "tuft", "bush", "reed", "stump", "log", "mound", "bones", "pil", "tomb", "srock", "crys", "obl", "ice", "slab", "shell"]
 const SCEN := ["tower", "barrel", "crate", "crates", "sack", "bench", "lamp", "bush", "stump", "sign", "sign3", "anvil", "amph", "cyp", "tent", "block", "logs", "rock", "heap", "ore", "csack", "trough", "brazier", "jars", "planter", "qbarrel", "wbask"]
 const CITY := ["palH", "tower", "tent", "dummy", "flag", "rack", "well", "gpost"]
-const ANIMALS := ["rabbit", "fox", "deer", "boar", "wolf", "bear", "lion", "rhino"]
+const ANIMALS := ["rabbit", "fox", "deer", "boar", "wolf", "bear", "lion", "rhino", "horseb", "horsec", "horsew", "horseg"]
 const JOBS := ["oak", "maple", "willow", "magic", "pine", "palm", "acacia", "yew", "silver", "glowb", "elder", "eyew", "doak", "spine", "cactus", "rdead"]
 
 func _ready() -> void:
@@ -58,6 +58,16 @@ func _ready() -> void:
 			var ar := Node3D.new(); ar.name = k; ar.add_child(an); var ad := GLTFDocument.new(); var at := GLTFState.new()
 			ad.append_from_scene(ar, at); ad.write_to_filesystem(at, dir.path_join(only[0] + "_" + k + ".glb")); ar.free()
 			print("made ", k, " faces ", am.faces())
+		get_tree().quit()
+		return
+	if only[0] == "stb": # the stable (stable.gd): godot ... -- <out> stb [names]
+		for k in ((args[2] as String).split(",") if args.size() > 2 else StableModels.ALL):
+			var sm: ML = Callable(StableModels, k).call(); var sn := MeshInstance3D.new(); sn.mesh = sm.mesh(); sn.name = k
+			var sr := Node3D.new(); sr.name = k; sr.add_child(sn); var sd := GLTFDocument.new(); var ss := GLTFState.new()
+			sd.append_from_scene(sr, ss); sd.write_to_filesystem(ss, dir.path_join("stb_" + k + ".glb"))
+			sr.rotation = Vector3(0, 0.45, 0)
+			await shoot(sr, out.path_join("stb_" + k + ".png"), 150.0 if k == "stable" else 40.0, 24.0 if k == "stable" else 6.0)
+			print("made ", k, " faces ", sm.faces())
 		get_tree().quit()
 		return
 	if only[0] == "tool": # skilling tools (tool_models.gd): godot ... -- <out> tool [names]; samples show the metal in its usual colour

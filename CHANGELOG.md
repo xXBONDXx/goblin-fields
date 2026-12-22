@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- Fighting on a hill no longer looks broken: your character stays on the slope beside what they're fighting all through a sword swing, instead of dropping to the foot of the hill. The swing's arc is drawn on the hill too.
+- Levelling up Mining, Smithing or any other skill no longer tells you a "max hit": only Attack, Ranged and Magic do.
+
 - A stable now stands outside the east gate, beside the carriage. Hollis the stablemaster will make you a saddle from 3 lion hides, 2 mithril bars, 2 dragonhide, 4 maple logs and 5 bowstrings, and then sells horses for 30,000 coins: bay, chestnut, white or grey. Press H anywhere outdoors to whistle (you can change the key in Options > Controls): your horse gallops over and you ride 60% faster. You get off in towns, buildings and caves, or when something hits you, and you can't fight from the saddle.
 
 - **Four new crafted weapons**: the Antler bow and Batwing staff (level 12, from deer antlers and bat wings) and the Golemfist mace and Bone longbow (level 30, from the Ancient Ruins' stone golems and skeleton archers). Deer, bats, stone golems and skeleton archers now sometimes drop what you need.

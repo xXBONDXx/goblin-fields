@@ -34,7 +34,7 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='fish'){m='Fishing level '+G.lv.fish+'!';const u=Object.entries(FISH).find(([,f])=>f.lv===G.lv.fish);if(u)m+=' You can catch '+u[1].n.toLowerCase()+' now!'}
   else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else if(k==='pharm'){m='Pharmacology level '+G.lv.pharm+'!';if(PHR.some(r=>r.lv===G.lv.pharm))m+=' A new potion to discover!';if(G.lv.pharm%15===0)m+=' One more dose from each brew!'}
-  else m=SK[k]+' level '+G.lv[k]+'! Max hit '+mh(k);
+  else m=SK[k]+' level '+G.lv[k]+'!'+(ST.includes(k)?' Max hit '+mh(k):''); /* only the combat skills have a max hit (it2: Mining said one) */
   if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);lvlFw(G.lv[k]);talkEv('levelUp');
   fixHp();save();
  }

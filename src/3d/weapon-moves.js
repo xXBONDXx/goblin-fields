@@ -66,5 +66,5 @@ function bowJ(c,d,n){const R=9,f=1+d*.03,P=i=>{const a=(-1.05+i*.2625)*f;return 
  if(n)F.push(...stk3(nk,[0,0,nk[2]+12.5],.3,'#b88a50'),...stk3([0,0,nk[2]+12.5],[0,0,nk[2]+14.6],.6,'#d8dce4'),...box3(-.1,-.9,nk[2]+.6,.1,.9,nk[2]+3,'#e84030'));
  return F}
 /* the air a melee blow cuts, in front of (x, y) at height h: a pale arc that fades. q 0-1; hv: a heavy one, wider and golden */
-function wpArc(x,y,a,w,r,h,q,hv){if(q<0||q>=1)return;G3();const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-h*ZM*CP3*SCL);const al=(1-q)*(1-q),e=w*Math.min(1,.35+q*2.2);ctx.lineCap='round';
- for(const [d,lw,o] of hv?[[0,15,.2],[2,7,.34],[4,2.2,.85]]:[[0,9,.14],[2,2,.5]]){ctx.strokeStyle='rgba('+(hv?'255,236,180,':'255,255,255,')+o*al+')';ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r+d,a-e,a+e);ctx.stroke()}ctx.lineCap='butt';ctx.setTransform(m)}
+function wpArc(x,y,a,w,r,h,q,hv){if(q<0||q>=1)return;const ox=OX3,oy=OY3;if(HLW){const [u,v]=hlOff(OX3+x,OY3+y);OX3+=u;OY3+=v}G3(); /* on a hill the arc is lifted with you, and you stay lifted after it (laforge_gary: "fighting on hills looks buggy") */const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-h*ZM*CP3*SCL);const al=(1-q)*(1-q),e=w*Math.min(1,.35+q*2.2);ctx.lineCap='round';
+ for(const [d,lw,o] of hv?[[0,15,.2],[2,7,.34],[4,2.2,.85]]:[[0,9,.14],[2,2,.5]]){ctx.strokeStyle='rgba('+(hv?'255,236,180,':'255,255,255,')+o*al+')';ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r+d,a-e,a+e);ctx.stroke()}ctx.lineCap='butt';ctx.setTransform(m);OX3=ox;OY3=oy;U3(x,y)}

@@ -198,8 +198,11 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
-  await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22)");
+  check('no fire starter, no fire (it2, 2026-12-22)', await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22); FIRES.length === 0 && /fire starter/.test(tmsg)"));
+  await ev("G.inv[26] = 'F:tinder'; useItem(22)");
   check('logs light a fire you can cook on', await ev("FIRES.length === 1 && G.inv[22] === null && !!nearFire()"), await ev('[FIRES, tmsg]'));
+  check('fires light out in the open world too, not in a cave', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0], f = FIRES; FIRES = []; G.inv[22] = 'l:0'; P.zn = 0; P.x = -7012 - o[0]; P.y = -8706 - o[1]; useItem(22);
+    const a = FIRES.length === 1 && !!nearFire(); FIRES = []; G.inv[22] = 'l:0'; P.zn = DKM; P.x = 300; P.y = 300; useItem(22); const b = FIRES.length === 0; G.inv[22] = null; P.zn = z; P.x = x; P.y = y; FIRES = f; return a && b })()`));
   await ev("G.lv.cook = 1; G.inv[20] = G.inv[21] = G.inv[23] = null; toTown()");
 
   // 2b5. Fishing: a rod in your bag, press E by the ripples; the jetty's end needs Fishing 30; raw fish cooks into food

@@ -306,10 +306,11 @@ function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);const LCNEED=lcNeed(
   inset(x+330,yy+12,120,10);ctx.fillStyle=got>=need?'#5ac85a':'#e8c020';ctx.fillRect(x+331,yy+13,118*Math.min(1,got/need),8)});
  btn(W/2-100,y+276,200,38,'Hand in',lcHand,'#3a6a30',!LCNEED.some(([id,need],k)=>(Q[k]||0)<need&&ugCount(id)>0))}
 function shopGen(){
- const x=200,y=100;card(x,y,400,384);
+ const x=40,y=100;card(x,y,400,384);
  itemCard(x+20,y+20,360,'t:0');itemCard(x+20,y+86,360,'o:0');
  itemCard(x+20,y+152,360,'b:0');itemCard(x+20,y+218,360,'u:0');itemCard(x+20,y+284,360,'c:0');
  tx('Pip buys anything with a price: click Sell items.',x+200,y+364,'#e8c020',10,'center');
+ itemCard(x+420,y+20,320,'F:tinder');tx('Click a log in your bag to light a fire',x+580,y+96,'#bbb',10,'center');tx('anywhere outdoors, then cook on it with E.',x+580,y+110,'#bbb',10,'center'); /* the fire starter (it2, 2026-12-22) */
 }
 /* the elven town (it2, 2026-12-10): Faelan's elven weapons, Sylwen's healing, and villagers who just chat */
 const ELW={melee:12,ranged:12,magic:14};

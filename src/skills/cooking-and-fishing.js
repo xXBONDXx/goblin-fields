@@ -8,10 +8,15 @@ function garFire(){const o=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn];return o?{x:GFIR[
 function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
  {const g=garFire();if(g&&Math.hypot(g.x-P.x,g.y+8-P.y)<52)return g}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
-function lightFire(i){if(state!=='town'||!P||!(P.zn>=1&&P.zn<=4))return note('Light fires out at the Lakeside or the hunting grounds.');
+/* lighting your own fire (it2, 2026-12-22, item 15 of the #suggestions list: "fire starter tool you can buy from general store"): a fire starter
+   (F:tinder, Pip) and a log, anywhere outdoors you can stand: not in a cave, a building, the treetops or the grey realm. On your own screen only */
+CRM.tinder={n:'Fire starter',p:40,d:'Click a log in your bag to light a fire anywhere outdoors'};
+function lightFire(i){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.zn)||P.zn===MGZ||P.zn===8)return note('You can\'t light a fire here.');
+ if(!G.inv.some(v=>v&&sBase(v)==='F:tinder'))return note('You need a fire starter. Pip sells them at the general store.',3);
  if(nearFire())return note('There is already a fire here.');
- const id=G.inv[i],gd=isGold(id),k=+ip(gB(id))[1],x=cl(P.x+(faceX<0?-26:26),BX0+10,zW(P.zn)-28),y=P.y+4;
+ const id=G.inv[i],gd=isGold(id),k=+ip(gB(id))[1],x=P.x+(faceX<0?-26:26),y=P.y+4,o=WO[P.zn];
  if(P.zn===1&&lakeBlock(x,y-12))return note('You can\'t light a fire on the water.');
+ if(!freeAt(o[0]+x,o[1]+y-4)||ibBoxW(o[0]+x,o[1]+y,6))return note('No room for a fire there. Try a clear patch of ground.',2.5);
  takeN(G.inv,i,1);FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:(FIRET[k]||60)*(gd?3:1)});sfx('cast',60);note(gd?'A golden fire: it burns three times as long. Press E by it to cook.':'You light a fire. Press E by it to cook.',2.5);save()}
 const hasTools=()=>G.inv.some(v=>v&&v[0]==='t'&&works(v));
 /* the next raw item in your bag you can cook here, or why not */

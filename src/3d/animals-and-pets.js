@@ -133,5 +133,5 @@ function drawAnimal3(a){if(ANI[a.t].rb===20&&rbHid(a))return;const d=ANI[a.t],x=
  const top=y-(S.bat?24:S.hum?S.h*32:S.h*(S.leg+(S.up&&mpt(S.gp,'head')?S.up:S===ANI3.deer?11:9)))*ZM-8;U1(x,y);
  if(a.burn>0){ctx.fillStyle=a.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(x-7+k*6,y-d.r*.8-Math.random()*8,3,4)} /* burning or bleeding, as in a dungeon */
  if(d.lk)return UIQ.push(()=>rlName(a,d,x,top-y)); /* the Forgotten Realm: over the grey, so you can read it */
- if(a.hp<d.hp){ctx.fillStyle='#c00';ctx.fillRect(x-d.r,top+4,d.r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-d.r,top+4,d.r*2*Math.max(0,a.hp)/d.hp,3)}
- tx(d.n,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(d.n,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}
+ if(a.hp<aMax(a)){ctx.fillStyle='#c00';ctx.fillRect(x-d.r,top+4,d.r*2,3);ctx.fillStyle='#0c0';ctx.fillRect(x-d.r,top+4,d.r*2*Math.max(0,a.hp)/aMax(a),3)}
+ const nm=aDk(a)>1.15?d.n+' (deep)':d.n; /* tougher, further into a cave */tx(nm,x+1,top+1,'rgba(0,0,0,.8)',9,'center');tx(nm,x,top,d.b==='agg'?'#ff8a7a':d.b==='semi'?'#ffb070':d.b==='def'?'#ffe080':'#e8f0e0',9,'center')}

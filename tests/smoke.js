@@ -198,6 +198,9 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('deep caves: every cave mouth is safe, nothing lives there, and monsters further in are tougher (up to 2x) and survive a world reload (bond, it2, 2026-12-22)', await ev(`(() => { const cv = A.filter(a => CVZ(a.z));
+    return inElfT(19, 140, 130) && !inElfT(19, 700, 400) && !inElfT(2, 140, 130) && cv.length > 30 && cv.every(a => !cvSafe(a.z, a.hx, a.hy) && aDk(a) >= 1 && aDk(a) <= 2) && cv.some(a => aDk(a) === 2) && cv.some(a => aDk(a) === 1)
+      && A.filter(a => !CVZ(a.z)).every(a => aDk(a) === 1) && !!cleanWorld(JSON.parse(saveWorld(1))) })()`));
   check('the house quest: the Goblin King drops the deed only while you look for it; Barnaby takes the deed, then the logs and bars (it2, 2026-12-22)', await ev(`(() => { const g = JSON.stringify(G), rw = RWD; RWD = true; const r = [];
     G.hq = 0; G.inv = G.inv.map(() => null); const e = { t: 'gking', x: 300, y: 300 }; hqDrop(P, e); r.push(!owned('F:deed')); G.hq = 1; hqDrop(P, e); r.push(hasN('F:deed') === 1); hqDrop(P, e); r.push(hasN('F:deed') === 1);
     hqDrop(P, { t: 'giant', x: 0, y: 0 }); r.push(hasN('F:deed') === 1); RWD = rw; const o = JSON.parse(g); for (const q in G) delete G[q]; Object.assign(G, o); return r.every(Boolean) })()`));

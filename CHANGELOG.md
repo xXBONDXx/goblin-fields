@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Deeper caves are more dangerous.** The area around every cave's ladder is now safe: monsters stop chasing you there. Monsters further in are tougher, up to twice as strong at the far end, give more XP for the extra health, and can drop loot twice. Their names say "(deep)".
+
 - **A quest for the house.** Barnaby Deeds won't sell the cottage until you help: goblins stole its deed, so beat the Goblin King in Goblin Fields to get it back (he drops it for sure while you're looking), then bring 20 oak logs and 10 iron bars to mend the roof. Then it's yours for 100,000 coins. Anyone who already owns the house keeps it.
 
 - **The unbroken bonus.** Start on a fresh tree or rock and keep at it until it falls or runs dry, without stopping, and you get 25% extra of the XP it gave you. Walking away or a full bag ends the streak.

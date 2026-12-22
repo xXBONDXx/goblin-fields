@@ -164,7 +164,7 @@ function phHud(){if(!G||!G.ph||!G.ph.bf.length||!P)return;G.ph.bf.forEach((q,j)=
 /* ---- the stations ---- */
 /* Veylin's workshop: on a deck of its own in the elven treetops (ELZ, ELD[4]; it2, 2026-12-15) */
 Object.assign(WST,{cauldron:{n:'Cauldron',x:1330,y:1412,z:ELZ},distill:{n:'Distiller',x:1445,y:1412,z:ELZ},barrel:{n:'Fermenting barrel',x:1496,y:1338,z:ELZ}});
-const PHST=['cauldron','distill','barrel'],PHSC=15000;PHST.forEach(k=>{CBN.push(k);FURN.push([WST[k].n,PHSC])});
+const PHST=['cauldron','distill','barrel'],PHSC=60000; /* it2 (2026-12-22, 3a): was 15,000 */PHST.forEach(k=>{CBN.push(k);FURN.push([WST[k].n,PHSC])});
 CBN.push('gem');FURN.push([WST.gem.n,PHSC]); /* FURN 23: the Gemsetter's bench */
 [[250,60],[400,60],[550,60],[700,60]].forEach(([x,y])=>FBOX.push([x-40,y,80,80]));
 let BRW=null,PHJ=null; /* the open brewing screen; the journal (page) */

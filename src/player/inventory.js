@@ -33,7 +33,9 @@ const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.k
 const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000,wt:250000,ap:50000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
 const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?slMax(t):Math.max(0,slMax(t)-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6},sm:{B:1.5},cr:{F:1.5,K:1.5,G:1.5}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
-const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/3); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
+const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/(RAWS.has(gB(id)[0])?6:3));
+/* it2 (2026-12-22, the economy check, 2a): what you gather and make from it (logs, ore, bars, raw fish, food, hides) sells for 1/6 of its price, gear still 1/3 */
+const RAWS=new Set(['l','n','B','q','f','h']); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
 const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECAJ',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster

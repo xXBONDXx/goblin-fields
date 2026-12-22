@@ -171,7 +171,7 @@ function check(name, ok, detail) {
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 300 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
   check('knocked out by an animal: back in town at full HP', await ev('P.zn === 0 && P.hp === P.max'), await ev('[P.zn, P.hp]'));
   await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; window._p = G.purse; sell(G.inv.findIndex(v => v && v.startsWith('h:rabbit:1')), 1)");
-  check('Pip buys hides, and the coins go into your pouch', await ev('G.purse === window._p + ANI.rabbit.p && G.bank === window._b'), await ev('[window._b, G.bank, window._p, G.purse]'));
+  check('Pip buys hides, and the coins go into your pouch', await ev('G.purse === window._p + Math.floor(iPrice("h:rabbit:1") / 6) && G.bank === window._b'), await ev('[window._b, G.bank, window._p, G.purse]'));
   await ev('toTown()');
 
   // 2b3. Woodcutting: an axe from Smithy Brom, press E by a tree, logs and XP; oaks need level 15; moving stops you
@@ -181,7 +181,7 @@ function check(name, ok, detail) {
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
   await ev("open(NPCS.find(n => n.id === 'lj')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
-  check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + sellP('l:0') && sellP('l:0') > Math.floor(iPrice('l:0') / 3) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
+  check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + sellP('l:0') && sellP('l:0') > Math.floor(iPrice('l:0') / 6) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
   // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
@@ -300,7 +300,7 @@ function check(name, ok, detail) {
   await ev("toTown(); P.zn = 1; const n = LNPC[0]; P.x = n.x + 20; P.y = n.y");
   check('Hilda stands at the Lakeside', await ev("near() === LNPC[0]"), await ev('[P.x, P.y]'));
   await ev("open(LNPC[0]); sellMode = true; G.inv[24] = 'h:deer:0'; G.inv[25] = 'h:deer:1'; window._b = cash(); sell(24)");
-  check('Hilda pays twice what Pip pays for meat', await ev("cash() === window._b + ANI.deer.p && !canSell('h:deer:1')"), await ev('[cash() - window._b, ANI.deer.p]'));
+  check('Hilda pays twice what Pip pays for meat', await ev("cash() === window._b + Math.floor(iPrice('h:deer:0') * 2 / 6) && !canSell('h:deer:1')"), await ev('[cash() - window._b, Math.floor(iPrice("h:deer:0") * 2 / 6)]'));
   await ev(`sellMode = false; G.inv[25] = null; G.bank += 1500; buy('k:0'); toTown(); G.lv.hunt = KNIFE_LV; P.zn = 2; window._x = 0;
     for (let n = 0; n < 20; n++) { G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); trapLoot(P, 'rabbit'); window._x += G.inv.reduce((n, v) => n + (v && v[0] === 'h' ? qty(v) : 0), 0) - 2 }`);
   await ev(`G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); P.kit = mkKit(); trapLoot(P, 'boar')`);
@@ -419,7 +419,8 @@ function check(name, ok, detail) {
     reset('boss'); const b2 = G.bank; state = 'play'; OVER = 'won'; mode = 'boss'; fightEnd(); const boss = G.bank - b2; state = 'town'; OVER = false;
     return [first, again, boss]; })()`);
   check('the clear bonus is paid for the first clear only', eco[0] === await ev('Math.round(AREAS[0].bonus * .3 / CSLOW)') && eco[1] === 0 && eco[2] === 0, eco);
-  check('skilling sells well, and cooked food beats raw', await ev("sellP('l:2') === 150 && sellP('q:shark') === 200 && sellP('f:shark') > sellP('q:shark') && sellP('h:rhino:1') === 1500"));
+  check('gathered things sell for 1/6 of their price (it2, 2026-12-22), gear for 1/3, and cooked food beats raw', await ev("sellP('l:2') === 75 && sellP('q:shark') === 100 && sellP('f:shark') > sellP('q:shark') && sellP('h:rhino:1') === 750 && sellP('w:melee:1') === 100"), await ev("[sellP('l:2'), sellP('q:shark'), sellP('f:shark'), sellP('h:rhino:1'), sellP('w:melee:1')]"));
+  check('an old character\'s coins are halved once (it2, 2026-12-22), a new one starts with nothing to halve', await ev("(() => { const o = JSON.parse(JSON.stringify(G)); delete o.ec1; o.bank = 1001; o.purse = 300; const g = fixG(o); const again = fixG(JSON.parse(JSON.stringify(g))); return g.bank === 500 && g.purse === 150 && again.bank === 500 && newG().ec1 === 1 })()"));
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
 
@@ -676,8 +677,8 @@ function check(name, ok, detail) {
       BUILD = null; G.house = JSON.parse(h0); state = s0; return ok1 && ok2 && ok3 && ok4; })()`));
   // it2 (2026-12-21): the storage chest is built and upgraded at the bank too, at Barnaby's prices, once you own the house
   check('the bank builds and upgrades your storage chest', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, p0 = G.purse, r = {}; G.purse = 0; const up = ch => { BT = []; shopBank(ch); return BT.find(b => b.y === 402 && b.h === 28) };
-    G.house.own = 0; G.house.chest = 0; G.bank = 1e6; r.noHouse = !up(); G.house.own = 1; G.bank = 1999; const poor = up(); if (poor) poor.fn(); r.poor = G.house.chest === 0 && G.bank === 1999; G.bank = 30000;
-    for (let i = 0; i < 3; i++) { const b = up(); b.fn(); b.fn(); } r.built = G.house.chest === 3 && G.bank === 30000 - 23000 && chestCap() === 80; r.done = !up(); G.house.chest = 1; r.onlyBank = !up(1);
+    G.house.own = 0; G.house.chest = 0; G.bank = 1e6; r.noHouse = !up(); G.house.own = 1; G.bank = 1999; const poor = up(); if (poor) poor.fn(); r.poor = G.house.chest === 0 && G.bank === 1999; G.bank = 300000;
+    for (let i = 0; i < 3; i++) { const b = up(); b.fn(); b.fn(); } r.built = G.house.chest === 3 && G.bank === 300000 - 170000 && chestCap() === 80; r.done = !up(); G.house.chest = 1; r.onlyBank = !up(1);
     G.house = JSON.parse(h0); G.bank = b0; G.purse = p0; save(); window.__cb = r; return Object.values(r).every(Boolean) })()`), await ev('JSON.stringify(window.__cb)'));
   check('investments only at the bank, not at the bank chests', await ev("(() => { const seen = []; const iv0 = ivPanel; ivPanel = () => seen.push(1); try { BT = []; shopBank(); const a = seen.length; shopBank(1); return a === 1 && seen.length === 1; } finally { ivPanel = iv0; } })()"));
   check('right-click Inspect shows what gear does', await ev("(() => { const k = G.inv[20]; G.inv[20] = 'w:magic:4'; invMenu(20); const o = menu.opts.find(x => x[0] === 'Inspect'); o[1](); const ok = menu.title === 'Gravecaller Staff' && menu.opts.some(x => /max hit/.test(x[0])); menu = null; G.inv[20] = k; return ok; })()"));
@@ -759,7 +760,7 @@ function check(name, ok, detail) {
       G.inv[5] = 'c:0:2'; caveUse('dn'); r.push(P.zn === 11 && G.rope[1] === 1 && G.inv[5] === 'c:0');                         /* a rope is tied, once */
       G.lv.mine = 99; const g = ROCKS[11].find(q => q.k === 'gold'); g.dt = 0; P.x = g.x; P.y = g.y + 16; startMine(g); r.push(MNP === null); /* bronze can't mine gold */
       P.x = CAVE[11].up[0]; P.y = CAVE[11].up[1]; caveUse('up'); r.push(P.zn === 10); P.x = 680; P.y = 440; caveUse('dn'); r.push(P.zn === 11 && G.inv[5] === 'c:0'); /* the rope stays */
-      toTown(); open(NPCS.find(n => n.id === 'mn')); sellMode = true; const b = cash(); sell(G.inv.indexOf('n:copper')); r.push(cash() === b + Math.floor(iPrice('n:copper') * 1.5 / 3));
+      toTown(); open(NPCS.find(n => n.id === 'mn')); sellMode = true; const b = cash(); sell(G.inv.indexOf('n:copper')); r.push(cash() === b + Math.floor(iPrice('n:copper') * 1.5 / 6));
       r.push(BUYS.w === 'w' && BUYS.lj.includes('x') && iName('x:5') === 'Timberwolf axe' && ugUniq('y:7') && !ugUniq('y:4') && SBK('n:iron') === 'ore');
       for (const t of ['lj', 'mn']) { open(NPCS.find(n => n.id === t)); sellMode = false; UGV = false; draw(); UGV = true; draw(); UGV = 2; draw() }
       for (const z of [9, 10, 11, 12, 13]) { toTown(); P.zn = z; P.x = 400; P.y = 330; draw() }
@@ -833,7 +834,7 @@ function check(name, ok, detail) {
       sellK('l:1', 2); r.push(kHave('l:1') === 4); sellX('l:1', null); SXB.s = '3'; sxGo(); r.push(kHave('l:1') === 1 && !SXB);
       G.inv = Array(INV).fill(null); for (let i = 0; i < 12; i++) G.inv[i] = 'l:1'; CLKM = 5; invClick(3); r.push(kHave('l:1') === 7); CLKM = 10; invClick(9); r.push(kHave('l:1') === 0); CLKM = 0; /* shift / ctrl-click */
       sellK('l:1', 0); r.push(kHave('l:1') === 0);
-      G.sl = {}; G.inv[0] = 'v:l:5'; const pu = G.purse; sell(0); r.push(OFR && OFR.c === SLIM && G.inv[0] === 'v:l:5'); OFR = null; sell(0); ofrTake(); r.push(!G.inv[0] && G.purse === pu + SLIM && slLeft('lj') === 0); /* worth more than the wallet: an offer */
+      G.sl = {}; G.inv[0] = 'v:l:7'; const pu = G.purse; sell(0); r.push(OFR && OFR.c === SLIM && G.inv[0] === 'v:l:7'); OFR = null; sell(0); ofrTake(); r.push(!G.inv[0] && G.purse === pu + SLIM && slLeft('lj') === 0); /* worth more than the wallet: an offer */
       sellMode = false; toTown(); G.inv = inv0; G.purse = purse; G.sl = {};
       G.kch = 0; G.q = { t: 'webq', n: KCN, k: KCN, coins: 0, xp: 1, kc: 1 }; claimTask(); r.push(G.kch === 1 && !G.q && NPCS.some(n => n.id === 'kc' && n.z === 5));
       G.kch = 0; G.q = q0;
@@ -844,8 +845,8 @@ function check(name, ok, detail) {
       const b2 = A.find(x => x.z === 2 && x !== a && x.lure < 0 && !(x.dead > 0)); if (b2) { b2.x = q.x - 100; b2.y = q.y; b2.lc = 0; b2.tg = -1; trapStep(1 / 60); r.push(b2.lc > 0) } /* any animal in the ring runs */
       TR = TR.filter(t => t !== q); for (const x of A) if (x.lure === 999) x.lure = -1; toTown(); return r; })()`);
   const fs = await ev(`(() => { toTown(); state = 'shop'; const r = [];
-      tab = 'g'; r.push(canSell('f:trout') && sellP('f:trout') < Math.floor(iPrice('f:trout') / 3));                           /* Pip: cooked food, cheap */
-      tab = 'mo'; r.push(canSell('q:trout') && canSell('f:trout') && !canSell('f:bread') && sellP('q:trout') > Math.floor(iPrice('q:trout') / 3));  /* Marlo: fish, for more */
+      tab = 'g'; r.push(canSell('f:trout') && sellP('f:trout') < Math.floor(iPrice('f:trout') / 6));                           /* Pip: cooked food, cheap */
+      tab = 'mo'; r.push(canSell('q:trout') && canSell('f:trout') && !canSell('f:bread') && sellP('q:trout') > Math.floor(iPrice('q:trout') / 6));  /* Marlo: fish, for more */
       toTown(); return r; })()`);
   check('Pip buys cooked food cheap; Old Marlo buys raw and cooked fish for more', fs.every(Boolean), fs);
   check('shops pay at most 10,000 coins per 10 minutes; the keep chest task; traps scare animals when you stand close', sb.every(Boolean), sb);
@@ -860,8 +861,8 @@ function check(name, ok, detail) {
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
     G.inv = G.inv.map(v => v && (v[0] === 'h' || v[0] === 's') ? null : v); G.sb.fur = 1; G.sk = {}; G.inv[G.inv.indexOf(null)] = 's:fur'; for (let i = 0; i < o.n + 2; i++) invAdd(o.id); /* into the fur sack */
-    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === 2 * o.n * Math.floor(iPrice(o.id) / 3), hcHave(o.id) === 2, o.coins > 0, (G.inv[G.inv.indexOf('s:fur')] = null, G.sk = {}, true)]; })()`);
-  check("Tobias's contract takes the hides and pays twice Pip's price into the pouch", hc.every(Boolean), hc);
+    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === o.n * Math.floor(iPrice(o.id) / 6), hcHave(o.id) === 2, o.coins > 0, (G.inv[G.inv.indexOf('s:fur')] = null, G.sk = {}, true)]; })()`);
+  check("Tobias's contract takes the hides and pays Pip's price into the pouch (it2, 2026-12-22)", hc.every(Boolean), hc);
   await ev("G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.lv.hunt = 1; toTown()");
 
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
@@ -1125,7 +1126,7 @@ function check(name, ok, detail) {
     E = []; toTown(); return on === 0 && off > 0 && !!ORES.copper.c2 && ORES.copper.c2 !== ORES.iron.c })()`));
   // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
-    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * 1.2)) pay = false }
+    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * SQPAY)) pay = false }
     const okN = pay && [...ns].every(n => n >= 9 && n <= 300 && n === Math.floor(n)) && ns.size > 100 && Math.min(...ns) < 40 && Math.max(...ns) > 260;
     delete G.sq.lj; sqNew('lj'); sqNew('mn'); const q = G.sq.lj; q.n = 50; q.c = Math.round(sqMV(q.id) * 60);
     const ok1 = okN && !!G.sq.mn && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;
@@ -1434,9 +1435,9 @@ function check(name, ok, detail) {
     const h = JSON.stringify(G.house), st = state; G.house.own = 1; G.house.it[0] = 1; G.house.fp = []; state = 'house'; BUILD = {}; BGT = null; drawHouseScene(); const got = !!BGT; const r = fRect(0), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, [a, b, c, d, e, f] = BGT; mx = a * cx + c * cy + e; my = b * cx + d * cy + f;
     const picked = buildDown() && BUILD.drag && BUILD.drag.i === 0; const p0 = fPos(0).slice(); mx += 150; my += 90; buildMove(); buildUp(); const moved = fPos(0)[0] !== p0[0];
     BUILD = null; G.house = JSON.parse(h); state = st; return food && got && picked && moved })()`));
-  check('the crafting room: 50k at Barnaby, benches 10k each, a doorway between the rooms, benches work there, the forge can move in (it2)', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, st = state, px = P.x, py = P.y; G.bank = 200000; G.house.own = 1; G.house.it[7] = 1;
+  check('the crafting room: 250k at Barnaby, benches 40k each (it2, 2026-12-22), a doorway between the rooms, benches work there, the forge can move in (it2)', await ev(`(() => { const h0 = JSON.stringify(G.house), b0 = G.bank, st = state, px = P.x, py = P.y; G.bank = 400000; G.house.own = 1; G.house.it[7] = 1;
     toTown(); open(NPCS.find(n => n.id === 'h')); UGV = true; draw(); const buy = BT.find(b => /Build the room/.test(b.label || b.t || '') || (b.x > 300 && b.x < 400 && b.y > 300 && b.y < 360)); buy.fn(); const paid = G.bank === 150000 && G.house.cr === 1;
-    draw(); const bb = BT.find(b => b.y > 120 && b.y < 140 && b.x < 100); bb.fn(); const bench = G.house.it[12] === 1 && G.bank === 140000;
+    draw(); const bb = BT.find(b => b.y > 120 && b.y < 140 && b.x < 100); bb.fn(); const bench = G.house.it[12] === 1 && G.bank === 110000;
     const fm = fMoveTo(7, 1) && fRoom(7) === 1; UGV = false;
     open(NPCS.find(n => n.id === 'hd')); const main = HRM === 0 && !nearStation(); P.x = W - 31; P.y = SDY; const side = atSide(); sideGo(); const inCr = HRM === 1;
     const [x, y] = fAt(12); P.x = x; P.y = y + 20; const ns = nearStation() === 'spin'; stationMenu('spin'); const cui = !!CUI && CUI.s === 'spin'; CUI = null; draw();
@@ -1719,7 +1720,7 @@ function check(name, ok, detail) {
     shopHook({ id: 'zzt', name: 'Test', shop: { greet: 'Hi', sells: ['f:trout', 'p:pray 999', 'nope:1'], buys: 'qf', pays: { q: 2 }, wallet: 5000 } });
     shopHook({ id: 'w', name: 'Brom', shop: { buys: 'x' } }); r.push(BUYS.w === 'w');
     tab = 'zzt'; state = 'shop'; sellMode = false; BT = []; shop(); const D = SHOPD.zzt; r.push(D.ok.length === 2 && sdPrice(D.ok[1]) === 999 && sdPrice(D.ok[0]) === bPrice('f:trout'));
-    r.push(BUYS.zzt === 'qf' && GREET.zzt === 'Hi' && SLIMX.zzt === 5000 && sellP('q:trout') === Math.floor(iPrice('q:trout') * 2 / 3));
+    r.push(BUYS.zzt === 'qf' && GREET.zzt === 'Hi' && SLIMX.zzt === 5000 && sellP('q:trout') === Math.floor(iPrice('q:trout') * 2 / 6));
     G.bank += 5000; const i0 = G.inv.filter(v => v === 'p:pray').length, b0 = cash(); sdBuy(D.ok[1]); r.push(cash() === b0 - 999 && G.inv.filter(v => v === 'p:pray').length === i0 + 1);
     sellMode = true; BT = []; shop(); sellMode = false; for (const T of [SHOPD, BUYS, GREET, SLIMX, SELLX, NAME]) delete T.zzt; toTown(); return r.every(Boolean) })()`));
   check('the wardrobe: every accessory (hats, religious, clothes, farm, shop...) and every tool draws on a villager; the detailed face, posture and hands change the figure', await ev(`(() => { const S = { top: '#a03030', sk: SKIN[2], hair: { s: 1, c: '#4a3020' }, beard: '#4a3020' }, n0 = hum3(S, {}).length, bad = [];
@@ -2061,13 +2062,13 @@ function check(name, ok, detail) {
     r.push(['stable', 'fence', 'post', 'hay', 'saddle'].every(k => !!mdl('stb_' + k)) && HRSK.every(k => !!MDLS['mon_horse' + k + '.body']) && HRSN.length === 4 && !HRSN.some(n => /black/i.test(n)));
     r.push(!freeAt(STB.x, STB.y) && !freeAt(STPD[0], STPD[1] + 40) && freeAt((STPD[0] + STPD[2]) / 2, (STPD[1] + STPD[3]) / 2) && !treeOK(STB.x, STB.y) && NPCS.some(n => n.id === 'sb') && SHOPFN.sb === shopStable);
     G.stb = 1; G.horse = -1; G.inv = Array(INV).fill(null); r.push(!stbHave()); for (const [id, n] of STBQ) for (let i = 0; i < n; i++) invAdd(id); r.push(stbHave()); stbHand(); r.push(G.stb === 2 && STBQ.every(([id]) => hasN(id) === 0));
-    G.bank = 29999; G.purse = 0; stbBuy(3); r.push(G.horse === -1); G.bank = 30000; stbBuy(3); r.push(G.horse === 3 && G.bank === 0 && mkKit().hr === 3 && cleanKit(JSON.parse(JSON.stringify(mkKit()))).hr === 3);
+    G.bank = HRSP - 1; G.purse = 0; stbBuy(3); r.push(G.horse === -1); G.bank = HRSP; stbBuy(3); r.push(G.horse === 3 && G.bank === 0 && mkKit().hr === 3 && cleanKit(JSON.parse(JSON.stringify(mkKit()))).hr === 3);
     r.push(KACT.some(q => q[0] === 'horse' && q[1] === 'h') && kOf('horse') === 'h');
     P.kit = mkKit(); P.zn = 0; P.x = 1700; P.y = 420; P.rd = 0; P.rw = 0; r.push(rideOK(P)); const w = kMove(P); horseOrder(P); r.push(P.rw > 0); rideStep(P, 2); r.push(P.rd === 1 && Math.abs(kMove(P) / w - HRSPD) < .001);
     P.x = 400; P.y = 396; r.push(!rideOK(P)); rideStep(P, .1); r.push(P.rd === 0);
     P.x = 1700; P.y = 420; P.rd = 1; const a = A.find(q => !q.fz) || A[0]; biteP(P, 1, a); r.push(P.rd === 0); P.hp = P.max;
     [P.zn, P.x, P.y, P.rd, P.rw] = p0; G = fixG(g); P.kit = mkKit(); return JSON.stringify(r) })()`);
-  check('the stable: models, solid, no trees; the saddle quest takes its materials; a horse costs 30,000; the whistle key can be changed; riding is faster, only outdoors, and stops when hit', stb === '[' + Array(14).fill('true').join(',') + ']', stb);
+  check('the stable: models, solid, no trees; the saddle quest takes its materials; a horse costs 150,000 (was 30,000 till the economy check); the whistle key can be changed; riding is faster, only outdoors, and stops when hit', stb === '[' + Array(14).fill('true').join(',') + ']', stb);
   check('uniques: slow ones 30% slower and 40% harder, fast ones 40% faster and 30% lighter, criticals of 5 to 15%, homing only on bows and staffs, all in their tooltips; shop weapons as they were', wst.every(Boolean), wst);
   const wfi = JSON.parse(await ev(`(() => { const r = [], keep = JSON.stringify([G.lv, G.eq, G.style, G.dur, G.wr, G.xp]), s0 = [cur]; G.wr = [-1, -1, -1]; /* no armour set: one of them has criticals of its own */ for (const k in G.lv) G.lv[k] = 99; quiet = false;
     const foe = (x, y) => ({ id: NID++, t: 'goblin', x, y, hp: 1e8, max: 1e8, cd: 1e8, flash: 0, wob: 0, dir: 1 });

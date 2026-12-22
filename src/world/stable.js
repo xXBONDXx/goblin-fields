@@ -8,7 +8,7 @@
    Save: G.stb = the saddle quest (0 not asked, 1 gathering, 2 the saddle is made), G.horse = your horse's coat (HRSN), -1 for none.
    Riding is in the online world: see "riding" below. */
 const STB={x:1560,y:176,w:120,d:56},STPD=[1650,132,1800,262],STHAY=[1632,246],STTR=[1632,172];
-const HRSN=['Bay','Chestnut','White','Grey'],HRSK=['b','c','w','g'],HRSC=['#8a5228','#b0602a','#ece6dc','#a8a8aa'],HRSP=30000;
+const HRSN=['Bay','Chestnut','White','Grey'],HRSK=['b','c','w','g'],HRSC=['#8a5228','#b0602a','#ece6dc','#a8a8aa'],HRSP=150000; /* it2 asked about 30k; the economy check (2026-12-22, 3a) made it 150,000 */
 /* the saddle quest: what Hollis needs (it2's 3a) */
 const STBQ=[['h:lion:1',3,'lion hides'],['B:mithril',2,'mithril bars'],['F:dhide',2,'dragonhide'],['l:3',4,'maple logs'],['F:string',5,'bowstrings']];
 /* each coat's figure: the Godot horse (tools/godot-models/animals.gd, keep in step) drawn like the hunted animals (qd3) */

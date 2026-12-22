@@ -85,13 +85,13 @@ function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&
 let HCO=null;
 const hcHave=id=>hasN(id);
 function genHC(){const L=hAni().filter(k=>ANI[k].lv<=bl('hunt'));HCO=[];
- for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:2*n*Math.floor(iPrice(id)/3)})}}
+ for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:n*Math.floor(iPrice(id)/6)})}}
 /* skill master jobs (it2, 2026-12-06): chat with Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and they ask for SQN0 to SQN1 (it2, 2026-12-10: any amount from 9 to 300) of something
    you can gather at your level (one of the 3 best). One job per master, several masters at once (G.sq[shop tab]). Done: 20% over what
    it's worth in coins (into the pouch) and SQXP times the XP of gathering them yourself */
 /* what it's worth: the best any merchant pays for one */
-const sqMV=id=>Math.floor(iPrice(id)*Math.max(1,...Object.values(SELLX).map(o=>o[id[0]]||0))/3);
-const SQM={lj:'wc',mn:'mine',mo:'fish',tr:'hunt',g:'cook',sm:'smith',cr:'craft'},SQN0=9,SQN1=300,SQXP=5,SQPAY=1.2;
+const sqMV=id=>Math.floor(iPrice(id)/(RAWS.has(id[0])?6:3)); /* it2 (2026-12-22, 1b): contracts pay what a plain sale would (was 1.2x the skill master's 1.5x) */
+const SQM={lj:'wc',mn:'mine',mo:'fish',tr:'hunt',g:'cook',sm:'smith',cr:'craft'},SQN0=9,SQN1=300,SQXP=5,SQPAY=1;
 function sqOpts(k){const lv=G.lv[k],L=[];
  if(k==='wc')for(const t in TREES){if(TREES[t].lv<=lv)L.push(['l:'+TREES[t].log,TREES[t].lv,TREES[t].xp])}
  if(k==='mine')for(const o in ORES){if(ORES[o].lv<=lv)L.push(['n:'+o,ORES[o].lv,ORES[o].xp])}
@@ -163,7 +163,7 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  if(!HCO.length){wrap('Come back when you can trap something.',22).forEach((l,i)=>tx(l,x+w/2,y+60+i*16,'#aaa',11,'center'));return}
  HCO.forEach((o,i)=>{const yy=y+34+i*74;inset(x+8,yy,w-16,68);drawIcon(o.id,x+12,yy+4,30);tx(o.n+' x',x+46,yy+16,'#fff',11);tx(iName(o.id),x+46,yy+30,'#fff',10);
   tx(o.coins.toLocaleString()+' coins',x+12,yy+52,'#e8c020',11);btn(x+w-70,yy+38,56,24,'Take',()=>{G.hc=o;HCO=null;save()})});
- tx('Pays 2x what Pip pays',x+w/2,y+254,'#aaa',9,'center')}
+ tx('Pays what Pip pays, and the hunt is yours',x+w/2,y+254,'#aaa',9,'center')}
 function shopTrapper(){
  hcPanel();
  TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);txFit('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10,'left',160)});
@@ -526,9 +526,10 @@ function shopArea(){
 const WALLS=[['Plain plaster','#c8b898',0],['Forest green','#4a7a52',300],['Royal blue','#46609a',300],['Crimson','#9a4646',300]];
 const FLOORS=[['Oak boards','#8a6a42',0],['Slate tiles','#6a6e78',300],['Checker tiles','#c8c0b0',500],['Mossy stone','#5a7058',300]];
 const FURN=[['Bed',400],['Bookshelf',500],['Fireplace',800],['Trophy stand',1000],['Fancy rug',350],['Potted plant',150],['Teleporter',5000],['Forge',15000],['Anvil',5000],['Gilded throne',0],['Crystal lamp',0],['Wardrobe',5000]];
-/* the crafting room (it2, 2026-12-11): a second room through a doorway in the house's east wall, 50,000 at Barnaby's. It holds the 8 workshop benches
-   (FURN 12-19, 10,000 each, they work like the town's), and the forge and anvil can move in (G.house.fr[i] = 1). HRM = the room you're in */
-const CBN=['spin','loom','sew','fletch','jewel','potter','kiln','wood'],CRMC=50000,CBNC=10000;CBN.forEach(k=>FURN.push([WST[k].n,CBNC]));let HRM=0;
+const HOUSEP=100000; /* the house (it2, 2026-12-22, 3a: was 10,000) */
+/* the crafting room (it2, 2026-12-11): a second room through a doorway in the house's east wall, 250,000 at Barnaby's. It holds the 8 workshop benches
+   (FURN 12-19, 40,000 each, they work like the town's), and the forge and anvil can move in (G.house.fr[i] = 1). HRM = the room you're in */
+const CBN=['spin','loom','sew','fletch','jewel','potter','kiln','wood'],CRMC=250000,CBNC=40000; /* it2 (2026-12-22, 3a): were 50,000 and 10,000 */CBN.forEach(k=>FURN.push([WST[k].n,CBNC]));let HRM=0;
 const fRoom=i=>i>=12?1:(i===7||i===8)&&G.house.cr&&G.house.fr&&G.house.fr[i]?1:0,fIn=i=>G.house.it[i]===1&&fRoom(i)===HRM; /* 9 and 10: only crafted (it2); 11: the wardrobe for skilling sets (it2, 2026-12-09) */
 /* the house forge's looks (it2, 2026-12-06): [name, price, stone, dark, flame, glow] */
 const FLOOK=[['Roman',0,'#b0603a','#7a3a22','#ff8a20','255,150,60'],['Dwarven',8000,'#7a7a84','#46464e','#ffb030','255,190,90'],['Blackiron',15000,'#3c3c44','#1c1c22','#ff4020','255,80,40'],['Dragonfire',30000,'#5a2a6a','#2a1030','#c060ff','190,90,255']];
@@ -556,8 +557,8 @@ function shopLand(){
  if(!h.own){
   const x=245,y=120;card(x,y,310,230);
   tx('Cosy Cottage',x+155,y+34,'#ff0',18,'center');
-  ['Your own private house.','Walk around, decorate it, and','build storage for your gear.','','Price: 10,000 coins'].forEach((l,i)=>tx(l,x+155,y+70+i*22,i===4?'#e8c020':'#ddd',13,'center'));
-  btn(x+85,y+180,140,34,'Buy house',()=>{spend(10000);h.own=1;save()},null,cash()<10000);
+  ['Your own private house.','Walk around, decorate it, and','build storage for your gear.','','Price: '+HOUSEP.toLocaleString()+' coins'].forEach((l,i)=>tx(l,x+155,y+70+i*22,i===4?'#e8c020':'#ddd',13,'center'));
+  btn(x+85,y+180,140,34,'Buy house',()=>{spend(HOUSEP);h.own=1;save()},null,cash()<HOUSEP);
   return;
  }
  tx('Pick a style. Enter your house through the door by my sign.',W/2,94,'#ddd',11,'center');

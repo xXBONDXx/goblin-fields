@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **The economy, rebalanced so a million coins means something:**
+  - Everyone's coins (bank and pouch) have been halved, once.
+  - Logs, ore, bars, fish, food and hides now sell for half what they did. Weapons, armour and other gear sell as before.
+  - Skill contracts and Tobias's hide contracts now pay what a plain sale would, instead of extra. They still give the big XP.
+  - The house now costs 100,000, the crafting room 250,000, each workbench 40,000 (the potion and gem benches 60,000), the storage chests 10,000 / 40,000 / 120,000 and a horse 150,000.
+
 - Jack the lumberjack now sells logs and Dorrin the miner sells ore, at three times what they pay for them (right-click Buy for 5, 10 or 50). Jack's list also says where each far-off tree really grows.
 - In a few places in the woods two trees grew on the same spot, often a pine inside a leafy tree. Chopping one left the other standing; now they fall together.
 

@@ -110,5 +110,5 @@ const ARTS=[
  {n:'Cinder heart',cost:140000,d:'+2.5 HP per second',k:'rg',v:2.5,q:'',bd:'cboss'},{n:"Gargoyle's wing",cost:170000,d:'+45% max HP',k:'mhp',v:.45,q:'',bd:'aboss'},
  {n:'Storm crown',cost:175000,d:'+24% damage, all styles',k:'dmg',v:.24,q:'',bd:'stboss'},{n:'Gale heart',cost:190000,d:'+3 prayer per second',k:'pr',v:3,q:'',bd:'gwboss'}
 ];
-const CHEST=[{n:'Storage chest',cap:20,c:2000},{n:'Large chest',cap:40,c:6000},{n:'Treasure vault',cap:80,c:15000}];
+const CHEST=[{n:'Storage chest',cap:20,c:10000},{n:'Large chest',cap:40,c:40000},{n:'Treasure vault',cap:80,c:120000}]; /* it2 (2026-12-22, 3a): were 2,000 / 6,000 / 15,000 */
 

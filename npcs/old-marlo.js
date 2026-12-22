@@ -4,7 +4,7 @@ NPC({
   name: "Old Marlo",
   role: "Fisherman",
   colour: "#2a4a6a",  /* their stall / map colour */
-  where: { zone: 6, x: 470, y: 196 },  /* zone 6 = The port */
+  where: { zone: 6, x: 200, y: 190 },  /* behind the counter in his hut (it2, 2026-12-22, item 27) */  /* zone 6 = The port */
   shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "OLD MARLO: FISHERMAN",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

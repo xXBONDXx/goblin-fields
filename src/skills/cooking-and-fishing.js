@@ -5,7 +5,7 @@ let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
 /* the garrison's campfire in the zone you are in (the town's zones share its streets), or null */
 function garFire(){const o=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn];return o?{x:GFIR[0]-o[0],y:GFIR[1]-o[1],camp:1}:null}
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};for(const r of RANGE)if(P.zn===r.z&&Math.hypot(r.x-P.x,r.y+8-P.y)<52)return {x:r.x,y:r.y,camp:1}; /* Old Marlo's cooking range (town/masters.js) */if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
  {const g=garFire();if(g&&Math.hypot(g.x-P.x,g.y+8-P.y)<52)return g}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 /* lighting your own fire (it2, 2026-12-22, item 15 of the #suggestions list: "fire starter tool you can buy from general store"): a fire starter

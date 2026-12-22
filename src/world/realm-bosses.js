@@ -17,7 +17,7 @@ const RZMX=160,RBL=900,RBSEE=430; /* how far from its place a boss still fights 
 const rbP=p=>inTown(p)&&!p.ghost&&p.zn===RLM;
 /* ---- who they are: [name, level, style, HP, its bite, speed, size, where (the overworld boss's kind, or a spot), what to do] ---- */
 const RBS=[
- ['The Hollow Captain',210,'melee',28000,58,104,24,[-320,780],'Ghost guards charge down the marked lanes. Stand between the ranks!'],
+ ['The Hollow Captain',210,'melee',28000,58,104,24,[-480,780] /* (was -320: the quarry's new huts stand there, town/masters.js) */,'Ghost guards charge down the marked lanes. Stand between the ranks!'],
  ['The Goblin That Was',220,'ranged',40000,56,84,24,'gobr','Hit its bombs and they roll back at it!'],
  ['The Pale Reaper',228,'magic',32000,56,70,24,'wboss','Its scythe mows whole rows. Get to a strip that is not marked!'],
  ['The King Without a Name',235,'magic',34000,56,56,26,'rking','When it gathers its blast, put a fallen column between you and it!'],

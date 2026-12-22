@@ -117,20 +117,20 @@ function check(name, ok, detail) {
   check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
   check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
   // it2's 3a (2026-12-09): the weapons shop, the armour shop and the bank are buildings you walk into through their doors
-  for (const id of ['w', 'a', 'bk', 's', 'g', 'c', 'h', 'ap']) { // + the small shops (it2, 2026-12-15)
+  for (const id of ['w', 'a', 'bk', 's', 'g', 'c', 'h', 'ap', 'lj', 'mn', 'mo', 'tr']) { // + the small shops (it2, 2026-12-15), + the skill masters' (it2, 2026-12-22)
     const r = await ev(`(() => { const b = IBI['${id}'], z = b.z, out = z === 7 ? 215 : b.y1 + 27, go = (x, y, dx, dy, n, ms) => { P.zn = z; P.x = x; P.y = y; for (let i = 0; i < n; i++) zoneMove(P, dx, dy, ms || 155, 0.05) };
       toTown(); const r = {};
       go(b.dx, out, 0, -1, 80); r.walkIn = ibAt(z, P.x, P.y) === b; r.counter = P.y > b.so[0][3] - 1;
       const n = near(); r.talk = !!n && n.id === '${id}' && ibSee(z, n.x, n.y); if (n) open(n); r.shop = state === 'shop' && tab === '${id}'; toTown();
       go(b.dx, b.so[0][3] + 4, 0, 1, 80); b.cut = 0; r.walkOut = !ibAt(z, P.x, P.y) && P.y > b.y1;
-      const sh = NPCS.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
+      const sh = NPCS.find(q => q.id === '${id}') || LNPC.find(q => q.id === '${id}'); r.hidden = !ibSee(z, sh.x, sh.y) && !(near() && near().id === '${id}');
       go(b.dx - 50, out, 0, -1, 80); r.frontWall = !ibAt(z, P.x, P.y) && P.y > b.y1;
       go(b.dx - 50, b.y1 + 1, 0, -1, 20, 450); r.noTunnel = !ibAt(z, P.x, P.y);
       go(b.dx + 40, b.y1 - 20, 0, 1, 80); r.inFront = ibAt(z, P.x, P.y) === b;
       go(b.dx, b.so[0][3] + 6, -1, 0, 80); r.inSide = ibAt(z, P.x, P.y) === b;
       go(b.dx, b.so[0][3] + 6, 1, 0, 80); r.inSide2 = ibAt(z, P.x, P.y) === b;
       toTown(); return r })()`);
-    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : id === 'bk' ? 'bank' : { s: 'supplies shop', g: 'general store', c: 'makeover salon', h: 'land office', ap: 'apothecary' }[id]} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
+    check(`walk into the ${id === 'w' ? 'weapons shop' : id === 'a' ? 'armour shop' : id === 'bk' ? 'bank' : { s: 'supplies shop', g: 'general store', c: 'makeover salon', h: 'land office', ap: 'apothecary', lj: 'lumberjack lodge', mn: 'miner\'s hut', mo: 'fisherman\'s hut', tr: 'hunter\'s lodge' }[id]} through its door, talk at the counter, walk back out; its walls are solid`, Object.values(r).every(v => v), JSON.stringify(r));
   }
   check('walking up the screen looks as quick as walking across it (the camera tilts)', await ev(`(() => { const sp = k => { keys = {}; keys[k] = true; lastIn = ''; const x0 = P.x, y0 = P.y, z0 = P.zn; localInput(); keys = {}; const o = JSON.parse(lastIn); toTown(); return o.v; }; const a = sp('d'), b = sp('w'); lastIn = ''; localInput(); P.iv = 100; return a === 100 && b > 150 && b <= 170; })()`), await ev('lastIn'));
   /* the new world (2026-12-13): areas sit where it2's map puts them, with land between, so a walk into an area starts just outside
@@ -2038,7 +2038,7 @@ function check(name, ok, detail) {
   check('right-click a workstation (bench, forge, cauldron) to walk up and use it (it2)', await ev(`(async () => { const w8 = ms => new Promise(r => setTimeout(r, ms)); toTown(); const R = [];
     const at = (z, x, y) => { CUI = BRW = null; menu = null; P.zn = z; P.x = x; P.y = y };
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };
-    at(15, 400, 380); R.push(await rc(WST.wood.x, WST.wood.y)); at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 40, S.y - 90); R.push(await rc(S.x, S.y));
+    at(WST.wood.z || 15, WST.wood.x - 60, WST.wood.y + 70); R.push(await rc(WST.wood.x, WST.wood.y)); /* (by Jack's lodge in the quarry since 2026-12-22) */ at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 40, S.y - 90); R.push(await rc(S.x, S.y));
     CUI = BRW = null; menu = null; toTown(); return R.join() })()`) === 'cr:wood,fo:,brw:cauldron');
   check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
     G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';

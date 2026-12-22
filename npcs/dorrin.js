@@ -5,7 +5,7 @@ NPC({
   name: "Dorrin",
   role: "Miner",
   colour: "#5a5a6a",  /* their stall / map colour */
-  where: { zone: 9, x: 150, y: 150 },  /* zone 9 = The quarry */
+  where: { zone: 9, x: 560, y: 50 },  /* behind the counter in his hut (it2, 2026-12-22, item 27) */  /* zone 9 = The quarry */
   shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "DORRIN: MINER",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

@@ -4,7 +4,7 @@ NPC({
   name: "Jack",
   role: "Lumberjack",
   colour: "#8a2a2a",  /* their stall / map colour */
-  where: { zone: 9, x: 330, y: 300 },  /* zone 9 = The quarry */
+  where: { zone: 9, x: 580, y: 320 },  /* behind the counter in his lodge (it2, 2026-12-22, item 27) */  /* zone 9 = The quarry */
   shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "JACK: LUMBERJACK",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */
@@ -16,7 +16,7 @@ NPC({
     wp:'axe',
     body:(k,L,T0,T1)=>[0,1,2,3].map(i=>box3(-5.8,T0+1+i*3,-3.2,5.8,T0+1.8+i*3,3.2,'#2a1a1a')).flat(),
   },
-  move: { type: 'wander', radius: 70 },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
+  move: { type: 'stand' },  /* stand (stays put), wander (radius: how far), or route (path: [[x, y], ...], wait: seconds at each point) */
   accessories: ["tool belt"],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */

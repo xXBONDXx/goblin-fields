@@ -4,7 +4,7 @@ NPC({
   name: "Tobias",
   role: "Trapper",
   colour: "#5a6a2a",  /* their stall / map colour */
-  where: { zone: 1, x: 126, y: 262 },  /* zone 1 = The Lakeside */
+  where: { zone: 1, x: 180, y: 390 },  /* behind the counter in his lodge (it2, 2026-12-22, item 27) */  /* zone 1 = The Lakeside */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "TOBIAS: TRAPPER",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

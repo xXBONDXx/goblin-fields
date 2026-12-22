@@ -97,6 +97,7 @@ In the order they're joined:
 | `world/draw-world.js` | the world in 3D, day and night |
 | `world/trader.js` | the wandering trader |
 | `world/stable.js` | the stable outside the east gate: Hollis's saddle quest, buying a horse, riding (the whistle key, `p.rd`) |
+| `town/masters.js` | the skill masters' buildings' looks (IBS, IBDEC, IBM; the buildings are sm lines in 3d/buildings.js), stations moved out of the workshop (wstDraw, wstBlk) and Old Marlo's cooking range (RANGE) |
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
 | `ui/map.js` | the minimap and the world map |

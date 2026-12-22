@@ -17,7 +17,8 @@ IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
- sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY');sm('au',7,170,100,'AUCTION HOUSE')} /* the market (it2, 2026-12-18): its own building by the bank */
+ sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY');sm('au',7,170,100,'AUCTION HOUSE');
+ sm('lj',9,580,300,'LUMBERJACK');sm('mn',9,560,30,'MINER'); /* (east of the quarry's road: its gates are at x 380-420) */sm('mo',6,200,170,'FISHERMAN');sm('tr',1,180,370,'HUNTER')} /* the skill masters' own buildings (it2, 2026-12-22, item 27: 1a 2a 3a 4a; town/masters.js) */ /* the market (it2, 2026-12-18): its own building by the bank */
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
 for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
@@ -233,10 +234,10 @@ const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['cr
  a:[['cntA',650,80],['mannB',570,64],['mannD',730,64],['mannS',574,108],['mannC',574,132],['shStand',732,120]],
  bk:[['cntB',400,104],['chest',314,84],['chestO',318,104],['bags',486,80],['coins',482,102],['plant',317,153],['plant',483,153]],
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
-for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX']]){const x=IBI[id].dx,y=IBI[id].y0;
+for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX'],['lj','cntJ','logsI','crateX','stumpI','bags'],['mn','cntD','oreI','crateX','heapI','bags'],['mo','cntM','qbarrelI','crateF','crateX','bags'],['tr','cntT','crateX','crateF','stavesI','bags']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
-for(const id of ['s','g','c','h','ap','au']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
+for(const id of ['s','g','c','h','ap','au','lj','mn','mo','tr']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}

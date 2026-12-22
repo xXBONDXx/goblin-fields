@@ -209,7 +209,7 @@ function pPray(x){
 /* it2: the Quests tab lists everything you are working on: the slayer task, Durrik's quest, merchant jobs, skill jobs and master orders */
 const npcNm=m=>(NAME[m]||m).split(':')[0].toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
 function questList(){const L=[];
- if((G.tut|0)===1){const pp=hasN('F:paper'),d=pp>=TUTN;L.push({h:'Paper for the book (Sir Tutor Orial)',l:[Math.min(hasN('l:0'),TUTL)+'/'+TUTL+' logs (any ordinary tree)',Math.min(pp,TUTN)+'/'+TUTN+' paper (woodworking bench, workshop)'],d,s:d?'Done: take it to Sir Tutor Orial':null})}
+ if((G.tut|0)===1){const pp=hasN('F:paper'),d=pp>=TUTN;L.push({h:'Paper for the book (Sir Tutor Orial)',l:[Math.min(hasN('l:0'),TUTL)+'/'+TUTL+' logs (any ordinary tree)',Math.min(pp,TUTN)+'/'+TUTN+' paper (woodworking bench by Jack\'s lodge, quarry)'],d,s:d?'Done: take it to Sir Tutor Orial':null})}
  if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Slayer task (Sir Aldric)',l:[qShort(G.q)].concat(G.q.rl&&!d?['The old keep: Dark Oak Forest, north of the North woods']:[]),d,s:d?'Done: report to Sir Aldric':null})}
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}

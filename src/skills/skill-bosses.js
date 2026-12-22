@@ -5,7 +5,7 @@
    1 The Iron Colossus, on the forge's round floor: hammer bars into it (E, a hammer and bars in your bag). Each blow uses your best bar you can work.
    SKB = their state, part of the online world (saveWorld, loadWorld, the run-ahead's copy, netBuild); a blow is the order 'sb' {b, d}.
    A win pays every player there: coins, 1,500 XP in the skill, ore (Stoneheart) or bars back (Colossus), and 1 in SKBPET a pet, sure on the SKBSURE'th win */
-const SKBD=[{n:'THE STONEHEART',nm:'The Stoneheart',z:9,x:560,y:190,sk:'mine',pet:'@stone',hint:'mine it with your pickaxe'},
+const SKBD=[{n:'THE STONEHEART',nm:'The Stoneheart',z:9,x:300,y:250,sk:'mine',pet:'@stone',hint:'mine it with your pickaxe'},
  {n:'THE IRON COLOSSUS',nm:'The Iron Colossus',z:14,x:400,y:432,sk:'smith',pet:'@anvil',hint:'hammer bars into it'}];
 const SKBHP=1200,SKBR=120,SKBDMX=80,SKBPET=40,SKBSURE=80;
 const newSkb=()=>SKBD.map(()=>({on:0,hp:0,max:0,t:0,cd:3,k:0}));

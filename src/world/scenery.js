@@ -83,7 +83,7 @@ function drawLakeFx(){
 function drawLake(){
  ctx.drawImage(bgz(lakeBg,1),0,0);drawFelled(1);drawGsp(1);if(V3W){const [jx,jy,jw,jh]=JETTY,cx=jx+jw/2,cy=jy+jh/2,o=WO[1];OX3=o[0];OY3=o[1];U3(cx,cy);m3('jetty',jetty3,cx,cy,CAMYAW,8,false,{st:1});OX3=OY3=0;G3();ctx.translate(o[0],o[1])};drawLakeFx();drawSpots();
  zt(()=>tx('THE LAKESIDE',W/2,20,'#f8e0a0',14,'center'));
- const nr=near(),all=fireList(1);for(const n of LNPC){if(n.id!=='lc')all.push({y:n.y-1,f:()=>n.id==='tr'?drawTent(n):drawStall(n)});all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
+ const nr=near(),all=fireList(1);for(const n of LNPC){if(n.id!=='lc')if(n.id!=='tr')all.push({y:n.y-1,f:()=>drawStall(n)}) /* Tobias has his lodge now (town/masters.js), not a tent */;all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(p&&!p.left&&(WP!=='fight'||p.tw)&&p.zn===1){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());

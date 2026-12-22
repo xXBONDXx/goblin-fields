@@ -1,0 +1,39 @@
+/* ---- the skill masters' own buildings (it2, 2026-12-22, item 27 of the #suggestions list: "the respective skill masters should be in their own
+   building near their current areas with some of their stations"; it2's answers 1a 2a 3a 4a). The buildings themselves are in IB (3d/buildings.js,
+   the small shops' sm lines): Jack's lumberjack lodge and Dorrin's miner's hut in the quarry, Old Marlo's fisherman's hut at the port, Tobias's
+   hunter's lodge at the Lakeside. Here: their colours (IBS), back walls (IBDEC), counters and furniture (IBM) */
+Object.assign(IBS,{
+ lj:{wall:'#b08a5a',beam:'#4a2e14',door:'#5a3a1e',frame:'#2a1a0c',base:'#6a645a',trim:'#4a2e14',roof:'#5a6a2e',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#7a2a1a','#d8b878']},
+ mn:{wall:'#9a948a',beam:'#3a342e',door:'#4a3a2a',frame:'#1e1a16',base:'#5a564e',trim:'#3a342e',roof:'#5a5048',pl:['#6a6258','#625a50','#726a60','#665e54'],rug:['#5a4a3a','#c8a050']},
+ mo:{wall:'#c8bca0',beam:'#3a5a6a',door:'#3a5a7a',frame:'#1e2a34',base:'#7d776b',trim:'#3a5a6a',roof:'#3a5a7a',pl:['#9a8460','#8e7a58','#a48c68','#94805c'],rug:['#2a4a6a','#e0d8c0']},
+ tr:{wall:'#a8865a',beam:'#3a2a18',door:'#4a3018',frame:'#24180c',base:'#6a645a',trim:'#3a2a18',roof:'#4a5a2a',pl:['#7a5634','#70502e','#825c38','#76532f'],rug:['#5a3a1e','#c8a878']}});
+/* back walls: crossed axes and a saw; pickaxes and a lantern; a net and a mounted fish; antlers and pelts */
+Object.assign(IBDEC,{
+ lj(q){const t=q.st.trim;for(const s of [-1,1]){const x=s*36;q.i('n',x-1,10,q.zi,x+1,34,q.zi+1.6,'#6a4424');q.i('n',x-6,28,q.zi+1.6,x+6,34,q.zi+2.4,'#9a9aa4');q.i('n',x-1.4,10,q.zi+1.6,x+1.4,12,q.zi+2.2,'#4a2e1a')}
+  q.i('n',-14,18,q.zi,14,22,q.zi+1,'#b8b8c0');for(let k=0;k<7;k++)q.i('n',-13+k*4,16,q.zi+1,-11+k*4,18,q.zi+1.4,'#9a9aa4');q.i('n',14,17,q.zi,22,23,q.zi+2,'#6a4424');
+  for(const x of [-62,48])for(let k=0;k<3;k++)q.pt('n',x+7,lat3(x+7,4+k*7,q.zi+4,3.4,3.4,12,8,'#8a6038'))},
+ mn(q){for(const x of [-46,-34,34,46]){q.i('n',x-1,8,q.zi,x+1,30,q.zi+1.4,'#5a3a1e');q.i('n',x-7,28,q.zi+1.4,x+7,31,q.zi+2.4,'#8a8a92')}
+  q.i('n',-4,24,q.zi,4,34,q.zi+5,'#3a3a40');q.i('n',-2.6,25,q.zi+5,2.6,32,q.zi+5.4,'#ffd060',1);
+  for(const [x,c] of [[-14,'#b87333'],[-6,'#8a8a8a'],[6,'#c8a030'],[14,'#6a7a9a']])q.i('n',x-3,10,q.zi,x+3,15,q.zi+4,c)},
+ mo(q){for(let k=0;k<6;k++){q.i('n',-60+k*8,8,q.zi,-59+k*8,36,q.zi+.8,'#c8b890')}for(let k=0;k<4;k++)q.i('n',-62,12+k*7,q.zi,-18,13+k*7,q.zi+.8,'#c8b890');
+  q.i('n',16,20,q.zi,52,26,q.zi+1,'#6a4424');q.pt('n',34,sph3(34,30,q.zi+3,9,'#6a8aa8',{sx:1.9,sy:.7,n:10,m:5}));q.i('n',50,26,q.zi+1,56,34,q.zi+3,'#6a8aa8')},
+ tr(q){for(const s of [-1,1]){const x=s*40;q.i('n',x-10,10,q.zi,x+10,34,q.zi+1,s<0?'#8a6a4a':'#a8805a');q.i('n',x-7,12,q.zi+1,x+7,32,q.zi+1.4,s<0?'#a8865a':'#c8a070')}
+  q.i('n',-8,24,q.zi,8,28,q.zi+3,'#5a3a1e');for(const s of [-1,1]){q.i('n',s*4-1,28,q.zi+2,s*4+1,38,q.zi+3,'#e8dcc0');q.i('n',s*8-1,32,q.zi+2,s*4,34,q.zi+3,'#e8dcc0')}}});
+/* counters, and props from the town's models */
+Object.assign(IBM,{
+ cntJ:()=>[].concat(IBM.cnt(),grp3({x:-30,y:16.5,ry:.3},box3(-1,0,-1,1,3,1,'#6a4424'),box3(-12,1,-.8,12,2.6,.8,'#6a4424'),box3(10,0,-3,16,4,3,'#9a9aa4')),lat3(14,16.5,0,4,4,7,8,'#8a6038'),lat3(24,16.5,2,3.4,3.4,6,8,'#94683e')),
+ cntD:()=>[].concat(IBM.cnt(),sph3(-30,19,0,4,'#b87333',{n:7,m:5}),sph3(-20,18.6,2,3.4,'#8a8a8a',{n:7,m:5}),sph3(-10,19,-1,3.6,'#c8a030',{n:7,m:5}),grp3({x:20,y:17,rz:.2},box3(-1,0,-1,1,16,1,'#5a3a1e'),box3(-7,14,-1.2,7,17,1.2,'#8a8a92'))),
+ cntM:()=>[].concat(IBM.cnt(),sph3(-28,18.4,0,4,'#7a9ab8',{sx:2.2,sy:.55,n:10,m:5}),sph3(-12,18.4,2,3.4,'#c88060',{sx:2.1,sy:.55,n:10,m:5}),lat3(20,16.5,0,6,5,4,10,'#a8865a'),sph3(20,21,0,4.6,'#c8b890',{sy:.5,n:9,m:5})),
+ cntT:()=>[].concat(IBM.cnt(),box3(-40,16.5,-5,-18,18,5,'#8a6a4a'),box3(-36,18,-4,-22,19.4,4,'#a8865a'),box3(6,16.5,-4,26,19,4,'#5a5a62'),box3(8,19,-3,24,20,3,'#7a7a82')),
+ logsI:()=>T3M.logs(),stumpI:()=>T3M.stump(),oreI:()=>T3M.ore(),heapI:()=>T3M.heap(),qbarrelI:()=>T3M.qbarrel(),stavesI:()=>T3M.staves()});
+/* the stations that moved out of the workshop to their masters (3a): the woodworking bench by Jack's lodge, the potter's wheel and kiln by the
+   quarry's clay pit, the fletching bench by Tobias's lodge. WST[k].z = the area they're in; they work through nearStation as before */
+Object.assign(WST.wood,{z:9,x:710,y:350});Object.assign(WST.potter,{z:9,x:180,y:470});Object.assign(WST.kiln,{z:9,x:90,y:480});Object.assign(WST.fletch,{z:1,x:360,y:420});
+const WSTO=new Set([9,1,6]); /* the areas that draw and wall off the stations standing in them (the workshop, the Dark Oak Forest and the treetops do their own) */
+/* Old Marlo's cooking range by his hut: cook your catch on it (nearFire) */
+const RANGE=[{z:6,x:330,y:240}];
+function wstBlk(z,x,y){for(const k in WST){const s=WST[k];if(s.z!==z)continue;if(x>s.x-32&&x<s.x+32&&y>s.y-30&&y<s.y+6)return true}for(const r of RANGE)if(r.z===z&&x>r.x-26&&x<r.x+26&&y>r.y-22&&y<r.y+6)return true;return false}
+function wstDraw(z){if(!WSTO.has(z))return;const L=[];for(const k in WST){const q=WST[k];if(q.z!==z)continue;L.push({k:T3M[k]?k:'wbench',x:q.x,y:q.y,sh:22,lab:q.n.toUpperCase(),lh:k==='kiln'?50:40,ly:q.y,
+  fx:k==='kiln'?(x,y)=>{U3(x,y+17);fireFx(x,y+17,5,.7,false);litW(x,y+17,8,110,'255,140,60');smoke3(x,y-8,52,.7)}:0})}
+ for(const r of RANGE)if(r.z===z)L.push({k:'brazier',x:r.x,y:r.y,sh:20,lab:'COOKING RANGE',lh:44,ly:r.y,fx:(x,y)=>{U3(x,y);fireFx(x,y-14,6,.8,false);litW(x,y-14,14,120,'255,140,60')}});
+ if(L.length)stand3(z,L)}

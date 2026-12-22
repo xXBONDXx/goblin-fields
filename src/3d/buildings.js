@@ -14,6 +14,8 @@ const IB=[
  {id:'bk',z:7,x0:296,y0:66,x1:504,y1:170,dx:400,dw:30,h:48,T:5,lab:'BANK',lh:50,ly:192,
   so:[[330,92,470,116],[296,66,336,116],[464,66,504,116],[306,142,328,164],[472,142,494,164]],blk:[272,54,528,196]}];
 IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
+/* Aurelia's house in the workshop (it2, 2026-12-22, item 27): her counter at the back, the sewing and gemsetting benches inside (WST.sew, WST.gem; town/masters.js) */
+IB.push({id:'cr',z:15,x0:430,y0:300,x1:650,y1:430,dx:540,dw:30,h:40,T:4,lab:'CRAFTER',lh:62,so:[[430,300,650,344],[436,348,504,388],[576,348,644,388]]});
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
@@ -236,7 +238,8 @@ const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['cr
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
 for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX'],['lj','cntJ','logsI','crateX','stumpI','bags'],['mn','cntD','oreI','crateX','heapI','bags'],['mo','cntM','qbarrelI','crateF','crateX','bags'],['tr','cntT','crateX','crateF','stavesI','bags']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
-const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
+IBP.cr=[['cntC',540,336],['sewI',470,380],['gemI',610,380],['scrolls',450,318],['bags',630,318]];
+const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]],cr:[[540,316,36],[470,362,30],[610,362,30]]};
 for(const id of ['s','g','c','h','ap','au','lj','mn','mo','tr']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};

@@ -5,7 +5,7 @@ NPC({
   name: "Aurelia",
   role: "Crafter",
   colour: "#7a3a8a",  /* their stall / map colour */
-  where: { zone: 15, x: 560, y: 330 },  /* zone 15 = The workshop */
+  where: { zone: 15, x: 540, y: 320 },  /* behind the counter in her house (it2, 2026-12-22, item 27) */  /* zone 15 = The workshop */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "AURELIA: CRAFTER",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

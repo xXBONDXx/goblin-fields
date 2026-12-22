@@ -5284,6 +5284,8 @@ const IB=[
  {id:'bk',z:7,x0:296,y0:66,x1:504,y1:170,dx:400,dw:30,h:48,T:5,lab:'BANK',lh:50,ly:192,
   so:[[330,92,470,116],[296,66,336,116],[464,66,504,116],[306,142,328,164],[472,142,494,164]],blk:[272,54,528,196]}];
 IB[0].blk=[34,0,266,150];IB[1].blk=[534,0,766,150];
+/* Aurelia's house in the workshop (it2, 2026-12-22, item 27): her counter at the back, the sewing and gemsetting benches inside (WST.sew, WST.gem; town/masters.js) */
+IB.push({id:'cr',z:15,x0:430,y0:300,x1:650,y1:430,dx:540,dw:30,h:40,T:4,lab:'CRAFTER',lh:62,so:[[430,300,650,344],[436,348,504,388],[576,348,644,388]]});
 /* it2 (2026-12-15, part 1 of the master plan): the small shops. Olwen, Pip, Madame Fenwick, Barnaby Deeds and Veylin have a 140 x 96 building
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
@@ -5506,7 +5508,8 @@ const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['cr
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
 for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX'],['lj','cntJ','logsI','crateX','stumpI','bags'],['mn','cntD','oreI','crateX','heapI','bags'],['mo','cntM','qbarrelI','crateF','crateX','bags'],['tr','cntT','crateX','crateF','stavesI','bags']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
-const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]]};
+IBP.cr=[['cntC',540,336],['sewI',470,380],['gemI',610,380],['scrolls',450,318],['bags',630,318]];
+const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]],cr:[[540,316,36],[470,362,30],[610,362,30]]};
 for(const id of ['s','g','c','h','ap','au','lj','mn','mo','tr']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
@@ -5587,6 +5590,13 @@ function wstDraw(z){if(!WSTO.has(z))return;const L=[];for(const k in WST){const 
   fx:k==='kiln'?(x,y)=>{U3(x,y+17);fireFx(x,y+17,5,.7,false);litW(x,y+17,8,110,'255,140,60');smoke3(x,y-8,52,.7)}:0})}
  for(const r of RANGE)if(r.z===z)L.push({k:'brazier',x:r.x,y:r.y,sh:20,lab:'COOKING RANGE',lh:44,ly:r.y,fx:(x,y)=>{U3(x,y);fireFx(x,y-14,6,.8,false);litW(x,y-14,14,120,'255,140,60')}});
  if(L.length)stand3(z,L)}
+/* Aurelia's house (IB 'cr'): the sewing and gemsetting benches stand inside it (z 15 set: the workshop's own drawing leaves them to the house) */
+Object.assign(WST.sew,{z:15,x:470,y:380});Object.assign(WST.gem,{z:15,x:610,y:380});
+IBS.cr={wall:'#e0d4c0',beam:'#5a3a6a',door:'#6a3a7a',frame:'#2a1830',base:'#8a8478',trim:'#5a3a6a',roof:'#6a3a7a',pl:['#a07a5a','#946e50','#aa8462','#9a7456'],rug:['#6a3a7a','#e8d8b0']};
+IBDEC.cr=q=>{const C=['#c83a3a','#3a6ac8','#e8c040','#3a9a5a','#9a4ac8','#e8e0d0'];for(const s of [-1,1]){const a=s<0?-96:52,b=a+44;q.i('n',a,12,q.zi,b,13.4,q.zi+6,q.st.trim);q.i('n',a,26,q.zi,b,27.4,q.zi+6,q.st.trim);
+  for(let k=0;k<5;k++){const x=a+3+k*8.4;q.i('n',x,13.4,q.zi+.6,x+6.6,19,q.zi+5,C[(k+(s>0?2:0))%6]);q.i('n',x,27.4,q.zi+.6,x+6.6,32,q.zi+5,C[(k+3)%6])}}
+ q.i('n',-30,16,q.zi,30,36,q.zi+1.2,'#4a2e3a');q.i('n',-28,18,q.zi+1.2,28,34,q.zi+1.6,'#2a1a24');for(let k=0;k<6;k++){const x=-22+k*8.6;q.pt('n',x,sph3(x,24+(k%2)*4,q.zi+2.4,2,['#e83a5a','#3ac8e8','#e8d040','#5ae87a','#c86aff','#ffffff'][k],{n:6,m:4}))}};
+Object.assign(IBM,{cntC:()=>[].concat(IBM.cnt(),box3(-40,16.5,-5,-14,18,5,'#9a4ac8'),box3(-38,18,-4,-16,19.2,4,'#c88ae8'),lat3(14,16.5,0,3,3,5,8,'#8a8a96'),sph3(26,19,0,3,'#3ac8e8',{n:7,m:5})),sewI:()=>T3M.sew(),gemI:()=>T3M.gem()});
 /* ---- the villagers in 3D (phase 2): each one built like the player, from their old look ---- */
 const hatTop=(c,b)=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.55,0,HR*1.6,HR*1.6,.8,12,b||c),lat3(0,HY+HR*.6,0,HR*.95,HR*.95,9,12,c),lat3(0,HY+HR*.6+.8,0,HR*.97,HR*.97,1.2,12,'#8a2020'));
 const hatBowl=c=>(k,L,T0,T1,HY,HR)=>[].concat(lat3(0,HY+HR*.5,0,HR*1.45,HR*1.45,.7,12,c),sph3(0,HY+HR*.55,0,HR*1.02,c,{sy:.75,n:10,m:5}));
@@ -5814,7 +5824,7 @@ NPC({
   name: "Aurelia",
   role: "Crafter",
   colour: "#7a3a8a",  /* their stall / map colour */
-  where: { zone: 15, x: 560, y: 330 },  /* zone 15 = The workshop */
+  where: { zone: 15, x: 540, y: 320 },  /* behind the counter in her house (it2, 2026-12-22, item 27) */  /* zone 15 = The workshop */
   shape: 0,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "AURELIA: CRAFTER",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

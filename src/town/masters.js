@@ -37,3 +37,10 @@ function wstDraw(z){if(!WSTO.has(z))return;const L=[];for(const k in WST){const 
   fx:k==='kiln'?(x,y)=>{U3(x,y+17);fireFx(x,y+17,5,.7,false);litW(x,y+17,8,110,'255,140,60');smoke3(x,y-8,52,.7)}:0})}
  for(const r of RANGE)if(r.z===z)L.push({k:'brazier',x:r.x,y:r.y,sh:20,lab:'COOKING RANGE',lh:44,ly:r.y,fx:(x,y)=>{U3(x,y);fireFx(x,y-14,6,.8,false);litW(x,y-14,14,120,'255,140,60')}});
  if(L.length)stand3(z,L)}
+/* Aurelia's house (IB 'cr'): the sewing and gemsetting benches stand inside it (z 15 set: the workshop's own drawing leaves them to the house) */
+Object.assign(WST.sew,{z:15,x:470,y:380});Object.assign(WST.gem,{z:15,x:610,y:380});
+IBS.cr={wall:'#e0d4c0',beam:'#5a3a6a',door:'#6a3a7a',frame:'#2a1830',base:'#8a8478',trim:'#5a3a6a',roof:'#6a3a7a',pl:['#a07a5a','#946e50','#aa8462','#9a7456'],rug:['#6a3a7a','#e8d8b0']};
+IBDEC.cr=q=>{const C=['#c83a3a','#3a6ac8','#e8c040','#3a9a5a','#9a4ac8','#e8e0d0'];for(const s of [-1,1]){const a=s<0?-96:52,b=a+44;q.i('n',a,12,q.zi,b,13.4,q.zi+6,q.st.trim);q.i('n',a,26,q.zi,b,27.4,q.zi+6,q.st.trim);
+  for(let k=0;k<5;k++){const x=a+3+k*8.4;q.i('n',x,13.4,q.zi+.6,x+6.6,19,q.zi+5,C[(k+(s>0?2:0))%6]);q.i('n',x,27.4,q.zi+.6,x+6.6,32,q.zi+5,C[(k+3)%6])}}
+ q.i('n',-30,16,q.zi,30,36,q.zi+1.2,'#4a2e3a');q.i('n',-28,18,q.zi+1.2,28,34,q.zi+1.6,'#2a1a24');for(let k=0;k<6;k++){const x=-22+k*8.6;q.pt('n',x,sph3(x,24+(k%2)*4,q.zi+2.4,2,['#e83a5a','#3ac8e8','#e8d040','#5ae87a','#c86aff','#ffffff'][k],{n:6,m:4}))}};
+Object.assign(IBM,{cntC:()=>[].concat(IBM.cnt(),box3(-40,16.5,-5,-14,18,5,'#9a4ac8'),box3(-38,18,-4,-16,19.2,4,'#c88ae8'),lat3(14,16.5,0,3,3,5,8,'#8a8a96'),sph3(26,19,0,3,'#3ac8e8',{n:7,m:5})),sewI:()=>T3M.sew(),gemI:()=>T3M.gem()});

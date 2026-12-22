@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Aurelia has her own crafter's house** in the workshop: walk in to find her at the counter, with the sewing bench and the gemsetter's bench inside, and shelves of coloured thread.
+
 - **The skill masters have their own buildings.** Jack has a lumberjack lodge and Dorrin a miner's hut in the quarry (east of the road), Old Marlo a fisherman's hut at the west end of the port, and Tobias a hunter's lodge at the Lakeside: walk in to talk to them at their counters. Some benches moved out of the workshop to their masters: the woodworking bench is by Jack's lodge, the potter's wheel and kiln by the quarry's clay pit, and the fletching bench by Tobias's lodge. Old Marlo has a cooking range by his hut for your catch. The Stoneheart now rises west of the quarry's road.
 
 - **Towns and shops on the maps.** Towns, villages and forts now have a little house icon on the minimap and the world map. Zoom the world map in and each town's shops appear too (hover for who they are). Icons no longer pile up on top of each other: when two would overlap, the more important one shows.

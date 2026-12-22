@@ -15,6 +15,8 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
 | Q | Turn your selected prayer on or off |
 | 4 / 5 / 6 | Summon a Spirit warrior / archer / mage (costs prayer points) |
 | M | Sound on or off |
+| N | World map |
+| I | Encyclopedia: every item, what it's made from and what it's used for |
 | Right-click an inventory item | More options: sell (to the merchant who sells that kind of item), store (at your chest), drop |
 
 ## Features

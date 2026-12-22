@@ -40,6 +40,7 @@ cv.addEventListener('mousedown',e=>{
  for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(CUI){if(mx<W&&!inR(...CUIR))CUI=null;return}
  if(BOOK){if(mx<W&&!inR(...CUIR))BOOK=null;return}
+ if(ENC){if(mx<W&&!inR(...CUIR))ENC=null;return}
  if(PHJ){if(mx<W&&!inR(...CUIR))PHJ=null;return}if(BRW){if(mx<W&&!inR(...CUIR))BRW=null;return}if(GSU){if(mx<W&&!inR(...CUIR))GSU=null;return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(MAPED&&mapDown())return;
@@ -65,6 +66,7 @@ addEventListener('keydown',e=>{
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}
+ if(ENC&&encKey(e,k)){e.preventDefault();return} /* the encyclopedia's search (ui/encyclopedia.js) */
  if(KWAIT){e.preventDefault();if(k!=='escape'&&k!=='tab'&&!k.startsWith('arrow')&&k.length<12)kSet(KWAIT,k);KWAIT=null;return}
  if(k==='tab'){e.preventDefault();PLIST=true;return} /* it2: hold Tab for the player list */
  if(!(EMW&&/^[1-6]$/.test(k)))k=kMap(k); /* changeable keys */
@@ -79,6 +81,7 @@ addEventListener('keydown',e=>{
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
  if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return}
+ if(k==='i'&&!e.repeat&&G&&P&&state!=='title'&&state!=='lobby'){encOpen();return} /* the encyclopedia (it2, 2026-12-22) */
  if(k==='h'&&state==='town'&&!e.repeat&&G){horseKey();return} /* whistle for your horse (world/stable.js) */ /* the world map (out in the world only) */
  if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dv('fly'));return} /* dev mode: fly */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}

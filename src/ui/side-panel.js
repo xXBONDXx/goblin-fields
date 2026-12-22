@@ -15,7 +15,7 @@ let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
 const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
- ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map'],['horse','h','Whistle for horse']]; /* it2 (2026-12-22): the horse's key, changeable like the rest */ /* it2 (2026-12-11): a key for the big map */
+ ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map'],['horse','h','Whistle for horse'],['ency','i','Encyclopedia']]; /* it2 (2026-12-22, item 32) */ /* it2 (2026-12-22): the horse's key, changeable like the rest */ /* it2 (2026-12-11): a key for the big map */
 /* it2: C (or the Options button) puts the camera back: facing as at the start, normal zoom and tilt */
 function camReset(){CAMT=0;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
 const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];
@@ -73,7 +73,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   tx('SIZE',L,y0+184,'#ffd860',12);CHZ.forEach((n,i)=>btn(L+i*110,y0+192,100,30,n,()=>{SET.chz=i;saveSettings()},SET.chz===i?'#6a5028':null));
   inset(x+w-170,y0+180,120,60);crossAt(x+w-110,y0+210,SET.chs|0,chCol(),SET.chz|0);tx('Preview',x+w-110,y0+256,'#999',9,'center');
   tx('Shown over the play area instead of the mouse pointer.',W/2,y+h-60,'#999',10,'center')}
- else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+24+Math.floor(i/7)*182,yy=y0-14+(i%7)*29;tx(l,cx,yy+18,'#ddd',10);
+ else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+24+Math.floor(i/8)*182,yy=y0-16+(i%8)*27; /* 8 rows a column since the 22nd key (2026-12-22) */tx(l,cx,yy+18,'#ddd',10);
    btn(cx+108,yy,66,24,KWAIT===a?'Press a key':kName(kOf(a)),()=>{KWAIT=KWAIT===a?null:a},KWAIT===a?'#8a6a20':SET.kb[a]?'#3a5a30':null)});
   tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
   tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
@@ -104,6 +104,11 @@ function panel0(){
  {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
+ /* the encyclopedia (it2, 2026-12-22, item 32): a book with a lens, left of Options */
+ {const bx=x+154,by=2,h=inR(bx,by,20,18),o=!!ENC;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle='#2a4a6a';ctx.fillRect(bx+3,by+3,11,13);ctx.fillStyle='#e8dcb8';ctx.fillRect(bx+12,by+4,2,11);ctx.fillStyle='#c8a050';ctx.fillRect(bx+5,by+6,6,1.2);ctx.fillRect(bx+5,by+9,5,1.2);
+  ctx.strokeStyle=h||o?'#fff6d8':'#e8dcb8';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(bx+13,by+10,3.4,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(bx+15.4,by+12.4);ctx.lineTo(bx+18,by+15.4);ctx.stroke();ctx.lineWidth=1;
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(ENC)ENC=null;else encOpen()}});if(h)tip=['Encyclopedia: every item, how it is made','and what it is used for  ['+kName(kOf('ency'))+']']}
  /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
  if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();

@@ -12624,7 +12624,7 @@ let OPT=0,OPTT='set';
 /* changeable keys (it2): SET.kb[action] is the key it's on (only when changed). A pressed key is turned into its action's
    default key before anything reads it, so the rest of the game still checks 'e', 'f', 'w' ... Arrows always walk; Esc stays Esc */
 const KACT=[['up','w','Walk up'],['left','a','Walk left'],['down','s','Walk down'],['right','d','Walk right'],['s1','1','Melee style'],['s2','2','Ranged style'],['s3','3','Magic style'],['spec',' ','Special attack'],
- ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map'],['horse','h','Whistle for horse']]; /* it2 (2026-12-22): the horse's key, changeable like the rest */ /* it2 (2026-12-11): a key for the big map */
+ ['eat','f','Eat'],['use','e','Use / talk'],['pray','q','Prayer on/off'],['summ','4','Summon'],['emote','t','Emotes'],['mute','m','Sound on/off'],['join','j','Join team'],['r','r','Turn / retry'],['rotl','z','Turn camera left'],['rotr','x','Turn camera right'],['cam','c','Reset camera'],['map','n','World map'],['horse','h','Whistle for horse'],['ency','i','Encyclopedia']]; /* it2 (2026-12-22, item 32) */ /* it2 (2026-12-22): the horse's key, changeable like the rest */ /* it2 (2026-12-11): a key for the big map */
 /* it2: C (or the Options button) puts the camera back: facing as at the start, normal zoom and tilt */
 function camReset(){CAMT=0;ZMT=2;setPit(36);note('Camera reset  ['+kName(kOf('cam'))+']',1.5)}
 const kOf=a=>SET.kb[a]||KACT.find(q=>q[0]===a)[1];
@@ -12682,7 +12682,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   tx('SIZE',L,y0+184,'#ffd860',12);CHZ.forEach((n,i)=>btn(L+i*110,y0+192,100,30,n,()=>{SET.chz=i;saveSettings()},SET.chz===i?'#6a5028':null));
   inset(x+w-170,y0+180,120,60);crossAt(x+w-110,y0+210,SET.chs|0,chCol(),SET.chz|0);tx('Preview',x+w-110,y0+256,'#999',9,'center');
   tx('Shown over the play area instead of the mouse pointer.',W/2,y+h-60,'#999',10,'center')}
- else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+24+Math.floor(i/7)*182,yy=y0-14+(i%7)*29;tx(l,cx,yy+18,'#ddd',10);
+ else if(OPTT==='ctl'){KACT.forEach(([a,,l],i)=>{const cx=x+24+Math.floor(i/8)*182,yy=y0-16+(i%8)*27; /* 8 rows a column since the 22nd key (2026-12-22) */tx(l,cx,yy+18,'#ddd',10);
    btn(cx+108,yy,66,24,KWAIT===a?'Press a key':kName(kOf(a)),()=>{KWAIT=KWAIT===a?null:a},KWAIT===a?'#8a6a20':SET.kb[a]?'#3a5a30':null)});
   tx(KWAIT?'Press the new key (Esc cancels). A key in use swaps over.':'Click a key to change it. Arrows always walk too.',W/2,y0+232,KWAIT?'#ffd860':'#aaa',10,'center');
   tx('Mouse: hold left click to attack · right-click for options · drag to move items',W/2,y0+250,'#999',10,'center');
@@ -12713,6 +12713,11 @@ function panel0(){
  {const bx=x+176,by=2,h=inR(bx,by,20,18);ctx.fillStyle=OPT?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle=h||OPT?'#ffe080':'#d8b860';ctx.save();ctx.translate(bx+10,by+9);for(let k=0;k<8;k++){ctx.rotate(Math.PI/4);ctx.fillRect(-1.5,-7,3,4)}ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(0,0,2,0,7);ctx.fill();ctx.restore();
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{OPT=OPT?0:1}});if(h)tip=['Options, controls and version','Esc opens it too']}
+ /* the encyclopedia (it2, 2026-12-22, item 32): a book with a lens, left of Options */
+ {const bx=x+154,by=2,h=inR(bx,by,20,18),o=!!ENC;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
+  ctx.fillStyle='#2a4a6a';ctx.fillRect(bx+3,by+3,11,13);ctx.fillStyle='#e8dcb8';ctx.fillRect(bx+12,by+4,2,11);ctx.fillStyle='#c8a050';ctx.fillRect(bx+5,by+6,6,1.2);ctx.fillRect(bx+5,by+9,5,1.2);
+  ctx.strokeStyle=h||o?'#fff6d8':'#e8dcb8';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(bx+13,by+10,3.4,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(bx+15.4,by+12.4);ctx.lineTo(bx+18,by+15.4);ctx.stroke();ctx.lineWidth=1;
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(ENC)ENC=null;else encOpen()}});if(h)tip=['Encyclopedia: every item, how it is made','and what it is used for  ['+kName(kOf('ency'))+']']}
  /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
  if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
@@ -20408,7 +20413,7 @@ const GUIDE=[
  ['The combat triangle',['Every monster fights with one style, shown by its colour, and takes 1.5 times the damage from the style that beats it:','Magic beats melee foes.','Melee beats ranged foes.','Ranged beats magic foes.','Switch style any time with 1, 2 or 3. Each style has its own weapon, so keep one of each in your bag as you go.','Hitting foes trains the skill of the style you use (Attack, Ranged or Magic), and every hit trains Hitpoints too, which raises your health.']],
  ['Combat skills',['Attack, Ranged and Magic: better weapons and armour need higher levels. Smithy Brom in the town square sells weapons, Elda sells armour.','Hitpoints: your health. It grows with every hit you land.','Prayer: pick up bones in fights for Prayer XP. New prayers unlock as it rises: Protect at 1, Swift Feet at 5, Rapid Heal at 10, Battle Focus at 20, Iron Skin at 30 and Wrath at 40. Select one in the Pray tab and press Q in a fight. Prayers drain prayer points; prayer potions (E) fill them up.','Slayer: Sir Aldric in the town square gives you tasks to kill certain monsters. Finish them for XP and rewards. Boss tasks come later.','Summoning: followers that fight beside you. They cost prayer points once and stay until they fall. Melee at level 1, ranged at 15, a mage at 30, and more at once as you level.']],
  ['Gathering skills',['Fires: buy a fire starter from Pip, then click a log in your bag to light a fire anywhere outdoors and cook on it with E.','Skilling bosses: the Stoneheart wakes in the quarry (mine it with E) and the Iron Colossus at the forge (hammer bars into it with E). They never hurt you.','Gold panning: buy a gold pan from Dorrin, stand by any river and press E. It trains Mining. Click pay dirt to sift out ore; Dorrin trades gold nuggets for things to wear.','Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
- ['Making things',['The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
+ ['Making things',['I (or the book-and-lens button left of Options) opens the Encyclopedia: every item in the game, what it is made from and where, and what it is used to make. Type to search; click an ingredient to jump to it.','The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
@@ -20465,6 +20470,60 @@ function shopTutor(){const s=G.tut|0,x=W/2-280,w=560;card(x,100,w,s===1?300:250)
   btn(W/2-200,240,190,38,'Read the guide',()=>{toTown();bookOpen()},'#3a2a6a');
   btn(W/2+10,240,190,38,hasN('F:guide')?'You have a copy':'A new copy, please',()=>{if(!invAdd('F:guide'))return note('Your bag is full.',2);note('A fresh copy, still warm from the spell.',2.5)},'#5a4a2a',hasN('F:guide')>0)}}
 SHOPFN.tu=shopTutor;
+/* the encyclopedia (it2's list, item 32, 2026-12-22; .bond567: "crafting recipes of an encyclopedia of items and mats in game"). Every item, by kind
+   (devItems' lists), with what it is (iTip), what it's made from and where, what it's used to make, and which boss drops it (never how often).
+   Opened with the key in KACT 'ency' (I) or the book-and-lens icon left of Options; type to search, Esc closes. Show only: it changes nothing. */
+let ENC=null,ENCL=null,ENCR=null; /* ENC = {c: kind, pg: page, sel: item, q: search}; ENCL: the items per kind; ENCR: recipes and drops by item */
+const ENCK=[['w','Weapons'],['a','Armour'],['r','Artifacts'],['f','Food & potions'],['s','Materials'],['t','Tools'],['o','Other']],ENCC=10,ENCRW=7;
+function encList(c){if(!ENCL)ENCL={};if(!ENCL[c])ENCL[c]=devItems(c);return ENCL[c]}
+function encAll(){const L=[];for(const [c] of ENCK)L.push(...encList(c));return L}
+/* every way the game makes something: the anvil (SMR), the benches (CRR), the furnace (BARS), cooking (COOKR) and brewing (PHR) */
+function encRec(){if(ENCR)return ENCR;const R={},at=id=>R[id]||(R[id]={mk:[],use:[],drop:[]}),add=(out,n,where,sk,lv,need)=>{const r={out,n:n||1,where,sk,lv,need};at(out).mk.push(r);for(const [q] of need)if(!at(q).use.includes(r))at(q).use.push(r)};
+ for(const r of SMR)add(r.id,r.n,'the anvil',SK.smith,r.lv,r.need);
+ for(const r of CRR)if(r.f==null)add(r.id,r.n,WST[r.st]?WST[r.st].n.toLowerCase():r.st,SK[r.sk]||SK.craft,r.lv,r.need);
+ for(const k in BARS)add('B:'+k,1,'a furnace',SK.smith,BARS[k].lv,BARS[k].ore);
+ for(const k in COOKR)add(COOKR[k].o,1,'a fire',SK.cook,COOKR[k].lv,[[k,1]]);
+ for(const r of PHR)add('O:'+r.k+':100:300:0',1,'a cauldron',SK.pharm,r.lv,[['E:'+r.h,1],[r.r,1]]);
+ for(const t in BOSSDROP)for(const id of BOSSDROP[t])at(id).drop.push(T[t]?T[t].nm:t);
+ for(const t in BCROLL)if(!at(BCROLL[t][0]).drop.includes(T[t]&&T[t].nm))at(BCROLL[t][0]).drop.push(T[t]?T[t].nm:t);
+ for(const t in BCDROP)if(!at(BCDROP[t]).drop.includes(T[t]&&T[t].nm))at(BCDROP[t]).drop.push(T[t]?T[t].nm:t);
+ ARTS.forEach((a,i)=>{if(a.bd)at('r:'+i).drop.push(ANI[a.bd]?ANI[a.bd].n:T[a.bd]?T[a.bd].nm:a.bd)});
+ return ENCR=R}
+const encName=id=>{try{return iName(id)||id}catch(e){return id}};
+function encOpen(id){ENC={c:0,pg:0,sel:null,q:''};if(id)encGo(id);sfx('click')}
+function encGo(id){const c=ENCK.findIndex(([k])=>encList(k).includes(id));if(c>=0){ENC.c=c;ENC.q='';ENC.pg=Math.floor(encList(ENCK[c][0]).indexOf(id)/(ENCC*ENCRW))}ENC.sel=id}
+function encShown(){const q=ENC.q.trim().toLowerCase();return q?encAll().filter(id=>encName(id).toLowerCase().includes(q)):encList(ENCK[ENC.c][0])}
+function encKey(e,k){if(k==='escape'){ENC=null;return true}if(k==='backspace'){ENC.q=ENC.q.slice(0,-1);ENC.pg=0;return true}
+ if(k==='arrowleft'||k==='arrowright'){ENC.pg+=k==='arrowleft'?-1:1;return true}if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&ENC.q.length<20){ENC.q+=e.key;ENC.pg=0;return true}return false}
+function drawEnc(){const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
+ tx('ENCYCLOPEDIA',x+16,y+24,'#ffd860',14);tx('every item: what it is, how it is made, what it makes',x+150,y+24,'#bba',10);
+ btn(x+w-34,y+8,24,22,'X',()=>{ENC=null},'#6a2a1a');
+ /* kinds, and the search line */
+ const q=ENC.q.trim();ENCK.forEach(([k,n],i)=>{const bw=62,bx=x+14+i*(bw+3);btn(bx,y+36,bw,20,n.split(' ')[0],()=>{ENC.c=i;ENC.pg=0;ENC.q=''},!q&&ENC.c===i?'#7a5a2a':null)});
+ inset(x+14,y+62,455,20);tx('Search: '+(ENC.q||'')+((performance.now()/500|0)%2?'_':''),x+20,y+76,ENC.q?'#fff':'#998',11);if(!ENC.q)tx('type a name',x+130,y+76,'#776',10);
+ /* the grid */
+ const L=encShown(),per=ENCC*ENCRW,np=Math.max(1,Math.ceil(L.length/per));ENC.pg=cl(ENC.pg,0,np-1);const S=40,gx=x+20,gy=y+90;
+ L.slice(ENC.pg*per,ENC.pg*per+per).forEach((id,i)=>{const cx=gx+(i%ENCC)*(S+2),cy=gy+Math.floor(i/ENCC)*(S+2),on=ENC.sel===id,hv=inR(cx,cy,S,S);
+  ctx.fillStyle=on?'#6a5028':hv?'#3a2c1a':'#1a120a';ctx.fillRect(cx,cy,S,S);ctx.strokeStyle=on?'#ffd860':'#5a4428';ctx.strokeRect(cx+.5,cy+.5,S-1,S-1);
+  try{drawIcon(id,cx+3,cy+3,S-6)}catch(e){}if(G&&G.log&&G.log[id]){ctx.fillStyle='#7c7';ctx.fillRect(cx+S-7,cy+3,4,4)}
+  if(hv)tip=[encName(id)];BT.push({x:cx,y:cy,w:S,h:S,fn:()=>{ENC.sel=id}})});
+ if(!L.length)tx('Nothing by that name.',gx+200,gy+60,'#998',11,'center');
+ tx('Page '+(ENC.pg+1)+' of '+np+' ('+L.length+' items)',x+20,y+h-20,'#998',10);ctx.fillStyle='#7c7';ctx.fillRect(x+200,y+h-27,4,4);tx('= in your collection log',x+208,y+h-20,'#998',10);
+ btn(x+390,y+h-36,36,22,'<',()=>{ENC.pg--},null,ENC.pg<1);btn(x+430,y+h-36,36,22,'>',()=>{ENC.pg++},null,ENC.pg>=np-1);
+ /* the page about the chosen one */
+ const px=x+478,pw=w-492;inset(px,y+36,pw,h-48);const id=ENC.sel;
+ if(!id){wrap('Pick an item to read about it. Click anything it is made from or used in to jump to it.',44).forEach((l,i)=>tx(l,px+pw/2,y+90+i*15,'#bba',11,'center'));return}
+ try{drawIcon(id,px+8,y+44,48)}catch(e){}let ly=y+60;wrap(encName(id),30).forEach((l,i)=>tx(l,px+64,ly+i*15,'#ffd860',13));ly=y+104;
+ const R=encRec()[id]||{mk:[],use:[],drop:[]},line=(s,c,sz)=>{if(ly>y+h-24)return;tx(s,px+10,ly,c||'#ddd',sz||10);ly+=13};
+ let T0=[];try{T0=(iTip(id)||[]).slice(1)}catch(e){}for(const l of T0.slice(0,8))for(const s of wrap(String(l),46))line(s,'#ccc');
+ try{const v=iPrice(id);if(v>0)line('Worth about '+v.toLocaleString()+' coins','#dc8')}catch(e){}
+ const chip=(q,n)=>{if(ly>y+h-24)return;const hv=inR(px+14,ly-11,pw-28,15);if(hv){ctx.fillStyle='rgba(255,220,120,.12)';ctx.fillRect(px+14,ly-11,pw-28,15)}try{drawIcon(q,px+16,ly-11,14)}catch(e){}
+  tx((n>1?n+' x ':'')+encName(q),px+34,ly,hv?'#fff':'#bcd',10);BT.push({x:px+14,y:ly-11,w:pw-28,h:15,fn:()=>encGo(q)});ly+=15};
+ if(R.mk.length){ly+=4;for(const r of R.mk.slice(0,2)){line('Made at '+r.where+' ('+r.sk+' '+r.lv+')'+(r.n>1?', makes '+r.n:'')+':','#ffd860');for(const [q,n] of r.need)chip(q,n)}}
+ if(R.drop.length){ly+=4;line('Dropped by:','#ffd860');for(const s of wrap(R.drop.join(', '),46))line(s,'#ccc')}
+ if(R.use.length){ly+=4;line('Used to make ('+R.use.length+'):','#ffd860');const room=Math.max(0,Math.floor((y+h-24-ly)/15));
+  R.use.slice(0,room).forEach(r=>chip(r.out,r.n));if(R.use.length>room)line('...and '+(R.use.length-room)+' more','#998')}}
 /* ===== unique durability =====
    (it2, 2026-12-15) Boss drops, region bosses' artifacts and boss capes (UNQ) wear down like the skilling uniques: G.dur[id], DURMAX uses, kept
    by item (not by copy). What you have on (the weapon in use, armour, cape, artifacts) loses 1 a fight and 1 every UQHN hits you land. At 0 it
@@ -21260,7 +21319,7 @@ function draw0(){
  else if(state==='lobby'){drawLobby();panel()}
  else{PSX=null;drawGame();lfwDraw();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(CUI)drawCui(); /* the crafting screen, over the play area */
- if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook(); /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
+ if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook();if(ENC)drawEnc(); /* the encyclopedia */ /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
  drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawXpp();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
@@ -22221,6 +22280,7 @@ cv.addEventListener('mousedown',e=>{
  for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}
  if(CUI){if(mx<W&&!inR(...CUIR))CUI=null;return}
  if(BOOK){if(mx<W&&!inR(...CUIR))BOOK=null;return}
+ if(ENC){if(mx<W&&!inR(...CUIR))ENC=null;return}
  if(PHJ){if(mx<W&&!inR(...CUIR))PHJ=null;return}if(BRW){if(mx<W&&!inR(...CUIR))BRW=null;return}if(GSU){if(mx<W&&!inR(...CUIR))GSU=null;return}
  if(leaveAsk||TRD||OPT||RESC&&state==='town')return;
  if(MAPED&&mapDown())return;
@@ -22246,6 +22306,7 @@ addEventListener('keydown',e=>{
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}
+ if(ENC&&encKey(e,k)){e.preventDefault();return} /* the encyclopedia's search (ui/encyclopedia.js) */
  if(KWAIT){e.preventDefault();if(k!=='escape'&&k!=='tab'&&!k.startsWith('arrow')&&k.length<12)kSet(KWAIT,k);KWAIT=null;return}
  if(k==='tab'){e.preventDefault();PLIST=true;return} /* it2: hold Tab for the player list */
  if(!(EMW&&/^[1-6]$/.test(k)))k=kMap(k); /* changeable keys */
@@ -22260,6 +22321,7 @@ addEventListener('keydown',e=>{
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}
  if(k==='n'&&state==='town'&&!e.repeat){MAPBIG=!MAPBIG;return}
+ if(k==='i'&&!e.repeat&&G&&P&&state!=='title'&&state!=='lobby'){encOpen();return} /* the encyclopedia (it2, 2026-12-22) */
  if(k==='h'&&state==='town'&&!e.repeat&&G){horseKey();return} /* whistle for your horse (world/stable.js) */ /* the world map (out in the world only) */
  if(k==='v'&&G&&G.dev&&state==='town'&&!e.repeat){flySet(!dv('fly'));return} /* dev mode: fly */
  if(k==='m'){SET.mute=SET.mute?0:1;saveSettings();if(!SET.mute)MUSK='';note(SET.mute?'Sound off  [M]':'Sound on  [M]',1.5);return}

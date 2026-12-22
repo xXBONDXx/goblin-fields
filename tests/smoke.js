@@ -2035,6 +2035,14 @@ function check(name, ok, detail) {
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
   const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk'], [HDG, 'hdk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
+  // it2's item 32 (2026-12-22): the encyclopedia
+  check('the encyclopedia: every kind lists and draws, a steel bar shows its furnace recipe and what it makes, search, I opens it, Esc closes (it2)', await ev(`(() => { toTown(); const r = [];
+    encOpen(); r.push(!!ENC); ENCK.forEach((q, i) => { ENC.c = i; ENC.q = ''; const L = encShown(); r.push(L.length > 0); ENC.sel = L[L.length - 1]; draw() });
+    const R = encRec()['B:steel']; r.push(!!R && R.mk.some(m => m.need.some(([q]) => q === 'n:iron')) && R.use.length > 0);
+    r.push(encRec()['w:melee:4'].drop.length > 0 && Object.values(encRec()).every(v => v.mk.every(m => m.need.every(([q]) => typeof q === 'string'))));
+    ENC.q = 'steel bar'; r.push(encShown().includes('B:steel') && encShown().length < 5); encGo('n:coal'); draw(); r.push(ENC.sel === 'n:coal' && ENCK[ENC.c][0] === 's' && !ENC.q);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); r.push(!ENC); dispatchEvent(new KeyboardEvent('keydown', { key: kOf('ency') })); r.push(!!ENC);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'c' })); r.push(ENC && ENC.q === 'c'); ENC = null; toTown(); return r.every(v => v) || JSON.stringify(r) })()`) === true);
   // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
   check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
     const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;

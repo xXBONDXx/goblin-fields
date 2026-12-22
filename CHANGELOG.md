@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **New fishing rods and work tools**: the four fishing rods (the Seaglass rod's sea-glass beads, the Stormcaller's lightning, the Leviathan's teeth and gold), the smithing hammer, and every tool the villagers work with (saw, hoe, rake, shovel, sickle, scythe, pitchfork, broom, ladle, tongs, torch, cleaver) have new, more detailed looks. The chisel and needle have new bag pictures.
 - **New axes and pickaxes**: every axe and pickaxe has a new, more detailed look, in your hands, on villagers and in the bag and shops. Bronze to rune share a shape that gains rivets, a leather grip, a brass collar and finally glowing runes as you go up. Jack's and Dorrin's uniques each have their own: the Timberwolf axe's wolf head, the Ironbark's twin blades in bark, the Worldroot's crystal in roots, the Goldvein's gold veins, the Deepdelver's dwarven hammer and pick, and the Runebreaker's glowing red tines.
 
 ## 2026-12-21

@@ -76,7 +76,7 @@ Tick a category off here when it has been redone. "Redone" (it2, 2026-12-20) = m
 
 ## 11. Item icons (715)
 
-- [ ] in progress (2026-12-22, it2: 1a 2a 3a 4a): skilling tools. Done: the 8 axes and 8 pickaxes in Godot (`tools/godot-models/tool_models.gd`; bronze to rune one shape with the metal as slot 1, the 3 uniques each their own), held in hand (`wpn3`) and as bag and shop pictures (`toolIco`); about 0.1 MB. Next: rods, hammer, chisel, needle and the other job tools
+- [ ] in progress (2026-12-22, it2: 1a 2a 3a 4a): skilling tools. Done: the 8 axes and 8 pickaxes in Godot (`tools/godot-models/tool_models.gd`; bronze to rune one shape with the metal as slot 1, the 3 uniques each their own), held in hand (`wpn3`) and as bag and shop pictures (`toolIco`); about 0.1 MB. Then (same day) the 4 fishing rods, the smithing hammer, chisel, needle and every job tool villagers hold (saw, hoe, rake, shovel, sickle, scythe, pitchfork, broom, ladle, tongs, torch, cleaver), with the villager files' colours as slots 1 (head) and 2 (handle); bag pictures for the chisel and needle (the rods keep their flat ones, which read better that small)
 - [ ] redone
 - Sheet: `docs/asset-sheets/item-icons.png`
 - Code: `drawIcon` in `src/draw/item-icons.js`

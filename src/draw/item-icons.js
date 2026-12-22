@@ -56,8 +56,8 @@ function archIcon(k,c,d,l){const P=(L,col,st)=>{ctx.beginPath();ctx.moveTo(L[0],
 /* the Godot axes and pickaxes as bag and shop pictures (it2, 2026-12-22: "anywhere they are shown"): drawn once each, seen from the side and
    tilted like the old ones; null without the models (the old flat drawing then) */
 const TICO=new Map();
-function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const F=mdl('tool_'+w+'0')&&mq('tool_'+w+i,[(w==='axe'?AXEC:PICKC)[i]]);
- if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='axe'?.7:-.7},grp3({y:-7},F)),w==='axe'?0:-1.25,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
+function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='rod'||w==='axe'||w==='pick'?w+i:w,F=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]);
+ if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='pick'?-.7:.7},grp3({y:w==='rod'?-15:-7},F)),w==='pick'?-1.25:0,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
  if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}
  if(isGG(id)){ctx.drawImage(ggIcon(gB(id),s),x-4,y-4,s+8,s+8); /* it2: (g) gear keeps its look, with a golden trim round its shape */
@@ -302,6 +302,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  }else if(t==='A'){const m=AMMO[a]||{c:'#aaa',s:'ranged'};
   if(m.s==='ranged'){ctx.rotate(-Math.PI/4);for(let i=-1;i<=1;i++){ctx.fillStyle='#a87a48';ctx.fillRect(i*5-1,-14,2,28);ctx.fillStyle=m.c;ctx.beginPath();ctx.moveTo(i*5-3,-14);ctx.lineTo(i*5,-20);ctx.lineTo(i*5+3,-14);ctx.fill();ctx.fillStyle='#e8e0d0';ctx.fillRect(i*5-2,10,4,5)}}
   else{runeTile();runeSym(a)} /* it2: the essence's grey tile with the rune's symbol (it2's drawings) */
+ }else if(t==='C'&&+a<2&&toolIco(+a?'needle':'chisel',0)){const c=toolIco(+a?'needle':'chisel',0).cv,q=40/Math.max(c.width,c.height);ctx.drawImage(c,-c.width*q/2,-c.height*q/2,c.width*q,c.height*q)
  }else if(t==='C'){const i=+a;ctx.rotate(-Math.PI/4);
   if(i===1){ctx.fillStyle='#c8c8d0';ctx.fillRect(-1,-16,2,30);ctx.strokeStyle='#c8c8d0';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,-17,2,3,0,0,7);ctx.stroke();ctx.strokeStyle='#c83a8a';ctx.beginPath();ctx.moveTo(0,-17);ctx.quadraticCurveTo(10,-6,4,8);ctx.stroke()}
   else if(i===0){ctx.fillStyle='#8a5a30';ctx.fillRect(-3,0,6,16);ctx.fillStyle='#a8a8b4';ctx.fillRect(-2,-16,4,16);ctx.fillStyle='#d8d8e0';ctx.beginPath();ctx.moveTo(-2,-16);ctx.lineTo(0,-20);ctx.lineTo(2,-16);ctx.fill()}

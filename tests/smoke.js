@@ -46,6 +46,9 @@ function check(name, ok, detail) {
   check('the Godot axes and pickaxes: one per tier, held in the hand and drawn as bag pictures (people.js, item-icons.js)', await ev(`(() => {
     for (const [w, L] of [['axe', AXEC], ['pick', PICKC]]) for (let i = 0; i < 8; i++) { if (!mdl('tool_' + w + i)) return w + i + ' missing'; const g = wpn3({ wp: w, hd: L[i] }, 10, 0);
       if (g.length !== mq('tool_' + w + i, [L[i]]).length) return w + i + ' not in the hand'; if (!toolIco(w, i)) return w + i + ' no picture' }
+    for (const w of ['hammer', 'saw', 'hoe', 'rake', 'shovel', 'sickle', 'scythe', 'pitchfork', 'broom', 'ladle', 'tongs', 'torch', 'cleaver', 'rod']) { const n = w === 'rod' ? 'rod2' : w;
+      if (!mdl('tool_' + n)) return n + ' missing'; if (wpn3({ wp: w, hd: w === 'rod' ? RODC[2] : undefined }, 10, 0).length !== mdl('tool_' + n).length) return n + ' not in the hand' }
+    if (!toolIco('chisel', 0) || !toolIco('needle', 0)) return 'chisel or needle picture';
     return !!wpn3({ wp: 'axe' }, 10, 0) })()`) === true, 'tools');
   { const r = await ev(`(() => {
     const has = (F, c) => F.some(f => f.c === c), r = PRM.rock({ c: '#ff0000', c2: '#0000ff' });

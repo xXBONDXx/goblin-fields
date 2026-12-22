@@ -67,11 +67,13 @@ func _ready() -> void:
 			var tr := Node3D.new(); tr.name = k; tr.add_child(tn); var td := GLTFDocument.new(); var ts := GLTFState.new()
 			td.append_from_scene(tr, ts); td.write_to_filesystem(ts, dir.path_join("tool_" + k + ".glb"))
 			var ti := int(k.right(1))
+			var sc: Array = [MET[ti] if ti < 5 else "#ffffff", "#ffffff"] if k.begins_with("axe") or k.begins_with("pick") else ([["#e04040", "#7ad8e8", "#c8a8ff", "#ffcf40"][ti], "#ffffff"] if k.begins_with("rod") else ["#c8a860" if k == "broom" else "#a8acb4", "#7a5230"])
 			for i in tmesh.get_surface_count():
 				var mt := tmesh.surface_get_material(i) as StandardMaterial3D
-				if mt and mt.resource_name == "slot1" and ti < 5: mt.albedo_color = Color(MET[ti])
+				if mt and mt.resource_name.begins_with("slot"): mt.albedo_color = Color(sc[int(mt.resource_name.substr(4)) - 1])
 			tr.rotation = Vector3(0, -1.25 if k.begins_with("pick") else 0.35, 0)
-			await shoot(tr, out.path_join("tool_" + k + ".png"), 28.0, 7.0)
+			var big: bool = k.begins_with("rod") or ["scythe", "pitchfork", "broom", "hoe", "rake", "shovel"].has(k)
+			await shoot(tr, out.path_join("tool_" + k + ".png"), 50.0 if big else 28.0, (12.0 if k != "broom" else -12.0) if big else 7.0)
 			print("made ", k, " faces ", tm.faces())
 		get_tree().quit()
 		return

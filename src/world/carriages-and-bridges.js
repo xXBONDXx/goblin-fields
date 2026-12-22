@@ -58,7 +58,14 @@ function brDraw(px,py){if(!BRG.length)return;BRG.forEach((b,i)=>{if(Math.abs(b[0
 /* it2 (2026-12-16): roads speed you up; paved ones more than dirt. Paved: the city's streets, and roads marked pave. Part of the online world: + - * / and sqrt only (polyD) */
 const PAVEX=1.3;
 function roadMul(x,y){let b=1e9,pv=false;for(const R_ of WROADS)if(!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<26&&R_.pave)pv=true;if(d<b)b=d}
- if(pv||inCity(x,y)&&(b<26||cstrD(x,y)<30))return PAVEX;return b<26?ROADX:1}
+ if(pv||inCity(x,y)&&(b<26||cstrD(x,y)<30))return PAVEX;return b<26?ROADX:brushMul(x,y)}
+/* slower through forest and brush (bond, it2, 2026-12-22, item 21 of the #suggestions list: "player should move slower through forest and brush to
+   push them onto the trails"): BSLX off the roads on wooded land (BRK) out in the wild, not in a town, camp or hunting area. Part of the online world */
+const BSLX=.8,BRK=new Set(['forest','pine','elder','grove'].map(k=>WKIND.indexOf(k)));
+function brushMul(x,y){return BRK.has(gK(x,y))&&zAt(x,y)<0&&!safeW(x,y)?BSLX:1}
+let BRN=0;
+function brushNote(){if(state!=='town'||!P||P.zn===ELZ||rlIn(P)||!WO[P.zn])return;const t=performance.now()/1000;if(t<BRN)return;const o=WO[P.zn];
+ if(P.mv&&roadMul(o[0]+P.x,o[1]+P.y)<1){BRN=t+600;note('The undergrowth slows you down. The roads are quicker.',2.5)}}
 function roadD(x,y){let b=1e9;for(const R_ of WROADS)if(!(RDOLD&&R_.nw)&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}
 /* the roads you can see and walk faster on (it2, 2026-12-17: the ones taken away still lay out the towns, through roadD) */
 function roadV(x,y){let b=1e9;for(const R_ of WROADS)if(!R_.gone&&x>R_.x0&&x<R_.x1&&y>R_.y0&&y<R_.y1){const d=polyD(x,y,R_.L);if(d<b)b=d}return b}

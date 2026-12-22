@@ -7,6 +7,10 @@ CRM.paydirt={n:'Pay dirt',p:30,d:'Click it to sift it for ore'};
 CRM.nugget={n:'Gold nugget',p:0,d:'Dorrin the miner trades them for fine things to wear'};
 const PANT=3,PANORE=['copper','tin','iron','coal','gold','mithril','adamant'];
 let PNP=null;
+/* the unbroken bonus (bond, 2026-12-22, item 16 of the #suggestions list: "a bonus for finishing a rock or tree without stopping"): chop a fresh tree
+   till it falls, or mine a fresh rock till it's empty, without stopping, and get UNBR more of the XP it gave you. Stopping (moving, a full bag) ends it */
+const UNBR=.25;
+function unbroken(k,J,m){if(!J||!J.one||!(J.x>0))return;const b=Math.round(J.x*UNBR);if(b<1)return;G.xp[k]+=b;lvl(k);splat(P.x,P.y-64,'+'+b+' bonus XP','#9fe8ff');note(m+' +'+b+' bonus '+SK[k]+' XP.',2.5)}
 const hasPan=()=>G.inv.some(v=>v&&sBase(v)==='F:pan');
 /* by a river: not in it, but river water within 50 px. Not in towns' streets, caves or up in the trees */
 function panNear(){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.zn))return false;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y,R=WKIND.indexOf('river');

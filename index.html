@@ -17614,7 +17614,7 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
- CHP={t,a,w:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)}
+ CHP={t,a,w:0,one:!(t.n>0),x:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)} /* one: a fresh tree, for the felled-in-one-go bonus (UNBR) */
 function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
@@ -17623,8 +17623,8 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
-  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
+  G.log[id]=1;{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){unbroken('wc',CHP,'Felled in one go!');t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- gold panning (it2, 2026-12-22, item 12 of the #suggestions list: "Gold panning ... by a river pan for gold or collect pay dirt,
    trade nuggets for cosmetic, get misc ores"; "gives mining XP"). On your own computer only, like the other gathering skills.
@@ -17635,6 +17635,10 @@ CRM.paydirt={n:'Pay dirt',p:30,d:'Click it to sift it for ore'};
 CRM.nugget={n:'Gold nugget',p:0,d:'Dorrin the miner trades them for fine things to wear'};
 const PANT=3,PANORE=['copper','tin','iron','coal','gold','mithril','adamant'];
 let PNP=null;
+/* the unbroken bonus (bond, 2026-12-22, item 16 of the #suggestions list: "a bonus for finishing a rock or tree without stopping"): chop a fresh tree
+   till it falls, or mine a fresh rock till it's empty, without stopping, and get UNBR more of the XP it gave you. Stopping (moving, a full bag) ends it */
+const UNBR=.25;
+function unbroken(k,J,m){if(!J||!J.one||!(J.x>0))return;const b=Math.round(J.x*UNBR);if(b<1)return;G.xp[k]+=b;lvl(k);splat(P.x,P.y-64,'+'+b+' bonus XP','#9fe8ff');note(m+' +'+b+' bonus '+SK[k]+' XP.',2.5)}
 const hasPan=()=>G.inv.some(v=>v&&sBase(v)==='F:pan');
 /* by a river: not in it, but river water within 50 px. Not in towns' streets, caves or up in the trees */
 function panNear(){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.zn))return false;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y,R=WKIND.indexOf('river');
@@ -17802,7 +17806,7 @@ function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  const a=bestPick();if(a<0)return note(G.inv.some(v=>v&&v[0]==='y')?'Your Mining level is too low for that pickaxe.':'You need a pickaxe in your bag. Dorrin in the quarry sells them.');
  if(pTier(a)<o.pk)return note('You need a'+(o.pk===1?'n':'')+' '+PKN[o.pk]+' pickaxe or better for '+o.n.toLowerCase()+'.');
  const id=rockId(r);if(!invFree()&&skRoom(G,'ore')<1)return note('Your inventory is full!');
- MNP={r,a,w:0};note('You swing your pickaxe at the rock.',1.5)}
+ MNP={r,a,w:0,one:!(r.n>0),x:0};note('You swing your pickaxe at the rock.',1.5)} /* one: a fresh rock, for the unbroken bonus (UNBR) */
 function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34)&&lit())G.lamp=Math.max(0,G.lamp-dt);for(const z in ROCKS)for(const r of ROCKS[z])if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
  if(!MNP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
@@ -17810,11 +17814,11 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
  const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
- const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(VEINC[r.z]||1)/(r.big?2:1)){r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
+ const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(VEINC[r.z]||1)/(r.big?2:1)){unbroken('mine',MNP,'Mined out in one go!');r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
 const VEINZ={[DKM+1]:8,[DKM+2]:12},VEINC={[DKM+1]:.8,[DKM+2]:.6}; /* the Dark Oak mine: the deeper, the longer a rock lasts (it2, 2026-12-15) */
 const VEIN=5,mSetN=()=>skPc('mine');
 const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,bl('mine')-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));

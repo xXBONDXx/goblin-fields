@@ -198,6 +198,8 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('the unbroken bonus: a fresh tree or rock finished without stopping gives 25% more XP; a half-done one gives none (bond, 2026-12-22)', await ev(`(() => { const lv = G.lv.wc, xp = G.xp.wc; G.lv.wc = 60; G.xp.wc = 0;
+    unbroken('wc', { one: true, x: 100 }, 'x'); const a = G.xp.wc === 25; unbroken('wc', { one: false, x: 100 }, 'x'); const b = G.xp.wc === 25; G.lv.wc = lv; G.xp.wc = xp; return a && b })()`));
   check('no fire starter, no fire (it2, 2026-12-22)', await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22); FIRES.length === 0 && /fire starter/.test(tmsg)"));
   await ev("G.inv[26] = 'F:tinder'; useItem(22)");
   check('logs light a fire you can cook on', await ev("FIRES.length === 1 && G.inv[22] === null && !!nearFire()"), await ev('[FIRES, tmsg]'));

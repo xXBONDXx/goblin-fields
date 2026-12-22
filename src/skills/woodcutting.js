@@ -20,7 +20,7 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
- CHP={t,a,w:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)}
+ CHP={t,a,w:0,one:!(t.n>0),x:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)} /* one: a fresh tree, for the felled-in-one-go bonus (UNBR) */
 function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
@@ -29,6 +29,6 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;G.xp.wc+=sxp('wc',k.xp*n);lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
-  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
+  G.log[id]=1;{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){unbroken('wc',CHP,'Felled in one go!');t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}

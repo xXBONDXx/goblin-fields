@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Townsfolk at work.** Three new villagers keep the town square going: Mabel sweeps the cobbles, Old Tom rakes and tends the flowerbeds, and Wick walks from lamp to lamp. Talk to them for a chat.
+
 - **The goblin camp is much closer.** Goblins are starter enemies, so their camp has moved from the far east to the meadows just east of town, about a seventh of the old distance, near the road. Its sign now points back to town.
 
 - **Wildlife and more to hunt.** Out in the wild, rabbits, squirrels, foxes and deer now wander around you and bolt when you get close, and flocks of birds fly over now and then. The wild country also has twice as many animals you can hunt.

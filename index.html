@@ -10368,6 +10368,95 @@ NPC({
     "A better hunter loses fewer catches. Practice makes perfect.",
   ],
 });
+/* ---- npcs/town-gardener.js ---- */
+/* Old Tom (Gardener), the town square: tends the flowerbeds (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+   around town doing day to day tasks to make the town feel more alive") */
+NPC({
+  id: "ts2",
+  name: "Old Tom",
+  role: "Gardener",
+  colour: "#5a7a3a",
+  where: { zone: 0, x: 230, y: 215 },  /* zone 0 = Town square */
+  shape: 1,
+  title: "OLD TOM: GARDENER",
+  look: {
+    top:'#5a7a3a',
+    arm:'#5a7a3a',
+    bot:'#6a5a3a',
+    boot:'#3a2a1a',
+    sk:SKIN[2],
+    hair:{s:1,c:'#c8c8c8'},
+    beard:'#c8c8c8',
+    wp:'fist',
+  },
+  move: { type: 'route', path: [[230, 215, 'rake', 6], [300, 240, 'gather', 3], [520, 225, 'rake', 6], [470, 250, 'gather', 3]], wait: 1.5 },
+  accessories: ["straw hat"],
+  says: {
+    greet: ["Don't tread on the tulips.", "Morning."],
+    idle: ["Weeds. Always weeds.", "These marigolds won't plant themselves.", "A bit of rain would help.", "Lovely colour on those this year."],
+    night: ["Flowers sleep too, you know."],
+  },
+  chat: ["Tom. I've kept these beds forty years. The flowers are older than half this town.", "Yellow ones by the road, red ones by the stone. The stone likes red.", "If you find seeds out in the wild, I'll take a look. Can't promise anything."],
+});
+/* ---- npcs/town-lamplighter.js ---- */
+/* Wick (Lamplighter), the town square: walks from lamp to lamp (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+   around town doing day to day tasks to make the town feel more alive") */
+NPC({
+  id: "ts3",
+  name: "Wick",
+  role: "Lamplighter",
+  colour: "#c8a040",
+  where: { zone: 0, x: 70, y: 330 },  /* zone 0 = Town square */
+  shape: 1,
+  title: "WICK: LAMPLIGHTER",
+  look: {
+    top:'#3a3a4a',
+    arm:'#3a3a4a',
+    bot:'#2a2a32',
+    boot:'#1a1a1e',
+    sk:SKIN[3],
+    hair:{s:2,c:'#5a3a1a'},
+    wp:'fist',
+  },
+  move: { type: 'route', path: [[70, 330], [70, 330, 'stir', 3], [60, 410], [60, 410, 'stir', 3], [180, 200], [700, 200], [740, 250], [740, 250, 'stir', 3], [710, 440], [710, 440, 'stir', 3], [640, 360], [180, 300]], wait: 1.5 },
+  accessories: ["cap"],
+  says: {
+    greet: ["Evening, or nearly.", "Light's on its way."],
+    idle: ["Wick, oil, flame. Wick, oil, flame.", "That one always goes out first.", "Who needs the sun?"],
+    night: ["There. Now you can see where you're going."],
+  },
+  chat: ["Wick's my name, and my trade. Funny how that works.", "Four lamps in the square, sixty in the city. I do the square myself.", "The fountain looks best at night. Don't tell Mabel I said so, she thinks it's the cobbles."],
+});
+/* ---- npcs/town-sweeper.js ---- */
+/* Mabel (Street sweeper), the town square: sweeps the cobbles north of the fountain (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+   around town doing day to day tasks to make the town feel more alive") */
+NPC({
+  id: "ts1",
+  name: "Mabel",
+  role: "Street sweeper",
+  colour: "#8a6a4a",
+  where: { zone: 0, x: 180, y: 220 },  /* zone 0 = Town square */
+  shape: 1,
+  title: "MABEL: STREET SWEEPER",
+  look: {
+    top:'#7a5a8a',
+    arm:'#7a5a8a',
+    bot:'#4a3a2a',
+    boot:'#3a2a1a',
+    sk:SKIN[1],
+    hair:{s:3,c:'#9a9aa0'},
+    sex:1,
+    wp:'fist',
+  },
+  move: { type: 'route', path: [[180, 220, 'sweep', 5], [330, 200], [520, 200, 'sweep', 5], [650, 230], [650, 370, 'sweep', 5], [560, 250]], wait: 1.5 },
+  accessories: ["apron"],
+  says: {
+    greet: ["Mind your boots, dear.", "Lovely day for it."],
+    idle: ["Every day the same leaves.", "Who keeps dropping bones here?", "The fountain splashes, I sweep.", "Goblin muck, again."],
+    night: ["Nearly done. Nearly."],
+  },
+  chat: ["Mabel. I keep the square tidy, for all the thanks I get.", "Adventurers track mud from every corner of the map. Boots off at the fountain, I say.", "Barnaby's cottage? Pretty little place. Shame about the roof."],
+});
 /* ---- npcs/vault-guard-1.js ---- */
 /* Idris (Vault guard), at the gate. */
 NPC({

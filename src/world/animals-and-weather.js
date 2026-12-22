@@ -60,7 +60,7 @@ const OCAMP=[{x:470,y:380},{x:730,y:390},{x:600,y:580}],OCAMPF={x:600,y:470}; /*
    px(324,H-86,4,22,'#5e3e22');px(300,H-96,54,15,'#3a2414');px(301,H-95,52,13,'#7a5634');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('v PORT',328,H-85);g.fillStyle='#f8e0a0';g.fillText('v PORT',327,H-86);
   }
   /* the way back */
-  const sg={2:[230,H-60,'v LAKE'],3:[24,524,'< LAKE'],4:[670,40,'^ LAKE'],20:[310,30,'^ FORGE'],21:[30,250,'< SAVANNA'],22:[1130,460,'DARK OAK >']}[z];
+  const sg={2:[230,H-60,'v LAKE'],3:[24,524,'< LAKE'],4:[670,40,'^ LAKE'],20:[310,30,'^ FORGE'],21:[30,250,'< TOWN'],22:[1130,460,'DARK OAK >']}[z];
   px(sg[0]+22,sg[1]+10,4,22,'#5e3e22');px(sg[0],sg[1],52,15,'#3a2414');px(sg[0]+1,sg[1]+1,50,13,'#7a5634');
   g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText(sg[2],sg[0]+27,sg[1]+11);g.fillStyle='#f8e0a0';g.fillText(sg[2],sg[0]+26,sg[1]+10);
  }

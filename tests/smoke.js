@@ -180,8 +180,8 @@ function check(name, ok, detail) {
   check('chopping a tree gives logs and Woodcutting XP', await ev("G.inv.includes('l:0') && G.xp.wc > 0 && G.inv.includes('x:0')"), await ev('[G.xp.wc, G.inv]'));
   await ev("const t = CHOPT[1].find(t => t.k === 'oak'); P.x = t.x; P.y = t.y + 26; CHP = null; startChop(t)");
   check('an oak needs Woodcutting 15', await ev('CHP === null'), await ev('tmsg'));
-  await ev("open(NPCS.find(n => n.id === 'lj')); sellMode = true; window._b = cash(); sell(G.inv.indexOf('l:0'))");
-  check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + sellP('l:0') && sellP('l:0') > Math.floor(iPrice('l:0') / 6) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
+  await ev("open(NPCS.find(n => n.id === 'lj')); sellMode = true; window._b = cash(); window._e = sellP('l:0'); sell(G.inv.indexOf('l:0'))");
+  check('Jack the lumberjack buys logs, for more than Pip', await ev("cash() === window._b + window._e && window._e > Math.floor(iPrice('l:0') / 6) && BUYS.g.includes('l') && BUYS.g.includes('n')"), await ev('[window._b, cash()]'));
   await ev('toTown()');
 
   // 2b4. Cooking: raw meat on the lakeside campfire; wolf needs Cooking 22 and cooking tools; logs light a fire
@@ -254,8 +254,8 @@ function check(name, ok, detail) {
 
   // 2b11. Stacks: hides stack in one slot; sell some of a stack
   check('without the hunter sack hides do not stack', await ev("(() => { const k = G.inv.slice(); G.sb = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); invAdd('h:wolf:1'); invAdd('h:wolf:1'); const n = G.inv.filter(v => v === 'h:wolf:1').length; G.inv = k; return n === 2 })()"));
-  await ev("toTown(); G.sb = { fur: 1 }; G.sk = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.inv[G.inv.indexOf(null)] = 's:fur'; invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); sell(0, 1, 'fur')");
-  check('hides go in the fur sack, and you can sell some from it', await ev("!G.inv.some(v => v && v[0] === 'h') && JSON.stringify(G.sk.fur) === '[\"h:wolf:1:2\"]' && cash() === window._b + sellP('h:wolf:1')"), await ev('[G.inv, G.sk]'));
+  await ev("toTown(); G.sb = { fur: 1 }; G.sk = {}; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.inv[G.inv.indexOf(null)] = 's:fur'; invAdd('h:wolf:1'); invAdd('h:wolf:1'); invAdd('h:wolf:1'); open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = cash(); window._e = sellP('h:wolf:1'); sell(0, 1, 'fur')");
+  check('hides go in the fur sack, and you can sell some from it', await ev("!G.inv.some(v => v && v[0] === 'h') && JSON.stringify(G.sk.fur) === '[\"h:wolf:1:2\"]' && cash() === window._b + window._e"), await ev('[G.inv, G.sk]'));
   await ev("G.inv[G.inv.indexOf('s:fur')] = null; G.sk = {}; toTown()");
   await ev("sellMode = false; G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); toTown()");
 
@@ -421,6 +421,11 @@ function check(name, ok, detail) {
   check('the clear bonus is paid for the first clear only', eco[0] === await ev('Math.round(AREAS[0].bonus * .3 / CSLOW)') && eco[1] === 0 && eco[2] === 0, eco);
   check('gathered things sell for 1/6 of their price (it2, 2026-12-22), gear for 1/3, and cooked food beats raw', await ev("sellP('l:2') === 75 && sellP('q:shark') === 100 && sellP('f:shark') > sellP('q:shark') && sellP('h:rhino:1') === 750 && sellP('w:melee:1') === 100"), await ev("[sellP('l:2'), sellP('q:shark'), sellP('f:shark'), sellP('h:rhino:1'), sellP('w:melee:1')]"));
   check('an old character\'s coins are halved once (it2, 2026-12-22), a new one starts with nothing to halve', await ev("(() => { const o = JSON.parse(JSON.stringify(G)); delete o.ec1; o.bank = 1001; o.purse = 300; const g = fixG(o); const again = fixG(JSON.parse(JSON.stringify(g))); return g.bank === 500 && g.purse === 150 && again.bank === 500 && newG().ec1 === 1 })()"));
+  check('prices move with the merchants\' stock: selling lowers it, buying raises it, rare things swing quicker and drain slower, play time brings it back (it2, 2026-12-22)', await ev(`(() => { const m0 = G.mkp, st = state, tb = tab; G.mkp = {}; state = 'shop'; tab = 'mn'; const r = [];
+    const p0 = sellP('n:rune'), c0 = sellP('n:copper'); mkpAdd('n:rune', 30); mkpAdd('n:copper', 30); r.push(sellP('n:rune') < p0 * .6, sellP('n:copper') > c0 * .9);
+    r.push(mkpH('n:rune') > mkpH('n:copper') * 3, sellP('w:melee:1') === 100); mkpTick(mkpH('n:rune')); r.push(Math.abs(G.mkp['n:rune'] - 15) < .5);
+    G.mkp = {}; const b0 = bPrice('n:iron'); mkpAdd('n:iron', -400); r.push(bPrice('n:iron') > b0 * 1.2 && bPrice('n:iron') <= b0 * 1.5);
+    G.mkp = m0; state = st; tab = tb; return r.every(Boolean) })()`));
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
 

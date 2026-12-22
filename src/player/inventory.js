@@ -26,14 +26,14 @@ const XPR=(()=>{const o={},T=[30000,60000,120000];[['o',1],['x',5],['y',5],['t',
  [1000,3000,8000,20000].forEach((v,i)=>o['j:'+(4+i)]=v);[300,300,600,2000,150,300,300,300,300,300].forEach((v,i)=>o['i:'+i]=v);o['g:0']=6000;return o})();
 function iPrice(id){if(isGold(id))return iPrice(gB(id))*GOLDX;if(id[0]==='O')return phPrice(id);if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?g.wp?24000:6000:0}const [t,a,b]=ip(id);{const x=XPR[t+':'+a];if(x&&id===t+':'+a)return x}if(t==='m')return 200;if(t==='s'||t==='z'||t==='g'||t==='i')return 0;if(t==='d')return a==='b'?(b==='0'?600000:150000):a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='B'?BARS[a].p*3:t==='H'?(+a?0:100):t==='F'?CRM[a].p*3:t==='G'?GEMS[a].p*2:t==='K'?GEMS[a].p*3:t==='E'?HERBS[+a].p*3:t==='A'?AMMO[a].p*3:t==='C'?(+a<2?100:0):t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
-const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>OLWP[id]||iPrice(id);
+const OLWP={'f:bread':60,'f:shrimp':75,'f:trout':300,'p:pray':300},OLWS=Object.keys(OLWP),bPrice=id=>Math.round((OLWP[id]||iPrice(id))*mkpQ(id));
 /* merchants pay a third of the buy price. Pip buys every resource; the specialist for a resource pays more (it2, 2026-12-06):
    Hilda double for meat, Tobias 1.25x for hides and furs, Jack 1.5x for logs, Dorrin 1.5x for ore */
 /* it2: a merchant pays you at most SLIM coins, refilled every 10 minutes (per merchant, on this character) */
 const SLIM=10000,SLT=600000,SLIMX={w:100000,a:100000,wt:250000,ap:50000},slMax=t=>SLIMX[t]||SLIM; /* it2 (2026-12-11): Smithy Brom (weapons) and Elda (armour) pay up to 100k */
 const slLeft=t=>{const s=G.sl[t];return !s||Date.now()-s.t>=SLT?slMax(t):Math.max(0,slMax(t)-s.n)},slWhen=t=>{const s=G.sl[t];if(!s)return '';const ms=Math.max(0,SLT-(Date.now()-s.t)),m=Math.floor(ms/60000),q=Math.ceil(ms%60000/1000);return m+':'+String(q===60?59:q).padStart(2,'0')};
 const SELLX={bu:{h:2},tr:{h:1.25},lj:{l:1.5},mn:{n:1.5},mo:{q:1.5,f:1.5},g:{f:.6},sm:{B:1.5},cr:{F:1.5,K:1.5,G:1.5}}; /* it2: Pip takes cooked food cheap (0.6x); Old Marlo pays 1.5x for raw and cooked fish */
-const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/(RAWS.has(gB(id)[0])?6:3));
+const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math.floor(iPrice(id)*(tab==='wt'?1:.8)):Math.floor(iPrice(id)*(state==='shop'&&SELLX[tab]&&SELLX[tab][gB(id)[0]]||1)/(RAWS.has(gB(id)[0])?6:3)*mkpQ(id)); /* mkpQ: the price moves with the merchants' stock (shop-stock.js) */
 /* it2 (2026-12-22, the economy check, 2a): what you gather and make from it (logs, ore, bars, raw fish, food, hides) sells for 1/6 of its price, gear still 1/3 */
 const RAWS=new Set(['l','n','B','q','f','h']); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
@@ -242,7 +242,7 @@ function shopLB(){lbMe();if(ONLINE)lbSeen();
    tx(n.slice(0,18),x+44,y+17,mine?'#ffd860':'#fff',12);tx(r[i].toLocaleString(),x+w-120,y+17,'#e8c020',12,'right');tx(String(r[i+1]),x+w-20,y+17,'#9fe8ff',12,'right')})});
  tx('Your own characters and everyone you have played online with. Play online to meet more rivals!',W/2,440,'#bbb',10,'center')}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
-function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);G.log[id]=1;k++}
+function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);mkpAdd(id,-1);G.log[id]=1;k++} /* each one bought makes the next dearer (shop-stock.js) */
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
 /* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
    everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
@@ -325,11 +325,12 @@ function drinkSlot(i){
  if(P.ghost)return;if(P.pr>=P.prMax)return note('Your prayer is already full.',1.2);
  order({k:'dr',i})}
 function drink(){if(state!=='play'&&!hunting())return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
-function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: sell from that sack instead of the bag */if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n,left=slLeft(tab),each=sellP(id);n=Math.min(n||qty(id),qty(id),Math.floor(left/each));
+function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: sell from that sack instead of the bag */if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n,left=slLeft(tab),each=sellP(id);n=Math.min(n||qty(id),qty(id),mkpOn(id)?1e9:Math.floor(left/Math.max(1,each))); /* moving prices: the loop below stops at the wallet */
  if(n<1&&left>0&&each>left){OFR={i,sk,id,c:left,nm};menu=null;return} /* it2 (2026-12-18): worth more than the wallet holds: offer all that's left */
  if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3);
  if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};
- const k=sk?skTake(G,sk,i,n):takeN(G.inv,i,n),c=sellP(id)*k;G.sl[tab].n+=c;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
+ let c=0,m=0;if(mkpOn(id)){const S0=G.mkp&&G.mkp[mkpKey(id)]||0;for(;m<n;m++){const e=sellP(id);if(c+e>left)break;c+=e;mkpAdd(id,1)}if(G.mkp)G.mkp[mkpKey(id)]=S0;n=m;if(n<1&&left>0){OFR={i,sk,id,c:left,nm};menu=null;return}if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3)} /* one at a time: each sold lowers the next (shop-stock.js) */
+ const k=sk?skTake(G,sk,i,n):takeN(G.inv,i,n);if(mkpOn(id))mkpAdd(id,k);else c=sellP(id)*k;G.sl[tab].n+=c;G.purse=(G.purse||0)+c;note('Sold '+(k>1?k+'x ':'')+iName(id)+' for '+c.toLocaleString()+' coins (into your pouch)');save()}
 /* it2 (2026-12-18): sell many at once. A kind = one item, however many bag slots it fills (logs, ores and fish take a slot
    each outside their sacks, weapons and armour too); sellK sells n of a kind (0 = all) from the bag, or from sack sk */
 const sKey=v=>stk(v)?sBase(v):v,kHave=(b,sk)=>(sk?skL(G,sk):G.inv).reduce((t,v)=>t+(v&&sKey(v)===b?qty(v):0),0);
@@ -340,7 +341,7 @@ function sellK(b,n,sk){const L=()=>sk?skL(G,sk):G.inv,want=n||kHave(b,sk),p0=G.p
 let SXB=null,SXBT=[],CLKM=0,OFR=null;
 /* the shopkeeper's offer: one item for every coin left in the wallet. Accept sells it, decline keeps it */
 function ofrTake(){const o=OFR;OFR=null;if(!o||state!=='shop')return;const L=o.sk?skL(G,o.sk):G.inv;if(L[o.i]!==o.id||!canSell(o.id))return;const c=Math.min(o.c,slLeft(tab));if(c<1)return note(o.nm+' has no coins left for now.',3);
- if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};o.sk?skTake(G,o.sk,o.i,1):takeN(G.inv,o.i,1);G.sl[tab].n+=c;G.purse=(G.purse||0)+c;sfx('coin');note('Sold '+iName(o.id)+' for '+c.toLocaleString()+' coins (into your pouch)',3);save()}
+ if(!G.sl[tab]||Date.now()-G.sl[tab].t>=SLT)G.sl[tab]={t:Date.now(),n:0};o.sk?skTake(G,o.sk,o.i,1):takeN(G.inv,o.i,1);mkpAdd(o.id,1);G.sl[tab].n+=c;G.purse=(G.purse||0)+c;sfx('coin');note('Sold '+iName(o.id)+' for '+c.toLocaleString()+' coins (into your pouch)',3);save()}
 function sellX(b,sk){SXB={b,sk,s:''};menu=null}
 function sxKey(e,k){if(OFR){e.preventDefault();if(k==='escape')OFR=null;else if(k==='enter')ofrTake();return true}if(!SXB)return false;e.preventDefault();if(k==='escape')SXB=null;else if(k==='enter')sxGo();else if(k==='backspace')SXB.s=SXB.s.slice(0,-1);else if(/^[0-9]$/.test(e.key)&&SXB.s.length<7)SXB.s=(SXB.s+e.key).replace(/^0+/,'');return true}
 function sxGo(){const o=SXB;SXB=null;if(!o||!+o.s)return;sellK(o.b,Math.min(+o.s,kHave(o.b,o.sk)),o.sk);}

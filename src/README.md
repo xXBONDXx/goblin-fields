@@ -41,6 +41,7 @@ In the order they're joined:
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |
 | `player/dev-fly.js` | dev mode's flying and far zoom |
 | `player/inventory.js` | item names and prices, buying, using, eating, selling |
+| `player/shop-stock.js` | prices that move with the merchants' stock (`G.mkp`): selling lowers them, buying raises them, play time brings them back |
 | `combat/fight.js` | the fight: kits, orders, starting a run |
 | `combat/keep.js` | the old keep's maze |
 | `combat/waves-and-hits.js` | waves, bosses, damage, drops, shots, the fight's step |

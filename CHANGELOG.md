@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Prices now move with the merchants' stock.** Each log, ore, bar, fish, food or hide you sell makes the next one pay a little less, and each one you buy makes the next a little dearer. Rare things like rune ore swing much faster than common ones. While you play, prices drift back to normal: common things in about 10 minutes, rare ones over about an hour. A red or green arrow in Jack's and Dorrin's lists shows when a price is off normal.
+
 - **The economy, rebalanced so a million coins means something:**
   - Everyone's coins (bank and pouch) have been halved, once.
   - Logs, ore, bars, fish, food and hides now sell for half what they did. Weapons, armour and other gear sell as before.

@@ -106,7 +106,7 @@ function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back
  const n=R(SQN0,SQN1),q=G.sq[m]={id:o[0],n,xp:Math.round(o[2]*n*SQXP),c:Math.round(sqMV(o[0])*n*SQPAY)};save();sfx('click');
  note('Bring me '+q.n+' '+iName(q.id).toLowerCase()+'. I pay '+q.c.toLocaleString()+' coins and '+q.xp.toLocaleString()+' '+SK[k]+' XP.',5)}
 function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasN(q.id);if(h<q.n)return note('You have '+h+' of the '+q.n+' '+iName(q.id).toLowerCase()+'. Bring me the rest!',3);
- takeId(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
+ takeId(q.id,q.n);mkpAdd(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
  note('Job done! +'+q.c.toLocaleString()+' coins (into your pouch) and +'+q.xp.toLocaleString()+' '+SK[SQM[m]]+' XP.',4);save()}
 /* it2 (2026-12-10): hand a spare skilling-set piece to that skill's master for XP: 50 of the best thing you can do at your level.
    Only a spare: one in your bag while you have another (worn, in your bag, wardrobe, storage, or held by Captain Garrick) */
@@ -152,7 +152,7 @@ function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
  if(!q)btn(x+w/2-90,y+316,180,34,'Take the order',()=>{G.shq[m]={g:SHQ[m].map(()=>0),k:0};save();note('Good. Bring it all here, a bit at a time if you like.',3)},'#3a5a30');
  else btn(x+w/2-90,y+316,180,34,'Hand in what I have',()=>shqHand(m),'#3a5a30')}
 function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;
- need-=takeId(c.id,need);
+ need-=takeId(c.id,need);mkpAdd(c.id,c.n);
  G.purse=(G.purse||0)+c.coins;sfx('coin');note('Contract done! +'+c.coins.toLocaleString()+' coins (into your pouch)',3);G.hc=null;HCO=null;save()}
 function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y+22,'#ffd860',12,'center');
  const c=G.hc;
@@ -176,12 +176,12 @@ function shopLumber(){toolList(AXES,'x','wc');
  const L=Object.values(TREES),x=404,y=96,h=H-64-y,rh=Math.min(40,Math.floor((h-46)/L.length));card(x,y,384,h);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center'); /* rows shrink to fit them all (it2, 2026-12-21: they ran under the buttons) */
  L.forEach((t,i)=>{const id='l:'+t.log,ry=y+38+i*rh,k=(rh-4)/36;inset(x+12,ry,360,rh-4);drawIcon(id,x+16,ry+3,Math.round(28*k));
   tx(t.n+' (level '+t.lv+')',x+50,ry+Math.round(13*k)+1,bl('wc')>=t.lv?'#fff':'#f88',11);txFit(TRWH[t.log]?TRWH[t.log]+(t.ax?' ('+AXES[t.ax][0].split(' ')[0].toLowerCase()+' axe+)':''):t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+Math.round(26*k)+1,'#999',9,'left',176);
-  stBuy(id,x+232,ry+(rh-4)/2-10);tx('pays '+sellP(id),x+364,ry+(rh-4)/2+4,'#e8c020',10,'right')});
+  stBuy(id,x+232,ry+(rh-4)/2-10);tx('pays '+sellP(id),x+364,ry+(rh-4)/2+4,'#e8c020',10,'right');mkpMark(id,x+374,ry+(rh-4)/2+4)});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center');tx('I sell logs too. Right-click Buy for more.',206,446,'#bbb',10,'center')}
 const TRWH={6:'The Dark Oak Forest',7:'The Elder Woods',8:'The Elven Grove',9:'Seafarer Isle',10:'Frostpeak and the pine woods'}; /* where the far trees grow (the list said the Dark Oak Forest or the quarry for all of them) */
 /* laforge_gary (#suggestions, 2026-12-22, it2's list item 9): Jack sells logs and Dorrin sells ore, at the shop price (3x what they pay) */
 function stBuy(id,x,y){const c=bPrice(id);btn(x,y,64,20,'Buy '+(c>=1000?Math.round(c/100)/10+'k':c),()=>buy(id),null,cash()<c||!invFree()&&!G.inv.some(v=>v&&sBase(v)===id));rcLast(()=>buyMenu(id));
- if(inR(x,y,64,20))tip=['Buy one '+iName(id).toLowerCase()+' for '+c.toLocaleString()+' coins','Right-click to buy more']}
+ if(inR(x,y,64,20))tip=['Buy one '+iName(id).toLowerCase()+' for '+c.toLocaleString()+' coins','Right-click to buy more',mkpTip(id)].filter(Boolean)}
 /* Durrik's quest, The old shaft (it2, 2026-12-07; Dorrin's brother, by the shaft): at Mining 30 he asks for OQN support beams (which you can make once you have
    the quest, at Crafting 30), OQL lanterns and OQO lamp oil, to open the boarded-up shaft in the Dark Oak Forest. G.oq: 0 not
    started, 1 started, 2 done (the shaft is open) */
@@ -213,7 +213,7 @@ function shopMiner(){toolList(PICKS,'y','mine');
  const x=404,y=96;card(x,y,384,340);tx('ORES, AND WHAT I PAY',x+192,y+24,'#ffd860',12,'center');
  Object.keys(ORES).filter(k=>!ORES[k].rg).forEach((k,i)=>{const o=ORES[k],id='n:'+k,ry=y+36+i*33;inset(x+12,ry,360,31);drawIcon(id,x+16,ry+2,27);
   tx(o.n+' (level '+o.lv+')',x+50,ry+14,bl('mine')>=o.lv?'#fff':'#f88',11);txFit((o.dk?'Dark Oak mine ':'Mine level ')+o.L+' · '+PKN[o.pk]+' pick or better',x+50,ry+27,'#999',9,'left',172);
-  stBuy(id,x+232,ry+6);tx('pays '+sellP(id),x+364,ry+20,'#e8c020',10,'right')});
+  stBuy(id,x+232,ry+6);tx('pays '+sellP(id),x+364,ry+20,'#e8c020',10,'right');mkpMark(id,x+374,ry+20)});
  tx('A rope from Pip takes you down each level.',206,420,'#bbb',10,'center');tx('I buy ore and pickaxes: click Sell items.',206,440,'#e8c020',11,'center');tx('I sell ore too. Right-click Buy for more.',206,456,'#bbb',10,'center')}
 function shopButcher(){
  {const x=12,y=96,id='k:0',c=iPrice(id),hov=inR(x,y,380,126);card(x,y,380,126,hov);drawIcon(id,x+8,y+10,52);

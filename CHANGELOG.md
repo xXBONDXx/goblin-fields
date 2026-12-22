@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Wildlife and more to hunt.** Out in the wild, rabbits, squirrels, foxes and deer now wander around you and bolt when you get close, and flocks of birds fly over now and then. The wild country also has twice as many animals you can hunt.
+
 - **Three times as many fishing spots.** Every region now has 12 spots for its own fish (was 4), spread along its rivers, lakes and coast.
 
 - **The woods slow you down.** Off the roads, walking through forest and pine woods out in the wild is 20% slower, so the roads are the quick way round. Towns, camps and meadows are as before.

@@ -299,7 +299,7 @@ const RGOF={peak:'frost',plateau:'frost',snow:'ice',elder:'elder',desert:'sand',
   const open=(x,y)=>x>150&&y>150&&x<w-150&&y<h-150&&!wildBlk(o[0]+x,o[1]+y)&&!town(x,y)&&!VSTOP.some(v=>Math.abs(v.wx-o[0]-x)+Math.abs(v.wy-o[1]-y)<900)&&roadD(o[0]+x,o[1]+y)>90;
   const spot=gap=>{for(let t=0;t<400;t++){const x=Math.round(150+r()*(w-300)),y=Math.round(150+r()*(h-300));if(!open(x,y)||used.some(u=>Math.abs(u[0]-x)+Math.abs(u[1]-y)<gap))continue;used.push([x,y]);return [x,y]}return null};
   let fa;if(typeof q[2]==='string'){const b=WREGN[+q[2].slice(1)],rg=b[0]==='Seafarer Isle'?'isle':b[0]==='Sapphire Isles'?'saph':RGOF[b[1]];fa=Object.keys(ANI).filter(t=>ANI[t].rg===rg&&!ANI[t].mb).map(t=>[t,3])}else fa=WFAU[q[2]]||WFAU[0];
-  for(const [t,n] of fa)for(let k=0;k<n;k++){const p=spot(220);if(p)HUNT.push([z,t,p[0],p[1]])}
+  for(const [t,n] of fa)for(let k=0;k<n*(ANI[t].mon?1:2);k++){const p=spot(220);if(p)HUNT.push([z,t,p[0],p[1]])} /* animals twice over (it2's list item 22, 2026-12-22: "better hunting spots") */
   const rk=typeof q[2]==='string'?[]:WROCK[q[2]]||[];if(rk.length)WRK[z]=rk.map(k=>{const p=spot(200);return p&&{z,k,x:p[0],y:p[1],dt:0,big:0}}).filter(Boolean)}}
 for(const z in NRG)RCNEED[z]=NRG[z].need; /* their chests' locks */
 for(const h of HUNT)if(RGZ(h[0])&&h[1]!=='mboss'){const [dx,dy]=fixSpot(h[0],[[h[2],h[3]]]);h[2]+=dx;h[3]+=dy}

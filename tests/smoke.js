@@ -198,6 +198,9 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('wildlife wanders the wild round you (show only) and runs off when you come close (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0]; P.zn = 0; P.x = 11377 - o[0]; P.y = 31341 - o[1]; WLA = []; const R0 = Math.random;
+    for (let i = 0; i < 400 && WLA.length < 3; i++) wlStep(1); const n = WLA.length; const a = WLA[0]; if (a) { a.x = o[0] + P.x + 60; a.y = o[1] + P.y; a.tx = a.x; a.ty = a.y; a.run = 0; wlStep(.1) }
+    const ran = !!a && a.run > 0; P.zn = 1; wlStep(.1); const gone = WLA.length === 0; P.zn = z; P.x = x; P.y = y; return n >= 3 && ran && gone })()`));
   check('slower in the woods off the roads, not in towns or on meadows (bond, it2, 2026-12-22)', await ev(`(() => { const F = WKIND.indexOf('forest'), M = WKIND.indexOf('meadow'); let f = null, m = null;
     for (let x = WX0 + 50; x < WX1 && (!f || !m); x += 397) for (let y = WY0 + 50; y < WY1 && (!f || !m); y += 389) { if (!freeAt(x, y) || zAt(x, y) >= 0 || safeW(x, y) || roadV(x, y) < 60) continue; if (!f && gK(x, y) === F) f = [x, y]; if (!m && gK(x, y) === M) m = [x, y] }
     return !!f && !!m && roadMul(...f) === BSLX && roadMul(...m) === 1 && roadMul(WO[0][0] + 400, WO[0][1] + 300) === 1 })()`));

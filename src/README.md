@@ -97,6 +97,7 @@ In the order they're joined:
 | `world/draw-world.js` | the world in 3D, day and night |
 | `world/trader.js` | the wandering trader |
 | `world/stable.js` | the stable outside the east gate: Hollis's saddle quest, buying a horse, riding (the whistle key, `p.rd`) |
+| `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
 | `ui/map.js` | the minimap and the world map |
 | `world/trails-and-walking.js` | the trails, and where you can stand |
 | `world/scenery.js` | lakeside and trail scenery |

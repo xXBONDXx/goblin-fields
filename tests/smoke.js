@@ -789,7 +789,7 @@ function check(name, ok, detail) {
       r.push(A.some(a => a.z === 10 && a.t === 'bat') && A.some(a => a.z === 13 && a.t === 'werewolf') && TRAPS[1].a.includes('bat') && !hAni().includes('vampire') && !COOKR['h:vampire:0']);
       const v = A.find(a => a.t === 'vampire'); P.zn = v.z; P.x = v.x + 150; P.y = v.y; v.tg = -1; v.wt = 9; huntStep(1 / 60); r.push(v.tg === -1);   /* too far: leaves you alone */
       P.x = v.x + 40; huntStep(1 / 60); r.push(v.tg === P.slot);                                                                              /* close: attacks */
-      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; const pu0 = G.purse || 0; caveDrop('bat'); r.push(G.inv.every(q => !q) && (G.purse || 0) > pu0); /* it2: a killed bat gives coins, not loot */
+      v.tg = -1; v.x = v.hx; v.y = v.hy; G.inv = Array(INV).fill(null); Math.random = () => .05; const pu0 = G.purse || 0; caveDrop('bat'); r.push(G.inv.every(q => !q || q === 'F:bwing') && (G.purse || 0) > pu0); G.inv = Array(INV).fill(null); /* it2: a killed bat gives coins, not loot; but a bat wing now and then, for the Batwing staff (it2, 2026-12-22) */
       caveDrop('vampire'); batLoot(); caveDrop('werewolf'); Math.random = rnd; /* a bat's lantern comes from a Hunter catch */
       r.push(['i:0', 'i:1', 'i:2'].every(id => G.inv.includes(id)) && G.inv.some(q => q && sBase(q) === 'i:4'));
       useItem(G.inv.indexOf('i:0')); r.push(G.inv.includes('i:3') && !G.inv.includes('i:1'));                                                  /* a lantern */
@@ -1005,7 +1005,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.35); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 32 + RBW.length && iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 35 + RBW.length && /* 32, plus the three elven weapons (it2, 2026-12-22) */ iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -2043,9 +2043,19 @@ function check(name, ok, detail) {
     r.push(all.every(([k, a]) => a.hv ? a.sp === .7 && near(a.dm, a.q * 1.4) && !a.qk : a.qk ? a.sp === 1.4 && near(a.dm, a.q * .7) : inR(a.sp || 1, .8, 1.25)));
     r.push(all.every(([k, a]) => (!a.cr || inR(a.cr, .05, .15)) && (!a.hg || !k.startsWith('melee'))));
     const n = f => all.filter(([k, a]) => f(a)).length; r.push(n(a => a.hv) >= 8 && n(a => a.qk) >= 8 && n(a => a.cr) >= 8 && n(a => a.hg) >= 6 && n(a => !a.hv && !a.qk) >= 12);
-    r.push(all.every(([k]) => UNQ('w:' + k)) && ST.every(s => ITEMS[s].every((w, t) => UNQ('w:' + s + ':' + t) || !WATK[s + ':' + t]))); /* the shops' weapons have nothing of it */
+    const elv = k => ELW[k.split(':')[0]] === +k.split(':')[1]; /* the elven weapons (it2, 2026-12-22): bought, with their own way of attacking */
+    r.push(all.every(([k]) => UNQ('w:' + k) || elv(k)) && ST.every(s => ITEMS[s].every((w, t) => UNQ('w:' + s + ':' + t) || elv(s + ':' + t) || !WATK[s + ':' + t]))); /* the other shop weapons have nothing of it */
     r.push(iTip('w:melee:26').some(l => l.startsWith('Slow:')) && iTip('w:melee:25').some(l => l.startsWith('Fast:')) && iTip('w:magic:28').some(l => l.includes('15% chance')) && iTip('w:ranged:23').some(l => l.startsWith('Homing')) && !iTip('w:melee:3').some(l => /^(Slow|Fast|Critical|Homing)/.test(l)));
     return JSON.stringify(r) })()`));
+  // it2 (2026-12-22): four more crafted weapons, a stat-gem slot on every crafted weapon, the elven weapons at +17
+  check('the new crafted weapons: on the line, with recipes and drops; one stat-gem slot on crafted weapons; the elven weapons at +17', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    const ws = Object.values(XWI); r.push(ws.length === 4 && ws.every(id => { const [, s, t] = id.split(':'), w = ITEMS[s][+t]; return w && TIERC[s][+t] && CRR.some(q => q.id === id) && CRAFTW.has(id) && !UNQ(id) }));
+    r.push(XWEP.every(([s, n, lv, mh]) => mh === Math.round(lv < 25 ? 2 + (lv - 1) * 4 / 24 : 6 + (lv - 25) * 4 / 15)));
+    G.inv = Array(INV).fill(null); const mr = Math.random; Math.random = () => .01; for (const t in XDROP) xDrop(t); Math.random = mr; r.push(Object.values(XDROP).every(([id]) => G.inv.includes(id) && CRM[id.slice(2)]));
+    r.push(gemCap('w:melee:10') === 1 && gemCap(XWI['Bone longbow']) === 1 && gemCap('w:melee:3') === 0 && gemNo('w:melee:10', 'pierce') !== null && gemNo('w:melee:10', 'atk') === null && gemNo('w:melee:3', 'atk') !== null);
+    G.gem = { 'w:melee:10': ['atk'] }; r.push(gemNo('w:melee:10', 'as') !== null);
+    r.push(ST.every(s => ITEMS[s][ELW[s]][2] === 17) && ITEMS.melee[ELW.melee][4] === 'bleed' && !!WATK['ranged:' + ELW.ranged].hg && !!WATK['magic:' + ELW.magic].hg);
+    G = fixG(g); return JSON.stringify(r) })()`) === '[true,true,true,true,true,true]', 'extras');
   check('uniques: slow ones 30% slower and 40% harder, fast ones 40% faster and 30% lighter, criticals of 5 to 15%, homing only on bows and staffs, all in their tooltips; shop weapons as they were', wst.every(Boolean), wst);
   const wfi = JSON.parse(await ev(`(() => { const r = [], keep = JSON.stringify([G.lv, G.eq, G.style, G.dur, G.wr, G.xp]), s0 = [cur]; G.wr = [-1, -1, -1]; /* no armour set: one of them has criticals of its own */ for (const k in G.lv) G.lv[k] = 99; quiet = false;
     const foe = (x, y) => ({ id: NID++, t: 'goblin', x, y, hp: 1e8, max: 1e8, cd: 1e8, flash: 0, wob: 0, dir: 1 });

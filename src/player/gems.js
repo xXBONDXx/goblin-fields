@@ -31,12 +31,14 @@ function gemFire(e,p,s){const b=Math.max(3,Math.round(p.kit.base[s]*.12)),on=(e.
 function gemBounce(b,e,L){if(!(b.gb>0)||b.fol)return false;let t=null,td=200;for(const o of L){if(o===e||o.hp<=0||o.dead>0||b.hit.includes(o.id))continue;const d=dist(o.x,o.y,e.x,e.y);if(d<td){td=d;t=o}}
  if(!t)return false;const v=Math.sqrt(b.vx*b.vx+b.vy*b.vy),[ux,uy]=unit(t.x-e.x,t.y-e.y);b.x=e.x;b.y=e.y;b.vx=ux*v;b.vy=uy*v;b.life=Math.max(b.life,.7);b.gb=0;b.hit.push(e.id);return true}
 /* setting and taking out */
-function gemNo(id,k){const g=GMK[k],L=gemsOf(id);if(!g||!UNQ(id))return 'Only boss uniques have gem slots.';if(L.includes(k))return 'It already has that gem. Each one can only hold one of a kind.';if(L.length>=3)return 'All 3 slots are full: take one out first.';
+/* how many gem slots: 3 on a boss unique, 1 on a crafted extra weapon (it2, 2026-12-22: stat gems only), none on anything else */
+const gemCap=id=>UNQ(id)?3:CRAFTW.has(gB(id))?1:0;
+function gemNo(id,k){const g=GMK[k],L=gemsOf(id),n=gemCap(id);if(!g||!n)return 'Only boss uniques and crafted weapons have gem slots.';if(n<3&&g.wp)return 'Crafted weapons take stat gems only.';if(L.includes(k))return 'It already has that gem. Each one can only hold one of a kind.';if(L.length>=n)return n>1?'All '+n+' slots are full: take one out first.':'Its slot is full: take the gem out first.';
  if(g.wp&&(id[0]!=='w'||!g.st.includes(ip(id)[1])))return 'That gem only goes in '+g.wp+'.';if(k==='bounce'&&id==='w:magic:6')return 'Its sunbeam already goes through every foe: nothing to bounce.';return null}
 function gemSet(id,k){const no=gemNo(id,k);if(no)return note(no,3);if(hasN('J:'+k)<1)return;takeId('J:'+k,1);G.gem[id]=gemsOf(id).concat([k]);sfx('drop');burst(W/2+120,220,16,[GMK[k].c,GEMC],140,.6,40);note(GMK[k].n+' set. '+GMK[k].d+'.',3);save()}
 function gemOut(id,i){const L=gemsOf(id),k=L[i];if(!k)return;if(!invAdd('J:'+k))return note('Your bag is full.',2.5);L.splice(i,1);if(L.length)G.gem[id]=L;else delete G.gem[id];sfx('click');save()}
 function drawSockets(id,x,y,w){const L=gemsOf(id),cw=w/3;
- for(let i=0;i<3;i++){const sx=x+i*cw,k=L[i],hov=inR(sx,y,42,42);inset(sx,y,42,42);ctx.strokeStyle=k?GEMC:'#5a4a5a';ctx.lineWidth=2;ctx.strokeRect(sx+1,y+1,40,40);
+ for(let i=0;i<gemCap(id);i++){const sx=x+i*cw,k=L[i],hov=inR(sx,y,42,42);inset(sx,y,42,42);ctx.strokeStyle=k?GEMC:'#5a4a5a';ctx.lineWidth=2;ctx.strokeRect(sx+1,y+1,40,40);
   if(k){drawIcon('J:'+k,sx+3,y+3,36);BT.push({x:sx,y,w:42,h:42,fn:()=>gemOut(id,i)});wrap(GMK[k].s,12).forEach((l,j)=>tx(l,sx+48,y+18+j*12,GMK[k].c,10));if(hov)tip=iTip('J:'+k).slice(0,2).concat(['Click to take it out'])}
   else{ctx.fillStyle='rgba(255,79,168,.12)';ctx.fillRect(sx+12,y+12,18,18);tx('empty',sx+48,y+24,'#777',10)}}
  const B=Object.keys(GMK).filter(k=>hasN('J:'+k)>0);tx(B.length?'Gems in your bag: click one to set it.':'No gems in your bag. Dungeon and spire bosses drop them.',x,y+62,'#ddd',10);

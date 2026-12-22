@@ -1,10 +1,10 @@
 /* ================= items ================= */
 /* weapons: [name, level needed, max-hit bonus, price, special]. Slot 4 of each style is a boss drop and is never sold in shops. */
 const ITEMS={
- melee:[['Bronze sword',1,0,0],['Steel scimitar',12,4,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Dragon scimitar',45,20,150000],['Obsidian greatsword',30,14,60000] /* swapped: dragon beats obsidian, like the plate (it2, 2026-12-08) */,['Razor tooth',45,12,24000],['Iron sword',3,1,120],['Elven blade',60,25,250000]] /* 11: smithed only (it2, 2026-12-08) */,
- ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Dragonhunter crossbow',45,20,150000],['Composite bow',45,12,24000],['Vine bow',20,5,1200],['Elven longbow',60,25,250000]],
+ melee:[['Bronze sword',1,0,0],['Steel scimitar',12,4,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Dragon scimitar',45,20,150000],['Obsidian greatsword',30,14,60000] /* swapped: dragon beats obsidian, like the plate (it2, 2026-12-08) */,['Razor tooth',45,12,24000],['Iron sword',3,1,120],['Elven blade',60,17,250000,'bleed'] /* it2 (2026-12-22): +17 like any level 60 weapon, but fast, light and bleeding (WATK) */] /* 11: smithed only (it2, 2026-12-08) */,
+ ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Dragonhunter crossbow',45,20,150000],['Composite bow',45,12,24000],['Vine bow',20,5,1200],['Elven longbow',60,17,250000]],
  magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',14,7,9000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Ancient staff',30,14,60000],['Staff of the void',45,20,150000],
-  ['Entwood staff',50,13,18000],['Goblin staff',20,5,1200],['Orc staff',45,12,24000],['Goblin shaman staff',30,7,6000],['Elven crystal staff',60,25,250000]] /* 10 (melee, ranged), 12 (magic): crafted from orc drops (it2, 2026-12-08) */ /* 10: it2 (2026-12-08): crafted only (an ent limb, willow logs, earth runes); it took the Staff of fire's place, and fire its.
+  ['Entwood staff',50,13,18000],['Goblin staff',20,5,1200],['Orc staff',45,12,24000],['Goblin shaman staff',30,7,6000],['Elven crystal staff',60,17,250000]] /* 10 (melee, ranged), 12 (magic): crafted from orc drops (it2, 2026-12-08) */ /* 10: it2 (2026-12-08): crafted only (an ent limb, willow logs, earth runes); it took the Staff of fire's place, and fire its.
   11: the Goblin staff (it2, 2026-12-08): crafted only, between water and earth, with goblin ears */
 };
 /* the main weapon tiers (it2, 2026-12-08, "1a 2a 4b 5b"): one per armour tier in each style, made at the armour's levels (7/30/45/60/70),
@@ -23,7 +23,11 @@ const WATK={'melee:4':wHv(.8,{d:'slow, heavy swings that also send out a shockwa
  'ranged:4':wHv(1,{d:'slow, heavy flaming arrows'}),'ranged:5':{dm:.45,d:'3 silk arrows in a fan'},
  'ranged:6':wHv(.91,{d:'slow bolts that pierce and chain lightning to 2 more foes'}),'ranged:7':wCr(.6,.1,{d:'2 arrows side by side'}),
  'magic:4':{hm:1,d:'a skull that hunts down the nearest foe'},'magic:5':{d:'an ice shard that slows what it hits'},
- 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':wHv(.8,{d:'a big, slow fireball with a wide blast'})};
+ 'magic:6':{dm:.6,d:'a sunbeam that hits every foe in a line'},'magic:7':wHv(.8,{d:'a big, slow fireball with a wide blast'}),
+ /* the elven weapons (it2, 2026-12-22): the same damage per second as any level 60 weapon, applied differently. The blade: 40% faster, .6 a hit,
+    and its bleed (ITEMS) makes up the rest; the bow and staff: shots 30% faster, so they reach 30% further, and curve gently to a foe (hg) */
+ 'melee:12':{sp:1.4,dm:.6,qk:1,q:.6/.7,d:'very fast, lighter slashes that make foes bleed'},'ranged:12':{v:680,hg:1,d:'arrows fly further and curve gently towards a foe'},
+ 'magic:14':{v:440,hg:1,d:'spells fly further and curve gently towards a foe'}};
 const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>Math.max(1,Math.round(m*(WA(p,s).dm||1)));
 /* what a weapon's tooltip says about all that */
 const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
@@ -134,6 +138,9 @@ R({id:'w:ranged:9',lv:70,need:[['l:5',2],['F:dhide',2],['F:string',2]],st:'fletc
 R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch',gl:'Orc staff (orc hearts)',m:2});
  R({id:'w:ranged:11',lv:25,need:[['F:vine',5],['l:1',2]],st:'fletch',gl:'Vine bow (vine strings)',m:2});R({id:'w:magic:13',lv:35,need:[['F:bladder',5],['l:2',2],['F:gear',1]],st:'fletch',gl:'Goblin shaman staff (full bladders)',m:2});
  R({id:'w:magic:11',lv:25,need:[['F:gear',5],['l:1',2]],st:'fletch',gl:'Goblin staff (goblin ears)',m:2});
+ /* it2 (2026-12-22): the four newer extras (data/extra-weapons.js) */
+ R({id:XWI['Antler bow'],lv:15,need:[['F:antler',5],['l:1',2],['F:string',1]],st:'fletch',gl:'Antler bow (deer antlers)',m:2});R({id:XWI['Batwing staff'],lv:15,need:[['F:bwing',5],['l:1',2]],st:'fletch',gl:'Batwing staff (bat wings)',m:2});
+ R({id:XWI['Golemfist mace'],lv:35,need:[['F:gcore',5],['B:iron',2]],st:'wood',gl:'Golemfist mace (golem cores)',m:2});R({id:XWI['Bone longbow'],lv:35,need:[['F:obone',5],['l:2',2],['F:string',1]],st:'fletch',gl:'Bone longbow (old bones)',m:2});
  R({id:'w:magic:10',lv:55,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
  [['a0',5,'bronze','l:0'],['a1',20,'iron','l:0'],['a2',45,'mithril','l:2'],['a3',65,'adamant','l:3'],['a4',85,'rune','l:4']].forEach(([a,lv,b,l])=>R({id:'A:'+a,n:15,lv,need:[['B:'+b,1],[l,1]],st:'fletch',gl:'Arrows, 15 at a time',m:1.2}));
  GEMK.forEach(g=>R({id:'K:'+g,lv:GEMS[g].lv,need:[['G:'+g,1]],st:'jewel',gl:'Cut gems',job:1}));

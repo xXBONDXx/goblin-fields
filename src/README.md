@@ -26,6 +26,7 @@ In the order they're joined:
 | `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
 | `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
 | `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
+| `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |

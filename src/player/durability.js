@@ -24,13 +24,17 @@ let GSU=null,GSEL=null;
 const uqList=f=>[...new Set(uqOn(true).concat(G.inv.filter(v=>v&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
 function gsOpen(){CUI=null;menu=null;GSU={};GSEL=null}
 function drawGsu(){if(nearStation()!=='gem'){GSU=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;card(x,y,w,h);tx('GEMSETTER\'S BENCH',x+16,y+26,'#ffd860',14);btn(x+w-84,y+8,72,26,'Close',()=>{GSU=null});drawFix(x+8,y+40,w-16,h-48,null,true)}
-function drawFix(x,y,w,h,f,bench){const L=uqList(f);card(x,y,296,h);card(x+304,y,w-304,h);
- tx('Your uniques',x+12,y+20,'#ddd',11);
+/* the bench also lists crafted extra weapons, for their one gem slot (it2, 2026-12-22): they don't wear down, so no repair or breaking down */
+const crList=()=>[...new Set(ST.filter(s=>G.eq[s]>=0).map(s=>'w:'+s+':'+G.eq[s]).concat(G.inv.filter(v=>v)).map(gB))].filter(id=>CRAFTW.has(id));
+function drawFix(x,y,w,h,f,bench){const L=bench?uqList(f).concat(crList()):uqList(f);card(x,y,296,h);card(x+304,y,w-304,h);
+ tx(bench?'Your uniques and crafted weapons':'Your uniques',x+12,y+20,'#ddd',11);
  if(!L.includes(GSEL))GSEL=L[0]||null;
  L.slice(0,36).forEach((id,i)=>{const sx=x+10+(i%6)*47,sy=y+30+Math.floor(i/6)*47;slot(sx,sy,42,id,()=>{GSEL=id},null,id===GSEL);if(!G.inv.includes(id))tx('on',sx+39,sy+12,'#9fe8ff',8,'right')});
  [0,1,2].forEach(r=>{const fx=x+12+r*94,fy=y+h-40;drawIcon('F:frag'+r,fx,fy,30);tx('x'+hasN('F:frag'+r),fx+34,fy+14,FRAGC[r],12);tx(FRAGN[r],fx+34,fy+26,'#999',8);if(inR(fx,fy,90,32))tip=iTip('F:frag'+r)});
  const cx=x+304+(w-304)/2,rx=x+304+16,rw=w-304-32;
  if(!GSEL){tx('No uniques '+(bench?'on you or in your bag.':'I can mend on you or in your bag.'),cx,y+90,'#ddd',12,'center');tx('Bosses drop them, and they wear down as you fight.',cx,y+112,'#999',10,'center');return}
+ if(bench&&CRAFTW.has(GSEL)){const id=GSEL,on=!G.inv.includes(id);drawIcon(id,rx,y+14,64);tx(iName(id),rx+78,y+34,'#fff',14);tx('Crafted weapon'+(on?', you have it on':', in your bag'),rx+78,y+52,'#c8e070',11);
+  tx('One gem slot, for a stat gem. It doesn\'t wear down.',rx+78,y+70,'#aaa',10);drawSockets(id,rx,y+104,rw);return}
  const id=GSEL,r=URAR(id),d=dur(id),c=uqCost(id),fr=uqFrag(id),have=hasN(fr),on=!G.inv.includes(id),sk=ugUniq(id);
  drawIcon(id,rx,y+14,64);tx(iName(id),rx+78,y+34,'#fff',14);tx(FRAGN[r]+' unique'+(on?', you have it on':', in your bag'),rx+78,y+52,FRAGC[r],11);
  inset(rx+78,y+60,rw-78,14);ctx.fillStyle=d/DURMAX>.5?'#4ab84a':d/DURMAX>.2?'#d8b020':'#d04828';ctx.fillRect(rx+79,y+61,(rw-80)*d/DURMAX,12);tx(d+' / '+DURMAX,rx+78+(rw-78)/2,y+71,'#fff',10,'center');

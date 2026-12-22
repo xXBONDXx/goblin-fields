@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- Jack the lumberjack now sells logs and Dorrin the miner sells ore, at three times what they pay for them (right-click Buy for 5, 10 or 50). Jack's list also says where each far-off tree really grows.
+- In a few places in the woods two trees grew on the same spot, often a pine inside a leafy tree. Chopping one left the other standing; now they fall together.
+
 - Fighting on a hill no longer looks broken: your character stays on the slope beside what they're fighting all through a sword swing, instead of dropping to the foot of the hill. The swing's arc is drawn on the hill too.
 - Levelling up Mining, Smithing or any other skill no longer tells you a "max hit": only Attack, Ranged and Magic do.
 

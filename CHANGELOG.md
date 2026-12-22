@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Two new skilling bosses**, like the Tidemaw: they never hurt you, but you have 5 minutes. **The Stoneheart** wakes in the quarry: mine it with your pickaxe (E); a better pick and a higher Mining level hit harder. **The Iron Colossus** wakes on the forge's round floor: hammer bars into it (E, with a hammer and bars); better bars hit harder. A win pays coins and 1,500 Mining or Smithing XP, plus ore or your bars back, and 1 in 40 gives a new pet: the Pebble golem (+5% Mining XP) or the Iron hound (+5% Smithing XP), sure by your 80th win. Teammates share the fight.
+
 - **Gold panning.** Buy a gold pan from Dorrin, stand by any river and press E to pan. It trains Mining. You'll find pay dirt (click it to sift out ore your Mining level allows) and now and then a gold nugget. Dorrin trades nuggets for things to wear: a Prospector's hat, gold earrings, a gold chain and a golden crown, up to 3 at once, and other players see them.
 
 - **Shifty Sid's cousins** have set up shop in other towns, each selling three artifacts you can't get anywhere else: Sly Silas in Redmesa (Scarab of Plenty, Sun-baked idol, Prospector's lodestone), Shady Sadie in Northwatch Fort (Frostbitten rune, Hearthstone, Woodsman's token) and Crooked Cormac in Starfall Cove (Mermaid's comb, Drowned captain's charm, Fisher's luck). The lodestone, token and Fisher's luck are the first skilling artifacts: +10% Mining, Woodcutting or Fishing XP.

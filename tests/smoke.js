@@ -426,6 +426,11 @@ function check(name, ok, detail) {
     r.push(mkpH('n:rune') > mkpH('n:copper') * 3, sellP('w:melee:1') === 100); mkpTick(mkpH('n:rune')); r.push(Math.abs(G.mkp['n:rune'] - 15) < .5);
     G.mkp = {}; const b0 = bPrice('n:iron'); mkpAdd('n:iron', -400); r.push(bPrice('n:iron') > b0 * 1.2 && bPrice('n:iron') <= b0 * 1.5);
     G.mkp = m0; state = st; tab = tb; return r.every(Boolean) })()`));
+  check('The Stoneheart and the Iron Colossus wake with someone near, take blows as orders, and pay Mining / Smithing XP on a win (it2, 2026-12-22)', await ev(`(() => { const g = JSON.stringify(G), x = P.x, y = P.y, z = P.zn, sk = JSON.stringify(SKB); const r = [], rw = RWD; RWD = true;
+    for (const i of [0, 1]) { const D = SKBD[i]; P.zn = D.z; P.x = D.x; P.y = D.y + 70; SKB[i] = { on: 0, hp: 0, max: 0, t: 0, cd: 0.01, k: 0 }; skbStep(0.1);
+      const up = SKB[i].on === 1 && SKB[i].max === SKBHP; skbHit(P, { b: i, d: 50 }); const hit = SKB[i].hp === SKBHP - 50; skbHit(P, { b: i, d: 999 }); const capped = SKB[i].hp === SKBHP - 50;
+      G.lv[D.sk] = 60; G.xp[D.sk] = 0; SKB[i].hp = 10; skbHit(P, { b: i, d: 10 }); r.push(up && hit && capped && SKB[i].on === 0 && G.xp[D.sk] === 1500 && G.skbk[i] === 1) }
+    RWD = rw; P.x = x; P.y = y; P.zn = z; SKB = JSON.parse(sk); const o = JSON.parse(g); for (const q in G) delete G[q]; Object.assign(G, o); return r.every(Boolean) })()`));
   check('Gold panning: a pan by a river gives Mining XP, pay dirt sifts into ore, nuggets buy a cosmetic that the kit carries (it2, 2026-12-22)', await ev(`(() => { const s = JSON.stringify(G), x = P.x, y = P.y, z = P.zn, o = WO[0];
     P.zn = 0; P.x = -7072 - o[0]; P.y = -8746 - o[1]; const near = panNear(); G.inv = G.inv.map(() => null); G.inv[0] = 'F:pan'; panStart(); const x0 = G.xp.mine;
     for (let i = 0; i < 40; i++) panUpdate(1); const xp = G.xp.mine > x0; G.inv[1] = 'F:paydirt'; useItem(1); const ore = G.inv.some(v => v && v[0] === 'n');
@@ -595,7 +600,7 @@ function check(name, ok, detail) {
   // 5c5b. Skill pets (it2, 2026-12-10): one per gathering skill, in a loot box; +3% XP in their skill; they fight.
   // Odds (it2, 2026-12-21): 1 in 1000 at level 1 on the easiest, 1 in 250 at the top level on the hardest; one you've had gives XP, or coins at the top level
   const spt = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.log, G.pet, G.pets, G.lv, G.xp, G.bank]), R0 = Math.random, r = [];
-      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k).length === 1));
+      const ks = ['fish', 'mine', 'wc', 'hunt', 'cook', 'smith', 'craft']; r.push(ks.every(k => PETS.filter(q => q.sk === k && !q.bp).length === 1)); /* (bp: a boss's pet, not a skill pet) */
       const lo = Math.min(...SKLV('mine')), hi = Math.max(...SKLV('mine')); G.lv.mine = 1; r.push(Math.abs(1 / skPetCh('mine', lo) - 1000) < .5);
       G.lv.mine = MAXLV; r.push(Math.abs(1 / skPetCh('mine', hi) - 250) < .5); G.lv.wc = MAXLV; r.push(Math.abs(1 / skPetCh('wc', TREES.spine.lv) - 250) < .5);
       G.lv.mine = 1; const i = PETS.findIndex(q => q.sk === 'mine'), id = 'e:' + i; delete G.log[id];

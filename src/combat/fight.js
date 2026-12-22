@@ -120,6 +120,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
    p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,1e5);p.ty=cl(o.ty|0,-200,1e5); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
   case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
+  case 'sb':skbHit(p,o);break; /* a blow on the mining or smithing boss (skills/skill-bosses.js) */
   case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||p.zn===RLM||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
    TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;

@@ -399,7 +399,7 @@ function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;co
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
- trapStep(dt);seaStep(dt);shotStep(dt);rzStep(dt);
+ trapStep(dt);seaStep(dt);skbStep(dt);shotStep(dt);rzStep(dt);
  for(const p of PL){if(!inTown(p))continue;
   p.swing-=dt;p.cd=(p.cd||0)-dt;p.eat=(p.eat||0)-dt;p.flash-=dt;if(p.wd>0)p.wd=Math.max(0,p.wd-dt);
   if(!(HZW.has(p.zn)&&hazStep(p,dt)))p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* lava and cactus hurt, and you don't heal while they do (it2, 2026-12-14) */ /* slow healing out hunting, quick in town and at the lake */

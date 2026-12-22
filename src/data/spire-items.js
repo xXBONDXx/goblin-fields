@@ -72,10 +72,13 @@ const PETS=[
  {t:'@cook',sk:'cook',n:'Kitchen cat',a:-1,k:'sx',v:.03,d:'+3% Cooking XP',s:'melee',m:'cat'},
  {t:'@smith',sk:'smith',n:'Ember salamander',a:-1,k:'sx',v:.03,d:'+3% Smithing XP',s:'magic',m:'sala'},
  {t:'@craft',sk:'craft',n:'Thread squirrel',a:-1,k:'sx',v:.03,d:'+3% Crafting XP',s:'ranged',m:'squir'},
- {t:'@magma',sk:'magma',n:'Magma pup',a:-1,k:'sx',v:.03,d:'+3% Mining, Smithing and Crafting XP',s:'magic',m:'mpup'} /* 1 in 200 each time the Magma Behemoth erupts (it2, 2026-12-15) */
+ {t:'@magma',sk:'magma',n:'Magma pup',a:-1,k:'sx',v:.03,d:'+3% Mining, Smithing and Crafting XP',s:'magic',m:'mpup'}, /* 1 in 200 each time the Magma Behemoth erupts (it2, 2026-12-15) */
+ /* the mining and smithing bosses' pets (it2, 2026-12-22; skills/skill-bosses.js): 1 in 40 a win, sure on the 80th */
+ {t:'@stone',sk:'mine',bp:1,n:'Pebble golem',a:-1,k:'sx',v:.05,d:'+5% Mining XP',s:'melee',m:'pgol'},
+ {t:'@anvil',sk:'smith',bp:1,n:'Iron hound',a:-1,k:'sx',v:.05,d:'+5% Smithing XP',s:'melee',m:'ihnd'}
 ];
 const petS=i=>PETS[i].s||T[PETS[i].t].s,petC=i=>PETS[i].sk?(SPETC[PETS[i].m]||'#888'):T[PETS[i].t].c;
-const SPETC={otter:'#6a4a30',mole:'#3a3438',beaver:'#7a5030',fox:'#d0702a',cat:'#d89040',sala:'#c84a20',squir:'#b8602a',mpup:'#3a2a2e'};
+const SPETC={otter:'#6a4a30',mole:'#3a3438',beaver:'#7a5030',fox:'#d0702a',cat:'#d89040',sala:'#c84a20',squir:'#b8602a',mpup:'#3a2a2e',pgol:'#7a7a74',ihnd:'#6a6e76'};
 /* skill pets' odds (it2, 2026-12-21): 1 in SKPET[0] at level 1 on the easiest thing, rising to 1 in SKPET[1] at the top level
    on the hardest, half by your level and half by what you work on (skPetCh). One you've had before: SKPXP of a level's XP, or SKPGP coins at the top level */
 const SKPET=[1000,250],SKPXP=.25,SKPGP=25000;

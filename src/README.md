@@ -29,6 +29,7 @@ In the order they're joined:
 | `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
+| `data/sid-cousins.js` | Shifty Sid's three cousins in other towns and the artifacts only they sell (`dl`), the skilling-XP kind `sx` |
 | `data/prayer-summoning-looks.js` | prayers, spirit followers, skin and hair choices |
 | `data/monsters-dungeons.js` | monster types, the dungeons, slayer tasks |
 | `save/save.js` | the save object G: new, fixed up, saved |

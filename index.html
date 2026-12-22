@@ -356,7 +356,7 @@ const bcB=k=>G&&G.cape&&G.cape[2]==='b'&&works(G.cape)?(BCAPE[+G.cape.split(':')
 const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:k==='smith'?BARS:k==='craft'?Object.fromEntries(CRR.map((r,i)=>[i,r])):COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 const skPc=k=>G.wr.filter(w=>w>=0&&(ARMS[w].s===k||ARMS[w].s==='magma'&&MAGK.includes(k))).length; /* skilling-set pieces worn for a skill (the Magma set counts for three) */
-function skB(k){const n=skPc(k);return n===3?.15:n*.025}
+function skB(k){const n=skPc(k);return (n===3?.15:n*.025)+sxArt(k)} /* + a cousin's skilling artifact (data/sid-cousins.js) */
 /* it2 (2026-12-10): skilling-set pieces also give a chance of twice the resource: 2.5% a piece, 10% for the whole set */
 const sk2x=k=>{const n=skPc(k);return n===3?.1:n*.025};
 function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}
@@ -730,6 +730,23 @@ Object.assign(BOSSDROP,{hdb1:['F:hdt1','F:hdt6'],hdb2:['F:hdt2','F:hdt6'],hdb3:[
 let HDG=null,HDDX=0,HDDY=0;
 const hdIn=(x,y,m)=>!!HDG&&x>HDG.x0-m&&x<HDG.x1+m&&y>HDG.y0-m&&y<HDG.y1+m;
 function hdBlk(x,y){if(!hdIn(x,y,10))return false;return x>HDG.sx-HDG.hw&&x<HDG.sx+HDG.hw&&y<HDG.sy+HDG.hd&&y>HDG.y0-10}
+/* ---- Shifty Sid's cousins (it2, 2026-12-22, item 11 of the #suggestions list: "more artifacts, not available in the starter town,
+   have other versions of Shifty Sid in other towns"). Three dealers, three artifacts each, only in their own town (dl = which dealer;
+   Sid's own shop leaves them out). Appended after every other artifact so no saved number moves.
+   k 'sx' is new: s = a skill, v = extra XP in it (skB, on your own computer only); the rest are the usual kinds, read through the kit */
+const SIDC={s1:{n:'Sly Silas',t:'Redmesa'},s2:{n:'Shady Sadie',t:'Northwatch Fort'},s3:{n:'Crooked Cormac',t:'Starfall Cove'}};
+ARTS.push(
+ {n:'Scarab of Plenty',cost:120000,d:'+30% coins from drops',k:'coin',v:.3,q:'Dug up honest. Mostly.',dl:'s1'},
+ {n:'Sun-baked idol',cost:90000,d:'+28% max HP',k:'mhp',v:.28,q:'It was in the sun a long time. So was I.',dl:'s1'},
+ {n:"Prospector's lodestone",cost:60000,d:'+10% Mining XP',k:'sx',s:'mine',v:.1,q:'Points at ore. Or north. One of those.',dl:'s1'},
+ {n:'Frostbitten rune',cost:80000,d:'+14% damage, all styles',k:'dmg',v:.14,q:'Cold to the touch. Do not lick it.',dl:'s2'},
+ {n:'Hearthstone',cost:70000,d:'+1.2 HP per second',k:'rg',v:1.2,q:'Warm as a fireside. Smells like one too.',dl:'s2'},
+ {n:"Woodsman's token",cost:60000,d:'+10% Woodcutting XP',k:'sx',s:'wc',v:.1,q:'Belonged to a lumberjack. He has another.',dl:'s2'},
+ {n:"Mermaid's comb",cost:60000,d:'+1 prayer per second',k:'pr',v:1,q:'She did not want it back. I asked.',dl:'s3'},
+ {n:"Drowned captain's charm",cost:85000,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'The captain is still looking for it.',dl:'s3'},
+ {n:"Fisher's luck",cost:60000,d:'+10% Fishing XP',k:'sx',s:'fish',v:.1,q:'Every fish you catch is a little bigger. In the story.',dl:'s3'});
+/* the extra XP from a worn 'sx' artifact */
+const sxArt=k=>(G&&G.ae||[]).reduce((t,i)=>t+(ARTS[i]&&ARTS[i].k==='sx'&&ARTS[i].s===k?ARTS[i].v:0),0);
 /* ===== the Forgotten Realm's uniques ===== (it2, 2026-12-15: docs/forgotten-realm-plan.md, parts 5-8). Every boss out there (world/realm-bosses.js)
    has a weapon of its own, 1 in 20; and 1 in 20 for a piece of the Forgotten set in that weapon's style, helm, body or legs (it2: "a complete set").
    The best gear there is. A new boss: a line in RBW, and its pieces in RBPC follow from it */
@@ -1947,7 +1964,7 @@ const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math
 /* it2 (2026-12-22, the economy check, 2a): what you gather and make from it (logs, ore, bars, raw fish, food, hides) sells for 1/6 of its price, gear still 1/3 */
 const RAWS=new Set(['l','n','B','q','f','h']); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECAJ',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',s1:'r',s2:'r',s3:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECAJ',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[
@@ -8479,6 +8496,34 @@ NPC({
     "When I grow up I'm going to be a ranger and shoot a hundred arrows at once!",
   ],
 });
+/* ---- npcs/northwatch-sadie.js ---- */
+/* Shady Sadie (Artifacts), Northwatch Fort: Shifty Sid's cousin (it2, 2026-12-22, item 11 of the #suggestions list). Sells three artifacts found nowhere
+   else (data/sid-cousins.js, dl 's2'), and buys artifacts. */
+NPC({
+  id: "s2",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Shady Sadie",
+  role: "Artifacts",
+  colour: "#3a4a6a",  /* their stall / map colour */
+  where: { zone: 0, x: -8599, y: -27689 },  /* zone 0 = the open world: Northwatch Fort */
+  shape: 1,
+  title: "SHADY SADIE: NORTHERN CURIOS",
+  look: {
+    top:'#4a5a7a',
+    bot:'#2a3242',
+    sk:SKIN[0],
+    hair:{s:3,c:'#c8c8d0'},hood:'#2a3448',
+    wp:'dagger',
+  },
+  move: { type: 'stand' },
+  accessories: ["fur mantle", "eyepatch"],
+  says: {
+    greet: ["Cold out. Warm trinkets in here.", "You look like someone who pays in full."],
+    idle: ["Sid? Cousin. The less said the better.", "Found these in the snow. Finders keepers.", "The fort guards don't ask. I don't tell."],
+    night: ["Best deals happen after dark."],
+    levelUp: ["Look at you. Ready for the good stuff now."],
+  },
+  chat: ["Sid sells the cheap stuff. I sell the rest.", "Everything here came down the mountain one way or another.", "No refunds. The cold keeps them fresh."],
+});
 /* ---- npcs/old-marlo.js ---- */
 /* Old Marlo (Fisherman), The port. */
 NPC({
@@ -8952,6 +8997,34 @@ NPC({
     "The hill gives us the clay, and we make houses and jars out of it. Houses are only jars with people in.",
     "I don't sell to adventurers any more. You lot smash them to see what's inside.",
   ],
+});
+/* ---- npcs/redmesa-silas.js ---- */
+/* Sly Silas (Artifacts), Redmesa: Shifty Sid's cousin (it2, 2026-12-22, item 11 of the #suggestions list). Sells three artifacts found nowhere
+   else (data/sid-cousins.js, dl 's1'), and buys artifacts. */
+NPC({
+  id: "s1",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Sly Silas",
+  role: "Artifacts",
+  colour: "#8a5a2a",  /* their stall / map colour */
+  where: { zone: 0, x: 34210, y: -12435 },  /* zone 0 = the open world: Redmesa */
+  shape: 1,
+  title: "SLY SILAS: DESERT RELICS",
+  look: {
+    top:'#c89a5a',
+    bot:'#6a4a2a',
+    sk:SKIN[4],
+    hood:'#a87a42',
+    wp:'dagger',
+  },
+  move: { type: 'stand' },
+  accessories: ["glasses", "scarf #a8442a"],
+  says: {
+    greet: ["Psst. Sid sent you? No? I'll pretend he did.", "Relics from under the sand. Hardly cursed."],
+    idle: ["Sid gets his stock from me. Don't tell him.", "Sand in everything. Even the prices.", "Every scarab has a story. Most are true."],
+    night: ["Best deals happen after dark."],
+    levelUp: ["Look at you. Ready for the good stuff now."],
+  },
+  chat: ["I'm Sid's cousin. The clever one.", "These come from the tombs. The owners weren't using them.", "Two artifacts at once, same as Sid says. He got that from me too."],
 });
 /* ---- npcs/redmesa-trader.js ---- */
 /* Tariq (General trader), in the market of Redmesa: food, potions and tools at the usual prices, and buys anything with a price (a third, like Pip) */
@@ -9770,6 +9843,34 @@ NPC({
     "On horseback you cover ground fast, but you can't swing a sword from up there. Get down to fight.",
     "Whistle and a good horse comes running. Mine always do.",
   ],
+});
+/* ---- npcs/starfall-cormac.js ---- */
+/* Crooked Cormac (Artifacts), Starfall Cove: Shifty Sid's cousin (it2, 2026-12-22, item 11 of the #suggestions list). Sells three artifacts found nowhere
+   else (data/sid-cousins.js, dl 's3'), and buys artifacts. */
+NPC({
+  id: "s3",  /* short code the game uses for them: never change it, saves and shops use it */
+  name: "Crooked Cormac",
+  role: "Artifacts",
+  colour: "#2a5a6a",  /* their stall / map colour */
+  where: { zone: 0, x: 37146, y: -25088 },  /* zone 0 = the open world: Starfall Cove */
+  shape: 1,
+  title: "CROOKED CORMAC: SEA TREASURES",
+  look: {
+    top:'#3a6a7a',
+    bot:'#2a3a3a',
+    sk:SKIN[1],
+    hair:{s:1,c:'#6a4a2a'},beard:'#6a4a2a',
+    wp:'dagger',
+  },
+  move: { type: 'stand' },
+  accessories: ["bandana #a83030", "earrings"],
+  says: {
+    greet: ["Ahoy. Treasure, fresh from the deep.", "Sid's cousin, at your service. For a price."],
+    idle: ["The sea gives up all sorts if you ask nicely.", "Half of these were in a shipwreck. The other half were in two.", "Mind the drip. It's only seawater."],
+    night: ["Best deals happen after dark."],
+    levelUp: ["Look at you. Ready for the good stuff now."],
+  },
+  chat: ["Sid says I'm crooked. I say I'm flexible.", "Every piece here was at the bottom of the sea once.", "Wear two at most. The third one sinks you."],
 });
 /* ---- npcs/stonedeep-elder.js ---- */
 /* Thrain (Hall elder), down in Stonedeep, the dwarven hall (it2's second drawing, 2026-12-17) */
@@ -12607,7 +12708,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -13061,15 +13162,16 @@ function shopQuest(){
   if(inR(W/2-170,452,340,24))tip=['The keep chest task'].concat(ok?[]:['Needs: '+kcWhy()],['Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP'])}
  tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
 }
-function shopArt(){
+function shopArt(dl){if(dl)T2V=false;
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
- let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw||a.sh||a.bd)return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
+ let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw||a.sh||a.bd||a.hd||(a.dl||null)!==(dl||null))return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
   card(x,y,255,168,wear);drawIcon(id,x+8,y+8,40);
   wrap(a.n,24).forEach((l,k)=>tx(l,x+56,y+24+k*16,'#fff',12));
   tx(a.d,x+12,y+70,'#9d9',11);wrap('"'+a.q+'"',38).forEach((l,k)=>tx(l,x+12,y+92+k*14,'#aaa',10));
   tx(wear?'WEARING':owned(id)?'owned':'',x+12,y+148,wear?'#ff0':'#8a8',11);
   btn(x+120,y+128,125,30,!invFree()?'Bag full':'Buy '+a.cost.toLocaleString(),()=>buy(id),null,cash()<a.cost||!invFree());
  });
+ if(dl){tx('Only here: '+SIDC[dl].n+' sells what Sid never gets.',W/2,470,'#bbb',11,'center');return}
  /* the prayer book: read at once, no bag space */
  {const x=12,y=460,w=480;card(x,y,w,40);ctx.fillStyle='#6a3a8a';ctx.fillRect(x+10,y+6,22,28);ctx.fillStyle='#e8c040';ctx.fillRect(x+20,y+10,3,20);ctx.fillRect(x+14,y+15,15,3);
   tx('Prayer book: +5 max prayer, forever',x+42,y+17,'#fff',12);tx('Read '+G.pp+'/4 · read at once, no bag space',x+42,y+32,'#aaa',10);

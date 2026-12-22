@@ -426,6 +426,9 @@ function check(name, ok, detail) {
     r.push(mkpH('n:rune') > mkpH('n:copper') * 3, sellP('w:melee:1') === 100); mkpTick(mkpH('n:rune')); r.push(Math.abs(G.mkp['n:rune'] - 15) < .5);
     G.mkp = {}; const b0 = bPrice('n:iron'); mkpAdd('n:iron', -400); r.push(bPrice('n:iron') > b0 * 1.2 && bPrice('n:iron') <= b0 * 1.5);
     G.mkp = m0; state = st; tab = tb; return r.every(Boolean) })()`));
+  check('Sid\'s three cousins (Redmesa, Northwatch Fort, Starfall Cove) each sell three artifacts Sid never has; a skilling one adds its XP (it2, 2026-12-22)', await ev(`(() => { const ae = G.ae; const r = [];
+    for (const d of ['s1', 's2', 's3']) { const n = NPCS.find(q => q.id === d); r.push(!!n && !!SHOPFN[d] && BUYS[d] === 'r' && ARTS.filter(a => a.dl === d).length === 3 && !wildBlk(WO[0][0] + n.x, WO[0][1] + n.y)) }
+    const sx = ARTS.findIndex(a => a.k === 'sx' && a.s === 'fish'); G.ae = []; const x0 = sxp('fish', 100); G.ae = [sx]; r.push(Math.abs(sxp('fish', 100) - x0 - 10) < 1e-9 && sxp('wc', 100) === x0); G.ae = ae; return r.every(Boolean) })()`));
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
 

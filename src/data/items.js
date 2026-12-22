@@ -313,7 +313,7 @@ const bcB=k=>G&&G.cape&&G.cape[2]==='b'&&works(G.cape)?(BCAPE[+G.cape.split(':')
 const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
 const SKLV=k=>Object.values(k==='fish'?FISH:k==='hunt'?ANI:k==='mine'?ORES:k==='smith'?BARS:k==='craft'?Object.fromEntries(CRR.map((r,i)=>[i,r])):COOKR).filter(r=>!r.mon).map(r=>r.lv); /* read when used: ANI and COOKR are made further down */
 const skPc=k=>G.wr.filter(w=>w>=0&&(ARMS[w].s===k||ARMS[w].s==='magma'&&MAGK.includes(k))).length; /* skilling-set pieces worn for a skill (the Magma set counts for three) */
-function skB(k){const n=skPc(k);return n===3?.15:n*.025}
+function skB(k){const n=skPc(k);return (n===3?.15:n*.025)+sxArt(k)} /* + a cousin's skilling artifact (data/sid-cousins.js) */
 /* it2 (2026-12-10): skilling-set pieces also give a chance of twice the resource: 2.5% a piece, 10% for the whole set */
 const sk2x=k=>{const n=skPc(k);return n===3?.1:n*.025};
 function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}

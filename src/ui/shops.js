@@ -14,7 +14,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -468,15 +468,16 @@ function shopQuest(){
   if(inR(W/2-170,452,340,24))tip=['The keep chest task'].concat(ok?[]:['Needs: '+kcWhy()],['Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP'])}
  tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
 }
-function shopArt(){
+function shopArt(dl){if(dl)T2V=false;
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
- let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw||a.sh||a.bd)return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
+ let row=0;ARTS.forEach((a,i)=>{if(!!a.t2!==T2V||a.jw||a.sh||a.bd||a.hd||(a.dl||null)!==(dl||null))return;const j=row++,x=12+(j%3)*262,y=108+Math.floor(j/3)*178,id='r:'+i,wear=G.ae.includes(i);
   card(x,y,255,168,wear);drawIcon(id,x+8,y+8,40);
   wrap(a.n,24).forEach((l,k)=>tx(l,x+56,y+24+k*16,'#fff',12));
   tx(a.d,x+12,y+70,'#9d9',11);wrap('"'+a.q+'"',38).forEach((l,k)=>tx(l,x+12,y+92+k*14,'#aaa',10));
   tx(wear?'WEARING':owned(id)?'owned':'',x+12,y+148,wear?'#ff0':'#8a8',11);
   btn(x+120,y+128,125,30,!invFree()?'Bag full':'Buy '+a.cost.toLocaleString(),()=>buy(id),null,cash()<a.cost||!invFree());
  });
+ if(dl){tx('Only here: '+SIDC[dl].n+' sells what Sid never gets.',W/2,470,'#bbb',11,'center');return}
  /* the prayer book: read at once, no bag space */
  {const x=12,y=460,w=480;card(x,y,w,40);ctx.fillStyle='#6a3a8a';ctx.fillRect(x+10,y+6,22,28);ctx.fillStyle='#e8c040';ctx.fillRect(x+20,y+10,3,20);ctx.fillRect(x+14,y+15,15,3);
   tx('Prayer book: +5 max prayer, forever',x+42,y+17,'#fff',12);tx('Read '+G.pp+'/4 · read at once, no bag space',x+42,y+32,'#aaa',10);

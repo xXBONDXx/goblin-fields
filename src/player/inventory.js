@@ -37,7 +37,7 @@ const sellP=id=>state==='shop'&&UNQ(id)&&(tab==='wt'||tab==='w'||tab==='a')?Math
 /* it2 (2026-12-22, the economy check, 2a): what you gather and make from it (logs, ore, bars, raw fish, food, hides) sells for 1/6 of its price, gear still 1/3 */
 const RAWS=new Set(['l','n','B','q','f','h']); /* it2 (2026-12-11): uniques sell for 80% to Brom and Elda, 100% to the wandering trader */
 /* which merchant (shop tab) buys which item types: weapons, armour, food + potions, artifacts */
-const BUYS={w:'w',a:'a',s:'fp',v:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECAJ',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
+const BUYS={w:'w',a:'a',s:'fp',v:'r',s1:'r',s2:'r',s3:'r',g:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* it2 (2026-12-09): Pip buys everything that has a price */,bu:'hk',tr:'hj',lj:'lx',mn:'ny',mo:'qf',sm:'BH',cr:'FGKECAJ',ap:'OE',wt:'warpfqlnBFGKEhioxytjHCAsbkcugzemdOJ' /* the wandering trader buys everything with a price */}; /* axes and logs: Jack; pickaxes and ore: Dorrin */
 /* merchant jobs (it2, 2026-12-06): each merchant asks for one unique piece at a time (m:<i>), dropped only by its monster
    while you have the job, or for one of a boss's rare drops (never a pet). They pay 1.5x what the piece is worth */
 const MJ=[

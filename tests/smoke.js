@@ -198,6 +198,9 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('the house quest: the Goblin King drops the deed only while you look for it; Barnaby takes the deed, then the logs and bars (it2, 2026-12-22)', await ev(`(() => { const g = JSON.stringify(G), rw = RWD; RWD = true; const r = [];
+    G.hq = 0; G.inv = G.inv.map(() => null); const e = { t: 'gking', x: 300, y: 300 }; hqDrop(P, e); r.push(!owned('F:deed')); G.hq = 1; hqDrop(P, e); r.push(hasN('F:deed') === 1); hqDrop(P, e); r.push(hasN('F:deed') === 1);
+    hqDrop(P, { t: 'giant', x: 0, y: 0 }); r.push(hasN('F:deed') === 1); RWD = rw; const o = JSON.parse(g); for (const q in G) delete G[q]; Object.assign(G, o); return r.every(Boolean) })()`));
   check('the unbroken bonus: a fresh tree or rock finished without stopping gives 25% more XP; a half-done one gives none (bond, 2026-12-22)', await ev(`(() => { const lv = G.lv.wc, xp = G.xp.wc; G.lv.wc = 60; G.xp.wc = 0;
     unbroken('wc', { one: true, x: 100 }, 'x'); const a = G.xp.wc === 25; unbroken('wc', { one: false, x: 100 }, 'x'); const b = G.xp.wc === 25; G.lv.wc = lv; G.xp.wc = xp; return a && b })()`));
   check('no fire starter, no fire (it2, 2026-12-22)', await ev("P.zn = 3; P.x = 300; P.y = 400; FIRES = []; useItem(22); FIRES.length === 0 && /fire starter/.test(tmsg)"));

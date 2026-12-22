@@ -529,6 +529,18 @@ const WALLS=[['Plain plaster','#c8b898',0],['Forest green','#4a7a52',300],['Roya
 const FLOORS=[['Oak boards','#8a6a42',0],['Slate tiles','#6a6e78',300],['Checker tiles','#c8c0b0',500],['Mossy stone','#5a7058',300]];
 const FURN=[['Bed',400],['Bookshelf',500],['Fireplace',800],['Trophy stand',1000],['Fancy rug',350],['Potted plant',150],['Teleporter',5000],['Forge',15000],['Anvil',5000],['Gilded throne',0],['Crystal lamp',0],['Wardrobe',5000]];
 const HOUSEP=100000; /* the house (it2, 2026-12-22, 3a: was 10,000) */
+/* the house quest (it2, 2026-12-22, item 17 of the #suggestions list: "quest for house"). G.hq: 0 not asked, 1 the Goblin King has the deed
+   (he drops it for sure while you're on this step: hqDrop in rollDrops), 2 bring HQMAT to mend the roof, 3 done: the house is for sale */
+CRM.deed={n:'Cottage deed',p:0,d:'Stolen by goblins. Barnaby Deeds wants it back'};
+const HQMAT=[['l:1',20],['B:iron',10]];
+function hqDrop(q,e){if(e.t!=='gking'||!mine(q)||G.hq!==1||owned('F:deed'))return;if(!invAdd('F:deed'))G.claim.push('F:deed');G.log['F:deed']=1;splat(e.x,e.y-80,'The cottage deed!','#ffe8a0');note('The Goblin King drops a crumpled paper: the cottage deed! Take it back to Barnaby Deeds.',6);save()}
+function hqCard(x,y){const q=G.hq|0,L=q===0?['The old cottage has stood empty for years.','Goblins ran off with its deed, and the','roof leaks. Sort that out and it can be','yours for '+HOUSEP.toLocaleString()+' coins.']:
+  q===1?['The goblins took the deed to their king,','in Goblin Fields. Beat him and bring it back.','',owned('F:deed')?'You have the deed!':'Captain Garrick sends you there.']:
+  ['The roof needs mending. Bring me:',...HQMAT.map(([id,n])=>{const m=iName(id).toLowerCase();return Math.min(hasN(id),n)+' / '+n+'  '+(m.endsWith('s')?m:m+'s')}),'','Then the cottage is yours to buy.'];
+ L.forEach((l,i)=>tx(l,x+155,y+70+i*20,'#ddd',12,'center'));
+ if(q===0)return btn(x+80,y+180,150,34,'Take the job',()=>{G.hq=1;save();sfx('click');note('Barnaby: find the deed in Goblin Fields. The Goblin King has it.',4)},'#3a5a30');
+ if(q===1)return btn(x+80,y+180,150,34,'Hand over the deed',()=>{if(!owned('F:deed'))return;takeId('F:deed',1);G.hq=2;save();sfx('coin');note('Barnaby: splendid! Now, about that roof...',3)},'#3a5a30',hasN('F:deed')<1);
+ const ok=HQMAT.every(([id,n])=>hasN(id)>=n);btn(x+80,y+180,150,34,'Hand them over',()=>{if(!HQMAT.every(([id,n])=>hasN(id)>=n))return;HQMAT.forEach(([id,n])=>takeId(id,n));G.hq=3;save();sfx('coin');note('Barnaby: good as new. The cottage is for sale whenever you are ready.',4)},'#3a5a30',!ok)}
 /* the crafting room (it2, 2026-12-11): a second room through a doorway in the house's east wall, 250,000 at Barnaby's. It holds the 8 workshop benches
    (FURN 12-19, 40,000 each, they work like the town's), and the forge and anvil can move in (G.house.fr[i] = 1). HRM = the room you're in */
 const CBN=['spin','loom','sew','fletch','jewel','potter','kiln','wood'],CRMC=250000,CBNC=40000; /* it2 (2026-12-22, 3a): were 50,000 and 10,000 */CBN.forEach(k=>FURN.push([WST[k].n,CBNC]));let HRM=0;
@@ -559,6 +571,7 @@ function shopLand(){
  if(!h.own){
   const x=245,y=120;card(x,y,310,230);
   tx('Cosy Cottage',x+155,y+34,'#ff0',18,'center');
+  if((G.hq|0)<3)return hqCard(x,y);
   ['Your own private house.','Walk around, decorate it, and','build storage for your gear.','','Price: '+HOUSEP.toLocaleString()+' coins'].forEach((l,i)=>tx(l,x+155,y+70+i*22,i===4?'#e8c020':'#ddd',13,'center'));
   btn(x+85,y+180,140,34,'Buy house',()=>{spend(HOUSEP);h.own=1;save()},null,cash()<HOUSEP);
   return;

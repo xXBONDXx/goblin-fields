@@ -1,6 +1,6 @@
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,rlw:0,amb:[],rbk:[],at:null,atv:0,
+function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],

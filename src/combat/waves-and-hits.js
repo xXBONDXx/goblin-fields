@@ -102,6 +102,7 @@ function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(
 function rollDrops(e,rate){
  for(const q of PL){if(!inF(q)||q.away)continue;
   {const bc=BCDROP[e.t];if(bc&&mine(q)&&!owned(bc))capeDrop(q,e,bc)}
+  hqDrop(q,e); /* the house quest's deed (ui/shops.js) */
   {const br=BCROLL[e.t];if(br){const r=rnd();if(r<br[1]&&mine(q)&&!owned(br[0]))capeDrop(q,e,br[0])}} /* guaranteed until you own it (only this computer's save decides: no roll) */
   egRoll(q,e,rate/DROP_RATE);if(e.t==='htb5')riftRoll(q,e,rate/DROP_RATE);
   if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;

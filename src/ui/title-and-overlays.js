@@ -76,6 +76,7 @@ function overlay(){
   tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
   tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
+  else if(OVER)btn(W/2-75,380,150,44,'OK',()=>order({k:'out'}),'#3a5a30')
  }
 }
 function winScr(){
@@ -94,7 +95,7 @@ function winScr(){
  }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
  if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
- if(ONLINE)return;
+ if(ONLINE){btn(W/2-75,392,150,44,'OK',()=>order({k:'out'}),'#3a5a30');return} /* it2: out at once, not after the others */
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
  if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>{cur=4;reset('keep')});
  else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}

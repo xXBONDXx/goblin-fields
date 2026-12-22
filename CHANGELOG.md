@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-21
 
+- **OK takes you out of the dungeon** online: on the boss-defeated (or everyone-down) screen, press OK to leave for town straight away. The rest of your team stays until they press it too, or the usual 6 seconds run out.
+- Behind the scenes: when someone's game drifts out of sync with the server, the server now logs which part of the world differed first, to find the cause of the odd jumps through the title screen.
+
 - For testing, Corwin the wandering trader stays in the town square for now, with new stock every 10 minutes. Long item names in his shop no longer run into the prices.
 
 - Screens no longer overlap: Jack's tree list and Marcus's two bar lists fit above the buttons, long lines at the cartographers and on Tobias's trap cards shrink to fit, Pharmacology's level no longer covers "Weaknesses" in the Stats tab, the Options labels stop before their buttons, and the message box no longer covers Options' Close button. A shop page that doesn't fit now scrolls (mouse wheel). Elda no longer lists the armour you smith from ore: it's made at the anvil.

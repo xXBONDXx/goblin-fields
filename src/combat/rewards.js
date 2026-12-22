@@ -30,17 +30,21 @@ function fightEnd(){
  uqWear();save();
 }
 /* a short fingerprint of the fight, to check two computers agree */
-function simHash(){let h=2166136261;const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
+/* cut(name, h, what): called at each section's end with the hash so far (simParts); the first section whose hash differs between two
+   computers is where they went apart (it2, 2026-12-22: "out of step" on the server) */
+function simHash(cut){let h=2166136261;const C=(n,w)=>{if(cut)cut(n,h>>>0,w)};const add=v=>{h=Math.imul(h^(Math.round(v*1000)|0),16777619)};
  const word=s=>{s=String(s);for(let i=0;i<s.length;i++)add(s.charCodeAt(i))};
- if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);if(HDP)hdHash(add);rzHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);
+ if(DFP){add(DFP.nt);add(DFP.n);add(DFP.gt);add(DFP.gx);add(DFP.gy);for(const v of DFP.a)add(v)}if(VTP){for(const v of VTP.o)add(v);for(const v of VTP.c)add(v);for(const w of VTP.w){add(w[0]);add(w[1])}add(VTP.st);add(VTP.nt);add(VTP.tx);add(VTP.tg);add(VTP.th);add(VTP.k)}if(HTP)htHash(add);if(HDP)hdHash(add);rzHash(add);add(RS);add(NID);add(wave);add(EXT);add(kills);add(mS);add(E.length);add(F.length);add(PB.length);add(PA.length);add(HD.length);add(B.length);add(D.length);C('fight',[RS,NID,wave,EXT,kills,E.length,F.length,PB.length,PA.length,HD.length,B.length,D.length].join(','));
  /* online: the town, the countdown and each player's choices and kit too */
- if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}}
- word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}
+ if(KM&&KM.g){add(KM.f);add(KM.st);add(KM.ex|0);add(KM.et|0);add(KM.gl);for(const c of KM.cn)add(c);for(const c of KM.ch)add(c);for(let i=0;i<KM.g.length;i++){add(KM.g[i]);add(KM.v[i])}C('keep')}
+ word(WP);word(OVER);word(mode);add(cur);add(NP);add(AFT);add(AWS);add(WV);if(GO){add(GO.t);add(GO.a);add(GO.in.length)}C('town',[WP,OVER,mode,cur,NP,AFT,AWS,WV,GO?GO.t+'/'+GO.in.length:''].join(','));
  for(const p of PL)if(p){add(p.x);add(p.y);add(p.hp);add(p.pr);add(p.spec);add(p.ghost?1:0);add(p.max);add(ST.indexOf(p.style));word(p.prayer);add(p.zn||0);add(ptyOf(p));add(isI(p.piv,0,15)?p.piv:-1);if(p.pt){add(p.pt.x);add(p.pt.y)}
-  add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic)}
- for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0)}for(const f of F){add(f.x);add(f.y);add(f.hp)}
- for(const a of A){if(a.fz)continue;add(a.id);add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure)}for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}
+  add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic);
+  if(cut)C('P'+p.slot,[p.zn|0,Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.hp,Math.round(p.pr*10)/10,Math.round(p.spec),p.ghost?1:0,p.max,p.style,p.prayer,ptyOf(p),(p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0),k.hp+k.pm].join(','))}
+ for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0);if(cut)C('E'+e.id,[e.t,Math.round(e.x),Math.round(e.y),e.hp].join(','))}for(const f of F){add(f.x);add(f.y);add(f.hp)}C('F')
+ for(const a of A){if(a.fz)continue;add(a.id);add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure);if(cut)C('A'+a.id,[a.k,a.z,Math.round(a.x),Math.round(a.y),a.hp,a.dead,a.tg].join(','))}C('A',A.filter(a=>!a.fz).length);for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}C('TR',TR.length)
  return (h>>>0).toString(36)}
+const simParts=()=>{const L=[];simHash((n,h,w)=>L.push(w===undefined?[n,h]:[n,h,String(w).slice(0,80)]));return L};
 /* panel click on a prayer: picks it (and in a fight switches it on or off) */
 function selPrayer(q){
  if(G.lv.pray<q.lv)return note('You need Prayer level '+q.lv+' for '+q.n+'.');

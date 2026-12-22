@@ -198,6 +198,10 @@ function check(name, ok, detail) {
       startCook('h:rabbit:0'); for (let i = 0; i < 10 && CKP; i++) cookUpdate(1.5); r.push(G.inv[24] === 'q:shrimp' && G.inv[25] === 'f:rabbit'); /* only the rabbit */
       G.inv[24] = G.inv[25] = null; Math.random = R0; return r })()`);
   check('right-click a fire to pick what to cook', ck.every(Boolean), ck);
+  check('map icons: towns on the map and minimap, shops only from 5x zoom, and no two icons on top of each other (gary, it2, 2026-12-22)', await ev(`(() => { const L = mapIcons(), towns = L.filter(q => q.t === 'town'), shops = L.filter(q => q.t === 'shop');
+    const V = [{ x: 0, y: 0, p: 0 }, { x: 4, y: 3, p: 1 }, { x: 30, y: 0, p: 1 }], put = mapPlace(V, 10);
+    const near = (a, b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) < 100, big = mapPlace(L.map(q => ({ x: q.x / 50, y: q.y / 50 })), 10);
+    return towns.length >= 15 && shops.length >= 30 && shops.every(q => q.zm === MSHOPZ) && put.length === 2 && put[1].x === 30 && big.every((a, i) => big.every((b, j) => i === j || !near(a, b))) })()`));
   check('world events: each of the six starts, works and pays, and they come round on their own (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, b = G.bank, r = RWD, inv = G.inv.slice(); RWD = true;
     const goW = (X, Y) => { const q = zAt(X, Y); if (q < 0) { P.zn = 0; P.x = X; P.y = Y } else { P.zn = q; P.x = X - WO[q][0]; P.y = Y - WO[q][1] } };
     const force = (k, s) => { WEV = newWev(); WEV.nk = k; WEV.s = s; WEV.w = 1; WEV.cd = .001; evStep(.02); return WEV.k === k };
@@ -1526,7 +1530,7 @@ function check(name, ok, detail) {
     r.push(ITEMS.melee[ELW.melee][0] === 'Elven blade' && ITEMS.ranged[ELW.ranged][0] === 'Elven longbow' && ITEMS.magic[ELW.magic][0] === 'Elven crystal staff');
     for (const t of ['el', 'eh', 'e1', 'e2', 'e3']) { tab = t; state = 'shop'; BT = []; shop() } state = 'town';
     const ic = mapIcons(), ty = new Set(ic.map(q => q.t)); r.push(['camp', 'bank', 'boss', 'rock', 'tree', 'fish', 'dig', 'herb', 'spring'].every(t => ty.has(t)));
-    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(mapBorder(0, .01) instanceof Path2D && MBRD.E[0].length > 50 && MTIPS.length === ic.filter(q => !fogHid(q.x, q.y)).length + (TRA && !fogHid(TRA.x, TRA.y) ? 1 : 0) + G.cgt.length); toTown(); return r })()`);
+    MAPBIG = true; drawBigMap(); MAPBIG = false; r.push(mapBorder(0, .01) instanceof Path2D && MBRD.E[0].length > 50 && MTIPS.length >= 10 && MTIPS.length <= ic.filter(q => !fogHid(q.x, q.y)).length + (TRA && !fogHid(TRA.x, TRA.y) ? 1 : 0) + G.cgt.length); /* (icons that would overlap, and shops before 5x zoom, are left out: item 28) */ toTown(); return r })()`);
   check('the elven town: five villagers, solid trunks, monsters stay out, Sylwen heals, Faelan sells elven weapons; the map shows borders and icons', elt.every(Boolean), elt);
   // it2 (2026-12-15): the elven town is up in the trees: you walk up the stairs, round the trunk, with no key
   const up = await ev(`(() => { const o = WO[28], r = {}, go = (L, d) => { for (const [x, y] of L) { let n = 0; while (n++ < 900) { const dx = x - P.x, dy = y - P.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) break; zoneMove(P, dx / l, dy / l, 155, .03) } if (n > 899) { r.stuck = [x, y, P.zn, P.x | 0, P.y | 0]; return false } } return P.zn === d };

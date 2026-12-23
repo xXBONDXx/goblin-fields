@@ -52,7 +52,7 @@ function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z===34?28:z===DKM?18:
  caveGo(z+1)}
 /* it2 (2026-12-10): right-click a tree or a rock for a Chop / Mine option that says what it is and what you get */
 const rockN=r=>XROCK[r.k]?XROCK[r.k].n:rockO(r).n.replace(/ ore$/,'')+' rock';
-const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0];return w2s(x+o[0],y+o[1])}; /* where a spot is on the screen */
+const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0],s=w2s(x+o[0],y+o[1]);if(WO[P.zn])s[1]-=(elUp(P)?cnH(x,y):rlIn(P)?0:hlAt(x+o[0],y+o[1]))*CP3*ZM;return s}; /* where a spot is on the screen */
 const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0])<w&&my>s[1]-up&&my<s[1]+14?Math.hypot(mx-s[0],my-(s[1]-up/2)):1e9}}).filter(o=>o.d<1e9).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];
 /* it2 (2026-12-14): right-click any workstation (the workshop's benches, the obelisks, the forge and anvil, Veylin's cauldron, distiller and
    barrel) to walk up and use it. In the house: the crafting room's benches, the forge and the anvil */

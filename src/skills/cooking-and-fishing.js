@@ -211,6 +211,7 @@ function drawStall(n){if(V3W){stand3(1,[{k:'mstand',x:n.x-52,y:n.y+4}]);return}c
  ctx.fillStyle='#6e4c2c';ctx.fillRect(x-34,y+4,68,16);ctx.fillStyle='#8a6038';ctx.fillRect(x-34,y+4,68,3);ctx.fillStyle='#e8e0d0';ctx.fillRect(x-8,y+1,16,4)}
 /* a hint line near the bottom of the screen, wherever the camera is */
 function hint(t){ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);tx(t,W/2,H-38,'#ffd860',12,'center');ctx.restore()}
+const caveSay=c=>P.zn===13&&c==='dn'?'step through the fiery gap':c==='up'&&P.zn===MGZ?'go back up to the mine':c==='up'?(caveOut(P.zn)?'climb out of the mine':'climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'climb down your rope':'tie a rope and climb down';
 function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(V3ON&&barK()){UIQ.push(headBar);return} /* 3D: the progress bar floats over your head; the tool is in your hands */
  {const q=nearTrap();if(q&&!CHP&&!CKP){hint(q.c?'[E] collect your catch':'[E] pick up your '+TRAPS[q.k].n.toLowerCase());return}}
@@ -229,7 +230,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=PICKC[MNP.a];ctx.fillRect(-10,-24,20,4);ctx.fillRect(-12,-22,3,4);ctx.fillRect(9,-22,3,4);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
  {const d=dhNear();if(d>=0){hint(DHZ(P.zn)?'[E] climb the stairs back up':'[E] go down into '+(DH[d].camp?'the Ashen Cliffs camp':DH[d].n));return}}
- {const c=nearCave();if(c){hint(P.zn===13&&c==='dn'?'[E] step through the fiery gap':c==='up'&&P.zn===MGZ?'[E] back up to the mine':c==='up'?(caveOut(P.zn)?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'[E] go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
+ {const c=nearCave();if(c){hint('[E] '+caveSay(c));return}}
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(bl('mine')<o.lv?' (needs Mining '+o.lv+')':''))};return}}
  const fs=nearSpot();if(fs){hint('[E] fish here');return}

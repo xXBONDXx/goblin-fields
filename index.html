@@ -3202,7 +3202,7 @@ function step(){
 /* walking somewhere by itself (right-click Cook on a fire): {x, y, z, t (time left), fn (run on arrival)}. Any movement key stops it */
 let GOTO=null;
 function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
- if(!g.end)g.end=pNow()+g.t;if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
+ if(!g.end)g.end=pNow()+g.t;if(P&&P.zn!==g.z&&[P.zn,g.z].every(z=>WO[z]&&z!==ELZ&&z!==RLM)){const a=WO[g.z],b=WO[P.zn],u=a[0]-b[0],v=a[1]-b[1];g.x+=u;g.y+=v;if(g.path)g.path=g.path.map(q=>[q[0]+u,q[1]+v]);g.z=P.zn} /* over the edge of an area: the same spot, in the next one's units */if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
  /* online the world's P is a moment behind your keys, so steer by where you'll be (PD), then wait for the world to catch up before acting:
     steering by P overshot, turned back and overshot again (walking in circles, it2 2026-12-07) */
  const q=ONLINE&&PD&&PD.zn===P.zn?PD:P;
@@ -15996,7 +15996,7 @@ function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)re
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- blDraw(px,py); /* the three shrines (world/blessing.js) */
+ blDraw(px,py); /* the three shrines (world/blessing.js) */flxDraw(px,py); /* flax fields (skills/flax.js) */
  for(const S of seen)if(S.ab&&Math.abs(S.x-px)<1700*VFR&&Math.abs(S.y-py)<1500*VFR)abLines();
  for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}if(q.ab){abPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
@@ -17663,7 +17663,7 @@ function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPla
 /* ---- drawing the hunting grounds ---- */
 const GSPN={flax:'Flax',herb:'A picked herb patch',clay:'Clay',sand:'Sand'},GSP=[];
 {const S=(z,k,L,t)=>{GSP[z]=(GSP[z]||[]).concat(L.map(([x,y])=>({k,x,y,t:t||0,n:k==='flax'?3:1,dt:0})))};
- S(0,'flax',[[96,508],[560,500]]);S(0,'herb',[[584,300]],0);S(1,'flax',[[248,332],[664,452],[296,484]]);S(1,'herb',[[328,180],[704,204]],1);
+ S(0,'flax',[[96,508],[560,500],[522,552],[652,534]]);S(0,'herb',[[584,300]],0);S(1,'flax',[[248,332],[664,452],[296,484]]);S(1,'herb',[[328,180],[740,305]],1);
  S(5,'flax',[[136,340],[688,284]]);S(5,'herb',[[624,436]],1);S(2,'herb',[[320,340],[1248,500]],2);S(2,'flax',[[712,476]]);
  S(3,'herb',[[504,404],[1296,292]],3);S(3,'flax',[[896,500]]);S(4,'herb',[[408,500],[1248,596]],4);S(9,'clay',[[262,478]]);S(6,'sand',[[620,80],[170,84]])}
 /* the sheep pen, in the North woods (zn 2; it2, 2026-12-07): four sheep, each with wool to shear every 30 s */
@@ -18712,7 +18712,7 @@ function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z===34?28:z===DKM?18:
  caveGo(z+1)}
 /* it2 (2026-12-10): right-click a tree or a rock for a Chop / Mine option that says what it is and what you get */
 const rockN=r=>XROCK[r.k]?XROCK[r.k].n:rockO(r).n.replace(/ ore$/,'')+' rock';
-const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0];return w2s(x+o[0],y+o[1])}; /* where a spot is on the screen */
+const gsc=(x,y)=>{if(!w3z(P.zn))return [x-CX,y-CY];const o=WO[P.zn]||[0,0],s=w2s(x+o[0],y+o[1]);if(WO[P.zn])s[1]-=(elUp(P)?cnH(x,y):rlIn(P)?0:hlAt(x+o[0],y+o[1]))*CP3*ZM;return s}; /* where a spot is on the screen */
 const gHit=(L,w,up)=>L.map(q=>{const s=gsc(q.x,q.y);return {q,d:Math.abs(mx-s[0])<w&&my>s[1]-up&&my<s[1]+14?Math.hypot(mx-s[0],my-(s[1]-up/2)):1e9}}).filter(o=>o.d<1e9).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];
 /* it2 (2026-12-14): right-click any workstation (the workshop's benches, the obelisks, the forge and anvil, Veylin's cauldron, distiller and
    barrel) to walk up and use it. In the house: the crafting room's benches, the forge and the anvil */
@@ -18959,7 +18959,7 @@ function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,
  ctx.fillRect(g0-3,y+h-8,6,14);ctx.fillRect(g1-3,y+h-8,6,14); /* gate posts, and the gate swung open inside */
  ctx.fillStyle='#8a5e34';ctx.fillRect(g1-5,y+h-PGW+4,4,PGW-8);ctx.fillRect(g1-9,y+h-PGW+6,4,PGW-12);ctx.fillStyle='#6a4424';ctx.fillRect(g1-9,y+h-PGW+10,8,2);ctx.fillRect(g1-9,y+h-14,8,2);for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
 }
-function nearGsp(){if(state!=='town'||!P||!GSP[P.zn])return null;let b=null,bd=40;for(const g of GSP[P.zn]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
+function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
 function startGather(g){if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 const crB=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
@@ -19033,7 +19033,7 @@ function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;{const t=W
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
  if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=SMP=GTH=null}
 const crT=()=>1.8*(1-crB().sp);
-function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
+function craftUpdate(dt){flxTick(dt);for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
  for(const s of SHEEP){if(s.rt>0){s.rt-=dt;if(s.rt<=0)s.w=1}if(!s.tx||Math.hypot(s.tx-s.x,s.ty-s.y)<3){if(Math.random()<dt*.3){s.tx=PEN[0]+20+Math.random()*(PEN[2]-40);s.ty=PEN[1]+24+Math.random()*(PEN[3]-40)}}else{const d=Math.hypot(s.tx-s.x,s.ty-s.y);s.f=s.tx<s.x?-1:1;s.x+=(s.tx-s.x)/d*14*dt;s.y+=(s.ty-s.y)/d*14*dt}}
  if(!GTH&&!CRP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(GTH){if(mv||state!=='town'||(GTH.g==='pen'?!nearPen():nearGsp()!==GTH.g)){GTH=null;return}GTH.w+=dt;if(GTH.w<1.4)return;GTH.w=0;
@@ -19043,7 +19043,7 @@ function craftUpdate(dt){for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.d
    else{const c=Math.round((g.tr===2?30+Math.random()*70:g.tr?15+Math.random()*40:5+Math.random()*20)*dv('gold'));G.purse=(G.purse||0)+c;splat(P.x,P.y-48,'+'+c+' old coins','#e8c020');sfx('coin',60)}G.xp.craft+=sxp('craft',4);lvl('craft');save();return}
   const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}
   G.log[id]=1;if(g.k!=='herb'){G.xp.craft+=sxp('craft',2);lvl('craft')}splat(P.x,P.y-48,'+1 '+iName(id).toLowerCase(),g.k==='herb'?HERBS[g.t].c:'#d8c890');sfx('click');
-  if(g.k==='flax'||g.k==='herb'){g.n--;if(g.n<=0){g.dt=(g.k==='flax'?20:40)*dv('res');GTH=null}}save();return}
+  if(g.k==='flax'||g.k==='herb'){g.n--;if(g.n<=0){g.dt=(g.k==='flax'?20:40)*dv('res');if(g.w)FLXR.add(g);GTH=null}}save();return}
  const r=CRR[CRP.r],S=WST[r.st];if(mv||nearStation()!==r.st){CRP=null;return}if(S.tool&&!hasTool(S.tool)){note('You need a '+(S.tool==='c'?'chisel':'needle')+' in your bag.',2.5);CRP=null;return}
  CRP.w+=dt;if(CRP.w<crT())return;CRP.w=0;
  const gq=CRP.g?gIng(r.need,r.id):null;if(CRP.g?!gq:crCan(r)<1){note(CRP.g?'You have no golden materials left for that.':'You have run out of materials.',2.5);CRP=null;return}
@@ -19063,7 +19063,6 @@ function crDraw(){if(!P)return;const k=GTH?Math.min(1,GTH.w/1.4):Math.min(1,CRP.
 /* it2: herb and flax patches stand up in 3D (picked ones are small and dull) */
 const herb3=(t,dn)=>{const k=dn?.5:1,lf=dn?'#5a6a3a':'#3a7a2a',F=[];for(const [x,z,r] of [[-6,1,7],[6,1,7],[0,-5,8],[0,5,6]])F.push(...sph3(x,r*.55*k,z,r*k,lf,{n:7,m:4,sy:.7}));
  if(!dn)for(const [x,y,z] of [[-5,8,-2],[4,10,-4],[7,7,2],[-1,9,4]])F.push(...sph3(x,y,z,2.4,HERBS[t].c,{n:6,m:3}));return F};
-const flax3=dn=>{const F=[];for(let i=0;i<9;i++){const x=-14+i*3.5,z=((i*5)%7)-3,h=dn?4:20+(i%3)*5;F.push(...box3(x-.6,0,z-.6,x+.6,h,z+.6,'#5a8a2a'));if(!dn)F.push(...box3(x-1.4,h,z-1.4,x+1.4,h+2.8,z+1.4,'#6a8ae8'))}return F};
 /* it2 (2026-12-09): the sand pits on the beach (and the clay pit in the quarry) in 3D: a mound of sand round a sunken pit, its floor
    below the ground, a little heap beside it (with a spade stuck in, for sand) */
 function pit3(sd){const [mo,rt,wl,fl,hp]=sd?['#d6bc86','#e6d4a2','#a8885a','#b89a68','#dcc690']:['#7a5236','#8e6242','#4e301e','#6e4228','#865a3a'],F=[],N=14,sx=1.25,
@@ -19081,8 +19080,8 @@ function drawGsp(z){const L=GSP[z];if(!L)return;const t=performance.now()/1000;f
  if(g.k==='relic'){const o=WO[z]||[0,0],dn=g.dt>0;if(V3W)UP3.push({wx:o[0]+x,wy:o[1]+y+2,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+2);m3('pit3clay',()=>pit3(false),x,y+2,CAMYAW,8,false,{st:1});U1(x,y+2);tx(dn?'DUG OVER':'DIG SITE',x,y+2-24*ZM,dn?'#a89878':'#f0d8a0',10,'center')}});continue} /* the ruins' dig sites */
  if(V3W&&(g.k==='sand'||g.k==='clay')){const o=WO[z]||[0,0],sd=g.k==='sand';
   UP3.push({wx:o[0]+x,wy:o[1]+y+2,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+2);m3('pit3'+g.k,()=>pit3(sd),x,y+2,CAMYAW,8,false,{st:1});U1(x,y+2);tx(sd?'SAND':'CLAY',x,y+2-24*ZM,sd?'#fff0c0':'#f0d8b0',10,'center')}});continue}
- if(V3W&&(g.k==='flax'||g.k==='herb')){const o=WO[z]||[0,0],dn=g.dt>0?1:0;ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();
-  UP3.push({wx:o[0]+x,wy:o[1]+y+4,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+4);g.k==='herb'?m3('herb'+g.t+dn,()=>herb3(g.t,dn),x,y+4,CAMYAW,8,false,{st:1}):m3('flax'+dn,()=>flax3(dn),x,y+4,CAMYAW,8,false,{st:1})}});continue}
+ if(V3W&&(g.k==='flax'||g.k==='herb')){const o=WO[z]||[0,0],dn=g.dt>0?1:0;if(g.k==='flax'){UP3.push({wx:o[0]+x,wy:o[1]+y+4,f:()=>{OX3=o[0];OY3=o[1];flxOne(x,y+4,dn,1)}});continue}ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();
+  UP3.push({wx:o[0]+x,wy:o[1]+y+4,f:()=>{OX3=o[0];OY3=o[1];U3(x,y+4);m3('herb'+g.t+dn,()=>herb3(g.t,dn),x,y+4,CAMYAW,8,false,{st:1})}});continue}
  if(g.k==='flax'||g.k==='herb'){ctx.fillStyle='rgba(120,90,50,.45)';ctx.beginPath();ctx.ellipse(x,y+4,22,9,0,0,7);ctx.fill();if(!(g.dt>0)){const sp=(t*1.3+x*.01)%3;if(sp<.5){ctx.fillStyle='rgba(255,255,220,'+(1-sp*2)+')';ctx.fillRect(x-1+((x*7)%13)-6,y-22+sp*6,2,2)}}}
  if(g.k==='flax'){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+8,16,4,0,0,7);ctx.fill();
   for(let i=0;i<9;i++){const sx=x-16+i*4,h=g.dt>0?4:22+(i%3)*5,sw=Math.sin(t*1.5+i)*1.5;ctx.strokeStyle='#5a8a2a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,y+8);ctx.lineTo(sx+sw,y+8-h);ctx.stroke();if(!(g.dt>0)){ctx.fillStyle='#6a8ae8';ctx.fillRect(sx+sw-1.5,y+6-h,3,3)}}}
@@ -19102,9 +19101,40 @@ function shopCraft(){itemCard(12,96,380,'C:0');itemCard(12,158,380,'C:1');
  {const x=12,y=222,w=380;card(x,y,w,240);tx('MY BENCHES',x+w/2,y+20,'#ffd860',12,'center');
   [['Spinning wheel','flax into bowstrings'],['Loom','linen, woollen cloth, runecloth, starweave'],['Sewing bench (needle)','leather and dragonhide armour, robes'],['Fletching bench','bows, staves, arrows'],["Jeweller's bench (chisel)",'cut gems, rings, amulets'],["Potter's wheel and kiln",'pots, jugs, glass, vials, lantern glass'],['Woodworking bench','traps, a knife, furniture'],['Air obelisk','air runes from rune essence']].forEach(([a,b],i)=>{tx(a,x+12,y+42+i*24,'#fff',10);tx(b,x+w-12,y+42+i*24,'#aaa',9,'right')})}
  const x=404,y=96,w=384;card(x,y,w,366);tx('WHERE TO FIND THINGS',x+w/2,y+22,'#ffd860',12,'center');
- [['F:flax','Flax: the green places round town, the Lakeside, the north road, the woods'],['F:wool','Wool: shear the sheep in the pen in the North woods'],['F:clay','Clay: the pit in the quarry'],['F:sand','Sand: the beach at the port'],
+ [['F:flax','Flax (tall blue flowers): in town, and in fields all over the meadows'],['F:wool','Wool: shear the sheep in the pen in the North woods'],['F:clay','Clay: the pit in the quarry'],['F:sand','Sand: the beach at the port'],
   ['G:ruby','Gems: a rare find while mining (more at higher levels)'],['n:ess','Rune essence: the first level of the mine'],['E:2','Herbs: wild patches, and common dungeon monsters'],['F:dhide','Dragonhide: big monsters in the deeper dungeons']]
   .forEach(([id,l],i)=>{const ry=y+36+i*40;inset(x+10,ry,w-20,36);drawIcon(id,x+14,ry+3,30);wrap(l,44).forEach((q,j,A)=>tx(q,x+50,ry+16+j*12-(A.length>1?5:0),'#ddd',10))})}
+/* ---- flax fields out in the world (it2, 2026-12-23: "there needs to be more flax in the world, and it needs to look more unique so players
+   can instantly spot it") ----
+   Every FLXC px square of meadow or farmland may hold one field of 3 to 5 patches, on open ground: off the roads, clear of trees, towns and
+   water. A field is made the first time anyone looks at its square, always the same (ART.hash), and is on your own computer only, like
+   every gathering spot (GSP, crafting.js). A patch is {k:'flax', x, y in plain world coordinates, n: picks left, dt: regrow, w: 1, a: the field's first} */
+const FLXC=1000,FLXK=['meadow','farm'],FLXM=new Map(),FLXR=new Set(); /* FLXR: the ones growing back */
+function flxOK(x,y){if(!FLXK.includes(WKIND[gK(x,y)])||!treeOK(x,y)||roadD(x,y)<44||!freeAt(x,y,x,y))return false;let ok=true;forNear(x,y,46,()=>{ok=false});return ok}
+function flxCell(i,j){const K=i+','+j;let L=FLXM.get(K);if(L)return L;FLXM.set(K,L=[]);const H=(n)=>ART.hash(i*7+n,j*13-n,171+n);if(H(0)>.9)return L;
+ for(let t=0;t<36&&!L.length;t++){const cx=(i+.12+.76*H(3+t*2%71))*FLXC,cy=(j+.12+.76*H(4+t*2%71))*FLXC;if(!flxOK(cx,cy))continue;
+  const n=3+Math.floor(H(1)*3),a0=H(2)*6.28;for(let k=0;k<n;k++){const a=a0+k*6.28/(n-1),x=Math.round(cx+(k?Math.cos(a)*62:0)),y=Math.round(cy+(k?Math.sin(a)*50:0));if(!k||flxOK(x,y))L.push({k:'flax',x,y,t:0,n:3,dt:0,w:1,a:k?0:1})}
+  if(L.length<3)L.length=0}
+ return L}
+const flxOut=()=>!!(P&&FOREST&&state==='town'&&WO[P.zn]&&!elUp(P)&&!rlIn(P)&&!CVZ(P.zn)&&!DHZ(P.zn));
+function flxNear(R){const L=[];if(!flxOut())return L;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;
+ for(let j=Math.floor((y-R)/FLXC);j<=Math.floor((y+R)/FLXC);j++)for(let i=Math.floor((x-R)/FLXC);i<=Math.floor((x+R)/FLXC);i++)for(const g of flxCell(i,j))if(Math.abs(g.x-x)<R&&Math.abs(g.y-y)<R)L.push(g);return L}
+function flxTick(dt){for(const g of FLXR){g.dt=Math.max(0,g.dt-dt);if(!g.dt){g.n=3;FLXR.delete(g)}}}
+/* the look, for every flax patch: a mound of dark earth, tall golden-green sheaves leaning outwards, and big sky-blue flowers with a gold eye */
+function flax3(dn){const F=[...lat3(0,0,0,17,13,2.4,10,'#5a4028')];
+ for(let i=0;i<11;i++){const a=i*2.4,r=i?3+(i%4)*2.6:0,x=Math.cos(a)*r,z=Math.sin(a)*r*.8,h=dn?3+(i%3):24+((i*5)%4)*4,ln=dn?0:.1+r*.018,st=i%2?'#8aa832':'#b4a83c',L=[];
+  L.push(...box3(-.75,0,-.75,.75,h,.75,st));
+  if(!dn){L.push(...box3(-2.6,h*.4,-.4,-.4,h*.4+1.4,.4,'#6e9a30'),...box3(.4,h*.6,-.4,2.6,h*.6+1.4,.4,'#6e9a30'));
+   for(let p=0;p<5;p++){const b=p*1.2566+i;L.push(...sph3(Math.cos(b)*2.7,h+1,Math.sin(b)*2.7,2.1,p%2?'#4a8cff':'#78b0ff',{n:5,m:3,sy:.55}))}L.push(...sph3(0,h+1.9,0,1.5,'#ffd84a',{n:5,m:3,e:1}))}
+  F.push(...grp3({x,z,y:1.6,rz:-Math.cos(a)*ln,rx:Math.sin(a)*ln},L))}
+ return F}
+/* one patch in the 3D world at x, y (OX3, OY3 set): a soft blue shine and drifting glints while there's flax to pick */
+function flxOne(x,y,dn,lab){const t=performance.now()/1000;U3(x,y);
+ if(!dn){const k=.5+.5*Math.sin(t*2+x*.05),r=30+k*5;ctx.globalAlpha=.3+.2*k;ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3('#5a9cff'),x-r,y-r*SP3,r*2,r*2*SP3);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+ sh3(x,y,16);m3('flax'+(dn?1:0),()=>flax3(dn),x,y,CAMYAW,8,false,{st:1});if(dn)return;U1(x,y);
+ for(let i=0;i<3;i++){const s=(t*.55+i/3+x*.013)%1,gx=x+Math.sin(i*2.1+x)*15*ZM,gy=y-(16+s*34)*ZM*CP3,a=Math.sin(s*Math.PI),z=2.2*ZM*a;ctx.globalAlpha=a;ctx.fillStyle='#eaf6ff';ctx.fillRect(gx-z/2,gy-z*1.5,z,z*3);ctx.fillRect(gx-z*1.5,gy-z/2,z*3,z)}ctx.globalAlpha=1;
+ if(lab)tx('FLAX',x,y-52*ZM*CP3,'#a8d0ff',10,'center')}
+function flxDraw(px,py){if(!flxOut()||RLD)return;for(const g of flxNear(900*VFR))UP3.push({wx:g.x,wy:g.y,f:()=>{OX3=OY3=0;flxOne(g.x,g.y,g.dt>0,g.a)}})}
 /* ---- the Stoneheart's hall (it2, 2026-12-23) ---- zone SKZ, a cave of its own like the mine's floors. Two big doors stand open in the middle of the
    west wall of the mine's level 1; you just walk through them (skCross, part of the online world: + - * / only), and out again by the hall's east side.
    Its boss is skills/skill-bosses.js; the rest here is for show, apart from what's solid (skOK). Drawn by drawCave (world/mines.js) through skHall */
@@ -19639,6 +19669,7 @@ function drawStall(n){if(V3W){stand3(1,[{k:'mstand',x:n.x-52,y:n.y+4}]);return}c
  ctx.fillStyle='#6e4c2c';ctx.fillRect(x-34,y+4,68,16);ctx.fillStyle='#8a6038';ctx.fillRect(x-34,y+4,68,3);ctx.fillStyle='#e8e0d0';ctx.fillRect(x-8,y+1,16,4)}
 /* a hint line near the bottom of the screen, wherever the camera is */
 function hint(t){ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);tx(t,W/2,H-38,'#ffd860',12,'center');ctx.restore()}
+const caveSay=c=>P.zn===13&&c==='dn'?'step through the fiery gap':c==='up'&&P.zn===MGZ?'go back up to the mine':c==='up'?(caveOut(P.zn)?'climb out of the mine':'climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'climb down your rope':'tie a rope and climb down';
 function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(V3ON&&barK()){UIQ.push(headBar);return} /* 3D: the progress bar floats over your head; the tool is in your hands */
  {const q=nearTrap();if(q&&!CHP&&!CKP){hint(q.c?'[E] collect your catch':'[E] pick up your '+TRAPS[q.k].n.toLowerCase());return}}
@@ -19657,7 +19688,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=PICKC[MNP.a];ctx.fillRect(-10,-24,20,4);ctx.fillRect(-12,-22,3,4);ctx.fillRect(9,-22,3,4);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#b09070';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,k),4);return}
  {const d=dhNear();if(d>=0){hint(DHZ(P.zn)?'[E] climb the stairs back up':'[E] go down into '+(DH[d].camp?'the Ashen Cliffs camp':DH[d].n));return}}
- {const c=nearCave();if(c){hint(P.zn===13&&c==='dn'?'[E] step through the fiery gap':c==='up'&&P.zn===MGZ?'[E] back up to the mine':c==='up'?(caveOut(P.zn)?'[E] climb out of the mine':'[E] climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'[E] go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'[E] climb down your rope':'[E] tie a rope and climb down');return}}
+ {const c=nearCave();if(c){hint('[E] '+caveSay(c));return}}
  {const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3')){hint('[E] hang your lantern here'+(P.zn===9?' (+5% Mining XP)':''));return}}
  {const r=nearRock();if(r){{const o=rockO(r);hint(r.dt>0?'This rock is empty: it will be back soon':'[E] mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+(bl('mine')<o.lv?' (needs Mining '+o.lv+')':''))};return}}
  const fs=nearSpot();if(fs){hint('[E] fish here');return}
@@ -22138,7 +22169,7 @@ const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return fal
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75&&ibAt(P.zn,n.x,n.y)===ibMe())fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
-function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[lcOpen(n)?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
+function npcMenu(n){if(n.id==='lb'||n.id==='mk'||n.id==='mg')return openMenu(n.n,[[n.id==='lb'?'Look at the leaderboards':n.id==='mk'?'Buy and sell':'Feed it',()=>npcGo(n,()=>open(n))],['Cancel',()=>{}]]);if(n.id==='lc')return openMenu('Bank chest',[[lcOpen(n)?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);
@@ -22911,6 +22942,59 @@ function vilSend(o){const txt=vilFile(o),fn=(o.name.toLowerCase().replace(/[^a-z
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}catch(e){}
  VMSG='Copied, and saved as '+fn+'. Give it to G in #development (paste it, or attach the file) and G adds '+o.name+' to the game for everyone.';vilRender()}
 SET.vil=vilClean(SET.vil);vilSync();
+/* ---- right-click anything you can use (it2, 2026-12-23: "anything you can interact with should have right click options for the same
+   interactions, so right click, pick flax") ----
+   Everything the E key does out in the world, as a menu that walks you there first. People, benches, trees, rocks, fishing spots, fires, traps and other
+   players had theirs already (input.js, gatherMenu in skills/mining.js, npcMenu in online/online.js); the rest is here.
+   A new thing with an [E]: add a line to rcThings: {x, y: where it is in your zone's coordinates, w, up: how wide and tall it is on the screen at normal zoom,
+   n: its name, o: [[what the option says, near: are you there?, use]], gx, gy: where to stand (or r: how far from it, on your side)} */
+function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=rlIn(P),out=has&&!up&&!rl,add=(x,y,w,h,n,o,g)=>L.push(Object.assign({x,y,w,up:h,n,o,gx:x,gy:y+20},g||{})),W1=(wx,wy)=>[wx-O[0],wy-O[1]],cap=s=>s[0].toUpperCase()+s.slice(1);
+ for(const b of LBX)if(!b.op&&b.z===z)add(b.x,b.y,24,40,'Loot box',[['Open',()=>nearBox()===b,()=>openBox(b)]],{gy:b.y+14});
+ /* what you gather */
+ for(const g of (GSP[z]||[]).concat(flxNear(700).map(g=>({g,x:g.x-O[0],y:g.y-O[1],k:'flax',dt:g.dt})))){const q=g.g||g,nm=g.k==='herb'?HERBS[g.t].n:g.k==='relic'?'Dig site':cap(g.k);
+  add(g.x,g.y+4,24,g.k==='flax'?56:34,nm+(g.dt>0?' (growing back)':''),[[g.k==='relic'?(g.tr?'Dig for treasure':'Dig for relics'):(g.k==='clay'||g.k==='sand'?'Dig ':'Pick ')+nm.toLowerCase(),()=>Math.hypot(g.x-P.x,g.y+6-P.y)<38&&nearGsp()===q,()=>startGather(q)]],{gy:g.y+10})}
+ if(z===2)for(const s of SHEEP)add(s.x,s.y,20,34,'Sheep',[['Shear the sheep',nearPen,startShear]],{gx:PEN[0]+PEN[2]/2,gy:PEN[1]+PEN[3]+20});
+ /* ways in and out */
+ for(const d of DGN)if(d.z===z)add(d.x,d.y,52,120,d.n,[[cap(d.door.toLowerCase()),()=>dgDoor()===d,()=>open(NPCS.find(n=>n.id===d.id))]],{gy:d.y+12});
+ if(z===30&&!rl)add(RPT[0],RPT[1],48,120,G.rift===1?'The portal':'A broken ring',[[G.rift===1?'Step through':'Look at it',rlNear,rlUse]],{gy:RPT[1]+48});
+ if(rl)add(RPE[0]-WX0,RPE[1]-WY0,48,120,'The way home',[['Go home',rlNear,rlUse]],{r:88});
+ if(out)dhGates().forEach((d,i)=>{if(!d)return;const [x,y]=W1(d[0],d[1]);add(x,y,60,130,DH[i].camp?'The Ashen Cliffs camp':DH[i].n,[['Go down',()=>dhNear()===i,dhUse]],{gx:x+d[2]*50,gy:y+d[3]*50})});
+ if(DHZ(z)){const h=DH[z-DHZ0];add(h.st[0],h.st[1]+20,44,80,'The stairs',[['Climb back up',()=>dhNear()>=0,dhUse]],{gy:h.st[1]+70});const I=dhInn(h.i);if(I&&h.ik)add(h.ik[0],h.ik[1],22,56,'Innkeeper '+I.k,[['Talk',()=>innNear()===I,()=>innOpen(I)]],{gy:h.ik[1]+36})}
+ if(CAVE[z])for(const c of ['up','dn'])if(CAVE[z][c]){const [x,y]=CAVE[z][c];add(x,y,46,80,c==='up'?'The way up':'The way down',[[cap(caveSay(c)),()=>nearCave()===c,()=>caveUse(c)]],{gy:y+30})}
+ if(z===18){add(SHAFT.x,SHAFT.y+10,40,80,'The old shaft',[[G.oq>=2?'Climb down':'Look at it',()=>dofNear()==='shaft',()=>dofUse('shaft')]],{gy:SHAFT.y+40});add(KEEPG.x,KEEPG.y+10,60,120,'The keep',[['Go to the gate',()=>dofNear()==='keep',()=>dofUse('keep')]],{gy:KEEPG.y+44})}
+ (HOOKS[z]||[]).forEach(([x,y],i)=>{if(!hung(z,i)&&G.inv.some(v=>v&&sBase(v)==='i:3'))add(x,y,26,60,'Lantern hook',[['Hang your lantern here',()=>nearHook()===i,()=>hangLamp(i)]],{gy:y+34})});
+ /* travel, inns, shrines */
+ if(!rl)for(const t of TPS)if(t.z===z||out&&WO[t.z]&&t.z!==ELZ&&!DHZ(t.z)){const [x,y]=t.z===z?[t.x,t.y]:W1(WO[t.z][0]+t.x,WO[t.z][1]+t.y);add(x,y,30,70,'Teleport stone',[['Teleport...',()=>nearTps()===t,tpsMenu]],{gy:y+38})}
+ if(out)for(const v of VSTOP){const [x,y]=W1(v.wx,v.wy);add(x-(v.kind==='cart'?36:0),y,52,64,v.kind==='cart'?'Carriage':'Boat',[['Travel...',()=>vNear()===v,()=>vMenu(v)]],{gx:x,gy:y+16})}
+ if(has&&!rl&&INNS)for(const I of INNS){if(I.gone||I.dh!=null||!!I.up!==up)continue;const [x,y]=W1(I.kx,I.ky);if(Math.abs(x-P.x)<900&&Math.abs(y-P.y)<900&&ibSee(z,x,y))add(x,y,22,56,'Innkeeper '+I.k,[['Talk',()=>innNear()===I,()=>innOpen(I)]],{gy:y+44})}
+ if(out)BLS.forEach((q,i)=>{const [x,y]=W1(q.x,q.y);add(x,y,34,80,q.n,[[G.bls.s===2&&G.bls.fl&&!(G.bls.f>>i&1)?'Light it with the holy flame':'Look at the shrine',()=>blAt()===i,blUse]],{gy:y+48})});
+ /* the boats and the sea monster */
+ if(z===8){add(ISLE.bx,ISLE.by+10,46,50,'Marlo\'s boat',[['Sail back to the port',nearBoat,()=>sail(6)]],{gy:ISLE.by-30});if(SEA.on)add(ISLE.mx,ISLE.my+40,130,130,'The sea monster',[['Attack it from the shore',()=>true,seaThrowMe]])}
+ if(z===31)add(SFB.x,SFB.y,46,56,'Marlo\'s boat',[['Sail back to the port',nearSfb,()=>sail(6)]],{gy:SFB.y+60});
+ /* skilling bosses and world events */
+ SKBD.forEach((D,i)=>{if(D.z===z)add(D.x,D.y+20,70,130,D.nm,[[cap(D.hint),()=>skbNear()===i,()=>skbStart(i)]],{r:84})});
+ if(out&&(WEV.k===1||WEV.k===2)&&evSite()){const q=evSite(),[x,y]=W1(q.x,q.y);add(x,y,60,80,WEV.k===1?'The fallen star':'The wreck',[[WEV.k===1?'Mine the star':'Search the wreck',evNear,evStart]],{r:70})}
+ return L}
+/* where to stand for t: its own spot, or the nearest free one round it where its [E] works (P is only moved for the moment of the question) */
+function rcSpot(t){const o=WO[P.zn],x0=P.x,y0=P.y,near_=t.o[0][1];let gx=t.gx,gy=t.gy;if(t.r){const d=Math.hypot(x0-t.x,y0-t.y)||1;gx=t.x+(x0-t.x)/d*t.r;gy=t.y+(y0-t.y)/d*t.r}
+ if(!o)return [gx,gy];const f=P.zn===RLM?rlFree:P.zn===ELZ?elFree:freeAt,ok=(x,y)=>{if(!f(o[0]+x,o[1]+y,o[0]+x,o[1]+y))return false;P.x=x;P.y=y;let r=false;try{r=near_()}finally{P.x=x0;P.y=y0}return !!r};if(ok(gx,gy))return [gx,gy];
+ let b=null,bd=1e9;for(const r of [16,30,44,56,70,84])for(let k=0;k<16;k++){const x=t.x+Math.cos(k*.3927)*r,y=t.y+Math.sin(k*.3927)*r,d=Math.hypot(x-x0,y-y0);if(d<bd&&ok(x,y)){b=[x,y];bd=d}}return b||[gx,gy]}
+function rcMenu(){const T=rcThings(),k=Math.max(.7,ZM/1.8);let t=null,bd=1e9;for(const q of T){const s=gsc(q.x,q.y),w=q.w*k,u=q.up*k;if(Math.abs(mx-s[0])>w||my<s[1]-u||my>s[1]+14*k)continue;const d=Math.hypot((mx-s[0])/w,(my-s[1]+u/2)/u);if(d<bd){bd=d;t=q}}
+ if(!t)return false;
+ openMenu(t.n,t.o.map(([n,near_,use])=>[n,()=>{if(near_())return use();const [gx,gy]=rcSpot(t);goWay(gx,gy,()=>near_()?use():note('You could not get there from here.',2))}]).concat([['Cancel',()=>{}]]));return true}
+/* a river, wherever you click on its water: walk to the bank on your side and pan */
+function rcPan(){if(!P||!WO[P.zn]||elUp(P)||rlIn(P)||CVZ(P.zn))return false;const o=WO[P.zn],[a,b]=mwl(),R=WKIND.indexOf('river');if(gK(o[0]+a,o[1]+b)!==R)return false;
+ openMenu('The river',[['Pan for gold'+(hasPan()?'':' (needs a gold pan)'),()=>{if(panNear())return panStart();const d=Math.hypot(P.x-a,P.y-b)||1;let x=a,y=b;for(let s=0;s<d&&gK(o[0]+x,o[1]+y)===R;s+=8){x=a+(P.x-a)/d*s;y=b+(P.y-b)/d*s}goWay(x+(P.x-a)/d*18,y+(P.y-b)/d*18,()=>panNear()?panStart():note('You could not reach the water there.',2))}],['Cancel',()=>{}]]);return true}
+/* the people (and boards and chests) you can right-click: whoever E would talk to */
+function rcNpc(){if(HZ(P.zn)&&P.zn!==18&&!RGZ(P.zn))return null;const [wx,wy]=mwl();return (P.zn===1?LNPC:NPCS.filter(n=>(n.id==='wt'?n.tz:(n.z||0))===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30)||null}
+/* inside your house */
+function rcHouse(hx,hy){const L=[],add=(ok,n,o,near_,use)=>{if(ok)L.push([n,o,near_,use])},[cx,cy]=CHB(),[kx,ky]=PHB(),w=fIn(11)&&fRect(11);
+ add(!HRM&&G.house.chest&&inR2(hx,hy,cx,cy-30,100,92),'Storage chest','Open it',nearChest,openStor);add(!HRM&&inR2(hx,hy,kx+4,ky-10,112,87),'Pet house','Open it',nearPets,openPets);
+ add(w&&hx>w[0]-14&&hx<w[0]+w[2]+14&&hy>w[1]-90&&hy<w[1]+w[3]+40,'Wardrobe','Open it',nearWard,openWard);
+ add(!HRM&&Math.abs(hx-400)<60&&hy>490,'The front door','Go outside',()=>P.y>480&&Math.abs(P.x-400)<70,()=>{if(ONLINE)toTown();else{state='town';P.x=400;P.y=530}});
+ add(G.house.cr&&Math.abs(hy-SDY)<70&&(HRM?hx<50:hx>W-50),'The doorway',HRM?'To the main room':'To the crafting room',atSide,sideGo);
+ const t=L[0];if(!t)return false;openMenu(t[0],[[t[1],()=>t[2]()?t[3]():note('Walk up to it first.',2)],['Cancel',()=>{}]]);return true}
+const inR2=(x,y,a,b,w,h)=>x>=a&&x<=a+w&&y>=b&&y<=b+h;
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
@@ -22937,17 +23021,17 @@ cv.addEventListener('mousedown',e=>{
  if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
   if(CUI||BRW||GSU||PHJ||BOOK)return;
-  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(houseStationRC(hx,hy))return;if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
+  if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(houseStationRC(hx,hy)||rcHouse(hx,hy))return;if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
   if(state==='town'&&P&&P.zn===0&&mx<W&&Math.hypot(400-mwl()[0],515-mwl()[1])<40){const go=b=>{const d=NPCS.find(n=>n.id==='hd');goWay(400,532,()=>{open(d);if(b&&state==='house')BUILD={}})}; /* it2: round the house (it's solid) to its door */
    if(!G.house.own)openMenu('The house',[['For sale: ask Barnaby Deeds',()=>{}],['Cancel',()=>{}]]);else openMenu('Your house',[['Enter',()=>go(0)],['Enter in build mode',()=>go(1)],['Cancel',()=>{}]]);return}
-  if(state==='town'&&P&&mx<W&&(!HZ(P.zn)||P.zn===18)){const [wx,wy]=mwl(),n=(P.zn===1?LNPC:NPCS.filter(n=>(n.z||0)===P.zn&&n.id!=='hd'&&ibSee(P.zn,n.x,n.y))).find(n=>Math.hypot(n.x-wx,n.y-10-wy)<30);
+  if(state==='town'&&P&&mx<W){const n=rcNpc();
    if(n){npcMenu(n);return}}
-  if(state==='town'&&P&&mx<W&&gatherMenu())return;
+  if(state==='town'&&P&&mx<W&&(rcMenu()||gatherMenu()))return; /* rcMenu: everything else E does (right-click.js) */
   if(state==='town'&&P&&mx<W){const [wx,wy]=mwl(),L=(P.zn===1?[{x:CAMP.x,y:CAMP.y,n:'Campfire'}]:P.zn===8?[{x:ISLE.fx,y:ISLE.fy,n:'Campfire'}]:RCAMP[P.zn]&&!RCAMP[P.zn].nf?[{x:RCAMP[P.zn].f[0],y:RCAMP[P.zn].f[1],n:'Campfire'}]:[]).concat(garFire()?[{...garFire(),n:'Campfire'}]:[], /* it2 (2026-12-11): the isles' and the camps' fires take a right-click too */FIRES.filter(f=>f.z===P.zn).map(f=>({x:f.x,y:f.y,n:'Fire'})));
    const f=L.find(f=>Math.hypot(f.x-wx,f.y-6-wy)<30);if(f)cookMenu(f.n+': cook what?',b=>walkCook(f,b));
    else if(ONLINE&&PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22)){const q=PL.find(q=>q&&q!==P&&!q.left&&q.zn===P.zn&&inTown(q)&&Math.hypot(q.x-wx,q.y-wy)<22);
     openMenu(pn(q),ptyOf(P)>=0&&ptyOf(q)===ptyOf(P)?[['Trade',()=>tradeAsk(q)],['In your party',()=>{}],['Leave party',()=>order({k:'pl'})],['Cancel',()=>{}]]:[['Trade',()=>tradeAsk(q)],['Invite to party',()=>{order({k:'pi',s:q.slot});note('You invite '+pn(q)+' to your party.',2.5)}],['Cancel',()=>{}]])}
-   else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),(q.c?[['Collect the '+ANI[q.c].n.toLowerCase(),()=>walkTrap(q,true)]]:[]).concat([['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]]))}}
+   else{const q=TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&Math.hypot(q.x-wx,q.y-wy)<26);if(q)openMenu('Your '+TRAPS[q.k].n.toLowerCase()+(q.c?' (a '+ANI[q.c].n.toLowerCase()+')':''),(q.c?[['Collect the '+ANI[q.c].n.toLowerCase(),()=>walkTrap(q,true)]]:[]).concat([['Pick up'+(q.c?' (and collect)':''),()=>walkTrap(q)],['Cancel',()=>{}]]));else rcPan()}}
   return}
  if(e.button!==0)return;
  for(const b of (PTAP?PBT:BT))if(inR(b.x,b.y,b.w,b.h)){if(b.iv!=null&&G.inv[b.iv]&&!TRD){DRAG={i:b.iv,x:mx,y:my,on:false,fn:b.fn};return}sfx('click');b.fn();return}

@@ -121,6 +121,7 @@ In the order they're joined:
 | `town/quarry.js` | the quarry |
 | `skills/smithing.js` | smelting and the anvil |
 | `skills/crafting.js` | crafting, gathering, the benches |
+| `skills/flax.js` | the flax fields out in the meadows (`flxCell`), and how every flax patch looks |
 | `town/workshop-and-forge.js` | the workshop and the forge |
 | `world/mines.js` | the mines in 3D |
 | `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |
@@ -146,6 +147,7 @@ In the order they're joined:
 | `online/server-market.js` | the same market where the server keeps it (it2's own server): listings stay up while the seller is away |
 | `ui/villager-maker.js` | the villager maker |
 | `input/input.js` | mouse and keys |
+| `input/right-click.js` | right-click anything E can use (`rcThings`: a line for each kind of thing; add one for every new `[E]`), and finding where to stand |
 | `input/phones.js` | touch controls |
 | `ui/welcome.js` | the welcome splash, and the game loop (loop) |
 

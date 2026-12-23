@@ -475,7 +475,7 @@ function step(){
 /* walking somewhere by itself (right-click Cook on a fire): {x, y, z, t (time left), fn (run on arrival)}. Any movement key stops it */
 let GOTO=null;
 function autoWalk(dx,dy,dt){const g=GOTO;if(!g)return null;
- if(!g.end)g.end=pNow()+g.t;if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
+ if(!g.end)g.end=pNow()+g.t;if(P&&P.zn!==g.z&&[P.zn,g.z].every(z=>WO[z]&&z!==ELZ&&z!==RLM)){const a=WO[g.z],b=WO[P.zn],u=a[0]-b[0],v=a[1]-b[1];g.x+=u;g.y+=v;if(g.path)g.path=g.path.map(q=>[q[0]+u,q[1]+v]);g.z=P.zn} /* over the edge of an area: the same spot, in the next one's units */if(dx||dy||state!=='town'||!P||P.zn!==g.z||pNow()>g.end){GOTO=null;return null}
  /* online the world's P is a moment behind your keys, so steer by where you'll be (PD), then wait for the world to catch up before acting:
     steering by P overshot, turned back and overshot again (walking in circles, it2 2026-12-07) */
  const q=ONLINE&&PD&&PD.zn===P.zn?PD:P;

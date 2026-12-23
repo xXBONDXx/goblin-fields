@@ -138,7 +138,7 @@ const okTrade=id=>{if(typeof id!=='string'||id.length>40||noTrade(id))return fal
 const trOn=q=>q&&!q.left&&WP==='town'&&!q.tw;
 /* right-click a villager: talk, their shop, and a merchant's job (it2, 2026-12-06) */
 function npcGo(n,fn){if(Math.hypot(n.x-P.x,n.y-P.y)<75&&ibAt(P.zn,n.x,n.y)===ibMe())fn();else goWay(n.x,n.y+44,fn)} /* it2: every right-click walk finds its way round things */
-function npcMenu(n){if(n.id==='lc')return openMenu('Bank chest',[[lcOpen(n)?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
+function npcMenu(n){if(n.id==='lb'||n.id==='mk'||n.id==='mg')return openMenu(n.n,[[n.id==='lb'?'Look at the leaderboards':n.id==='mk'?'Buy and sell':'Feed it',()=>npcGo(n,()=>open(n))],['Cancel',()=>{}]]);if(n.id==='lc')return openMenu('Bank chest',[[lcOpen(n)?'Open the bank':'Unlock',()=>npcGo(n,()=>open(n))]]);if(n.id==='kc')return openMenu('Keep chest',[[G.kch?'Open the bank':'Look',()=>npcGo(n,()=>open(n))]]);const L=[['Talk',()=>npcGo(n,()=>{open(n);if(CHAT[n.id])chatI=R(0,CHAT[n.id].length-1)})],[n.id==='mo'?'Unique rods':n.r,()=>npcGo(n,()=>open(n))]];
  if(n.id==='tr'||n.id==='g')L.push([n.id==='tr'?'Unique traps':'Unique cookware',()=>npcGo(n,()=>{open(n);UGV=true})]);
  if(n.id==='mo')L.push(['Sail to the sea monster isle',()=>npcGo(n,()=>sailAsk())]);
  if(SACKS[n.id])L.push([n.id==='tr'?'Meat & fur sacks':SACK[SACKS[n.id][0]].n,()=>npcGo(n,()=>{open(n);UGV=2})]);

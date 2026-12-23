@@ -353,7 +353,7 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
- if(spec){const x=cl(p.tx,0,zW(p.zn)),y=cl(p.ty,0,zH(p.zn)),r=mSpec(p,x,y,m,{L,r:ar,hit,W:[0,zW(p.zn),0,zH(p.zn)]});if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
+ if(spec){const Z=WO[p.zn]?[-1e5,1e5,-1e5,1e5]:[0,zW(p.zn),0,zH(p.zn)],x=cl(p.tx,Z[0],Z[1]),y=cl(p.ty,Z[2],Z[3]),r=mSpec(p,x,y,m,{L,r:ar,hit,W:Z}); /* Z: in the one world an area has no edge */if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
  for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!wa.hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});

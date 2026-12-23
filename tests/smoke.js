@@ -1118,6 +1118,14 @@ function check(name, ok, detail) {
   check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
     const e = { id: 9999, t, x: -40, y: ab(3) + 48, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
     const ok = D.length > 0 && D.every(d => d.x >= ab(0) && d.x <= ab(1) && d.y >= ab(2) && d.y <= ab(3)); G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-23, "bug" with a picture): north or west of town online, shots flew towards the town, not at the mouse
+  { const r = await ev(`(() => { const bad = [], g0 = JSON.stringify(G), z0 = P.zn, x0 = P.x, y0 = P.y, s0 = P.style, k0 = P.kit, sh0 = P.sh, A0 = A; state = 'town'; A = [];
+      G.lv.ranged = G.lv.magic = 99; G.eq.ranged = 0; G.eq.magic = 0; P.kit = mkKit(); P.sh = 0; P.zn = 0;
+      for (const [px, py] of [[400, 320], [330, -1500], [-5000, 300], [-9000, -9000], [9000, 9000], [12000, -20000]]) for (const [dx, dy] of [[160, 0], [-160, 0], [0, 160], [0, -160], [120, -120]]) {
+        P.x = px; P.y = py; P.style = 'ranged'; PA = []; applyOrder(P.slot || 0, { k: 'in', x: 0, y: 0, v: 100, d: 0, tx: px + dx, ty: py + dy }); fireA(P, false); const b = PA[0], l = Math.hypot(dx, dy), v = b && Math.hypot(b.vx, b.vy);
+        if (!b || (b.vx * dx + b.vy * dy) / l / v < .97) bad.push('shot from ' + px + ',' + py + ' to ' + dx + ',' + dy);
+        P.style = 'magic'; const f0 = mspFx; let at = null; mspFx = (p, x, y) => { at = [x, y] }; try { fireA(P, true) } finally { mspFx = f0 } if (!at || at[0] !== px + dx || at[1] !== py + dy) bad.push('special from ' + px + ',' + py + ' landed ' + at) }
+      PA = []; A = A0; G = JSON.parse(g0); P.kit = k0; P.zn = z0; P.x = x0; P.y = y0; P.style = s0; P.sh = sh0; return bad.slice(0, 6).join('; ') })()`); check('out in the open country, every way from town, shots and specials go where you aim' + (r ? ' (' + r + ')' : ''), r === '') }
   // it2 (2026-12-23): gems change how the weapon they're in looks
   { const r = await ev(`(() => { const bad = [], g0 = JSON.stringify(G), K = Object.keys(GMK); for (const k of K) if (!GEMFX[k]) bad.push('no look for ' + k);
       for (const [s, L] of [['melee', [0, 4, 5, 8, 11, 17, 18]], ['ranged', [4, 5]], ['magic', [4, 5]]]) for (const t of L) for (let i = 0; i < K.length; i++) { if (GMK[K[i]].st && !GMK[K[i]].st.includes(s)) continue; for (const f of [8, 9]) { const a = hum3(heroSpec(G.look, [-1, -1, -1], s, t), pose3(f)), b = hum3(gemDress(heroSpec(G.look, [-1, -1, -1], s, t), [i]), pose3(f)); if (b.length <= a.length + 8 || b.some(q => q.p.some(v => !v.every(isFinite)) || !/^#[0-9a-f]{3,6}$/i.test(q.c) && !/^rgb/.test(q.c))) bad.push(s + t + K[i] + f) } }

@@ -117,7 +117,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  if(slot===ME&&ONLINE&&!PRED&&PEND.length){const s=JSON.stringify(o),i=PEND.findIndex(e=>e.s===s);if(i>=0)PEND.splice(0,i+1)}
  switch(o.k){
   case 'in':if(slot===ME&&ONLINE&&SENT.length&&!PRED){const i=SENT.findIndex(e=>e.s===JSON.stringify(o));if(i>=0){LAT=LAT*.8+cl(pNow()-SENT[i].t,.03,1)*.2;SENT.splice(0,i+1)}}
-   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-200,1e5);p.ty=cl(o.ty|0,-200,1e5); /* it2: outside and in the keep the ground is bigger than a dungeon's arena */break;
+   p.ix=cl(o.x|0,-8,8);p.iy=cl(o.y|0,-8,8);p.iv=cl(o.v|0||100,100,170);p.dn=o.d?1:0;p.tx=cl(o.tx|0,-1e5,1e5);p.ty=cl(o.ty|0,-1e5,1e5); /* it2: outside and in the keep the ground is bigger than a dungeon's arena; north and west of town it's below 0 (GF_SIM 146: it stopped at -200, so shots there flew towards the town) */break;
   case 'st':if(ST.includes(o.s))styleTo(p,o.s,o.t===1);break;
   case 'th':seaHit(p,o);break;
   case 'sb':skbHit(p,o);break;case 'ev':evHit(p,o);break; /* a blow on a fallen star or a search of a wreck (world/world-events.js) */ /* a blow on the mining or smithing boss (skills/skill-bosses.js) */

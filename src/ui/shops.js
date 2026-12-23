@@ -24,6 +24,7 @@ function shopHook(o){const s=o.shop;if(!s||SHOPFN[o.id])return;if(NAME[o.id]==nu
  SHOPD[o.id]={L,txt:s.sellText||''};if(s.buys)BUYS[o.id]=String(s.buys);if(s.pays)SELLX[o.id]=Object.assign({},s.pays);if(s.wallet>0)SLIMX[o.id]=+s.wallet;if(s.greet&&GREET[o.id]==null)GREET[o.id]=String(s.greet)}
 for(const o of NPCREG)if(/^cg\d+$/.test(o.id))SHOPFN[o.id]=shopCarto; /* the cartographers (world/cartographers.js) */
 for(const o of NPCREG)shopHook(o);
+SHOPFN.hs=shopHarrow; /* he only sells to friends (world/quest-stories.js) */
 NJOB=o=>!!(SHOPFN[o.id]||SHOPD[o.id]);
 const sdPrice=e=>e.p||bPrice(e.id);
 function sdBuy(e){const c=sdPrice(e);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(e.id))return note('Your inventory is full!',3);spend(c);G.log[e.id]=1;sfx('coin');save()}

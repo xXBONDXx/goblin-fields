@@ -3,12 +3,14 @@
    the small shops' sm lines): Jack's lumberjack lodge and Dorrin's miner's hut in the quarry, Old Marlo's fisherman's hut at the port, Tobias's
    hunter's lodge at the Lakeside. Here: their colours (IBS), back walls (IBDEC), counters and furniture (IBM) */
 Object.assign(IBS,{
+ hs:{wall:'#6a5e50',beam:'#2a2018',door:'#3a2a1c',frame:'#16100c',base:'#4a463e',trim:'#2a2018',roof:'#3a4a30',pl:['#5a4a3a','#524434','#625040','#5c4c3c'],rug:['#5a2a1a','#a87a3a']}, /* Harrow's, in the Dark Oak Forest (world/quest-stories.js) */
  lj:{wall:'#b08a5a',beam:'#4a2e14',door:'#5a3a1e',frame:'#2a1a0c',base:'#6a645a',trim:'#4a2e14',roof:'#5a6a2e',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#7a2a1a','#d8b878']},
  mn:{wall:'#9a948a',beam:'#3a342e',door:'#4a3a2a',frame:'#1e1a16',base:'#5a564e',trim:'#3a342e',roof:'#5a5048',pl:['#6a6258','#625a50','#726a60','#665e54'],rug:['#5a4a3a','#c8a050']},
  mo:{wall:'#c8bca0',beam:'#3a5a6a',door:'#3a5a7a',frame:'#1e2a34',base:'#7d776b',trim:'#3a5a6a',roof:'#3a5a7a',pl:['#9a8460','#8e7a58','#a48c68','#94805c'],rug:['#2a4a6a','#e0d8c0']},
  tr:{wall:'#a8865a',beam:'#3a2a18',door:'#4a3018',frame:'#24180c',base:'#6a645a',trim:'#3a2a18',roof:'#4a5a2a',pl:['#7a5634','#70502e','#825c38','#76532f'],rug:['#5a3a1e','#c8a878']}});
 /* back walls: crossed axes and a saw; pickaxes and a lantern; a net and a mounted fish; antlers and pelts */
 Object.assign(IBDEC,{
+ hs(q){q.i('n',-16,0,q.zi,16,30,q.zi+7,'#4a463e');q.i('n',-10,4,q.zi+7,10,20,q.zi+7.6,'#1a100c');q.i('n',-8,4,q.zi+7.6,8,12,q.zi+8.2,'#ff8a30',1);q.i('n',-5,12,q.zi+7.6,5,16,q.zi+8.2,'#ffd060',1);q.i('n',-9,30,q.zi,9,40,q.zi+6,'#3e3a34');for(const x of [-52,-42,-32,32,42,52]){q.i('n',x-.8,12,q.zi,x+.8,28,q.zi+1.2,'#5a3a1e');q.i('n',x-3.4,26,q.zi+1.2,x+3.4,31,q.zi+3.4,'#7a7a84')}},
  lj(q){const t=q.st.trim;for(const s of [-1,1]){const x=s*36;q.i('n',x-1,10,q.zi,x+1,34,q.zi+1.6,'#6a4424');q.i('n',x-6,28,q.zi+1.6,x+6,34,q.zi+2.4,'#9a9aa4');q.i('n',x-1.4,10,q.zi+1.6,x+1.4,12,q.zi+2.2,'#4a2e1a')}
   q.i('n',-14,18,q.zi,14,22,q.zi+1,'#b8b8c0');for(let k=0;k<7;k++)q.i('n',-13+k*4,16,q.zi+1,-11+k*4,18,q.zi+1.4,'#9a9aa4');q.i('n',14,17,q.zi,22,23,q.zi+2,'#6a4424');
   for(const x of [-62,48])for(let k=0;k<3;k++)q.pt('n',x+7,lat3(x+7,4+k*7,q.zi+4,3.4,3.4,12,8,'#8a6038'))},

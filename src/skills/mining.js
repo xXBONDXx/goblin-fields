@@ -90,7 +90,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
  const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */

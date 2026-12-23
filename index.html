@@ -80,8 +80,10 @@ const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits s
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
  /* Jack's unique axes (it2, 2026-12-06): from his tasks, never sold. The last number is the chance of a second log */
- ['Timberwolf axe',45,1.1,0,.1],['Ironbark axe',60,.95,0,.15],['Worldroot axe',75,.8,0,.2]];
-const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a','#a060e0'];
+ ['Timberwolf axe',45,1.1,0,.1],['Ironbark axe',60,.95,0,.15],['Worldroot axe',75,.8,0,.2],
+ /* the four Worldwalker tools (it2, 2026-12-23): made by the skill masters from five parts, one from each land (world/skill-quests.js) */
+ ['Worldwalker axe',85,.65,0,.3]];
+const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a','#a060e0','#f0f4ff'];
 /* v: logs a tree always gives before each log may fell it (it2, 2026-12-07) */
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log:1,v:5},willow:{n:'Willow',lv:30,xp:67.5,log:2,v:30},
  /* the quarry's high-tier trees (it2) */
@@ -99,8 +101,8 @@ const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log
 const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
 const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
- ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2]];
-const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060'],PKN=['bronze','iron','steel','mithril','rune'];
+ ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3]];
+const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff'],PKN=['bronze','iron','steel','mithril','rune'];
 const pTier=i=>Math.min(4,i); /* Dorrin's unique picks count as rune */
 /* ores: Mining level, XP, what Dorrin pays, seconds until the rock is back, the pickaxe needed (0 bronze .. 4 rune), colour, the mine level it starts on */
 const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
@@ -252,18 +254,23 @@ let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* 
 const TRAPS=[{n:'Snare',lv:1,c:50,a:['rabbit','fox']},{n:'Box trap',lv:15,c:400,a:['deer','bat','boar']},{n:'Net trap',lv:22,c:1500,a:['wolf','bear']},{n:'Pit trap',lv:40,c:5000,a:['lion','rhino']},
  /* Tobias's unique traps (it2, 2026-12-06): lure sooner and from further away, catches never slip free, sometimes two catches */
  {n:'Swiftsnare',lv:1,c:0,a:['fox'], /* it2: foxes only */u:1,sp:.1,dbl:.1},{n:'Ironjaw box',lv:15,c:0,a:['deer','bat','boar'],u:2,sp:.2,dbl:.15},
- {n:'Stormnet',lv:22,c:0,a:['wolf','bear'],u:3,sp:.3,dbl:.2},{n:'Titan pit',lv:40,c:0,a:['lion','rhino'],u:4,sp:.4,dbl:.25}];
+ {n:'Stormnet',lv:22,c:0,a:['wolf','bear'],u:3,sp:.3,dbl:.2},{n:'Titan pit',lv:40,c:0,a:['lion','rhino'],u:4,sp:.4,dbl:.25},
+ {n:'Worldwalker trap',lv:75,c:0,a:['rabbit','fox','deer','bat','boar','wolf','bear','lion','rhino'],u:5,sp:.5,dbl:.35}];
 /* unique skilling gear: rods (o:1-3) from Old Marlo, cookware (t:1-3) from Pip, traps (j:4-7) from Tobias. Each is a task:
    bring high-tier items, pay coins, and have the level. No XP buffs: those are saved for skilling armour sets later (it2) */
-const RODN=['Fishing rod','Seaglass rod','Stormcaller rod','Leviathan rod'],RODB=[null,{sp:.2,dbl:.1,nb:.2},{sp:.3,dbl:.15,nb:.3},{sp:.4,dbl:.2,nb:.4}];
+const RODN=['Fishing rod','Seaglass rod','Stormcaller rod','Leviathan rod','Worldwalker rod'],RODB=[null,{sp:.2,dbl:.1,nb:.2},{sp:.3,dbl:.15,nb:.3},{sp:.4,dbl:.2,nb:.4},{sp:.5,dbl:.3,nb:.5}];
 const TOOLN=['Cooking tools','Copper cookware','Mithril cookware','Dragonfire cookware'],TOOLB=[null,{sp:.25},{sp:.4},{sp:.5}];
+/* the 20 parts, F:pt<skill w m f h><land 1-5>: from the lands' hard quests, or now and then from Corwin */
+const PTN={w:['Dark oak haft','Elven yew grip','Palm-fibre binding','First-forge axe head','Frostpine wedge'],m:['Moonstone pin','Singing crystal tip','Scorchite collar','Thunderite pick head','Frost-iron spike'],
+ f:['Harbour brass reel','Silverfish line','Oasis cork float','Ashcod bone hook','Eel-oil rod tip'],h:['Lion-spring','Bearclaw teeth','Rhino-horn trigger','Cinder chain','Grey bait']},PTL=['Human','Elven','Sand','Dwarven','Forgotten'],PTT={w:'axe',m:'pickaxe',f:'rod',h:'trap'},PTW={w:'Jack',m:'Durrik',f:'Old Marlo',h:'Tobias'};
+const ptN=s=>[1,2,3,4,5].map(l=>['F:pt'+s+l,1]);for(const s in PTN)PTN[s].forEach((n,i)=>{CRM['pt'+s+(i+1)]={n,p:90000,d:'One of five parts of the Worldwalker '+PTT[s]+' ('+PTW[s]+' makes it). From a hard quest in the '+PTL[i]+' lands'}});
 const UGEAR={
- tr:{n:'Tobias',sk:'hunt',L:[{id:'j:4',lv:10,need:[['h:fox:1',25]],c:2000},{id:'j:5',lv:25,need:[['h:boar:1',25]],c:8000},{id:'j:6',lv:35,need:[['h:bear:1',25]],c:25000},{id:'j:7',lv:50,need:[['h:rhino:1',25]],c:60000}]},
- fi:{n:'Old Marlo',sk:'fish',L:[{id:'o:1',lv:30,need:[['q:salmon',30]],c:5000},{id:'o:2',lv:45,need:[['q:sword',40]],c:20000},{id:'o:3',lv:55,need:[['q:shark',50]],c:50000}]},
+ tr:{n:'Tobias',sk:'hunt',L:[{id:'j:4',lv:10,need:[['h:fox:1',25]],c:2000},{id:'j:5',lv:25,need:[['h:boar:1',25]],c:8000},{id:'j:6',lv:35,need:[['h:bear:1',25]],c:25000},{id:'j:7',lv:50,need:[['h:rhino:1',25]],c:60000},{id:'j:8',lv:75,need:ptN('h'),c:250000,rp:[['h:lion:1',12]]}]},
+ fi:{n:'Old Marlo',sk:'fish',L:[{id:'o:1',lv:30,need:[['q:salmon',30]],c:5000},{id:'o:2',lv:45,need:[['q:sword',40]],c:20000},{id:'o:3',lv:55,need:[['q:shark',50]],c:50000},{id:'o:4',lv:80,need:ptN('f'),c:250000,rp:[['q:ashcod',25]]}]},
  ck:{n:'Pip',sk:'cook',L:[{id:'t:1',lv:30,need:[['f:salmon',15]],c:5000},{id:'t:2',lv:45,need:[['f:sword',15]],c:20000},{id:'t:3',lv:55,need:[['f:shark',15]],c:50000}]},
- lj:{n:'Jack',sk:'wc',L:[{id:'x:5',lv:45,need:[['l:3',30]],c:10000},{id:'x:6',lv:60,need:[['l:4',40]],c:30000},{id:'x:7',lv:75,need:[['l:5',50]],c:75000}]},
+ lj:{n:'Jack',sk:'wc',L:[{id:'x:5',lv:45,need:[['l:3',30]],c:10000},{id:'x:6',lv:60,need:[['l:4',40]],c:30000},{id:'x:7',lv:75,need:[['l:5',50]],c:75000},{id:'x:8',lv:85,need:ptN('w'),c:250000,rp:[['l:7',25]]}]},
  mn:{n:'Dorrin',sk:'mine',L:[{id:'y:5',lv:40,need:[['n:gold',30]],c:10000}]},
- mb:{n:'Durrik',sk:'mine',L:[{id:'y:6',lv:60,need:[['n:mithril',40]],c:30000},{id:'y:7',lv:80,need:[['n:adamant',50]],c:75000}]}, /* it2: the mining gear above level 50 moved to Dorrin's brother */
+ mb:{n:'Durrik',sk:'mine',L:[{id:'y:6',lv:60,need:[['n:mithril',40]],c:30000},{id:'y:7',lv:80,need:[['n:adamant',50]],c:75000},{id:'y:8',lv:85,need:ptN('m'),c:250000,rp:[['n:thund',25]]}]}, /* it2: the mining gear above level 50 moved to Dorrin's brother */
  cr:{n:'Aurelia',sk:'craft',L:[{id:'C:2',lv:40,need:[['K:ruby',20]],c:10000},{id:'C:3',lv:60,need:[['K:diamond',25]],c:30000},{id:'C:4',lv:80,need:[['K:dragonstone',15]],c:75000}]},
  sm:{n:'Marcus',sk:'smith',L:[{id:'H:1',lv:40,need:[['B:gold',30]],c:10000},{id:'H:2',lv:60,need:[['B:mithril',40]],c:30000},{id:'H:3',lv:80,need:[['B:adamant',50]],c:75000}]}};
 const UGS={tr:'tr',g:'ck',lj:'lj',mn:'mn',mb:'mb',sm:'sm',cr:'cr'}; /* shops with a Unique button, and their UGEAR */
@@ -278,7 +285,7 @@ const plW=(s,w)=>PLWL[s].filter(i=>ITEMS[s][i][1]<=ITEMS[s][w][1]&&ITEMS[s][i][2
 const efW=s=>{const w=G.eq[s];return w>=0&&!works('w:'+s+':'+w)?plW(s,w):w},efA=j=>{const a=G.wr[j];return a>=0&&!works('a:'+a+':'+j)?plA(a):a};
 function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! Take it to '+UGEAR[ugMaker(id).g].n+' to repair it.',4)}
 const bestOf=c=>bagT().reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
-function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
+function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.rp||m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
 function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  if(items){if(!f.need.every(([i,n])=>ugCount(i)>=n))return note('You need '+f.need.map(([i,n])=>n+' x '+iName(i)).join(' and ')+'.');
   for(const [i,n] of f.need)takeId(i,n)}
@@ -289,7 +296,7 @@ function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Cra
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
 const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */
-function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];s.need.forEach(([id,n],k)=>L.push([n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+ugIn(g,k)+' in, '+ugCount(id)+' in bag)',ugIn(g,k)+ugCount(id)>=n]));L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
+function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];s.need.forEach(([id,n],k)=>L.push(s.rp?[iName(id)+(ugIn(g,k)?' (in)':ugCount(id)?' (have)':''),ugIn(g,k)+ugCount(id)>=n]:[n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+ugIn(g,k)+' in, '+ugCount(id)+' in bag)',ugIn(g,k)+ugCount(id)>=n]));L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
 function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||G.lv[UGEAR[g].sk]<s.lv)return;const P_=G.ugp[g]=G.ugp[g]||[];let put=0;
  s.need.forEach(([id,n],k)=>{const t=takeId(id,n-(P_[k]||0));put+=t;P_[k]=(P_[k]||0)+t});
  if(!s.need.every(([id,n],k)=>(P_[k]||0)>=n)){save();return note(put?'Handed in '+put+'. Bring the rest when you can.':'You have nothing '+UGEAR[g].n+' still needs.',3)}
@@ -379,12 +386,12 @@ function skDrop(k,lv,xp){skPet(k,lv);const a=Math.min(...SKLV(k)),b=Math.max(...
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
 /* a loot box out in the world or in the mine: where you stand, in your area (only drawn there) */
 function wLoot(id){const x=P.x+30,y=P.y+4;G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:state==='play'?null:P.zn,id,c:rareCol(id),at:performance.now()})} /* Tobias's or Pip's shop showing their unique gear */
-function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
+function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>4?150:n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
  tx(G_.n+"'s unique "+({hunt:'traps',fish:'fishing rods',cook:'cookware',wc:'axes',mine:'pickaxes',smith:'hammers',craft:'artisan kits'})[G_.sk]+': bring what I ask for, and one is yours',W/2,y+2,'#ddd',11,'center');
  G_.L.forEach((s,i)=>{const x=x0+i*(cw+gap),got=i<(G.ug[g]||0),next=i===(G.ug[g]||0);card(x,y+12,cw,342,false,!got&&!next);
   slot(x+cw/2-24,y+24,48,s.id,()=>{});tx(iName(s.id),x+cw/2,y+92,got?'#8f8':next?'#ffd860':'#888',12,'center');
-  ugBuffs(s.id).forEach((l,j)=>tx(l,x+cw/2,y+114+j*14,'#9fe8ff',9,'center'));
-  tx('Bring me:',x+10,y+170,'#ddd',10);ugReq(g,s).forEach(([l,ok],j)=>tx((ok?'+ ':'- ')+l,x+10,y+188+j*15,got?'#888':ok?'#8f8':'#f88',9));
+  ugBuffs(s.id).forEach((l,j)=>txFit(l,x+cw/2,y+114+j*14,'#9fe8ff',9,'center',cw-10));
+  tx('Bring me:',x+10,y+170,'#ddd',10);ugReq(g,s).forEach(([l,ok],j)=>txFit((ok?'+ ':'- ')+l,x+10,y+188+j*(s.rp?14:15),got?'#888':ok?'#8f8':'#f88',9,'left',cw-16));
   if(got&&owned(s.id)&&dur(s.id)<DURMAX){const f=ugFixCost(s.id);tx('Uses left: '+dur(s.id)+' / '+DURMAX,x+cw/2,y+266,dur(s.id)?'#e8c020':'#f88',10,'center');
    btn(x+8,y+278,cw-16,26,'Repair: '+f.c.toLocaleString()+' coins',()=>ugRepair(s.id,false),'#3a5a30',cash()<f.c);
    btn(x+8,y+308,cw-16,26,'Repair: '+f.need.map(([i,n])=>n+' '+iName(i).replace(/^Raw /,'raw ').toLowerCase()).join(', '),()=>ugRepair(s.id,true),'#3a5a30',!f.need.every(([i,n])=>ugCount(i)>=n))}
@@ -1968,7 +1975,7 @@ function runeSym(k){ctx.save();ctx.translate(0,-2);ctx.lineCap='round';ctx.lineJ
  ctx.restore()}
 function iName(id){if(isGG(id))return '(g) '+iName(gB(id));if(isGold(id))return 'Golden '+iName(gB(id)).replace(/^Raw /,'raw ');if(id[0]==='O')return phName(id);if(id[0]==='J')return (GMK[ip(id)[1]]||{n:id}).n;const [t,a,b]=ip(id);return t==='w'?ITEMS[a][+b][0]:t==='a'?PN[+a][+b]:t==='f'?FOOD[a].n:t==='p'?POT[a].n:t==='r'?ARTS[+a].n:t==='e'?PETS[+a].n:t==='m'?MJ[+a][1]:t==='q'?'Raw '+FISH[a].n.toLowerCase():t==='j'?TRAPS[+a].n:t==='b'?'Fishing bait':t==='u'?'Home teleport':t==='s'?(SACK[a]?SACK[a].n:'Sack'):t==='z'?(+a?'Hobo stick (loaded)':'Hobo stick'):t==='g'?'Ironwood branch':t==='i'?LANT[+a][0]:t==='d'?(a==='b'?BCAPE[+b].n:a==='m'?SK[b]+' cape':CAPEC[+b][0]+' cape'):t==='o'?RODN[+a]||RODN[0]:t==='k'?'Butchering knife':t==='t'?TOOLN[+a]||TOOLN[0]:t==='x'?AXES[+a][0]:t==='y'?PICKS[+a][0]:t==='n'?ORES[a].n:t==='B'?BARS[a].n:t==='H'?HAMN[+a]||HAMN[0]:t==='F'?CRM[a].n:t==='G'?'Uncut '+GEMS[a].n.toLowerCase():t==='K'?GEMS[a].n:t==='E'?HERBS[+a].n:t==='A'?AMMO[a].n:t==='C'?CTN[+a]||CTN[0]:t==='c'?'Rope':t==='l'?LOGS[+a].n:t==='h'?(b==='0'?'Raw '+ANI[a].n.toLowerCase()+' meat':ANI[a].n+' '+ANI[a].hide):id}
 /* it2 (2026-12-09): prices for things that had none, so Pip can buy them. Starter weapons, sacks, the hobo stick and pets stay unsellable */
-const XPR=(()=>{const o={},T=[30000,60000,120000];[['o',1],['x',5],['y',5],['t',1],['H',1],['C',2]].forEach(([k,f])=>T.forEach((v,i)=>o[k+':'+(f+i)]=v));
+const XPR=(()=>{const o={},T=[30000,60000,120000,240000];[['o',1],['x',5],['y',5],['t',1],['H',1],['C',2]].forEach(([k,f])=>T.forEach((v,i)=>o[k+':'+(f+i)]=v));
  [1000,3000,8000,20000].forEach((v,i)=>o['j:'+(4+i)]=v);[300,300,600,2000,150,300,300,300,300,300].forEach((v,i)=>o['i:'+i]=v);o['g:0']=6000;return o})();
 function iPrice(id){if(isGold(id))return iPrice(gB(id))*GOLDX;if(id[0]==='O')return phPrice(id);if(id[0]==='J'){const g=GMK[ip(id)[1]];return g?g.wp?24000:6000:0}const [t,a,b]=ip(id);{const x=XPR[t+':'+a];if(x&&id===t+':'+a)return x}if(t==='m')return 200;if(t==='s'||t==='z'||t==='g'||t==='i')return 0;if(t==='d')return a==='b'?(b==='0'?600000:150000):a==='m'?MCAPEP:CAPEP;return t==='w'?ITEMS[a][+b][3]:t==='a'?Math.round(ARMS[+a].cost*FR[+b]/5)*5:t==='f'?FOOD[a].c:t==='p'?POT[a].c:t==='r'?ARTS[+a].cost:t==='h'?ANI[a].p*(b==='0'?3/2:3):t==='q'?FISH[a].p*3:t==='j'?TRAPS[+a].c:t==='b'?1:t==='u'?100:t==='o'?(+a?0:100):t==='k'?1500:t==='t'?(+a?0:2000):t==='x'?AXES[+a][3]:t==='y'?PICKS[+a][3]:t==='n'?ORES[a].p*3:t==='B'?BARS[a].p*3:t==='H'?(+a?0:100):t==='F'?CRM[a].p*3:t==='G'?GEMS[a].p*2:t==='K'?GEMS[a].p*3:t==='E'?HERBS[+a].p*3:t==='A'?AMMO[a].p*3:t==='C'?(+a<2?100:0):t==='c'?100:t==='l'?LOGS[+a].p*3:0}
 /* it2's economy rework (2026-12-05): Olwen sells only weaker food, and dearly, so catching and cooking your own is the way to heal well */
@@ -5471,7 +5478,7 @@ IB.push({id:'cr',z:15,x0:430,y0:300,x1:650,y1:430,dx:540,dw:30,h:40,T:4,lab:'CRA
    each, the shopkeeper at the back behind a counter (Shifty Sid keeps his cart). The inns join this list once they are placed (ibInns) */
 {const sm=(id,z,cx,y0,lab)=>IB.push({id,z,x0:cx-70,y0,x1:cx+70,y1:y0+96,dx:cx,dw:30,h:40,T:4,lab,lh:62,sm:1,so:[[cx-70,y0,cx+70,y0+52],[cx-70,y0+52,cx-42,y0+96],[cx+42,y0+52,cx+70,y0+96]]});
  sm('s',5,190,140,'SUPPLIES');sm('g',0,690,226,'GENERAL STORE');sm('c',7,710,90,'MAKEOVERS');sm('h',0,710,396,'LAND AGENT');sm('ap',ELZ,1390,1200,'APOTHECARY');sm('au',7,170,100,'AUCTION HOUSE');
- sm('lj',9,580,300,'LUMBERJACK');sm('mn',9,560,30,'MINER'); /* (east of the quarry's road: its gates are at x 380-420) */sm('mo',6,200,170,'FISHERMAN');sm('tr',1,180,370,'HUNTER')} /* the skill masters' own buildings (it2, 2026-12-22, item 27: 1a 2a 3a 4a; town/masters.js) */ /* the market (it2, 2026-12-18): its own building by the bank */
+ sm('lj',9,580,300,'LUMBERJACK');sm('mn',9,560,30,'MINER'); /* (east of the quarry's road: its gates are at x 380-420) */sm('mo',6,200,170,'FISHERMAN');sm('tr',1,180,370,'HUNTER');sm('hs',18,200,110,'A HIDDEN SMITHY')} /* the skill masters' own buildings (it2, 2026-12-22, item 27: 1a 2a 3a 4a; town/masters.js) */ /* the market (it2, 2026-12-18): its own building by the bank */
 for(const b of IB)if(!b.blk)b.blk=[b.x0-8,b.y0-6,b.x1+8,b.y1+3]; /* blk: the solid box round it (feet) */
 for(const b of IB)b.up=b.z===ELZ; /* up in the elven treetops (world/treetops.js): not there for anyone on the ground. Asked for with u */
 const IBI={};for(const b of IB)IBI[b.id]=b;
@@ -5687,11 +5694,11 @@ const IBP={w:[['cntW',150,80],['grind',72,62],['bsw',226,56],['bsw',234,76],['cr
  a:[['cntA',650,80],['mannB',570,64],['mannD',730,64],['mannS',574,108],['mannC',574,132],['shStand',732,120]],
  bk:[['cntB',400,104],['chest',314,84],['chestO',318,104],['bags',486,80],['coins',482,102],['plant',317,153],['plant',483,153]],
  inn:[['cntI',0,-4],['tbl',-46,22],['tbl',46,22]]};
-for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX'],['lj','cntJ','logsI','crateX','stumpI','bags'],['mn','cntD','oreI','crateX','heapI','bags'],['mo','cntM','qbarrelI','crateF','crateX','bags'],['tr','cntT','crateX','crateF','stavesI','bags']]){const x=IBI[id].dx,y=IBI[id].y0;
+for(const [id,cn,l1,l2,r1,r2] of [['s','cntS','appl','bags','crateF','appl'],['g','cntG','crateF','appl','bags','crateF'],['c','cntF','dress','plant','chairF','dress'],['h','cntL','globe','plant','scrolls','plant'],['ap','cntV','herbp','plant','potV','herbp'],['au','cntU','scrolls','plant','bags','crateX'],['lj','cntJ','logsI','crateX','stumpI','bags'],['mn','cntD','oreI','crateX','heapI','bags'],['mo','cntM','qbarrelI','crateF','crateX','bags'],['tr','cntT','crateX','crateF','stavesI','bags'],['hs','cntD','oreI','crateX','heapI','stumpI']]){const x=IBI[id].dx,y=IBI[id].y0;
  IBP[id]=[[cn,x,y+42],[l1,x-55,y+62],[l2,x-56,y+82],[r1,x+55,y+62],[r2,x+56,y+82]]}
 IBP.cr=[['cntC',540,336],['sewI',470,380],['gemI',610,380],['scrolls',450,318],['bags',630,318]];
 const IBL={w:[[150,60,34],[60,94,28],[240,94,28]],a:[[650,60,34],[560,94,28],[740,94,28]],bk:[[340,72,30],[460,72,30],[400,80,40]],inn:[[-39,-34,14],[46,20,22],[0,-30,32]],cr:[[540,316,36],[470,362,30],[610,362,30]]};
-for(const id of ['s','g','c','h','ap','au','lj','mn','mo','tr']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
+for(const id of ['s','g','c','h','ap','au','lj','mn','mo','tr','hs']){const b=IBI[id];IBL[id]=[[b.dx,b.y0+16,34],[b.dx-56,b.y0+50,28],[b.dx+56,b.y0+50,28]]}
 /* the inns join the buildings once mkInns has placed them: their own coordinates, the box 128 x 88, the innkeeper behind the counter */
 function ibInns(){for(const I of INNS){if(I.gone||I.dh!=null)continue;const w=INNSZ[0]/2,d=INNSZ[1]/2,b={id:'inn'+I.i,inn:1,up:!!I.up,I,s:I.s,dec:'inn',ox:I.x,oy:I.y,r:I.r,x0:-w,y0:-d,x1:w,y1:d,dx:0,dw:30,h:40,T:4,lab:I.n.toUpperCase(),so:[[-w,-d,w,6],[-w,6,-32,d],[32,6,w,d]],blk:[-w-6,-d-6,w+6,d+3]};
   IB.push(b);IBI[b.id]=b;[I.kx,I.ky]=ibW(b,0,-26)}
@@ -5737,12 +5744,14 @@ function town3(){if(!TOWN3)TOWN3=mkTown3();const o=WO[0],L=RLD?TOWN3.filter(q=>q
    the small shops' sm lines): Jack's lumberjack lodge and Dorrin's miner's hut in the quarry, Old Marlo's fisherman's hut at the port, Tobias's
    hunter's lodge at the Lakeside. Here: their colours (IBS), back walls (IBDEC), counters and furniture (IBM) */
 Object.assign(IBS,{
+ hs:{wall:'#6a5e50',beam:'#2a2018',door:'#3a2a1c',frame:'#16100c',base:'#4a463e',trim:'#2a2018',roof:'#3a4a30',pl:['#5a4a3a','#524434','#625040','#5c4c3c'],rug:['#5a2a1a','#a87a3a']}, /* Harrow's, in the Dark Oak Forest (world/quest-stories.js) */
  lj:{wall:'#b08a5a',beam:'#4a2e14',door:'#5a3a1e',frame:'#2a1a0c',base:'#6a645a',trim:'#4a2e14',roof:'#5a6a2e',pl:['#8a6038','#7e5632','#94683e','#83592f'],rug:['#7a2a1a','#d8b878']},
  mn:{wall:'#9a948a',beam:'#3a342e',door:'#4a3a2a',frame:'#1e1a16',base:'#5a564e',trim:'#3a342e',roof:'#5a5048',pl:['#6a6258','#625a50','#726a60','#665e54'],rug:['#5a4a3a','#c8a050']},
  mo:{wall:'#c8bca0',beam:'#3a5a6a',door:'#3a5a7a',frame:'#1e2a34',base:'#7d776b',trim:'#3a5a6a',roof:'#3a5a7a',pl:['#9a8460','#8e7a58','#a48c68','#94805c'],rug:['#2a4a6a','#e0d8c0']},
  tr:{wall:'#a8865a',beam:'#3a2a18',door:'#4a3018',frame:'#24180c',base:'#6a645a',trim:'#3a2a18',roof:'#4a5a2a',pl:['#7a5634','#70502e','#825c38','#76532f'],rug:['#5a3a1e','#c8a878']}});
 /* back walls: crossed axes and a saw; pickaxes and a lantern; a net and a mounted fish; antlers and pelts */
 Object.assign(IBDEC,{
+ hs(q){q.i('n',-16,0,q.zi,16,30,q.zi+7,'#4a463e');q.i('n',-10,4,q.zi+7,10,20,q.zi+7.6,'#1a100c');q.i('n',-8,4,q.zi+7.6,8,12,q.zi+8.2,'#ff8a30',1);q.i('n',-5,12,q.zi+7.6,5,16,q.zi+8.2,'#ffd060',1);q.i('n',-9,30,q.zi,9,40,q.zi+6,'#3e3a34');for(const x of [-52,-42,-32,32,42,52]){q.i('n',x-.8,12,q.zi,x+.8,28,q.zi+1.2,'#5a3a1e');q.i('n',x-3.4,26,q.zi+1.2,x+3.4,31,q.zi+3.4,'#7a7a84')}},
  lj(q){const t=q.st.trim;for(const s of [-1,1]){const x=s*36;q.i('n',x-1,10,q.zi,x+1,34,q.zi+1.6,'#6a4424');q.i('n',x-6,28,q.zi+1.6,x+6,34,q.zi+2.4,'#9a9aa4');q.i('n',x-1.4,10,q.zi+1.6,x+1.4,12,q.zi+2.2,'#4a2e1a')}
   q.i('n',-14,18,q.zi,14,22,q.zi+1,'#b8b8c0');for(let k=0;k<7;k++)q.i('n',-13+k*4,16,q.zi+1,-11+k*4,18,q.zi+1.4,'#9a9aa4');q.i('n',14,17,q.zi,22,23,q.zi+2,'#6a4424');
   for(const x of [-62,48])for(let k=0;k<3;k++)q.pt('n',x+7,lat3(x+7,4+k*7,q.zi+4,3.4,3.4,12,8,'#8a6038'))},
@@ -7700,6 +7709,7 @@ NPC({
   id: "dh2e",
   name: "Old Grum",
   role: "Hall elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8863a",
   where: { zone: 103, x: 800, y: 630 },  /* zone 103 = Emberdelve's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 2) */
   shape: 0,
@@ -8016,6 +8026,7 @@ NPC({
   id: "ff3",
   name: "Mabel",
   role: "Farmer",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a8a3a",
   where: { zone: 0, x: -3458, y: 8416 },  /* zone 0 = plain world coordinates: Fernford (src/world/places-bb.js) */
   shape: 0,
@@ -8363,6 +8374,7 @@ NPC({
   id: "gh3",
   name: "Tamsin",
   role: "Net mender",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a7a5a",
   where: { zone: 0, x: -7133, y: -29910 },  /* zone 0 = plain world coordinates: Gullhaven (src/world/places-bb.js) */
   shape: 0,
@@ -8448,6 +8460,7 @@ NPC({
   id: "dh1m",
   name: "Nori",
   role: "Miner",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#6a6a72",
   where: { zone: 102, x: 1000, y: 800 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
   shape: 0,
@@ -8492,6 +8505,7 @@ NPC({
   id: "dh1s",
   name: "Kili",
   role: "Smith",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#4a6a3a",
   where: { zone: 102, x: 1290, y: 272 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
   shape: 0,
@@ -8537,6 +8551,44 @@ NPC({
     buys: 'wa',
     sellText: 'weapons and armour',
   },
+});
+/* ---- npcs/harrow.js ---- */
+/* Harrow, the hidden blacksmith in the north-west of the Dark Oak Forest (it2 and .bond567, 2026-12-23: src/world/quest-stories.js). He sells once 'Smoke in the Dark Oak' is done */
+NPC({
+  id: "hs",
+  name: "Harrow",
+  role: "Hidden blacksmith",
+  named: 1,
+  colour: "#c86a2a",
+  where: { zone: 18, x: 200, y: 130 },  /* zone 18 = The Dark Oak Forest: behind the counter of his smithy (IB 'hs', src/3d/buildings.js) */
+  shape: 2,
+  title: "HARROW: HIDDEN BLACKSMITH",
+  look: {top:'#4a3a30',arm:'#b88a68',bot:'#2e2a28',boot:'#1e1814',sk:SKIN[3],beard:'#5a5048',bl:.8,hair:{s:1,c:'#5a5048'},belt:'#8a5a2a',wp:'hammer',th:1.15},
+  move: { type: 'stand' },
+  accessories: ["leather apron", "soot"],
+  says: {
+    greet: [
+      "Were you followed?",
+      "Shut the door. The light shows.",
+    ],
+    idle: [
+      "Trees don't ask questions.",
+      "Every sword I made, somebody carried.",
+      "Horseshoes now. Hinges. Honest things.",
+    ],
+    night: [
+      "Night's best. The smoke doesn't show.",
+    ],
+    lowHp: [
+      "Sit down before you fall on my anvil.",
+    ],
+  },
+  chat: [
+    "I made blades for a war, once. Good blades. Then I saw what good blades do, and I walked until the trees closed behind me.",
+    "Durrik knows I'm here. Jack knew there was smoke. That's two too many, and now there's you.",
+    "I'll make you a hinge that never squeaks. Don't ask me for a sword.",
+  ],
+  shop: { greet: 'Keep your voice down, and keep the door shut.', sells: ['B:iron', 'B:steel', 'B:mithril', 'B:adamant', 'n:coal', 'H:0', 'F:string', 'y:3', 'x:3'], buys: 'nB', pays: { n: 1.5, B: 1.5 }, wallet: 40000, sellText: 'SELL: ore and bars, for 1.5x what Pip pays' },
 });
 /* ---- npcs/hilda.js ---- */
 /* Hilda (Butcher), The Lakeside. */
@@ -8734,6 +8786,7 @@ NPC({
   id: "e1",
   name: "Liriel",
   role: "Villager",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8ac868",
   where: { zone: 100, x: 610, y: 1432 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
@@ -9284,6 +9337,7 @@ NPC({
   id: "rg1",
   name: "Karim",
   role: "Gate guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b83a2a",
   where: { zone: 0, x: 34066, y: -12264 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 2,
@@ -9419,6 +9473,7 @@ NPC({
   id: "rmp",
   name: "Samir",
   role: "Potter",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#a85a32",
   where: { zone: 0, x: 33955, y: -12364 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 0,
@@ -9538,6 +9593,7 @@ NPC({
   id: "rmc",
   name: "Nadir",
   role: "Water carrier",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#3a8ac8",
   where: { zone: 0, x: 34090, y: -12480 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 1,
@@ -9580,6 +9636,7 @@ NPC({
   id: "rmw",
   name: "Leila",
   role: "Weaver",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#7a3a6a",
   where: { zone: 0, x: 34280, y: -12364 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 0,
@@ -10005,6 +10062,7 @@ NPC({
   id: "ic3",
   name: "Tarvo",
   role: "Hunter",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a6a4a",
   where: { zone: 0, x: 1424, y: -21848 },  /* zone 0 = plain world coordinates: Snowhollow Camp (src/world/places-bb.js) */
   shape: 0,
@@ -10086,6 +10144,7 @@ NPC({
   id: "g2",
   name: "Thalion",
   role: "Spire guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8c8e8",
   where: { zone: 100, x: 890, y: 957 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
@@ -10334,6 +10393,7 @@ NPC({
   id: "dh0e",
   name: "Thrain",
   role: "Hall elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8863a",
   where: { zone: 101, x: 800, y: 630 },  /* zone 101 = Stonedeep's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 0) */
   shape: 0,
@@ -10528,6 +10588,7 @@ NPC({
   id: "e2",
   name: "Thandor",
   role: "Elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#a89860",
   where: { zone: 100, x: 800, y: 1216 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,
@@ -10567,6 +10628,7 @@ NPC({
   id: "tg1",
   name: "Corvin",
   role: "Throne guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a5ad0",
   where: { zone: 0, x: 27398, y: 12188 },  /* zone 0 = plain world coordinates: the Throne's grounds, south of Emberwatch Fort */
   shape: 1,
@@ -10606,6 +10668,7 @@ NPC({
   id: "tg2",
   name: "Isolde",
   role: "Throne guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a5ad0",
   where: { zone: 0, x: 27514, y: 12188 },  /* zone 0 = plain world coordinates: the Throne's grounds, south of Emberwatch Fort */
   shape: 1,
@@ -10646,6 +10709,7 @@ NPC({
   id: "tg3",
   name: "Garron",
   role: "Throne guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a5ad0",
   where: { zone: 0, x: 27188, y: 12180 },  /* zone 0 = plain world coordinates: the Throne's grounds, south of Emberwatch Fort */
   shape: 1,
@@ -12937,6 +13001,11 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(a==='gtoe'){ctx.strokeStyle='#7a5a10';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,1,10,8,0,0,7);ctx.stroke();ctx.strokeStyle='#f0c840';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,1,10,8,0,0,7);ctx.stroke();ctx.lineWidth=1;ctx.fillStyle='#e04050';ctx.fillRect(-3,-11,6,6)}
   else if(a==='wyrms'){ctx.fillStyle='#4a0a0a';ctx.beginPath();ctx.moveTo(0,13);ctx.quadraticCurveTo(-14,0,-8,-11);ctx.lineTo(8,-11);ctx.quadraticCurveTo(14,0,0,13);ctx.fill();ctx.fillStyle='#c0301a';ctx.beginPath();ctx.moveTo(0,10);ctx.quadraticCurveTo(-10,0,-6,-9);ctx.lineTo(6,-9);ctx.quadraticCurveTo(10,0,0,10);ctx.fill();ctx.fillStyle='#ffa040';ctx.fillRect(-1,-7,2,13)}
   else if(a==='belt2'||a==='belt3'){const g=a==='belt3';ctx.fillStyle='#2a180c';ctx.fillRect(-14,-6,28,11);ctx.fillStyle=g?'#7a2a2a':'#7a5230';ctx.fillRect(-13,-5,26,9);ctx.fillStyle=g?'#a84040':'#9a6c40';ctx.fillRect(-13,-5,26,2);ctx.fillStyle=g?'#f0c840':'#c8c8d0';ctx.fillRect(-5,-7,10,13);ctx.fillStyle='#2a180c';ctx.fillRect(-2,-4,4,7);ctx.fillStyle=g?'#e0f4ff':'#8a8a98';ctx.fillRect(-1,-3,2,5);ctx.fillStyle='#3a2414';ctx.fillRect(-12,2,6,8);ctx.fillRect(6,2,6,8);ctx.fillStyle=g?'#45d0e8':'#5ac8e8';ctx.fillRect(-10,-1,2,4);ctx.fillStyle='#8fe08f';ctx.fillRect(8,-1,2,4)}
+  else if(/^pt[wmfh]\d$/.test(a)){const s=a[2],l=+a[3]-1,c=['#c8a040','#5ad0a0','#f08a40','#a0a8b8','#b080f0'][l],d=shade(c,-60),lt=shade(c,50);ctx.fillStyle='rgba(255,240,180,.16)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a120a';const pg=(L,f)=>{ctx.beginPath();L.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=f;ctx.fill();ctx.stroke()};
+   if(s==='w'){if(l===3)pg([[-14,-10],[8,-14],[14,0],[8,14],[-14,10],[-6,0]],c);else if(l===2){for(const y of[-9,-2,5]){pg([[-14,y+4],[-10,y],[12,y-3],[14,y+1],[-10,y+6]],y===-2?lt:c)}}else pg(l===4?[[-14,8],[14,-2],[14,8]]:[[-15,11],[10,-15],[15,-10],[-10,15]],c);if(l<2){ctx.fillStyle=lt;ctx.save();ctx.rotate(-.8);ctx.fillRect(-12,-2,24,2);ctx.restore()}}
+   else if(s==='m'){if(l===2){ctx.lineWidth=6;ctx.strokeStyle=d;ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=c;ctx.stroke()}else if(l===3)pg([[-18,8],[-8,-8],[8,-8],[18,8],[6,0],[-6,0]],c);else{pg([[-5,-15],[5,-15],[7,2],[0,16],[-7,2]],c);ctx.fillStyle=lt;ctx.fillRect(-3,-12,2,14)}}
+   else if(s==='f'){if(l===0){pg([[-12,-6],[-6,-12],[6,-12],[12,-6],[12,6],[6,12],[-6,12],[-12,6]],c);ctx.fillStyle=d;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.fillStyle=lt;ctx.fillRect(9,-2,8,4)}else if(l===1){ctx.strokeStyle=d;for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(0,-7+i*5,13,5,0,0,7);ctx.stroke()}ctx.strokeStyle=lt;ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(0,-7+i*5,13,5,0,0,7);ctx.stroke()}}else if(l===2){pg([[-8,-4],[0,-14],[8,-4],[8,6],[0,14],[-8,6]],c);ctx.fillStyle='#f8f0e0';ctx.fillRect(-7,-2,14,4)}else if(l===3){ctx.lineWidth=7;ctx.strokeStyle='#1a120a';ctx.lineCap='round';const hk=()=>{ctx.beginPath();ctx.moveTo(6,-14);ctx.lineTo(6,4);ctx.arc(-2,4,8,0,Math.PI);ctx.lineTo(-10,-1);ctx.stroke()};hk();ctx.lineWidth=4;ctx.strokeStyle='#e8e4d8';hk();ctx.lineCap='butt'}else pg([[-16,14],[12,-16],[15,-13],[-11,16]],c)}
+   else{if(l===0){ctx.lineWidth=5;ctx.strokeStyle=d;const sp=()=>{ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40;ctx.lineTo(Math.sin(t*25)*9,-14+t*28)}ctx.stroke()};sp();ctx.lineWidth=2.6;ctx.strokeStyle=lt;sp()}else if(l===1)for(const x of[-11,0,11])pg([[x-5,-10],[x+5,-10],[x,13]],'#e8e4d8');else if(l===2)pg([[-12,12],[-2,8],[12,-14],[8,10],[2,15]],c);else if(l===3){ctx.lineWidth=5;for(const [x,y] of[[-10,8],[-1,0],[8,-8]]){ctx.strokeStyle='#1a120a';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(x,y,7,5,-.8,0,7);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}}else{pg([[-11,8],[-13,-2],[-4,-11],[8,-9],[13,2],[8,12],[-4,13]],c);ctx.fillStyle=lt;ctx.fillRect(-5,-5,4,3);ctx.fillRect(3,3,4,3)}}}
   else if(a==='gash'){ctx.fillStyle='#3a3844';ctx.beginPath();ctx.ellipse(0,7,13,5,0,0,7);ctx.fill();ctx.fillStyle='#6e6a80';ctx.beginPath();ctx.moveTo(-11,7);ctx.quadraticCurveTo(-3,-9,1,-6);ctx.quadraticCurveTo(7,-6,11,7);ctx.fill();ctx.fillStyle='#a8a4b8';ctx.fillRect(-4,-2,3,2);ctx.fillRect(2,1,4,2);ctx.fillStyle='#c090ff';ctx.fillRect(-1,-9,2,2);ctx.fillRect(5,-7,2,2);ctx.fillRect(-7,-4,2,2)}
   else if(a==='gant'){ctx.strokeStyle='#8a6a10';ctx.lineWidth=4;const an=d=>{ctx.beginPath();ctx.moveTo(d*2,10);ctx.lineTo(d*6,-2);ctx.lineTo(d*4,-12);ctx.moveTo(d*6,-2);ctx.lineTo(d*12,-6);ctx.moveTo(d*5,-7);ctx.lineTo(d*10,-13);ctx.stroke()};an(-1);an(1);ctx.strokeStyle='#f0c840';ctx.lineWidth=2;an(-1);an(1);ctx.lineWidth=1} /* golden antlers */
   else if(a==='tinder'){ctx.fillStyle='#6a4a2a';ctx.fillRect(-12,-2,14,12);ctx.fillStyle='#8a6a3a';ctx.fillRect(-11,-1,12,4);ctx.fillStyle='#5a5e66';ctx.fillRect(4,-10,10,5);ctx.fillStyle='#9aa0a8';ctx.fillRect(5,-9,8,2);ctx.fillStyle='#ffb030';ctx.beginPath();ctx.arc(2,-8,2.5,0,7);ctx.fill();ctx.fillStyle='#fff0a0';ctx.fillRect(-1,-12,2,2);ctx.fillRect(4,-14,2,2)} /* a fire starter: tinder box and steel (it2, 2026-12-22) */
@@ -13290,6 +13359,7 @@ function shopHook(o){const s=o.shop;if(!s||SHOPFN[o.id])return;if(NAME[o.id]==nu
  SHOPD[o.id]={L,txt:s.sellText||''};if(s.buys)BUYS[o.id]=String(s.buys);if(s.pays)SELLX[o.id]=Object.assign({},s.pays);if(s.wallet>0)SLIMX[o.id]=+s.wallet;if(s.greet&&GREET[o.id]==null)GREET[o.id]=String(s.greet)}
 for(const o of NPCREG)if(/^cg\d+$/.test(o.id))SHOPFN[o.id]=shopCarto; /* the cartographers (world/cartographers.js) */
 for(const o of NPCREG)shopHook(o);
+SHOPFN.hs=shopHarrow; /* he only sells to friends (world/quest-stories.js) */
 NJOB=o=>!!(SHOPFN[o.id]||SHOPD[o.id]);
 const sdPrice=e=>e.p||bPrice(e.id);
 function sdBuy(e){const c=sdPrice(e);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(e.id))return note('Your inventory is full!',3);spend(c);G.log[e.id]=1;sfx('coin');save()}
@@ -17116,11 +17186,17 @@ let TRPOOL=null;function trPool(){if(TRPOOL)return TRPOOL;const L=[];for(const s
  return TRPOOL=[...new Set(L)].filter(id=>{try{return iPrice(id)>0&&!UNQ(id)&&iName(id)}catch(e){return false}})}
 function trStock(visit){let sd=(visit*2654435761>>>0)%2147483646+1;const r=()=>(sd=sd*16807%2147483647)/2147483647,P_=trPool().slice(),L=[];while(L.length<WTN&&P_.length)L.push(P_.splice(Math.floor(r()*P_.length),1)[0]);return L}
 const trPrice=id=>Math.ceil(bPrice(id)*TRUP);
-function trBuy(k,id,visit){if(!G.trb||G.trb.v!==visit)G.trb={v:visit,b:[]};if(G.trb.b.includes(k))return note('Sold out. New stock at my next stop!',3);const c=trPrice(id);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(id))return note('Your inventory is full!',3);spend(c);G.log[id]=1;G.trb.b.push(k);sfx('coin');save()}
+/* one rare thing at every stop (it2, 2026-12-23, 3a): mostly a Worldwalker part, sometimes a boss's unique or an enhanced gem. Nothing in it is only sold here */
+let TRRP=null;function trRare(visit){let sd=(visit*1597334677>>>0)%2147483646+1;const r=()=>(sd=sd*16807%2147483647)/2147483647;r();r();
+ if(!TRRP){UNQ('x');TRRP=[Object.keys(CRM).filter(k=>/^pt[wmfh]\d$/.test(k)).map(k=>'F:'+k),[...UNQS].filter(id=>'war'.includes(id[0])&&iPrice(id)>0),Object.keys(GMK).map(k=>'J:'+k)]}
+ const q=r(),L=TRRP[q<.6?0:q<.9?1:2];return L[Math.floor(r()*L.length)]}
+const trRareP=id=>id[0]==='F'?750000:id[0]==='J'?1000000:Math.max(1500000,iPrice(id)*8);
+function trBuy(k,id,visit){if(!G.trb||G.trb.v!==visit)G.trb={v:visit,b:[]};if(G.trb.b.includes(k))return note('Sold out. New stock at my next stop!',3);const c=k==='r'?trRareP(id):trPrice(id);if(cash()<c)return note('Not enough coins.',3);if(!invAdd(id))return note('Your inventory is full!',3);spend(c);G.log[id]=1;G.trb.b.push(k);sfx('coin');save()}
 function shopTrader(){const a=trAt(Date.now());if(a.st<0){card(W/2-220,140,440,90);tx("I'm on the road to "+TRSTOP[a.to][0]+'.',W/2,178,'#ffe8a8',14,'center');tx('Catch me there to see my wares, or sell me something now.',W/2,204,'#ccc',11,'center');return}
  const L=trStock(a.visit),b=G.trb&&G.trb.v===a.visit?G.trb.b:[];tx('In '+TRSTOP[a.st][0]+' for '+Math.ceil(a.left/60)+' more min  ·  new stock at every stop',W/2,90,'#9d9',11,'center');
  L.forEach((id,k)=>{const x=12+(k%4)*196,y=100+Math.floor(k/4)*64,sold=b.includes(k),c=trPrice(id),hov=inR(x,y,188,58);card(x,y,188,58,hov);drawIcon(id,x+6,y+7,44);
-  wrap(iName(id),17).slice(0,2).forEach((l,j)=>txFit(l,x+56,y+15+j*11,sold?'#777':'#fff',10,'left',126));btn(x+108,y+31,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)})}
+  wrap(iName(id),17).slice(0,2).forEach((l,j)=>txFit(l,x+56,y+15+j*11,sold?'#777':'#fff',10,'left',126));btn(x+108,y+31,74,22,sold?'Sold':c.toLocaleString(),()=>trBuy(k,id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)});
+ {const id=trRare(a.visit),x=12,y=422,w=776,h=50,sold=b.includes('r'),c=trRareP(id),hov=inR(x,y,w,h);card(x,y,w,h,true);drawIcon(id,x+10,y+5,40);tx('THE RARE ONE',x+62,y+19,'#ffb040',10);tx(iName(id),x+62,y+37,sold?'#777':'#ffe8a8',14);txFit('One at every stop, a different one each time',x+w-150,y+29,'#bca888',10,'right',300);btn(x+w-136,y+11,124,28,sold?'Sold':c.toLocaleString(),()=>trBuy('r',id,a.visit),sold?null:cash()>=c?'#3a5a30':'#5a2a2a');if(hov&&!sold)tip=iTip(id)}}
 setTimeout(()=>{try{trPlan()}catch(e){}},1500); /* work his route out early (about half a second), on the title screen */
 /* he walks: his spot each frame, his zone for talking, and a message for everyone when he arrives and a minute before he leaves */
 function trStep(){const n=NPCS.find(q=>q.id==='wt');if(!n)return null;const a=trAt(Date.now());let z=a.up?ELZ:zAt(a.x,a.y);if(z<0)z=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn]?P.zn:0; /* out in the open country there's no zone: you keep the one you walked out of (zoneMove1), so he takes yours, or nobody could talk to him at the wild stops (it2, 2026-12-18) */n.z=-1;n.tz=z;n.wx=a.x;n.wy=a.y;
@@ -17224,7 +17300,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  for(const g of Object.values(grp)){const n=[...g.n].slice(0,4).join(', ')+(g.n.size>4?'...':'');L.push({t:g.t,x:g.xs/g.c,y:g.ys/g.c,n})}
  /* towns, and the shops in them once you zoom in (laforge_gary, it2, 2026-12-22, item 28 of the #suggestions list: "icons on minimap to show towns and shops within towns"; it2: "make it so they dont interfear and overlap maby only pop up at a certian zoom level") */
  L.push({t:'town',x:WO[0][0]+400,y:WO[0][1]+280,n:'The town'});for(const S of STL)if(MTOWN.has(S.k))L.push({t:'town',x:S.x,y:S.y,n:S.n});
- for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
+ for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.id==='hs' /* hidden */||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
@@ -17973,7 +18049,7 @@ function trapStep(dt){
     if(SR(0,999)<TBRK[0]){TR=TR.filter(r=>r!==q);if(p===P&&RWD)trapGone(q.k,ANI[a.t].n)}else if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
    else{q.c=a.t;q.n=(q.n||0)+1;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P){sfx('squeal');}if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
 /* a catch collected: Hunter XP, meat (past deer only with the knife) and the hide, on the trap owner's computer */
-function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp);if(t==='bat')batLoot()}
+function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){qlKill({t,z:p.zn});G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp);if(t==='bat')batLoot()}
  const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'],gd=!extra&&Math.random()<GOLD;let k=0;for(const id of L)if(gotIt(id,gd)){G.log[id]=1;k++;if(!extra&&!gd)skDbl('hunt',id)}
  if(!meat)splat(P.x,P.y-60,'No knife: no meat','#ccc');
  if(k===2&&hasKnife()){let x=0;for(const id of ['h:'+t+':0','h:'+t+':1'])if(Math.random()<.5&&invAdd(id))x++;if(x)splat(P.x,P.y-60,'Knife: +'+x,'#f0d8c8')}
@@ -18287,7 +18363,7 @@ let SHAFTB=null,SHAFTO=null;
  const sign=(x,y,a,b)=>{px(x+26,y+10,4,22,'#4a3018');px(x,y,60,28,'#2a1a0e');px(x+1,y+1,58,26,'#5a3e24');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#e8d0a0';g.fillText(a,x+30,y+12);g.fillText(b,x+30,y+23)};
  sign(1040,600,'< SHAFT','KEEP ^');sign(1020,470,'MINE >','DARK OAK');sign(820,410,'KEEP >','WOODS v');
  /* the dark oaks: everywhere off the road (not baked in: they sway). Trunk at x, base at y+26 */
- const T=[];for(let i=0;i<3000&&T.length<140;i++){const x=20+Math.random()*(W-40),y=40+Math.random()*(H-70);if(bad(x,y,22)||DWALL.concat(DWGAP).some(([a,b,w,h])=>x>a-30&&x<a+w+30&&y>b-60&&y<b+h+24)||T.some(([a,b])=>Math.hypot(a-x,b-y)<46))continue;T.push([Math.round(x),Math.round(y)])}
+ const T=[];for(let i=0;i<3000&&T.length<140;i++){const x=20+Math.random()*(W-40),y=40+Math.random()*(H-70);if(bad(x,y,22)||x>90&&x<310&&y>40&&y<300 /* Harrow's smithy and the clearing before it */||DWALL.concat(DWGAP).some(([a,b,w,h])=>x>a-30&&x<a+w+30&&y>b-60&&y<b+h+24)||T.some(([a,b])=>Math.hypot(a-x,b-y)<46))continue;T.push([Math.round(x),Math.round(y)])}
  T.sort((a,b)=>a[1]-b[1]);CHOPT[18]=T.map(([x,y])=>({x,y,k:'doak'}))})();
 /* fog and wind (for show): soft fog banks drifting west to east, thicker deeper in (further north); leaves blowing through */
 let FOGC=null;
@@ -18762,6 +18838,7 @@ CHOPT[24]=[[600,900],[1040,600],[1360,1120],[2100,840],[2400,1300],[2760,660],[9
 CHOPT[28]=[[1200,600],[1700,500],[2400,840],[470,700],[2960,1300],[1590,1200],[2900,1900]].map(([x,y])=>({x,y,k:'eyew'}));
 CHOPT[31]=[[400,400],[900,300],[1600,300],[2100,1100],[400,1200],[1100,1400]].map(([x,y])=>({x,y,k:'palm'}));
 GSP[29]=[[600,800],[1100,500],[1700,1300],[2400,700],[2800,1200],[900,1700]].map(([x,y])=>({k:'relic',tr:1,x,y,t:0,n:1,dt:0})); /* the desert's dig sites: treasure */
+CHOPT[29]=[[520,420],[640,460],[1500,600],[1620,560],[2100,1250],[2220,1290],[1200,1500],[2700,900]].map(([x,y])=>({x,y,k:'palm'})); /* date palms in the Blazing Desert (it2, 2026-12-23: the Sand lands had no trees to chop) */
 CHOPT[32]=[[1240,1280],[1120,1860],[1520,2720],[1900,2300]].map(([x,y])=>({x,y,k:'spine'}));
 GSP[27]=[[800,1200],[1300,1100],[2300,1500],[2700,500],[300,380],[1700,1900],[3000,1400],[400,1240]].map(([x,y],i)=>({k:'herb',x,y,t:6+i%2,n:1,dt:0}));
 GSPN.relic='A dug-over dig site';GSP[23]=[[1120,840],[1760,660],[2360,480],[1480,1520],[2640,1440],[1960,1200]].map(([x,y])=>({k:'relic',x,y,t:0,n:1,dt:0}));
@@ -18833,7 +18910,7 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  G.log[id]=1;qlGet(id,n);{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){unbroken('wc',CHP,'Felled in one go!');t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}
 /* ---- gold panning (it2, 2026-12-22, item 12 of the #suggestions list: "Gold panning ... by a river pan for gold or collect pay dirt,
@@ -19180,6 +19257,7 @@ function evHides(x,y){if(WEV.k<0||!EVD[WEV.k]&&WEV.k!==1&&WEV.k!==2)return false
    QLS[k] = {n: name, g: who gives it (npc id), lv: {skill: level needed} , rq: another line that must be done first, a: 1 can be done again,
     st: [steps], c: coins, x: {skill: xp}, r: [[item, how many]..], fx(): anything else, end: the last words}
    A step: {t: what to do (quest tab), s: what they say when it begins, w: who to go to (npc id; none = it goes on by itself),
+    gath: {id: [item ids], n, m, ct: [lands, gCt]}: gather them yourself, ct on kill too, go.hx/hy: the map only shows this spot near it,
     need: [[id, n]..] handed over there, kill: {t: [ANI keys] or a test, n, m: what they are}, go: {x, y, r, z?, m: the place}, drop: {t, id, p}: its needed item drops from those, p = the chance}.
    G.ql[k] = {s: step (st.length = done), n: kills, or 1 once you've been there}. Your own save only, like a slayer task.
    Your part: qlAdd('key', {...}) below or in another file after this one. Marks over heads, on both maps and in the Quests tab come by themselves */
@@ -19189,7 +19267,7 @@ const qlQ=k=>G&&G.ql&&G.ql[k]||null,qlOn=k=>{const q=qlQ(k);return !!q&&q.s<QLS[
 const qlLow=k=>{const L=QLS[k].lv||{};for(const s in L)if((G.lv[s]||1)<L[s])return SK[s]+' level '+L[s];return ''},
  qlOpen=k=>{const o=QLS[k];return !qlQ(k)&&(!o.rq||qlDone(o.rq))&&(!o.if||o.if())};
 /* is everything for this step there (except walking to whoever it's for)? */
-const qlReady=k=>{const s=qlSt(k),q=qlQ(k);return !!s&&(!s.need||s.need.every(([id,n])=>hasN(id)>=n))&&(!s.kill||q.n>=s.kill.n)&&(!s.go||q.n>=1)&&(!s.ok||s.ok())};
+const qlReady=k=>{const s=qlSt(k),q=qlQ(k);return !!s&&(!s.need||s.need.every(([id,n])=>hasN(id)>=n))&&(!s.kill||q.n>=s.kill.n)&&(!s.gath||q.n>=s.gath.n)&&(!s.go||q.n>=1)&&(!s.ok||s.ok())};
 /* what npc id has for you: 'turn' ready to hand in, 'new', 'wait' under way */
 function qlAt(id){const L=[];if(!G||!G.ql)return L;for(const k of QLO){const o=QLS[k],s=qlSt(k);if(s){if(s.w===id)L.push([k,qlReady(k)?'turn':'wait']);else if(o.g===id)L.push([k,'wait'])}else if(o.g===id&&qlOpen(k))L.push([k,'new'])}return L}
 let QLC={t:0,m:{}};function qlSign(id){const n=performance.now();if(n-QLC.t>500){QLC={t:n,m:{}};if(G&&G.ql)for(const k of QLO){const s=qlSt(k),o=QLS[k];if(s){if(s.w&&qlReady(k))QLC.m[s.w]='?'}else if(qlOpen(k)&&!qlLow(k)&&!QLC.m[o.g])QLC.m[o.g]='!'}}return QLC.m[id]||''}
@@ -19200,14 +19278,21 @@ function qlNext(k){const o=QLS[k],q=qlQ(k),s=qlSt(k);if(!s||!qlReady(k))return f
  if(q.s>=o.st.length){if(o.c)G.bank+=o.c;for(const x in o.x||{}){G.xp[x]+=o.x[x];lvl(x)}for(const [id,n] of o.r||[])for(let i=0;i<n;i++)giveItem(id);if(o.fx)o.fx();sfx('win');if(P)burst(P.x,P.y-30,60,['#ffe08a','#ffffff','#80c0ff'],220,1.2,-40);note(o.n+': done!'+(o.c?' +'+o.c.toLocaleString()+' coins (in the bank).':''),6);if(o.a)delete G.ql[k]}
  else{sfx('drop');note(o.n+': '+o.st[q.s].t,5)}save();return true}
 const qlHit=(t,a)=>typeof t==='function'?t(a):t.includes(a.t);
-function qlKill(a){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.drop&&qlHit(s.drop.t,a)&&Math.random()<s.drop.p){const d=s.drop,n=(s.need.find(v=>v[0]===d.id)||[0,1])[1];if(hasN(d.id)<n){if(invAdd(d.id)){splat(P.x,P.y-60,iName(d.id)+' '+hasN(d.id)+'/'+n,'#ffe08a');if(hasN(d.id)>=n){sfx('drop');note(QLS[k].n+': that\'s all of it. Go back to '+qlNm(s.w)+'.',4)}}else note('Your inventory is full!',2)}}if(!s||!s.kill||q.n>=s.kill.n)continue;if(!qlHit(s.kill.t,a))continue;q.n++;QLC.t=0;if(q.n>=s.kill.n){sfx('drop');if(!s.w)qlNext(k);else{note(QLS[k].n+': that\'s enough. Go back to '+qlNm(s.w)+'.',4);save()}}else splat(P.x,P.y-60,s.kill.m+' '+q.n+'/'+s.kill.n,'#ffe08a')}}
+/* are you in one of these lands (gCt)? */
+const qlLand=c=>!c||!!P&&!!WO[P.zn]&&P.zn!==RLM&&c.includes(gCt(WO[P.zn][0]+P.x,WO[P.zn][1]+P.y));
+function qlAdv(k,s,q,g,n){q.n=Math.min(g.n,q.n+n);QLC.t=0;if(q.n>=g.n){sfx('drop');if(!s.w)qlNext(k);else{note(QLS[k].n+': that\'s enough. Go back to '+qlNm(s.w)+'.',4);save()}}else splat(P.x,P.y-74,q.n+'/'+g.n+' '+g.m,'#ffe08a')}
+/* you chopped, mined or caught n of item id yourself (the skills call it) */
+function qlGet(id,n){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.gath&&q.n<s.gath.n&&s.gath.id.includes(id)&&qlLand(s.gath.ct))qlAdv(k,s,q,s.gath,n||1)}}
+function qlKill(a){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.drop&&qlHit(s.drop.t,a)&&Math.random()<s.drop.p){const d=s.drop,n=(s.need.find(v=>v[0]===d.id)||[0,1])[1];if(hasN(d.id)<n){if(invAdd(d.id)){splat(P.x,P.y-60,iName(d.id)+' '+hasN(d.id)+'/'+n,'#ffe08a');if(hasN(d.id)>=n){sfx('drop');note(QLS[k].n+': that\'s all of it. Go back to '+qlNm(s.w)+'.',4)}}else note('Your inventory is full!',2)}}if(!s||!s.kill||q.n>=s.kill.n||!qlHit(s.kill.t,a)||!qlLand(s.kill.ct))continue;qlAdv(k,s,q,s.kill,1)}}
 /* a few times a second (fogStep): have you reached the place? */
 function qlTick(){if(!G||!G.ql||!P||!WO[P.zn])return;const o=WO[P.zn];for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(!s||!s.go&&!s.auto||q.n>=1&&s.go)continue;if(s.go){const g=s.go;if(g.z!=null&&g.z!==P.zn||P.zn===RLM&&g.z!==RLM)continue;const x=g.z!=null?P.x:o[0]+P.x,y=g.z!=null?P.y:o[1]+P.y;if(Math.hypot(x-g.x,y-g.y)>(g.r||160))continue;q.n=1;QLC.t=0}
   if(!s.w)qlNext(k);else{sfx('drop');note(s.go.s||'You found '+s.go.m+'. Tell '+qlNm(s.w)+'.',5);save()}}}
 /* where the step is, in plain world px, or null */
-function qlWhere(k){const s=qlSt(k),q=qlQ(k);if(!s)return null;if(s.go&&q.n<1){if(s.go.z!=null){if(s.go.wx!=null)return[s.go.wx,s.go.wy,s.go.m];return null}return[s.go.x,s.go.y,s.go.m]}if(s.at&&!qlReady(k))return s.at;if(!s.w||!qlReady(k))return null;const n=qlNpc(s.w),o=n&&WO[n.z];if(!o)return s.wm||null;return[o[0]+n.x,o[1]+n.y,n.n]}
+function qlWhere(k){const s=qlSt(k),q=qlQ(k);if(!s)return null;if(s.go&&q.n<1){if(s.go.z!=null){if(s.go.wx!=null)return[s.go.wx,s.go.wy,s.go.m];return null}return[s.go.hx||s.go.x,s.go.hy||s.go.y,s.go.m]}if(s.at&&!qlReady(k))return s.at;if(!s.w||!qlReady(k))return null;const n=qlNpc(s.w),o=n&&WO[n.z||0];if(!o)return s.wm||n&&qlDoor(n)||null;return[o[0]+n.x,o[1]+n.y,n.n]}
+/* someone down in a dwarven hall: the way in is the gate on the surface */
+function qlDoor(n){const h=DHZ(n.z)&&STL.find(q=>q.n===['Stonedeep','Hammerhold','Emberdelve'][n.z-DHZ0]);return h?[h.x,h.y,n.n+', in '+h.n]:null}
 function qlMark(x0,y0,k,r){const L=[];if(!G||!G.ql)return L;for(const q of QLO){if(!qlOn(q))continue;const w=qlWhere(q);if(!w)continue;const x=x0+(w[0]-WX0)*k,y=y0+(w[1]-WY0)*k,R=r+Math.sin(performance.now()/300)*.6;ctx.fillStyle='#2a1604';ctx.beginPath();ctx.arc(x,y,R+1.6,0,7);ctx.fill();ctx.fillStyle='#ffd83a';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();tx('!',x,y+R*.62,'#4a2a00',Math.round(R*1.9),'center');L.push({x,y,n:QLS[q].n+': '+w[2]})}return L}
-const qlProg=k=>{const s=qlSt(k),q=qlQ(k),L=[];if(!s)return L;for(const [id,n] of s.need||[])L.push([Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase(),hasN(id)>=n]);if(s.kill)L.push([Math.min(q.n,s.kill.n)+'/'+s.kill.n+' '+s.kill.m,q.n>=s.kill.n]);if(s.go)L.push([(q.n?'Found: ':'Find ')+s.go.m,q.n>=1]);return L};
+const qlProg=k=>{const s=qlSt(k),q=qlQ(k),L=[];if(!s)return L;for(const [id,n] of s.need||[])L.push([Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase(),hasN(id)>=n]);if(s.kill)L.push([Math.min(q.n,s.kill.n)+'/'+s.kill.n+' '+s.kill.m,q.n>=s.kill.n]);if(s.gath)L.push([Math.min(q.n,s.gath.n)+'/'+s.gath.n+' '+s.gath.m,q.n>=s.gath.n]);if(s.go)L.push([(q.n?'Found: ':'Find ')+s.go.m,q.n>=1]);return L};
 function qlQuests(){const L=[];if(!G||!G.ql)return L;for(const k of QLO){const s=qlSt(k);if(!s)continue;const r=qlReady(k);L.push({h:QLS[k].n+' ('+(qlQ(k).s+1)+'/'+QLS[k].st.length+')',l:[s.t].concat(qlProg(k).map(p=>p[0])),d:r,s:r&&s.w?'Go to '+qlNm(s.w):null})}return L}
 /* ---- talking about it: QLV = the line open on the villager's screen ---- */
 let QLV=null;
@@ -19228,6 +19313,66 @@ qlAdd('belt',{n:'The utility belt',g:'tr',lv:{hunt:10},x:{hunt:400,craft:400},rt
   {t:'Bring the buckled strap back to Tobias',s:'Ha! Look at that buckle. Hold still... there. Potions in front, tools on the side.',w:'tr'}]});
 dcQuest(); /* the harder blessing (world/chapel.js) */
 /* ---- end of quest-lines.js: more lines are in the files after it ---- */
+/* ===== the villagers' stories ===== three quest lines of four steps (it2, 2026-12-23, 4a; the first is .bond567's idea: "woodcutter -> hidden blacksmith
+   shop in the dark forest -> miner"). The engine is world/quest-lines.js. Harrow's smithy (IB 'hs', npcs/harrow.js) stands in the north-west of the
+   Dark Oak Forest and isn't on the map; he only sells to those who finished 'smoke' */
+qlAdd('smoke',{n:'Smoke in the Dark Oak',g:'lj',lv:{wc:20},c:10000,x:{wc:2000,smith:2000,mine:1000},r:[['B:adamant',4]],rt:['Harrow\'s hidden shop'],
+ s:'You see that? A thread of smoke, over the Dark Oak Forest. Nobody lives there. Nobody sane. I\'d look myself, but, well, trees fall on people.',
+ st:[{t:'Find where the smoke in the Dark Oak Forest comes from',s:'North-west part of the forest, I\'d say, a good way off the track. Look for the light of a fire.',go:{x:WO[18][0]+200,y:WO[18][1]+230,r:120,m:'the smoke',hx:WO[18][0]+470,hy:WO[18][1]+300,s:'A smithy, hidden among the oaks!'}},
+  {t:'Bring the hidden blacksmith 12 willow logs and 5 iron bars',s:'So Jack sent you. Name\'s Harrow. I left the war with one hammer and no wish to be found. Prove you\'re a friend: good willow for charcoal, and iron.',w:'hs',need:[['l:2',12],['B:iron',5]]},
+  {t:'Ask Durrik, by the old shaft, for his ore. Beat 5 ents on the path for him',s:'Harrow? Alive? Ha! He made the pick I still carry. I have ore put by for him, but the ents have the path. Clear five of them.',w:'mb',kill:{t:['ent'],n:5,m:'ents beaten'}},
+  {t:'Take Durrik\'s ore to Harrow, with 10 coal',s:'He kept it all these years? The old fool. Give it here. Coal too. Then come in, sit down, and see what a proper smith sells.',w:'hs',need:[['n:coal',10]]}]});
+qlAdd('blight',{n:'The blight at Fernford',g:'ff3',c:6000,x:{pharm:1200,wc:800,hunt:400},r:[['f:trout',10]],
+ s:'It started at the north fence. Black leaves, then black stalks. And now the rabbits have eaten it and they\'re not right either. Please, can you help?',
+ st:[{t:'Drive off 12 rabbits or foxes from the fields',s:'Rabbits first, before they carry it to the next farm. Foxes too, if you can catch them.',w:'ff3',kill:{t:['rabbit','fox'],n:12,m:'rabbits and foxes'}},
+  {t:'Bring Brynn, the herbalist, what she needs for a cure',s:'Black leaves? I\'ve seen that once before. I can brew something, but I\'ll need moonleaf, and a jug to put it in.',w:'ff1',need:[['E:0',6],['F:jug',1]]},
+  {t:'Bring Aldo 15 oak logs, to burn the bad crop',s:'Brynn\'s cure is for the soil. What\'s already black has to burn, and burn hot. Oak. A good stack of it.',w:'ff2',need:[['l:1',15]]},
+  {t:'Tell Mabel that the field is clean',s:'I saw the smoke, and then green! Green under the ash! You\'ve saved more than one farm today.',w:'ff3'}]});
+qlAdd('bell',{n:'The bell under the water',g:'gh3',lv:{fish:15},c:12000,x:{fish:2500,pray:1500,craft:800},r:[['q:shark',8],['K:diamond',1]],
+ s:'Every net I mend tears on the same thing, out past the pier. Last night I heard it ring. A bell, under the water. Say something, or I\'ll think I\'m mad.',
+ st:[{t:'Bring Tamsin 8 bowstrings and 10 trout, to mend and bait one strong net',s:'One strong net, then, and we pull up whatever it is. Good string, and trout for bait.',w:'gh3',need:[['F:string',8],['q:trout',10]]},
+  {t:'Beat 12 bandits for Captain Holt',s:'So that\'s the bell of the old Dawn ferry. Bandits have been asking about it since morning. I\'d like them to stop asking.',w:'gh2',kill:{t:['wband','wbarch'],n:12,m:'bandits beaten'}},
+  {t:'Take a rubbing of the bell to Sister Linnea at Moonshadow Abbey, with 2 sheets of paper',s:'Let me see... "For those who come home late." It\'s one of ours! It hung on the ferry to the abbey. Bring paper, I\'ll write to them properly.',w:'ab4',need:[['F:paper',2]]},
+  {t:'Bring Sister Linnea\'s letter to Tamsin in Gullhaven',s:'She says to hang it on the pier and ring it in fog. I will. Every time. Thank you for not saying I was mad.',w:'gh3'}]});
+function shopHarrow(){if(qlDone('smoke'))return shopData();card(W/2-220,150,440,110);tx('A hidden smithy',W/2,182,'#ffc080',15,'center');wrap(qlOn('smoke')?'Friends of Jack, is it? We\'ll see. Do what I asked and I\'ll open the shop.':'I don\'t sell to strangers. How did you even find this place? Ask Jack the lumberjack about the smoke.',54).forEach((l,i)=>tx(l,W/2,208+i*16,'#ddd',12,'center'))}
+/* ===== end of the stories ===== */
+/* ===== hard quests for the gathering skills ===== (it2, 2026-12-23: "nothing should only be obtainable here [Corwin's rare slot], we'll also have
+   difficult quests that also have these as rewards, 1 for each skilling method for each area")
+   Four skills x five lands = 20 quests. Each gives one part (F:pt<skill><land>); the five parts of a skill make its Worldwalker tool at the skill
+   master (UGEAR, data/items.js). Corwin sometimes sells a part too (trRare, world/trader.js).
+   A row of SKQ: [skill, land 1-5, who gives it (npc id), level, name, what they say, [what you gather], how many, where (gCt: the lands), what to beat, how many, 0, what to hand in, [a boss, how many]] */
+const SKQL=['Human','Elven','Sand','Dwarven','Forgotten'],SKQC=[[1,2],[3,4],[5],[6],[7]];
+const SKQ=[
+ ['w',1,'ff2',70,'The oak that wouldn\'t fall','My grandfather broke three axes on the dark oaks. Fell enough of them and I\'ll give you the haft he never finished.',['l:6'],80,1,['ent'],12,0,[['l:6',15],['B:mithril',5]]],
+ ['w',2,'e2',72,'The patient yews','An elven yew gives its wood to those who wait. Show me patience, then show me courage.',['l:8'],70,1,['gboss'],2,0,[['l:8',20]]],
+ ['w',3,'rmw',60,'Rope from the desert','Palm fibre makes the strongest binding in the world. But the palms stand where the scorpions sleep.',['l:9'],90,1,['dscorp'],30,0,[['l:9',15],['K:ruby',2]]],
+ ['w',4,'dh1s',75,'Charcoal for the first forge','An axe head wants dark oak charcoal, and the oaks of our land fight back. Bring me both.',['l:6'],80,1,['ctree'],25,0,[['l:6',15],['B:adamant',5]]],
+ ['w',5,'tg2',85,'The frozen pines','High in Frostpeak the pines have never felt an axe. The things that walk there won\'t like the noise.',['l:10'],70,1,['iwraith'],20,0,[['l:10',15],['K:dragonstone',1]]],
+ ['m',1,'mn',60,'Moonlight in the rock','Moonstone, by the lake. Pretty to look at, murder on a pick. Dig me a good pile and I\'ll part with a family piece.',['F:mstone'],50,1,['mboss'],2,0,[['K:diamond',2],['B:mithril',5]]],
+ ['m',2,'el',70,'The singing crystal','Crystal sings when it\'s cut well. Cut a great deal of it, and past the guardians, and I\'ll know you can hear it.',['F:crysh'],50,1,['gguard'],25,0,[['K:diamond',3]]],
+ ['m',3,'rmp',60,'Clay, sand and fire','Scorchite holds the desert\'s heat. I need so much of it that my camel refuses. You look stronger than my camel.',['n:scorch','F:sstone'],100,1,['dmummy'],25,0,[['n:scorch',15]]],
+ ['m',4,'dh1m',80,'Thunder underground','Thunderite! Strike it wrong and it strikes you back. Nobody in this hall has brought up a full load in my lifetime.',['n:thund','n:rgold'],60,1,['rking'],2,0,[['n:thund',10],['B:rune',3]]],
+ ['m',5,'tg3',90,'What the frost keeps','There is ore in the peak so cold it burns. The Wyrm sleeps on it. You see the difficulty.',['F:frore'],50,1,['fwyrm'],2,0,[['F:frore',15],['K:dragonstone',2]]],
+ ['f',1,'gh2',55,'The harbourmaster\'s order','Three ships in and nothing in the ice house. Sharks and moonfish, a proper haul. Then we\'ll talk about that reel.',['q:shark','q:moonfish'],100,1,['iyeti'],15,0,[['q:moonfish',15]]],
+ ['f',2,'e1',60,'Silver in the reeds','The silverfish of the old waters bite only for quiet hands. The mire around them is less quiet.',['q:silver','q:bogeel'],100,1,['mleech'],25,0,[['q:silver',15]]],
+ ['f',3,'rmc',55,'Fish of the oasis','People laugh when I say there are fish in the desert. Bring me a hundred and let them laugh.',['q:sandfin'],100,1,['dpriest'],20,0,[['q:sandfin',15]]],
+ ['f',4,'dh2e',75,'Supper for the hall','Ash cod and ember trout! I haven\'t tasted them since my beard was black. Mind the wolves on the way.',['q:ashcod','q:etrout'],100,1,['cwolf'],25,0,[['q:ashcod',15]]],
+ ['f',5,'htk',85,'Eels from the fire','There are eels that swim in what the mountain bleeds. I burn their oil at the Throne. Bring me plenty.',['q:magmaeel','q:char'],90,1,['vdrake'],20,0,[['q:magmaeel',15]]],
+ ['h',1,'ic3',50,'The lion\'s share','I\'ve hunted snow all my life. Lions, though! Take forty and I\'ll give you the spring out of my best trap.',0,0,1,['lion'],40,0,[['h:lion:1',12]]],
+ ['h',2,'g2',55,'Claws under the leaves','The bears have grown bold since the witch came to the mire. Thin them out. Then deal with her.',0,0,1,['bear'],40,0,[['h:bear:1',12]],['mhag',2]],
+ ['h',3,'rg1',60,'Horns at the gate','Rhinos charged our gate four times this month. I counted. Now you count.',0,0,1,['rhino'],50,0,[['h:rhino:1',12]],['dboss',2]],
+ ['h',4,'dh0e',60,'The cinder hunt','Boar, wolf and bear, all driven down out of the Cinderwood. Something up there frightens them. Find out what.',0,0,1,['boar','wolf','bear'],80,0,[['h:wolf:1',12]],['cboss',2]],
+ ['h',5,'tg1',75,'What hunts the hunters','The beasts near the Throne are half in the grey already. Hunt them, and the thing in the volcano that calls them.',0,0,1,['wolf','bear','deer','boar'],100,0,[['h:bear:1',15]],['vboss',2]]];
+const SKQS={w:['wc','Woodcutting'],m:['mine','Mining'],f:['fish','Fishing'],h:['hunt','Hunter']};
+/* the monsters' own names: a boss "The Bog Hag beaten", others "ash wolves" */
+const skqPl=t=>{const n=ANI[t].n.toLowerCase();return /wolf$/.test(n)?n.replace(/wolf$/,'wolves'):/mummy$/.test(n)?'mummies':/deer$/.test(n)?n:n+'s'};
+const skqK=(T_,n,ct)=>{const b=ANI[T_[0]].mb,N=b?ANI[T_[0]].n:T_.map(skqPl).join(', ').replace(/, ([^,]*)$/,' and $1');return [b?'Beat '+N.replace(/^The /,'the ')+' '+(n===2?'twice':n+' times'):(ct?'Hunt ':'Beat ')+n+' '+N,{t:T_,n,m:b?N+' beaten':N+(ct?' caught or beaten':' beaten'),ct}]};
+for(const [s,l,g,lv,n,say,ga,gn,,kt,kn,,nd,k2] of SKQ){const c=SKQC[l-1],sk=SKQS[s][0],w=qlNm(g),L=SKQL[l-1]+' lands',st=[],go=(T_,k,ct,s_)=>{const [t,kill]=skqK(T_,k,ct);st.push({t:t+(ct?' in the '+L:''),s:s_,w:g,kill})};
+ if(ga)st.push({t:'Gather '+gn+' '+ga.map(q=>iName(q).replace(/^Raw /,'').toLowerCase()).join(' or ')+' in the '+L,s:say,w:g,gath:{id:ga,n:gn,m:'gathered in the '+L,ct:c}});
+ go(kt,kn,ga?null:c,ga?'That\'s real work, that is. Now the part I couldn\'t ask of just anyone.':say);if(k2)go([k2[0]],k2[1],null,'They\'ll think twice now. There\'s one thing left that won\'t.');
+ st.push({t:'Bring '+w+' what is needed for the last piece',s:'I hardly believe it. Bring me these, and the piece is yours.',w:g,need:nd});
+ qlAdd('sk'+s+l,{n,g,lv:{[sk]:lv},s:say,c:lv*600,x:{[sk]:lv*500},r:[['F:pt'+s+l,1]],st})}
+/* ===== end of the skill quests ===== */
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
 const MINEX=58,MINEY=196; /* the mine's mouth in the quarry (it2 moved it into the mountains, 2026-12-07) */
@@ -19320,7 +19465,7 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
  const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
@@ -20095,7 +20240,7 @@ function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));
  FSH={f,w:0};note('You cast your line.',1.5)}
 /* it2 (2026-12-10): a 3D rod in your hand. Each catch: you raise it over your shoulder and cast (the first quarter of the wait), then hold it
    out with the line in the water; it twitches as a fish bites. The line runs from the rod tip to the float (drawn on top, for show) */
-const RODTIP=[38,22];const RODC=['#e04040','#7ad8e8','#c8a8ff','#ffcf40'],fishCyc=()=>2.5*(1-((RODB[bestOf('o')]||{}).sp||0));
+const RODTIP=[38,22];const RODC=['#e04040','#7ad8e8','#c8a8ff','#ffcf40','#f0f4ff'],fishCyc=()=>2.5*(1-((RODB[bestOf('o')]||{}).sp||0));
 function rodArm(){const q=FSH.w/fishCyc();const a=q<.12?-.8-q/.12*1.8:q<.24?-2.6+(q-.12)/.12*2.1:q>.88?-.5-Math.sin((q-.88)/.12*Math.PI*3)*.3:-.5;return Math.round(a*10)/10}
 function fishLine3(p){const q=FSH.w/fishCyc();if(q<.22)return;const f=FSH.f,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d;
  const RT=RODTIP;U3(p.x+u*RT[0],p.y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:p.x+u*RT[0],y:p.y+v*RT[0]-RT[1]});G3();const bob=q>.88?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});
@@ -20110,7 +20255,7 @@ function fishUpdate(dt){if(!FSH)return;
  if(Math.random()<Math.min(.85,.5+(bl('fish')-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0'),jb=G.belt.l.indexOf('o:0');if(j>=0||jb>=0){if(j>=0)G.inv[j]=null;else G.belt.l.splice(jb,1);note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
-  if(rb)wear('o:'+ro);if(evFish()&&invAdd(id))splat(P.x,P.y-74,'Frenzy! +1','#80e8ff');G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
+  if(rb)wear('o:'+ro);if(evFish()&&invAdd(id))splat(P.x,P.y-74,'Frenzy! +1','#80e8ff');G.log[id]=1;qlGet(id,1);G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
   {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF*dv('res');note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */
@@ -21691,7 +21836,7 @@ const GUIDE=[
  ['Controls',['WASD or the arrow keys: walk.','Hold the left mouse button: attack where you point.','1 / 2 / 3, or click the buttons at the top right: melee, ranged or magic.','Space: the special attack (it uses half your special bar).','F: eat the best food for the damage you have taken.','E: talk, open, chop, mine, fish and use things in front of you. In a fight, E drinks a prayer potion.','5 to 0: drink from your utility belt, once you have one (Tobias by the lake, Hunter 10). It holds potions and tools; right-click them in your bag to put them on it.','A yellow ! over a villager means they have a quest for you, a ? means you can finish one. Your quests are in the Quest tab, and marked on your maps.','Q: turn your selected prayer on or off.','4: summon your follower.','N: the world map. M: sound on or off. T: emotes.','Right-click an item in your bag for more choices: sell it in a shop, store it, drop it.']],
  ['The combat triangle',['Every monster fights with one style, shown by its colour, and takes 1.5 times the damage from the style that beats it:','Magic beats melee foes.','Melee beats ranged foes.','Ranged beats magic foes.','Switch style any time with 1, 2 or 3. Each style has its own weapon, so keep one of each in your bag as you go.','Hitting foes trains the skill of the style you use (Attack, Ranged or Magic), and every hit trains Hitpoints too, which raises your health.']],
  ['Combat skills',['Attack, Ranged and Magic: better weapons and armour need higher levels. Smithy Brom in the town square sells weapons, Elda sells armour.','Hitpoints: your health. It grows with every hit you land.','Prayer: pick up bones in fights for Prayer XP. New prayers unlock as it rises: Protect at 1, Swift Feet at 5, Rapid Heal at 10, Battle Focus at 20, Iron Skin at 30 and Wrath at 40. Select one in the Pray tab and press Q in a fight. Prayers drain prayer points; prayer potions (E) fill them up. Outside dungeons prayers only work once you are blessed: at Prayer 30, see High Priestess Elowen in Moonshadow Abbey, on the lake far north-west of town.','Slayer: Sir Aldric in the town square gives you tasks to kill certain monsters. Finish them for XP and rewards. Boss tasks come later.','Summoning: followers that fight beside you. They cost prayer points once and stay until they fall. Melee at level 1, ranged at 15, a mage at 30, and more at once as you level.']],
- ['Gathering skills',['Fires: buy a fire starter from Pip, then click a log in your bag to light a fire anywhere outdoors and cook on it with E.','Skilling bosses: the Stoneheart wakes in its hall, through the big doors in the west wall on level 1 of the mine (mine it with E) and the Iron Colossus at the forge (hammer bars into it with E). They never hurt you.','Gold panning: buy a gold pan from Dorrin, stand by any river and press E. It trains Mining. Click pay dirt to sift out ore; Dorrin trades gold nuggets for things to wear.','Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
+ ['Gathering skills',['The Worldwalker tools: in each land someone has a hard quest for Woodcutting, Mining, Fishing and Hunter. Each gives one part, and the five parts of a skill make the best axe, pickaxe, rod or trap there is (Jack, Durrik, Old Marlo, Tobias). Corwin the wandering trader sometimes has a part too.','Fires: buy a fire starter from Pip, then click a log in your bag to light a fire anywhere outdoors and cook on it with E.','Skilling bosses: the Stoneheart wakes in its hall, through the big doors in the west wall on level 1 of the mine (mine it with E) and the Iron Colossus at the forge (hammer bars into it with E). They never hurt you.','Gold panning: buy a gold pan from Dorrin, stand by any river and press E. It trains Mining. Click pay dirt to sift out ore; Dorrin trades gold nuggets for things to wear.','Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
  ['Making things',['I (or the book-and-lens button left of Options) opens the Encyclopedia: every item in the game, what it is made from and where, and what it is used to make. Type to search; click an ingredient to jump to it.','The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],

@@ -2,6 +2,7 @@
    QLS[k] = {n: name, g: who gives it (npc id), lv: {skill: level needed} , rq: another line that must be done first, a: 1 can be done again,
     st: [steps], c: coins, x: {skill: xp}, r: [[item, how many]..], fx(): anything else, end: the last words}
    A step: {t: what to do (quest tab), s: what they say when it begins, w: who to go to (npc id; none = it goes on by itself),
+    gath: {id: [item ids], n, m, ct: [lands, gCt]}: gather them yourself, ct on kill too, go.hx/hy: the map only shows this spot near it,
     need: [[id, n]..] handed over there, kill: {t: [ANI keys] or a test, n, m: what they are}, go: {x, y, r, z?, m: the place}, drop: {t, id, p}: its needed item drops from those, p = the chance}.
    G.ql[k] = {s: step (st.length = done), n: kills, or 1 once you've been there}. Your own save only, like a slayer task.
    Your part: qlAdd('key', {...}) below or in another file after this one. Marks over heads, on both maps and in the Quests tab come by themselves */
@@ -11,7 +12,7 @@ const qlQ=k=>G&&G.ql&&G.ql[k]||null,qlOn=k=>{const q=qlQ(k);return !!q&&q.s<QLS[
 const qlLow=k=>{const L=QLS[k].lv||{};for(const s in L)if((G.lv[s]||1)<L[s])return SK[s]+' level '+L[s];return ''},
  qlOpen=k=>{const o=QLS[k];return !qlQ(k)&&(!o.rq||qlDone(o.rq))&&(!o.if||o.if())};
 /* is everything for this step there (except walking to whoever it's for)? */
-const qlReady=k=>{const s=qlSt(k),q=qlQ(k);return !!s&&(!s.need||s.need.every(([id,n])=>hasN(id)>=n))&&(!s.kill||q.n>=s.kill.n)&&(!s.go||q.n>=1)&&(!s.ok||s.ok())};
+const qlReady=k=>{const s=qlSt(k),q=qlQ(k);return !!s&&(!s.need||s.need.every(([id,n])=>hasN(id)>=n))&&(!s.kill||q.n>=s.kill.n)&&(!s.gath||q.n>=s.gath.n)&&(!s.go||q.n>=1)&&(!s.ok||s.ok())};
 /* what npc id has for you: 'turn' ready to hand in, 'new', 'wait' under way */
 function qlAt(id){const L=[];if(!G||!G.ql)return L;for(const k of QLO){const o=QLS[k],s=qlSt(k);if(s){if(s.w===id)L.push([k,qlReady(k)?'turn':'wait']);else if(o.g===id)L.push([k,'wait'])}else if(o.g===id&&qlOpen(k))L.push([k,'new'])}return L}
 let QLC={t:0,m:{}};function qlSign(id){const n=performance.now();if(n-QLC.t>500){QLC={t:n,m:{}};if(G&&G.ql)for(const k of QLO){const s=qlSt(k),o=QLS[k];if(s){if(s.w&&qlReady(k))QLC.m[s.w]='?'}else if(qlOpen(k)&&!qlLow(k)&&!QLC.m[o.g])QLC.m[o.g]='!'}}return QLC.m[id]||''}
@@ -22,14 +23,21 @@ function qlNext(k){const o=QLS[k],q=qlQ(k),s=qlSt(k);if(!s||!qlReady(k))return f
  if(q.s>=o.st.length){if(o.c)G.bank+=o.c;for(const x in o.x||{}){G.xp[x]+=o.x[x];lvl(x)}for(const [id,n] of o.r||[])for(let i=0;i<n;i++)giveItem(id);if(o.fx)o.fx();sfx('win');if(P)burst(P.x,P.y-30,60,['#ffe08a','#ffffff','#80c0ff'],220,1.2,-40);note(o.n+': done!'+(o.c?' +'+o.c.toLocaleString()+' coins (in the bank).':''),6);if(o.a)delete G.ql[k]}
  else{sfx('drop');note(o.n+': '+o.st[q.s].t,5)}save();return true}
 const qlHit=(t,a)=>typeof t==='function'?t(a):t.includes(a.t);
-function qlKill(a){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.drop&&qlHit(s.drop.t,a)&&Math.random()<s.drop.p){const d=s.drop,n=(s.need.find(v=>v[0]===d.id)||[0,1])[1];if(hasN(d.id)<n){if(invAdd(d.id)){splat(P.x,P.y-60,iName(d.id)+' '+hasN(d.id)+'/'+n,'#ffe08a');if(hasN(d.id)>=n){sfx('drop');note(QLS[k].n+': that\'s all of it. Go back to '+qlNm(s.w)+'.',4)}}else note('Your inventory is full!',2)}}if(!s||!s.kill||q.n>=s.kill.n)continue;if(!qlHit(s.kill.t,a))continue;q.n++;QLC.t=0;if(q.n>=s.kill.n){sfx('drop');if(!s.w)qlNext(k);else{note(QLS[k].n+': that\'s enough. Go back to '+qlNm(s.w)+'.',4);save()}}else splat(P.x,P.y-60,s.kill.m+' '+q.n+'/'+s.kill.n,'#ffe08a')}}
+/* are you in one of these lands (gCt)? */
+const qlLand=c=>!c||!!P&&!!WO[P.zn]&&P.zn!==RLM&&c.includes(gCt(WO[P.zn][0]+P.x,WO[P.zn][1]+P.y));
+function qlAdv(k,s,q,g,n){q.n=Math.min(g.n,q.n+n);QLC.t=0;if(q.n>=g.n){sfx('drop');if(!s.w)qlNext(k);else{note(QLS[k].n+': that\'s enough. Go back to '+qlNm(s.w)+'.',4);save()}}else splat(P.x,P.y-74,q.n+'/'+g.n+' '+g.m,'#ffe08a')}
+/* you chopped, mined or caught n of item id yourself (the skills call it) */
+function qlGet(id,n){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.gath&&q.n<s.gath.n&&s.gath.id.includes(id)&&qlLand(s.gath.ct))qlAdv(k,s,q,s.gath,n||1)}}
+function qlKill(a){if(!G||!G.ql)return;for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(s&&s.drop&&qlHit(s.drop.t,a)&&Math.random()<s.drop.p){const d=s.drop,n=(s.need.find(v=>v[0]===d.id)||[0,1])[1];if(hasN(d.id)<n){if(invAdd(d.id)){splat(P.x,P.y-60,iName(d.id)+' '+hasN(d.id)+'/'+n,'#ffe08a');if(hasN(d.id)>=n){sfx('drop');note(QLS[k].n+': that\'s all of it. Go back to '+qlNm(s.w)+'.',4)}}else note('Your inventory is full!',2)}}if(!s||!s.kill||q.n>=s.kill.n||!qlHit(s.kill.t,a)||!qlLand(s.kill.ct))continue;qlAdv(k,s,q,s.kill,1)}}
 /* a few times a second (fogStep): have you reached the place? */
 function qlTick(){if(!G||!G.ql||!P||!WO[P.zn])return;const o=WO[P.zn];for(const k of QLO){const s=qlSt(k),q=qlQ(k);if(!s||!s.go&&!s.auto||q.n>=1&&s.go)continue;if(s.go){const g=s.go;if(g.z!=null&&g.z!==P.zn||P.zn===RLM&&g.z!==RLM)continue;const x=g.z!=null?P.x:o[0]+P.x,y=g.z!=null?P.y:o[1]+P.y;if(Math.hypot(x-g.x,y-g.y)>(g.r||160))continue;q.n=1;QLC.t=0}
   if(!s.w)qlNext(k);else{sfx('drop');note(s.go.s||'You found '+s.go.m+'. Tell '+qlNm(s.w)+'.',5);save()}}}
 /* where the step is, in plain world px, or null */
-function qlWhere(k){const s=qlSt(k),q=qlQ(k);if(!s)return null;if(s.go&&q.n<1){if(s.go.z!=null){if(s.go.wx!=null)return[s.go.wx,s.go.wy,s.go.m];return null}return[s.go.x,s.go.y,s.go.m]}if(s.at&&!qlReady(k))return s.at;if(!s.w||!qlReady(k))return null;const n=qlNpc(s.w),o=n&&WO[n.z];if(!o)return s.wm||null;return[o[0]+n.x,o[1]+n.y,n.n]}
+function qlWhere(k){const s=qlSt(k),q=qlQ(k);if(!s)return null;if(s.go&&q.n<1){if(s.go.z!=null){if(s.go.wx!=null)return[s.go.wx,s.go.wy,s.go.m];return null}return[s.go.hx||s.go.x,s.go.hy||s.go.y,s.go.m]}if(s.at&&!qlReady(k))return s.at;if(!s.w||!qlReady(k))return null;const n=qlNpc(s.w),o=n&&WO[n.z||0];if(!o)return s.wm||n&&qlDoor(n)||null;return[o[0]+n.x,o[1]+n.y,n.n]}
+/* someone down in a dwarven hall: the way in is the gate on the surface */
+function qlDoor(n){const h=DHZ(n.z)&&STL.find(q=>q.n===['Stonedeep','Hammerhold','Emberdelve'][n.z-DHZ0]);return h?[h.x,h.y,n.n+', in '+h.n]:null}
 function qlMark(x0,y0,k,r){const L=[];if(!G||!G.ql)return L;for(const q of QLO){if(!qlOn(q))continue;const w=qlWhere(q);if(!w)continue;const x=x0+(w[0]-WX0)*k,y=y0+(w[1]-WY0)*k,R=r+Math.sin(performance.now()/300)*.6;ctx.fillStyle='#2a1604';ctx.beginPath();ctx.arc(x,y,R+1.6,0,7);ctx.fill();ctx.fillStyle='#ffd83a';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();tx('!',x,y+R*.62,'#4a2a00',Math.round(R*1.9),'center');L.push({x,y,n:QLS[q].n+': '+w[2]})}return L}
-const qlProg=k=>{const s=qlSt(k),q=qlQ(k),L=[];if(!s)return L;for(const [id,n] of s.need||[])L.push([Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase(),hasN(id)>=n]);if(s.kill)L.push([Math.min(q.n,s.kill.n)+'/'+s.kill.n+' '+s.kill.m,q.n>=s.kill.n]);if(s.go)L.push([(q.n?'Found: ':'Find ')+s.go.m,q.n>=1]);return L};
+const qlProg=k=>{const s=qlSt(k),q=qlQ(k),L=[];if(!s)return L;for(const [id,n] of s.need||[])L.push([Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase(),hasN(id)>=n]);if(s.kill)L.push([Math.min(q.n,s.kill.n)+'/'+s.kill.n+' '+s.kill.m,q.n>=s.kill.n]);if(s.gath)L.push([Math.min(q.n,s.gath.n)+'/'+s.gath.n+' '+s.gath.m,q.n>=s.gath.n]);if(s.go)L.push([(q.n?'Found: ':'Find ')+s.go.m,q.n>=1]);return L};
 function qlQuests(){const L=[];if(!G||!G.ql)return L;for(const k of QLO){const s=qlSt(k);if(!s)continue;const r=qlReady(k);L.push({h:QLS[k].n+' ('+(qlQ(k).s+1)+'/'+QLS[k].st.length+')',l:[s.t].concat(qlProg(k).map(p=>p[0])),d:r,s:r&&s.w?'Go to '+qlNm(s.w):null})}return L}
 /* ---- talking about it: QLV = the line open on the villager's screen ---- */
 let QLV=null;

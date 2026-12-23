@@ -65,7 +65,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  for(const g of Object.values(grp)){const n=[...g.n].slice(0,4).join(', ')+(g.n.size>4?'...':'');L.push({t:g.t,x:g.xs/g.c,y:g.ys/g.c,n})}
  /* towns, and the shops in them once you zoom in (laforge_gary, it2, 2026-12-22, item 28 of the #suggestions list: "icons on minimap to show towns and shops within towns"; it2: "make it so they dont interfear and overlap maby only pop up at a certian zoom level") */
  L.push({t:'town',x:WO[0][0]+400,y:WO[0][1]+280,n:'The town'});for(const S of STL)if(MTOWN.has(S.k))L.push({t:'town',x:S.x,y:S.y,n:S.n});
- for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
+ for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.id==='hs' /* hidden */||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */

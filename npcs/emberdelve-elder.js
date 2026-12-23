@@ -3,6 +3,7 @@ NPC({
   id: "dh2e",
   name: "Old Grum",
   role: "Hall elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8863a",
   where: { zone: 103, x: 800, y: 630 },  /* zone 103 = Emberdelve's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 2) */
   shape: 0,

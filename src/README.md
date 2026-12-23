@@ -109,6 +109,8 @@ In the order they're joined:
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
 | `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's stall and the smugglers' goods |
 | `world/quest-lines.js` | quest lines: jobs of several steps from villagers (`qlAdd`), their screen, marks and Quests tab entries; the belt's quest |
+| `world/quest-stories.js` | three villagers' stories: Harrow's hidden smithy, the blight at Fernford, the bell at Gullhaven |
+| `world/skill-quests.js` | the 20 hard gathering quests (four skills x five lands) that give the Worldwalker parts |
 | `ui/map.js` | the minimap and the world map |
 | `world/trails-and-walking.js` | the trails, and where you can stand |
 | `world/scenery.js` | lakeside and trail scenery |

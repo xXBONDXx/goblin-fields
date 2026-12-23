@@ -3,6 +3,7 @@ NPC({
   id: "rmw",
   name: "Leila",
   role: "Weaver",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#7a3a6a",
   where: { zone: 0, x: 34280, y: -12364 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 0,

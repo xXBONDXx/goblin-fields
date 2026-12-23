@@ -62,7 +62,7 @@ function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));
  FSH={f,w:0};note('You cast your line.',1.5)}
 /* it2 (2026-12-10): a 3D rod in your hand. Each catch: you raise it over your shoulder and cast (the first quarter of the wait), then hold it
    out with the line in the water; it twitches as a fish bites. The line runs from the rod tip to the float (drawn on top, for show) */
-const RODTIP=[38,22];const RODC=['#e04040','#7ad8e8','#c8a8ff','#ffcf40'],fishCyc=()=>2.5*(1-((RODB[bestOf('o')]||{}).sp||0));
+const RODTIP=[38,22];const RODC=['#e04040','#7ad8e8','#c8a8ff','#ffcf40','#f0f4ff'],fishCyc=()=>2.5*(1-((RODB[bestOf('o')]||{}).sp||0));
 function rodArm(){const q=FSH.w/fishCyc();const a=q<.12?-.8-q/.12*1.8:q<.24?-2.6+(q-.12)/.12*2.1:q>.88?-.5-Math.sin((q-.88)/.12*Math.PI*3)*.3:-.5;return Math.round(a*10)/10}
 function fishLine3(p){const q=FSH.w/fishCyc();if(q<.22)return;const f=FSH.f,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d;
  const RT=RODTIP;U3(p.x+u*RT[0],p.y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:p.x+u*RT[0],y:p.y+v*RT[0]-RT[1]});G3();const bob=q>.88?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});
@@ -77,7 +77,7 @@ function fishUpdate(dt){if(!FSH)return;
  if(Math.random()<Math.min(.85,.5+(bl('fish')-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
   if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0'),jb=G.belt.l.indexOf('o:0');if(j>=0||jb>=0){if(j>=0)G.inv[j]=null;else G.belt.l.splice(jb,1);note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
-  if(rb)wear('o:'+ro);if(evFish()&&invAdd(id))splat(P.x,P.y-74,'Frenzy! +1','#80e8ff');G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
+  if(rb)wear('o:'+ro);if(evFish()&&invAdd(id))splat(P.x,P.y-74,'Frenzy! +1','#80e8ff');G.log[id]=1;qlGet(id,1);G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
   {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF*dv('res');note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}
 /* the port's scenery, drawn once into PBG; the sea's sparkle and the boats' bobbing animate in drawPort */

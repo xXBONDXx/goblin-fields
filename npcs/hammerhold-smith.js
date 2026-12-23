@@ -3,6 +3,7 @@ NPC({
   id: "dh1s",
   name: "Kili",
   role: "Smith",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#4a6a3a",
   where: { zone: 102, x: 1290, y: 272 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
   shape: 0,

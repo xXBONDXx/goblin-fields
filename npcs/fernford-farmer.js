@@ -3,6 +3,7 @@ NPC({
   id: "ff3",
   name: "Mabel",
   role: "Farmer",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a8a3a",
   where: { zone: 0, x: -3458, y: 8416 },  /* zone 0 = plain world coordinates: Fernford (src/world/places-bb.js) */
   shape: 0,

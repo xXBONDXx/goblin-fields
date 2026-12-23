@@ -3,6 +3,7 @@ NPC({
   id: "e1",
   name: "Liriel",
   role: "Villager",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8ac868",
   where: { zone: 100, x: 610, y: 1432 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,

@@ -29,6 +29,6 @@ function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);
   if(hasStick(G)&&G.hs.c+ugCount('g:0')<HSMAX&&Math.random()<1/[250,200,160,120,90,60,70][k.log]){if(!invAdd('g:0'))G.claim.push('g:0');G.log['g:0']=1;sfx('drop');note('A rare find: an ironwood branch! It can strengthen your hobo stick.',4)} /* it2: 1 in 250 from trees, more often from better ones */
-  G.log[id]=1;{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
+  G.log[id]=1;qlGet(id,n);{const x=sxp('wc',k.xp*n);G.xp.wc+=x;CHP.x+=x}lvl('wc');skPet('wc',k.lv);splat(P.x,P.y-48,'+'+n+' '+LOGS[k.log].n.toLowerCase(),'#e8c890');save();
   {const t=CHP.t;t.n=(t.n||0)+1;if(t.n>=(k.v||TVEIN)&&Math.random()<veinChT(k)){unbroken('wc',CHP,'Felled in one go!');t.dt=(TREG[k.log]||20)*dv('res');t.ft=TFT;t.n=0;CHP=null;if(t.f)forNear(t.f[0],t.f[1],40,F=>{if(F!==t.f&&fKind(F[2])&&Math.abs(F[0]-t.f[0])<9&&Math.abs(F[1]-t.f[1])<9){const q=fProx(F);q.dt=t.dt;q.ft=TFT}}); /* a few woods trees stand on the same spot (often a pine in a broadleaf): they fall together, or one stayed up (laforge_gary) */sfx('hit',60);note('Timber! The tree falls. It will grow back soon.',2);return}}
   if(!invFree()&&skRoom(G,'log')<1){note('Your inventory is full!');CHP=null}}}

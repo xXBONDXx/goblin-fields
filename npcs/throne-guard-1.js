@@ -3,6 +3,7 @@ NPC({
   id: "tg1",
   name: "Corvin",
   role: "Throne guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a5ad0",
   where: { zone: 0, x: 27398, y: 12188 },  /* zone 0 = plain world coordinates: the Throne's grounds, south of Emberwatch Fort */
   shape: 1,

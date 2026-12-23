@@ -3,6 +3,7 @@ NPC({
   id: "dh0e",
   name: "Thrain",
   role: "Hall elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8863a",
   where: { zone: 101, x: 800, y: 630 },  /* zone 101 = Stonedeep's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 0) */
   shape: 0,

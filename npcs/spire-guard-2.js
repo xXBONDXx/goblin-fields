@@ -3,6 +3,7 @@ NPC({
   id: "g2",
   name: "Thalion",
   role: "Spire guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b8c8e8",
   where: { zone: 100, x: 890, y: 957 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,

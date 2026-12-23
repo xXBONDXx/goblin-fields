@@ -3,6 +3,7 @@ NPC({
   id: "rmp",
   name: "Samir",
   role: "Potter",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#a85a32",
   where: { zone: 0, x: 33955, y: -12364 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 0,

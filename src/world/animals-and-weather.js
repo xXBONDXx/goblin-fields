@@ -252,7 +252,7 @@ let SHAFTB=null,SHAFTO=null;
  const sign=(x,y,a,b)=>{px(x+26,y+10,4,22,'#4a3018');px(x,y,60,28,'#2a1a0e');px(x+1,y+1,58,26,'#5a3e24');g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#e8d0a0';g.fillText(a,x+30,y+12);g.fillText(b,x+30,y+23)};
  sign(1040,600,'< SHAFT','KEEP ^');sign(1020,470,'MINE >','DARK OAK');sign(820,410,'KEEP >','WOODS v');
  /* the dark oaks: everywhere off the road (not baked in: they sway). Trunk at x, base at y+26 */
- const T=[];for(let i=0;i<3000&&T.length<140;i++){const x=20+Math.random()*(W-40),y=40+Math.random()*(H-70);if(bad(x,y,22)||DWALL.concat(DWGAP).some(([a,b,w,h])=>x>a-30&&x<a+w+30&&y>b-60&&y<b+h+24)||T.some(([a,b])=>Math.hypot(a-x,b-y)<46))continue;T.push([Math.round(x),Math.round(y)])}
+ const T=[];for(let i=0;i<3000&&T.length<140;i++){const x=20+Math.random()*(W-40),y=40+Math.random()*(H-70);if(bad(x,y,22)||x>90&&x<310&&y>40&&y<300 /* Harrow's smithy and the clearing before it */||DWALL.concat(DWGAP).some(([a,b,w,h])=>x>a-30&&x<a+w+30&&y>b-60&&y<b+h+24)||T.some(([a,b])=>Math.hypot(a-x,b-y)<46))continue;T.push([Math.round(x),Math.round(y)])}
  T.sort((a,b)=>a[1]-b[1]);CHOPT[18]=T.map(([x,y])=>({x,y,k:'doak'}))})();
 /* fog and wind (for show): soft fog banks drifting west to east, thicker deeper in (further north); leaves blowing through */
 let FOGC=null;

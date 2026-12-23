@@ -3,6 +3,7 @@ NPC({
   id: "ic3",
   name: "Tarvo",
   role: "Hunter",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a6a4a",
   where: { zone: 0, x: 1424, y: -21848 },  /* zone 0 = plain world coordinates: Snowhollow Camp (src/world/places-bb.js) */
   shape: 0,

@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Three stories from villagers.** Jack has seen smoke over the Dark Oak Forest (Woodcutting 20): find the hidden smithy and its owner opens his shop to you. Mabel in Fernford has a blight in her fields. Tamsin in Gullhaven keeps hearing a bell under the water (Fishing 15).
+- **Twenty hard gathering quests, and four new tools.** In each of the five lands, someone has a hard quest for Woodcutting, Mining, Fishing and Hunter. Each one gives a part. Five parts make a Worldwalker axe, pickaxe, rod or trap: faster than any other, with a 30 to 35% chance of getting double. Jack, Durrik, Old Marlo and Tobias put them together, after their other unique tools.
+- **Corwin has a rare item at every stop.** One very expensive thing, a different one each time: usually a Worldwalker part, sometimes a boss's unique or an enhanced gem. You can also earn everything he sells there.
+- **Date palms in the Blazing Desert**, so the Sand lands have trees to chop.
 - **A belt for potions and tools.** Tobias by the lake (Hunter 10) has a quest for your first one: 2 potion slots of 5 potions each, and 3 tools. Craft two better ones at the sewing bench: the Reinforced belt (Crafting 45: 4 slots, 5 tools) and the Master's belt (Crafting 75: 6 slots, 8 tools). Drink with 5 to 0 or click the slots under your HP. Tools work from the belt, so they no longer fill your bag.
 - **Your prayers can work in the Forgotten Realm.** There's a dwarven church now, the Chapel of the First Forge, just east of Hammerhold (it's on the map). If High Priestess Elowen has blessed you and your Prayer is 60, Forgemother Brynja has a harder quest: 40 grey ash from the realm's monsters, then three realm bosses while your prayers still don't work, then a dragonstone and 3 runite bars. Her anvil altar refills HP and prayer for free.
 - **Villagers can give longer quests.** A gold ! over someone's head means they have one, a ? means you can hand it in. The Quests tab and both maps show where to go next.

@@ -37,8 +37,10 @@ const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits s
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
  /* Jack's unique axes (it2, 2026-12-06): from his tasks, never sold. The last number is the chance of a second log */
- ['Timberwolf axe',45,1.1,0,.1],['Ironbark axe',60,.95,0,.15],['Worldroot axe',75,.8,0,.2]];
-const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a','#a060e0'];
+ ['Timberwolf axe',45,1.1,0,.1],['Ironbark axe',60,.95,0,.15],['Worldroot axe',75,.8,0,.2],
+ /* the four Worldwalker tools (it2, 2026-12-23): made by the skill masters from five parts, one from each land (world/skill-quests.js) */
+ ['Worldwalker axe',85,.65,0,.3]];
+const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a','#a060e0','#f0f4ff'];
 /* v: logs a tree always gives before each log may fell it (it2, 2026-12-07) */
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log:1,v:5},willow:{n:'Willow',lv:30,xp:67.5,log:2,v:30},
  /* the quarry's high-tier trees (it2) */
@@ -56,8 +58,8 @@ const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log
 const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
 const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
- ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2]];
-const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060'],PKN=['bronze','iron','steel','mithril','rune'];
+ ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3]];
+const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff'],PKN=['bronze','iron','steel','mithril','rune'];
 const pTier=i=>Math.min(4,i); /* Dorrin's unique picks count as rune */
 /* ores: Mining level, XP, what Dorrin pays, seconds until the rock is back, the pickaxe needed (0 bronze .. 4 rune), colour, the mine level it starts on */
 const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
@@ -209,18 +211,23 @@ let CX=0,CY=0; /* the camera's top-left in a scrolling zone (0 elsewhere) */ /* 
 const TRAPS=[{n:'Snare',lv:1,c:50,a:['rabbit','fox']},{n:'Box trap',lv:15,c:400,a:['deer','bat','boar']},{n:'Net trap',lv:22,c:1500,a:['wolf','bear']},{n:'Pit trap',lv:40,c:5000,a:['lion','rhino']},
  /* Tobias's unique traps (it2, 2026-12-06): lure sooner and from further away, catches never slip free, sometimes two catches */
  {n:'Swiftsnare',lv:1,c:0,a:['fox'], /* it2: foxes only */u:1,sp:.1,dbl:.1},{n:'Ironjaw box',lv:15,c:0,a:['deer','bat','boar'],u:2,sp:.2,dbl:.15},
- {n:'Stormnet',lv:22,c:0,a:['wolf','bear'],u:3,sp:.3,dbl:.2},{n:'Titan pit',lv:40,c:0,a:['lion','rhino'],u:4,sp:.4,dbl:.25}];
+ {n:'Stormnet',lv:22,c:0,a:['wolf','bear'],u:3,sp:.3,dbl:.2},{n:'Titan pit',lv:40,c:0,a:['lion','rhino'],u:4,sp:.4,dbl:.25},
+ {n:'Worldwalker trap',lv:75,c:0,a:['rabbit','fox','deer','bat','boar','wolf','bear','lion','rhino'],u:5,sp:.5,dbl:.35}];
 /* unique skilling gear: rods (o:1-3) from Old Marlo, cookware (t:1-3) from Pip, traps (j:4-7) from Tobias. Each is a task:
    bring high-tier items, pay coins, and have the level. No XP buffs: those are saved for skilling armour sets later (it2) */
-const RODN=['Fishing rod','Seaglass rod','Stormcaller rod','Leviathan rod'],RODB=[null,{sp:.2,dbl:.1,nb:.2},{sp:.3,dbl:.15,nb:.3},{sp:.4,dbl:.2,nb:.4}];
+const RODN=['Fishing rod','Seaglass rod','Stormcaller rod','Leviathan rod','Worldwalker rod'],RODB=[null,{sp:.2,dbl:.1,nb:.2},{sp:.3,dbl:.15,nb:.3},{sp:.4,dbl:.2,nb:.4},{sp:.5,dbl:.3,nb:.5}];
 const TOOLN=['Cooking tools','Copper cookware','Mithril cookware','Dragonfire cookware'],TOOLB=[null,{sp:.25},{sp:.4},{sp:.5}];
+/* the 20 parts, F:pt<skill w m f h><land 1-5>: from the lands' hard quests, or now and then from Corwin */
+const PTN={w:['Dark oak haft','Elven yew grip','Palm-fibre binding','First-forge axe head','Frostpine wedge'],m:['Moonstone pin','Singing crystal tip','Scorchite collar','Thunderite pick head','Frost-iron spike'],
+ f:['Harbour brass reel','Silverfish line','Oasis cork float','Ashcod bone hook','Eel-oil rod tip'],h:['Lion-spring','Bearclaw teeth','Rhino-horn trigger','Cinder chain','Grey bait']},PTL=['Human','Elven','Sand','Dwarven','Forgotten'],PTT={w:'axe',m:'pickaxe',f:'rod',h:'trap'},PTW={w:'Jack',m:'Durrik',f:'Old Marlo',h:'Tobias'};
+const ptN=s=>[1,2,3,4,5].map(l=>['F:pt'+s+l,1]);for(const s in PTN)PTN[s].forEach((n,i)=>{CRM['pt'+s+(i+1)]={n,p:90000,d:'One of five parts of the Worldwalker '+PTT[s]+' ('+PTW[s]+' makes it). From a hard quest in the '+PTL[i]+' lands'}});
 const UGEAR={
- tr:{n:'Tobias',sk:'hunt',L:[{id:'j:4',lv:10,need:[['h:fox:1',25]],c:2000},{id:'j:5',lv:25,need:[['h:boar:1',25]],c:8000},{id:'j:6',lv:35,need:[['h:bear:1',25]],c:25000},{id:'j:7',lv:50,need:[['h:rhino:1',25]],c:60000}]},
- fi:{n:'Old Marlo',sk:'fish',L:[{id:'o:1',lv:30,need:[['q:salmon',30]],c:5000},{id:'o:2',lv:45,need:[['q:sword',40]],c:20000},{id:'o:3',lv:55,need:[['q:shark',50]],c:50000}]},
+ tr:{n:'Tobias',sk:'hunt',L:[{id:'j:4',lv:10,need:[['h:fox:1',25]],c:2000},{id:'j:5',lv:25,need:[['h:boar:1',25]],c:8000},{id:'j:6',lv:35,need:[['h:bear:1',25]],c:25000},{id:'j:7',lv:50,need:[['h:rhino:1',25]],c:60000},{id:'j:8',lv:75,need:ptN('h'),c:250000,rp:[['h:lion:1',12]]}]},
+ fi:{n:'Old Marlo',sk:'fish',L:[{id:'o:1',lv:30,need:[['q:salmon',30]],c:5000},{id:'o:2',lv:45,need:[['q:sword',40]],c:20000},{id:'o:3',lv:55,need:[['q:shark',50]],c:50000},{id:'o:4',lv:80,need:ptN('f'),c:250000,rp:[['q:ashcod',25]]}]},
  ck:{n:'Pip',sk:'cook',L:[{id:'t:1',lv:30,need:[['f:salmon',15]],c:5000},{id:'t:2',lv:45,need:[['f:sword',15]],c:20000},{id:'t:3',lv:55,need:[['f:shark',15]],c:50000}]},
- lj:{n:'Jack',sk:'wc',L:[{id:'x:5',lv:45,need:[['l:3',30]],c:10000},{id:'x:6',lv:60,need:[['l:4',40]],c:30000},{id:'x:7',lv:75,need:[['l:5',50]],c:75000}]},
+ lj:{n:'Jack',sk:'wc',L:[{id:'x:5',lv:45,need:[['l:3',30]],c:10000},{id:'x:6',lv:60,need:[['l:4',40]],c:30000},{id:'x:7',lv:75,need:[['l:5',50]],c:75000},{id:'x:8',lv:85,need:ptN('w'),c:250000,rp:[['l:7',25]]}]},
  mn:{n:'Dorrin',sk:'mine',L:[{id:'y:5',lv:40,need:[['n:gold',30]],c:10000}]},
- mb:{n:'Durrik',sk:'mine',L:[{id:'y:6',lv:60,need:[['n:mithril',40]],c:30000},{id:'y:7',lv:80,need:[['n:adamant',50]],c:75000}]}, /* it2: the mining gear above level 50 moved to Dorrin's brother */
+ mb:{n:'Durrik',sk:'mine',L:[{id:'y:6',lv:60,need:[['n:mithril',40]],c:30000},{id:'y:7',lv:80,need:[['n:adamant',50]],c:75000},{id:'y:8',lv:85,need:ptN('m'),c:250000,rp:[['n:thund',25]]}]}, /* it2: the mining gear above level 50 moved to Dorrin's brother */
  cr:{n:'Aurelia',sk:'craft',L:[{id:'C:2',lv:40,need:[['K:ruby',20]],c:10000},{id:'C:3',lv:60,need:[['K:diamond',25]],c:30000},{id:'C:4',lv:80,need:[['K:dragonstone',15]],c:75000}]},
  sm:{n:'Marcus',sk:'smith',L:[{id:'H:1',lv:40,need:[['B:gold',30]],c:10000},{id:'H:2',lv:60,need:[['B:mithril',40]],c:30000},{id:'H:3',lv:80,need:[['B:adamant',50]],c:75000}]}};
 const UGS={tr:'tr',g:'ck',lj:'lj',mn:'mn',mb:'mb',sm:'sm',cr:'cr'}; /* shops with a Unique button, and their UGEAR */
@@ -235,7 +242,7 @@ const plW=(s,w)=>PLWL[s].filter(i=>ITEMS[s][i][1]<=ITEMS[s][w][1]&&ITEMS[s][i][2
 const efW=s=>{const w=G.eq[s];return w>=0&&!works('w:'+s+':'+w)?plW(s,w):w},efA=j=>{const a=G.wr[j];return a>=0&&!works('a:'+a+':'+j)?plA(a):a};
 function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! Take it to '+UGEAR[ugMaker(id).g].n+' to repair it.',4)}
 const bestOf=c=>bagT().reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
-function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
+function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.rp||m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
 function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  if(items){if(!f.need.every(([i,n])=>ugCount(i)>=n))return note('You need '+f.need.map(([i,n])=>n+' x '+iName(i)).join(' and ')+'.');
   for(const [i,n] of f.need)takeId(i,n)}
@@ -246,7 +253,7 @@ function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Cra
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
 const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */
-function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];s.need.forEach(([id,n],k)=>L.push([n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+ugIn(g,k)+' in, '+ugCount(id)+' in bag)',ugIn(g,k)+ugCount(id)>=n]));L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
+function ugReq(g,s){const L=[[SK[UGEAR[g].sk]+' level '+s.lv,G.lv[UGEAR[g].sk]>=s.lv]];s.need.forEach(([id,n],k)=>L.push(s.rp?[iName(id)+(ugIn(g,k)?' (in)':ugCount(id)?' (have)':''),ugIn(g,k)+ugCount(id)>=n]:[n+' x '+iName(id).replace(/^Raw /,'raw ')+' ('+ugIn(g,k)+' in, '+ugCount(id)+' in bag)',ugIn(g,k)+ugCount(id)>=n]));L.push([s.c.toLocaleString()+' coins',cash()>=s.c]);return L}
 function ugTrade(g,i){const s=UGEAR[g].L[i];if(i!==(G.ug[g]||0)||G.lv[UGEAR[g].sk]<s.lv)return;const P_=G.ugp[g]=G.ugp[g]||[];let put=0;
  s.need.forEach(([id,n],k)=>{const t=takeId(id,n-(P_[k]||0));put+=t;P_[k]=(P_[k]||0)+t});
  if(!s.need.every(([id,n],k)=>(P_[k]||0)>=n)){save();return note(put?'Handed in '+put+'. Bring the rest when you can.':'You have nothing '+UGEAR[g].n+' still needs.',3)}
@@ -336,12 +343,12 @@ function skDrop(k,lv,xp){skPet(k,lv);const a=Math.min(...SKLV(k)),b=Math.max(...
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
 /* a loot box out in the world or in the mine: where you stand, in your area (only drawn there) */
 function wLoot(id){const x=P.x+30,y=P.y+4;G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:state==='play'?null:P.zn,id,c:rareCol(id),at:performance.now()})} /* Tobias's or Pip's shop showing their unique gear */
-function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
+function shopUG(g){const G_=UGEAR[g],n=G_.L.length,cw=n>4?150:n>3?182:230,gap=8,x0=W/2-(n*cw+(n-1)*gap)/2,y=96;
  tx(G_.n+"'s unique "+({hunt:'traps',fish:'fishing rods',cook:'cookware',wc:'axes',mine:'pickaxes',smith:'hammers',craft:'artisan kits'})[G_.sk]+': bring what I ask for, and one is yours',W/2,y+2,'#ddd',11,'center');
  G_.L.forEach((s,i)=>{const x=x0+i*(cw+gap),got=i<(G.ug[g]||0),next=i===(G.ug[g]||0);card(x,y+12,cw,342,false,!got&&!next);
   slot(x+cw/2-24,y+24,48,s.id,()=>{});tx(iName(s.id),x+cw/2,y+92,got?'#8f8':next?'#ffd860':'#888',12,'center');
-  ugBuffs(s.id).forEach((l,j)=>tx(l,x+cw/2,y+114+j*14,'#9fe8ff',9,'center'));
-  tx('Bring me:',x+10,y+170,'#ddd',10);ugReq(g,s).forEach(([l,ok],j)=>tx((ok?'+ ':'- ')+l,x+10,y+188+j*15,got?'#888':ok?'#8f8':'#f88',9));
+  ugBuffs(s.id).forEach((l,j)=>txFit(l,x+cw/2,y+114+j*14,'#9fe8ff',9,'center',cw-10));
+  tx('Bring me:',x+10,y+170,'#ddd',10);ugReq(g,s).forEach(([l,ok],j)=>txFit((ok?'+ ':'- ')+l,x+10,y+188+j*(s.rp?14:15),got?'#888':ok?'#8f8':'#f88',9,'left',cw-16));
   if(got&&owned(s.id)&&dur(s.id)<DURMAX){const f=ugFixCost(s.id);tx('Uses left: '+dur(s.id)+' / '+DURMAX,x+cw/2,y+266,dur(s.id)?'#e8c020':'#f88',10,'center');
    btn(x+8,y+278,cw-16,26,'Repair: '+f.c.toLocaleString()+' coins',()=>ugRepair(s.id,false),'#3a5a30',cash()<f.c);
    btn(x+8,y+308,cw-16,26,'Repair: '+f.need.map(([i,n])=>n+' '+iName(i).replace(/^Raw /,'raw ').toLowerCase()).join(', '),()=>ugRepair(s.id,true),'#3a5a30',!f.need.every(([i,n])=>ugCount(i)>=n))}

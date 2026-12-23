@@ -3,6 +3,7 @@ NPC({
   id: "e2",
   name: "Thandor",
   role: "Elder",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#a89860",
   where: { zone: 100, x: 800, y: 1216 },  /* zone 100 = the elven town's treetops (ELZ in src/data/items.js) */
   shape: 2,

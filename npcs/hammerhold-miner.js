@@ -3,6 +3,7 @@ NPC({
   id: "dh1m",
   name: "Nori",
   role: "Miner",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#6a6a72",
   where: { zone: 102, x: 1000, y: 800 },  /* zone 102 = Hammerhold's hall under the ground (src/world/dwarf-halls.js: DHZ0 + 1) */
   shape: 0,

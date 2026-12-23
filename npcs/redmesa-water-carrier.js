@@ -3,6 +3,7 @@ NPC({
   id: "rmc",
   name: "Nadir",
   role: "Water carrier",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#3a8ac8",
   where: { zone: 0, x: 34090, y: -12480 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 1,

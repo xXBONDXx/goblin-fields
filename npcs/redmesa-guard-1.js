@@ -3,6 +3,7 @@ NPC({
   id: "rg1",
   name: "Karim",
   role: "Gate guard",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#b83a2a",
   where: { zone: 0, x: 34066, y: -12264 },  /* zone 0 = plain world coordinates: Redmesa (src/world/redmesa.js) */
   shape: 2,

@@ -3,6 +3,7 @@ NPC({
   id: "gh3",
   name: "Tamsin",
   role: "Net mender",
+  named: 1,  /* gives a quest (src/world/skill-quests.js, quest-stories.js) */
   colour: "#8a7a5a",
   where: { zone: 0, x: -7133, y: -29910 },  /* zone 0 = plain world coordinates: Gullhaven (src/world/places-bb.js) */
   shape: 0,

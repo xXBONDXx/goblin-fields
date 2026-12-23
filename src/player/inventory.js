@@ -115,7 +115,7 @@ const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||(G.belt&&G.belt.l.includes(id))||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
@@ -266,6 +266,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  if(t==='m')return note('Take it to '+MJN[MJ[+a][0]]+': right-click them in town.',3);
  if(t==='p')return drinkSlot(i);
  if(t==='O')return phDrink(i);
+ if(t==='F'&&(a==='belt2'||a==='belt3'))return beltWear(i,a==='belt2'?2:3);
  if(t==='F'&&a==='guide')return bookOpen(); /* Sir Tutor Orial's book */
  if(t==='F'&&a==='paydirt')return siftDirt(i); /* gold panning: sift it for ore (skills/panning.js) */
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?(G.eg[a]?'v:':'')+'w:'+a+':'+o:null;G.eq[a]=+b;G.eg[a]=gd?1:0;setStyle(a);note('Wielding '+iName(id))}
@@ -325,7 +326,7 @@ function drinkSlot(i){
  if(state!=='play'&&!hunting())return note('Save your potions for the dungeon!');
  if(P.ghost)return;if(P.pr>=P.prMax)return note('Your prayer is already full.',1.2);
  order({k:'dr',i})}
-function drink(){if(state!=='play'&&!hunting())return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0)return note('You have no prayer potions.',1.5);drinkSlot(i)}
+function drink(){if(state!=='play'&&!hunting())return;const i=G.inv.findIndex(v=>v&&v[0]==='p');if(i<0){const k=G.belt.p.findIndex(q=>q&&q[0]==='p:pray');if(k>=0)return drinkSlot(100+k);return note('You have no prayer potions.',1.5)}drinkSlot(i)}
 function sell(i,n,sk){const id=sk?skL(G,sk)[i]:G.inv[i];if(!id)return; /* sk: sell from that sack instead of the bag */if(!canSell(id))return note(sellP(id)>0?(state==='shop'&&NPCS.concat(LNPC).find(n=>n.id===tab)||{n:'Only a merchant'}).n+' does not buy that.':'Nobody will pay for that. You can drop it instead.');const nm=(NPCS.concat(LNPC).find(q=>q.id===tab)||{n:'The merchant'}).n,left=slLeft(tab),each=sellP(id);n=Math.min(n||qty(id),qty(id),mkpOn(id)?1e9:Math.floor(left/Math.max(1,each))); /* moving prices: the loop below stops at the wallet */
  if(n<1&&left>0&&each>left){OFR={i,sk,id,c:left,nm};menu=null;return} /* it2 (2026-12-18): worth more than the wallet holds: offer all that's left */
  if(n<1)return note(nm+' has no coins left for now. Come back in '+slWhen(tab)+'.',3);
@@ -379,7 +380,7 @@ const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.incl
 function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab,v))return;const b=sBase(gB(v));takeN(G.inv,i,1);
  if(!invAdd(mkS(b,10))){G.inv[i]=v;return note('You need room in your bag for 10 '+iName(b).toLowerCase()+'.',2.5)}
  G.log[b]=1;sfx('coin');note('Swapped: 10 '+iName(b).toLowerCase()+'.',2.5);save()}
-function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:[];
+function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:/^F:belt/.test(id)?[['Wear',()=>useItem(i)]]:[];if(beltCan(id)&&state!=='shop')o.push(['Put on belt',()=>beltPut(i)]);
  if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
  {const k=skFor(id);if(k){const b=sBase(id),many=G.inv.reduce((t,v)=>t+(isId(v,b)?qty(v):0),0);o.push(['Put in '+SACK[k].n.toLowerCase(),()=>skIn(i)]);if(many>qty(id))o.push(['Put all ('+many+') in '+SACK[k].n.toLowerCase(),()=>skIn(i,1)])}} /* it2 (2026-12-09) */

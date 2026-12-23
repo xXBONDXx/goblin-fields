@@ -12,13 +12,13 @@ function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hyp
    (F:tinder, Pip) and a log, anywhere outdoors you can stand: not in a cave, a building, the treetops or the grey realm. On your own screen only */
 CRM.tinder={n:'Fire starter',p:40,d:'Click a log in your bag to light a fire anywhere outdoors'};
 function lightFire(i){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.zn)||P.zn===MGZ||P.zn===8)return note('You can\'t light a fire here.');
- if(!G.inv.some(v=>v&&sBase(v)==='F:tinder'))return note('You need a fire starter. Pip sells them at the general store.',3);
+ if(!bagT().some(v=>v&&sBase(v)==='F:tinder'))return note('You need a fire starter. Pip sells them at the general store.',3);
  if(nearFire())return note('There is already a fire here.');
  const id=G.inv[i],gd=isGold(id),k=+ip(gB(id))[1],x=P.x+(faceX<0?-26:26),y=P.y+4,o=WO[P.zn];
  if(P.zn===1&&lakeBlock(x,y-12))return note('You can\'t light a fire on the water.');
  if(!freeAt(o[0]+x,o[1]+y-4)||ibBoxW(o[0]+x,o[1]+y,6))return note('No room for a fire there. Try a clear patch of ground.',2.5);
  takeN(G.inv,i,1);FIRES=FIRES.filter(f=>f.t>0).slice(-5);FIRES.push({z:P.zn,x,y,t:(FIRET[k]||60)*(gd?3:1)});sfx('cast',60);note(gd?'A golden fire: it burns three times as long. Press E by it to cook.':'You light a fire. Press E by it to cook.',2.5);save()}
-const hasTools=()=>G.inv.some(v=>v&&v[0]==='t'&&works(v));
+const hasTools=()=>bagT().some(v=>v&&v[0]==='t'&&works(v));
 /* the next raw item in your bag you can cook here, or why not */
 /* ---- fishing: spots where the fish bite (ripples), only on this computer like woodcutting ---- */
 const FSPOT=[[Math.PI,'shore'],[Math.PI*.7,'shore'],[Math.PI*.25,'shore'],[-Math.PI*.3,'shore'],[-Math.PI*.75,'shore']].map(([a,at])=>{let r=0;while(r<400&&inLake(LAKE.x+Math.cos(a)*(r+4),LAKE.y+Math.sin(a)*(r+4)))r+=4;r=Math.max(0,r-14); /* just inside the new shore */
@@ -27,7 +27,7 @@ const FSPOT=[[Math.PI,'shore'],[Math.PI*.7,'shore'],[Math.PI*.25,'shore'],[-Math
 let FSH=null;
 /* it2: a spot runs out after about 30 fish (25-35), then needs 2 minutes to fill up again. Each player's own (not shared online) */
 const FDEP=[25,35],FREF=120000,fOut=f=>!!f.rt&&Date.now()<f.rt,fLeft=f=>{const s=Math.max(0,Math.ceil((f.rt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const hasRod=()=>G.inv.some(v=>v&&v[0]==='o'&&works(v));
+const hasRod=()=>bagT().some(v=>v&&v[0]==='o'&&works(v));
 function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=1e9;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<(f.r||52)&&d<bd){bd=d;b=f}}return b} /* r: a longer reach (lava: you fish from beyond the heat) */
 const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
 /* fishing spots on the new land (2026-12-13): picked from the grid, spread through the area */
@@ -76,7 +76,7 @@ function fishUpdate(dt){if(!FSH)return;
  if(!baitN()){note('You are out of bait. Pip sells more.',3);FSH=null;return}
  if(Math.random()<Math.min(.85,.5+(bl('fish')-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);
   if(rb&&Math.random()<rb.dbl&&invAdd(id))splat(P.x,P.y-62,'Double catch!','#ffd860');
-  if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0');if(j>=0){G.inv[j]=null;note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
+  if(!rb&&Math.random()<RODBRK){const j=G.inv.indexOf('o:0'),jb=G.belt.l.indexOf('o:0');if(j>=0||jb>=0){if(j>=0)G.inv[j]=null;else G.belt.l.splice(jb,1);note('Your fishing rod snapped! Buy another, or earn an unbreakable one from Old Marlo at the Port.',4);splat(P.x,P.y-74,'Rod broken!','#f88');sfx('hurt',60);FSH=null;save();return}} /* it2: the plain rod can break (1 in 100 catches) */
   if(rb)wear('o:'+ro);if(evFish()&&invAdd(id))splat(P.x,P.y-74,'Frenzy! +1','#80e8ff');G.log[id]=1;G.xp.fish+=sxp('fish',f.xp);lvl('fish');skDrop('fish',f.lv,f.xp);skDbl('fish',id);splat(P.x,P.y-48,'+1 raw '+f.n.toLowerCase(),'#a8e0f0');sfx('coin',60);save();
   {const s=FSH.f;if(!s.cap)s.cap=R(FDEP[0],FDEP[1]);s.n=(s.n||0)+1;if(s.n>=s.cap){s.n=0;s.cap=0;s.rt=Date.now()+FREF*dv('res');note('The fish here have moved on. Try another spot.',3);splat(s.x,s.y-20,'Fished out','#9fd0e8');FSH=null;return}}
   if(!invFree()&&skRoom(G,'fish')<1){note('Your inventory is full!');FSH=null}}}

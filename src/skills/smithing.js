@@ -1,6 +1,6 @@
 /* ---- smithing (it2, 2026-12-06): the forge zone (zn 14), smelting, the anvil, and Marcus's smelting service ---- */
 let SMP=null,SMSEL='bronze'; /* SMP: smelting {k:'f', b} or smithing {k:'a', r: SMR index}, w = seconds into this one */
-const hamT=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
+const hamT=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
 const smB=()=>HAMB[Math.max(0,hamT())]||{sp:0,nb:0};
 function nearForge(){if(!P)return null;if(state==='house'){if(!fIn(7))return null;const r=fRect(7);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<70?{home:1}:null}
  if(state==='town'&&P.zn===14&&(Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62||Math.hypot(FORGE2.x-P.x,FORGE2.y+40-P.y)<44))return {}; /* FORGE2: the smithy's hearth */const s=smltNear();return s?{sm:s.k}:null} /* sm: a region's own smelter (skills/smelters.js) */

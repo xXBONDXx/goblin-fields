@@ -42,6 +42,7 @@ In the order they're joined:
 | `core/helpers.js` | levels and XP, messages, loot boxes, golden gear |
 | `player/dev-fly.js` | dev mode's flying and far zoom |
 | `player/inventory.js` | item names and prices, buying, using, eating, selling |
+| `player/belt.js` | the utility belt: potion slots (keys 5-0) and tools; `bagT()` = your bag and the belt's tools |
 | `player/shop-stock.js` | prices that move with the merchants' stock (`G.mkp`): selling lowers them, buying raises them, play time brings them back |
 | `combat/fight.js` | the fight: kits, orders, starting a run |
 | `combat/keep.js` | the old keep's maze |
@@ -87,6 +88,7 @@ In the order they're joined:
 | `world/city.js` | the city's walls, houses and gardens |
 | `world/redmesa.js` | Redmesa, the sand people's town: its hill, houses, kasbah, walls, market and ground |
 | `world/abbey.js` | Moonshadow Abbey: the grand church (inside and out), its convent, gardens, walls and ground |
+| `world/chapel.js` | the dwarven Chapel of the First Forge near Hammerhold, and the harder blessing's quest |
 | `combat/new-summons.js` | the new summons with their own levels and points (elementals, undead, beasts), Elowen's quests for them, their page in the Summ tab, their looks |
 | `world/blessing.js` | the prayer blessing: Elowen's quest (reliquary, holy flame, three shrines) and prayers outside dungeons |
 | `world/places-bb.js` | places added to it2's map's list (WPLACE): the Forgotten's ruins, and later ones |
@@ -106,6 +108,7 @@ In the order they're joined:
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
 | `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's stall and the smugglers' goods |
+| `world/quest-lines.js` | quest lines: jobs of several steps from villagers (`qlAdd`), their screen, marks and Quests tab entries; the belt's quest |
 | `ui/map.js` | the minimap and the world map |
 | `world/trails-and-walking.js` | the trails, and where you can stand |
 | `world/scenery.js` | lakeside and trail scenery |

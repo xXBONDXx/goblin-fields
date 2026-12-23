@@ -14,7 +14,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
+const SHOPFN={dwp:shopDwp,evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -58,9 +58,9 @@ function shop(){
  if(tab==='mo'&&!UGV&&!sellMode)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
  if((UGS[tab]&&SACKS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV&&!sellMode))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(UGS[tab]&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
- {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV),jb=!!SQM[tab];if((CHAT[tab]||mc.length||jb)&&chatI<0)btn(W-152,H-54,140,38,mc.length?'Chat / Cape':jb?(G.sq&&G.sq[tab]?'Chat / Job *':'Chat / Job'):'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};
-  if(!mc.length&&!jb)return go();openMenu(NAME[tab].split(':')[0],(CHAT[tab]?[['Chat',go]]:[]).concat(jb?sqMenu(tab):[]).concat(tab==='mb'?oqMenu():[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
- chatBox();
+ {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV),jb=!!SQM[tab],qm=qlMenu(tab);if((CHAT[tab]||mc.length||jb||qm.length)&&chatI<0)btn(W-152,H-54,140,38,qm.length?(qm.some(q=>q[0][0]==='?')?'? Quest / Chat':qm.some(q=>q[0][0]==='!')?'! Quest / Chat':'Quest / Chat'):mc.length?'Chat / Cape':jb?(G.sq&&G.sq[tab]?'Chat / Job *':'Chat / Job'):'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};
+  if(!mc.length&&!jb&&!qm.length)return go();openMenu(NAME[tab].split(':')[0],qm.concat(CHAT[tab]?[['Chat',go]]:[]).concat(jb?sqMenu(tab):[]).concat(tab==='mb'?oqMenu():[]).concat(mc.map(k=>{const id='d:m:'+k;return [owned(id)?SK[k]+' cape (you have it)':'Buy the '+SK[k]+' cape ('+MCAPEP.toLocaleString()+')',()=>{if(owned(id))return note('You already have it.');buy(id)}]})))},mc.length?'#6a5a20':'#2a4a6a')}
+ chatBox();qlBox();
 }
 /* the sell screen: everything in your bag this merchant buys */
 function shopSell(){
@@ -334,8 +334,8 @@ function shopElf(){ST.forEach((s,ci)=>{const x=12+ci*262,i=ELW[s],it=ITEMS[s][i]
   btn(x+120,y+70,125,28,!invFree()?'Bag full':'Buy '+it[3].toLocaleString(),()=>buy(id),null,cash()<it[3]||!invFree())});
  tx('Elven weapons: light, sharp and very dear.',W/2,270,'#c8e0b0',12,'center')}
 /* where a healer works: the elven town's treetops (Sylwen), Redmesa (Yasmin), Moonshadow Abbey (Sister Maren, and the altar). Comparisons only: the order 'eh' asks it on every computer */
-const healAt=p=>p.zn===ELZ?elTnAt(p.x,p.y,60)===ELTN[0]:!p.zn&&(rmIn(WO[0][0]+p.x,WO[0][1]+p.y,40)||abIn(WO[0][0]+p.x,WO[0][1]+p.y,0));
-function healMe(){if(!P||!healAt(P))return;const who=P.zn===ELZ?'Sylwen lays her hands':tab==='abp'?'The dawn’s light falls':tab==='ab1'?'Sister Maren lays warm hands':'Yasmin lays cool hands';if(ONLINE){order({k:'eh'});note(who+' on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note(who+' on you. You feel whole again.',3)}
+const healAt=p=>p.zn===ELZ?elTnAt(p.x,p.y,60)===ELTN[0]:!p.zn&&(rmIn(WO[0][0]+p.x,WO[0][1]+p.y,40)||abIn(WO[0][0]+p.x,WO[0][1]+p.y,0)||dcIn(WO[0][0]+p.x,WO[0][1]+p.y,0));
+function healMe(){if(!P||!healAt(P))return;const who=P.zn===ELZ?'Sylwen lays her hands':tab==='dwp'?'The first flame’s warmth falls':tab==='abp'?'The dawn’s light falls':tab==='ab1'?'Sister Maren lays warm hands':'Yasmin lays cool hands';if(ONLINE){order({k:'eh'});note(who+' on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note(who+' on you. You feel whole again.',3)}
 function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx((tab==='rmh'?'Yasmin':tab==='ab1'?'Sister Maren':'Sylwen')+' mends any wound, free of charge.',W/2,y+34,'#e8f8e8',13,'center');
  tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+70,'#bfe8c8',13,'center');
  btn(W/2-90,y+104,180,40,'Heal me',healMe,'#2a6a4a',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}

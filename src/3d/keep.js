@@ -27,7 +27,7 @@ function kWalls(L){const n=KM.n,cx=Math.floor(CAM3.x/KC),cy=Math.floor(CAM3.y/KC
 /* the dark: you see near each player (more with a lit lantern), by the torches and the stairs */
 function kDark(){const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.clearRect(0,0,W,H);DKX.fillStyle='rgba(0,0,0,.88)';DKX.fillRect(-VX,0,VWD(),H);DKX.globalCompositeOperation='destination-out';
  const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
- for(const p of PL)if(inF(p)&&!p.away)hole(p.x,p.y,p===P?70:40,p===P?(G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3')?340:250):150);
+ for(const p of PL)if(inF(p)&&!p.away)hole(p.x,p.y,p===P?70:40,p===P?(G.lamp>0&&bagT().some(v=>v&&sBase(v)==='i:3')?340:250):150);
  for(const [x,y] of kTorches())if(Math.abs(x-CAM3.x)<900&&Math.abs(y-CAM3.y)<900)hole(x,y+20,10,150);hole(kcx(KM.st),kcy(KM.st),20,160);hole(kcx(KM.s0),kcy(KM.s0)+KOY,16,130);
  DKX.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.drawImage(DKC,0,0);ctx.restore()}
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3S[cur]:ARN3[cur])||ARN3[0],L=[];if(KG()){kWalls(L);return L}

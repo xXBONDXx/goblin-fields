@@ -21,7 +21,7 @@ const uqKeep=id=>id==='d:b:0'; /* the Infernal cape can't be broken down (it2, 2
 function uqBreak(id){const i=G.inv.indexOf(id);if(i<0||!UNQ(id)||uqKeep(id))return;const f=uqFrag(id),n=uqGain(id);G.inv[i]=null;if(!invAdd(mkS(f,n)))G.claim.push(mkS(f,n));G.log[f]=1;if(!owned(id)){delete G.dur[id];for(const k of gemsOf(id))if(!invAdd('J:'+k))G.claim.push('J:'+k);delete G.gem[id]}sfx('drop');burst(W/2,250,24,[FRAGC[URAR(id)],'#ffffff'],180,.8,60);note('You break down the '+iName(id)+': '+n+' '+iName(f).toLowerCase()+'s.',3.5);save()}
 /* the screen: your uniques on the left (worn ones first), the picked one on the right. f: which ones, bench: can break them down too */
 let GSU=null,GSEL=null;
-const uqList=f=>[...new Set(uqOn(true).concat(G.inv.filter(v=>v&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
+const uqList=f=>[...new Set(uqOn(true).concat(bagT().filter(v=>v&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
 function gsOpen(){CUI=null;menu=null;GSU={};GSEL=null}
 function drawGsu(){if(nearStation()!=='gem'){GSU=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;card(x,y,w,h);tx('GEMSETTER\'S BENCH',x+16,y+26,'#ffd860',14);btn(x+w-84,y+8,72,26,'Close',()=>{GSU=null});drawFix(x+8,y+40,w-16,h-48,null,true)}
 /* the bench also lists crafted extra weapons, for their one gem slot (it2, 2026-12-22): they don't wear down, so no repair or breaking down */

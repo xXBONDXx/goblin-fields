@@ -30,8 +30,8 @@ function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,
 function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
 function startGather(g){if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
-const crB=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
-const hasTool=c=>G.inv.some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
+const crB=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
+const hasTool=c=>bagT().some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
 function startShear(){if(!SHEEP.some(s=>s.w))return note('The sheep need time to grow their wool back.',2.5);GTH={g:'pen',w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 function nearStation(){if(state==='house'&&P){if(HRM!==1)return null;for(let j=0;j<CBN.length;j++){const i=12+j;if(!fIn(i))continue;const [x,y]=fAt(i);if(Math.hypot(x-P.x,y+20-P.y)<52)return CBN[j]}return null}if(state!=='town'||!P)return null;for(const k in WST){const s=WST[k];if((s.z||15)!==P.zn)continue;if(Math.hypot(s.x-P.x,s.y+18-P.y)<46)return k}return null}
@@ -120,7 +120,7 @@ function craftUpdate(dt){flxTick(dt);for(const L of GSP)if(L)for(const g of L)if
  const cb=crB(),keep=!gq&&cb.nb&&Math.random()<cb.nb,took=gq?gTake(r.need,gq):[];if(!gq)for(const [q,n] of r.need){if(keep)continue;took.push([q,takeId(q,n)])}
  if(r.f!=null){G.house.it[r.f]=2;CRP=null;note('Your '+FURN[r.f][0].toLowerCase()+' is waiting in your house: place it in build mode.',3.5)}
  else if(!invAdd(gq?'v:'+r.id:stk(r.id)?mkS(r.id,r.n||1):r.id)){for(const [q,n] of took)for(let i=0;i<n;i++)invAdd(q);note('Your inventory is full!');CRP=null;save();return}
- {const b=crB();for(const v of G.inv)if(v&&v[0]==='C'&&+ip(v)[1]>=2&&CTB[+ip(v)[1]]===b){wear(v);break}}
+ {const b=crB();for(const v of bagT())if(v&&v[0]==='C'&&+ip(v)[1]>=2&&CTB[+ip(v)[1]]===b){wear(v);break}}
  const x=sxp('craft',r.xp);if(r.f==null)G.log[r.id]=1;G.xp.craft+=x;lvl('craft');skDrop('craft',r.lv,x);if(r.f==null&&!gq&&stk(r.id))skDbl('craft',r.id,mkS(r.id,r.n||1));
  splat(P.x,P.y-48,'+'+(gq?'(g) ':'')+crName(r).toLowerCase(),gq?'#ffd84a':'#e0c0f0');if(keep)splat(P.x,P.y-64,'Materials saved!','#9fe8ff');sfx(r.st==='obelisk'?'cast':'click');if(CRP&&CRP.c>0&&--CRP.c<=0)CRP=null;save()}
 /* it2: every action's progress bar floats over your head (3D) */

@@ -173,5 +173,6 @@ function npc3(n,hl){const x=n.x,y=n.y;
  if(jp){ya=jp.a;fr=jp.fr;if(jp.tr){const w=wpFig(S.wp?S:Object.assign({},S,{wp:'fist'}),jp.tr);if(w){S2=w.S;key+=w.k}}else if(jp.wp){S2=Object.assign({},S,{wp:jp.wp,hd:null,rax:jp.ra,lax:-.5,tr:1.9});if(jp.jq!=null)S2.J=tlPose(jp.wp,jp.jq/TLN);key+=':j'+jp.wp+(jp.jq!=null?'q'+jp.jq:jp.ra)}}
  m3(key,po=>hum3(S2,po),x,y+10,yaw3(Math.cos(ya),Math.sin(ya)),fr,false,fr===10?{dy:1.5}:undefined);if(jp&&jp.line)npcLine(x,y+10,jp.line,jp.bite);
  const top=(S.h||1)*(S.hs?34:30)*ZM+(n.id==='c'&&!G.styled?14:0);U1(x,y+10);
+ {const s=qlSign(n.id);if(s)tx(s,x,y+10-top-(n.say?44:22)+Math.sin(Date.now()/180)*3,s==='?'?'#8f8':'#ffd83a',20,'center')} /* a quest (world/quest-lines.js) */
  if(n.id==='c'&&!G.styled)tx('!',x,y+10-top+8+Math.sin(Date.now()/180)*3,'#ff0',20,'center');
  tx(n.n,x,y+10-top-12,'#ff0',11,'center');tx(n.r,x,y+10-top,'#fff',9,'center');if(n.say)sayBub(n.say,x,y+10-top-24)}

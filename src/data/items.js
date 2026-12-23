@@ -154,6 +154,7 @@ R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch
  R({id:'i:1',lv:30,need:[['F:glass',2]],st:'kiln',gl:'Lantern glass',xp:50});
  [[0,5,[['l:0',1],['F:string',1]]],[1,20,[['l:1',3],['B:iron',1]]],[2,35,[['F:string',4],['l:2',2]]],[3,50,[['l:3',4],['c:0',2]]]].forEach(([i,lv,need])=>R({id:'j:'+i,lv,need,st:'wood',gl:TRAPS[i].n+'s',m:1.5}));
  R({id:'F:beam',lv:30,need:[['l:2',1],['B:steel',1]],st:'wood',gl:'Support beams',m:1.5,lock:()=>G.oq>=1}); /* unlocked by Dorrin's quest (it2) */
+ R({id:'F:belt2',lv:45,need:[['h:bear:1',6],['F:string',6],['B:steel',3]],st:'sew',gl:'Belts',m:3,lock:()=>G.belt.t===1});R({id:'F:belt3',lv:75,need:[['F:dhide',6],['F:string',10],['B:rune',2],['K:diamond',1]],st:'sew',gl:'Belts',m:3,lock:()=>G.belt.t===2}); /* player/belt.js */
  R({id:'k:0',lv:25,need:[['B:iron',1],['l:1',1]],st:'wood',gl:'Butchering knife',m:1.5});
  [[0,20,[['l:1',4],['F:wcloth',2]]],[1,30,[['l:2',6]]],[3,50,[['B:gold',2],['l:3',2]]],[4,35,[['F:wcloth',4]]],[5,15,[['F:pot',1],['E:0',2]]],[9,70,[['l:4',4],['B:gold',4],['K:ruby',1]]],[10,80,[['F:glass',3],['K:diamond',1],['B:mithril',1]]]]
   .forEach(([f,lv,need])=>R({id:'f'+f,f,lv,need,st:'wood',gl:f>=9?FURN[f][0]:'Furniture',m:4}));
@@ -233,7 +234,7 @@ const PLWL={melee:[11,2,3,9,8],ranged:[1,2,8,3,9],magic:[1,2,3,8,9]},PLAL={melee
 const plW=(s,w)=>PLWL[s].filter(i=>ITEMS[s][i][1]<=ITEMS[s][w][1]&&ITEMS[s][i][2]<ITEMS[s][w][2]).pop()??0,plA=a=>{const L=PLAL[ARMS[a].s]||PLAL.melee;return L.filter(i=>ARMS[i].req<=ARMS[a].req).pop()??L[0]};
 const efW=s=>{const w=G.eq[s];return w>=0&&!works('w:'+s+':'+w)?plW(s,w):w},efA=j=>{const a=G.wr[j];return a>=0&&!works('a:'+a+':'+j)?plA(a):a};
 function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! Take it to '+UGEAR[ugMaker(id).g].n+' to repair it.',4)}
-const bestOf=c=>G.inv.reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
+const bestOf=c=>bagT().reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
 function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
 function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  if(items){if(!f.need.every(([i,n])=>ugCount(i)>=n))return note('You need '+f.need.map(([i,n])=>n+' x '+iName(i)).join(' and ')+'.');
@@ -349,7 +350,7 @@ const TRAPMAX=lv=>1+Math.floor(lv/20); /* traps you can have set at once */
 const trapFail=(hlv,alv)=>Math.max(.05,Math.min(.6,.35-(hlv-alv)*.02)); /* chance a catch slips free */ /* people at the Lakeside */
 const KNIFE_LV=20; /* Hunter level to use the butchering knife */
 const KNIFE_MEAT=10; /* animals above this Hunter level (boar and up) only give meat if you carry the knife */
-const hasKnife=()=>G.inv.includes('k:0')&&bl('hunt')>=KNIFE_LV;
+const hasKnife=()=>bagT().includes('k:0')&&bl('hunt')>=KNIFE_LV;
 /* fishing: raw fish (q:<kind>), the Fishing level and XP, where they bite (shore or the jetty's end) and what Pip pays */
 const FISH={shrimp:{n:'Shrimp',lv:1,xp:40,at:'shore',p:12,col:'#d89080'},trout:{n:'Trout',lv:15,xp:80,at:'shore',p:35,col:'#8aa868'},
  salmon:{n:'Salmon',lv:30,xp:140,at:'jetty',p:70,col:'#c88a70'},sword:{n:'Swordfish',lv:45,xp:200,at:'jetty',p:120,col:'#5b9ac8'},

@@ -25,7 +25,7 @@ function fogSave(){const b=new Uint8Array(Math.ceil(FOGB.length/8));for(let i=0;
 function fogOpen(x,y,r){let n=0;const ci=Math.floor((x-WX0)/FOGS),cj=Math.floor((y-WY0)/FOGS),R_=Math.ceil(r);for(let j=-R_;j<=R_;j++)for(let i=-R_;i<=R_;i++){if(i*i+j*j>r*r)continue;const a=ci+i,b=cj+j;if(a<0||b<0||a>=FOGW||b>=FOGH)continue;const q=b*FOGW+a;if(!FOGB[q]){FOGB[q]=1;n++}}
  if(n){FOGD=true;fogSave()}return n}
 /* walking clears the fog around you, out in the world (not in dungeons, caves or the realm) */
-function fogStep(dt){if(state!=='town'||!P||!G)return;fogSync();FOGT-=dt;if(FOGT>0)return;FOGT=.4;if(CVZ(P.zn)||rlIn(P))return;cgFind();const q=WO[P.zn];if(!q)return;fogOpen(q[0]+P.x,q[1]+P.y,FOGR)}
+function fogStep(dt){if(state!=='town'||!P||!G)return;fogSync();FOGT-=dt;if(FOGT>0)return;FOGT=.4;qlTick();if(CVZ(P.zn)||rlIn(P))return;cgFind();const q=WO[P.zn];if(!q)return;fogOpen(q[0]+P.x,q[1]+P.y,FOGR)}
 let FOGDV=false;function fogCanvas(){const dev=!!G.dev;if(dev!==FOGDV){FOGDV=dev;FOGD=true}if(MFOGC&&!FOGD)return MFOGC;FOGD=false;if(!MFOGC){MFOGC=document.createElement('canvas');MFOGC.width=FOGW;MFOGC.height=FOGH}
  if(!FOGUN){FOGUN=new Int8Array(FOGW*FOGH);for(let j=0;j<FOGH;j++)for(let i=0;i<FOGW;i++)FOGUN[j*FOGW+i]=fogU(WX0+(i+.5)*FOGS,WY0+(j+.5)*FOGS)}
  const g=MFOGC.getContext('2d'),im=g.createImageData(FOGW,FOGH),d=im.data;
@@ -88,7 +88,7 @@ function cgpKill(a,u){const o=G.cgp,d=o&&o.on?cgpNext():null,c=cgOf('cg0');if(!d
 function cgpQuest(){if(!G||!G.cgp||!G.cgp.on)return null;const d=cgpNext();if(!d)return null;const j=d.j,h=j.k==='kill'?G.cgp.n:Math.min(hasN(j.id),j.need),ok=h>=j.need;return {h:'Find a dungeon (Osric)',l:[cgJobTxt(j)+': '+h+'/'+j.need,'Then he marks '+d.n.replace(/^The /,'the ')],d:ok,s:ok?'Done: tell Osric (town)':null}}
 let CGTAB=0;
 /* a monster brought down: counts for any cartographer's kill job you have taken, in his land */
-function cgKill(a){nfKill(a);if(!G||!G.cg)return;const q=WO[a.z];if(!q)return;const u=fogU(q[0]+a.x,q[1]+a.y);cgpKill(a,u);
+function cgKill(a){nfKill(a);qlKill(a);if(!G||!G.cg)return;const q=WO[a.z];if(!q)return;const u=fogU(q[0]+a.x,q[1]+a.y);cgpKill(a,u);
  for(const id in G.cg){const g=G.cg[id],c=cgOf(id);if(!g||!g.on||!c||c.u!==u)continue;const j=cgJobs(c)[cgSt(c)];if(!j||j.k!=='kill'||j.t!==a.t||g.n>=j.need)continue;g.n=(g.n||0)+1;
   note(g.n>=j.need?'That\'s enough for '+c.n+'. Go back and tell them!':c.n+'\'s job: '+g.n+' / '+j.need,2.5)}}
 function cgTake(c){const g=G.cg[c.id]=G.cg[c.id]||{s:0};g.s=cgSt(c);g.on=1;g.n=0;save()}

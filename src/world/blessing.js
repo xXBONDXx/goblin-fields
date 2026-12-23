@@ -7,7 +7,7 @@
    All your own (like a slayer task). Only the kit's `bl` (blessed) is part of the online world, read by blPr */
 const BLLV=30,BLN=100,BLS=[{n:'Shrine of Dawn',w:'in the snow of the far north',x:-3762,y:-15942,c:'#ffc890'},{n:'Shrine of Noon',w:'in the desert to the north-east',x:21257,y:-14453,c:'#fff0a0'},{n:'Shrine of Dusk',w:'by the groves in the far west',x:-16016,y:10022,c:'#c8a0ff'}];
 /* do p's prayers work where they are, outside a dungeon? */
-const blPr=p=>p.kit.bl===1&&p.zn!==RLM;
+const blPr=p=>p.kit.bl===2||p.kit.bl===1&&p.zn!==RLM; /* 2: the harder blessing too (world/chapel.js) */
 /* prayers outside: they drain as in a dungeon, and points used give Prayer XP (called from huntStep) */
 function blStep(p,dt){if(!p.pray)return;if(!blPr(p)||p.ghost){p.pray=false;return}const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=u;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}}
 const blLit=()=>[1,2,4].filter(b=>G.bls.f&b).length;
@@ -23,7 +23,7 @@ function blGo(){const b=G.bls;if(b.s===0){if(G.lv.pray<BLLV)return;b.s=1;b.n=0;n
  else if(b.s===2&&b.f===7){b.s=3;b.fl=0;shake=8;burst(P.x,P.y-30,140,['#ffe08a','#ffffff','#ffc040','#9ac0ff'],280,1.8,-60);FX.push({x:P.x,y:P.y-20,r:170,t:.6,col:'#ffe08a'});sfx('boss');note('You are blessed! Your prayers now work everywhere outside dungeons, except in the Forgotten Realm.',6)}
  else if(b.s===2&&!b.fl){b.fl=1;note('Elowen lights the holy flame again.',3)}else return;sfx('summon');save()} /* (walking.js sends the changed kit) */
 function shopPriest(){if(nfPriest())return;const b=G.bls,x=W/2-230,y=124;card(x,y,460,196);tx('The Blessing of the Dawn',W/2,y+28,'#ffe8a8',15,'center');
- const T=b.s===0?'Prayers are only heard inside dungeons. With the dawn\'s blessing they work out in the world too, for good. Only the Forgotten Realm stays deaf.':b.s===1?'Every big bone you walk over helps fill the reliquary. Bosses, mini-bosses and big beasts leave them. You keep the Prayer XP.':b.s===2?(b.f===7?'All three shrines burn again. Kneel, and be blessed.':'Carry the flame to the three shrines and press E at each. If you are knocked out it goes out, but shrines you lit stay lit.'):'You are blessed. Your prayers work everywhere outside dungeons, except in the Forgotten Realm.';
+ const T=b.s===0?'Prayers are only heard inside dungeons. With the dawn\'s blessing they work out in the world too, for good. Only the Forgotten Realm stays deaf.':b.s===1?'Every big bone you walk over helps fill the reliquary. Bosses, mini-bosses and big beasts leave them. You keep the Prayer XP.':b.s===2?(b.f===7?'All three shrines burn again. Kneel, and be blessed.':'Carry the flame to the three shrines and press E at each. If you are knocked out it goes out, but shrines you lit stay lit.'):b.r?'You are blessed, by the dawn and by the first forge. Your prayers work everywhere, even in the Forgotten Realm.':'You are blessed. Your prayers work everywhere outside dungeons, except in the Forgotten Realm. Forgemother Brynja, in the chapel by Hammerhold, thinks she can change that.';
  const L=wrap(T,58);L.forEach((l,i)=>tx(l,W/2,y+50+i*15,'#ddd',12,'center'));const y2=y+50+L.length*15+8;
  if(b.s===0)tx('Needs Prayer level '+BLLV+' (you have '+G.lv.pray+')',W/2,y2,G.lv.pray>=BLLV?'#8fe08f':'#f0a080',12,'center');
  if(b.s===1){ctx.fillStyle='#1a120a';ctx.fillRect(W/2-120,y2-8,240,14);ctx.fillStyle='#e0b83c';ctx.fillRect(W/2-118,y2-6,236*b.n/BLN,10);tx(b.n+' / '+BLN+' big bones',W/2,y2+22,'#ffe8a8',12,'center')}

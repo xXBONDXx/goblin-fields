@@ -91,9 +91,10 @@ addEventListener('keydown',e=>{
  if(CUI&&(k==='escape'||k==='e')){CUI=null;return}
  if(skInfo&&k==='escape'){skInfo=null;return}
  if(MAPBIG&&k==='escape'){MAPBIG=false;return}
- if(state==='shop'&&chatI>=0&&k==='escape'){chatI=-1;return}
+ if(state==='shop'&&chatI>=0&&k==='escape'){chatI=-1;return}if(state==='shop'&&QLV&&k==='escape'){QLV=null;return}
  if(state==='title'){if(k==='escape')TDEL=null;return}
  if(state==='make'){if(k==='escape')toTitle();return}
+ if(/^[05-9]$/.test(k)&&!e.repeat&&(state==='town'||state==='play')&&G&&G.belt&&G.belt.t)return beltDrink((+k+5)%10);
  if(k==='1'||k==='2'||k==='3')setStyle(ST[+k-1],1);
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}

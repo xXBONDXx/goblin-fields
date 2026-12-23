@@ -11,7 +11,7 @@ let PNP=null;
    till it falls, or mine a fresh rock till it's empty, without stopping, and get UNBR more of the XP it gave you. Stopping (moving, a full bag) ends it */
 const UNBR=.25;
 function unbroken(k,J,m){if(!J||!J.one||!(J.x>0))return;const b=Math.round(J.x*UNBR);if(b<1)return;G.xp[k]+=b;lvl(k);splat(P.x,P.y-64,'+'+b+' bonus XP','#9fe8ff');note(m+' +'+b+' bonus '+SK[k]+' XP.',2.5)}
-const hasPan=()=>G.inv.some(v=>v&&sBase(v)==='F:pan');
+const hasPan=()=>bagT().some(v=>v&&sBase(v)==='F:pan');
 /* by a river: not in it, but river water within 50 px. Not in towns' streets, caves or up in the trees */
 function panNear(){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.zn))return false;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y,R=WKIND.indexOf('river');
  if(gK(x,y)===R)return false;for(let a=0;a<8;a++){const d=[[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7]][a];for(const r of [24,40,52])if(gK(x+d[0]*r,y+d[1]*r)===R)return true}return false}

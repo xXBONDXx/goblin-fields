@@ -1,6 +1,6 @@
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0},rlw:0,amb:[],rbk:[],at:null,atv:0,
+function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0,r:0},belt:{t:0,p:[],l:[]},ql:{},rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
@@ -13,13 +13,16 @@ function nfFix(o){const g={Q:[0,1,2].map(()=>({s:0,n:0,k:0})),L:[]},I=(v,a,b)=>N
  if(Array.isArray(o.Q))g.Q.forEach((b,i)=>{const v=o.Q[i];if(v&&I(v.s,0,2)&&I(v.n,0,1000)&&I(v.k,0,1e9)){b.s=v.s;b.n=v.n;b.k=v.k}});
  if(Array.isArray(o.L))g.L=o.L.slice(0,40).map(v=>v&&I(v.l,1,50)&&Array.isArray(v.p)&&v.p.length===4&&v.p.every(q=>I(q,0,20))&&v.p[0]+v.p[1]+v.p[2]+v.p[3]<=v.l?{l:v.l,x:typeof v.x==='number'&&v.x>=0&&v.x<1e9?v.x:0,p:v.p.slice()}:null);
  return g}
-function blFix(b){const g={s:0,n:0,f:0,fl:0},I=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;if(b&&typeof b==='object'){if(I(b.s,3))g.s=b.s;if(I(b.n,100))g.n=b.n;if(I(b.f,7))g.f=b.f;if(g.s===2&&b.fl===1)g.fl=1}return g}
+/* the utility belt (player/belt.js) and the quest lines (world/quest-lines.js) */
+function beltFix(b){const g={t:0,p:[],l:[]},I=(v,a,z)=>Number.isInteger(v)&&v>=a&&v<=z,S=v=>typeof v==='string'&&v.length<60;if(!b||typeof b!=='object'||!I(b.t,0,3))return g;g.t=b.t;const n=[0,2,4,6][g.t];for(let i=0;i<n;i++){const q=Array.isArray(b.p)&&b.p[i];g.p.push(Array.isArray(q)&&S(q[0])&&/^(p:pray$|O:[a-z])/.test(q[0])&&I(q[1],1,5)?[q[0],q[1]]:null)}if(Array.isArray(b.l))g.l=b.l.filter(v=>S(v)&&/^([xyotCHk]:\d+$|F:pan|F:tinder|i:3)/.test(v)).slice(0,[0,3,5,8][g.t]);return g}
+function qlFix(o){const g={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in o){const v=o[k];if(/^[a-z0-9]{1,16}$/.test(k)&&v&&Number.isInteger(v.s)&&v.s>=0&&v.s<99&&Number.isInteger(v.n)&&v.n>=0&&v.n<1e6)g[k]={s:v.s,n:v.n}}return g}
+function blFix(b){const g={s:0,n:0,f:0,fl:0,r:0},I=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;if(b&&typeof b==='object'){if(I(b.s,3))g.s=b.s;if(I(b.n,100))g.n=b.n;if(I(b.f,7))g.f=b.f;if(g.s===2&&b.fl===1)g.fl=1;if(g.s===3&&b.r===1)g.r=1}return g}
 function fixG(s){const sk2=s.sk2,ec1=s.ec1;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!ec1){s.ec1=1;s.bank=Math.floor((+s.bank||0)/2);s.purse=Math.floor((+s.purse||0)/2)} /* it2 (2026-12-22, the economy check, 5b): every character's coins halved once */
  if(s.inn===2){s.inn=-1;s.bank=(+s.bank||0)+50000} /* Dawnwatch Keep's inn was taken down (it2, 2026-12-15): the room's price goes back to the bank */
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
- s.bls=blFix(s.bls);s.nf=nfFix(s.nf);
+ s.bls=blFix(s.bls);s.belt=beltFix(s.belt);s.ql=qlFix(s.ql);s.nf=nfFix(s.nf);
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
  if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<24)s.house.it.push(0);if(!s.ph||typeof s.ph!=='object')s.ph={};for(const [k,v] of [['j',{}],['bf',[]],['bar',[]],['hk',{}]])if(!s.ph[k]||typeof s.ph[k]!=='object')s.ph[k]=v; /* pharmacology (2026-12-13) */if(!Array.isArray(s.house.fr))s.house.fr=[];if(!Array.isArray(s.ward))s.ward=[]; /* the wardrobe (2026-12-09) */if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
  for(const k in s.xp)if(typeof s.xp[k]!=='number'||!isFinite(s.xp[k]))s.xp[k]=0; /* bones in dungeons 4-9 gave NaN prayer xp (fixed 2026-12-06) */
@@ -41,7 +44,7 @@ const sackUse=(g,k)=>{if(!sackOn(g,k))return 0;let t=g.sb&&g.sb[k]||0;while(t>1&
 const SKEYS=['fish','meat','fur','cook','ore','log','bar','craft'],HSMAX=6,hasStick=g=>!!g.inv&&g.inv.some(v=>v&&v[0]==='z');
 const onStick=(g,k)=>hasStick(g)&&!!g.hs&&g.hs.on.includes(k)&&!!g.sb&&(g.sb[k]||0)>=SACKMAX;
 /* it2 (2026-12-11): foliage (herbs, flax, mire moss) stacks to FOLN in the bag */
-const FOLN=10,FOLI=id=>!!id&&(id[0]==='E'||['F:flax','F:mmoss'].includes(sBase(id)));
+const FOLN=10,FOLI=id=>!!id&&(id[0]==='E'||['F:flax','F:mmoss','F:gash'].includes(sBase(id)));
 const sCap=(g,id)=>FOLI(id)?FOLN:SBK(id)?1:Infinity; /* in the bag itself these don't stack: they go in their sack */
 /* it2 (2026-12-06): a sack holds a mix of its kind, up to its size in all (100 to start). G.sk[kind] = its stacks, e.g. ['q:trout:40','q:salmon:60'].
    While the sack is in your bag (or tied on the stick), what you get goes straight in, and selling, cooking, hand-ins and contracts take from it */

@@ -1,6 +1,6 @@
 /* ---- woodcutting: only on this computer (everyone has their own trees, and they never run out) ---- */
 let CHP=null;
-const bestAxe=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='x'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('wc')>=AXES[i][1])b=i}return b};
+const bestAxe=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='x'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('wc')>=AXES[i][1])b=i}return b};
 function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;if(CHOPT[P.zn])for(const t of CHOPT[P.zn]){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}
  const f=forTree();if(f&&Math.hypot(f.x-P.x,f.y+26-P.y)<bd)b=f;return b}
 /* it2 (2026-12-12): every tree on the map can be chopped, the woods' trees (FOREST) too. Each gets a chop record (WFT) the first time
@@ -17,7 +17,7 @@ const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
  if(bl('wc')<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
- const a=bestAxe();if(a<0)return note(G.inv.some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
+ const a=bestAxe();if(a<0)return note(bagT().some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0,one:!(t.n>0),x:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)} /* one: a fresh tree, for the felled-in-one-go bonus (UNBR) */

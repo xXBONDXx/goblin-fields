@@ -40,7 +40,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
   const hole=(wx,wy,r0,r1)=>{const [x,y]=w2s(wx,wy);r0*=k;r1*=k;const g=DKX.createRadialGradient(x,y,r0,x,y,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');DKX.fillStyle=g;DKX.fillRect(x-r1,y-r1,r1*2,r1*2)};
   hole(P.x,P.y,L_?150:40,L_?380:190);HOOKS[z].forEach(([x,y],i)=>{if(hung(z,i))hole(x,y,60,300)});for(const [x,y] of TC)hole(x,y+30,10,90);if(z===MGZ)for(const [x,y,r] of MGPOOL)hole(x,y,r,r*2.6);SKBD.forEach((D,i)=>{if(D.z===z)hole(D.x,D.y-50,SKB[i].on?60:10,SKB[i].on?230:130)});if(z===10||z===SKZ)hole(z===10?20:w-20,SKDY,40,190);if(z===SKZ)for(const [x,y] of SKCRY)hole(x,y,10,90); /* the Stoneheart's own glow */if(z===13)hole(680,460,30,130);ctx.drawImage(DKC,0,0)}
  for(const f of UIQ)f();
- if(G.inv.some(v=>v&&sBase(v)==='i:3'))tx(G.lamp>0?'Lantern: '+Math.floor(G.lamp/60)+':'+String(Math.floor(G.lamp%60)).padStart(2,'0'):'Lantern: no oil',W-12,20,G.lamp>0?'#ffd860':'#aaa',11,'right');
+ if(bagT().some(v=>v&&sBase(v)==='i:3'))tx(G.lamp>0?'Lantern: '+Math.floor(G.lamp/60)+':'+String(Math.floor(G.lamp%60)).padStart(2,'0'):'Lantern: no oil',W-12,20,G.lamp>0?'#ffd860':'#aaa',11,'right');
  huntHp(W-172,30);tx(ZONES[z].toUpperCase(),W/2,20,'#f8e0a0',14,'center');
  if(z===MGZ){const nr=near();tx(nr?'[E] '+(nr.id==='mg'?'feed the Magma Behemoth':'talk to '+nr.n):'Walk up to the Magma Behemoth to feed it ore, bars or smithed gear.',W/2,H-16,'#ff0',13,'center');return}
  if(z===SKZ){tx('Mine the Stoneheart with your pickaxe (E). The way out is through the doors, east.',W/2,H-16,'#ff0',13,'center');return}

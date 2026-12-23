@@ -41,7 +41,7 @@ const XROCK={gem:GEMROCK,frost:{n:'Frost ore rock',lv:90,xp:180,t:190,pk:4,c:'#a
 const rockO=r=>XROCK[r.k]||ORES[r.k],rockId=r=>r.k==='gem'?'G:sapphire':rockO(r).id||'n:'+r.k;
 function gemRock(){const L=GEMK.filter(g=>GEMS[g].lv<=bl('mine'));let s=0;for(const g of L)s+=1/GEMS[g].lv;let q=Math.random()*s;for(const g of L){q-=1/GEMS[g].lv;if(q<=0)return 'G:'+g}return 'G:'+L[L.length-1]}
 let MNP=null;
-const bestPick=()=>{let b=-1;for(const v of G.inv)if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('mine')>=PICKS[i][1])b=i}return b};
+const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('mine')>=PICKS[i][1])b=i}return b};
 function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
@@ -79,7 +79,7 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
  if(bl('mine')<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
- const a=bestPick();if(a<0)return note(G.inv.some(v=>v&&v[0]==='y')?'Your Mining level is too low for that pickaxe.':'You need a pickaxe in your bag. Dorrin in the quarry sells them.');
+ const a=bestPick();if(a<0)return note(bagT().some(v=>v&&v[0]==='y')?'Your Mining level is too low for that pickaxe.':'You need a pickaxe in your bag. Dorrin in the quarry sells them.');
  if(pTier(a)<o.pk)return note('You need a'+(o.pk===1?'n':'')+' '+PKN[o.pk]+' pickaxe or better for '+o.n.toLowerCase()+'.');
  const id=rockId(r);if(!invFree()&&skRoom(G,'ore')<1)return note('Your inventory is full!');
  MNP={r,a,w:0,one:!(r.n>0),x:0};note('You swing your pickaxe at the rock.',1.5)} /* one: a fresh rock, for the unbroken bonus (UNBR) */
@@ -121,7 +121,7 @@ const rlXP=f=>Math.round(QT[AREAS[keepD(f)].mini].x*(1+f/2)/SLOW),rlCo=f=>Math.r
 const qShort=q=>q.rl?'keep relic, floor '+q.f+(q.k?' (found)':''):q.k+'/'+q.n+' '+QT[q.t].p;
 const HOOKS={[MGZ]:[],[SKZ]:[],...Object.fromEntries([0,1,2].map(f=>[DKM+f,[[270,52],[540,52],[756,300]]])),34:[],19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
 const hung=(z,i)=>!!G.lh[z+':'+i],hungN=z=>(HOOKS[z]||[]).filter((h,i)=>hung(z,i)).length,lampXP=()=>1+.05*hungN(9);
-const lit=()=>G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3');
+const lit=()=>G.lamp>0&&bagT().some(v=>v&&sBase(v)==='i:3');
 function nearHook(){if(state!=='town'||!P||!HOOKS[P.zn])return -1;let b=-1,bd=56;HOOKS[P.zn].forEach(([x,y],i)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&!hung(P.zn,i)){bd=d;b=i}});return b}
 function hangLamp(i){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:3');if(j<0)return note('You need a lantern: a wick, glass and frame from the mine\'s creatures.',3.5);takeN(G.inv,j,1);G.lh[P.zn+':'+i]=1;sfx('drop');burst(HOOKS[P.zn][i][0],HOOKS[P.zn][i][1],20,['#ffd860','#fff2a0'],120,1,60);
  note(P.zn===9?'You hang the lantern by the mine: +5% Mining XP for good.':'You hang the lantern. This level is brighter for good ('+hungN(P.zn)+' / 3).',3.5);save()}

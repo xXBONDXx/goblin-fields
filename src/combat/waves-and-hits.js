@@ -320,7 +320,7 @@ const ZSP={frostq:[1,15,20],webq:[2,15,20],serpent:[3,15,20],pharaoh:[4,5,8],dkn
  sphinx:[6,20,20,10,'Sandstorm'],darkhound:[5,20,20,10,'Pounce'],rocgiant:[8,20,20,10,'Cloud stomp'],wyvern:[7,20,20,10,'Fire spit']},ZWARN=1;
 const ZN=['','Ice ring','Web','Poison pool','Raise the dead','Shadow leap','Lightning','Fire rain','Ground slam'];
 /* the spots a special hits: [x, y, radius] */
-function zSpots(e){const x=e.zx,y=e.zy;switch(e.zk){case 1:return [[x,y,110]];case 2:return [[x,y,80]];case 3:return [[x,y,90]];case 4:return [[x,y,60]];case 5:return [[x,y,90]];case 8:return [[x,y,120]];
+function zSpots(e){const x=e.zx,y=e.zy;switch(e.zk){case 1:return [[x,y,110]];case 2:return [[x,y,80]];case 3:return [[x,y,90]];case 4:return [[x,y,60]];case 5:return [[x,y,90]];case 8:return [[x,y,T[e.t].stm||120]];
  case 6:return [[x,y,55],[x-110,y+30,55],[x+110,y-30,55]];case 7:return [[x,y,60],[x-100,y-60,60],[x+100,y-60,60],[x-100,y+60,60],[x+100,y+60,60]]}return []}
 const inZ=(e,p)=>zSpots(e).some(([x,y,r])=>dist(p.x,p.y,x,y)<r);
 function bossSp(e,d,tg,dt){const z=ZSP[e.t];
@@ -328,7 +328,7 @@ function bossSp(e,d,tg,dt){const z=ZSP[e.t];
    if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),ab(0),ab(1)),y:cl(e.zy+SR(-40,40),ab(2),ab(3)),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}
    else if(e.zk===3){e.zt=4;e.zq=0}
    else{if(e.zk===5&&!d.fixed){e.x=e.zx;e.y=e.zy}const mul=[0,1,.6,0,0,1.2,1.3,.9,1.1][e.zk];
-    for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(d.d*mul*.6),Math.round(d.d*mul)),d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
+    for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(d.d*mul*.6),Math.round(d.d*mul)),e.zk===8&&d.stm?'melee':d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
     e.zt=.35}
    if(!quiet)sfx('boss')}
   return}
@@ -336,10 +336,10 @@ function bossSp(e,d,tg,dt){const z=ZSP[e.t];
   if(e.zk===3){e.zq-=dt;if(e.zq<=0){e.zq=.5;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&inZ(e,p))hurtPlayer(p,SR(1,Math.max(1,Math.round(d.d*.25))),d.s,e)}}
   if(e.zt<=0)e.zk=0;return}
  e.zc=(e.zc==null?(z[3]||6):e.zc)-dt;if(e.zc>0)return;
- e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;e.zx=cl(tg.x,ab(0)+30,ab(1)-30);e.zy=cl(tg.y,ab(2)+30,ab(3)-30);
+ e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;if(d.stm&&dist(tg.x,tg.y,e.x,e.y)<d.stm&&SR(0,1))e.zk=8; /* the dragon: somebody close by may get the stomp instead */e.zx=cl(tg.x,ab(0)+30,ab(1)-30);e.zy=cl(tg.y,ab(2)+30,ab(3)-30);
  if(e.zk===4){e.zx=cl(e.x,ab(0)+30,ab(1)-30);e.zy=cl(e.y+40,ab(2)+30,ab(3)-30)}
  if(e.zk===8){e.zx=e.x;e.zy=e.y} /* a slam all around itself: get away from it */
- say(T[e.t].nm+': '+(z[4]||ZN[e.zk])+'!',1.5)}
+ say(T[e.t].nm+': '+(e.zk===8&&d.stm?'Stomp':z[4]||ZN[e.zk])+'!',1.5)}
 /* it2 (5a): when a melee foe swings, and at whom (drawing only: the fight never reads it, so it can use the clock) */
 const MLG=new WeakMap();
 function step(){
@@ -423,8 +423,8 @@ function step(){
    else if(dd<220)sp=0;
    if(e.cd<=0&&(dd<460||d.fixed)){
     const v=d.s==='ranged'?300:230,by=e.y+d.r*(d.mo||0);
-    B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:d.d,s:d.s});
-    e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.s})}}
+    B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:d.d,s:d.bs||d.s});
+    e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.bs||d.s})}}
    }
   }
   if(sp>0&&dd>320&&!KG()&&mode!=='keep')sp*=1.5; /* it2 ("3b"): the arena is bigger, so foes far from everyone come in faster */

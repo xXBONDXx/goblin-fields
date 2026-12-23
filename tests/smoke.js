@@ -1224,6 +1224,12 @@ function check(name, ok, detail) {
     let i = 0; while (!E.some(e => e.t === 'frostq') && i < 600) { step(); i++ } const e = E.find(e => e.t === 'frostq'); if (!e) return false; e.zc = .02; let warned = false;
     for (let k = 0; k < 120; k++) { P.hp = P.max; if (e.zw > 0) { warned = true; P.x = e.zx; P.y = e.zy } step() }
     const ok = warned && P.sl > 0 && !ZSP.gking && !ZSP.lich && !ZSP.drake; G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-23): the Elder Dragon's fireballs do ranged damage (and still look like its fireballs); near it, it also stomps for melee damage
+  check('the Elder Dragon: ranged fireballs, magic fire, a melee stomp close by', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.hp = 99; G.clr = G.clr.map(() => 1); G.un = 9; cur = 9; reset('boss');
+    let i = 0; while (!E.some(e => e.t === 'dragon') && i++ < 600) step(); const e = E.find(e => e.t === 'dragon'); if (!e) return 'no dragon'; e.intro = 0;
+    const run = (dx, dy, n) => { const seen = new Set(), kinds = new Set(); for (let r = 0; r < n; r++) { E = [e]; B = []; e.zw = 0; e.zt = 0; e.zk = 0; e.zc = .01; e.sm = 99; e.cd = 99; e.bc = 99; e.bw = e.bf = 0; for (let k = 0; k < 75; k++) { E = [e]; P.hp = P.max; P.x = e.x + dx; P.y = e.y + dy; P.kit.dv = { melee: 0, ranged: .9, magic: .9 }; const h = P.hp; step(); if (P.hp < h) kinds.add(h - P.hp > 80 ? e.zk + ':melee' : e.zk + ':other'); if (e.zk) seen.add(e.zk) } } return [[...seen].sort().join(), [...kinds].sort().join()] };
+    const near = run(0, 110, 12), away = run(0, 260, 8); E = [e]; B = []; e.zc = 99; e.zk = 0; e.zw = e.zt = 0; e.cd = 0; e.bc = 99; P.x = e.x; P.y = e.y + 300; step(); const b = B.length === 3 && B.every(q => q.s === 'ranged' && shotT(q) === 'dragon' && shotLook('dragon', q.s).key === 'shot:dragon');
+    B = []; OVER = null; G = fixG(g); toTown(); return near[0] === '7,8' && near[1] === '7:other,8:melee' && away[0] === '7' && b ? true : JSON.stringify([near, away, b]) })()`).then(r => r === true || (console.log('   ', r), false)));
   // it2: every mini-boss after the first has a special every 20 s (the Crab colossus slams all around itself)
   check('mini-boss specials every 20 s', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.lv.hp = 99; reset('run'); E.length = 0; B.length = 0;
     const e = { id: 9998, t: 'crabking', x: 400, y: 300, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1, sc: 1, zc: .02 }; E.push(e); P.x = 420; P.y = 300; let warned = false, hit = false;

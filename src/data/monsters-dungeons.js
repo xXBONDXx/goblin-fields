@@ -31,8 +31,9 @@ const T={
  drakeling:{nm:'Drakeling',s:'melee',hp:235,sp:78,d:37,r:12,c:'#8a2a1a',a:'goblin'},firebow:{nm:'Dragonkin archer',s:'ranged',hp:188,sp:76,d:38,r:11,c:'#a84a1a',a:'archer'},flamecaller:{nm:'Flame caller',s:'magic',hp:195,sp:66,d:38,r:11,c:'#e86a1a',a:'wizard'},
  wyvern:{nm:'Wyvern',s:'melee',hp:2100,sp:58,d:50,r:30,c:'#5a7a2a',mini:1,a:'giant'},
  /* the last boss: five times the Storm Giant's health, three times its damage, and fire breath (a cone: step out of it).
-    fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle */
- dragon:{nm:'Elder Dragon',s:'magic',hp:16500,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1} /* it2 (2026-12-06): it guards the Infernal cape, so 1.5x the damage, attacks and breath much faster (rof, fb); its health was 99000, a 20 minute fight without a miss, until it2 found it too much (2026-12-23) */
+    fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle.
+    bs: its shots do this kind of damage instead of its own; stm: it also stomps (melee damage) at whoever is this near (it2, 2026-12-23) */
+ dragon:{nm:'Elder Dragon',s:'magic',hp:16500,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1,bs:'ranged',stm:160} /* it2 (2026-12-06): it guards the Infernal cape, so 1.5x the damage, attacks and breath much faster (rof, fb); its health was 99000, a 20 minute fight without a miss, until it2 found it too much (2026-12-23) */
 };
 const FINAL=10;
 /* the Silverbough Spire's foes (it2, 2026-12-14): elves of the spire turned by its starlight, three on each floor, and each floor's

@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **The Elder Dragon fights in all three styles.** Its fireballs do ranged damage now, its breath and fire rain are still magic, and it has a new attack: stand close and it may stomp, a wide red circle around it that does melee damage a second later. So melee plate, dragonhide and robes each block a part of the fight (version 147).
 - **The Elder Dragon has far less health.** It has a sixth of what it had, so the fight takes a sixth of the time. It still has five times the Storm Giant's health, and its attacks, fire breath and drops are the same. This counts in Boss Mayhem too (version 147).
 
 ## 2026-12-22

@@ -63,14 +63,14 @@ const ORBC={wizard:'#b070ff',necro:'#78e060',frostmage:'#9ad8ff',broodwitch:'#a0
 const AHC={icearcher:'#bfe8ff',skyarcher:'#e8f0ff',nightbow:'#b070ff',scorpio:'#3a2a10',harpooner:'#9ab0b8'};
 const SHL={};
 function shotLook(t,s){const id=(t||'?')+':'+s;if(SHL[id])return SHL[id];const d=t&&T[t];let l;
- if(t&&BSHOT[t]&&T[t].s===s)l=Object.assign({key:'shot:'+t},BSHOT[t]);
+ if(t&&BSHOT[t]&&(T[t].bs||T[t].s)===s)l=Object.assign({key:'shot:'+t},BSHOT[t]);
  else if(FIREU[t])l={key:'shot:fire',mk:fbolt3,sc:s==='ranged'?.85:1,gl:'#ff8a20',gr:14,tr:'fire',sh:4};
  else if(s==='ranged')l={key:'shot:a:'+(t||'?'),mk:arrow3(d?d.c:'#e8e0d0',AHC[t]||'#c8ccd4'),sc:d&&d.boss?1.6:1,tr:'arrow',sh:3};
  else{const c=ORBC[t]||'#b070ff';l={key:'shot:o:'+c,mk:orb3(c),sc:d&&d.boss?1.6:1,gl:c,gr:12,tr:'orb',tc:c,sh:4.5}}
  return SHL[id]=l}
 const SHW=new WeakMap(); /* shot -> the enemy type that (most likely) fired it */
 function shotT(b){let t=SHW.get(b);if(t!==undefined)return t;let bs=1e9;t=null;const vl=Math.hypot(b.vx,b.vy)||1,ux=b.vx/vl,uy=b.vy/vl;
- for(const e of E){const d=T[e.t];if(!d||d.s!==b.s)continue;const rx=b.x-e.x,ry=b.y-(e.y+d.r*(d.mo||0)),al=rx*ux+ry*uy,sc=Math.abs(rx*uy-ry*ux)+(al<0?-al*3:al*.05);if(sc<bs){bs=sc;t=e.t}}
+ for(const e of E){const d=T[e.t];if(!d||(d.bs||d.s)!==b.s)continue;const rx=b.x-e.x,ry=b.y-(e.y+d.r*(d.mo||0)),al=rx*ux+ry*uy,sc=Math.abs(rx*uy-ry*ux)+(al<0?-al*3:al*.05);if(sc<bs){bs=sc;t=e.t}}
  if(bs>60)t=null;SHW.set(b,t);return t}
 const HALO3={},rgba3=(c,a)=>{const [r,g,b]=rgb3(c);return 'rgba('+r+','+g+','+b+','+a+')'};
 function halo3(c){if(HALO3[c])return HALO3[c];const m=document.createElement('canvas');m.width=m.height=64;const g=m.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);

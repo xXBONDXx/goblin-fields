@@ -31,10 +31,10 @@ const ibL=(b,wx,wy)=>{if(b.ox==null){const o=WO[b.z];return [wx-o[0],wy-o[1]]}co
 const ibW=(b,u,v)=>{if(b.ox==null){const o=WO[b.z];return [o[0]+u,o[1]+v]}const [fx,fy]=IBF[b.r];return [b.ox+fy*u+fx*v,b.oy+fy*v-fx*u]};
 /* the building whose walls (x, y) is inside, in area z, or null */
 function ibAt(z,x,y){const o=WO[z];return o?ibAtW(o[0]+x,o[1]+y,z===ELZ):null}
-/* the first building from number i on that is within 170 of the spot, or -1: most of the world is nowhere near one, so this comes first
+/* the first building from number i on that is within IBRD of the spot, or -1: most of the world is nowhere near one, so this comes first
    (IBM_: each one's middle x, y in one flat list, made once at load by ibInns) */
-let IBM_=null;
-function ibNext(i,wx,wy){if(!IBM_)return i<IB.length?i:-1;for(let j=i*2;j<IBM_.length;j+=2){const dx=wx-IBM_[j],dy=wy-IBM_[j+1];if(dx<170&&dx>-170&&dy<170&&dy>-170)return j/2}return -1}
+let IBM_=null;const IBRD=310; /* (the grand church is the biggest: world/abbey.js) */
+function ibNext(i,wx,wy){if(!IBM_)return i<IB.length?i:-1;for(let j=i*2;j<IBM_.length;j+=2){const dx=wx-IBM_[j],dy=wy-IBM_[j+1];if(dx<IBRD&&dx>-IBRD&&dy<IBRD&&dy>-IBRD)return j/2}return -1}
 function ibAtW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b}return null}
 /* is this spot (world, feet) in a building's walls or furniture (walking: the online world, so only + - * < >) */
 function ibBlkW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.blk[0]&&x<b.blk[2]&&y>b.blk[1]&&y<b.blk[3])return !(ibWalk(b,x,y)||(b.id==='bk'&&bkPorch(x,y)))}return false}
@@ -67,7 +67,7 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
   pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
   rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:/^(sand|mesa)$/.test(b.s)?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
-function ibWalls(b){if(b.wl&&b.wlh===KHI())return b.wl;b.wlh=KHI();const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
+function ibWalls(b){if(b.A)return b.wl||(b.wl=b.A.walls(b));if(b.wl&&b.wlh===KHI())return b.wl;b.wlh=KHI();const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
   bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
   pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
   st=ibSt(b)||(bank?{wall:'#b8b0a0',beam:'#a8a090',door:'#6a4424',frame:'#4a3018',base:'#a8a090',trim:'#6a4424'}:b.id==='w'?{wall:'#b49a76',beam:'#4a2e1a',door:'#6a4226',frame:'#2e1c10',base:'#7d776b',trim:'#4a2e1a'}:{wall:'#c8c2b4',beam:'#34344a',door:'#4a4a5e',frame:'#2e1c10',base:'#7d776b',trim:'#34344a'});
@@ -175,12 +175,12 @@ const ibUse=(m,v)=>v==='c'?m!=='i'&&m!=='L':v==='h'?m!=='o'&&m!=='L'&&m!=='c':m!
 /* one piece of wall, full height or cut away, built round its own middle */
 function ibSegM(b,g,low){const F=[],ax=g.s==='n'||g.s==='s';
  for(const q of ibWalls(b)){if(q.s!==g.s||!ibUse(q.m,low?'l':'h'))continue;
-  if(q.f){if(low||q.a<g.a||q.a>=g.e)continue;F.push(...ibB(grp3({x:-g.lx,z:-g.lz},q.f)));continue}
+  if(q.f){if(low||q.a<g.a||q.a>=g.e)continue;{const R=ibB(grp3({x:-g.lx,z:-g.lz},q.f));if(b.A)q.f.forEach((f,i)=>{R[i].b=IBB+(f.b||0)});F.push(...R)}continue}
   let [x0,y0,z0,x1,y1,z1]=q.b;if(ax){x0=Math.max(x0,g.a);x1=Math.min(x1,g.e)}else{z0=Math.max(z0,g.a);z1=Math.min(z1,g.e)}
   if(low&&q.m!=='L'){if(y0>=IBLOW)continue;y1=Math.min(y1,IBLOW)}if(x1<=x0||z1<=z0||y1<=y0)continue;
   F.push(...ibB(box3(x0-g.lx,y0,z0-g.lz,x1-g.lx,y1,z1-g.lz,q.c,q.e),q.m?IBB:0))}
- return kSkin(F,ibLook(b),g.lx,g.lz)}
-function ibClosed(b){if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return kSkin(F.concat(ibRoof(b)),ibLook(b))}
+ return b.A?abSun(F):kSkin(F,ibLook(b),g.lx,g.lz)}
+function ibClosed(b){if(b.A)return b.A.closed(b);if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return kSkin(F.concat(ibRoof(b)),ibLook(b))}
 /* ---- the furniture: [model, x, y] in the area's coordinates ---- */
 const IBM={
  cnt:()=>{const F=[].concat(box3(-52,0,-7,52,14,7,'#6a4424'),box3(-54,14,-8,54,16.5,8,'#a87a4a'),ibB(box3(-52,0,6.6,52,1.6,7.4,'#3a2414'),10));for(let x=-44;x<=44;x+=11)F.push(...ibB(box3(x-.5,1.6,7,x+.5,14,7.5,'#4a2e1a'),10));return F},
@@ -250,7 +250,7 @@ const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
 function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
  const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=IBF[b.r||0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
-function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
+function ibFloorPic(b){if(b.A)return b.A.floor(b);const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
   const cx=b.dx-b.x0;px(cx-17,50,34,h-50,'#c8a030');px(cx-15,50,30,h-50,'#8a2020');for(let y=54;y<h;y+=8)px(cx-13,y,26,1,'#a02828');px(cx-1,50,2,h-50,'#a83030')}
  else{const st=ibSt(b),P_=st?st.pl:b.id==='w'?['#8a6038','#7e5632','#94683e','#83592f']:['#7a6a58','#6e604e','#857462','#736452'];
@@ -261,8 +261,8 @@ function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('c
    one fading over them while you come and go */
 function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=b.cut||0,me=b===ibMe(),yw=(b.r||0)*Math.PI/2,K=ibK(b);
  if(c<1){let kx=X,ky=Y;if(c>0){let m=-1e18;for(const u of [b.x0,b.x1])for(const v of [b.y0,b.y1]){const [x,y]=ibW(b,u,v),d=GT[1]*x+GT[3]*y;if(d>m){m=d;kx=x;ky=y}}} /* fading: over everything inside */
-  UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
-   ctx.globalAlpha=(1-c)*ELA;U3(X,Y);m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
+  UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'&&!b.A){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
+   ctx.globalAlpha=(1-c)*ELA;U3(X,Y);if(b.A&&!c)rmFade({x:X,y:Y,hw:(b.x1-b.x0)/2,hd:(b.y1-b.y0)/2,hh:200});m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
    if(b.inn){U1(X,Y);tx(b.lab,X,Y-118*ZM,'#f8e0a0',11,'center')}else{const ly=Y-cy+(b.ly||b.y1);U1(X,ly);tx(b.lab,X,ly-b.lh*ZM,'#f8e0a0',13,'center')}ctx.globalAlpha=1}})}
  if(!c)return;
  const [ox,oy]=ibW(b,0,0);

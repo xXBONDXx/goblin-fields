@@ -62,7 +62,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  L.push({t:'town',x:WO[0][0]+400,y:WO[0][1]+280,n:'The town'});for(const S of STL)if(MTOWN.has(S.k))L.push({t:'town',x:S.x,y:S.y,n:S.n});
  for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
  return L}
-const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp']),MSHOPZ=5; /* shops show from 5x zoom in */
+const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
 const MPRI={town:0,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */

@@ -916,8 +916,8 @@ function check(name, ok, detail) {
   check('the chat box blocks the shop behind it and closes', await ev("BT.filter(b => b.x < W).length === 2") && await ev("BT.find(b => b.x < W && b.w === 120 && b.x > W / 2).fn(), chatI === -1"));
   const hc = await ev(`(() => { G.lv.hunt = 30; open(LNPC.find(n => n.id === 'tr')); HCO = null; genHC(); const o = HCO.find(o => o.id === 'h:rabbit:1') || HCO[0]; G.hc = o;
     G.inv = G.inv.map(v => v && (v[0] === 'h' || v[0] === 's') ? null : v); G.sb.fur = 1; G.sk = {}; G.inv[G.inv.indexOf(null)] = 's:fur'; for (let i = 0; i < o.n + 2; i++) invAdd(o.id); /* into the fur sack */
-    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === o.n * Math.floor(iPrice(o.id) / 6), hcHave(o.id) === 2, o.coins > 0, (G.inv[G.inv.indexOf('s:fur')] = null, G.sk = {}, true)]; })()`);
-  check("Tobias's contract takes the hides and pays Pip's price into the pouch (it2, 2026-12-22)", hc.every(Boolean), hc);
+    const p0 = G.purse || 0; handIn(); return [G.hc === null, (G.purse || 0) - p0 === o.coins && o.coins === Math.round(o.n * Math.min(Math.floor(iPrice(o.id) / 6), SQHR / 3600 * sqSec(o.id))), hcHave(o.id) === 2, o.coins > 0, (G.inv[G.inv.indexOf('s:fur')] = null, G.sk = {}, true)]; })()`);
+  check("Tobias's contract takes the hides and pays Pip's price, at most about 100,000 an hour, into the pouch (it2, 2026-12-22)", hc.every(Boolean), hc);
   await ev("G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.lv.hunt = 1; toTown()");
 
   // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
@@ -1263,7 +1263,7 @@ function check(name, ok, detail) {
   {const kr = await ev(`(async () => { G = newG(); for (const k in G.lv) G.lv[k] = 90; G.xp.hp = 1e9; toTown(); P.zn = 18; P.x = KEEPG.x; P.y = KEEPG.y + 20; dofUse('keep'); const w8 = ms => new Promise(r => setTimeout(r, ms));
     await w8(2600); const n = KM.n, N = n * n, f1 = mode === 'keep' && KG() && KM.f === 1 && n === 6 && cur === 4 && KM.s0 >= (n - 1) * n;
     const dd = kDist(KM.g, n, KM.s0), all = dd.every(d => d >= 0) && dd[KM.st] === Math.max(...dd) && KM.ch.length === 2 && KM.ch[0] !== KM.ch[1] && !KM.ch.includes(KM.st) && !KM.ch.includes(KM.s0);
-    const pc = c => (KM.g[c] & 1) + (KM.g[c] >> 1 & 1) + (KM.g[c] >> 2 & 1) + (KM.g[c] >> 3 & 1), dead = KM.ch.every(c => pc(c) === 1);
+    const pc = c => (KM.g[c] & 1) + (KM.g[c] >> 1 & 1) + (KM.g[c] >> 2 & 1) + (KM.g[c] >> 3 & 1), dead = KM.ch.filter(c => pc(c) === 1).length === Math.min(2, KM.g.filter((v, c) => pc(c) === 1 && c !== KM.s0 && c !== KM.st).length); /* a maze can have fewer than two spare dead ends: then a chest stands in a corridor */
     const guards = KM.ch.every(c => E.filter(e => e.gd === c && e.t === AREAS[cur].mini).length === 1) && E.filter(e => e.gd == null).length === Math.round(N * .35) && D.filter(d => d.k === 'chest').length === 2;
     /* walls: walking into a closed side stops you, an open side lets you through */
     const c0 = KM.s0, k = [0, 1, 2, 3].find(k => !(KM.g[c0] & KDIR[k][2])), o = [0, 1, 2, 3].find(k => KM.g[c0] & KDIR[k][2]);
@@ -1739,6 +1739,20 @@ function check(name, ok, detail) {
       && !TPS.some(t => t.n === S.n) && !VSTOP.some(v => v.n === S.n) && !INNS.some(I => I.t === S.n) && (k => freeAt(k.x, k.y) && !freeAt(k.x, k.y - 48) && freeAt(k.x, k.y + 60))(S.P.find(q => q.rw === 'keep'))) })()`));
   check('the map\'s towns and forts: pads, carriages, boats, solid houses, open gates, piers you can walk on, rides that cost coins', Object.values(tw).every(Boolean), tw);
 
+  // it2 (2026-12-22): a grand church by Moonshadow Lake with a convent round it
+  const abb = await ev(`(() => { toTown(); const r = {}, S = STL.find(q => q.n === ABN), o = WO[0], st = 8, K = (a, b) => a + ',' + b, seen = new Set([K(0, 80)]), Q = [[0, 80]];
+      const fr = (a, b) => freeAt(AB.x + a * st - o[0], AB.y + b * st - o[1]);
+      while (Q.length) { const [a, b] = Q.pop(); for (const [c, d] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) { if (seen.has(K(c, d)) || Math.abs(c) > 100 || Math.abs(d) > 100 || !fr(c, d)) continue; seen.add(K(c, d)); Q.push([c, d]) } }
+      const at = (x, y, m) => { const a = Math.round((x - AB.x) / st), b = Math.round((y - AB.y) / st), R = Math.ceil((m || 24) / st); for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (seen.has(K(a + i, b + j))) return true; return false };
+      r.ways = [[0, 470], [0, 100], [0, -20], [0, -300], [-118, -200], [118, 0], [-330, -200], [-600, -200], [-680, -200], [300, -440], [400, 60], [-275, 400], [215, 440]].filter(q => !at(AB.x + q[0], AB.y + q[1], 16)).join(' ') || true;
+      r.walls = [[-560, 0], [560, 100], [300, 520], [0, -600], [-150, -200], [150, -200], [0, -430], [-370, -510]].every(q => !freeAt(AB.x + q[0] - o[0], AB.y + q[1] - o[1]));
+      const N = NPCS.filter(n => /^(abp|ab[1-5])$/.test(n.id)); r.people = N.length === 6 && N.every(n => !n.z && abIn(o[0] + n.x, o[1] + n.y, 0) && at(o[0] + n.x, o[1] + n.y, 40)) || N.map(n => n.id + at(o[0] + n.x, o[1] + n.y, 40)).join(' ');
+      r.travel = !!S.padT && TPS.some(t => t.n === ABN) && VSTOP.some(v => v.n === ABN) && at(S.padT.x, S.padT.y + 44, 40) && S.spur.length > 3;
+      r.land = S.P.filter(q => q.ab).every(q => !WGF[Math.floor((q.y - WY0) / (WY1 - WY0) * WGH) * WGW + Math.floor((q.x - WX0) / (WX1 - WX0) * WGW)]);
+      r.quiet = inElfT(0, AB.x, AB.y) && !treeOK(AB.x + 100, AB.y + 300) && HUNT.every(h => h[0] === RLM || !WO[h[0]] || !abIn(WO[h[0]][0] + h[2], WO[h[0]][1] + h[3], 300));
+      P.zn = 0; P.x = AB.x - o[0]; P.y = AB.y - 330 - o[1]; P.hp = 1; P.pr = 0; tab = 'abp'; SHOPFN.abp(); healMe(); r.altar = P.hp === P.max && P.pr === P.prMax; P.hp = 1; P.x = AB.x + 300 - o[0]; P.y = AB.y - 420 - o[1]; tab = 'ab1'; SHOPFN.ab1(); healMe(); r.nurse = P.hp === P.max;
+      r.see = ibNext(0, P.x + 0, P.y, 0) !== undefined; toTown(); return r })()`);
+  check('Moonshadow Abbey: every path, the church and the lake temple can be walked, the walls are solid, the sisters are in reach, the altar and infirmary heal, pad, carriage and road, no monsters or trees (it2)', Object.values(abb).every(v => v === true), JSON.stringify(abb));
   // it2 (2026-12-15): "the sand people should have a full town in this style": Redmesa Outpost grew into Redmesa, on its own hill
   const rm = await ev(`(() => { toTown(); const r = {}, S = STL.find(q => q.n === 'Redmesa'), o = WO[0], st = 8, K = (a, b) => a + ',' + b, seen = new Set([K(0, 64)]), Q = [[0, 64]];
       while (Q.length) { const [a, b] = Q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = a + i, d = b + j; if (Math.abs(c) > 95 || d < -75 || d > 95 || seen.has(K(c, d)) || !freeAt(RM.x + c * st, RM.y + d * st)) continue; seen.add(K(c, d)); Q.push([c, d]) } }

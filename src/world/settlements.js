@@ -161,6 +161,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
     const w=[Math.min(x,ex)-16,Math.min(y,ey)-16,Math.max(x,ex)+16,Math.max(y,ey)+16];S.W=[w];const bx=ex+dy*40,by=ey-dx*40;put(S,'boat',bx,by,{r});
     if(k!=='pier'&&s!=='pirate')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
   LANDW=false;
+ {const S={n:ABN,k:'abbey',c:'humans',P:[],B:[]};STL.push(S);abTown(S,put,solid,near)} /* the grand church and its convent (world/abbey.js) */
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
  old('The town square',0,1384,282,'cart','humans') /* outside the east gate, just past the garrison (it2, 2026-12-21; it stood south-east of the fountain) */;old('The port',6,520,-60,'cart','humans') /* on the road in, not on the boards (it2, 2026-12-15) */;old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
@@ -184,12 +185,13 @@ function stlBlk(x,y){if(!STLB)return false;const L=STLB.get(Math.floor(x/512)*65
 function stlWalk(x,y){if(!STLW)return false;const L=STLW.get(Math.floor(x/512)*65536+Math.floor(y/512));if(!L)return false;for(const b of L)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false}
 const stlAt=(x,y)=>{if(!STLG)return null;const L=STLG.get(Math.floor(x/1024)*65536+Math.floor(y/1024));if(!L)return null;for(const S of L){const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.r+120)*(S.r+120))return S}return null};
 /* the plaza's ground: the country's paving round the middle, thinning out at the edge */
-function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)return rmGround(x,y,r);const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
+function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)return rmGround(x,y,r);if(S.ab)return abGround(x,y,r);const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
  const by=Math.floor(y/14),bx=Math.floor((x+(by&1)*9)/18),G_=STY[S.c].gr;if(d>S.pl-50&&ART.hash(bx,by,93)<(d-S.pl+50)/50)return null;if(y-by*14<2&&r<.7)return C3(shade(G_[0],-18));return C3(G_[Math.floor(ART.hash(bx,by,95)*G_.length)])}
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}const {x,y,k}=q,s=S.c;
+ for(const S of seen)if(S.ab&&Math.abs(S.x-px)<1700*VFR&&Math.abs(S.y-py)<1500*VFR)abLines();
+ for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}if(q.ab){abPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
    if(k==='h'){if(s==='humans')m3('hs3:'+q.i,()=>house3(q.i),x,y,yw,8,false,{st:1});else m3('sh:'+s+':'+q.i,()=>stlHouse(s,q.i),x,y,yw,8,false,{st:1});if(s!=='forgotten'&&q.i%2)litW(x,y+20,26,60,'255,190,90');return}
    if(k==='eh'){sh3(x,y,30);m3('elft3:'+q.e,()=>elft3(q.e),x,y,CAMYAW,8,false,{st:1});litW(x,y,ELTH+30,90,'200,240,160');return}

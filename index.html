@@ -5304,10 +5304,10 @@ const ibL=(b,wx,wy)=>{if(b.ox==null){const o=WO[b.z];return [wx-o[0],wy-o[1]]}co
 const ibW=(b,u,v)=>{if(b.ox==null){const o=WO[b.z];return [o[0]+u,o[1]+v]}const [fx,fy]=IBF[b.r];return [b.ox+fy*u+fx*v,b.oy+fy*v-fx*u]};
 /* the building whose walls (x, y) is inside, in area z, or null */
 function ibAt(z,x,y){const o=WO[z];return o?ibAtW(o[0]+x,o[1]+y,z===ELZ):null}
-/* the first building from number i on that is within 170 of the spot, or -1: most of the world is nowhere near one, so this comes first
+/* the first building from number i on that is within IBRD of the spot, or -1: most of the world is nowhere near one, so this comes first
    (IBM_: each one's middle x, y in one flat list, made once at load by ibInns) */
-let IBM_=null;
-function ibNext(i,wx,wy){if(!IBM_)return i<IB.length?i:-1;for(let j=i*2;j<IBM_.length;j+=2){const dx=wx-IBM_[j],dy=wy-IBM_[j+1];if(dx<170&&dx>-170&&dy<170&&dy>-170)return j/2}return -1}
+let IBM_=null;const IBRD=310; /* (the grand church is the biggest: world/abbey.js) */
+function ibNext(i,wx,wy){if(!IBM_)return i<IB.length?i:-1;for(let j=i*2;j<IBM_.length;j+=2){const dx=wx-IBM_[j],dy=wy-IBM_[j+1];if(dx<IBRD&&dx>-IBRD&&dy<IBRD&&dy>-IBRD)return j/2}return -1}
 function ibAtW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b}return null}
 /* is this spot (world, feet) in a building's walls or furniture (walking: the online world, so only + - * < >) */
 function ibBlkW(wx,wy,u){for(let i=ibNext(0,wx,wy);i>=0;i=ibNext(i+1,wx,wy)){const b=IB[i];if(!!b.up!==!!u)continue;const [x,y]=ibL(b,wx,wy);if(x>b.blk[0]&&x<b.blk[2]&&y>b.blk[1]&&y<b.blk[3])return !(ibWalk(b,x,y)||(b.id==='bk'&&bkPorch(x,y)))}return false}
@@ -5340,7 +5340,7 @@ const IBS={s:{wall:'#c8b890',beam:'#4a5a2e',door:'#6a4a26',frame:'#2e2410',base:
 const ibSt=b=>{if(b.inn){const S=STY[b.s],hu=b.s==='humans';return {wall:hu?'#e0d0ac':S.w2,beam:hu?'#4a3018':S.tr,door:'#6a4426',frame:'#2e1c10',base:hu?'#9a948a':S.w,trim:hu?'#5a3a20':S.tr,roof:S.rf,
   pl:b.s==='forgotten'?['#4a3a34','#42342e','#52403a','#463832']:/^(sand|mesa)$/.test(b.s)?['#c89a68','#bc8e5c','#d0a474','#c29462']:['#8a6038','#7e5632','#94683e','#83592f'],
   rug:b.s==='elves'?['#2a7a6a','#e8e0b0']:b.s==='dwarves'?['#5a3a8a','#c89a4a']:b.s==='forgotten'?['#6a1a1a','#8a6a3a']:/^(sand|mesa)$/.test(b.s)?['#b8502a','#f0d89a']:['#8a2a24','#d0a850']}}return IBS[b.id]};
-function ibWalls(b){if(b.wl&&b.wlh===KHI())return b.wl;b.wlh=KHI();const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
+function ibWalls(b){if(b.A)return b.wl||(b.wl=b.A.walls(b));if(b.wl&&b.wlh===KHI())return b.wl;b.wlh=KHI();const w=b.x1-b.x0,d=b.y1-b.y0,X0=-w/2,X1=w/2,Z0=-d/2,Z1=d/2,T=b.T,H_=b.h,dl=b.dx-(b.x0+b.x1)/2-b.dw/2,dr=dl+b.dw,L=[],
   bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),o=(...a)=>bx(...a.slice(0,8),'o',a[8]),i=(...a)=>bx(...a.slice(0,8),'i',a[8]),
   pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),bank=b.id==='bk',
   st=ibSt(b)||(bank?{wall:'#b8b0a0',beam:'#a8a090',door:'#6a4424',frame:'#4a3018',base:'#a8a090',trim:'#6a4424'}:b.id==='w'?{wall:'#b49a76',beam:'#4a2e1a',door:'#6a4226',frame:'#2e1c10',base:'#7d776b',trim:'#4a2e1a'}:{wall:'#c8c2b4',beam:'#34344a',door:'#4a4a5e',frame:'#2e1c10',base:'#7d776b',trim:'#34344a'});
@@ -5448,12 +5448,12 @@ const ibUse=(m,v)=>v==='c'?m!=='i'&&m!=='L':v==='h'?m!=='o'&&m!=='L'&&m!=='c':m!
 /* one piece of wall, full height or cut away, built round its own middle */
 function ibSegM(b,g,low){const F=[],ax=g.s==='n'||g.s==='s';
  for(const q of ibWalls(b)){if(q.s!==g.s||!ibUse(q.m,low?'l':'h'))continue;
-  if(q.f){if(low||q.a<g.a||q.a>=g.e)continue;F.push(...ibB(grp3({x:-g.lx,z:-g.lz},q.f)));continue}
+  if(q.f){if(low||q.a<g.a||q.a>=g.e)continue;{const R=ibB(grp3({x:-g.lx,z:-g.lz},q.f));if(b.A)q.f.forEach((f,i)=>{R[i].b=IBB+(f.b||0)});F.push(...R)}continue}
   let [x0,y0,z0,x1,y1,z1]=q.b;if(ax){x0=Math.max(x0,g.a);x1=Math.min(x1,g.e)}else{z0=Math.max(z0,g.a);z1=Math.min(z1,g.e)}
   if(low&&q.m!=='L'){if(y0>=IBLOW)continue;y1=Math.min(y1,IBLOW)}if(x1<=x0||z1<=z0||y1<=y0)continue;
   F.push(...ibB(box3(x0-g.lx,y0,z0-g.lz,x1-g.lx,y1,z1-g.lz,q.c,q.e),q.m?IBB:0))}
- return kSkin(F,ibLook(b),g.lx,g.lz)}
-function ibClosed(b){if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return kSkin(F.concat(ibRoof(b)),ibLook(b))}
+ return b.A?abSun(F):kSkin(F,ibLook(b),g.lx,g.lz)}
+function ibClosed(b){if(b.A)return b.A.closed(b);if(b.inn)return innModel(b.s);const F=[];for(const q of ibWalls(b)){if(!ibUse(q.m,'c'))continue;if(q.f)F.push(...ibB(grp3({},q.f)));else F.push(...ibB(box3(...q.b,q.c,q.e),q.m&&q.m!=='c'?IBB:0))}return kSkin(F.concat(ibRoof(b)),ibLook(b))}
 /* ---- the furniture: [model, x, y] in the area's coordinates ---- */
 const IBM={
  cnt:()=>{const F=[].concat(box3(-52,0,-7,52,14,7,'#6a4424'),box3(-54,14,-8,54,16.5,8,'#a87a4a'),ibB(box3(-52,0,6.6,52,1.6,7.4,'#3a2414'),10));for(let x=-44;x<=44;x+=11)F.push(...ibB(box3(x-.5,1.6,7,x+.5,14,7.5,'#4a2e1a'),10));return F},
@@ -5523,7 +5523,7 @@ const ibK=b=>b.inn?'inn:'+b.s:b.id;
 /* the floor inside (ground, drawn once): planks in the shops, with a rug before the counter; marble in the bank, a red carpet to the counter */
 function ibFloors(px,py,u){for(const b of IB){if(!!b.up!==!!u)continue;const [cx,cy]=ibW(b,(b.x0+b.x1)/2,(b.y0+b.y1)/2);if(Math.abs(cx-px)>1000*VFR||Math.abs(cy-py)>800*VFR)continue;if(!b.fl)b.fl=ibFloorPic(b);
  const dr=()=>{OX3=OY3=0;G3();const [ox,oy]=ibW(b,0,0),[fx,fy]=IBF[b.r||0];ctx.transform(fy,-fx,fx,fy,ox,oy);ctx.drawImage(b.fl,b.x0,b.y0)};if(b.up){const x=cx-WO[ELZ][0],y=cy-WO[ELZ][1];ctx.globalAlpha=ELF[elNr(x,y)];atH(cnH(x,y),dr);ctx.globalAlpha=1}else dr()}}
-function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
+function ibFloorPic(b){if(b.A)return b.A.floor(b);const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},R_=Math.random;
  if(b.id==='bk'){for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){const k=((x+y)/12)%2;px(x,y,12,12,k?'#d8d0c0':'#9a948a');px(x,y,12,1,'rgba(255,255,255,.18)');px(x,y+11,12,1,'rgba(0,0,0,.15)')}
   const cx=b.dx-b.x0;px(cx-17,50,34,h-50,'#c8a030');px(cx-15,50,30,h-50,'#8a2020');for(let y=54;y<h;y+=8)px(cx-13,y,26,1,'#a02828');px(cx-1,50,2,h-50,'#a83030')}
  else{const st=ibSt(b),P_=st?st.pl:b.id==='w'?['#8a6038','#7e5632','#94683e','#83592f']:['#7a6a58','#6e604e','#857462','#736452'];
@@ -5534,8 +5534,8 @@ function ibFloorPic(b){const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('c
    one fading over them while you come and go */
 function ibDraw(b){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,[X,Y]=ibW(b,cx,cy),c=b.cut||0,me=b===ibMe(),yw=(b.r||0)*Math.PI/2,K=ibK(b);
  if(c<1){let kx=X,ky=Y;if(c>0){let m=-1e18;for(const u of [b.x0,b.x1])for(const v of [b.y0,b.y1]){const [x,y]=ibW(b,u,v),d=GT[1]*x+GT[3]*y;if(d>m){m=d;kx=x;ky=y}}} /* fading: over everything inside */
-  UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
-   ctx.globalAlpha=(1-c)*ELA;U3(X,Y);m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
+  UP3.push({wx:kx,wy:ky,f:()=>{OX3=OY3=0;if(b.inn)litW(X,Y,20,140,b.s==='forgotten'?'255,90,40':'255,200,110');else if(b.id!=='bk'&&!b.A){const l=(b.x1-b.x0)*.35,y=Y+(b.y1-b.y0)/2;litW(X-l,y,26,70,'255,190,90');litW(X+l,y,26,70,'255,190,90')}
+   ctx.globalAlpha=(1-c)*ELA;U3(X,Y);if(b.A&&!c)rmFade({x:X,y:Y,hw:(b.x1-b.x0)/2,hd:(b.y1-b.y0)/2,hh:200});m3('ib:'+K,()=>ibClosed(b),X,Y,CAMYAW+yw,8,false,{st:1});
    if(b.inn){U1(X,Y);tx(b.lab,X,Y-118*ZM,'#f8e0a0',11,'center')}else{const ly=Y-cy+(b.ly||b.y1);U1(X,ly);tx(b.lab,X,ly-b.lh*ZM,'#f8e0a0',13,'center')}ctx.globalAlpha=1}})}
  if(!c)return;
  const [ox,oy]=ibW(b,0,0);
@@ -5710,6 +5710,195 @@ const KITS = [
 ];
 return { KIT_KEYS, KITS };
 })();
+/* ---- npcs/abbey-gardener.js ---- */
+/* Sister Oda, hoeing the kitchen garden of Moonshadow Abbey */
+NPC({
+  id: "ab2",
+  name: "Sister Oda",
+  role: "Gardener",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -4395, y: -5001 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 0,
+  title: "SISTER ODA",
+  look: {top:'#e8e2d2',arm:'#e8e2d2',robe:'#e8e2d2',trim:'#e0b83c',sk:SKIN[3],fem:1,hair:{s:0,c:'#6b4423'},wp:'fist'},
+  move: { type: 'stand', job: 'hoe' },
+  accessories: ["nun's veil #2e4a86", "holy symbol", "apron #6a8a5a"],
+  says: {
+    greet: [
+      "Mind the seedlings!",
+      "Bless you, not on the cabbages.",
+    ],
+    idle: [
+      "Weeds don't keep holy days.",
+      "Rain by evening, my knees say.",
+      "Lavender for sleep, sage for sense.",
+    ],
+  },
+  chat: [
+    "Sister Oda. I pray with a hoe. Things grow better that way.",
+    "The bees are Mother Superior out here. I only work for them.",
+    "Those beds are herbs, those are supper, and the roses are just because.",
+  ],
+});
+/* ---- npcs/abbey-gatekeeper.js ---- */
+/* Sister Petra, just inside the south gate of Moonshadow Abbey */
+NPC({
+  id: "ab3",
+  name: "Sister Petra",
+  role: "Gatekeeper",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -4058, y: -4910 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 0,
+  title: "SISTER PETRA",
+  look: {top:'#f4f1e8',arm:'#f4f1e8',robe:'#f4f1e8',trim:'#e0b83c',sk:SKIN[4],fem:1,hair:{s:0,c:'#1e1a18'},wp:'fist'},
+  move: { type: 'stand' },
+  accessories: ["nun's veil #2e4a86", "holy symbol", "lantern"],
+  says: {
+    greet: [
+      "Welcome to Moonshadow Abbey.",
+      "Wipe your boots, please. Marble.",
+    ],
+    idle: [
+      "Everyone's welcome. Swords too, if they behave.",
+      "The church is straight ahead.",
+      "The lake path is through the west gate.",
+    ],
+  },
+  chat: [
+    "Welcome to Moonshadow Abbey. The church is straight ahead, the infirmary is behind it on the right, and supper is at dusk.",
+    "The carriage stops just outside, and the teleport pad is by the wall. Walk up to it once and it will know you.",
+    "There's a little temple out by the lake. Go at sunset, if you can.",
+  ],
+});
+/* ---- npcs/abbey-high-priestess.js ---- */
+/* High Priestess Elowen, at the altar of the grand church in Moonshadow Abbey: she will give the prayer blessing (it2, 2026-12-22) */
+NPC({
+  id: "abp",
+  name: "High Priestess Elowen",
+  role: "Keeper of the Dawn",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -4120, y: -5712 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 2,
+  title: "THE HIGH PRIESTESS",
+  look: {top:'#fbf8f0',arm:'#fbf8f0',robe:'#fbf8f0',trim:'#e0b83c',cape:'#2e4a86',sk:SKIN[1],fem:1,hair:{s:3,c:'#f2f2f2'},wp:'staff',orb:'#fff0b0',wc:'#e0b83c'},
+  move: { type: 'stand' },
+  accessories: ["circlet", "halo", "holy symbol"],
+  says: {
+    greet: [
+      "The light found you.",
+      "Come in. The doors are never shut.",
+    ],
+    idle: [
+      "Dawn comes to everyone.",
+      "Listen. You can hear the lake.",
+      "One candle for each lost traveller.",
+    ],
+    night: [
+      "The night only borrows the sky.",
+    ],
+    lowHp: [
+      "You're hurt. Kneel at the altar.",
+    ],
+  },
+  chat: [
+    "I am Elowen. I keep the dawn's light in this house, and my sisters keep me.",
+    "You have felt it, haven't you? Down in the dungeons your prayers are answered. Out here, under the open sky, nobody hears them.",
+    "There is a blessing that changes that. The rite is an old one, and my sisters are still making it ready. Come back to me soon.",
+    "Until then, pray at the altar whenever you're worn thin. It asks for nothing.",
+  ],
+});
+/* ---- npcs/abbey-infirmarian.js ---- */
+/* Sister Maren, by the infirmary of Moonshadow Abbey: heals HP and prayer for free, as Sylwen and Yasmin do */
+NPC({
+  id: "ab1",
+  name: "Sister Maren",
+  role: "Infirmary",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -3820, y: -5790 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 0,
+  title: "SISTER MAREN: HEALER",
+  look: {top:'#f4f1e8',arm:'#f4f1e8',robe:'#f4f1e8',trim:'#e0b83c',sk:SKIN[2],fem:1,hair:{s:0,c:'#4a3020'},wp:'fist'},
+  move: { type: 'stand' },
+  accessories: ["nun's veil #2e4a86", "holy symbol", "satchel"],
+  says: {
+    greet: [
+      "Sit. Let me look at that.",
+      "Who bit you this time?",
+    ],
+    idle: [
+      "Clean water, clean cloth, clean hands.",
+      "We're low on willow bark.",
+    ],
+    lowHp: [
+      "Oh, you're in a state. Here, quickly.",
+    ],
+  },
+  chat: [
+    "Sister Maren. I've stitched up farmers, soldiers and one very sorry orc.",
+    "The herbs come from the kitchen garden. The patience comes from practice.",
+    "The altar in the church will do the same for you. But I have biscuits.",
+  ],
+});
+/* ---- npcs/abbey-novice.js ---- */
+/* Novice Wren, sweeping in front of the grand church of Moonshadow Abbey */
+NPC({
+  id: "ab5",
+  name: "Novice Wren",
+  role: "Novice",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -4000, y: -5255 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 0,
+  title: "NOVICE WREN",
+  look: {top:'#c8d4e8',arm:'#c8d4e8',robe:'#c8d4e8',trim:'#e0b83c',sk:SKIN[1],fem:1,hair:{s:2,c:'#e0c068'},wp:'fist'},
+  move: { type: 'stand', job: 'sweep' },
+  accessories: ["headscarf #f4f1e8"],
+  says: {
+    greet: [
+      "Oh! A real adventurer!",
+      "I just swept there...",
+    ],
+    idle: [
+      "Sweep, sweep, sweep.",
+      "There are nine hundred and twelve tiles.",
+      "One day I'll light the big candles.",
+    ],
+  },
+  chat: [
+    "I'm Wren! I'm only a novice, so I get the broom. Everybody starts with the broom.",
+    "Have you seen a dragon? Don't tell Sister Petra I asked.",
+    "High Priestess Elowen says the light is in everyone. Even goblins. I asked.",
+  ],
+});
+/* ---- npcs/abbey-scholar.js ---- */
+/* Sister Linnea, walking round the cloister of Moonshadow Abbey */
+NPC({
+  id: "ab4",
+  name: "Sister Linnea",
+  role: "Scribe",
+  colour: "#e0b83c",
+  where: { zone: 0, x: -4450, y: -5500 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
+  shape: 0,
+  title: "SISTER LINNEA",
+  look: {top:'#f4f1e8',arm:'#f4f1e8',robe:'#f4f1e8',trim:'#e0b83c',sk:SKIN[0],fem:1,hair:{s:0,c:'#c8641e'},wp:'fist'},
+  move: { type: 'route', path: [[-4566, -5500], [-4566, -5731], [-4334, -5731], [-4334, -5500]], wait: 4 },
+  accessories: ["nun's veil #2e4a86", "holy symbol", "scripture"],
+  says: {
+    greet: [
+      "Hm? Oh! Hello.",
+      "Shh. Well, quietly, anyway.",
+    ],
+    idle: [
+      "Four sides, forty steps each.",
+      "...and on the third day, it rained.",
+      "I think best walking.",
+    ],
+  },
+  chat: [
+    "Sister Linnea. I copy the old books, and I walk round this garden when my hand cramps.",
+    "This abbey is older than the town. The first sisters rowed the marble across the lake, one block at a time.",
+    "If you find any old books out there, don't let them get wet. That's all I ask.",
+  ],
+});
 /* ---- npcs/aldwyn.js ---- */
 /* Captain Aldwyn (Knight captain), Dawnwatch Keep on the south-west peninsula. */
 NPC({
@@ -12859,7 +13048,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
+const SHOPFN={kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -13178,12 +13367,16 @@ function shopElf(){ST.forEach((s,ci)=>{const x=12+ci*262,i=ELW[s],it=ITEMS[s][i]
   if(eq)tx('EQUIPPED',x+10,y+100,'#ff0',11);else if(have)tx('owned',x+10,y+100,'#8a8',11);
   btn(x+120,y+70,125,28,!invFree()?'Bag full':'Buy '+it[3].toLocaleString(),()=>buy(id),null,cash()<it[3]||!invFree())});
  tx('Elven weapons: light, sharp and very dear.',W/2,270,'#c8e0b0',12,'center')}
-/* where a healer works: the elven town's treetops (Sylwen), Redmesa (Yasmin). Comparisons only: the order 'eh' asks it on every computer */
-const healAt=p=>p.zn===ELZ?elTnAt(p.x,p.y,60)===ELTN[0]:!p.zn&&rmIn(WO[0][0]+p.x,WO[0][1]+p.y,40);
-function healMe(){if(!P||!healAt(P))return;const who=P.zn===ELZ?'Sylwen lays her hands':'Yasmin lays cool hands';if(ONLINE){order({k:'eh'});note(who+' on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note(who+' on you. You feel whole again.',3)}
-function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx((tab==='rmh'?'Yasmin':'Sylwen')+' mends any wound, free of charge.',W/2,y+34,'#e8f8e8',13,'center');
+/* where a healer works: the elven town's treetops (Sylwen), Redmesa (Yasmin), Moonshadow Abbey (Sister Maren, and the altar). Comparisons only: the order 'eh' asks it on every computer */
+const healAt=p=>p.zn===ELZ?elTnAt(p.x,p.y,60)===ELTN[0]:!p.zn&&(rmIn(WO[0][0]+p.x,WO[0][1]+p.y,40)||abIn(WO[0][0]+p.x,WO[0][1]+p.y,0));
+function healMe(){if(!P||!healAt(P))return;const who=P.zn===ELZ?'Sylwen lays her hands':tab==='abp'?'The dawn’s light falls':tab==='ab1'?'Sister Maren lays warm hands':'Yasmin lays cool hands';if(ONLINE){order({k:'eh'});note(who+' on you. You feel whole again.',3);return}P.hp=P.max;P.pr=P.prMax;sfx('cast');note(who+' on you. You feel whole again.',3)}
+function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx((tab==='rmh'?'Yasmin':tab==='ab1'?'Sister Maren':'Sylwen')+' mends any wound, free of charge.',W/2,y+34,'#e8f8e8',13,'center');
  tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+70,'#bfe8c8',13,'center');
  btn(W/2-90,y+104,180,40,'Heal me',healMe,'#2a6a4a',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}
+/* High Priestess Elowen, in the grand church (world/abbey.js). The blessing itself comes with her quest (it2, 2026-12-22: 5a, 4a) */
+function shopPriest(){const x=W/2-210,y=110;card(x,y,420,200);tx('The altar of the Dawn',W/2,y+32,'#ffe8a8',15,'center');wrap('Pray here and the light makes you whole, HP and prayer both. It asks for nothing.',54).forEach((l,i)=>tx(l,W/2,y+58+i*16,'#ddd',12,'center'));
+ tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+110,'#bfd8f8',13,'center');
+ btn(W/2-100,y+134,200,40,'Pray at the altar',healMe,'#2e4a86',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}
 function shopVil(){const n=NPCS.concat(LNPC).find(q=>q.id===tab);card(W/2-200,120,400,120);tx((n?n.n:'')+(n&&n.r?', '+n.r.toLowerCase():''),W/2,160,'#ffe8a8',14,'center');tx('Click Chat to talk.',W/2,196,'#ccc',12,'center')}
 function shopW(){
  ST.forEach((s,ci)=>{
@@ -14712,7 +14905,7 @@ function safeW(x,y){if(!SAFEW){if(typeof TPS==='undefined')return false;SAFEW=[]
   for(const S of STL)if(S.pl||S.safe)SAFEW.push([S.x,S.y,S.r+SAFET])}
  if(x>CITY[0]-SAFET&&x<CITY[2]+SAFET&&y>CITY[1]-SAFET&&y<CITY[3]+SAFET)return true;
  for(const [cx,cy,r] of SAFEW){const dx=x-cx,dy=y-cy;if(dx>-r&&dx<r&&dy>-r&&dy<r&&dx*dx+dy*dy<r*r)return true}return false}
-const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(cvSafe(z,x,y))return true; /* a cave's mouth (world/hunting.js) */if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&rmIn(o[0]+x,o[1]+y,60)} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(cvSafe(z,x,y))return true; /* a cave's mouth (world/hunting.js) */if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&(rmIn(o[0]+x,o[1]+y,60)||abIn(o[0]+x,o[1]+y,60))} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -15224,6 +15417,209 @@ function rmPush(q){const u=GT[1],v=GT[3],l=Math.sqrt(u*u+v*v)||1,b=(q.hd*Math.ab
   if(q.lt===true)litW(x,y+q.hd,24,60,'255,170,80');else if(q.lt===2){litW(x-40,y+66,40,110,'255,170,80');litW(x+40,y+66,40,110,'255,170,80')}else if(q.lt===3)litW(x,y,34,130,'255,170,80');else if(q.st)litW(x,y,36,80,'255,190,110');
   if(q.lab&&!rlIn(P)&&WO[P.zn][1]+P.y>y){U1(x,y);tx('REDMESA',x,y-50*ZM*CP3,'#f8e0a0',13,'center')}}})}
 /* ===== end of redmesa ===== */
+/* ===== moonshadow abbey ===== */
+/* the grand church by Moonshadow Lake and the convent round it (it2, 2026-12-22: "near the lake", "its own sort of convent or nunnery around
+   it", "marble with gold accents"). It's a place of STL like a town (abTown, called once by settlements.js), so its walls are solid through
+   stlBlk, monsters keep out and no trees grow in it. The church itself is a building you walk into (IB 'ch', 3d/buildings.js) with walls, roof and
+   floor of its own (b.A). Everything is in px from the abbey's middle (AB): the wall ABW, gates south (the road) and west (the lake).
+   Loaded before settlements.js, so nothing here may use STL while loading. The nuns are npcs/abbey-*.js */
+const ABN='Moonshadow Abbey',AB={x:-4120,y:-5350},ABW=[-560,-600,560,520],ABG=-200; /* ABG: how far down the west wall its gate is */
+/* in the abbey, or m px round it (walking, healing ask this: comparisons only) */
+const abIn=(x,y,m)=>x>AB.x+ABW[0]-m&&x<AB.x+ABW[2]+m&&y>AB.y+ABW[1]-m&&y<AB.y+ABW[3]+m;
+const ABC={m:['#f2eee4','#ebe6da','#f7f4ec','#e6e0d2'],d:'#cfc8b8',g:'#e0b83c',g2:'#c89a28',r:'#46648e',r2:'#5878a4',k:'#3a2c20'};
+/* grp3, but every face keeps its b (how far forward the painter puts it): the glass must win over its frame */
+const abG=(o,...L)=>{const S=L.flat(),R=grp3(o,S);S.forEach((f,i)=>{if(f.b)R[i].b=f.b});return R};
+/* ---- models. A wall in patches (so the painter gets blocks of a size right), with a flat top ---- */
+function abWal(F,x0,z0,x1,z1,y0,y1,sd,o){o=o||{};const H_=y1-y0,ny=Math.max(1,Math.round(H_/30));for(let s=0;s<4;s++){if(o.no&&o.no.includes(s))continue;const L=s%2?z1-z0:x1-x0,nx=Math.max(1,Math.round(L/34));
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=i/nx,d=(i+1)/nx,p=y0+H_*j/ny,q=y0+H_*(j+1)/ny,X=x1-x0,Z=z1-z0,at=(u,y)=>s===0?[x0+X*u,y,z1]:s===1?[x1,y,z1-Z*u]:s===2?[x1-X*u,y,z0]:[x0,y,z0+Z*u];
+   F.push({p:[at(a,p),at(d,p),at(d,q),at(a,q)],c:o.c||ABC.m[Math.floor(ART.hash(i*5+s*17+(sd||0),j,611)*4)]})}}
+ if(!o.nt)F.push(...out3([[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]]],[x0,y1-9,z0],o.top||ABC.d))}
+/* a band round a block, a little proud of it */
+const abBand=(F,x0,z0,x1,z1,y,h,c,t)=>{t=t||1.2;F.push(...box3(x0-t,y,z1,x1+t,y+h,z1+t,c),...box3(x0-t,y,z0-t,x1+t,y+h,z0,c),...box3(x0-t,y,z0,x0,y+h,z1,c),...box3(x1,y,z0,x1+t,y+h,z1,c))};
+/* a tall window with a pointed top, facing +z from the spot (0, y, 0): a gold frame and coloured glass. k picks the colours */
+const ABGL=[['#3a7ad8','#e8c040','#d84a5a','#7ac8f0'],['#8a5ad8','#f0d060','#3aa0c8','#e87aa0'],['#2aa088','#f0c848','#5a7ae8','#e86a4a']];
+function abWin(w,h,k,b){const F=[],C=ABGL[(k||0)%3],n=Math.max(3,Math.round(h/7)),t=h-w*.75,q=(p,c,e,bb)=>F.push({p,c,e,b:bb});b=b||0;
+ q([[-w/2-1.6,-1.6,.3],[w/2+1.6,-1.6,.3],[w/2+1.6,t,.3],[0,h+2.6,.3],[-w/2-1.6,t,.3]],ABC.g,0,b+3);b+=h*.45+4;
+ for(let j=0;j<n;j++){const y0=t*j/n,y1=t*(j+1)/n;for(const s of[-1,1])q([[s<0?-w/2:0,y0,.6],[s<0?0:w/2,y0,.6],[s<0?0:w/2,y1,.6],[s<0?-w/2:0,y1,.6]],C[(j*3+(s>0?1:0))%4],1,b+8)}
+ q([[-w/2,t,.6],[0,t,.6],[0,h,.6]],C[1],1,b+8);q([[0,t,.6],[w/2,t,.6],[0,h,.6]],C[3],1,b+8);
+ q([[-.5,0,.9],[.5,0,.9],[.5,h,.9],[-.5,h,.9]],ABC.g2,0,b+12);return F}
+/* the rose window: rings of coloured glass petals in gold */
+function abRose(R,b){const F=[],n=12;b=b||0;const P=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];const ring=(r0,r1,z,cf,e,bb)=>{for(let i=0;i<n;i++){const a=i*Math.PI*2/n,d=(i+1)*Math.PI*2/n;F.push({p:[[...P(r0,a),z],[...P(r1,a),z],[...P(r1,d),z],[...P(r0,d),z]],c:cf(i),e,b:b+bb})}};
+ ring(R*.05,R*1.1,.3,()=>ABC.g,0,4);b+=R*.9;ring(R*.62,R*.98,.6,i=>['#3a6ad0','#d04a60'][i%2],1,8);ring(R*.26,R*.56,.6,i=>['#f0d060','#5ab0e8','#8a5ad8'][i%3],1,8);ring(.1,R*.2,.7,()=>'#fff0b0',1,10);return F}
+/* a sun rising out of a crescent moon, the abbey's sign, facing +z */
+function abSign(k,b){const F=[],n=16;b=b||0;for(let i=0;i<n;i++){const a=i*Math.PI/8,r=i%2?15:20;F.push({p:[[Math.cos(a-.12)*9*k,Math.sin(a-.12)*9*k,.8],[Math.cos(a)*r*k,Math.sin(a)*r*k,.8],[Math.cos(a+.12)*9*k,Math.sin(a+.12)*9*k,.8]],c:ABC.g,e:1,b:b+6})}
+ const c=[];for(let i=0;i<n;i++)c.push([Math.cos(i*Math.PI/8)*9*k,Math.sin(i*Math.PI/8)*9*k,1.2]);F.push({p:c,c:'#ffe48a',e:1,b:b+10});
+ const m=[];for(let i=0;i<=8;i++){const a=Math.PI+i*Math.PI/8;m.push([Math.cos(a)*15*k,Math.sin(a)*15*k,1.4])}for(let i=8;i>=0;i--){const a=Math.PI+i*Math.PI/8;m.push([Math.cos(a)*14*k,Math.sin(a)*10*k+1*k,1.4])}for(let i=0;i<8;i++)F.push({p:[m[i],m[i+1],m[16-i],m[17-i]],c:'#f4f0ff',b:b+14});return F}
+/* the light on marble, fixed to the world as on Redmesa's brick (rmSun): the sun stands south-west, whichever way you look. r: quarter turns */
+function abSun(F,r){const [c,s]=[[1,0],[0,1],[-1,0],[0,-1]][r||0];for(const f of F){if(f.e)continue;const v=v3x(v3s(f.p[1],f.p[0]),v3s(f.p[2],f.p[0])),l=Math.hypot(v[0],v[1],v[2])||1,a=v[0]/l,z=v[2]/l,nx=c*a+s*z,nz=c*z-s*a,k=.72+.4*Math.max(0,-.4*nx+.6*v[1]/l+.62*nz)+.06*Math.max(0,nx),q=rgb3(f.c);f.c='rgb('+q.map(u=>Math.min(255,u*k|0)).join(',')+')';f.e=1}return F}
+/* a roof with its ridge along z (turned pri3), the ends in marble */
+function abRoof(x0,z0,x1,z1,y,h,c){const F=[],m=(x0+x1)/2,n=Math.max(1,Math.round((z1-z0)/50));for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,b=z0+(z1-z0)*(i+1)/n,cc=i%2?c:shade(c,6);F.push({p:[[x0,y,a],[x0,y,b],[m,y+h,b],[m,y+h,a]],c:cc},{p:[[x1,y,b],[x1,y,a],[m,y+h,a],[m,y+h,b]],c:cc})}
+ F.push({p:[[x0,y,z1],[x1,y,z1],[m,y+h,z1]],c:ABC.m[0]},{p:[[x1,y,z0],[x0,y,z0],[m,y+h,z0]],c:ABC.m[1]},...box3(m-1.6,y+h-1,z0-1,m+1.6,y+h+2,z1+1,ABC.g));return F}
+const abBall=(x,y,z,k)=>[].concat(lat3(x,y,z,1.4*k,1*k,6*k,6,ABC.g),sph3(x,y+8*k,z,3*k,ABC.g,{n:8,m:5}),lat3(x,y+10*k,z,.9*k,0,7*k,5,'#ffe48a'));
+/* a round tower with a blue cone */
+function abTur3(h){const F=[],n=12;F.push(...lat3(0,0,0,24,22,8,n,ABC.d));for(let j=0;j<3;j++)F.push(...lat3(0,8+(h-8)*j/3,0,20-j*.5,19.5-j*.5,(h-8)/3,n,ABC.m[j]));F.push(...lat3(0,h-10,0,20.6,20.6,2.4,n,ABC.g),...lat3(0,h,0,21,24,5,n,ABC.m[0]),...lat3(0,h+5,0,25,0,34,n,ABC.r),...lat3(0,h+4,0,25.4,25.4,1.8,n,ABC.g),...abBall(0,h+37,0,.8));
+ for(let i=0;i<4;i++)F.push(...abG({ry:i*Math.PI/2},abG({y:h*.45,z:19.6},abWin(6,16,i,2))));return F}
+/* ---- the church from outside. Its box is 300 x 480; the middle of it is (0, 0) here, its doors at +z ---- */
+const ABH=[300,480],ABD=56;
+function abChurch3(){const F=[],a=(...L)=>{for(const l of L)for(const f of l)F.push(f)},[w,d]=ABH,X=w/2,Z=d/2;
+ abWal(F,-X-5,-Z-5,X+5,Z+3,0,8,1,{c:ABC.d});
+ /* the side aisles, their lean-to roofs, and the buttresses between their windows */
+ abWal(F,-X,-Z,X,Z-60,8,58,2,{nt:1});abBand(F,-X,-Z,X,Z-60,54,4,ABC.g);
+ for(const s of[-1,1])for(let i=0;i<8;i++){const z0=-Z-4+(d-56)*i/8,z1=-Z-4+(d-56)*(i+1)/8,p=[[s*(X+5),57,z0],[s*(X+5),57,z1],[s*86,80,z1],[s*86,80,z0]];F.push({p:s<0?p:p.reverse(),c:i%2?ABC.r:ABC.r2})}
+ for(const s of[-1,1])for(let i=0;i<7;i++){const z=-Z+34+i*56;a(abG({x:s*X,y:14,z,ry:s*Math.PI/2},abWin(15,36,i,3)));const b=z+28;if(i<6)a(box3(s>0?X:-X-9,8,b-5,s>0?X+9:-X,50,b+5,ABC.m[2]),box3(s>0?X:-X-9.6,50,b-5.6,s>0?X+9.6:-X,53,b+5.6,ABC.g))}
+ /* the nave above them */
+ abWal(F,-86,-Z,86,Z-30,70,122,3,{nt:1});abBand(F,-86,-Z,86,Z-30,117,4,ABC.g);
+ for(const s of[-1,1])for(let i=0;i<7;i++)a(abG({x:s*86,y:86,z:-Z+34+i*56,ry:s*Math.PI/2},abWin(11,26,i+1,3)));
+ a(abRoof(-93,-Z-3,93,-Z+90,121,46,ABC.r),abRoof(-93,-Z+190,93,Z-26,121,46,ABC.r));
+ /* the crossing: arms to both sides and the gold dome */
+ abWal(F,-X-8,-Z+92,X+8,-Z+188,8,104,4,{nt:1});abBand(F,-X-8,-Z+92,X+8,-Z+188,99,4,ABC.g);a(abG({z:-Z+140,ry:Math.PI/2},abRoof(-54,-X-11,54,X+11,103,40,ABC.r)));
+ for(const s of[-1,1])a(abG({x:s*(X+8),y:18,z:-Z+140,ry:s*Math.PI/2},abWin(34,66,1,5)));
+ {const z=-Z+140,n=16;a(box3(-62,118,z-60,62,142,z+60,ABC.m[1]));a(lat3(0,142,z,57,57,5,n,ABC.g),lat3(0,147,z,53,53,30,n,ABC.m[0]),lat3(0,177,z,58,58,5,n,ABC.g));for(let i=0;i<n;i++){const t=(i+.5)*Math.PI*2/n;a(abG({x:Math.sin(t)*52.4,y:150,z:z+Math.cos(t)*52.4,ry:t},abWin(9,24,i,4)))}
+  let r0=55;for(let j=0;j<7;j++){const r1=55*Math.cos((j+1)*Math.PI/2/7.6),y0=182+52*Math.sin(j*Math.PI/2/7.6),y1=182+52*Math.sin((j+1)*Math.PI/2/7.6);for(let i=0;i<n*2;i++){const t=i*Math.PI/n,u=(i+1)*Math.PI/n;F.push({p:[[Math.cos(u)*r0,y0,z+Math.sin(u)*r0],[Math.cos(t)*r0,y0,z+Math.sin(t)*r0],[Math.cos(t)*r1,y1,z+Math.sin(t)*r1],[Math.cos(u)*r1,y1,z+Math.sin(u)*r1]].reverse(),c:i%4===0?'#fff0b0':i%2?ABC.g:'#d4a830'})}r0=r1}
+  a(lat3(0,232,z,12,11,14,10,ABC.m[0]),lat3(0,246,z,13,0,14,10,ABC.g),abBall(0,258,z,1.5))}
+ /* the round end behind the altar */
+ a(lat3(0,0,-Z,62,62,8,14,ABC.d),lat3(0,8,-Z,58,58,72,14,ABC.m[1]),lat3(0,76,-Z,59.4,59.4,4,14,ABC.g),lat3(0,80,-Z,62,0,34,14,ABC.r));for(let i=0;i<5;i++){const t=Math.PI/2+(i+1)*Math.PI/6;a(abG({x:Math.cos(t+Math.PI/2)*-57,y:20,z:-Z-Math.sin(i*Math.PI/6+Math.PI/6)*57,ry:Math.PI/2+(i+1)*Math.PI/6},abWin(13,46,i,4)))}
+ /* the front: two bell towers, the gable between them with the rose window, and the doors */
+ abWal(F,-86,Z-40,86,Z,8,126,5,{nt:1});a(abRoof(-90,Z-40,90,Z+1,126,48,ABC.r));a(abG({y:104,z:Z},abRose(27,8)));abBand(F,-86,Z-40,86,Z,68,3,ABC.g);
+ for(const s of[-1,1]){const x=s*118;abWal(F,x-34,Z-64,x+34,Z+4,0,196,6+s);for(const [y,h] of[[56,3],[118,4],[190,6]])abBand(F,x-34,Z-64,x+34,Z+4,y,h,ABC.g,2);
+  a(abG({x,y:18,z:Z+4},abWin(16,34,1+s,6)),abG({x,y:70,z:Z+4},abWin(16,42,2+s,6)),abG({x:x+s*34,y:70,z:Z-30,ry:s*Math.PI/2},abWin(16,42,s+1,6)));
+  for(let k=0;k<4;k++){const t=k*Math.PI/2,ox=Math.sin(t)*34,oz=Math.cos(t)*34;for(const e of[-13,13]){const g=[[-7,0,.5],[7,0,.5],[7,32,.5],[0,42,.5],[-7,32,.5]];a(abG({x:x+ox,y:132,z:Z-30+oz,ry:t},abG({x:e},[{p:g,c:'#2a3450',b:8}])))}}
+  a(abG({x,z:Z-30,ry:Math.PI/4},lat3(0,196,0,52,0,72,4,ABC.r),lat3(0,195,0,53,53,2.6,4,ABC.g)),abBall(x,264,Z-30,1.5));for(const u of[-29,29])for(const v of[-29,29])a(lat3(x+u,196,Z-30+v,4.5,3.6,10,6,ABC.m[2]),lat3(x+u,206,Z-30+v,4.8,0,14,6,ABC.g))}
+ {const g=[],n=8,R=30;for(const [m,z,c,b] of[[1.32,.6,ABC.g,6],[1.14,1.2,ABC.m[2],12],[1,1.8,'#7a4a24',18]]){const p=[[-R*m,8,Z+z],[R*m,8,Z+z],[R*m,40,Z+z]];for(let i=1;i<n;i++){const t=i*Math.PI/n;p.push([Math.cos(t)*R*m,40+Math.sin(t)*22*m,Z+z])}p.push([-R*m,40,Z+z]);g.push({p,c,b})}a(g);
+  for(const s of[-1,1]){a([{p:[[s<0?-27:2,9,Z+2.4],[s<0?-2:27,9,Z+2.4],[s<0?-2:27,44,Z+2.4],[s<0?-27:2,44,Z+2.4]],c:'#8a5830',b:24}]);for(const y of[16,30])a(box3(s<0?-26:4,y,Z+2.4,s<0?-4:26,y+2,Z+3.2,ABC.g).map(f=>(f.b=28,f)));a(sph3(s*5,26,Z+4,1.8,ABC.g,{n:6,m:4}).map(f=>(f.b=30,f)))}
+  a(abG({y:51,z:Z+2.4},abSign(.42,26)))}
+ a(box3(-52,0,Z+3,52,6,Z+12,ABC.m[2]),box3(-58,0,Z+12,58,3,Z+21,ABC.m[0]));return abSun(F)}
+/* ---- the church from inside: its walls as pieces for ibWalls (3d/buildings.js) ---- */
+function abWalls(b){const L=[],[w,d]=ABH,X=w/2,Z=d/2,T=b.T,H_=b.h,D=ABD/2,bx=(s,x0,y0,z0,x1,y1,z1,c,m,e)=>L.push({s,b:[x0,y0,z0,x1,y1,z1],c,m,e}),pt=(s,a,f,m)=>L.push({s,a,f,m:m||'i'}),M=ABC.m[0],G_=ABC.g;
+ bx('n',-X,0,-Z,X,H_,-Z+T,M);bx('w',-X,0,-Z+T,-X+T,H_,Z-T,M);bx('e',X-T,0,-Z+T,X,H_,Z-T,M);bx('s',-X,0,Z-T,-D,H_,Z,M);bx('s',D,0,Z-T,X,H_,Z,M);bx('s',-D,54,Z-T,D,H_,Z,M);
+ for(const [y,h,t,c] of[[0,8,2,ABC.d],[8,1.6,2.4,G_],[74,2.4,2,G_],[H_-7,7,3,ABC.m[2]],[H_-9,2,3.4,G_]]){bx('n',-X+T,y,-Z+T,X-T,y+h,-Z+T+t,c,'i');bx('w',-X+T,y,-Z+T,-X+T+t,y+h,Z-T,c,'i');bx('e',X-T-t,y,-Z+T,X-T,y+h,Z-T,c,'i');
+  if(y>54)bx('s',-X+T,y,Z-T-t,X-T,y+h,Z-T,c,'i');else{bx('s',-X+T,y,Z-T-t,-D-4,y+h,Z-T,c,'i');bx('s',D+4,y,Z-T-t,X-T,y+h,Z-T,c,'i')}}
+ for(const [x0,z0,x1,z1] of[[-X,-Z,X,-Z+T],[-X,-Z+T,-X+T,Z-T],[X-T,-Z+T,X,Z-T],[-X,Z-T,-D,Z],[D,Z-T,X,Z]])bx(z0===-Z&&z1===-Z+T?'n':z0===Z-T?'s':x0<0?'w':'e',x0-.4,IBLOW,z0-.4,x1+.4,IBLOW+2,z1+.4,G_,'L');
+ /* the doors stand open, folded back against the wall inside */
+ for(const s of[-1,1]){bx('s',s<0?-D-4:D,0,Z-T-.8,s<0?-D:D+4,58,Z+1.2,G_,'f');bx('s',s<0?-D-29:D+4,0,Z-T-2.6,s<0?-D-4:D+29,50,Z-T-.6,'#8a5830','i')}bx('s',-D-4,54,Z-T-.8,D+4,58,Z+1.2,G_,'f');
+ /* the windows down both sides, and two either side of the altar */
+ for(let i=0;i<7;i++){const z=-Z+34+i*56;pt('w',z,abG({x:-X+T,y:20,z,ry:Math.PI/2},abWin(22,48,i,2)));pt('e',z,abG({x:X-T,y:20,z,ry:-Math.PI/2},abWin(22,48,i+1,2)))}
+ for(const s of[-1,1]){pt('n',s*70,abG({x:s*70,y:18,z:-Z+T},abWin(24,50,1,2)));pt('n',s*114,abG({x:s*114,y:18,z:-Z+T},abWin(24,50,0,2)));
+  /* blue hangings with the sign on them */
+  pt('n',s*44,[].concat(box3(s*44-8,14,-Z+T,s*44+8,70,-Z+T+1,'#2e4a86'),box3(s*44-8,14,-Z+T+1,s*44+8,17,-Z+T+1.6,G_),box3(s*44-8,67,-Z+T+1,s*44+8,70,-Z+T+1.6,G_),abG({x:s*44,y:46,z:-Z+T+1},abSign(.34,8))))}
+ /* the great sun over the altar */
+ pt('n',0,[].concat(box3(-32,8,-Z+T,32,100,-Z+T+1.4,ABC.m[2]),box3(-34,8,-Z+T,-31,100,-Z+T+2.4,G_),box3(31,8,-Z+T,34,100,-Z+T+2.4,G_),abG({y:72,z:-Z+T+1.6},abSign(1.25,10))));
+ pt('s',0,abG({y:80,z:Z-T,ry:Math.PI},abRose(20,4)));return L}
+/* the floor: marble squares, a blue carpet up the middle, a gold sun under the dome, the raised end by the altar, and light through the glass */
+function abFloor(b){const [w,d]=ABH,c=document.createElement('canvas');c.width=w;c.height=d;const g=c.getContext('2d'),px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)},m=w/2;
+ for(let y=0;y<d;y+=20)for(let x=0;x<w;x+=20){const k=(x/20+y/20)%2;px(x,y,20,20,k?'#efeade':'#c6ccd4');px(x,y,20,1,'rgba(255,255,255,.5)');px(x,y+19,20,1,'rgba(60,60,80,.18)');px(x+19,y,1,20,'rgba(60,60,80,.14)');if(ART.hash(x,y,617)<.3)px(x+4+ART.hash(x,y,618)*8,y+5,6,1,'rgba(120,120,140,.25)')}
+ px(18,8,w-36,106,'#f8f5ee');px(18,110,w-36,4,ABC.g);px(24,104,w-48,2,'#d8d0c0');
+ px(m-24,60,48,d-60,ABC.g);px(m-22,60,44,d-60,'#2e4a86');for(let y=66;y<d;y+=14){px(m-18,y,2,7,'#5a78b8');px(m+16,y,2,7,'#5a78b8')}
+ g.save();g.translate(m,160);g.fillStyle='#f8f5ee';g.beginPath();g.arc(0,0,46,0,7);g.fill();g.lineWidth=3;g.strokeStyle=ABC.g;g.beginPath();g.arc(0,0,44,0,7);g.stroke();g.fillStyle=ABC.g;g.beginPath();for(let i=0;i<32;i++){const r=i%2?16:i%4?30:40,t=i*Math.PI/16;g.lineTo(Math.cos(t)*r,Math.sin(t)*r)}g.fill();g.fillStyle='#fff0b0';g.beginPath();g.arc(0,0,13,0,7);g.fill();g.restore();
+ for(let i=0;i<7;i++)for(const s of[0,1]){const y=22+i*56,C=ABGL[(i+s)%3];for(let k=0;k<4;k++){g.globalAlpha=.2;px(s?w-34-k*12:22+k*12,y+k*3,12,26,C[k])}}g.globalAlpha=1;return c}
+IBS.ch={wall:ABC.m[0],beam:ABC.g,door:'#8a5830',frame:ABC.g,base:ABC.d,trim:ABC.g,roof:ABC.r,pl:ABC.m,rug:['#2e4a86',ABC.g]};
+/* its furniture: pillars, pews, the altar and its statue, candle stands, a lectern, the font */
+const ABPL=[-190,-78,34,146],ABPW=[10,46,82,118,154,190]; /* down the church, from its middle */
+const abCnd=(x,y,z,h)=>[].concat(lat3(x,y,z,1.1,1.1,h||6,6,'#fff8e8'),lat3(x,y+(h||6),z,.9,0,3.4,5,'#ffb040',{e:1}));
+Object.assign(IBM,{
+ abPil:()=>[].concat(box3(-9,0,-9,9,5,9,ABC.d),lat3(0,5,0,7.4,7.4,2,10,ABC.g),lat3(0,7,0,6.2,5.6,38,10,ABC.m[0]),lat3(0,45,0,5.6,5.2,36,10,ABC.m[2]),lat3(0,81,0,5.6,8.6,6,10,ABC.g),box3(-9,87,-9,9,91,9,ABC.m[0])),
+ abPew:()=>[].concat(box3(-23,0,-5,-20.5,17,6,'#6a4424'),box3(20.5,0,-5,23,17,6,'#6a4424'),box3(-21,7,-5,21,9,4,'#9a6a3c'),box3(-21,9,4,21,18,5.6,'#8a5a30'),box3(-23.4,17,3.4,23.4,19,6.4,ABC.g2)),
+ abAlt:()=>{const F=[].concat(box3(-38,0,-13,38,3,15,ABC.d),box3(-32,3,-9,32,19,9,ABC.m[0]),box3(-35,19,-11,35,22,11,ABC.m[2]),box3(-35.6,21,-11.6,35.6,22.6,11.6,ABC.g),box3(-10,22.6,-11.8,10,22.9,11.8,'#2e4a86'),box3(-10,8,11.8,10,22.6,12.2,'#2e4a86'),abG({y:14,z:12.4},abSign(.3,20)));
+  for(const x of[-28,-21,21,28])F.push(...lat3(x,22.6,0,2,1.4,4,6,ABC.g),...abCnd(x,26.6,0,8));F.push(...lat3(0,22.6,0,4,2,2,8,ABC.g),...lat3(0,24.6,0,1.4,5.4,6,10,ABC.g),...lat3(0,30.4,0,4.6,0,9,7,'#fff0b0',{e:1}));return F},
+ abSta:()=>[].concat(box3(-13,0,-7,13,12,7,ABC.m[1]),box3(-14,12,-8,14,14,8,ABC.g),lat3(0,14,0,8.6,4.6,24,10,ABC.m[2]),lat3(0,38,0,5,5.6,9,10,ABC.m[0]),sph3(0,51,0,4.6,ABC.m[2],{n:10,m:6}),...[-1,1].map(s=>[].concat(abG({x:s*3,y:42,z:-3,rz:-s*.5},box3(s<0?-22:0,-4,-1,s<0?0:22,13,1,ABC.m[0]),box3(s<0?-20:3,-12,-1,s<0?-3:20,-4,1,ABC.m[1])),abG({x:s*5,y:44,z:2,rz:-s*.9},box3(-1.6,-1.6,-1.6,1.6,14,1.6,ABC.m[2])))).flat(),lat3(0,57,0,6.4,6.4,.9,14,ABC.g,{e:1}),sph3(0,62,2,3.4,'#fff0b0',{e:1,n:8,m:5})),
+ abCan:()=>{const F=[].concat(lat3(0,0,0,6,3,2.4,8,ABC.g2),lat3(0,2.4,0,1.1,1.1,22,6,ABC.g),box3(-10,24,-1,10,25.4,1,ABC.g));for(const x of[-9,-4.5,0,4.5,9])F.push(...lat3(x,25.4,0,1.6,1.6,1,6,ABC.g),...abCnd(x,26.4,0,5+(x?0:3)));return F},
+ abLec:()=>[].concat(lat3(0,0,0,7,3,3,8,ABC.m[0]),lat3(0,3,0,2.2,2.2,17,8,ABC.g),abG({y:21,rx:.45},box3(-8,-1,-6,8,1,6,'#7a4a24'),box3(-6.6,1,-5,-.2,2,5,'#f8f4e8'),box3(.2,1,-5,6.6,2,5,'#f8f4e8'))),
+ abFon:()=>[].concat(lat3(0,0,0,11,9,3,8,ABC.d),lat3(0,3,0,4,3.4,11,8,ABC.m[0]),lat3(0,14,0,5,12,6,8,ABC.m[2]),lat3(0,20,0,12.4,12.4,1.4,8,ABC.g),lat3(0,20.6,0,10.4,10.4,1,8,'#7ad0f0',{e:1})),
+ abVot:()=>{const F=[].concat(box3(-15,0,-6,15,12,-1,'#6a4424'),box3(-15,0,-1,15,8,4,'#7a5230'),box3(-15.6,12,-6.4,15.6,13,-1,ABC.g),box3(-15.6,8,-1,15.6,9,4.4,ABC.g));for(let i=0;i<6;i++){F.push(...abCnd(-12.5+i*5,13,-3.6,3+(i*7%4)));F.push(...abCnd(-10+i*4.2,9,1.6,2.4+(i*5%3)))}return F}});
+for(const k of['abPil','abAlt','abSta','abLec','abFon']){const f=IBM[k];IBM[k]=()=>abSun(f())} /* marble stays white from every side */
+{const [w,d]=ABH,cx=AB.x,cy=AB.y-200,x0=cx-w/2,y0=cy-d/2,S=[[x0,y0,cx+w/2,y0+30],[cx-38,y0+30,cx+38,y0+62]],P_=IBP.ch=[['abSta',cx,y0+22],['abAlt',cx,y0+46]],s=(x,y,a,b)=>S.push([x-a,y-b,x+a,y+b]);
+ for(const y of ABPL)for(const q of[-86,86]){P_.push(['abPil',cx+q,cy+y]);s(cx+q,cy+y,8,8)}
+ for(const y of ABPW)for(const q of[-51,51]){P_.push(['abPew',cx+q,cy+y]);s(cx+q,cy+y,24,8)}
+ for(const q of[-1,1]){P_.push(['abCan',cx+q*62,y0+52],['abLec',cx+q*58,y0+96],['abVot',cx+q*118,cy-106],['abCan',cx+q*118,cy+62],['abCan',cx+q*118,cy+174]);s(cx+q*62,y0+52,10,5);s(cx+q*58,y0+96,8,7);s(cx+q*118,cy-106,16,8);s(cx+q*118,cy+62,10,5);s(cx+q*118,cy+174,10,5)}
+ P_.push(['abFon',cx-118,cy+118]);s(cx-118,cy+118,12,10);
+ IBL.ch=[[cx,y0+40,34],[cx-62,y0+52,28],[cx+62,y0+52,28],[cx,y0+130,40],[cx-118,cy-100,16],[cx+118,cy-100,16],[cx-118,cy+62,26],[cx+118,cy+62,26],[cx,cy+40,50],[cx,cy+150,50],[cx-118,cy+174,26],[cx+118,cy+174,26]];
+ const b={id:'ch',z:0,x0,y0,x1:cx+w/2,y1:cy+d/2,dx:cx,dw:ABD,h:104,T:8,lab:'THE GRAND CHURCH',lh:58,so:S,A:{walls:abWalls,closed:abChurch3,floor:abFloor},blk:[x0-12,y0-62,cx+w/2+12,cy+d/2+6]};IB.push(b);IBI.ch=b}
+/* ---- the convent's buildings and gardens ---- */
+/* a long house, L wide and D deep, its door at +z: the nuns' dormitory, the dining hall, the infirmary, the guest house. s: the badge over its door */
+function abHouse3(L,D,s){const F=[],a=(...Q)=>{for(const l of Q)for(const f of l)F.push(f)},X=L/2,Z=D/2;abWal(F,-X-3,-Z-3,X+3,Z+3,0,5,1,{c:ABC.d});abWal(F,-X,-Z,X,Z,5,44,L,{nt:1});abBand(F,-X,-Z,X,Z,40,3,ABC.g);a(abG({ry:Math.PI/2},abRoof(-Z-8,-X-6,Z+8,X+6,43,34,ABC.r)));
+ const n=Math.floor((X-20)/26);for(const q of[-1,1])for(let i=0;i<n;i++){const x=q*(30+i*26);a(abG({x,y:13,z:Z},abWin(11,23,i+(q>0?1:0),3)));a(abG({x,y:13,z:-Z,ry:Math.PI},abWin(11,23,i,3)))}for(const q of[-1,1])a(abG({x:q*X,y:13,ry:q*Math.PI/2},abWin(12,26,1,3)));
+ a([[13,.6,ABC.g,6],[11,1.2,'#7a4a24',12]].map(([r,z,c,b])=>{const p=[[-r,4,Z+z],[r,4,Z+z],[r,24,Z+z]];for(let i=1;i<6;i++)p.push([Math.cos(i*Math.PI/6)*r,24+Math.sin(i*Math.PI/6)*r*.8,Z+z]);p.push([-r,24,Z+z]);return {p,c,b}}));
+ a(box3(-15,0,Z+3,15,3,Z+11,ABC.m[2]));if(s==='moon')a(abG({y:50,z:Z+9},abSign(.5,10)));if(s==='heal')a(box3(-5,46,Z+8,5,58,Z+9,ABC.m[2]),abG({y:52,z:Z+9.4},lat3(0,-4,0,2.4,3.4,6,8,'#c84a6a'),lat3(0,2,0,1,1,3,6,ABC.g)).map(f=>(f.b=10,f)));
+ a(lat3(0,74,0,9,8,14,8,ABC.m[0]),lat3(0,88,0,10,0,16,8,ABC.g),abBall(0,102,0,.7));return F}
+const ABM={
+ abgate:()=>{const F=[];for(const x of[-64,64])F.push(...abG({x},abTur3(82)));F.push(...box3(-46,46,-10,46,62,10,ABC.m[0]),...box3(-47,60,-11,47,63,11,ABC.g),...box3(-47,45,-11,47,47,11,ABC.g),...abG({y:54,z:10.2},abSign(.36,10)),...abG({y:54,z:-10.2,ry:Math.PI},abSign(.36,10)));
+  for(const x of[-41,41])F.push(...box3(x-4,0,-9,x+4,46,9,ABC.m[2]));for(const x of[-30,-10,10,30])F.push(...box3(x-6,63,-7,x+6,68,7,ABC.m[1]));return F},
+ abwall:()=>{const F=[];abWal(F,-24,-6,24,6,0,30,3,{nt:1});F.push(...box3(-24,30,-8,24,34,8,ABC.m[2]),...box3(-24,28.6,-7.4,24,30,7.4,ABC.g),...lat3(0,34,0,3.4,2.4,6,6,ABC.m[0]),...sph3(0,43,0,3,ABC.g,{n:7,m:5}));return F},
+ abtur:()=>abTur3(74),
+ /* the cloister: a stretch of it 44 long, two columns on a low wall and the beam over them */
+ abclo:()=>{const F=[].concat(box3(-22,0,-5,22,10,5,ABC.m[1]),box3(-22,10,-6,22,12,6,ABC.d),box3(-22,38,-5,22,45,5,ABC.m[0]),box3(-22,45,-6.4,22,47,6.4,ABC.g),box3(-22,47,-8,22,50,8,ABC.r));for(const x of[-11,11])F.push(...lat3(x,12,0,3.4,2.8,20,8,ABC.m[2]),...lat3(x,32,0,3,5,6,8,ABC.g));return F},
+ abfnt:()=>{const F=[];for(let i=0;i<10;i++)F.push(...abG({ry:i*Math.PI/5},box3(-11,0,29,11,11,34,ABC.m[i%4]),box3(-11.6,11,28,11.6,13,35,ABC.g)));F.push(...lat3(0,7,0,29,29,.8,16,'#6ac8ec',{e:1}),...lat3(0,8,0,6,4,18,10,ABC.m[0]),...lat3(0,26,0,4,17,5,14,ABC.m[2]),...lat3(0,31,0,17.4,17.4,1.4,14,ABC.g),...lat3(0,31.4,0,15,15,1.2,14,'#9ae0f8',{e:1}),...abG({y:30,k:.72},IBM.abSta().filter((f,i)=>i>11)));return F},
+ abang:()=>[].concat(box3(-9,0,-9,9,4,9,ABC.d),abG({y:4,k:.8},IBM.abSta())),
+ ablmp:()=>[].concat(lat3(0,0,0,5,3.4,4,8,ABC.d),lat3(0,4,0,1.6,1.3,30,8,ABC.m[2]),lat3(0,34,0,2,4.4,3,6,ABC.g),lat3(0,37,0,3.8,4.6,9,6,'#fff0b0',{e:1}),lat3(0,46,0,5.4,0,6,6,ABC.g)),
+ abcyp:()=>[].concat(lat3(0,0,0,2.6,2.2,12,6,'#5a4028'),lat3(0,9,0,8,10,16,8,'#2f5a3a'),lat3(0,25,0,10,7.6,26,8,'#35653f'),lat3(0,51,0,7.6,0,30,8,'#3c7048')),
+ abapl:()=>{const F=[].concat(lat3(0,0,0,4.4,3,24,7,'#6a4a2e'),sph3(0,40,0,20,'#4f8a3a',{n:9,m:6,sy:.8}),sph3(-13,34,5,12,'#5a9644',{n:8,m:5}),sph3(13,35,-4,12,'#478034',{n:8,m:5}));for(let i=0;i<9;i++){const t=i*2.4;F.push(...sph3(Math.cos(t)*18,34+(i*5)%14,Math.sin(t)*17,2.4,'#d8382c',{n:6,m:4}))}return F},
+ abbls:()=>{const F=[].concat(lat3(0,0,0,9,8,6,10,ABC.m[0]),lat3(0,6,0,5,3.6,26,7,'#7a5a44'),sph3(0,48,0,25,'#f4d8e4',{n:10,m:6,sy:.72}),sph3(-17,42,6,14,'#fbe8f0',{n:8,m:5}),sph3(17,43,-6,14,'#ecc4d8',{n:8,m:5}),sph3(3,58,8,12,'#fff4f8',{n:8,m:5}));return F}, /* the white blossom tree in the middle of the cloister */
+ abbch:()=>[].concat(box3(-17,0,-4,-12,8,4,ABC.d),box3(12,0,-4,17,8,4,ABC.d),box3(-20,8,-5,20,11,5,ABC.m[2])),
+ abhiv:()=>[].concat(box3(-9,0,-8,9,8,8,'#7a5230'),lat3(0,8,0,8.6,8.8,5,10,'#e0b45a'),lat3(0,13,0,8.8,7.4,5,10,'#d4a44a'),lat3(0,18,0,7.4,4.4,5,10,'#e0b45a'),lat3(0,23,0,4.4,0,3,10,'#d4a44a'),box3(-2,9,8,2,12,9.4,'#2a1a10')),
+ abrot:()=>{const F=[].concat(lat3(0,0,0,46,46,4,16,ABC.d),lat3(0,4,0,42,42,3,16,ABC.m[2]),lat3(0,48,0,44,44,7,16,ABC.m[0]),lat3(0,55,0,45,45,2,16,ABC.g));for(let i=0;i<8;i++){const t=i*Math.PI/4+Math.PI/8,x=Math.cos(t)*36,z=Math.sin(t)*36;F.push(...lat3(x,7,z,3.6,3,41,8,ABC.m[2]))}
+  let r0=42;for(let j=0;j<5;j++){const r1=42*Math.cos((j+1)*Math.PI/2/5.2),y0=57+30*Math.sin(j*Math.PI/2/5.2),y1=57+30*Math.sin((j+1)*Math.PI/2/5.2);F.push(...lat3(0,y0,0,r0,r1,y1-y0,16,j%2?ABC.g:'#d4a830'));r0=r1}F.push(...abBall(0,86,0,1));return F}};
+for(let i=0;i<3;i++)ABM['abgrv'+i]=()=>[].concat(box3(-8,0,-3,8,3,3,ABC.d),i===0?box3(-6,3,-2,6,16,2,ABC.m[1]):i===1?[].concat(box3(-5,3,-2,5,13,2,ABC.m[0]),abG({y:13,rx:Math.PI/2},lat3(0,-2,0,5,5,4,10,ABC.m[0]))):lat3(0,3,0,4,2.4,17,4,ABC.m[2]),i===2?sph3(0,21,0,2,ABC.g,{n:6,m:4}):abG({y:10,z:2},abSign(.2,6)),...[-4,0,4].map(x=>sph3(x,3,5,1.6,['#e8e8f8','#e8c0d8','#c0d0f8'][(x+4)/4],{n:5,m:3})));
+/* a garden bed 80 x 26 edged in marble. k: what grows */
+['rose','lav','cab','herb'].forEach((k,n)=>{ABM['abbed'+n]=()=>{const F=[].concat(box3(-40,0,-13,40,6,13,ABC.d),box3(-37,6,-10,37,7,10,'#5a3e26'));for(let i=0;i<7;i++)for(const z of[-5,5]){const x=-32+i*10.6,h=ART.hash(i,z+n,619);
+  if(k==='rose')F.push(...sph3(x,11,z,4.4,'#3f7a34',{n:7,m:4}),...sph3(x-1.5,14,z+2,2,['#e8f0ff','#f0a8b8','#d84a5a'][i%3],{n:6,m:4}),...sph3(x+2,13,z-1,1.8,'#ffffff',{n:6,m:4}));
+  if(k==='lav')F.push(...lat3(x,7,z,3.6,4.6,5,7,'#6a8a5a'),...lat3(x,12,z,4,1.4,6+h*3,7,'#9a7ad8'));if(k==='cab')F.push(...sph3(x,10,z,4.4,i%3?'#7ab05a':'#a06ab0',{n:8,m:5,sy:.75}));
+  if(k==='herb')F.push(...lat3(x,7,z,1.2,3.6,6+h*5,6,['#4a8a3a','#7aa84a','#3a7a5a'][i%3]))}return F}});
+/* ---- laying it out ---- (called once by settlements.js; put, solid and near are its own) */
+function abTown(S,put,solid,near){const X=AB.x,Y=AB.y,sol=(a,b,c,d)=>solid(S,X+a,Y+b,X+c,Y+d),add=(m,x,y,o)=>put(S,'ab',X+x,Y+y,Object.assign({ab:m},o||{}));
+ S.x=X;S.y=Y;S.r=700;S.pl=200;S.ab=1;
+ /* the wall, its corner turrets and the two gates */
+ const [x0,y0,x1,y1]=ABW,wl=(a,b,c,d,v,gap)=>{const L=v?d-b:c-a,n=Math.round(L/48);for(let i=0;i<n;i++){const t=(i+.5)*L/n+(v?b:a);if(gap!=null&&Math.abs(t-gap)<78)continue;add('abwall',v?a:t,v?t:b,{r:v?1:0,ow:.6})}
+  if(gap==null)v?sol(a-8,b,a+8,d):sol(a,b-8,c,b+8);else if(v){sol(a-8,b,a+8,gap-42);sol(a-8,gap+42,a+8,d)}else{sol(a,b-8,gap-42,b+8);sol(gap+42,b-8,c,b+8)}};
+ wl(x0,y1,x1,y1,0,0);wl(x0,y0,x1,y0,0);wl(x0,y0,x0,y1,1,ABG);wl(x1,y0,x1,y1,1);
+ for(const [x,y] of[[x0,y0],[x1,y0],[x0,y1],[x1,y1],[-280,y1],[280,y1],[x0,160],[x1,-40]]){sol(x-22,y-22,x+22,y+22);add('abtur',x,y,{sh:24})}
+ for(const [x,y,v] of[[0,y1,0],[x0,ABG,3]]){for(const s of[-64,64])sol((v?x:x+s)-22,(v?y+s:y)-22,(v?x:x+s)+22,(v?y+s:y)+22);add('abgate',x,y,{r:v,lab:v?0:ABN.toUpperCase(),lh:112,lt:2})}
+ /* the long houses: [name, x, y, length, depth, r, badge] */
+ for(const [n,x,y,L,D,r,s] of[["NUNS' QUARTERS",-370,-510,250,80,0,'moon'],['DINING HALL',-490,-20,200,80,1,''],['INFIRMARY',380,-510,220,80,0,'heal'],['GUEST HOUSE',470,300,170,80,3,'']]){const w=r%2?D:L,d=r%2?L:D;sol(x-w/2-3,y-d/2-3,x+w/2+3,y+d/2+3);add('abh:'+L+':'+D+':'+s,x,y,{r,hw:L/2+6,hd:D/2+8,hh:78,w,d,H:[L,D,s],lab:n,lh:88,ly:y+d/2,lt:1})}
+ /* the cloister west of the church, open in the middle of each side, round its garden */
+ const CX=-330,CY=-265,CR=132;for(let i=0;i<6;i++){const t=-CR+22+i*44;if(i===2||i===3){continue}for(const s of[-1,1]){add('abclo',CX+t,CY+s*CR,{hw:22,hd:6,hh:50});add('abclo',CX+s*CR,CY+t,{r:1,hw:22,hd:6,hh:50})}}
+ for(const s of[-1,1])for(const [a,b] of[[-CR,-44],[44,CR]]){sol(CX+a,CY+s*CR-6,CX+b,CY+s*CR+6);sol(CX+s*CR-6,CY+a,CX+s*CR+6,CY+b)}
+ sol(CX-10,CY-10,CX+10,CY+10);add('abbls',CX,CY,{hw:26,hd:20,hh:66,sh:24});for(const [i,x,y] of[[0,-66,-66],[1,66,-66],[1,-66,66],[0,66,66]]){sol(CX+x-40,CY+y-13,CX+x+40,CY+y+13);add('abbed'+i,CX+x,CY+y)}
+ /* the avenue: the fountain, angels, cypresses and lamps */
+ sol(-34,250-34,34,250+34);add('abfnt',0,250,{sh:34});for(const s of[-1,1]){for(const y of[110,400]){sol(s*82-9,y-9,s*82+9,y+9);add('abang',s*82,y,{sh:11})}for(const y of[70,155,345,455]){sol(s*92-5,y-5,s*92+5,y+5);add('abcyp',s*92,y,{sh:10})}for(const y of[130,370,480]){sol(s*66-4,y-4,s*66+4,y+4);add('ablmp',s*66,y,{lt:3})}
+  sol(s*150-20,250-6,s*150+20,250+6);}
+ for(const s of[-1,1])add('abbch',s*150,250,{});
+ /* the kitchen garden and the beehives (south-west), the orchard (east), the resting place (south-east of the church) */
+ for(let j=0;j<3;j++)for(let i=0;i<2;i++){const x=-330+i*110,y=320+j*58;sol(x-40,y-13,x+40,y+13);add('abbed'+(j===1?2:i?3:2-j),x,y)}for(let i=0;i<4;i++){const x=-490+i*34;sol(x-9,470-8,x+9,470+8);add('abhiv',x,470,{sh:9})}
+ for(const [x,y] of[[250,-360],[340,-380],[430,-350],[510,-370],[260,-270],[350,-285],[440,-260],[520,-275],[270,-180],[360,-195],[450,-170]]){sol(x-7,y-7,x+7,y+7);add('abapl',x,y,{sh:18,hw:22,hd:16,hh:54})}
+ for(let j=0;j<3;j++)for(let i=0;i<5;i++){const x=250+i*52,y=0+j*58;sol(x-8,y-5,x+8,y+5);add('abgrv'+(i*2+j)%3,x,y)}
+ for(const [x,y] of[[-210,-430],[210,-430],[-190,60],[190,60],[-460,-420],[540,180],[-210,470],[210,-60],[-470,180]]){sol(x-4,y-4,x+4,y+4);add('ablmp',x,y,{lt:3})}
+ /* outside the west gate: a path to the shore and a round temple looking over the lake */
+ for(let i=0;i<8;i++){const t=i*Math.PI/4+Math.PI/8,x=-680+[.924,.383,-.383,-.924,-.924,-.383,.383,.924][i]*36,y=ABG+[.383,.924,.924,.383,-.383,-.924,-.924,-.383][i]*36;sol(x-4,y-4,x+4,y+4)}add('abrot',-680,ABG,{hw:46,hd:46,hh:90,fl:1});
+ /* the teleport pad inside the gate, the carriage outside it, and the road */
+ const id=stlHash(ABN).toString(36);put(S,'pad',X+215,Y+390,{lit:[0,10,120,'190,140,255']});S.padT={id:'st'+id,n:ABN,z:0,x:X+215,y:Y+390-44,lv:25,pad:1};
+ sol(130-16,640-30,130+16,640+30);put(S,'cart',X+130,Y+640,{r:0});VSTOP.push({id:'c'+id,n:ABN,kind:'cart',wx:X+166,wy:Y+640,c:'humans'});
+ const rd=near(X,Y+700,6000),L=[[X,Y+470],[X,Y+600],[X,Y+760]].concat(rd?[[X+(rd[0]-X)*.35+90,Y+760+(rd[1]-Y-760)*.3],[X+(rd[0]-X)*.7-70,Y+760+(rd[1]-Y-760)*.68],[rd[0],rd[1]]]:[]);
+ WROADS.push({L,x0:Math.min(...L.map(q=>q[0]))-40,x1:Math.max(...L.map(q=>q[0]))+40,y0:Math.min(...L.map(q=>q[1]))-40,y1:Math.max(...L.map(q=>q[1]))+40});S.spur=L;S.gates=[[X,Y+y1],[X+x0,Y+ABG]]}
+/* ---- the ground: marble paths with gold lines, lawns mown in stripes, dark earth in the gardens ---- */
+const ABPT=[[-46,40,46,600],[-520,-172,-150,-120],[-560,-232,-478,-172],[-700,-226,-540,-174],[150,-110,500,-70],[-440,225,440,275],[-440,-115,-400,275],[-180,40,180,72],[395,-460,425,-70],[-385,-470,-355,-400],[-215,-440,-160,72],[160,-440,215,72],[190,275,240,400]]; /* [x0, y0, x1, y1] */
+const ABPV=['#e6e0d2','#dcd5c5','#efeadf','#d6cfc0'];
+function abGround(x,y,r){const a=x-AB.x,b=y-AB.y,pt=Math.min(...ABPT.map(([u,v,w,h])=>Math.max(u-a,a-w,v-b,b-h))),f=Math.sqrt(a*a+(b-250)*(b-250)),cx=Math.abs(a+330),cy=Math.abs(b+265),cl_=Math.max(cx,cy),rt=Math.sqrt((a+680)*(a+680)+(b-ABG)*(b-ABG));
+ const pave=pt<0||f<122||cl_<168&&cl_>104||rt<54||Math.abs(a)<176&&b>-520&&b<72;let c;
+ if(pave){GKD=GD.flag;{const v=Math.floor(b/16),u=Math.floor((a+(v&1)*12)/24);c=C3(b-v*16<2?'#bfb7a6':ABPV[Math.floor(ART.hash(u,v,621)*4)])}}
+ else if(!abIn(x,y,-6))return null;
+ else if(a>-385&&a<-165&&b>296&&b<456){GKD=GD.dirt;c=C3(r<.5?'#7a5a3c':'#6e5034')}
+ else{GKD=GD.grass;c=C3((Math.floor((a+b*.25)/40)&1)?(r<.2?'#6aa04a':'#64984a'):(r<.2?'#72aa50':'#6ca24e'))}
+ const sh=hlSh(x,y);return [cl(c[0]*sh|0,0,255),cl(c[1]*sh|0,0,255),cl(c[2]*sh|0,0,255)]}
+/* the fine lines over it, drawn once at full size: gold edges to the paths and the sun round the fountain */
+let ABLN=null;
+function abLines(){if(!ABLN){const X0=-720,Y0=-620,c=ABLN=document.createElement('canvas');c.width=1300;c.height=1230;const g=c.getContext('2d');g.translate(-X0,-Y0);
+  const inP=(a,b,m)=>ABPT.some(([u,v,w,h])=>a>u+m&&a<w-m&&b>v+m&&b<h-m)||Math.hypot(a,b-250)<122-m||Math.abs(a)<176-m&&b>-520+m&&b<72-m||(q=>q<168-m&&q>104+m)(Math.max(Math.abs(a+330),Math.abs(b+265)))||Math.hypot(a+680,b-ABG)<54-m;
+  g.fillStyle='#d8b03a';for(let b=Y0;b<Y0+1230;b+=2)for(let a=X0;a<X0+1300;a+=2)if(inP(a,b,6)&&!inP(a,b,9))g.fillRect(a,b,2,2);
+  g.translate(0,250);const ring=(r,w,s)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.arc(0,0,r,0,7);g.stroke()},sun=(a,b,c_,s)=>{g.fillStyle=s;g.beginPath();for(let i=0;i<48;i++){const r=i%2?a:i%4?b:c_,t=i*Math.PI/24;g.lineTo(Math.cos(t)*r,Math.sin(t)*r)}g.fill()};
+  g.fillStyle='rgba(120,144,184,.75)';g.beginPath();g.arc(0,0,104,0,7);g.fill();sun(58,84,100,'#f4efe2');sun(50,68,88,'#e0b83c');ring(104,4,'#d8b03a');ring(48,3,'#f4efe2')}
+ OX3=OY3=0;G3();ctx.drawImage(ABLN,AB.x-720,AB.y-620)}
+/* ---- drawing one piece (called in stlDraw) ---- the big ones turn to glass when they hide you (rmFade) */
+function abPush(q){const u=GT[1],v=GT[3],l=Math.sqrt(u*u+v*v)||1,odd=(q.r||0)%2,hw=q.hw||0,hd=q.hd||0,wx=odd?hd:hw,wy=odd?hw:hd,b=hw&&!q.fl?(wy*Math.abs(v)+wx*Math.abs(u))/l*.92:0;
+ UP3.push({wx:q.x-u/l*b,wy:q.y-v/l*b,f:()=>{OX3=OY3=0;U3(q.x,q.y);const {x,y}=q;if(q.sh)sh3(x,y,q.sh);if(hw)rmFade({x,y,hw:wx,hd:wy,hh:q.hh});if(q.fl&&P&&WO[P.zn]&&Math.abs(WO[P.zn][0]+P.x-x)<50&&Math.abs(WO[P.zn][1]+P.y-y)<50)ctx.globalAlpha=.3;
+  m3(q.ab+'/'+(q.r||0),()=>abSun(q.H?abHouse3(...q.H):ABM[q.ab](),q.r),x,y,CAMYAW+(q.r||0)*Math.PI/2,8,false,q.ow?{st:1,ow:q.ow}:{st:1});ctx.globalAlpha=1;
+  if(q.lt===3)litW(x,y,40,90,'255,225,150');else if(q.lt===2){litW(x-40,y,46,110,'255,225,150');litW(x+40,y,46,110,'255,225,150')}else if(q.lt===1)for(const s of[-60,60])litW(x+(odd?0:s),y+(odd?s:q.d/2),24,70,'255,210,130');
+  if(q.lab&&!rlIn(P)){const ly=q.ly!=null?AB.y+q.ly:y;U1(x,ly);tx(q.lab,x,ly-q.lh*ZM*(q.H?1:CP3),'#f8e8b0',q.H?10:13,'center')}}})}
+/* ===== end of moonshadow abbey ===== */
 /* ===== places BB added to it2's map (it2, 2026-12-17) =====
    WPLACE is made from it2's map picture by tools/worldmap (don't edit it by hand); these are added to it at load, before settlements.js
    lays the places out. [name, kind, country (its style), at (picture px), pier]. Ruins of the Forgotten: black basalt, spikes and red fire,
@@ -15450,6 +15846,7 @@ const STL=[],VSTOP=[];let LANDW=false; /* LANDW: the place being laid out may st
     const w=[Math.min(x,ex)-16,Math.min(y,ey)-16,Math.max(x,ex)+16,Math.max(y,ey)+16];S.W=[w];const bx=ex+dy*40,by=ey-dx*40;put(S,'boat',bx,by,{r});
     if(k!=='pier'&&s!=='pirate')VSTOP.push({id:'b'+stlHash(n).toString(36),n,kind:'boat',wx:ex-dx*30,wy:ey-dy*30,c:s,bx,by})}}}
   LANDW=false;
+ {const S={n:ABN,k:'abbey',c:'humans',P:[],B:[]};STL.push(S);abTown(S,put,solid,near)} /* the grand church and its convent (world/abbey.js) */
  /* the old places get theirs too: a carriage in the town square, at the port and at Dawnwatch Keep and the elven town; boats at the port and the keep */
  const old=(n,z,x,y,kind,c)=>{const o=WO[z];if(!o)return;VSTOP.push({id:(kind==='cart'?'c':'b')+stlHash(n).toString(36),n,kind,wx:o[0]+x,wy:o[1]+y,c,old:1})};
  old('The town square',0,1384,282,'cart','humans') /* outside the east gate, just past the garrison (it2, 2026-12-21; it stood south-east of the fountain) */;old('The port',6,520,-60,'cart','humans') /* on the road in, not on the boards (it2, 2026-12-15) */;old('Dawnwatch Keep',33,676,815,'cart','elves') /* beside the road, just outside the gate (it2, 2026-12-15) */;old('The elven town',28,ELT.x+200,ELT.y+120,'cart','elves');
@@ -15473,12 +15870,13 @@ function stlBlk(x,y){if(!STLB)return false;const L=STLB.get(Math.floor(x/512)*65
 function stlWalk(x,y){if(!STLW)return false;const L=STLW.get(Math.floor(x/512)*65536+Math.floor(y/512));if(!L)return false;for(const b of L)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false}
 const stlAt=(x,y)=>{if(!STLG)return null;const L=STLG.get(Math.floor(x/1024)*65536+Math.floor(y/1024));if(!L)return null;for(const S of L){const dx=x-S.x,dy=y-S.y;if(dx*dx+dy*dy<(S.r+120)*(S.r+120))return S}return null};
 /* the plaza's ground: the country's paving round the middle, thinning out at the edge */
-function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)return rmGround(x,y,r);const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
+function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)return rmGround(x,y,r);if(S.ab)return abGround(x,y,r);const dx=x-S.x,dy=y-S.y,d=Math.sqrt(dx*dx+dy*dy)+(ART.vn(x/50,y/50,91)-.5)*60;if(d>S.pl)return null;
  const by=Math.floor(y/14),bx=Math.floor((x+(by&1)*9)/18),G_=STY[S.c].gr;if(d>S.pl-50&&ART.hash(bx,by,93)<(d-S.pl+50)/50)return null;if(y-by*14<2&&r<.7)return C3(shade(G_[0],-18));return C3(G_[Math.floor(ART.hash(bx,by,95)*G_.length)])}
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
- for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}const {x,y,k}=q,s=S.c;
+ for(const S of seen)if(S.ab&&Math.abs(S.x-px)<1700*VFR&&Math.abs(S.y-py)<1500*VFR)abLines();
+ for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}if(q.ab){abPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;
    if(k==='h'){if(s==='humans')m3('hs3:'+q.i,()=>house3(q.i),x,y,yw,8,false,{st:1});else m3('sh:'+s+':'+q.i,()=>stlHouse(s,q.i),x,y,yw,8,false,{st:1});if(s!=='forgotten'&&q.i%2)litW(x,y+20,26,60,'255,190,90');return}
    if(k==='eh'){sh3(x,y,30);m3('elft3:'+q.e,()=>elft3(q.e),x,y,CAMYAW,8,false,{st:1});litW(x,y,ELTH+30,90,'200,240,160');return}
@@ -16342,7 +16740,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  L.push({t:'town',x:WO[0][0]+400,y:WO[0][1]+280,n:'The town'});for(const S of STL)if(MTOWN.has(S.k))L.push({t:'town',x:S.x,y:S.y,n:S.n});
  for(const n of NPCS){const o=WO[n.z||0];if(!o||!(SHOPFN[n.id]||SHOPD[n.id])||n.id==='bk'||n.id==='lc'||n.uv)continue;L.push({t:'shop',x:o[0]+n.x,y:o[1]+n.y,n:n.n+(n.r?': '+n.r:''),zm:MSHOPZ})}
  return L}
-const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp']),MSHOPZ=5; /* shops show from 5x zoom in */
+const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
 const MPRI={town:0,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */
@@ -16487,7 +16885,7 @@ function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
  const fr=z===RLM?rlFree:z===ELZ?elFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
  if(z===0||z===RLM){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
- const t=zAt(wx,wy);let n=z===RLM?z:hdIn(wx,wy,200)?0:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)?0:z:t; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
+ const t=zAt(wx,wy);let n=z===RLM?z:hdIn(wx,wy,200)?0:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)||abIn(wx,wy,300)?0:z:t<43||!abIn(wx,wy,300)?t:0; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
 function zoneMove0(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
@@ -21375,7 +21773,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=145; /* 145: longbows shoot 25% further (bowLife) */ /* 144: cosmetics in the kit's look (look.ac, gold panning's nugget trade); the mining and smithing bosses (SKB, order sb); deep caves (aDk: tougher further in, a safe mouth); slower in the woods (brushMul); twice the wild country's animals (HUNT); the goblin camp moved near town (WOA 21); world events (WEV, order ev, their creatures in HUNT); the skill masters' buildings (IB), moved stations (wstBlk) and the Hollow Captain's spot */ /* was: */ const GF_SIM0=143; /* 143: horses: whistle (order hr), ride 60% faster in the open world (p.rd, p.rw, kit hr); 142: the elven weapons rebalanced (+17, the blade fast with a bleed, the bow and staff further with homing), four more crafted weapons */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=145; /* 145: longbows shoot 25% further (bowLife); Moonshadow Abbey (world/abbey.js: solid walls, safe ground, a pad, a carriage and a road) */ /* 144: cosmetics in the kit's look (look.ac, gold panning's nugget trade); the mining and smithing bosses (SKB, order sb); deep caves (aDk: tougher further in, a safe mouth); slower in the woods (brushMul); twice the wild country's animals (HUNT); the goblin camp moved near town (WOA 21); world events (WEV, order ev, their creatures in HUNT); the skill masters' buildings (IB), moved stations (wstBlk) and the Hollow Captain's spot */ /* was: */ const GF_SIM0=143; /* 143: horses: whistle (order hr), ride 60% faster in the open world (p.rd, p.rw, kit hr); 142: the elven weapons rebalanced (+17, the blade fast with a bleed, the bow and staff further with homing), four more crafted weapons */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,

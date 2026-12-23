@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **New place: Moonshadow Abbey.** A grand white marble church with gold domes and spires now stands on the shore of Moonshadow Lake, far north-west of town, with a whole convent around it: a cloister garden, orchard, kitchen garden, infirmary and a little temple by the water. Walk into the church to see the stained glass and meet High Priestess Elowen: pray at her altar to refill your HP and prayer for free. Sister Maren at the infirmary heals you too. There's a teleport pad (Magic 25), a carriage and a road to it, and no monsters inside the walls. The prayer blessing quest starts here soon.
+
 - **Contracts pay about 100,000 coins an hour at most.** The skill masters' jobs and Tobias's hide contracts now pay for the time they take: a level 99 with the best tools earns about 100,000 an hour from any of them, and lower levels less. The XP is the same as before (5x). A job you already took still pays what it promised.
 
 - **Longbows shoot 25% further** than other bows: the Yew longbow, the Bone longbow and the Dragonbreath Longbow. (The Elven longbow already shot further than that.)

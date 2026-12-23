@@ -261,8 +261,8 @@ function summon(p,i){
  if(me&&earn()){G.xp.summ+=cost/SLOW;lvl('summ');save()}
 }
 function hurtFol(f,n){
- if(f.hp<=0)return;f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
- if(f.hp<=0){FX.push({x:f.x,y:f.y,r:30,t:.3,col:FOLS[f.k].col});splat(f.x,f.y-34,FOLS[f.k].n+' fades','#aaa')}
+ if(f.hp<=0)return;n=nfHurt(f,n);f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
+ if(f.hp<=0&&!nfRise(f)){FX.push({x:f.x,y:f.y,r:30,t:.3,col:FOLS[f.k].col});splat(f.x,f.y-34,FOLS[f.k].n+' fades','#aaa')}
 }
 const CLERR=160; /* the spirit cleric's reach for healing other summons */
 function updateFol(dt){
@@ -289,7 +289,7 @@ function updateFol(dt){
     if(f.cd<=0&&td<d.rng+40){f.cd=d.cd/(f.sp||1);if(d.nw)f.sw=.18;f.sa=Math.atan2(uy,ux);const v=d.s==='ranged'?450:300;PB.push({id:NID++,x:f.x,y:f.y,vx:ux*v,vy:uy*v,s:d.s,life:1,fol:1,fm:f.mh,o:f.o,hit:[],...(d.nw?{nk:f.k,vk:d.vk}:{})})}
    }
   }else if(ow&&dist(ow.x,ow.y,f.x,f.y)>50){gx=ow.x;gy=ow.y}
-  if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
+  if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y),v=d.mv||150;f.x+=ux*v*dt;f.y+=uy*v*dt}
   for(const o of F){if(o===f)continue;const ox=f.x-o.x,oy=f.y-o.y,od=Math.sqrt(ox*ox+oy*oy);if(od>0&&od<22){f.x+=ox/od*40*dt;f.y+=oy/od*40*dt}}
   f.x=cl(f.x,ab(0),ab(1));f.y=cl(f.y,ab(2),ab(3));
  }

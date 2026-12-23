@@ -221,7 +221,7 @@ function questList(){const L=[];
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasN(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
  for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
   L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
- {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}{const q=nfQuest();if(q)L.push(q)}
+ {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}L.push(...nfQuests());
  return L}
 function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ffd860',11,'center');
  if(!L.length){wrap('No active quests. Sir Aldric gives slayer tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}
@@ -231,7 +231,7 @@ function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ff
 function pSumm(x){
  const inF=state==='play';
  tx('Summoning '+G.lv.summ+' · followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',10,'center');
- for(const [i,n] of [[0,'Spirits'],[1,'Elementals']])btn(x+7+i*94,123,92,18,(PSPG===i?'► ':'')+n,()=>{PSPG=i},PSPG===i?'#6a4a2a':null);if(PSPG===1)return nfPage(x);
+ nfTabs(x);if(PSPG)return nfPage(x,PSPG-1);
  const what=f=>f.role==='tank'?'Foes go for it first':f.role==='heal'?'Heals you & near summons '+Math.round(f.hl+f.hll*G.lv.summ)+' HP':f.role==='beast'?'A big hitter':f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe';
  FOLS.slice(0,NF0).forEach((f,i)=>{const y=145+i*50,lock=sLv()<f.lv,hov=inR(x+7,y,186,47);
   const sel=G.fsel===i;inset(x+7,y,186,47,sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');ctx.fillStyle=f.role==='heal'?'#7fe07f':COL[f.s];ctx.fillRect(x+7,y,4,47);if(sel){ctx.strokeStyle='#ffd860';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,45)}

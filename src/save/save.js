@@ -1,6 +1,6 @@
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{q:0,s:0,n:0,k:0,L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0},rlw:0,amb:[],rbk:[],at:null,atv:0,
+function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0},rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
@@ -9,8 +9,8 @@ function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 /* the blessing quest's part of a save (world/blessing.js). Here, and with nothing from other files: old saves are converted while the page is still loading */
 /* the new summons (combat/new-summons.js), checked; here because saves load early. Levels to 50, at most 20 points in each, no more points than levels */
-function nfFix(o){const g={q:0,s:0,n:0,k:0,L:[]},I=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!o||typeof o!=='object')return g;
- if(I(o.q,0,40))g.q=o.q;if(I(o.s,0,2))g.s=o.s;if(I(o.n,0,1000))g.n=o.n;if(I(o.k,0,1e9))g.k=o.k;
+function nfFix(o){const g={Q:[0,1,2].map(()=>({s:0,n:0,k:0})),L:[]},I=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!o||typeof o!=='object')return g;
+ if(Array.isArray(o.Q))g.Q.forEach((b,i)=>{const v=o.Q[i];if(v&&I(v.s,0,2)&&I(v.n,0,1000)&&I(v.k,0,1e9)){b.s=v.s;b.n=v.n;b.k=v.k}});
  if(Array.isArray(o.L))g.L=o.L.slice(0,40).map(v=>v&&I(v.l,1,50)&&Array.isArray(v.p)&&v.p.length===4&&v.p.every(q=>I(q,0,20))&&v.p[0]+v.p[1]+v.p[2]+v.p[3]<=v.l?{l:v.l,x:typeof v.x==='number'&&v.x>=0&&v.x<1e9?v.x:0,p:v.p.slice()}:null);
  return g}
 function blFix(b){const g={s:0,n:0,f:0,fl:0},I=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;if(b&&typeof b==='object'){if(I(b.s,3))g.s=b.s;if(I(b.n,100))g.n=b.n;if(I(b.f,7))g.f=b.f;if(g.s===2&&b.fl===1)g.fl=1}return g}

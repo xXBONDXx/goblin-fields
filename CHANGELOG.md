@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Gems change how your weapon looks.** Set a gem in a weapon and it shows while you hold it: the cut gem sits in the grip, the weapon takes on a touch of its colour, and each kind adds its own shape. Fire has flames, wide arc a glowing outer edge, attack speed lightning, magic blue rings, move speed wings, bounce purple orbs, split two small orbs, pierce ice crystals, attack red barbs, ranged green leaves and defence steel plates. Two or three gems show together, and other players see them too.
 - **Right-click anything you can use.** Everything the E key does out in the world now has a right-click option too, and it walks you there first: pick flax and herbs, dig sand, clay, relics and treasure, shear the sheep, open loot boxes, use teleport stones, carriages and boats, talk to innkeepers, go into dungeons, mines and halls, hang a lantern, visit shrines, pan in a river, mine a fallen star, and fight the skilling bosses. In your house: the chest, pet house, wardrobe and doors.
 - **Flax is everywhere, and easy to spot.** Fields of 3 to 5 patches now grow all over the world's meadows and farmland, and two more patches grow in town. Flax has a new look: tall golden stalks with big bright blue flowers, a soft blue shine, sparkles and its name above it.
 - A bramblewort patch at the Lakeside grew out of reach in the water. It's on dry ground now.

@@ -2429,11 +2429,11 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,pc:petClean((G.pcos||{})[G.pet]),
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
- for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
+ for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.gl[s]=gemLk(G,s);k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
@@ -2446,10 +2446,10 @@ function cleanKit(k){
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
  const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],ad:[0,1,2].map(j=>Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?L.ad[j]:-1),at:ix(L.at,TRIMC.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
-  eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},full:null,slay:null};
+  eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
-  o.base[s]=k.base[s];o.dm[s]=k.dm[s];o.as[s]=k.as[s];o.dv[s]=k.dv[s];o.eq[s]=isI(k.eq[s],-1,ITEMS[s].length-1)?k.eq[s]:0;o.w[s]=own(WSP,k.w[s])?k.w[s]:0;o.wg[s]=k.wg&&isI(k.wg[s],0,31)?k.wg[s]:0}
+  o.base[s]=k.base[s];o.dm[s]=k.dm[s];o.as[s]=k.as[s];o.dv[s]=k.dv[s];o.eq[s]=isI(k.eq[s],-1,ITEMS[s].length-1)?k.eq[s]:0;o.w[s]=own(WSP,k.w[s])?k.w[s]:0;o.wg[s]=k.wg&&isI(k.wg[s],0,31)?k.wg[s]:0;o.gl[s]=glClean(k.gl&&k.gl[s])} /* gl: the gems on show (3d/gem-looks.js) */
  if(Array.isArray(k.wr))for(let j=0;j<3;j++)if(isI(k.wr[j],-1,ARMS.length-1))o.wr[j]=k.wr[j];
  o.tk=fin(k.tk,0,.5)?k.tk:0;
  for(const [f,a,b] of [['mv',0,3],['rg',0,50],['prg',0,50],['coin',0,10]]){if(!fin(k[f],a,b))return null;o[f]=k[f]}
@@ -4392,6 +4392,65 @@ function bowJ(c,d,n){const R=9,f=1+d*.03,P=i=>{const a=(-1.05+i*.2625)*f;return 
 /* the air a melee blow cuts, in front of (x, y) at height h: a pale arc that fades. q 0-1; hv: a heavy one, wider and golden */
 function wpArc(x,y,a,w,r,h,q,hv){if(q<0||q>=1)return;const ox=OX3,oy=OY3;if(HLW){const [u,v]=hlOff(OX3+x,OY3+y);OX3+=u;OY3+=v}G3(); /* on a hill the arc is lifted with you, and you stay lifted after it (laforge_gary: "fighting on hills looks buggy") */const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-h*ZM*CP3*SCL);const al=(1-q)*(1-q),e=w*Math.min(1,.35+q*2.2);ctx.lineCap='round';
  for(const [d,lw,o] of hv?[[0,15,.2],[2,7,.34],[4,2.2,.85]]:[[0,9,.14],[2,2,.5]]){ctx.strokeStyle='rgba('+(hv?'255,236,180,':'255,255,255,')+o*al+')';ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r+d,a-e,a+e);ctx.stroke()}ctx.lineCap='butt';ctx.setTransform(m);OX3=ox;OY3=oy;U3(x,y)}
+/* ---- gems change how a weapon looks (it2, 2026-12-23: "the gems should change the look of the weapons after they are equipped") ----
+   Every gem set in the weapon you hold shows on it, on your own figure, the Gear tab, the character list and to everyone online (the kit's gl): the cut
+   gem itself in the grip, a touch of the first gem's colour in the metal, wood or orb, and a shape of its own (GEMFX, one for every kind in GMK).
+   Show only. A weapon's space is wpn3's (the hand at 0, the weapon up along y), a bow's is bowJ's (the stave along y, the foe along +z).
+   A place on it: {c: where the gems sit [x, y, z], E: points along the working edge [x, y, z, and which way is out], o: an orb's middle, b: a bow} */
+const GEMLK=()=>Object.keys(GMK);
+/* the gems on show in g's weapon for a style (g: a save), as numbers in GMK; none on a worn-out unique */
+function gemLk(g,s){const t=g.eq&&g.eq[s],id='w:'+s+':'+t,L=g.gem&&g.gem[id];if(!(t>=0)||!Array.isArray(L)||g.dur&&g.dur[id]===0)return [];const K=GEMLK();return L.map(k=>K.indexOf(k)).filter(i=>i>=0).slice(0,3)}
+const glClean=v=>Array.isArray(v)?v.filter((i,j)=>isI(i,0,GEMLK().length-1)&&v.indexOf(i)===j).slice(0,3):[];
+const gmMix=(a,b,k)=>{const A=rgb3(a),B=rgb3(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+/* put them on a look */
+function gemDress(S,L){if(!L||!L.length||!S.wp||S.wp==='fist')return S;const K=GEMLK();S.gm=L.map(i=>K[i]);const c=GMK[S.gm[0]].c,f=(k,q)=>{if(S[k])S[k]=gmMix(S[k],c,q)};
+ if(S.wp==='bow')f('bowc',.4);else if(S.wp==='staff'){f('orb',.45);S.wc=gmMix('#5a3a1a',c,.25)}else if(S.wp==='sword'||S.wp==='gsword'||S.wp==='maul')f('wc',.38);else{f('hd',.38);f('tip',.38)}return S}
+/* a spike or a leaf from p towards d */
+const gmSpk=(p,d,r,l,c,o)=>{const m=Math.hypot(...d)||1;return grp3({x:p[0],y:p[1],z:p[2],rx:Math.acos(Math.max(-1,Math.min(1,d[1]/m))),ry:Math.atan2(d[0],d[2])},lat3(0,0,0,r,0,l,(o&&o.n)||4,c,o))};
+function gmPlace(w){
+ if(w==='bow'){const E=[];for(let i=0;i<=8;i++){if(i===4)continue;const a=-1.05+i*.2625;E.push([0,Math.sin(a)*9.2,-(1-Math.cos(a))*6.8+.8,0,Math.sin(a)*.8,Math.cos(a)])}return {b:1,c:[0,0,.6],E}}
+ if(w==='staff'||w==='wand'){const y=w==='wand'?12.6:22.6,r=w==='wand'?1.8:2.6,E=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;E.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.cos(a),.75,Math.sin(a)])}return {o:[0,y,0,r],c:[0,y-r-2.4,0],E}}
+ const edge=(y0,y1,h,n)=>{const E=[];for(let i=0;i<n;i++){const y=y0+(y1-y0)*i/(n-1);for(const d of[-1,1])E.push([d*h,y,0,d,.45,0])}return E};
+ if(w==='maul')return {c:[0,13.6,0],E:edge(16.8,21.4,6,2).concat([[-3,22,0,-.2,1,0],[0,22,0,0,1,0],[3,22,0,.2,1,0]])};
+ if(w==='mace')return {c:[0,9.6,0],E:edge(12.4,15,2.2,2).concat([[0,15.8,0,0,1,0],[0,13.5,2.2,0,.45,1],[0,13.5,-2.2,0,.45,-1]])};
+ if(w==='scythe')return {c:[0,16.5,0],E:[0,1,2,3,4,5].map(i=>[0,19.9+i*.35,1.5+i*2.1,0,1,.25])};
+ if(w==='spear')return {c:[0,21.5,0],E:edge(23.6,27.6,1.2,3)};
+ return {c:[0,2.6,0],E:edge(5,w==='gsword'?22.5:15.5,1,w==='gsword'?6:4)}}
+/* one point of the edge, pushed out by k */
+const gmOut=(e,k)=>[e[0]+e[3]*k,e[1]+e[4]*k,e[2]+e[5]*k];
+/* a strip along the edge, side by side points joined; the two sides of a blade each get their own */
+function gmStrip(Q,f){const sides=Q.o?[Q.E.concat([Q.E[0]])]:Q.b?[Q.E]:Q.E.some(e=>e[0]<0)&&Q.E.some(e=>e[0]>0)?[Q.E.filter(e=>e[0]<0),Q.E.filter(e=>e[0]>0)]:[Q.E],F=[];for(const L of sides)for(let i=1;i<L.length;i++)F.push(...f(L[i-1],L[i],i));return F}
+const GEMFX={
+ /* red barbs along the edge */
+ atk:(Q,c)=>Q.E.flatMap(e=>gmSpk(gmOut(e,-.3),[e[3],e[4]*.2,e[5]],.85,3.2,c,{e:1})),
+ /* blue rings of magic round it */
+ mag:(Q,c)=>{const F=[],[x,y,z]=Q.o||Q.c,ring=(yy,R,t)=>{for(let i=0;i<10;i++){const a=i*Math.PI/5;F.push(...grp3({x,y:yy,z,rx:t},grp3({ry:a},box3(-R*.24,-.28,R-.28,R*.24,.28,R+.28,i%2?c:'#a8d0ff',1))))}};
+  if(Q.o){ring(y,4.6,.5);ring(y,4.6,-.5)}else if(Q.b){ring(-5,2.6,0);ring(5,2.6,0)}else{const t=Q.E[Q.E.length-1][1];ring(y+2.6,3.4,.25);ring((y+t)/2+1,3,-.25)}return F},
+ /* green leaves */
+ rng:(Q,c)=>Q.E.flatMap((e,i)=>gmSpk(e,[e[3],e[4]+.9,e[5]],1,3.6,i%2?c:'#8af07a',{e:1,sz:.35})),
+ /* steel plates bolted round it */
+ def:(Q,c)=>{const [x,y,z]=Q.c,F=[];for(const d of Q.b?[-3.4,3.4]:[-1.9,1.5]){F.push(...lat3(x,y+d-.7,z-(Q.b?.6:0),1.9,1.9,1.4,8,c));for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;F.push(...sph3(x+Math.cos(a)*1.95,y+d,z-(Q.b?.6:0)+Math.sin(a)*1.95,.5,'#ffffff',{n:5,m:4}))}}
+  return F.concat(Q.E.filter((e,i)=>i%2===0).flatMap(e=>gmSpk(gmOut(e,-.6),[e[3],e[4],e[5]],1.3,1.5,'#d8e0e8',{n:4})))},
+ /* lightning running up it */
+ as:(Q,c)=>gmStrip(Q,(a,b,i)=>{const p=gmOut(a,i%2?.4:2.6),q=gmOut(b,i%2?2.6:.4);return stk3(p,q,.42,i%2?c:'#fff6b0',1)}),
+ /* a pair of feathered wings at the grip */
+ mv:(Q,c)=>[-1,1].flatMap(d=>[0,1,2,3].flatMap(i=>gmSpk([Q.c[0]+d*.8,Q.c[1]+.4+i*.7,Q.c[2]-(Q.b?1:0)],[d,.15+i*.42,-.25],.8+.35,8.4-i*1.2,i%2?'#c8fff8':c,{e:1,sz:.45}))),
+ /* purple orbs circling */
+ bounce:(Q,c)=>{const [x,y,z,r]=Q.o||[0,0,.4,3],R=r+3.2,n=5,F=[];for(let i=0;i<n;i++){const a=i*Math.PI*2/n,p=Q.b?[Math.cos(a)*R*.7,Math.sin(a)*R,1]:[x+Math.cos(a)*R,y+Math.sin(a*2)*1.6,z+Math.sin(a)*R];F.push(...sph3(p[0],p[1],p[2],i%2?.8:1.25,i%2?'#e0b8ff':c,{e:1,n:7,m:5}))}return F},
+ /* a wide glowing outer edge */
+ arc:(Q,c)=>gmStrip(Q,(a,b)=>stk3(gmOut(a,3.6),gmOut(b,3.6),.85,c,1).concat(stk3(gmOut(a,2),gmOut(b,2),.45,'#fff0c8',1))),
+ /* flames */
+ fire:(Q,c)=>Q.E.flatMap((e,i)=>{const l=[4.6,3.2,5.4,3.8][i%4];return gmSpk(gmOut(e,-.2),[e[3]*.7,e[4]+1,e[5]*.7],1.35,l,c,{e:1,n:5}).concat(...(Q.o||Q.b?[[0,0]]:[[0,-.7],[0,.7]]).map(([u,z])=>{const p=gmOut(e,Q.o||Q.b?1:.1);return gmSpk([p[0]+u,p[1]+.2,p[2]+z],[e[3]*.5,e[4]+1,e[5]*.5],.8,l*.62,'#ffd84a',{e:1,n:4})}))}),
+ /* long ice-white crystals pointing at the foe (a bow's) */
+ pierce:(Q,c)=>[[0,1.6,1],[0,-1.6,1]].flatMap(p=>gmSpk(p,[0,p[1]*.12,1],.85,6.6,c,{e:1})).concat([Q.E[0],Q.E[Q.E.length-1]].flatMap(e=>gmSpk(e,[0,e[4]*2,1],.9,5,'#b8d8ff',{e:1}))),
+ /* two small orbs on prongs beside the big one (a staff's) */
+ split:(Q,c)=>{const [x,y,z,r]=Q.o||[0,20,0,2.6];return [-1,1].flatMap(d=>{const p=[x+d*(r+3.4),y+1.4,z];return stk3([x,y-r-2,z],p,.5,'#7a3a6a').concat(sph3(p[0],p[1]+.8,p[2],1.8,c,{e:1,n:8,m:6}),sph3(p[0],p[1]+.8,p[2],.95,'#ffffff',{e:1,n:6,m:4}))})}};
+/* the cut gems and their shapes, in the weapon's own space */
+function gemFig(S){const Q=gmPlace(S.wp),F=[];S.gm.forEach((k,i)=>{const c=GMK[k].c,n=S.gm.length,o=Q.b?(i-(n-1)/2)*2.2:0,d=Q.b?0:(i-(n-1)/2)*2;if(GEMFX[k])F.push(...GEMFX[k](Q,c));
+  for(const s of[-1,1]){const p=Q.b?[s*1.1,o,.2]:[d,Q.c[1],s*1.15];F.push(...sph3(p[0],p[1],p[2],1.05,c,{e:1,n:6,m:4}),...sph3(p[0]+(Q.b?s*.6:-.25),p[1]+.3,p[2]+(Q.b?0:s*.6),.4,'#ffffff',{e:1,n:4,m:3}))}});return F}
+/* how far wpn3 tips each weapon in a hand that isn't posed */
+const gmTip=(S,at)=>{const w=S.wp;if(w==='spear')return S.tr===0?0:at?2.6:1.1;if(w==='staff'||w==='wand')return S.tr===0?0:at?1.6:.45;if(w==='scythe')return S.tr===0?0:at?2.2:.5;return S.tr!=null?S.tr:at?2.6:.85};
+const gemHand=(S,al,at)=>S.gm?grp3({y:-al-1,rx:gmTip(S,at)},gemFig(S)):[];
 /* the NPC Builder's detailed face (2026-12-12, the owner: "nose sliders for length, curve, hook, girth and positioning, all body
    parts the same way"). Only used when a look has one of these settings (FACEK), so every face without them stays as it was.
    Eyes: es size, ew spacing, eyy height, eh squint, er tilt, ewh whites (1 or a colour). Brows: brow colour, brt thickness,
@@ -4467,10 +4526,10 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
   for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
    add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
-  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0))))}
+  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
  else{
- add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]))));
- add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at):[])))} /* ray: the arm sweeps round (a melee swing) */
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a').concat(S.gm?grp3({y:-al-1,rx:Math.PI/2},gemFig(S)):[]):[]))));
+ add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])))} /* ray: the arm sweeps round (a melee swing) */
  /* head (from here to the crown it can be stretched: hw wider, hh taller) */
  const gh=G('head'),F0=F.length;if(gh)add(grp3({y:HY},gh));else{
  if(S.nkw)add(lat3(0,T1-.5,0,1.6*k*S.nkw,1.6*k*S.nkw,HY-HR*.55-T1+.5,8,sk)); /* a visible neck */
@@ -4701,10 +4760,10 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=>
  return S}
 const WHL=Object.assign({5:'spear',17:'scythe',18:'gsword'},ORWL,XWL); /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
 const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.ix||0)*Math.cos(f)+(p.iy||0)*Math.sin(f)<-.1?(8-n)%8:n}; /* f: the way they face: walking away from it, the legs step backwards */
-const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S0=heroSpec(L,wr,p.sh?'none':s,w),S=L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;if(p.sh)S.wp=null; /* cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */
+const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S0=heroSpec(L,wr,p.sh?'none':s,w),S=L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;const gl=p.sh||tl?[]:me?gemLk(G,s):p.kit.gl&&p.kit.gl[s]||[];if(p.sh)S.wp=null;else gemDress(S,gl); /* gl: the gems in it (gem-looks.js); cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  const wf=wm?wpFr(p,p.wk,fa):null;if(fr===9&&p.mv)fr=11+wpFr(p,p.wk,fa);if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,gl,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -21836,15 +21895,15 @@ function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.crea
 const TFIG={};
 /* the Gear tab's figure: you in 3D with your armour and weapon, turning slowly (made once per look and gear, drawn again each step it turns) */
 const GFIG={k:'',F:null,pk:'',pic:null};
-function gearFig(cx,cy){const L=myLook(),st0=ST.includes(G.style)?G.style:'melee',w=G.eq[st0],S=heroSpec(L,G.wr,st0,w);
- const k=JSON.stringify([L,G.wr,st0,w]);if(GFIG.k!==k){GFIG.k=k;GFIG.F=hum3(S,pose3(8));GFIG.pk=''}
+function gearFig(cx,cy){const L=myLook(),st0=ST.includes(G.style)?G.style:'melee',w=G.eq[st0],gl=gemLk(G,st0),S=gemDress(heroSpec(L,G.wr,st0,w),gl);
+ const k=JSON.stringify([L,G.wr,st0,w,gl]);if(GFIG.k!==k){GFIG.k=k;GFIG.F=hum3(S,pose3(8));GFIG.pk=''}
  const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,20,20*sp,0,0,7);ctx.fill();
  const N=72,a=-.45+performance.now()/1000*.4,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=1.75*SCL,pk=st+'|'+KK;
  if(GFIG.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
   try{GFIG.pic=pic3(GFIG.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}GFIG.pk=pk}
  const p=GFIG.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
-function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',S=heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]);
- const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0]]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
+function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',gl=gemLk(g,st0),S=gemDress(heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]),gl);
+ const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0],gl]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
  const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy+3,30,30*sp+2,0,0,7);ctx.fill();
  ctx.fillStyle='#6e1a2a';ctx.beginPath();ctx.ellipse(cx,cy,28,28*sp,0,0,7);ctx.fill();ctx.strokeStyle='#d8b060';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,23,23*sp,0,0,7);ctx.stroke();
  const N=72,a=-.45+performance.now()/1000*.5+ph,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=K*SCL,pk=st+'|'+KK;

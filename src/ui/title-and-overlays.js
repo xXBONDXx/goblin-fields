@@ -10,15 +10,15 @@ function suggestBtn(x,y){btn(x,y,124,24,'Suggest',()=>{try{const a=document.crea
 const TFIG={};
 /* the Gear tab's figure: you in 3D with your armour and weapon, turning slowly (made once per look and gear, drawn again each step it turns) */
 const GFIG={k:'',F:null,pk:'',pic:null};
-function gearFig(cx,cy){const L=myLook(),st0=ST.includes(G.style)?G.style:'melee',w=G.eq[st0],S=heroSpec(L,G.wr,st0,w);
- const k=JSON.stringify([L,G.wr,st0,w]);if(GFIG.k!==k){GFIG.k=k;GFIG.F=hum3(S,pose3(8));GFIG.pk=''}
+function gearFig(cx,cy){const L=myLook(),st0=ST.includes(G.style)?G.style:'melee',w=G.eq[st0],gl=gemLk(G,st0),S=gemDress(heroSpec(L,G.wr,st0,w),gl);
+ const k=JSON.stringify([L,G.wr,st0,w,gl]);if(GFIG.k!==k){GFIG.k=k;GFIG.F=hum3(S,pose3(8));GFIG.pk=''}
  const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy,20,20*sp,0,0,7);ctx.fill();
  const N=72,a=-.45+performance.now()/1000*.4,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=1.75*SCL,pk=st+'|'+KK;
  if(GFIG.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v);
   try{GFIG.pic=pic3(GFIG.F,st*Math.PI*2/N,KK,2*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}GFIG.pk=pk}
  const p=GFIG.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL)}
-function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',S=heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]);
- const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0]]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
+function charFig(c,cx,cy,K,ph){const g=c.g,L=g.look||LOOK0,st0=ST.includes(g.style)?g.style:'melee',gl=gemLk(g,st0),S=gemDress(heroSpec(L,g.wr||[-1,-1,-1],st0,(g.eq||{})[st0]),gl);
+ const k=JSON.stringify([L,g.wr,st0,(g.eq||{})[st0],gl]);let f=TFIG[c.id];if(!f||f.k!==k){f=TFIG[c.id]={k,F:hum3(S,pose3(8)),pk:'',pic:null}}
  const sp=Math.sin(FENP);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(cx,cy+3,30,30*sp+2,0,0,7);ctx.fill();
  ctx.fillStyle='#6e1a2a';ctx.beginPath();ctx.ellipse(cx,cy,28,28*sp,0,0,7);ctx.fill();ctx.strokeStyle='#d8b060';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,cy,23,23*sp,0,0,7);ctx.stroke();
  const N=72,a=-.45+performance.now()/1000*.5+ph,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,KK=K*SCL,pk=st+'|'+KK;

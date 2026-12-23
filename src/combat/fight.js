@@ -34,11 +34,11 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,pc:petClean((G.pcos||{})[G.pet]),
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
- for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
+ for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.gl[s]=gemLk(G,s);k.w[s]=wsp(s)||0}
  return k}
 /* checks for data from other computers: a finite number in a range, a whole number in a range, an own key */
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
@@ -51,10 +51,10 @@ function cleanKit(k){
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
  const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],ad:[0,1,2].map(j=>Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?L.ad[j]:-1),at:ix(L.at,TRIMC.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
-  eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},full:null,slay:null};
+  eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
-  o.base[s]=k.base[s];o.dm[s]=k.dm[s];o.as[s]=k.as[s];o.dv[s]=k.dv[s];o.eq[s]=isI(k.eq[s],-1,ITEMS[s].length-1)?k.eq[s]:0;o.w[s]=own(WSP,k.w[s])?k.w[s]:0;o.wg[s]=k.wg&&isI(k.wg[s],0,31)?k.wg[s]:0}
+  o.base[s]=k.base[s];o.dm[s]=k.dm[s];o.as[s]=k.as[s];o.dv[s]=k.dv[s];o.eq[s]=isI(k.eq[s],-1,ITEMS[s].length-1)?k.eq[s]:0;o.w[s]=own(WSP,k.w[s])?k.w[s]:0;o.wg[s]=k.wg&&isI(k.wg[s],0,31)?k.wg[s]:0;o.gl[s]=glClean(k.gl&&k.gl[s])} /* gl: the gems on show (3d/gem-looks.js) */
  if(Array.isArray(k.wr))for(let j=0;j<3;j++)if(isI(k.wr[j],-1,ARMS.length-1))o.wr[j]=k.wr[j];
  o.tk=fin(k.tk,0,.5)?k.tk:0;
  for(const [f,a,b] of [['mv',0,3],['rg',0,50],['prg',0,50],['coin',0,10]]){if(!fin(k[f],a,b))return null;o[f]=k[f]}

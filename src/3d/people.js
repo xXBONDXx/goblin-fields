@@ -73,10 +73,10 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
   for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
    add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
-  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0))))}
+  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
  else{
- add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a'):[]))));
- add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at):[])))} /* ray: the arm sweeps round (a melee swing) */
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a').concat(S.gm?grp3({y:-al-1,rx:Math.PI/2},gemFig(S)):[]):[]))));
+ add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])))} /* ray: the arm sweeps round (a melee swing) */
  /* head (from here to the crown it can be stretched: hw wider, hh taller) */
  const gh=G('head'),F0=F.length;if(gh)add(grp3({y:HY},gh));else{
  if(S.nkw)add(lat3(0,T1-.5,0,1.6*k*S.nkw,1.6*k*S.nkw,HY-HR*.55-T1+.5,8,sk)); /* a visible neck */

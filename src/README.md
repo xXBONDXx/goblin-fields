@@ -113,7 +113,9 @@ In the order they're joined:
 | `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |
 | `skills/woodcutting.js` | woodcutting |
 | `skills/panning.js` | gold panning by rivers (Mining XP), pay dirt, gold nuggets and the cosmetics Dorrin trades for them (`PCOS`, worn as `look.ac`) |
-| `skills/skill-bosses.js` | the Stoneheart (quarry, mine it) and the Iron Colossus (forge, hammer bars into it): shared bosses like the Tidemaw (`SKB`, order `sb`) and their pets |
+| `world/caverns.js` | the shape of every cave (`cvF`: open floor or stone, worked out from what stands in it), walking along its walls, and its stones, torches and mushrooms |
+| `world/stone-hall.js` | the Stoneheart's hall (zone `SKZ`): the open doors in the west wall of the mine's level 1, what's solid in there, and its look |
+| `skills/skill-bosses.js` | the Stoneheart (its hall, mine it) and the Iron Colossus (forge, hammer bars into it): shared bosses like the Tidemaw (`SKB`, order `sb`) and their pets |
 | `skills/mining.js` | mining, lanterns, the mine's monsters |
 | `town/quarry.js` | the quarry |
 | `skills/smithing.js` | smelting and the anvil |

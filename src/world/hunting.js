@@ -2,7 +2,7 @@
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
 const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains','Dawnwatch Keep','The essence mine','Windmere Plains','Sapphire Isles','Tidewall Ruins','Emerald Reach','Cinderwood','Ashen Cliffs','Stormreach Isles','Frostgale Isles'];
-for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]||gCt(...PW(q[0],q[1]))]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow';ZONES[ELZ]='The elven town'; /* the wild country: its region's or its country's name */
+for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]||gCt(...PW(q[0],q[1]))]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow';ZONES[SKZ]='The Stone Hall';ZONES[ELZ]='The elven town'; /* the wild country: its region's or its country's name */
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const BIGB=['boar','wolf','bear','lion','rhino','orc','orca','orcw'];
@@ -209,8 +209,7 @@ function drawIsle(){const t=performance.now()/1000;huntMsg-=1/60;V3ON=true;CX=CY
  /* HP: the orbs (hudOrbs) */
  for(const s of SEAFX){const x=s.x+(ISLE.mx-s.x)*s.t,y=s.y+(ISLE.my-s.y)*s.t;U1(x,y);drawIcon('f:'+s.f,x-10,y-10-Math.sin(s.t*Math.PI)*60*ZM,20)}ctx.setTransform(SCL,0,0,SCL,0,0);
  /* the monster's health and the time left */
- if(SEA.on){const bw=360,bx=W/2-bw/2;inset(bx,10,bw,16);ctx.fillStyle='#c03a3a';ctx.fillRect(bx+1,11,(bw-2)*Math.max(0,SEA.hp/SEA.max),14);
-  tx('THE TIDEMAW  '+Math.max(0,Math.ceil(SEA.hp))+' / '+SEA.max,W/2,22,'#fff',10,'center');const s=Math.max(0,Math.ceil(SEA.t));inset(bx+bw+8,8,70,20);tx(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),bx+bw+43,23,s<30?'#f88':'#ffd860',13,'center')}
+ if(SEA.on){skbHp('THE TIDEMAW',SEA.hp,SEA.max,SEA.t,46)}
  else tx('SEA MONSTER ISLE   ·   something stirs below'+(SEA.cd>0?' (rises in '+Math.ceil(SEA.cd)+' s)':''),W/2,20,'#f8e0a0',12,'center');
  const sp=nearSpot(),tq=nearTrap();tx(FSH?'Fishing... (move to stop)':tq?(tq.c?'[E] collect your catch':'[E] pick up your '+TRAPS[tq.k].n.toLowerCase()):nearBoat()?'[E] sail back to the port':sp?'[E] fish here':nearFire()?'[E] cook your raw food':SEA.on?'Click the monster or press E to throw cooked island fish or hunted meat at it':'Catch and cook the island\'s fish while you wait. The boat (south) goes back.',W/2,H-16,'#ff0',12,'center')}
 const nearBoat=()=>!!P&&P.zn===8&&Math.hypot(ISLE.bx-P.x,ISLE.by-30-P.y)<60;
@@ -368,6 +367,7 @@ function shotStep(dt){const now=performance.now();
    const [ux,uy]=unit(t.x-b.x,t.y-b.y),sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy),k=Math.min(1,dt*6);b.vx+=(ux*sp-b.vx)*k;b.vy+=(uy*sp-b.vy)*k;const s2=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1;b.vx=b.vx/s2*sp;b.vy=b.vy/s2*sp}
   if(b.hg)hgTurn(b,L,dt);
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(RZ.length&&b.z===RLM&&rbBat(p,b.x,b.y,12)){b.life=0;continue}
+  if(CVZ(b.z)&&cvF(b.z,b.x,b.y)<-4){b.life=0;continue} /* it hits the cave's stone */
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
    const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
    if(b.s==='ranged'){hitAnimal(a,p,SR(0,mm),'ranged');
@@ -450,6 +450,7 @@ function huntStep(dt){LAVAN-=dt;
    if(RGZ(a.z)||a.z===RLM){const o=WO[a.z],ok=(x,y)=>(a.z===RLM?rlFree(o[0]+x,o[1]+y,o[0]+x0,o[1]+y0):!wildBlk(o[0]+x,o[1]+y))&&!inElfT(a.z,x,y)&&!ibBoxW(o[0]+x,o[1]+y,6); /* out in the regions, monsters keep to the land (Moonshadow Lake's water, it2 2026-12-10) */
     if(!ok(a.x,a.y)){if(ok(a.x,y0))a.y=y0;else if(ok(x0,a.y))a.x=x0;else if(a.rt){a.x=a.hx;a.y=a.hy}else{a.x=x0;a.y=y0}}}}
   a.x=cl(a.x,BX0+10,zW(a.z)-28);a.y=cl(a.y,ZTOP,a.z===4?zH(4)-74:zH(a.z)-24);
+  if(CVZ(a.z)&&!cvOK(a.z,a.x,a.y)){const q=cvStep(a.z,sx0,sy0,a.x,a.y);a.x=q[0];a.y=q[1];if(a.rt&&dist(a.x,a.y,a.hx,a.hy)>dist(sx0,sy0,a.hx,a.hy)-sp*dt*.2){a.x=a.hx;a.y=a.hy}} /* the caverns' stone; one that can't find its way home is simply back there */
   if(a.z===8&&!isleOK(a.x,a.y)){a.x=ISLE.x+(a.x-ISLE.x)*.97;a.y=ISLE.y+(a.y-ISLE.y)*.97} /* the isle's animals stay on the sand */
   if(ch){if((a.x-sx0)*tu[0]+(a.y-sy0)*tu[1]<sp*dt*.35){ /* its own step toward you was too small (you running away doesn't count) */if(!(a.sk>0))a.sd=(a.id&1)?1:-1;a.sk=(a.sk||0)+dt}else a.sk=Math.max(0,(a.sk||0)-dt*.5);
    if(a.sk>3&&d.rb){a.sk=.7;a.sd=-(a.sd||1)} /* a realm boss never gives up over a tree in its way: its attacks reach you anyway */

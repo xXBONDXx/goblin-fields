@@ -1,7 +1,7 @@
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
 const MINEX=58,MINEY=196; /* the mine's mouth in the quarry (it2 moved it into the mountains, 2026-12-07) */
-const CAVE={18:{dn:[DKE[0],DKE[1]+10]},[DKM]:{up:[120,110],dn:[680,470]},[DKM+1]:{up:[120,110],dn:[680,470]},[DKM+2]:{up:[120,110]},34:{up:[120,110]},28:{dn:[EMX,EMY+10]},19:{up:[120,110]},9:{dn:[MINEX+20,MINEY+6]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110],dn:[680,470]},[MGZ]:{up:[120,110]}}; /* 13's way down: the fiery gap to the Magma Hollow */
+const CAVE={18:{dn:[DKE[0],DKE[1]+10]},[DKM]:{up:[120,110],dn:[680,470]},[DKM+1]:{up:[120,110],dn:[680,470]},[DKM+2]:{up:[120,110]},34:{up:[120,110]},28:{dn:[EMX,EMY+10]},19:{up:[120,110]},9:{dn:[MINEX+20,MINEY+6]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110],dn:[680,470]},[MGZ]:{up:[120,110]},[SKZ]:{}}; /* 13's way down: the fiery gap to the Magma Hollow */
 const caveAt=(z,up,from)=>z===28?[EMX,EMY+70]:z===18?DKZ(from)?[DKE[0],DKE[1]+70]:[SHAFT.x,SHAFT.y+34]:z===19?[176,150]:z===9?[MINEX+70,MINEY+44]:up?[CAVE[z].dn[0]-64,CAVE[z].dn[1]-10]:[CAVE[z].up[0]+56,CAVE[z].up[1]+40]; /* where you arrive: from below (up) or above */
 const ROCKS=[];
 (function(){const L={10:['copper','tin','iron','tin','ess','iron','copper','ess','iron'],11:['coal','gold','coal','iron','gold','coal','gold','coal'],
@@ -11,7 +11,7 @@ const ROCKS=[];
  const SP=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430]];
  const SP19=[];for(let j=0;j<4;j++)for(let i=0;i<6;i++)SP19.push([280+i*230+(j%2)*80,180+j*175]); /* the old shaft: 24 spots over its 1600 x 840 */
  for(const z in L)ROCKS[z]=L[z].map((k,i)=>{const q=+z===19?SP19[i]:SP[i];return {z:+z,k,x:q[0],y:q[1],dt:0,big:+z===19?1:0}})})();
-ROCKS[MGZ]=[];
+ROCKS[MGZ]=[];ROCKS[SKZ]=[];
 ROCKS[34]=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430],[660,440],[680,200],[160,300]].map(([x,y])=>({z:34,k:'ess',x,y,dt:0,big:0})); /* the essence mine: nothing but rune essence */
 ROCKS[25]=[['mithril',500,660],['gold',840,500],['mithril',760,900],['gem',2500,840],['gem',2760,1200],['gold',2360,1560],['mithril',600,1400]].map(([k,x,y])=>({z:25,k,x,y,dt:0,big:0}));
 /* part 3: moonstone by Moonshadow Lake, bog iron in The Mire, crystal in the Elven Grove (it2, 2026-12-10) */
@@ -119,7 +119,7 @@ const LANT=[['Lantern wick',['From bats in the mine','Wick, glass and frame make
 const RL0=5,RLV=[1,15,30,45,60],rlMax=()=>RLV.filter(v=>G.lv.slay>=v).length;
 const rlXP=f=>Math.round(QT[AREAS[keepD(f)].mini].x*(1+f/2)/SLOW),rlCo=f=>Math.round(QT[AREAS[keepD(f)].mini].c/CSLOW/5)*5;
 const qShort=q=>q.rl?'keep relic, floor '+q.f+(q.k?' (found)':''):q.k+'/'+q.n+' '+QT[q.t].p;
-const HOOKS={[MGZ]:[],...Object.fromEntries([0,1,2].map(f=>[DKM+f,[[270,52],[540,52],[756,300]]])),34:[],19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
+const HOOKS={[MGZ]:[],[SKZ]:[],...Object.fromEntries([0,1,2].map(f=>[DKM+f,[[270,52],[540,52],[756,300]]])),34:[],19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
 const hung=(z,i)=>!!G.lh[z+':'+i],hungN=z=>(HOOKS[z]||[]).filter((h,i)=>hung(z,i)).length,lampXP=()=>1+.05*hungN(9);
 const lit=()=>G.lamp>0&&G.inv.some(v=>v&&sBase(v)==='i:3');
 function nearHook(){if(state!=='town'||!P||!HOOKS[P.zn])return -1;let b=-1,bd=56;HOOKS[P.zn].forEach(([x,y],i)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&!hung(P.zn,i)){bd=d;b=i}});return b}

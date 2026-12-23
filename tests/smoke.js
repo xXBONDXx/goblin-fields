@@ -462,6 +462,21 @@ function check(name, ok, detail) {
     r.push(mkpH('n:rune') > mkpH('n:copper') * 3, sellP('w:melee:1') === 100); mkpTick(mkpH('n:rune')); r.push(Math.abs(G.mkp['n:rune'] - 15) < .5);
     G.mkp = {}; const b0 = bPrice('n:iron'); mkpAdd('n:iron', -400); r.push(bPrice('n:iron') > b0 * 1.2 && bPrice('n:iron') <= b0 * 1.5);
     G.mkp = m0; state = st; tab = tb; return r.every(Boolean) })()`));
+  const cav = await ev(`(() => { const bad = []; for (const z of [10, 11, 12, 13, 19, 34, DKM, DKM + 1, DKM + 2, MGZ, SKZ]) { const w = zW(z), h = zH(z), K = 8, N = Math.ceil(w / K), M = Math.ceil(h / K), S = new Uint8Array(N * M), up = CAVE[z].up,
+        ok = (i, j) => i >= 0 && j >= 0 && i < N && j < M && cvOK(z, i * K, j * K) && cvF(z, i * K, j * K) > CVE + 3, st = z === SKZ ? [w - 100, SKDY] : [up[0] + 56, up[1] + 40], Q = [[Math.round(st[0] / K), Math.round(st[1] / K)]];
+      if (!ok(...Q[0])) { bad.push(z + ' entrance'); continue } S[Q[0][1] * N + Q[0][0]] = 1;
+      for (let n = 0; n < Q.length; n++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = Q[n][0] + a, j = Q[n][1] + b; if (ok(i, j) && !S[j * N + i]) { S[j * N + i] = 1; Q.push([i, j]) } }
+      const by = (x, y, d) => Q.some(q => Math.hypot(q[0] * K - x, q[1] * K - y) < d), need = (n, x, y, d) => { if (!by(x, y, d)) bad.push(z + ' ' + n + ' ' + x + ',' + y) };
+      for (const r of ROCKS[z]) need('rock', r.x, r.y + 16, 40); for (const q of HUNT) if (q[0] === z) need(q[1], q[2], q[3], 12); for (const q of HOOKS[z]) need('hook', q[0], q[1], 52); for (const n of NPCS) if (n.z === z && n.id !== 'mg') need(n.id, n.x, n.y, 40);
+      if (up) need('up', up[0], up[1], 14); if (CAVE[z].dn) { need('dn', CAVE[z].dn[0], CAVE[z].dn[1], 14); need('arrive', ...caveAt(z, true), 10) } if (z === 10) need('door', 60, SKDY, 10);
+      if (z === SKZ) for (let x = SKC[0] + 60; x < w - 60; x += 8) if (!cvOK(z, x, SKDY)) { bad.push('stone on the way to the Stoneheart'); break }
+      if (Q.length > N * M * .72) bad.push(z + ' is still a square room') } return bad.join('; ') })()`);
+  check('Every cave is a cavern of its own shape, and from its entrance you can walk to each rock, monster, hook and way out' + (cav ? ': ' + cav : ''), !cav);
+  check('The Stoneheart has a hall you walk into through the doors on the mine\'s level 1 and out of again, solid where he stands, and the bosses\' bar fits between the special bar and the minimap at every size (it2, 2026-12-23)', await ev(`(() => { const D = SKBD[0], go = (q, dx, n) => { for (let i = 0; i < n; i++) zoneMove(q, dx, 0, 150, .05); return q }, m = SET.mm, s = SET.mms, q = SET.mmp;
+      const wk = go({ zn: 10, x: 100, y: 310 }, -1, 16), inn = wk.zn === SKZ; go(wk, -1, 60); const stop = wk.zn === SKZ && Math.hypot(wk.x - D.x, wk.y - D.y) >= 38 && Math.hypot(wk.x - D.x, wk.y - D.y) < SKBR; go(wk, 1, 70); const wall = go({ zn: 10, x: 100, y: 200 }, -1, 40),
+        spot = D.z === SKZ && D.x === SKC[0] && D.y === SKC[1] && inn && stop && wk.zn === 10 && wall.zn === 10 && !!ZONES[SKZ], i0 = inset; let ok = true; SET.mmp = 0;
+      try { for (const mm of [0, 1]) for (const k of [.6, 1, 1.6]) { SET.mm = mm; SET.mms = k; const B = []; inset = (x, y, w, h) => B.push([x, w]); skbHp('X', 1, 2, 60, 46); const end = B[1][0] + B[1][1], lim = mm ? mmPos(MMW * k, 0)[0] : W - 172; if (B[0][0] < 250 || end > lim) ok = false } }
+      finally { inset = i0; SET.mm = m; SET.mms = s; SET.mmp = q } return spot && ok })()`));
   check('The Stoneheart and the Iron Colossus wake with someone near, take blows as orders, and pay Mining / Smithing XP on a win (it2, 2026-12-22)', await ev(`(() => { const g = JSON.stringify(G), x = P.x, y = P.y, z = P.zn, sk = JSON.stringify(SKB); const r = [], rw = RWD; RWD = true;
     for (const i of [0, 1]) { const D = SKBD[i]; P.zn = D.z; P.x = D.x; P.y = D.y + 70; SKB[i] = { on: 0, hp: 0, max: 0, t: 0, cd: 0.01, k: 0 }; skbStep(0.1);
       const up = SKB[i].on === 1 && SKB[i].max === SKBHP; skbHit(P, { b: i, d: 50 }); const hit = SKB[i].hp === SKBHP - 50; skbHit(P, { b: i, d: 999 }); const capped = SKB[i].hp === SKBHP - 50;
@@ -1973,7 +1988,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-15): the Forgotten Realm: the same map, grey, through a portal the Riftstone repairs; what you lose when you fall there, and who keeps the rest
   const rlm = await ev(`(() => { const keep = JSON.stringify([G.rift, G.rlw, G.amb, G.purse, G.bank, G.inv, G.claim, G.log, G.inn, G.lv, G.eq, G.style, G.cape]), r = []; toTown(); const o = WO[RLM];
     /* one zone as big as the map that no loop over the zones sees; its creatures come last, one for each of the land's, all past 99 */
-    r.push(ZONES.length === DHZ0 + 4 && DHZ0 === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
+    r.push(ZONES.length === SKZ + 1 && SKZ === DHZ0 + 4 && DHZ0 === ELZ + 1 && ELZ === RLM + 1 && o[0] === WX0 && !Object.keys(WO).includes(String(RLM)) && zW(RLM) === WX1 - WX0 && !WZ.includes(RLM));
     const L = HUNT.slice(RLA0, RBA); r.push(HUNT.slice(0, RLA0).every(h => h[0] !== RLM) && L.length > 1200 && L.every(h => h[0] === RLM && ANI[h[1]].cl > 99 && ANI[h[1]].b === 'agg' && CAVE3[h[1]]) && ['s', 'a', 'm', 'g', 'h'].every(k => L.some(h => h[1].startsWith('rl' + k))) && !L.some(h => rlSafe(h[2] + WX0, h[3] + WY0)));
     /* harder the further out: as the overworld, plus 100 */
     const lv = d => { const q = L.filter(h => Math.hypot(h[2] + WX0 - d[0], h[3] + WY0 - d[1]) < 2500); return q.reduce((a, h) => a + ANI[h[1]].cl, 0) / q.length }; r.push(lv([WO[0][0], WO[0][1]]) < 120 && lv([WO[42][0] + zW(42) / 2, WO[42][1] + zH(42) / 2]) > 180);

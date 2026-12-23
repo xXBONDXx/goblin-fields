@@ -81,7 +81,8 @@ function zoneMove0(p,dx,dy,ms,dt){
  const deep=(z===1&&p.y<LY0)||(z===0&&p.y<168)||(z===6&&p.y<BY0),deepS=(z===5&&p.y>BY1);
  let x0=BX0,x1=zW(z)-18,y0=top,y1=zH(z)-18;
  for(const g of G_){if(!on(g,nx,ny)&&!(deep&&g[2]==='n')&&!(deepS&&g[2]==='s'))continue;if(g[2]==='e')x1=zW(z)+2;else if(g[2]==='w')x0=-2;else if(g[2]==='n')y0=-2;else y1=zH(z)+2}
- let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===6&&y<BY0)x=cl(x,284,316);if(z===16)x=cl(x,612,648);if(z===17)x=cl(x,286,314);
+ if((z===10||z===SKZ)&&Math.abs(ny-SKDY)<=SKDW){if(z===10)x0=-2;else x1=zW(z)+2} /* the Stoneheart's doors */
+ let x=cl(nx,x0,x1),y=cl(ny,y0,y1);if(z===10&&p.x<BX0||z===SKZ&&p.x>zW(z)-18)y=cl(y,SKDY-SKDW,SKDY+SKDW);if(z===1&&(deep||y<LY0))x=cl(x,190,230);if(z===0&&y<168)x=cl(x,380,420);if(z===5&&y>BY1)x=cl(x,380,420);if(z===6&&y<BY0)x=cl(x,284,316);if(z===16)x=cl(x,612,648);if(z===17)x=cl(x,286,314);
  if(z===0){const fx=x-400,fy=y-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){x=400+fx/fd*54;y=320+fy/fd*54}
   /* your house is solid: walk round it to the door at the front */
   if(inHouse(x,y)){if(!inHouse(x,p.y))y=p.y;else if(!inHouse(p.x,y))x=p.x;else{x=p.x;y=p.y}}}
@@ -94,7 +95,8 @@ function zoneMove0(p,dx,dy,ms,dt){
  else if(z===8&&!isleOK(x,y)){if(isleOK(x,p.y))y=p.y;else if(isleOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===6&&!portOK(x,y)){if(portOK(x,p.y))y=p.y;else if(portOK(p.x,y))x=p.x;else{x=p.x;y=p.y}}
  else if(z===1&&lakeBlock(x,y)){if(!lakeBlock(x,p.y))y=p.y;else if(!lakeBlock(p.x,y))x=p.x;else{x=p.x;y=p.y}}
- p.x=x;p.y=y;
+ if(CVZ(z)){const q=cvStep(z,p.x,p.y,x,y);x=q[0];y=q[1]} /* the caverns' stone */
+ p.x=x;p.y=y;if(z===10||z===SKZ)skCross(p);
  for(const g of G_){const d=g[2];
   if((d==='e'&&p.x>zW(z))||(d==='w'&&p.x<0)||(d==='n'&&p.y<0)||(d==='s'&&p.y>zH(z))){const a=WO[z],b=WO[g[1]];p.zn=g[1];p.x+=a[0]-b[0];p.y+=a[1]-b[1];return}}
 }

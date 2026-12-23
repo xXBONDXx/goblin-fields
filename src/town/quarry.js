@@ -5,17 +5,16 @@ const QBG=document.createElement('canvas');QBG.width=W;QBG.height=H;
 (function(){const g=QBG.getContext('2d'),pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  ART.ground(g,W,H,['#6e6048','#7a6a50','#857558','#8e7e5e','#988866','#a49470'],-800,560,90,9);
  /* it2: the quarry fades into the grass round it (north, east and south) instead of a dirt square: grass where it's far from the
-    middle, with a ragged noisy edge, then a band of gravel and grass mixed */
+    middle, with a ragged edge */
  {const gc=document.createElement('canvas');gc.width=W;gc.height=H;const gq=gc.getContext('2d');ART.ground(gq,W,H,null,-800,560);const gd=gq.getImageData(0,0,W,H).data;
-  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const d=Math.min(y,W-x,H-y)/150+ (x<120?1:0),n=ART.fbm((x-800)/70,(y+560)/70,11),v=d+n*.7-.35+(Math.random()-.5)*.12;
-   if(v<.45){const i=((y+2)*W+x+2)*4;px(x,y,4,4,'rgb('+gd[i]+','+gd[i+1]+','+gd[i+2]+')')}else if(v<.6&&Math.random()<.45)px(x,y,4,4,pick(['#5c8a3a','#6a7a48','#7a7458','#4e7c32']))}}
+  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const d=Math.min(y,W-x,H-y)/150+ (x<120?1:0),n=ART.fbm((x-800)/70,(y+560)/70,11),v=d+n*.7-.35;
+   if(v<.52){const i=((y+2)*W+x+2)*4;px(x,y,4,4,'rgb('+gd[i]+','+gd[i+1]+','+gd[i+2]+')')}}} /* one clean ragged line: loose squares along it stayed blocky in 3D (it2, 2026-12-23) */
  for(let i=0;i<120;i++)px(Math.random()*W,Math.random()*H,4,4,pick(['#6e6048','#a09070','#9a8a6a']));
- /* the road in from the bank square, and the yard */
- cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,300));
+ /* the yard; the road goes over it */
  g.fillStyle='#7d6444';g.beginPath();g.ellipse(430,330,170,70,0,0,7);g.fill();for(let i=0;i<200;i++){const a=Math.random()*7,r=Math.random();px(430+Math.cos(a)*165*r,330+Math.sin(a)*66*r,4,4,pick(['#836a48','#76603f','#8a7150']))}
  /* the cliff, in layers, with the mine's mouth */
- /* the road on south to the forge (it2) */
- cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,360,48+ex*2,H-360));
+ /* the road from the bank square south to the forge, in one piece (it2, 2026-12-23: it used to stop at the yard) */
+ cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,H));
  {const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(QBG,0,0);TGRZ[9]=c} /* 3D: the quarry ground before its props */
  px(441,494,4,22,'#5e3e22');px(418,484,56,15,'#3a2414');px(419,485,54,13,'#7a5634');
  /* the old cliff (the mine's first home) is plain quarry ground now (it2) */

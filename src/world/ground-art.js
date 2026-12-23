@@ -75,7 +75,7 @@ function grKind(r,e,b,z,G){const lo=Math.min(r,e,b),hi=Math.max(r,e,b);if(b>r+15
 /* the city's streets, the grounds before a dungeon's door, the floors of the mines: the same, each with its own idea of what's what */
 const grCity=(r,e,b)=>e>r+4?GD.keep:GD.cobble;
 const grDoor=(r,e,b)=>{const hi=Math.max(r,e,b),lo=Math.min(r,e,b);return e>r+20&&e>b+20?GD.grass:hi-lo>95||b>r+30?GD.keep:GD.flag};
-const grCave=(z,c)=>grArea(c,'cave'+z,(r,e,b)=>r>170&&r>b+90?GD.lava:r>b+38&&z===19?GD.keep:GD.rock,g=>{g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';g.fillText(caveOut(z)?'OUT':'UP',120,140);if(CAVE[z].dn&&z!==13)g.fillText('DOWN',680,508)});
+const grCave=(z,c)=>grArea(c,'cave'+z,(r,e,b)=>r>170&&r>b+90?GD.lava:r>b+38&&z===19?GD.keep:GD.rock,g=>{if(z===10||z===SKZ)skFloor(g,z);cvDark(g,z,CPAL[z][4]);g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';if(CAVE[z].up)g.fillText(caveOut(z)?'OUT':'UP',120,140);if(CAVE[z].dn&&z!==13)g.fillText('DOWN',680,508)});
 /* ---- the big world map ---- painted once, the first time it's opened: the small map (MMC) twice as fine and smoothed, waves on the water, and the
    woods and mountains standing on it as little Godot models. The minimap keeps the small one */
 let GRMAP=null;

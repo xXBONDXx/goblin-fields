@@ -27,9 +27,9 @@ const WBG=document.createElement('canvas');WBG.width=W;WBG.height=H;
  for(const k in WST){const s=WST[k];if(s.z||k==='obelisk')continue;wearG(g,s.x,s.y+20,24,10,.2)}
  /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
  const fade=(ox,oy,keep,sides)=>{for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){let d=1e9;if(sides.includes('n'))d=Math.min(d,y);if(sides.includes('s'))d=Math.min(d,H-4-y);if(sides.includes('e'))d=Math.min(d,W-4-x);if(sides.includes('w'))d=Math.min(d,x);
-   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9+(Math.random()-.5)*.14;
+   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9;
    const gr=()=>px(x,y,4,4,ART.gcol(ox+x+2,oy+y+2,ART.fbm((x+ox)/110,(y+oy)/110,1)*1.25-.12+(Math.random()-.5)*.22));
-   if(v<.3)gr();else if(v<.7){const k=(v-.3)/.4;if(Math.random()>k)gr();else if(Math.random()>k)px(x,y,4,4,pick(['#9a8a64','#8a7a58','#a49470','#7e7050']))}}};
+   if(v<.5)gr()}}; /* one clean ragged line, no loose squares (it2, 2026-12-23) */
  fade(0,1120,[[0,0,800,215]],'nse');
  /* what each bench leaves on the ground: fleece, threads, feathers, shavings, clay, soot and shards; a rug at the jeweller's */
  {const S=WST;dotsG(g,S.spin.x,S.spin.y+8,34,18,26,['#f4f0e6','#e8e2d4']);dotsG(g,S.loom.x,S.loom.y+8,34,16,18,['#f4f0e6','#c84a3a','#3a6ab0']);
@@ -87,9 +87,9 @@ const FBG=document.createElement('canvas');FBG.width=W;FBG.height=H;
  flagG(g,0,0,W,H,CITYC,'rgba(60,56,48,.5)'); /* one city (it2): the same grey flagstones as the workshop */
  /* it2: the paving fades into the grass at the edges (keep: where buildings stand; sides: which edges fade) */
  const fade=(ox,oy,keep,sides)=>{for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){let d=1e9;if(sides.includes('n'))d=Math.min(d,y);if(sides.includes('s'))d=Math.min(d,H-4-y);if(sides.includes('e'))d=Math.min(d,W-4-x);if(sides.includes('w'))d=Math.min(d,x);
-   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9+(Math.random()-.5)*.14;
+   if(d>=150||keep.some(([a,b,c,e])=>x>=a&&x<a+c&&y>=b&&y<b+e))continue;const v=d/150+(ART.fbm((x+ox)/70,(y+oy)/70,21)-.5)*.9;
    const gr=()=>px(x,y,4,4,ART.gcol(ox+x+2,oy+y+2,ART.fbm((x+ox)/110,(y+oy)/110,1)*1.25-.12+(Math.random()-.5)*.22));
-   if(v<.3)gr();else if(v<.7){const k=(v-.3)/.4;if(Math.random()>k)gr();else if(Math.random()>k)px(x,y,4,4,pick(['#9a8a64','#8a7a58','#a49470','#7e7050']))}}};
+   if(v<.5)gr()}}; /* one clean ragged line, no loose squares (it2, 2026-12-23) */
  fade(-800,1120,[[40,0,330,260],[540,0,260,250]],'ns');
  /* the road in from the quarry */
  cityPave(g,W,H,(q,ex)=>q.fillRect(376-ex,0,48+ex*2,310)); /* the owner (2026-12-13): on down to the mosaic */
@@ -156,8 +156,8 @@ function drawForgeZ(){const t=performance.now()/1000;ctx.drawImage(bgz(FBG,14),0
  zt(()=>tx('THE FORGE',W/2,20,'#f8e0a0',14,'center'));
  zt(()=>tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Smelt at the furnace, smith at the anvil. Quarry north, workshop east.',W/2,H-16,'#ff0',13,'center'))}
 /* the mine's levels (zn 10-13): dark rock, torches, ore rocks, a way up and a hole down. Drawn once each into CBG */
-const CBG=[],CTORCH=[[40,70],[760,70],[40,500],[400,40]],ctor=z=>z===19?[[40,70],[760,40],[1560,70],[40,780],[800,800],[1560,780],[400,40],[1200,40]]:CTORCH,CPAL={[MGZ]:['#3a2624','#34211f','#40292a','#2e1c1a','#1a0e0c'],[DKM]:['#38402e','#343c2a','#3c4432','#303826','#181e12'],[DKM+1]:['#2e4038','#2a3c34','#32443c','#263830','#10201a'],[DKM+2]:['#26363e','#22323a','#2a3a42','#1e2e36','#0c181e'],34:['#3a3450','#36304a','#3e3856','#322c46','#1c1830'],10:['#4a4038','#463c34','#4e443a','#42382f','#2a221c'],11:['#3c3c40','#38383c','#404044','#343438','#1c1c20'],12:['#34404a','#303c46','#38444e','#2c3842','#18202a'],13:['#3e3448','#3a3044','#42384c','#362c40','#1e1626'],19:['#2e3a2e','#2a362a','#323e30','#263226','#141c14']}; /* 19: the old shaft, damp and mossy */
-for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ]){const W=zW(z),H=zH(z),CTORCH=ctor(z),c=CBG[z]=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),C=CPAL[z],pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const CBG=[],ctor=z=>cvTorch(z),CPAL={[SKZ]:['#48423c','#443e38','#4c463f','#403a35','#26201c'],[MGZ]:['#3a2624','#34211f','#40292a','#2e1c1a','#1a0e0c'],[DKM]:['#38402e','#343c2a','#3c4432','#303826','#181e12'],[DKM+1]:['#2e4038','#2a3c34','#32443c','#263830','#10201a'],[DKM+2]:['#26363e','#22323a','#2a3a42','#1e2e36','#0c181e'],34:['#3a3450','#36304a','#3e3856','#322c46','#1c1830'],10:['#4a4038','#463c34','#4e443a','#42382f','#2a221c'],11:['#3c3c40','#38383c','#404044','#343438','#1c1c20'],12:['#34404a','#303c46','#38444e','#2c3842','#18202a'],13:['#3e3448','#3a3044','#42384c','#362c40','#1e1626'],19:['#2e3a2e','#2a362a','#323e30','#263226','#141c14']}; /* 19: the old shaft, damp and mossy */
+for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ,SKZ]){const W=zW(z),H=zH(z),CTORCH=ctor(z),c=CBG[z]=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),C=CPAL[z],pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(C.slice(0,4)));
  for(let i=0;i<60*(W*H)/(800*560);i++)px(Math.random()*W,Math.random()*H,6,4,'rgba(0,0,0,.2)');
  /* the walls round the edge */
@@ -168,11 +168,12 @@ for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ]){const W=zW(z),H=zH(z),CT
  /* the way up: a ladder in the light from outside (level 1), or a rope from the level above */
  if(z===19)for(let i=0;i<48;i++){const x=60+Math.random()*(W-120),y=60+Math.random()*(H-120);px(x,y-30,6,60,'#4a3420');px(x-14,y-34,34,6,'#5a4028')} /* old props, half rotten */
  if(caveOut(z)){const gr=g.createRadialGradient(120,90,4,120,90,80);gr.addColorStop(0,'rgba(255,240,190,.45)');gr.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=gr;g.fillRect(30,0,180,200)} /* the ladder and rope stand up in 3D */
- else{g.fillStyle='#000';g.beginPath();g.ellipse(120,30,26,10,0,0,7);g.fill()}
- if(z===MGZ)magFloor(g);
+ else if(CAVE[z].up){g.fillStyle='#000';g.beginPath();g.ellipse(120,30,26,10,0,0,7);g.fill()}
+ if(z===MGZ)magFloor(g);if(z===10||z===SKZ)skFloor(g,z);
  if(z===13){const gr=g.createRadialGradient(680,470,6,680,470,110);gr.addColorStop(0,'rgba(255,140,40,.6)');gr.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=gr;g.fillRect(560,350,240,210);for(let i=0;i<16;i++){const a=i*.9,r=24+i*4;px(680+Math.cos(a)*r,474+Math.sin(a)*r*.6,8,3,i%2?'#ff7a20':'#ffc040')}}
  /* the hole down, with a wooden frame */
  if(CAVE[z].dn){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(680,476,44,22,0,0,7);g.fill();/* the tunnel mouth stands over it in 3D (tunnel3) */
   }
- g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';g.fillText(caveOut(z)?'OUT':'UP',120,140);if(CAVE[z].dn)g.fillText(z===13?'':'DOWN',680,508);
+ cvDark(g,z,C[4]);
+ g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';if(CAVE[z].up)g.fillText(caveOut(z)?'OUT':'UP',120,140);if(CAVE[z].dn)g.fillText(z===13?'':'DOWN',680,508);
 }

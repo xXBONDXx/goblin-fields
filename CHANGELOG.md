@@ -4,7 +4,11 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
-- **New place: Moonshadow Abbey.** A grand white marble church with gold domes and spires now stands on the shore of Moonshadow Lake, far north-west of town, with a whole convent around it: a cloister garden, orchard, kitchen garden, infirmary and a little temple by the water. Walk into the church to see the stained glass and meet High Priestess Elowen: pray at her altar to refill your HP and prayer for free. Sister Maren at the infirmary heals you too. There's a teleport pad (Magic 25), a carriage and a road to it, and no monsters inside the walls. The prayer blessing quest starts here soon.
+- **New place: Moonshadow Abbey.** A grand white marble church with gold domes and spires now stands on the shore of Moonshadow Lake, far north-west of town, with a whole convent around it: a cloister garden, orchard, kitchen garden, infirmary and a little temple by the water. Walk into the church to see the stained glass and meet High Priestess Elowen: pray at her altar to refill your HP and prayer for free. Sister Maren at the infirmary heals you too. There's a teleport pad (Magic 25), a carriage and a road to it, and no monsters inside the walls.
+
+- **New quest: the Blessing of the Dawn.** Your prayers can now work out in the world, not just in dungeons. At Prayer level 30, see High Priestess Elowen in Moonshadow Abbey. Fill her reliquary by walking over 100 big bones (you keep the Prayer XP), then carry the holy flame to three old shrines, marked on your maps. Being knocked out puts the flame out, but shrines you've lit stay lit. Once blessed, prayers work everywhere outside dungeons for good, except in the Forgotten Realm.
+
+- The people of the abbey show their names and church titles, such as Sister Oda (Nun, gardener), instead of "Villager".
 
 - **Contracts pay about 100,000 coins an hour at most.** The skill masters' jobs and Tobias's hide contracts now pay for the time they take: a level 99 with the best tools earns about 100,000 an hour from any of them, and lower levels less. The XP is the same as before (5x). A job you already took still pays what it promised.
 

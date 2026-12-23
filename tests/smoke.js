@@ -468,8 +468,8 @@ function check(name, ok, detail) {
       G.lv[D.sk] = 60; G.xp[D.sk] = 0; SKB[i].hp = 10; skbHit(P, { b: i, d: 10 }); r.push(up && hit && capped && SKB[i].on === 0 && G.xp[D.sk] === 1500 && G.skbk[i] === 1) }
     RWD = rw; P.x = x; P.y = y; P.zn = z; SKB = JSON.parse(sk); const o = JSON.parse(g); for (const q in G) delete G[q]; Object.assign(G, o); return r.every(Boolean) })()`));
   check('Gold panning: a pan by a river gives Mining XP, pay dirt sifts into ore, nuggets buy a cosmetic that the kit carries (it2, 2026-12-22)', await ev(`(() => { const s = JSON.stringify(G), x = P.x, y = P.y, z = P.zn, o = WO[0];
-    P.zn = 0; P.x = -7072 - o[0]; P.y = -8746 - o[1]; const near = panNear(); G.inv = G.inv.map(() => null); G.inv[0] = 'F:pan'; panStart(); const x0 = G.xp.mine;
-    for (let i = 0; i < 40; i++) panUpdate(1); const xp = G.xp.mine > x0; G.inv[1] = 'F:paydirt'; useItem(1); const ore = G.inv.some(v => v && v[0] === 'n');
+    P.zn = 0; P.x = -7072 - o[0]; P.y = -8746 - o[1]; const near = panNear(); G.inv = G.inv.map(() => null); G.inv[0] = 'F:pan'; panStart(); const x0 = G.xp.mine, l0 = G.lv.mine;
+    for (let i = 0; i < 40; i++) panUpdate(1); const xp = G.xp.mine > x0 || G.lv.mine > l0; /* a level-up starts the XP again */ G.inv[1] = 'F:paydirt'; useItem(1); const ore = G.inv.some(v => v && (isGold(v) ? gB(v) : v)[0] === 'n'); /* or a lucky golden one */
     G.inv[2] = 'F:nugget:15'; cosBuy(0); const k = cleanKit(JSON.parse(JSON.stringify(mkKit()))).look.ac;
     PNP = null; P.x = x; P.y = y; P.zn = z; const g = JSON.parse(s); for (const q in G) delete G[q]; Object.assign(G, g);
     return near && xp && ore && k.length === 1 && k[0] === 0 })()`));
@@ -1753,6 +1753,21 @@ function check(name, ok, detail) {
       P.zn = 0; P.x = AB.x - o[0]; P.y = AB.y - 330 - o[1]; P.hp = 1; P.pr = 0; tab = 'abp'; SHOPFN.abp(); healMe(); r.altar = P.hp === P.max && P.pr === P.prMax; P.hp = 1; P.x = AB.x + 300 - o[0]; P.y = AB.y - 420 - o[1]; tab = 'ab1'; SHOPFN.ab1(); healMe(); r.nurse = P.hp === P.max;
       r.see = ibNext(0, P.x + 0, P.y, 0) !== undefined; toTown(); return r })()`);
   check('Moonshadow Abbey: every path, the church and the lake temple can be walked, the walls are solid, the sisters are in reach, the altar and infirmary heal, pad, carriage and road, no monsters or trees (it2)', Object.values(abb).every(v => v === true), JSON.stringify(abb));
+  // it2 (2026-12-22): the prayer blessing, earned with the reliquary, the holy flame and three shrines
+  const bls = await ev(`(() => { const keep = JSON.stringify([G.bls, G.lv.pray, G.xp.pray, G.purse]), r = {}, o = WO[0]; toTown(); state = 'town'; P.kit = mkKit(); tab = 'abp'; NPCS.concat(LNPC);
+      const go = q => { P.zn = 0; P.x = q.x - o[0]; P.y = q.y + 20 - o[1] }, bone = k => { HD = [{ id: 1, z: P.zn, x: P.x, y: P.y, k, life: 9, lv: 5 }]; huntStep(TK) };
+      G.bls = blFix(null); G.lv.pray = 29; blGo(); r.needs30 = G.bls.s === 0; P.pr = P.prMax = 50; prayOrder(P, 'prot'); r.offBefore = !P.pray;
+      G.lv.pray = 40; shopPriest(); blGo(); r.reliquary = G.bls.s === 1; bone('bone'); const n0 = G.bls.n; bone('bbone'); r.onlyBig = n0 === 0 && G.bls.n === 1; blGo(); r.notYet = G.bls.s === 1;
+      G.bls.n = BLN - 1; bone('bbone'); bone('bbone'); r.full = G.bls.n === BLN; shopPriest(); blGo(); r.flame = G.bls.s === 2 && G.bls.fl === 1;
+      go(BLS[0]); r.at = blAt() === 0; blUse(); r.lit1 = G.bls.f === 1; r.marks = blMark(0, 0, .01, 5).length === 2; r.tab = questList().some(q => /blessing/.test(q.h));
+      knockOut(P, 'x'); r.out = G.bls.fl === 0 && G.bls.f === 1; go(BLS[1]); blUse(); r.cold = G.bls.f === 1; shopPriest(); blGo(); r.again = G.bls.fl === 1;
+      go(BLS[1]); blUse(); go(BLS[2]); blUse(); r.all = G.bls.f === 7; shopPriest(); blGo(); r.blessed = G.bls.s === 3 && blQuest() === null; shopPriest(); P.kit = mkKit(); r.kit = P.kit.bl === 1 && cleanKit(P.kit).bl === 1;
+      G.lv.pray = 40; P.kit.plv = 40; P.pr = P.prMax = 50; P.prayer = 'prot'; P.pray = false; go({ x: AB.x, y: AB.y + 60 }); prayOrder(P, 'prot'); const on = P.pray, m0 = P.pr; for (let i = 0; i < 60; i++) huntStep(TK); r.works = on && P.pray && P.pr < m0 - 1.5 && P.pr > m0 - 2.6;
+      P.zn = RLM; huntStep(TK); prayOrder(P, 'prot'); r.notRealm = !P.pray; r.crafted = JSON.stringify(blFix({ s: 9, n: 1e9, f: 'x', fl: 1 })) === '{"s":0,"n":0,"f":0,"fl":0}';
+      r.spots = BLS.every(q => { for (let a = -48; a <= 48; a += 16) for (let b = -48; b <= 48; b += 16) { const z = zAt(q.x + a, q.y + b); if (z > 0 || !freeAt(q.x + a - o[0], q.y + b - o[1])) return false } return true });
+      const k = JSON.parse(keep); G.bls = k[0]; G.lv.pray = k[1]; G.xp.pray = k[2]; G.purse = k[3]; HD = []; P.kit = mkKit(); P.pray = false; toTown(); return r })()`);
+  check('the prayer blessing: Prayer 30, 100 big bones, the flame to three shrines (out when knocked out), then prayers work outside but never in the Forgotten Realm (it2)', Object.values(bls).every(v => v === true), JSON.stringify(bls));
+  check('the abbey has a priestess and nuns, not villagers (it2)', await ev("NPCS.filter(n => /^(abp|ab[1-5])$/.test(n.id)).every(n => n.n !== 'Villager' && /nun|priestess/i.test(n.r))"));
   // it2 (2026-12-15): "the sand people should have a full town in this style": Redmesa Outpost grew into Redmesa, on its own hill
   const rm = await ev(`(() => { toTown(); const r = {}, S = STL.find(q => q.n === 'Redmesa'), o = WO[0], st = 8, K = (a, b) => a + ',' + b, seen = new Set([K(0, 64)]), Q = [[0, 64]];
       while (Q.length) { const [a, b] = Q.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = a + i, d = b + j; if (Math.abs(c) > 95 || d < -75 || d > 95 || seen.has(K(c, d)) || !freeAt(RM.x + c * st, RM.y + d * st)) continue; seen.add(K(c, d)); Q.push([c, d]) } }

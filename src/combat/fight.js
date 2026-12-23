@@ -34,7 +34,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
  const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
-  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
+  base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,pc:petClean((G.pcos||{})[G.pet]),
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
@@ -61,7 +61,7 @@ function cleanKit(k){
  for(const [f,a,b] of [['hp',1,1e5],['pm',0,1e5],['plv',1,1000],['slv',1,1000],['free',0,INV]]){if(!isI(k[f],a,b))return null;o[f]=k[f]}
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
- o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.hr=isI(k.hr,0,3)?k.hr:-1; /* hr: your horse's coat (world/stable.js), -1 none */o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
+ o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.hr=isI(k.hr,0,3)?k.hr:-1; /* hr: your horse's coat (world/stable.js), -1 none */o.rf=k.rf===1?1:0;o.bl=k.bl===1?1:0; /* bl: blessed (world/blessing.js) */o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
  o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.pc=petClean(k.pc);o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  {const d=devKit(k.dev);if(d)o.dev=d}
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
@@ -136,7 +136,7 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'hr':horseOrder(p);break; /* whistle for your horse, or get off (world/stable.js) */
  }}
 function prayOrder(p,id){const q=PRAY.find(x=>x.id===id);if(!q||p.kit.plv<q.lv||p.ghost)return;
- if(outFight(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note('Prayers only work in dungeons until you receive the blessing.',2.5);return} /* it2 (2026-12-08): no prayers out in the world */
+ if(outFight(p)&&!blPr(p)){p.prayer=id;p.pray=false;if(p===P&&!PRED)note(p.kit.bl===1?'No prayer is heard in the Forgotten Realm.':'Prayers only work in dungeons until you are blessed: see Elowen at Moonshadow Abbey.',2.5);return} /* it2 (2026-12-08): no prayers out in the world without the blessing (world/blessing.js) */
  if(p.prayer===id)p.pray=!p.pray&&p.pr>0;else{p.prayer=id;p.pray=p.pr>0}}
 function goldB(p,dt){if(!(p.gr>0))return;const d=Math.min(dt,p.gr);p.gr-=d;p.hp=Math.min(p.max,p.hp+.5*d);p.pr=Math.min(p.prMax,p.pr+.5*d)}
 function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return;const f=FOOD[o.f];if(p.ghost||p.eat>0||p.hp>=p.max)return;

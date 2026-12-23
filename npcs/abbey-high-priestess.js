@@ -1,8 +1,9 @@
-/* High Priestess Elowen, at the altar of the grand church in Moonshadow Abbey: she will give the prayer blessing (it2, 2026-12-22) */
+/* High Priestess Elowen, at the altar of the grand church in Moonshadow Abbey: she gives the prayer blessing (src/world/blessing.js) (it2, 2026-12-22) */
 NPC({
   id: "abp",
   name: "High Priestess Elowen",
-  role: "Keeper of the Dawn",
+  role: "Priestess of the Dawn",
+  named: 1,  /* shows this name even with no shop (others are just "Villager") */
   colour: "#e0b83c",
   where: { zone: 0, x: -4120, y: -5712 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
   shape: 2,
@@ -30,7 +31,7 @@ NPC({
   chat: [
     "I am Elowen. I keep the dawn's light in this house, and my sisters keep me.",
     "You have felt it, haven't you? Down in the dungeons your prayers are answered. Out here, under the open sky, nobody hears them.",
-    "There is a blessing that changes that. The rite is an old one, and my sisters are still making it ready. Come back to me soon.",
+    "There is a blessing that changes that. First my reliquary must be filled, and then three cold shrines lit again. Are you strong enough in prayer?",
     "Until then, pray at the altar whenever you're worn thin. It asks for nothing.",
   ],
 });

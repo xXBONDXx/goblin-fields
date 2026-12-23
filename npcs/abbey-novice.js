@@ -2,7 +2,8 @@
 NPC({
   id: "ab5",
   name: "Novice Wren",
-  role: "Novice",
+  role: "Novice nun",
+  named: 1,  /* shows this name even with no shop (others are just "Villager") */
   colour: "#e0b83c",
   where: { zone: 0, x: -4000, y: -5255 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
   shape: 0,

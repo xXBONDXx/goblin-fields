@@ -26,7 +26,7 @@ const MATCH = `(() => {
   out.push('town: end ' + PL.map(p => p.zn).join('') + ' ' + simHash());
   // the hunting grounds: everyone hunts the nearest animal in their own zone, and the animals flee, fight back or attack
   PL = kits.map((k, i) => Object.assign(mkPlayer(i, JSON.parse(JSON.stringify(k))), { zn: 2 + i % 3 })); A = mkAnimals();
-  PL.forEach((p, i) => { p.kit.hlv = 1 + i * 16; const a = A.find(a => a.z === p.zn); p.x = a.x - 60; p.y = a.y; });
+  PL.forEach((p, i) => { p.kit.hlv = 1 + i * 16; if (i % 2) { p.kit.bl = 1; p.kit.plv = 99; p.pr = p.prMax = 60; prayOrder(p, ['prot', 'wrath', 'focus', 'heal'][i % 4]) } /* the blessed pray out here */ const a = A.find(a => a.z === p.zn); p.x = a.x - 60; p.y = a.y; });
   for (let t = 0; t < 3000; t++) {
     if (t % 6 === 0) PL.forEach(p => { let b = null, bd = 1e9; for (const a of A) if (a.z === p.zn && !a.dead) { const d = Math.abs(a.x - p.x) + Math.abs(a.y - p.y); if (d < bd) { bd = d; b = a } }
       if (b) { p.ix = Math.sign(Math.round(b.x - p.x) / 40 | 0); p.iy = Math.sign(Math.round(b.y - p.y) / 40 | 0); p.dn = 1; p.tx = Math.round(b.x / 4) * 4; p.ty = Math.round(b.y / 4) * 4 } });

@@ -383,7 +383,7 @@ function shotStep(dt){const now=performance.now();
  PA=PA.filter(b=>b.life>0&&(WO[b.z]||(b.x>-20&&b.x<zW(b.z)+20&&b.y>-20&&b.y<zH(b.z)+20))); /* out in the one world a shot flies on over the land between areas (it2, the world 2x) until it runs out */
  for(const d of HD){d.life-=dt;if(d.life<=0)continue;
   for(const p of PL){if(!inTown(p)||p.zn!==d.z||p.ghost||dist(p.x,p.y,d.x,d.y)>24)continue;const big=d.k==='bbone',i=Math.min(9,Math.floor(d.lv/10)),xp=(big?BIGXP:BONEXP)[i];
-   p.pr=Math.min(p.prMax,p.pr+(big?15:8));if(mine(p)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}if(atMe(d.z))sfx('bones',60);d.life=0;break}}
+   p.pr=Math.min(p.prMax,p.pr+(big?15:8));if(mine(p)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray');if(big)blBone()}if(atMe(d.z))sfx('bones',60);d.life=0;break}}
  HD=HD.filter(d=>d.life>0)}
 const LEASH=1200,RTSP=2.4; /* it2 (2026-12-11): monsters chase further (was 750), then hurry home at RTSP x their speed (was 1.1) */
 const HSPR=[1580,1500,46]; /* Frostpeak's hot spring by the camp: [x, y, radius] in the zone */
@@ -405,6 +405,7 @@ function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=perfor
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
 function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+ if(p===P&&earn())blOut(); /* the holy flame goes out */
  if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
@@ -414,8 +415,8 @@ function huntStep(dt){LAVAN-=dt;
   if(!(HZW.has(p.zn)&&hazStep(p,dt)))p.hp=Math.min(p.max,p.hp+(HUNTZ(p.zn)?p.kit.rg+.2:3)*dt);goldB(p,dt); /* lava and cactus hurt, and you don't heal while they do (it2, 2026-12-14) */ /* slow healing out hunting, quick in town and at the lake */
   if(p.zn===32){const dx=p.x-HSPR[0],dy=p.y-HSPR[1];if(dx*dx+dy*dy<HSPR[2]*HSPR[2])p.hp=Math.min(p.max,p.hp+12*dt)} /* Frostpeak's hot spring (it2, 2026-12-10) */
   if(CBZ(p.zn))p.spec=Math.min(100,(p.spec||0)+(kPA(p,'fury')?8:4)*dt); /* the special refills out here too */
-  if(CBZ(p.zn)){p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);if(kPA(p,'heal'))p.hp=Math.min(p.max,p.hp+1.5*dt); /* prayer points refill out here, but prayers stay off (it2, 2026-12-08) */
-   p.pray=false}
+  if(CBZ(p.zn)){p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);if(kPA(p,'heal'))p.hp=Math.min(p.max,p.hp+1.5*dt); /* prayer points refill out here; prayers need the blessing (world/blessing.js) */
+   blStep(p,dt)}
   rideStep(p,dt); /* the horse (world/stable.js) */
   if(!(CBZ(p.zn))||!p.dn||p.cd>0||p.eat>0)continue;
   if(p.rd){if(p===P&&!PRED&&!quiet)rideNo();continue} /* no fighting from the saddle (it2's 1a) */
@@ -521,7 +522,7 @@ function hitAnimal(a,p,n,s,nb){
   if(me&&!d.mon&&huntMsg<=0){huntMsg=3;note('Animals only drop bones: use traps for hides and meat (Tobias at the Lakeside sells them).',3)}}
 }
 /* an animal bites: armour against melee helps. Knocked out = wake up in town, nothing lost */
-function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPlayer in a dungeon (prayers stay off out here until the blessing) */
+function biteP(p,n,a){const kind=aniS(ANI[a.t]); /* it2 (2026-12-09): as hurtPlayer in a dungeon (prayers need the blessing out here: world/blessing.js) */
  if(p.kit.full&&p.kit.full.sp==='shade'&&p.style==='melee'&&rnd()<.25){if(atMe(p.zn))splat(p.x,p.y-30,'Miss','#aab');return} /* Shadowsteel */
  if(CBZ(p.zn)){if(kPA(p,'prot'))n=Math.floor(n*.5);else if(kPA(p,'iron'))n=Math.floor(n*.3)}
  n=Math.floor(n*(1-(p.kit.dv[kind]||0)));if(p.kit.tk)n=Math.floor(n*(1-p.kit.tk));if(kDragon(p))n=Math.floor(n*.6);if(p.wd>0)n=Math.floor(n*.5);if(kHas(p,'melee','thorn')&&!(a.dead>0))hitAnimal(a,p,SR(1,4),'melee');

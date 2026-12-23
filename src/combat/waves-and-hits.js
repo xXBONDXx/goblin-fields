@@ -306,7 +306,7 @@ function pickUp(d,p){
   d.life=0;sfx('coin',60)}
  else if(d.k==='chest'){keepLoot(team,d);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
  else if(d.k==='bone'||d.k==='bbone'){const big=d.k==='bbone',xp=Math.ceil((big?BIGXP:BONEXP)[curI()]/n),pts=Math.ceil((big?15:8)/n);
-  for(const q of team){if(!q.ghost)q.pr=Math.min(q.prMax,q.pr+pts);if(mine(q)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray')}}
+  for(const q of team){if(!q.ghost)q.pr=Math.min(q.prMax,q.pr+pts);if(mine(q)){G.xp.pray+=xp;splat(P.x,P.y-34,(big?'Big bones':'Bones')+' +'+xp+' xp','#8cf');lvl('pray');if(big)blBone()}}
   d.life=0;sfx('bones',60)}
  else if(p.kit.free>0){p.kit.free--;d.life=0;if(mine(p)){if(invAdd('f:'+d.f))splat(P.x,P.y-34,FOOD[d.f].n,'#4c4');save()}}
  else if(p===P&&fullT<=0){splat(P.x,P.y-34,'Inventory full','#f88');fullT=1.5}

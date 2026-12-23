@@ -190,6 +190,7 @@ function stlGround(x,y,r){const S=stlAt(x,y);if(!S||!S.pl)return null;if(S.rm)re
 /* drawing: every piece near you, standing in the 3D world */
 const SLAMP={lamp:'255,200,110',elfl:'200,240,160',brazier:'255,150,60'};
 function stlDraw(px,py){if(!STLG)return;const seen=new Set();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=STLG.get((Math.floor(px/1024)+i)*65536+Math.floor(py/1024)+j);if(L)for(const S of L)seen.add(S)}
+ blDraw(px,py); /* the three shrines (world/blessing.js) */
  for(const S of seen)if(S.ab&&Math.abs(S.x-px)<1700*VFR&&Math.abs(S.y-py)<1500*VFR)abLines();
  for(const S of seen)for(const q of S.P){if(Math.abs(q.x-px)>1000*VFR||Math.abs(q.y-py)>820*VFR)continue;if(q.rm){rmPush(q);continue}if(q.ab){abPush(q);continue}const {x,y,k}=q,s=S.c;
   UP3.push({wx:x,wy:q.sy!=null?q.sy:y,f:()=>{OX3=OY3=0;U3(x,y);const yw=CAMYAW+(q.r||0)*Math.PI/2;

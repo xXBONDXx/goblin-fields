@@ -2,7 +2,8 @@
 NPC({
   id: "ab1",
   name: "Sister Maren",
-  role: "Infirmary",
+  role: "Nun, healer",
+  named: 1,  /* shows this name even with no shop (others are just "Villager") */
   colour: "#e0b83c",
   where: { zone: 0, x: -3820, y: -5790 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
   shape: 0,

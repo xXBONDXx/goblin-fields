@@ -44,6 +44,7 @@ Open any file (for example `smithy-brom.js`). The parts you'll change most:
 | Part | What it does |
 | --- | --- |
 | `name`, `role` | The name and the line under it. `role` also shows on their screen. |
+| `named` | `1` shows their name even if they have no shop. Without it, someone with no shop is just called "Villager". |
 | `where` | `zone` and `x`, `y`: where they stand. The comment says which zone the number is. |
 | `shape` | Body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro. |
 | `title` | The heading at the top of their shop screen. |

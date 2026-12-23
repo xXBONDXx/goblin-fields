@@ -339,10 +339,6 @@ function healMe(){if(!P||!healAt(P))return;const who=P.zn===ELZ?'Sylwen lays her
 function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx((tab==='rmh'?'Yasmin':tab==='ab1'?'Sister Maren':'Sylwen')+' mends any wound, free of charge.',W/2,y+34,'#e8f8e8',13,'center');
  tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+70,'#bfe8c8',13,'center');
  btn(W/2-90,y+104,180,40,'Heal me',healMe,'#2a6a4a',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}
-/* High Priestess Elowen, in the grand church (world/abbey.js). The blessing itself comes with her quest (it2, 2026-12-22: 5a, 4a) */
-function shopPriest(){const x=W/2-210,y=110;card(x,y,420,200);tx('The altar of the Dawn',W/2,y+32,'#ffe8a8',15,'center');wrap('Pray here and the light makes you whole, HP and prayer both. It asks for nothing.',54).forEach((l,i)=>tx(l,W/2,y+58+i*16,'#ddd',12,'center'));
- tx('HP '+Math.ceil(P.hp)+' / '+P.max+'   ·   Prayer '+Math.floor(P.pr||0)+' / '+(P.prMax||0),W/2,y+110,'#bfd8f8',13,'center');
- btn(W/2-100,y+134,200,40,'Pray at the altar',healMe,'#2e4a86',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}
 function shopVil(){const n=NPCS.concat(LNPC).find(q=>q.id===tab);card(W/2-200,120,400,120);tx((n?n.n:'')+(n&&n.r?', '+n.r.toLowerCase():''),W/2,160,'#ffe8a8',14,'center');tx('Click Chat to talk.',W/2,196,'#ccc',12,'center')}
 function shopW(){
  ST.forEach((s,ci)=>{

@@ -122,9 +122,10 @@ const looklit = (k, v, SKIN) => {
   return lit(v, sq);
 };
 
-const TOP = ['id', 'name', 'role', 'colour', 'where', 'shape', 'title', 'look', 'move', 'accessories', 'says', 'chat', 'shop', 'quests', 'about'];
+const TOP = ['id', 'name', 'role', 'named', 'colour', 'where', 'shape', 'title', 'look', 'move', 'accessories', 'says', 'chat', 'shop', 'quests', 'about'];
 const NOTE = {
   id: 'short code the game uses for them: never change it, saves and shops use it',
+  named: '1 = shows this name even with no shop (others are just "Villager")',
   colour: 'their stall / map colour',
   shape: 'body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro',
   title: 'the heading of their screen',

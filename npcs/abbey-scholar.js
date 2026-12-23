@@ -2,7 +2,8 @@
 NPC({
   id: "ab4",
   name: "Sister Linnea",
-  role: "Scribe",
+  role: "Nun, scribe",
+  named: 1,  /* shows this name even with no shop (others are just "Villager") */
   colour: "#e0b83c",
   where: { zone: 0, x: -4450, y: -5500 },  /* zone 0 = plain world coordinates: Moonshadow Abbey (src/world/abbey.js) */
   shape: 0,

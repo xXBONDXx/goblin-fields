@@ -30,8 +30,8 @@ function fixG(s){const sk2=s.sk2,ec1=s.ec1;const g=newG();for(const k in g)if(!(
  if(s.bait>0){const b=mkS('b:0',Math.floor(s.bait));if(!invAddTo(s,b))s.claim.push(b);s.bait=0}
  if(!sk2)for(const k of SKEYS)skPack(s,k); /* the stacks you carried go into their sacks (2026-12-06) */return s}
 /* stacks: hides and furs (h:<animal>:1), raw fish (q:<fish>) and fishing bait (b:0) share one slot, written '<id>:<count>' (no count means 1) */
-const stk=id=>!!id&&(id[0]==='O'||id[0]==='J'||id[0]==='i'||id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A');
-const bLen=id=>id[0]==='O'?5:/^v:[wa]:/.test(id)?4:id[0]==='J'||id[0]==='i'||id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A'?2:3; /* parts in a stackable item's id before its count */
+const stk=id=>!!id&&(id[0]==='N'||id[0]==='O'||id[0]==='J'||id[0]==='i'||id[0]==='l'||id[0]==='h'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A');
+const bLen=id=>id[0]==='N'?2:id[0]==='O'?5:/^v:[wa]:/.test(id)?4:id[0]==='J'||id[0]==='i'||id[0]==='l'||id[0]==='b'||id[0]==='q'||id[0]==='u'||id[0]==='f'||id[0]==='n'||id[0]==='c'||id[0]==='B'||id[0]==='F'||id[0]==='G'||id[0]==='K'||id[0]==='E'||id[0]==='A'?2:3; /* parts in a stackable item's id before its count */
 const sBase=id=>id.split(':').slice(0,bLen(id)).join(':'),qty=id=>{id=String(id);const n=+id.split(':')[bLen(id)];return n>1?n:1},mkS=(b,n)=>n>1?b+':'+n:b;
 /* it2: raw fish (Old Marlo's fish sack), raw meat, furs and hides (Tobias's hunter sack) stack only with their sack, up to 100 */
 const SBK=id=>id[0]==='l'?'log':id[0]==='q'?'fish':id[0]==='h'?(id.split(':')[2]==='0'?'meat':'fur'):id[0]==='f'?'cook':id[0]==='n'||id[0]==='G'?'ore':id[0]==='B'?'bar':id[0]==='F'||id[0]==='K'||id[0]==='E'?'craft':null,SCAP=100;
@@ -91,7 +91,8 @@ function invAddTo(g,id){if(stk(id)&&SBK(id)){const b=sBase(id),c=sCap(g,id),k=SB
 function takeN(L,i,n){const v=L[i];if(!v)return 0;const q=qty(v),k=Math.min(n||q,q);if(q-k>0)L[i]=mkS(sBase(v),q-k);else if(L===G.stor)L.splice(i,1);else L[i]=null;return k}
 /* it2: everything stacks in your storage; an item that doesn't stack in the bag is kept there as id*count */
 const sid=v=>String(v).split('*')[0],sq=v=>{v=String(v);return v.includes('*')?+v.split('*')[1]:qty(v)};
-function storAdd(id){if(!stk(id)){const j=G.stor.findIndex(v=>v&&sid(v)===id);if(j>=0){G.stor[j]=id+'*'+(sq(G.stor[j])+1);return true}}
+function storAdd(id){if(id[0]==='N'){if(!atBank())return false;const b=nOf(id),n=qty(id);if(stk(b))return storAdd(mkS(b,n));const j=G.stor.findIndex(v=>v&&sid(v)===b),m=n+(j>=0?sq(G.stor[j]):0);if(j<0&&G.stor.length>=chestCap())return false;G.stor[j<0?G.stor.length:j]=m>1?b+'*'+m:b;return true} /* a note turns back into the thing, at a bank */
+ if(!stk(id)){const j=G.stor.findIndex(v=>v&&sid(v)===id);if(j>=0){G.stor[j]=id+'*'+(sq(G.stor[j])+1);return true}}
  if(stk(id)){const b=sBase(id),j=G.stor.findIndex(v=>stk(v)&&sBase(v)===b);if(j>=0){G.stor[j]=mkS(b,qty(G.stor[j])+qty(id));return true}}
  if(G.stor.length>=chestCap())return false;G.stor.push(id);return true}
 const baitN=()=>G.inv.reduce((n,v)=>n+(v&&v[0]==='b'?qty(v):0),0);

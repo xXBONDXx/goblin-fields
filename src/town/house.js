@@ -281,9 +281,13 @@ function drawStorage(){
  drawHouseScene();ctx.fillStyle='rgba(10,6,2,.78)';ctx.fillRect(-VX,0,VWD(),H);
  const cap=chestCap(),cols=12,sz=44,gap=6,x0=W/2-(cols*(sz+gap)-gap)/2,y0=92;
  card(16,16,768,528);
- tx(CHEST[G.house.chest-1].n.toUpperCase()+'  ('+G.stor.length+'/'+cap+')',W/2,48,'#ff0',18,'center');
- tx('Click an item here to take it. Click an item in your inventory to store it.',W/2,72,'#bbb',11,'center');
- for(let i=0;i<cap;i++)slot(x0+(i%cols)*(sz+gap),y0+Math.floor(i/cols)*(sz+gap),sz,G.stor[i],()=>withdraw(i),()=>storMenu(i));
+ tx(CHEST[G.house.chest-1].n.toUpperCase()+'  ('+G.stor.length+'/'+cap+')',W/2,38,'#ff0',16,'center');
+ tx('Click an item here to take it. Click an item in your inventory to store it.',W/2,54,'#bbb',10,'center');
+ STABS.forEach((t,j)=>btn(x0+j*82,60,78,24,t[0],()=>{STAB=j},STAB===j?'#6a5a20':null));btn(x0+6*82+30,60,74,24,'Sort',storSort,'#3a5a30',G.stor.length<2);
+ {const L=STAB?G.stor.map((v,i)=>i).filter(i=>stTab(G.stor[i])===STAB):null,n=L?L.length:cap; /* a tab shows only its kind */
+  for(let j=0;j<n;j++){const i=L?L[j]:j;slot(x0+(j%cols)*(sz+gap),y0+Math.floor(j/cols)*(sz+gap),sz,G.stor[i],()=>withdraw(i),()=>storMenu(i))}
+  if(L&&!n)tx('Nothing of this kind in the chest.',W/2,y0+60,'#999',11,'center')}
+ if(atBank()){btn(W/2+200,H-114,120,34,NOTEM?'Notes: on':'Notes: off',()=>{NOTEM=!NOTEM},NOTEM?'#6a5a20':null);if(inR(W/2+200,H-114,120,34))tip=['Take out as notes','A note holds any number of one thing in one bag slot.','Use notes for contracts, trades and the market, not for crafting.','Put a note back here to get the real thing.']}
  btn(W/2-320,H-70,120,38,'Store all',depositAll);
  btn(W/2-190,H-70,120,38,'Store food',()=>{for(let i=0;i<INV;i++)if(G.inv[i]&&G.inv[i][0]==='f'&&storAdd(G.inv[i]))G.inv[i]=null;save()});
  btn(W/2-60,H-70,120,38,'Empty sacks',emptySacks,null,!SKEYS.some(k=>skN(G,k)>0));if(inR(W/2-60,H-70,120,38))tip=['Empty sacks','Put everything in your sacks into the chest. The sacks stay in your bag.'];

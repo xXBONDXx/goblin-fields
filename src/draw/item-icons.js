@@ -60,6 +60,7 @@ function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;c
  if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='pick'?-.7:.7},grp3({y:w==='rod'?-15:-7},F)),w==='pick'?-1.25:0,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
  if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}
+ if(id&&id[0]==='N')return noteIcon(id,x,y,s);
  if(isGG(id)){ctx.drawImage(ggIcon(gB(id),s),x-4,y-4,s+8,s+8); /* it2: (g) gear keeps its look, with a golden trim round its shape */
   const t=performance.now()/500+x*.1,a=t%6.28,px=x+s/2+Math.cos(a)*(s/2-5),py=y+s/2+Math.sin(a)*(s/2-5);ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(px)-1,Math.round(py),3,1);ctx.fillRect(Math.round(px),Math.round(py)-1,1,3);return}
  if(isGold(id)){const g=ctx.createRadialGradient(x+s/2,y+s/2,2,x+s/2,y+s/2,s*.55);g.addColorStop(0,'rgba(255,220,90,.75)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.fillRect(x,y,s,s);

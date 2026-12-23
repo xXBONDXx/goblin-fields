@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Bank notes.** At the bank and the bank chests, switch on "Notes" (or right-click something) to take it out as a note: any number of one thing in a single bag slot. Contracts, trades and the market take notes; crafting, cooking and shops don't. Put a note back in the chest at a bank to get the real thing.
+- **An organised chest.** Your storage has tabs (gear, tools, food, materials, other) and a Sort button that puts the same kinds together, best first.
+- "Take all" on a stack of weapons or armour in the chest now takes them all, not just one.
 - **Taking a big stack out of a chest always gives you something.** If you ask for more than you can carry, your free space fills up and the rest stays in the chest, instead of getting nothing.
 - **Straight from the chest into your sack.** Right-click ore, logs, fish and so on in a chest and pick "Put in sack": it fills the sack and leaves your bag slots free.
 - **The ground appears much faster.** Riding, teleporting or walking somewhere new could leave big squares of plain colour for many seconds. Now you see the land straight away, and its detail fills in within a second or two.

@@ -1327,6 +1327,21 @@ function check(name, ok, detail) {
     withdraw(0); const d = hasN('n:copper') === 100 + INV - 1 && G.stor[0] === 'n:copper:' + (500 - 3 - 100 - INV + 1);
     G.inv = Array(INV).fill(null); G.stor = ['F:flax:35']; withdraw(0); const e = hasN('F:flax') === 35 && !G.stor.length;
     G = fixG(g); state = st0; return a && full && b && c && d && e })()`));
+  // laforge_gary, it2: tabs and sorting in the chest, and bank notes
+  check('the chest sorts and has tabs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1;
+    G.stor = ['n:copper:4', 'f:bread:2', 'w:magic:1', 'w:melee:1', 'w:melee:3', 'x:1', 'l:3:9']; const n = G.stor.length; storSort();
+    const a = G.stor.slice(0, 3).join() === 'w:melee:3,w:melee:1,w:magic:1' && G.stor.length === n && G.stor.map(stTab).join() === '1,1,1,2,3,4,4'; G = fixG(g); return a })()`));
+  check('bank notes: made and turned back only at a bank, good for contracts and trades', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), sb = STORB, st0 = state, r = []; G = newG(); state = 'stor'; G.house.own = 1; G.house.chest = 1; G.sk = {}; G.inv = Array(INV).fill(null);
+    const has = v => G.inv.includes(v); G.stor = ['n:copper:500', 'w:melee:2*3', 's:ore']; STORB = 'bk'; NOTEM = true;
+    withdraw(0); r.push(has('N:n.copper:500') && G.stor.length === 2 && G.inv.filter(v => v).length === 1);
+    withdraw(0, 2); r.push(has('N:w.melee.2:2') && G.stor[0] === 'w:melee:2'); r.push(!noteOK('s:ore') && !noteOK('F:rift') && !noteOK('e:0') && !noteOK('u:0'));
+    r.push(hasN('n:copper') === 0 && hasC('n:copper') === 500 && okTrade('N:n.copper:500') && !okTrade('N:e.0') && !okTrade('N:n.nope') && !okTrade('N:N.n.copper'));
+    r.push(iName('N:n.copper:500') === iName('n:copper') + ' (note)' && iPrice('N:n.copper:500') === iPrice('n:copper'));
+    useItem(G.inv.indexOf('N:w.melee.2:2')); r.push(has('N:w.melee.2:2') && G.eq.melee !== 2);
+    STORB = false; deposit(G.inv.indexOf('N:n.copper:500')); depositAll(); r.push(has('N:n.copper:500') && has('N:w.melee.2:2'));
+    G.sq = { mn: { id: 'n:copper', n: 60, xp: 1, c: 5 } }; sqHand('mn'); r.push(!G.sq.mn && has('N:n.copper:440'));
+    STORB = 'bk'; deposit(G.inv.indexOf('N:n.copper:440'), 40); depositAll(); r.push(!G.inv.some(v => v) && G.stor.includes('n:copper:440') && G.stor.includes('w:melee:2*3'));
+    NOTEM = false; STORB = sb; G = fixG(g); state = st0; return r.every(x => x) || r.join() })()`) === true);
   // it2: crosshair settings: 5 styles, any colour (hue + lightness), 3 sizes, saved in gf.settings
   check('crosshair settings', await ev(`(() => { const s0 = JSON.stringify(SET); SET.chs = 4; SET.chh = 200; SET.chl = 40; SET.chz = 2; saveSettings();
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);

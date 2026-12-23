@@ -84,7 +84,7 @@ function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&
 /* Tobias's contracts (it2, 2026-12-05): bring him a number of one kind of hide or fur; pays like the skill masters' jobs (sqEach).
    One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
 let HCO=null;
-const hcHave=id=>hasN(id);
+const hcHave=id=>hasC(id);
 function genHC(){const L=hAni().filter(k=>ANI[k].lv<=bl('hunt'));HCO=[];
  for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:Math.round(n*sqEach(id))})}}
 /* skill master jobs (it2, 2026-12-06): chat with Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and they ask for SQN0 to SQN1 (it2, 2026-12-10: any amount from 9 to 300) of something
@@ -120,8 +120,8 @@ function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back
  const o=L[R(0,Math.min(2,L.length-1))];if(!G.sq)G.sq={};
  const n=R(SQN0,SQN1),q=G.sq[m]={id:o[0],n,xp:Math.round(o[2]*n*SQXP),c:Math.max(1,Math.round(sqEach(o[0])*n))};save();sfx('click');
  note('Bring me '+q.n+' '+iName(q.id).toLowerCase()+'. I pay '+q.c.toLocaleString()+' coins and '+q.xp.toLocaleString()+' '+SK[k]+' XP.',5)}
-function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasN(q.id);if(h<q.n)return note('You have '+h+' of the '+q.n+' '+iName(q.id).toLowerCase()+'. Bring me the rest!',3);
- takeId(q.id,q.n);mkpAdd(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
+function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasC(q.id);if(h<q.n)return note('You have '+h+' of the '+q.n+' '+iName(q.id).toLowerCase()+'. Bring me the rest!',3);
+ takeC(q.id,q.n);mkpAdd(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
  note('Job done! +'+q.c.toLocaleString()+' coins (into your pouch) and +'+q.xp.toLocaleString()+' '+SK[SQM[m]]+' XP.',4);save()}
 /* it2 (2026-12-10): hand a spare skilling-set piece to that skill's master for XP: 50 of the best thing you can do at your level.
    Only a spare: one in your bag while you have another (worn, in your bag, wardrobe, storage, or held by Captain Garrick) */
@@ -134,13 +134,13 @@ function spareHand(k,id){if(!spares(k).includes(id))return;G.inv[G.inv.indexOf(i
  note('Thanks! Just what I needed. +'+x.toLocaleString()+' '+SK[k]+' XP.',4);save()}
 const spareMenu=m=>{const k=SQM[m];return SKSET[k]==null?[]:spares(k).map(id=>['Hand in your spare '+iName(id).toLowerCase()+' (+'+spareXp(k).toLocaleString()+' XP)',()=>spareHand(k,id)])};
 const sqMenu=m=>spareMenu(m).concat(sqMenu0(m));
-const sqMenu0=m=>{const q=G.sq&&G.sq[m];if(!q)return [['Ask for a job',()=>sqNew(m)]];const h=Math.min(hasN(q.id),q.n);
+const sqMenu0=m=>{const q=G.sq&&G.sq[m];if(!q)return [['Ask for a job',()=>sqNew(m)]];const h=Math.min(hasC(q.id),q.n);
  return [['Job: '+q.n+' '+iName(q.id).toLowerCase()+' ('+h+'/'+q.n+')'+(h>=q.n?': hand in':''),()=>sqHand(m)],['Give up the job',()=>{delete G.sq[m];save();note('Fair enough. Ask again any time.',2)}]]};
 function shqDrop(e){if(!earn()||!G.shq)return;const ai=e.ai!=null?e.ai:cur,td=T[e.t];if(!SHQA.includes(ai))return;
  for(const m in G.shq){const q=G.shq[m];if(!SHQ[m]||q.k>=SHQK||Math.random()>=(td.boss||td.mini?1:1/12))continue;q.k++;
   splat(e.x,e.y-70,SHQN[m]+' '+q.k+'/'+SHQK,'#e0a0ff');if(q.k>=SHQK)say('All '+SHQK+' '+SHQN[m].toLowerCase()+'s! Take them to '+MJN[m]+'.',3.5);save()}}
 function shqHand(m){const q=G.shq[m];if(!q)return;let n=0;
- SHQ[m].forEach(([id,need],i)=>{const t=takeId(id,Math.min(hasN(id),need-q.g[i]));q.g[i]+=t;n+=t});
+ SHQ[m].forEach(([id,need],i)=>{const t=takeC(id,Math.min(hasC(id),need-q.g[i]));q.g[i]+=t;n+=t});
  const done=SHQ[m].every(([id,need],i)=>q.g[i]>=need)&&q.k>=SHQK;
  if(done){G.shu[m]=1;delete G.shq[m];sfx('win');fireworks(W/2,H/2,W/2,200);note('Order complete! My master stock is yours to buy.',4)}
  else if(n){sfx('coin');note('Handed in '+n+'. Bring me the rest!',2.5)}else note('You have nothing I still need.',2.5);save()}
@@ -158,7 +158,7 @@ function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
  const what=m==='w'?'two new weapons for every style (Attack, Ranged and Magic levels 30 and 45)':m==='a'?'two new armour sets for every style (levels 28 and 40)':'three stronger artifacts';
  wrap('Fill my big order and I will sell you '+what+'.',62).forEach((l,i)=>tx(l,x+w/2,y+42+i*14,'#ddd',11,'center'));
  const q=G.shq[m];
- SHQ[m].forEach(([id,need],i)=>{const yy=y+74+i*40,g=q?q.g[i]:0,h=hasN(id);inset(x+16,yy,w-32,36);drawIcon(id,x+20,yy+2,32);
+ SHQ[m].forEach(([id,need],i)=>{const yy=y+74+i*40,g=q?q.g[i]:0,h=hasC(id);inset(x+16,yy,w-32,36);drawIcon(id,x+20,yy+2,32);
   tx(need+' '+iName(id),x+60,yy+15,'#fff',12);
   {const rq=idReq(id),ok=rq.every(([k,v])=>G.lv[k]>=v);tx(rq.map(([k,v])=>SK[k]+' '+v).join(' + '),x+w-24,yy+15,ok?'#9d9':'#f88',10,'right')}tx(q?'handed in '+g+'/'+need+(g<need?'  ·  carrying '+h:''):'carrying '+h,x+60,yy+29,g>=need?'#8f8':'#bbb',10)});
  {const yy=y+74+SHQ[m].length*40;inset(x+16,yy,w-32,36);tx(SHQK+' '+SHQN[m].toLowerCase()+'s',x+24,yy+15,'#e0a0ff',12);
@@ -167,7 +167,7 @@ function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
  if(!q)btn(x+w/2-90,y+316,180,34,'Take the order',()=>{G.shq[m]={g:SHQ[m].map(()=>0),k:0};save();note('Good. Bring it all here, a bit at a time if you like.',3)},'#3a5a30');
  else btn(x+w/2-90,y+316,180,34,'Hand in what I have',()=>shqHand(m),'#3a5a30')}
 function handIn(){const c=G.hc;if(!c||hcHave(c.id)<c.n)return;let need=c.n;
- need-=takeId(c.id,need);mkpAdd(c.id,c.n);
+ need-=takeC(c.id,need);mkpAdd(c.id,c.n);
  G.purse=(G.purse||0)+c.coins;sfx('coin');note('Contract done! +'+c.coins.toLocaleString()+' coins (into your pouch)',3);G.hc=null;HCO=null;save()}
 function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y+22,'#ffd860',12,'center');
  const c=G.hc;

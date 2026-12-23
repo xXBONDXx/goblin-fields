@@ -2,6 +2,10 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-23
+
+- **The Elder Dragon has far less health.** It has a sixth of what it had, so the fight takes a sixth of the time. It still has five times the Storm Giant's health, and its attacks, fire breath and drops are the same. This counts in Boss Mayhem too (version 147).
+
 ## 2026-12-22
 
 - **Your shots go where you aim again out in the open country.** Online, north or west of town, arrows, spells and swings went towards the town instead of at the mouse, and magic specials landed in the wrong place. Fixed (version 146).

@@ -11,7 +11,7 @@ const MATCH = `(() => {
   let s = 99; const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
   const g0 = JSON.stringify(G), kits = [];
   for (let i = 0; i < 4; i++) { G = newG(); G.look.name = 'P' + i; ['melee', 'ranged', 'magic', 'hp', 'pray', 'summ'].forEach((k, j) => G.lv[k] = 10 + i * 7 + j * 3);
-    G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; G.pet = i < 3 ? [1, 3, 5][i] : -1; { const k = mkKit(); k.wg = [{ melee: 6, ranged: 13, magic: 21 }, { melee: 2, ranged: 9, magic: 16 }, { melee: 4, ranged: 5, magic: 5 }][i % 3]; kits.push(k); } } // wg: the weapon gems (bounce, wide arc, fire, pierce, split)
+    G.eq = { melee: i % 4, ranged: (i + 1) % 4, magic: (i + 2) % 4 }; G.wr = [i * 2 % 9, i * 2 % 9, i * 2 % 9]; G.ae = [i % 6, (i + 2) % 6]; G.style = ST[i % 3]; G.pet = i < 3 ? [1, 3, 5][i] : -1; { const k = mkKit(); k.nf = FOLS.slice(NF0).map((f, j) => [20 + i * 5 + j, 5, 5, 5, 5]); /* the new summons */ k.wg = [{ melee: 6, ranged: 13, magic: 21 }, { melee: 2, ranged: 9, magic: 16 }, { melee: 4, ranged: 5, magic: 5 }][i % 3]; kits.push(k); } } // wg: the weapon gems (bounce, wide arc, fire, pierce, split)
   G = fixG(JSON.parse(g0));
   const out = [];
   // the town and the lakeside: everyone wanders, drifting east (into the lakeside) and then west (back)
@@ -63,7 +63,7 @@ const MATCH = `(() => {
         applyOrder(i, { k: 'in', x: Math.floor(r() * 3) - 1, y: Math.floor(r() * 3) - 1, d: r() < .8 ? 1 : 0, tx: e ? Math.round(e.x) : 400, ty: e ? Math.round(e.y) : 280 });
         const q = r();
         if (q < .02) applyOrder(i, { k: 'sp' }); else if (q < .03) applyOrder(i, { k: 'st', s: ST[Math.floor(r() * 3)] });
-        else if (q < .04) applyOrder(i, { k: 'sm', i: Math.floor(r() * 3) }); else if (q < .05) applyOrder(i, { k: 'pr', id: PRAY[Math.floor(r() * 6)].id });
+        else if (q < .04) applyOrder(i, { k: 'sm', i: r() < .4 ? Math.floor(r() * 3) : NF0 + Math.floor(r() * (FOLS.length - NF0)) }); else if (q < .05) applyOrder(i, { k: 'pr', id: PRAY[Math.floor(r() * 6)].id });
         else if (q < .06) applyOrder(i, { k: 'eat', f: 'sword' }); else if (q < .065) applyOrder(i, { k: 'dr' });
       });
       step();

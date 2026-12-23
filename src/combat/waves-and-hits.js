@@ -32,7 +32,7 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   else if(k==='wc'){m='Woodcutting level '+G.lv.wc+'!';const u=Object.values(TREES).find(t=>t.lv===G.lv.wc),x=AXES.find(a=>a[1]===G.lv.wc);if(u)m+=' You can chop '+u.n.toLowerCase()+'s now!';if(x)m+=' You can use a '+x[0].toLowerCase()+'!'}
   else if(k==='cook'){m='Cooking level '+G.lv.cook+'!';const u=Object.values(COOKR).find(r=>r.lv===G.lv.cook);if(u)m+=' You can cook '+FOOD[ip(u.o)[1]].n.toLowerCase()+' now!'}
   else if(k==='fish'){m='Fishing level '+G.lv.fish+'!';const u=Object.entries(FISH).find(([,f])=>f.lv===G.lv.fish);if(u)m+=' You can catch '+u[1].n.toLowerCase()+' now!'}
-  else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
+  else if(k==='summ'){m='Summoning level '+G.lv.summ+'!';const u=FOLS.find(f=>f.lv===G.lv.summ);if(u)m+=u.nw?' Elowen has a quest for you!':' Unlocked '+u.n+'!';const c=FOLCAP.indexOf(G.lv.summ);if(c>0)m+=' Up to '+(c+1)+' followers!'}
   else if(k==='pharm'){m='Pharmacology level '+G.lv.pharm+'!';if(PHR.some(r=>r.lv===G.lv.pharm))m+=' A new potion to discover!';if(G.lv.pharm%15===0)m+=' One more dose from each brew!'}
   else m=SK[k]+' level '+G.lv[k]+'!'+(ST.includes(k)?' Max hit '+mh(k):''); /* only the combat skills have a max hit (it2: Mining said one) */
   if(state==='play')say(m,2.6);else note(m,3);sfx('level',300);lvlFw(G.lv[k]);talkEv('levelUp');
@@ -70,7 +70,8 @@ function dmgE(e,s,base,p,nb,fol){
  e.hp-=d;e.flash=.1;if(d>0&&!nb)sfx('hit',60);if(d>0&&!nb&&!fol)hvHit(p,s,e.x,e.y,crit);
  splat(e.x+R(-8,8),e.y-22,d,d>0?(ar?'#6a7a8a':nb?'#e86a10':weak?'#e08a10':'#c0201c'):'#2a5fd0',crit);
  if(weak&&d>0&&!nb)splat(e.x,e.y-42,'Weak!','#fd6');if(crit&&d>0)splat(e.x,e.y-56,'Crit!','#f8f');
- if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4/SLOW;lvl('summ')}else{G.xp[s]+=d*4/SLOW;G.xp.hp+=d*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}}
+ if(d>0&&mine(p)){if(fol){G.xp.summ+=d*4/SLOW;lvl('summ');if(fol!==true)nfXp(fol,d)}else{G.xp[s]+=d*4/SLOW;G.xp.hp+=d*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}}
+ if(d>0&&!nb&&fol&&fol!==true)nfHit(e,fol,d,p); /* what an elemental's hit does */
  if(e.hp<=0){
   const td=T[e.t];kills++;sfx('kill',60);
   if(!fol&&!p.ghost&&kHas(p,s,'blood'))p.hp=Math.min(p.max,p.hp+2);
@@ -248,14 +249,16 @@ function rollPet(e){
 /* followers (Summoning): f.o is the owner's slot */
 function summon(p,i){
  const f=FOLS[i],me=p===P;if(!f||p.ghost||OVER)return;
- if(p.kit.slv<f.lv)return me&&note('You need Summoning level '+f.lv+' for a '+f.n+'.');
+ const nq=f.nw?nfOf(p,i):null,ns=f.nw?nfSt(i,nq):null,cost=ns?ns.cost:f.cost;
+ if(f.nw){if(!nq)return me&&note('High Priestess Elowen at Moonshadow Abbey gives a quest for the '+f.n.toLowerCase()+'.',3)}
+ else if(p.kit.slv<f.lv)return me&&note('You need Summoning level '+f.lv+' for a '+f.n+'.');
  const cap=kFolCap(p);if(F.filter(x=>x.o===p.slot).length>=cap)return me&&note('You can only have '+cap+' follower'+(cap>1?'s':'')+' at once. Train Summoning for more.',2.5);
- if(p.pr<f.cost)return me&&note('You need '+f.cost+' prayer points to summon a '+f.n+'.',2);
- if(me&&earn()){G.xp.pray+=Math.min(p.pr,f.cost)*PDXP;lvl('pray')}p.pr-=f.cost;if(p.pr<=0){p.pr=0;p.pray=false}
- const hp=Math.round(f.hp+f.hpl*p.kit.slv),a=rnd()*7;
- F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,ab(0),ab(1)),y:cl(p.y+dsin(a)*30,ab(2),ab(3)),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv))});
+ if(p.pr<cost)return me&&note('You need '+cost+' prayer points to summon a '+f.n+'.',2);
+ if(me&&earn()){G.xp.pray+=Math.min(p.pr,cost)*PDXP;lvl('pray')}p.pr-=cost;if(p.pr<=0){p.pr=0;p.pray=false}
+ const hp=ns?ns.hp:Math.round(f.hp+f.hpl*p.kit.slv),a=rnd()*7;
+ F.push({id:NID++,o:p.slot,k:i,x:cl(p.x+dcos(a)*30,ab(0),ab(1)),y:cl(p.y+dsin(a)*30,ab(2),ab(3)),hp,max:hp,cd:.6,flash:0,wob:R(0,6),sw:0,sa:0,mh:ns?ns.mh:Math.max(1,Math.round(f.mh+f.mhl*p.kit.slv)),sp:ns?ns.sp:1});
  FX.push({x:p.x,y:p.y,r:44,t:.3,col:f.col});splat(p.x,p.y-44,f.n+'!',f.col);sfx('summon');burst(p.x,p.y,18,[f.col,'#ffffff'],120,.5);
- if(me&&earn()){G.xp.summ+=f.cost/SLOW;lvl('summ');save()}
+ if(me&&earn()){G.xp.summ+=cost/SLOW;lvl('summ');save()}
 }
 function hurtFol(f,n){
  if(f.hp<=0)return;f.hp-=n;f.flash=.12;splat(f.x+R(-5,5),f.y-24,n,n>0?'#c0201c':'#2a5fd0');
@@ -280,10 +283,10 @@ function updateFol(dt){
    const [ux,uy]=unit(t.x-f.x,t.y-f.y);
    if(d.s==='melee'){
     if(td>T[t.t].r+14){gx=t.x;gy=t.y}
-    else if(f.cd<=0){f.cd=d.cd;f.sw=.18;f.sa=Math.atan2(uy,ux);dmgE(t,'melee',SR(0,f.mh),ow,false,true)}
+    else if(f.cd<=0){f.cd=d.cd/(f.sp||1);f.sw=.18;f.sa=Math.atan2(uy,ux);dmgE(t,'melee',SR(0,f.mh),ow,false,d.nw?f.k:true)}
    }else{
     if(td>d.rng){gx=t.x;gy=t.y}else if(td<d.rng*.55){gx=f.x-ux*50;gy=f.y-uy*50}
-    if(f.cd<=0&&td<d.rng+40){f.cd=d.cd;f.sa=Math.atan2(uy,ux);const v=d.s==='ranged'?450:300;PB.push({id:NID++,x:f.x,y:f.y,vx:ux*v,vy:uy*v,s:d.s,life:1,fol:1,fm:f.mh,o:f.o,hit:[]})}
+    if(f.cd<=0&&td<d.rng+40){f.cd=d.cd/(f.sp||1);if(d.nw)f.sw=.18;f.sa=Math.atan2(uy,ux);const v=d.s==='ranged'?450:300;PB.push({id:NID++,x:f.x,y:f.y,vx:ux*v,vy:uy*v,s:d.s,life:1,fol:1,fm:f.mh,o:f.o,hit:[],...(d.nw?{nk:f.k,vk:d.vk}:{})})}
    }
   }else if(ow&&dist(ow.x,ow.y,f.x,f.y)>50){gx=ow.x;gy=ow.y}
   if(gx!==null){const [ux,uy]=unit(gx-f.x,gy-f.y);f.x+=ux*150*dt;f.y+=uy*150*dt}
@@ -372,7 +375,7 @@ function step(){
   if(b.sp)PRT.push({x:b.x,y:b.y,vx:R(-15,15),vy:R(-15,15),t:.25,t0:.25,col:Math.random()<.5?'#ff5ce0':'#ffffff',g:0,sz:2,h:1}); /* h: at the arrow's height, not on the floor (it2) */
   for(const e of E){
    if(!b.hit.includes(e.id)&&dist(b.x,b.y,e.x,e.y)<T[e.t].r+5){
-    if(b.fol){if(b.s==='ranged')dmgE(e,'ranged',SR(0,b.fm),p,false,true);else{FX.push({x:b.x,y:b.y,r:30,t:.3,col:'#8ab0ff'});for(const o of E.slice())if(dist(o.x,o.y,b.x,b.y)<30+T[o.t].r)dmgE(o,'magic',SR(0,b.fm),p,false,true)}}
+    if(b.fol){const nk=b.nk||true,nd=b.nk&&FOLS[b.nk]||null,r=nd&&nd.rad||30;if(b.s==='ranged')dmgE(e,'ranged',SR(0,b.fm),p,false,nk);else{FX.push({x:b.x,y:b.y,r,t:.3,col:nd?nd.col:'#8ab0ff'});for(const o of E.slice())if(dist(o.x,o.y,b.x,b.y)<r+T[o.t].r)dmgE(o,'magic',SR(0,b.fm),p,false,nk)}}
     else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)));dmgE(e,'ranged',SR(0,mh),p);if(b.kb&&!T[e.t].boss&&!T[e.t].fixed){const [kx,ky]=unit(b.vx,b.vy);e.x+=kx*b.kb;e.y+=ky*b.kb}if(b.blast)arrowBlast(b.x,b.y,e,p,b.rad);
      if(b.ch){const L=E.filter(o=>o!==e&&!b.hit.includes(o.id)&&dist(o.x,o.y,e.x,e.y)<130).sort((a,c)=>dist(a.x,a.y,e.x,e.y)-dist(c.x,c.y,e.x,e.y)).slice(0,2); /* the Thunderhead's chain lightning */
       for(const o of L){FX.push({x:o.x,y:o.y,r:18,t:.25,col:'#9ce8ff'});dmgE(o,'ranged',SR(0,Math.max(1,Math.round(mh*.5))),p,true)}}}
@@ -437,7 +440,7 @@ function step(){
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
  arAll(); /* nobody and nothing outside the dungeon's walls */
- for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);
+ for(const e of burns)if(!OVER){const nk=e.bk>1&&FOLS[e.bk]&&PL[e.bo]?e.bk:0;dmgE(e,nk?'magic':'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true,nk)}
  for(const b of B){
   b.x+=b.vx*dt;b.y+=b.vy*dt;if(KG()&&kHit(b.x-b.vx*dt,b.y-b.vy*dt,b.x,b.y)){b.dead=true;continue}
   for(const p of PL)if(!b.dead&&inF(p)&&!p.ghost&&!p.away&&dist(b.x,b.y,p.x,p.y)<(b.bh?12:16)){hurtPlayer(p,SR(0,b.d),b.s);b.dead=true}

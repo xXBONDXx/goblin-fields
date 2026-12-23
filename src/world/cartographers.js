@@ -88,7 +88,7 @@ function cgpKill(a,u){const o=G.cgp,d=o&&o.on?cgpNext():null,c=cgOf('cg0');if(!d
 function cgpQuest(){if(!G||!G.cgp||!G.cgp.on)return null;const d=cgpNext();if(!d)return null;const j=d.j,h=j.k==='kill'?G.cgp.n:Math.min(hasN(j.id),j.need),ok=h>=j.need;return {h:'Find a dungeon (Osric)',l:[cgJobTxt(j)+': '+h+'/'+j.need,'Then he marks '+d.n.replace(/^The /,'the ')],d:ok,s:ok?'Done: tell Osric (town)':null}}
 let CGTAB=0;
 /* a monster brought down: counts for any cartographer's kill job you have taken, in his land */
-function cgKill(a){if(!G||!G.cg)return;const q=WO[a.z];if(!q)return;const u=fogU(q[0]+a.x,q[1]+a.y);cgpKill(a,u);
+function cgKill(a){nfKill(a);if(!G||!G.cg)return;const q=WO[a.z];if(!q)return;const u=fogU(q[0]+a.x,q[1]+a.y);cgpKill(a,u);
  for(const id in G.cg){const g=G.cg[id],c=cgOf(id);if(!g||!g.on||!c||c.u!==u)continue;const j=cgJobs(c)[cgSt(c)];if(!j||j.k!=='kill'||j.t!==a.t||g.n>=j.need)continue;g.n=(g.n||0)+1;
   note(g.n>=j.need?'That\'s enough for '+c.n+'. Go back and tell them!':c.n+'\'s job: '+g.n+' / '+j.need,2.5)}}
 function cgTake(c){const g=G.cg[c.id]=G.cg[c.id]||{s:0};g.s=cgSt(c);g.on=1;g.n=0;save()}

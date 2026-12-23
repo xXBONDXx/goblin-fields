@@ -87,6 +87,7 @@ In the order they're joined:
 | `world/city.js` | the city's walls, houses and gardens |
 | `world/redmesa.js` | Redmesa, the sand people's town: its hill, houses, kasbah, walls, market and ground |
 | `world/abbey.js` | Moonshadow Abbey: the grand church (inside and out), its convent, gardens, walls and ground |
+| `combat/new-summons.js` | the new summons with their own levels and points: the elementals, Elowen's quests for them, their page in the Summ tab, their looks |
 | `world/blessing.js` | the prayer blessing: Elowen's quest (reliquary, holy flame, three shrines) and prayers outside dungeons |
 | `world/places-bb.js` | places added to it2's map's list (WPLACE): the Forgotten's ruins, and later ones |
 | `world/settlements.js` | villages, forts and outposts |

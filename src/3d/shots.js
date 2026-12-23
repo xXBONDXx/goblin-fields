@@ -193,7 +193,7 @@ function drawGame3(){
  const all=E.map(e=>({x:e.x,y:e.y,f:()=>{
   const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(d.mir)htMir(e);else if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
   U1(e.x,e.y);const w=Math.min(60,d.r*2.4),top=d.fixed&&!m3d?e.y+d.r*2.5:e.y-(m3d?(MON3[e.t].ht?MON3[e.t].ht*(MON3[e.t].h||1)*1.62:54*(MON3[e.t].h||1))+4:d.r*4.6); /* bars and labels at normal size, over the head (the dragon's under its jaw) */
-  if(e.burn>0){ctx.fillStyle=e.bk?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
+  if(e.burn>0){ctx.fillStyle=e.bk===1?'rgba(200,20,20,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   if(!d.mir){ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6)} /* weakness badge (the Reflection has none) */
   tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */

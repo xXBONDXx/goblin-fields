@@ -126,14 +126,14 @@ function panel0(){
   BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>setStyle(s,1)});
   if(hov)tip=[SNAME[s]+': '+wName(s),'Max hit '+mh(s)+'  ('+SK[s]+' level '+G.lv[s]+')','Strong against '+SNAME[s==='melee'?'ranged':s==='ranged'?'magic':'melee']+' foes','Click or press '+(i+1)+' to use'];
  });
- {const f=FOLS[G.fsel]||FOLS[0],bx=x+6+3*47,by=21,bw=44,bh=50,lock=sLv()<f.lv,hov=inR(bx,by,bw,bh),can=state==='play'&&!lock;
+ {const f=FOLS[G.fsel]||FOLS[0],bx=x+6+3*47,by=21,bw=44,bh=50,ns=f.nw?G.nf.L[G.fsel-NF0]:null,lock=f.nw?!ns:sLv()<f.lv,cost=ns?nfSt(G.fsel,[ns.l].concat(ns.p)).cost:f.cost,hov=inR(bx,by,bw,bh),can=state==='play'&&!lock;
   inset(bx,by,bw,bh,hov&&can?'#33261a':'#1c140c');ctx.fillStyle='#40d0a0';ctx.fillRect(bx,by,bw,4);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(bx,by,bw,1);
   ctx.fillStyle=COL[f.s];ctx.beginPath();ctx.arc(bx+13,by+16,7,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(bx+11,by+14,2.5,0,7);ctx.fill();
   tx('4',bx+bw-4,by+16,'#aaa',10,'right');tx('Summon',bx+bw/2,by+37,lock?'#777':can?'#40d0a0':'#ddd',10,'center');
-  tx(lock?'locked':f.cost+' pp',bx+bw/2,by+47,lock?'#f88':'#5ac8e8',9,'center');
+  tx(lock?'locked':cost+' pp',bx+bw/2,by+47,lock?'#f88':'#5ac8e8',9,'center');
   ctx.strokeStyle=hov?'#a8843c':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
   BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>summonKey(G.fsel)});
-  if(hov)tip=['Summon: '+f.n,lock?'Unlocks at Summoning level '+f.lv:'Click or press 4 in a fight. Costs '+f.cost+' prayer points','Pick a different follower in the Summoning tab']}
+  if(hov)tip=['Summon: '+f.n,lock?(f.nw?'A quest from Elowen, at Moonshadow Abbey':'Unlocks at Summoning level '+f.lv):'Click or press 4 in a fight. Costs '+cost+' prayer points','Pick a different follower in the Summoning tab']}
  {const TB=[['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ'],['quest','Quest']].concat(tutDone()?[['book','Book']]:[]),tw=Math.floor(186/TB.length);if(ptab==='book'&&!tutDone())ptab='stats'; /* the Book tab: Sir Tutor Orial's quest */
  TB.forEach(([k,l],i)=>{const bx=x+7+i*tw,by=77,bw=tw-1,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
   const gr=ctx.createLinearGradient(0,by,0,by+bh);gr.addColorStop(0,on?'#7a5a32':hov?'#4e3a24':'#3a2a1a');gr.addColorStop(1,on?'#5a4024':hov?'#3a2a1a':'#24180e');
@@ -221,7 +221,7 @@ function questList(){const L=[];
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasN(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
  for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
   L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
- {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}
+ {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}{const q=nfQuest();if(q)L.push(q)}
  return L}
 function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ffd860',11,'center');
  if(!L.length){wrap('No active quests. Sir Aldric gives slayer tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}
@@ -231,8 +231,9 @@ function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ff
 function pSumm(x){
  const inF=state==='play';
  tx('Summoning '+G.lv.summ+' · followers '+(inF?F.length:0)+'/'+maxFol(),x+100,118,'#40d0a0',10,'center');
+ for(const [i,n] of [[0,'Spirits'],[1,'Elementals']])btn(x+7+i*94,123,92,18,(PSPG===i?'► ':'')+n,()=>{PSPG=i},PSPG===i?'#6a4a2a':null);if(PSPG===1)return nfPage(x);
  const what=f=>f.role==='tank'?'Foes go for it first':f.role==='heal'?'Heals you & near summons '+Math.round(f.hl+f.hll*G.lv.summ)+' HP':f.role==='beast'?'A big hitter':f.s==='magic'?'Bolts splash nearby foes':f.s==='ranged'?'Shoots from a distance':'Charges the nearest foe';
- FOLS.forEach((f,i)=>{const y=124+i*50,lock=sLv()<f.lv,hov=inR(x+7,y,186,47);
+ FOLS.slice(0,NF0).forEach((f,i)=>{const y=145+i*50,lock=sLv()<f.lv,hov=inR(x+7,y,186,47);
   const sel=G.fsel===i;inset(x+7,y,186,47,sel?'#4a3620':hov&&!lock?'#33261a':'#1c140c');ctx.fillStyle=f.role==='heal'?'#7fe07f':COL[f.s];ctx.fillRect(x+7,y,4,47);if(sel){ctx.strokeStyle='#ffd860';ctx.lineWidth=2;ctx.strokeRect(x+8,y+1,184,45)}
   tx((sel?'► ':'')+f.n,x+16,y+14,lock?'#777':sel?'#ffd860':'#fff',11);tx('Lv '+f.lv,x+188,y+14,lock?'#f88':'#9d9',10,'right');
   tx('HP '+folHp(f)+(f.role==='heal'?'':' · max hit '+folMh(f))+' · '+f.cost+' pp',x+16,y+28,lock?'#666':'#ddd',9);
@@ -240,7 +241,7 @@ function pSumm(x){
   BT.push({x:x+7,y,w:186,h:47,fn:()=>{if(lock)return note('You need Summoning level '+f.lv+' for the '+f.n+'.');G.fsel=i;save()}});
   if(hov)tip=[f.n,lock?'Unlocks at Summoning level '+f.lv:sel?'Chosen: press 4 in a fight to summon it':'Click to choose it, then press 4 in a fight to summon','Costs '+f.cost+' prayer points. Stays until it dies.'];
  });
- ['Click one, then press 4 in a fight.','More at once at Summoning 10, 25, 40.'].forEach((l,i)=>tx(l,x+100,434+i*13,'#aaa',9,'center'));
+ ['Click one, then press 4 in a fight.','More at once at Summoning 10, 25, 40.'].forEach((l,i)=>tx(l,x+100,456+i*13,'#aaa',9,'center'));
 }
 function drawTip(){
  if(!tip||menu)return;const L=[];tip.forEach((l,i)=>wrap(l,i?36:30).forEach(w=>L.push([w,i])));

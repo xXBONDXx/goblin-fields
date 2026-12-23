@@ -1,6 +1,6 @@
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0},rlw:0,amb:[],rbk:[],at:null,atv:0,
+function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{q:0,s:0,n:0,k:0,L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0},rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
@@ -8,13 +8,18 @@ function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pcos:{},pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 /* the blessing quest's part of a save (world/blessing.js). Here, and with nothing from other files: old saves are converted while the page is still loading */
+/* the new summons (combat/new-summons.js), checked; here because saves load early. Levels to 50, at most 20 points in each, no more points than levels */
+function nfFix(o){const g={q:0,s:0,n:0,k:0,L:[]},I=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!o||typeof o!=='object')return g;
+ if(I(o.q,0,40))g.q=o.q;if(I(o.s,0,2))g.s=o.s;if(I(o.n,0,1000))g.n=o.n;if(I(o.k,0,1e9))g.k=o.k;
+ if(Array.isArray(o.L))g.L=o.L.slice(0,40).map(v=>v&&I(v.l,1,50)&&Array.isArray(v.p)&&v.p.length===4&&v.p.every(q=>I(q,0,20))&&v.p[0]+v.p[1]+v.p[2]+v.p[3]<=v.l?{l:v.l,x:typeof v.x==='number'&&v.x>=0&&v.x<1e9?v.x:0,p:v.p.slice()}:null);
+ return g}
 function blFix(b){const g={s:0,n:0,f:0,fl:0},I=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;if(b&&typeof b==='object'){if(I(b.s,3))g.s=b.s;if(I(b.n,100))g.n=b.n;if(I(b.f,7))g.f=b.f;if(g.s===2&&b.fl===1)g.fl=1}return g}
 function fixG(s){const sk2=s.sk2,ec1=s.ec1;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!ec1){s.ec1=1;s.bank=Math.floor((+s.bank||0)/2);s.purse=Math.floor((+s.purse||0)/2)} /* it2 (2026-12-22, the economy check, 5b): every character's coins halved once */
  if(s.inn===2){s.inn=-1;s.bank=(+s.bank||0)+50000} /* Dawnwatch Keep's inn was taken down (it2, 2026-12-15): the room's price goes back to the bank */
  if(!sk2&&s.sb){s.sk2=1;for(const k in s.sb)if(s.sb[k]>0&&SACK[k]&&!(s.hs&&s.hs.on.includes(k))){const id='s:'+k;if(!(s.inv||[]).includes(id)&&!(s.stor||[]).includes(id)&&!(s.claim||[]).includes(id)){const j=(s.inv||[]).indexOf(null);if(j>=0)s.inv[j]=id;else s.claim.push(id)}}} /* sacks became items (2026-12-06) */
  for(const k of ['kc','clr']){if(!Array.isArray(s[k]))s[k]=[];while(s[k].length<AREAS.length)s[k].push(0)} /* more dungeons than the save knew */
- s.bls=blFix(s.bls);
+ s.bls=blFix(s.bls);s.nf=nfFix(s.nf);
  for(const k of ['lv','xp','house','look'])s[k]=Object.assign(g[k],s[k]);
  if(!Array.isArray(s.house.it))s.house.it=[];while(s.house.it.length<24)s.house.it.push(0);if(!s.ph||typeof s.ph!=='object')s.ph={};for(const [k,v] of [['j',{}],['bf',[]],['bar',[]],['hk',{}]])if(!s.ph[k]||typeof s.ph[k]!=='object')s.ph[k]=v; /* pharmacology (2026-12-13) */if(!Array.isArray(s.house.fr))s.house.fr=[];if(!Array.isArray(s.ward))s.ward=[]; /* the wardrobe (2026-12-09) */if(!Array.isArray(s.house.flo))s.house.flo=[1,0,0,0]; /* the forge and anvil (2026-12-06) */
  for(const k in s.xp)if(typeof s.xp[k]!=='number'||!isFinite(s.xp[k]))s.xp[k]=0; /* bones in dungeons 4-9 gave NaN prayer xp (fixed 2026-12-06) */

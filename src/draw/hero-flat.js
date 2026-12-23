@@ -226,17 +226,18 @@ function drawPlayer(p,name){if(V3W&&p!==P&&WO[p.zn]&&!ibSee(p.zn,p.x,p.y))return
  ctx.globalAlpha=1;
 }
 /* a pet: a little version of its boss */
-function drawPet(x,y,i,w,sw,sa){
- if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa)}});return}
+function drawPet(x,y,i,w,sw,sa,c){ /* c: its looks from Madame Fenwick (petClean), or none */
+ if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa,c);petDeco(x,y,c)}});return}
+ const rc=c&&c.r?PRING[c.r]:'rgba(159,232,255,.8)';
  const t=PETS[i].t;
  if(PETS[i].sk){if(!SPET3.otter)spetInit();const S=SPET3[PETS[i].m];if(V3ON){let tr=TR3['p'+i+'_'+Math.round(x/400)];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
-   ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('spet:'+PETS[i].m,po=>qd3(S,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:1.5});
+   ctx.translate(0,8);ctx.strokeStyle=rc;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('spet:'+PETS[i].m,po=>qd3(S,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:1.5});
    if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
-  ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke();ctx.save();ctx.translate(x,y+4);petIcon(i,.8);ctx.restore();return}
+  ctx.strokeStyle=rc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke();ctx.save();ctx.translate(x,y+4);petIcon(i,.8);ctx.restore();return}
  if(V3ON&&MON3[t]){let tr=TR3['p'+i+'_'+Math.round(x/400)];const S=MON3[t];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
-  ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
+  ctx.translate(0,8);ctx.strokeStyle=rc;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
   if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
- ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke(); /* friendly ring */
+ ctx.strokeStyle=rc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke(); /* friendly ring */
  drawChar(x,y,9,T[t].c,false,t,w||0);
  if(sw>0){ctx.save();ctx.translate(x,y);ctx.rotate(sa);ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,20,-.9,.9);ctx.fill();ctx.restore()}
 }
@@ -248,7 +249,7 @@ function petFollow(p,list){if(p!==P&&V3W&&WO[p.zn]&&!ibSee(p.zn,p.x,p.y))return;
  let v=PETV[p.slot];
  if(!v||Math.abs(v.x-gx)+Math.abs(v.y-gy)>260||(WO[p.zn]&&ibAt(p.zn,v.x,v.y)!==ib))v=PETV[p.slot]={x:gx,y:gy,w:0}; /* and comes in or out through the door with you */
  const dx=gx-v.x,dy=gy-v.y,d=Math.hypot(dx,dy);if(d>8){const s=Math.min(d-8,d>60?5:2.6);v.x+=dx/d*s;v.y+=dy/d*s;v.w+=.3}
- list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w)});
+ const c=pcOf(p);list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w,0,0,c)});
 }
 /* a follower: a glowing spirit dressed for its combat style */
 function drawFol(f){

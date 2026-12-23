@@ -2035,6 +2035,18 @@ function check(name, ok, detail) {
   // the doors of the Vault and the Throne stand in plain land: they must work whichever area you walked in from
   const drs = await ev(`[[VTG, 'svk'], [HTG, 'htk'], [HDG, 'hdk']].every(([g, id]) => [0, 30, 33, 38].every(z => { P.zn = z; P.x = g.sx - WO[z][0]; P.y = g.sy + g.hd + 60 - WO[z][1]; for (let i = 0; i < 3; i++) zoneMove(P, 0, -1, 100, .02); const d = dgDoor(); return P.zn === 0 && !!d && d.id === id }))`);
   await ev('toTown(); P.zn = 0; P.x = 400; P.y = 405'); check('the Sunspire Vault and the Hollow Throne open whichever area you come from', drs);
+  // it2's item 34 (2026-12-22): Madame Fenwick's armour dyes and trims, and pet looks
+  const fen = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = [];
+    G.wr = [2, 2, 2]; G.purse = 20000; G.bank = 0; G.pet = 1; G.pcos = {}; open(NPCS.find(n => n.id === 'c')); draw(); r.push(BT.some(b => b.y === H - 54 && b.x === 222));
+    UGV = 'dye'; DYK = null; draw(); DYK.ad = [5, -1, 7]; DYK.at = 1; draw(); const b = BT.find(q => q.w === 220 && q.h === 36); b.fn(); r.push(G.look.ad.join() === '5,-1,7' && G.look.at === 1 && cash() === 20000 - 2 * DYEP - TRIMP);
+    const S = heroSpec(G.look, G.wr, 'melee', 0); r.push(S.helm && S.helm.c === DYEC[5] && S.robe == null);
+    UGV = 'pet'; FPCK = null; draw(); BT.find(q => q.w === 220 && q.h === 30).fn(); for (const c of 'Grub!') dispatchEvent(new KeyboardEvent('keydown', { key: c })); dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    FPCK.r = 2; FPCK.s = 3; draw(); const c0 = cash(); BT.find(q => q.w === 220 && q.h === 36).fn(); r.push(G.pcos[1].n === 'Grub' && G.pcos[1].r === 2 && G.pcos[1].s === 3 && cash() === c0 - FPNP - PRP - PSP);
+    const k = mkKit(); r.push(k.pc.n === 'Grub' && k.look.at === 1); const K = cleanKit(JSON.parse(JSON.stringify(k))); r.push(K.pc.n === 'Grub' && K.pc.s === 3 && K.look.ad.join() === '5,-1,7' && K.look.at === 1);
+    const bad = JSON.parse(JSON.stringify(k)); bad.pc = { n: '<b>' + 'x'.repeat(40), r: 99, s: -1 }; bad.look.ad = [99, 'a']; bad.look.at = 50; const B = cleanKit(bad);
+    r.push(B.pc.n === 'bxxxxxxxxxxx' && B.pc.r === 0 && B.pc.s === 0 && B.look.ad.join() === '-1,-1,-1' && B.look.at === 0);
+    petDeco(400, 300, G.pcos[1], 1); UGV = false; toTown(); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v) || JSON.stringify(r) })()`);
+  check('Madame Fenwick: armour dyes and trims, pet names, rings and sparkles; paid once, seen online, bad ones cleaned (it2)', fen === true, String(fen));
   // it2's item 32 (2026-12-22): the encyclopedia
   check('the encyclopedia: every kind lists and draws, a steel bar shows its furnace recipe and what it makes, search, I opens it, Esc closes (it2)', await ev(`(() => { toTown(); const r = [];
     encOpen(); r.push(!!ENC); ENCK.forEach((q, i) => { ENC.c = i; ENC.q = ''; const L = encShown(); r.push(L.length > 0); ENC.sel = L[L.length - 1]; draw() });

@@ -128,6 +128,7 @@ In the order they're joined:
 | `combat/hollow.js` | the Hollow Throne: your echoes, the marks and wards, its bosses, pictures and grounds |
 | `combat/hoard.js` | the Sunken Hoard: gold piles, greed, the cursed keepers, coin storms, pictures and grounds |
 | `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
+| `ui/fenwick-extras.js` | Madame Fenwick's armour dyes and trims (`G.look.ad` / `at`, `DYEC`, `TRIMC`, read by `heroSpec`) and pet looks (`G.pcos`, kit `pc`, `petClean`, `petDeco`) |
 | `ui/encyclopedia.js` | the encyclopedia (key I, `ENC`): every item by kind (`devItems`), its tooltip, recipes it comes from and goes into (`encRec`: SMR, CRR, BARS, COOKR, PHR) and the bosses that drop it, with search |
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |

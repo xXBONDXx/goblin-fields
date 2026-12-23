@@ -203,7 +203,7 @@ function drawGame3(){
  if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
  zfx3(all);htEchoes(all);
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
- for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa,pcOf(p));petDeco(q.x,q.y,pcOf(p))}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
  for(const o of arena3()){const sc=o.k==='prop:tree'||o.k==='prop:dtree'?TSC:1;all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh*sc);
   if(P&&(o.k==='kwall'||o.k==='kpost'||o.k==='kdoor')){const [px,py]=w2s(P.x,P.y),[wx,wy]=w2s(o.x,o.y);if(wy>py-4*ZM&&wy-py<55*ZM&&Math.abs(wx-px)<45*ZM)ctx.globalAlpha=.35} /* the keep: a wall right between you and the camera fades (only close by: it2, 2026-12-09) */

@@ -1,5 +1,5 @@
 /* ---- the player: built from your Madame Fenwick look, your worn armour, cape and weapon ---- */
-function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0&&ARMS[i]?armCol(i):null,hc=ac(wr&&wr[0]),bc=ac(wr&&wr[1]),lc=ac(wr&&wr[2]);
+function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=>i>=0&&ARMS[i]?dyeOf(L,j)||armCol(i):null,hc=ac(wr&&wr[0],0),bc=ac(wr&&wr[1],1),lc=ac(wr&&wr[2],2),tg=trimOf(L); /* Madame Fenwick's dyes and trim (ui/fenwick-extras.js) */
  const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
  /* worn armour looks like its picture in the bag (it2, 2026-12-11): a helm with a visor, a hood or a wizard hat; plate, leather or a robe; plate legs, leather legs or a robe skirt */
  const stO=i=>{const A=ARMS[i];return A.skill?'':A.s},hs=hc!=null?stO(wr[0]):'',bs=bc!=null?stO(wr[1]):'',ls=lc!=null?stO(wr[2]):'';
@@ -7,11 +7,11 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  if(bc!=null){const d=shade(bc,-50),l=shade(bc,40),bo=ARMS[wr[1]].boss;if(bs==='ranged'){S.arm=shade(bc,15);S.belt='#2a1a0e'}else if(bs==='magic')S.belt=shade(bc,-30);else if(bs==='melee')S.belt='#2a1a0e';
   S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=q=>{for(const f of q)F.push(f)};
    if(bs!=='magic')a([].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20))));
-   if(bs==='melee'){a(box3(-.4,T0+2.6,z,.4,T1-.4,z+.4,d));for(const y of[T0+4.6,T0+6.8])a(box3(-5,y,z,5,y+.5,z+.35,d));a(box3(-1,T0+.6,z+.1,1,T0+2.4,z+.5,'#e8c040'))}
+   if(bs==='melee'){a(box3(-.4,T0+2.6,z,.4,T1-.4,z+.4,d));for(const y of[T0+4.6,T0+6.8])a(box3(-5,y,z,5,y+.5,z+.35,d));a(box3(-1,T0+.6,z+.1,1,T0+2.4,z+.5,tg))}
    else if(bs==='ranged'){for(let y=T0+3.2;y<T1-1.5;y+=1.6)a(box3(-1.4,y,z,1.4,y+.35,z+.3,'#e8d8b0'));for(const x of[-4.2,4.2])a(box3(x-.2,T0+2.6,z,x+.2,T1-.6,z+.3,l));a(box3(2,T0-1.4,z,4.4,T0+1.8,z+.9,shade(bc,-25)))}
-   else if(bs==='magic'){a(box3(-1.8,T1-2.6,z,1.8,T1,z+.3,d));a(box3(-.4,T0+2.6,z,.4,T1-2.6,z+.35,'#e8c040'));a(box3(-5.9*k,T0+2.4,-3.3*k,5.9*k,T0+2.9,3.3*k,'#e8c040'))}
-   if(bo)a(box3(-1.2,T0+3,z,1.2,T0+3.6,z+.6,'#e8c040'));return F}}
- if(lc!=null){if(ls==='magic'){S.robe=lc;S.trim='#e8c040'}else if(ls){const l=shade(lc,40);S.legx=ls==='melee'?(k,L)=>box3(-1.5*k,-L*.58,1.8*k,1.5*k,-L*.36,2.5*k,l):(k,L)=>box3(-.2,-L+3.4,1.85*k,.2,-1,2.1*k,l)}}
+   else if(bs==='magic'){a(box3(-1.8,T1-2.6,z,1.8,T1,z+.3,d));a(box3(-.4,T0+2.6,z,.4,T1-2.6,z+.35,tg));a(box3(-5.9*k,T0+2.4,-3.3*k,5.9*k,T0+2.9,3.3*k,tg))}
+   if(bo)a(box3(-1.2,T0+3,z,1.2,T0+3.6,z+.6,tg));return F}}
+ if(lc!=null){if(ls==='magic'){S.robe=lc;S.trim=tg}else if(ls){const l=shade(lc,40);S.legx=ls==='melee'?(k,L)=>box3(-1.5*k,-L*.58,1.8*k,1.5*k,-L*.36,2.5*k,l):(k,L)=>box3(-.2,-L+3.4,1.85*k,.2,-1,2.1*k,l)}}
  if(bc!=null&&ARMS[wr[1]].s==='magma'){S.top=S.arm='#33262a';S.belt='#ff7a20';S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=(x0,y0,x1,y1)=>F.push(...box3(x0,y0,z,x1,y1,z+.45,'#ff8a28',{e:1}));a(-.5,T1-5,.5,T1-1);a(-3,T1-5.6,.5,T1-4.8);a(-3.2,T0+2,-2.4,T1-5);a(.4,T0+4,3.4,T0+4.8);a(2.8,T0+1.6,3.6,T0+4.4);F.push(...box3(-7,T1-2.4,-3.6,-3,T1+1,3.6,'#46343a'),...box3(3,T1-2.4,-3.6,7,T1+1,3.6,'#46343a'));return F}} /* the Magma set: dark rock, glowing cracks */
  if(hc!=null&&ARMS[wr[0]].s==='magma')S.helm={c:'#3a2a2e',vis:1};
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
@@ -26,7 +26,7 @@ const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S0=heroSpec(L,wr,p.sh?'none':s,w),S=L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;if(p.sh)S.wp=null; /* cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  const wf=wm?wpFr(p,p.wk,fa):null;if(fr===9&&p.mv)fr=11+wpFr(p,p.wk,fa);if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';

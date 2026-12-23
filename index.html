@@ -991,7 +991,7 @@ function newG(){return{v:3,ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pcos:{},pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 function fixG(s){const sk2=s.sk2,ec1=s.ec1;const g=newG();for(const k in g)if(!(k in s))s[k]=g[k];
  if(!ec1){s.ec1=1;s.bank=Math.floor((+s.bank||0)/2);s.purse=Math.floor((+s.purse||0)/2)} /* it2 (2026-12-22, the economy check, 5b): every character's coins halved once */
@@ -2423,9 +2423,9 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    It goes to every other player online, so it never holds anything the player typed (no name: names come from the
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
- const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX)},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
+ const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},wg:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
-  slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,
+  slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,pc:petClean((G.pcos||{})[G.pet]),
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
  {const d=G.dev&&devKit(G.dev.t);if(d)k.dev=d} /* dev mode's tools, only while in it */
  for(const s of ST){k.base[s]=3+Math.floor(G.lv[s]*0.6)+gwDm(s)+ammoB(s);k.dm[s]=1+sum('dmg',a=>a.s===s||a.all)+fbB(s)+aSum('dmg')+bcB('dmg')+(gSet()?GSETB:0)+(s==='melee'?MELEE_UP:0)+phDm(s)+gemSt(GEMST[s],s);k.as[s]=sum('as',a=>a.s===s)+phAs(s)+gemSt('as',s);k.dv[s]=Math.min(.9,sum('dv',a=>a.df===s||a.df==='all')+bcB('dv')+gemSt('def'));k.wg[s]=gemW(s);k.w[s]=wsp(s)||0}
@@ -2440,7 +2440,7 @@ function cleanKit(k){
  if(!k||typeof k!=='object'||Array.isArray(k))return null;
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
- const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
+ const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKIN.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],ad:[0,1,2].map(j=>Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?L.ad[j]:-1),at:ix(L.at,TRIMC.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
   eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
@@ -2452,7 +2452,7 @@ function cleanKit(k){
  o.lb=Array.isArray(k.lb)&&k.lb.length===4&&k.lb.every(v=>isI(v,0,1e9))?k.lb.slice():[0,0,0,0]; /* best Mayhem and Chaos: score, how far */
  o.dc=Array.isArray(k.dc)&&k.dc.length===AREAS.length&&k.dc.every(v=>isI(v,1,20))?k.dc.slice():AREAS.map(()=>20);
  o.inn=isI(k.inn,0,INNS.length-1)?k.inn:-1;o.hr=isI(k.hr,0,3)?k.hr:-1; /* hr: your horse's coat (world/stable.js), -1 none */o.rf=k.rf===1?1:0;o.sc=isI(k.sc,0,(1<<SPF.length)-1)?k.sc:0; /* sc: the floors cleared in the spire, the Deepforge...; rf: the portal to the Forgotten Realm repaired */
- o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
+ o.cl=isI(k.cl,1,99)?k.cl:1;o.un=isI(k.un,0,AREAS.length-1)?k.un:0;o.cb=isI(k.cb,0,(1<<AREAS.length)-1)?k.cb:0;o.kb=isI(k.kb,0,(1<<AREAS.length)-1)?k.kb:0;o.pet=isI(k.pet,-1,PETS.length-1)?k.pet:-1;o.pc=petClean(k.pc);o.hlv=isI(k.hlv,1,1000)?k.hlv:1;
  {const d=devKit(k.dev);if(d)o.dev=d}
  if(k.full&&ST.includes(k.full.s)&&ARMS.some(a=>a.sp===k.full.sp))o.full={s:k.full.s,sp:k.full.sp};
  if(k.slay&&own(T,k.slay.t)&&fin(k.slay.m,0,10))o.slay={t:k.slay.t,m:k.slay.m};
@@ -3965,17 +3965,18 @@ function drawPlayer(p,name){if(V3W&&p!==P&&WO[p.zn]&&!ibSee(p.zn,p.x,p.y))return
  ctx.globalAlpha=1;
 }
 /* a pet: a little version of its boss */
-function drawPet(x,y,i,w,sw,sa){
- if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa)}});return}
+function drawPet(x,y,i,w,sw,sa,c){ /* c: its looks from Madame Fenwick (petClean), or none */
+ if(V3W){const o=WO[DZ]||[0,0];UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);ctx.translate(0,-8);drawPet(x,y,i,w,sw,sa,c);petDeco(x,y,c)}});return}
+ const rc=c&&c.r?PRING[c.r]:'rgba(159,232,255,.8)';
  const t=PETS[i].t;
  if(PETS[i].sk){if(!SPET3.otter)spetInit();const S=SPET3[PETS[i].m];if(V3ON){let tr=TR3['p'+i+'_'+Math.round(x/400)];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
-   ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('spet:'+PETS[i].m,po=>qd3(S,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:1.5});
+   ctx.translate(0,8);ctx.strokeStyle=rc;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('spet:'+PETS[i].m,po=>qd3(S,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:1.5});
    if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
-  ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke();ctx.save();ctx.translate(x,y+4);petIcon(i,.8);ctx.restore();return}
+  ctx.strokeStyle=rc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke();ctx.save();ctx.translate(x,y+4);petIcon(i,.8);ctx.restore();return}
  if(V3ON&&MON3[t]){let tr=TR3['p'+i+'_'+Math.round(x/400)];const S=MON3[t];if(!tr)tr=TR3['p'+i+'_'+Math.round(x/400)]={x,y,wk:0,yw:0};const dx=x-tr.x,dy=y-tr.y,m=Math.hypot(dx,dy);tr.wk+=m*.3;if(m>.05)tr.yw=yaw3(dx,dy);tr.x=x;tr.y=y;
-  ctx.translate(0,8);ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
+  ctx.translate(0,8);ctx.strokeStyle=rc;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,9,9*SP3,0,0,7);ctx.stroke();m3('mon:'+t,po=>mon3(t,po),x,y,tr.yw,fr3(m>.05,tr.wk),false,{sc:.62/(S.h||1)});
   if(sw>0){ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.arc(x,y-8,12,0,7);ctx.fill()}return}
- ctx.strokeStyle='rgba(159,232,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke(); /* friendly ring */
+ ctx.strokeStyle=rc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,7);ctx.stroke(); /* friendly ring */
  drawChar(x,y,9,T[t].c,false,t,w||0);
  if(sw>0){ctx.save();ctx.translate(x,y);ctx.rotate(sa);ctx.fillStyle='rgba(255,240,200,.35)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,20,-.9,.9);ctx.fill();ctx.restore()}
 }
@@ -3987,7 +3988,7 @@ function petFollow(p,list){if(p!==P&&V3W&&WO[p.zn]&&!ibSee(p.zn,p.x,p.y))return;
  let v=PETV[p.slot];
  if(!v||Math.abs(v.x-gx)+Math.abs(v.y-gy)>260||(WO[p.zn]&&ibAt(p.zn,v.x,v.y)!==ib))v=PETV[p.slot]={x:gx,y:gy,w:0}; /* and comes in or out through the door with you */
  const dx=gx-v.x,dy=gy-v.y,d=Math.hypot(dx,dy);if(d>8){const s=Math.min(d-8,d>60?5:2.6);v.x+=dx/d*s;v.y+=dy/d*s;v.w+=.3}
- list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w)});
+ const c=pcOf(p);list.push({y:v.y,f:()=>drawPet(v.x,v.y,i,v.w,0,0,c)});
 }
 /* a follower: a glowing spirit dressed for its combat style */
 function drawFol(f){
@@ -4603,7 +4604,7 @@ function helm3(H,HY,HR){if(H.vis)return mhelm3(H,HY,HR);const c=H.c;return [].co
  H.horn?[].concat(...[-1,1].map(d=>grp3({x:d*HR*.8,y:HY+HR*.6,rz:-d*.7},lat3(0,0,0,1.3,.2,6,6,'#e8dcc0')))):[],H.boss&&!H.horn?box3(-.8,HY+HR*.9,-HR,.8,HY+HR*1.5+2,HR*.5,H.g||'#e8c040'):[])}
 
 /* ---- the player: built from your Madame Fenwick look, your worn armour, cape and weapon ---- */
-function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0&&ARMS[i]?armCol(i):null,hc=ac(wr&&wr[0]),bc=ac(wr&&wr[1]),lc=ac(wr&&wr[2]);
+function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=>i>=0&&ARMS[i]?dyeOf(L,j)||armCol(i):null,hc=ac(wr&&wr[0],0),bc=ac(wr&&wr[1],1),lc=ac(wr&&wr[2],2),tg=trimOf(L); /* Madame Fenwick's dyes and trim (ui/fenwick-extras.js) */
  const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
  /* worn armour looks like its picture in the bag (it2, 2026-12-11): a helm with a visor, a hood or a wizard hat; plate, leather or a robe; plate legs, leather legs or a robe skirt */
  const stO=i=>{const A=ARMS[i];return A.skill?'':A.s},hs=hc!=null?stO(wr[0]):'',bs=bc!=null?stO(wr[1]):'',ls=lc!=null?stO(wr[2]):'';
@@ -4611,11 +4612,11 @@ function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=i=>i>=0
  if(bc!=null){const d=shade(bc,-50),l=shade(bc,40),bo=ARMS[wr[1]].boss;if(bs==='ranged'){S.arm=shade(bc,15);S.belt='#2a1a0e'}else if(bs==='magic')S.belt=shade(bc,-30);else if(bs==='melee')S.belt='#2a1a0e';
   S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=q=>{for(const f of q)F.push(f)};
    if(bs!=='magic')a([].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20))));
-   if(bs==='melee'){a(box3(-.4,T0+2.6,z,.4,T1-.4,z+.4,d));for(const y of[T0+4.6,T0+6.8])a(box3(-5,y,z,5,y+.5,z+.35,d));a(box3(-1,T0+.6,z+.1,1,T0+2.4,z+.5,'#e8c040'))}
+   if(bs==='melee'){a(box3(-.4,T0+2.6,z,.4,T1-.4,z+.4,d));for(const y of[T0+4.6,T0+6.8])a(box3(-5,y,z,5,y+.5,z+.35,d));a(box3(-1,T0+.6,z+.1,1,T0+2.4,z+.5,tg))}
    else if(bs==='ranged'){for(let y=T0+3.2;y<T1-1.5;y+=1.6)a(box3(-1.4,y,z,1.4,y+.35,z+.3,'#e8d8b0'));for(const x of[-4.2,4.2])a(box3(x-.2,T0+2.6,z,x+.2,T1-.6,z+.3,l));a(box3(2,T0-1.4,z,4.4,T0+1.8,z+.9,shade(bc,-25)))}
-   else if(bs==='magic'){a(box3(-1.8,T1-2.6,z,1.8,T1,z+.3,d));a(box3(-.4,T0+2.6,z,.4,T1-2.6,z+.35,'#e8c040'));a(box3(-5.9*k,T0+2.4,-3.3*k,5.9*k,T0+2.9,3.3*k,'#e8c040'))}
-   if(bo)a(box3(-1.2,T0+3,z,1.2,T0+3.6,z+.6,'#e8c040'));return F}}
- if(lc!=null){if(ls==='magic'){S.robe=lc;S.trim='#e8c040'}else if(ls){const l=shade(lc,40);S.legx=ls==='melee'?(k,L)=>box3(-1.5*k,-L*.58,1.8*k,1.5*k,-L*.36,2.5*k,l):(k,L)=>box3(-.2,-L+3.4,1.85*k,.2,-1,2.1*k,l)}}
+   else if(bs==='magic'){a(box3(-1.8,T1-2.6,z,1.8,T1,z+.3,d));a(box3(-.4,T0+2.6,z,.4,T1-2.6,z+.35,tg));a(box3(-5.9*k,T0+2.4,-3.3*k,5.9*k,T0+2.9,3.3*k,tg))}
+   if(bo)a(box3(-1.2,T0+3,z,1.2,T0+3.6,z+.6,tg));return F}}
+ if(lc!=null){if(ls==='magic'){S.robe=lc;S.trim=tg}else if(ls){const l=shade(lc,40);S.legx=ls==='melee'?(k,L)=>box3(-1.5*k,-L*.58,1.8*k,1.5*k,-L*.36,2.5*k,l):(k,L)=>box3(-.2,-L+3.4,1.85*k,.2,-1,2.1*k,l)}}
  if(bc!=null&&ARMS[wr[1]].s==='magma'){S.top=S.arm='#33262a';S.belt='#ff7a20';S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=(x0,y0,x1,y1)=>F.push(...box3(x0,y0,z,x1,y1,z+.45,'#ff8a28',{e:1}));a(-.5,T1-5,.5,T1-1);a(-3,T1-5.6,.5,T1-4.8);a(-3.2,T0+2,-2.4,T1-5);a(.4,T0+4,3.4,T0+4.8);a(2.8,T0+1.6,3.6,T0+4.4);F.push(...box3(-7,T1-2.4,-3.6,-3,T1+1,3.6,'#46343a'),...box3(3,T1-2.4,-3.6,7,T1+1,3.6,'#46343a'));return F}} /* the Magma set: dark rock, glowing cracks */
  if(hc!=null&&ARMS[wr[0]].s==='magma')S.helm={c:'#3a2a2e',vis:1};
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
@@ -4630,7 +4631,7 @@ const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,w=(me?G.eq:p.kit.eq)[s],S0=heroSpec(L,wr,p.sh?'none':s,w),S=L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;if(p.sh)S.wp=null; /* cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  const wf=wm?wpFr(p,p.wk,fa):null;if(fr===9&&p.mv)fr=11+wpFr(p,p.wk,fa);if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,po=>hum3(S,po),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -12175,7 +12176,7 @@ function drawGame3(){
  if(EXT>0)all.push({x:EXX,y:EXY+22,f:drawExit3});
  zfx3(all);htEchoes(all);
  for(const fo of F)all.push({x:fo.x,y:fo.y,f:()=>drawFol3(fo)});
- for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa)}})}
+ for(const p of PL)if(inF(p)&&!(EXT&&p.ex)&&p.pt){const q=p.pt;all.push({x:q.x,y:q.y,f:()=>{U3(q.x,q.y);ctx.translate(0,-8);drawPet(q.x,q.y,q.i,q.wob,q.sw,q.sa,pcOf(p));petDeco(q.x,q.y,pcOf(p))}})}
  for(const p of PL)if(inF(p)&&!(EXT&&p.ex))all.push({x:p.x,y:p.y,f:()=>drawPlayer3(p,PL.length>1&&p!==P)});
  for(const o of arena3()){const sc=o.k==='prop:tree'||o.k==='prop:dtree'?TSC:1;all.push({x:o.x,y:o.y,f:()=>{U3(o.x,o.y);if(o.sh)sh3(o.x,o.y,o.sh*sc);
   if(P&&(o.k==='kwall'||o.k==='kpost'||o.k==='kdoor')){const [px,py]=w2s(P.x,P.y),[wx,wy]=w2s(o.x,o.y);if(wy>py-4*ZM&&wy-py<55*ZM&&Math.abs(wx-px)<45*ZM)ctx.globalAlpha=.35} /* the keep: a wall right between you and the camera fades (only close by: it2, 2026-12-09) */
@@ -12927,10 +12928,10 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- shScroll(()=>{if(UGV===3&&tab==='mn')shopNuggets();else if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
+ shScroll(()=>{if(UGV===3&&tab==='mn')shopNuggets();else if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')(UGV==='dye'?shopDye:UGV==='pet'?shopPetC:shopCapes)();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]||(UGV===3&&tab==='mn')))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
- if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
+ if(tab==='c'&&!UGV&&!MAKING){btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');btn(222,H-54,200,38,'Armour dyes',()=>{UGV='dye';DYK=null},'#2a4a6a');btn(432,H-54,200,38,'Pet looks',()=>{UGV='pet';FPCK=null},'#2a5a3a')} /* ui/fenwick-extras.js */
  if(tab==='h'&&G.house.own)btn(12,H-54,200,38,UGV?'Back to the house':'Crafting room',()=>{UGV=!UGV},UGV?null:'#5a4a20');
  if(UFIX[tab]&&!UGV&&!sellMode)btn(508,H-54,132,38,'Repair',()=>{UGV=true},'#6a5a20');
  if(SHQ[tab]&&!sellMode&&!(UFIX[tab]&&UGV))btn(218,H-54,80,38,T2V?'Tier 1':'Tier 2',()=>{T2V=!T2V},T2V?null:'#5a3a6a');
@@ -13493,7 +13494,7 @@ function shopCapes(){tx('Capes, darling! Wear one in your Gear tab. Purely for l
    touches the save or the fight. The figure is drawn from a slightly lower camera than the world's, so the face shows */
 const FEN={a:-.45,tg:-.45,t:0,hold:0,k:'',F:null,pk:'',pic:null},FENP=.42,FENL=(()=>{const l=[-.45,.5,.75],m=Math.hypot(...l);return l.map(v=>v/m)})();
 function fenTurn(d){FEN.tg+=d*Math.PI/4;FEN.hold=performance.now()+2500}
-function fenStage(x,y,w,h){const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
+function fenStage(x,y,w,h,wr){ /* wr: armour to show (Madame Fenwick's dyes); none for the makeover */const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
  if(now>FEN.hold)FEN.tg+=dt*.5;FEN.a+=(FEN.tg-FEN.a)*Math.min(1,dt*8);
  if(Math.abs(FEN.a)>Math.PI*8){const o=Math.round(FEN.a/(Math.PI*2))*Math.PI*2;FEN.a-=o;FEN.tg-=o}
  const cx=x+w/2,cy=y+h-42,sp=Math.sin(FENP),a=FEN.a;
@@ -13520,8 +13521,8 @@ function fenStage(x,y,w,h){const now=performance.now(),dt=FEN.t?Math.min(.1,Math
  for(let i=0;i<6;i++){const [px,py]=at(38,i*Math.PI/3+Math.PI/6);ctx.fillStyle='#c8506a';ctx.beginPath();ctx.ellipse(px,py,4,4*sp,0,0,7);ctx.fill()}
  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(cx,cy,26,26*sp,0,0,7);ctx.fill();
  /* the figure: your look with no armour and no weapon, made once per look and drawn again each time it turns a step */
- const L=LK,S=heroSpec(L,[-1,-1,-1],'none',-1);S.wp=null;
- const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0]);
+ const L=LK,S=heroSpec(L,wr||[-1,-1,-1],'none',-1);S.wp=null;
+ const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr||0,L.ad||0,L.at||0]);
  if(FEN.k!==mk){FEN.k=mk;FEN.F=hum3(S,pose3(8));FEN.pk=''}
  const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
  if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */
@@ -13560,6 +13561,65 @@ function shopStyle(){
  tx(free?'Your first makeover is free!':'Makeovers cost '+FEE.toLocaleString()+' coins. Leaving without saving is free.',540,y+54,free?'#8f8':'#aaa',10,'center');
 }
 
+/* Madame Fenwick's armour dyes and pet looks (it2's list, item 34, 2026-12-22: "add these as options in the cosmetic lady's store as well as armour
+   customization options, colours, trims and such"). Two screens beside her Capes (UGV 'dye' and 'pet'). Show only: nothing here changes a fight.
+   Armour: a dye for the helm, body and legs (G.look.ad, -1 = the armour's own colour) and one trim colour for all the gold details (G.look.at);
+   heroSpec reads them, they travel in the kit's look (cleanKit). Pets: a name, the colour of the ring under it and a sparkle (G.pcos[pet index],
+   kit.pc, petClean); drawn by petDeco. */
+const DYEC=['#b83a32','#d0702a','#d8b03a','#4a8a3a','#2f7a6a','#3a6ab8','#6a4ab0','#a04a8a','#e8e0d0','#8a8a92','#6a4426','#3a4250'];
+const TRIMC=['#e8c040','#d8dce4','#c08040','#c83a4a','#3ab060','#4a7ae0','#f0ece0'],TRIMN=['Gold','Silver','Bronze','Ruby','Emerald','Sapphire','Pearl'];
+const PRING=['#9fe8ff','#ffd860','#ff8aa8','#8aff9a','#c89aff','#ff9a4a','#ffffff','#ff5a5a'],PSPK=['None','Sparkles','Hearts','Embers','Snowflakes','Bubbles'];
+const DYEP=2000,TRIMP=3000,FPNP=500,PRP=500,PSP=1500; /* coins per change: a piece's dye, the trim, a pet's name, ring, sparkle */
+let DYK=null,FPCK=null,petEdit=false;
+const dyeOf=(L,j)=>L&&Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?DYEC[L.ad[j]]:null;
+const trimOf=L=>TRIMC[L&&isI(L.at,0,TRIMC.length-1)?L.at:0];
+function petClean(c){if(!c||typeof c!=='object')return null;const n=typeof c.n==='string'?c.n.replace(/[^A-Za-z0-9 '\-.]/g,'').slice(0,12).trim():'';
+ return {n,r:isI(c.r,0,PRING.length-1)?c.r:0,s:isI(c.s,0,PSPK.length-1)?c.s:0}}
+const pcOf=p=>p===P?petClean((G.pcos||{})[G.pet]):p&&p.kit?p.kit.pc||null:null;
+/* a pet's name over it and its sparkle, in screen space round (x, y) on the ground */
+function petDeco(x,y,c,sc){if(!c||(!c.n&&!c.s))return;ctx.save();if(sc==null){U1(x,y);sc=ZM}const t=performance.now()/1000;
+ if(c.s){for(let k=0;k<6;k++){const a=t*1.3+k*1.047,u=(t*.6+k/6)%1,px=x+Math.cos(a)*15*sc,py=y-(8+u*26)*sc+Math.sin(a)*4*sc,al=Math.sin(u*Math.PI);ctx.globalAlpha=al*.9;
+  if(c.s===1){ctx.fillStyle='#fff6c0';ctx.beginPath();ctx.moveTo(px,py-3*sc);ctx.lineTo(px+1*sc,py);ctx.lineTo(px,py+3*sc);ctx.lineTo(px-1*sc,py);ctx.fill();ctx.fillRect(px-3*sc,py-.5*sc,6*sc,sc)}
+  else if(c.s===2){ctx.fillStyle='#ff6a8a';const r=1.6*sc;ctx.beginPath();ctx.arc(px-r,py,r,0,7);ctx.arc(px+r,py,r,0,7);ctx.moveTo(px-2*r,py+.4*r);ctx.lineTo(px,py+2.6*r);ctx.lineTo(px+2*r,py+.4*r);ctx.fill()}
+  else if(c.s===3){ctx.fillStyle=k%2?'#ffb040':'#ff6a20';ctx.fillRect(px-1.2*sc,py-1.2*sc,2.4*sc,2.4*sc)}
+  else if(c.s===4){ctx.strokeStyle='#eef6ff';ctx.lineWidth=Math.max(1,.7*sc);for(let j=0;j<3;j++){const b=j*1.047;ctx.beginPath();ctx.moveTo(px-Math.cos(b)*3*sc,py-Math.sin(b)*3*sc);ctx.lineTo(px+Math.cos(b)*3*sc,py+Math.sin(b)*3*sc);ctx.stroke()}}
+  else{ctx.strokeStyle='#bfe8ff';ctx.lineWidth=Math.max(1,.6*sc);ctx.beginPath();ctx.arc(px,py,2.2*sc,0,7);ctx.stroke()}}ctx.globalAlpha=1}
+ if(c.n)tx(c.n,x,y-36*sc,PRING[c.r|0],10,'center');ctx.restore()}
+/* a row of colour boxes; -1 (if 'none' is given) is a crossed box for the armour's own colour */
+function dyeRow(x,y,cols,sel,fn,none){let cx=x;const box=(v,c)=>{const on=sel===v;ctx.fillStyle=c||'#2a1f14';ctx.fillRect(cx,y,24,24);ctx.strokeStyle=on?'#ffd860':'#5a4428';ctx.lineWidth=on?2:1;ctx.strokeRect(cx+.5,y+.5,23,23);
+  if(!c){ctx.strokeStyle='#a89878';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx+5,y+19);ctx.lineTo(cx+19,y+5);ctx.stroke()}const X=cx;BT.push({x:X,y,w:24,h:24,fn:()=>fn(v)});if(inR(X,y,24,24)&&!c)tip=[none];cx+=27};
+ if(none)box(-1,null);cols.forEach((c,i)=>box(i,c))}
+function shopDye(){const L0=G.look;if(!DYK)DYK={ad:[0,1,2].map(j=>Array.isArray(L0.ad)&&isI(L0.ad[j],-1,DYEC.length-1)?L0.ad[j]:-1),at:isI(L0.at,0,TRIMC.length-1)?L0.at:0};
+ card(16,88,268,400);inset(30,100,240,26,'#1a120a');tx('YOUR ARMOUR',150,118,'#ffd860',14,'center');
+ const lk0=LK;LK=Object.assign({},L0,{ad:DYK.ad,at:DYK.at});try{fenStage(30,132,240,300,G.wr)}finally{LK=lk0}
+ btn(30,442,44,30,'<',()=>fenTurn(-1));btn(226,442,44,30,'>',()=>fenTurn(1));tx('turn',150,461,'#a89878',10,'center');
+ card(296,88,488,400);const X=312,C=410;let y=100;
+ tx('ARMOUR DYES AND TRIMS',540,y+18,'#ffd860',13,'center');y+=34;
+ ['Helm','Body','Legs'].forEach((n,j)=>{tx(n,X,y+17,G.wr[j]>=0?'#ff0':'#998',12);dyeRow(C,y,DYEC,DYK.ad[j],v=>{DYK.ad[j]=v},'The armour\'s own colour');y+=34});
+ ctx.fillStyle='rgba(168,132,60,.4)';ctx.fillRect(X,y+2,456,1);y+=12;
+ tx('Trim',X,y+17,'#ff0',12);dyeRow(C,y,TRIMC,DYK.at,v=>{DYK.at=v});tx(TRIMN[DYK.at],C+TRIMC.length*27+8,y+17,'#ddd',11);y+=40;
+ wrap('A dye colours that piece of whatever armour you wear there; the trim colours the gold details on all of it (buckles, robe hems, boss marks). Take the armour off and they wait for the next piece. The Magma set keeps its glow.',66).forEach((l,i)=>tx(l,X,y+i*14,'#bba',10));y+=64;
+ const old=[0,1,2].map(j=>Array.isArray(L0.ad)&&isI(L0.ad[j],0,DYEC.length-1)?L0.ad[j]:-1),n=[0,1,2].filter(j=>old[j]!==DYK.ad[j]).length,tc=DYK.at!==(isI(L0.at,0,TRIMC.length-1)?L0.at:0),cost=n*DYEP+(tc?TRIMP:0);
+ btn(C,y,220,36,cost?'Dye it ('+cost.toLocaleString()+' gp)':'Nothing changed',()=>{spend(cost);G.look=Object.assign({},G.look,{ad:DYK.ad.slice(),at:DYK.at});save();sfx('coin');note('Fresh colours! You look splendid.',3)},'#3a6a30',!cost||cash()<cost);
+ btn(C+230,y,120,36,'Undo',()=>{DYK=null});
+ tx(DYEP.toLocaleString()+' coins a piece, '+TRIMP.toLocaleString()+' for the trim. Leaving without paying is free.',540,y+54,'#aaa',10,'center')}
+function shopPetC(){card(16,88,268,400);card(296,88,488,400);const X=312,C=410;let y=100;
+ if(!(G.pet>=0&&PETS[G.pet])){petEdit=false;tx('PET LOOKS',540,y+18,'#ffd860',13,'center');wrap('Bring a pet with you and I will make it the talk of the town: a name of its own, a coloured ring and a little sparkle. Click a pet in your bag to have it follow you.',60).forEach((l,i)=>tx(l,540,y+60+i*16,'#ddd',11,'center'));return}
+ const i=G.pet,c0=petClean((G.pcos||{})[i])||{n:'',r:0,s:0};if(!FPCK||FPCK.i!==i)FPCK=Object.assign({i},c0);
+ /* the preview: the pet on a little stage, with its ring, name and sparkle */
+ inset(30,100,240,26,'#1a120a');tx(PETS[i].n,150,118,'#ffd860',12,'center');inset(30,132,240,300,'#140a0c');const cx=150,cy=330;
+ ctx.strokeStyle=PRING[FPCK.r];ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,cy+28,50,18,0,0,7);ctx.stroke();ctx.save();ctx.translate(cx,cy);try{petIcon(i,3.2)}catch(e){}ctx.restore();petDeco(cx,cy+28,FPCK,2.4);
+ tx('PET LOOKS',540,y+18,'#ffd860',13,'center');y+=34;
+ tx('Name',X,y+20,'#ff0',12);ctx.fillStyle=petEdit?'#1a140c':'#2a1f14';ctx.fillRect(C,y,220,30);ctx.strokeStyle=petEdit?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(C,y,220,30);
+ tx(FPCK.n+(petEdit&&Math.floor(Date.now()/400)%2?'_':''),C+10,y+20,'#fff',13);if(!petEdit)tx(FPCK.n?'click to change':'click to type',C+210,y+20,'#777',9,'right');BT.push({x:C,y,w:220,h:30,fn:()=>{petEdit=true}});
+ btn(C+230,y,120,30,'No name',()=>{FPCK.n='';petEdit=false});y+=44;
+ tx('Ring',X,y+17,'#ff0',12);dyeRow(C,y,PRING,FPCK.r,v=>{FPCK.r=v});y+=38;
+ tx('Sparkle',X,y+20,'#ff0',12);picker(C,y,PSPK[FPCK.s],d=>{FPCK.s=(FPCK.s+d+PSPK.length)%PSPK.length});y+=48;
+ wrap('Other players see its name, ring and sparkle too. Each pet keeps its own look.',66).forEach((l,k)=>tx(l,X,y+k*14,'#bba',10));y+=40;
+ const nm=FPCK.n.trim(),cost=(nm!==c0.n?FPNP:0)+(FPCK.r!==c0.r?PRP:0)+(FPCK.s!==c0.s?PSP:0);
+ btn(C,y,220,36,cost?'Pamper it ('+cost.toLocaleString()+' gp)':'Nothing changed',()=>{spend(cost);if(!G.pcos)G.pcos={};G.pcos[i]={n:nm,r:FPCK.r,s:FPCK.s};FPCK=null;petEdit=false;save();sfx('coin');note(nm?nm+' looks adorable!':'Your pet looks adorable!',3)},'#3a6a30',!cost||cash()<cost);
+ btn(C+230,y,120,36,'Undo',()=>{FPCK=null;petEdit=false});
+ tx('A name '+FPNP+', a ring '+PRP+', a sparkle '+PSP.toLocaleString()+' coins.',540,y+54,'#aaa',10,'center')}
 /* ================= house ================= */
 /* it2 (2026-12-09): the storage chest moves in build mode too. G.house.cp = its spot's top-left [x, y] once moved (default 555, 88); CHD() = how far it moved */
 const CHB=()=>{const c=G.house.cp;return Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)?c:[555,88]},CHD=()=>{const c=CHB();return [c[0]-555,c[1]-88]};
@@ -20418,7 +20478,7 @@ const GUIDE=[
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
  ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, down in the Ashen Cliffs camp\'s hall under the ground (go down through its gate), is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
- ['Your house',['Barnaby Deeds in the town square has a cottage for you, once you do him a favour: get its deed back from the Goblin King in Goblin Fields, then bring 20 oak logs and 10 iron bars for the roof. Then it is yours for 100,000 coins. Then build a storage chest (with him or at the bank), decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
+ ['Your house',['Barnaby Deeds in the town square has a cottage for you, once you do him a favour: get its deed back from the Goblin King in Goblin Fields, then bring 20 oak logs and 10 iron bars for the roof. Then it is yours for 100,000 coins. Then build a storage chest (with him or at the bank), decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free. She also sells capes, dyes and trims for your armour, and pet looks: a name, a coloured ring and a sparkle.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
  ['Playing together',['Press Online on the title screen to play with friends. You share the town, fight the dungeons as a team, and split the coins and bones.','Each player rolls for boss drops on their own. Fallen players come back at the start of the next wave if the team holds on.','To trade, right-click another player in town. To sell to anyone in your world, visit Ambrose Quill\'s auction house, west of the bank, or the market board in the town square: put up to four things on the market at your own price, and the coins go to your bank when they sell (he keeps 5%). Stay in the world while they are up: if you leave, what hasn\'t sold comes back to your bag. (On a server that keeps its own auction house, they stay for sale while you are away and your coins wait for you. The Sell page says which it is.)','Good luck, adventurer. And do come back if you have questions!   - Sir Tutor Orial']]];
 let BOOK=null,GPG=null; /* the open book; the pages, laid out once */
 const tutDone=()=>(G.tut|0)>=2;
@@ -22302,6 +22362,7 @@ addEventListener('keydown',e=>{
  if(sxKey(e,k))return;
  if(MAPED&&state==='town'&&!nameEdit&&!devEdit){if(k==='r'){mapTurn();return}if(k==='delete'||k==='backspace'){e.preventDefault();mapDel();return}if(k==='escape'){if(MPAL)MPAL=false;else MSEL=null;return}if((e.ctrlKey||e.metaKey)&&k==='z'){mapUndo();return}if(k==='e')return}
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
+ if(petEdit){if(state!=='shop'||tab!=='c'||UGV!=='pet'||!FPCK)petEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')petEdit=false;else if(k==='backspace')FPCK.n=FPCK.n.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-.]/.test(e.key)&&FPCK.n.length<12)FPCK.n+=e.key;return}} /* a pet's name (ui/fenwick-extras.js) */
  if(mkEdit){if(state!=='shop'||!mkTab()||MKV!==1)mkEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')mkEdit=false;else if(k==='backspace')MKP=Math.floor(MKP/10);else if(/^[0-9]$/.test(e.key))MKP=Math.min(MKPMAX,MKP*10+(+e.key));return}} /* the market's price */
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}

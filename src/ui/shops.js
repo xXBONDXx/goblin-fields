@@ -47,10 +47,10 @@ function shop(){
  ctx.drawImage(UI.shop,0,0);
  const tw=NAME[tab].length*13.2+40;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-tw/2+3,10,tw,30);card(W/2-tw/2,7,tw,30);
  tx(NAME[tab],W/2,30,'#ff0',22,'center');tx('Bank: '+G.bank.toLocaleString()+'  ·  Pouch: '+(G.purse||0).toLocaleString()+' coins',W/2,54,'#e8c020',14,'center');if(tmT<=0&&GREET[tab])tx(GREET[tab],W/2,74,'#bbb',11,'center'); /* a toast takes the greeting's place */
- shScroll(()=>{if(UGV===3&&tab==='mn')shopNuggets();else if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')shopCapes();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
+ shScroll(()=>{if(UGV===3&&tab==='mn')shopNuggets();else if(UGV&&UFIX[tab])drawFix(28,84,744,396,UFIX[tab],false);else if(UGV===2&&SACKS[tab])shopSack(SACKS[tab]);else if(UGV&&UGS[tab])shopUG(UGS[tab]);else if(UGV&&tab==='c')(UGV==='dye'?shopDye:UGV==='pet'?shopPetC:shopCapes)();else if(UGV&&tab==='h')shopCraftRoom();else if(T2V&&SHQ[tab]&&!(G.shu&&G.shu[tab]))shopQ2(tab);else if(sellMode&&BUYS[tab])shopSell();else(SHOPFN[tab]||(SHOPD[tab]?shopData:shopVil))();});
   if(UGV&&(UGS[tab]||tab==='mo'||tab==='c'||UFIX[tab]||(UGV===3&&tab==='mn')))btn(12,H-54,200,38,tab==='mo'&&UGV===2?'Back to the rods':'Back to the shop',()=>{UGV=false});
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
- if(tab==='c'&&!UGV&&!MAKING)btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');
+ if(tab==='c'&&!UGV&&!MAKING){btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');btn(222,H-54,200,38,'Armour dyes',()=>{UGV='dye';DYK=null},'#2a4a6a');btn(432,H-54,200,38,'Pet looks',()=>{UGV='pet';FPCK=null},'#2a5a3a')} /* ui/fenwick-extras.js */
  if(tab==='h'&&G.house.own)btn(12,H-54,200,38,UGV?'Back to the house':'Crafting room',()=>{UGV=!UGV},UGV?null:'#5a4a20');
  if(UFIX[tab]&&!UGV&&!sellMode)btn(508,H-54,132,38,'Repair',()=>{UGV=true},'#6a5a20');
  if(SHQ[tab]&&!sellMode&&!(UFIX[tab]&&UGV))btn(218,H-54,80,38,T2V?'Tier 1':'Tier 2',()=>{T2V=!T2V},T2V?null:'#5a3a6a');
@@ -613,7 +613,7 @@ function shopCapes(){tx('Capes, darling! Wear one in your Gear tab. Purely for l
    touches the save or the fight. The figure is drawn from a slightly lower camera than the world's, so the face shows */
 const FEN={a:-.45,tg:-.45,t:0,hold:0,k:'',F:null,pk:'',pic:null},FENP=.42,FENL=(()=>{const l=[-.45,.5,.75],m=Math.hypot(...l);return l.map(v=>v/m)})();
 function fenTurn(d){FEN.tg+=d*Math.PI/4;FEN.hold=performance.now()+2500}
-function fenStage(x,y,w,h){const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
+function fenStage(x,y,w,h,wr){ /* wr: armour to show (Madame Fenwick's dyes); none for the makeover */const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
  if(now>FEN.hold)FEN.tg+=dt*.5;FEN.a+=(FEN.tg-FEN.a)*Math.min(1,dt*8);
  if(Math.abs(FEN.a)>Math.PI*8){const o=Math.round(FEN.a/(Math.PI*2))*Math.PI*2;FEN.a-=o;FEN.tg-=o}
  const cx=x+w/2,cy=y+h-42,sp=Math.sin(FENP),a=FEN.a;
@@ -640,8 +640,8 @@ function fenStage(x,y,w,h){const now=performance.now(),dt=FEN.t?Math.min(.1,Math
  for(let i=0;i<6;i++){const [px,py]=at(38,i*Math.PI/3+Math.PI/6);ctx.fillStyle='#c8506a';ctx.beginPath();ctx.ellipse(px,py,4,4*sp,0,0,7);ctx.fill()}
  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(cx,cy,26,26*sp,0,0,7);ctx.fill();
  /* the figure: your look with no armour and no weapon, made once per look and drawn again each time it turns a step */
- const L=LK,S=heroSpec(L,[-1,-1,-1],'none',-1);S.wp=null;
- const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0]);
+ const L=LK,S=heroSpec(L,wr||[-1,-1,-1],'none',-1);S.wp=null;
+ const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr||0,L.ad||0,L.at||0]);
  if(FEN.k!==mk){FEN.k=mk;FEN.F=hum3(S,pose3(8));FEN.pk=''}
  const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
  if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */

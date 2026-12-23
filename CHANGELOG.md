@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **The ground appears much faster.** Riding, teleporting or walking somewhere new could leave big squares of plain colour for many seconds. Now you see the land straight away, and its detail fills in within a second or two.
 - **Flax is only on the small map now**, not the big one, and its flower no longer sits on a black square.
 - **The dungeons with floors aren't boxes any more.** All 25 floors of the Silverbough Spire, the Deepforge, the Sunspire Vault, the Hollow Throne and the Sunken Hoard have a shape of their own: a flower and a star in the Spire, an anvil and a cog in the Deepforge, a cross and an hourglass in the Vault, a hall with alcoves in the Throne, a ship's hull in the Hoard. The mirrors, sunbeams, hot plates and glowing marks are where they were.
 - **Three stories from villagers.** Jack has seen smoke over the Dark Oak Forest (Woodcutting 20): find the hidden smithy and its owner opens his shop to you. Mabel in Fernford has a blight in her fields. Tamsin in Gullhaven keeps hearing a bell under the water (Fishing 15).

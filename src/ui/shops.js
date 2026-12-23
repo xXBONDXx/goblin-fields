@@ -80,18 +80,32 @@ function shopSell(){
 function itemCard(x,y,w,id){const c=bPrice(id),hov=inR(x,y,w,56),have=!stk(id)&&owned(id);card(x,y,w,56,hov);drawIcon(id,x+6,y+6,44);
  tx(iName(id),x+60,y+22,'#fff',13);tx(have?'In your bag':c.toLocaleString()+' gp'+(stk(id)?' each':''),x+60,y+40,have?'#8a8':'#e8c020',11);
  btn(x+w-86,y+14,76,28,'Buy',()=>buy(id),null,cash()<c||!invFree()&&!G.inv.some(v=>v&&stk(id)&&stk(v)&&sBase(v)===id));rcLast(()=>buyMenu(id));if(hov)tip=iTip(id)}
-/* Tobias's contracts (it2, 2026-12-05): bring him a number of one kind of hide or fur, for twice what Pip would pay for
-   them. One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
+/* Tobias's contracts (it2, 2026-12-05): bring him a number of one kind of hide or fur; pays like the skill masters' jobs (sqEach).
+   One contract at a time (G.hc); three offers from the animals your Hunter level can trap; the pay goes into your pouch */
 let HCO=null;
 const hcHave=id=>hasN(id);
 function genHC(){const L=hAni().filter(k=>ANI[k].lv<=bl('hunt'));HCO=[];
- for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:n*Math.floor(iPrice(id)/6)})}}
+ for(let i=0;i<3&&L.length;i++){const k=L.splice(R(0,L.length-1),1)[0],id='h:'+k+':1',n=R(1,3)*5;HCO.push({id,n,coins:Math.round(n*sqEach(id))})}}
 /* skill master jobs (it2, 2026-12-06): chat with Jack, Dorrin, Old Marlo, Tobias or Pip (cooking) and they ask for SQN0 to SQN1 (it2, 2026-12-10: any amount from 9 to 300) of something
-   you can gather at your level (one of the 3 best). One job per master, several masters at once (G.sq[shop tab]). Done: 20% over what
-   it's worth in coins (into the pouch) and SQXP times the XP of gathering them yourself */
-/* what it's worth: the best any merchant pays for one */
-const sqMV=id=>Math.floor(iPrice(id)/(RAWS.has(id[0])?6:3)); /* it2 (2026-12-22, 1b): contracts pay what a plain sale would (was 1.2x the skill master's 1.5x) */
-const SQM={lj:'wc',mn:'mine',mo:'fish',tr:'hunt',g:'cook',sm:'smith',cr:'craft'},SQN0=9,SQN1=300,SQXP=5,SQPAY=1;
+   you can gather at your level (one of the 3 best). One job per master, several masters at once (G.sq[shop tab]). Done: sqEach coins
+   apiece (into the pouch) and SQXP times the XP of gathering them yourself */
+/* what a plain sale of one pays */
+const sqMV=id=>Math.floor(iPrice(id)/(RAWS.has(id[0])?6:3)); 
+/* it2 (2026-12-22): contracts bring a level 99 with the best tools about SQHR coins an hour, whatever the job. sqSec(id) = the seconds one
+   takes them, with walking and waiting (the last number of each line), and the time of everything it's made from. Things that are
+   quick and cheap still pay no more than a plain sale, so lower levels earn less an hour */
+const SQHR=1e5,sqHit=(b,lv,m)=>Math.min(m,b+(99-lv)*.02),SQSEC={};
+function sqSec(id){if(SQSEC[id])return SQSEC[id];const [t,a]=ip(id),need=L=>L.reduce((s,[q,n])=>s+n*sqSec(q),0);let v=3;
+ if(t==='l'){const k=Object.values(TREES).find(q=>q.log===+a);v=.8*(k.sl||1)/sqHit(.6,k.lv,.9)/1.2*1.25}
+ else if(t==='n'&&ORES[a])v=.8/sqHit(.5,ORES[a].lv,.9)/1.2*1.6;
+ else if(t==='q'&&FISH[a])v=1.5/sqHit(.5,FISH[a].lv,.85)/1.2*1.6;
+ else if(t==='h')v=8;else if(t==='G')v=20;
+ else if(t==='B'&&BARS[a])v=1.2+need(BARS[a].ore);
+ else if(t==='f'){const r=Object.keys(COOKR).find(q=>COOKR[q].o===id);if(r)v=.8+sqSec(r)}
+ else{const r=CRR.find(q=>q.id===id);if(r)v=(1.2+need(r.need))/(r.n||1)}
+ return SQSEC[id]=v}
+const sqEach=id=>Math.min(sqMV(id),SQHR/3600*sqSec(id));
+const SQM={lj:'wc',mn:'mine',mo:'fish',tr:'hunt',g:'cook',sm:'smith',cr:'craft'},SQN0=9,SQN1=300,SQXP=5;
 function sqOpts(k){const lv=G.lv[k],L=[];
  if(k==='wc')for(const t in TREES){if(TREES[t].lv<=lv)L.push(['l:'+TREES[t].log,TREES[t].lv,TREES[t].xp])}
  if(k==='mine')for(const o in ORES){if(ORES[o].lv<=lv)L.push(['n:'+o,ORES[o].lv,ORES[o].xp])}
@@ -103,7 +117,7 @@ function sqOpts(k){const lv=G.lv[k],L=[];
  return L.sort((a,b)=>b[1]-a[1])}
 function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back when you can do some '+SK[k]+'.');
  const o=L[R(0,Math.min(2,L.length-1))];if(!G.sq)G.sq={};
- const n=R(SQN0,SQN1),q=G.sq[m]={id:o[0],n,xp:Math.round(o[2]*n*SQXP),c:Math.round(sqMV(o[0])*n*SQPAY)};save();sfx('click');
+ const n=R(SQN0,SQN1),q=G.sq[m]={id:o[0],n,xp:Math.round(o[2]*n*SQXP),c:Math.max(1,Math.round(sqEach(o[0])*n))};save();sfx('click');
  note('Bring me '+q.n+' '+iName(q.id).toLowerCase()+'. I pay '+q.c.toLocaleString()+' coins and '+q.xp.toLocaleString()+' '+SK[k]+' XP.',5)}
 function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasN(q.id);if(h<q.n)return note('You have '+h+' of the '+q.n+' '+iName(q.id).toLowerCase()+'. Bring me the rest!',3);
  takeId(q.id,q.n);mkpAdd(q.id,q.n);G.purse=(G.purse||0)+q.c;G.xp[SQM[m]]+=q.xp;lvl(SQM[m]);delete G.sq[m];sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);

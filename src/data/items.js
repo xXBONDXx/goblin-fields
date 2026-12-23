@@ -30,6 +30,8 @@ const WATK={'melee:4':wHv(.8,{d:'slow, heavy swings that also send out a shockwa
  'magic:14':{v:440,hg:1,d:'spells fly further and curve gently towards a foe'}};
 const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>Math.max(1,Math.round(m*(WA(p,s).dm||1)));
 /* what a weapon's tooltip says about all that */
+/* it2 (2026-12-22): plain longbows shoot 25% further than other bows (seconds a shot flies). The elven longbow has its own faster, further shot */
+const longB=i=>/longbow/i.test(ITEMS.ranged[i][0])&&!(WATK['ranged:'+i]||{}).v,bowLife=p=>longB(p.kit.eq.ranged)?1:.8;
 const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
 const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */

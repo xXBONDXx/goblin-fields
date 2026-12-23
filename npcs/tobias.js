@@ -46,7 +46,7 @@ NPC({
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Traps catch what blades can't. Set one, step back, and let the animal come to you.",
-    "I've got contracts if you want them: bring me hides and furs, and I pay double what Pip would.",
+    "I've got contracts if you want them: bring me hides and furs, and I pay a fair coin for the time.",
     "The bigger the beast, the bigger the trap. Wolves need a net, lions need a pit.",
     "A better hunter loses fewer catches. Practice makes perfect.",
   ],

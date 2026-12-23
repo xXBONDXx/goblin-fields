@@ -1179,9 +1179,14 @@ function check(name, ok, detail) {
   check('a boss off the screen gets an arrow; copper has green in it', await ev(`(() => { toTown(); G.clr[0] = 1; cur = 0; reset('boss'); spawning = false; const n0 = () => { let n = 0; const f = ctx.fill; ctx.fill = function () { n++; return f.apply(this, arguments) }; bossArrows(); ctx.fill = f; return n };
     E = [{ id: 9999, t: 'gking', x: P.x, y: P.y, hp: 1e6, max: 1e6, cd: 99, flash: 0, wob: 0, dir: 1 }]; const on = n0(); E[0].x = AX1 - 20; E[0].y = AY1 - 20; P.x = AX0 + 40; P.y = AY0 + 40; draw(); const off = n0();
     E = []; toTown(); return on === 0 && off > 0 && !!ORES.copper.c2 && ORES.copper.c2 !== ORES.iron.c })()`));
-  // it2: skill master jobs: 9 to 300 of something (2026-12-10), 20% over its worth and 5x the XP, several masters at once
+  // it2 (2026-12-22): no contract brings a level 99 more than about 100,000 an hour or more than a plain sale; longbows shoot 25% further
+  check('contracts pay about 100,000 an hour at level 99', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); for (const k in G.lv) G.lv[k] = 99; const L = Object.values(SQM).flatMap(k => sqOpts(k).slice(0, 3)).map(o => o[0]);
+    const hr = id => sqEach(id) * 3600 / sqSec(id), ok = L.length >= 18 && L.every(id => sqSec(id) > 0 && hr(id) <= 100001 && sqEach(id) <= sqMV(id)) && ['l:10', 'n:liqm', 'q:halibut', 'B:liqm'].every(id => hr(id) > 99000); G = fixG(g); return ok })()`));
+  check('longbows shoot 25% further', await ev(`(() => { toTown(); const e0 = P.kit.eq.ranged, z = P.style; const go = i => { P.kit.eq.ranged = i; P.style = 'ranged'; PA.length = 0; P.tx = P.x + 100; P.ty = P.y; fireA(P, false); const b = PA[0]; PA.length = 0; return Math.sqrt(b.vx * b.vx + b.vy * b.vy) * b.life };
+    const s = go(1), l = ITEMS.ranged.map((w, i) => [w[0], i]).filter(w => /longbow/i.test(w[0])).map(w => go(w[1])); P.kit.eq.ranged = e0; P.style = z; return l.length === 4 && l.every(d => d >= s * 1.249) })()`));
+  // it2: skill master jobs: 9 to 300 of something (2026-12-10), 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
-    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.round(sqMV(j.id) * j.n * SQPAY)) pay = false }
+    const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.max(1, Math.round(sqEach(j.id) * j.n))) pay = false }
     const okN = pay && [...ns].every(n => n >= 9 && n <= 300 && n === Math.floor(n)) && ns.size > 100 && Math.min(...ns) < 40 && Math.max(...ns) > 260;
     delete G.sq.lj; sqNew('lj'); sqNew('mn'); const q = G.sq.lj; q.n = 50; q.c = Math.round(sqMV(q.id) * 60);
     const ok1 = okN && !!G.sq.mn && q.c > sqMV(q.id) * 50 && TREES[Object.keys(TREES).find(t => 'l:' + TREES[t].log === q.id)].lv <= 40;

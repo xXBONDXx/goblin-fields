@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Contracts pay about 100,000 coins an hour at most.** The skill masters' jobs and Tobias's hide contracts now pay for the time they take: a level 99 with the best tools earns about 100,000 an hour from any of them, and lower levels less. The XP is the same as before (5x). A job you already took still pays what it promised.
+
+- **Longbows shoot 25% further** than other bows: the Yew longbow, the Bone longbow and the Dragonbreath Longbow. (The Elven longbow already shot further than that.)
+
+- One villager by the bank square was removed.
+
 - **Madame Fenwick does armour and pets now.** *Armour dyes:* colour your helm, body and legs separately (12 colours, or the armour's own), and pick a trim colour for all the gold details: gold, silver, bronze, ruby, emerald, sapphire or pearl. Each piece's dye is 2,000 coins and the trim 3,000. *Pet looks:* give your pet a name tag, a coloured ring and a sparkle (hearts, embers, snowflakes, bubbles), from 500 to 1,500 coins. Each pet keeps its own look, and other players see your colours and your pet's name too.
 
 - **New: the Encyclopedia.** Press I (or the book-and-lens button left of Options) to look up every item in the game: what it is, what it's made from and at which station and level, what it's used to make, and which boss drops it. Type to search, and click an ingredient to jump to it. A green dot marks items in your collection log. The controls page now lists keys in 8 rows so they all fit.

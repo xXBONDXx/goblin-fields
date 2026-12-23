@@ -97,10 +97,10 @@ function winScr(){
  if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
  if(ONLINE){btn(W/2-75,392,150,44,'OK',()=>order({k:'out'}),'#3a5a30');return} /* it2: out at once, not after the others */
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
- if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>{cur=4;reset('keep')});
+ if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>goFight(4,'keep'));
  else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
- else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
- else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
+ else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>goFight(cur+1,'spire'))}
+ else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>goFight(cur+1,'run'));
 }
 /* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */
 let skInfo=null;

@@ -184,7 +184,7 @@ function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPG
  ctx.drawImage(grArea(SPGR,'sp',grDoor),SPG.x0-20,SPG.y0-20)}
 /* ---- going in: the keeper's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone. k: which dungeon (DGN) ---- */
 const spC=i=>!!(G.spc&&G.spc[i]),spU=i=>i%SPFN===0||spC(i-1);
-function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;cur=i;reset(m)}
+function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;goFight(i,m)}
 const dgDoor=()=>P&&state==='town'?DGN.find(d=>P.zn===d.z&&Math.abs(P.x-d.x)<46&&Math.abs(P.y-d.y)<34):null; /* the dungeon whose door you're at */
 function shopDgn(k){const D_=DGN[k];tx(D_.n.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,D_.hc,12,'center');tx(D_.tip,W/2,100,'#c8d8ff',9,'center');
  SPF.slice(k*SPFN,k*SPFN+SPFN).forEach((f,n)=>{const i=k*SPFN+n,x=14+n*155,y=108,lock=!spU(i),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);

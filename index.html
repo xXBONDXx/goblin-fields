@@ -2541,9 +2541,12 @@ function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return
 function drinkOrder(p,o){if(p.ghost||p.pr>=p.prMax)return;const r=POT.pray.r;p.pr=Math.min(p.prMax,p.pr+r);splat(p.x,p.y-34,'+'+r+' prayer','#5ac8e8');
  if(mine(p)){const j=G.inv[o.i]==='p:pray'?o.i:G.inv.indexOf('p:pray');if(j>=0)G.inv[j]=null;save()}}
 
+/* go into dungeon (or floor) a. `cur` is part of the shared world online (it's in simHash), so it is only sent with the order there, never set
+   here: setting it put the page out of step in every countdown, and it reloaded itself just as the fight began (it2, 2026-12-23) */
+function goFight(a,m){if(ONLINE)return netGo(m,a);cur=a;reset(m)}
 /* solo: start a fight with this computer's character */
 function reset(m){
- if(ONLINE)return netGo(m||'run');
+ if(ONLINE)return netGo(m||'run',cur);
  RWD=LIVE=true;mode=m||'run';if(!spOn()&&cur>=AREAS.length)cur=0; /* out of a dungeon with more floors than there are areas */MB=mode==='mayhem'||mode==='chaos'?beaten():[];if(mode==='mayhem'||mode==='chaos')cur=MB[MB.length-1]||0;
  PL=[mkPlayer(0,mkKit())];ME=0;SQ=[];
  startFight(mode,cur,MB,(Math.random()*4294967296)>>>0);
@@ -13700,8 +13703,8 @@ function shopArea(){
    ctx.globalAlpha=got?1:.18;drawIcon(id,sx+2,sy+2,z-4);ctx.globalAlpha=1;if(!got)tx('?',sx+z/2,sy+z/2+6,'#888',16,'center');
    if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Slay the '+T[a.boss].nm+' to claim it.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
   gemDrops(a.boss,x+244,y+214);
-  btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>{cur=i;reset('run')},null,lock);
-  btn(x+130,y+316,115,32,'Fight boss',()=>{cur=i;reset('boss')},'#6a2a2a',!G.clr[i]);
+  btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>goFight(i,'run'),null,lock);
+  btn(x+130,y+316,115,32,'Fight boss',()=>goFight(i,'boss'),'#6a2a2a',!G.clr[i]);
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');
  });
  const bl=beaten().length;
@@ -16325,7 +16328,7 @@ function tileNew(i,j){const k=i+','+j;let t=TILES.get(k);if(t)return t;const c=d
  const m=wcol(WX0+i*TL+TL/2,WY0+j*TL+TL/2,.5);g.fillStyle='rgb('+m.join(',')+')';g.fillRect(0,0,TLPX,TLPX); /* a plain colour until it's made */
  const M=KHI()?GRM:0,n=TLPX+M*2;t={i,j,c,g,row:0,M,id:g.createImageData(n,n),k:new Uint8Array(n*n),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
 function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.now()-t0<ms){const t=TQ[0],D=t.id.data;let sd=t.sd;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const M=t.M,N=TLPX+M*2;for(let n=0;n<8&&t.row<N;n++,t.row++){const j=t.row;for(let i=0;i<N;i++){const v=wcol(WX0+t.i*TL+(i-M)*4+2,WY0+t.j*TL+(j-M)*4+2,r()),q=j*N+i,o=q*4;t.k[q]=GKD;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
+  const M=t.M,N=TLPX+M*2;for(let n=0;t.row<N&&(!n||performance.now()-t0<ms);n++,t.row++){const j=t.row;/* look at the clock after every row: 8 at a time ran 16 ms over, and over 100 ms on a slow computer, a small freeze (2026-12-23) */for(let i=0;i<N;i++){const v=wcol(WX0+t.i*TL+(i-M)*4+2,WY0+t.j*TL+(j-M)*4+2,r()),q=j*N+i,o=q*4;t.k[q]=GKD;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
   t.sd=sd;if(t.row>=N){t.g.putImageData(t.id,-M,-M);t.px=M?t.g.getImageData(0,0,TLPX,TLPX).data:t.id.data;clPaint(t);if(M)t.raw=t.id;else t.k=null;t.px=t.id=null;TQ.shift()}}}
 /* make the tiles near (x, y) first */
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];
@@ -17986,7 +17989,7 @@ let SHAFTB=null,SHAFTO=null;
 let FOGC=null;
 const dofNear=()=>state!=='town'||!P||P.zn!==18?null:Math.hypot(SHAFT.x-P.x,SHAFT.y+10-P.y)<60?'shaft':Math.hypot(KEEPG.x-P.x,KEEPG.y+10-P.y)<60?'keep':null;
 function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs support beams, lanterns and lamp oil to open it safely.':'Boarded up. Durrik, the old miner here, knows about this shaft'+(bl('mine')<30?' (Mining 30).':'.'),4);return caveGo(19)}
- if(d==='keep'){cur=4;reset('keep')}}
+ if(d==='keep')goFight(4,'keep')}
 function mkFog(){const c=document.createElement('canvas');c.width=400;c.height=300;const g=c.getContext('2d');
  for(let y=0;y<300;y+=4)for(let x=0;x<400;x+=4){const n=(ART.fbm(x/60,y/40,77)+ART.fbm((x-400)/60,y/40,77)*(x/400))/(1+x/400),a=Math.max(0,n-.38)*1.3;g.fillStyle='rgba(200,210,215,'+Math.min(.85,a).toFixed(3)+')';g.fillRect(x,y,4,4)}return c}
 /* it2 (2026-12-09): the fog is drawn on its own layer, then its edges fade out, so it blends in instead of ending in a hard square */
@@ -20499,7 +20502,7 @@ function spGround(){if(!SPGR){const w=SPG.x1-SPG.x0+40,h=SPG.y1-SPG.y0+200,c=SPG
  ctx.drawImage(grArea(SPGR,'sp',grDoor),SPG.x0-20,SPG.y0-20)}
 /* ---- going in: the keeper's screen (and E at the door). Floors you've opened can be climbed; cleared ones' bosses fought alone. k: which dungeon (DGN) ---- */
 const spC=i=>!!(G.spc&&G.spc[i]),spU=i=>i%SPFN===0||spC(i-1);
-function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;cur=i;reset(m)}
+function spGo(i,m){if(m==='spire'?!spU(i):!spC(i))return;goFight(i,m)}
 const dgDoor=()=>P&&state==='town'?DGN.find(d=>P.zn===d.z&&Math.abs(P.x-d.x)<46&&Math.abs(P.y-d.y)<34):null; /* the dungeon whose door you're at */
 function shopDgn(k){const D_=DGN[k];tx(D_.n.toUpperCase()+'   ·   your combat level '+cmbLv(G),W/2,86,D_.hc,12,'center');tx(D_.tip,W/2,100,'#c8d8ff',9,'center');
  SPF.slice(k*SPFN,k*SPFN+SPFN).forEach((f,n)=>{const i=k*SPFN+n,x=14+n*155,y=108,lock=!spU(i),b=T[f.boss],rc=recCmb(f.rec);card(x,y,148,346,false,lock);
@@ -21983,10 +21986,10 @@ function winScr(){
  if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
  if(ONLINE){btn(W/2-75,392,150,44,'OK',()=>order({k:'out'}),'#3a5a30');return} /* it2: out at once, not after the others */
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
- if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>{cur=4;reset('keep')});
+ if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>goFight(4,'keep'));
  else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
- else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>{cur++;reset('spire')})}
- else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>{cur++;reset('run')});
+ else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>goFight(cur+1,'spire'))}
+ else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>goFight(cur+1,'run'));
 }
 /* ---- the skill page: click a skill on the Stats tab for how to train it and what every level unlocks ---- */
 let skInfo=null;
@@ -22527,9 +22530,10 @@ function loadWorld(text,fix){let o;try{o=JSON.parse(text)}catch(e){return false}
  if(busy&&me&&!me.left&&w.WP==='fight'&&!me.tw){logOnce('world copy','it put us in a fight from a shop');return false}
  if(fix&&w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME); /* a repair can't sign us up for a team we didn't ask to join */
  /* nor put us in a party we didn't join: we leave it with an order of our own, so every page agrees */
- if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
+ if(ONLINE&&me&&!me.left&&isI(me.pty,0,15)&&me.pty!==MYPTY){if(w.GO&&!MYGO&&!SRV)w.GO.in=w.GO.in.filter(s=>s!==ME);setTimeout(()=>{if(ONLINE&&P&&ptyOf(P)>=0&&ptyOf(P)!==MYPTY)order({k:'pl'})},0)}
  if(busy&&me&&!me.busy){me.busy=1;if(ONLINE)order({k:'busy',v:1})}
- if(w.GO){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
+ /* (a server's own copy is kept as it is: while we were reloading it had us as away, so taking us out here left us in town while the server took us into the fight) */
+ if(w.GO&&!SRV){w.GO.in=w.GO.in.filter(s=>{const q=w.PL[s];return q&&!q.left&&!q.busy&&!q.away&&canGo(q.kit,w.GO.m,w.GO.a,w.GO.mb)});if(!w.GO.in.length)w.GO=null}
  ({WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A,TR,TRN,PA,HD,SEA,SKB,WEV,KM,DFP,VTP,HTP,HDP,RZ,MKT,MKN}=w);
  ACP=new Set(SRV?[]:A.filter(a=>a.dead===0).map(a=>a.id));TCP=new Set(SRV?[]:TR.filter(q=>q.c).map(q=>q.id));
  LIVE=false; /* a fight that came from someone else's copy pays nothing here; the next fight that starts here does */
@@ -22630,9 +22634,9 @@ function drawNet(){
   btn(W/2-150,H/2+30,130,36,'Leave',()=>leaveOnline(''),'#5a2a2a');btn(W/2+20,H/2+30,130,36,'Stay',()=>{leaveAsk=false},'#3a5a30')}
 }
 /* the leader's request at Captain Garrick: the team leaves in 10 seconds, with whoever joins */
-function netGo(m){
+function netGo(m,a){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
- order({k:'go',a:cur,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
+ order({k:'go',a:a|0,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
 /* an announcement from the server to everyone in it, with a countdown (it2, 2026-12-21: a 60 s warning before a restart).
    Sent by the game server's restart-notice.sh; the arcade's kit never sends one. Show only */

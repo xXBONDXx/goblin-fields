@@ -321,6 +321,15 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       return { state, online: localStorage.getItem('gf.online') }; })()`);
     check(name + ': leaving an online game goes back to the title once, and saving still works', left.state === 'title' && left.online === null, JSON.stringify(left));
     if (errs.length) { console.log(name, 'page errors:', errs); failed++; }
+    // it2 (2026-12-23): picking a dungeon only sends the order. It used to change the shared world on that page, which then reloaded itself twice
+    await ev(SETUP);
+    const pick = await ev(`(() => { __turn([0, 1, 2].map(i => [i, { k: 'v', v: GF_SIM }])); G.un = AREAS.length - 1; G.clr = AREAS.map(() => 1); G.spc = SPF.map(() => 1);
+      const h = simHash(), r = []; for (const [a, m] of [[2, 'run'], [1, 'boss'], [4, 'keep'], [3, 'sboss']]) { __sent.length = 0; state = 'town'; goFight(a, m);
+        r.push(simHash() === h && cur === 0 && mode === 'run' && __sent.some(o => o.k === 'go' && o.a === a && o.m === m)); }
+      // a page that reloads in the countdown: the server's copy still has it in the team
+      const sv = SRV; __turn([[0, { k: 'go', a: 0, m: 'run', mb: [] }]]); const n0 = !!(GO && GO.in.includes(0)), w = saveWorld(__n); MYGO = false; SRV = 'official-1';
+      r.push(n0 && loadWorld(w) && !!GO && GO.in.includes(0)); SRV = sv; return r; })()`);
+    check(name + ': picking a dungeon never changes the world on your own page, and a reload in the countdown keeps your place (it2)', pick.every(Boolean), JSON.stringify(pick));
     // it2 (2026-12-18): the market. List, buy, take back, limits, a world copy, a seller leaving, and a replayed turn pays nothing
     await ev(SETUP);
     const mk = await ev(`(() => { const r = {};

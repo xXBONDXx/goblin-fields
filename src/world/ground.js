@@ -46,7 +46,7 @@ function tileNew(i,j){const k=i+','+j;let t=TILES.get(k);if(t)return t;const c=d
  const m=wcol(WX0+i*TL+TL/2,WY0+j*TL+TL/2,.5);g.fillStyle='rgb('+m.join(',')+')';g.fillRect(0,0,TLPX,TLPX); /* a plain colour until it's made */
  const M=KHI()?GRM:0,n=TLPX+M*2;t={i,j,c,g,row:0,M,id:g.createImageData(n,n),k:new Uint8Array(n*n),sd:(i*7919+j*104729+13)%2147483647||7};TILES.set(k,t);TQ.push(t);return t}
 function tileWork(ms){const t0=performance.now();while(TQ.length&&performance.now()-t0<ms){const t=TQ[0],D=t.id.data;let sd=t.sd;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const M=t.M,N=TLPX+M*2;for(let n=0;n<8&&t.row<N;n++,t.row++){const j=t.row;for(let i=0;i<N;i++){const v=wcol(WX0+t.i*TL+(i-M)*4+2,WY0+t.j*TL+(j-M)*4+2,r()),q=j*N+i,o=q*4;t.k[q]=GKD;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
+  const M=t.M,N=TLPX+M*2;for(let n=0;t.row<N&&(!n||performance.now()-t0<ms);n++,t.row++){const j=t.row;/* look at the clock after every row: 8 at a time ran 16 ms over, and over 100 ms on a slow computer, a small freeze (2026-12-23) */for(let i=0;i<N;i++){const v=wcol(WX0+t.i*TL+(i-M)*4+2,WY0+t.j*TL+(j-M)*4+2,r()),q=j*N+i,o=q*4;t.k[q]=GKD;D[o]=v[0];D[o+1]=v[1];D[o+2]=v[2];D[o+3]=255}}
   t.sd=sd;if(t.row>=N){t.g.putImageData(t.id,-M,-M);t.px=M?t.g.getImageData(0,0,TLPX,TLPX).data:t.id.data;clPaint(t);if(M)t.raw=t.id;else t.k=null;t.px=t.id=null;TQ.shift()}}}
 /* make the tiles near (x, y) first */
 function tileNear(x,y,R){const i0=Math.max(0,Math.floor((x-R-WX0)/TL)),i1=Math.min(Math.ceil((WX1-WX0)/TL)-1,Math.floor((x+R-WX0)/TL)),j0=Math.max(0,Math.floor((y-R-WY0)/TL)),j1=Math.min(Math.ceil((WY1-WY0)/TL)-1,Math.floor((y+R-WY0)/TL)),L=[];

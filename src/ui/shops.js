@@ -527,8 +527,8 @@ function shopArea(){
    ctx.globalAlpha=got?1:.18;drawIcon(id,sx+2,sy+2,z-4);ctx.globalAlpha=1;if(!got)tx('?',sx+z/2,sy+z/2+6,'#888',16,'center');
    if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Slay the '+T[a.boss].nm+' to claim it.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
   gemDrops(a.boss,x+244,y+214);
-  btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>{cur=i;reset('run')},null,lock);
-  btn(x+130,y+316,115,32,'Fight boss',()=>{cur=i;reset('boss')},'#6a2a2a',!G.clr[i]);
+  btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>goFight(i,'run'),null,lock);
+  btn(x+130,y+316,115,32,'Fight boss',()=>goFight(i,'boss'),'#6a2a2a',!G.clr[i]);
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');
  });
  const bl=beaten().length;

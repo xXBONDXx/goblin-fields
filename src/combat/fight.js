@@ -145,9 +145,12 @@ function eatOrder(p,o){if(!Object.prototype.hasOwnProperty.call(FOOD,o.f))return
 function drinkOrder(p,o){if(p.ghost||p.pr>=p.prMax)return;const r=POT.pray.r;p.pr=Math.min(p.prMax,p.pr+r);splat(p.x,p.y-34,'+'+r+' prayer','#5ac8e8');
  if(mine(p)){const j=G.inv[o.i]==='p:pray'?o.i:G.inv.indexOf('p:pray');if(j>=0)G.inv[j]=null;save()}}
 
+/* go into dungeon (or floor) a. `cur` is part of the shared world online (it's in simHash), so it is only sent with the order there, never set
+   here: setting it put the page out of step in every countdown, and it reloaded itself just as the fight began (it2, 2026-12-23) */
+function goFight(a,m){if(ONLINE)return netGo(m,a);cur=a;reset(m)}
 /* solo: start a fight with this computer's character */
 function reset(m){
- if(ONLINE)return netGo(m||'run');
+ if(ONLINE)return netGo(m||'run',cur);
  RWD=LIVE=true;mode=m||'run';if(!spOn()&&cur>=AREAS.length)cur=0; /* out of a dungeon with more floors than there are areas */MB=mode==='mayhem'||mode==='chaos'?beaten():[];if(mode==='mayhem'||mode==='chaos')cur=MB[MB.length-1]||0;
  PL=[mkPlayer(0,mkKit())];ME=0;SQ=[];
  startFight(mode,cur,MB,(Math.random()*4294967296)>>>0);

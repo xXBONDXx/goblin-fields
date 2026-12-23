@@ -258,7 +258,7 @@ let SHAFTB=null,SHAFTO=null;
 let FOGC=null;
 const dofNear=()=>state!=='town'||!P||P.zn!==18?null:Math.hypot(SHAFT.x-P.x,SHAFT.y+10-P.y)<60?'shaft':Math.hypot(KEEPG.x-P.x,KEEPG.y+10-P.y)<60?'keep':null;
 function dofUse(d){if(d==='shaft'){if(G.oq<2)return note(G.oq?'Durrik needs support beams, lanterns and lamp oil to open it safely.':'Boarded up. Durrik, the old miner here, knows about this shaft'+(bl('mine')<30?' (Mining 30).':'.'),4);return caveGo(19)}
- if(d==='keep'){cur=4;reset('keep')}}
+ if(d==='keep')goFight(4,'keep')}
 function mkFog(){const c=document.createElement('canvas');c.width=400;c.height=300;const g=c.getContext('2d');
  for(let y=0;y<300;y+=4)for(let x=0;x<400;x+=4){const n=(ART.fbm(x/60,y/40,77)+ART.fbm((x-400)/60,y/40,77)*(x/400))/(1+x/400),a=Math.max(0,n-.38)*1.3;g.fillStyle='rgba(200,210,215,'+Math.min(.85,a).toFixed(3)+')';g.fillRect(x,y,4,4)}return c}
 /* it2 (2026-12-09): the fog is drawn on its own layer, then its edges fade out, so it blends in instead of ending in a hard square */

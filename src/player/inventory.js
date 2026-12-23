@@ -365,7 +365,13 @@ function sxClick(){for(const b of SXBT)if(inR(b.x,b.y,b.w,b.h)){sfx('click');b.f
 function deposit(i,n){const id=G.inv[i];if(!id)return;const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!storAdd(mkS(b,q)))return note('Your storage is full! Upgrade it at the land agent.');takeN(G.inv,i,q);save()}
 function withdraw(i,n){const id=G.stor[i];if(!id)return;
  if(!stk(id)){const b=sid(id),have=sq(id),c=Math.min(n||1,have);let k=0;while(k<c&&invAdd(b))k++;if(!k)return note('Your inventory is full!');const left=have-k;if(left>1)G.stor[i]=b+'*'+left;else if(left===1)G.stor[i]=b;else G.stor.splice(i,1);save();return}
- const b=stk(id)?sBase(id):id,q=Math.min(n||qty(id),qty(id));if(!invAdd(mkS(b,q)))return note('Your inventory is full!');takeN(G.stor,i,q);save()}
+ const b=sBase(id),want=Math.min(n||qty(id),qty(id)),q=Math.min(want,invRoom(b));if(q<1||!invAdd(mkS(b,q)))return note('Your inventory is full!');takeN(G.stor,i,q);if(q<want)note('You take '+q.toLocaleString()+' of '+want.toLocaleString()+' '+iName(b)+': that is all you have room for.',3);save()}
+/* laforge_gary (2026-12-23): how many more of a stacking item you can carry (its sack, then the bag), so taking more than fits takes what does */
+function invRoom(id){const b=sBase(id),k=SBK(b);if(!k)return G.inv.some(v=>v===null||isId(v,b))?Infinity:0;const c=sCap(G,b);
+ return (SACK[k]?skRoom(G,k):0)+G.inv.reduce((t,v)=>t+(v===null?c:isId(v,b)?Math.max(0,c-qty(v)):0),0)}
+/* straight from the chest into its sack: the bag's own slots stay free */
+function storToSack(i){const id=G.stor[i],k=skFor(id);if(!k)return;const b=sBase(id),S=SACK[k].n.toLowerCase(),q=Math.min(qty(id),skRoom(G,k));if(q<1)return note('Your '+S+' is full!');
+ skPut(G,k,b,q);takeN(G.stor,i,q);sfx('click');note('You put '+q.toLocaleString()+'x '+iName(b)+' in your '+S+'.',2.5);save()}
 /* it2: empty every sack into the chest (the sacks stay in your bag) */
 function emptySacks(){let n=0,full=false;for(const k of SKEYS){const L=skL(G,k);for(let j=L.length-1;j>=0;j--){const q=qty(L[j]);if(storAdd(L[j])){L.splice(j,1);n+=q}else full=true}}
  note(n?'You empty your sacks: '+n.toLocaleString()+' items into the chest.'+(full?' The chest is full!':''):full?'Your storage is full! Upgrade it at the land agent.':'Your sacks are empty.',2.5);if(n)sfx('drop');save()}
@@ -392,8 +398,8 @@ function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLa
  if(canSell(id)){const b=sKey(id),t=kHave(b),e=sellP(id);if(t<2)o.push(['Sell for '+e.toLocaleString()+' gp',()=>sell(i,0)]);else{for(const n of [1,5,10])if(n<t)o.push(['Sell '+n+' for '+(e*n).toLocaleString()+' gp',()=>sellK(b,n)]);o.push(['Sell X...',()=>sellX(b)],['Sell all ('+t+') for '+(e*t).toLocaleString()+' gp',()=>sellK(b,0)])}} /* it2 (2026-12-18): every copy in the bag, not just this slot */
  if(id[0]!=='s')for(const n of amts)o.push(['Drop'+al(n)+(n?'':' (destroy)'),()=>dropItem(i,n)]);if(insL(id).length)o.push(['Inspect',()=>inspect(id)]);o.push(['Cancel',()=>{}]);openMenu(iName(id)+(q>1?' x'+q:''),o)}
 /* right-click on a chest item: take some of a stack */
-function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id);if(q<2)return;
- openMenu(iName(sid(id))+' x'+q,[1,5,10].filter(n=>n<q).map(n=>['Take '+n,()=>withdraw(i,n)]).concat([['Take all ('+q+')',()=>withdraw(i)],['Cancel',()=>{}]]))}
+function storMenu(i){const id=G.stor[i];if(!id)return;const q=sq(id),k=skFor(id),r=k?Math.min(q,skRoom(G,k)):0;if(q<2&&!r)return;
+ openMenu(iName(sid(id))+' x'+q,[1,5,10].filter(n=>n<q).map(n=>['Take '+n,()=>withdraw(i,n)]).concat([['Take all ('+q+')',()=>withdraw(i)]],r?[['Put '+r+' in '+SACK[k].n.toLowerCase(),()=>storToSack(i)]]:[],[['Cancel',()=>{}]]))}
 /* right-click on a Buy button: buy several */
 function buyMenu(id){openMenu('Buy '+iName(id),[1,5,10,50].map(n=>['Buy '+n+'  ('+(bPrice(id)*n).toLocaleString()+' gp)',()=>buy(id,n)]).concat([['Cancel',()=>{}]]))}
 const rcLast=fn=>{const b=BT[BT.length-1];if(b)b.rc=fn};

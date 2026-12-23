@@ -1318,6 +1318,15 @@ function check(name, ok, detail) {
   check('storage stacks every item', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.stor = []; G.house.own = 1; G.house.chest = 1;
     for (let i = 0; i < 3; i++) storAdd('w:melee:1'); const a = G.stor.length === 1 && sq(G.stor[0]) === 3; withdraw(0); const b = sq(G.stor[0]) === 2 && G.inv.includes('w:melee:1');
     withdraw(0, 5); const c = G.stor.length === 0 && owned('w:melee:1'); G = fixG(g); return a && b && c })()`));
+  // laforge_gary: taking more than fits fills the free slots, and a chest item can go straight into its sack
+  check('taking a big stack fills what is free, or goes straight in its sack', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), st0 = state; G = newG(); state = 'stor'; G.house.own = 1; G.house.chest = 1; G.sk = {}; G.sb = {};
+    G.inv = Array(INV).fill('w:melee:1'); G.inv[0] = G.inv[1] = G.inv[2] = null; G.stor = ['n:copper:500']; withdraw(0);
+    const a = hasN('n:copper') === 3 && G.stor[0] === 'n:copper:497' && !G.inv.includes(null); withdraw(0); const full = G.stor[0] === 'n:copper:497' && hasN('n:copper') === 3;
+    G.inv = Array(INV).fill(null); G.inv[0] = 's:ore'; G.sb.ore = 1; storMenu(0); const it = menu.opts.find(o => o[0] === 'Put 100 in ore sack'); if (it) it[1](); menu = null;
+    const b = !!it && skN(G, 'ore') === 100 && G.stor[0] === 'n:copper:397' && G.inv.filter(v => v).length === 1; withdraw(0, 10); const c = G.inv.filter(v => v === 'n:copper').length === 10 && G.stor[0] === 'n:copper:387';
+    withdraw(0); const d = hasN('n:copper') === 100 + INV - 1 && G.stor[0] === 'n:copper:' + (500 - 3 - 100 - INV + 1);
+    G.inv = Array(INV).fill(null); G.stor = ['F:flax:35']; withdraw(0); const e = hasN('F:flax') === 35 && !G.stor.length;
+    G = fixG(g); state = st0; return a && full && b && c && d && e })()`));
   // it2: crosshair settings: 5 styles, any colour (hue + lightness), 3 sizes, saved in gf.settings
   check('crosshair settings', await ev(`(() => { const s0 = JSON.stringify(SET); SET.chs = 4; SET.chh = 200; SET.chl = 40; SET.chz = 2; saveSettings();
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);

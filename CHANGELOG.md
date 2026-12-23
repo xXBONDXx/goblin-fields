@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Taking a big stack out of a chest always gives you something.** If you ask for more than you can carry, your free space fills up and the rest stays in the chest, instead of getting nothing.
+- **Straight from the chest into your sack.** Right-click ore, logs, fish and so on in a chest and pick "Put in sack": it fills the sack and leaves your bag slots free.
 - **The ground appears much faster.** Riding, teleporting or walking somewhere new could leave big squares of plain colour for many seconds. Now you see the land straight away, and its detail fills in within a second or two.
 - **Flax is only on the small map now**, not the big one, and its flower no longer sits on a black square.
 - **The dungeons with floors aren't boxes any more.** All 25 floors of the Silverbough Spire, the Deepforge, the Sunspire Vault, the Hollow Throne and the Sunken Hoard have a shape of their own: a flower and a star in the Spire, an anvil and a cog in the Deepforge, a cross and an hourglass in the Vault, a hall with alcoves in the Throne, a ship's hull in the Hoard. The mirrors, sunbeams, hot plates and glowing marks are where they were.

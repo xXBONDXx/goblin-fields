@@ -156,9 +156,10 @@ function drawGame3(){
  CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
- if(KG()){ctx.fillStyle=kFloorP();ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep'){const f=arFloor();if(f)ctx.drawImage(f,0,0,AW,AH);else ctx.drawImage(mode==='mayhem'?MBG():spOn()?spBg(cur):BGS[cur],0,0);const i=arI();if(i>=0){ctx.imageSmoothingEnabled=true;ctx.drawImage(arMask(i),0,0,AW,AH)}}
+ if(KG()){ctx.fillStyle=kFloorP();ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep'){const f=arFloor();if(f)ctx.drawImage(f,0,0,AW,AH);else ctx.drawImage(mode==='mayhem'?MBG():spOn()?spBg(cur):BGS[cur],0,0);}
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
+ if(mode!=='keep'){const i=arI();if(i>=0){ctx.imageSmoothingEnabled=true;ctx.drawImage(arMask(i),0,0,AW,AH)}} /* (over the plates, beams and storm: they end at the wall) */
  if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */
  if(KHI())fxRings();else for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){

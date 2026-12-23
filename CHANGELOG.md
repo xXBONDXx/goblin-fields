@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **The dungeons with floors aren't boxes any more.** All 25 floors of the Silverbough Spire, the Deepforge, the Sunspire Vault, the Hollow Throne and the Sunken Hoard have a shape of their own: a flower and a star in the Spire, an anvil and a cog in the Deepforge, a cross and an hourglass in the Vault, a hall with alcoves in the Throne, a ship's hull in the Hoard. The mirrors, sunbeams, hot plates and glowing marks are where they were.
 - **Three stories from villagers.** Jack has seen smoke over the Dark Oak Forest (Woodcutting 20): find the hidden smithy and its owner opens his shop to you. Mabel in Fernford has a blight in her fields. Tamsin in Gullhaven keeps hearing a bell under the water (Fishing 15).
 - **Twenty hard gathering quests, and four new tools.** In each of the five lands, someone has a hard quest for Woodcutting, Mining, Fishing and Hunter. Each one gives a part. Five parts make a Worldwalker axe, pickaxe, rod or trap: faster than any other, with a 30 to 35% chance of getting double. Jack, Durrik, Old Marlo and Tobias put them together, after their other unique tools.
 - **Corwin has a rare item at every stop.** One very expensive thing, a different one each time: usually a Worldwalker part, sometimes a boss's unique or an enhanced gem. You can also earn everything he sells there.

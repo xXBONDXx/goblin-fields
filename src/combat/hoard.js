@@ -34,7 +34,7 @@ Object.assign(T,{ /* hd: which floor's keeper */
 Object.assign(ZSP,{hdb1:[8,6,8,4,'Anchor drop'],hdb2:[7,7,9,5,'Powder keg'],hdb3:[8,6,8,4,'Hull crash'],hdb4:[3,7,9,5,'Pearl rain'],hdb5:[8,5,7,4,'Broadside']});
 /* ---- the gold ---- */
 const hdNew=()=>({k:0,g:[],gr:0,nt:180,dc:HDDC,cs:HDCS});
-function hdPile(x,y,v){if(HDP.g.length<HDMX)HDP.g.push([cl(x,AX0+30,AX1-30),cl(y,AY0+40,AY1-30),v,HDLF])}
+function hdPile(x,y,v){if(HDP.g.length<HDMX){const o={x,y};arKeep(o,30);HDP.g.push([Math.round(cl(o.x,AX0+30,AX1-30)),Math.round(cl(o.y,AY0+40,AY1-30)),v,HDLF])}} /* (always on the floor) */
 /* a pile is picked up: its coins are shared by the team like any coins (each computer pays its own player), and the team gets greedier */
 function hdTake(p,g){const q=HDP,team=PL.filter(o=>inF(o)&&!o.away),n=team.length||1,raw=g[2]*SR(120,220)*(1+(cur%SPFN)*.3)*(1+HDGC*q.gr)*HDCX/CSLOW;
  q.gr=Math.min(HDGM,q.gr+g[2]);q.dc=HDDC;

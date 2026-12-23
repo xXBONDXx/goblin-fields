@@ -2,9 +2,10 @@
    Captain Garrick's ten dungeons and Boss Mayhem (index 10) each have an outline of their own instead of a box. arF(x, y) > 0 is floor, about how
    many px from the wall. Everyone and everything in a fight is kept inside by arKeep (at the end of the step's moves), so it is part of the
    lockstep fight: + - * / and sqrt only. Seen from the middle every outline is one ring (all its parts are joined to the middle), and nothing
-   stands inside it, so foes never get stuck. The old keep and the dungeons with floors (their plates, mirrors and marks need the box) are as they were.
-   ARS: rx, ry = the middle's size, n = how ragged, p = bays [x, y, how wide], c = corners cut off (0-1), all from the middle (ARX, ARY) */
+   stands inside it, so foes never get stuck. The old keep is as it was.
+   ARS: rx, ry = the middle's size, n = how ragged, p = bays [x, y, how wide], c = corners cut off (0-1), b = boxes, all from the middle (ARX, ARY) */
 const ARX=AW/2,ARY=432,ARC=20,ARM=12;
+const arPl=(c0,r0,c1,r1)=>{const w=(AX1-AX0)/12,h=(AY1-AY0)/8;return [AX0+w*c0-ARX,AY0+h*r0-ARY,AX0+w*(c1+1)-ARX,AY0+h*(r1+1)-ARY]}; /* the Deepforge's plates (12 x 8) from column c0, row r0 to c1, r1 */
 const ARS=[
  {rx:470,ry:300,n:46,p:[[-400,-190,130],[390,-150,150],[-370,210,140],[330,240,120]]}, /* Goblin Fields: a clearing */
  {rx:400,ry:270,n:8,p:[[-400,-215,125],[400,-215,125],[-400,215,125],[400,215,125],[0,-250,110]]}, /* Haunted Crypt: a hall with four chapels and an apse */
@@ -16,13 +17,46 @@ const ARS=[
  {rx:440,ry:250,n:6,p:[[-470,-200,110],[470,-200,110],[-470,200,110],[470,200,110],[0,-240,150],[0,240,150]]}, /* Shadow Keep */
  {rx:480,ry:300,n:64,p:[[-380,-210,140],[200,-240,120],[440,130,130],[-420,170,120]]}, /* Storm Peaks */
  {rx:490,ry:310,n:56,p:[[0,-255,190],[-430,-90,140],[430,-110,140],[300,230,140],[-340,220,130]]}, /* the Dragon's Lair: she sits in the bay at the top */
- {rx:535,ry:352,n:0,p:[]}]; /* Boss Mayhem: an oval arena */
-const arI=()=>mode==='keep'||spOn()?-1:mode==='mayhem'?10:ARS[cur]?cur:-1;
+ {rx:535,ry:352,n:0,p:[]}, /* Boss Mayhem: an oval arena */
+ /* the dungeons with floors, from 11 on, in SPF's order (it2, 2026-12-23: "5a", every floor its own shape). What a floor's fight needs stays clear
+    of the walls: the Vault's mirrors, beams and spots, the Throne's marks (the smoke test checks). b = boxes, each with the middle in it */
+ /* the Silverbough Spire: round the boss there is room to follow the gap */
+ {rx:510,ry:345,n:40,p:[[-410,-230,140],[430,170,150],[-300,290,130]]},
+ {rx:440,ry:315,n:6,p:[[-470,0,130],[470,0,130],[-240,-270,125],[240,-270,125],[-240,270,125],[240,270,125]]}, /* a flower with six petals */
+ {rx:470,ry:330,n:58,p:[[-440,120,140],[400,-210,140],[120,290,140]]},
+ {rx:440,ry:310,n:0,p:[[-530,0,80],[530,0,80],[0,-330,90],[0,330,90],[-420,-250,90],[420,-250,90],[-420,250,90],[420,250,90]]}, /* a star */
+ {rx:574,ry:380,n:0,c:.7,p:[]}, /* the crown: eight sides */
+ /* the Deepforge: along the edges of its plates */
+ {n:0,b:[arPl(0,2,11,5),arPl(2,0,9,7)],p:[]},
+ {n:0,b:[arPl(0,2,11,5),arPl(1,1,10,6),arPl(3,0,8,7)],p:[]}, /* the bellows */
+ {n:0,b:[arPl(0,0,11,4),arPl(2,0,9,7)],p:[]}, /* the anvil */
+ {rx:490,ry:384,n:0,p:[[-520,-60,95],[520,-60,95]]}, /* the crucible: a pot with two handles */
+ {rx:470,ry:325,n:0,p:[[-510,0,100],[510,0,100],[0,-320,110],[0,320,110],[-370,-260,95],[370,-260,95],[-370,260,95],[370,260,95]]}, /* a cog */
+ /* the Sunspire Vault: the beams come in at the end of an arm */
+ {rx:505,ry:372,n:0,p:[[-560,0,110],[560,0,110]]},
+ {rx:574,ry:380,n:0,c:.68,p:[]}, /* cut glass */
+ {n:0,b:[[-375,-382,375,382],[-576,-115,576,115]],p:[]}, /* a cross: light from four sides */
+ {n:0,b:[[-385,-382,385,382]],p:[[-470,-250,130],[470,-250,130],[-470,250,130],[470,250,130]]}, /* the hourglass */
+ {rx:470,ry:340,n:0,p:[[-540,0,80],[540,0,80],[0,-350,95],[0,350,95],[-460,-250,95],[460,-250,95],[-540,236,75],[540,236,75],[-335,360,90],[335,360,90]]}, /* the sun and its rays */
+ /* the Hollow Throne */
+ {n:0,b:[[-576,-255,576,255],[-330,-382,330,382]],p:[]},
+ {n:0,b:[[-500,-285,500,285]],p:[[-390,-290,85],[-130,-310,85],[130,-310,85],[390,-290,85],[-390,290,85],[-130,310,85],[130,310,85],[390,290,85]]}, /* eight alcoves */
+ {n:0,b:[[-576,-150,576,150],[-430,-270,430,270],[-260,-382,260,382]],p:[]}, /* steps, the same both ways round: the Reflection stands across from you */
+ {rx:570,ry:300,n:56,p:[[-220,280,140],[250,-280,140]]},
+ {n:0,b:[[-430,-250,430,382]],p:[[0,-220,210],[-480,60,120],[480,60,120]]}, /* the throne in its apse */
+ /* the Sunken Hoard */
+ {rx:500,ry:310,n:46,p:[[-420,-200,140],[430,190,140],[60,300,140]]},
+ {n:14,b:[[-576,-215,576,215]],p:[[-330,-280,105],[60,-290,105],[-90,290,105],[360,280,105]]},
+ {rx:470,ry:290,n:8,b:[[-545,-190,120,190]],p:[[540,0,70]]}, /* the wreck: a square stern and a sharp bow */
+ {rx:420,ry:290,n:50,p:[[-440,-60,130],[-270,-260,130],[60,-300,120],[360,-220,130],[450,60,130],[0,270,170]]}, /* a shell */
+ {rx:530,ry:345,n:34,p:[[-420,-240,130],[420,-240,130],[0,300,190]]}];
+const arI=()=>mode==='keep'?-1:spOn()?(ARS[11+cur]?11+cur:-1):mode==='mayhem'?10:cur<10?cur:-1;
 const ARG_={};
 function arGrid(i){let q=ARG_[i];if(q)return q;const s=ARS[i],N=Math.ceil(AW/ARC)+1,M=Math.ceil(AH/ARC)+1,F=new Float64Array(N*M);
  for(let b=0;b<M;b++)for(let a=0;a<N;a++){const X=a*ARC,Y=b*ARC,x=X-ARX,y=Y-ARY,ax=x<0?-x:x,ay=y<0?-y:y;let f;
   if(s.c){f=Math.min(s.rx-ax,s.ry-ay);const d=((s.rx+s.ry)*s.c-ax-ay)*.7071;if(d<f)f=d}
-  else{const u=Math.sqrt(x*x/(s.rx*s.rx)+y*y/(s.ry*s.ry)),r=Math.sqrt(x*x+y*y);f=u>.001?(1-u)*r/u:s.ry; /* along the line to the middle */if(f>s.ry)f=s.ry;
+  else{if(!s.rx)f=-1e4;else{const u=Math.sqrt(x*x/(s.rx*s.rx)+y*y/(s.ry*s.ry)),r=Math.sqrt(x*x+y*y);f=u>.001?(1-u)*r/u:s.ry; /* along the line to the middle */if(f>s.ry)f=s.ry}
+   if(s.b)for(const [x0,y0,x1,y1] of s.b){const v=Math.min(x-x0,x1-x,y-y0,y1-y);if(v>f)f=v}
    for(const [px,py,w] of s.p){const l=px*px+py*py;let t=(x*px+y*py)/l;t=t<0?0:t>1?1:t;const dx=x-px*t,dy=y-py*t,v=w-Math.sqrt(dx*dx+dy*dy);if(v>f)f=v}}
   if(s.n)f+=(ART.vn(X/95,Y/95,120+i)-.5)*s.n+(ART.vn(X/38,Y/38,140+i)-.5)*s.n*.35;
   F[b*N+a]=Math.min(f,X-24,AW-24-X,Y-50,AH-26-Y)}
@@ -52,7 +86,7 @@ function arBy(x,y,d,i){const a=Math.atan2(y-ARY,x-ARX),q=arRing(i,0)[Math.round(
 const arTor=(i,t)=>arWalk(i,-2,t==='banner'?300:250).map(([x,y,a])=>{const l=Math.hypot(ARX-x,ARY-y)||1;return [x,y,-a,(ARX-x)/l*24,(ARY-y)/l*24]});
 /* the dark outside the walls, and the shade at their foot */
 const ARK_={};
-function arMask(i){if(ARK_[i])return ARK_[i];const K=5,c=flCv(AW/K,AH/K),g=c.getContext('2d'),I=g.createImageData(c.width,c.height),out=i===0||i===4||i===8; /* out in the open the ground goes on a little past the edge */
+function arMask(i){if(ARK_[i])return ARK_[i];const K=5,c=flCv(AW/K,AH/K),g=c.getContext('2d'),I=g.createImageData(c.width,c.height),out=i===0||i===4||i===8||i===11; /* out in the open the ground goes on a little past the edge */
  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const f=arF(x*K+2,y*K+2,i),a=f>50?0:f>0?.4*(1-f/50)*(1-f/50):out?Math.min(1,.4-f/110):Math.min(1,.45-f/26),p=(y*c.width+x)*4;I.data[p]=14;I.data[p+1]=10;I.data[p+2]=7;I.data[p+3]=Math.round(a*255)}
  g.putImageData(I,0,0);return ARK_[i]=c}
 /* the walls and what stands by them, for arena3's list */

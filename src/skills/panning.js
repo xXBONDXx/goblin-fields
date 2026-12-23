@@ -36,6 +36,7 @@ function cosOff(i){G.look.ac=(G.look.ac||[]).filter(j=>j!==i);save()}
 /* Dorrin's nugget trade: his Nuggets button (UGV 3) */
 function shopNuggets(){const x=12,y=96;card(x,y,776,330);tx('GOLD NUGGETS: '+hasN('F:nugget')+' in your bag',x+388,y+26,'#ffd860',13,'center');
  tx('Pan by any river with a gold pan. Nuggets buy these; you can wear up to '+PCOSMAX+' at once.',x+388,y+46,'#bbb',10,'center');
- PCOS.forEach((c,i)=>{const cx=x+14+i*190,cy=y+62;card(cx,cy,180,170,cosOn(i));tx(c.n,cx+90,cy+24,'#fff',12,'center');tx(cosOwn(i)?(cosOn(i)?'Wearing':'Yours'):c.c+' nuggets',cx+90,cy+46,cosOwn(i)?'#9d9':'#e8c020',11,'center');
+ PCOS.forEach((c,i)=>{if(c.fest)return;const cx=x+14+i*190,cy=y+62;card(cx,cy,180,170,cosOn(i));tx(c.n,cx+90,cy+24,'#fff',12,'center');tx(cosOwn(i)?(cosOn(i)?'Wearing':'Yours'):c.c+' nuggets',cx+90,cy+46,cosOwn(i)?'#9d9':'#e8c020',11,'center');
   if(!cosOwn(i))btn(cx+30,cy+120,120,30,'Trade',()=>cosBuy(i),'#6a5a20',hasN('F:nugget')<c.c);else btn(cx+30,cy+120,120,30,cosOn(i)?'Take off':'Wear',()=>cosOn(i)?cosOff(i):cosWear(i))});
+ cosFest().filter(cosOwn).forEach((i,k)=>btn(x+8+k*192,y+340,184,28,(cosOn(i)?'Take off: ':'Wear: ')+PCOS[i].n,()=>cosOn(i)?cosOff(i):cosWear(i))); /* what you bought at the elven festival */
  itemCard(x+14,y+250,380,'F:pan');tx('A gold pan: '+bPrice('F:pan')+' coins',x+560,y+284,'#bbb',11,'center')}

@@ -13,6 +13,10 @@ function flxCell(i,j){const K=i+','+j;let L=FLXM.get(K);if(L)return L;FLXM.set(K
 const flxOut=()=>!!(P&&FOREST&&state==='town'&&WO[P.zn]&&!elUp(P)&&!rlIn(P)&&!CVZ(P.zn)&&!DHZ(P.zn));
 function flxNear(R){const L=[];if(!flxOut())return L;const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;
  for(let j=Math.floor((y-R)/FLXC);j<=Math.floor((y+R)/FLXC);j++)for(let i=Math.floor((x-R)/FLXC);i<=Math.floor((x+R)/FLXC);i++)for(const g of flxCell(i,j))if(Math.abs(g.x-x)<R&&Math.abs(g.y-y)<R)L.push(g);return L}
+/* the fields on the big map (it2, 2026-12-23: "where are fllax"), from FLXMZ zoomed in: only the part you see, only land you have on your map.
+   Fields are made as they're needed, for at most 6 ms a picture, so the rest pop in while you look */
+const FLXMZ=4;function flxMap(x0,y0,k){const L=[];if(MZ.z<FLXMZ||!FOREST||rlIn(P))return L;const V=mapView(),i0=Math.floor((WX0+(V.x-x0)/k)/FLXC),i1=Math.floor((WX0+(V.x+V.w-x0)/k)/FLXC),j0=Math.floor((WY0+(V.y-y0)/k)/FLXC),j1=Math.floor((WY0+(V.y+V.h-y0)/k)/FLXC),t=performance.now();
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(!FLXM.has(i+','+j)&&performance.now()-t>6)continue;const g=flxCell(i,j)[0];if(g&&!fogHid(g.x,g.y))L.push({t:'flax',n:'Flax field',x:g.x,y:g.y})}return L}
 function flxTick(dt){for(const g of FLXR){g.dt=Math.max(0,g.dt-dt);if(!g.dt){g.n=3;FLXR.delete(g)}}}
 /* the look, for every flax patch: a mound of dark earth, tall golden-green sheaves leaning outwards, and big sky-blue flowers with a gold eye */
 function flax3(dn){const F=[...lat3(0,0,0,17,13,2.4,10,'#5a4028')];

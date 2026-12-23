@@ -105,6 +105,7 @@ In the order they're joined:
 | `town/masters.js` | the skill masters' buildings' looks (IBS, IBDEC, IBM; the buildings are sm lines in 3d/buildings.js), stations moved out of the workshop (wstDraw, wstBlk) and Old Marlo's cooking range (RANGE), Aurelia's house, Marcus's open-fronted smithy (smithy3, its hearth FORGE2, walls SMTH / smBlk) |
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
+| `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's stall and the smugglers' goods |
 | `ui/map.js` | the minimap and the world map |
 | `world/trails-and-walking.js` | the trails, and where you can stand |
 | `world/scenery.js` | lakeside and trail scenery |

@@ -26,7 +26,7 @@ function rlType(k,L){const t='rl'+k+L;if(!ANI[t]){const q=RLK[k];ANI[t]={n:q.n+'
 const rlKind=(t,d)=>d.mag?'m':d.rng?'a':d.big||['bear','rhino','ent','troll'].includes(t)?'g':!d.mon||['ewolf','iwolf','mserp','mleech','dscorp','wbull','estalk','cwolf','gwolf','gwalrus','aharpy','gharpy','bat'].includes(t)?'h':'s';
 const RLA0=HUNT.length; /* the realm's creatures come after every other one, so the others keep their numbers */
 {const add=(t,x,y)=>HUNT.push([RLM,t,Math.round(x-WX0),Math.round(y-WY0)]),near=(x,y,r)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<r*r},src=[];
- for(let i=0;i<RLA0;i++){const [z,t,x,y]=HUNT[i],o=WO[z],d=ANI[t];if(!o||d.mb)continue;const X=o[0]+x,Y=o[1]+y,L=100+(d.cl||d.lv);src.push([X,Y,L]);if(!near(X,Y,700))add(rlType(rlKind(t,d),L),X,Y)}
+ for(let i=0;i<RLA0;i++){const [z,t,x,y]=HUNT[i],o=WO[z],d=ANI[t];if(!o||d.mb||d.nrl)continue;const X=o[0]+x,Y=o[1]+y,L=100+(d.cl||d.lv);src.push([X,Y,L]);if(!near(X,Y,700))add(rlType(rlKind(t,d),L),X,Y)}
  const lvAt=(x,y)=>{let b=100,bd=1e18;for(const q of src){const dx=q[0]-x,dy=q[1]-y,e=dx*dx+dy*dy;if(e<bd){bd=e;b=q[2]}}return b},ok=(x,y)=>freeAt(x,y,x,y)&&!ibBoxW(x,y,30)&&!near(x,y,620);
  let n=0;for(const R_ of WROADS){let run=2600;const L=R_.L;for(let i=1;i<L.length;i++){const ax=L[i-1][0],ay=L[i-1][1],vx=L[i][0]-ax,vy=L[i][1]-ay,len=Math.sqrt(vx*vx+vy*vy);if(!(len>0))continue;
   for(let at=5200-run;at<len;at+=5200){const x=ax+vx*at/len,y=ay+vy*at/len;n++;const K=['sa','hh','sm','sg','ss'][n%5],lv=lvAt(x,y);for(let j=0;j<2;j++){const X=x+(j?70:-50),Y=y+(j?-50:60);if(ok(X,Y))add(rlType(K[j],lv),X,Y)}}

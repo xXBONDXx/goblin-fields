@@ -29,7 +29,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  if(z===31)add(SFB.x,SFB.y,46,56,'Marlo\'s boat',[['Sail back to the port',nearSfb,()=>sail(6)]],{gy:SFB.y+60});
  /* skilling bosses and world events */
  SKBD.forEach((D,i)=>{if(D.z===z)add(D.x,D.y+20,70,130,D.nm,[[cap(D.hint),()=>skbNear()===i,()=>skbStart(i)]],{r:84})});
- if(out&&(WEV.k===1||WEV.k===2)&&evSite()){const q=evSite(),[x,y]=W1(q.x,q.y);add(x,y,60,80,WEV.k===1?'The fallen star':'The wreck',[[WEV.k===1?'Mine the star':'Search the wreck',evNear,evStart]],{r:70})}
+ if(out&&WEV.k>=0&&evSite()){const K=EVK[WEV.k],[a,b]=K.pool||K.talk||K.lost&&!WEV.hp?evWhat():[];if(a)for(const [u,v] of evAt(evSite())){const [x,y]=W1(u,v);add(x,y,60,80,a,[[b,evNear,evStart]],{r:70})}}
  return L}
 /* where to stand for t: its own spot, or the nearest free one round it where its [E] works (P is only moved for the moment of the question) */
 function rcSpot(t){const o=WO[P.zn],x0=P.x,y0=P.y,near_=t.o[0][1];let gx=t.gx,gy=t.gy;if(t.r){const d=Math.hypot(x0-t.x,y0-t.y)||1;gx=t.x+(x0-t.x)/d*t.r;gy=t.y+(y0-t.y)/d*t.r}

@@ -20,6 +20,7 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
  if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
+  for(const g of flxNear(1700))if(g.a){const X=x0+(g.x-WX0)*k,Y=y0+(g.y-WY0)*k;if(X>-8&&Y>-8&&X<mw+8&&Y<mh+8)V.push({q:{t:'flax'},x:X,y:Y,p:MPRI.flax})}
   V.sort((a,b)=>a.p-b.p);for(const {q,x,y} of mapPlace(V,11))mIcon(q.t,x,y)} /* towns and camps on the minimap, never on top of each other (item 28) */
  if(!rlIn(P)){evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5)} /* a world event (world/world-events.js) */
  if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
@@ -67,12 +68,12 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
-const MPRI={town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
+const MPRI={flax:9,town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */
 function mapPlace(L,g){const out=[],cell=new Map(),k=(i,j)=>i+','+j;for(const q of L){const i=Math.floor(q.x/g),j=Math.floor(q.y/g);let hit=false;
   for(let a=i-1;a<=i+1&&!hit;a++)for(let b=j-1;b<=j+1&&!hit;b++)for(const r of cell.get(k(a,b))||[])if((r.x-q.x)*(r.x-q.x)+(r.y-q.y)*(r.y-q.y)<g*g){hit=true;break}
   if(hit)continue;out.push(q);const c=k(i,j);if(!cell.has(c))cell.set(c,[]);cell.get(c).push(q)}return out}
-function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.45:1;ctx.lineWidth=1;ctx.strokeStyle='#000';
+function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);if(t==='flax'){ctx.fillStyle='#10240c';ctx.fillRect(x-4,y-5,9,10);ctx.fillStyle='#a8b83c';ctx.fillRect(x,y-1,1,5);ctx.fillStyle='#78b0ff';ctx.fillRect(x-1,y-4,3,3);ctx.fillRect(x-3,y-1,2,2);ctx.fillRect(x+2,y-1,2,2);ctx.fillStyle='#ffd84a';ctx.fillRect(x,y-3,1,1);return} /* a blue flower */ctx.globalAlpha=dim?.45:1;ctx.lineWidth=1;ctx.strokeStyle='#000';
  if(t==='camp'){ctx.fillStyle='#c89050';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y+4);ctx.lineTo(x-5,y+4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#4a2a10';ctx.fillRect(x-1,y,2,4)}
  else if(t==='bank'){ctx.fillStyle='#e8c020';ctx.fillRect(x-4,y-3,8,7);ctx.strokeRect(x-4.5,y-3.5,9,8);ctx.fillStyle='#6a4a10';ctx.fillRect(x-4,y-1,8,1)}
  else if(t==='boss'){ctx.fillStyle=dim?'#888':'#d02020';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-3,y-2,2,2);ctx.fillRect(x+1,y-2,2,2);ctx.fillRect(x-2,y+2,4,1)}
@@ -94,13 +95,13 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
 function youDot(x,y,pulse){x=Math.round(x);y=Math.round(y);if(pulse){const t=(performance.now()/1000)%1.2/1.2;ctx.strokeStyle='rgba(255,60,40,'+(1-t)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,7+t*14,0,7);ctx.stroke()}
  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#ff3a2a';ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
 function mapDetail(x0,y0,k,hov){ /* (the old yellow outline of the region under the mouse is gone: it2 2026-12-17, the countries' glow stays) */if(!MICO)MICO=mapIcons();MTIPS=[];
- {const V=[];for(const q of MICO){if(q.zm&&MZ.z<q.zm||q.dk&&!cgSeen(q.dk)||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k+(q.nx||0),y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
+ {const V=[];for(const q of flxMap(x0,y0,k))V.push({q,x:x0+(q.x-WX0)*k,y:y0+(q.y-WY0)*k,p:MPRI.flax});for(const q of MICO){if(q.zm&&MZ.z<q.zm||q.dk&&!cgSeen(q.dk)||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k+(q.nx||0),y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
   for(const {q,x,y} of mapPlace(V,10)){const dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}}
  MTIPS.push(...blMark(x0,y0,k,7));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
  if(TRA&&!fogHid(TRA.x,TRA.y)){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
-function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['dgn','Dungeons'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['mine','Mine'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Teleport']];
- let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=13.5+n.length*5.4}tx(TOUCH?'Pinch, drag':'Wheel, drag',x0+mw-2,y,'#ffe8a8',9,'right')}
+function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['dgn','Dungeon'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['mine','Mine'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['flax','Flax'],['tps','Stone']];
+ let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=12.8+n.length*5.4}tx(TOUCH?'Pinch, drag':'Wheel, drag',x0+mw-2,y,'#ffe8a8',9,'right')}
 function mapTip(V){let b=null,bd=64;if(inR(V.x,V.y,V.w,V.h)&&!(BMDG&&BMDG.on))for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
  ctx.fillStyle='rgba(20,14,6,.92)';ctx.fillRect(x,y,w,17);ctx.strokeStyle='#a8843c';ctx.strokeRect(x+.5,y+.5,w-1,16);tx(b.n,x+w/2,y+12,'#ffe8a8',10,'center')}
 /* it2 (2026-12-13): a scale on the world map, in walking time (no speed boosts, off the roads) */

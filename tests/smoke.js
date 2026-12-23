@@ -213,10 +213,27 @@ function check(name, ok, detail) {
     { const q = EVS[3][0]; goW(q.x + 100, q.y); ok.push(force(3, 0)); const a = A[EVA[3][0][0]]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'ranged'); ok.push(WEV.k === -1 && (G.inv.includes('F:gant') || G.claim.includes('F:gant'))); evStep(.02); ok.push(a.dead > 0) }
     { const q = EVS[4][0]; goW(q.x, q.y); force(4, 0); const g = evGold(); goW(q.x + 5000, q.y); ok.push(g === 3 && evGold() === 1) }
     { force(5, 0); ok.push(evBite({ mon: 1 }) === 1.25 && evBite({}) === 1); evStep(400); ok.push(WEV.k === -1 && WEV.cd >= 1200 - 400) }
-    { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 30000 && seen.size < 6; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 6) }
+    { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 30000 && seen.size < EVK.length; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 24) }
     { const w = JSON.parse(saveWorld(1, false)); ok.push(!!w.WEV && !!cleanWorld(w)) }
     WEV = newWev(); for (const L of EVA) for (const s of L) for (const i of s || []) rlRest(A[i]);
     P.zn = z; P.x = x; P.y = y; G.bank = b; G.inv = inv; G.claim = G.claim.filter(v => v !== 'F:gant'); RWD = r; return ok.every(Boolean) || ok.join() })()`));
+  check('the other eighteen world events: their creatures are in place, each can be won, and the stalls sell (it2, 2026-12-23)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, b = G.bank, r = RWD, inv = G.inv.slice(), cl0 = G.claim.slice(), cos = (G.cos || []).slice(), look = JSON.stringify(G.look), evs = G.evs, xp = { ...G.xp }, lv = { ...G.lv }, bad = []; RWD = true;
+    const goW = (X, Y) => { const q = zAt(X, Y); if (q < 0) { P.zn = 0; P.x = X; P.y = Y } else { P.zn = q; P.x = X - WO[q][0]; P.y = Y - WO[q][1] } }, t = (n, v) => { if (!v) bad.push(n) };
+    const force = (k, s) => { WEV = newWev(); WEV.nk = k; WEV.s = s; WEV.w = 1; WEV.cd = .001; evStep(.02); return WEV.k === k };
+    t('24', EVK.length === 24 && EVS.length === 24 && EVA.length === 24);
+    for (let k = 6; k < 24; k++) { const K = EVK[k]; if (K.kill || K.pool || K.talk || K.lost) t(k + ' sites', EVS[k].length >= 3 && EVS[k].every(q => q.n && (k === 9 || freeAt(q.x, q.y, q.x, q.y))));
+      for (let s = 0; s < Math.max(1, EVS[k].length); s++) { const q = EVS[k][s] || { x: 0, y: 0 }; G.inv = Array(28).fill(null); G.inv[0] = 'y:4'; if (q.n) goW(q.x, q.y + 20); t(k + '.' + s + ' starts', force(k, s)); const b0 = G.bank;
+        if (K.kill) { const L = EVA[k][s] || []; t(k + '.' + s + ' creatures', L.length && L.every(i => A[i].dead === 0 && A[i].hp > 0)); const w = JSON.parse(saveWorld(1, false)); t(k + '.' + s + ' copy', !!cleanWorld(w));
+          if (K.march) { const a0 = A[L[0]].hx; WEV.t = K.t / 2; evStep(.02); t(k + '.' + s + ' marches', Math.abs(A[L[0]].hx - a0 - (q.ex - q.x) / 2) < 60) }
+          for (const i of L) { const a = A[i]; a.x = P.x + 20; a.y = P.y; a.z = P.zn; for (let n = 0; n < 9 && a.dead <= 0; n++) hitAnimal(a, P, 99999, 'melee') } evStep(.02); t(k + '.' + s + ' won', WEV.k === -1 && G.bank - b0 >= K.pay) }
+        else if (K.pool) { const at = evAt(q); goW(...at[at.length - 1]); t(k + '.' + s + ' near', evNear()); evStart(); t(k + '.' + s + ' work', K.wk === 'mine' || !!EVP); let n = 0; while (WEV.k === k && n++ < 999) evHit(P, { d: 80 }); t(k + '.' + s + ' won', WEV.k === -1 && G.bank - b0 >= K.pay) }
+        else if (K.lost) { t(k + '.' + s + ' near', evNear()); evHit(P, { d: 1 }); t(k + '.' + s + ' found', WEV.hp === P.slot + 1 && !evNear()); evStep(.02); t(k + '.' + s + ' not yet', WEV.k === k); goW(q.ex + 40, q.ey + 40); evStep(.02); t(k + '.' + s + ' home', WEV.k === -1 && G.bank - b0 >= K.pay) }
+        else if (K.talk) t(k + '.' + s + ' stall', evNear() && !!SHOPFN[K.talk]) } }
+    { force(9, 0); const q = EVS[9][0]; goW(q.x, q.y); t('frenzy', evFish()); goW(q.x + 9000, q.y); t('no frenzy', !evFish()); force(18, 0); t('harvest', evHarv() && !evFish()) }
+    { force(22, 0); const L = evGoods(); t('goods', L.length === 6 && new Set(L).size === 6 && L.every(id => evCost(id) > bPrice(id) && iName(id)) && evGoods().join() === L.join()); t('trophies', ['F:hwood', 'F:kbeak', 'F:gtoe', 'F:wyrms'].every(id => iName(id) && iPrice(id) > 0)); t('finery', cosFest().length === 4 && cosFest().every(i => ACC[PCOS[i].a.split(' #')[0]])) }
+    t('no copies in the realm', !HUNT.slice(RLA0).some(h => ANI[h[1]].ev));
+    WEV = newWev(); for (const L of EVA) for (const s of L) for (const i of s || []) rlRest(A[i]);
+    P.zn = z; P.x = x; P.y = y; G.bank = b; G.inv = inv; G.claim = cl0; G.cos = cos; G.look = JSON.parse(look); G.evs = evs; G.xp = xp; G.lv = lv; RWD = r; EVP = null; return bad.length ? bad.slice(0, 12).join() : true })()`));
   check('wildlife wanders the wild round you (show only) and runs off when you come close (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0]; P.zn = 0; P.x = 11377 - o[0]; P.y = 31341 - o[1]; WLA = []; const R0 = Math.random;
     for (let i = 0; i < 400 && WLA.length < 3; i++) wlStep(1); const n = WLA.length; const a = WLA[0]; if (a) { a.x = o[0] + P.x + 60; a.y = o[1] + P.y; a.tx = a.x; a.ty = a.y; a.run = 0; wlStep(.1) }
     const ran = !!a && a.run > 0; P.zn = 1; wlStep(.1); const gone = WLA.length === 0; P.zn = z; P.x = x; P.y = y; return n >= 3 && ran && gone })()`));

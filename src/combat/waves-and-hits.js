@@ -352,7 +352,7 @@ function step(){
  for(const p of PL){if(!inF(p))continue;
   if(p.sl>0)p.sl-=dt;if(p.rt>0)p.rt-=dt; /* slowed (ice) or rooted (web) by a boss special */
   if(DFP&&DFP.gt>0&&!p.ghost){p.x=cl(p.x+DFP.gx*DFGP*dt,ab(0),ab(1));p.y=cl(p.y+DFP.gy*DFGP*dt,ab(2),ab(3))} /* the bellows' wind */
-  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);if(KG()){[p.x,p.y]=kClamp(p.x,p.y,p.x+dx/l*ms*dt,p.y+dy/l*ms*dt,10)}else{p.x=cl(p.x+dx/l*ms*dt,ab(0),ab(1));p.y=cl(p.y+dy/l*ms*dt,ab(2),ab(3))}p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
+  if(!p.away){const dx=p.ix,dy=p.iy,l=Math.sqrt(dx*dx+dy*dy)||1,ms=kMove(p)*(p.rt>0?0:p.sl>0?.5:1);if(KG()){[p.x,p.y]=kClamp(p.x,p.y,p.x+dx/l*ms*dt,p.y+dy/l*ms*dt,10)}else{p.x=cl(p.x+dx/l*ms*dt,ab(0),ab(1));p.y=cl(p.y+dy/l*ms*dt,ab(2),ab(3));arKeep(p,ARM)}p.mv=!!(dx||dy);if(p.mv)p.wk=(p.wk||0)+dt*11}
   p.swing-=dt;p.flash-=dt;
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;if(p.wd>0)p.wd=Math.max(0,p.wd-dt);
@@ -383,7 +383,7 @@ function step(){
    }
   }
  }
- PB=PB.filter(b=>b.life>0&&b.x>ab(0)-18&&b.x<ab(1)+18&&b.y>ab(2)-44&&b.y<ab(3)+18);
+ PB=PB.filter(b=>b.life>0&&b.x>ab(0)-18&&b.x<ab(1)+18&&b.y>ab(2)-44&&b.y<ab(3)+18&&!arOut(b,14));
  const burns=[];
  for(const e of E){
   /* each foe goes for whoever is closest: a player or a follower */
@@ -393,6 +393,7 @@ function step(){
   for(const f of F){let q=dist(f.x,f.y,e.x,e.y);if(FOLS[f.k].role==='tank'&&q<260)q*=.3; /* a guardian draws foes to it */if(q<dd){dd=q;tg=f}}
   if(tg&&!tg.kit)dd=dist(tg.x,tg.y,e.x,e.y);
   let rm=0,wp=null;const kx=e.kx!=null?e.kx:e.x,ky=e.ky!=null?e.ky:e.y;if(KG()){const a=kAI(e,tg,dd);tg=a[0];wp=a[1];rm=a[2]} /* the keep's maze: roam, chase round corners, guard */
+  let bl=false;if(tg&&!d.fixed&&arI()>=0&&arBlk(e,tg)){bl=true;wp=[ARX,ARY];e.cd=Math.max(e.cd,.15);if(dd<230)dd=230} /* round a corner of the dungeon: by way of the middle, and no shots into the wall */
   const [ux,uy]=wp?unit(wp[0]-e.x,wp[1]-e.y):tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
@@ -435,12 +436,13 @@ function step(){
   else if(e.x>ab(0)&&e.x<ab(1)&&e.y>ab(2)&&e.y<ab(3))e.ia=1; /* it2 (2026-12-17): nor does a melee one once it's in (a knock-back pushed a boss out past the wall) */
   if(d.fixed){e.x=FIXX;e.y=FIXY} /* the dragon never moves */
  }
+ arAll(); /* nobody and nothing outside the dungeon's walls */
  for(const e of burns)if(!OVER)dmgE(e,'ranged',SR(1,e.bd>3?e.bd:3),PL[e.bo]||P,true);
  for(const b of B){
   b.x+=b.vx*dt;b.y+=b.vy*dt;if(KG()&&kHit(b.x-b.vx*dt,b.y-b.vy*dt,b.x,b.y)){b.dead=true;continue}
   for(const p of PL)if(!b.dead&&inF(p)&&!p.ghost&&!p.away&&dist(b.x,b.y,p.x,p.y)<(b.bh?12:16)){hurtPlayer(p,SR(0,b.d),b.s);b.dead=true}
   for(const f of F)if(!b.dead&&f.hp>0&&dist(b.x,b.y,f.x,f.y)<13){hurtFol(f,SR(0,b.d));b.dead=true}
-  if(b.x<ab(0)-38||b.x>ab(1)+38||b.y<ab(2)-64||b.y>ab(3)+38)b.dead=true;
+  if(b.x<ab(0)-38||b.x>ab(1)+38||b.y<ab(2)-64||b.y>ab(3)+38||arOut(b,20))b.dead=true;
  }
  B=B.filter(b=>!b.dead);F=F.filter(f=>f.hp>0);
  for(const d of D){

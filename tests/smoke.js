@@ -1118,6 +1118,21 @@ function check(name, ok, detail) {
   check('drops from a foe killed off the edge land inside the arena', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); reset('wave'); const t = AREAS[cur].pool[0][0];
     const e = { id: 9999, t, x: -40, y: ab(3) + 48, hp: 1, max: 1, flash: 0, cd: 1, sc: 1 }; E.push(e); D.length = 0; dmgE(e, 'melee', 5, P);
     const ok = D.length > 0 && D.every(d => d.x >= ab(0) && d.x <= ab(1) && d.y >= ab(2) && d.y <= ab(3)); G = fixG(g); toTown(); return ok })()`));
+  // it2 (2026-12-23): the dungeons in town have shapes of their own, not boxes
+  { const r = await ev(`(() => { const bad = [], g = JSON.stringify(G), c0 = cur, D0 = (x, y, a, b) => Math.sqrt((x - a) * (x - a) + (y - b) * (y - b));
+    for (let i = 0; i < 11; i++) { cur = i > 9 ? 0 : i; reset(i > 9 ? 'mayhem' : 'run'); if (i > 9) cur = 0; if (arI() !== i) bad.push(i + ' not its own shape');
+      const R = arRing(i, 16), rs = R.map(q => q[3]); if (i < 10 && Math.max(...rs) / Math.min(...rs) < 1.25) bad.push(i + ' too round'); if (arF(AW / 2, AH / 2, i) < 120) bad.push(i + ' no middle');
+      if (i === 9 && arF(FIXX, FIXY, 9) < 60) bad.push('the dragon is in the wall');
+      // a melee foe gets to you from anywhere to anywhere, and nobody leaves the floor
+      const t = AREAS[i > 9 ? 0 : i].pool[0][0], S = []; for (let k = 0; k < 1440; k += 96) S.push([R[k][0], R[k][1]]);
+      for (let a = 0; a < S.length; a++) for (const st of [3, 5, 7]) { const b = (a + st) % S.length; E = []; B = []; D = []; spawning = false; timer = 99; const e = addEnemy(t, 1); if (arF(e.x, e.y, i) < ARM - 1.5) bad.push(i + ' foe made in the wall');
+        e.x = S[a][0]; e.y = S[a][1]; e.hp = e.max = 1e6; P.x = S[b][0]; P.y = S[b][1]; P.ix = P.iy = 0; P.dn = false; P.pt = null; F = []; let n = 0; const sp = T[t].sp, lim = Math.ceil(2400 / sp * 60);
+        for (; n < lim && D0(e.x, e.y, P.x, P.y) > T[t].r + 24; n++) { P.hp = P.max = 1e6; if (i > 9) { E = [e] } step(); if (arF(e.x, e.y, i) < ARM - 2 || arF(P.x, P.y, i) < ARM - 2) { bad.push(i + ' left the floor'); break } }
+        if (n >= lim) bad.push(i + ' stuck ' + a + '>' + b) }
+      // you can't walk out, and shots stop at the wall
+      for (let k = 0; k < 8; k++) { E = []; P.x = AW / 2; P.y = AH / 2; P.ix = dcos(k * .785); P.iy = dsin(k * .785); for (let n = 0; n < 420; n++) { E = []; B = []; timer = 99; P.hp = P.max; step() } if (arF(P.x, P.y, i) < ARM - 2 || D0(P.x, P.y, AW / 2, AH / 2) < 200) bad.push(i + ' walk ' + k) }
+      P.ix = P.iy = 0; P.x = AW / 2; P.y = AH / 2 + 60; E = []; B = [{ x: R[0][0] - 60, y: R[0][1], vx: 300, vy: 0, d: 1, s: 'ranged' }]; for (let n = 0; n < 60; n++) { E = []; timer = 99; step() } if (B.length) bad.push(i + ' shot through the wall') }
+    cur = c0; G = JSON.parse(g); toTown(); return bad.slice(0, 12).join(', ') })()`); check('each dungeon in town has its own shape: foes reach you round every corner, and nobody and no shot gets through the walls' + (r ? ' (' + r + ')' : ''), r === '') }
   // it2 (2026-12-09): dungeon arenas are 1.5x bigger each way; you start in the middle; ranged foes stay inside
   check('dungeon arenas are 1.5x bigger, and you start in the middle', await ev(`(() => { reset('run'); const ok = ab(1) === AW - 18 && ab(3) === AH - 18 && AW === W * 1.5 && BGS.every(c => c.width === AW && c.height === AH) && Math.abs(P.x - AW / 2) < 40 && Math.abs(P.y - AH / 2) < 1; toTown(); return ok })()`));
   // it2 (2026-12-09): right-click Inspect works on any item shown on a screen, e.g. a shop's cards

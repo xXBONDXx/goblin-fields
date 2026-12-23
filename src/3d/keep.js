@@ -32,11 +32,12 @@ function kDark(){const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.c
  DKX.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.drawImage(DKC,0,0);ctx.restore()}
 function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3S[cur]:ARN3[cur])||ARN3[0],L=[];if(KG()){kWalls(L);return L}
  const kp=mode==='keep',aw=kp?W:AW,WK=arWall(A),x0=ab(0),x1=ab(1),y0=ab(2),y1=ab(3),pk=kp?1:AK;
+ const ai=arI();if(ai>=0)arWalls(A,L,WK,ai); /* the dungeon's own shape */else{
  for(let x=20;x<aw;x+=40){for(const y of[y0-16,y1+14]){if(kp&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW})}}
- for(let y=y0+4;y<y1+10;y+=40)for(const x of[x0-14,x1+14]){if(kp&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW+Math.PI/2})}
+ for(let y=y0+4;y<y1+10;y+=40)for(const x of[x0-14,x1+14]){if(kp&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW+Math.PI/2})}}
  if(!kp)arDress(A,L,x0,x1,y0,y1); /* torches, banners, corner posts */
  if(VTP)vtProps(L); /* the Vault's mirrors */
- for(const [k,x,y] of A.p)L.push({x:x*pk,y:y*pk,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0});
+ for(const [k,x0,y0] of A.p){const [x,y]=ai>=0?arBy(x0*pk,y0*pk,k==='tree'||k==='dtree'?-30:40,ai):[x0*pk,y0*pk];L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0})}
  return L}
 /* every monster's 3D look */
 const mon3=(t,po)=>{const S=MON3[t];return S.spider?spd3(S,po):S.scorp?scp3(S,po):S.quad?qd3(S,po):S.drg?drg3(S,po):S.crab?crb3(S,po):S.serp?srp3(S,po):S.drider?drd3(S,po):hum3(S,po)};

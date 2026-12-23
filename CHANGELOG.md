@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-22
 
+- **Captain Garrick's dungeons aren't square any more.** Each of the ten has its own shape: Goblin Fields is a fenced clearing in the woods, the Haunted Crypt has side chapels, the forge, the ice caves and Storm Peaks are ragged caverns, the Sunken Temple is a round hall with bays, the Desert Tomb has eight sides, and the Elder Dragon sits in her own hollow. Boss Mayhem is an oval arena. Monsters come round the corners after you, and nobody shoots through the walls.
 - **The mines are real caverns now.** Every level of the mine, the old shaft, the Dark Oak mine, the essence mine, the Magma Hollow and the Stone Hall has its own natural shape: rough stone walls, winding passages between open pockets, nooks to explore, stalagmites and glowing mushrooms. Monsters keep to the passages too, and arrows and spells stop at the stone.
 - **The Stoneheart has its own hall in the mine now.** On level 1, two big doors stand open in the middle of the left wall: walk through them into the Stone Hall, with its pillars, crystals and glowing cracks in the floor. It looks like a real stone giant: heaped boulders, a glowing heart with cracks of light, crystals on its back and moss on its shoulders.
 - The skilling bosses' health bar no longer covers your special bar, and the time left no longer runs under the minimap, whatever size your minimap is.

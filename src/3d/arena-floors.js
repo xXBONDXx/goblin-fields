@@ -14,8 +14,8 @@ const ARW={fence:c=>['#a89468'],stone:c=>[shade(c,-26)],rock:c=>[shade(c,-10)],i
 const arWall=A=>A.w==='stone'&&spOn()?['elf','forge','sand','hollow','hoard'][dgI()]||'stone':A.w;
 for(const k of ['lrock','dtree','brz','spk','epil','ecrys','danv','dpil','dvat','vobl','hpil','hbrz','hdchest','hdgold','hdmast']){const old=PROP3[k];if(old)PROP3[k]=()=>arP(k)||old()}
 /* what stands along the walls, and the corner posts: added to the fight's draw list by arena3 */
-function arDress(A,L,x0,x1,y0,y1){if(!KHI())return;const kd=arWall(A),S=arSpec();if(kd!=='fence'&&kd!=='rock'&&kd!=='ice'&&kd!=='roots')for(const x of [x0-15,x1+15])for(const y of [y0-16,y1+14])L.push({x,y,k:'apost'+A.c,mk:()=>arP('wpost',{cols:[A.c,shade(A.c,-26)]}),yw:CAMYAW});
- if(!S||!S.t)return;for(const [x,y,a] of arTorch(S.t))L.push({x,y,k:'a'+S.t,mk:()=>arP(S.t),yw:CAMYAW+a})}
+function arDress(A,L,x0,x1,y0,y1){if(!KHI())return;const kd=arWall(A),S=arSpec(),ai=arI();if(ai<0&&kd!=='fence'&&kd!=='rock'&&kd!=='ice'&&kd!=='roots')for(const x of [x0-15,x1+15])for(const y of [y0-16,y1+14])L.push({x,y,k:'apost'+A.c,mk:()=>arP('wpost',{cols:[A.c,shade(A.c,-26)]}),yw:CAMYAW});
+ if(!S||!S.t)return;for(const [x,y,a] of ai>=0?arTor(ai,S.t):arTorch(S.t))L.push({x,y,k:'a'+S.t,mk:()=>arP(S.t),yw:CAMYAW+a})}
 function arTorch(t){const L=[];for(let i=1;i<6;i++)L.push([AW*i/6,AY0-(t==='banner'?22:16),0]);if(t==='torch')for(let i=1;i<4;i++)L.push([AX0-14,AY0+(AY1-AY0)*i/4,Math.PI/2],[AX1+14,AY0+(AY1-AY0)*i/4,-Math.PI/2]);return L}
 /* ---- painting a model from above ---- */
 const ARL=[-.49,.76,-.43];
@@ -64,7 +64,7 @@ function flGlow(g,x,y,r,c,a){const q=rgb3(c).join(),G=g.createRadialGradient(x,y
 let FLRC=[],FLGR=null;
 /* the floor you're on, made the first time it's asked for; the last two are kept */
 function arFloor(){if(!KHI())return null;const S=arSpec();if(!S)return null;let q=FLRC.find(q=>q[0]===S);if(q)return q[1];const c=flMake(S);if(!c)return null;FLRC.push([S,c]);if(FLRC.length>2)FLRC.shift();return c}
-function flMake(S){let sd=7+S.s.length*31+S.c[0].charCodeAt(2)*7+S.c[0].charCodeAt(4)*13;const rn=()=>{sd=(sd*16807)%2147483647;return (sd&65535)/65536},c=flCv(AW*2,AH*2),g=c.getContext('2d');g.scale(2,2);
+function flMake(S){const ai=arI();let sd=7+S.s.length*31+S.c[0].charCodeAt(2)*7+S.c[0].charCodeAt(4)*13;const rn=()=>{sd=(sd*16807)%2147483647;return (sd&65535)/65536},c=flCv(AW*2,AH*2),g=c.getContext('2d');g.scale(2,2);
  const memo=new Map(),put=(n,x,y,cols,k,a,v,fx)=>{const r=v==null?0:v*Math.PI/4+.2,K=n+'|'+(cols||'')+'|'+Math.round((k||1)*5)+'|'+v+'|'+fx;let L=memo.get(K);if(!L)memo.set(K,L=flFaces(n,cols,{r,k:Math.round((k||1)*5)/5,fx}));if(a!=null&&a<1){ /* a see-through thing: painted aside first, so its faces don't show each other */
    let R=0;for(const q of L)for(let i=1;i<7;i++)R=Math.max(R,Math.abs(q[i]));R=Math.ceil(R)+1;const t=flCv(R*4,R*4),h=t.getContext('2d');h.scale(2,2);flDraw(h,L,R,R);g.globalAlpha=a;g.drawImage(t,x-R,y-R,R*2,R*2);g.globalAlpha=1}else flDraw(g,L,x,y)};
  g.fillStyle=S.b;g.fillRect(0,0,AW,AH);
@@ -77,17 +77,17 @@ function flMake(S){let sd=7+S.s.length*31+S.c[0].charCodeAt(2)*7+S.c[0].charCode
   E.forEach(([x,y],i)=>{put('flr_moss',x+rn()*16-8,y+rn()*12-6,GRN_,.4+(i%3)*.2,1,i%5);if(i%2)put('prop_tuft',x+rn()*20-10,y+rn()*16-8,['#5c9a3e','#6cac4a','#46802e'],1.2,1,i%5)})}
  /* what lies about: nothing sits on the middle pattern, or half in a wall */
  const M=S.m,mr=M?{flr_mleaf:178,flr_msun:155,flr_mrune:124,flr_mring:194,flr_mcomp:124}[M[0]]*M[3]:0,my=M?M[2]:0;
- for(const [n,N,cs,k0,k1,a,edge] of S.d||[])for(let i=0,t=0;i<N&&t<N*12;t++){const k=k0+rn()*(k1-k0),x=AX0+24+rn()*(AX1-AX0-48),y=AY0+20+rn()*(AY1-AY0-40);if(M&&Math.hypot(x-AW/2,y-my)<mr+(n==='flr_star'?6:24)*k)continue;if(edge&&Math.min(x-AX0,AX1-x,y-AY0,AY1-y)>(S.ring?90:75))continue;i++;put(n,x,y,cs,k,a,Math.floor(rn()*8),rn()<.5)}
+ for(const [n,N,cs,k0,k1,a,edge] of S.d||[])for(let i=0,t=0;i<N&&t<N*12;t++){const k=k0+rn()*(k1-k0),x=AX0+24+rn()*(AX1-AX0-48),y=AY0+20+rn()*(AY1-AY0-40);if(M&&Math.hypot(x-AW/2,y-my)<mr+(n==='flr_star'?6:24)*k)continue;{const w=ai>=0?arF(x,y,ai):Math.min(x-AX0,AX1-x,y-AY0,AY1-y);if(ai>=0&&w<16||edge&&w>(S.ring?90:75))continue}i++;put(n,x,y,cs,k,a,Math.floor(rn()*8),rn()<.5)}
  for(const [n,x,y,cs,k,gl,a] of (S.p||[]).map(q=>[q[0],q[1]*AK,q[2]*AK,...q.slice(3)]).concat(S.q||[])){put(n,x,y,cs,k,a);if(gl){g.globalCompositeOperation='lighter';flGlow(g,x,y,130*(k||1),gl,.3);g.globalCompositeOperation='source-over'}}
  if(M){const big=flFaces(M[0],M[1],{k:M[3]}),paint=h=>flDraw(h,big,AW/2,my);if(M[5]){const t=flCv(AW*2,AH*2),h=t.getContext('2d');h.scale(2,2);paint(h);g.globalAlpha=M[5];g.drawImage(t,0,0,AW,AH);g.globalAlpha=1}else paint(g)}
  if(S.p&&S.m)0;for(const q of S.q||[])if(M)put(q[0],q[1],q[2],q[3],q[4],q[6]); /* the Vault's stands lie over its sun */
- if(S.web)for(const [x,y,a] of [[AX0,AY0,0],[AX1,AY0,2],[AX1,AY1,4],[AX0,AY1,6]]){const L=flFaces('flr_web',['','',S.web],{r:a*Math.PI/4,k:1.25});g.globalAlpha=.6;flDraw(g,L,x,y);g.globalAlpha=1}
+ if(S.web)for(const [x,y,a] of [[AX0,AY0,0],[AX1,AY0,2],[AX1,AY1,4],[AX0,AY1,6]]){const L=flFaces('flr_web',['','',S.web],{r:a*Math.PI/4,k:1.25}),[u,v]=ai>=0?arBy(x,y,4,ai):[x,y];g.globalAlpha=.6;flDraw(g,L,u,v);g.globalAlpha=1}
  for(let i=0;i<(S.scorch||0);i++){const x=90+rn()*(AW-180),y=100+rn()*(AH-180),r=26+rn()*20;flGlow(g,x,y,r,'#0a0a12',.75);const L=flFaces('flr_vein',['','','#e8e27a'],{r:rn()*6,k:.45+rn()*.2});g.globalAlpha=.55;flDraw(g,L,x,y);g.globalAlpha=1}
  /* shade under the walls, then the light of what stands here */
- const w=70;for(const [x0,y0,x1,y1,X,Y,Wd,Hd] of [[0,AY0-8,0,AY0+w,0,0,AW,AY0+w],[0,AY1+8,0,AY1-w,0,AY1-w,AW,AH-AY1+w],[AX0-8,0,AX0+w,0,0,0,AX0+w,AH],[AX1+8,0,AX1-w,0,AX1-w,0,AW-AX1+w,AH]]){const G=g.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'rgba(0,0,0,.42)');G.addColorStop(.35,'rgba(0,0,0,.16)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(X,Y,Wd,Hd)}
+ const w=70;if(ai<0)for(const [x0,y0,x1,y1,X,Y,Wd,Hd] of [[0,AY0-8,0,AY0+w,0,0,AW,AY0+w],[0,AY1+8,0,AY1-w,0,AY1-w,AW,AH-AY1+w],[AX0-8,0,AX0+w,0,0,0,AX0+w,AH],[AX1+8,0,AX1-w,0,AX1-w,0,AW-AX1+w,AH]]){const G=g.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'rgba(0,0,0,.42)');G.addColorStop(.35,'rgba(0,0,0,.16)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(X,Y,Wd,Hd)}
  g.globalCompositeOperation='lighter';const A=mode==='mayhem'?ARN3M:(spOn()?ARN3S[cur]:ARN3[cur]);
- if(A)for(const [k,x,y] of A.p)if(ARGL[k])flGlow(g,x*AK,y*AK,ARGL[k][1]*1.25,ARGL[k][0],ARGL[k][2]);
- if(S.t==='torch')for(const [x,y,a] of arTorch('torch'))flGlow(g,x+(a?Math.sign(a)*20:0),y+(a?0:24),ARGL.torch[1],ARGL.torch[0],ARGL.torch[2]);
+ if(A)for(const [k,x0,y0] of A.p)if(ARGL[k]){const [x,y]=ai>=0?arBy(x0*AK,y0*AK,40,ai):[x0*AK,y0*AK];flGlow(g,x,y,ARGL[k][1]*1.25,ARGL[k][0],ARGL[k][2])}
+ if(S.t==='torch')for(const [x,y,a,ix,iy] of ai>=0?arTor(ai,'torch'):arTorch('torch'))flGlow(g,x+(ix!=null?ix:a?Math.sign(a)*20:0),y+(iy!=null?iy:a?0:24),ARGL.torch[1],ARGL.torch[0],ARGL.torch[2]);
  for(const [x,y,r,cl,a] of S.glow||[])flGlow(g,x,y,r,cl,a);g.globalCompositeOperation='source-over';
  if(!FLGR){FLGR=flCv(256,256);const h=FLGR.getContext('2d');for(let y=0;y<256;y+=4)for(let x=0;x<256;x+=4){const v=Math.random();h.fillStyle=v<.5?'rgba(0,0,0,'+v*.12+')':'rgba(255,255,255,'+(v-.5)*.09+')';h.fillRect(x,y,4,4)}}
  g.fillStyle=g.createPattern(FLGR,'repeat');g.fillRect(0,0,AW,AH); /* the game's own fine grain */

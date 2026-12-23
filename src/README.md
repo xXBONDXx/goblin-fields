@@ -45,6 +45,7 @@ In the order they're joined:
 | `player/shop-stock.js` | prices that move with the merchants' stock (`G.mkp`): selling lowers them, buying raises them, play time brings them back |
 | `combat/fight.js` | the fight: kits, orders, starting a run |
 | `combat/keep.js` | the old keep's maze |
+| `combat/arena-shapes.js` | the shapes of Captain Garrick's dungeons and Boss Mayhem (`ARS`: a line for each; `arF` > 0 is floor), what keeps everyone and every shot inside them, and their walls |
 | `combat/waves-and-hits.js` | waves, bosses, damage, drops, shots, the fight's step |
 | `player/walking.js` | click-to-walk, smooth online movement, steering |
 | `combat/rewards.js` | the solo fight loop, winning, Mayhem rewards |

@@ -90,7 +90,7 @@ function addEnemy(t,sc){
  let x,y;
  if(side===0){x=SR(ab(0),ab(1));y=inside?ab(2):-o}else if(side===1){x=SR(ab(0),ab(1));y=inside?ab(3):ab(3)+18+o}
  else if(side===2){x=inside?ab(0):-o;y=SR(ab(2),ab(3))}else{x=inside?ab(1):ab(1)+18+o;y=SR(ab(2),ab(3))}
- if(d.fixed){x=FIXX;y=FIXY}
+ if(d.fixed){x=FIXX;y=FIXY}else if(arI()>=0){const o={x,y};arKeep(o,ARM);x=o.x;y=o.y} /* by the wall of the dungeon's own shape */
  let hp=Math.ceil(d.hp*sc*wdv('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};if(t==='dragon')e.intro=DRCT;E.push(e);return e; /* it2: the dragon does nothing and can't be hurt during its entrance */
 }

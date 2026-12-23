@@ -71,7 +71,7 @@ function predPos(dt){
  const now=frNow(),c={x:P.x,y:P.y,zn:P.zn,kit:P.kit,tw:P.tw},fight=state==='play';const win=LAT+PCK.dry;LMV=LMV.filter(m=>now-m.t<win+.2);
  {const o=LP0,q=1-pcA();if(o&&o.zn===P.zn&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<40){c.x+=(o.x-P.x)*q;c.y+=(o.y-P.y)*q}} /* between the last two steps, like everyone else */
  for(const v of LMV){const m={dx:v.dx,dy:v.dy,v:v.v,dt:Math.min(v.dt,v.t-now+win)};if(m.dt<=0||!(m.dx||m.dy))continue; /* only the part of a frame that is inside the window, or we'd wobble by a frame */const ms=kMove(P)/(P.iv||100)*(m.v||100);
-  if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3))}}
+  if(fight){const l=Math.sqrt(m.dx*m.dx+m.dy*m.dy);if(KG())[c.x,c.y]=kClamp(c.x,c.y,c.x+m.dx/l*ms*m.dt,c.y+m.dy/l*ms*m.dt,10);else{c.x=cl(c.x+m.dx/l*ms*m.dt,ab(0),ab(1));c.y=cl(c.y+m.dy/l*ms*m.dt,ab(2),ab(3));arKeep(c,ARM)}}
   else{const b={x:c.x,y:c.y};zoneMove(c,m.dx,m.dy,ms,m.dt);if(c.zn!==P.zn){c.x=b.x;c.y=b.y;c.zn=P.zn;break}}}
  if(!PD||PD.zn!==P.zn||PD.st!==state||Math.abs(PD.x-c.x)+Math.abs(PD.y-c.y)>90)PD={x:c.x,y:c.y,zn:P.zn,st:state};
  else{const k=Math.min(1,dt*18);PD.x+=(c.x-PD.x)*k;PD.y+=(c.y-PD.y)*k}}

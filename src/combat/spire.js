@@ -110,7 +110,7 @@ Object.assign(MON3,{
  spb4:{h:1.45,th:1.05,sk:SKIN[0],top:'#2a3a8a',bot:'#141a40',ears:'elf',hair:{s:3,c:'#e0e8ff'},cape:'#1a2458',crown:1,wp:'bow',bowc:'#b8ccff',eye:'#b8d0ff',eg:1},
  spb5:{h:1.6,th:1.1,sk:SKIN[0],robe:'#f0e6c4',trim:'#e8b830',top:'#f0e6c4',arm:'#f0e6c4',ears:'elf',hair:{s:3,c:'#fff6d8'},cape:'#24346e',crown:1,wp:'staff',orb:'#ffe890',eye:'#fff0a0',eg:1}});
 /* ---- the weapons' shots (fire() and the PB loop): bounce off the arena's walls (bn: until their life runs out) ---- */
-function spBounce(b){if(!b.bn||KG())return;const x0=ab(0),x1=ab(1),y0=ab(2),y1=ab(3);
+function spBounce(b){if(!b.bn||KG())return;if(arI()>=0)return arBounce(b);const x0=ab(0),x1=ab(1),y0=ab(2),y1=ab(3);
  if(b.x<x0){b.x=x0+x0-b.x;b.vx=-b.vx;b.hit=[]}else if(b.x>x1){b.x=x1+x1-b.x;b.vx=-b.vx;b.hit=[]}
  if(b.y<y0){b.y=y0+y0-b.y;b.vy=-b.vy;b.hit=[]}else if(b.y>y1){b.y=y1+y1-b.y;b.vy=-b.vy;b.hit=[]}}
 function spShotDraw(b){const v=b.vk,a=Math.atan2(b.vy,b.vx),t=performance.now()/1000;

@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **The old keep and the old mine are on the map.** Both have their own markers in the Dark Oak Forest, on the world map (N) and the small one. Captain Garrick's dungeons are marked too, and the legend shows the new signs.
+- **Osric gives quests that show you the dungeons.** The cartographer in the town square asks for a small job (some logs, some orcs) and then marks a dungeon on your map, with a line leading there: the Silverbough Spire first, then the Deepforge, the Sunspire Vault, the Hollow Throne and the Sunken Hoard. If you find one yourself, or already fought in it, it's marked without his help.
 - **Going into a dungeon online no longer throws you back to the logo.** Picking a dungeon at Captain Garrick (any but the first), a dungeon floor or the old keep made your page reload, sometimes twice, and could leave you in town while your fight went on without you. Now you go straight in. If you refresh the page during the countdown, you keep your place.
 - **Shorter hitches while you walk about.** New ground is drawn in smaller pieces, so slower computers don't stop for a moment each time.
 - **The Elder Dragon fights in all three styles.** Its fireballs do ranged damage now, its breath and fire rain are still magic, and it has a new attack: stand close and it may stomp, a wide red circle around it that does melee damage a second later. So melee plate, dragonhide and robes each block a part of the fight (version 147).

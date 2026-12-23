@@ -19,7 +19,7 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
- if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k,y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
+ if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
   V.sort((a,b)=>a.p-b.p);for(const {q,x,y} of mapPlace(V,11))mIcon(q.t,x,y)} /* towns and camps on the minimap, never on top of each other (item 28) */
  if(!rlIn(P)){evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5)} /* a world event (world/world-events.js) */
  if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
@@ -54,7 +54,10 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  for(const z in CHOPT)if(Array.isArray(CHOPT[z]))for(const t of CHOPT[z])add('tree',z,t.x,t.y,(TREES[t.k]||{}).n||'Trees');
  for(const f of FSPOT)add('fish',f.z,f.x,f.y,'Fishing ('+(/^r\d/.test(f.at)?spotFish(f).map(k=>FISH[k].n).join(', '):f.at)+')');
  for(const z in GSP)if(Array.isArray(GSP[z]))for(const g of GSP[z])add(g.k==='herb'?'herb':'dig',z,g.x,g.y,g.k==='herb'?(HERBS[g.t]||{}).n||'Herbs':g.k==='relic'?(g.tr?'Treasure dig site':'Relic dig site'):GSPN[g.k]||g.k);
- L.push({t:'rock',x:WO[9][0]+MHILL[0]+800,y:WO[9][1]+MHILL[1]-560,n:'The mine: copper down to mithril'});L.push({t:'rock',x:DHILL[0],y:DHILL[1],n:'The Dark Oak mine: adamantite and runite'});
+ L.push({t:'mine',x:WO[9][0]+MHILL[0]+800,y:WO[9][1]+MHILL[1]-560,n:'The mine: copper down to mithril'});L.push({t:'mine',x:DHILL[0],y:DHILL[1],n:'The Dark Oak mine: adamantite and runite'});
+ /* it2 (2026-12-23): "their should be map markers showing the keep and old mine in the dark oak are": always there. The dungeons with floors (dk) show once Osric in the town square has marked them, or you've been there */
+ L.push({t:'dgn',x:WO[18][0]+KEEPG.x,y:WO[18][1]+KEEPG.y,n:'The old keep'},{t:'mine',x:WO[18][0]+SHAFT.x,y:WO[18][1]+SHAFT.y,nx:-6,n:'The old mine shaft (Durrik)'}); /* nx: drawn a few px to the side, so both fit on the whole map */for(const d of cgPl_())L.push({t:'dgn',x:d.x,y:d.y,n:d.n+d.w,dk:d.k});
+ L.push({t:'dgn',x:WO[5][0]+DOUT[0],y:WO[5][1]+DOUT[1]-40,n:"Captain Garrick's dungeons"});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});
  for(const t of TPS)if(WO[t.z])L.push({t:'tps',x:WO[t.z][0]+t.x,y:WO[t.z][1]+t.y,n:'Teleport stone: '+t.n+(t.lv>1?' (Magic '+t.lv+')':''),id:t.id});
  for(const g of Object.values(grp)){const n=[...g.n].slice(0,4).join(', ')+(g.n.size>4?'...':'');L.push({t:g.t,x:g.xs/g.c,y:g.ys/g.c,n})}
@@ -64,7 +67,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
-const MPRI={town:0,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
+const MPRI={town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */
 function mapPlace(L,g){const out=[],cell=new Map(),k=(i,j)=>i+','+j;for(const q of L){const i=Math.floor(q.x/g),j=Math.floor(q.y/g);let hit=false;
   for(let a=i-1;a<=i+1&&!hit;a++)for(let b=j-1;b<=j+1&&!hit;b++)for(const r of cell.get(k(a,b))||[])if((r.x-q.x)*(r.x-q.x)+(r.y-q.y)*(r.y-q.y)<g*g){hit=true;break}
@@ -83,19 +86,21 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);ctx.globalAlpha=dim?.4
  else if(t==='you')youDot(x,y,false)
  else if(t==='pl'){ctx.fillStyle='#4a8aff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
  else if(t==='town'){ctx.fillStyle='#e8d8b0';ctx.fillRect(x-4,y-1,8,6);ctx.strokeRect(x-4.5,y-1.5,9,7);ctx.fillStyle='#c84a2a';ctx.beginPath();ctx.moveTo(x-6,y-1);ctx.lineTo(x,y-6);ctx.lineTo(x+6,y-1);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#5a3a1a';ctx.fillRect(x-1,y+1,2,4)}
+ else if(t==='dgn'){ctx.fillStyle='#8a8a98';ctx.fillRect(x-4,y-3,8,8);ctx.strokeRect(x-4.5,y-3.5,9,9);for(const a of [-5,-1,3]){ctx.fillStyle='#000';ctx.fillRect(x+a-1,y-7,4,4);ctx.fillStyle='#b0b0bc';ctx.fillRect(x+a,y-6,2,4)}ctx.fillStyle='#1a1018';ctx.fillRect(x-1.5,y,3,5)} /* a dungeon: a grey tower with a dark door */
+ else if(t==='mine'){ctx.fillStyle='#7a6a58';ctx.beginPath();ctx.moveTo(x-6,y+5);ctx.lineTo(x-3,y-4);ctx.lineTo(x+2,y-6);ctx.lineTo(x+6,y+5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#0e0a08';ctx.fillRect(x-2.5,y-1,5,6);ctx.fillStyle='#c89050';ctx.fillRect(x-3.5,y-2,7,1.5)} /* a mine: a dark mouth in a hill, with its beam */
  else if(t==='shop'){ctx.fillStyle='#f0e8d8';ctx.fillRect(x-4,y-2,8,6);ctx.strokeRect(x-4.5,y-2.5,9,7);ctx.fillStyle='#3a7ad8';ctx.fillRect(x-5,y-5,10,3);ctx.fillStyle='#fff';ctx.fillRect(x-3,y-5,2,3);ctx.fillRect(x+1,y-5,2,3)}
  ctx.globalAlpha=1}
 /* you on the big map (it2, 2026-12-17: easier to see): a white dot ringed in black and red, and a red ring pulsing out round it */
 function youDot(x,y,pulse){x=Math.round(x);y=Math.round(y);if(pulse){const t=(performance.now()/1000)%1.2/1.2;ctx.strokeStyle='rgba(255,60,40,'+(1-t)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,7+t*14,0,7);ctx.stroke()}
  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#ff3a2a';ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
 function mapDetail(x0,y0,k,hov){ /* (the old yellow outline of the region under the mouse is gone: it2 2026-12-17, the countries' glow stays) */if(!MICO)MICO=mapIcons();MTIPS=[];
- {const V=[];for(const q of MICO){if(q.zm&&MZ.z<q.zm||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k,y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
+ {const V=[];for(const q of MICO){if(q.zm&&MZ.z<q.zm||q.dk&&!cgSeen(q.dk)||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k+(q.nx||0),y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
   for(const {q,x,y} of mapPlace(V,10)){const dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}}
  MTIPS.push(...blMark(x0,y0,k,7));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
  if(TRA&&!fogHid(TRA.x,TRA.y)){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
-function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Teleport']];
- let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=16+n.length*5.6}tx(TOUCH?'Pinch: zoom, drag: move':'Wheel: zoom, drag: move',x0+mw-2,y,'#ffe8a8',9,'right')}
+function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['dgn','Dungeons'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['mine','Mine'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Teleport']];
+ let x=x0+4;for(const [t,n] of L){mIcon(t,x+4,y-3);tx(n,x+12,y,'#ddd',9);x+=13.5+n.length*5.4}tx(TOUCH?'Pinch, drag':'Wheel, drag',x0+mw-2,y,'#ffe8a8',9,'right')}
 function mapTip(V){let b=null,bd=64;if(inR(V.x,V.y,V.w,V.h)&&!(BMDG&&BMDG.on))for(const q of MTIPS){const d=(q.x-mx)*(q.x-mx)+(q.y-my)*(q.y-my);if(d<bd){bd=d;b=q}}if(!b)return;const w=b.n.length*6.2+12,x=Math.min(W-w-4,Math.max(4,b.x-w/2)),y=b.y-26;
  ctx.fillStyle='rgba(20,14,6,.92)';ctx.fillRect(x,y,w,17);ctx.strokeStyle='#a8843c';ctx.strokeRect(x+.5,y+.5,w-1,16);tx(b.n,x+w/2,y+12,'#ffe8a8',10,'center')}
 /* it2 (2026-12-13): a scale on the world map, in walking time (no speed boosts, off the roads) */
@@ -119,10 +124,10 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ
  if(rdy)ctx.drawImage(MMB,x0,y0,mw,mh);else{ctx.fillStyle='#1a2a16';ctx.fillRect(V.x,V.y,V.w,V.h);tx('Drawing the map... '+Math.round(100*(MAPR?MAPR.row/MAPR.c.height:0))+'%',W/2,V.y+V.h/2,'#e8d8b0',12,'center')}
  const cty=rdy&&hov?ctyOne(gCt(...hov)):0;if(cty){const g=ctyGlow(cty),c=WCELL*k;ctx.drawImage(g.c,x0+g.a*c,y0+g.b*c,g.w*c,g.h*c)}
  if(!RL&&rdy)fogDraw(x0,y0,k); /* the black where you haven't been (world/cartographers.js) */
- if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else{mapDetail(x0,y0,k,hov);fogRoutes(x0,y0,k)}
+ if(RL){if(rdy)rlMap(x0,y0,mw,mh);MTIPS=[];rbMap(x0,y0,k)}else{mapDetail(x0,y0,k,hov);fogRoutes(x0,y0,k);cgWays(x0,y0,k)}
  for(const [id,n,col,L_] of WCTY.concat([['','FORGOTTEN',WCTY[6][2],[262,352]]])){ /* the Forgotten hold Frostpeak too (it2, 2026-12-15) */ if(id==='humans2'||id==='elves2'&&false)continue;const q=PW(L_[0],L_[1]),x=x0+(q[0]-WX0)*k,y=y0+(q[1]-WY0)*k;ctx.save();ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(n,x,y);ctx.fillStyle=col;ctx.globalAlpha=.95;ctx.fillText(n,x,y);ctx.restore()}
  for(let i=0;i<REG.length;i++){const R_=REG[i];if(R_[5]==='plateau')continue;const L_=REGL[i]||[R_[1],R_[2]],n=R_[0],x=x0+(L_[0]-WX0)*k,y=y0+(L_[1]-WY0)*k,w=n.length*7+8;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-10),w,15);tx(n,x,y+1,'#ffe8a8',11,'center')}
- if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;if(fogHid(WO[z][0]+zW(+z)/2,WO[z][1]+zH(+z)/2))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k;ctx.fillStyle='rgba(0,0,0,.55)';const f=Math.min(11,Math.round(7*Math.sqrt(MZ.z))),w=n.length*f*.6+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-f+1),w,f+2);tx(n,x,y,'#f8e0a0',f,'center')}
+ if(!RL)for(const z in WO){if(z==='5'||z==='7'||RGZ(+z))continue;if(fogHid(WO[z][0]+zW(+z)/2,WO[z][1]+zH(+z)/2))continue;const q=WO[z],n=ZONES[z].replace(/^The (.)/,(m,c)=>c.toUpperCase());const x=x0+(q[0]+zW(+z)/2-WX0)*k,y=y0+(q[1]+zH(+z)/2-WY0)*k-(z==='18'?15:0); /* (the Dark Oak's name sits above the old keep's marker) */ctx.fillStyle='rgba(0,0,0,.55)';const f=Math.min(11,Math.round(7*Math.sqrt(MZ.z))),w=n.length*f*.6+4;ctx.fillRect(Math.round(x-w/2),Math.round(y-f+1),w,f+2);tx(n,x,y,'#f8e0a0',f,'center')}
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
   if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}

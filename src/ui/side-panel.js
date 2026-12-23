@@ -221,7 +221,7 @@ function questList(){const L=[];
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasN(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
  for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
   L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
- {const q=blQuest();if(q)L.push(q)}
+ {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}
  return L}
 function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ffd860',11,'center');
  if(!L.length){wrap('No active quests. Sir Aldric gives slayer tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}

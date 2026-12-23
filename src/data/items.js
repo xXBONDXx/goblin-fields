@@ -338,8 +338,10 @@ function skPet(k,lv){if(Math.random()>=skPetCh(k,lv))return false;const i=PETS.f
  G.log[id]=1;wLoot(id);
  note('A pet! A '+PETS[i].n.toLowerCase()+' wants to follow you. Press E to open the box.',6);splat(P.x,P.y-96,'PET DROP!','#9fe8ff');rareLog('You got a pet: '+PETS[i].n+'!',id);save();return true}
 function skDrop(k,lv,xp){skPet(k,lv);const a=Math.min(...SKLV(k)),b=Math.max(...SKLV(k)),ch=.001+cl((lv-a)/(b-a),0,1)*((SKTOP[k]||.01)-.001);if(Math.random()>=ch)return false;
- const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3),dup=owned(id);G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
- note('A rare find: '+iName(id)+'! Press E to open the box.'+(dup?' A spare one? '+sqmN(k)+' gives '+SK[k]+' XP for it.':''),5);
+ const id='a:'+SKSET[k]+':'+Math.floor(Math.random()*3);
+ if(owned(id)||G.inv.some(v=>isId(v,nId(id)))){const x=spareXp(k);G.xp[k]+=x;lvl(k);splat(P.x,P.y-80,'+'+x.toLocaleString()+' XP','#ffd860');sfx('drop');note('You would have found another '+iName(id).toLowerCase()+'. You get '+x.toLocaleString()+' '+SK[k]+' XP instead!',6);save();return true} /* it2 (2026-12-23): no second copy of a piece you have */
+ G.log[id]=1;wLoot(id); /* it2: in a loot box at your feet, like a dungeon drop */
+ note('A rare find: '+iName(id)+'! Press E to open the box.',5);
  splat(P.x,P.y-80,'Rare drop!','#ffd860');save();return true}
 /* a loot box out in the world or in the mine: where you stand, in your area (only drawn there) */
 function wLoot(id){const x=P.x+30,y=P.y+4;G.lbx.push(id);rarePop(id);if(!quiet)LBX.push({x,y,z:state==='play'?null:P.zn,id,c:rareCol(id),at:performance.now()})} /* Tobias's or Pip's shop showing their unique gear */

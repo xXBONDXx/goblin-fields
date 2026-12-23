@@ -147,7 +147,7 @@ function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k
  BT=BT.filter(b=>b.x>=W);
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);card(x,y,w,h);
  ctx.fillStyle=COL[k];ctx.fillRect(x+20,y+18,14,14);tx(SK[k].toUpperCase(),x+42,y+31,'#ffd860',18);
- tx(G.lv[k]>=MAXLV?'Level '+MAXLV+'   ·   the highest level':'Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
+ tx(G.lv[k]>=MAXLV?'Level '+MAXLV+'   ·   '+xpTot(G,k).toLocaleString()+' xp in all':'Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
  wrap(SKHOW[k],92).forEach((l,i)=>tx(l,x+20,y+56+i*14,'#bbb',11));
  tx('WHAT EACH LEVEL UNLOCKS',x+20,y+98,'#ffd860',12);
  const cols=L.length>30?3:L.length>14?2:1,per=Math.ceil(L.length/cols),cw=(w-40)/cols,mc=cols>2?26:cols>1?44:90;

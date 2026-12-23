@@ -158,7 +158,7 @@ function pStats(x){
   ctx.fillStyle='#111';ctx.fillRect(cx+4,y+ch-9,58,4);ctx.fillStyle=COL[k];ctx.fillRect(cx+4,y+ch-9,G.lv[k]>=MAXLV?58:58*Math.min(1,G.xp[k]/nd),4);
   const info=k==='pharm'?'Potions found: '+PHR.filter(r=>G.ph.j[r.k]).length+' of '+PHR.length:k==='hp'?'Max HP '+maxHp():k==='pray'?'Prayer points '+prMaxF():k==='slay'?'+'+G.lv.slay+'% dmg vs task':k==='summ'?'Up to '+maxFol()+' follower'+(maxFol()>1?'s':''):k==='cook'?'Cooks up to '+FOOD[ip(Object.values(COOKR).filter(r=>r.lv<=bl('cook')).pop().o)[1]].n.toLowerCase():k==='fish'?'Can catch '+Object.values(FISH).filter(f=>f.lv<=bl('fish')).map(f=>f.n.toLowerCase()).join(', '):k==='craft'?'Can make up to '+iName(CRR.filter(r=>r.lv<=bl('craft')).sort((a,b)=>b.lv-a.lv)[0].id).toLowerCase():k==='smith'?'Can smelt '+Object.values(BARS).filter(o=>o.lv<=bl('smith')).map(o=>o.n.toLowerCase()+'s').join(', '):k==='mine'?'Can mine '+Object.values(ORES).filter(o=>o.lv<=bl('mine')).map(o=>o.n.toLowerCase()).join(', '):k==='wc'?'Can chop '+Object.values(TREES).filter(t=>t.lv<=bl('wc')).map(t=>t.n.toLowerCase()+'s').join(', '):k==='hunt'?'Can hunt up to '+Object.values(ANI).filter(a=>a.lv<=bl('hunt')).pop().n.toLowerCase()+'s':'Max hit '+mh(k);
   BT.push({x:cx,y,w:92,h:ch,fn:()=>{skInfo=skInfo===k?null:k}});if(skInfo===k){ctx.strokeStyle='#ffd860';ctx.lineWidth=1;ctx.strokeRect(cx+.5,y+.5,91,ch-1)}
-  if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,'Click for everything it unlocks'];
+  if(inR(cx,y,92,ch))tip=[SK[k]+' level '+G.lv[k],G.lv[k]>=MAXLV?xpTot(G,k).toLocaleString()+' xp in all':Math.floor(G.xp[k])+' / '+nd+' xp to next level',info,'Click for everything it unlocks'];
  });
  tx('WEAKNESSES (x1.5 dmg)',x+100,358,'#ff0',10,'center');
  ST.forEach((s,i)=>{const y=366+i*15;ctx.fillStyle=COL[s];ctx.fillRect(x+12,y,8,8);tx(SNAME[s]+' foes: use '+SNAME[WEAK[s]],x+26,y+8,'#ddd',10);ctx.fillStyle=COL[WEAK[s]];ctx.fillRect(x+180,y,8,8)});
@@ -260,7 +260,7 @@ function drawMenu(){if(menu&&menu.pn&&TNP&&ctx===cv.getContext('2d'))return;
    calls xpGot(k): what the skill has now less what it had (XPS, put right every frame, so loading a character or dev mode never pops up).
    Gains in one skill add up in its pop-up while it's fresh, and less than 1 XP (prayer draining) waits until it's a whole one. Your own screen only */
 var XPS={},XPSG=null,XPP=[],XPF={};
-function xpGot(k){if(XPSG!==G)return;const d=G.xp[k]-XPS[k];if(!SET.xpp||!(d>0)||G.lv[k]>=MAXLV)return;const n=(XPF[k]||0)+d,now=performance.now(),o=XPP.find(q=>q.k===k&&now-q.at<900);
+function xpGot(k){if(XPSG!==G)return;const d=G.xp[k]-XPS[k];if(!SET.xpp||!(d>0))return;const n=(XPF[k]||0)+d,now=performance.now(),o=XPP.find(q=>q.k===k&&now-q.at<900);
  if(o){o.n+=n;XPF[k]=0;o.hit=now}else if(n<1)XPF[k]=n;else{XPF[k]=0;XPP.push({k,n,at:now,hit:now});if(XPP.length>6)XPP.shift()}}
 function drawXpp(){if(XPSG!==G){XPSG=G;XPP=[];XPF={}}for(const k in G.xp)XPS[k]=G.xp[k];const now=performance.now();XPP=XPP.filter(q=>now-q.at<2200);if(!SET.xpp||OPT)return;
  XPP.forEach((q,i)=>{const a=(now-q.at)/2200,t='+'+Math.floor(q.n+1e-6).toLocaleString()+' '+SK[q.k],w=t.length*7.3+26,x=W-10-w,y=H/2+20-(XPP.length-1-i)*22-a*26,big=now-q.hit<120;

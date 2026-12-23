@@ -21,9 +21,10 @@ function mayhemTick(dt){
 function splat(x,y,n,col,big){if(quiet)return;if(!SET.nums&&typeof n==='number')return; /* quiet: another place's fight (online) */S.push({x,y,n,t:0.9,col,b:big?1:0})}
 function lvl(k){phXp(k);xpGot(k);lvl0(k);if(XPL)XPL[k]=G.xp[k];XPS[k]=G.xp[k]}
 function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
- if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;G.xp[k]=0;return}
+ const past=()=>{if(!G.xpo||typeof G.xpo!=='object')G.xpo={};G.xpo[k]=(+G.xpo[k]||0)+Math.max(0,G.xp[k]);G.xp[k]=0}; /* past level 100 it keeps counting (ui/skill-board.js) */
+ if(G.lv[k]>=MAXLV){G.lv[k]=MAXLV;past();return}
  while(G.lv[k]<MAXLV&&G.xp[k]>=need(G.lv[k],k)){
-  G.xp[k]-=need(G.lv[k],k);G.lv[k]++;if(G.lv[k]>=MAXLV)G.xp[k]=0;
+  G.xp[k]-=need(G.lv[k],k);G.lv[k]++;if(G.lv[k]>=MAXLV)past();
   let m;
   if(k==='hp')m='Hitpoints level '+G.lv.hp+'!';
   else if(k==='pray'){const u=PRAY.find(p=>p.lv===G.lv.pray);m='Prayer level '+G.lv.pray+'!'+(u?' Unlocked '+u.n+'!':'')}

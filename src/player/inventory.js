@@ -234,7 +234,7 @@ function lbPut(n,v){if(!n||!v)return false;if(!SET.lb||typeof SET.lb!=='object')
 function lbMe(){if(G&&(G.mbest||G.cbest)&&lbPut((G.look&&G.look.name)||'You',[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0]))saveSettings()}
 let LBT=0;function lbSeen(){let ch=false;for(const p of PL)if(p&&p!==PL[ME]&&p.kit&&p.kit.lb&&(p.kit.lb[0]||p.kit.lb[2]))ch=lbPut(pn(p),p.kit.lb)||ch;if(ch)saveSettings()}
 function lbTop(i){return Object.entries(SET.lb||{}).filter(([n,r])=>r[i]>0).sort((a,b)=>b[1][i]-a[1][i]).slice(0,10)}
-function shopLB(){lbMe();if(ONLINE)lbSeen();
+function shopLB(){lbMe();if(ONLINE)lbSeen();['Mayhem & Chaos','Skills'].forEach((t,i)=>btn(W/2-154+i*158,450,150,30,t,()=>{LBPG=i},LBPG===i?'#6a5a20':null));if(LBPG)return lbSkills();
  [['BOSS MAYHEM',0,'bosses'],['CHAOS',2,'wave']].forEach(([t,i,far],c)=>{const x=24+c*390,w=362,me=(G.look&&G.look.name)||'You';card(x,92,w,330);tx(t,x+w/2,114,c?'#f86':'#f8a',15,'center');
   tx('#',x+18,138,'#999',10);tx('Player',x+44,138,'#999',10);tx('Score',x+w-120,138,'#999',10,'right');tx(i?'Wave':'Bosses',x+w-20,138,'#999',10,'right');
   const L=lbTop(i);if(!L.length)tx('No scores yet. Be the first!',x+w/2,200,'#aaa',12,'center');

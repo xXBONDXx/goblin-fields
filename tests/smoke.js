@@ -656,9 +656,10 @@ function check(name, ok, detail) {
       Math.random = () => .0095; r.push(skDrop('fish', Math.max(...SKLV('fish')), 300) && G.lbx[0] === id && !G.inv.includes(id)); /* just under 1 in 100 at the top: in a loot box */
       r.push(lootGive(id) && G.inv[0] === id && !G.lbx.length);
       Math.random = () => .0085; r.push(!skDrop('mine', 99, 100)); /* the mining set: 1 in 125 at the top */
-      Math.random = () => 0; const t0 = G.lv.fish * 1e6 + G.xp.fish; skDrop('fish', Math.max(...SKLV('fish')), 300); lootGive(id); r.push(G.lv.fish * 1e6 + G.xp.fish === t0); /* a duplicate: no XP by itself */
+      Math.random = () => 0; const t0 = xpTot(G, 'fish'), sp0 = spareXp('fish'); G.log['e:' + PETS.findIndex(q => q.sk === 'fish')] = 0; r.push(skDrop('fish', Math.max(...SKLV('fish')), 300) && !G.lbx.includes(id) && xpTot(G, 'fish') === t0 + sp0); /* a second copy: XP instead */
+      G.lbx = []; G.inv[1] = id; /* a spare from before that */
       Math.random = R0; r.push(spares('fish').length === 1 && spareMenu('mo').length === 1 && spareMenu('mn').length === 0);
-      const x0 = G.lv.fish * 1e6 + G.xp.fish, sx = spareXp('fish'); spareHand('fish', id); r.push(G.lv.fish * 1e6 + G.xp.fish > x0 && sx === 2000 && G.inv.filter(v => v === id).length === 1 && !spares('fish').length); /* the last one is kept */
+      const x0 = G.lv.fish * 1e6 + G.xp.fish, sx = spareXp('fish'); spareHand('fish', id); r.push(G.lv.fish * 1e6 + G.xp.fish > x0 && sx >= 3000 && sx % SPAREX === 0 && G.inv.filter(v => v === id).length === 1 && !spares('fish').length); /* the last one is kept */
       G.lv.hunt = 5; G.inv = ['j:0'].concat(Array(INV - 1).fill(null)); G.tset = []; state = 'town'; P.zn = 2; P.x = 400; P.y = 400;
       useItem(0); r.push(G.inv[0] === null && G.tset.length === 1);
       G.tset[0].t = Date.now() - 5000; TR = []; trapSync(); r.push(G.inv[0] === 'j:0' && !G.tset.length); /* gone from the world: back in the bag */
@@ -1342,6 +1343,10 @@ function check(name, ok, detail) {
     G.sq = { mn: { id: 'n:copper', n: 60, xp: 1, c: 5 } }; sqHand('mn'); r.push(!G.sq.mn && has('N:n.copper:440'));
     STORB = 'bk'; deposit(G.inv.indexOf('N:n.copper:440'), 40); depositAll(); r.push(!G.inv.some(v => v) && G.stor.includes('n:copper:440') && G.stor.includes('w:melee:2*3'));
     NOTEM = false; STORB = sb; G = fixG(g); state = st0; return r.every(x => x) || r.join() })()`) === true);
+  // laforge_gary, it2: XP counts past level 100, and the skill leaderboard's rows
+  check('XP keeps counting past level 100', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.mine = 99; G.xp.mine = need(99, 'mine') + 50; lvl('mine'); const a = G.lv.mine === 100 && G.xp.mine === 0 && G.xpo.mine === 50;
+    const t = xpTot(G, 'mine'); G.xp.mine += 25; lvl('mine'); const b = xpTot(G, 'mine') === t + 25 && G.xpo.mine === 75; G.look.name = 'Bo'; const r = lbSkRow(JSON.stringify(G)), c = r.n === 'Bo' && r.lv === 100 + LBSK.length - 1 && r.s.mine[1] === t + 25;
+    const d = lbSkRow('{') === null && lbSkRow('{"lv":{}}') === null && !!lbSkRow(JSON.stringify(Object.assign({}, G, { xpo: { mine: 'x' }, dev: undefined }))); LBPG = 1; lbSkills(); LBPG = 0; G = fixG(g); return a && b && c && d })()`));
   // it2: crosshair settings: 5 styles, any colour (hue + lightness), 3 sizes, saved in gf.settings
   check('crosshair settings', await ev(`(() => { const s0 = JSON.stringify(SET); SET.chs = 4; SET.chh = 200; SET.chl = 40; SET.chz = 2; saveSettings();
     const st = JSON.parse(localStorage.getItem('gf.settings')); for (let i = 0; i < 5; i++) for (let z = 0; z < 3; z++) crossAt(100, 100, i, chCol(), z);

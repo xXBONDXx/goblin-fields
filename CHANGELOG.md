@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **XP past level 100.** A skill still stops at level 100, but the XP you earn after that keeps counting (from now on). Hover a skill to see it.
+- **A leaderboard for every skill.** The leaderboards by Captain Garrick have a Skills page: the top 10 in each skill and in total level, from the characters kept in accounts on the game's server.
+- **No more duplicate skilling pieces.** If you roll a set piece you already have, you get a big chunk of XP and a message instead. That's 50% more than the masters used to give for a spare.
 - **Bank notes.** At the bank and the bank chests, switch on "Notes" (or right-click something) to take it out as a note: any number of one thing in a single bag slot. Contracts, trades and the market take notes; crafting, cooking and shops don't. Put a note back in the chest at a bank to get the real thing.
 - **An organised chest.** Your storage has tabs (gear, tools, food, materials, other) and a Sort button that puts the same kinds together, best first.
 - "Take all" on a stack of weapons or armour in the chest now takes them all, not just one.

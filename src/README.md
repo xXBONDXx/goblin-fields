@@ -43,6 +43,7 @@ In the order they're joined:
 | `player/dev-fly.js` | dev mode's flying and far zoom |
 | `player/inventory.js` | item names and prices, buying, using, eating, selling |
 | `player/bank.js` | the storage screen's tabs and Sort, and bank notes (`N:` items) |
+| `ui/skill-board.js` | XP past level 100 and the leaderboard's Skills page |
 | `player/belt.js` | the utility belt: potion slots (keys 5-0) and tools; `bagT()` = your bag and the belt's tools |
 | `player/shop-stock.js` | prices that move with the merchants' stock (`G.mkp`): selling lowers them, buying raises them, play time brings them back |
 | `combat/fight.js` | the fight: kits, orders, starting a run |

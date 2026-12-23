@@ -2,7 +2,7 @@
 const MGPOOL=[[400,240,84],[110,400,34],[690,120,38],[250,480,30],[560,470,36],[220,110,24]]; /* lava pools: for show */
 const MGB=[400,240,66]; /* where the Magma Behemoth sits in its hollow: x, y, and how wide (solid) */
 const NPCS=npcList(0).concat([ /* the people come from npcs/ (one file each); these are things you walk up to */
- {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Mayhem & Chaos',c:'#6a4a2a'} /* it2: the top 10 of Boss Mayhem and Chaos */,
+ {id:'lb',x:520,y:190,z:5,n:'Leaderboards',r:'Skills, Mayhem & Chaos',c:'#6a4a2a'} /* it2: the top 10 of Boss Mayhem and Chaos */,
  {id:'kc',x:540,y:262,z:5,n:'Keep chest',r:'Your bank',c:'#6a4a2a'} /* it2: like the Lakeside chest, unlocked by Sir Aldric's task (5 Web Queens) */,
  {id:'mg',x:MGB[0],y:MGB[1]+78,z:MGZ,n:'Magma Behemoth',r:'Feed it',c:'#b83a12'},
  {id:'mk',x:530,y:226,n:'Market board',r:'Buy & sell',c:'#6a4a2a'} /* it2 (2026-12-18): the market, as at the auction house by the bank (online/market.js) */,

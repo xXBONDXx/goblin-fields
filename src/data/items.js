@@ -97,7 +97,13 @@ const SMR=[];
 [[18,60,['B:adamant',[1,2,1]]],[17,70,['F:dhide',[1,3,2]]]].forEach(([s,lv,[x,n]])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:rune',[2,4,3][k]],[x,n[k]]],g:2})));
 /* crafting (it2, 2026-12-06): materials (F:<k>), gems (G uncut, in the ore sack; K cut), herbs (E:<tier>, kept for Herblore),
    ammo (A:<k>, worn in the ammo slot) and tools (C: 0 chisel, 1 needle, 2-4 Aurelia's unique artisan kits) */
+/* bait for traps (it2, 2026-12-23: "bait to lure certain animals"): a baited trap draws only these animals, from twice as far, and a tired spot
+   puts them off half as much. One lasts until something is caught. In a trap (TR) b is its number here + 1, 0 = none */
+const BAITS=[{k:'bclover',n:'Clover bundle',a:['rabbit','deer'],p:4,c:'#6ab84a'},{k:'bfish',n:'Fish heads',a:['fox','bear'],p:10,c:'#8ab0c0'},{k:'bgrub',n:'Buzzing grubs',a:['bat','boar'],p:18,c:'#e8d8a0'},
+ {k:'bmeat',n:'Meat scraps',a:['wolf','lion'],p:35,c:'#c8483a'},{k:'bsalt',n:'Salt lick',a:['rhino'],p:70,c:'#f0c8c8'}],BAITX=2;
+const BAITK=a=>BAITS.findIndex(q=>q.k===a),baitFor=(j,k)=>!!BAITS[j]&&BAITS[j].a.some(t=>TRAPS[k].a.includes(t)),baitAn=j=>BAITS[j].a.map(t=>({fox:'foxes',wolf:'wolves'})[t]||t+(t==='deer'?'':'s')).join(' and ');
 const CRM={frag0:{n:'Common fragment',p:60,d:'From breaking down a common unique: it repairs them'},frag1:{n:'Rare fragment',p:250,d:'From breaking down a rare unique: it repairs them'},frag2:{n:'Legendary fragment',p:900,d:'From breaking down a legendary unique: it repairs them'},
+ ...Object.fromEntries(BAITS.map((q,i)=>[q.k,{n:q.n,p:q.p,d:'Trap bait for '+baitAn(i)+'. Click it beside a trap you have set'}])),
  flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep in the North woods'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
  linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for mystic robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for infinity robes'},
  star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for ancestral robes'},paper:{n:'Paper',p:12,d:'Made from logs at the woodworking bench'},guide:{n:'Beginner\'s Guide',p:0,d:'Sir Tutor Orial\'s book, glowing faintly. Click to read'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},

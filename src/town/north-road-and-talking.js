@@ -122,7 +122,7 @@ function npcMove(dt){if(!P||state!=='town')return;const now=performance.now();
   if(!npcStep(n,n.x+ux*sp,n.y+uy*sp)&&!npcStep(n,n.x+ux*sp,n.y)&&!npcStep(n,n.x,n.y+uy*sp)){n.tg=null;n.bw=null;if(M.type==='route')n.ri++;n.wait=now+800;continue} /* blocked: try the next spot */
   n.bw={fx:ux,fy:uy,wk:((n.bw&&n.bw.wk)||0)+dt*10}}}
 function near(){if(HZ(P.zn)&&P.zn!==18&&!RGZ(P.zn))return null;let b=null,bd=75;const ib=ibMe();for(const n of P.zn===1?LNPC:NPCS.filter(n=>(n.id==='wt'?n.tz:(n.z||0))===P.zn&&ibAt(P.zn,n.x,n.y)===ib)){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}return b}
-function open(n){QLV=null;sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;WTV=false;
+function open(n){QLV=null;sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=false;WTV=false;BTV=false;
  if(n.id==='hd'){if(G.house.own){state='house';HRM=0;if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}

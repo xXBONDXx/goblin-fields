@@ -56,10 +56,11 @@ function archIcon(k,c,d,l){const P=(L,col,st)=>{ctx.beginPath();ctx.moveTo(L[0],
 /* the Godot axes and pickaxes as bag and shop pictures (it2, 2026-12-22: "anywhere they are shown"): drawn once each, seen from the side and
    tilted like the old ones; null without the models (the old flat drawing then) */
 const TICO=new Map();
-/* a found pickaxe's head, dyed in its own colour (the models have theirs painted on) */
-const pkDye=(F,i)=>{if(!F||i<9)return F;const ys=F.flatMap(f=>f.p.map(q=>q[1])),t=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.62;return F.map(f=>f.p.reduce((a,q)=>a+q[1],0)/f.p.length>t?{...f,c:gmMix(f.c,PICKC[i],.72)}:f)};
-const pkM=i=>i<9?i:[5,7,6,7,5][i-9]||7; /* which pickaxe model: the found ones share the made ones' shapes, in their own colour */
-function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='pick'?w+pkM(i):w==='rod'||w==='axe'?w+i:w,F0=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]),F=w==='pick'?pkDye(F0,i):F0;
+/* a tool with no model of its own (the found pickaxes, the Worldwalker tools) borrows another's, its top dyed in its own colour (the models have theirs painted on) */
+const TLC=w=>w==='rod'?RODC:w==='axe'?AXEC:PICKC,TLMN={pick:8,axe:8,rod:4}; /* from this number on they borrow */
+const tlDye=(w,F,i)=>{if(!F||i<(TLMN[w]||99))return F;const ys=F.flatMap(f=>f.p.map(q=>q[1])),t=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.62;return F.map(f=>f.p.reduce((a,q)=>a+q[1],0)/f.p.length>t?{...f,c:gmMix(f.c,TLC(w)[i],.72)}:f)};
+const tlM=(w,i)=>i<(TLMN[w]||99)?i:w==='pick'?[6,5,7,6,7,5][i-8]||7:TLMN[w]-1; /* which model */
+function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=TLMN[w]?w+tlM(w,i):w,F0=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]),F=tlDye(w,F0,i);
  if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='pick'?-.7:.7},grp3({y:w==='rod'?-15:-7},F)),w==='pick'?-1.25:0,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
  if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}
@@ -202,7 +203,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(a==='shark')sharkIcon(raw);
   else{const L=a==='sword'?14:12;ctx.fillStyle=raw?shade(f.col,-25):f.col;ctx.beginPath();ctx.ellipse(-2,0,L,L*.45,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(L-6,0);ctx.lineTo(L+6,-8);ctx.lineTo(L+6,8);ctx.fill();
    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-L+4,-3,L,2);ctx.fillStyle='#111';ctx.fillRect(-L+2,-2,3,3);if(a==='sword'){ctx.fillStyle='#ccd';ctx.fillRect(-L-6,-1,6,2)}}
- }else if(t==='o'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
+ }else if(t==='o'&&!toolIco('rod',+a)){ctx.rotate(-Math.PI/4);ctx.fillStyle='#5a3d22';ctx.fillRect(-2,-20,4,40);ctx.fillStyle='#8a6038';ctx.fillRect(-1,-19,2,38);ctx.fillStyle='#888';ctx.fillRect(-4,8,8,6);
   ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(14,-14,12,6);ctx.stroke();ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(12,8,3,0,7);ctx.fill();if(+a){ctx.fillStyle=['','#7ad8e8','#c8a8ff','#ffcf40'][+a];ctx.fillRect(-3,-18,6,10);ctx.fillRect(-4,8,8,6)}
  }else if(t==='d'&&a==='b'&&b==='2'){const ft=performance.now()/1000; /* the Starfall cape: deep night blue, a gold hem and stars that twinkle */
   ctx.fillStyle='#0e1430';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(12,-18);ctx.lineTo(18,19);ctx.lineTo(-18,19);ctx.fill();
@@ -264,7 +265,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
  }else if(t==='t'){ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.ellipse(-3,6,15,11,0,0,7);ctx.fill();ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.ellipse(-3,5,13,9,0,0,7);ctx.fill();
   ctx.fillStyle='#3a3a44';ctx.beginPath();ctx.ellipse(-3,-2,13,4,0,0,7);ctx.fill();ctx.fillStyle='#7a7a88';ctx.fillRect(-17,0,4,3);ctx.fillRect(7,0,4,3);ctx.fillStyle='#8a8a98';ctx.fillRect(-12,2,3,8);
   ctx.save();ctx.rotate(.5);ctx.fillStyle='#6e4c2c';ctx.fillRect(8,-20,3,22);ctx.fillStyle='#b8b8c4';ctx.fillRect(5,-28,9,9);ctx.fillStyle='#d8d8e0';ctx.fillRect(6,-27,3,7);ctx.restore();if(+a){ctx.fillStyle=['','#c87a3a','#6a7ae0','#e04010'][+a];ctx.beginPath();ctx.ellipse(-3,5,13,9,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-12,2,4,6)}
- }else if((t==='x'||t==='y')&&toolIco(t==='x'?'axe':'pick',+a)){const c=toolIco(t==='x'?'axe':'pick',+a).cv,q=42/Math.max(c.width,c.height);ctx.drawImage(c,-c.width*q/2,-c.height*q/2,c.width*q,c.height*q)
+ }else if('xyo'.includes(t)&&toolIco({x:'axe',y:'pick',o:'rod'}[t],+a)){const c=toolIco({x:'axe',y:'pick',o:'rod'}[t],+a).cv,q=42/Math.max(c.width,c.height);ctx.drawImage(c,-c.width*q/2,-c.height*q/2,c.width*q,c.height*q)
  }else if(t==='x'){ctx.rotate(-Math.PI/4);ctx.fillStyle='#3a2414';ctx.fillRect(-3,-18,6,38);ctx.fillStyle='#8a5a30';ctx.fillRect(-2,-17,4,36);
   const c=AXEC[+a];ctx.fillStyle=shade(c,-50);ctx.beginPath();ctx.moveTo(-2,-18);ctx.lineTo(-17,-24);ctx.quadraticCurveTo(-21,-11,-17,0);ctx.lineTo(-2,-6);ctx.fill();
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-2,-16);ctx.lineTo(-15,-21);ctx.quadraticCurveTo(-18,-11,-15,-2);ctx.lineTo(-2,-8);ctx.fill();ctx.fillStyle=shade(c,50);ctx.fillRect(-17,-19,2,15)
@@ -313,6 +314,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(a==='string'){ctx.strokeStyle=c;ctx.lineWidth=2.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,13-i*3,9-i*2,.3,0,7);ctx.stroke()}}
   else if(['linen','wcloth','rcloth','star','dhide'].includes(a)){ctx.fillStyle=shade(c,-35);ctx.fillRect(-15,-8,30,22);ctx.fillStyle=c;ctx.fillRect(-15,-12,30,20);ctx.fillStyle=shade(c,25);ctx.fillRect(-15,-12,30,3);if(a==='star'){ctx.fillStyle='#fff';for(const [x,y] of [[-8,-4],[4,-6],[8,3],[-3,4]])ctx.fillRect(x,y,2,2)}if(a==='rcloth'){ctx.fillStyle='#fff';ctx.fillRect(-2,-6,4,8)}}
   else if(a==='pot'||a==='upot'){ctx.fillStyle=shade(c,-30);ctx.beginPath();ctx.ellipse(0,4,13,11,0,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-1,3,11,9,0,0,7);ctx.fill();ctx.fillStyle=shade(c,-30);ctx.fillRect(-8,-9,16,5)}
+  else if(BAITK(a)>=0)baitIco(BAITK(a),ctx)
   else if(a==='jug'||a==='ujug'){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,6,11,10,0,0,7);ctx.fill();ctx.fillRect(-5,-12,10,12);ctx.strokeStyle=shade(c,-30);ctx.lineWidth=3;ctx.beginPath();ctx.arc(10,0,6,-1.2,1.2);ctx.stroke()}
   else if(a==='vial'){ctx.fillStyle='rgba(200,240,255,.6)';ctx.fillRect(-6,-6,12,20);ctx.fillStyle='#fff';ctx.fillRect(-4,-4,2,14);ctx.fillStyle='#8a6a4a';ctx.fillRect(-4,-12,8,6)}
   else{ctx.fillStyle=shade(c,-35);ctx.beginPath();ctx.ellipse(0,5,15,10,0,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-1,3,13,8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-7,0,6,2)}

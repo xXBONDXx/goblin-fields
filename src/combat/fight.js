@@ -122,7 +122,9 @@ function applyOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
   case 'th':seaHit(p,o);break;
   case 'sb':skbHit(p,o);break;case 'ev':evHit(p,o);break; /* a blow on a fallen star or a search of a wreck (world/world-events.js) */ /* a blow on the mining or smithing boss (skills/skill-bosses.js) */
   case 'ts':{if(!inTown(p)||!HUNTZ(p.zn)||p.zn===RLM||!isI(o.t,0,TRAPS.length-1)||(p.kit.hlv||1)<TRAPS[o.t].lv||TR.filter(q=>q.o===slot).length>=TRAPMAX(p.kit.hlv||1))break;
-   TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1});break}
+   TR.push({id:TRN++,o:slot,z:p.zn,x:Math.round(cl(p.x,BX0+10,zW(p.zn)-28)),y:Math.round(cl(p.y+14,ZTOP,zH(p.zn)-24)),k:o.t,t:0,c:'',a:-1,b:0});break}
+  case 'bt':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||q.c||q.b||!isI(o.b,1,BAITS.length)||!baitFor(o.b-1,q.k)||dist(q.x,q.y,p.x,p.y)>60)break; /* bait in your trap */
+   if(p===P&&RWD){const id='F:'+BAITS[o.b-1].k;if(hasN(id)<1)break;takeId(id,1);save()}q.b=o.b;if(q.a>=0){for(const a of A)if(a.lure===q.id)a.lure=-1;q.a=-1}break}
   case 'tc':{const q=TR.find(q=>q.id===o.id);if(!q||q.o!==slot||q.z!==p.zn||dist(q.x,q.y,p.x,p.y)>60)break;
    if(q.c){if(!TCP.has(q.id)){trapLoot(p,q.c);if(TRAPS[q.k].u&&p===P&&RWD)wear('j:'+q.k);if(TRAPS[q.k].dbl&&p===P&&RWD&&Math.random()<TRAPS[q.k].dbl){trapLoot(p,q.c,true);splat(P.x,P.y-74,'Double catch!','#ffd860')}}
     if(!TRAPS[q.k].u&&SR(0,999)<TBRK[1]){TCP.delete(q.id);TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapGone(q.k);break}TCP.delete(q.id);q.c='';q.t=0}else{TR=TR.filter(r=>r!==q);for(const a of A)if(a.lure===q.id)a.lure=-1;if(p===P&&RWD)trapBack(q.k)}break}

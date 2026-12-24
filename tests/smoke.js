@@ -1535,6 +1535,16 @@ function check(name, ok, detail) {
   await until('mapReady()', 120000); // the world map is made in spare time, a bit after start-up
   check('the world map draws, and opens big', await ev(`(() => { toTown(); P.zn = 3; P.x = 100; P.y = 400; draw(); MAPBIG = true; draw(); const ok = MAPBIG && !!MMB; MAPBIG = false; toTown(); return ok })()`));
   // it2 (2026-12-07): traps wait 6 s and a spot tires; more music for town and the woods
+  check('bait draws only its own animals, from twice as far, is used up by a catch, and is refused where it makes no sense (it2, 2026-12-23)', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), z = P.zn, x = P.x, y = P.y, tr = TR, a0 = A, pl = PL, r = [], sr = SR; toTown(); P.zn = 2; P.x = 400; P.y = 400; G.lv.hunt = 60; P.kit = mkKit();
+    r.push(BAITS.every((q, j) => q.a.every(t => ANI[t]) && TRAPS.some((_, k) => baitFor(j, k)) && iName('F:' + q.k) === q.n && bPrice('F:' + q.k) > 0 && bait3(j).length > 5));
+    const mk = (id, t, dx) => Object.assign({}, a0.find(q => q.t === t), { id, t, z: 2, x: 400 + dx, y: 418, hx: 400 + dx, hy: 418, fz: 0, dead: 0, lure: -1, tg: -1, lc: 0, fl: 0 });
+    A = [mk(0, 'rabbit', 60), mk(1, 'fox', 500)]; TR = []; G.inv.fill(null); G.inv[0] = 'F:bfish:3'; G.inv[1] = 'F:bsalt';
+    applyOrder(P.slot || 0, { k: 'ts', t: 0 }); const q = TR[0]; applyOrder(P.slot || 0, { k: 'bt', id: q.id, b: 5 }); r.push(q.b === 0 && hasN('F:bsalt') === 1);
+    applyOrder(P.slot || 0, { k: 'bt', id: q.id, b: 2 }); applyOrder(P.slot || 0, { k: 'bt', id: q.id, b: 2 }); r.push(q.b === 2 && hasN('F:bfish') === 2);
+    P.x = 1200; q.t = 60; trapStep(.01); r.push(q.a === 1);
+    A[1].x = q.x; A[1].y = q.y; const lv = TRAPS[0].u; TRAPS[0].u = 1; trapStep(.01); if (lv === undefined) delete TRAPS[0].u; r.push(q.c === 'fox' && q.b === 0);
+    r.push(!!carr([q], 64, TRSCH) && !carr([{ ...q, b: 9 }], 64, TRSCH));
+    A = a0; TR = tr; G = fixG(g); P.zn = z; P.x = x; P.y = y; P.kit = mkKit(); return JSON.stringify(r) })()`) === '[true,true,true,true,true,true]', 'bait');
   check('traps wait longer, and a used spot draws less', await ev(`(() => { const q = { n: 0, ag: 0 }, fresh = trapTire(q); q.n = 3; q.ag = 360; return TRW === 6 && fresh === 0 && trapTire(q) === 5 && 1 / (1 + .3 * trapTire(q)) < .5 })()`));
   // it2 (2026-12-13): an hour of music with no track twice; each area's style, and a faster fight version
   check('the composer: new tracks every time, in key, about 2 minutes or more, a fight version per style', await ev(`(() => { const r = []; let mins = 0; const seen = new Set();

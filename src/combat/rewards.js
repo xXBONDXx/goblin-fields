@@ -42,7 +42,7 @@ function simHash(cut){let h=2166136261;const C=(n,w)=>{if(cut)cut(n,h>>>0,w)};co
   add((p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0));const k=p.kit;add(k.hp+k.pm+k.base.melee+k.base.ranged+k.base.magic+k.dm.melee+k.dm.ranged+k.dm.magic);
   if(cut)C('P'+p.slot,[p.zn|0,Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.hp,Math.round(p.pr*10)/10,Math.round(p.spec),p.ghost?1:0,p.max,p.style,p.prayer,ptyOf(p),(p.pray?1:0)+(p.busy?2:0)+(p.away?4:0)+(p.left?8:0)+(p.tw?16:0),k.hp+k.pm].join(','))}
  for(const e of E){add(e.id);add(e.x);add(e.y);add(e.hp);add(e.ck||0);if(cut)C('E'+e.id,[e.t,Math.round(e.x),Math.round(e.y),e.hp].join(','))}for(const f of F){add(f.x);add(f.y);add(f.hp)}C('F')
- for(const a of A){if(a.fz)continue;add(a.id);add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure);if(cut)C('A'+a.id,[a.k,a.z,Math.round(a.x),Math.round(a.y),a.hp,a.dead,a.tg].join(','))}C('A',A.filter(a=>!a.fz).length);for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0)}C('TR',TR.length)
+ for(const a of A){if(a.fz)continue;add(a.id);add(a.x);add(a.y);add(a.hp);add(a.dead);add(a.tg);add(a.slow||0);add(a.lure);if(cut)C('A'+a.id,[a.k,a.z,Math.round(a.x),Math.round(a.y),a.hp,a.dead,a.tg].join(','))}C('A',A.filter(a=>!a.fz).length);for(const q of TR){add(q.id);add(q.x);add(q.y);add(q.t);add(q.a);add(q.c?1:0);add(q.b||0)}C('TR',TR.length)
  return (h>>>0).toString(36)}
 const simParts=()=>{const L=[];simHash((n,h,w)=>L.push(w===undefined?[n,h]:[n,h,String(w).slice(0,80)]));return L};
 /* panel click on a prayer: picks it (and in a fight switches it on or off) */

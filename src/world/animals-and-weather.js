@@ -147,10 +147,14 @@ const trap3=k=>{const b=k%4,u=k>=4,g=u?'#e8c040':'#8a8a90',F=[];
  else if(b===2){for(let i=-12;i<=12;i+=4)F.push(...box3(i-.3,.2,-13,i+.3,1,13,'#c8b080'),...box3(-13,.2,i-.3,13,1,i+.3,'#c8b080'));for(const [x,z] of [[-14,-14],[14,-14],[-14,14],[14,14]])F.push(...box3(x-.8,0,z-.8,x+.8,6,z+.8,u?'#e8c040':'#6a4424'))}
  else{F.push(...box3(-16,0,-12,16,.5,12,'#2a1a10'),...box3(-12,.5,-8,12,.8,8,'#0c0806'));for(let i=0;i<6;i++)F.push(...lat3(-10+i*4,.5,(i%2)*4-2,.9,0,7,4,u?'#e8c040':'#c8b080'));for(const [x,z,a] of [[-17,0,0],[17,0,0],[0,-13,1],[0,13,1]])F.push(...grp3({x,z,ry:a*Math.PI/2},box3(-14,0,-1.2,14,2,1.2,'#6a4424')))}
  return F};
+/* the bait lying in a trap, and its picture in the bag */
+const bait3=j=>{const c=BAITS[j].c;return j===0?[].concat(...[-3,-1,1,3].map((x,i)=>[].concat(lat3(x*.6,0,i%2-.5,.3,.3,5+i%2,4,'#4a8a34'),sph3(x,6+i%2,i%2-.5,1.5,c,{n:6,m:4})))):j===1?[].concat(...[[-3,1],[3,-1]].map(([x,z])=>[].concat(sph3(x,2,z,2.4,c,{sz:1.4,n:7,m:5}),sph3(x+1.2,3.2,z+2,.6,'#101418',{n:4,m:3})))):j===2?[].concat(...[[-3,0],[0,2],[3,-1],[1,-3]].map(([x,z],i)=>sph3(x,1.3,z,1.4,c,{sx:1.5,n:6,m:4}))):
+ j===3?[].concat(...[[-2.6,0],[2.4,1.6],[.6,-2.4]].map(([x,z],i)=>box3(x-2,0,z-1.6,x+2,2.4+i*.4,z+1.6,i%2?'#e89080':c))):box3(-3.6,0,-3,3.6,5,3,c).concat(box3(-2.6,5,-2,2.6,6,2,'#fff0f0'))};
+const BTI=new Map();function baitIco(j,g){let r=BTI.get(j);if(!r){const c0=CP3,s0=SP3;CP3=Math.cos(.5);SP3=Math.sin(.5);try{r=pic3(bait3(j),.6,5,.9,false)}finally{CP3=c0;SP3=s0}BTI.set(j,r)}const c=r.cv,q=34/Math.max(c.width,c.height);g.drawImage(c,-c.width*q/2,-c.height*q/2,c.width*q,c.height*q)}
 function drawTrap(q){const mine=q.o===(P.slot||0);
  if(V3W){const o=WO[DZ]||[0,0],z=DZ;if(mine){ctx.strokeStyle='rgba(255,220,90,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(q.x,q.y+6,20,20*SP3,0,0,7);ctx.stroke()}
   if(mine&&!q.c&&scared(q)){ctx.strokeStyle='rgba(255,120,100,.5)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.ellipse(q.x,q.y+6,SCARE,SCARE,0,0,7);ctx.stroke();ctx.setLineDash([])}
-  UP3.push({wx:o[0]+q.x,wy:o[1]+q.y+6,f:()=>{OX3=o[0];OY3=o[1];U3(q.x,q.y+6);m3('trap'+q.k,()=>trap3(q.k),q.x,q.y+6,CAMYAW,8,false,{st:1});
+  UP3.push({wx:o[0]+q.x,wy:o[1]+q.y+6,f:()=>{OX3=o[0];OY3=o[1];U3(q.x,q.y+6);m3('trap'+q.k,()=>trap3(q.k),q.x,q.y+6,CAMYAW,8,false,{st:1});if(q.b&&!q.c)m3('bait'+q.b,()=>bait3(q.b-1),q.x+12,q.y+12,CAMYAW,8,false,{st:1});
    if(q.c){const d=DZ;DZ=z;drawAnimal3({id:-1-q.id,t:q.c,x:q.x,y:q.y-2,f:1,flash:0,hp:ANI[q.c].hp,dead:0,wt:0,fl:0,tg:-1});DZ=d}
    if(mine&&q.c){U1(q.x,q.y);const b=Math.sin(performance.now()/200)*2,h=q.y-ANI[q.c].r*2*ZM-26+b;ctx.fillStyle='#ffd040';ctx.beginPath();ctx.arc(q.x,h,8,0,7);ctx.fill();tx('!',q.x,h+4,'#3a2a10',12,'center')}
    if(mine&&!q.c&&scared(q)){U1(q.x,q.y);tx('Too close: animals stay away',q.x,q.y+24,'#ff9a8a',9,'center')}}});return}

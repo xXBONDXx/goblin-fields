@@ -110,7 +110,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
  if(t==='h')return [iName(id),b==='0'?'Can\'t be eaten raw':'From a '+ANI[a].n.toLowerCase(),'Pip at the General store buys it'];
  if(t==='e'){const q=PETS[+a];return [q.n,q.d||'No bonus yet','Follows you and fights by your side','One pet at a time (Gear tab)']}
  return [id]}
-const useLabel=id=>isGold(id)?(useLabel(gB(id))||'Look'):id[0]==='d'?'Wear':id[0]==='j'?'Set trap':id[0]==='q'?'Cook':id[0]==='h'?(ip(id)[2]==='0'?'Cook':undefined):({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along',l:'Light a fire'})[id[0]];
+const useLabel=id=>id[0]==='F'&&BAITK(ip(sBase(id))[1])>=0?'Put in your trap':isGold(id)?(useLabel(gB(id))||'Look'):id[0]==='d'?'Wear':id[0]==='j'?'Set trap':id[0]==='q'?'Cook':id[0]==='h'?(ip(id)[2]==='0'?'Cook':undefined):({f:'Eat',p:'Drink',a:'Wear',r:'Wear',w:'Wield',e:'Take along',l:'Light a fire'})[id[0]];
 const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
@@ -268,6 +268,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  if(t==='p')return drinkSlot(i);
  if(t==='O')return phDrink(i);
  if(t==='F'&&(a==='belt2'||a==='belt3'))return beltWear(i,a==='belt2'?2:3);
+ if(t==='F'&&BAITK(a)>=0)return baitUse(BAITK(a));
  if(t==='F'&&a==='guide')return bookOpen(); /* Sir Tutor Orial's book */
  if(t==='F'&&a==='paydirt')return siftDirt(i); /* gold panning: sift it for ore (skills/panning.js) */
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?(G.eg[a]?'v:':'')+'w:'+a+':'+o:null;G.eq[a]=+b;G.eg[a]=gd?1:0;setStyle(a);note('Wielding '+iName(id))}

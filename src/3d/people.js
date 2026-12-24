@@ -154,10 +154,10 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},...(TMQ('hammer',[])||[lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62')]));
  /* the Godot axes and pickaxes (it2, 2026-12-22): which one from the head's colour (AXEC / PICKC); villagers without one hold iron (4a) */
- if((w==='axe'||w==='pick')&&mdl('tool_'+w+'0')){const L=w==='axe'?AXEC:PICKC,i=S.hd?L.indexOf(S.hd):1,F=mq('tool_'+w+(i<0?1:w==='pick'?pkM(i):i),[i<0?S.hd:L[i]]);if(F)return grp3({y,rx:R},w==='pick'?pkDye(F,i):F)}
+ if((w==='axe'||w==='pick')&&mdl('tool_'+w+'0')){const L=w==='axe'?AXEC:PICKC,i=S.hd?L.indexOf(S.hd):1,F=mq('tool_'+w+(i<0?1:tlM(w,i)),[i<0?S.hd:L[i]]);if(F)return grp3({y,rx:R},tlDye(w,F,i))}
  if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,S.hd||'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,S.hd?shade(S.hd,25):'#e8e8f0'));
  if(w==='pick')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-.6,-.6,-6,.6,.6,6,S.hd||'#8a8a94'),grp3({rx:Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94')),grp3({rx:-Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94'))));
- if(w==='rod')return grp3({y,rx:R},...(TMQ('rod'+Math.max(0,RODC.indexOf(S.hd)),[RODC.includes(S.hd)?S.hd:RODC[0]])||[lat3(0,-4,0,.8,.8,6,6,'#c8a070'),lat3(0,2,0,.6,.25,30,5,'#6a4424'),grp3({y:3,z:1.4},box3(-1.2,-1.2,-.4,1.2,1.2,.8,'#5a5a62')),lat3(0,31,0,.3,.1,4,4,S.hd||'#e04040')])); /* it2 (2026-12-10): the fishing rod */
+ if(w==='rod')return grp3({y,rx:R},...((q=>{const F=TMQ('rod'+tlM('rod',q),[RODC[q]]);return F&&[tlDye('rod',F[0],q)]})(Math.max(0,RODC.indexOf(S.hd)))||[lat3(0,-4,0,.8,.8,6,6,'#c8a070'),lat3(0,2,0,.6,.25,30,5,'#6a4424'),grp3({y:3,z:1.4},box3(-1.2,-1.2,-.4,1.2,1.2,.8,'#5a5a62')),lat3(0,31,0,.3,.1,4,4,S.hd||'#e04040')])); /* it2 (2026-12-10): the fishing rod */
  if(w==='cleaver')return grp3({y,rx:R},...(TMQ('cleaver',['#d0d0d8','#4a2a10'])||[box3(-.5,-1.5,-.5,.5,2,.5,'#4a2a10'),box3(-.3,2,-.3,.3,10,4,'#d0d0d8')]));
  /* the NPC Builder's tools (2026-12-12): farm, trade, church and guard. S.wc is the handle colour, S.hd the head's */
  const wd=S.wc||'#7a5230',hd=S.hd||'#a8acb4',sh=(a,b)=>lat3(0,a,0,.5,.5,b-a,6,wd);

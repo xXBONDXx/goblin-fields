@@ -136,7 +136,7 @@ const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged
  pray:'Pick up bones in dungeons and from animals you kill; big bones (mini-bosses, bosses, big animals) give more. Each level also adds prayer points.',
  slay:'Take a task from Sir Aldric and kill those monsters. Finish it for coins and Slayer XP.',
  summ:'Summon spirit followers in a fight (4, 5, 6) and let them hit things. Hits by your pet train it too.',
- hunt:'Set traps (from Tobias at the Lakeside) in the hunting grounds north, east and south of the lake. Animals come to them; collect a catch for Hunter XP, meat and a hide. Fighting animals gives combat XP and bones only.',
+ hunt:'Set traps (from Tobias at the Lakeside) in the hunting grounds north, east and south of the lake. Animals come to them; collect a catch for Hunter XP, meat and a hide. Bait (Tobias sells it) draws just the animals you want, from twice as far. Fighting animals gives combat XP and bones only.',
  wc:'Keep an axe in your bag (Jack the lumberjack sells them) and press E by a tree. Maples, yews and magic trees grow in the quarry, south of the bank square.',
  mine:'Keep a pickaxe in your bag (Dorrin sells them) and press E by a rock in the mine, under the quarry south of the bank square. Rocks empty and come back. Tie a rope (Pip sells them) at a hole to climb down to richer ore. Adamantite and runite are only in the Dark Oak mine, in the Dark Oak Forest.',
  cook:'Press E by a fire with raw meat or fish in your bag: the campfire in the town\'s garrison or at the Lakeside, or one you light from logs. Low levels sometimes burn food.',

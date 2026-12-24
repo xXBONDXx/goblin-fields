@@ -214,7 +214,7 @@ function hint(t){ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);tx(t,W/2,H-38,'#ff
 const caveSay=c=>P.zn===13&&c==='dn'?'step through the fiery gap':c==='up'&&P.zn===MGZ?'go back up to the mine':c==='up'?(caveOut(P.zn)?'climb out of the mine':'climb up the rope'):P.zn===9||P.zn===28||P.zn===18?'go down into the '+(P.zn===28?'essence ':P.zn===18?'Dark Oak ':'')+'mine':G.rope[ropeK(P.zn)]?'climb down your rope':'tie a rope and climb down';
 function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(V3ON&&barK()){UIQ.push(headBar);return} /* 3D: the progress bar floats over your head; the tool is in your hands */
- {const q=nearTrap();if(q&&!CHP&&!CKP){hint(q.c?'[E] collect your catch':'[E] pick up your '+TRAPS[q.k].n.toLowerCase());return}}
+ {const q=nearTrap();if(q&&!CHP&&!CKP){hint(q.c?'[E] collect your catch':'[E] pick up your '+TRAPS[q.k].n.toLowerCase()+(q.b?' (baited: '+BAITS[q.b-1].n.toLowerCase()+')':''));return}}
  {const n=P.zn===1&&!CHP&&!CKP&&!FSH&&near();if(n){hint('[E] or click: talk to '+n.n+' ('+n.r+')');return}}
  if(FSH){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#4ab0d0';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,FSH.w/(2.5*(1-(RODB[bestOf('o')]||{sp:0}).sp))),4);return}
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4);return}

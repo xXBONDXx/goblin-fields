@@ -467,8 +467,8 @@ const TRW=6,trapTire=q=>(q.n||0)+(q.ag||0)/180;
 function trapStep(dt){
  TR=TR.filter(q=>{const p=PL[q.o];if(!p||p.left){for(const a of A)if(a.lure===q.id)a.lure=-1;return false}return true});
  for(const q of TR){q.t+=dt;q.ag=(q.ag||0)+dt;const r=TRAPS[q.k];if(q.c||q.a>=0||q.t<TRW*(1-(r.sp||0))*kdv(PL[q.o],'hunt')||scared(q))continue;
-  if(SR(0,999)>=1000/(1+.3*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0));
-  for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
+  const bt=BAITS[(q.b||0)-1];if(SR(0,999)>=1000/(1+(bt?.15:.3)*trapTire(q))){q.t=0;continue} /* a worn-out spot: wait another round */const p=PL[q.o];let b=null,bd=320*(1+(r.sp||0))*(bt?BAITX:1);
+  for(const a of A){if(a.fz||a.z!==q.z||a.dead>0||a.lure>=0||a.lc>0||a.tg>=0||!r.a.includes(a.t)||bt&&!bt.a.includes(a.t)||ANI[a.t].lv>(p.kit.hlv||1))continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){bd=d;b=a}}
   if(b){b.lure=q.id;q.a=b.id}}
  for(const q of TR){if(q.c||!scared(q))continue;for(const a of A)if(!a.fz&&a.z===q.z&&!(a.dead>0)&&!(a.lc>0)&&!(a.tg>=0)&&!ANI[a.t].mon&&dist(a.x,a.y,q.x,q.y)<SCARE){if(a.lure>=0){const l=TR.find(r=>r.id===a.lure);if(l)l.a=-1;a.lure=-1}a.lc=3;a.fl=1.5;a.fx=q.x;a.fy=q.y}} /* in the ring with a player: run */
  for(const a of A){if(a.fz)continue;if(a.lc>0)a.lc-=dt;if(a.lure<0)continue;const q=TR.find(q=>q.id===a.lure);if(!q||a.dead>0||a.tg>=0){a.lure=-1;if(q)q.a=-1;continue}
@@ -476,7 +476,7 @@ function trapStep(dt){
   if(dist(a.x,a.y,q.x,q.y)<8){const p=PL[q.o];a.lure=-1;q.a=-1;
    if(!TRAPS[q.k].u&&SR(0,999)<trapFail(p.kit.hlv||1,ANI[a.t].lv)*1000){a.lc=8;a.fl=2;a.fx=q.x;a.fy=q.y;
     if(SR(0,999)<TBRK[0]){TR=TR.filter(r=>r!==q);if(p===P&&RWD)trapGone(q.k,ANI[a.t].n)}else if(p===P)note('The '+ANI[a.t].n.toLowerCase()+' slipped free of your trap!',2.5)}
-   else{q.c=a.t;q.n=(q.n||0)+1;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P){sfx('squeal');}if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
+   else{q.c=a.t;q.b=0;q.n=(q.n||0)+1;a.dead=a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(p===P){sfx('squeal');}if(p===P)note('Your '+TRAPS[q.k].n.toLowerCase()+' caught a '+ANI[a.t].n.toLowerCase()+'! Press E by it to collect.',3)}}}}
 /* a catch collected: Hunter XP, meat (past deer only with the knife) and the hide, on the trap owner's computer */
 function trapLoot(p,t,extra){if(!(p===P&&RWD))return;const d=ANI[t];if(!extra){qlKill({t,z:p.zn});G.xp.hunt+=sxp('hunt',d.xp);lvl('hunt');skDrop('hunt',d.lv,d.xp);if(t==='bat')batLoot()}
  const meat=d.lv<=KNIFE_MEAT||hasKnife(),L=meat?['h:'+t+':0','h:'+t+':1']:['h:'+t+':1'],gd=!extra&&Math.random()<GOLD;let k=0;for(const id of L)if(gotIt(id,gd)){G.log[id]=1;k++;if(!extra&&!gd)skDbl('hunt',id)}
@@ -492,6 +492,9 @@ function trapGone(k,an){const i=G.tset.findIndex(e=>e.k===k);if(i>=0)G.tset.spli
 function trapSync(){if(!G||!G.tset||!G.tset.length)return;const now=Date.now(),me=P?(P.slot||0):-1;
  for(let k=0;k<TRAPS.length;k++){const out=G.tset.filter(e=>e.k===k);if(!out.length)continue;const n=P&&state!=='title'&&state!=='lobby'?TR.filter(q=>q.o===me&&q.k===k).length:0;
   let extra=out.length-n;for(const e of out)if(extra>0&&now-e.t>3000){extra--;trapBack(k)}}}
+/* bait beside your trap (a click on it in your bag, or the trap's own menu) */
+function baitUse(j,q){q=q||nearTrap();if(!q)return note('Stand by a trap you have set, then click the bait to put it in.',3);if(q.c)return note('Collect your catch first.');if(q.b)return note('This trap already has bait: '+BAITS[q.b-1].n.toLowerCase()+'.');
+ if(!baitFor(j,q.k))return note(BAITS[j].n+' draws '+baitAn(j)+', and a '+TRAPS[q.k].n.toLowerCase()+' can\'t catch those.',3);order({k:'bt',id:q.id,b:j+1});note(BAITS[j].n+' in the trap: only '+baitAn(j)+' will come, from twice as far.',3)}
 const nearTrap=()=>state==='town'&&P&&HUNTZ(P.zn)?TR.find(q=>q.o===(P.slot||0)&&q.z===P.zn&&dist(q.x,q.y,P.x,P.y)<50)||null:null;
 /* it2 (2026-12-09): hits outside follow the dungeon's rules (dmgE): the combat triangle (archers are ranged foes, the rest melee), the
    Slayer task bonus, execute, crits, slow, burning arrows, bleed and dragonfire, the Pharaoh's heal and the Stormcaller's jump. nb: a

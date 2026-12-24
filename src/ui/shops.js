@@ -53,6 +53,7 @@ function shop(){
  else if(BUYS[tab])btn(tab==='mo'?508:12,H-54,tab==='mo'?132:200,38,sellMode?(tab==='mo'?'Back':'Back to buying'):(tab==='mo'?'Sell fish':'Sell items'),()=>{sellMode=!sellMode},sellMode?null:'#3a5a30');
  if(tab==='c'&&!UGV&&!MAKING){btn(12,H-54,200,38,'Capes',()=>{UGV=true},'#6a2a5a');btn(222,H-54,200,38,'Armour dyes',()=>{UGV='dye';DYK=null},'#2a4a6a');btn(432,H-54,200,38,'Pet looks',()=>{UGV='pet';FPCK=null},'#2a5a3a')} /* ui/fenwick-extras.js */
  if(tab==='h'&&G.house.own)btn(12,H-54,200,38,UGV?'Back to the house':'Crafting room',()=>{UGV=!UGV},UGV?null:'#5a4a20');
+ if(tab==='tr'&&!UGV&&!sellMode)btn(584,40,204,26,BTV?'Traps':'Bait',()=>{BTV=!BTV;T2V=false},BTV?null:'#5a3a2a');
  if(tab==='w'&&!UGV&&!sellMode)btn(584,40,204,26,WTV?'Swords, bows, staves':'More kinds of weapon',()=>{WTV=!WTV;T2V=false},WTV?null:'#5a3a2a');
  if(UFIX[tab]&&!UGV&&!sellMode)btn(508,H-54,132,38,'Repair',()=>{UGV=true},'#6a5a20');
  if(SHQ[tab]&&!sellMode&&!(UFIX[tab]&&UGV))btn(218,H-54,80,38,T2V?'Tier 1':'Tier 2',()=>{T2V=!T2V;WTV=false},T2V?null:'#5a3a6a');
@@ -179,8 +180,11 @@ function hcPanel(){const x=608,y=96,w=180;card(x,y,w,264);tx('CONTRACTS',x+w/2,y
  if(!HCO.length){wrap('Come back when you can trap something.',22).forEach((l,i)=>tx(l,x+w/2,y+60+i*16,'#aaa',11,'center'));return}
  HCO.forEach((o,i)=>{const yy=y+34+i*74;inset(x+8,yy,w-16,68);drawIcon(o.id,x+12,yy+4,30);tx(o.n+' x',x+46,yy+16,'#fff',11);tx(iName(o.id),x+46,yy+30,'#fff',10);
   tx(o.coins.toLocaleString()+' coins',x+12,yy+52,'#e8c020',11);btn(x+w-70,yy+38,56,24,'Take',()=>{G.hc=o;HCO=null;save()})});
- tx('Pays what Pip pays, and the hunt is yours',x+w/2,y+254,'#aaa',9,'center')}
-function shopTrapper(){
+ txFit('Pays what Pip pays, and the hunt is yours',x+w/2,y+254,'#aaa',9,'center',w-14)}
+let BTV=false; /* Tobias's bait page */
+function shopBait(){hcPanel();BAITS.forEach((r,j)=>{const y=96+j*62;itemCard(200,y,400,'F:'+r.k);txFit('Draws '+baitAn(j),344,y+40,'#9d9',10,'left',160)});
+ tx('Click bait in your bag beside a trap you have set (or right-click the trap).',W/2,424,'#bbb',10,'center');tx('Only those animals come, and from twice as far. It lasts until something is caught.',W/2,440,'#bbb',10,'center')}
+function shopTrapper(){if(BTV)return shopBait();
  hcPanel();
  TRAPS.forEach((r,i)=>{if(r.u)return; /* the unique traps are only under Unique */const id='j:'+i,y=96+i*66;itemCard(200,y,400,id);txFit('Hunter '+r.lv+'  ·  '+r.a.map(k=>ANI[k].n).join(', '),344,y+40,bl('hunt')>=r.lv?'#9d9':'#f88',10,'left',160)});
  tx('Set traps from your bag in the hunting grounds. You can have '+TRAPMAX(bl('hunt'))+' set at once (1 more every 20 Hunter levels).',W/2,372,'#bbb',10,'center');

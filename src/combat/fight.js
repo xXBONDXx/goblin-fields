@@ -166,7 +166,7 @@ function startFight(m,area,mb,seed){
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
- P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
+ P=PL[ME];state='play';dchSet();lastKit=JSON.stringify(P.kit);
  say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};

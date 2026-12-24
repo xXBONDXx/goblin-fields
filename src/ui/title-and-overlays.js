@@ -73,8 +73,8 @@ function overlay(){
   tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?dgN().s+' floor '+(cur%SPFN+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
   tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
-  tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
-  tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
+  tx(DCHT?DCHT:'Bank: '+G.bank.toLocaleString(),W/2,284,DCHT?'#f0b060':'#e8c020',DCHT?14:16,'center');
+  tx('You keep what you wear and your banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
   else if(OVER)btn(W/2-75,380,150,44,'OK',()=>order({k:'out'}),'#3a5a30')
  }

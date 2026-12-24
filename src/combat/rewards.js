@@ -22,7 +22,7 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0; /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
+  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0;dchFall(LOSTP); /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='chaos'||mode==='mayhem'){newBest=mS>((mode==='chaos'?G.cbest:G.mbest)||0);lbBest()}
   if(mode==='mayhem')mayhemPay();
@@ -52,7 +52,7 @@ function selPrayer(q){
  if(state==='play'||hunting())order({k:'pr',id:q.id});else if(ONLINE)order({k:'ps',id:q.id});else if(P)P.prayer=q.id}
 function summonKey(i){if(state!=='play')return note('Summon followers in a dungeon fight.');order({k:'sm',i})}
 function update(dt){
- if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync()} /* the wandering trader walks (and says when he arrives) wherever you are */
+ if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync();grStep(dt)} /* the wandering trader walks (and says when he arrives) wherever you are */
  if(bannerT>0)bannerT-=dt;if(tmT>0)tmT-=dt;if(fullT>0)fullT-=dt;
  if(shake>0)shake=Math.max(0,shake-dt*30);
  for(const s of S){s.t-=dt;s.y-=18*dt}

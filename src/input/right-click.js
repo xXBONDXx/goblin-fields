@@ -6,6 +6,7 @@
    n: its name, o: [[what the option says, near: are you there?, use]], gx, gy: where to stand (or r: how far from it, on your side)} */
 function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=rlIn(P),out=has&&!up&&!rl,add=(x,y,w,h,n,o,g)=>L.push(Object.assign({x,y,w,up:h,n,o,gx:x,gy:y+20},g||{})),W1=(wx,wy)=>[wx-O[0],wy-O[1]],cap=s=>s[0].toUpperCase()+s.slice(1);
  for(const b of LBX)if(!b.op&&b.z===z)add(b.x,b.y,24,40,'Loot box',[['Open',()=>nearBox()===b,()=>openBox(b)]],{gy:b.y+14});
+ for(const q of G.grv||[])if(q.z===z)add(q.x,q.y,26,50,'Your gravestone',[['Take your things',()=>grNear()===q,grTake]],{gy:q.y+34});
  /* what you gather */
  for(const g of (GSP[z]||[]).concat(flxNear(700).map(g=>({g,x:g.x-O[0],y:g.y-O[1],k:'flax',dt:g.dt})))){const q=g.g||g,nm=g.k==='herb'?HERBS[g.t].n:g.k==='relic'?'Dig site':cap(g.k);
   add(g.x,g.y+4,24,g.k==='flax'?56:34,nm+(g.dt>0?' (growing back)':''),[[g.k==='relic'?(g.tr?'Dig for treasure':'Dig for relics'):(g.k==='clay'||g.k==='sand'?'Dig ':'Pick ')+nm.toLowerCase(),()=>Math.hypot(g.x-P.x,g.y+6-P.y)<38&&nearGsp()===q,()=>startGather(q)]],{gy:g.y+10})}

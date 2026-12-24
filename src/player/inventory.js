@@ -115,7 +115,7 @@ const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||(G.belt&&G.belt.l.includes(id))||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||(G.belt&&G.belt.l.includes(id))||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id||grAll().includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */

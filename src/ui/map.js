@@ -22,7 +22,7 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
  if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
   for(const g of flxNear(1700))if(g.a){const X=x0+(g.x-WX0)*k,Y=y0+(g.y-WY0)*k;if(X>-8&&Y>-8&&X<mw+8&&Y<mh+8)V.push({q:{t:'flax'},x:X,y:Y,p:MPRI.flax})}
   V.sort((a,b)=>a.p-b.p);for(const {q,x,y} of mapPlace(V,11))mIcon(q.t,x,y)} /* towns and camps on the minimap, never on top of each other (item 28) */
- if(!rlIn(P)){qlMark(x0,y0,k,4);evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5)} /* a world event (world/world-events.js) */
+ if(!rlIn(P)){qlMark(x0,y0,k,4);evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5);gvMark(x0,y0,k,4)} /* a world event (world/world-events.js) */
  if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
  if(!rlIn(P))for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&rlSame(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
@@ -99,7 +99,7 @@ function youDot(x,y,pulse){x=Math.round(x);y=Math.round(y);if(pulse){const t=(pe
 function mapDetail(x0,y0,k,hov){ /* (the old yellow outline of the region under the mouse is gone: it2 2026-12-17, the countries' glow stays) */if(!MICO)MICO=mapIcons();MTIPS=[];
  {const V=[];for(const q of MICO){if(q.zm&&MZ.z<q.zm||q.dk&&!cgSeen(q.dk)||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k+(q.nx||0),y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
   for(const {q,x,y} of mapPlace(V,10)){const dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}}
- MTIPS.push(...blMark(x0,y0,k,7),...qlMark(x0,y0,k,6));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
+ MTIPS.push(...gvMark(x0,y0,k,7),...blMark(x0,y0,k,7),...qlMark(x0,y0,k,6));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
  if(TRA&&!fogHid(TRA.x,TRA.y)){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
 function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['dgn','Dungeon'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['mine','Mine'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Stone']];

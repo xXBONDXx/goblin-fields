@@ -26,7 +26,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
   if(!e&&r.k==='ess'){const b=.5+.5*Math.sin(t*1.4+r.x*.05),R=26+4*b,g=ctx.createRadialGradient(r.x,y-14,2,r.x,y-14,R);g.addColorStop(0,'rgba(245,240,255,'+(.16+.14*b)+')');g.addColorStop(.55,'rgba(190,170,255,'+(.07+.08*b)+')');/* it2: a softer glow */g.addColorStop(1,'rgba(160,140,255,0)');
    const oc=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(r.x-R,y-14-R,R*2,R*2);ctx.globalCompositeOperation=oc}
   if(!e&&(r.k==='rune'||r.k==='adamant'||r.k==='mithril'||r.k==='gem')){const a=.2+.15*Math.sin(t*3.3+r.x),g=ctx.createRadialGradient(r.x,y-12,2,r.x,y-12,30);g.addColorStop(0,o.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(r.x-30,y-42,60,60);ctx.globalAlpha=1}}})}
- (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));lootW(z,[0,0]);skHall(z,t);skbDraw(z,P.x,P.y);
+ (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));lootW(z,[0,0]);graveW(z,[0,0]);skHall(z,t);skbDraw(z,P.x,P.y);
  const all=[];for(const a of A)if(a.z===z&&a.dead<=0)all.push({f:()=>drawAnimal(a)});
  {const nr=near();for(const n of NPCS)if(n.z===z&&n.id!=='mg')all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}

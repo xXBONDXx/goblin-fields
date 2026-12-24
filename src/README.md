@@ -119,6 +119,7 @@ In the order they're joined:
 | `world/hunting.js` | hunting grounds: animals, monsters, traps |
 | `world/animals-and-weather.js` | the sheep pen, animals' pictures, fog and wind |
 | `world/inns-and-teleport-stones.js` | the inns and the teleport stones |
+| `world/graves.js` | your gravestone when you fall in the world, the gravediggers, and the chest inside a dungeon's door |
 | `world/cartographers.js` | the fog on the big map (lands you haven't mapped or walked), and the cartographers' map jobs |
 | `world/dwarf-halls.js` | the dwarven halls under the ground (Stonedeep, Hammerhold, Emberdelve and the Ashen Cliffs camp): zones, gates, walking, drawing |
 | `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |

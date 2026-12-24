@@ -1002,7 +1002,7 @@ function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>
 function newG(){return{v:3,xpo:{},ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0,r:0},belt:{t:0,p:[],l:[]},ql:{},rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
- inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
+ inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],grv:[],grd:[],dch:{},mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
  bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pcos:{},pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
@@ -2071,7 +2071,7 @@ const invFree=()=>G.inv.filter(v=>!v).length;
 const invAdd=id=>invAddTo(G,id);
 const invCount=t=>G.inv.filter(v=>v&&v[0]===t).length;
 const chestCap=()=>G.house.chest?CHEST[G.house.chest-1].cap:0;
-function owned(id){if(G.inv.includes(id)||(G.belt&&G.belt.l.includes(id))||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id)return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
+function owned(id){if(G.inv.includes(id)||(G.belt&&G.belt.l.includes(id))||(G.lbx||[]).includes(id)||G.stor.some(v=>sid(v)===id)||(G.ward||[]).includes(id)||G.claim.includes(id)||G.cape===id||grAll().includes(id))return true;const [t,a,b]=ip(id);return t==='w'?G.eq[a]===+b:t==='a'?G.wr[+b]===+a:t==='r'?G.ae.includes(+a):t==='e'?G.pet===+a||G.pets.includes(id):false}
 /* dev mode (it2, 2026-12-06): a secret code in Options > Version turns it on for this character. Only the code's SHA-256 is in the page.
    On: a copy of the character is kept (G.dev.bak) and the Dev screen gives any item and sets any level. Off: the character is put back
    exactly as it was (only the online reward guard nt and the id stay as they are now). Works solo and online */
@@ -2667,7 +2667,7 @@ function startFight(m,area,mb,seed){
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
- P=PL[ME];state='play';lastKit=JSON.stringify(P.kit);
+ P=PL[ME];state='play';dchSet();lastKit=JSON.stringify(P.kit);
  say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
@@ -3480,7 +3480,7 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0; /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
+  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0;dchFall(LOSTP); /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='chaos'||mode==='mayhem'){newBest=mS>((mode==='chaos'?G.cbest:G.mbest)||0);lbBest()}
   if(mode==='mayhem')mayhemPay();
@@ -3510,7 +3510,7 @@ function selPrayer(q){
  if(state==='play'||hunting())order({k:'pr',id:q.id});else if(ONLINE)order({k:'ps',id:q.id});else if(P)P.prayer=q.id}
 function summonKey(i){if(state!=='play')return note('Summon followers in a dungeon fight.');order({k:'sm',i})}
 function update(dt){
- if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync()} /* the wandering trader walks (and says when he arrives) wherever you are */
+ if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync();grStep(dt)} /* the wandering trader walks (and says when he arrives) wherever you are */
  if(bannerT>0)bannerT-=dt;if(tmT>0)tmT-=dt;if(fullT>0)fullT-=dt;
  if(shake>0)shake=Math.max(0,shake-dt*30);
  for(const s of S){s.t-=dt;s.y-=18*dt}
@@ -8367,6 +8367,700 @@ NPC({
     "The closer to the town's heart, the weaker they are. The far corners are for people with nothing left to learn.",
   ],
 });
+/* ---- npcs/gravedigger-crossway.js ---- */
+/* Wilhelmina Wake (Gravedigger) in Crossway. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd19",
+  name: "Wilhelmina Wake",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 3521, y: -14443 },  /* plain world coordinates */
+  shape: 1,
+  title: "WILHELMINA WAKE: GRAVEDIGGER",
+  look: {
+    top:'#403a48',
+    arm:'#403a48',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#5a5a5a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-dawnwatch-keep.js ---- */
+/* Godric Yew (Gravedigger) in Dawnwatch Keep. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd2",
+  name: "Godric Yew",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 33, x: 382, y: 828 },  /* zone 33 units */
+  shape: 2,
+  title: "GODRIC YEW: GRAVEDIGGER",
+  look: {
+    top:'#44403a',
+    arm:'#44403a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    hair:{s:0,c:'#5a4a3a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-driftwood-cove.js ---- */
+/* Sorrel Driftmere (Gravedigger) in Driftwood Cove. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd6",
+  name: "Sorrel Driftmere",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -31391, y: 7149 },  /* plain world coordinates */
+  shape: 0,
+  title: "SORREL DRIFTMERE: GRAVEDIGGER",
+  look: {
+    top:'#3a4a52',
+    arm:'#3a4a52',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    hair:{s:1,c:'#c8b890'},
+    ears:'elf',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-emberdelve.js ---- */
+/* Korrin Ashbeard (Gravedigger) in Emberdelve. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd17",
+  name: "Korrin Ashbeard",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 43764, y: 13753 },  /* plain world coordinates */
+  shape: 2,
+  title: "KORRIN ASHBEARD: GRAVEDIGGER",
+  look: {
+    top:'#4a3432',
+    arm:'#4a3432',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[2],
+    hair:{s:1,c:'#2a2220'},
+    h:.82,
+    shw:1.15,
+    beard:'#2a2220',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-emberwatch-fort.js ---- */
+/* Barnabas Coil (Gravedigger) in Emberwatch Fort. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd11",
+  name: "Barnabas Coil",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 27290, y: 11344 },  /* plain world coordinates */
+  shape: 2,
+  title: "BARNABAS COIL: GRAVEDIGGER",
+  look: {
+    top:'#4a3a38',
+    arm:'#4a3a38',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[2],
+    hair:{s:1,c:'#4a3a2a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-emerald-watch.js ---- */
+/* Tamsin Greengrave (Gravedigger) in Emerald Watch. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd14",
+  name: "Tamsin Greengrave",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 41999, y: 28356 },  /* plain world coordinates */
+  shape: 2,
+  title: "TAMSIN GREENGRAVE: GRAVEDIGGER",
+  look: {
+    top:'#36463a',
+    arm:'#36463a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:2,c:'#7a3a1e'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-fernford.js ---- */
+/* Jonas Furrow (Gravedigger) in Fernford. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd20",
+  name: "Jonas Furrow",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -3241, y: 8716 },  /* plain world coordinates */
+  shape: 2,
+  title: "JONAS FURROW: GRAVEDIGGER",
+  look: {
+    top:'#4a4436',
+    arm:'#4a4436',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[2],
+    hair:{s:1,c:'#6a4a2a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-gullhaven.js ---- */
+/* Silas Brine (Gravedigger) in Gullhaven. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd18",
+  name: "Silas Brine",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -6841, y: -29925 },  /* plain world coordinates */
+  shape: 0,
+  title: "SILAS BRINE: GRAVEDIGGER",
+  look: {
+    top:'#34424e',
+    arm:'#34424e',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    hair:{s:1,c:'#9a9a90'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-hammerhold.js ---- */
+/* Berta Cairnhammer (Gravedigger) in Hammerhold. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd16",
+  name: "Berta Cairnhammer",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 43657, y: -1648 },  /* plain world coordinates */
+  shape: 1,
+  title: "BERTA CAIRNHAMMER: GRAVEDIGGER",
+  look: {
+    top:'#403c44',
+    arm:'#403c44',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:2,c:'#a86a3a'},
+    h:.82,
+    shw:1.15,
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-mosswater-village.js ---- */
+/* Ithil Mossgrave (Gravedigger) in Mosswater Village. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd7",
+  name: "Ithil Mossgrave",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -25127, y: 8352 },  /* plain world coordinates */
+  shape: 1,
+  title: "ITHIL MOSSGRAVE: GRAVEDIGGER",
+  look: {
+    top:'#38463a',
+    arm:'#38463a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#4a5a3a'},
+    ears:'elf',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-northwatch-fort.js ---- */
+/* Osmund Cairn (Gravedigger) in Northwatch Fort. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd4",
+  name: "Osmund Cairn",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -8369, y: -27772 },  /* plain world coordinates */
+  shape: 1,
+  title: "OSMUND CAIRN: GRAVEDIGGER",
+  look: {
+    top:'#3a4250',
+    arm:'#3a4250',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    hair:{s:1,c:'#b0a890'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-pinebrook-village.js ---- */
+/* Hester Pine (Gravedigger) in Pinebrook Village. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd3",
+  name: "Hester Pine",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 13549, y: -25014 },  /* plain world coordinates */
+  shape: 0,
+  title: "HESTER PINE: GRAVEDIGGER",
+  look: {
+    top:'#3e4438',
+    arm:'#3e4438',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:2,c:'#6a4a2a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-redmesa.js ---- */
+/* Harun Ashfold (Gravedigger) in Redmesa. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd10",
+  name: "Harun Ashfold",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 34496, y: -12147 },  /* plain world coordinates */
+  shape: 1,
+  title: "HARUN ASHFOLD: GRAVEDIGGER",
+  look: {
+    top:'#5a4232',
+    arm:'#5a4232',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[4],
+    hair:{s:1,c:'#1e1610'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-riversend-village.js ---- */
+/* Aerin Willowend (Gravedigger) in Riversend Village. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd8",
+  name: "Aerin Willowend",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -22739, y: 24856 },  /* plain world coordinates */
+  shape: 2,
+  title: "AERIN WILLOWEND: GRAVEDIGGER",
+  look: {
+    top:'#404a44',
+    arm:'#404a44',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    hair:{s:2,c:'#a87a4a'},
+    ears:'elf',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-snowhollow-camp.js ---- */
+/* Ulf Icebarrow (Gravedigger) in Snowhollow Camp. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd13",
+  name: "Ulf Icebarrow",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 1073, y: -21738 },  /* plain world coordinates */
+  shape: 1,
+  title: "ULF ICEBARROW: GRAVEDIGGER",
+  look: {
+    top:'#4a525a',
+    arm:'#4a525a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    hair:{s:1,c:'#d8d0c0'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-southshore-village.js ---- */
+/* Marina Shroud (Gravedigger) in Southshore Village. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd12",
+  name: "Marina Shroud",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 39653, y: 19083 },  /* plain world coordinates */
+  shape: 0,
+  title: "MARINA SHROUD: GRAVEDIGGER",
+  look: {
+    top:'#3a4450',
+    arm:'#3a4450',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:2,c:'#8a6a3a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-starfall-cove.js ---- */
+/* Edda Marsh (Gravedigger) in Starfall Cove. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd9",
+  name: "Edda Marsh",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 36742, y: -24924 },  /* plain world coordinates */
+  shape: 0,
+  title: "EDDA MARSH: GRAVEDIGGER",
+  look: {
+    top:'#3a3e4a',
+    arm:'#3a3e4a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[2],
+    fem:1,
+    hair:{s:2,c:'#3a2a1e'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-stonedeep.js ---- */
+/* Dolgrim Slabhand (Gravedigger) in Stonedeep. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd15",
+  name: "Dolgrim Slabhand",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 28012, y: -5741 },  /* plain world coordinates */
+  shape: 0,
+  title: "DOLGRIM SLABHAND: GRAVEDIGGER",
+  look: {
+    top:'#44424a',
+    arm:'#44424a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    hair:{s:1,c:'#8a4a2a'},
+    h:.82,
+    shw:1.15,
+    beard:'#8a4a2a',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-stonefield-fort.js ---- */
+/* Faelith Stonemoss (Gravedigger) in Stonefield Fort. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd5",
+  name: "Faelith Stonemoss",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: -31217, y: -7036 },  /* plain world coordinates */
+  shape: 2,
+  title: "FAELITH STONEMOSS: GRAVEDIGGER",
+  look: {
+    top:'#444a3a',
+    arm:'#444a3a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:2,c:'#8a5a3a'},
+    ears:'elf',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Everything gets found in the end.","I keep things tidy. And labelled."],
+    idle: ["Folk drop the oddest things when they fall.","My back knows when it's going to rain."],
+    night: ["The owls keep me company."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-the-elven-town.js ---- */
+/* Elowen Duskleaf (Gravedigger) in the elven town. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd1",
+  name: "Elowen Duskleaf",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 28, x: 745, y: 1680 },  /* zone 28 units */
+  shape: 1,
+  title: "ELOWEN DUSKLEAF: GRAVEDIGGER",
+  look: {
+    top:'#3a4a4a',
+    arm:'#3a4a4a',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#d8d8e8'},
+    ears:'elf',
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["top hat #1e1e22", "scarf #5a5a6a"],
+  says: {
+    greet: ["Lost something out there?","Come in, come in. Not that far in."],
+    idle: ["Quiet neighbours are the best neighbours.","Good soil here. Digs like butter."],
+    night: ["Don't mind the lantern. Or the mist."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
+/* ---- npcs/gravedigger-the-town-square.js ---- */
+/* Mortimer Dell (Gravedigger) in the town square. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+NPC({
+  id: "gd0",
+  name: "Mortimer Dell",
+  role: "Gravedigger",
+  colour: "#7a7a8a",
+  where: { zone: 0, x: 480, y: 610 },  /* plain world coordinates */
+  shape: 0,
+  title: "MORTIMER DELL: GRAVEDIGGER",
+  look: {
+    top:'#3a3a44',
+    arm:'#3a3a44',
+    bot:'#2e2a26',
+    boot:'#1e1812',
+    sk:SKIN[0],
+    hair:{s:1,c:'#8a8a8a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat #2a2622", "scarf #5a5a6a"],
+  says: {
+    greet: ["Mind the edges.","You look livelier than most of my visitors."],
+    idle: ["Six feet. Not five, not seven.","The worms and I have an understanding."],
+    night: ["I do my best digging after dark."],
+  },
+  chat: [
+    "Fall out in the wilds and some of your things stay by your gravestone. You have fifteen minutes to fetch them.",
+    "Too slow? Then whoever digs for the nearest town brings them in. That's me, round here. A small fee and they're yours again.",
+    "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
+  ],
+});
 /* ---- npcs/gullhaven-fishmonger.js ---- */
 /* Maren (Fishmonger), in Gullhaven, the port town on the north bay (it2's second drawing, 2026-12-17) */
 NPC({
@@ -12420,6 +13114,7 @@ function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3
  for(let x=20;x<aw;x+=40){for(const y of[y0-16,y1+14]){if(kp&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW})}}
  for(let y=y0+4;y<y1+10;y+=40)for(const x of[x0-14,x1+14]){if(kp&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW+Math.PI/2})}}
  if(!kp)arDress(A,L,x0,x1,y0,y1); /* torches, banners, corner posts */
+ dchProp(L); /* what you left behind here last time (world/graves.js) */
  if(VTP)vtProps(L); /* the Vault's mirrors */
  for(const [k,x0,y0] of A.p){const [x,y]=ai>=0?arBy(x0*pk,y0*pk,k==='tree'||k==='dtree'?-30:40,ai):[x0*pk,y0*pk];L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0})}
  return L}
@@ -13557,7 +14252,7 @@ function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasC(q.id);if(h<q.
    Only a spare: one in your bag while you have another (worn, in your bag, wardrobe, storage, or held by Captain Garrick) */
 const sqmN=k=>{const m=Object.keys(SQM).find(m=>SQM[m]===k),s=m&&NAME[m]?NAME[m].split(':')[0]:'Their master';return s[0]+s.slice(1).toLowerCase()};
 const SPAREX=75; /* also what a second copy gives you by itself (skDrop) */
-function skCopies(id){const [,a,b]=ip(id);return G.inv.filter(v=>v===id).length+(G.wr[+b]===+a?1:0)+(G.ward||[]).filter(v=>v===id).length+G.stor.filter(v=>sid(v)===id).length+G.claim.filter(v=>v===id).length}
+function skCopies(id){const [,a,b]=ip(id);return G.inv.filter(v=>v===id).length+(G.wr[+b]===+a?1:0)+(G.ward||[]).filter(v=>v===id).length+G.stor.filter(v=>sid(v)===id).length+G.claim.concat(grAll()).filter(v=>v===id).length}
 const spareXp=k=>Math.round(Math.max(0,...sqOpts(k).map(o=>o[2]))*SPAREX);
 const spares=k=>[...new Set(G.inv.filter(v=>v&&v.startsWith('a:'+SKSET[k]+':')&&skCopies(v)>1))];
 function spareHand(k,id){if(!spares(k).includes(id))return;G.inv[G.inv.indexOf(id)]=null;const x=spareXp(k);G.xp[k]+=x;lvl(k);sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
@@ -13713,7 +14408,7 @@ function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments ther
  const x=ch===1?W/2-250:20,y=100;card(x,y,500,ch===1?330:346);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
- tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
+ tx('In your pouch (you drop half if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
  btn(x+150,y+110,200,36,'Deposit all',depositCoins,'#3a6a30',!(G.purse>0));
  tx('Coins you pick up go in your pouch. Shops use the pouch first.',x+250,y+168,'#aaa',10,'center');
  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
@@ -13840,7 +14535,7 @@ function qAbandon(){const q=G.q;if(!q)return;const c=qCost(q);if(!qCanAb(q))retu
  G.srep=(G.srep||0)-c;G.q=null;QO=null;splat(P.x,P.y-90,'-'+c+' reputation','#b070d0');note('Task abandoned: -'+c+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
 function qAbBtn(x,y,w,q){btn(x,y,w,30,'Abandon (-'+qCost(q)+' rep)',qAbandon,null,!qCanAb(q));if(inR(x,y,w,30))tip=['Abandon this task','Costs '+qCost(q)+' slayer reputation (you have '+(G.srep||0)+')','Reputation can drop to '+SRMIN+', no lower: then you must finish your task']}
 /* a keep relic you found and then lost (dropped, sold...): Sir Aldric has another put in the keep's chests (it2, 2026-12-17) */
-const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
+const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.concat(grAll()).some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
 function relLost(){const q=G.q;if(!q||!q.rl||!q.k||relHas('i:'+q.ri))return;q.k=0;note('Sir Aldric: "Lost the '+LANT[q.ri][0].toLowerCase()+'? I have had another put in a chest on floor '+q.f+' of the old keep."',5);save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;
@@ -15520,7 +16215,7 @@ function elCollect(px,py){ELQ=null;const o=WO[28],T=ELT1=elTnAt(px-o[0],py-o[1],
  UP3=[];DZ=ELZ;try{
   if(!RL){const nr=up?near():null,all=[];for(const n of NPCS)if(n.z===ELZ&&elTnAt(n.x,n.y,60)===T)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});
    for(const p of ONLINE?PL:[P])if(p&&p.zn===ELZ&&elTnAt(p.x,p.y,60)===T&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());{const w=NPCS.find(n=>n.id==='wt');if(w&&w.tz===ELZ&&elTnAt(w.x,w.y,60)===T)UP3.push({wx:w.wx,wy:w.wy+2,f:()=>{OX3=OY3=0;const d=DZ;DZ=0;npc3({...w,x:w.wx,y:w.wy},w===nr);DZ=d}})} /* Corwin, when he's up here */
-   if(T.i)elFolk(T);lootW(ELZ,o);if(T0){phWorld();smltDraw(px,py,1);dgDoorSign(ELZ)}if(up)huntFx()}
+   if(T.i)elFolk(T);lootW(ELZ,o);graveW(ELZ,o);if(T0){phWorld();smltDraw(px,py,1);dgDoorSign(ELZ)}if(up)huntFx()}
   innDraw(px,py,1);const np=UP3.length;if(T0)fireW(ELZ,...RCAMP[ELZ].f,1.2);ibDrawAll(px,py,1);
   stand3(ELZ,T.lamps.map(([x,y])=>({k:'elfl',x,y,sh:5,fx:(a,b)=>litW(a,b,34,80,'200,255,200')})));
   UP3.forEach((u,i)=>{const x=u.wx-o[0],y=u.wy-o[1],h=cnH(x,y),k=elNr(x,y),f=u.f,me=i<np;(h<ELLOW?keep:Q).push({wx:u.wx,wy:u.wy,f:()=>{const a=h<ELLOW?1:ELF[k];if(me&&a<.6)return;ELA=a;ctx.globalAlpha=a;try{atH(h,f)}finally{ELA=1;ctx.globalAlpha=1}}})}) /* people, and the words, aren't drawn on a faded deck */
@@ -17190,7 +17885,7 @@ function drawWorld3(){if(!FOREST)mkForest();LIT=[];{const t=performance.now()/10
  const RL=rlIn(P);wTiles(px,py);cityGroundDraw(px,py);hlDraw(px,py);G3();HLW=true;if(RL)rlWays(px,py);else{regToast();glowFloor(px,py)}fxWater(px,py,RL);
  {const t=performance.now()/1000;for(const [x,y,ph] of SPK)if(Math.abs(x-px)<700*VFR&&Math.abs(y-py)<600*VFR){ctx.fillStyle='rgba(230,245,255,'+(.25+.3*Math.sin(t*2+ph))+')';ctx.fillRect(x,y,6,1)}}
  UIQ=[];UP3=[];const R0=760*VFR,land=()=>{const vis=Object.keys(WO).map(Number).filter(z=>{const q=WO[z];return (q[0]<px+R0&&q[0]+zW(z)>px-R0&&q[1]<py+R0&&q[1]+zH(z)>py-R0)||(ONLINE?PL:[P]).some(p=>p&&p.zn===z&&!p.left)});
- for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);skbDraw(z,px,py);wstDraw(z);if(z!==1&&!HZ(z))for(const f of FIRES)if(f.z===z)fireW(z,f.x,f.y,1,f.t);lootW(z,q)} /* your own fires where the zone doesn't draw them itself */if(!RL){trDraw(px,py);wlDraw();evDraw()}UIQ.push(evHud);cityDraw(px,py);if(!RL)stbDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);smltDraw(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
+ for(const z of vis){const q=WO[z];DZ=z;OX3=OY3=0;G3();ctx.translate(q[0],q[1]);drawZone(z);if(SG3[z])stand3(z,SG3[z]);{const A_=mapAdds(z);if(A_)stand3(z,A_)}if(PROPS[z])props3(z,px,py);skbDraw(z,px,py);wstDraw(z);if(z!==1&&!HZ(z))for(const f of FIRES)if(f.z===z)fireW(z,f.x,f.y,1,f.t);lootW(z,q);graveW(z,q)} /* your own fires where the zone doesn't draw them itself */if(!RL){trDraw(px,py);wlDraw();evDraw()}UIQ.push(evHud);cityDraw(px,py);if(!RL)stbDraw(px,py);vtWorld(px,py);htWorld(px,py);hdWorld(px,py);gravePlots(px,py);smltDraw(px,py);stlDraw(px,py);elGroundAt(px,py);brDraw(px,py);innDraw(px,py);ibFloors(px,py);ibDrawAll(px,py);rpDraw(px,py)};
  V3W=true;try{if(RL){rlHide(land);rlDraw(px,py)}else land();V3W=true;elCollect(px,py)}finally{V3W=false}DZ=P.zn;
  const rAft=false;drawRng3(px,py);wfDraw(px,py); /* the mountains (everywhere now): under everything standing, so you and the trees always show */ /* the mountains: behind everything standing, unless the camera looks from the west (then they're in front) */
  clDraw(px,py,RL);
@@ -17370,7 +18065,7 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
  if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
   for(const g of flxNear(1700))if(g.a){const X=x0+(g.x-WX0)*k,Y=y0+(g.y-WY0)*k;if(X>-8&&Y>-8&&X<mw+8&&Y<mh+8)V.push({q:{t:'flax'},x:X,y:Y,p:MPRI.flax})}
   V.sort((a,b)=>a.p-b.p);for(const {q,x,y} of mapPlace(V,11))mIcon(q.t,x,y)} /* towns and camps on the minimap, never on top of each other (item 28) */
- if(!rlIn(P)){qlMark(x0,y0,k,4);evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5)} /* a world event (world/world-events.js) */
+ if(!rlIn(P)){qlMark(x0,y0,k,4);evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5);gvMark(x0,y0,k,4)} /* a world event (world/world-events.js) */
  if(rlIn(P))rlDot(x0+(RPE[0]-WX0)*k,y0+(RPE[1]-WY0)*k,3.4);else if(G.rift===1)rlDot(x0+(WO[30][0]+RPT[0]-WX0)*k,y0+(WO[30][1]+RPT[1]-WY0)*k,3);
  if(!rlIn(P))for(const q of TR)if(q.o===(P.slot||0))dot({zn:q.z,x:q.x,y:q.y},q.c?'#60e060':'#ff9030',3); /* it2: your traps (green: something's caught) */
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&rlSame(p))mDot(x0+(WO[p.zn]?WO[p.zn][0]+p.x-WX0:-1e4)*k,y0+(WO[p.zn]?WO[p.zn][1]+p.y-WY0:-1e4)*k,pn(p),7); /* it2: other players, bigger, with their names */dot(P,'#fff',3);ctx.restore();
@@ -17447,7 +18142,7 @@ function youDot(x,y,pulse){x=Math.round(x);y=Math.round(y);if(pulse){const t=(pe
 function mapDetail(x0,y0,k,hov){ /* (the old yellow outline of the region under the mouse is gone: it2 2026-12-17, the countries' glow stays) */if(!MICO)MICO=mapIcons();MTIPS=[];
  {const V=[];for(const q of MICO){if(q.zm&&MZ.z<q.zm||q.dk&&!cgSeen(q.dk)||fogHid(q.x,q.y))continue;V.push({q,x:x0+(q.x-WX0)*k+(q.nx||0),y:y0+(q.y-WY0)*k,p:MPRI[q.t]??7})}V.sort((a,b)=>a.p-b.p);
   for(const {q,x,y} of mapPlace(V,10)){const dim=q.t==='boss'&&A[q.a]&&A[q.a].dead>0||q.t==='tps'&&!tpsHas(q.id);mIcon(q.t,x,y,dim);MTIPS.push({x,y,n:q.n+(dim?(q.t==='tps'?' (not attuned yet)':' (back soon)'):'')})}}
- MTIPS.push(...blMark(x0,y0,k,7),...qlMark(x0,y0,k,6));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
+ MTIPS.push(...gvMark(x0,y0,k,7),...blMark(x0,y0,k,7),...qlMark(x0,y0,k,6));{const e=evMark(x0,y0,k,7);if(e)MTIPS.push(e)} /* a world event */
  if(TRA&&!fogHid(TRA.x,TRA.y)){const x=Math.round(x0+(TRA.x-WX0)*k),y=Math.round(y0+(TRA.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.fillStyle='#ffb040';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.fillStyle='#5a3000';ctx.fillRect(x-1,y-3,2,6); /* the wandering trader */
   MTIPS.push({x,y,n:'Corwin, the wandering trader: '+(TRA.st>=0?'in '+TRSTOP[TRA.st][0]+' for '+Math.ceil(TRA.left/60)+' more min':'on the road to '+TRSTOP[TRA.to][0])})}}
 function mapLegend(x0,y,mw){const L=[['you','You'],['pl','Players'],['town','Towns'],['dgn','Dungeon'],['shop','Shops'],['camp','Camp'],['bank','Bank'],['boss','Boss'],['mine','Mine'],['rock','Rocks'],['tree','Trees'],['fish','Fish'],['dig','Dig'],['herb','Herbs'],['tps','Stone']];
@@ -18088,9 +18783,9 @@ function hazStep(p,dt){if(devFly(p)||kdv(p,'god'))return false;const o=WO[p.zn],
 function onFire(p){const b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,t=performance.now()/1000;for(let k=0;k<12;k++){const ph=(t*1.6+k/12)%1,x=p.x-9+((k*37)%18)+Math.sin(t*7+k)*2,y=p.y-b-4-ph*40-(k%3)*4,s=4*(1-ph)+1.5;
  ctx.fillStyle=ph<.35?'rgba(255,240,150,.95)':ph<.7?'rgba(255,150,30,.9)':'rgba(220,60,20,'+(1-ph)*1.6+')';ctx.fillRect(x-s/2,y-s/2,s,s)}litW(p.x,p.y-b,20,60,'255,140,50')}
 /* knocked out anywhere out in the world: you wake up in town and drop half your coin pouch (it2, 2026-12-14; it was nothing lost) */
-function knockOut(p,why){const rl=p.zn===RLM;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
+function knockOut(p,why){const rl=p.zn===RLM,fz=p.zn,fx=p.x,fy=p.y;p.hp=p.max;p.onf=0;p.rd=0;p.rw=0;const I=innOf(p);if(I&&I.dh!=null){p.zn=DHZ0+I.dh;p.x=I.sx;p.y=I.sy}else if(I&&I.up){const q=WO[ELZ];p.zn=ELZ;p.x=I.sx-q[0];p.y=I.sy-q[1]}else if(I){const z=zAt(I.sx,I.sy),q=WO[z>=0?z:0];p.zn=z>=0?z:0;p.x=I.sx-q[0];p.y=I.sy-q[1]}else{p.zn=0;p.x=400;p.y=396}for(const o of A)if(o.tg===p.slot)o.tg=-1; /* at your inn, or in the town square */
  if(p===P&&earn())blOut(); /* the holy flame goes out */
- if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+(c>0?' and dropped '+c.toLocaleString()+' coins from your pouch.':'.'),4);save()}}
+ if(p===P&&earn()&&rl)rlLose(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.');else if(p===P&&earn()){const c=(G.purse||0)-Math.floor((G.purse||0)/2);G.purse=(G.purse||0)-c;note(why+' You woke up '+(innOf(p)?'at '+innOf(p).n:'in town')+'.'+grFall(fz,fx,fy,c),7);save()}} /* what you dropped lies at a gravestone (world/graves.js) */
 const lavaNear=(x,y)=>{const dx=x-CRATER[0],dy=y-CRATER[1];return dx*dx+dy*dy<(CRATER[2]+45)*(CRATER[2]+45)||polyD(x,y,LAVA)<60||gK(x,y)===WKI.lava||gK(x+40,y)===WKI.lava||gK(x-40,y)===WKI.lava||gK(x,y+40)===WKI.lava||gK(x,y-40)===WKI.lava};
 function huntStep(dt){LAVAN-=dt;
  trapStep(dt);seaStep(dt);skbStep(dt);evStep(dt);shotStep(dt);rzStep(dt);
@@ -18809,6 +19504,84 @@ function cgpCard(x,y0,w){card(x,y0,w,310);const d=cgpNext(),o=G.cgp,L=cgPl_();
   if(!o.on)btn(W/2-100,y0+114,200,36,j.k==='talk'?'Tell me':'I\'ll do it',cgpGo,'#3a6a30');else btn(W/2-100,y0+114,200,36,j.k==='kill'?'Report back':'Hand them over',cgpGo,'#3a6a30',!ok)}
  L.forEach((q,i)=>{const s=G.cgp.v.includes(q.k),m=G.cgp.m.includes(q.k),y=y0+172+i*26;inset(x+14,y,w-28,22,s||m?'#16220e':null);if(s||m)mIcon('dgn',x+30,y+11);txFit(s||m?q.n:'???',x+48,y+15,s||m?'#fff':'#777',11,'left',200);txFit(s?'Found: '+q.at:m?q.at:'Not on your map yet',x+w-26,y+15,s?'#8f8':m?'#ffd040':'#777',10,'right',290)})}
 let CGL=null;const cgLands=()=>CGL||(CGL=(()=>{const S_=new Set();for(let q=0;q<WGW*WGH;q+=7)if(!(WGF[q]&1)){const u=fogUq(q);if(u>=0)S_.add(u)}return [...S_]})());
+/* ===== gravestones ===== */
+/* Falling costs you a few things for a while (it2, 2026-12-23: "you drop a few items at a gravestone and have 15 minutes to get them; if you don't get to
+   them in time they go to the closest town, a new npc gravedigger where he will return them for gold; in dungeons they wait in a chest at the start").
+   Out in the world (knockOut, world/hunting.js): up to GRN things from your bag and the half of the pouch you drop lie at a gravestone where you fell,
+   GVT seconds of playing time. Then the things go to the gravedigger of the nearest town (npcs/gravedigger-*.js, ids gd0.. with the same numbers as the
+   cartographers cg0..) and the coins are gone. In a dungeon (fightEnd, combat/rewards.js) they wait in a chest inside its door, for as long as it takes.
+   The Forgotten Realm keeps its own rule (rlLose), and Chaos and Mayhem, which always end in a fall, take nothing.
+   All of it is in your own save and on your own screen: nothing here is in the shared world.
+   G.grv = [{z, x, y: where, w: [world x, y] for the maps and the nearest town, t: seconds left, c: coins, L: [things]}]
+   G.grd = [[gravedigger's number, thing]]      G.dch = {dungeon's key: {c, L}} */
+const GVT=900,GRN=5;
+/* what never falls out of your bag: tools, sacks and the hobo stick, pets, capes, and the things of a quest */
+const grSafe=v=>{const b=sBase(v);return /^([xyotCHkszed]:|F:pan|F:tinder|F:guide|F:rift|F:deed|i:3$)/.test(b)||noTrade(b)};
+const grAll=()=>(G.grv||[]).flatMap(q=>q.L).concat((G.grd||[]).map(q=>q[1]),Object.values(G.dch||{}).flatMap(q=>q.L));
+const grN=n=>n+' thing'+(n===1?'':'s');
+/* takes up to GRN things out of the bag */
+function grPick(){const I=G.inv.map((v,i)=>v&&!grSafe(v)?i:-1).filter(i=>i>=0),L=[];while(L.length<GRN&&I.length){const i=I.splice(Math.floor(Math.random()*I.length),1)[0];L.push(G.inv[i]);G.inv[i]=null}return L}
+/* the last safe spot you stood on: out of the lava, and for the caves the way in */
+let GVSP=null,GRW=null,GRTM=0;
+function grSpot(z,x,y){const o=WO[z],s=GVSP&&GVSP.z===z?GVSP:null,hot=o&&z!==RLM&&lavaNear(o[0]+x,o[1]+y);if(hot&&s){x=s.x;y=s.y}return {z,x:Math.round(x),y:Math.round(y),w:o?[Math.round(o[0]+x),Math.round(o[1]+y)]:GRW?GRW.slice():[WO[0][0]+400,WO[0][1]+396]}}
+/* you fell at (x, y) of zone z and dropped c coins: the gravestone. Says what lies there */
+function grFall(z,x,y,c){const L=grPick();if(!L.length&&!(c>0))return '';G.grv.push(Object.assign(grSpot(z,x,y),{t:GVT,c:c||0,L}));
+ return ' '+(L.length?grN(L.length)+(c>0?' and ':''):'')+(c>0?c.toLocaleString()+' coins':'')+' lie at your gravestone: you have 15 minutes to fetch them.'}
+/* the nearest town's gravedigger */
+const grTown=w=>{let b=null,bd=1e18;for(const c of cgList()){const d=(c.wx-w[0])**2+(c.wy-w[1])**2;if(d<bd){bd=d;b=c}}return b};
+const grDig=k=>NPCREG.find(o=>o.id==='gd'+k);
+function grStep(dt){if(!G||!P||!G.grv)return;
+ GRTM-=dt;if(GRTM<=0&&state==='town'&&WO[P.zn]&&!rlIn(P)){GRTM=.5;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;if(!lavaNear(x,y))GVSP={z:P.zn,x:P.x,y:P.y};GRW=[Math.round(x),Math.round(y)]}
+ for(const q of G.grv){const t0=q.t;q.t-=dt;if(q.L.length&&t0>120&&q.t<=120)note('Two minutes left to reach your gravestone.',4)}
+ for(const q of G.grv.filter(q=>q.t<=0)){const c=grTown(q.w),k=c?c.k:0,g=grDig(k);for(const v of q.L)G.grd.push([k,v]);G.grv=G.grv.filter(o=>o!==q);
+  note(q.L.length?'Your gravestone has crumbled. '+(g?g.name:'The gravedigger')+', the gravedigger in '+(c?c.town:'the town square')+', has '+grN(q.L.length)+' of yours.':'Your gravestone has crumbled, and the coins with it.',7);save()}
+ if(state==='play'&&DCHP)dchStep()}
+const grNear=()=>P&&state==='town'&&G.grv?G.grv.find(q=>q.z===P.zn&&Math.hypot(q.x-P.x,q.y-P.y)<60)||null:null;
+/* puts back what fits; what doesn't stays where it is */
+function grGive(q){let n=0;const c=q.c||0;if(c){G.purse=(G.purse||0)+c;q.c=0}q.L=q.L.filter(v=>{if(!invAdd(v))return true;n++;return false});if(n||c)sfx('coin');
+ const s=(n?grN(n):'')+(n&&c?' and ':'')+(c?c.toLocaleString()+' coins':'');return q.L.length?(s?'You take back '+s+'. ':'')+'Your bag is full: '+grN(q.L.length)+' still here.':'You take back '+s+'.'}
+function grTake(){const q=grNear();if(!q)return;note(grGive(q),4);if(!q.L.length)G.grv=G.grv.filter(o=>o!==q);save()}
+/* ---- the chest inside a dungeon's door ---- */
+let DCHP=null,DCHT='';
+const dchKey=()=>mode==='chaos'||mode==='mayhem'?'':mode==='keep'?'k':spOn()?'d'+dgI():'a'+cur;
+function dchFall(c){const k=dchKey();DCHT='';if(!k)return;const L=grPick();if(!L.length&&!c)return;const q=G.dch[k]=G.dch[k]||{c:0,L:[]};q.c+=c;q.L.push(...L);
+ DCHT=(L.length?grN(L.length)+(c?' and ':''):'')+(c?c.toLocaleString()+' coins':'')+' wait in a chest just inside the door'}
+/* a fight begins: is there a chest of yours here? */
+function dchSet(){const k=dchKey(),q=k&&G.dch&&G.dch[k];DCHP=q?{k,x:P.x+62,y:P.y-6}:null}
+function dchStep(){const q=G.dch[DCHP.k];if(!q){DCHP=null;return}if(!earn()||P.ghost||P.hp<=0)return;if(mode!=='keep'&&Math.hypot(P.x-DCHP.x,P.y-DCHP.y)>(DCHP.w?90:44)){DCHP.w=0;return}if(DCHP.w)return;
+ note((mode==='keep'?'By the gate stands a chest with your things. ':'')+grGive(q),4);if(!q.L.length){delete G.dch[DCHP.k];DCHP=null}else if(mode==='keep')DCHP=null;else DCHP.w=1;save()}
+/* ---- the gravedigger's screen ---- */
+const grFee=v=>Math.max(50,Math.round((iPrice(sBase(v))||0)*qty(v)/10));
+let GRP=0;
+function grBuy(q){const c=grFee(q[1]);if(cash()<c){note('That costs '+c.toLocaleString()+' coins.',3);return false}if(!invAdd(q[1])){note('Your inventory is full!',3);return false}spend(c);G.grd.splice(G.grd.indexOf(q),1);sfx('coin');save();return true}
+function shopGrave(){const k=+tab.slice(2),L=G.grd.filter(q=>q[0]===k),n=18,pg=Math.max(1,Math.ceil(L.length/n));GRP=Math.min(GRP,pg-1);
+ /* what lies elsewhere */
+ const M=[];for(const q of G.grv)M.push('A gravestone of yours '+(q.w?'near '+grTown(q.w).town:'')+' stands '+grTime(q.t)+' more.');const by={};for(const q of G.grd)if(q[0]!==k)by[q[0]]=(by[q[0]]||0)+1;for(const j in by){const g=grDig(j),c=cgOf('cg'+j);M.push((g?g.name:'Another gravedigger')+' in '+(c?c.town:'another town')+' has '+grN(by[j])+' of yours.')}
+ if(!L.length){card(W/2-260,130,520,120);tx('Nothing of yours has come in here.',W/2,170,'#e8e0d0',15,'center');tx('Things nobody fetches from a gravestone within 15 minutes',W/2,200,'#bbb',11,'center');tx('go to the gravedigger of the nearest town.',W/2,216,'#bbb',11,'center')}
+ else{tx('Brought in from your gravestone. Click a thing to pay the fee and take it back.',W/2,112,'#ccc',12,'center');
+  L.slice(GRP*n,GRP*n+n).forEach((q,i)=>{const v=q[1],x=34+(i%3)*246,y=124+Math.floor(i/3)*54,hov=inR(x,y,236,48),c=grFee(v);card(x,y,236,48,hov);drawIcon(sBase(v),x+6,y+5,38);tx(iName(v).slice(0,26)+(qty(v)>1&&iName(v).indexOf(' x')<0?' x'+qty(v):''),x+52,y+21,'#fff',11);tx(c.toLocaleString()+' coins',x+52,y+38,cash()>=c?'#9d9':'#f88',11);BT.push({x,y,w:236,h:48,fn:()=>grBuy(q)});if(hov)tip=iTip(v)});
+  if(L.length>1){const t=L.reduce((s,q)=>s+grFee(q[1]),0);btn(W/2-125,H-104,250,30,'Take it all back: '+t.toLocaleString(),()=>{for(const q of L)if(!grBuy(q))break},null,cash()<t)}
+  if(pg>1){btn(W/2-230,H-104,80,30,'Back',()=>{GRP=Math.max(0,GRP-1)},null,!GRP);btn(W/2+150,H-104,80,30,'More',()=>{GRP=Math.min(pg-1,GRP+1)},null,GRP>=pg-1)}}
+ if(!L.length)M.slice(0,6).forEach((s,i)=>tx(s,W/2,284+i*20,'#e8d8a8',12,'center'))}
+for(const o of NPCREG)if(/^gd\d+$/.test(o.id))SHOPFN[o.id]=shopGrave;
+const grTime=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+/* ---- how it looks ---- */
+const grMound3=c=>[].concat(sph3(0,0,12,11,c||'#5a4632',{n:9,m:4,sy:.32}),sph3(0,0,20,9,c||'#5a4632',{n:9,m:4,sy:.28}));
+const grStone3=()=>[].concat(tomb3('#a8a8b8'),grMound3(),[-7,-3,2,6].map((x,i)=>sph3(x,3.4,14+(i%2)*5,1.7,['#e86a7a','#f0e0f8','#f0c040','#8a9af0'][i],{n:5,m:3})).flat());
+const grSpade3=()=>[].concat(sph3(0,0,0,9,'#5a4632',{n:9,m:4,sy:.5}),grp3({y:2,rz:.18},lat3(0,0,0,.9,.9,24,6,'#7a5a34'),box3(-3.4,24,-1,3.4,26,1,'#6a4a28'),box3(-3.4,-4,-.6,3.4,4,.6,'#8a8a92')));
+const grDchest3=()=>[].concat(hdChest3(),box3(-3,5,9,3,9,10,'#ffe070',1));
+/* called for every zone drawn, next to the loot boxes */
+function graveW(z,o){if(!G.grv||RLD)return;const nr=grNear();for(const q of G.grv)if(q.z===z)UP3.push({wx:o[0]+q.x,wy:o[1]+q.y,f:()=>{OX3=o[0];OY3=o[1];U3(q.x,q.y);const p=.5+.5*Math.sin(performance.now()/500);ctx.globalAlpha=.25+.2*p;ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(q.x,q.y+4,34,34*SP3,0,0,7);ctx.fill();ctx.globalAlpha=1;litW(q.x,q.y,26,90,'190,210,255');sh3(q.x,q.y,14);m3('grv',grStone3,q.x,q.y,CAMYAW,8,false,{st:1,sc:1.5});
+  U1(q.x,q.y);tx(nr===q?'[E] TAKE YOUR THINGS':'YOUR GRAVESTONE',q.x,q.y-50*ZM,nr===q?'#ffff80':'#dfe6ff',11,'center');tx(grTime(q.t),q.x,q.y-50*ZM+13,q.t<120?'#ff9080':'#c8d0e8',11,'center')}})}
+/* the little plot behind each gravedigger */
+let GRPL=null;function gravePlots(px,py){if(RLD)return;if(!GRPL)GRPL=NPCS.filter(n=>/^gd\d+$/.test(n.id)).map(n=>{const o=WO[n.z||0];return [o[0]+n.x,o[1]+n.y]});
+ for(const [x,y] of GRPL)if(Math.abs(x-px)<900*VFR&&Math.abs(y-py)<800*VFR)[[-46,-34,0],[-6,-48,1],[36,-36,2],[52,2,3]].forEach(([a,b,i])=>UP3.push({wx:x+a,wy:y+b,f:()=>{OX3=OY3=0;U3(x+a,y+b);sh3(x+a,y+b,9);m3(i===3?'grsp':'grpl'+i,i===3?grSpade3:()=>[].concat(tomb3(['#8a8a98','#9a968a','#7c8488'][i]),grMound3('#54432f')),x+a,y+b,CAMYAW,8,false,{st:1})}}))}
+/* the chest, among the arena's things (arena3) */
+function dchProp(L){if(DCHP&&mode!=='keep')L.push({x:DCHP.x,y:DCHP.y,k:'dch',mk:grDchest3,yw:CAMYAW,sh:14})}
+/* a small stone on the maps for each gravestone; gives the hover tips for the big one */
+function gvMark(x0,y0,k,r){const L=[];for(const q of G.grv||[]){if(q.z===RLM)continue;const x=x0+(q.w[0]-WX0)*k,y=y0+(q.w[1]-WY0)*k,p=1+.12*Math.sin(performance.now()/300);for(const [m,c] of [[1.35*p,'#1a1a22'],[p,'#e8ecff']]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y-r*.3,r*.8*m,Math.PI,0);ctx.lineTo(x+r*.8*m,y+r*m);ctx.lineTo(x-r*.8*m,y+r*m);ctx.fill()}ctx.fillStyle='#4a4a5a';ctx.fillRect(x-r*.12,y-r*.7,r*.24,r*1.1);ctx.fillRect(x-r*.4,y-r*.4,r*.8,r*.24);
+  L.push({x,y,n:'Your gravestone ('+grTime(q.t)+' left)'+(WO[q.z]?'':', in the cave here')})}return L}
+/* ===== end of gravestones ===== */
 /* ===== the dwarven halls (it2's second drawing, 2026-12-17; 3a: "all the dwarven towns should be underground and have access to them from the surface") =====
    Each dwarven town is a hall of its own under the ground, like the mine's floors: zones DHZ0.. (DKM+6.., written as 101-104 in the npcs/ files;
    checked by the smoke test), no world position of their own (no WO), so nothing out in the world sees them. On the surface each has a stone gate in
@@ -18931,7 +19704,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);if(h.df){up(h.df[0],h.df[1],'dfforge',dfForge3);if(nearP(h.df[0],h.df[1]))UIQ.push(()=>{const [x,y]=w2s(h.df[0],h.df[1]);tx(DFN.toUpperCase(),x,y-170*ZM,'#ffd8a8',12,'center')});dgDoorSign(z)}
  for(const s of SMLT)if(s.dh&&s.z===z)up(s.x,s.y,'dhsm:'+s.k,()=>IBM['smf_'+s.k]());
  for(const tq of TPS)if(tq.z===z&&nearP(tq.x,tq.y)){const nr=nearTps()===tq;UP3.push({wx:tq.x,wy:tq.y,f:()=>{U3(tq.x,tq.y);sh3(tq.x,tq.y,22);m3('t3:tps',T3M.tps,tq.x,tq.y,CAMYAW,8,false,{st:1});U1(tq.x,tq.y);tx(nr?'[E] TELEPORT':'TELEPORT STONE',tq.x,tq.y+10*ZM,'#f8e0a0',10,'center');if(!nr&&!tpsHas(tq.id))tx('walk up to attune',tq.x,tq.y+22*ZM,'#f8e0a0',10,'center')}})}
- lootW(z,[0,0]);const all=[];
+ lootW(z,[0,0]);graveW(z,[0,0]);const all=[];
  {const nr=near();for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}else{all.push({f:()=>drawPlayer(P,true)});petFollow(P,all)}
  V3W=true;try{all.forEach(o=>o.f())}finally{V3W=false}
@@ -20266,7 +21039,7 @@ function drawCave(z){if(!CBG[z])return;const t=performance.now()/1000,TC=ctor(z)
   if(!e&&r.k==='ess'){const b=.5+.5*Math.sin(t*1.4+r.x*.05),R=26+4*b,g=ctx.createRadialGradient(r.x,y-14,2,r.x,y-14,R);g.addColorStop(0,'rgba(245,240,255,'+(.16+.14*b)+')');g.addColorStop(.55,'rgba(190,170,255,'+(.07+.08*b)+')');/* it2: a softer glow */g.addColorStop(1,'rgba(160,140,255,0)');
    const oc=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(r.x-R,y-14-R,R*2,R*2);ctx.globalCompositeOperation=oc}
   if(!e&&(r.k==='rune'||r.k==='adamant'||r.k==='mithril'||r.k==='gem')){const a=.2+.15*Math.sin(t*3.3+r.x),g=ctx.createRadialGradient(r.x,y-12,2,r.x,y-12,30);g.addColorStop(0,o.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(r.x-30,y-42,60,60);ctx.globalAlpha=1}}})}
- (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));lootW(z,[0,0]);skHall(z,t);skbDraw(z,P.x,P.y);
+ (HOOKS[z]||[]).forEach(([x,y],i)=>UP3.push({wx:x,wy:y+30,f:()=>{U3(x,y+30);ctx.translate(0,-30);drawHooks(z,i)}}));lootW(z,[0,0]);graveW(z,[0,0]);skHall(z,t);skbDraw(z,P.x,P.y);
  const all=[];for(const a of A)if(a.z===z&&a.dead<=0)all.push({f:()=>drawAnimal(a)});
  {const nr=near();for(const n of NPCS)if(n.z===z&&n.id!=='mg')all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}
@@ -21947,8 +22720,8 @@ const GUIDE=[
  ['Combat skills',['Attack, Ranged and Magic: better weapons and armour need higher levels. Smithy Brom in the town square sells weapons, Elda sells armour.','Hitpoints: your health. It grows with every hit you land.','Prayer: pick up bones in fights for Prayer XP. New prayers unlock as it rises: Protect at 1, Swift Feet at 5, Rapid Heal at 10, Battle Focus at 20, Iron Skin at 30 and Wrath at 40. Select one in the Pray tab and press Q in a fight. Prayers drain prayer points; prayer potions (E) fill them up. Outside dungeons prayers only work once you are blessed: at Prayer 30, see High Priestess Elowen in Moonshadow Abbey, on the lake far north-west of town.','Slayer: Sir Aldric in the town square gives you tasks to kill certain monsters. Finish them for XP and rewards. Boss tasks come later.','Summoning: followers that fight beside you. They cost prayer points once and stay until they fall. Melee at level 1, ranged at 15, a mage at 30, and more at once as you level.']],
  ['Gathering skills',['The Worldwalker tools: in each land someone has a hard quest for Woodcutting, Mining, Fishing and Hunter. Each gives one part, and the five parts of a skill make the best axe, pickaxe, rod or trap there is (Jack, Durrik, Old Marlo, Tobias). Corwin the wandering trader sometimes has a part too.','Fires: buy a fire starter from Pip, then click a log in your bag to light a fire anywhere outdoors and cook on it with E.','Skilling bosses: the Stoneheart wakes in its hall, through the big doors in the west wall on level 1 of the mine (mine it with E) and the Iron Colossus at the forge (hammer bars into it with E). They never hurt you.','Gold panning: buy a gold pan from Dorrin, stand by any river and press E. It trains Mining. Click pay dirt to sift out ore; Dorrin trades gold nuggets for things to wear.','Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
  ['Making things',['I (or the book-and-lens button left of Options) opens the Encyclopedia: every item in the game, what it is made from and where, and what it is used to make. Type to search; click an ingredient to jump to it.','The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
- ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you keep everything except the food you ate, and come out by the dungeon\'s door.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
- ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, you drop half your pouch, so bank your coins now and then!']],
+ ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you come out by the dungeon\'s door. Half your pouch and up to 5 things from your bag stay behind in a chest just inside: go back in and walk up to it.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
+ ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, half your pouch and up to 5 things from your bag lie at your gravestone, marked on the map. Fetch them within 15 minutes, or the coins are gone and the things go to the gravedigger in the nearest town, who gives them back for a fee. Bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Osric, the cartographer in the town square, also gives quests that mark the great dungeons on your map, one after the other.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
  ['The wider world',['Around the town lie the hunting regions: the Ancient Ruins, the Elder Woods, Icewind Wilderness, Moonshadow Lake, The Mire, the Elven Grove, the Blazing Desert, the Ember Volcano, Seafarer Isle and Frostpeak, with more beyond.','Each has its own monsters, materials and a camp with a bank chest and a fire. The map shows their levels.','The elven town in the Elven Grove is up in the trees: walk up the winding stairs by its teleport stone. It has its own traders, an inn and a healer. Over its north bridge is the door of the Silverbough Spire, five floors of bosses that fire rings of light. Stand in the gap! Mosswater Village, Riversend Village and Driftwood Cove are up in the trees too, each with an inn. Redmesa, the sand people\'s walled town in the Blazing Desert, has an arms dealer, a general trader, a bank, a healer and an inn.','The Deepforge, down in the Ashen Cliffs camp\'s hall under the ground (go down through its gate), is for when you have reached level 99: five floors of monsters above level 100. Its iron plates glow and then erupt with lava, and its bosses wear rune armour that only a hot plate can crack.','South of the Sunspire Ruins, in the Blazing Desert, is the Sunspire Vault, harder still: walk into its mirrors to turn the sunbeam on to a boss, or nothing will hurt it. Lightkeeper Safiya lets you in.','South of Emberwatch Fort is the Hollow Throne, the hardest of them all. Your echo follows 6 seconds behind you and repeats what you did: keep out of its way, and strike the glowing mark, for that is where the boss goes next and only your echo can break its ward. Ashkeeper Veyra lets you in.','A broken ring of stone stands by the camp in the Ember Volcano. The Riftstone, found in the Hollow Throne, repairs it, and then it leads to the Forgotten Realm: this same land, grey, with monsters from level 100 to 199. The portal in the middle of town is the only way out. Fall in there and you lose your pouch and your bag. Uniques, sacks, pets and enhanced gems go to the Forgotten Ambassador, beside the portal, who gives them back for a fee.','The Forgotten Realm has bosses of its own, level 210 and up, marked on the map there. Each fights in its own way, and tells you how when it sees you. Red on the ground is where it will hurt. Get away from its place and it goes home and heals.','Dawnwatch Keep sits on the south-west peninsula, and villages, forts and coves are scattered across the land.']],
  ['Your house',['Barnaby Deeds in the town square has a cottage for you, once you do him a favour: get its deed back from the Goblin King in Goblin Fields, then bring 20 oak logs and 10 iron bars for the roof. Then it is yours for 100,000 coins. Then build a storage chest (with him or at the bank), decorate it, and later add a crafting room with workbenches of your own.','Madame Fenwick, on the road to the bank, gives you a makeover: the first one is free. She also sells capes, dyes and trims for your armour, and pet looks: a name, a coloured ring and a sparkle.','Shifty Sid sells artifacts: wear up to two for passive bonuses.']],
@@ -22728,8 +23501,8 @@ function overlay(){
   tx(mode==='chaos'?'Chaos score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+(G.cbest||0).toLocaleString()+')')+'  ·  wave '+wave:mode==='mayhem'?'Mayhem score '+mS.toLocaleString()+(newBest?'   NEW BEST!':'   (best '+G.mbest.toLocaleString()+')'):mode==='boss'||mode==='sboss'?'Boss fight lost':mode==='spire'?dgN().s+' floor '+(cur%SPFN+1)+': '+(wave>SPWV?'beaten by its boss':'reached wave '+wave+' of '+SPWV):'Reached wave '+wave+'   (best '+G.best+')',W/2,190,mode==='mayhem'&&newBest?'#8f8':'#fff',18,'center');
   tx(mode==='mayhem'?mK+' bosses slain  ·  '+kills+' kills  ·  '+Math.floor(mE/60)+'m '+(Math.floor(mE)%60)+'s':kills+' kills',W/2,224,'#fff',16,'center');
   tx(mode==='mayhem'?'Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank; you keep your pouch)':'+'+run.toLocaleString()+' coins this run'+(mode==='chaos'?' (you keep your pouch)':''),W/2,254,'#e8c020',16,'center');
-  tx(LOSTP>0?'Half your coin pouch is lost: -'+LOSTP.toLocaleString()+' coins':'Bank: '+G.bank.toLocaleString(),W/2,284,LOSTP>0?'#f86':'#e8c020',16,'center');
-  tx('You keep your items and banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
+  tx(DCHT?DCHT:'Bank: '+G.bank.toLocaleString(),W/2,284,DCHT?'#f0b060':'#e8c020',DCHT?14:16,'center');
+  tx('You keep what you wear and your banked coins. Food you ate is gone.',W/2,320,'#aaa',12,'center');
   if(!ONLINE){btn(W/2-170,380,150,44,'Return to town',toTown);btn(W/2+20,380,150,44,'Fight again',()=>reset(mode))}
   else if(OVER)btn(W/2-75,380,150,44,'OK',()=>order({k:'out'}),'#3a5a30')
  }
@@ -23780,6 +24553,7 @@ SET.vil=vilClean(SET.vil);vilSync();
    n: its name, o: [[what the option says, near: are you there?, use]], gx, gy: where to stand (or r: how far from it, on your side)} */
 function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=rlIn(P),out=has&&!up&&!rl,add=(x,y,w,h,n,o,g)=>L.push(Object.assign({x,y,w,up:h,n,o,gx:x,gy:y+20},g||{})),W1=(wx,wy)=>[wx-O[0],wy-O[1]],cap=s=>s[0].toUpperCase()+s.slice(1);
  for(const b of LBX)if(!b.op&&b.z===z)add(b.x,b.y,24,40,'Loot box',[['Open',()=>nearBox()===b,()=>openBox(b)]],{gy:b.y+14});
+ for(const q of G.grv||[])if(q.z===z)add(q.x,q.y,26,50,'Your gravestone',[['Take your things',()=>grNear()===q,grTake]],{gy:q.y+34});
  /* what you gather */
  for(const g of (GSP[z]||[]).concat(flxNear(700).map(g=>({g,x:g.x-O[0],y:g.y-O[1],k:'flax',dt:g.dt})))){const q=g.g||g,nm=g.k==='herb'?HERBS[g.t].n:g.k==='relic'?'Dig site':cap(g.k);
   add(g.x,g.y+4,24,g.k==='flax'?56:34,nm+(g.dt>0?' (growing back)':''),[[g.k==='relic'?(g.tr?'Dig for treasure':'Dig for relics'):(g.k==='clay'||g.k==='sand'?'Dig ':'Pick ')+nm.toLowerCase(),()=>Math.hypot(g.x-P.x,g.y+6-P.y)<38&&nearGsp()===q,()=>startGather(q)]],{gy:g.y+10})}
@@ -23926,7 +24700,7 @@ addEventListener('keydown',e=>{
  if(state==='town'&&TRD){if(k==='escape'){order({k:'xx'});trClose()}return}
  if(k==='escape'&&!menu&&['town','play','house','lobby','dead','won'].includes(state)&&!(state==='house'&&BUILD)){OPT=1;return}
  if(state==='town'&&k===' '&&P&&CBZ(P.zn)){if(P.spec>=50&&!P.ghost)order({k:'sp'});else note('Your special needs 50% (it refills as you go).',1.5);return}
- if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b)}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&rlNear())return rlUse();if(k==='e'&&blAt()>=0)return blUse();if(k==='e'&&dhNear()>=0)return dhUse();if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(evNear())evStart();else if(skbNear()>=0)skbStart(skbNear());else if(panNear())panStart();else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
+ if(state==='town'){if(k==='e'&&P){const b=nearBox();if(b)return openBox(b);if(grNear())return grTake()}if(k==='e'&&dgDoor()){const d=dgDoor();return open(NPCS.find(n=>n.id===d.id))}if(k==='e'&&rlNear())return rlUse();if(k==='e'&&blAt()>=0)return blUse();if(k==='e'&&dhNear()>=0)return dhUse();if(k==='e'&&nearTps())return tpsMenu();if(k==='e'&&innNear())return innOpen(innNear());if(k==='e'&&vNear())return vMenu(vNear());if(k==='e'&&P&&P.zn===18){const d=dofNear();if(d)return dofUse(d)}if(k==='e'&&P&&P.zn>=9){const c=nearCave();if(c)return caveUse(c);{const h=nearHook();if(h>=0&&G.inv.some(v=>v&&sBase(v)==='i:3'))return hangLamp(h)}const r=nearRock();if(r&&!near())return startMine(r)}if(k==='e'&&nearSfb())return sail(6);if(k==='e'&&P&&P.zn===8){if(nearBoat())return sail(6);if(!nearFire()&&!nearSpot()&&!nearTrap()&&SEA.on)return seaThrowMe()}if(k==='e'){const n=near(),tq=nearTrap();if(tq)order({k:'tc',id:tq.id});else if(n)open(n);else if(nearForge())forgeMenu();else if(nearAnvil())anvilMenu();else if(nearStation())stationMenu(nearStation());else if(nearPen())startShear();else if(nearGsp())startGather(nearGsp());else if(nearFire()&&G.inv.some(v=>ckR(v)))startCook();else if(nearSpot())startFish(nearSpot());else{const t=nearTree();if(t)startChop(t);else if(evNear())evStart();else if(skbNear()>=0)skbStart(skbNear());else if(panNear())panStart();else if(hunting())drink()}}if(k==='j'&&ONLINE&&GO&&WP==='town')order({k:'gj'});if(k==='f'&&hunting())eat();
   if(k==='q'&&hunting()&&(P.pr>0||P.pray))order({k:'pr',id:P.prayer}); /* it2: prayers and prayer potions work outside the dungeons too */
   return}
  if(state==='house'&&BUILD){if(k==='escape'){BUILD=null;return}if(k==='r'&&BUILD.drag&&BUILD.drag.i!=='c'){const p=fPos(BUILD.drag.i);fSet(BUILD.drag.i,[p[0],p[1],p[2]?0:1]);return}}

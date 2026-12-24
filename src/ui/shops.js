@@ -127,7 +127,7 @@ function sqHand(m){const q=G.sq&&G.sq[m];if(!q)return;const h=hasC(q.id);if(h<q.
    Only a spare: one in your bag while you have another (worn, in your bag, wardrobe, storage, or held by Captain Garrick) */
 const sqmN=k=>{const m=Object.keys(SQM).find(m=>SQM[m]===k),s=m&&NAME[m]?NAME[m].split(':')[0]:'Their master';return s[0]+s.slice(1).toLowerCase()};
 const SPAREX=75; /* also what a second copy gives you by itself (skDrop) */
-function skCopies(id){const [,a,b]=ip(id);return G.inv.filter(v=>v===id).length+(G.wr[+b]===+a?1:0)+(G.ward||[]).filter(v=>v===id).length+G.stor.filter(v=>sid(v)===id).length+G.claim.filter(v=>v===id).length}
+function skCopies(id){const [,a,b]=ip(id);return G.inv.filter(v=>v===id).length+(G.wr[+b]===+a?1:0)+(G.ward||[]).filter(v=>v===id).length+G.stor.filter(v=>sid(v)===id).length+G.claim.concat(grAll()).filter(v=>v===id).length}
 const spareXp=k=>Math.round(Math.max(0,...sqOpts(k).map(o=>o[2]))*SPAREX);
 const spares=k=>[...new Set(G.inv.filter(v=>v&&v.startsWith('a:'+SKSET[k]+':')&&skCopies(v)>1))];
 function spareHand(k,id){if(!spares(k).includes(id))return;G.inv[G.inv.indexOf(id)]=null;const x=spareXp(k);G.xp[k]+=x;lvl(k);sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
@@ -283,7 +283,7 @@ function shopBank(ch){ /* ch: a bank chest (keep, lakeside): no investments ther
  const x=ch===1?W/2-250:20,y=100;card(x,y,500,ch===1?330:346);
  tx('Your coins',x+250,y+30,'#ffd860',16,'center');
  tx('In the bank (safe)',x+130,y+64,'#bbb',11,'center');tx(G.bank.toLocaleString(),x+130,y+90,'#e8c020',22,'center');
- tx('In your pouch (half lost if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
+ tx('In your pouch (you drop half if you die)',x+370,y+64,'#bbb',11,'center');tx((G.purse||0).toLocaleString(),x+370,y+90,G.purse>0?'#f8a060':'#888',22,'center');
  btn(x+150,y+110,200,36,'Deposit all',depositCoins,'#3a6a30',!(G.purse>0));
  tx('Coins you pick up go in your pouch. Shops use the pouch first.',x+250,y+168,'#aaa',10,'center');
  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+30,y+186,440,1);
@@ -410,7 +410,7 @@ function qAbandon(){const q=G.q;if(!q)return;const c=qCost(q);if(!qCanAb(q))retu
  G.srep=(G.srep||0)-c;G.q=null;QO=null;splat(P.x,P.y-90,'-'+c+' reputation','#b070d0');note('Task abandoned: -'+c+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
 function qAbBtn(x,y,w,q){btn(x,y,w,30,'Abandon (-'+qCost(q)+' rep)',qAbandon,null,!qCanAb(q));if(inR(x,y,w,30))tip=['Abandon this task','Costs '+qCost(q)+' slayer reputation (you have '+(G.srep||0)+')','Reputation can drop to '+SRMIN+', no lower: then you must finish your task']}
 /* a keep relic you found and then lost (dropped, sold...): Sir Aldric has another put in the keep's chests (it2, 2026-12-17) */
-const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
+const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.concat(grAll()).some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
 function relLost(){const q=G.q;if(!q||!q.rl||!q.k||relHas('i:'+q.ri))return;q.k=0;note('Sir Aldric: "Lost the '+LANT[q.ri][0].toLowerCase()+'? I have had another put in a chest on floor '+q.f+' of the old keep."',5);save()}
 /* Sir Aldric's guide: what the dungeons are and how his tasks work, before his task list */
 let qGuide=false;

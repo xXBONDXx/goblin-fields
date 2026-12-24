@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Gravestones.** When you're knocked out in the world, up to 5 things from your bag and the coins you drop now lie at a gravestone where you fell. It's marked on your map, and you have 15 minutes of play to get there.
+- **Gravediggers.** Every town has one. If you don't reach your gravestone in time, the coins are gone, but the gravedigger in the nearest town has your things and gives them back for a fee (a tenth of their price, at least 50 coins).
+- **Falling in a dungeon.** Half your pouch and up to 5 things now wait in a chest just inside that dungeon, for as long as it takes. Tools, sacks, pets, capes and quest things always stay with you, and so does what you wear. Chaos, Mayhem and the Forgotten Realm work as before.
 - **XP past level 100.** A skill still stops at level 100, but the XP you earn after that keeps counting (from now on). Hover a skill to see it.
 - **A leaderboard for every skill.** The leaderboards by Captain Garrick have a Skills page: the top 10 in each skill and in total level, from the characters kept in accounts on the game's server.
 - **No more duplicate skilling pieces.** If you roll a set piece you already have, you get a big chunk of XP and a message instead. That's 50% more than the masters used to give for a spare.

@@ -170,6 +170,7 @@ function check(name, ok, detail) {
   check('a wolf cannot be hurt below Hunter 22', await ev("A.find(a => a.t === 'wolf').hp === ANI.wolf.hp"), await ev("A.find(a => a.t === 'wolf').hp"));
   await ev("P.hp = 1; const w = A.find(a => a.t === 'wolf'); for (let t = 0; t < 1500 && P.zn === 3; t++) { P.x = w.x - 20; P.y = w.y; townUpdate(1 / 60) }");
   check('knocked out by an animal: back in town at full HP', await ev('P.zn === 0 && P.hp === P.max'), await ev('[P.zn, P.hp]'));
+  await ev("G.grv.forEach(q => q.L.forEach(v => invAdd(v))); G.grv = []"); /* what fell at the gravestone goes back in the bag for the checks below */
   await ev("open(NPCS.find(n => n.id === 'g')); sellMode = true; window._b = G.bank; window._p = G.purse; sell(G.inv.findIndex(v => v && v.startsWith('h:rabbit:1')), 1)");
   check('Pip buys hides, and the coins go into your pouch', await ev('G.purse === window._p + Math.floor(iPrice("h:rabbit:1") / 6) && G.bank === window._b'), await ev('[window._b, G.bank, window._p, G.purse]'));
   await ev('toTown()');
@@ -384,10 +385,10 @@ function check(name, ok, detail) {
   await ev("G.house.own = 1; G.house.chest = Math.max(1, G.house.chest); open(NPCS.find(n => n.id === 'bk'))"); await wait(150);
   await ev("STORB = true; openStor()"); await wait(150); await ev("storBack()");
   check('bank storage closes back to the bank', await ev("state === 'shop' && tab === 'bk'"), await ev('[state, tab]'));
-  await ev(`G.house = ${house0}; toTown(); P.zn = 0; G.purse = 77; reset('run')`); await wait(300);
+  await ev(`G.house = ${house0}; toTown(); P.zn = 0; G.purse = 77; window.inv0 = JSON.stringify(G.inv); reset('run')`); await wait(300);
   await ev("P.hp = 0; OVER = 'dead'; fightEnd()");
   check('dying in a dungeon loses half the coin pouch (rounded up), not the bank', await ev("state === 'dead' && G.purse === 38 && LOSTP === 39 && G.bank === 120"), await ev('[state, G.purse, LOSTP, G.bank]'));
-  await ev(`toTown(); G.bank = ${coins0}; G.purse = 0`); await wait(150);
+  await ev(`toTown(); G.bank = ${coins0}; G.purse = 0; G.inv = JSON.parse(inv0); G.dch = {}`); await wait(150);
 
   // 2c. Pets: take one along, it counts as a bonus; a duplicate drop goes to the pet house
   await ev("toTown(); G.inv[27] = 'e:1'; useItem(27)");
@@ -1551,8 +1552,18 @@ function check(name, ok, detail) {
     const q2 = { zn: 9, x: 120, y: 450 }; for (let i = 0; i < 40; i++) zoneMove(q2, -1, 0, 100, .05); return d >= MHILL[2] - 2 && o[0] + q2.x < o[0] - 20 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
   check('the world follows it2\'s picture: new land all round; sea, lakes, rivers (but their bridges), the volcano and Frostpeak are solid; the old ridge is gone', await ev(`(() => { const f = (x, y) => freeAt(x, y) ? 1 : 0; const b = BRG[0] || [0, 0]; const r = { north: f(1200, -4000), east: f(7200, 600), ice: f(-1200, -5400), elder: f(3700, -4700), desert: f(8300, -4300), ruins: f(7900, -960), mire: f(-3900, 1040), grove: f(-3700, 4200), isle: f(7740, 6120), island: f(-3580, -1460), oldRidge: f(-2000, 2000), bridge: f(b[0], b[1]),
     sea: f(3000, 6400), lake: f(-2200, -1360), river: f(5900, -2840), crater: f(9480, 1700), peak: f(-5000, -4000), westEdge: f(-5900, 6000), edge: f(WX0 + 2, 0) }; return [r.north, r.east, r.ice, r.elder, r.desert, r.ruins, r.mire, r.grove, r.isle, r.island, r.oldRidge, r.bridge].every(v => v) && ![r.sea, r.lake, r.river, r.crater, r.peak, r.westEdge, r.edge].some(v => v) && BRG.length >= 2 && REG.length === 11 && REG.some(q => q[0] === 'Elder Woods') ? true : JSON.stringify(r) })()`));
+  { const r = await ev(`(() => { const keep = JSON.stringify([G.inv, G.purse, G.grv, G.grd, G.dch, G.bank]), s0 = [P.zn, P.x, P.y, P.hp, state, mode, cur, tab], sv = save; save = () => {}; const r = {};
+   r.diggers = cgList().every(c => { const o = grDig(c.k), z = o && (o.where.zone || 0), q = o && WO[z]; return o && SHOPFN[o.id] === shopGrave && freeAt(q[0] + o.where.x, q[1] + o.where.y) && Math.hypot(q[0] + o.where.x - c.wx, q[1] + o.where.y - c.wy) < 500 });
+   G.grv = []; G.grd = []; G.dch = {}; G.inv = G.inv.map(() => null); ['x:1', 'F:guide', 'l:1:40', 'n:iron:30', 'f:trout', 'f:trout', 'B:iron:9', 'w:melee:3'].forEach(v => invAdd(v)); const all = G.inv.filter(Boolean).slice().sort().join(); G.purse = 101;
+   state = 'town'; P.zn = 0; P.x = 1500; P.y = 1500; knockOut(P, 'Test.'); const q = G.grv[0]; r.fell = G.grv.length === 1 && q.L.length === 5 && q.c === 51 && G.purse === 50 && q.x === 1500 && G.inv.includes('x:1') && G.inv.includes('F:guide') && owned(q.L[0]);
+   r.far = !grNear(); P.zn = 0; P.x = 1520; P.y = 1500; r.near = grNear() === q; grTake(); r.back = !G.grv.length && G.purse === 101 && G.inv.filter(Boolean).slice().sort().join() === all;
+   const c = cgList()[3]; P.x = c.wx + 700; P.y = c.wy; knockOut(P, 'Test.'); grStep(GVT - 1); r.wait = G.grv.length === 1 && !G.grd.length; grStep(2); r.dug = !G.grv.length && G.grd.length === 5 && G.grd.every(q => q[0] === c.k) && G.purse === 50;
+   G.purse = 0; G.bank = 1e7; tab = 'gd' + c.k; let ok = true; try { shopGrave(); tab = 'gd0'; shopGrave() } catch (e) { ok = String(e) } r.draw = ok; const fee = G.grd.reduce((s, q) => s + grFee(q[1]), 0); for (const q of G.grd.slice()) grBuy(q); r.paid = G.bank === 1e7 - fee && fee >= 250 && !G.grd.length && G.inv.filter(Boolean).slice().sort().join() === all;
+   mode = 'run'; cur = 1; dchFall(7); r.chest = G.dch.a1 && G.dch.a1.L.length === 5 && G.dch.a1.c === 7; cur = 2; dchSet(); r.other = DCHP === null; cur = 1; P.x = 400; P.y = 300; dchSet(); state = 'play'; P.hp = 5; dchStep(); r.reach = !!G.dch.a1; P.x = DCHP.x; P.y = DCHP.y; dchStep(); r.open = !G.dch.a1 && !DCHP && G.inv.filter(Boolean).slice().sort().join() === all; mode = 'mayhem'; dchFall(5); r.mayhem = !Object.keys(G.dch).length;
+   const k = JSON.parse(keep); [G.inv, G.purse, G.grv, G.grd, G.dch, G.bank] = k; [P.zn, P.x, P.y, P.hp, state, mode, cur, tab] = s0; save = sv; return r })()`);
+   check('falling in the world leaves up to 5 things and the dropped coins at a gravestone for 15 minutes, then the nearest gravedigger sells them back; in a dungeon they wait in a chest inside the door (it2)', Object.values(r).every(v => v === true), r) }
   check('Dawnwatch Keep (it2): the south-west island is a peninsula; a walled castle with a gate, solid walls, towers and keep, six elven and human villagers, no trees inside', await ev(`(() => { const o = WO[33], f = (x, y) => freeAt(o[0] + x, o[1] + y); let walk = true; for (let i = 0; i <= 60; i++) if (!freeAt(-2450, 5500 + i * 20)) walk = false;
-    return walk && f(550, 740) && f(550, 600) && !f(550, 200) && !f(550, 360) && !f(250, 200) && !f(250, 500) && NPCS.filter(n => n.z === 33 && n.r !== "Cartographer").length === 6 && NPCS.filter(n => n.z === 33).every(n => f(n.x, n.y)) && !FOREST.some(t => t[0] > o[0] + 250 && t[0] < o[0] + 850 && t[1] > o[1] + 200 && t[1] < o[1] + 740) })()`));
+    return walk && f(550, 740) && f(550, 600) && !f(550, 200) && !f(550, 360) && !f(250, 200) && !f(250, 500) && NPCS.filter(n => n.z === 33 && !["Cartographer", "Gravedigger"].includes(n.r)).length === 6 && NPCS.filter(n => n.z === 33).every(n => f(n.x, n.y)) && !FOREST.some(t => t[0] > o[0] + 250 && t[0] < o[0] + 850 && t[1] > o[1] + 200 && t[1] < o[1] + 740) })()`));
   check('it2 batch 2026-12-11: herbs, flax and mire moss stack to 10 in the bag (wool does not); Brom and Elda pay up to 100k, others 10k; the minimap moves to each corner; monsters chase further and hurry home', await ev(`(() => { const inv = G.inv.slice(); G.inv = G.inv.map(() => null); for (let i = 0; i < 23; i++) invAdd('E:0'); invAdd('F:flax'); invAdd('F:flax'); invAdd('F:wool'); invAdd('F:wool'); const st = G.inv.filter(Boolean).join(','); G.inv = inv;
     const corners = [0, 1, 2, 3].map(p => { SET.mmp = p; return mmPos(170, 170).join(':') }); SET.mmp = 0;
     return st === 'E:0:10,E:0:10,E:0:3,F:flax:2,F:wool,F:wool' && slMax('w') === 100000 && slMax('a') === 100000 && slMax('lj') === 10000 && new Set(corners).size === 4 && LEASH === 1200 && RTSP > 2 })()`));

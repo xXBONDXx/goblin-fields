@@ -36,6 +36,7 @@ function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3
  for(let x=20;x<aw;x+=40){for(const y of[y0-16,y1+14]){if(kp&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW})}}
  for(let y=y0+4;y<y1+10;y+=40)for(const x of[x0-14,x1+14]){if(kp&&Math.abs(y-H/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW+Math.PI/2})}}
  if(!kp)arDress(A,L,x0,x1,y0,y1); /* torches, banners, corner posts */
+ dchProp(L); /* what you left behind here last time (world/graves.js) */
  if(VTP)vtProps(L); /* the Vault's mirrors */
  for(const [k,x0,y0] of A.p){const [x,y]=ai>=0?arBy(x0*pk,y0*pk,k==='tree'||k==='dtree'?-30:40,ai):[x0*pk,y0*pk];L.push({x,y,k:'prop:'+k,mk:PROP3[k],yw:CAMYAW,sh:k==='tree'?12:k==='dtree'?5:0})}
  return L}

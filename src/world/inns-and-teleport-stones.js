@@ -91,7 +91,7 @@ function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.le
 SHOPFN.inn=shopInn;
 const tpsHas=id=>id==='town'||!!(G&&Array.isArray(G.tps)&&G.tps.includes(id));
 const nearTps=()=>{if(P&&DHZ(P.zn)){if(state!=='town')return null;for(const t of TPS)if(t.z===P.zn&&Math.abs(t.x-P.x)<44&&Math.abs(t.y+22-P.y)<40)return t;return null}if(!P||rlIn(P)||elUp(P)||state!=='town'||!WO[P.zn])return null;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;for(const t of TPS){const q=WO[t.z];if(!q)continue;const tx_=q[0]+t.x,ty_=q[1]+t.y;if(t.pad?Math.abs(tx_-x)<36&&Math.abs(ty_+44-y)<36:Math.abs(tx_-x)<44&&Math.abs(ty_+22-y)<40)return t}return null}; /* by world position: the pads stand out in the wilds */
-function tpsTick(){const t=nearTps();if(!t||tpsHas(t.id))return;if(!Array.isArray(G.tps))G.tps=[];G.tps.push(t.id);save();sfx('summon');
+function tpsTick(){trTick(); /* the eagles and carts (world/travel.js) */const t=nearTps();if(!t||tpsHas(t.id))return;if(!Array.isArray(G.tps))G.tps=[];G.tps.push(t.id);save();sfx('summon');
  burst(t.x,t.y-40,24,['#c89aff','#ffffff','#7a4ad0'],120,.8,-50);note('You attune to the teleport stone. Any stone can bring you back here'+(t.lv>1?' (needs Magic '+t.lv+')':'')+'.',4)}
 const tpsOpts=fromHouse=>TPS.filter(t=>tpsHas(t.id)&&!(P&&!fromHouse&&t.z===P.zn&&nearTps()===t)).sort((a,b)=>a.lv-b.lv).map(t=>[t.n+(G.lv.magic<t.lv?' (Magic '+t.lv+')':''),()=>tpsGo(t.id,fromHouse)]);
 function tpsMenu(){const L=tpsOpts(false);if(!L.length)return note('Walk up to other teleport stones to attune to them. Then this one can take you there.',4);

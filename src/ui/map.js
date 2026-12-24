@@ -19,7 +19,7 @@ function drawMini0(cx,cy){const k=MAPK,mw=MMW,mh=MMH,sx=Math.round(cl((cx+W/2-WX
   tx('N',qx+nx*(r+7),qy+ny*(r+7)+4,'#ffd860',10,'center')}
  ctx.save();ctx.beginPath();ctx.rect(0,0,mw,mh);ctx.clip();
  const dot=(p,c,s)=>{const q=WO[p.zn];if(!q)return;ctx.fillStyle=c;ctx.fillRect(Math.round(x0+(q[0]+p.x-WX0)*k)-1,Math.round(y0+(q[1]+p.y-WY0)*k)-1,s,s)};
- if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='farm'||q.t==='guild'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
+ if(!rlIn(P)){if(!MICO)MICO=mapIcons();const V=[];for(const q of MICO)if((q.t==='town'||q.t==='dgn'&&(!q.dk||cgSeen(q.dk))||q.t==='mine'||q.t==='farm'||q.t==='guild'||q.t==='roost'||q.t==='camp'||q.t==='bank'&&MSC>=1.2)&&!fogHid(q.x,q.y)){const x=x0+(q.x-WX0)*k+(q.nx||0),y=y0+(q.y-WY0)*k;if(x>-8&&y>-8&&x<mw+8&&y<mh+8)V.push({q,x,y,p:MPRI[q.t]})}
   for(const g of flxNear(1700))if(g.a){const X=x0+(g.x-WX0)*k,Y=y0+(g.y-WY0)*k;if(X>-8&&Y>-8&&X<mw+8&&Y<mh+8)V.push({q:{t:'flax'},x:X,y:Y,p:MPRI.flax})}
   V.sort((a,b)=>a.p-b.p);for(const {q,x,y} of mapPlace(V,11))mIcon(q.t,x,y)} /* towns and camps on the minimap, never on top of each other (item 28) */
  if(!rlIn(P)){qlMark(x0,y0,k,4);evMark(x0,y0,k,3.5);blMark(x0,y0,k,3.5);gvMark(x0,y0,k,4)} /* a world event (world/world-events.js) */
@@ -61,6 +61,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  L.push({t:'dgn',x:WO[5][0]+DOUT[0],y:WO[5][1]+DOUT[1]-40,n:"Captain Garrick's dungeons"});
  L.push({t:'church',x:DC.x,y:DC.y,n:'The Chapel of the First Forge'});
  for(const f of FRM)L.push({t:'farm',x:f.x+FRMW/2,y:f.y+FRMH/2,n:f.n+': crops for cooking'});
+ for(const s of TRS)if(s.k==='e')L.push({t:'roost',x:s.x,y:s.y,n:'Giant eagles: '+s.n});
  for(const g of GDL)L.push({t:'guild',x:g.x+GDW/2,y:g.y+GLH/2-40,n:g.n+' ('+SK[g.k]+' '+GUL+')'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});
  for(const t of TPS)if(WO[t.z])L.push({t:'tps',x:WO[t.z][0]+t.x,y:WO[t.z][1]+t.y,n:'Teleport stone: '+t.n+(t.lv>1?' (Magic '+t.lv+')':''),id:t.id});
@@ -71,7 +72,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
-const MPRI={flax:9,church:1.5,farm:1.7,guild:1.4,town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
+const MPRI={flax:9,church:1.5,farm:1.7,guild:1.4,roost:1.45,town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */
 function mapPlace(L,g){const out=[],cell=new Map(),k=(i,j)=>i+','+j;for(const q of L){const i=Math.floor(q.x/g),j=Math.floor(q.y/g);let hit=false;
   for(let a=i-1;a<=i+1&&!hit;a++)for(let b=j-1;b<=j+1&&!hit;b++)for(const r of cell.get(k(a,b))||[])if((r.x-q.x)*(r.x-q.x)+(r.y-q.y)*(r.y-q.y)<g*g){hit=true;break}
@@ -88,6 +89,7 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);if(t==='flax'){ctx.fil
  else if(t==='tps'){ctx.fillStyle='#b080ff';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+3,y+4);ctx.lineTo(x-3,y+4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-.5,y-2,1,3)}
  else if(t==='farm'){ctx.fillStyle='#4a9a30';ctx.beginPath();ctx.moveTo(x-1,y-2);ctx.lineTo(x-5,y-7);ctx.lineTo(x,y-5);ctx.lineTo(x+5,y-7);ctx.lineTo(x+1,y-2);ctx.fill();ctx.fillStyle='#f08a2a';ctx.beginPath();ctx.moveTo(x-3.5,y-3);ctx.lineTo(x+3.5,y-3);ctx.lineTo(x,y+7);ctx.closePath();ctx.fill();ctx.stroke()}
  else if(t==='guild'){ctx.fillStyle='#2a4a8a';ctx.fillRect(x-5,y-6,10,8);ctx.beginPath();ctx.moveTo(x-5,y+2);ctx.lineTo(x,y+7);ctx.lineTo(x+5,y+2);ctx.fill();ctx.strokeRect(x-5.5,y-6.5,11,8.5);ctx.fillStyle='#ffd860';ctx.fillRect(x-3,y-3,6,2);ctx.fillRect(x-1,y-3,2,7)}
+ else if(t==='roost'){ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.moveTo(x,y+4);ctx.quadraticCurveTo(x-3,y-3,x-8,y-4);ctx.quadraticCurveTo(x-4,y-8,x,y-2);ctx.quadraticCurveTo(x+4,y-8,x+8,y-4);ctx.quadraticCurveTo(x+3,y-3,x,y+4);ctx.fill();ctx.stroke();ctx.fillStyle='#f4ecd8';ctx.fillRect(x-1.5,y-4,3,3)}
  else if(t==='church'){ctx.fillStyle='#74747e';ctx.fillRect(x-5,y,10,5);ctx.strokeRect(x-5.5,y-.5,11,6);ctx.fillStyle='#8e8e98';ctx.fillRect(x-3,y-3,6,3);ctx.fillStyle='#6ad8ff';ctx.beginPath();ctx.moveTo(x-2.5,y-3);ctx.lineTo(x,y-9);ctx.lineTo(x+2.5,y-3);ctx.fill();ctx.fillStyle='#1a1418';ctx.fillRect(x-1,y+1,3,4)}
  else if(t==='spring'){ctx.fillStyle='#60d8f0';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-1,y-7,2,3)}
  else if(t==='you')youDot(x,y,false)

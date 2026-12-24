@@ -120,6 +120,7 @@ function drawHall(z){const h=DH[z-DHZ0],t=performance.now()/1000,w=zW(z),hh=zH(z
  if(h.town)up(h.sm[0],h.sm[1],'dhforge',dhForge3);if(h.df){up(h.df[0],h.df[1],'dfforge',dfForge3);if(nearP(h.df[0],h.df[1]))UIQ.push(()=>{const [x,y]=w2s(h.df[0],h.df[1]);tx(DFN.toUpperCase(),x,y-170*ZM,'#ffd8a8',12,'center')});dgDoorSign(z)}
  for(const s of SMLT)if(s.dh&&s.z===z)up(s.x,s.y,'dhsm:'+s.k,()=>IBM['smf_'+s.k]());
  for(const tq of TPS)if(tq.z===z&&nearP(tq.x,tq.y)){const nr=nearTps()===tq;UP3.push({wx:tq.x,wy:tq.y,f:()=>{U3(tq.x,tq.y);sh3(tq.x,tq.y,22);m3('t3:tps',T3M.tps,tq.x,tq.y,CAMYAW,8,false,{st:1});U1(tq.x,tq.y);tx(nr?'[E] TELEPORT':'TELEPORT STONE',tq.x,tq.y+10*ZM,'#f8e0a0',10,'center');if(!nr&&!tpsHas(tq.id))tx('walk up to attune',tq.x,tq.y+22*ZM,'#f8e0a0',10,'center')}})}
+ trHall(z,up); /* the mine cart (world/travel.js) */
  lootW(z,[0,0]);graveW(z,[0,0]);const all=[];
  {const nr=near();for(const n of NPCS)if(n.z===z)all.push({y:n.y,f:()=>drawNpc(n,n===nr)})}
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===z){all.push({f:()=>drawPlayer(p,true)});if(!p.busy)petFollow(p,all)}}else{all.push({f:()=>drawPlayer(P,true)});petFollow(P,all)}

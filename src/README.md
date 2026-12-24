@@ -30,6 +30,7 @@ In the order they're joined:
 | `data/weapon-kinds.js` | the kinds of weapon in each metal: rapiers, falchions, spears, battleaxes, crossbows, wands, tomes, orbs, scythe staffs, sceptres, longbows, shortbows, throwing knives (`WKN`, ids in `WTI`), their uniques (`VSR`, `WUQ`), what only they do (`mFan`, `mSweep`, `farK`), their icons (`wtIcon`) |
 | `data/farm-items.js` | crops and their seeds (`CROP`), and the meals cooked from several things (`MEALR`) |
 | `data/guild-data.js` | the eight guilds (`GDL`): where their grounds are, their benches, trees, rocks, pond, herbs and trap posts, and what is solid there |
+| `data/travel-data.js` | where the giant eagles' roosts (`EGL`) and the mine carts (`MCT`) are |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/sid-cousins.js` | Shifty Sid's three cousins in other towns and the artifacts only they sell (`dl`), the skilling-XP kind `sx` |
@@ -144,6 +145,7 @@ In the order they're joined:
 | `skills/flax.js` | the flax fields out in the meadows (`flxCell`), and how every flax patch looks |
 | `skills/farming.js` | the two farms (`FRM`): the farmers' beds, your own plots (`G.farm`), picking and planting, cooking meals (`mealCook`), how crops and meals look |
 | `skills/guild.js` | the guilds: level 60, +10% XP, each master's quest for the bank chest (`GUQ`, `G.guq`), contracts (`G.gc`: rush, mixed, golden), the marks shop (`G.gm`, `GUM`), how they look |
+| `world/travel.js` | giant eagles and mine carts: their quests (`EGQ`, `G.trv`), the menu, the fare, the keepers' screen, the models, and the short ride (`RIDE`) |
 | `town/workshop-and-forge.js` | the workshop and the forge |
 | `world/mines.js` | the mines in 3D |
 | `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |

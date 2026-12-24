@@ -18,6 +18,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  if(z===30&&!rl)add(RPT[0],RPT[1],48,120,G.rift===1?'The portal':'A broken ring',[[G.rift===1?'Step through':'Look at it',rlNear,rlUse]],{gy:RPT[1]+48});
  if(rl)add(RPE[0]-WX0,RPE[1]-WY0,48,120,'The way home',[['Go home',rlNear,rlUse]],{r:88});
  if(out)dhGates().forEach((d,i)=>{if(!d)return;const [x,y]=W1(d[0],d[1]);add(x,y,60,130,DH[i].camp?'The Ashen Cliffs camp':DH[i].n,[['Go down',()=>dhNear()===i,dhUse]],{gx:x+d[2]*50,gy:y+d[3]*50})});
+ for(const s of TRS)if(s.k==='c'?s.z===z:out){const [x,y]=s.k==='c'?[s.x,s.y]:W1(s.x,s.y);add(x,y,70,s.k==='c'?50:90,s.k==='c'?'Mine cart':'Giant eagle',[['Travel...',()=>trNear()===s,trUse]],{gx:x,gy:y+(s.k==='c'?44:62)})}
  if(DHZ(z)){const h=DH[z-DHZ0];add(h.st[0],h.st[1]+20,44,80,'The stairs',[['Climb back up',()=>dhNear()>=0,dhUse]],{gy:h.st[1]+70});const I=dhInn(h.i);if(I&&h.ik)add(h.ik[0],h.ik[1],22,56,'Innkeeper '+I.k,[['Talk',()=>innNear()===I,()=>innOpen(I)]],{gy:h.ik[1]+36})}
  if(z===DPZ)DPR.forEach((r,i)=>add(r.c[0],r.c[1],34,50,r.n,[['Open the chest',()=>dpNear()===i,dpUse]],{gy:r.c[1]+30}));
  if(CAVE[z])for(const c of ['up','dn'])if(CAVE[z][c]){const [x,y]=CAVE[z][c];add(x,y,46,80,c==='up'?'The way up':'The way down',[[cap(caveSay(c)),()=>nearCave()===c,()=>caveUse(c)]],{gy:y+30})}

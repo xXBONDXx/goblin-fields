@@ -138,6 +138,8 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
     runs[name].push('dev ' + dv1.sig);
 
     // boats: wherever you sail, whichever player you are, you can walk off (half of them used to land in the water beside a narrow pier)
+    check('an eagle or a mine cart puts you at its stop, whichever player you are; a made-up stop does nothing', await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of TRS) { worldOrder(1, { k: 'tp', g: t.id }); if (t.k === 'e' ? p.zn !== 0 || !freeAt(WO[0][0] + p.x, WO[0][1] + p.y) || Math.hypot(WO[0][0] + p.x - t.x, WO[0][1] + p.y - t.y) > 95 : p.zn !== t.z || !dhOK(p.zn, p.x, p.y)) bad.push(t.id) }
+      const at = JSON.stringify([p.zn, p.x, p.y]); for (const g of ['nope', 5, {}, '__proto__', null]) worldOrder(1, { k: 'tp', g, z: g === null ? 34 : undefined }); if (JSON.stringify([p.zn, p.x, p.y]) !== at) bad.push('moved'); [p.zn, p.x, p.y] = was; return !bad.length || bad.join() })()`));
     const sail_ = await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of VSTOP) if (t.kind === 'boat') for (let s = 0; s < 4; s++) { const q = PL[s], mine_ = q || null; PL[s] = p; p.slot = s; worldOrder(s, { k: 'tp', v: t.id }); PL[s] = mine_; PL[1] = p; p.slot = 1;
       const o = [p.zn, p.x, p.y], at = WO[p.zn], ok = Math.abs(at[0] + p.x - t.wx) < 30 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => { p.zn = o[0]; p.x = o[1]; p.y = o[2]; for (let i = 0; i < 30; i++) zoneMove(p, x, y, 155, TK); return Math.abs(WO[p.zn][0] + p.x - at[0] - o[1]) + Math.abs(WO[p.zn][1] + p.y - at[1] - o[2]) > 40 });
       if (!ok) bad.push(t.n + ' ' + s) } [p.zn, p.x, p.y] = was; return bad })()`);

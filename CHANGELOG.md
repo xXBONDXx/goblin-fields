@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Giant eagles.** Eight roosts up in the mountains, marked on the map. Do a small job for Isaura Fell at the High Pass
+  roost, and the eagles will fly you between every roost you have walked to.
+- **Mine carts.** They run between the four dwarven halls. Help Bruna Railhand in Stonedeep mend the line, then ride to
+  every hall you have walked to. Both cost a few coins, more for longer trips, and show a short ride you can skip.
 - **Read what's new in the game.** Options has a new page, What's new, with the latest changes, newest first. Scroll with the mouse wheel or the buttons.
 - **Eight skill guilds.** Woodcutting by Pinebrook Village, Mining by the Dark Oak, Fishing by Gullhaven, Smithing by Crossway, Cooking by Fernford, Crafting just north of the city wall, Pharmacology by the elven town and Hunter by The Mire camp. Each opens at level 60 in its skill, has what that skill needs close together, and teaches you 10% faster. They are marked with a shield on the map.
 - **A quest and a bank chest in every guild.** Each guild master wants a batch of goods and one harder thing. Bring them bit by bit, and the guild's bank chest is yours to use.

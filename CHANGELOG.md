@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Dishes: better food from your crops.** Every food you can cook now has a dish: add crops to the cooked food on any fire. Trout becomes trout chowder, a rhino steak becomes a rhino steak dinner. There are 38 of them, up to Cooking 98, and each heals more than any plain food of its level.
+- **Grow herbs for potions.** Both farmers sell seeds for all eight herbs. Plant them in your own plots and pick six herbs from each. They need Pharmacology levels and train it.
 - **The Gloamdeep.** A big new cave in the Elder Woods. Its mouth is safe, and the further in you go the harder it gets, from level 30 to 99. Four side rooms hold treasure chests, each guarded by something tougher than the way past it. The Gloam Mother waits at the very end with the best chest of all. Beat a room's guards to open its chest; it fills again after 30 minutes.
 - **The Skilling Guild.** New grounds just north of the city wall, with a yard each for Woodcutting, Mining, Fishing, Cooking, Smithing and Crafting. A yard opens at level 60 in its skill. Trees, rocks, a fishing pond, a furnace and all the benches stand close together beside a banker, and you learn 10% faster there.
 - **Four new kinds of contract**, worth doing at any high level. Guildmaster Aldous gives out rush orders (25 minutes), mixed orders from three skills, golden orders and fine work. They pay coins and guild marks. Marks buy XP lessons, unique fragments, an enhanced gem of your choice and skilling set pieces you're missing.

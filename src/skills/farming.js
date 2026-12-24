@@ -5,7 +5,9 @@
 const FRMB=['potato','carrot','onion','cabbage','tomato','corn','pumpkin','potato']; /* the farmer's beds */
 /* a bed: {k:'crop', c: what grows in it, own: 'farm:plot' for one of yours, x, y in world coordinates, n: picks left, dt: regrow} */
 const FRMS=FRM.map((f,i)=>FRMB.map((c,j)=>({k:'crop',c,x:f.x+75+(j%4)*112,y:f.y+75+(j>>2)*88,n:4,dt:0})).concat([0,1,2,3,4,5].map(j=>({k:'crop',own:i+':'+j,x:f.x+75+(j%3)*112,y:f.y+265+Math.floor(j/3)*78,n:0,dt:0}))));
-for(const r of MEALR){for(const [q] of r.need)if(COOKR[q])r.lv=Math.max(r.lv,COOKR[q].lv);FOOD[r.k].c=Math.round(1.2*r.need.reduce((s,[q,n])=>s+n*(COOKR[q]?FOOD[COOKR[q].o.slice(2)].c:iPrice(q)),0))}
+/* how much each dish heals: a third more than the food in it, and always at least 2 more than the best plain food you can cook at its level */
+const mealBest=lv=>Math.max(...Object.values(COOKR).filter(r=>r.lv<=lv).map(r=>FOOD[r.o.slice(2)].h));
+for(const r of MEALR){if(r.b)r.h=Math.max(Math.round(FOOD[r.b].h*1.33),mealBest(r.lv)+2+Math.floor(Math.max(0,r.lv-50)/8));r.xp=20+Math.round(r.lv*3.5);FOOD[r.k].h=r.h;FOOD[r.k].c=Math.round(1.2*r.need.reduce((s,[q,n])=>s+n*(q[0]==='f'?FOOD[q.slice(2)].c:iPrice(q)),0))}
 function frmNear(R){if(!flxOut())return [];const x=WO[P.zn][0]+P.x,y=WO[P.zn][1]+P.y;for(let i=0;i<FRM.length;i++){const f=FRM[i];if(x>f.x-R&&x<f.x+FRMW+R&&y>f.y-R&&y<f.y+FRMH+R)return FRMS[i].filter(g=>Math.abs(g.x-x)<R&&Math.abs(g.y-y)<R)}return []}
 /* your plot: what's in it, or null; and how far it has grown (0 to 1) */
 const frmPl=g=>{const q=G.farm&&G.farm[g.own];return q&&CROP[q.k]&&q.n>0?q:null},frmGr=q=>Math.max(0,Math.min(1,(Date.now()-q.at)/(CROP[q.k].t*6e4)));
@@ -14,24 +16,26 @@ const frmC=g=>g.own?(frmPl(g)||{}).k||'':g.c;
 /* what [E] does here, and what it says */
 function frmHint(g){if(!g.own)return g.dt>0?'Picked clean: it will grow back soon':bl('cook')<CROP[g.c].lv?CROP[g.c].n+': needs Cooking '+CROP[g.c].lv:'[E] pick '+cropPl(g.c);
  const q=frmPl(g);return !q?'[E] plant something in your plot':frmGr(q)<1?'Your '+cropPl(q.k)+': ready in '+frmLeft(q):'[E] pick your '+cropPl(q.k)}
-const cropPl=k=>({potato:'potatoes',tomato:'tomatoes',corn:'sweetcorn'})[k]||k+'s';
-function frmUse(g){const q=g.own&&frmPl(g);if(g.own&&!q){const L=CROPK.filter(k=>hasN('F:sd_'+k)>0);if(!L.length)return note('This plot is yours to plant. The farmer here sells seeds.',3);
-  return openMenu('Plant what?',L.map(k=>[CROP[k].n+' ('+hasN('F:sd_'+k)+') - '+CROP[k].t+' min'+(bl('cook')<CROP[k].lv?' - Cooking '+CROP[k].lv:''),()=>frmPlant(g,k)]).concat([['Cancel',()=>{}]]))}
+const cropPl=k=>({potato:'potatoes',tomato:'tomatoes',corn:'sweetcorn'})[k]||(CROP[k].herb!=null?CROP[k].n.toLowerCase():k+'s');
+function frmUse(g){const q=g.own&&frmPl(g);if(g.own&&!q){const L=CROPK.concat(HERK).filter(k=>hasN('F:sd_'+k)>0);if(!L.length)return note('This plot is yours to plant. The farmer here sells seeds.',3);
+  return openMenu('Plant what?',L.map(k=>[CROP[k].n+' ('+hasN('F:sd_'+k)+') - '+CROP[k].t+' min'+(bl(crSk(k))<CROP[k].lv?' - '+SK[crSk(k)]+' '+CROP[k].lv:''),()=>frmPlant(g,k)]).concat([['Cancel',()=>{}]]))}
  if(q&&frmGr(q)<1)return note('Your '+cropPl(q.k)+' will be ready in '+frmLeft(q)+'.',2.5);if(!g.own&&g.dt>0)return note('Picked clean: it will grow back soon.',2);
- const k=frmC(g);if(bl('cook')<CROP[k].lv)return note('You need Cooking level '+CROP[k].lv+' to pick '+cropPl(k)+'.',3);
+ const k=frmC(g);if(bl(crSk(k))<CROP[k].lv)return note('You need '+SK[crSk(k)]+' level '+CROP[k].lv+' to pick '+cropPl(k)+'.',3);
  GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
-function frmPlant(g,k){if(nearGsp()!==g||frmPl(g))return;if(bl('cook')<CROP[k].lv)return note('You need Cooking level '+CROP[k].lv+' to grow '+cropPl(k)+'.',3);if(takeId('F:sd_'+k,1)<1)return;
- if(!G.farm)G.farm={};G.farm[g.own]={k,at:Date.now(),n:FRMN};sfx('click');burst(P.x,P.y+6,8,['#6a4a2a','#8a6a3a'],50,.4,120);note('Planted! Your '+cropPl(k)+' will be ready in '+CROP[k].t+' minutes, even while you\'re away.',3.5);save()}
+function frmPlant(g,k){if(nearGsp()!==g||frmPl(g))return;if(bl(crSk(k))<CROP[k].lv)return note('You need '+SK[crSk(k)]+' level '+CROP[k].lv+' to grow '+cropPl(k)+'.',3);if(takeId('F:sd_'+k,1)<1)return;
+ if(!G.farm)G.farm={};G.farm[g.own]={k,at:Date.now(),n:frmN(k)};sfx('click');burst(P.x,P.y+6,8,['#6a4a2a','#8a6a3a'],50,.4,120);note('Planted! Your '+cropPl(k)+' will be ready in '+CROP[k].t+' minutes, even while you\'re away.',3.5);save()}
 /* one picked (craftUpdate, crafting.js) */
-function frmPick(g){const q=g.own&&frmPl(g),k=frmC(g),id='F:'+k;if(!k||g.dt>0||g.own&&(!q||frmGr(q)<1)){GTH=null;return}
+function frmPick(g){const q=g.own&&frmPl(g),k=frmC(g),id=k&&crId(k),sk=k&&crSk(k);if(!k||g.dt>0||g.own&&(!q||frmGr(q)<1)){GTH=null;return}
  if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}if(evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080');
- G.log[id]=1;G.xp.cook+=sxp('cook',4+Math.round(CROP[k].lv*.5));lvl('cook');splat(P.x,P.y-48,'+1 '+CROP[k].n.toLowerCase(),CROP[k].c);sfx('click');
+ G.log[id]=1;G.xp[sk]+=sxp(sk,4+Math.round(CROP[k].lv*.5));lvl(sk);splat(P.x,P.y-48,'+1 '+CROP[k].n.toLowerCase(),CROP[k].c);sfx('click');
  if(q){if(--q.n<=0){delete G.farm[g.own];GTH=null}}else if(--g.n<=0){g.dt=60*dv('res');GTH=null}save()}
 function frmTick(dt){for(const L of FRMS)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=4}}
 /* the meals you have everything for: [[meal, how many]] (cookMenu) */
 const mealN=r=>Math.min(...r.need.map(([q,n])=>Math.floor(hasN(q)/n))),mealList=()=>MEALR.map(r=>[r.o,mealN(r)]).filter(q=>q[1]>0).reverse();
 const mealSay=r=>r.need.map(([q,n])=>(n>1?n+' ':'')+iName(q).toLowerCase()).join(' + ');
-function mealBook(){openMenu('Meals',MEALR.map(r=>[r.n+' (heals '+r.h+', Cooking '+r.lv+'): '+mealSay(r),()=>{}]))}
+/* the dishes, 10 to a page; it opens at the ones around your own level */
+function mealBook(pg){const N=Math.ceil(MEALR.length/10);if(pg==null)pg=Math.floor(Math.max(0,MEALR.filter(r=>r.lv<=bl('cook')).length-1)/10);
+ openMenu('Dishes, page '+(pg+1)+' of '+N,MEALR.slice(pg*10,pg*10+10).map(r=>[r.n+' (heals '+r.h+', Cooking '+r.lv+'): '+mealSay(r),()=>mealBook(pg)]).concat(pg<N-1?[['Next page',()=>mealBook(pg+1)]]:[],pg?[['Page before',()=>mealBook(pg-1)]]:[],[['Close',()=>{}]]))}
 function mealWhy(r){return bl('cook')<r.lv?'You need Cooking level '+r.lv+' to cook that.':r.lv>=TOOLS_LV&&!hasTools()?'You need cooking tools in your bag for that. Pip sells them.':mealN(r)<1?'You have cooked everything you can.':''}
 /* one meal cooked; false = stop */
 function mealCook(r){const to=bestOf('t'),tb=TOOLB[to];if(!invFree()&&skRoom(G,'cook')<1&&!r.need.some(([q,n])=>G.inv.some(v=>isId(v,q)&&qty(v)<=n))){note('Your inventory is full!');return false}
@@ -40,10 +44,11 @@ function mealCook(r){const to=bestOf('t'),tb=TOOLB[to];if(!invFree()&&skRoom(G,'
 /* ---- looks: a bed of earth, and its plants in 3 rows (st 1 sprouts, 2 half grown, 3 ripe) ---- */
 const bed3=own=>{const F=[...box3(-46,0,-29,46,2.4,29,'#5a4028')];for(const z of[-17,0,17])F.push(...lat3(0,0,0,1,1,.1,4,'#5a4028'),...box3(-43,2.4,z-5,43,4.6,z+5,'#6a4c30'));
  if(own)for(const [a,b,c,d] of[[-49,-32,49,-28],[-49,28,49,32],[-49,-28,-45,28],[45,-28,49,28]])F.push(...box3(a,0,b,c,6,d,'#8a6236'));return F};
-function crop3(k,st,row){const F=[],n=k==='pumpkin'?3:k==='cabbage'||k==='corn'?4:5,c=CROP[k].c,b=(x,y,z,r,q,o)=>F.push(...sph3(x,y,z,r,q,Object.assign({n:6,m:4},o||{})));
+function crop3(k,st,row){const F=[],hb=CROP[k].herb!=null,n=k==='pumpkin'?3:k==='cabbage'||k==='corn'||hb?4:5,c=CROP[k].c,b=(x,y,z,r,q,o)=>F.push(...sph3(x,y,z,r,q,Object.assign({n:6,m:4},o||{})));
  for(let i=0;i<n;i++){const x=-38+76*(i+.5)/n+((i+row)%2?2:-2),z=(i*7+row*5)%5-2,y=4.4,s=st/3,g=['#4a9a30','#5aa838','#3f8a2c'][(i+row)%3];
   if(st===1){for(const d of[-1,1])F.push(...grp3({x,y,z,rz:d*.5},box3(-.5,0,-.5,.5,4.5,.5,g),box3(-1.3,3.6,-.4,1.3,5,.4,'#7ac850')));continue}
-  if(k==='potato'){b(x,y+3*s,z,5.6*s+.6,g,{sy:.8});if(st===3){b(x+3,y+6,z+1,1.3,'#f4f0ff');b(x-3,y+5.4,z+2,1.1,'#f4f0ff');b(x+4.5,y,z+4,2.3,c,{sx:1.3})}}
+  if(hb){for(let j=0;j<5;j++){const a=j*1.256+i;F.push(...grp3({x,y,z,rz:Math.cos(a)*.6,rx:Math.sin(a)*.6},box3(-1.5,2*s,-.3,1.5,(9+j%2*2)*s,.3,g)))}if(st===3)for(const [u,v,w] of[[0,12.5,0],[3.4,10,1.6],[-3.2,10.4,1.8]]){F.push(...box3(x+u-.3,y+3,z+w-.3,x+u+.3,y+v,z+w+.3,'#4a8a3a'));b(x+u,y+v,z+w,2.1,c)}}
+  else if(k==='potato'){b(x,y+3*s,z,5.6*s+.6,g,{sy:.8});if(st===3){b(x+3,y+6,z+1,1.3,'#f4f0ff');b(x-3,y+5.4,z+2,1.1,'#f4f0ff');b(x+4.5,y,z+4,2.3,c,{sx:1.3})}}
   else if(k==='carrot'){for(let j=0;j<5;j++){const a=j*1.256+i;F.push(...grp3({x,y,z,rz:Math.cos(a)*.42,rx:Math.sin(a)*.42},box3(-.55,0,-.35,.55,11*s,.35,g),box3(-1.5,7*s,-.3,1.5,8.2*s,.3,'#6ac040')))}if(st===3)b(x,y+.4,z,2.3,c,{sy:.7})}
   else if(k==='onion'){for(let j=0;j<4;j++){const a=j*1.57+i;F.push(...grp3({x,y,z,rz:Math.cos(a)*.25,rx:Math.sin(a)*.25},lat3(0,0,0,.75,.2,13*s,4,'#5ab050')))}if(st===3)b(x,y+.8,z,3,c,{sy:.8})}
   else if(k==='cabbage'){b(x,y+2.6*s,z,5*s,c);for(let j=0;j<5;j++){const a=j*1.256+i;b(x+Math.cos(a)*5*s,y+1.6*s,z+Math.sin(a)*4*s,3.4*s,'#5a9a3a',{sy:.55})}}
@@ -63,7 +68,8 @@ function frmDraw(){if(!flxOut()||RLD)return;const wx=WO[P.zn][0]+P.x,wy=WO[P.zn]
 function cropIco(id,g){const sd=id.startsWith('sd_'),k=sd?id.slice(3):id,c=CROP[k].c;
  if(sd){iFill(g,[[-12,-14],[12,-14],[13,16],[-13,16]],'#d8c090');g.fillStyle='#b89a64';g.fillRect(-12,-14,24,5);g.save();g.translate(0,4);g.scale(.5,.5);cropIco(k,g);g.restore();return}
  const o=(x,y,rx,ry,q,a)=>{g.fillStyle=IOL;g.beginPath();g.ellipse(x,y,rx+1.4,ry+1.4,a||0,0,7);g.fill();g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,a||0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x-rx*.35,y-ry*.4,rx*.3,ry*.24,a||0,0,7);g.fill()},leaf=(L,q)=>iFill(g,L,q||'#4a9a30');
- if(k==='potato'){o(0,0,15,11,c,-.35);g.fillStyle=shade(c,-45);for(const [x,y] of[[-6,2],[3,-4],[6,5],[-1,7]])g.fillRect(x,y,2.4,1.6)}
+ if(CROP[k].herb!=null){leaf([[-2,16],[-15,-2],[-5,2],[0,16]]);leaf([[2,16],[15,-2],[5,2],[0,16]],'#5aa838');o(0,-8,6,6,c);o(-9,-3,4,4,c);o(9,-3,4,4,c)}
+ else if(k==='potato'){o(0,0,15,11,c,-.35);g.fillStyle=shade(c,-45);for(const [x,y] of[[-6,2],[3,-4],[6,5],[-1,7]])g.fillRect(x,y,2.4,1.6)}
  else if(k==='carrot'){leaf([[-2,-8],[-10,-20],[-3,-15],[0,-23],[3,-15],[10,-20],[2,-8]]);iFill(g,[[-7,-7],[0,-10],[7,-7],[5,4],[0,20],[-5,4]],c);g.fillStyle=shade(c,-40);g.fillRect(-5,-1,6,1.4);g.fillRect(0,5,4,1.4)}
  else if(k==='onion'){leaf([[-3,-8],[-5,-22],[0,-13],[5,-22],[3,-8]]);o(0,4,12.5,11.5,c);g.strokeStyle=shade(c,-40);g.lineWidth=1.3;for(const s of[-1,1]){g.beginPath();g.moveTo(0,-8);g.quadraticCurveTo(s*9,4,0,15);g.stroke()}}
  else if(k==='cabbage'){o(-9,4,8,11,'#5a9a3a',.4);o(9,4,8,11,'#5a9a3a',-.4);o(0,1,11.5,12.5,c);g.strokeStyle='#d8f0a8';g.lineWidth=1.6;g.beginPath();g.moveTo(0,12);g.lineTo(0,-6);g.moveTo(0,4);g.lineTo(-6,-3);g.moveTo(0,4);g.lineTo(6,-3);g.stroke()}

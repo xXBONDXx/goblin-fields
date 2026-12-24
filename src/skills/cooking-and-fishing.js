@@ -156,7 +156,7 @@ function startCook(only){const n=nextCook(only);if(n.why)return note(n.why,3);CK
 function cookList(){const M={};const add=v=>{if(v&&ckR(v)){const b=stk(v)?sBase(v):v;M[b]=(M[b]||0)+qty(v)}};G.inv.forEach(add);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach(add);return Object.entries(M)}
 /* it2: pick what to cook. go(id) starts it (id null = everything, best first) */
 function cookMenu(title,go){const L=cookList(),ML=mealList(),bk=ML.length||CROPK.some(k=>hasN('F:'+k)>0);if(!L.length&&!bk)return note('You have nothing to cook.',2);
- openMenu(title,ML.slice(0,8).map(([b,n])=>['Make '+iName(b).toLowerCase()+' ('+n+')'+(bl('cook')<MEALO[b].lv?' - Cooking '+MEALO[b].lv:''),()=>go(b)]).concat(L.slice(0,ML.length?9:12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(bl('cook')<r.lv?' - Cooking '+r.lv:''),()=>go(b)]})).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],bk?[['Meal recipes...',mealBook]]:[],[['Cancel',()=>{}]]))}
+ openMenu(title,ML.slice(0,8).map(([b,n])=>['Make '+iName(b).toLowerCase()+' ('+n+')'+(bl('cook')<MEALO[b].lv?' - Cooking '+MEALO[b].lv:''),()=>go(b)]).concat(L.slice(0,ML.length?9:12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(bl('cook')<r.lv?' - Cooking '+r.lv:''),()=>go(b)]})).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],bk?[['Dish recipes...',()=>mealBook()]]:[],[['Cancel',()=>{}]]))}
 function cookUpdate(dt){
  for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
  if(!CKP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;

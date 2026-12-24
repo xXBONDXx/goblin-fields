@@ -36,10 +36,11 @@ NPC({
   chat: [
     "Wilmot. This is my farm. Take what you like from my beds: it all grows back in a minute.",
     "The six plots with the wooden edge are yours. Buy seeds from me, plant them, and come back later. They grow while you're away.",
-    "Don't just bake a potato! Take rabbit, a carrot and a potato to a fire and you have a stew that heals more than all three.",
+    "Cook your meat or fish, then put crops with it on the fire. A trout with a potato and an onion is a chowder, and it beats any plain fish.",
+    "I have herb seeds too. Grow your own moonleaf and Veylin's cauldron will never run dry.",
   ],
   shop: {
     greet: "Pick from my beds for free. The fenced plots are yours.",
-    sells: ["F:sd_potato", "F:sd_carrot", "F:sd_onion", "F:sd_cabbage", "F:sd_tomato", "F:sd_corn", "F:sd_pumpkin"],
+    sells: ["F:sd_potato", "F:sd_carrot", "F:sd_onion", "F:sd_cabbage", "F:sd_tomato", "F:sd_corn", "F:sd_pumpkin", "F:sd_h0", "F:sd_h1", "F:sd_h6", "F:sd_h2", "F:sd_h7", "F:sd_h3", "F:sd_h4", "F:sd_h5"],
   },
 });

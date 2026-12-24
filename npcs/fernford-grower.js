@@ -40,6 +40,6 @@ NPC({
   ],
   shop: {
     greet: "Pick from my beds for free. The fenced plots are yours.",
-    sells: ["F:sd_potato", "F:sd_carrot", "F:sd_onion", "F:sd_cabbage", "F:sd_tomato", "F:sd_corn", "F:sd_pumpkin"],
+    sells: ["F:sd_potato", "F:sd_carrot", "F:sd_onion", "F:sd_cabbage", "F:sd_tomato", "F:sd_corn", "F:sd_pumpkin", "F:sd_h0", "F:sd_h1", "F:sd_h6", "F:sd_h2", "F:sd_h7", "F:sd_h3", "F:sd_h4", "F:sd_h5"],
   },
 });

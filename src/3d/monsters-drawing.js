@@ -44,7 +44,7 @@ function mSwipe(e,x,y,at,h,soft){const p=Math.min(1,at.t/.15),al=at.t<.15?1:Math
  for(const [dr,w,o] of soft?[[0,7,.14],[0,2,.5]]:[[0,8,.25],[-5,2,.9],[0,2.6,1],[5,2,.9]]){ctx.strokeStyle='rgba(255,255,255,'+o*al+')';ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r+dr,a0,a1);ctx.stroke()}
  ctx.lineCap='butt';ctx.setTransform(m)}
 /* what a player's weapon looks like (heroSpec's wp), without building the whole look */
-const heroWp=p=>{const s=p.style,t=(p===P?G.eq:p.kit.eq)[s];return s==='ranged'?'bow':s==='magic'?'staff':t<0?'fist':WHL[t]||(dfW(s,t)?'maul':rbW(s,t)?RBW[rbWF(s,t)][4]:bossW(t)?'gsword':'sword')};
+const heroWp=p=>{const s=p.style,t=(p===P?G.eq:p.kit.eq)[s];return s==='ranged'?(WKO['ranged:'+t]?'xbow':'bow'):s==='magic'?'staff':t<0?'fist':WHL[t]||(dfW(s,t)?'maul':rbW(s,t)?RBW[rbWF(s,t)][4]:bossW(t)?'gsword':'sword')};
 /* the player in a fight, in 3D: rings and the sword's sweep on the ground, then the figure */
 function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.flash>0;
  G3();

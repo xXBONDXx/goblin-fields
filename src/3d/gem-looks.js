@@ -19,6 +19,7 @@ function gmPlace(w){
  const edge=(y0,y1,h,n)=>{const E=[];for(let i=0;i<n;i++){const y=y0+(y1-y0)*i/(n-1);for(const d of[-1,1])E.push([d*h,y,0,d,.45,0])}return E};
  if(w==='maul')return {c:[0,13.6,0],E:edge(16.8,21.4,6,2).concat([[-3,22,0,-.2,1,0],[0,22,0,0,1,0],[3,22,0,.2,1,0]])};
  if(w==='mace')return {c:[0,9.6,0],E:edge(12.4,15,2.2,2).concat([[0,15.8,0,0,1,0],[0,13.5,2.2,0,.45,1],[0,13.5,-2.2,0,.45,-1]])};
+ if(w==='xbow')return {c:[0,3,-1],E:[-7,-4.4,-1.6,1.6,4.4,7].map(x=>[x,12.6-Math.abs(x)*.42,0,x*.05,1,0])};if(w==='waraxe')return {c:[0,10.6,0],E:[-1,1].flatMap(d=>[12.5,15,17.5].map(y=>[0,y,d*6,0,.2,d]))};
  if(w==='scythe')return {c:[0,16.5,0],E:[0,1,2,3,4,5].map(i=>[0,19.9+i*.35,1.5+i*2.1,0,1,.25])};
  if(w==='spear')return {c:[0,21.5,0],E:edge(23.6,27.6,1.2,3)};
  return {c:[0,2.6,0],E:edge(5,w==='gsword'?22.5:15.5,1,w==='gsword'?6:4)}}

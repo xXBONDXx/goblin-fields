@@ -63,7 +63,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.body&&!gb)add(shw!==1||hip!==1||dep!==1?fitB(S.body(k,L,T0,T1),T0,T1,hip*sx,shw*sx,dep):S.body(k,L,T0,T1)); /* aprons, belts... follow the body's shape */
  /* arms: they swing as you walk; the weapon arm comes forward to attack */
  const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx*shw),aw=S.bone?.7:1.7*k*ath,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k*ath*hnd,S.bone?top:S.glove||sk,{n:8,m:5});
- const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand';
+ const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand'||wp==='xbow';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const gA=G('arm')&&[mptL(S.gp,'arm'),G('arm')],gj=gA&&mjt(S.gp,'arm',-al/2),armH=d=>gA?gA[d>0?1:0]:armB().concat(hand),gO=G('off'); /* armH: an arm and its hand */
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
@@ -146,6 +146,11 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='spear'&&!at&&S.uw!=null)return grp3({y,rx:S.uw},lat3(0,-18,0,.6,.6,50,6,S.wc||'#7a5a3a'),lat3(0,32,0,1.4,0,6,4,S.tip||'#c8c8d0',{sz:.4})); /* a guard on watch: upright, the butt on the ground and the head above the helmet (it2) */
  if(w==='spear')return grp3({y,rx:S.tr===0?0:at?2.6:1.1},lat3(0,-10,0,.6,.6,34,6,S.wc||'#7a5a3a'),lat3(0,24,0,1.4,0,5,4,S.tip||'#c8c8d0',{sz:.4}));
  if(w==='staff'||w==='wand'){const L=w==='wand'?12:32,oc=S.orb||'#b080ff';return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,w==='wand'?-2:-12,0,.7,.7,L,6,S.wc||'#5a3a1a'),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?1.8:2.6,oc,{e:1,n:8,m:6}),sph3(0,L-12+(w==='wand'?10:0)+2.6,0,w==='wand'?.9:1.3,'#ffffff',{e:1,n:6,m:4}))}
+ /* more kinds of weapon (data/weapon-kinds.js): S.hd is the metal */
+ if(w==='rapier')return grp3({y,rx:R},box3(-.45,-2,-.45,.45,2,.45,'#4a2a20'),sph3(0,-2.6,0,.9,'#e0b840',{n:6,m:4}),lat3(0,1.4,0,2.6,1.2,1.3,8,'#e0b840'),...[0,1,2,3].map(i=>box3(1.7+Math.sin(i*1.05)*.7,1.6-i*1.2,-.25,2.2+Math.sin(i*1.05)*.7,2.9-i*1.2,.25,'#e0b840')),lat3(0,2.6,0,.55,.4,14,4,S.hd||'#d8dce4',{a0:Math.PI/4}),lat3(0,16.6,0,.4,0,3,4,S.hd||'#d8dce4',{a0:Math.PI/4}));
+ if(w==='falchion'){const q=S.hd||'#d8dce4',e=shade(q,28);return grp3({y,rx:R},box3(-.6,-2.5,-.6,.6,2,.6,'#5a3a1a'),box3(-.6,2,-2.4,.6,3,2.4,'#c8a040'),box3(-.35,3,-1,.35,8.5,1.2,q),box3(-.35,8.5,-1,.35,13.5,1.9,q),box3(-.35,13.5,-.7,.35,16.4,2.3,q),box3(-.3,16.4,.3,.3,18.2,1.7,q),box3(-.18,4,1.2,.18,8.5,1.6,e),box3(-.18,8.5,1.9,.18,13.5,2.3,e),box3(-.18,13.5,2.3,.18,16.2,2.7,e))}
+ if(w==='waraxe'){const q=S.hd||'#c8ccd4',e=shade(q,30);return grp3({y,rx:R},lat3(0,-5,0,.75,.75,24,6,'#5a3a20'),lat3(0,-5.6,0,1.1,1.1,1,6,'#c8a040'),box3(-1,12.4,-1,1,17.6,1,shade(q,-25)),...[-1,1].flatMap(d=>[box3(-.4,13,d>0?1:-3.4,.4,17,d>0?3.4:-1,q),box3(-.38,12,d>0?3.4:-5,.38,18,d>0?5:-3.4,q),box3(-.3,11,d>0?5:-6,.3,19,d>0?6:-5,e)]),lat3(0,17.6,0,.7,0,2.6,4,q))}
+ if(w==='xbow'){const q=S.hd||'#8a8a94';return grp3({y,rx:S.tr===0?0:at?2.77:1.15},box3(-.8,-5,-1.5,.8,1,.7,'#5a3a20'),box3(-.7,1,-.8,.7,13,.8,'#6b4423'),box3(-.2,-.4,.8,.2,1.6,2,'#8a8a94'),...[-1,1].flatMap(d=>[stk3([d*.5,12.2,0],[d*4.4,11.4,0],.65,q),stk3([d*4.4,11.4,0],[d*7.6,8.6,0],.5,shade(q,18)),stk3([d*7.6,8.6,0],[0,4.6,-.95],.13,'#f0ead8')]),box3(-1,11.6,-1,1,13,1,shade(q,-25)),box3(-.25,4.6,-1.25,.25,14,-.8,'#c8a070'),lat3(0,14,-1,.55,0,1.8,4,'#d8dce4'))}
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},...(TMQ('hammer',[])||[lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62')]));
  /* the Godot axes and pickaxes (it2, 2026-12-22): which one from the head's colour (AXEC / PICKC); villagers without one hold iron (4a) */

@@ -1095,7 +1095,7 @@ function check(name, ok, detail) {
     r.push(shots('ranged', 5).length === 3, shots('ranged', 7).length === 2, shots('ranged', 6)[0].ch === true, shots('ranged', 3).length === 1);
     r.push(shots('magic', 4)[0].hm === true, shots('magic', 5)[0].sl === true, shots('magic', 6)[0].bm === true, shots('magic', 7)[0].rad === 70);
     G.eq.melee = 6; p.kit = mkKit(); r.push(kAtk(p, 'melee') > 1.35); G.eq.melee = 4; p.kit = mkKit(); r.push(kAtk(p, 'melee') < 1);
-    r.push(Object.keys(WATK).length === 35 + RBW.length && /* 32, plus the three elven weapons (it2, 2026-12-22) */ iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
+    r.push(Object.keys(WATK).length === 35 + RBW.length + 26 && /* 26: the other kinds of weapon and Vesper's rapier (data/weapon-kinds.js) */ /* 32, plus the three elven weapons (it2, 2026-12-22) */ iTip('w:magic:6').some(l => l.startsWith('Attack: ')));
     G = fixG(g); return r.every(Boolean) })()`));
   // it2: attacks in the wilds and the mine work as in a dungeon (aim, arcs, blasts, boss weapons, the special)
   check('wilds attacks work as in a dungeon, with the special', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
@@ -2355,10 +2355,20 @@ function check(name, ok, detail) {
     r.push(all.every(([k, a]) => a.hv ? a.sp === .7 && near(a.dm, a.q * 1.4) && !a.qk : a.qk ? a.sp === 1.4 && near(a.dm, a.q * .7) : inR(a.sp || 1, .8, 1.25)));
     r.push(all.every(([k, a]) => (!a.cr || inR(a.cr, .05, .15)) && (!a.hg || !k.startsWith('melee'))));
     const n = f => all.filter(([k, a]) => f(a)).length; r.push(n(a => a.hv) >= 8 && n(a => a.qk) >= 8 && n(a => a.cr) >= 8 && n(a => a.hg) >= 6 && n(a => !a.hv && !a.qk) >= 12);
-    const elv = k => ELW[k.split(':')[0]] === +k.split(':')[1]; /* the elven weapons (it2, 2026-12-22): bought, with their own way of attacking */
+    const elv = k => ELW[k.split(':')[0]] === +k.split(':')[1] || !!WKO[k]; /* the elven weapons (it2, 2026-12-22): bought, with their own way of attacking */
     r.push(all.every(([k]) => UNQ('w:' + k) || elv(k)) && ST.every(s => ITEMS[s].every((w, t) => UNQ('w:' + s + ':' + t) || elv(s + ':' + t) || !WATK[s + ':' + t]))); /* the other shop weapons have nothing of it */
     r.push(iTip('w:melee:26').some(l => l.startsWith('Slow:')) && iTip('w:melee:25').some(l => l.startsWith('Fast:')) && iTip('w:magic:28').some(l => l.includes('15% chance')) && iTip('w:ranged:23').some(l => l.startsWith('Homing')) && !iTip('w:melee:3').some(l => /^(Slow|Fast|Critical|Homing)/.test(l)));
     return JSON.stringify(r) })()`));
+  // it2 (2026-12-23): rapiers, falchions, spears, battleaxes and crossbows
+  check('more kinds of weapon: like the sword of their metal over time, each with its own reach and arc, made and sold, with a look, a move and an icon', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+    const L = Object.entries(WTI).map(([q, id]) => [...q.split(':'), id, ...id.split(':').slice(1)]); r.push(L.length === 25 && L.every(([k, t, id, s, i]) => { const w = ITEMS[s][+i], sw = ITEMS.melee[WTT[t][1]], a = WATK[s + ':' + i]; return w[1] === sw[1] && w[2] === sw[2] && a && (a.sp || 1) * a.dm * (1 + (a.cr || 0)) > .85 && (a.sp || 1) * a.dm * (1 + (a.cr || 0)) < 1.15 && !UNQ(id) }));
+    r.push(L.every(([k, t, id]) => (SMR.some(q => q.id === id && q.g === 3) || CRR.some(q => q.id === id)) && whereItem(id) && WPK[k] && WPMV[WPK[k]] && !/undefined/.test(iTip(id).join())) && wpn3({ wp: 'xbow', hd: '#888888' }, 9, 0).length > 20);
+    G = newG(); for (const k of ['melee', 'ranged', 'magic']) G.lv[k] = 99; G.style = 'melee'; toTown(); A = mkAnimals(); const p = P, hits = (q, dx, dy) => { const i = +WTI[q].split(':')[2]; G.eq.melee = i; p.kit = mkKit(); p.style = 'melee'; p.zn = 3; p.x = 500; p.y = 400; p.tx = 600; p.ty = 400; const a = A.find(o => o.z === 3); a.dead = a.fz = 0; let h = 0; for (let n = 0; n < 12; n++) { a.x = 500 + dx; a.y = 400 + dy; a.hp = 1e6; fireA(p, false); if (a.hp < 1e6) h = 1 } return h };
+    const far = 88 + ANI[A.find(o => o.z === 3).t].r, hr = [['spear:2', far, 0], ['rapier:2', far, 0], ['falchion:2', 10, 45], ['rapier:2', 10, 45], ['spear:2', 10, 45]].map(q => hits(...q)).join(); r.push(hr === '1,0,1,0,0' || hr);
+    PA = []; G.eq.ranged = +WTI['xbow:2'].split(':')[2]; p.kit = mkKit(); p.style = 'ranged'; fireA(p, false); r.push(PA.length === 1 && PA[0].pierce === 1 && heroWp(p) === 'xbow'); PA = [];
+    const mr = Math.random; Math.random = () => .01; G.inv = Array(INV).fill(null); rgDrop('vcount', ANI.vcount); Math.random = mr; r.push(G.inv.includes(VSR) && WTL[+VSR.split(':')[2]] === 'rapier');
+    tab = 'w'; state = 'shop'; WTV = true; draw(); r.push(BT.length > 15); WTV = false;
+    G = fixG(g); A = mkAnimals(); toTown(); return JSON.stringify(r) })()`) === '[true,true,true,true,true,true]', 'kinds');
   // it2 (2026-12-22): four more crafted weapons, a stat-gem slot on every crafted weapon, the elven weapons at +17
   check('the new crafted weapons: on the line, with recipes and drops; one stat-gem slot on crafted weapons; the elven weapons at +17', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     const ws = Object.values(XWI); r.push(ws.length === 4 && ws.every(id => { const [, s, t] = id.split(':'), w = ITEMS[s][+t]; return w && TIERC[s][+t] && CRR.some(q => q.id === id) && CRAFTW.has(id) && !UNQ(id) }));

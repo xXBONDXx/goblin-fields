@@ -77,7 +77,7 @@ const BARS={bronze:{n:'Bronze bar',lv:1,xp:50,p:40,ore:[['n:copper',1],['n:tin',
 const HAMN=['Hammer','Tempered hammer','Stormforged hammer','Runic hammer'],HAMB=[null,{sp:.2,nb:.1},{sp:.3,nb:.15},{sp:.4,nb:.2}],HAMC=['#8a8a92','#e8c020','#6070e0','#45d0e8'];
 /* the anvil's recipes: what it makes, the Smithing level, what it takes, its group in the anvil's menu (SMG) */
 function iNm(id){const [t,a,b]=id.split(':');return t==='F'?CRM[a].n.toLowerCase():t==='h'?a+' '+(b==='1'?'hide':'meat'):id}
-const SMG=['Tools','Weapons','Plate armour'];
+const SMG=['Tools','Weapons','Plate armour','More weapons'];
 const SMR=[];
 [[0,1,'bronze',1,'l:0',2],[1,10,'iron',2,'l:0',3],[2,20,'iron',2,'l:1',3],[3,35,'mithril',2,'l:2',3],[4,50,'rune',2,'l:4',3]].forEach(([i,lv,b,n,l,k])=>{
  for(const c of ['x','y'])SMR.push({id:c+':'+i,lv,need:[['B:'+b,n]].concat(i===2?[['n:coal',2]]:[],[[l,k]]),g:0})});
@@ -145,6 +145,7 @@ R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch
  /* it2 (2026-12-22): the four newer extras (data/extra-weapons.js) */
  R({id:XWI['Antler bow'],lv:15,need:[['F:antler',5],['l:1',2],['F:string',1]],st:'fletch',gl:'Antler bow (deer antlers)',m:2});R({id:XWI['Batwing staff'],lv:15,need:[['F:bwing',5],['l:1',2]],st:'fletch',gl:'Batwing staff (bat wings)',m:2});
  R({id:XWI['Golemfist mace'],lv:35,need:[['F:gcore',5],['B:iron',2]],st:'wood',gl:'Golemfist mace (golem cores)',m:2});R({id:XWI['Bone longbow'],lv:35,need:[['F:obone',5],['l:2',2],['F:string',1]],st:'fletch',gl:'Bone longbow (old bones)',m:2});
+ WTT.forEach(([m,,lv,b,x],t)=>R({id:WTI['xbow:'+t],lv,need:[['B:'+b,t<3?1:2],[['l:1','l:3','l:4','l:4','l:5'][t],2],['F:string',1]].concat(t>2?[[x,t-2]]:[]),st:'fletch',gl:'Crossbows',m:2})); /* data/weapon-kinds.js */
  R({id:'w:magic:10',lv:55,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
  [['a0',5,'bronze','l:0'],['a1',20,'iron','l:0'],['a2',45,'mithril','l:2'],['a3',65,'adamant','l:3'],['a4',85,'rune','l:4']].forEach(([a,lv,b,l])=>R({id:'A:'+a,n:15,lv,need:[['B:'+b,1],[l,1]],st:'fletch',gl:'Arrows, 15 at a time',m:1.2}));
  GEMK.forEach(g=>R({id:'K:'+g,lv:GEMS[g].lv,need:[['G:'+g,1]],st:'jewel',gl:'Cut gems',job:1}));

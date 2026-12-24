@@ -33,16 +33,22 @@ const WPMV=(()=>{
  const bow=(()=>{const TW=-.95,bp=(y,z)=>unTw([1.2,y,z],TW),p=(y,z,right,d,n,ln,lg)=>({o:bp(y,z),a:0,b:-TW,r:0,g:[right,[0,0,0]],bow:1,bw:[d,n],tw:TW,ln,hy:-TW*.9,lg:lg||[[-.3,.16],[.3,.14]]}),
    at=(d)=>unTw([1.2,18.6,11.4-3.2-d],TW); /* the hand on the string, d back */
   return [[[0,p(18.6,11.4,at(7.6),0,0,0)],[.1,p(18.2,11.6,unTw([5.4,18.8,-3.4],TW),0,0,-.02),'out'],[.34,p(16.2,10.8,[7.2,21.4,-5.2],0,0,.02)],[.52,p(16.4,10.8,unTw([1.2,16.4,7.2],TW),0,1,.06)],[.84,p(18.6,11.4,at(7.6),7.6,1,-.02),'out'],[1,p(18.6,11.4,at(8),8,1,-.03)]]]})();
+ /* a rapier: side on, the arm shoots out straight and is drawn back to the hip (data/weapon-kinds.js) */
+ const lunge=(()=>{const p=(x,y,z,a,tw,ln,left,lg)=>s1(x,y,z,a,-tw,tw,ln,left,lg),H=p(5,17.6,10.6,1.54,.5,.24,[-8.2,17.5,-5.4],[[-.72,.66],[.5,.18]]);
+  return [[[0,H],[.14,p(5,17.6,10.2,1.54,.46,.22,[-8.2,17.5,-5.2],[[-.7,.62],[.5,.18]]),'out'],[.42,p(6.4,16.4,5.4,1.36,.16,.08,[-8.4,16.4,-3])],[.82,p(7.4,16.6,-.6,1.46,-.22,-.02,[-8,17,-1.4],[[-.34,.26],[.34,.28]]),'out'],[1,H,'in']]]})();
+ /* a crossbow: at the shoulder with both hands; it kicks, is lowered to draw the string, and comes up again */
+ const xbow=(()=>{const p=(x,y,z,a,g,ln,lg)=>s1(x,y,z,a,0,-.12,ln,g,lg),H=p(3.2,18.6,5.4,1.55,7,.06,WLF);
+  return [[[0,H],[.07,p(3.2,19.2,3.6,1.36,7,-.05,WLF),'out'],[.2,p(3.2,18,4.6,1.5,7,.03)],[.42,p(3.2,15,7,2.3,8,.16)],[.62,p(3.2,14.4,6.6,2.35,3.5,.2)],[.86,p(3.2,18.4,5.2,1.52,6.5,.05,WLF),'out'],[1,H]]]})();
  /* bare fists: right, then left */
  const p1=(R,L,tw,ln,lg)=>({o:[0,30,0],a:0,b:0,r:0,g:[R,L],tw,ln,hy:-tw*.8,lg:lg||WLG}),gR=[4.6,17.6,6.6],gL=[-4.6,17.6,6.6],pR=p1([2.6,18.6,12],[-4.6,17.6,5],.5,.16,WLF),pL=p1([4.6,17.6,5],[-2.6,18.6,12],-.5,.16,WLF);
  const fist=[[[0,pR],[.12,pR],[.42,p1(gR,gL,0,.08)],[.8,p1([4.2,17.6,6.4],[-6.4,16.6,-1.6],.34,.02),'out'],[1,pL,'in']],[[0,pL],[.12,pL],[.42,p1(gR,gL,0,.08)],[.8,p1([6.4,16.6,-1.6],[-4.2,17.6,6.4],-.34,.02),'out'],[1,pR,'in']]];
- return {slash,chop:chop(1.2,-1.6,-1.57,-.8,1.5),maul:chop(6,0,-1.57,-.75,1.46),club:chop(2,-1.6,0,-.7,1.4),sweep,stab,staff,wand,bow,fist}})();
+ return {slash,chop:chop(1.2,-1.6,-1.57,-.8,1.5),maul:chop(6,0,-1.57,-.75,1.46),club:chop(2,-1.6,0,-.7,1.4),sweep,stab,staff,wand,bow,fist,lunge,xbow}})();
 /* each weapon's move. A slow unique (hv) with a blade is swung over the shoulder, one that hits all round you (ci) sweeps */
-const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
+const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',rapier:'lunge',falchion:'slash',waraxe:'chop',xbow:'xbow',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
 const wpMv=(wp,at)=>at&&at.ci?'sweep':at&&at.qk&&wp==='gsword'?'slash':WPK[wp]||null;
 /* the pose for move m, beat n, at u (0-1); wk: the walking frame (0-7) under it, or null */
 /* it2 (2026-12-17): a melee blow crouched too much (most of all on a chibi body under a big hat): a third of the lean, and the knees bend less */
-const WMEL={slash:1,chop:1,maul:1,club:1,sweep:1,stab:1,fist:1},WLN=1/3;
+const WMEL={slash:1,chop:1,maul:1,club:1,sweep:1,stab:1,lunge:1,fist:1},WLN=1/3;
 function wpPose(m,n,u,wk){const L=WPMV[m];if(!L)return null;const J={...kf3(L[((n%L.length)+L.length)%L.length],u),s1:1};if(WMEL[m]){J.ln=(J.ln||0)*WLN;if(J.lg)J.lg=J.lg.map(([h,k])=>[h*.7,k*.6])}
  if(wk!=null){const a=wk/8*Math.PI*2;J.wk=a;J.lg=[-1,1].map(d=>[-Math.sin(a)*d*.5,.12+.75*Math.max(0,Math.cos(a)*d)])}return J}
 /* where in the loop somebody is. id: who; cd: seconds to their next attack, I: between two; on: they keep at it. [beat, u], or null: not fighting.

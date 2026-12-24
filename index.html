@@ -101,8 +101,15 @@ const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log
 const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
 const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
- ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3]];
-const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff'],PKN=['bronze','iron','steel','mithril','rune'];
+ ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3],
+ /* found, not made (it2, 2026-12-23: "more unique pickaxes"): each has a trick of its own (the last word; PKX) and drops from one kind of monster */
+ ['Magpie pickaxe',30,1.3,0,.05,'coin'],['Gemseeker pickaxe',50,1.05,0,.1,'gem'],['Emberheart pickaxe',65,.95,0,.12,'smelt'],['Stonesong pickaxe',75,.9,0,.12,'vein'],['Rimebite pickaxe',85,.75,0,.2,'xp']];
+/* the tricks: what the tooltip says; who drops it: [pickaxe, chance, where] (pkDrop, skills/mining.js) */
+const PKX={coin:'Every ore shakes loose some coins',gem:'Finds gems in the rock twice as often',smelt:'1 in 7 ores comes out as a bar, no coal needed',vein:'Veins last half as long again',xp:'+10% Mining XP'},
+ PKDROP={wboss:[9,1/20,'Varro the Brigand, on the Windmere Plains'],rgolem:[10,1/60,'stone golems, in the Ancient Ruins'],vgolem:[11,1/60,'magma golems, at the Ember Volcano'],tgolem:[12,1/60,'coral golems, at the Tidewall Ruins'],fgiant:[13,1/60,'frost giants, on Frostpeak']},
+ pkT=i=>(PICKS[i]||[])[5],pkSrc=i=>{const q=Object.values(PKDROP).find(v=>v[0]===i);return q?q[2]:''},
+ pkQ=i=>i<9?i:[4,5,6,6,7][i-9]||8; /* how good a pickaxe counts where its number did (the Stoneheart, world events) */
+const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff','#5a5a72','#c060e8','#ff7a20','#50c8b0','#a8e4ff'],PKN=['bronze','iron','steel','mithril','rune'];
 const pTier=i=>Math.min(4,i); /* Dorrin's unique picks count as rune */
 /* ores: Mining level, XP, what Dorrin pays, seconds until the rock is back, the pickaxe needed (0 bronze .. 4 rune), colour, the mine level it starts on */
 const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
@@ -278,13 +285,14 @@ const UGS={tr:'tr',g:'ck',lj:'lj',mn:'mn',mb:'mb',sm:'sm',cr:'cr'}; /* shops wit
 const ugUniq=id=>!!id&&((id[0]==='j'&&+ip(id)[1]>=4)||((id[0]==='o'||id[0]==='t')&&+ip(id)[1]>=1)||((id[0]==='x'||id[0]==='y')&&+ip(id)[1]>=5)||(id[0]==='H'&&+ip(id)[1]>=1)||(id[0]==='C'&&+ip(id)[1]>=2));
 /* unique gear wears down (it2): DURMAX uses, then it stops working until its maker repairs it (G.dur: uses left, by item) */
 const DURMAX=500,dur=id=>G.dur[id]!=null?G.dur[id]:DURMAX,works=id=>!(ugUniq(id)||UNQ(id))||dur(id)>0;
+const ugFrom=id=>id[0]==='y'&&pkT(+ip(id)[1])?'found':UGEAR[ugMaker(id).g].n;
 const ugMaker=id=>{for(const g in UGEAR){const i=UGEAR[g].L.findIndex(s=>s.id===id);if(i>=0)return {g,i,s:UGEAR[g].L[i]}}return null};
 /* combat uniques wear down too (it2, 2026-12-15; section 'unique durability'). A worn-out one works like the plain tier below it: efW = the
    weapon tier that counts for a style, efA = the armour set that counts for a slot. Only the kit and these numbers know; G.eq / G.wr stay */
 const PLWL={melee:[11,2,3,9,8],ranged:[1,2,8,3,9],magic:[1,2,3,8,9]},PLAL={melee:[0,1,2,18,17],ranged:[3,4,5,19,20],magic:[6,7,8,21,22]};
 const plW=(s,w)=>PLWL[s].filter(i=>ITEMS[s][i][1]<=ITEMS[s][w][1]&&ITEMS[s][i][2]<ITEMS[s][w][2]).pop()??0,plA=a=>{const L=PLAL[ARMS[a].s]||PLAL.melee;return L.filter(i=>ARMS[i].req<=ARMS[a].req).pop()??L[0]};
 const efW=s=>{const w=G.eq[s];return w>=0&&!works('w:'+s+':'+w)?plW(s,w):w},efA=j=>{const a=G.wr[j];return a>=0&&!works('a:'+a+':'+j)?plA(a):a};
-function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! Take it to '+UGEAR[ugMaker(id).g].n+' to repair it.',4)}
+function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! '+(ugFrom(id)==='found'?'Repair it with common fragments at the Gemsetter\'s bench.':'Take it to '+ugFrom(id)+' to repair it.'),4)}
 const bestOf=c=>bagT().reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
 function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.rp||m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
 function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
@@ -293,7 +301,7 @@ function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  else{if(cash()<f.c)return note('You need '+f.c.toLocaleString()+' coins.');spend(f.c)}
  G.dur[id]=DURMAX;sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
 const ugCount=id=>hasN(id);
-function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, runite too']:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
+function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, runite too']:[],t==='y'&&r[5]?[PKX[r[5]],'Dropped by '+pkSrc(+a)]:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
 const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */
@@ -1035,7 +1043,7 @@ function newG(){return{v:3,xpo:{},ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],grv:[],grd:[],dch:{},mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
  id:'',sd:{},hc:null,pp:0,best:0,mbest:0,mute:0,nt:null,style:'melee',prayer:'prot',q:null,un:0,clr:AREAS.map(()=>0),look:Object.assign({},LOOK0),styled:0,
- bait:0,house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pcos:{},pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
+ bait:0,pkf:'',house:{own:0,wall:0,floor:0,wo:[1,0,0,0],fo:[1,0,0,0],it:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],chest:0,cr:0,fr:[],fp:[],fl:0,flo:[1,0,0,0]},ward:[],pet:-1,pcos:{},pets:[],mj:{},iv:null,ug:{},tset:[],lch:0,lcp:[0,0,0],rch:{},rcp:{},tps:[],ph:{j:{},bf:[],bar:[],hk:{}},dur:{},gem:{},ugp:{},sb:{},sbp:{},rope:{},hs:{c:3,on:[]},cape:null,lamp:0,oq:0,kpc:0,lh:{},sl:{},kch:0,srep:0,slong:0,slon:0,sbs:0,sblk:[],sk2:1,sk:{},cbest:0,cbw:0,mbw:0,sq:{},smo:null,ammo:null,shu:{},shq:{},dev:null}} /* sl: what each merchant has paid you this 10 minutes; kch: the keep chest unlocked */ /* lamp: seconds of oil in your lantern; lh: lanterns you've hung ('zone:hook') */ /* rope: the mine levels whose hole has your rope tied */
 var MAXLV=100; /* every skill stops at level 100 (it2, 2026-12-05); var, as saves load before the helpers below */
 /* the blessing quest's part of a save (world/blessing.js). Here, and with nothing from other files: old saves are converted while the page is still loading */
 /* the new summons (combat/new-summons.js), checked; here because saves load early. Levels to 50, at most 20 points in each, no more points than levels */
@@ -2077,7 +2085,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
  if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
  if(t==='i')return [LANT[+a][0]+(qty(id)>1?' x'+qty(id):'')].concat(LANT[+a][1]);
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
- if(ugUniq(id))return [iName(id),'Unique ('+UGEAR[ugMaker(id).g].n+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+UGEAR[ugMaker(id).g].n+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
+ if(ugUniq(id))return [iName(id),'Unique ('+ugFrom(id)+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+(ugFrom(id)==='found'?'repair it at the Gemsetter\'s bench':ugFrom(id)+' can repair it')]).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
  if(t==='t')return ['Cooking tools','A pot and a spatula','Keep them in your bag to cook food','that needs Cooking level '+TOOLS_LV+' or more'];
@@ -2375,6 +2383,7 @@ function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab
  if(!invAdd(mkS(b,10))){G.inv[i]=v;return note('You need room in your bag for 10 '+iName(b).toLowerCase()+'.',2.5)}
  G.log[b]=1;sfx('coin');note('Swapped: 10 '+iName(b).toLowerCase()+'.',2.5);save()}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:/^F:belt/.test(id)?[['Wear',()=>useItem(i)]]:[];if(beltCan(id)&&state!=='shop')o.push(['Put on belt',()=>beltPut(i)]);
+ if(id[0]==='y'&&G.inv.some(v=>v&&v[0]==='y'&&v!==id))o.push(G.pkf===id?['Stop preferring this pickaxe',()=>{G.pkf='';save();note('You mine with your fastest pickaxe again.',2.5)}]:['Mine with this one',()=>{G.pkf=id;save();note('You will mine with the '+iName(id).toLowerCase()+' from now on.',2.5)}]);
  if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
  {const k=skFor(id);if(k){const b=sBase(id),many=G.inv.reduce((t,v)=>t+(isId(v,b)?qty(v):0),0);o.push(['Put in '+SACK[k].n.toLowerCase(),()=>skIn(i)]);if(many>qty(id))o.push(['Put all ('+many+') in '+SACK[k].n.toLowerCase(),()=>skIn(i,1)])}} /* it2 (2026-12-09) */
@@ -4793,7 +4802,7 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},...(TMQ('hammer',[])||[lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62')]));
  /* the Godot axes and pickaxes (it2, 2026-12-22): which one from the head's colour (AXEC / PICKC); villagers without one hold iron (4a) */
- if((w==='axe'||w==='pick')&&mdl('tool_'+w+'0')){const L=w==='axe'?AXEC:PICKC,i=S.hd?L.indexOf(S.hd):1,F=mq('tool_'+w+(i<0?1:i),[i<0?S.hd:L[i]]);if(F)return grp3({y,rx:R},F)}
+ if((w==='axe'||w==='pick')&&mdl('tool_'+w+'0')){const L=w==='axe'?AXEC:PICKC,i=S.hd?L.indexOf(S.hd):1,F=mq('tool_'+w+(i<0?1:w==='pick'?pkM(i):i),[i<0?S.hd:L[i]]);if(F)return grp3({y,rx:R},w==='pick'?pkDye(F,i):F)}
  if(w==='axe')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,16,6,'#7a5230'),box3(0,11,-.4,4.6,15.5,.4,S.hd||'#c8c8d0'),box3(4,10.4,-.45,5,16.2,.45,S.hd?shade(S.hd,25):'#e8e8f0'));
  if(w==='pick')return grp3({y,rx:R},lat3(0,-2,0,.7,.7,15,6,'#7a5230'),grp3({y:13.5},box3(-.6,-.6,-6,.6,.6,6,S.hd||'#8a8a94'),grp3({rx:Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94')),grp3({rx:-Math.PI/2},lat3(0,-8,0,.6,0,2,4,S.hd||'#8a8a94'))));
  if(w==='rod')return grp3({y,rx:R},...(TMQ('rod'+Math.max(0,RODC.indexOf(S.hd)),[RODC.includes(S.hd)?S.hd:RODC[0]])||[lat3(0,-4,0,.8,.8,6,6,'#c8a070'),lat3(0,2,0,.6,.25,30,5,'#6a4424'),grp3({y:3,z:1.4},box3(-1.2,-1.2,-.4,1.2,1.2,.8,'#5a5a62')),lat3(0,31,0,.3,.1,4,4,S.hd||'#e04040')])); /* it2 (2026-12-10): the fishing rod */
@@ -13594,7 +13603,10 @@ function archIcon(k,c,d,l){const P=(L,col,st)=>{ctx.beginPath();ctx.moveTo(L[0],
 /* the Godot axes and pickaxes as bag and shop pictures (it2, 2026-12-22: "anywhere they are shown"): drawn once each, seen from the side and
    tilted like the old ones; null without the models (the old flat drawing then) */
 const TICO=new Map();
-function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='rod'||w==='axe'||w==='pick'?w+i:w,F=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]);
+/* a found pickaxe's head, dyed in its own colour (the models have theirs painted on) */
+const pkDye=(F,i)=>{if(!F||i<9)return F;const ys=F.flatMap(f=>f.p.map(q=>q[1])),t=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.62;return F.map(f=>f.p.reduce((a,q)=>a+q[1],0)/f.p.length>t?{...f,c:gmMix(f.c,PICKC[i],.72)}:f)};
+const pkM=i=>i<9?i:[5,7,6,7,5][i-9]||7; /* which pickaxe model: the found ones share the made ones' shapes, in their own colour */
+function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='pick'?w+pkM(i):w==='rod'||w==='axe'?w+i:w,F0=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]),F=w==='pick'?pkDye(F0,i):F0;
  if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='pick'?-.7:.7},grp3({y:w==='rod'?-15:-7},F)),w==='pick'?-1.25:0,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
  if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}
@@ -19941,7 +19953,7 @@ function skbStart(i){const D=SKBD[i];if(!SKB[i].on)return note(D.nm+' is asleep.
  else{const h=hamT();if(h<0)return note('You need a hammer in your bag. Marcus sells them, here at the forge.',3);if(!skbBar())return note('You need bars to hammer into it, ones your Smithing level can work.',3);SKBP={i,w:0,iv:Math.max(.6,1.2-.1*h)}}}
 function skbUpdate(dt){if(!SKBP)return;const i=SKBP.i,mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||skbNear()!==i||!SKB[i].on){SKBP=null;return}SKBP.w+=dt;if(SKBP.w<SKBP.iv)return;SKBP.w=0;const D=SKBD[i],L=bl(D.sk);let d;
- if(i===0){const k=bestPick();if(k<0){SKBP=null;return}d=8+4*k+Math.floor(L/4);burst(D.x+R(-20,20),D.y-40,8,['#8a8a84','#6a6a64','#c8c8c0'],120,.5,160);sfx('hit',40)}
+ if(i===0){const k=bestPick();if(k<0){SKBP=null;return}d=8+4*pkQ(k)+Math.floor(L/4);burst(D.x+R(-20,20),D.y-40,8,['#8a8a84','#6a6a64','#c8c8c0'],120,.5,160);sfx('hit',40)}
  else{const b=skbBar();if(!b){note('Out of bars you can work.',2.5);SKBP=null;return}takeId('B:'+b,1);SKBLB=b;d=8+7*Object.keys(BARS).indexOf(b)+Math.floor(L/6);burst(D.x+R(-20,20),D.y-50,10,['#ffb030','#ffe080','#fff4c0'],160,.4,200);sfx('hit',70)}
  order({k:'sb',b:i,d:Math.min(SKBDMX,Math.round(d))});save()}
 function skbWin(i){const D=SKBD[i];if(!G.skbk)G.skbk=[0,0];G.skbk[i]++;const kc=G.skbk[i],c=2500+250*Math.min(20,kc);G.bank+=c;G.xp[D.sk]+=1500;lvl(D.sk);
@@ -20165,7 +20177,7 @@ function evPrize(K){if(K.chest){const c=1500+Math.floor(Math.random()*2500);G.ba
 /* your own work: [name of the thing, what [E] does] */
 const EVWK={mine:['The meteor','Mine it'],dig:['The fallen rock','Dig the miners out'],chop:['The ancient tree','Chop its heartwood'],search:['A crate','Open it'],spear:['The kraken','Throw a harpoon']};
 function evBlow(K){if(K.wk==='chop'){const L=bl('wc');burst(P.x,P.y-34,10,['#c8904a','#8ae060','#e8d8a0'],140,.5,180);sfx('hit',50);G.xp.wc+=sxp('wc',20+L*.6);lvl('wc');if(Math.random()<.2){if(gotIt('F:hwood')){G.log['F:hwood']=1;splat(P.x,P.y-48,'+1 heartwood','#c8f0a0')}else note('Your inventory is full!',2)}return Math.min(80,10+Math.floor(L/3))}
- if(K.wk==='dig'){const k=Math.max(0,bestPick()),L=bl('mine');burst(P.x,P.y-20,10,['#8a8078','#b0a698','#5a5248'],140,.5,200);sfx('hit',50);G.xp.mine+=sxp('mine',22+L*.6);lvl('mine');return Math.min(80,6+3*k+Math.floor(L/5))}
+ if(K.wk==='dig'){const k=Math.max(0,bestPick()),L=bl('mine');burst(P.x,P.y-20,10,['#8a8078','#b0a698','#5a5248'],140,.5,200);sfx('hit',50);G.xp.mine+=sxp('mine',22+L*.6);lvl('mine');return Math.min(80,6+3*pkQ(k)+Math.floor(L/5))}
  const L=bl('fish');sfx('hit',50);const q=evSite();if(HV.length<80)HV.push({x:P.x,y:P.y-20,tx:P.x+(q.ex-q.x),ty:P.y-30+(q.ey-q.y),t0:performance.now(),s:'ranged',c:'#c8d8e8'});G.xp.fish+=sxp('fish',20+L*.6);lvl('fish');return Math.min(80,10+Math.floor(L/3))}
 /* ---- the festival's stall and the smugglers' chest ---- */
 PCOS.push({n:'Festival flowers',a:'flower crown',fest:4000},{n:'Festival antlers',a:'antler crown',fest:12000},{n:'Festival sash',a:'sash #3a9a5a',fest:6000},{n:'Festival cap',a:'feathered cap #2a6a4a',fest:8000});
@@ -20369,7 +20381,12 @@ const XROCK={gem:GEMROCK,frost:{n:'Frost ore rock',lv:90,xp:180,t:190,pk:4,c:'#a
 const rockO=r=>XROCK[r.k]||ORES[r.k],rockId=r=>r.k==='gem'?'G:sapphire':rockO(r).id||'n:'+r.k;
 function gemRock(){const L=GEMK.filter(g=>GEMS[g].lv<=bl('mine'));let s=0;for(const g of L)s+=1/GEMS[g].lv;let q=Math.random()*s;for(const g of L){q-=1/GEMS[g].lv;if(q<=0)return 'G:'+g}return 'G:'+L[L.length-1]}
 let MNP=null;
-const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('mine')>=PICKS[i][1])b=i}return b};
+/* the one you chose (right-click it: G.pkf), or the one that brings up the most ore */
+const pkRk=i=>(1+(PICKS[i][4]||0))/PICKS[i][2];
+const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(bl('mine')<PICKS[i][1])continue;if(v===G.pkf)return i;if(b<0||pkRk(i)>pkRk(b))b=i}return b};
+/* a pickaxe with a trick, from the monster that has it (PKDROP). No second copy: Mining XP instead */
+function pkDrop(t){const q=PKDROP[t];if(!q||Math.random()>=q[1])return;const id='y:'+q[0];if(owned(id)||G.inv.some(v=>isId(v,nId(id)))){const x=spareXp('mine');G.xp.mine+=x;lvl('mine');sfx('drop');note('You would have found another '+iName(id).toLowerCase()+'. You get '+x.toLocaleString()+' Mining XP instead!',6);save();return}
+ delete G.dur[id];if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('boss');rarePop(id);note('A rare find: the '+iName(id)+'!',6);save()}
 function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
@@ -20404,6 +20421,7 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
  const r=gHit(ROCKS[P.zn]||[],28,44);
  if(r){const o=rockO(r);openMenu(rockN(r)+(r.dt>0?' (empty)':''),[['Mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+' (Mining '+o.lv+')',()=>goWay(r.x+(P.x<r.x?-22:22),r.y+16,()=>{if(nearRock())startMine(r);else note('You could not reach the rock.',2)})],['Cancel',()=>{}]]);return true}
  return false}
+const PKBAR={copper:'bronze',iron:'iron',gold:'gold',mithril:'mithril',adamant:'adamant',rune:'rune'}; /* the Emberheart: the bar an ore can come out as */
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
  if(bl('mine')<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
@@ -20416,13 +20434,13 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
  MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
- const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
+ const gr=MNP.r.k==='gem',tk=pkT(MNP.a),sb=tk==='smelt'&&!gr&&PKBAR[MNP.r.k]&&Math.random()<1/7,id=gr?gemRock():sb?'B:'+PKBAR[MNP.r.k]:rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr){gemRoll(o);if(tk==='gem')gemRoll(o)}if(tk==='coin'&&earn()){const c=Math.max(2,Math.round(o.p*.25||2));G.purse=(G.purse||0)+c;splat(P.x,P.y-64,'+'+c+' coins','#e8c020')} /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP()*(tk==='xp'?1.1:1);G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr||sb?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
- const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(VEINC[r.z]||1)/(r.big?2:1)){unbroken('mine',MNP,'Mined out in one go!');r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
+ const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(tk==='vein'?.67:1)*(VEINC[r.z]||1)/(r.big?2:1)){unbroken('mine',MNP,'Mined out in one go!');r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
 const VEINZ={[DKM+1]:8,[DKM+2]:12},VEINC={[DKM+1]:.8,[DKM+2]:.6}; /* the Dark Oak mine: the deeper, the longer a rock lasts (it2, 2026-12-15) */
 const VEIN=5,mSetN=()=>skPc('mine');
 const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,bl('mine')-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
@@ -20465,7 +20483,7 @@ function rgDrop(t,d){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*1
  const ai=ARTS.findIndex(a=>a.bd===t);if(ai>=0&&Math.random()<1/25){const r='r:'+ai;if(!owned(r))delete G.dur[r];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push('the '+ARTS[ai].n+'!');sfx('boss')}
  if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').replace(/^The /,'').toLowerCase()+' drops '+m.join(' and ')+(m[m.length-1].endsWith('!')?'':'!'),3.5)}
  if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about 2 minutes.',3.5);save()}
-function caveDrop(t){xDrop(t);const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+function caveDrop(t){xDrop(t);pkDrop(t);const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
   const ch=d.mb?.2:.1,L=[[t==='orca'?'F:cstring':'F:otooth',t==='orca'?'a composite bowstring':'an orc tooth'],['F:oheart','an orc heart']];if(d.mb)L.push(['F:otooth','an orc tooth']);let m=[];
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The orc warlord falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 (the warlord 1 in 5) */
@@ -23721,7 +23739,7 @@ function skillUnlocks(k){let L=[];if(k==='pharm')L=phUnlocks();
  else if(k==='hunt'){TRAPS.forEach(r=>L.push([r.lv,r.n+' (catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and ')+')',r.u?'Tobias makes it (his Unique page), at the Lakeside':'Tobias sells it, at the Lakeside']));[20,40,60,80].forEach(l=>L.push([l,'Set '+TRAPMAX(l)+' traps at once','Comes with the level']))}
  if(k==='hunt')hAni().forEach(t=>{const h=HUNT.find(q=>q[1]===t),z=[...new Set(HUNT.filter(q=>q[1]===t).map(q=>ZONES[q[0]]))].join(', ');L.push([ANI[t].lv,ANI[t].n+' ('+z+')','Found in: '+z])});
  else if(k==='wc'){AXES.forEach((a,i)=>L.push([a[1],a[0]+(i>=5?' (unique, from Jack)':' (Jack the lumberjack)'),(i>=5?'Jack makes it (his Unique page)':'Jack the lumberjack sells it')+', in the quarry']));Object.entries(TREES).forEach(([q,t])=>L.push([t.lv,t.n+'s: '+LOGS[t.log].n.toLowerCase()+(['maple','yew','magic'].includes(q)?' (the quarry)':''),TREEW[q]||'']));[10,20,30,40,50,60,70,80].forEach((l,i)=>L.push([l,'Log sack: holds '+sackCap(i+2)+' (from Jack)','Jack the lumberjack, in the quarry']))}
- else if(k==='mine'){PICKS.forEach((a,i)=>L.push([a[1],a[0]+(i>=6?' (Durrik unique)':i>=5?' (Dorrin unique)':' (Dorrin)'),i>=6?'Durrik, by the old shaft in the Dark Oak Forest':i>=5?'Dorrin makes it (his Unique page), by the mine in the quarry':'Dorrin sells it, by the mine in the quarry']));for(const o in ORES)L.push([ORES[o].lv,ORES[o].n+(ORES[o].dk?': Dark Oak mine ':': mine ')+ORES[o].L+', '+PKN[ORES[o].pk]+' pick',ORES[o].dk?'Floor '+ORES[o].L+' of the Dark Oak mine, in the east of the Dark Oak Forest'+(ORES[o].L>1?': climb down with a rope':'')+'. Rocks last longer on each floor down':'Level '+ORES[o].L+' of the mine: go down at the mine in the quarry'+(ORES[o].L>1?', and climb down with a rope':'')])}
+ else if(k==='mine'){PICKS.forEach((a,i)=>L.push([a[1],a[0]+(a[5]?' (found)':i>=6?' (Durrik unique)':i>=5?' (Dorrin unique)':' (Dorrin)'),a[5]?PKX[a[5]]+'. Dropped by '+pkSrc(i):i>=6?'Durrik, by the old shaft in the Dark Oak Forest':i>=5?'Dorrin makes it (his Unique page), by the mine in the quarry':'Dorrin sells it, by the mine in the quarry']));for(const o in ORES)L.push([ORES[o].lv,ORES[o].n+(ORES[o].dk?': Dark Oak mine ':': mine ')+ORES[o].L+', '+PKN[ORES[o].pk]+' pick',ORES[o].dk?'Floor '+ORES[o].L+' of the Dark Oak mine, in the east of the Dark Oak Forest'+(ORES[o].L>1?': climb down with a rope':'')+'. Rocks last longer on each floor down':'Level '+ORES[o].L+' of the mine: go down at the mine in the quarry'+(ORES[o].L>1?', and climb down with a rope':'')])}
  else if(k==='craft'){const sn=new Set();CRR.forEach(r=>{if(sn.has(r.gl))return;sn.add(r.gl);L.push([r.lv,r.gl,'The workshop, east of the forge'])});UGEAR.cr.L.forEach(s=>L.push([s.lv,iName(s.id)+' (unique)','Aurelia the crafter makes it (her Unique page), at the workshop']))}
  else if(k==='smith'){for(const b in BARS){const o=BARS[b];L.push([o.lv,o.n+'s: '+o.ore.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + '),'Smelt it at the forge, south of the quarry'])}
   const sn=new Set();SMR.forEach(r=>{const [t,a]=ip(r.id),k=t==='a'?'a'+a:r.g===3?'wt'+r.lv:t==='w'?r.id:'t'+a;if(sn.has(k))return;sn.add(k); /* one line per tool tier and armour set */

@@ -58,8 +58,15 @@ const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log
 const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
 const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
- ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3]];
-const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff'],PKN=['bronze','iron','steel','mithril','rune'];
+ ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3],
+ /* found, not made (it2, 2026-12-23: "more unique pickaxes"): each has a trick of its own (the last word; PKX) and drops from one kind of monster */
+ ['Magpie pickaxe',30,1.3,0,.05,'coin'],['Gemseeker pickaxe',50,1.05,0,.1,'gem'],['Emberheart pickaxe',65,.95,0,.12,'smelt'],['Stonesong pickaxe',75,.9,0,.12,'vein'],['Rimebite pickaxe',85,.75,0,.2,'xp']];
+/* the tricks: what the tooltip says; who drops it: [pickaxe, chance, where] (pkDrop, skills/mining.js) */
+const PKX={coin:'Every ore shakes loose some coins',gem:'Finds gems in the rock twice as often',smelt:'1 in 7 ores comes out as a bar, no coal needed',vein:'Veins last half as long again',xp:'+10% Mining XP'},
+ PKDROP={wboss:[9,1/20,'Varro the Brigand, on the Windmere Plains'],rgolem:[10,1/60,'stone golems, in the Ancient Ruins'],vgolem:[11,1/60,'magma golems, at the Ember Volcano'],tgolem:[12,1/60,'coral golems, at the Tidewall Ruins'],fgiant:[13,1/60,'frost giants, on Frostpeak']},
+ pkT=i=>(PICKS[i]||[])[5],pkSrc=i=>{const q=Object.values(PKDROP).find(v=>v[0]===i);return q?q[2]:''},
+ pkQ=i=>i<9?i:[4,5,6,6,7][i-9]||8; /* how good a pickaxe counts where its number did (the Stoneheart, world events) */
+const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff','#5a5a72','#c060e8','#ff7a20','#50c8b0','#a8e4ff'],PKN=['bronze','iron','steel','mithril','rune'];
 const pTier=i=>Math.min(4,i); /* Dorrin's unique picks count as rune */
 /* ores: Mining level, XP, what Dorrin pays, seconds until the rock is back, the pickaxe needed (0 bronze .. 4 rune), colour, the mine level it starts on */
 const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
@@ -235,13 +242,14 @@ const UGS={tr:'tr',g:'ck',lj:'lj',mn:'mn',mb:'mb',sm:'sm',cr:'cr'}; /* shops wit
 const ugUniq=id=>!!id&&((id[0]==='j'&&+ip(id)[1]>=4)||((id[0]==='o'||id[0]==='t')&&+ip(id)[1]>=1)||((id[0]==='x'||id[0]==='y')&&+ip(id)[1]>=5)||(id[0]==='H'&&+ip(id)[1]>=1)||(id[0]==='C'&&+ip(id)[1]>=2));
 /* unique gear wears down (it2): DURMAX uses, then it stops working until its maker repairs it (G.dur: uses left, by item) */
 const DURMAX=500,dur=id=>G.dur[id]!=null?G.dur[id]:DURMAX,works=id=>!(ugUniq(id)||UNQ(id))||dur(id)>0;
+const ugFrom=id=>id[0]==='y'&&pkT(+ip(id)[1])?'found':UGEAR[ugMaker(id).g].n;
 const ugMaker=id=>{for(const g in UGEAR){const i=UGEAR[g].L.findIndex(s=>s.id===id);if(i>=0)return {g,i,s:UGEAR[g].L[i]}}return null};
 /* combat uniques wear down too (it2, 2026-12-15; section 'unique durability'). A worn-out one works like the plain tier below it: efW = the
    weapon tier that counts for a style, efA = the armour set that counts for a slot. Only the kit and these numbers know; G.eq / G.wr stay */
 const PLWL={melee:[11,2,3,9,8],ranged:[1,2,8,3,9],magic:[1,2,3,8,9]},PLAL={melee:[0,1,2,18,17],ranged:[3,4,5,19,20],magic:[6,7,8,21,22]};
 const plW=(s,w)=>PLWL[s].filter(i=>ITEMS[s][i][1]<=ITEMS[s][w][1]&&ITEMS[s][i][2]<ITEMS[s][w][2]).pop()??0,plA=a=>{const L=PLAL[ARMS[a].s]||PLAL.melee;return L.filter(i=>ARMS[i].req<=ARMS[a].req).pop()??L[0]};
 const efW=s=>{const w=G.eq[s];return w>=0&&!works('w:'+s+':'+w)?plW(s,w):w},efA=j=>{const a=G.wr[j];return a>=0&&!works('a:'+a+':'+j)?plA(a):a};
-function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! Take it to '+UGEAR[ugMaker(id).g].n+' to repair it.',4)}
+function wear(id){if(!ugUniq(id))return;G.dur[id]=Math.max(0,dur(id)-1);if(!G.dur[id])note('Your '+iName(id)+' is worn out! '+(ugFrom(id)==='found'?'Repair it with common fragments at the Gemsetter\'s bench.':'Take it to '+ugFrom(id)+' to repair it.'),4)}
 const bestOf=c=>bagT().reduce((m,v)=>v&&v[0]===c&&works(v)?Math.max(m,+ip(v)[1]||0):m,0); /* the best working rod (o) or cookware (t) in your bag */
 function ugFixCost(id){const m=ugMaker(id);return {c:Math.round(m.s.c/10),need:m.s.rp||m.s.need.map(([i,n])=>[i,Math.ceil(n/2)])}}
 function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
@@ -250,7 +258,7 @@ function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  else{if(cash()<f.c)return note('You need '+f.c.toLocaleString()+' coins.');spend(f.c)}
  G.dur[id]=DURMAX;sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
 const ugCount=id=>hasN(id);
-function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, runite too']:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
+function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, runite too']:[],t==='y'&&r[5]?[PKX[r[5]],'Dropped by '+pkSrc(+a)]:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
 const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */

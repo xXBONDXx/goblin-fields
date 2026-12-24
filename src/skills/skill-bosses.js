@@ -31,7 +31,7 @@ function skbStart(i){const D=SKBD[i];if(!SKB[i].on)return note(D.nm+' is asleep.
  else{const h=hamT();if(h<0)return note('You need a hammer in your bag. Marcus sells them, here at the forge.',3);if(!skbBar())return note('You need bars to hammer into it, ones your Smithing level can work.',3);SKBP={i,w:0,iv:Math.max(.6,1.2-.1*h)}}}
 function skbUpdate(dt){if(!SKBP)return;const i=SKBP.i,mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||skbNear()!==i||!SKB[i].on){SKBP=null;return}SKBP.w+=dt;if(SKBP.w<SKBP.iv)return;SKBP.w=0;const D=SKBD[i],L=bl(D.sk);let d;
- if(i===0){const k=bestPick();if(k<0){SKBP=null;return}d=8+4*k+Math.floor(L/4);burst(D.x+R(-20,20),D.y-40,8,['#8a8a84','#6a6a64','#c8c8c0'],120,.5,160);sfx('hit',40)}
+ if(i===0){const k=bestPick();if(k<0){SKBP=null;return}d=8+4*pkQ(k)+Math.floor(L/4);burst(D.x+R(-20,20),D.y-40,8,['#8a8a84','#6a6a64','#c8c8c0'],120,.5,160);sfx('hit',40)}
  else{const b=skbBar();if(!b){note('Out of bars you can work.',2.5);SKBP=null;return}takeId('B:'+b,1);SKBLB=b;d=8+7*Object.keys(BARS).indexOf(b)+Math.floor(L/6);burst(D.x+R(-20,20),D.y-50,10,['#ffb030','#ffe080','#fff4c0'],160,.4,200);sfx('hit',70)}
  order({k:'sb',b:i,d:Math.min(SKBDMX,Math.round(d))});save()}
 function skbWin(i){const D=SKBD[i];if(!G.skbk)G.skbk=[0,0];G.skbk[i]++;const kc=G.skbk[i],c=2500+250*Math.min(20,kc);G.bank+=c;G.xp[D.sk]+=1500;lvl(D.sk);

@@ -41,7 +41,12 @@ const XROCK={gem:GEMROCK,frost:{n:'Frost ore rock',lv:90,xp:180,t:190,pk:4,c:'#a
 const rockO=r=>XROCK[r.k]||ORES[r.k],rockId=r=>r.k==='gem'?'G:sapphire':rockO(r).id||'n:'+r.k;
 function gemRock(){const L=GEMK.filter(g=>GEMS[g].lv<=bl('mine'));let s=0;for(const g of L)s+=1/GEMS[g].lv;let q=Math.random()*s;for(const g of L){q-=1/GEMS[g].lv;if(q<=0)return 'G:'+g}return 'G:'+L[L.length-1]}
 let MNP=null;
-const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('mine')>=PICKS[i][1])b=i}return b};
+/* the one you chose (right-click it: G.pkf), or the one that brings up the most ore */
+const pkRk=i=>(1+(PICKS[i][4]||0))/PICKS[i][2];
+const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){const i=+ip(v)[1];if(bl('mine')<PICKS[i][1])continue;if(v===G.pkf)return i;if(b<0||pkRk(i)>pkRk(b))b=i}return b};
+/* a pickaxe with a trick, from the monster that has it (PKDROP). No second copy: Mining XP instead */
+function pkDrop(t){const q=PKDROP[t];if(!q||Math.random()>=q[1])return;const id='y:'+q[0];if(owned(id)||G.inv.some(v=>isId(v,nId(id)))){const x=spareXp('mine');G.xp.mine+=x;lvl('mine');sfx('drop');note('You would have found another '+iName(id).toLowerCase()+'. You get '+x.toLocaleString()+' Mining XP instead!',6);save();return}
+ delete G.dur[id];if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('boss');rarePop(id);note('A rare find: the '+iName(id)+'!',6);save()}
 function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
@@ -76,6 +81,7 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
  const r=gHit(ROCKS[P.zn]||[],28,44);
  if(r){const o=rockO(r);openMenu(rockN(r)+(r.dt>0?' (empty)':''),[['Mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+' (Mining '+o.lv+')',()=>goWay(r.x+(P.x<r.x?-22:22),r.y+16,()=>{if(nearRock())startMine(r);else note('You could not reach the rock.',2)})],['Cancel',()=>{}]]);return true}
  return false}
+const PKBAR={copper:'bronze',iron:'iron',gold:'gold',mithril:'mithril',adamant:'adamant',rune:'rune'}; /* the Emberheart: the bar an ore can come out as */
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
  if(bl('mine')<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
@@ -88,13 +94,13 @@ function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
  MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
- const gr=MNP.r.k==='gem',id=gr?gemRock():rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr)gemRoll(o); /* it2: a gem instead of a golden ore */
+ const gr=MNP.r.k==='gem',tk=pkT(MNP.a),sb=tk==='smelt'&&!gr&&PKBAR[MNP.r.k]&&Math.random()<1/7,id=gr?gemRock():sb?'B:'+PKBAR[MNP.r.k]:rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr){gemRoll(o);if(tk==='gem')gemRoll(o)}if(tk==='coin'&&earn()){const c=Math.max(2,Math.round(o.p*.25||2));G.purse=(G.purse||0)+c;splat(P.x,P.y-64,'+'+c+' coins','#e8c020')} /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);
- G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP();G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
+ G.log[id]=1;qlGet(id,n);const x=sxp('mine',o.xp*n)*lampXP()*(tk==='xp'?1.1:1);G.xp.mine+=x;MNP.x+=x;lvl('mine');splat(P.x,P.y-48,'+'+n+' '+(gr||sb?iName(id):o.nm||o.n).toLowerCase(),o.c==='#262626'?'#bbb':o.c);
  skDrop('mine',o.lv,x);skDbl('mine',id);save();
  /* it2: a vein gives 5 ore, then each one may empty it: 25% at the ore's level, down to 8% 50+ levels above, and the mining set
     takes 5% a piece off that (30% for the full set). Until it empties you keep mining */
- const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(VEINC[r.z]||1)/(r.big?2:1)){unbroken('mine',MNP,'Mined out in one go!');r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
+ const r=MNP.r;r.n=(r.n||0)+1;if(r.n>(VEINZ[r.z]||VEIN)*(r.big?2:1)&&Math.random()<veinCh(o)*(tk==='vein'?.67:1)*(VEINC[r.z]||1)/(r.big?2:1)){unbroken('mine',MNP,'Mined out in one go!');r.dt=o.t*dv('res');r.n=0;MNP=null;note('The vein is empty. It will be back soon.',2)}}
 const VEINZ={[DKM+1]:8,[DKM+2]:12},VEINC={[DKM+1]:.8,[DKM+2]:.6}; /* the Dark Oak mine: the deeper, the longer a rock lasts (it2, 2026-12-15) */
 const VEIN=5,mSetN=()=>skPc('mine');
 const veinCh=o=>(.25-.17*Math.min(50,Math.max(0,bl('mine')-o.lv))/50)*(1-(mSetN()===3?.3:mSetN()*.05));
@@ -137,7 +143,7 @@ function rgDrop(t,d){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*1
  const ai=ARTS.findIndex(a=>a.bd===t);if(ai>=0&&Math.random()<1/25){const r='r:'+ai;if(!owned(r))delete G.dur[r];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push('the '+ARTS[ai].n+'!');sfx('boss')}
  if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').replace(/^The /,'').toLowerCase()+' drops '+m.join(' and ')+(m[m.length-1].endsWith('!')?'':'!'),3.5)}
  if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about 2 minutes.',3.5);save()}
-function caveDrop(t){xDrop(t);const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
+function caveDrop(t){xDrop(t);pkDrop(t);const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
   const ch=d.mb?.2:.1,L=[[t==='orca'?'F:cstring':'F:otooth',t==='orca'?'a composite bowstring':'an orc tooth'],['F:oheart','an orc heart']];if(d.mb)L.push(['F:otooth','an orc tooth']);let m=[];
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The orc warlord falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 (the warlord 1 in 5) */

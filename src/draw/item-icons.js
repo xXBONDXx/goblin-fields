@@ -56,7 +56,10 @@ function archIcon(k,c,d,l){const P=(L,col,st)=>{ctx.beginPath();ctx.moveTo(L[0],
 /* the Godot axes and pickaxes as bag and shop pictures (it2, 2026-12-22: "anywhere they are shown"): drawn once each, seen from the side and
    tilted like the old ones; null without the models (the old flat drawing then) */
 const TICO=new Map();
-function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='rod'||w==='axe'||w==='pick'?w+i:w,F=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]);
+/* a found pickaxe's head, dyed in its own colour (the models have theirs painted on) */
+const pkDye=(F,i)=>{if(!F||i<9)return F;const ys=F.flatMap(f=>f.p.map(q=>q[1])),t=Math.min(...ys)+(Math.max(...ys)-Math.min(...ys))*.62;return F.map(f=>f.p.reduce((a,q)=>a+q[1],0)/f.p.length>t?{...f,c:gmMix(f.c,PICKC[i],.72)}:f)};
+const pkM=i=>i<9?i:[5,7,6,7,5][i-9]||7; /* which pickaxe model: the found ones share the made ones' shapes, in their own colour */
+function toolIco(w,i){const K=w+i;if(TICO.has(K))return TICO.get(K);let r=null;const n=w==='pick'?w+pkM(i):w==='rod'||w==='axe'?w+i:w,F0=mdl('tool_'+n)&&mq('tool_'+n,[w==='rod'?RODC[i]:w==='axe'?AXEC[i]:PICKC[i]]),F=w==='pick'?pkDye(F0,i):F0;
  if(F){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.35);SP3=Math.sin(.35);FENL.forEach((v,i)=>LT3[i]=v);try{r=pic3(grp3({rz:w==='pick'?-.7:.7},grp3({y:w==='rod'?-15:-7},F)),w==='pick'?-1.25:0,5,.9,false)}catch(e){r=null}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}}
  if(r&&!r.cv)r=null;TICO.set(K,r);return r}
 function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m.c&&Math.abs(m.a-SCL)<1e-6&&Math.abs(m.d-SCL)<1e-6)ICN.push({id:String(id),x:(m.a*x+m.e)/SCL-VX,y:(m.d*y+m.f)/SCL,s})}

@@ -90,7 +90,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
  if(t==='d')return a==='m'?[iName(id),'For reaching level 100 in '+SK[b],'Wear it, then click it in the Gear tab','to teleport to '+CTP[b][3]]:[iName(id),'From Madame Fenwick','Click it to wear it'];
  if(t==='i')return [LANT[+a][0]+(qty(id)>1?' x'+qty(id):'')].concat(LANT[+a][1]);
  if(t==='g')return ['Ironwood branch','A rare find while chopping trees','(more often from the best trees)','Click it: your hobo stick carries one more sack'];
- if(ugUniq(id))return [iName(id),'Unique ('+UGEAR[ugMaker(id).g].n+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+UGEAR[ugMaker(id).g].n+' can repair it']).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
+ if(ugUniq(id))return [iName(id),'Unique ('+ugFrom(id)+')'].concat(ugBuffs(id)).concat([dur(id)?'Uses left: '+dur(id)+' / '+DURMAX:'Worn out: '+(ugFrom(id)==='found'?'repair it at the Gemsetter\'s bench':ugFrom(id)+' can repair it')]).concat(t==='j'?['Needs Hunter level '+TRAPS[+a].lv]:['Keep it in your bag']);
  if(t==='o')return ['Fishing rod','Keep it in your bag and press E','by the ripples at the lake to fish'];
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
  if(t==='t')return ['Cooking tools','A pot and a spatula','Keep them in your bag to cook food','that needs Cooking level '+TOOLS_LV+' or more'];
@@ -388,6 +388,7 @@ function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab
  if(!invAdd(mkS(b,10))){G.inv[i]=v;return note('You need room in your bag for 10 '+iName(b).toLowerCase()+'.',2.5)}
  G.log[b]=1;sfx('coin');note('Swapped: 10 '+iName(b).toLowerCase()+'.',2.5);save()}
 function invMenu(i){const id=G.inv[i];if(!id)return;const o=useLabel(id)?[[useLabel(id),()=>useItem(i)]]:/^F:belt/.test(id)?[['Wear',()=>useItem(i)]]:[];if(beltCan(id)&&state!=='shop')o.push(['Put on belt',()=>beltPut(i)]);
+ if(id[0]==='y'&&G.inv.some(v=>v&&v[0]==='y'&&v!==id))o.push(G.pkf===id?['Stop preferring this pickaxe',()=>{G.pkf='';save();note('You mine with your fastest pickaxe again.',2.5)}]:['Mine with this one',()=>{G.pkf=id;save();note('You will mine with the '+iName(id).toLowerCase()+' from now on.',2.5)}]);
  if(state==='shop'&&gxOK(tab,id))o.unshift(['Swap for 10 '+iName(sBase(gB(id))).toLowerCase(),()=>gxSwap(i)]);
  if(id[0]==='s'&&SACK[id.slice(2)]){const k=id.slice(2);o.push(['View inside ('+skN(G,k)+')',()=>sackMenu(k)])} /* it2 */
  {const k=skFor(id);if(k){const b=sBase(id),many=G.inv.reduce((t,v)=>t+(isId(v,b)?qty(v):0),0);o.push(['Put in '+SACK[k].n.toLowerCase(),()=>skIn(i)]);if(many>qty(id))o.push(['Put all ('+many+') in '+SACK[k].n.toLowerCase(),()=>skIn(i,1)])}} /* it2 (2026-12-09) */

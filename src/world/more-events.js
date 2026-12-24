@@ -67,7 +67,7 @@ function evPrize(K){if(K.chest){const c=1500+Math.floor(Math.random()*2500);G.ba
 /* your own work: [name of the thing, what [E] does] */
 const EVWK={mine:['The meteor','Mine it'],dig:['The fallen rock','Dig the miners out'],chop:['The ancient tree','Chop its heartwood'],search:['A crate','Open it'],spear:['The kraken','Throw a harpoon']};
 function evBlow(K){if(K.wk==='chop'){const L=bl('wc');burst(P.x,P.y-34,10,['#c8904a','#8ae060','#e8d8a0'],140,.5,180);sfx('hit',50);G.xp.wc+=sxp('wc',20+L*.6);lvl('wc');if(Math.random()<.2){if(gotIt('F:hwood')){G.log['F:hwood']=1;splat(P.x,P.y-48,'+1 heartwood','#c8f0a0')}else note('Your inventory is full!',2)}return Math.min(80,10+Math.floor(L/3))}
- if(K.wk==='dig'){const k=Math.max(0,bestPick()),L=bl('mine');burst(P.x,P.y-20,10,['#8a8078','#b0a698','#5a5248'],140,.5,200);sfx('hit',50);G.xp.mine+=sxp('mine',22+L*.6);lvl('mine');return Math.min(80,6+3*k+Math.floor(L/5))}
+ if(K.wk==='dig'){const k=Math.max(0,bestPick()),L=bl('mine');burst(P.x,P.y-20,10,['#8a8078','#b0a698','#5a5248'],140,.5,200);sfx('hit',50);G.xp.mine+=sxp('mine',22+L*.6);lvl('mine');return Math.min(80,6+3*pkQ(k)+Math.floor(L/5))}
  const L=bl('fish');sfx('hit',50);const q=evSite();if(HV.length<80)HV.push({x:P.x,y:P.y-20,tx:P.x+(q.ex-q.x),ty:P.y-30+(q.ey-q.y),t0:performance.now(),s:'ranged',c:'#c8d8e8'});G.xp.fish+=sxp('fish',20+L*.6);lvl('fish');return Math.min(80,10+Math.floor(L/3))}
 /* ---- the festival's stall and the smugglers' chest ---- */
 PCOS.push({n:'Festival flowers',a:'flower crown',fest:4000},{n:'Festival antlers',a:'antler crown',fest:12000},{n:'Festival sash',a:'sash #3a9a5a',fest:6000},{n:'Festival cap',a:'feathered cap #2a6a4a',fest:8000});

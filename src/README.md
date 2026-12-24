@@ -109,6 +109,7 @@ In the order they're joined:
 | `world/stable.js` | the stable outside the east gate: Hollis's saddle quest, buying a horse, riding (the whistle key, `p.rd`) |
 | `town/masters.js` | the skill masters' buildings' looks (IBS, IBDEC, IBM; the buildings are sm lines in 3d/buildings.js), stations moved out of the workshop (wstDraw, wstBlk) and Old Marlo's cooking range (RANGE), Aurelia's house, Marcus's open-fronted smithy (smithy3, its hearth FORGE2, walls SMTH / smBlk) |
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
+| `world/travellers.js` | people walking the roads and the city streets (show only): kinds and what they say `TVR`, `tvStep`, `tvDraw` |
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
 | `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's stall and the smugglers' goods |
 | `world/quest-lines.js` | quest lines: jobs of several steps from villagers (`qlAdd`), their screen, marks and Quests tab entries; the belt's quest |

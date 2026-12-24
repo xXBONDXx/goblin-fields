@@ -238,6 +238,13 @@ function check(name, ok, detail) {
   check('wildlife wanders the wild round you (show only) and runs off when you come close (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0]; P.zn = 0; P.x = 11377 - o[0]; P.y = 31341 - o[1]; WLA = []; const R0 = Math.random;
     for (let i = 0; i < 400 && WLA.length < 3; i++) wlStep(1); const n = WLA.length; const a = WLA[0]; if (a) { a.x = o[0] + P.x + 60; a.y = o[1] + P.y; a.tx = a.x; a.ty = a.y; a.run = 0; wlStep(.1) }
     const ran = !!a && a.run > 0; P.zn = 1; wlStep(.1); const gone = WLA.length === 0; P.zn = z; P.x = x; P.y = y; return n >= 3 && ran && gone })()`));
+  check('people walk the roads and the city streets (show only): they keep to open ground, get about, greet you, and are gone in a cave (it2, 2026-12-23)', await ev(`(() => { const g = G, z = P.zn, x = P.x, y = P.y, o = WO[0], r = [], bub = SET.bub; SET.bub = true;
+    const run = (X, Y) => { P.zn = 0; P.x = X - o[0]; P.y = Y - o[1]; TVL = []; TVN = 0; TVT = 0; let mv = 0, bad = 0; for (let i = 0; i < 900; i++) { const pr = TVL.map(f => [f, f.x, f.y]); tvStep(.05); for (const [f, a, b] of pr) if (TVL.includes(f)) { mv += Math.hypot(f.x - a, f.y - b); if (!tvOk(f.x, f.y)) bad++ } } return [TVL.length, mv, bad] };
+    const a = run(20568, -22794), road = TVL.filter(f => f.n >= 0 || f.ld).length; r.push(a[0] >= 3 && road >= 3 && a[1] > 1500 && a[2] === 0);
+    const c = run(o[0] + 580, o[1] + 700); r.push(TVL.some(f => f.n < 0) && c[1] > 1500 && c[2] === 0);
+    const f = TVL[0]; for (const q of TVL) { q.say = null; q.met = 1 } f.met = 0; f.next = 0; f.x = o[0] + P.x + 40; f.y = o[1] + P.y; tvStep(.05); r.push(TVR[f.k][2].includes(f.say) && !f.mv);
+    r.push(Object.keys(TVR).every(k => ['humans', 'elves', 'sand', 'dwarves', 'forgotten'].every(c => hum3(tvSpec(k, c, 1, false), pose3(1)).length > 20)));
+    P.zn = DKM; tvStep(.05); r.push(TVL.length === 0); G = g; P.zn = z; P.x = x; P.y = y; SET.bub = bub; return JSON.stringify(r) })()`) === '[true,true,true,true,true]', 'travellers');
   check('slower in the woods off the roads, not in towns or on meadows (bond, it2, 2026-12-22)', await ev(`(() => { const F = WKIND.indexOf('forest'), M = WKIND.indexOf('meadow'); let f = null, m = null;
     for (let x = WX0 + 50; x < WX1 && (!f || !m); x += 397) for (let y = WY0 + 50; y < WY1 && (!f || !m); y += 389) { if (!freeAt(x, y) || zAt(x, y) >= 0 || safeW(x, y) || roadV(x, y) < 60) continue; if (!f && gK(x, y) === F) f = [x, y]; if (!m && gK(x, y) === M) m = [x, y] }
     return !!f && !!m && roadMul(...f) === BSLX && roadMul(...m) === 1 && roadMul(WO[0][0] + 400, WO[0][1] + 300) === 1 })()`));

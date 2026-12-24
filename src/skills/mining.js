@@ -47,7 +47,7 @@ const bestPick=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='y'&&works(v)){c
 /* a pickaxe with a trick, from the monster that has it (PKDROP). No second copy: Mining XP instead */
 function pkDrop(t){const q=PKDROP[t];if(!q||Math.random()>=q[1])return;const id='y:'+q[0];if(owned(id)||G.inv.some(v=>isId(v,nId(id)))){const x=spareXp('mine');G.xp.mine+=x;lvl('mine');sfx('drop');note('You would have found another '+iName(id).toLowerCase()+'. You get '+x.toLocaleString()+' Mining XP instead!',6);save();return}
  delete G.dur[id];if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('boss');rarePop(id);note('A rare find: the '+iName(id)+'!',6);save()}
-function nearRock(){if(state!=='town'||!P||!ROCKS[P.zn])return null;let b=null,bd=44;for(const r of ROCKS[P.zn]){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
+function nearRock(){if(state!=='town'||!P)return null;let b=null,bd=44;for(const r of (ROCKS[P.zn]||[]).concat(guRk())){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
 function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
 const ropeK=z=>DKZ(z)?z-DKM+5:z-9; /* G.rope: 1-3 the mine's holes, 5-6 the Dark Oak mine's */
@@ -76,13 +76,14 @@ function gatherMenu(){ /* hit-tested on the screen, so a click on the tree's cro
  const f=gHit(FSPOT.filter(s=>s.z===P.zn),34,24); /* it2 (2026-12-10): and a fishing spot */
  if(f){const L=spotFish(f).filter(k=>FISH[k].lv<=bl('fish')),lo=Math.min(...spotFish(f).map(k=>FISH[k].lv)),d=Math.hypot(P.x-f.x,P.y-f.y)||1;
   openMenu('Fishing spot'+(fOut(f)?' (fished out)':''),[[L.length?'Fish here for '+L.map(k=>FISH[k].n.toLowerCase()).join(', ')+' (Fishing '+lo+')':'Fish here (needs Fishing '+lo+')',()=>{const near_=nearSpot();if(near_===f)return startFish(f);goWay(f.x+(P.x-f.x)/d*36,f.y+(P.y-f.y)/d*36,()=>{const s=nearSpot();if(s)startFish(s);else note('You could not reach the water there.',2)})}],['Cancel',()=>{}]]);return true}
- const t=gHit((CHOPT[P.zn]||[]).concat(forList(520)),40,150);
+ const t=gHit((CHOPT[P.zn]||[]).concat(guTr(),forList(520)),40,150);
  if(t){const k=TREES[t.k];openMenu(k.n+(t.dt>0?' (stump)':''),[['Chop '+k.n.toLowerCase()+' for '+iName('l:'+k.log).toLowerCase()+' (Woodcutting '+k.lv+')',()=>goWay(t.x+(P.x<t.x?-24:24),t.y+26,()=>{const n=nearTree();if(t.f)fProx(t.f);if(nearTree())startChop(t);else note('You could not reach the tree.',2)})],['Cancel',()=>{}]]);return true}
- const r=gHit(ROCKS[P.zn]||[],28,44);
+ const r=gHit((ROCKS[P.zn]||[]).concat(guRk()),28,44);
  if(r){const o=rockO(r);openMenu(rockN(r)+(r.dt>0?' (empty)':''),[['Mine '+(r.k==='gem'?'gems':o.nm||o.n.toLowerCase())+' (Mining '+o.lv+')',()=>goWay(r.x+(P.x<r.x?-22:22),r.y+16,()=>{if(nearRock())startMine(r);else note('You could not reach the rock.',2)})],['Cancel',()=>{}]]);return true}
  return false}
 const PKBAR={copper:'bronze',iron:'iron',gold:'gold',mithril:'mithril',adamant:'adamant',rune:'rune'}; /* the Emberheart: the bar an ore can come out as */
 function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
+ if(r.gu&&!guOK('mine'))return guNo('mine');
  if(r.dt>0)return note('This rock is empty. It will be back soon.');
  if(bl('mine')<o.lv)return note('You need Mining level '+o.lv+' to mine '+o.n.toLowerCase()+'.');
  const a=bestPick();if(a<0)return note(bagT().some(v=>v&&v[0]==='y')?'Your Mining level is too low for that pickaxe.':'You need a pickaxe in your bag. Dorrin in the quarry sells them.');

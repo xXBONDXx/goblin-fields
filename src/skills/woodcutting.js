@@ -1,7 +1,7 @@
 /* ---- woodcutting: only on this computer (everyone has their own trees, and they never run out) ---- */
 let CHP=null;
 const bestAxe=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='x'&&works(v)){const i=+ip(v)[1];if(i>b&&bl('wc')>=AXES[i][1])b=i}return b};
-function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;if(CHOPT[P.zn])for(const t of CHOPT[P.zn]){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}
+function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;for(const t of (CHOPT[P.zn]||[]).concat(guTr())){const d=Math.hypot(t.x-P.x,t.y+26-P.y);if(d<bd){bd=d;b=t}}
  const f=forTree();if(f&&Math.hypot(f.x-P.x,f.y+26-P.y)<bd)b=f;return b}
 /* it2 (2026-12-12): every tree on the map can be chopped, the woods' trees (FOREST) too. Each gets a chop record (WFT) the first time
    you come up to it, in the same shape as an area's trees (x, y in your area's units, base at y+26). Broadleaf trees and pines are
@@ -15,13 +15,14 @@ function fProx(b){const o=WO[P.zn];let t=WFT.get(b);if(!t){t={k:fKind(b[2]),dt:0
 function forList(R){const L=[];if(!FOREST||!P||P.zn===ELZ||!WO[P.zn])return L;const o=WO[P.zn];forNear(o[0]+P.x,o[1]+P.y,R,f=>{if(fKind(f[2]))L.push(fProx(f))});return L} /* the woods' trees round you, for a right-click */
 const aTree=k=>(k==='oak'?'an ':'a ')+TREES[k].n.toLowerCase();
 function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
+ if(t.gu&&!guOK('wc'))return guNo('wc');
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
  if(bl('wc')<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(bagT().some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
  if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0,one:!(t.n>0),x:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)} /* one: a fresh tree, for the felled-in-one-go bonus (UNBR) */
-function chopUpdate(dt){for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
+function chopUpdate(dt){guTick(dt);for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
  CHP.w+=dt;if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);

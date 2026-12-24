@@ -3,9 +3,9 @@ let SMP=null,SMSEL='bronze'; /* SMP: smelting {k:'f', b} or smithing {k:'a', r: 
 const hamT=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='H'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b}; /* your best working hammer, -1 for none */
 const smB=()=>HAMB[Math.max(0,hamT())]||{sp:0,nb:0};
 function nearForge(){if(!P)return null;if(state==='house'){if(!fIn(7))return null;const r=fRect(7);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<70?{home:1}:null}
- if(state==='town'&&P.zn===14&&(Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62||Math.hypot(FORGE2.x-P.x,FORGE2.y+40-P.y)<44))return {}; /* FORGE2: the smithy's hearth */const s=smltNear();return s?{sm:s.k}:null} /* sm: a region's own smelter (skills/smelters.js) */
+ if(state==='town'&&P.zn===14&&(Math.hypot(FORGE.x-P.x,FORGE.y-P.y)<62||Math.hypot(FORGE2.x-P.x,FORGE2.y+40-P.y)<44))return {}; /* FORGE2: the smithy's hearth */const s=smltNear();return s?{sm:s.k}:guForge()} /* sm: a region's own smelter (skills/smelters.js) */
 function nearAnvil(){if(!P)return null;if(state==='house'){if(!fIn(8))return null;const r=fRect(8);return Math.hypot(r[0]+r[2]/2-P.x,r[1]+r[3]-P.y-14)<62?{home:1}:null}
- return state==='town'&&P.zn===14&&Math.hypot(ANVIL.x-P.x,ANVIL.y+22-P.y)<56?{}:null}
+ return state==='town'&&P.zn===14&&Math.hypot(ANVIL.x-P.x,ANVIL.y+22-P.y)<56?{}:guAnvil()}
 const barCan=b=>Math.min(...BARS[b].ore.map(([id,n])=>Math.floor(hasN(id)/n)));
 const smCan=r=>Math.min(...r.need.map(([id,n])=>Math.floor(hasN(id)/n)));
 const needTxt=L=>L.map(([q,n])=>n+' '+iName(q).replace(/ ore$/,'').toLowerCase()).join(' + ');
@@ -33,7 +33,7 @@ function smithUpdate(dt){if(!SMP)return;const mv=JMV()||keys.w||keys.a||keys.s||
  if(hamT()>=1)wear('H:'+hamT());
  const x=sxp('smith',f?o.xp:smrXp(r));G.log[id]=1;G.xp.smith+=x;lvl('smith');skDrop('smith',lv,x);if(!gq&&id[0]==='B')skDbl('smith',id);
  splat(P.x,P.y-48,'+1 '+iName(gq?'v:'+id:id).toLowerCase(),gq?'#ffd84a':f?o.c:'#d8d8e0');if(keep)splat(P.x,P.y-64,f?'Ore saved!':'Bars saved!','#9fe8ff');sfx('hit',50);
- if(!f){const a=nearAnvil(),ax=state==='house'?fRect(8)[0]+35:ANVIL.x,ay=state==='house'?fRect(8)[1]+8:ANVIL.y;burst(ax,ay,8,['#ffd060','#ff8a20','#fff'],120,.4,-40)}
+ if(!f){const a=nearAnvil(),ax=state==='house'?fRect(8)[0]+35:a&&a.gu?a.x:ANVIL.x,ay=state==='house'?fRect(8)[1]+8:a&&a.gu?a.y:ANVIL.y;burst(ax,ay,8,['#ffd060','#ff8a20','#fff'],120,.4,-40)}
  if(SMP.all&&barCan(SMP.b)<1){const b=smNext();if(b)SMP.b=b;else{note('Everything is smelted.',3);SMP=null}}
  else if(SMP.c>0&&--SMP.c<=0)SMP=null; /* made as many as asked for (the crafting screen's Make 1 / 5 / 10; 0 = until you run out) */
  save()}

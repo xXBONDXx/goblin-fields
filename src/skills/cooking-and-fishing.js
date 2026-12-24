@@ -5,7 +5,7 @@ let FIRES=[],CKP=null; /* your fires {z, x, y, t}; cooking in progress */
 const FIRET=[60,90,120]; /* seconds a fire burns, by log */
 /* the garrison's campfire in the zone you are in (the town's zones share its streets), or null */
 function garFire(){const o=P&&P.zn!==ELZ&&P.zn!==RLM&&WO[P.zn];return o?{x:GFIR[0]-o[0],y:GFIR[1]-o[1],camp:1}:null}
-function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};for(const r of RANGE)if(P.zn===r.z&&Math.hypot(r.x-P.x,r.y+8-P.y)<52)return {x:r.x,y:r.y,camp:1}; /* Old Marlo's cooking range (town/masters.js) */if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
+function nearFire(){if(state==='house'&&P){const f=homeFire();return f&&Math.hypot(f.x-P.x,f.y-P.y)<64?f:null}if(state!=='town'||!P)return null;{const g=guFire();if(g)return g}if(P.zn===1&&Math.hypot(CAMP.x-P.x,CAMP.y+8-P.y)<52)return {x:CAMP.x,y:CAMP.y,camp:1};for(const r of RANGE)if(P.zn===r.z&&Math.hypot(r.x-P.x,r.y+8-P.y)<52)return {x:r.x,y:r.y,camp:1}; /* Old Marlo's cooking range (town/masters.js) */if(P.zn===8&&Math.hypot(ISLE.fx-P.x,ISLE.fy+8-P.y)<52)return {x:ISLE.fx,y:ISLE.fy,camp:1};if(RCAMP[P.zn]&&!RCAMP[P.zn].nf){const q=RCAMP[P.zn].f;if(Math.hypot(q[0]-P.x,q[1]+8-P.y)<52)return {x:q[0],y:q[1],camp:1}}
  {const g=garFire();if(g&&Math.hypot(g.x-P.x,g.y+8-P.y)<52)return g}
  return FIRES.find(f=>f.z===P.zn&&Math.hypot(f.x-P.x,f.y+8-P.y)<46)||null}
 /* lighting your own fire (it2, 2026-12-22, item 15 of the #suggestions list: "fire starter tool you can buy from general store"): a fire starter
@@ -29,7 +29,7 @@ let FSH=null;
 const FDEP=[25,35],FREF=120000,fOut=f=>!!f.rt&&Date.now()<f.rt,fLeft=f=>{const s=Math.max(0,Math.ceil((f.rt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hasRod=()=>bagT().some(v=>v&&v[0]==='o'&&works(v));
 function nearSpot(){if(state!=='town'||!P)return null;let b=null,bd=1e9;for(const f of FSPOT){if(f.z!==P.zn)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<(f.r||52)&&d<bd){bd=d;b=f}}return b} /* r: a longer reach (lava: you fish from beyond the heat) */
-const spotFish=f=>Object.keys(FISH).filter(k=>FISH[k].at===f.at);
+const spotFish=f=>f.at==='guild'?GUF:Object.keys(FISH).filter(k=>FISH[k].at===f.at);
 /* fishing spots on the new land (2026-12-13): picked from the grid, spread through the area */
 const gSpots=(z,ok,n,st,m)=>{const o=WO[z],L=[];m=m||0;for(let y=60-m;y<zH(z)-40+m;y+=st)for(let x=60-m;x<zW(z)-40+m;x+=st)if(ok(o[0]+x,o[1]+y))L.push([x,y]);const out=[];for(let i=0;i<n&&L.length;i++)out.push(L[Math.floor((i+.5)*L.length/n)]);return out};
 const shoreW=(x,y)=>gSm(x,y,1)>.5&&[[40,0],[-40,0],[0,40],[0,-40]].some(([a,b])=>gSm(x+a,y+b,1)<.5);
@@ -53,7 +53,7 @@ const FSREG=[[23,'river'],[33,'sea'],[24,'river'],[27,'marsh'],[36,'sea'],[28,'l
     if(wet(sx,sy)&&!freeAt(sx,sy)===(w!=='marsh')&&freeAt(lx,ly)&&!(hot&&lavaNear(lx,ly))){L.push([sx,sy,lx,ly]);break}}}
   const n=Math.min(FSRN,L.length);for(let i=0;i<n;i++){const [x,y,lx,ly]=L[Math.floor((i+.5)*L.length/n)];put(x,y,at,lx,ly,w==='lava'?95:0)}}}
 const FSZ=new Set(FSPOT.map(f=>f.z));
-function startFish(f){const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
+function startFish(f){if(f.gu&&!guOK('fish'))return guNo('fish');const L=spotFish(f),low=Math.min(...L.map(k=>FISH[k].lv));CHP=CKP=null;
  if(bl('fish')<low)return note('You need Fishing level '+low+' to fish here.');
  if(!hasRod())return note('You need a fishing rod in your bag. Pip sells them.');
  if(!baitN())return note('You need fishing bait. Pip sells it.');

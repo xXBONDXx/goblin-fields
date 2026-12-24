@@ -344,7 +344,7 @@ function skB(k){const n=skPc(k);return (n===3?.15:n*.025)+sxArt(k)} /* + a cousi
 /* it2 (2026-12-10): skilling-set pieces also give a chance of twice the resource: 2.5% a piece, 10% for the whole set */
 const sk2x=k=>{const n=skPc(k);return n===3?.1:n*.025};
 function skDbl(k,id,v){if(!(Math.random()<sk2x(k))||!invAdd(v||id))return false;splat(P.x,P.y-76,'Set bonus: 2x!','#ffd860');return true}
-const sxp=(k,n)=>n*(1+skB(k)+(G.pet>=0&&PETS[G.pet]&&(PETS[G.pet].sk===k||PETS[G.pet].sk==='magma'&&MAGK.includes(k))?PETS[G.pet].v:0)); /* + a skill pet's 3% (the Magma pup: in three skills) */
+const sxp=(k,n)=>n*(1+skB(k)+guXp(k)+(G.pet>=0&&PETS[G.pet]&&(PETS[G.pet].sk===k||PETS[G.pet].sk==='magma'&&MAGK.includes(k))?PETS[G.pet].v:0)); /* + a skill pet's 3% (the Magma pup: in three skills) */
 const SKTOP={mine:1/125}; /* it2 (2026-12-10): the best you can mine gives the mining set 1 in 125 (the other sets 1 in 100) */
 function skPetCh(k,lv){const L=k==='wc'?Object.values(TREES).map(t=>t.lv):SKLV(k),a=Math.min(...L),b=Math.max(...L),t=b>a&&isFinite(lv)?cl((lv-a)/(b-a),0,1):0,
  l=cl(((G.lv[k]||1)-1)/(MAXLV-1),0,1),f=(t+l)/2;return 1/(SKPET[0]-(SKPET[0]-SKPET[1])*f)} /* lv: the level the log, ore, fish ... needs */

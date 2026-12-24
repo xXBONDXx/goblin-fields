@@ -10,6 +10,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  /* what you gather */
  for(const g of (GSP[z]||[]).concat(flxNear(700).map(g=>({g,x:g.x-O[0],y:g.y-O[1],k:'flax',dt:g.dt})))){const q=g.g||g,nm=g.k==='herb'?HERBS[g.t].n:g.k==='relic'?'Dig site':cap(g.k);
   add(g.x,g.y+4,24,g.k==='flax'?56:34,nm+(g.dt>0?' (growing back)':''),[[g.k==='relic'?(g.tr?'Dig for treasure':'Dig for relics'):(g.k==='clay'||g.k==='sand'?'Dig ':'Pick ')+nm.toLowerCase(),()=>Math.hypot(g.x-P.x,g.y+6-P.y)<38&&nearGsp()===q,()=>startGather(q)]],{gy:g.y+10})}
+ for(const g of frmNear(700)){const k=frmC(g),q=g.own&&frmPl(g),n=k?CROP[k].n:'Your plot';add(g.x-O[0],g.y-O[1],44,40,n+(g.dt>0||q&&frmGr(q)<1?' (growing)':''),[[g.own&&!q?'Plant...':q&&frmGr(q)<1?'Look at it':'Pick '+cropPl(k),()=>nearGsp()===g,()=>startGather(g)]],{gy:g.y-O[1]+4})} /* the farms */
  if(z===2)for(const s of SHEEP)add(s.x,s.y,20,34,'Sheep',[['Shear the sheep',nearPen,startShear]],{gx:PEN[0]+PEN[2]/2,gy:PEN[1]+PEN[3]+20});
  /* ways in and out */
  for(const d of DGN)if(d.z===z)add(d.x,d.y,52,120,d.n,[[cap(d.door.toLowerCase()),()=>dgDoor()===d,()=>open(NPCS.find(n=>n.id===d.id))]],{gy:d.y+12});

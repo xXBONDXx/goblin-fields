@@ -1,6 +1,6 @@
 /* ================= save data ================= */
 function blankInv(list){const a=Array(INV).fill(null);(list||[]).forEach((v,i)=>{if(i<INV)a[i]=v||null});return a}
-function newG(){return{v:3,xpo:{},ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0,r:0},belt:{t:0,p:[],l:[]},ql:{},rlw:0,amb:[],rbk:[],at:null,atv:0,
+function newG(){return{v:3,farm:{},xpo:{},ec1:1,mkp:{},cos:[],skbk:[0,0],hq:0,evc:0,stb:0,horse:-1,mapu:null,fog:'',cg:{},cgt:[],cgp:null,nf:{Q:[{s:0,n:0,k:0},{s:0,n:0,k:0},{s:0,n:0,k:0}],L:[]},bank:0,purse:0,mag:{p:0,h:0,n:0},inn:-1,tut:0,rift:0,bls:{s:0,n:0,f:0,fl:0,r:0},belt:{t:0,p:[],l:[]},ql:{},rlw:0,amb:[],rbk:[],at:null,atv:0,
  lv:{melee:1,ranged:1,magic:1,hp:1,pray:1,slay:1,summ:1,hunt:1,wc:1,cook:1,fish:1,mine:1,smith:1,craft:1,pharm:1},xp:{melee:0,ranged:0,magic:0,hp:0,pray:0,slay:0,summ:0,hunt:0,wc:0,cook:0,fish:0,mine:0,smith:0,craft:0,pharm:0},
  eq:{melee:0,ranged:0,magic:0},wr:[-1,-1,-1],eg:{melee:0,ranged:0,magic:0},wg:[0,0,0],ae:[],fsel:0,
  inv:blankInv(['f:trout','f:trout','f:trout','f:trout']),stor:[],claim:[],grv:[],grd:[],dch:{},mk:[],mo:null,lbx:[],trb:{v:-1,b:[]},log:{},kc:AREAS.map(()=>0),spc:[0,0,0,0,0],spk:[0,0,0,0,0],
@@ -44,7 +44,7 @@ const sackUse=(g,k)=>{if(!sackOn(g,k))return 0;let t=g.sb&&g.sb[k]||0;while(t>1&
 const SKEYS=['fish','meat','fur','cook','ore','log','bar','craft'],HSMAX=6,hasStick=g=>!!g.inv&&g.inv.some(v=>v&&v[0]==='z');
 const onStick=(g,k)=>hasStick(g)&&!!g.hs&&g.hs.on.includes(k)&&!!g.sb&&(g.sb[k]||0)>=SACKMAX;
 /* it2 (2026-12-11): foliage (herbs, flax, mire moss) stacks to FOLN in the bag */
-const FOLN=10,FOLI=id=>!!id&&(id[0]==='E'||['F:flax','F:mmoss','F:gash'].includes(sBase(id)));
+const FOLN=10,FOLI=id=>!!id&&(id[0]==='E'||!!cropOf(sBase(id))||['F:flax','F:mmoss','F:gash'].includes(sBase(id)));
 const sCap=(g,id)=>FOLI(id)?FOLN:SBK(id)?1:Infinity; /* in the bag itself these don't stack: they go in their sack */
 /* it2 (2026-12-06): a sack holds a mix of its kind, up to its size in all (100 to start). G.sk[kind] = its stacks, e.g. ['q:trout:40','q:salmon:60'].
    While the sack is in your bag (or tied on the stick), what you get goes straight in, and selling, cooking, hand-ins and contracts take from it */

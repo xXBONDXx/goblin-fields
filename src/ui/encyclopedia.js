@@ -11,6 +11,7 @@ function encRec(){if(ENCR)return ENCR;const R={},at=id=>R[id]||(R[id]={mk:[],use
  for(const r of CRR)if(r.f==null)add(r.id,r.n,WST[r.st]?WST[r.st].n.toLowerCase():r.st,SK[r.sk]||SK.craft,r.lv,r.need);
  for(const k in BARS)add('B:'+k,1,'a furnace',SK.smith,BARS[k].lv,BARS[k].ore);
  for(const k in COOKR)add(COOKR[k].o,1,'a fire',SK.cook,COOKR[k].lv,[[k,1]]);
+ for(const r of MEALR)add(r.o,1,'a fire',SK.cook,r.lv,r.need);
  for(const r of PHR)add('O:'+r.k+':100:300:0',1,'a cauldron',SK.pharm,r.lv,[['E:'+r.h,1],[r.r,1]]);
  for(const t in BOSSDROP)for(const id of BOSSDROP[t])at(id).drop.push(T[t]?T[t].nm:t);
  for(const t in BCROLL)if(!at(BCROLL[t][0]).drop.includes(T[t]&&T[t].nm))at(BCROLL[t][0]).drop.push(T[t]?T[t].nm:t);

@@ -28,6 +28,7 @@ In the order they're joined:
 | `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
 | `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
 | `data/weapon-kinds.js` | the kinds of weapon in each metal: rapiers, falchions, spears, battleaxes, crossbows, wands, tomes, orbs, scythe staffs, sceptres, longbows, shortbows, throwing knives (`WKN`, ids in `WTI`), their uniques (`VSR`, `WUQ`), what only they do (`mFan`, `mSweep`, `farK`), their icons (`wtIcon`) |
+| `data/farm-items.js` | crops and their seeds (`CROP`), and the meals cooked from several things (`MEALR`) |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/sid-cousins.js` | Shifty Sid's three cousins in other towns and the artifacts only they sell (`dl`), the skilling-XP kind `sx` |
@@ -137,6 +138,7 @@ In the order they're joined:
 | `skills/smithing.js` | smelting and the anvil |
 | `skills/crafting.js` | crafting, gathering, the benches |
 | `skills/flax.js` | the flax fields out in the meadows (`flxCell`), and how every flax patch looks |
+| `skills/farming.js` | the two farms (`FRM`): the farmers' beds, your own plots (`G.farm`), picking and planting, cooking meals (`mealCook`), how crops and meals look |
 | `town/workshop-and-forge.js` | the workshop and the forge |
 | `world/mines.js` | the mines in 3D |
 | `skills/cooking-and-fishing.js` | fires, cooking, fishing, the port's scenery |

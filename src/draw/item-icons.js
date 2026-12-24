@@ -177,6 +177,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
     if(st==='melee'){for(const kx of[-6.5,6.5]){ctx.fillStyle=IOL;ctx.beginPath();ctx.ellipse(kx,2,4.2,3.4,0,0,7);ctx.fill();ctx.fillStyle=l;ctx.beginPath();ctx.ellipse(kx,2,3,2.3,0,0,7);ctx.fill()}rivet(ctx,-8,-11,c);rivet(ctx,8,-11,c)} /* plate legs: knee guards */
     else{stitch(ctx,-6.5,-7,-6.5,10,6,l);stitch(ctx,6.5,-7,6.5,10,6,l)}}} /* leather: stitching down each leg */
   if(A.boss&&!(j===0&&st==='ranged')){ctx.fillStyle='#e8c040';ctx.fillRect(-12,j===0?9:j===1?9:-10,24,2)}
+ }else if(t==='f'&&MEALO['f:'+a]){mealIco(a,ctx);
  }else if(t==='f'){const f=FOOD[a];
   if(f.m){ctx.fillStyle='#f0e8d8';ctx.fillRect(4,-14,5,16);ctx.beginPath();ctx.arc(4,-15,3.5,0,7);ctx.arc(9,-15,3.5,0,7);ctx.fill();ctx.fillStyle=shade(f.col,-40);ctx.beginPath();ctx.ellipse(-3,6,14,11,-.5,0,7);ctx.fill();
    ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(-3,6,12,9,-.5,0,7);ctx.fill();ctx.strokeStyle=shade(f.col,-60);ctx.lineWidth=2;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-10+i*6,2);ctx.lineTo(-2+i*6,12);ctx.stroke()}}
@@ -314,7 +315,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(a==='string'){ctx.strokeStyle=c;ctx.lineWidth=2.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,13-i*3,9-i*2,.3,0,7);ctx.stroke()}}
   else if(['linen','wcloth','rcloth','star','dhide'].includes(a)){ctx.fillStyle=shade(c,-35);ctx.fillRect(-15,-8,30,22);ctx.fillStyle=c;ctx.fillRect(-15,-12,30,20);ctx.fillStyle=shade(c,25);ctx.fillRect(-15,-12,30,3);if(a==='star'){ctx.fillStyle='#fff';for(const [x,y] of [[-8,-4],[4,-6],[8,3],[-3,4]])ctx.fillRect(x,y,2,2)}if(a==='rcloth'){ctx.fillStyle='#fff';ctx.fillRect(-2,-6,4,8)}}
   else if(a==='pot'||a==='upot'){ctx.fillStyle=shade(c,-30);ctx.beginPath();ctx.ellipse(0,4,13,11,0,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-1,3,11,9,0,0,7);ctx.fill();ctx.fillStyle=shade(c,-30);ctx.fillRect(-8,-9,16,5)}
-  else if(BAITK(a)>=0)baitIco(BAITK(a),ctx)
+  else if(BAITK(a)>=0)baitIco(BAITK(a),ctx);else if(cropOf('F:'+a))cropIco(a,ctx)
   else if(a==='jug'||a==='ujug'){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,6,11,10,0,0,7);ctx.fill();ctx.fillRect(-5,-12,10,12);ctx.strokeStyle=shade(c,-30);ctx.lineWidth=3;ctx.beginPath();ctx.arc(10,0,6,-1.2,1.2);ctx.stroke()}
   else if(a==='vial'){ctx.fillStyle='rgba(200,240,255,.6)';ctx.fillRect(-6,-6,12,20);ctx.fillStyle='#fff';ctx.fillRect(-4,-4,2,14);ctx.fillStyle='#8a6a4a';ctx.fillRect(-4,-12,8,6)}
   else{ctx.fillStyle=shade(c,-35);ctx.beginPath();ctx.ellipse(0,5,15,10,0,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-1,3,13,8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-7,0,6,2)}

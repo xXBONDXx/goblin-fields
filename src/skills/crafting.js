@@ -27,9 +27,9 @@ function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,
  ctx.fillRect(g0-3,y+h-8,6,14);ctx.fillRect(g1-3,y+h-8,6,14); /* gate posts, and the gate swung open inside */
  ctx.fillStyle='#8a5e34';ctx.fillRect(g1-5,y+h-PGW+4,4,PGW-8);ctx.fillRect(g1-9,y+h-PGW+6,4,PGW-12);ctx.fillStyle='#6a4424';ctx.fillRect(g1-9,y+h-PGW+10,8,2);ctx.fillRect(g1-9,y+h-14,8,2);for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
 }
-function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
+function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of frmNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a farm's bed */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
-function startGather(g){if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
+function startGather(g){if(g.k==='crop')return frmUse(g);if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 const crB=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
 const hasTool=c=>bagT().some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
@@ -101,12 +101,13 @@ function startCraft(i,g,c){const r=CRR[i];if(r.lock&&!r.lock())return;{const t=W
  if(r.f!=null){if(!G.house.own)return note('You need a house for furniture. Barnaby Deeds sells one.',3);if(G.house.it[r.f])return note('You already have a '+FURN[r.f][0].toLowerCase()+'.',2.5)}
  if(g?!gIng(r.need,r.id):crCan(r)<1)return note('You need '+r.need.map(([q,n])=>n+' '+iName(q).toLowerCase()).join(' + ')+(g?', one of them golden':'')+'.',3);CRP={r:i,w:0,g:g?1:0,c:c||0};CHP=FSH=MNP=CKP=SMP=GTH=null}
 const crT=()=>1.8*(1-crB().sp);
-function craftUpdate(dt){flxTick(dt);for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
+function craftUpdate(dt){flxTick(dt);frmTick(dt);for(const L of GSP)if(L)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='flax'?3:1}
  for(const s of SHEEP){if(s.rt>0){s.rt-=dt;if(s.rt<=0)s.w=1}if(!s.tx||Math.hypot(s.tx-s.x,s.ty-s.y)<3){if(Math.random()<dt*.3){s.tx=PEN[0]+20+Math.random()*(PEN[2]-40);s.ty=PEN[1]+24+Math.random()*(PEN[3]-40)}}else{const d=Math.hypot(s.tx-s.x,s.ty-s.y);s.f=s.tx<s.x?-1:1;s.x+=(s.tx-s.x)/d*14*dt;s.y+=(s.ty-s.y)/d*14*dt}}
  if(!GTH&&!CRP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(GTH){if(mv||state!=='town'||(GTH.g==='pen'?!nearPen():nearGsp()!==GTH.g)){GTH=null;return}GTH.w+=dt;if(GTH.w<1.4)return;GTH.w=0;
   if(GTH.g==='pen'){const s=SHEEP.find(q=>q.w);if(!s){note('All the sheep are shorn. Their wool grows back in a bit.',2.5);GTH=null;return}if(!invAdd('F:wool')){note('Your inventory is full!');GTH=null;return}
    s.w=0;s.rt=30;G.log['F:wool']=1;G.xp.craft+=sxp('craft',3);lvl('craft');splat(P.x,P.y-48,'+1 wool','#fff');sfx('click');save();return}
+  if(GTH.g.k==='crop')return frmPick(GTH.g); /* farming.js */
   if(GTH.g.k==='relic'){const g=GTH.g,id=g.tr===2?'F:fidol':g.tr?'F:scarab':'F:relic',nm=g.tr===2?'Forgotten idol':g.tr?'golden scarab':'ancient relic'; /* tr 2: the Forgotten's ruins (it2, 2026-12-17) */if(g.dt>0){GTH=null;return}if(Math.random()<.2){if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}G.log[id]=1;splat(P.x,P.y-48,'+1 '+nm,'#e8d090');sfx('drop');note('You dig up '+(g.tr?'a ':'an ')+nm+'!',2.5);g.dt=45*dv('res');GTH=null}
    else{const c=Math.round((g.tr===2?30+Math.random()*70:g.tr?15+Math.random()*40:5+Math.random()*20)*dv('gold'));G.purse=(G.purse||0)+c;splat(P.x,P.y-48,'+'+c+' old coins','#e8c020');sfx('coin',60)}G.xp.craft+=sxp('craft',4);lvl('craft');save();return}
   const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}

@@ -145,7 +145,7 @@ for(let k=0;k<2;k++){const r=((t*.8+k*.5+f.x*.01)%1+1)%1; /* spots out in the op
  if(FSH&&!V3ON){ctx.strokeStyle='#eee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x+(FSH.f.x<P.x?-14:14),P.y-34);ctx.quadraticCurveTo((P.x+FSH.f.x)/2,P.y-40,FSH.f.x,FSH.f.y);ctx.stroke();
   ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(FSH.f.x,FSH.f.y+Math.sin(t*5)*1.5,2.5,0,7);ctx.fill()}}
 const ckR=v=>v?COOKR[gB(stk(v)?sBase(v):v)]:null; /* the recipe for a bag slot (a raw fish stack cooks one at a time) */
-function nextCook(only){let why=null; /* only: cook just this raw item (it2) */const C=[];for(let i=0;i<INV;i++)C.push([G.inv,i,null]);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach((v,j)=>C.push([skL(G,k),j,k]));
+function nextCook(only){let why=null;if(MEALO[only]){const w=mealWhy(MEALO[only]);return w?{why:w}:{meal:MEALO[only]}} /* a meal (farming.js) */ /* only: cook just this raw item (it2) */const C=[];for(let i=0;i<INV;i++)C.push([G.inv,i,null]);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach((v,j)=>C.push([skL(G,k),j,k]));
  for(const [Lc,i,sk] of C){const r=ckR(Lc[i]);if(!r||(only&&sBase(Lc[i])!==only))continue;
   if(bl('cook')<r.lv){why=why||'You need Cooking level '+r.lv+' to cook that.';continue}
   if(r.lv>=TOOLS_LV&&!hasTools()){why='You need cooking tools in your bag for that. Pip sells them.';continue}
@@ -155,14 +155,15 @@ function startCook(only){const n=nextCook(only);if(n.why)return note(n.why,3);CK
 /* what you could cook, from the bag and the fish / meat sacks: [[raw id, how many]] */
 function cookList(){const M={};const add=v=>{if(v&&ckR(v)){const b=stk(v)?sBase(v):v;M[b]=(M[b]||0)+qty(v)}};G.inv.forEach(add);for(const k of ['fish','meat'])if(sackOn(G,k))skL(G,k).forEach(add);return Object.entries(M)}
 /* it2: pick what to cook. go(id) starts it (id null = everything, best first) */
-function cookMenu(title,go){const L=cookList();if(!L.length)return note('You have nothing to cook.',2);
- openMenu(title,L.slice(0,12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(bl('cook')<r.lv?' - Cooking '+r.lv:''),()=>go(b)]}).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],[['Cancel',()=>{}]]))}
+function cookMenu(title,go){const L=cookList(),ML=mealList(),bk=ML.length||CROPK.some(k=>hasN('F:'+k)>0);if(!L.length&&!bk)return note('You have nothing to cook.',2);
+ openMenu(title,ML.slice(0,8).map(([b,n])=>['Make '+iName(b).toLowerCase()+' ('+n+')'+(bl('cook')<MEALO[b].lv?' - Cooking '+MEALO[b].lv:''),()=>go(b)]).concat(L.slice(0,ML.length?9:12).map(([b,n])=>{const r=ckR(b);return ['Cook '+iName(b).replace(/^Raw /,'raw ')+' ('+n+')'+(bl('cook')<r.lv?' - Cooking '+r.lv:''),()=>go(b)]})).concat(L.length>1?[['Cook everything',()=>go(null)]]:[],bk?[['Meal recipes...',mealBook]]:[],[['Cancel',()=>{}]]))}
 function cookUpdate(dt){
  for(const f of FIRES)f.t-=dt;FIRES=FIRES.filter(f=>f.t>0);
  if(!CKP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||(state!=='town'&&state!=='house')||BUILD||!nearFire()){CKP=null;return}
  const to=bestOf('t'),tb=TOOLB[to];CKP.w+=dt;if(CKP.w<1.4*(1-(tb?tb.sp:0)))return;CKP.w=0;
  const n=nextCook(CKP.only);if(n.why){note(n.why==='You have nothing to cook.'?'You have cooked everything you can.':n.why,3);CKP=null;return}
+ if(n.meal){if(!mealCook(n.meal))CKP=null;save();return}
  const {i,r,sk}=n,gd=!sk&&isGold(G.inv[i]),burn=tb||gd?0:Math.max(0,.5-(bl('cook')-r.lv)*.03),one=!sk&&qty(G.inv[i])===1;
  if(!one&&!invFree()&&skRoom(G,'cook')<1){note('Your inventory is full!');CKP=null;return}
  const take=()=>sk?skTake(G,sk,i,1):takeN(G.inv,i,1); /* from the bag, or from the fish / meat sack */
@@ -220,7 +221,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4);return}
  if(SMP){smDraw();return}
  if(CRP||GTH){crDraw();return}
- {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
+ {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g&&g.k==='crop'){hint(frmHint(g));return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
  {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){if(P.zn)/* (the town square says it in its own line, over the night) */hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */

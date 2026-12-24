@@ -76,7 +76,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
   const k=FR[+b],one=A.skill?bonus(A):bonus(Object.assign({},A,{dmg:A.dmg*k,tk:A.tk*k,hpb:A.hpb*k,mv:A.mv*k,rg:(A.rg||0)*k,as:A.as*k,dv:A.dv*k}));
   const nice=t=>t.replace(/(\d+)% (mag|rng|mel) def/,(m,n,q)=>n+'% less '+{mag:'magic',rng:'ranged',mel:'melee'}[q]+' damage taken').replace(' no def',', no defence').replace(/ dmg/g,' damage').replace(/ (\+|-|\d)/g,', $1').replace(/^, /,'');
   return [PN[+a][+b],A.n+' '+['hat','body','legs'][+b],'Needs '+(A.all?'any combat':SK[A.s])+' level '+A.req,'This piece: '+nice(one),'All 3 pieces: '+nice(bonus(A)),'Wear all 3 for: '+A.d]}
- if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(FOOD[a].m?['Cooked on a fire']:[]);
+ if(t==='f')return [FOOD[a].n,'Heals '+FOOD[a].h+' HP','Takes one inventory slot'].concat(MEALO[id]?['A meal, cooked on a fire: '+mealSay(MEALO[id])]:FOOD[a].m?['Cooked on a fire']:[]);
  if(t==='p')return [POT[a].n,'Restores '+POT[a].r+' prayer points'];
  if(t==='r')return [ARTS[+a].n,ARTS[+a].d,'You can wear two artifacts'];
  if(t==='m')return [MJ[+a][1],'A job piece for '+MJN[MJ[+a][0]],'Right-click '+MJN[MJ[+a][0]]+' in town to hand it in'];

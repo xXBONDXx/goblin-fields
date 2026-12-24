@@ -39,13 +39,15 @@ function dhOK(z,x,y){const h=DH[z-DHZ0];if(!h)return true;for(const b of h.B)if(
 let DHG=null;
 function dhGates(){if(DHG)return DHG;DHG=[];for(let i=0;i<DH.length;i++){const S=STL.find(q=>(q.k==='dgate'||q.k==='dcamp')&&q.dh===i);if(S&&S.door)DHG[i]=S.door}return DHG}
 const dhWorld=p=>{const o=WO[p.zn];return o?[o[0]+p.x,o[1]+p.y]:null};
-/* where you are: by a gate, or at the stairs inside (-1 = neither) */
-function dhNear(p){p=p||P;if(!p||state!=='town')return -1;if(DHZ(p.zn)){const h=DH[p.zn-DHZ0];return Math.hypot(h.st[0]-p.x,h.st[1]+40-p.y)<80?p.zn-DHZ0:-1}
+/* where someone is: by a gate, or at the stairs inside (-1 = neither). dhAt is part of the online world, so it must never look at `state` (which screen is
+   open on this computer): it did until 152, so the server left you outside while your own page walked in, and dropped you as out of step */
+const dhNear=()=>state==='town'?dhAt(P):-1;
+function dhAt(p){if(!p)return -1;if(DHZ(p.zn)){const h=DH[p.zn-DHZ0];return Math.hypot(h.st[0]-p.x,h.st[1]+40-p.y)<80?p.zn-DHZ0:-1}
  const w=dhWorld(p);if(!w||p.zn===RLM||p.zn===ELZ)return -1;const G_=dhGates();for(let i=0;i<G_.length;i++){const d=G_[i];if(d&&Math.hypot(d[0]-w[0],d[1]-w[1])<90)return i}return -1}
 /* in or out: the same on every computer (online it's the order 'tp' with h) */
 function dhGo(p,i,slot){const h=DH[i],d=dhGates()[i];if(!h||!d)return;slot=slot||0;
  if(p.zn===h.z){const x=d[0]+d[2]*50,y=d[1]+d[3]*50,z=zAt(x,y),zz=z>=0?z:0,o=WO[zz];p.zn=zz;p.x=x-o[0]+(slot%4)*12-18;p.y=y-o[1]}
- else{if(dhNear(p)!==i)return;p.zn=h.z;p.x=h.in[0]+(slot%4)*12-18;p.y=h.in[1]}p.ix=p.iy=p.dn=0}
+ else{if(dhAt(p)!==i)return;p.zn=h.z;p.x=h.in[0]+(slot%4)*12-18;p.y=h.in[1]}p.ix=p.iy=p.dn=0}
 function dhUse(){const i=dhNear();if(i<0)return;MNP=CHP=null;if(ONLINE){order({k:'tp',h:i});return}const inn=DHZ(P.zn);dhGo(P,i,0);CX=CY=0;GOTO=null;save();
  note(inn?'Back up in the daylight.':DH[i].camp?'Down the steps into the Ashen Cliffs camp.':'Down the steps into '+DH[i].n+'.',2)}
 /* the inn down here: the innkeeper stands before its door */

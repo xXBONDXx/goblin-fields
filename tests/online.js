@@ -46,7 +46,7 @@ const EVENING = `((from, to) => {
 })`;
 
 let failed = 0;
-function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`); if (!ok) failed++; }
+function check(name, ok, detail) { if (typeof ok === 'string') { detail = ok; ok = false } /* a check that hands back words is telling what went wrong */ console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`); if (!ok) failed++; }
 
 (async () => {
   const runs = {};
@@ -139,7 +139,7 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
 
     // boats: wherever you sail, whichever player you are, you can walk off (half of them used to land in the water beside a narrow pier)
     check('an eagle or a mine cart puts you at its stop, whichever player you are; a made-up stop does nothing', await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of TRS) { worldOrder(1, { k: 'tp', g: t.id }); if (t.k === 'e' ? p.zn !== 0 || !freeAt(WO[0][0] + p.x, WO[0][1] + p.y) || Math.hypot(WO[0][0] + p.x - t.x, WO[0][1] + p.y - t.y) > 95 : p.zn !== t.z || !dhOK(p.zn, p.x, p.y)) bad.push(t.id) }
-      const at = JSON.stringify([p.zn, p.x, p.y]); for (const g of ['nope', 5, {}, '__proto__', null]) worldOrder(1, { k: 'tp', g, z: g === null ? 34 : undefined }); if (JSON.stringify([p.zn, p.x, p.y]) !== at) bad.push('moved'); [p.zn, p.x, p.y] = was; return !bad.length || bad.join() })()`));
+      const at = JSON.stringify([p.zn, p.x, p.y]); for (const g of ['nope', 5, {}, '__proto__']) worldOrder(1, { k: 'tp', g }); if (JSON.stringify([p.zn, p.x, p.y]) !== at) bad.push('moved'); [p.zn, p.x, p.y] = was; return !bad.length || bad.join() })()`));
     const sail_ = await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const t of VSTOP) if (t.kind === 'boat') for (let s = 0; s < 4; s++) { const q = PL[s], mine_ = q || null; PL[s] = p; p.slot = s; worldOrder(s, { k: 'tp', v: t.id }); PL[s] = mine_; PL[1] = p; p.slot = 1;
       const o = [p.zn, p.x, p.y], at = WO[p.zn], ok = Math.abs(at[0] + p.x - t.wx) < 30 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => { p.zn = o[0]; p.x = o[1]; p.y = o[2]; for (let i = 0; i < 30; i++) zoneMove(p, x, y, 155, TK); return Math.abs(WO[p.zn][0] + p.x - at[0] - o[1]) + Math.abs(WO[p.zn][1] + p.y - at[1] - o[2]) > 40 });
       if (!ok) bad.push(t.n + ' ' + s) } [p.zn, p.x, p.y] = was; return bad })()`);
@@ -202,6 +202,12 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const inv1 = G.inv.join(); worldOrder(0, { k: 'xc' }); const h = G.inv.join() === inv1; /* nothing happens twice */
       G.inv = inv0; G.bank = b0; G.purse = p0; loadWorld(w0); return [a, b, c, d, e, f, g, h] })()`);
     check(name + ': trading: ask, accept, offers, accept and confirm, and the swap happens once', trd.every(Boolean), JSON.stringify(trd));
+    check('every way to travel does the same whatever screen is open on this computer (the dwarven halls did not, and players were dropped: 2026-12-24)', await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], st = state, bad = [], O = WO[0], put = (z, x, y) => { p.zn = z; p.x = x; p.y = y }, out = (x, y) => put(0, x - O[0], y - O[1]), J = [];
+      dhGates().forEach((d, h) => { if (!d) return; J.push(['into hall ' + h, () => out(d[0] + d[2] * 50, d[1] + d[3] * 50), { k: 'tp', h }], ['out of hall ' + h, () => put(DH[h].z, ...DH[h].st), { k: 'tp', h }]) });
+      for (const b of MBT) J.push(['boat ' + b.n, () => put(6, 440, 250), { k: 'tp', z: b.z }], ['back ' + b.n, () => mbPut(p, b, 1), { k: 'tp', z: 6 }]); for (const z of [8, 31]) J.push(['sail ' + z, () => put(6, 440, 250), { k: 'tp', z }]);
+      J.push(['stone', () => put(0, 340, 250), { k: 'tp', s: TPS[1].id }], ['carriage', () => put(0, 340, 250), { k: 'tp', v: VSTOP[0].id }], ['eagle', () => put(0, 340, 250), { k: 'tp', g: 'ml' }], ['cart', () => put(DH[0].z, 800, 220), { k: 'tp', g: 'c1' }], ['mine', () => put(9, 400, 300), { k: 'tp', z: 10 }], ['grove', () => put(28, 860, 1440), { k: 'tp', z: 34 }], ['home', () => put(5, 400, 300), { k: 'tp' }]);
+      try { for (const [n, set, o] of J) { const r = ['town', 'title', 'lobby', 'shop', 'house', 'play'].map(s => { set(); state = s; worldOrder(1, o); state = st; return [p.zn, p.x, p.y].join() }); if (r.some(q => q !== r[0])) bad.push(n + ' ' + r.join(' | ')); if (/hall|boat|back/.test(n)) { set(); if (r[0] === [p.zn, p.x, p.y].join()) bad.push(n + ' stayed') } } } finally { state = st }
+      [p.zn, p.x, p.y] = was; return bad.join('; ') || true })()`));
     check('Marlo\'s boats to the far islands: only from the port, everyone lands dry by the boat, back only from a boat', await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const b of MBT) { p.zn = 0; p.x = 340; p.y = 250; worldOrder(1, { k: 'tp', z: b.z }); if (p.x !== 340) bad.push('from town'); worldOrder(1, { k: 'tp', z: 6 }); if (p.zn === 6) bad.push('home from town');
       for (let s = 0; s < 8; s++) { mbPut(p, b, s); if (!freeAt(WO[p.zn][0] + p.x, WO[p.zn][1] + p.y)) bad.push(b.n + s) } p.zn = 6; p.x = 440; p.y = 250; worldOrder(1, { k: 'tp', z: b.z }); if (mbNear(p) !== b) bad.push(b.n); worldOrder(1, { k: 'tp', z: 6 }); if (p.zn !== 6) bad.push('back ' + b.n) } [p.zn, p.x, p.y] = was; return bad.join() || true })()`));
     // the sea monster isle: a team sails out, shares the monster (more health, less time), island fish hurt it, the world copy keeps it

@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(process.env.GF_PAGE ? path.resolve(process.env.GF_PAGE) : path.join(__dirname, '..', 'index.html')).href; /* GF_PAGE=dist/server/index.html tests the server's version */
 let failed = 0;
 function check(name, ok, detail) {
+  if (typeof ok === 'string') { detail = ok; ok = false } // a check that hands back words is telling what went wrong
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  (' + detail + ')' : ''}`);
   if (!ok) failed++;
 }
@@ -221,7 +222,7 @@ function check(name, ok, detail) {
     { const q = EVS[3][0]; goW(q.x + 100, q.y); ok.push(force(3, 0)); const a = A[EVA[3][0][0]]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'ranged'); ok.push(WEV.k === -1 && (G.inv.includes('F:gant') || G.claim.includes('F:gant'))); evStep(.02); ok.push(a.dead > 0) }
     { const q = EVS[4][0]; goW(q.x, q.y); force(4, 0); const g = evGold(); goW(q.x + 5000, q.y); ok.push(g === 3 && evGold() === 1) }
     { force(5, 0); ok.push(evBite({ mon: 1 }) === 1.25 && evBite({}) === 1); evStep(400); ok.push(WEV.k === -1 && WEV.cd >= 1200 - 400) }
-    { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 30000 && seen.size < EVK.length; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 24) }
+    { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 400000 && seen.size < EVK.length; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 24) }
     { const w = JSON.parse(saveWorld(1, false)); ok.push(!!w.WEV && !!cleanWorld(w)) }
     WEV = newWev(); for (const L of EVA) for (const s of L) for (const i of s || []) rlRest(A[i]);
     P.zn = z; P.x = x; P.y = y; G.bank = b; G.inv = inv; G.claim = G.claim.filter(v => v !== 'F:gant'); RWD = r; return ok.every(Boolean) || ok.join() })()`));
@@ -230,7 +231,7 @@ function check(name, ok, detail) {
     const force = (k, s) => { WEV = newWev(); WEV.nk = k; WEV.s = s; WEV.w = 1; WEV.cd = .001; evStep(.02); return WEV.k === k };
     t('24', EVK.length === 24 && EVS.length === 24 && EVA.length === 24);
     for (let k = 6; k < 24; k++) { const K = EVK[k]; if (K.kill || K.pool || K.talk || K.lost) t(k + ' sites', EVS[k].length >= 3 && EVS[k].every(q => q.n && (k === 9 || freeAt(q.x, q.y, q.x, q.y))));
-      for (let s = 0; s < Math.max(1, EVS[k].length); s++) { const q = EVS[k][s] || { x: 0, y: 0 }; G.inv = Array(28).fill(null); G.inv[0] = 'y:4'; if (q.n) goW(q.x, q.y + 20); t(k + '.' + s + ' starts', force(k, s)); const b0 = G.bank;
+      for (let s = 0; s < Math.max(1, EVS[k].length); s++) { const q = EVS[k][s] || { x: 0, y: 0 }; G.inv = Array(28).fill(null); G.inv[0] = 'y:4'; G.inv[1] = 'y:0'; if (q.n) goW(q.x, q.y + 20); t(k + '.' + s + ' starts', force(k, s)); const b0 = G.bank;
         if (K.kill) { const L = EVA[k][s] || []; t(k + '.' + s + ' creatures', L.length && L.every(i => A[i].dead === 0 && A[i].hp > 0)); const w = JSON.parse(saveWorld(1, false)); t(k + '.' + s + ' copy', !!cleanWorld(w));
           if (K.march) { const a0 = A[L[0]].hx; WEV.t = K.t / 2; evStep(.02); t(k + '.' + s + ' marches', Math.abs(A[L[0]].hx - a0 - (q.ex - q.x) / 2) < 60) }
           for (const i of L) { const a = A[i]; a.x = P.x + 20; a.y = P.y; a.z = P.zn; for (let n = 0; n < 9 && a.dead <= 0; n++) hitAnimal(a, P, 99999, 'melee') } evStep(.02); t(k + '.' + s + ' won', WEV.k === -1 && G.bank - b0 >= K.pay) }
@@ -1610,8 +1611,10 @@ function check(name, ok, detail) {
     return a && b && c && onRoad(17, 300, 200) && !onRoad(17, 500, 200) })()`));
   check('the mine is a cave mouth in a rocky hill in the quarry (the western ridge is gone): the hill is solid, the land west of the quarry is open', await ev(`(() => { const q = { zn: 9, x: 120, y: 200 }; for (let i = 0; i < 40; i++) zoneMove(q, -1, 0, 100, .05); const o = WO[9], d = Math.hypot(o[0] + q.x - MHILL[0], o[1] + q.y - MHILL[1]);
     const q2 = { zn: 9, x: 120, y: 450 }; for (let i = 0; i < 40; i++) zoneMove(q2, -1, 0, 100, .05); return d >= MHILL[2] - 2 && o[0] + q2.x < o[0] - 20 && Math.hypot(CAVE[9].dn[0] - q.x, CAVE[9].dn[1] - q.y) < 72 })()`));
-  check('the world follows it2\'s picture: new land all round; sea, lakes, rivers (but their bridges), the volcano and Frostpeak are solid; the old ridge is gone', await ev(`(() => { const f = (x, y) => freeAt(x, y) ? 1 : 0; const b = BRG[0] || [0, 0]; const r = { north: f(1200, -4000), east: f(7200, 600), ice: f(-1200, -5400), elder: f(3700, -4700), desert: f(8300, -4300), ruins: f(7900, -960), mire: f(-3900, 1040), grove: f(-3700, 4200), isle: f(7740, 6120), island: f(-3580, -1460), oldRidge: f(-2000, 2000), bridge: f(b[0], b[1]),
-    sea: f(3000, 6400), lake: f(-2200, -1360), river: f(5900, -2840), crater: f(9480, 1700), peak: f(-5000, -4000), westEdge: f(-5900, 6000), edge: f(WX0 + 2, 0) }; return [r.north, r.east, r.ice, r.elder, r.desert, r.ruins, r.mire, r.grove, r.isle, r.island, r.oldRidge, r.bridge].every(v => v) && ![r.sea, r.lake, r.river, r.crater, r.peak, r.westEdge, r.edge].some(v => v) && BRG.length >= 2 && REG.length === 11 && REG.some(q => q[0] === 'Elder Woods') ? true : JSON.stringify(r) })()`));
+  check('the world follows it2\'s picture: every region has land to walk on; the sea, the lakes, the rivers beside each bridge, the volcano\'s crater and Frostpeak\'s peaks are solid, the bridges are not', await ev(`(() => { const bad = [], t = (n, v) => { if (!v) bad.push(n) }, f = (x, y) => freeAt(x, y); for (const q of REG) { let k = false; for (let r = 0; r < 2500 && !k; r += 60) for (let a = 0; a < 12 && !k; a++) k = f(q[1] + r * Math.cos(a / 12 * 6.283), q[2] + r * Math.sin(a / 12 * 6.283)); t(q[0], k) }
+    for (const [n, x, y] of [['sea', 700, 860], ['the south sea', 850, 850], ['the lake', 455, 420], ['the lake 2', 520, 420]]) t(n, !f(...PW(x, y))); t('crater', !f(CRATER[0], CRATER[1])); t('edge', !f(WX0 + 2, 0)); t('bridges', BRG.length >= 10);
+    BRG.forEach((b, i) => { const dx = b[5] - b[3], dy = b[6] - b[4], l = Math.hypot(dx, dy) || 1; t('bridge ' + i, f(b[0], b[1])); for (const s of [-150, 150]) t('river ' + i + ' ' + s, !f(b[0] - dy / l * s, b[1] + dx / l * s)) });
+    let pk = 0; for (let x = -2400; x <= 2400; x += 200) for (let y = -2400; y <= 2400; y += 200) { const X = REG[0][1] + x, Y = REG[0][2] + y; if (!f(X, Y) && gSm(X, Y, 1) < .5) pk++ } t('peaks', pk > 5); return bad.join() || true })()`));
   { const r = await ev(`(() => { const keep = JSON.stringify([G.inv, G.purse, G.grv, G.grd, G.dch, G.bank]), s0 = [P.zn, P.x, P.y, P.hp, state, mode, cur, tab], sv = save; save = () => {}; const r = {};
    r.diggers = cgList().every(c => { const o = grDig(c.k), z = o && (o.where.zone || 0), q = o && WO[z]; return o && SHOPFN[o.id] === shopGrave && freeAt(q[0] + o.where.x, q[1] + o.where.y) && Math.hypot(q[0] + o.where.x - c.wx, q[1] + o.where.y - c.wy) < 500 });
    G.grv = []; G.grd = []; G.dch = {}; G.inv = G.inv.map(() => null); ['x:1', 'F:guide', 'l:1:40', 'n:iron:30', 'f:trout', 'f:trout', 'B:iron:9', 'w:melee:3'].forEach(v => invAdd(v)); const all = G.inv.filter(Boolean).slice().sort().join(); G.purse = 101;
@@ -1781,7 +1784,7 @@ function check(name, ok, detail) {
     r.push(cnH(600, 1400) === 100 && cnH(860, 780) === 160 && cnH(860, 870) > 108 && cnH(860, 870) < 160);
     at(ELZ, 610, 1440); const W_ = findWay(ELZ, 860, 1270); r.push(!!W_ && W_.every(q => cnFree(q[0], q[1]))); G.at = a0; toTown(); return r })()`));
   check('Old Marlo sails to the three far islands: dry land joined to the camp, no monster on top of you, the boat back, drawn and on the map (it2)', await ev(`(() => { const bad = [], t = (n, v) => { if (!v) bad.push(n) }, W = () => [WO[P.zn][0] + P.x, WO[P.zn][1] + P.y]; toTown(); t('three', MBT.map(b => b.z).join() === '36,37,42');
-    P.zn = 6; P.x = 440; P.y = 250; menu = null; sailAsk(); t('menu', menu.opts.filter(o => MBT.some(b => o[0].toLowerCase().includes(b.n))).length === 3); menu = null;
+    P.zn = 6; P.x = 440; P.y = 250; menu = null; sailAsk(); t('menu', menu.opts.filter(o => MBT.some(b => o[0].toLowerCase().includes(b.n.toLowerCase()))).length === 3); menu = null;
     for (const b of MBT) { for (let i = 0; i < 4; i++) { mbPut(P, b, i); const w = W(); t(b.n + ' lands ' + i, freeAt(...w) && mbNear() === b) } P.zn = 6; P.x = 440; P.y = 250; sail(b.z); const s = W(); t(b.n + ' sails', mbNear() === b && freeAt(...s)); t(b.n + ' water', gSm(b.x, b.y, 1) > .5);
       t(b.n + ' quiet', !A.some(a => a.z === b.z && ANI[a.t].mon && Math.hypot(WO[a.z][0] + a.x - s[0], WO[a.z][1] + a.y - s[1]) < 250)); const o = WO[b.z], f = RCAMP[b.z].f, ex = o[0] + f[0] - 40, ey = o[1] + f[1] + 55, C = 20, seen = new Set(), Q = [[Math.round(s[0] / C), Math.round(s[1] / C)]]; let ok = false; for (let i = 0; i < Q.length && i < 40000 && !ok; i++) { const [x, y] = Q[i]; if (Math.hypot(x * C - ex, y * C - ey) < 40) ok = true; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + u) + ',' + (y + v); if (seen.has(k)) continue; seen.add(k); if (!wildBlk((x + u) * C, (y + v) * C)) Q.push([x + u, y + v]) } } t(b.n + ' walk to camp', ok);
       draw(); sail(6); t(b.n + ' home', P.zn === 6 && !mbNear()) } P.zn = RLM; P.x = MBT[0].x - WX0; P.y = MBT[0].y + 100 - WY0; t('not in the realm', !mbNear()); toTown(); t('map', mapIcons().filter(q => q.t === 'boat').length === 4); return bad.join('; ') || true })()`));

@@ -4,9 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
-- **Going into Stonedeep and the other dwarven halls online no longer throws you out of the game** (version 152, not released yet). The
+- **Going into Stonedeep and the other dwarven halls online no longer throws you out of the game** (version 152). The
   server left you standing at the door while your own game walked in, then dropped you for being out of step.
-- **Old Marlo sails to three more islands** (version 152, not released yet). The Sapphire Isles (levels 40-58), the Tidewall Ruins (56-72)
+- **Old Marlo sails to three more islands** (version 152). The Sapphire Isles (levels 40-58), the Tidewall Ruins (56-72)
   and the Frostgale Isles (86-99) are islands with no port, and nothing went there, so nobody could reach them. Talk to Marlo at the
   port and pick where to go. His boat waits by the shore to take you back, and the boats are on the map. Walk up to the island's
   teleport stone once and you can come back that way too.

@@ -2,7 +2,7 @@
    edges. Animals (A) are part of the world online: they wander, run off, fight back or attack, and respawn, all in
    the lockstep sim (seeded random, exact maths). Players hunt with their normal combat styles. ---- */
 const ZONES=['Town square','The Lakeside','North woods','East plains','South savanna','The north road','The port','The bank square','Sea monster isle','The quarry','The mine: level 1','The mine: level 2','The mine: level 3','The mine: level 4','The forge','The workshop','The south trail','The coast road','The Dark Oak Forest','The old shaft','The woodlands','Goblin camp','The orc lands','Ancient Ruins','Elder Woods','Icewind Wilderness','Moonshadow Lake','The Mire','Elven Grove','The Blazing Desert','The Ember Volcano','Seafarer Isle','Frostpeak Mountains','Dawnwatch Keep','The essence mine','Windmere Plains','Sapphire Isles','Tidewall Ruins','Emerald Reach','Cinderwood','Ashen Cliffs','Stormreach Isles','Frostgale Isles'];
-for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]||gCt(...PW(q[0],q[1]))]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow';ZONES[SKZ]='The Stone Hall';ZONES[ELZ]='The elven town'; /* the wild country: its region's or its country's name */
+for(const [i,q] of WLD.entries())ZONES[43+i]=typeof q[2]==='string'?WREGN[+q[2].slice(1)][0]:(CTYN[q[2]||gCt(...PW(q[0],q[1]))]||'The wild country');ZONES[RLM]='The Forgotten Realm';for(let f=0;f<3;f++)ZONES[DKM+f]='The Dark Oak mine: floor '+(f+1);ZONES[MGZ]='The Magma Hollow';ZONES[DPZ]='The Gloamdeep';ZONES[SKZ]='The Stone Hall';ZONES[ELZ]='The elven town'; /* the wild country: its region's or its country's name */
 /* b: flee (runs when hit, never attacks), def (fights back when hit), agg (attacks on sight).
    lv: the Hunter level needed to hurt it. xp: Hunter XP for the kill. p: what Pip pays for its hide (meat: half) */
 const BIGB=['boar','wolf','bear','lion','rhino','orc','orca','orcw'];
@@ -310,7 +310,7 @@ for(const q of [[0,'ghoul',330,230],[0,'ghoul',560,380],[0,'wraith',480,200],[1,
    creature lives (hx, hy), so nothing new is saved or sent */
 const CVUP=[120,110],CVSAFE=190,CVD0=260,CVD1=900;
 function cvSafe(z,x,y){if(!CVZ(z))return false;const dx=x-CVUP[0],dy=y-CVUP[1];return dx*dx+dy*dy<CVSAFE*CVSAFE}
-function aDk(a){if(!CVZ(a.z))return 1;const dx=a.hx-CVUP[0],dy=a.hy-CVUP[1],d=Math.sqrt(dx*dx+dy*dy);return 1+Math.min(1,Math.max(0,(d-CVD0)/(CVD1-CVD0)))}
+function aDk(a){if(!CVZ(a.z)||a.z===DPZ /* (its creatures have their own levels) */)return 1;const dx=a.hx-CVUP[0],dy=a.hy-CVUP[1],d=Math.sqrt(dx*dx+dy*dy);return 1+Math.min(1,Math.max(0,(d-CVD0)/(CVD1-CVD0)))}
 function aMax(a){return Math.round(ANI[a.t].hp*aDk(a))}
 const mkAni=([z,t,x,y],i)=>{const a={id:i,t,z,x,y,hx:x,hy:y,hp:0,cd:0,fl:0,fx:x,fy:y,tg:-1,wt:0,wx:x,wy:y,dead:0,f:1,flash:0,slow:0,lure:-1,lc:0,fz:1};a.hp=aMax(a);if(ANI[t].ev)a.dead=30; /* a world event's creature sleeps until its event (world/world-events.js) */return a},mkAnimals=()=>HUNT.map(mkAni); /* fz: nobody is near, so it stands still at home (rlRest) and costs nothing: everywhere since 2026-12-15 (it2: online lag, 3,000 creatures) */
 let PA=[],HD=[]; /* it2: out hunting, shots fly (PA) and animals drop bones (HD), as in a dungeon */
@@ -520,7 +520,7 @@ function hitAnimal(a,p,n,s,nb){
  if(!d.mon&&(p.kit.hlv||1)>=d.lv){a.fl=3;a.ff=1;a.fx=p.x;a.fy=p.y;a.tg=-1}else{a.tg=p.slot;a.fl=0;a.ff=0}
  const me=p===P&&RWD&&!ACP.has(a.id);
  if(n>0&&me){G.xp[s]+=n*4/SLOW;G.xp.hp+=n*1.3/SLOW;lvl(s);lvl('hp');if(!nb)uqHit()}
- if(n>0&&a.hp<=0){a.dead=d.rb?SR(170,190):d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);if(d.rb)rbFall(a,d);
+ if(n>0&&a.hp<=0){a.dead=d.rb||dpGuard(a)?SR(170,190):d.mb?SR(110,125):a.z===8?SR(5,8):SR(20,35);a.tg=-1;if(here)sfx('kill',60);if(d.rb)rbFall(a,d);
   if(d.ev)evKill(a,p,me);
   if(me){caveDrop(a.t);if(aDk(a)>1&&Math.random()<aDk(a)-1)caveDrop(a.t); /* a deep one may drop twice */if(evBlood()&&d.mon)caveDrop(a.t); /* the blood moon */cgKill(a);if(G.q&&!G.q.rl&&G.q.k<G.q.n&&slayOf(G.q.t,a.t)){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric.',3.5);save()}} /* it2: goblins and orcs out in the world count for your task */
   if(!d.mon||d.gob||d.orc||d.rg)HD.push({id:NID++,z:a.z,x:a.x,y:a.y,k:BIGB.includes(a.t)||a.t==='gob30'||a.t==='gobr'||d.big?'bbone':'bone',life:28,lv:d.cl||d.lv}); /* it2: animals drop only bones (hides and meat come from traps) */

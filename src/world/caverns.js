@@ -6,7 +6,7 @@
 const ECRY=[[90,240,0],[720,120,1],[740,320,0],[90,470,1],[440,500,0],[620,500,1],[330,90,1],[200,350,0]];
 const CVC=20,CVG={}; /* the grid a cave is worked out on, px; kept per cave */
 /* [x, y, how wide] of every pocket */
-function cvPts(z){const L=[],c=CAVE[z],w=zW(z),h=zH(z);if(c.up)L.push([c.up[0]+12,c.up[1]+18,64],[c.up[0]+56,c.up[1]+40,54]);if(c.dn)L.push([c.dn[0]-14,c.dn[1]-4,70],[c.dn[0]-64,c.dn[1]-10,54]); /* the ways in and out, and where you arrive */
+function cvPts(z){if(z===DPZ)return DPP.concat(DPR.slice(0,4).map(r=>[r.x,r.y,r.r]));const L=[],c=CAVE[z],w=zW(z),h=zH(z);if(c.up)L.push([c.up[0]+12,c.up[1]+18,64],[c.up[0]+56,c.up[1]+40,54]);if(c.dn)L.push([c.dn[0]-14,c.dn[1]-4,70],[c.dn[0]-64,c.dn[1]-10,54]); /* the ways in and out, and where you arrive */
  if(z===10)L.push([104,SKDY,56]);if(z===SKZ)L.push([w-104,SKDY,60],[620,SKDY,76],[550,SKDY,84]); /* the Stoneheart's doors */
  for(const r of ROCKS[z])L.push([r.x,r.y+12,r.big?70:58]);for(const q of HUNT)if(q[0]===z)L.push([q[2],q[3],56]);for(const [x,y] of HOOKS[z]||[])L.push([x>w-80?x-36:x,y<90?y+44:y,44]);
  if(z===34)for(const [x,y] of ECRY)L.push([x,y,42]);
@@ -16,7 +16,8 @@ function cvPts(z){const L=[],c=CAVE[z],w=zW(z),h=zH(z);if(c.up)L.push([c.up[0]+1
 function cvGrid(z){let G_=CVG[z];if(G_)return G_;const w=zW(z),h=zH(z),N=Math.ceil(w/CVC)+1,M=Math.ceil(h/CVC)+1,F=new Float64Array(N*M),L=cvPts(z),S=L.map(q=>[q[0],q[1],q[0],q[1],q[2]]),H=ART.hash;
  const pas=(a,b,i)=>{const mx=(a[0]+b[0])/2+(H(i,z,71)-.5)*70,my=(a[1]+b[1])/2+(H(i,z,72)-.5)*70,r=40+H(i,z,73)*10;S.push([a[0],a[1],mx,my,r],[mx,my,b[0],b[1],r])};
  /* join each pocket to the nearest one already joined, and now and then to another, so there are ways round */
- const IN=[L[0]],OUT=L.slice(1);let n=0;const d2=(a,b)=>(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]);
+ if(z===DPZ){for(let i=1;i<DPP.length;i++)pas(DPP[i-1],DPP[i],i);DPR.slice(0,4).forEach((r,i)=>pas(DPP[r.f],[r.x,r.y],40+i))} /* one way in, and a door to each room */
+ const IN=[L[0]],OUT=z===DPZ?[]:L.slice(1);let n=0;const d2=(a,b)=>(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]);
  while(OUT.length){let bi=0,bj=0,bd=1e12;for(let i=0;i<OUT.length;i++)for(let j=0;j<IN.length;j++){const d=d2(OUT[i],IN[j]);if(d<bd){bd=d;bi=i;bj=j}}
   const a=OUT.splice(bi,1)[0];pas(a,IN[bj],++n);let o=null,od=1e12;for(const q of IN)if(q!==IN[bj]){const d=d2(a,q);if(d<od){od=d;o=q}}if(o&&od<300*300&&H(n,z,74)<.4)pas(a,o,100+n);IN.push(a)}
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const x=i*CVC,y=j*CVC;let f=-1e9;

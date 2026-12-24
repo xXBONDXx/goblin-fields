@@ -156,8 +156,8 @@ function drawForgeZ(){const t=performance.now()/1000;ctx.drawImage(bgz(FBG,14),0
  zt(()=>tx('THE FORGE',W/2,20,'#f8e0a0',14,'center'));
  zt(()=>tx(nr?'[E] or click: talk to '+nr.n+' ('+nr.r+')':'Smelt at the furnace, smith at the anvil. Quarry north, workshop east.',W/2,H-16,'#ff0',13,'center'))}
 /* the mine's levels (zn 10-13): dark rock, torches, ore rocks, a way up and a hole down. Drawn once each into CBG */
-const CBG=[],ctor=z=>cvTorch(z),CPAL={[SKZ]:['#48423c','#443e38','#4c463f','#403a35','#26201c'],[MGZ]:['#3a2624','#34211f','#40292a','#2e1c1a','#1a0e0c'],[DKM]:['#38402e','#343c2a','#3c4432','#303826','#181e12'],[DKM+1]:['#2e4038','#2a3c34','#32443c','#263830','#10201a'],[DKM+2]:['#26363e','#22323a','#2a3a42','#1e2e36','#0c181e'],34:['#3a3450','#36304a','#3e3856','#322c46','#1c1830'],10:['#4a4038','#463c34','#4e443a','#42382f','#2a221c'],11:['#3c3c40','#38383c','#404044','#343438','#1c1c20'],12:['#34404a','#303c46','#38444e','#2c3842','#18202a'],13:['#3e3448','#3a3044','#42384c','#362c40','#1e1626'],19:['#2e3a2e','#2a362a','#323e30','#263226','#141c14']}; /* 19: the old shaft, damp and mossy */
-for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ,SKZ]){const W=zW(z),H=zH(z),CTORCH=ctor(z),c=CBG[z]=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),C=CPAL[z],pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const CBG=[],ctor=z=>cvTorch(z),CPAL={[DPZ]:['#363c4a','#323846','#3a4150','#2e3440','#141822'],[SKZ]:['#48423c','#443e38','#4c463f','#403a35','#26201c'],[MGZ]:['#3a2624','#34211f','#40292a','#2e1c1a','#1a0e0c'],[DKM]:['#38402e','#343c2a','#3c4432','#303826','#181e12'],[DKM+1]:['#2e4038','#2a3c34','#32443c','#263830','#10201a'],[DKM+2]:['#26363e','#22323a','#2a3a42','#1e2e36','#0c181e'],34:['#3a3450','#36304a','#3e3856','#322c46','#1c1830'],10:['#4a4038','#463c34','#4e443a','#42382f','#2a221c'],11:['#3c3c40','#38383c','#404044','#343438','#1c1c20'],12:['#34404a','#303c46','#38444e','#2c3842','#18202a'],13:['#3e3448','#3a3044','#42384c','#362c40','#1e1626'],19:['#2e3a2e','#2a362a','#323e30','#263226','#141c14']}; /* 19: the old shaft, damp and mossy */
+function mkCBG(z){const W=zW(z),H=zH(z),CTORCH=ctor(z),c=CBG[z]=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),C=CPAL[z],pick=a=>a[Math.floor(Math.random()*a.length)],px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)px(x,y,4,4,pick(C.slice(0,4)));
  for(let i=0;i<60*(W*H)/(800*560);i++)px(Math.random()*W,Math.random()*H,6,4,'rgba(0,0,0,.2)');
  /* the walls round the edge */
@@ -177,3 +177,4 @@ for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ,SKZ]){const W=zW(z),H=zH(z
  cvDark(g,z,C[4]);
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#d8c8a0';if(CAVE[z].up)g.fillText(caveOut(z)?'OUT':'UP',120,140);if(CAVE[z].dn)g.fillText(z===13?'':'DOWN',680,508);
 }
+for(const z of [10,11,12,13,19,34,DKM,DKM+1,DKM+2,MGZ,SKZ])mkCBG(z);

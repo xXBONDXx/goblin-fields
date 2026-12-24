@@ -1,8 +1,8 @@
 /* ---- mining (it2, 2026-12-06): only on this computer, like woodcutting. A rock empties when you mine it and comes back
    after its ore's time. The mine is under the quarry (zn 9): levels 1-4 are zn 10-13, each hole down needs a rope tied once ---- */
 const MINEX=58,MINEY=196; /* the mine's mouth in the quarry (it2 moved it into the mountains, 2026-12-07) */
-const CAVE={18:{dn:[DKE[0],DKE[1]+10]},[DKM]:{up:[120,110],dn:[680,470]},[DKM+1]:{up:[120,110],dn:[680,470]},[DKM+2]:{up:[120,110]},34:{up:[120,110]},28:{dn:[EMX,EMY+10]},19:{up:[120,110]},9:{dn:[MINEX+20,MINEY+6]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110],dn:[680,470]},[MGZ]:{up:[120,110]},[SKZ]:{}}; /* 13's way down: the fiery gap to the Magma Hollow */
-const caveAt=(z,up,from)=>z===28?[EMX,EMY+70]:z===18?DKZ(from)?[DKE[0],DKE[1]+70]:[SHAFT.x,SHAFT.y+34]:z===19?[176,150]:z===9?[MINEX+70,MINEY+44]:up?[CAVE[z].dn[0]-64,CAVE[z].dn[1]-10]:[CAVE[z].up[0]+56,CAVE[z].up[1]+40]; /* where you arrive: from below (up) or above */
+const CAVE={24:{dn:[DPE[0],DPE[1]+10]},[DPZ]:{up:[120,110]},18:{dn:[DKE[0],DKE[1]+10]},[DKM]:{up:[120,110],dn:[680,470]},[DKM+1]:{up:[120,110],dn:[680,470]},[DKM+2]:{up:[120,110]},34:{up:[120,110]},28:{dn:[EMX,EMY+10]},19:{up:[120,110]},9:{dn:[MINEX+20,MINEY+6]},10:{up:[120,110],dn:[680,470]},11:{up:[120,110],dn:[680,470]},12:{up:[120,110],dn:[680,470]},13:{up:[120,110],dn:[680,470]},[MGZ]:{up:[120,110]},[SKZ]:{}}; /* 13's way down: the fiery gap to the Magma Hollow */
+const caveAt=(z,up,from)=>z===24?[DPE[0],DPE[1]+70]:z===28?[EMX,EMY+70]:z===18?DKZ(from)?[DKE[0],DKE[1]+70]:[SHAFT.x,SHAFT.y+34]:z===19?[176,150]:z===9?[MINEX+70,MINEY+44]:up?[CAVE[z].dn[0]-64,CAVE[z].dn[1]-10]:[CAVE[z].up[0]+56,CAVE[z].up[1]+40]; /* where you arrive: from below (up) or above */
 const ROCKS=[];
 (function(){const L={10:['copper','tin','iron','tin','ess','iron','copper','ess','iron'],11:['coal','gold','coal','iron','gold','coal','gold','coal'],
   12:['mithril','gold','coal','mithril','coal','gold','mithril','coal'],13:['mithril','gold','mithril','coal','mithril','gold','mithril'],
@@ -11,7 +11,7 @@ const ROCKS=[];
  const SP=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430]];
  const SP19=[];for(let j=0;j<4;j++)for(let i=0;i<6;i++)SP19.push([280+i*230+(j%2)*80,180+j*175]); /* the old shaft: 24 spots over its 1600 x 840 */
  for(const z in L)ROCKS[z]=L[z].map((k,i)=>{const q=+z===19?SP19[i]:SP[i];return {z:+z,k,x:q[0],y:q[1],dt:0,big:+z===19?1:0}})})();
-ROCKS[MGZ]=[];ROCKS[SKZ]=[];
+ROCKS[MGZ]=[];ROCKS[SKZ]=[];ROCKS[DPZ]=DPRK.map(([k,x,y])=>({z:DPZ,k,x,y,dt:0,big:0}));
 ROCKS[34]=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430],[660,440],[680,200],[160,300]].map(([x,y])=>({z:34,k:'ess',x,y,dt:0,big:0})); /* the essence mine: nothing but rune essence */
 ROCKS[25]=[['mithril',500,660],['gold',840,500],['mithril',760,900],['gem',2500,840],['gem',2760,1200],['gold',2360,1560],['mithril',600,1400]].map(([k,x,y])=>({z:25,k,x,y,dt:0,big:0}));
 /* part 3: moonstone by Moonshadow Lake, bog iron in The Mire, crystal in the Elven Grove (it2, 2026-12-10) */
@@ -49,10 +49,10 @@ function pkDrop(t){const q=PKDROP[t];if(!q||Math.random()>=q[1])return;const id=
  delete G.dur[id];if(!invAdd(id))G.claim.push(id);G.log[id]=1;sfx('boss');rarePop(id);note('A rare find: the '+iName(id)+'!',6);save()}
 function nearRock(){if(state!=='town'||!P)return null;let b=null,bd=44;for(const r of (ROCKS[P.zn]||[]).concat(guRk())){const d=Math.hypot(r.x-P.x,r.y+16-P.y);if(d<bd){bd=d;b=r}}return b}
 function nearCave(){if(state!=='town'||!P||!CAVE[P.zn])return null;const c=CAVE[P.zn];for(const k of ['up','dn'])if(c[k]&&Math.hypot(c[k][0]-P.x,c[k][1]-P.y)<72)return k;return null}
-function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
+function caveGo(z){MNP=CHP=null;if(ONLINE){order({k:'tp',z});return}const s=caveAt(z,z<P.zn,P.zn);P.zn=z;P.x=s[0];P.y=s[1];CX=CY=0;GOTO=null;save();note(z===9?'Back out in the quarry.':z===24?'Back out in the Elder Woods.':z===28?'Back out in the Elven Grove.':z===18?'Back out in the Dark Oak Forest.':ZONES[z]+'.',2)}
 const ropeK=z=>DKZ(z)?z-DKM+5:z-9; /* G.rope: 1-3 the mine's holes, 5-6 the Dark Oak mine's */
-const caveOut=z=>z===10||z===19||z===34||z===DKM; /* caves with a ladder out to the world */
-function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z===34?28:z===DKM?18:z===MGZ?13:z-1);if(z===28)return caveGo(34);if(z===18)return caveGo(DKM);if(z===13)return caveGo(MGZ); /* (the old shaft, 19, comes up into the forest, 18) */if(z===9)return caveGo(10);const lv=ropeK(z);
+const caveOut=z=>z===10||z===19||z===34||z===DKM||z===DPZ; /* caves with a ladder out to the world */
+function caveUse(c){const z=P.zn;if(c==='up')return caveGo(z===DPZ?24:z===34?28:z===DKM?18:z===MGZ?13:z-1);if(z===24)return caveGo(DPZ);if(z===28)return caveGo(34);if(z===18)return caveGo(DKM);if(z===13)return caveGo(MGZ); /* (the old shaft, 19, comes up into the forest, 18) */if(z===9)return caveGo(10);const lv=ropeK(z);
  if(!G.rope[lv]){const i=G.inv.findIndex(v=>v&&v[0]==='c');if(i<0)return note('You need a rope to climb down. Pip at the General store sells them.',3);takeN(G.inv,i,1);G.rope[lv]=1;save();note('You tie your rope. It will stay here for you.',2.5)}
  caveGo(z+1)}
 /* it2 (2026-12-10): right-click a tree or a rock for a Chop / Mine option that says what it is and what you get */
@@ -126,7 +126,7 @@ const LANT=[['Lantern wick',['From bats in the mine','Wick, glass and frame make
 const RL0=5,RLV=[1,15,30,45,60],rlMax=()=>RLV.filter(v=>G.lv.slay>=v).length;
 const rlXP=f=>Math.round(QT[AREAS[keepD(f)].mini].x*(1+f/2)/SLOW),rlCo=f=>Math.round(QT[AREAS[keepD(f)].mini].c/CSLOW/5)*5;
 const qShort=q=>q.rl?'keep relic, floor '+q.f+(q.k?' (found)':''):q.k+'/'+q.n+' '+QT[q.t].p;
-const HOOKS={[MGZ]:[],[SKZ]:[],...Object.fromEntries([0,1,2].map(f=>[DKM+f,[[270,52],[540,52],[756,300]]])),34:[],19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
+const HOOKS={[DPZ]:[],[MGZ]:[],[SKZ]:[],...Object.fromEntries([0,1,2].map(f=>[DKM+f,[[270,52],[540,52],[756,300]]])),34:[],19:[[400,52],[1000,52],[1560,500]],9:[[160,128],[170,252]],10:[[270,52],[540,52],[756,300]],11:[[270,52],[540,52],[756,300]],12:[[270,52],[540,52],[756,300]],13:[[270,52],[540,52],[756,300]]};
 const hung=(z,i)=>!!G.lh[z+':'+i],hungN=z=>(HOOKS[z]||[]).filter((h,i)=>hung(z,i)).length,lampXP=()=>1+.05*hungN(9);
 const lit=()=>G.lamp>0&&bagT().some(v=>v&&sBase(v)==='i:3');
 function nearHook(){if(state!=='town'||!P||!HOOKS[P.zn])return -1;let b=-1,bd=56;HOOKS[P.zn].forEach(([x,y],i)=>{const d=Math.hypot(x-P.x,y-P.y);if(d<bd&&!hung(P.zn,i)){bd=d;b=i}});return b}
@@ -137,13 +137,13 @@ function lantUse(i,k){if(k>=RL0)return note(G.q&&G.q.rl&&G.q.ri===k?'Take it to 
  if(k===3){const h=nearHook();if(h>=0)return hangLamp(h);return note(G.lamp>0?'Your lantern has '+Math.ceil(G.lamp/60)+' min of oil left. It lights up the mine.':'Your lantern is empty. Click some lamp oil to fill it.',3)}
  if(!G.inv.some(v=>v&&sBase(v)==='i:3'))return note('You need a lantern to fill.',2.5);takeN(G.inv,i,1);G.lamp+=OILT;save();note('You fill your lantern: '+Math.ceil(G.lamp/60)+' min of light.',2.5)}
 /* the wide world's regions: coins, the region's material 1 in 8 (the boss 1 in 2), and the boss's artifact 1 in 25 */
-const RGMAT={farm:['F:btoken','a brigand token'],saph:['F:spearl','a sapphire pearl'],tide:['F:coral','some living coral'],emer:['F:escale','an emerald scale'],cinder:['F:charw','a charwood heart'],ashen:['F:ashf','an ashen feather'],storm:['F:sglass','some storm glass'],gale:['F:galec','a gale crystal'],frost:['F:ffang','a frozen fang'],sand:['F:scarab','a golden scarab'],volc:['F:ecore','an ember core'],isle:['F:pmap','a torn treasure map'],ruin:['F:relic','an ancient relic'],elder:['F:ebark','some elder bark'],ice:['F:fcrys','a frost crystal'],moon:['F:mdust','some moon dust'],mire:['F:mmoss','some mire moss'],blood:['F:bvial','a vial of old blood'],grove:['F:esilk','some elven silk']};
+const RGMAT={gloam:['F:gshard','a gloamshard'],farm:['F:btoken','a brigand token'],saph:['F:spearl','a sapphire pearl'],tide:['F:coral','some living coral'],emer:['F:escale','an emerald scale'],cinder:['F:charw','a charwood heart'],ashen:['F:ashf','an ashen feather'],storm:['F:sglass','some storm glass'],gale:['F:galec','a gale crystal'],frost:['F:ffang','a frozen fang'],sand:['F:scarab','a golden scarab'],volc:['F:ecore','an ember core'],isle:['F:pmap','a torn treasure map'],ruin:['F:relic','an ancient relic'],elder:['F:ebark','some elder bark'],ice:['F:fcrys','a frost crystal'],moon:['F:mdust','some moon dust'],mire:['F:mmoss','some mire moss'],blood:['F:bvial','a vial of old blood'],grove:['F:esilk','some elven silk']};
 function rgDrop(t,d){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
  const m=[],[id,nm]=RGMAT[d.rg];if(Math.random()<(d.mb?.5:1/8)){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
  if(RGWD[t]&&Math.random()<1/25){const r=RGWD[t];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push(iName(r)+'!');sfx('boss')} /* the Count's rapier (data/weapon-kinds.js) */
  const ai=ARTS.findIndex(a=>a.bd===t);if(ai>=0&&Math.random()<1/25){const r='r:'+ai;if(!owned(r))delete G.dur[r];if(!invAdd(r))G.claim.push(r);G.log[r]=1;m.push('the '+ARTS[ai].n+'!');sfx('boss')}
  if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').replace(/^The /,'').toLowerCase()+' drops '+m.join(' and ')+(m[m.length-1].endsWith('!')?'':'!'),3.5)}
- if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about 2 minutes.',3.5);save()}
+ if(d.mb)note(d.n.replace(/ \(.*/,'')+' falls! It will be back in about '+(d.rg==='gloam'?3:2)+' minutes.',3.5);save()}
 function caveDrop(t){xDrop(t);pkDrop(t);const d=ANI[t];if(d.rg==='realm')return rlDrop(t,d);if(d.rg)return rgDrop(t,d);if(d.orc){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
   const ch=d.mb?.2:.1,L=[[t==='orca'?'F:cstring':'F:otooth',t==='orca'?'a composite bowstring':'an orc tooth'],['F:oheart','an orc heart']];if(d.mb)L.push(['F:otooth','an orc tooth']);let m=[];
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}

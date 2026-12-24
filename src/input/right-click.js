@@ -18,6 +18,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  if(rl)add(RPE[0]-WX0,RPE[1]-WY0,48,120,'The way home',[['Go home',rlNear,rlUse]],{r:88});
  if(out)dhGates().forEach((d,i)=>{if(!d)return;const [x,y]=W1(d[0],d[1]);add(x,y,60,130,DH[i].camp?'The Ashen Cliffs camp':DH[i].n,[['Go down',()=>dhNear()===i,dhUse]],{gx:x+d[2]*50,gy:y+d[3]*50})});
  if(DHZ(z)){const h=DH[z-DHZ0];add(h.st[0],h.st[1]+20,44,80,'The stairs',[['Climb back up',()=>dhNear()>=0,dhUse]],{gy:h.st[1]+70});const I=dhInn(h.i);if(I&&h.ik)add(h.ik[0],h.ik[1],22,56,'Innkeeper '+I.k,[['Talk',()=>innNear()===I,()=>innOpen(I)]],{gy:h.ik[1]+36})}
+ if(z===DPZ)DPR.forEach((r,i)=>add(r.c[0],r.c[1],34,50,r.n,[['Open the chest',()=>dpNear()===i,dpUse]],{gy:r.c[1]+30}));
  if(CAVE[z])for(const c of ['up','dn'])if(CAVE[z][c]){const [x,y]=CAVE[z][c];add(x,y,46,80,c==='up'?'The way up':'The way down',[[cap(caveSay(c)),()=>nearCave()===c,()=>caveUse(c)]],{gy:y+30})}
  if(z===18){add(SHAFT.x,SHAFT.y+10,40,80,'The old shaft',[[G.oq>=2?'Climb down':'Look at it',()=>dofNear()==='shaft',()=>dofUse('shaft')]],{gy:SHAFT.y+40});add(KEEPG.x,KEEPG.y+10,60,120,'The keep',[['Go to the gate',()=>dofNear()==='keep',()=>dofUse('keep')]],{gy:KEEPG.y+44})}
  (HOOKS[z]||[]).forEach(([x,y],i)=>{if(!hung(z,i)&&G.inv.some(v=>v&&sBase(v)==='i:3'))add(x,y,26,60,'Lantern hook',[['Hang your lantern here',()=>nearHook()===i,()=>hangLamp(i)]],{gy:y+34})});

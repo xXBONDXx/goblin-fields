@@ -291,7 +291,7 @@ const MOLD={town:['chill','market','evening'],woods:['forest','skill','glade'],b
 let MUSF=-1e9,MP=null,MPP=null,MPN=null,MSW={s:'',at:0},MOLDU={},MBUSY=false;
 /* the style for where you are now */
 function musWhere(){if(state==='house'||state==='stor'||state==='ward')return 'home';if(state==='title'||state==='make'||state==='lobby'||!P)return 'town';
- const z=P.zn,o=WO[z];if(z===RLM)return 'dark';if(o&&z<43&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return MZONE[z]||(DKZ(z)||z===SKZ?'cave':'town');const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
+ const z=P.zn,o=WO[z];if(z===RLM)return 'dark';if(o&&z<43&&P.x>=0&&P.x<zW(z)&&P.y>=0&&P.y<zH(z))return MZONE[z]||'woods';if(!o)return MZONE[z]||(DKZ(z)||z===SKZ||z===DPZ?'cave':'town');const x=o[0]+P.x,y=o[1]+P.y;if(inCity(x,y))return 'town';const i=regAt(x,y);return i>=0?MBIO[REG[i][5]]||'woods':'woods'}
 function musWant(){if(state==='play'||state==='dead'||state==='won'){if(E.some(e=>e.t==='dragon'&&!e.dead))return '~dragon';if(E.some(e=>T[e.t]&&T[e.t].boss&&!e.dead)||mode==='mayhem'||mode==='chaos')return 'boss';return (MDUN[cur]||'woods')+'!'}
  if(state==='town'&&P&&P.zn===8&&SEA.on)return 'boss';
  if(state==='town'&&P&&SKBD.some((D,i)=>P.zn===D.z&&SKB[i].on))return 'boss'; /* the mining and smithing bosses */

@@ -25,6 +25,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
    for(let y=0;y<c.height;y+=10)for(let x=(y/10%2)*8;x<c.width;x+=16){if(y>=CKW[3]-CKW[1]&&(x<CKG[0]-CKW[0]-6||x>CKG[1]-CKW[0]+6))continue;const v=Math.floor(108+r()*34);g.fillStyle='rgb('+v+','+(v-6)+','+(v-16)+')';g.fillRect(x+1,y+1,14,8)}}
   ctx.drawImage(KPAVE,CKW[0],CKW[1]);
   const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===33)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});if(V3W)stand3(33,castle3())}
+ if(z===24&&V3W)stand3(24,[{k:'gmine',x:DPE[0],y:DPE[1],lab:'THE GLOAMDEEP',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#343a4a',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#2e3444',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#3a4152',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#2a4a3a',{sy:.4,n:8,m:4}),grp3({x:-38,z:6},ecry3(1)),grp3({x:40,z:4},ecry3(1)))}]);
  if(z===28&&V3W)stand3(28,[{k:'emine',x:EMX,y:EMY,lab:'ESSENCE MINE',lh:70,mk:()=>[].concat(mine3(),sph3(0,0,-62,66,'#5a5670',{sy:.95,n:10,m:6}),sph3(-46,0,-48,44,'#524e68',{sy:1.1,n:9,m:5}),sph3(48,0,-50,46,'#5e5a74',{sy:1,n:9,m:5}),sph3(-10,52,-70,30,'#3a8a6a',{sy:.4,n:8,m:4}),
   ...[[-34,8,0],[36,10,1],[-50,-30,0],[52,-24,1],[0,-10,0]].map(([x,z,c])=>grp3({x,z,k:1.2},ecry3(c))))}].concat([{k:'fount',x:ELT.x,y:ELT.y,sh:0}],ELL.map(([x,y])=>({k:'elfl',x,y,sh:6}))));
  if(z===28){spGround();elGround();spWorld()} /* the Silverbough Spire; the foot of the elven town's trees */

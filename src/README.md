@@ -147,6 +147,7 @@ In the order they're joined:
 | `skills/flax.js` | the flax fields out in the meadows (`flxCell`), and how every flax patch looks |
 | `skills/farming.js` | the two farms (`FRM`): the farmers' beds, your own plots (`G.farm`), picking and planting, cooking meals (`mealCook`), how crops and meals look |
 | `skills/guild.js` | the guilds: level 60, +10% XP, each master's quest for the bank chest (`GUQ`, `G.guq`), contracts (`G.gc`: rush, mixed, golden), the marks shop (`G.gm`, `GUM`), how they look |
+| `world/marlo-boats.js` | Old Marlo's boats to the Sapphire Isles, the Tidewall Ruins and the Frostgale Isles (`MBT` in `data/travel-data.js`): where you land, the boat back |
 | `world/travel.js` | giant eagles and mine carts: their quests (`EGQ`, `G.trv`), the menu, the fare, the keepers' screen, the models, and the short ride (`RIDE`) |
 | `town/workshop-and-forge.js` | the workshop and the forge |
 | `world/mines.js` | the mines in 3D |

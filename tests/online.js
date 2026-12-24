@@ -202,6 +202,8 @@ function check(name, ok, detail) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
       const inv1 = G.inv.join(); worldOrder(0, { k: 'xc' }); const h = G.inv.join() === inv1; /* nothing happens twice */
       G.inv = inv0; G.bank = b0; G.purse = p0; loadWorld(w0); return [a, b, c, d, e, f, g, h] })()`);
     check(name + ': trading: ask, accept, offers, accept and confirm, and the swap happens once', trd.every(Boolean), JSON.stringify(trd));
+    check('Marlo\'s boats to the far islands: only from the port, everyone lands dry by the boat, back only from a boat', await ev(`(() => { const p = PL[1], was = [p.zn, p.x, p.y], bad = []; for (const b of MBT) { p.zn = 0; p.x = 340; p.y = 250; worldOrder(1, { k: 'tp', z: b.z }); if (p.x !== 340) bad.push('from town'); worldOrder(1, { k: 'tp', z: 6 }); if (p.zn === 6) bad.push('home from town');
+      for (let s = 0; s < 8; s++) { mbPut(p, b, s); if (!freeAt(WO[p.zn][0] + p.x, WO[p.zn][1] + p.y)) bad.push(b.n + s) } p.zn = 6; p.x = 440; p.y = 250; worldOrder(1, { k: 'tp', z: b.z }); if (mbNear(p) !== b) bad.push(b.n); worldOrder(1, { k: 'tp', z: 6 }); if (p.zn !== 6) bad.push('back ' + b.n) } [p.zn, p.x, p.y] = was; return bad.join() || true })()`));
     // the sea monster isle: a team sails out, shares the monster (more health, less time), island fish hurt it, the world copy keeps it
     const sea = await ev(`(() => { const w0 = saveWorld(__n); WP = 'town'; GO = null; for (const q of PL) if (q) { q.left = false; q.tw = false; q.busy = 0; q.away = false; q.zn = 0 }
       worldOrder(1, { k: 'tp', z: 8 }); const a = PL[1].zn === 0;                     /* only from the port */

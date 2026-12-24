@@ -58,7 +58,7 @@ function shop(){
  if(UFIX[tab]&&!UGV&&!sellMode)btn(508,H-54,132,38,'Repair',()=>{UGV=true},'#6a5a20');
  if(SHQ[tab]&&!sellMode&&!(UFIX[tab]&&UGV))btn(218,H-54,80,38,T2V?'Tier 1':'Tier 2',()=>{T2V=!T2V;WTV=false},T2V?null:'#5a3a6a');
  if(UGS[tab]&&!UGV&&!sellMode)btn(220,H-54,74,38,'Unique',()=>{UGV=true},'#6a5a20');
- if(tab==='mo'&&!UGV&&!sellMode)btn(96,H-54,196,38,'Sail to the isle',sailAsk,'#2a4a8a');
+ if(tab==='mo'&&!UGV&&!sellMode)btn(96,H-54,196,38,'Sail to an island',sailAsk,'#2a4a8a');
  if((UGS[tab]&&SACKS[tab]&&!UGV&&!sellMode)||(tab==='mo'&&!UGV&&!sellMode))btn(tab==='mo'?12:300,H-54,74,38,tab==='tr'?'Sacks':'Sack',()=>{UGV=2},'#2a5a6a');
  btn(UGS[tab]&&!UGV&&!sellMode?384:W/2-100,H-54,200,38,'Back to town',toTown); /* moved right when Unique and Sacks are showing, so they don't hide under it */
  {const mc=CSK.filter(k=>CMASTER[k]===tab&&G.lv[k]>=MAXLV),jb=!!SQM[tab],qm=qlMenu(tab);if((CHAT[tab]||mc.length||jb||qm.length)&&chatI<0)btn(W-152,H-54,140,38,qm.length?(qm.some(q=>q[0][0]==='?')?'? Quest / Chat':qm.some(q=>q[0][0]==='!')?'! Quest / Chat':'Quest / Chat'):mc.length?'Chat / Cape':jb?(G.sq&&G.sq[tab]?'Chat / Job *':'Chat / Job'):'Chat',()=>{const go=()=>{chatI=R(0,CHAT[tab].length-1)};

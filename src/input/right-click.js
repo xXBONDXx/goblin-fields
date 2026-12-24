@@ -31,6 +31,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  if(out)BLS.forEach((q,i)=>{const [x,y]=W1(q.x,q.y);add(x,y,34,80,q.n,[[G.bls.s===2&&G.bls.fl&&!(G.bls.f>>i&1)?'Light it with the holy flame':'Look at the shrine',()=>blAt()===i,blUse]],{gy:y+48})});
  /* the boats and the sea monster */
  if(z===8){add(ISLE.bx,ISLE.by+10,46,50,'Marlo\'s boat',[['Sail back to the port',nearBoat,()=>sail(6)]],{gy:ISLE.by-30});if(SEA.on)add(ISLE.mx,ISLE.my+40,130,130,'The sea monster',[['Attack it from the shore',()=>true,seaThrowMe]])}
+ if(out)for(const b of MBT){const [x,y]=W1(b.x,b.y);add(x,y,46,56,'Marlo\'s boat',[['Sail back to the port',()=>mbNear()===b,()=>sail(6)]],{gx:x,gy:y+80})}
  if(z===31)add(SFB.x,SFB.y,46,56,'Marlo\'s boat',[['Sail back to the port',nearSfb,()=>sail(6)]],{gy:SFB.y+60});
  /* skilling bosses and world events */
  SKBD.forEach((D,i)=>{if(D.z===z)add(D.x,D.y+20,70,130,D.nm,[[cap(D.hint),()=>skbNear()===i,()=>skbStart(i)]],{r:84})});

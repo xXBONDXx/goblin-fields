@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Old Marlo sails to three more islands** (version 152, not released yet). The Sapphire Isles (levels 40-58), the Tidewall Ruins (56-72)
+  and the Frostgale Isles (86-99) are islands with no port, and nothing went there, so nobody could reach them. Talk to Marlo at the
+  port and pick where to go. His boat waits by the shore to take you back, and the boats are on the map. Walk up to the island's
+  teleport stone once and you can come back that way too.
 - **The Gloam Mother is harder.** She no longer lets archers and mages walk circles round her. Keep your distance and she runs
   after you, drops webs all round you with one gap to slip through, then pounces on the spot you're heading for. Everything is marked
   on the ground first, so watch your feet. Up close, the fight is much the same as before.

@@ -218,11 +218,11 @@ const nearSfb=()=>!!P&&P.zn===31&&Math.hypot(SFB.x-P.x,SFB.y+40-P.y)<70;
 /* Old Marlo's advice before he rows you out (it2): level 50 Hunter, Cooking and Fishing */
 function sailAsk(){const low=['hunt','cook','fish'].filter(k=>G.lv[k]<50);
  note(low.length?'Marlo recommends level 50 Hunter, Cooking and Fishing (you: '+['hunt','cook','fish'].map(k=>G.lv[k]).join(' / ')+').':'Marlo: level 50 in all three? You are ready for the Tidemaw.',6);
- openMenu('Where to?',[['The sea monster isle',()=>sail(8)],['Seafarer Isle (pirates, levels 70-85)',()=>sail(31)],['Not yet',()=>{}]])}
+ openMenu('Where to?',[['The sea monster isle',()=>sail(8)],...MBT.slice(0,2).map(b=>['T'+b.n.slice(1)+' (levels '+b.lv+')',()=>sail(b.z)]),['Seafarer Isle (pirates, levels 70-85)',()=>sail(31)],...MBT.slice(2).map(b=>['T'+b.n.slice(1)+' (levels '+b.lv+')',()=>sail(b.z)]),['Not yet',()=>{}]])}
 function capeTp(k){if(G.cape!=='d:m:'+k)return;if(rlIn(P))return note(RLNO,3);if(state==='play'||state==='dead'||state==='won')return note('Not in the middle of a fight!',2);if(state!=='town')toTown();MNP=CHP=null;
  if(ONLINE){order({k:'tp',c:k});return}const d=CTP[k];state='town';P.zn=d[0];P.x=d[1];P.y=d[2];CX=CY=0;GOTO=null;save();sfx('cast');note('Whoosh! '+d[3][0].toUpperCase()+d[3].slice(1)+'.',2)}
 function sail(z){if(ONLINE){toTown();order({k:'tp',z});return}
- state='town';P.zn=z;if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else if(z===31){P.x=SFL.x;P.y=SFL.y}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(z===8?'Marlo rows you out. The boat takes you back.':z===31?'Marlo sails you out to Seafarer Isle. His boat waits on the north shore.':'Back at the port.',3)}
+ const mb=MBT.find(b=>b.z===z);state='town';if(mb)mbPut(P,mb,0);else P.zn=z;if(mb){}else if(z===8){P.x=ISLE.lx;P.y=ISLE.ly}else if(z===31){P.x=SFL.x;P.y=SFL.y}else{P.x=440;P.y=250}CX=CY=0;GOTO=null;save();note(mb?'Marlo sails you out to '+mb.n+'. His boat waits by the shore to take you back.':z===8?'Marlo rows you out. The boat takes you back.':z===31?'Marlo sails you out to Seafarer Isle. His boat waits on the north shore.':'Back at the port.',3)}
 /* where each animal lives: [zone, kind, x, y] */
 const HUNT=[[2,'rabbit',420,420],[2,'rabbit',600,470],[2,'rabbit',560,200],[2,'fox',660,330],[2,'fox',300,190],[2,'deer',470,300],[2,'deer',700,170],
  [3,'rabbit',200,300],[3,'boar',320,240],[3,'boar',620,460],[3,'wolf',560,170],[3,'wolf',700,300],[3,'bear',660,520],

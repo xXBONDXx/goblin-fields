@@ -61,6 +61,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  L.push({t:'dgn',x:WO[5][0]+DOUT[0],y:WO[5][1]+DOUT[1]-40,n:"Captain Garrick's dungeons"});
  L.push({t:'church',x:DC.x,y:DC.y,n:'The Chapel of the First Forge'});
  for(const f of FRM)L.push({t:'farm',x:f.x+FRMW/2,y:f.y+FRMH/2,n:f.n+': crops for cooking'});
+ for(const b of MBT)L.push({t:'boat',x:b.x,y:b.y,n:'Marlo\'s boat: back to the port'});L.push({t:'boat',x:WO[6][0]+440,y:WO[6][1]+250,n:'Old Marlo at the port: sails to Seafarer Isle, '+MBT.map(b=>b.n).join(', ')});
  for(const s of TRS)if(s.k==='e')L.push({t:'roost',x:s.x,y:s.y,n:'Giant eagles: '+s.n});
  for(const g of GDL)L.push({t:'guild',x:g.x+GDW/2,y:g.y+GLH/2-40,n:g.n+' ('+SK[g.k]+' '+GUL+')'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});
@@ -72,7 +73,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  return L}
 const MTOWN=new Set(['village','fort','cove','keep','outpost','camp','rkeep','rfort','dgate','dcamp','abbey']),MSHOPZ=5; /* shops show from 5x zoom in */
 /* the order icons win a spot in when they'd overlap (lower first); you and other players are drawn over them all */
-const MPRI={flax:9,church:1.5,farm:1.7,guild:1.4,roost:1.45,town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
+const MPRI={flax:9,church:1.5,farm:1.7,guild:1.4,roost:1.45,boat:1.6,town:0,dgn:.5,mine:.6,camp:1,bank:2,tps:3,boss:4,shop:5,spring:6};
 /* place icons without overlaps: `L` = [{x,y,..}] on the map, sorted by MPRI, `g` = how close two may be (px). Returns the ones that fit */
 function mapPlace(L,g){const out=[],cell=new Map(),k=(i,j)=>i+','+j;for(const q of L){const i=Math.floor(q.x/g),j=Math.floor(q.y/g);let hit=false;
   for(let a=i-1;a<=i+1&&!hit;a++)for(let b=j-1;b<=j+1&&!hit;b++)for(const r of cell.get(k(a,b))||[])if((r.x-q.x)*(r.x-q.x)+(r.y-q.y)*(r.y-q.y)<g*g){hit=true;break}
@@ -89,6 +90,7 @@ function mIcon(t,x,y,dim){x=Math.round(x);y=Math.round(y);if(t==='flax'){ctx.fil
  else if(t==='tps'){ctx.fillStyle='#b080ff';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+3,y+4);ctx.lineTo(x-3,y+4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-.5,y-2,1,3)}
  else if(t==='farm'){ctx.fillStyle='#4a9a30';ctx.beginPath();ctx.moveTo(x-1,y-2);ctx.lineTo(x-5,y-7);ctx.lineTo(x,y-5);ctx.lineTo(x+5,y-7);ctx.lineTo(x+1,y-2);ctx.fill();ctx.fillStyle='#f08a2a';ctx.beginPath();ctx.moveTo(x-3.5,y-3);ctx.lineTo(x+3.5,y-3);ctx.lineTo(x,y+7);ctx.closePath();ctx.fill();ctx.stroke()}
  else if(t==='guild'){ctx.fillStyle='#2a4a8a';ctx.fillRect(x-5,y-6,10,8);ctx.beginPath();ctx.moveTo(x-5,y+2);ctx.lineTo(x,y+7);ctx.lineTo(x+5,y+2);ctx.fill();ctx.strokeRect(x-5.5,y-6.5,11,8.5);ctx.fillStyle='#ffd860';ctx.fillRect(x-3,y-3,6,2);ctx.fillRect(x-1,y-3,2,7)}
+ else if(t==='boat'){ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.moveTo(x-7,y+1);ctx.lineTo(x+7,y+1);ctx.lineTo(x+4,y+5);ctx.lineTo(x-4,y+5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f4ecd8';ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+6,y-1);ctx.lineTo(x,y-1);ctx.closePath();ctx.fill();ctx.stroke()}
  else if(t==='roost'){ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.moveTo(x,y+4);ctx.quadraticCurveTo(x-3,y-3,x-8,y-4);ctx.quadraticCurveTo(x-4,y-8,x,y-2);ctx.quadraticCurveTo(x+4,y-8,x+8,y-4);ctx.quadraticCurveTo(x+3,y-3,x,y+4);ctx.fill();ctx.stroke();ctx.fillStyle='#f4ecd8';ctx.fillRect(x-1.5,y-4,3,3)}
  else if(t==='church'){ctx.fillStyle='#74747e';ctx.fillRect(x-5,y,10,5);ctx.strokeRect(x-5.5,y-.5,11,6);ctx.fillStyle='#8e8e98';ctx.fillRect(x-3,y-3,6,3);ctx.fillStyle='#6ad8ff';ctx.beginPath();ctx.moveTo(x-2.5,y-3);ctx.lineTo(x,y-9);ctx.lineTo(x+2.5,y-3);ctx.fill();ctx.fillStyle='#1a1418';ctx.fillRect(x-1,y+1,3,4)}
  else if(t==='spring'){ctx.fillStyle='#60d8f0';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(x-1,y-7,2,3)}

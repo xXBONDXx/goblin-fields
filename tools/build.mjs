@@ -60,8 +60,25 @@ export function build(models = packModels(ROOT)) {
   const WMARK = '/* @@WORLD_TERRAIN@@ */';
   if (page.split(WMARK).length !== 2) throw new Error('the code must hold ' + WMARK + ' exactly once');
   page = page.replace(WMARK, WMARK + '\n' + read('src/world-terrain.js').trimEnd());
+  /* the change log you can read in the game (src/ui/news.js): the newest entries of CHANGELOG.md */
+  if (page.split(NMARK).length !== 2) throw new Error('src/ui/news.js must hold ' + NMARK + ' exactly once');
+  page = page.replace(NMARK, () => 'const NEWS=' + JSON.stringify(news()).replace(/</g, '\\u003c') + ';/* @@NEWS@@ */');
   return page;
 }
+
+const NMARK = 'const NEWS=[];/* @@NEWS@@ */', NEWSMAX = 150;
+export function news() {
+  const days = []; let n = 0;
+  for (const l of read('CHANGELOG.md').split('\n')) {
+    const d = /^## (\d{4}-\d\d-\d\d)/.exec(l);
+    if (d) { if (n >= NEWSMAX) break; days.push([d[1], []]); continue; }
+    const e = /^- (.+)/.exec(l); if (!e || !days.length || /^\**behind the scenes/i.test(e[1])) continue;
+    days[days.length - 1][1].push(e[1].replace(/\s*\(\[[^\]]*\]\([^)]*\)\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/`/g, '').trim()); n++;
+  }
+  return days.filter(d => d[1].length);
+}
+/* a change log entry written after the build must not fail the check */
+const noNews = s => s.replace(/^const NEWS=.*\/\* @@NEWS@@ \*\/$/m, '');
 
 /* the same game with its models beside it: { page, files: { 'models/mon_a.<fingerprint>.js': text } }. They load before the game's own code, so
    nothing else in the game has to know. One that can't be fetched only means the old plain shape (mdl) */
@@ -85,7 +102,7 @@ function room(page) {
 
 export function check() {
   const out = path.join(ROOT, 'index.html');
-  return fs.existsSync(out) && lf(fs.readFileSync(out, 'utf8')) === build();
+  return fs.existsSync(out) && noNews(lf(fs.readFileSync(out, 'utf8'))) === noNews(build());
 }
 
 /* run as a command (npm run build); the NPC Builder imports build() without running this */
@@ -101,7 +118,7 @@ if (process.argv.includes('--server')) {
   console.log('built dist/server: index.html (' + (Buffer.byteLength(p) / MB).toFixed(1) + ' MB) and ' + Object.keys(files).length + ' model files (' + (Object.values(files).reduce((a, t) => a + t.length, 0) / MB).toFixed(1) + ' MB)');
 } else if (process.argv.includes('--check')) {
   const now = fs.existsSync(out) ? lf(fs.readFileSync(out, 'utf8')) : '';
-  if (now !== page) { console.error('index.html is out of date: run  npm run build'); process.exit(1); }
+  if (noNews(now) !== noNews(page)) { console.error('index.html is out of date: run  npm run build'); process.exit(1); }
   /* the server's version must hold the very same models and code */
   const s = buildServer(), all = Object.values(s.files).flatMap(t => t.split('\n').slice(1, -2)).sort().join('\n');
   if (all !== packModels(ROOT).split('\n').sort().join('\n')) { console.error('the server version\'s model files don\'t match the page\'s'); process.exit(1); }

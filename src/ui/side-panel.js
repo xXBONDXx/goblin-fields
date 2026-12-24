@@ -41,7 +41,7 @@ function crossAt(x,y,s,c,z){const k=[.7,1,1.4][z],o=chDark()?'rgba(255,255,255,.
 function drawCross(){const over=MIN&&mx>=0&&mx<W&&my>=0&&my<H;cv.style.cursor=over?'none':'default';if(over)crossAt(mx,my,SET.chs|0,chCol(),SET.chz|0)}
 function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);const x=W/2-290,y=40,w=580,h=470;card(x,y,w,h);
  tx('OPTIONS',W/2,y+30,'#ffd860',20,'center');suggestBtn(x+w-140,y+10); /* it2: the Suggest button lives here now */
- [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['vil','Villagers'],['ver','Version']].forEach(([k,l],i)=>btn(x+30+i*106,y+44,100,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
+ [['set','Settings'],['ctl','Controls'],['ch','Crosshair'],['vil','Villagers'],['news','What\'s new'],['ver','Version']].forEach(([k,l],i)=>btn(x+17+i*92,y+44,87,32,l,()=>{OPTT=k},OPTT===k?'#6a5028':null));
  const L=x+50,y0=y+110;
  if(OPTT==='set'){const lab=(yy,l,sub,r)=>{txFit(l,L,yy+18,'#fff',13,'left',r-L-8);if(sub)txFit(sub,L,yy+33,'#999',9,'left',r-L-8)}; /* labels stop short of their buttons (it2, 2026-12-21) */
   const row=(i,l,v,fn,sub)=>{const yy=y0+i*31;lab(yy,l,sub,x+w-190);btn(x+w-190,yy+2,140,29,v,fn,'#3a5a30')};
@@ -59,6 +59,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
   {const yy=y0+8*31;lab(yy,'Minimap','Corner, on/off, size',x+w-452);btn(x+w-452,yy+2,116,29,MMPN[SET.mmp|0],()=>{SET.mmp=((SET.mmp|0)+1)%4;saveSettings()},'#3a5a30');btn(x+w-330,yy+2,110,29,SET.mm?'On':'Off',()=>{SET.mm=SET.mm?0:1;saveSettings()},'#3a5a30');
    btn(x+w-190,yy+2,40,29,'-',()=>{SET.mms=Math.max(.6,Math.round(((+SET.mms||1)-.2)*10)/10);saveSettings()});tx(Math.round((+SET.mms||1)*100)+'%',x+w-120,yy+21,'#ffd860',13,'center');btn(x+w-90,yy+2,40,29,'+',()=>{SET.mms=Math.min(1.6,Math.round(((+SET.mms||1)+.2)*10)/10);saveSettings()})}
   row(9,'Speech bubbles',SET.bub?'On':'Off',()=>{SET.bub=SET.bub?0:1;saveSettings()},'What the villagers say as you pass')}
+ else if(OPTT==='news')drawNews(x,y+84,w);
  else if(OPTT==='ch'){
   tx('STYLE',L,y0+4,'#ffd860',12);CHS.forEach((n,i)=>{const bx=L+i*98,by=y0+12;btn(bx,by,90,74,'',()=>{SET.chs=i;saveSettings()},SET.chs===i?'#6a5028':null);crossAt(bx+45,by+30,i,chCol(),SET.chz|0);tx(n,bx+45,by+66,'#ddd',10,'center')});
   tx('COLOUR',L,y0+112,'#ffd860',12);

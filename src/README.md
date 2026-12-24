@@ -80,6 +80,7 @@ In the order they're joined:
 | `3d/shots.js` | shots, dropped coins and food, boss specials, and drawing the whole fight (drawGame) |
 | `ui/hud.js` | boss taunts, the boss arrow, HP and prayer orbs |
 | `draw/item-icons.js` | a picture for every item |
+| `ui/news.js` | Options > What's new: the newest entries of `CHANGELOG.md`, put in by the build |
 | `ui/side-panel.js` | combat style buttons, tabs, options, tooltips |
 | `ui/shops.js` | the shop screens |
 | `town/house.js` | your house, build mode, storage chest |

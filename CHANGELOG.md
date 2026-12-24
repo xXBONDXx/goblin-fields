@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Buy orders.** The auction house and the market board have a new page. Search for any item, say how many you want and what you
+  pay for each, and other players can sell it to you, even while you're away. You can have 2 orders at a time. The coins are held
+  until somebody sells, and you can take an order back whenever you like. (Online, on Official 1.)
 - **Games at the elven festival.** Walk up to the festival's stall and play: archery at moving targets, a hunt for 8 hidden
   lanterns, or a foot race through 8 flags. Each pays up to 10 tickets a festival, and the best scores there are on the stall for all to see.
 - **Festival prizes.** Tickets buy a jester hat, a lute, an elven circlet and a pet, the Festival fawn (+5% coins from drops).

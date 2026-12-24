@@ -25634,7 +25634,7 @@ function noticeDraw(){if(!NOTICE)return;if(!ONLINE||pNow()>NOTICE.end+15){NOTICE
    anything whose listing is gone (the seller left, reloaded, or is playing solo). Coins and items only change hands when
    the turn's rewards count (RWD), so a reload never pays or trades twice. The auctioneer keeps MKFEE of every sale.
    Saves live on each player's computer, so the market trusts the seller's item, like trading does (it2 OK'd that). ---- */
-const MKMAX=4,MKFEE=.05,MKPMAX=1e8,MKK=['ml','mu','mb'];
+const MKMAX=4,MWMAX=2,MKFEE=.05,MKPMAX=1e8,MKK=['ml','mu','mb'];
 let MKT=[],MKN=0; /* the listings; the last listing number */
 let MKV=0,MKSEL=-1,MKID=null,MKP=0,mkEdit=false,MKPG=0;const MKB=new Set(); /* this screen only: buy / sell view, the picked bag slot, the price, typing it, the page, listings we've asked to buy or take back */
 const mkMine=s=>MKT.filter(e=>e.s===s);
@@ -25680,14 +25680,15 @@ const mkAll=()=>smOn()?smL():MKT,mkOurs=()=>smOn()?smMine():mkMine(ME);
 function shopMarket(){
  if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
  if(smOn()&&SM.hi!==2){card(W/2-260,150,520,70);tx(SM.off||'Asking the auction house what is for sale...',W/2,190,'#ffe8a8',13,'center');return}
- const all=mkAll();for(const l of MKB)if(!all.some(e=>e.l===l))MKB.delete(l);
+ const all=mkAll(),wants=smOn()?smW():[];for(const l of MKB)if(!all.some(e=>e.l===l)&&!wants.some(e=>e.l===l))MKB.delete(l);
  const mine=mkOurs();
- btn(W/2-150,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
- btn(W/2+10,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
- if(MKV===0)mkBuyView();else mkSellView(mine)}
+ btn(W/2-222,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
+ btn(W/2-74,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
+ btn(W/2+74,84,148,26,'Buy orders ('+wants.length+')',()=>{MKV=2;mkEdit=false},MKV===2?'#3a5a30':null);
+ if(MKV===0)mkBuyView();else if(MKV===2)mwView();else mkSellView(mine)}
 function mkBuyView(){const L=mkAll().slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||(smOn()?b.l-a.l:a.l-b.l)),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
  if(!L.length){card(W/2-240,170,480,90);tx('Nothing for sale yet.',W/2,206,'#ffe8a8',14,'center');tx('Anyone in this world can put things up: click Sell.',W/2,232,'#ccc',11,'center');return}
- if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx('Page '+(MKPG+1)+' / '+pg,W-130,102,'#ccc',11,'center')}
+ if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx((MKPG+1)+' / '+pg,W-98,102,'#ccc',11,'center')}
  L.slice(MKPG*16,MKPG*16+16).forEach((e,k)=>{const x=12+(k%4)*196,y=118+Math.floor(k/4)*92,hov=inR(x,y,188,86),own=e.s===ME,q=PL[e.s],pend=MKB.has(e.l);card(x,y,188,86,hov);drawIcon(e.id,x+6,y+8,44);
   wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(e.n||(q?pn(q):'?'))).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
   if(own)btn(x+8,y+58,172,22,pend?'Taking back...':'Take back ('+e.p.toLocaleString()+')',()=>mkUnlist(e),'#5a3a20',pend);
@@ -25723,6 +25724,8 @@ GREET.au='Put your goods before every adventurer in this world. I take a small c
    So nothing is lost or paid twice, whatever drops out in between:
    - asking (list, buy): the item or the coins leave the save first, into G.mo.p, with a random number r. It is asked again
      after every reconnect until the server answers, and the server answers the same r the same way, doing it only once;
+   Buy orders (it2, 2026-12-24): you say what you want and what you pay for each, and the coins wait on the server until
+   somebody sells it to you or you take the order back (W, orders 'want', 'unwant', 'fill'; their screen is buy-orders.js).
    - parcels (coins of a sale, a bought or returned item) have rising numbers. They go into the save first and are signed
      for after, so one that comes twice is known by its number. ---- */
 let SM=null; /* {room, hi: 0 not asked, 1 asked, 2 in, me: our mark on listings, L: the listings, Q: news to take in, sent, ack, off, V, t} */
@@ -25731,13 +25734,16 @@ const smRnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toStrin
 const smSaved=()=>{const e=CH&&chEntry(CH);return !!e&&e.data===JSON.stringify(G)};
 const smPend=k=>G.mo?G.mo.p.filter(o=>o.k===k):[];
 function smEnter(room){SM=null;if(typeof room.market!=='function')return;
- const m=SM={room,hi:0,me:'',L:new Map(),Q:[],sent:new Set(),ack:0,off:'',V:null,t:0};
+ const m=SM={room,hi:0,me:'',L:new Map(),W:null,Q:[],sent:new Set(),ack:0,off:'',V:null,t:0};
  room.on('market',o=>guard('market',()=>{if(SM===m)smHear(o)}));room.on('connection',()=>{m.hi=0})}
 function smHear(o){const m=SM;m.V=null;
- if(o.k==='all'){m.hi=2;m.off='';m.me=o.me;m.L=new Map(o.L.map(e=>[e.l,e]));m.Q=o.M.map(q=>({k:'mail',m:q}));m.sent.clear();MKB.clear()}
+ if(o.k==='all'){m.hi=2;m.off='';m.me=o.me;m.L=new Map(o.L.map(e=>[e.l,e]));m.W=Array.isArray(o.W)?new Map(o.W.map(e=>[e.l,e])):null; /* null: a server that keeps no buy orders */m.Q=o.M.map(q=>({k:'mail',m:q}));m.sent.clear();MKB.clear()}
  else if(o.k==='add')m.L.set(o.e.l,o.e);
  else if(o.k==='del'){m.L.delete(o.l);MKB.delete(o.l)}
- else if(o.k==='off'){m.hi=1;m.off=String(o.msg||'The auction house is closed for now.');m.L.clear()}
+ else if(o.k==='wadd'&&m.W)m.W.set(o.e.l,o.e);
+ else if(o.k==='wset'&&m.W){const e=m.W.get(o.l);if(e)e.q=o.q}
+ else if(o.k==='wdel'&&m.W){m.W.delete(o.l);MKB.delete(o.l)}
+ else if(o.k==='off'){m.hi=1;m.off=String(o.msg||'The auction house is closed for now.');m.L.clear();if(m.W)m.W.clear()}
  else if(o.k==='mail'||o.k==='res')m.Q.push(o)}
 /* the listings as market.js draws them: s = ME for ours; the newest first */
 function smL(){const m=SM;if(!m.V)m.V=[...m.L.values()].map(e=>({l:e.l,s:e.o===m.me?ME:-1,id:e.id,p:e.p,n:e.n})).sort((a,b)=>b.l-a.l);return m.V}
@@ -25751,28 +25757,83 @@ function smSync(){if(!smOn()||!CH||!PL[ME]||PL[ME].left||PRED)return;const m=SM;
  if(!smSaved()){save();if(!smSaved()){m.t=Date.now()+3000;return}} /* never tell the server what this browser hasn't kept */
  if(m.ack&&ROOM.market({k:'got',n:m.ack}))m.ack=0;
  for(const o of G.mo.p)if(!m.sent.has(o.r)&&ROOM.market(o))m.sent.add(o.r)}
-const SMWHY={gone:'Too late: someone else bought it.',max:'You can have '+MKMAX+' things on the market at once.',full:'The auction house is full right now.',own:'That is your own.',bad:'The auctioneer can\'t take that.'};
-function smTakeIn(){const m=SM,Q=m.Q,sold=[],got=[];let held=0,ch=false;
+const SMWHY={gone:'Too late: someone else bought it.',max:'You can have '+MKMAX+' things on the market at once.',full:'The auction house is full right now.',own:'That is your own.',bad:'The auctioneer can\'t take that.',wmax:'You can have '+MWMAX+' buy orders at once.',less:'They don\'t want that many any more.'};
+function smTakeIn(){const m=SM,Q=m.Q,sold=[],got=[],back=[];let held=0,ch=false;
  const give=id=>{if(!invAdd(id)){G.claim.push(id);held++}};
  while(Q.length){const o=Q[0];
   if(o.k==='mail'){const q=o.m;
    if(q.n>G.mo.n){if(q.id!==undefined&&!okTrade(q.id)){Q.length=0;break} /* made by a newer version: it waits on the server */
-    G.mo.n=q.n;ch=true;if(q.c){G.bank+=q.c;sold.push(q)}else{give(q.id);got.push(q)}}
+    G.mo.n=q.n;ch=true;if(q.c){G.bank+=q.c;(q.w==='unwant'?back:sold).push(q)}else{give(q.q>1?mwGive(q.id,q.q):q.id);got.push(q)}}
    m.ack=Math.max(m.ack,q.n)}
   else{const k=G.mo.p.findIndex(w=>w.r===o.r);
    if(k>=0){const w=G.mo.p.splice(k,1)[0];ch=true;if(w.l)MKB.delete(w.l);
-    if(!o.ok){if(w.k==='buy')G.bank+=w.p;else give(w.id);note((SMWHY[o.why]||SMWHY.bad)+(w.k==='buy'?' Your coins are back in your bank.':' '+mkName(w.id)+' is back in your bag.'),3.5)}}}
+    if(!o.ok){const pay=w.k==='buy'||w.k==='want';if(pay)G.bank+=w.k==='want'?w.p*w.q:w.p;else give(w.k==='fill'?mwGive(w.id,w.n):w.id);note((w.k==='fill'&&o.why==='gone'?'Too late: that buy order is gone.':SMWHY[o.why]||SMWHY.bad)+(pay?' Your coins are back in your bank.':' '+mkName(w.id)+' is back in your bag.'),3.5)}}}
   Q.shift()}
  if(!ch)return;save();
  if(sold.length){const c=sold.reduce((a,q)=>a+q.c,0).toLocaleString();sfx('coin');
-  note(sold.length>1?sold.length+' of your things sold at the auction house: '+c+' coins went to your bank.':(sold[0].by||'Someone')+' bought your '+mkName(sold[0].s)+': '+c+' coins went to your bank.',5)}
- else if(got.length){const q=got[0];if(q.w==='buy')sfx('coin');note(got.length>1?got.length+' things arrived from the auction house.':q.w==='buy'?'You bought '+mkName(q.id)+' for '+q.p.toLocaleString()+' coins.':mkName(q.id)+' is back in your bag.',3)}
+  note(sold.length>1?sold.length+' of your things sold at the auction house: '+c+' coins went to your bank.':(sold[0].by||'Someone')+' bought your '+(sold[0].q>1?sold[0].q.toLocaleString()+' x ':'')+mkName(sold[0].s)+': '+c+' coins went to your bank.',5)}
+ else if(got.length){const q=got[0];if(q.w!=='back')sfx('coin');note(got.length>1?got.length+' things arrived from the auction house.':q.w==='want'?(q.by||'Someone')+' sold you '+(q.q>1?q.q.toLocaleString()+' x ':'')+mkName(q.id)+' for your buy order.':q.w==='buy'?'You bought '+mkName(q.id)+' for '+q.p.toLocaleString()+' coins.':mkName(q.id)+' is back in your bag.',3)}
+ else if(back.length)note('Your buy order is taken back: '+back.reduce((a,q)=>a+q.c,0).toLocaleString()+' coins are back in your bank.',3);
  if(held)note('Your bag is full: Captain Garrick holds '+(held>1?held+' things':'it')+' for you.',4)}
 function smReady(){if(SM.hi===2)return true;note(SM.off||'Waiting for the auction house...',2.5);return false}
 function smList(i,id,p){if(!smReady())return false;G.inv[i]=null;G.mo.p.push({r:smRnd(),k:'list',id,p});save();return true}
 function smBuy(e){if(!smReady())return;if(invFree()<=smPend('buy').length)return note('Your inventory is full!',2.5);
  spend(e.p);MKB.add(e.l);G.mo.p.push({r:smRnd(),k:'buy',l:e.l,id:e.id,p:e.p});save();sfx('click')}
 function smUnlist(e){if(smReady()&&ROOM.market({k:'take',l:e.l})){MKB.add(e.l);sfx('click')}}
+/* ---- buy orders: ours and everyone's, newest first ---- */
+const smWants=()=>!!(SM&&SM.W),smW=()=>smWants()?[...SM.W.values()].map(e=>({l:e.l,s:e.o===SM.me?ME:-1,id:e.id,p:e.p,q:e.q,n:e.n})).sort((a,b)=>b.l-a.l):[];
+const smWMine=()=>smW().filter(e=>e.s===ME).reverse().concat(smPend('want').map(o=>({l:o.r,s:ME,id:o.id,p:o.p,q:o.q,wait:1})));
+function smWant(id,p,q){if(!smReady())return false;spend(p*q);G.mo.p.push({r:smRnd(),k:'want',id,p,q});save();return true}
+function smUnwant(e){if(smReady()&&ROOM.market({k:'unwant',l:e.l})){MKB.add(e.l);sfx('click')}}
+function smFill(e,n){if(!smReady())return;const t=takeC(e.id,n);if(t<1)return;MKB.add(e.l);G.mo.p.push({r:smRnd(),k:'fill',l:e.l,id:e.id,p:e.p,n:t});save();sfx('click')}
+/* ---- buy orders (laforge_gary's idea; it2, 2026-12-24: "allow players to make 2 buy orders where they search items and set a price") ----
+   The third page of the auction house and the market board. Search any item players can trade, say how many and what you pay for each; the coins are
+   held at once. Anyone can sell you some or all of it from their bag, sack or bank notes, also while you are away: what you get then waits for you.
+   Only where the server keeps the market (server-market.js: smWant, smUnwant, smFill); it keeps the orders and does the counting. */
+const MWQ=1000; /* (MWMAX, how many orders each: market.js) */
+/* how many of an item one order may ask for: 0 = it can't be ordered. The server asks this too (sim.js) */
+const mwMax=id=>{if(typeof id!=='string'||!id||id[0]==='N'||!okTrade(id))return 0;return !stk(id)?1:sBase(id)===id?MWQ:0};
+/* what you're handed: more than one of a thing that fills your bag comes as a note */
+const mwGive=(id,n)=>n>1&&noteOK(id)?mkS(nId(id),n):mkS(id,n);
+let mwTy=null,MWS='',MWI=null,MWN=1,MWP=0,MWL=null,MWPG=0,MWOP=0; /* which box you're typing in: 's' search, 'n' how many, 'p' price; the search, item, number and price; everything that can be ordered; the pages */
+const mwAll=()=>MWL||(MWL=[...new Set(encAll())].filter(id=>mwMax(id)>0));
+const mwFind=()=>{const q=MWS.trim().toLowerCase();return q?mwAll().filter(id=>encName(id).toLowerCase().includes(q)):mwAll()};
+function mwKey(e,k){if(state!=='shop'||!mkTab()||MKV!==2){mwTy=null;return false}e.preventDefault();
+ if(k==='enter'||k==='escape')mwTy=null;
+ else if(mwTy==='s'){if(k==='backspace')MWS=MWS.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-()]/.test(e.key)&&MWS.length<20)MWS+=e.key;MWPG=0}
+ else{const old=mwTy==='n'?MWN:MWP,v=k==='backspace'?Math.floor(old/10):/^[0-9]$/.test(e.key)?old*10+(+e.key):old;if(mwTy==='n')MWN=Math.min(MWI?mwMax(MWI):MWQ,v);else MWP=Math.min(MKPMAX,v)}
+ return true}
+function mwPick(id){MWI=id;MWN=1;MWP=mkSug(id);sfx('click')}
+function mwPlace(){if(!MWI||!mwMax(MWI))return note('Pick an item first.',2);if(!isI(MWN,1,mwMax(MWI)))return note('How many do you want?',2);if(!isI(MWP,1,MKPMAX))return note('Set a price first.',2);
+ const c=MWN*MWP;if(c>MKPMAX)return note('That is more than an order can hold.',2.5);if(smWMine().length>=MWMAX)return note('You can have '+MWMAX+' buy orders at once.',2.5);if(cash()<c)return note('Not enough coins: that takes '+c.toLocaleString()+'.',2.5);
+ if(!smWant(MWI,MWP,MWN))return;note('You want '+(MWN>1?MWN.toLocaleString()+' x ':'')+mkName(MWI)+'. '+c.toLocaleString()+' coins are held until somebody sells.',4);MWI=null;mwTy=null;sfx('coin')}
+function mwSell(e){const n=Math.min(e.q,hasC(e.id));if(MKB.has(e.l)||n<1)return;smFill(e,n)}
+/* a box you type in */
+function mwBox(k,x,y,w,v,hint){const on=mwTy===k;ctx.fillStyle=on?'#1a140c':'#2a1f14';ctx.fillRect(x,y,w,26);ctx.strokeStyle=on?'#ff0':'#8a6a3a';ctx.lineWidth=2;ctx.strokeRect(x,y,w,26);
+ txFit(v+(on&&Math.floor(Date.now()/400)%2?'_':''),x+8,y+18,'#e8c020',13,'left',w-14);if(!v&&!on)tx(hint,x+8,y+17,'#887',10);BT.push({x,y,w,h:26,fn:()=>{mwTy=k;if(k==='n')MWN=0;else if(k==='p')MWP=0}})}
+function mwView(){
+ if(!smOn()||!smWants()){card(W/2-250,170,500,80);tx('The market in this world keeps no buy orders.',W/2,206,'#ffe8a8',14,'center');tx('Buy orders work on servers that run the auction house themselves.',W/2,230,'#ccc',10,'center');return}
+ const mine=smWMine(),oth=smW().filter(e=>e.s!==ME);
+ /* what you want */
+ card(12,118,384,374);tx('WHAT DO YOU WANT?',204,137,'#fd8',12,'center');mwBox('s',24,146,300,MWS,'click and type to search');if(MWS)btn(330,146,54,26,'Clear',()=>{MWS='';MWPG=0});
+ const L=mwFind(),per=32,pg=Math.max(1,Math.ceil(L.length/per));MWPG=cl(MWPG,0,pg-1);
+ L.slice(MWPG*per,MWPG*per+per).forEach((id,i)=>{const x=24+(i%8)*45,y=180+Math.floor(i/8)*44;slot(x,y,40,id,()=>mwPick(id),undefined,MWI===id)});if(!L.length)tx('Nothing by that name can be bought.',204,250,'#998',11,'center');
+ btn(24,358,40,20,'<',()=>{MWPG=(MWPG+pg-1)%pg},null,pg<2);btn(340,358,40,20,'>',()=>{MWPG=(MWPG+1)%pg},null,pg<2);tx((MWPG+1)+' / '+pg+'  ('+L.length+' items)',204,372,'#aaa',10,'center');
+ if(!MWI){tx('Pick an item, then set your price.',204,430,'#ccc',12,'center')}
+ else{const mx_=mwMax(MWI),c=MWN*MWP,full=mine.length>=MWMAX;drawIcon(MWI,24,384,36);txFit(mkName(MWI),68,402,'#fff',13,'left',316);
+  tx(mx_>1?'How many (up to '+mx_.toLocaleString()+')':'One at a time',68,418,'#aaa',9);tx('Coins for each',240,418,'#aaa',9);
+  if(mx_>1)mwBox('n',68,422,160,MWN?MWN.toLocaleString():'','');else{ctx.fillStyle='#2a1f14';ctx.fillRect(68,422,160,26);tx('1',76,440,'#887',13)}mwBox('p',240,422,144,MWP?MWP.toLocaleString():'','');
+  btn(24,456,360,30,full?'You have '+MWMAX+' buy orders already':c?'Order for '+c.toLocaleString()+' coins':'Set a number and a price',mwPlace,cash()>=c?'#3a6a30':'#5a2a2a',full||!c)}
+ /* your orders */
+ card(404,118,384,146);tx('YOUR BUY ORDERS ('+mine.length+'/'+MWMAX+')',416,137,'#fd8',12);tx('coins are held for you',776,137,'#aaa',9,'right');if(!mine.length)tx('None yet. Your things wait here if you are away.',596,200,'#888',11,'center');
+ mine.slice(0,MWMAX).forEach((e,k)=>{const y=146+k*57,pend=MKB.has(e.l)||!!e.wait;inset(414,y,364,52);drawIcon(e.id,420,y+7,38);txFit((e.q>1?e.q.toLocaleString()+' x ':'')+mkName(e.id),466,y+21,'#fff',12,'left',206);tx(e.p.toLocaleString()+(e.q>1?' coins each':' coins'),466,y+39,'#e8c020',10);
+  btn(680,y+13,92,26,e.wait?'Placing...':pend?'Wait...':'Take back',()=>smUnwant(e),'#5a3a20',pend);if(inR(420,y+7,38,38))tip=iTip(e.id)});
+ /* what others want */
+ card(404,270,384,222);tx('OTHERS WANT ('+oth.length+')',416,289,'#fd8',12);if(!oth.length)tx('Nobody has asked for anything yet.',596,380,'#888',11,'center');
+ const op=Math.max(1,Math.ceil(oth.length/4));MWOP=cl(MWOP,0,op-1);if(op>1){btn(660,274,30,20,'<',()=>{MWOP=(MWOP+op-1)%op});btn(748,274,30,20,'>',()=>{MWOP=(MWOP+1)%op});tx((MWOP+1)+' / '+op,719,288,'#ccc',10,'center')}
+ oth.slice(MWOP*4,MWOP*4+4).forEach((e,k)=>{const y=297+k*48,have=hasC(e.id),n=Math.min(have,e.q),pend=MKB.has(e.l);inset(414,y,364,44);drawIcon(e.id,419,y+4,36);txFit((e.q>1?e.q.toLocaleString()+' x ':'')+mkName(e.id),462,y+16,'#fff',11,'left',196);
+  txFit(e.p.toLocaleString()+(e.q>1?' each':' coins')+', '+(e.n||'?'),462,y+31,'#e8c020',10,'left',196);
+  btn(664,y+4,108,24,pend?'Selling...':n?'Sell '+n.toLocaleString():'You have none',()=>mwSell(e),'#3a5a30',pend||!n);if(n)tx('you get '+Math.floor(e.p*n*(1-MKFEE)).toLocaleString(),718,y+39,'#9d9',9,'center');if(inR(419,y+4,36,36))tip=iTip(e.id)})}
 /* ===== the villager maker ===== (the owner, 2026-12-12): make villagers in the game itself. Options > Villagers, behind a
    password (only its SHA-256 is in the page, like dev mode). Your villagers are kept in this browser (SET.vil, inside
    gf.settings: no new storage key) and stand in the world at once, on your screen only (online too: nobody else sees them).
@@ -26060,7 +26121,7 @@ addEventListener('paste',e=>{if(!devEdit&&!codeEdit)return;const t=((e.clipboard
  if(devEdit)devTxt=(devTxt+t.replace(/[^A-Za-z0-9-]/g,'')).toUpperCase().slice(0,20);else codeTxt=(codeTxt+t.replace(/[^A-Za-z0-9]/g,'')).toUpperCase().slice(0,6)});
 cv.addEventListener('mousedown',e=>{
  if(e.button===1){e.preventDefault();MMDR={x:e.clientX,y:e.clientY};return}
- pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;mkEdit=false;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
+ pos(e);nameEdit=false;codeEdit=false;netNameEdit=false;mkEdit=false;mwTy=null;audioOn();CLKM=e.shiftKey?5:e.ctrlKey||e.metaKey?10:0; /* it2 (2026-12-18): in shops shift-click sells 5, ctrl-click 10 */
  if(menu){menuClick();return}
  if(SXB||OFR){sxClick();return} /* the Sell X box or a shopkeeper's offer is open */
  if(e.button===2&&TRD)return;
@@ -26108,6 +26169,7 @@ addEventListener('keydown',e=>{
  if(nameEdit){e.preventDefault();if(k==='enter'||k==='escape')nameEdit=false;else if(k==='backspace')LK.name=LK.name.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&LK.name.length<12)LK.name+=e.key;return}
  if(petEdit){if(state!=='shop'||tab!=='c'||UGV!=='pet'||!FPCK)petEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')petEdit=false;else if(k==='backspace')FPCK.n=FPCK.n.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-.]/.test(e.key)&&FPCK.n.length<12)FPCK.n+=e.key;return}} /* a pet's name (ui/fenwick-extras.js) */
  if(mkEdit){if(state!=='shop'||!mkTab()||MKV!==1)mkEdit=false;else{e.preventDefault();if(k==='enter'||k==='escape')mkEdit=false;else if(k==='backspace')MKP=Math.floor(MKP/10);else if(/^[0-9]$/.test(e.key))MKP=Math.min(MKPMAX,MKP*10+(+e.key));return}} /* the market's price */
+ if(mwTy&&mwKey(e,k))return; /* a buy order's search, amount and price (online/buy-orders.js) */
  if(codeEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return;e.preventDefault();if(k==='enter'){codeEdit=false;netJoin()}else if(k==='escape')codeEdit=false;else if(k==='backspace')codeTxt=codeTxt.slice(0,-1);else if(/^[a-z0-9]$/i.test(e.key)&&codeTxt.length<6)codeTxt+=e.key.toUpperCase();return}
  if(netNameEdit){e.preventDefault();if(k==='enter'||k==='escape')netNameEdit=false;else if(k==='backspace')netName=netName.slice(0,-1);else if(e.key.length===1&&/[A-Za-z0-9 '\-]/.test(e.key)&&netName.length<16)netName+=e.key;return}
  if(devEdit){if((e.ctrlKey||e.metaKey)&&k==='v')return; /* let the paste through (below) */e.preventDefault();if(k==='enter')devTry();else if(k==='escape')devEdit=false;else if(k==='backspace')devTxt=devTxt.slice(0,-1);else if(/^[A-Za-z0-9-]$/.test(e.key)&&devTxt.length<20)devTxt+=e.key.toUpperCase();return}
@@ -26244,7 +26306,7 @@ cv.addEventListener('touchend',tEnd,{passive:false});cv.addEventListener('touchc
 /* a held finger: a drag in the bag or build mode starts as a mouse press; held still for a moment, it's a right click */
 /* typing on a phone (a name, a room code): a hidden text box brings up the phone's keyboard, and each letter goes in as a key press */
 let TKB=null;
-function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit||mkEdit;
+function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit||mkEdit||!!mwTy;
  if(want&&!TKB){TKB=document.createElement('input');TKB.setAttribute('autocapitalize','off');TKB.setAttribute('autocomplete','off');TKB.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(TKB);
   TKB.addEventListener('input',e=>{const v=TKB.value;TKB.value='';if(e.inputType==='deleteContentBackward')tKey('Backspace');else for(const ch of v)tKey(ch)});
   TKB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Backspace'&&!TKB.value){e.preventDefault();tKey(e.key)}});TKB.addEventListener('keyup',e=>e.stopPropagation());TKB.focus()}

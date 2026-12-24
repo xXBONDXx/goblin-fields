@@ -74,7 +74,7 @@ cv.addEventListener('touchend',tEnd,{passive:false});cv.addEventListener('touchc
 /* a held finger: a drag in the bag or build mode starts as a mouse press; held still for a moment, it's a right click */
 /* typing on a phone (a name, a room code): a hidden text box brings up the phone's keyboard, and each letter goes in as a key press */
 let TKB=null;
-function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit||mkEdit;
+function tKeyboard(){const want=nameEdit||codeEdit||netNameEdit||devEdit||mkEdit||!!mwTy;
  if(want&&!TKB){TKB=document.createElement('input');TKB.setAttribute('autocapitalize','off');TKB.setAttribute('autocomplete','off');TKB.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(TKB);
   TKB.addEventListener('input',e=>{const v=TKB.value;TKB.value='';if(e.inputType==='deleteContentBackward')tKey('Backspace');else for(const ch of v)tKey(ch)});
   TKB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Backspace'&&!TKB.value){e.preventDefault();tKey(e.key)}});TKB.addEventListener('keyup',e=>e.stopPropagation());TKB.focus()}

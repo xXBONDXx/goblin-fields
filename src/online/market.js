@@ -10,7 +10,7 @@
    anything whose listing is gone (the seller left, reloaded, or is playing solo). Coins and items only change hands when
    the turn's rewards count (RWD), so a reload never pays or trades twice. The auctioneer keeps MKFEE of every sale.
    Saves live on each player's computer, so the market trusts the seller's item, like trading does (it2 OK'd that). ---- */
-const MKMAX=4,MKFEE=.05,MKPMAX=1e8,MKK=['ml','mu','mb'];
+const MKMAX=4,MWMAX=2,MKFEE=.05,MKPMAX=1e8,MKK=['ml','mu','mb'];
 let MKT=[],MKN=0; /* the listings; the last listing number */
 let MKV=0,MKSEL=-1,MKID=null,MKP=0,mkEdit=false,MKPG=0;const MKB=new Set(); /* this screen only: buy / sell view, the picked bag slot, the price, typing it, the page, listings we've asked to buy or take back */
 const mkMine=s=>MKT.filter(e=>e.s===s);
@@ -56,14 +56,15 @@ const mkAll=()=>smOn()?smL():MKT,mkOurs=()=>smOn()?smMine():mkMine(ME);
 function shopMarket(){
  if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
  if(smOn()&&SM.hi!==2){card(W/2-260,150,520,70);tx(SM.off||'Asking the auction house what is for sale...',W/2,190,'#ffe8a8',13,'center');return}
- const all=mkAll();for(const l of MKB)if(!all.some(e=>e.l===l))MKB.delete(l);
+ const all=mkAll(),wants=smOn()?smW():[];for(const l of MKB)if(!all.some(e=>e.l===l)&&!wants.some(e=>e.l===l))MKB.delete(l);
  const mine=mkOurs();
- btn(W/2-150,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
- btn(W/2+10,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
- if(MKV===0)mkBuyView();else mkSellView(mine)}
+ btn(W/2-222,84,140,26,'Buy ('+all.filter(e=>e.s!==ME).length+')',()=>{MKV=0;mkEdit=false},MKV===0?'#3a5a30':null);
+ btn(W/2-74,84,140,26,'Sell ('+mine.length+'/'+MKMAX+')',()=>{MKV=1},MKV===1?'#3a5a30':null);
+ btn(W/2+74,84,148,26,'Buy orders ('+wants.length+')',()=>{MKV=2;mkEdit=false},MKV===2?'#3a5a30':null);
+ if(MKV===0)mkBuyView();else if(MKV===2)mwView();else mkSellView(mine)}
 function mkBuyView(){const L=mkAll().slice().sort((a,b)=>(a.s===ME)-(b.s===ME)||(smOn()?b.l-a.l:a.l-b.l)),pg=Math.max(1,Math.ceil(L.length/16));MKPG=Math.min(MKPG,pg-1);
  if(!L.length){card(W/2-240,170,480,90);tx('Nothing for sale yet.',W/2,206,'#ffe8a8',14,'center');tx('Anyone in this world can put things up: click Sell.',W/2,232,'#ccc',11,'center');return}
- if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx('Page '+(MKPG+1)+' / '+pg,W-130,102,'#ccc',11,'center')}
+ if(pg>1){btn(12,84,60,26,'<',()=>{MKPG=(MKPG+pg-1)%pg});btn(W-72,84,60,26,'>',()=>{MKPG=(MKPG+1)%pg});tx((MKPG+1)+' / '+pg,W-98,102,'#ccc',11,'center')}
  L.slice(MKPG*16,MKPG*16+16).forEach((e,k)=>{const x=12+(k%4)*196,y=118+Math.floor(k/4)*92,hov=inR(x,y,188,86),own=e.s===ME,q=PL[e.s],pend=MKB.has(e.l);card(x,y,188,86,hov);drawIcon(e.id,x+6,y+8,44);
   wrap(mkName(e.id),17).slice(0,2).forEach((l,j)=>tx(l,x+56,y+20+j*13,'#fff',10));tx(own?'yours':('from '+(e.n||(q?pn(q):'?'))).slice(0,22),x+56,y+50,own?'#9d9':'#aaa',9);
   if(own)btn(x+8,y+58,172,22,pend?'Taking back...':'Take back ('+e.p.toLocaleString()+')',()=>mkUnlist(e),'#5a3a20',pend);

@@ -171,6 +171,7 @@ In the order they're joined:
 | `online/online.js` | online co-op |
 | `online/market.js` | the market: players sell to each other in an online world (the auction house by the bank, the board in the town square) |
 | `online/server-market.js` | the same market where the server keeps it (it2's own server): listings stay up while the seller is away |
+| `online/buy-orders.js` | buy orders at the auction house: search an item, set how many and what you pay, or sell to someone else's order |
 | `ui/villager-maker.js` | the villager maker |
 | `input/input.js` | mouse and keys |
 | `input/right-click.js` | right-click anything E can use (`rcThings`: a line for each kind of thing; add one for every new `[E]`), and finding where to stand |

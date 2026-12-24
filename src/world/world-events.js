@@ -35,7 +35,7 @@ const EVA=[[],[],[],[],[],[]]; /* EVA[k][s] = the HUNT numbers of that place's c
 {const put=(k,s,t,x,y)=>{const z=zAt(x,y);if(z<0||!WO[z])return;(EVA[k][s]=EVA[k][s]||[]).push(HUNT.length);HUNT.push([z,t,Math.round(x-WO[z][0]),Math.round(y-WO[z][1])])};
  EVS[0].forEach((q,s)=>['egobr','egob','egob','egoba','egoba','egob'].forEach((t,i)=>put(0,s,t,q.x+(i?dcos(i*1.2566)*80:0),q.y+(i?dsin(i*1.2566)*80:0))));
  EVS[3].forEach((q,s)=>put(3,s,'gstag',q.x,q.y))}
-const newWev=()=>({k:-1,nk:-1,s:0,t:0,cd:EVFIRST,w:0,hp:0,max:0,n:0,pk:-1});
+const newWev=()=>({k:-1,nk:-1,s:0,t:0,cd:EVFIRST,w:0,hp:0,max:0,n:0,pk:-1,fb:null});
 let WEV=newWev(),EVP=null,EVFL=0;
 const evSite=()=>{if(WEV.k<0&&!WEV.w)return null;const k=WEV.k>=0?WEV.k:WEV.nk,q=EVS[k][WEV.s]||null;if(q&&WEV.k>=0&&EVK[k].march)for(const i of EVA[k][WEV.s]||[]){const a=A[i];if(a&&!(a.dead>0)&&!a.fz)return{...q,x:WO[a.z][0]+a.x,y:WO[a.z][1]+a.y}}return q};
 /* the spots round a site where its work is */
@@ -51,7 +51,7 @@ function evStep(dt){const V=WEV;
  V.t-=dt;
  const K=EVK[V.k];if(K.kill){const L=EVA[V.k][V.s]||[];if(L.length&&L.every(i=>A[i]&&A[i].dead>0))return evEnd(true)}if(K.march)evMarch(V,K);if(K.lost){evLostStep(V);if(V.k<0)return}
  if(V.t<=0)evEnd(false)}
-function evGo(){const V=WEV,k=V.nk,n=Math.max(1,PL.filter(p=>p&&!p.left).length);V.k=k;V.t=EVK[k].t;V.hp=V.max=0;
+function evGo(){const V=WEV,k=V.nk,n=Math.max(1,PL.filter(p=>p&&!p.left).length);V.k=k;V.fb=null;V.t=EVK[k].t;V.hp=V.max=0;
  if(EVK[k].pool)V.hp=V.max=Math.round(EVK[k].pool*(1+.75*(n-1)));
  for(const i of EVA[k][V.s]||[]){const a=A[i];if(!a)continue;rlRest(a);a.dead=0;a.fz=0;a.hp=aMax(a)*(EVK[k].boss?1+.75*(n-1):1)}
  evSay(EVK[k].go(evSite()||{}),7)}
@@ -62,7 +62,7 @@ function evEnd(ok){const V=WEV,k=V.k,K=EVK[k],q=K.lost&&ok?{...EVS[k][V.s],x:EVS
  if(ok&&K.pay&&P&&evDist(P,q)<EVNEAR&&earn()){const c=K.pay;G.bank+=c;G.evc=(G.evc||0)+1;note('+'+c.toLocaleString()+' coins (in the bank) for taking part!',5);evPrize(K);sfx('win');save()}
  V.pk=k;V.k=-1;V.nk=-1;V.w=0;V.cd=EVGAP0+SR(0,EVGAP1);V.n++;EVP=null}
 /* a blow on the star or a search of the wreck (an order, so everyone agrees how much is left) */
-function evHit(p,o){const V=WEV,q=evSite(),K=V.k>=0?EVK[V.k]:null;if(!K||!q||!isI(o.d,1,80))return;if(K.lost){if(!V.hp&&evDist(p,q)<EVHR+20){V.hp=p.slot+1;evSay((p===P?'You':pn(p))+' found the lost villager! Walk them home to '+q.n+'.',6)}return}if(!K.pool||!evAt(q).some(([x,y])=>evDist(p,{x,y})<=(K.see||EVHR)+20))return;V.hp-=o.d;if(!PRED&&evDist(P,q)<900)EVFL=.15;if(V.hp<=0)evEnd(true)}
+function evHit(p,o){if(o.f!==undefined)return fesOrder(p,o);const V=WEV,q=evSite(),K=V.k>=0?EVK[V.k]:null;if(!K||!q||!isI(o.d,1,80))return;if(K.lost){if(!V.hp&&evDist(p,q)<EVHR+20){V.hp=p.slot+1;evSay((p===P?'You':pn(p))+' found the lost villager! Walk them home to '+q.n+'.',6)}return}if(!K.pool||!evAt(q).some(([x,y])=>evDist(p,{x,y})<=(K.see||EVHR)+20))return;V.hp-=o.d;if(!PRED&&evDist(P,q)<900)EVFL=.15;if(V.hp<=0)evEnd(true)}
 /* the stag falls (hitAnimal: every computer) */
 function evKill(a,p,me){const d=ANI[a.t];if(d.ev==='more'&&WO[a.z])EVLP={x:WO[a.z][0]+a.x,y:WO[a.z][1]+a.y};if(d.ev!=='stag'||WEV.k!==3)return;
  if(me){if(!gotIt('F:gant'))G.claim.push('F:gant');G.log['F:gant']=1;G.bank+=1000;note('You brought down the golden stag! Golden antlers, and +1,000 coins (in the bank).',6);save()}
@@ -100,11 +100,11 @@ function evDraw(){const q=evSite();if(!q||WEV.k<0||!P||rlIn(P))return;const k=WE
   m3('ev:wreck',()=>grp3({ry:.5,rz:.25},[].concat(box3(-60,0,-20,60,22,20,'#5a3a1e'),box3(-70,8,-14,-56,26,14,'#4a2e16'),box3(-50,22,-18,50,26,18,'#7a5430'),box3(-4,22,-3,4,90,3,'#6a4a28'),box3(-30,60,-1,26,64,1,'#c8b890'),box3(20,26,-10,36,40,10,'#8a6a3a'),box3(-36,26,-8,-24,36,8,'#8a6a3a'))),q.x,q.y,0,8,false)}})}
 /* the banner while one is on, and the hint by the star or wreck */
 function evHud(){if(state!=='town'||!P)return;ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);try{evHud0()}finally{ctx.restore()}}
-function evHud0(){const V=WEV;const q=evSite();
+function evHud0(){fesHud();const V=WEV;const q=evSite();
  if(V.k>=0){const m=Math.floor(V.t/60),s=Math.floor(V.t%60),txt=EVK[V.k].n+(q?' near '+q.n:'')+'  '+m+':'+String(s).padStart(2,'0')+(V.max?'  ('+Math.max(0,Math.round(100*V.hp/V.max))+'% left)':''),w=txt.length*6.6+20;
   ctx.fillStyle='rgba(40,8,8,.78)';if(V.k!==5)ctx.fillStyle='rgba(20,14,6,.8)';ctx.fillRect(W/2-w/2,48,w,18);ctx.strokeStyle='#d8a040';ctx.strokeRect(W/2-w/2+.5,48.5,w-1,17);tx(txt,W/2,61,V.k===5?'#ff8070':'#ffe08a',11,'center')}
  else if(V.w&&V.cd>0){const txt=EVK[V.nk].n+' in '+Math.ceil(V.cd)+' s',w=txt.length*6.6+20;ctx.fillStyle='rgba(20,14,6,.8)';ctx.fillRect(W/2-w/2,48,w,18);tx(txt,W/2,61,'#e8d8b0',11,'center')}
- if(evNear()&&!EVP)tx('[E] '+evWhat()[1].toLowerCase(),W/2,186,'#fff',12,'center')}
+ if(evNear()&&!EVP&&!FEG)tx('[E] '+evWhat()[1].toLowerCase(),W/2,186,'#fff',12,'center')}
 /* the blood moon's red, after the scene */
 function evTint(){if(WEV.k!==5||!P||rlIn(P)||CVZ(P.zn))return;ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.fillStyle='rgba(140,10,10,.14)';ctx.fillRect(0,0,W,H);ctx.restore()}
 /* a marker on the maps: (mx, my) = where the world spot lands */

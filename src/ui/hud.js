@@ -31,7 +31,7 @@ function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP')
  orb(100,70,P.pr,P.prMax,P.pray?'#4cf':'#3a7ab0','[Q] '+curPray().n);const sp=P.spec||0;
  ctx.fillStyle='#1a120a';ctx.fillRect(140,58,110,22);frame(140,58,110,22);ctx.fillStyle='#0c0a08';ctx.fillRect(143,61,104,16);
  ctx.fillStyle=sp>=50?'#e8c020':'#806810';ctx.fillRect(143,61,104*sp/100,16);ctx.fillStyle='#000';ctx.fillRect(195,61,2,16);
- tx('SPEC [SPACE] '+Math.floor(sp)+'%',195,94,'#ddd',10,'center');phHud();beltHud()}
+ tx('SPEC [SPACE] '+Math.floor(sp)+'%',195,94,'#ddd',10,'center');phHud();fesBuffHud();beltHud()}
 function hud(){
  hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);

@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Games at the elven festival.** Walk up to the festival's stall and play: archery at moving targets, a hunt for 8 hidden
+  lanterns, or a foot race through 8 flags. Each pays up to 10 tickets a festival, and the best scores there are on the stall for all to see.
+- **Festival prizes.** Tickets buy a jester hat, a lute, an elven circlet and a pet, the Festival fawn (+5% coins from drops).
+  For 5 tickets the singers play you a song that lasts 30 minutes: +10% XP, +5% damage, or 10% faster gathering.
 - **New pictures for 32 materials.** Relics, golden scarabs, storm glass, frozen fangs, sapphire pearls and the rest of what you gather
   or monsters drop used to look like the same plain lump. Each now has its own picture.
 

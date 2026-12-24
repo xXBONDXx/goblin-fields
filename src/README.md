@@ -116,7 +116,8 @@ In the order they're joined:
 | `world/wildlife.js` | show-only wildlife round you in the wild (rabbits, squirrels, foxes, deer that bolt) and flocks of birds |
 | `world/travellers.js` | people walking the roads and the city streets (show only): kinds and what they say `TVR`, `tvStep`, `tvDraw` |
 | `world/world-events.js` | world events (WEV, shared online): goblin raid, fallen star, treasure ship, golden stag, gold rush, blood moon; their sites, sleeping creatures, banner and map marker |
-| `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's stall and the smugglers' goods |
+| `world/more-events.js` | the other eighteen world events: their entries, creatures, looks, prizes, the festival's finery and the smugglers' goods |
+| `world/festival.js` | the elven festival: its archery, lantern hunt and foot race, tickets, prizes, songs (30 minute buffs) and the stall's screen |
 | `world/quest-lines.js` | quest lines: jobs of several steps from villagers (`qlAdd`), their screen, marks and Quests tab entries; the belt's quest |
 | `world/quest-stories.js` | three villagers' stories: Harrow's hidden smithy, the blight at Fernford, the bell at Gullhaven |
 | `world/skill-quests.js` | the 20 hard gathering quests (four skills x five lands) that give the Worldwalker parts |

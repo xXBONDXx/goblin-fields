@@ -18,7 +18,7 @@ function panNear(){if(state!=='town'||!P||!WO[P.zn]||P.zn===ELZ||rlIn(P)||CVZ(P.
 function panStart(){CHP=MNP=FSH=CKP=null;if(!hasPan())return note('You need a gold pan. Dorrin the miner sells them, in the quarry.',3);
  if(!invFree()&&skRoom(G,'F:paydirt')<1)return note('Your inventory is full!');PNP={w:0};note('You crouch by the water and swirl your pan.',1.5)}
 function panUpdate(dt){if(!PNP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
- if(mv||state!=='town'||!P||!panNear()){PNP=null;return}PNP.w+=dt;if(PNP.w<PANT)return;PNP.w=0;
+ if(mv||state!=='town'||!P||!panNear()){PNP=null;return}PNP.w+=dt*gSpd();if(PNP.w<PANT)return;PNP.w=0;
  burst(P.x,P.y-6,8,['#8ac8e8','#c8e8f8','#e8d8a0'],60,.5,120);sfx('splash',40);
  const L=bl('mine'),xp=6+L*.3;G.xp.mine+=sxp('mine',xp);lvl('mine');
  if(Math.random()<(.04+L*.0004)*evGold()){ /* x3 in a gold rush (world/world-events.js) */if(gotIt('F:nugget')){G.log['F:nugget']=1;sfx('drop');splat(P.x,P.y-48,'+1 gold nugget','#ffd84a');note('A gold nugget glints in your pan!',2.5)}}
@@ -38,5 +38,5 @@ function shopNuggets(){const x=12,y=96;card(x,y,776,330);tx('GOLD NUGGETS: '+has
  tx('Pan by any river with a gold pan. Nuggets buy these; you can wear up to '+PCOSMAX+' at once.',x+388,y+46,'#bbb',10,'center');
  PCOS.forEach((c,i)=>{if(c.fest)return;const cx=x+14+i*190,cy=y+62;card(cx,cy,180,170,cosOn(i));tx(c.n,cx+90,cy+24,'#fff',12,'center');tx(cosOwn(i)?(cosOn(i)?'Wearing':'Yours'):c.c+' nuggets',cx+90,cy+46,cosOwn(i)?'#9d9':'#e8c020',11,'center');
   if(!cosOwn(i))btn(cx+30,cy+120,120,30,'Trade',()=>cosBuy(i),'#6a5a20',hasN('F:nugget')<c.c);else btn(cx+30,cy+120,120,30,cosOn(i)?'Take off':'Wear',()=>cosOn(i)?cosOff(i):cosWear(i))});
- cosFest().filter(cosOwn).forEach((i,k)=>btn(x+8+k*192,y+340,184,28,(cosOn(i)?'Take off: ':'Wear: ')+PCOS[i].n,()=>cosOn(i)?cosOff(i):cosWear(i))); /* what you bought at the elven festival */
+ cosFest().filter(cosOwn).forEach((i,k)=>btn(x+8+(k%4)*192,y+340+(k>>2)*32,184,28,(cosOn(i)?'Take off: ':'Wear: ')+PCOS[i].n,()=>cosOn(i)?cosOff(i):cosWear(i))); /* what you bought at the elven festival */
  itemCard(x+14,y+250,380,'F:pan');tx('A gold pan: '+bPrice('F:pan')+' coins',x+560,y+284,'#bbb',11,'center')}

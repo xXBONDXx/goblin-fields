@@ -25,7 +25,7 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
 function chopUpdate(dt){guTick(dt);for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;
  const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||CHP.t.dt>0||Math.hypot(CHP.t.x-P.x,CHP.t.y+26-P.y)>60){CHP=null;return}
- CHP.w+=dt;if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
+ CHP.w+=dt*gSpd();if(CHP.w<AXES[CHP.a][2]*(TREES[CHP.t.k].sl||1))return;CHP.w=0;sfx('hit',60);burst(CHP.t.x,CHP.t.y+14,5,['#c8a070','#8a6038','#e8d0a0'],70,.4,200);
  const k=TREES[CHP.t.k];
  if(Math.random()<Math.min(.9,.6+(bl('wc')-k.lv)*.02)){const id='l:'+k.log;if(!gotIt(id)){note('Your inventory is full!');CHP=null;return}
   let n=1;const d=AXES[CHP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('x:'+CHP.a);

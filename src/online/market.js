@@ -16,7 +16,7 @@ let MKV=0,MKSEL=-1,MKID=null,MKP=0,mkEdit=false,MKPG=0;const MKB=new Set(); /* t
 const mkMine=s=>MKT.filter(e=>e.s===s);
 const mkName=id=>{try{return iName(id)}catch(e){return String(id)}};
 const mkTab=()=>tab==='au'||tab==='mk';
-function mkGone(slot){MKT=MKT.filter(e=>e.s!==slot)} /* a seller left (or a new player took the slot): their listings go */
+function mkGone(slot){fesGone(slot);MKT=MKT.filter(e=>e.s!==slot)} /* a seller left (or a new player took the slot): their listings go */
 function mkClean(a){if(!Array.isArray(a)||a.length>16*MKMAX)return null;const out=[];
  for(const e of a){if(!e||typeof e!=='object'||!isI(e.l,1,1e9)||!isI(e.s,0,15)||!isI(e.p,1,MKPMAX)||!okTrade(e.id))return null;out.push({l:e.l,s:e.s,id:e.id,p:e.p})}
  return out}

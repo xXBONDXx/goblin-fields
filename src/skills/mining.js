@@ -93,7 +93,7 @@ function startMine(r){const o=rockO(r);CKP=FSH=CHP=null;
 function mineUpdate(dt){if(G&&G.lamp>0&&state==='town'&&P&&(CVZ(P.zn)&&P.zn!==34)&&lit())G.lamp=Math.max(0,G.lamp-dt);for(const z in ROCKS)for(const r of ROCKS[z])if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
  if(!MNP)return;const mv=JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==MNP.r.z||MNP.r.dt>0||Math.hypot(MNP.r.x-P.x,MNP.r.y+16-P.y)>60){MNP=null;return}
- MNP.w+=dt;if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
+ MNP.w+=dt*gSpd();if(MNP.w<PICKS[MNP.a][2])return;MNP.w=0;const o=rockO(MNP.r);sfx('hit',60);burst(MNP.r.x,MNP.r.y,6,['#9a9a9a','#6a6a6a',o.c],80,.4,220);
  if(Math.random()>=Math.min(.9,.5+(bl('mine')-o.lv)*.02))return;
  const gr=MNP.r.k==='gem',tk=pkT(MNP.a),sb=tk==='smelt'&&!gr&&PKBAR[MNP.r.k]&&Math.random()<1/7,id=gr?gemRock():sb?'B:'+PKBAR[MNP.r.k]:rockId(MNP.r);if(!gotIt(id,false)){note('Your inventory is full!');MNP=null;return}if(!gr){gemRoll(o);if(tk==='gem')gemRoll(o)}if(tk==='coin'&&earn()){const c=Math.max(2,Math.round(o.p*.25||2));G.purse=(G.purse||0)+c;splat(P.x,P.y-64,'+'+c+' coins','#e8c020')} /* it2: a gem instead of a golden ore */
  let n=1;const d=PICKS[MNP.a][4];if(d&&Math.random()<d&&invAdd(id))n=2;wear('y:'+MNP.a);

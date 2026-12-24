@@ -71,7 +71,7 @@ function fishLine3(p){const q=FSH.w/fishCyc();if(q<.22)return;const f=FSH.f,dx=f
 function fishUpdate(dt){if(!FSH)return;
  const mv=GOTO||JMV()||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
  if(mv||state!=='town'||!P||P.zn!==FSH.f.z||Math.hypot(FSH.f.x-P.x,FSH.f.y-P.y)>70){FSH=null;return}
- const ro=bestOf('o'),rb=RODB[ro];FSH.w+=dt;if(FSH.w<2.5*(1-(rb?rb.sp:0)))return;FSH.w=0;
+ const ro=bestOf('o'),rb=RODB[ro];FSH.w+=dt*gSpd();if(FSH.w<2.5*(1-(rb?rb.sp:0)))return;FSH.w=0;
  const ok=spotFish(FSH.f).filter(k=>FISH[k].lv<=bl('fish')),k=ok[ok.length>1&&Math.random()<.4?ok.length-2:ok.length-1],f=FISH[k];
  if(!baitN()){note('You are out of bait. Pip sells more.',3);FSH=null;return}
  if(Math.random()<Math.min(.85,.5+(bl('fish')-f.lv)*.02)){const id='q:'+k;if(!gotIt(id)){note('Your inventory is full!');FSH=null;return}if(!(rb&&Math.random()<rb.nb))takeN(G.inv,G.inv.findIndex(v=>v&&v[0]==='b'),1);

@@ -27,6 +27,6 @@ and to build my pick first (1, 2, 3, 7, 9, 13) and keep the rest of this list fo
 | 19 | Bountiful harvest | Farms and herbs give double | built 2026-12-23 |
 | 20 | Meteor shower | Fragments land all over a region | built 2026-12-23 |
 | 21 | Lost villager in the woods | Find them and bring them home | built 2026-12-23 |
-| 22 | Elven festival | Buffs, games and a festival-only cosmetics stall | built 2026-12-23 |
+| 22 | Elven festival | Buffs, games and a festival-only cosmetics stall | built 2026-12-23, games and songs 2026-12-24 |
 | 23 | Smugglers' cove | A secret trader with rare goods for a while | built 2026-12-23 |
 | 24 | Storm surge | Shipwreck crates along every beach | built 2026-12-23 |

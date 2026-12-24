@@ -144,7 +144,7 @@ function phDrink(i,bs){const id=bs!=null?G.belt.p[bs]&&G.belt.p[bs][0]:G.inv[i];
  G.ph.bf.push({id:b,t:phD(b),T:phD(b),ks});if(bs!=null)beltTake(bs);else takeN(G.inv,i,1);sfx('drink');G.log[b]=1;
  if(P){splat(P.x,P.y-52,phName(b),phRec(b).c);burst(P.x,P.y-30,18,[phRec(b).c,'#ffffff'],70,.8,-40)}
  note('You drink the '+phName(b).toLowerCase()+'.'+(old.length?' It takes the place of your '+old.map(q=>phName(q.id).toLowerCase()).join(' and ')+'.':''),3);fixHp();save()}
-var PHVC={};function phEff(f){let t=0;if(!PHREADY||!G||!G.ph)return 0;for(const q of G.ph.bf){const L=PHVC[q.id]||(PHVC[q.id]=phVals(q.id));for(const [k,v] of L)if(k===f)t+=v}return t}
+var PHVC={};function phEff(f){let t=0;if(!PHREADY||!G||!G.ph)return 0;t=fesV(f);for(const q of G.ph.bf){const L=PHVC[q.id]||(PHVC[q.id]=phVals(q.id));for(const [k,v] of L)if(k===f)t+=v}return t}
 function phDm(s){return phEff('dm_'+s)+phEff('dm_all')}
 function phAs(s){return phEff('as_'+s)+phEff('as_all')}
 const PHLVK=['wc','fish','mine','smith','craft','hunt','cook'];

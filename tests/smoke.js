@@ -238,10 +238,33 @@ function check(name, ok, detail) {
         else if (K.lost) { t(k + '.' + s + ' near', evNear()); evHit(P, { d: 1 }); t(k + '.' + s + ' found', WEV.hp === P.slot + 1 && !evNear()); evStep(.02); t(k + '.' + s + ' not yet', WEV.k === k); goW(q.ex + 40, q.ey + 40); evStep(.02); t(k + '.' + s + ' home', WEV.k === -1 && G.bank - b0 >= K.pay) }
         else if (K.talk) t(k + '.' + s + ' stall', evNear() && !!SHOPFN[K.talk]) } }
     { force(9, 0); const q = EVS[9][0]; goW(q.x, q.y); t('frenzy', evFish()); goW(q.x + 9000, q.y); t('no frenzy', !evFish()); force(18, 0); t('harvest', evHarv() && !evFish()) }
-    { force(22, 0); const L = evGoods(); t('goods', L.length === 6 && new Set(L).size === 6 && L.every(id => evCost(id) > bPrice(id) && iName(id)) && evGoods().join() === L.join()); t('trophies', ['F:hwood', 'F:kbeak', 'F:gtoe', 'F:wyrms'].every(id => iName(id) && iPrice(id) > 0)); t('finery', cosFest().length === 4 && cosFest().every(i => ACC[PCOS[i].a.split(' #')[0]])) }
+    { force(22, 0); const L = evGoods(); t('goods', L.length === 6 && new Set(L).size === 6 && L.every(id => evCost(id) > bPrice(id) && iName(id)) && evGoods().join() === L.join()); t('trophies', ['F:hwood', 'F:kbeak', 'F:gtoe', 'F:wyrms'].every(id => iName(id) && iPrice(id) > 0)); t('finery', cosFest().length === 7 && cosFest().every(i => ACC[PCOS[i].a.split(' #')[0]])) }
     t('no copies in the realm', !HUNT.slice(RLA0).some(h => ANI[h[1]].ev));
     WEV = newWev(); for (const L of EVA) for (const s of L) for (const i of s || []) rlRest(A[i]);
     P.zn = z; P.x = x; P.y = y; G.bank = b; G.inv = inv; G.claim = cl0; G.cos = cos; G.look = JSON.parse(look); G.evs = evs; G.xp = xp; G.lv = lv; RWD = r; EVP = null; return bad.length ? bad.slice(0, 12).join() : true })()`));
+  check('the elven festival: archery, a lantern hunt and a foot race pay tickets once, tickets buy finery, a fawn and one song at a time, and the best scores are shared (it2, 2026-12-24)', await ev(`(() => { const g = G, z = P.zn, x = P.x, y = P.y, r = RWD, st0 = state, tb = tab, bad = [], t = (n, v) => { if (!v) bad.push(n) }; RWD = true; G = fixG(JSON.parse(JSON.stringify(G))); G.fes = { t: 0, b: [0, 0, 0], bf: null }; G.evs = undefined; G.inv = Array(28).fill(null); G.cos = []; G.pet = -1; G.pets = []; G.claim = [];
+    const goW = (X, Y) => { const q = zAt(X, Y); if (q < 0) { P.zn = 0; P.x = X; P.y = Y } else { P.zn = q; P.x = X - WO[q][0]; P.y = Y - WO[q][1] } };
+    const force = s => { WEV = newWev(); WEV.nk = evFest; WEV.s = s; WEV.w = 1; WEV.cd = .001; evStep(.02) };
+    for (let s = 0; s < EVS[evFest].length; s++) { force(s); const q = evSite(), R = fesGrid(q), C = fesCourse(q), D = fesDist(R, R.s); goW(q.x, q.y + 30);
+      t(s + ' course', C.L.length === 9 && C.par > 12 && C.par < 60 && new Set(C.L.map(String)).size === 9 && C.L.every(([a, b]) => freeAt(a, b, a, b)));
+      for (let n = 0; n < 5; n++) { const L = fesLanterns(q, n); t(s + ' lanterns', L.length === 8 && new Set(L.map(String)).size === 8 && L.every(([a, b]) => freeAt(a, b, a, b) && Math.hypot(a - q.x, b - q.y) > 200)) } }
+    /* the race: through every flag in order, fast, then slowly (no more tickets), then on a second try at the festival */
+    const q = evSite(); G.evs = undefined; G.fes.t = 0; const race = dt => { goW(q.x, q.y + 30); state = 'shop'; tab = 'evf'; fesStart(2); const L = FEG.L; t('second flag first', (goW(...L[1]), fesUpdate(.01), FEG.i === 0)); for (const l of L) { goW(...l); fesUpdate(dt) } };
+    race(1); t('race', FEG === null && G.fes.t === FTMAX && G.fes.b[2] > 99000 && WEV.fb && WEV.fb[2][0] === P.slot); race(20); t('paid once', G.fes.t === FTMAX && WEV.fb[2][1] === G.fes.b[2]);
+    t('par', fesRaceT(20, 20) === 10 && fesRaceT(25, 20) === 5 && fesRaceT(900, 20) === 2);
+    goW(q.x, q.y); state = 'shop'; fesStart(2); goW(q.x + 4000, q.y); fesUpdate(.1); t('left', FEG === null && G.fes.t === FTMAX);
+    goW(q.x, q.y); state = 'shop'; fesStart(1); { const L = FEG.L; goW(L[7][0] + 60, L[7][1]); t('trees in front of a lantern fade', evHides(L[7][0] + 1, L[7][1] + 1) && !evHides(L[7][0] + 900, L[7][1] + 900)); for (const l of L.slice(0, 3)) { goW(...l); fesUpdate(.1) } fesUpdate(130); t('3 lanterns', FEG === null && G.fes.t === FTMAX + 3) } goW(q.x, q.y); state = 'shop'; fesStart(1); for (const l of FEG.L) { goW(...l); fesUpdate(.1) } t('8 lanterns', FEG === null && G.fes.t === 2 * FTMAX && G.fes.b[1] > 8000);
+    { const T0 = 5, [u, v] = faAt(1, T0); t('target', faHit(u, v, T0).p === 10 && faHit(u + 20, v, T0).p === 4 && faHit(u + 60, v, T0) === null && faTk(100) === 10 && faTk(0) === 0) }
+    t('a next festival pays again', (WEV.n++, fesPaid().every(v => v === 0)));
+    /* the shop */
+    G.fes.t = 200; state = 'shop'; tab = 'evf'; for (const p of [0, 1]) { FTAB = p; draw() } const click = n => { BT = []; FTAB = 1; draw(); const b = BT.filter(b => b.fn && String(b.fn).includes(n)); return b };
+    fesPetBuy(); t('fawn', owned('e:' + fesPet()) && G.fes.t === 160); fesPetBuy(); t('one fawn', G.fes.t === 160);
+    const x0 = phEff('xp'), d0 = dmgMul('melee'); fesBuff(0); t('xp', Math.abs(phEff('xp') - x0 - .1) < 1e-9 && G.fes.t === 155); fesBuff(1); t('damage', phEff('xp') === x0 && Math.abs(dmgMul('melee') - d0 - .05) < 1e-9); fesBuff(2); t('gather', Math.abs(gSpd() - 1.1) < 1e-9 && G.fes.t === 145); state = 'town'; fesUpdate(FBT + 1); t('fades', G.fes.bf === null && gSpd() === 1);
+    G.fes.t = 3; fesBuff(0); t('too few', G.fes.bf === null && G.fes.t === 3);
+    /* the shared scores: checked, kept in a world copy, and gone with the player */
+    WEV.fb = null; evHit(P, { f: 0, v: 50 }); evHit(P, { f: 0, v: 40 }); evHit(P, { f: 3, v: 40 }); evHit(P, { f: 1, v: 1e9 }); evHit(P, { f: 1, v: 'x' }); t('order', JSON.stringify(WEV.fb) === '[[' + P.slot + ',50],null,null]');
+    const w = JSON.parse(saveWorld(1, false)); t('copy', JSON.stringify(cleanWorld(w).WEV.fb) === JSON.stringify(WEV.fb)); w.WEV.fb = [[0, 'x'], null, null]; t('bad copy', cleanWorld(w) === null); fesGone(P.slot); t('gone', WEV.fb[0] === null);
+    WEV = newWev(); FEG = null; G = g; P.zn = z; P.x = x; P.y = y; RWD = r; state = st0; tab = tb; return bad.join() || true })()`));
   check('wildlife wanders the wild round you (show only) and runs off when you come close (gary, it2, 2026-12-22)', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, o = WO[0]; P.zn = 0; P.x = 11377 - o[0]; P.y = 31341 - o[1]; WLA = []; const R0 = Math.random;
     for (let i = 0; i < 400 && WLA.length < 3; i++) wlStep(1); const n = WLA.length; const a = WLA[0]; if (a) { a.x = o[0] + P.x + 60; a.y = o[1] + P.y; a.tx = a.x; a.ty = a.y; a.run = 0; wlStep(.1) }
     const ran = !!a && a.run > 0; P.zn = 1; wlStep(.1); const gone = WLA.length === 0; P.zn = z; P.x = x; P.y = y; return n >= 3 && ran && gone })()`));

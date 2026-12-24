@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **The Gloam Mother fights back.** Walking in a circle used to beat her without a scratch. Now she throws webs that burst
+  under you and where you're heading, and strands that shoot out in three directions. The ground lights up first, so step off
+  it. Her bite is a little weaker, she can't be shoved around, and she no longer runs home to heal in the middle of a fight.
+- Blows no longer knock monsters into the rock in caves, where they got stuck.
 - **Giant eagles.** Eight roosts up in the mountains, marked on the map. Do a small job for Isaura Fell at the High Pass
   roost, and the eagles will fly you between every roost you have walked to.
 - **Mine carts.** They run between the four dwarven halls. Help Bruna Railhand in Stonedeep mend the line, then ride to

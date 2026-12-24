@@ -342,7 +342,7 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   if(spec&&here)later(.12,()=>burst(p.x,p.y,26,['#ffd84a','#fff2a0','#ffffff'],260,.45));
   if(!spec&&kHas(p,'melee','quake')&&(p.qc=(p.qc||0)+1)%4===0){ring(p.x,p.y,120,'#fa4');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,p.x,p.y)<120+ar(a))hit(a,SR(0,m))}
   for(const a of L){const dx=a.x-p.x,dy=a.y-p.y,d=Math.sqrt(dx*dx+dy*dy);
-   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7||!spec&&WA(p,'melee').tw?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=ANI[a.t].rb?0:cv_?18:10; /* the realm's bosses can't be pushed: you'd shove one so far from home that it went back and healed */if(d>0){const kx=a.x,ky=a.y;a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z));if(RGZ(a.z)&&vhBlk(WO[a.z][0]+a.x,WO[a.z][1]+a.y)){a.x=kx;a.y=ky}}}} /* (nobody is knocked into the castle's walls) */
+   if(d<range+ar(a)&&(spec||d===0||(dx*ux+dy*uy)/d>ca)){for(let k=0;k<(spec||wk===7||!spec&&WA(p,'melee').tw?2:1);k++)hit(a,SR(0,mm));hitI.push(a.id);const kb=ANI[a.t].rb||ANI[a.t].np?0:cv_?18:10; /* the realm's bosses can't be pushed: you'd shove one so far from home that it went back and healed */if(d>0){const kx=a.x,ky=a.y;a.x=cl(a.x+dx/d*kb,0,zW(a.z));a.y=cl(a.y+dy/d*kb,0,zH(a.z));if(RGZ(a.z)&&vhBlk(WO[a.z][0]+a.x,WO[a.z][1]+a.y)||CVZ(a.z)&&!cvOK(a.z,a.x,a.y)){a.x=kx;a.y=ky}}}} /* (nobody is knocked into the castle's walls, or a cave's) */
   if(wk===4){ring(p.x,p.y,82,'#c8902a');for(const a of L)if(!hitI.includes(a.id)&&dist(a.x,a.y,p.x,p.y)<82+ar(a))hit(a,SR(0,Math.max(1,Math.round(m*.5))))}
   {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
   if(RZ.length&&p.zn===RLM)rbBat(p,p.x+(spec?0:ux*42),p.y+(spec?0:uy*42),spec?range:48);
@@ -435,7 +435,7 @@ function huntStep(dt){LAVAN-=dt;
   if(a.rt){if(dist(a.x,a.y,a.hx,a.hy)<10){a.rt=0;if(a.hl){a.hp=aMax(a);a.hl=0}}else{tp=null;a.tg=-1}} /* back home after giving up: healed (it2, 2026-12-12) */
   if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>(a.z===RLM?RLLS:LEASH)||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
   if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=d.rb?RBSEE:a.z===RLM?RLSE:d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
-  if(d.rb&&rbStep(a,d,tp,dt))continue; /* the Forgotten Realm's bosses: their own attacks */if(d.vb&&vhStep(a,d,tp,dt))continue; /* the Count */
+  if(d.rb&&rbStep(a,d,tp,dt))continue; /* the Forgotten Realm's bosses: their own attacks */if(d.vb&&vhStep(a,d,tp,dt))continue; /* the Count */if(d.np)gmStep(a,tp,dt); /* the Gloam Mother */
   let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(a.rt){gx=a.hx;gy=a.hy;sp*=RTSP}
@@ -455,6 +455,7 @@ function huntStep(dt){LAVAN-=dt;
   if(a.z===8&&!isleOK(a.x,a.y)){a.x=ISLE.x+(a.x-ISLE.x)*.97;a.y=ISLE.y+(a.y-ISLE.y)*.97} /* the isle's animals stay on the sand */
   if(ch){if((a.x-sx0)*tu[0]+(a.y-sy0)*tu[1]<sp*dt*.35){ /* its own step toward you was too small (you running away doesn't count) */if(!(a.sk>0))a.sd=(a.id&1)?1:-1;a.sk=(a.sk||0)+dt}else a.sk=Math.max(0,(a.sk||0)-dt*.5);
    if(a.sk>3&&d.rb){a.sk=.7;a.sd=-(a.sd||1)} /* a realm boss never gives up over a tree in its way: its attacks reach you anyway */
+   if(a.sk>3&&d.np&&dist(tp.x,tp.y,a.x,a.y)<260){a.sk=.7;a.sd=-(a.sd||1)} /* nor does the Gloam Mother (np: can't be pushed either) while you're near: shoved against the rock, she went home and healed */
    if(a.sk>3){a.tg=-1;a.rt=1;a.hl=1;a.sk=0}}else a.sk=0 /* stuck: see above */
  }
 }

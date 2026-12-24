@@ -7,7 +7,7 @@
  m('gtroll','Gloom troll',70,{hp:1150,d:38,sp:75,r:20,c:'#4a5a6a'},{big:1});m('gshade','Cave shade',74,{hp:820,d:40,sp:100,r:13,c:'#4a6a8a',rng:195,mag:1});
  m('gcryst','Crystal golem',84,{hp:1600,d:47,sp:58,r:20,c:'#58b8e8'},{big:1});m('gstalk','Hollow stalker',88,{hp:1200,d:49,sp:130,r:16,c:'#3a3a4a'});
  m('gdelve','Lost delver',94,{hp:1500,d:53,sp:85,r:14,c:'#a8a890'});m('gcall','Gloam caller',97,{hp:1150,d:55,sp:90,r:13,c:'#6a4a9a',rng:205,mag:1});
- m('gmoth','The Gloam Mother',99,{hp:8200,d:62,sp:92,r:30,c:'#3a2a5a'},{b:'agg',mb:1,big:1})}
+ m('gmoth','The Gloam Mother',99,{hp:8200,d:50,sp:92,r:30,c:'#3a2a5a'},{b:'agg',mb:1,big:1,np:1})}
 Object.assign(CAVE3,{
  gcrawl:{spider:1,h:.8,c:'#4a3a34',lc:'#33261f',mark:'#6ac8e8'},gflit:{bat:1,h:1},
  grot:{...CAVE3.ghoul,h:1.3,sk:'#5a7a70',arm:'#5a7a70',top:'#24302e',bot:'#1c2624',eye:'#6af0ff'},gspit:{spider:1,h:.95,c:'#6a6a4a',lc:'#4a4a34',eye:'#a0ff60',spin:1},
@@ -25,6 +25,14 @@ for(const [t,L] of [['gcrawl',[[400,400],[500,290],[800,310]]],['gflit',[[700,20
  ['gcryst',[[2430,900],[2110,930],[1850,690]]],['gstalk',[[2530,820],[2010,1030],[1950,690],[1900,650]]],
  ['gdelve',[[1550,1070],[1210,1040],[2410,1340],[2530,1340]]],['gcall',[[1660,1100],[1160,960],[2470,1300],[640,1290]]]])for(const [x,y] of L)HUNT.push([DPZ,t,x,y]);
 ARTS.push({n:'Gloamheart',cost:190000,d:'+27% damage, all styles',k:'dmg',v:.27,q:'',bd:'gmoth'}); /* last in ARTS, so nobody's artifacts change */
+/* the Gloam Mother's webs (2026-12-23: a scripted player who walked in a circle was never touched, one who stood still always lost). In turn: webs that
+   burst under everyone and where they're heading, and three strands thrown at whoever she's after. Quicker below half health. Part of the online world */
+const GMHIT=[36,42];
+function gmStep(a,tp,dt){RZZ=a.z;if(!tp||a.rt){a.bn=0;a.bq=0;return}
+ if(!(a.bn>0)&&!(a.bq>0)){a.bq=2;if(tp===P&&!quiet)note('The Gloam Mother! Step off the marked ground before her webs burst.',5)}
+ a.bq-=dt;if(a.bq>0)return;a.bn=(a.bn|0)+1;const ra=a.hp<aMax(a)/2,id=a.id;a.bq=ra?1.9:2.6;
+ if(a.bn%3){for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<700){const m=p.ix||p.iy?1:0,[ux,uy]=m?unit(p.ix,p.iy):[0,0];rz(0,p.x,p.y,0,0,50,1.1,1.2,GMHIT[0],id);if(m)rz(0,p.x+ux*150,p.y+uy*150,0,0,54,1.1,1.2,GMHIT[0],id);if(ra)rz(0,p.x+SR(-120,120),p.y+SR(-120,120),0,0,46,1.3,1.2,GMHIT[0],id)}}
+ else{const [ux,uy]=unit(tp.x-a.x,tp.y-a.y);for(const g of[-.5,0,.5]){const c=dcos(g),s=dsin(g);rz(1,a.x,a.y,a.x+(ux*c-uy*s)*420,a.y+(ux*s+uy*c)*420,22,.95,.6,GMHIT[1],id,.6)}if(atMe(a.z))sfx('boss',60)}}
 /* ---- the rooms ---- */
 const DPWT=30; /* minutes until a chest is full again */
 const dpIn=(x,y)=>DPR.findIndex(r=>(x-r.x)*(x-r.x)+(y-r.y)*(y-r.y)<r.r*r.r);

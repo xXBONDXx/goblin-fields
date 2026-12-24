@@ -436,7 +436,7 @@ function huntStep(dt){LAVAN-=dt;
   if(tp&&(!inTown(tp)||tp.zn!==a.z||dist(a.x,a.y,a.hx,a.hy)>(a.z===RLM?RLLS:LEASH)||inElfT(a.z,tp.x,tp.y))){tp=null;a.tg=-1;a.rt=1;a.hl=1} /* (the elven town: they stop at its edge) */
   if(!tp&&!a.rt&&!(a.fl>0&&a.ff)&&(d.b==='agg'||d.b==='semi')){let bd=d.rb?RBSEE:a.z===RLM?RLSE:d.b==='semi'?70:150;for(const p of PL)if(inTown(p)&&p.zn===a.z&&!calm(d,a.z,p)){const q=dist(p.x,p.y,a.x,a.y);if(q<bd){bd=q;tp=p;a.tg=p.slot}}}
   if(d.rb&&rbStep(a,d,tp,dt))continue; /* the Forgotten Realm's bosses: their own attacks */if(d.vb&&vhStep(a,d,tp,dt))continue; /* the Count */if(d.np)gmStep(a,tp,dt); /* the Gloam Mother */
-  let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}
+  let gx=null,gy=null,sp=d.sp;if(a.slow>0){a.slow-=dt;sp*=.5}if(d.np&&tp&&dist(tp.x,tp.y,a.x,a.y)>GMFAR)sp*=GMRUN; /* the Gloam Mother runs after whoever keeps away */
   const lq=a.lure>=0?TR.find(q=>q.id===a.lure):null;
   if(a.rt){gx=a.hx;gy=a.hy;sp*=RTSP}
   else if(lq&&!tp&&!(a.fl>0)){gx=lq.x;gy=lq.y;sp*=.45}

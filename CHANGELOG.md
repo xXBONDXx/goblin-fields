@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **The Gloam Mother is harder.** She no longer lets archers and mages walk circles round her. Keep your distance and she runs
+  after you, drops webs all round you with one gap to slip through, then pounces on the spot you're heading for. Everything is marked
+  on the ground first, so watch your feet. Up close, the fight is much the same as before.
 - **Buy orders.** The auction house and the market board have a new page. Search for any item, say how many you want and what you
   pay for each, and other players can sell it to you, even while you're away. You can have 2 orders at a time. The coins are held
   until somebody sells, and you can take an order back whenever you like. (Online, on Official 1.)

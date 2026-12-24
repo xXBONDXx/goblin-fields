@@ -66,7 +66,7 @@ function rzStep(dt){if(!RZ.length)return;
    if(dist(p.x,p.y,z.x,z.y)>90){z.l=-1;continue}p.x=z.x;p.y=z.y;const sx=p.ix>.2?1:p.ix<-.2?-1:0,sy=p.iy>.2?1:p.iy<-.2?-1:0; /* buried: every time you push a new way, you come a little further out */
    if((sx||sy)&&(sx!==z.u||sy!==z.v)){z.u=sx;z.v=sy;z.g++;if(z.g>=5)z.l=-1}if(z.l<=0){rzFx(p.x,p.y,40,'#e8d090');if(p===P&&!quiet)splat(p.x,p.y-48,'Free!','#ffe8a0')}continue}
   let now=false;if(z.w>0){z.w-=dt;if(z.w>0)continue;z.w=0;now=true}
-  if(z.k===0){if(now){z.g=.5;rzFx(z.x,z.y,z.r,z.u===1?'#a0d0ff':'#ff9a6a');if(z.u===1&&dist(a.x,a.y,z.x,z.y)<z.r+16&&!(a.bs>0)){a.bs=1.6;a.flash=.2;if(atMe(RZZ))splat(a.x,a.y-92,'Struck!','#c0e0ff')}}else{z.l-=dt;z.g-=dt}const tick=!now&&z.g<=0;if(tick)z.g=.5;
+  if(z.k===0){if(now){if(z.u===GMLEAP&&ANI[a.t].np)gmLand(a,z);z.g=.5;rzFx(z.x,z.y,z.r,z.u===1?'#a0d0ff':'#ff9a6a');if(z.u===1&&dist(a.x,a.y,z.x,z.y)<z.r+16&&!(a.bs>0)){a.bs=1.6;a.flash=.2;if(atMe(RZZ))splat(a.x,a.y-92,'Struck!','#c0e0ff')}}else{z.l-=dt;z.g-=dt}const tick=!now&&z.g<=0;if(tick)z.g=.5;
    if(now||tick)for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r+4)rzHit(p,now?z.h:z.h*.3,a)}
   else if(z.k===1){z.l-=dt;const dx=z.u-z.x,dy=z.v-z.y,L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L,f=(1-Math.max(0,z.l)/z.g)*(L+60); /* g: how long the run takes; f: how far the front has come */
    for(const p of PL){if(!rbP(p)||(z.m&rzBit(p)))continue;const px=p.x-z.x,py=p.y-z.y,t=px*ux+py*uy,s=px*uy-py*ux;if(t>-10&&t<L+10&&t<f&&t>f-110&&s<z.r+4&&s>-z.r-4){z.m|=rzBit(p);rzHit(p,z.h,a)}}

@@ -27,10 +27,17 @@ for(const [t,L] of [['gcrawl',[[400,400],[500,290],[800,310]]],['gflit',[[700,20
 ARTS.push({n:'Gloamheart',cost:190000,d:'+27% damage, all styles',k:'dmg',v:.27,q:'',bd:'gmoth'}); /* last in ARTS, so nobody's artifacts change */
 /* the Gloam Mother's webs (2026-12-23: a scripted player who walked in a circle was never touched, one who stood still always lost). In turn: webs that
    burst under everyone and where they're heading, and three strands thrown at whoever she's after. Quicker below half health. Part of the online world */
-const GMHIT=[36,42];
+/* the pounce (it2, 2026-12-24: "make gloam mother harder"; a bow or a staff beat her just by walking in circles): keep further than GMFAR away and she
+   runs faster (GMRUN), and in turn drops webs all round you with one gap (GMCAGE away) and leaps to where you're heading, with strands flying out from where
+   she lands. Up close she never does either, so melee's fight is nearly as it was. Scripted level 99 players with 20 food: walking in circles loses,
+   stepping off the marks wins most fights with about half the food left */
+const GMHIT=[36,42,48],GMFAR=80,GMCAGE=100,GMRUN=1.3,GMLEAP=2; /* GMLEAP: the u of a spot (RZ kind 0) that she lands on */
+function gmLand(a,z){if(a.rt)return;if(atMe(a.z)){burst(a.x,a.y,14,['#6ae8ff','#c8f4ff'],160,.4);if(HV.length<80)HV.push({x:a.x,y:a.y-14,tx:z.x,ty:z.y-14,t0:performance.now(),s:'magic',c:'#c8f4ff',en:1})}a.x=z.x;a.y=z.y;a.sk=0;a.cd=Math.max(a.cd,.5);for(let i=0;i<6;i++){const t=i*1.0472+.4;rz(1,z.x,z.y,z.x+dcos(t)*330,z.y+dsin(t)*330,20,.75,.5,GMHIT[1],a.id,.5)}if(atMe(a.z)){sfx('boss',60);shake=Math.max(shake,7)}}
 function gmStep(a,tp,dt){RZZ=a.z;if(!tp||a.rt){a.bn=0;a.bq=0;return}
- if(!(a.bn>0)&&!(a.bq>0)){a.bq=2;if(tp===P&&!quiet)note('The Gloam Mother! Step off the marked ground before her webs burst.',5)}
- a.bq-=dt;if(a.bq>0)return;a.bn=(a.bn|0)+1;const ra=a.hp<aMax(a)/2,id=a.id;a.bq=ra?1.9:2.6;
+ if(!(a.bn>0)&&!(a.bq>0)){a.bq=2;if(tp===P&&!quiet)note('The Gloam Mother! Step off the marked ground before her webs burst. Keep far away and she pounces!',5)}
+ a.bq-=dt;if(a.bq>0)return;a.bn=(a.bn|0)+1;const ra=a.hp<aMax(a)/2,id=a.id;const far=dist(tp.x,tp.y,a.x,a.y)>GMFAR;a.bq=far?ra?1.3:1.7:ra?1.9:2.6;
+ if(far&&a.bn%2){const g0=Math.floor(SR(0,8));for(let i=0;i<8;i++)if(i!==g0&&i!==(g0+1)%8){const t=i*.7854;rz(0,tp.x+dcos(t)*GMCAGE,tp.y+dsin(t)*GMCAGE,0,0,42,.8,2,GMHIT[0],id)}return} /* webs all round you, with one gap */
+ if(far){const [ux,uy]=tp.ix||tp.iy?unit(tp.ix,tp.iy):[0,0];let x=tp.x+ux*95,y=tp.y+uy*95;if(!cvOK(a.z,x,y)){x=tp.x;y=tp.y}rz(0,x,y,GMLEAP,0,76,.9,.3,GMHIT[2],id);if(atMe(a.z))sfx('boss',60);return}
  if(a.bn%3){for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<700){const m=p.ix||p.iy?1:0,[ux,uy]=m?unit(p.ix,p.iy):[0,0];rz(0,p.x,p.y,0,0,50,1.1,1.2,GMHIT[0],id);if(m)rz(0,p.x+ux*150,p.y+uy*150,0,0,54,1.1,1.2,GMHIT[0],id);if(ra)rz(0,p.x+SR(-120,120),p.y+SR(-120,120),0,0,46,1.3,1.2,GMHIT[0],id)}}
  else{const [ux,uy]=unit(tp.x-a.x,tp.y-a.y);for(const g of[-.5,0,.5]){const c=dcos(g),s=dsin(g);rz(1,a.x,a.y,a.x+(ux*c-uy*s)*420,a.y+(ux*s+uy*c)*420,22,.95,.6,GMHIT[1],id,.6)}if(atMe(a.z))sfx('boss',60)}}
 /* ---- the rooms ---- */

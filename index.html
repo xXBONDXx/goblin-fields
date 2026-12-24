@@ -980,17 +980,27 @@ const MEALO={};for(const r of MEALR){r.o='f:'+r.k;MEALO[r.o]=r;FOOD[r.k]={n:r.n,
 /* the farms: where they are (their top left corner), how big, and FRMN = how many you pick from a plot. Here so the ground can ask (treeOK) while it's being made */
 const FRM=[{x:-840,y:1820,n:'The town farm'},{x:-3780,y:8660,n:'Fernford farm'}],FRMW=620,FRMH=380,FRMN=8,frmN=k=>CROP[k].herb!=null?6:FRMN; /* FRMN: how many you pick from a plot (6 herbs) */
 const frmIn=(x,y,m)=>{for(const f of FRM)if(x>f.x-m&&x<f.x+FRMW+m&&y>f.y-m&&y<f.y+FRMH+m)return true;return false};
-/* ===== the Skilling Guild's grounds (it2's suggestions list, 11 and 15, 2026-12-23) =====
-   North of the city wall. Everything here is in the grounds' own units; its top left corner is GUG.x, GUG.y in the world. Here so the ground can ask
-   (treeOK, wildBlk) while it's being made; how it works is skills/guild.js. A yard: [skill, name, x0, y0, x1, y1] */
-const GUG={x:-760,y:-740,w:1000,h:600},GUL=60; /* GUL: the level a yard asks for */
-const GUY=[['wc','THE GROVE',10,20,335,275],['mine','THE ROCK YARD',345,20,655,275],['fish','THE POND',665,20,990,290],['cook','THE KITCHEN',10,330,215,580],['smith','THE SMITHY',225,330,395,580],['craft','THE WORKSHOP',625,330,990,580]];
-const GUP=[828,160,125,72]; /* the pond: middle, and how far it reaches */
-const GUS=[{k:'range',x:110,y:445},{k:'forge',x:285,y:425},{k:'anvil',x:345,y:510},...['spin','loom','sew','gem','potter','kiln','wood','fletch'].map((k,i)=>({k,x:675+(i%4)*90,y:425+(i>>2)*95}))];
-const guIn=(x,y,m)=>x>GUG.x-m&&x<GUG.x+GUG.w+m&&y>GUG.y-m&&y<GUG.y+GUG.h+m;
-/* solid (the online world: only + - * < >): the pond, the benches */
-function guBlk(wx,wy){const x=wx-GUG.x,y=wy-GUG.y;if(x<0||y<0||x>GUG.w||y>GUG.h)return false;const dx=(x-GUP[0])/GUP[2],dy=(y-GUP[1])/GUP[3];if(dx*dx+dy*dy<1)return true;
- for(const s of GUS){const w=s.k==='forge'?26:s.k==='range'?14:30;if(x>s.x-w&&x<s.x+w&&y>s.y-(s.k==='forge'?26:20)&&y<s.y+8)return true}return false}
+/* ===== the guilds' grounds (it2, 2026-12-23: "the guild should be split up into guilds for each skill with things relevant to that skill and a bank chest in each") =====
+   Eight guilds, spread over the human lands, two in the elven lands: GDL. x, y = the top left corner of its grounds in the world (GDW x GLH), sm = how far round it you already count
+   as in zone 0 (zoneMove1), t = where it is, c = its colour, sp = trees, rocks, fishing spots, herb patches and trap posts, b = benches [kind, x, y], all in the grounds' own units.
+   Here so the ground can ask (treeOK, wildBlk) while it's being made; how the guilds work is skills/guild.js */
+const GDW=600,GLH=440,GUL=60, /* GUL: the level a guild asks for */
+ GLP={hall:[300,290],npc:[325,338],desk:[245,346],chest:[405,340],pond:[300,108,190,75]};
+const GDL=[
+ {k:'wc',n:"The Woodcutters' Guild",t:'Pinebrook Village',x:12904,y:-24808,sm:200,c:'#3a7a3a',b:[['wood',70,340],['fletch',170,340]],sp:['willow','maple','maple','yew','yew','magic','willow','maple','yew','yew','magic','magic'].map((t,i)=>['tree',t,55+(i%6)*98,30+(i>5?100:0)])},
+ {k:'mine',n:"The Miners' Guild",t:'the Dark Oak mine',x:15700,y:-5200,sm:120,c:'#8a6a3a',b:[],sp:['coal','iron','gold','mithril','gem','coal','coal','mithril','coal','gold','mithril','iron','gem','coal'].map((t,i)=>['rock',t,54+(i%7)*82,60+(i>6?100:0)])},
+ {k:'fish',n:"The Fishers' Guild",t:'Gullhaven',x:-7847,y:-30572,sm:200,c:'#2a6a9a',b:[],pond:1,sp:[[-165,31],[-82,58],[0,67],[82,58],[165,31]].map(([a,b])=>['fish','',300+a,108+b])},
+ {k:'smith',n:"The Smiths' Guild",t:'Crossway',x:2900,y:-14028,sm:200,c:'#8a3a2a',b:[['forge',130,130],['anvil',245,160],['anvil',355,160],['forge',470,130]],sp:[]},
+ {k:'cook',n:"The Cooks' Guild",t:'Fernford',x:-3747,y:7483,sm:200,c:'#c8803a',b:[['range',120,130],['range',240,130],['range',360,130],['range',480,130]],sp:[]},
+ {k:'craft',n:"The Crafters' Guild",t:'the town',x:-560,y:-660,sm:60,c:'#6a4a9a',b:['spin','loom','sew','gem','jewel','potter','kiln','wood','fletch'].map((k,i)=>[k,i<5?60+i*120:[60,180,420,540][i-5],i<5?90:200]),sp:[]},
+ {k:'pharm',n:"The Apothecaries' Guild",t:'the elven town',x:-15475,y:10315,sm:120,c:'#a04a7a',b:[['cauldron',130,120],['distill',300,120],['barrel',470,120]],sp:[0,1,2,3,4,5].map(i=>['herb',i,(i<3?45:425)+(i%3)*65,225])},
+ {k:'hunt',n:"The Hunters' Guild",t:'The Mire camp',x:-14356,y:912,sm:120,c:'#5a6a2a',b:[],sp:['boar','wolf','bear','lion','lion','bear','rhino','rhino'].map((a,i)=>['trap',a,90+(i%4)*140,70+(i>3?110:0)])}];
+/* the guild whose grounds (and m px round them) this spot is in */
+const guAtW=(x,y,m)=>GDL.find(g=>x>g.x-m&&x<g.x+GDW+m&&y>g.y-m&&y<g.y+GLH+m)||null,guIn=(x,y,m)=>!!guAtW(x,y,m),guNear0=(x,y)=>GDL.some(g=>x>g.x-g.sm&&x<g.x+GDW+g.sm&&y>g.y-g.sm&&y<g.y+GLH+g.sm);
+/* solid (the online world: only + - * < >): the pond, the benches, the hall and the desk */
+function guBlk(wx,wy){const g=guAtW(wx,wy,0);if(!g)return false;const x=wx-g.x,y=wy-g.y;if(g.pond){const p=GLP.pond,dx=(x-p[0])/p[2],dy=(y-p[1])/p[3];if(dx*dx+dy*dy<1)return true}
+ if(x>222&&x<378&&y>277&&y<305||x>209&&x<281&&y>335&&y<355)return true;
+ for(const [k,a,b] of g.b){const w=k==='forge'||k==='range'?26:30;if(x>a-w&&x<a+w&&y>b-(k==='forge'||k==='range'?26:20)&&y<b+8)return true}return false}
 /* ===== the Gloamdeep: its ground plan ===== (.bond567's idea, 2026-12-22, item 21 of the list: "like a cave entrance and in the front of the cave
    it's safe but the further you go back in or go into special rooms there would be good stuff but harder and harder enemies"). One big cave, zone DPZ
    (106), in from the Elder Woods (zone 24) at DPE. One way winds from the mouth to the Gloam Mother; four side rooms open off it, each with guards a
@@ -2481,7 +2491,7 @@ function collectClaim(){let k=0;while(G.claim.length&&invAdd(G.claim[0])){G.clai
 function dropItem(i,n){const id=G.inv[i];if(!id)return;if(id[0]==='s')return note('You can\'t throw your sack away. Put it in storage if you don\'t need it.',3);const k=takeN(G.inv,i,n);note((k>1?k+'x ':'')+iName(id)+' dropped.');save()}
 function invClick(i){if(!G.inv[i])return;if(TRD&&state==='town')return trAdd(i);if(state==='stor')deposit(i);else if(state==='ward')wardIn(i);else if(state==='pets')petIn(i);else if(state==='shop'&&mkTab()&&MKV===1&&ONLINE)mkPick(i);else if(state==='shop'&&sellMode){if(CLKM)sellK(sKey(G.inv[i]),Math.min(CLKM,kHave(sKey(G.inv[i]))));else sell(i)}else useItem(i)}
 /* it2: a golden item can be swapped for 10 of its normal version at that skill's villager (the one who buys that kind) */
-const GXN=['lj','mo','tr','bu','mn','sm','cr'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
+const GXN=['lj','mo','tr','bu','mn','sm','cr','ap'],gxOK=(t,id)=>isGold(id)&&GXN.includes(t)&&BUYS[t].includes(sBase(gB(id))[0]),
  gxWho=id=>{const L=GXN.filter(t=>gxOK(t,id)).map(t=>{const n=NPCS.concat(LNPC).find(n=>n.id===t);return n&&n.n}).filter(Boolean);return L.join(' or ')};
 function gxSwap(i){const v=G.inv[i];if(!v||!isGold(v)||state!=='shop'||!gxOK(tab,v))return;const b=sBase(gB(v));takeN(G.inv,i,1);
  if(!invAdd(mkS(b,10))){G.inv[i]=v;return note('You need room in your bag for 10 '+iName(b).toLowerCase()+'.',2.5)}
@@ -9277,63 +9287,106 @@ NPC({
     "What you drop in a dungeon I don't touch. It waits for you in a chest, just inside.",
   ],
 });
-/* ---- npcs/guild-banker.js ---- */
-/* Tilda (Banker), at the Skilling Guild, north of the city wall: your bank, as at the town's bank (no lock to open) */
+/* ---- npcs/guild-apothecaries.js ---- */
+/* Ithiel, master of the Apothecaries' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
 NPC({
-  id: "gdb",
-  name: "Tilda",
-  role: "Banker",
-  colour: "#7a5a2a",
-  where: { zone: 0, x: -170, y: -240 },  /* zone 0 = plain world coordinates: the Skilling Guild (GUG, src/data/guild-data.js) */
+  id: "gmpharm",
+  name: "Ithiel",
+  role: "Guild master",
+  colour: "#a04a7a",
+  where: { zone: 0, x: -15150, y: 10653 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
   shape: 0,
-  title: "TILDA: THE GUILD'S BANK",
+  title: "ITHIEL: THE APOTHECARIES' GUILD",
   look: {
-    top:'#6a3a5a',
-    arm:'#e8dcc0',
+    top:'#a04a7a',
+    arm:'#a04a7a',
     bot:'#4a3a2a',
     boot:'#3a2414',
-    sk:SKIN[2],
-    fem:1,
-    hair:{s:3,c:'#6a3a1a'},
-    belt:'#e8c050',
-    wp:'fist',
+    sk:SKIN[0],
+    hair:{s:3,c:'#e8e0f0'},
+    hood:'#a04a7a',
+    wp:'staff',
   },
   move: { type: 'stand' },
-  accessories: ["necklace #e8c050"],
+  accessories: ["satchel #6a4a2a", "potion #d0608a"],
   says: {
     greet: [
-      "Full bag? Hand it over.",
-      "Logs, ore, fish: it all fits.",
+      "Breathe through your mouth. It helps.",
+      "Softly. The mead is sleeping.",
     ],
     idle: [
-      "Forty yew logs. Forty-one. Forty-two.",
+      "Veylin says I stir too fast. Veylin is asleep half the day.",
+      "Six herbs, all within arm's reach. Luxury.",
     ],
     night: [
-      "I count better by lamplight.",
+      "Moonleaf opens at night. Pick it then, if you can see it.",
     ],
   },
   chat: [
-    "Tilda. Same bank as Yosef's in the bank square. Leave it here, fetch it there.",
-    "Take things out as notes if Aldous wants a lot of them. He takes notes.",
-    "You would not believe how much coal people leave with me. My hands haven't been clean since spring.",
+    "Ithiel. Pharmacology 60, and our cauldron, distiller and cask are open to you. We stand in the grove, so magic potions sing here too.",
+    "The bank chest opens for emberroot, Barkskin Brew and four Emberheart Elixirs. The last one takes real craft.",
+    "The herbs grow back while you brew. It works out nicely.",
   ],
 });
-/* ---- npcs/guildmaster.js ---- */
-/* Aldous (Guildmaster), in the middle of the Skilling Guild, north of the city wall (it2's suggestions list, 2026-12-23; src/skills/guild.js) */
+/* ---- npcs/guild-cooks.js ---- */
+/* Bettany Crumb, master of the Cooks' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
 NPC({
-  id: "gdm",
-  name: "Aldous",
-  role: "Guildmaster",
-  colour: "#2a4a8a",
-  where: { zone: 0, x: -250, y: -330 },  /* zone 0 = plain world coordinates: the Skilling Guild (GUG) */
+  id: "gmcook",
+  name: "Bettany Crumb",
+  role: "Guild master",
+  colour: "#c8803a",
+  where: { zone: 0, x: -3422, y: 7821 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
   shape: 0,
-  title: "ALDOUS: THE SKILLING GUILD",
+  title: "BETTANY CRUMB: THE COOKS' GUILD",
   look: {
-    top:'#2a4a8a',
-    arm:'#2a4a8a',
-    robe:'#2a4a8a',
+    top:'#c8803a',
+    arm:'#c8803a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:2,c:'#6a3a1a'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["apron #e8dcc0", "spectacles"],
+  says: {
+    greet: [
+      "Wash your hands!",
+      "You look hungry. Good, so are we.",
+    ],
+    idle: [
+      "More salt. No, less. No, more.",
+      "The farm is just over there. Fresh as it gets.",
+    ],
+    night: [
+      "Bread goes in before the sun comes up.",
+    ],
+  },
+  chat: [
+    "Bettany Crumb. Cooking 60 and you have a range of your own here. The farm by Fernford is a short walk for the greens.",
+    "Feed my cooks and you get the bank chest: swordfish, shark, and five lion roasts. You need cabbage and patience for those.",
+    "A proper dish heals more than its parts. Never eat a plain fish if you have an onion.",
+  ],
+});
+/* ---- npcs/guild-crafters.js ---- */
+/* Aldous, master of the Crafters' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmcraft",
+  name: "Aldous",
+  role: "Guild master",
+  colour: "#6a4a9a",
+  where: { zone: 0, x: -235, y: -322 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "ALDOUS: THE CRAFTERS' GUILD",
+  look: {
+    top:'#6a4a9a',
+    arm:'#6a4a9a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[0],
+    robe:'#6a4a9a',
     trim:'#e8c050',
-    sk:SKIN[1],
     beard:'#d8d4cc',
     hair:{s:1,c:'#d8d4cc'},
     belt:'#e8c050',
@@ -9343,21 +9396,225 @@ NPC({
   accessories: ["necklace #e8c050"],
   says: {
     greet: [
-      "Level 60 opens a yard. Which are you here for?",
       "Good hands are always welcome here.",
+      "Needle, chisel or clay?",
     ],
     idle: [
       "Measure twice.",
       "The king wants it by noon. The king always wants it by noon.",
     ],
     night: [
-      "The forge stays lit all night. So do I.",
+      "I do my best stitching by lamplight.",
     ],
   },
   chat: [
-    "Aldous. Six yards, one guild. Reach level 60 in a skill and its yard is yours to use: everything close at hand, and you learn a tenth faster in it.",
-    "My contracts come in four kinds: rush orders against the clock, mixed orders, golden finds and fine work. They pay coins and guild marks.",
-    "Marks buy lessons, fragments, gems of your choice, and the skilling pieces you never had the luck to find.",
+    "Aldous. Crafting 60 opens every bench in this yard, side by side, so you never cross town for a loom again.",
+    "For the bank chest I ask for runecloth, cut rubies, and one ruby amulet of your own making. Or someone else's. I won't ask.",
+    "Our eight guilds share one kind of mark. Earn them here, spend them at any master.",
+  ],
+});
+/* ---- npcs/guild-fishers.js ---- */
+/* Marit Seabrook, master of the Fishers' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmfish",
+  name: "Marit Seabrook",
+  role: "Guild master",
+  colour: "#2a6a9a",
+  where: { zone: 0, x: -7522, y: -30234 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "MARIT SEABROOK: THE FISHERS' GUILD",
+  look: {
+    top:'#2a6a9a',
+    arm:'#2a6a9a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:3,c:'#d8c090'},
+    wp:'fist',
+  },
+  move: { type: 'stand' },
+  accessories: ["wide hat", "scarf #c03030"],
+  says: {
+    greet: [
+      "Quiet by the water, please.",
+      "They're biting today.",
+    ],
+    idle: [
+      "Salmon near, sharks far. Mostly.",
+      "No, I don't know how the sharks got into a pond either.",
+    ],
+    night: [
+      "Lanterns bring the big ones up.",
+    ],
+  },
+  chat: [
+    "Marit Seabrook. Fishing 60 and you may cast in our pond: salmon, swordfish and shark, no sea legs needed.",
+    "For the bank chest I want salmon, shark, and one golden fish. The whole harbour has been arguing about whether golden fish are real.",
+    "Bring a spare rod. The plain ones snap when you least want them to.",
+  ],
+});
+/* ---- npcs/guild-hunters.js ---- */
+/* Saelwyn, master of the Hunters' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmhunt",
+  name: "Saelwyn",
+  role: "Guild master",
+  colour: "#5a6a2a",
+  where: { zone: 0, x: -14031, y: 1250 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "SAELWYN: THE HUNTERS' GUILD",
+  look: {
+    top:'#5a6a2a',
+    arm:'#5a6a2a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[1],
+    fem:1,
+    hair:{s:4,c:'#c8a860'},
+    cape:'#5a6a2a',
+    wp:'bow',
+  },
+  move: { type: 'stand' },
+  accessories: ["satchel"],
+  says: {
+    greet: [
+      "Tread lightly.",
+      "The traps are set. Mind your ankles.",
+    ],
+    idle: [
+      "Our beaters drive them in from the marsh. You only empty the traps.",
+      "A lion? Second post from the end. Slowly.",
+    ],
+    night: [
+      "Eyes in the reeds. Count them. Even numbers are fine.",
+    ],
+  },
+  chat: [
+    "Saelwyn. Hunter 60, and you may empty our trap posts: boar, wolf, bear, lion and rhino. We set them again behind you.",
+    "For the bank chest: bear hides, lion hides, and one golden catch. You'll know it when you see it.",
+    "Bring a butchering knife, or you leave the meat behind.",
+  ],
+});
+/* ---- npcs/guild-miners.js ---- */
+/* Halvard Stone, master of the Miners' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmmine",
+  name: "Halvard Stone",
+  role: "Guild master",
+  colour: "#8a6a3a",
+  where: { zone: 0, x: 16025, y: -4862 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "HALVARD STONE: THE MINERS' GUILD",
+  look: {
+    top:'#8a6a3a',
+    arm:'#8a6a3a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[1],
+    beard:'#5a4a3a',
+    wp:'pick',
+  },
+  move: { type: 'stand' },
+  accessories: ["miner's helmet #c8a030", "soot"],
+  says: {
+    greet: [
+      "Watch your fingers.",
+      "Coal on the left, coal on the right. You'll like it here.",
+    ],
+    idle: [
+      "Hear that? Good rock rings.",
+      "The Dark Oak keeps its secrets deeper down. This yard keeps the easy ones.",
+    ],
+    night: [
+      "The oaks groan after dark. It's only the wind. I think.",
+    ],
+  },
+  chat: [
+    "Halvard Stone. Mining 60 gets you into the yard: coal, iron, gold, mithril and gems, and none of the bats.",
+    "I need coal and mithril for the guild, and one golden ore to show the young ones what to look for. Do that and the bank chest is open to you.",
+    "The adamant and rune are down in the Dark Oak mine. Come back up in one piece.",
+  ],
+});
+/* ---- npcs/guild-smiths.js ---- */
+/* Tormod Greaves, master of the Smiths' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmsmith",
+  name: "Tormod Greaves",
+  role: "Guild master",
+  colour: "#8a3a2a",
+  where: { zone: 0, x: 3225, y: -13690 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "TORMOD GREAVES: THE SMITHS' GUILD",
+  look: {
+    top:'#8a3a2a',
+    arm:'#8a3a2a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[2],
+    beard:'#8a3a1a',
+    wp:'hammer',
+  },
+  move: { type: 'stand' },
+  accessories: ["leather apron #5a3a22", "soot"],
+  says: {
+    greet: [
+      "Stand back from the sparks.",
+      "Two furnaces, two anvils. No waiting.",
+    ],
+    idle: [
+      "Hot, hit, turn. Hot, hit, turn.",
+      "Bent it? Then it's a hook now.",
+    ],
+    night: [
+      "Best smithing's done at night. You see the colour of the steel.",
+    ],
+  },
+  chat: [
+    "Tormod Greaves. Smithing 60, and the furnaces are yours. Everything is four steps apart, the way it should be.",
+    "I'll open the bank chest for someone who brings bars for the guild and one rune platebody, so I can see how you finish an edge.",
+    "The odd metals still need their own smelters, out where they're dug.",
+  ],
+});
+/* ---- npcs/guild-woodcutters.js ---- */
+/* Rosalind Ashby, master of the Woodcutters' Guild (it2, 2026-12-23: a guild for each skill; src/skills/guild.js) */
+NPC({
+  id: "gmwc",
+  name: "Rosalind Ashby",
+  role: "Guild master",
+  colour: "#3a7a3a",
+  where: { zone: 0, x: 13229, y: -24470 },  /* zone 0 = plain world coordinates: in the guild's grounds (GDL, src/data/guild-data.js) */
+  shape: 0,
+  title: "ROSALIND ASHBY: THE WOODCUTTERS' GUILD",
+  look: {
+    top:'#3a7a3a',
+    arm:'#3a7a3a',
+    bot:'#4a3a2a',
+    boot:'#3a2414',
+    sk:SKIN[0],
+    fem:1,
+    hair:{s:4,c:'#8a3a1a'},
+    wp:'axe',
+  },
+  move: { type: 'stand' },
+  accessories: ["tool belt"],
+  says: {
+    greet: [
+      "Mind the yews. They were here before the village.",
+      "Sharp axe? Then you're welcome.",
+    ],
+    idle: [
+      "Every tree here was planted by a member.",
+      "Listen for the crack, then step left.",
+    ],
+    night: [
+      "The grove creaks at night. You get used to it.",
+    ],
+  },
+  chat: [
+    "Rosalind Ashby. Reach Woodcutting 60 and this grove is yours to cut: willow, maple, yew and magic, all in a few steps.",
+    "The bank chest? The guild's stores are empty. Fill them for me, and bring one golden log for the hall, and you get a key.",
+    "A golden log turns up about once in fifty. Some people never notice they've cut one.",
   ],
 });
 /* ---- npcs/gullhaven-fishmonger.js ---- */
@@ -14423,7 +14680,8 @@ function questList(){const L=[];
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasC(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
- if(G.gc){const c=G.gc,d=guHave(c);L.push({h:'Guild contract: '+GUK[c.k].n.toLowerCase(),l:c.L.map(([id,n])=>Math.min(hasC(id),n)+'/'+n+' '+iName(id).toLowerCase()).concat(c.end?[c.late?'Late: half pay':'Time left: '+guLeft(c)]:[]),d,s:d?'Done: take it to Aldous':null})}
+ if(G.gc){const c=G.gc,d=guHave(c);L.push({h:'Guild contract: '+GUK[c.k].n.toLowerCase(),l:c.L.map(([id,n])=>Math.min(guHas(id),n)+'/'+n+' '+guNm(id).toLowerCase()).concat(c.end?[c.late?'Late: half pay':'Time left: '+guLeft(c)]:[]),d,s:d?'Done: take it to '+guGm(c.g)+' ('+GLK[c.g].t+')':null})}
+ for(const k in GUQ){const q=guQs(k);if(q){const L_=GUQ[k].map(([id,n],i)=>[Math.min(n,(q.g[i]||0)+guHas(id)),n,id]),d=L_.every(o=>o[0]>=o[1]);L.push({h:GLK[k].n+': the bank chest',l:L_.map(([a,n,id])=>a+'/'+n+' '+guNm(id).toLowerCase()),d,s:d?'Done: take them to '+guGm(k)+' ('+GLK[k].t+')':null})}}
  for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
   L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
  {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}L.push(...nfQuests(),...qlQuests());
@@ -14492,7 +14750,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={gdm:()=>shopGuild(),gdb:()=>shopBank(1),dwp:shopDwp,evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
+const SHOPFN={dwp:shopDwp,evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -14580,6 +14838,7 @@ function sqSec(id){if(SQSEC[id])return SQSEC[id];const [t,a]=ip(id),need=L=>L.re
  if(t==='l'){const k=Object.values(TREES).find(q=>q.log===+a);v=.8*(k.sl||1)/sqHit(.6,k.lv,.9)/1.2*1.25}
  else if(t==='n'&&ORES[a])v=.8/sqHit(.5,ORES[a].lv,.9)/1.2*1.6;
  else if(t==='q'&&FISH[a])v=1.5/sqHit(.5,FISH[a].lv,.85)/1.2*1.6;
+ else if(t==='O')v=12;else if(t==='E')v=4;
  else if(t==='h')v=8;else if(t==='G')v=20;
  else if(t==='B'&&BARS[a])v=1.2+need(BARS[a].ore);
  else if(t==='f'){const r=Object.keys(COOKR).find(q=>COOKR[q].o===id);if(r)v=.8+sqSec(r)}
@@ -14595,6 +14854,7 @@ function sqOpts(k){const lv=G.lv[k],L=[];
  if(k==='fish')for(const f in FISH){if(FISH[f].lv<=lv)L.push(['q:'+f,FISH[f].lv,FISH[f].xp])}
  if(k==='hunt')for(const a of hAni()){if(ANI[a].lv>lv)continue;L.push(['h:'+a+':1',ANI[a].lv,ANI[a].xp]);if(ANI[a].lv<=KNIFE_MEAT||hasKnife())L.push(['h:'+a+':0',ANI[a].lv,ANI[a].xp])}
  if(k==='cook')for(const r in COOKR){if(COOKR[r].lv<=lv)L.push([COOKR[r].o,COOKR[r].lv,COOKR[r].xp])}
+ if(k==='pharm'){for(const r of PHR)if(!r.x&&!r.f&&r.lv<=lv&&G.ph&&G.ph.j[r.k])L.push(['O:'+r.k+':100:300:0',r.lv,6+r.lv]);HERBS.forEach((h,i)=>L.push(['E:'+i,0,2]))} /* potions you know, and herbs (the guild's contracts) */
  return L.sort((a,b)=>b[1]-a[1])}
 function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back when you can do some '+SK[k]+'.');
  const o=L[R(0,Math.min(2,L.length-1))];if(!G.sq)G.sq={};
@@ -14785,7 +15045,7 @@ const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
  28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
 let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
-const lcOpen=n=>{if(n&&DHZ(n.z)&&n.z!==DHZ0+3)return true; /* the dwarven towns' chests have no lock; the camp's (hall 3) keeps the Ashen Cliffs' */const z=n&&(n.z===ELZ?28:n.z===DHZ0+3?40:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+const lcOpen=n=>{if(n&&(n.g||GLK[n.z]))return guDone(n.g||n.z); /* a guild's */if(n&&DHZ(n.z)&&n.z!==DHZ0+3)return true; /* the dwarven towns' chests have no lock; the camp's (hall 3) keeps the Ashen Cliffs' */const z=n&&(n.z===ELZ?28:n.z===DHZ0+3?40:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
@@ -14796,7 +15056,7 @@ function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y
  tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
  tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
  tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
-function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);const LCNEED=lcNeed(),Q=lcProg();const x=W/2-250,y=100;card(x,y,500,330);
+function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);if(GLK[LCZ])return guChest(LCZ);const LCNEED=lcNeed(),Q=lcProg();const x=W/2-250,y=100;card(x,y,500,330);
  tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
  LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=Q[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});
@@ -16087,7 +16347,7 @@ function open(n){QLV=null;sellMode=false;AP=-1;chatI=-1;HCO=null;UGV=false;T2V=f
  if(n.id==='hd'){if(G.house.own){state='house';HRM=0;if(ONLINE){P=Object.assign({},PL[ME],{x:400,y:480,mv:false,swing:0,pray:false});order({k:'busy',v:1})}else{P.x=400;P.y=480}}else note('The house is for sale. Ask the land agent!',3);return}
  if(n.id==='c'){LK=Object.assign({},G.look);nameEdit=false}
  if(n.id==='q'){qGuide=true;qRep=false}
- if(n.id==='lc')LCZ=n.z===ELZ?28:n.z===DHZ0+3?40:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
+ if(n.id==='lc')LCZ=n.g?n.g:n.z===ELZ?28:n.z===DHZ0+3?40:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
 /* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
@@ -16410,7 +16670,7 @@ function safeW(x,y){if(!SAFEW){if(typeof TPS==='undefined')return false;SAFEW=[]
   for(const S of STL)if(S.pl||S.safe)SAFEW.push([S.x,S.y,S.r+SAFET])}
  if(x>CITY[0]-SAFET&&x<CITY[2]+SAFET&&y>CITY[1]-SAFET&&y<CITY[3]+SAFET)return true;
  for(const [cx,cy,r] of SAFEW){const dx=x-cx,dy=y-cy;if(dx>-r&&dx<r&&dy>-r&&dy<r&&dx*dx+dy*dy<r*r)return true}return false}
-const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(cvSafe(z,x,y))return true; /* a cave's mouth (world/hunting.js) */if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&(rmIn(o[0]+x,o[1]+y,60)||abIn(o[0]+x,o[1]+y,60)||dcIn(o[0]+x,o[1]+y,60))} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
+const inElfT=(z,x,y)=>{if(z===RLM)return rlSafe(WX0+x,WY0+y);if(cvSafe(z,x,y)||WO[z]&&guIn(WO[z][0]+x,WO[z][1]+y,80))return true; /* the guilds' grounds */ /* a cave's mouth (world/hunting.js) */if(HDG&&WO[z]&&hdIn(WO[z][0]+x,WO[z][1]+y,70))return true; /* the Hoard's beach */if(RGZ(z)&&z!==28&&WO[z]&&safeW(WO[z][0]+x,WO[z][1]+y))return true; /* round towns and camps */if(z===ELZ)return true; /* up in the treetops */if(z===40)return dfIn(x,y,70); /* the Deepforge's grounds */if(z!==28){const o=WO[z];return !!o&&(rmIn(o[0]+x,o[1]+y,60)||abIn(o[0]+x,o[1]+y,60)||dcIn(o[0]+x,o[1]+y,60))} /* Redmesa */if(spIn(x,y,70))return true; /* the spire's grounds */const dx=x-ELT.x,dy=y-ELT.y;if(dx*dx+dy*dy<ELT.r*ELT.r)return true;const ax=x-ELST.x,ay=y-ELST.y;return ax*ax+ay*ay<170*170}; /* + the foot of the stairs */
 const elfBlk=(x,y)=>{const o=WO[28],lx=x-o[0],ly=y-o[1];if(lx<0||ly<0||lx>zW(28)||ly>zH(28))return false;if(elTrunk(lx,ly))return true;const dx=lx-ELT.x,dy=ly-ELT.y;return dx*dx+dy*dy<62*62}; /* the great trees, the posts and the stairs; the fountain */
 /* Dawnwatch Keep (it2, 2026-12-11): a walled castle on the south-west peninsula, safe, with elven warriors and human soldiers (npcs/, zone 33).
    In the zone's own units: curtain walls CKW (x0, y0, x1, y1), towers CKT, the gate's gap CKG (x0, x1, on the south wall), the keep CKK (cx, cy, half-width, half-depth) */
@@ -18522,7 +18782,7 @@ function mapBorder(ri,k){if(!MBRD)MBRD=mapBorders();const q=MBRD.c[ri];if(q&&q.k
  for(const [i,j,v] of MBRD.E[ri]||[])if((i+j)%per<per*.75){if(v)p.rect((i+1)*c-1,j*c,2.4,Math.max(c,2.4));else p.rect(i*c,(j+1)*c-1,Math.max(c,2.4),2.4)}MBRD.c[ri]={k,p};return p}
 function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!q)return;const key=t+':'+z;(grp[key]=grp[key]||{t,z,xs:0,ys:0,c:0,n:new Set()});const g=grp[key];g.xs+=q[0]+x;g.ys+=q[1]+y;g.c++;g.n.add(n)};
  for(const z in RCAMP){const q=RCAMP[z],o=WO[z];if(o)L.push({t:'camp',x:o[0]+q.f[0],y:o[1]+q.f[1]-40,n:(+z===28?'The elven town':ZONES[z]+' camp')})}
- for(const n of NPCS)if((n.id==='lc'||n.id==='bk'||n.id==='rmb'||n.id==='gdb')&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':n.id==='rmb'?'The bank in Redmesa':n.id==='gdb'?"The guild's bank":'Bank chest'});
+ for(const n of NPCS)if((n.id==='lc'||n.id==='bk'||n.id==='rmb'||0)&&WO[n.z||0])L.push({t:'bank',x:WO[n.z||0][0]+n.x+22,y:WO[n.z||0][1]+n.y,n:n.id==='bk'?'The bank':n.id==='rmb'?'The bank in Redmesa':'Bank chest'});
  for(const n of LNPC)if(n.id==='lc'&&WO[1])L.push({t:'bank',x:WO[1][0]+n.x,y:WO[1][1]+n.y,n:'Bank chest'});
  HUNT.forEach((h,i)=>{if(ANI[h[1]].mb&&WO[h[0]]&&h[0]!==RLM)L.push({t:'boss',x:WO[h[0]][0]+h[2],y:WO[h[0]][1]+h[3],n:ANI[h[1]].n,a:i})});
  for(const z in ROCKS)if(Array.isArray(ROCKS[z]))for(const r of ROCKS[z])add('rock',z,r.x,r.y,(rockO(r)||{}).n||'Rocks');
@@ -18535,7 +18795,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  L.push({t:'dgn',x:WO[5][0]+DOUT[0],y:WO[5][1]+DOUT[1]-40,n:"Captain Garrick's dungeons"});
  L.push({t:'church',x:DC.x,y:DC.y,n:'The Chapel of the First Forge'});
  for(const f of FRM)L.push({t:'farm',x:f.x+FRMW/2,y:f.y+FRMH/2,n:f.n+': crops for cooking'});
- L.push({t:'guild',x:GUG.x+GUG.w/2,y:GUG.y+GUG.h/2-60,n:'The Skilling Guild (level '+GUL+' in a skill)'});
+ for(const g of GDL)L.push({t:'guild',x:g.x+GDW/2,y:g.y+GLH/2-40,n:g.n+' ('+SK[g.k]+' '+GUL+')'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});
  for(const t of TPS)if(WO[t.z])L.push({t:'tps',x:WO[t.z][0]+t.x,y:WO[t.z][1]+t.y,n:'Teleport stone: '+t.n+(t.lv>1?' (Magic '+t.lv+')':''),id:t.id});
  for(const g of Object.values(grp)){const n=[...g.n].slice(0,4).join(', ')+(g.n.size>4?'...':'');L.push({t:g.t,x:g.xs/g.c,y:g.ys/g.c,n})}
@@ -18612,7 +18872,7 @@ function drawBigMap(){BT=BT.filter(b=>b.x>=W);{const t=performance.now();if(t-MZ
  /* smaller labels for places inside an area (it2): the old keep, the old shaft and the mine */
  for(const [z,px,py,n] of []){if(!WO[z])continue;const x=x0+(WO[z][0]+px-WX0)*k,y=y0+(WO[z][1]+py-WY0)*k,w=n.length*5+6;ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(Math.round(x-w/2),Math.round(y-7),w,10);tx(n,x,y+1,'#e8d8b0',8,'center')}
   if(RL||G.rift===1){const [a,b]=RL?RPE:[WO[30][0]+RPT[0],WO[30][1]+RPT[1]],x=x0+(a-WX0)*k,y=y0+(b-WY0)*k;rlDot(x,y,5);if(RL)tx('The way home',x,y-9,'#e8d8ff',10,'center')}
-  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk'||n.id==='rmb'||n.id==='gdb'||fogHid(q[0]+n.x,q[1]+n.y))continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
+  if(!RL)for(const n of NPCS){const q=WO[n.z||0];if(!q||n.id==='hd'||n.id==='lc'||n.id==='bk'||n.id==='rmb'||fogHid(q[0]+n.x,q[1]+n.y))continue;ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x0+(q[0]+n.x-WX0)*k)-1,Math.round(y0+(q[1]+n.y-WY0)*k)-1,3,3)}
  const me=(p,c)=>{const q=WO[p.zn];if(!q)return;const x=Math.round(x0+(q[0]+p.x-WX0)*k),y=Math.round(y0+(q[1]+p.y-WY0)*k);ctx.fillStyle='#000';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle=c;ctx.fillRect(x-2,y-2,5,5)};
  if(!RL)for(const q of TR){if(q.o!==(P.slot||0)||!WO[q.z])continue;const x=Math.round(x0+(WO[q.z][0]+q.x-WX0)*k),y=Math.round(y0+(WO[q.z][1]+q.y-WY0)*k);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.fill();ctx.fillStyle=q.c?'#60e060':'#ff9030';ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.fill()}
  if(ONLINE)for(const p of PL)if(p&&p!==P&&inTown(p)&&WO[p.zn]&&rlSame(p))mDot(x0+(WO[p.zn][0]+p.x-WX0)*k,y0+(WO[p.zn][1]+p.y-WY0)*k,pn(p),10,1);{const q=WO[P.zn];if(q||RL)youDot(x0+((q?q[0]:0)+P.x-WX0)*k,y0+((q?q[1]:0)+P.y-WY0)*k,true)}
@@ -18693,7 +18953,7 @@ function zoneMove1(p,dx,dy,ms,dt){if(!WO[p.zn||0])return zoneMove0(p,dx,dy,ms,dt
  let wx=ox+dx/l*sp,wy=oy+dy/l*sp;
  const fr=z===RLM?rlFree:z===ELZ?elFree:freeAt;if(!fr(wx,wy,ox,oy)){if(fr(wx,oy,ox,oy))wy=oy;else if(fr(ox,wy,ox,oy))wx=ox;else{wx=ox;wy=oy}}
  if(z===0||z===RLM){const f=WO[0],fx=wx-f[0]-400,fy=wy-f[1]-320,fd=Math.sqrt(fx*fx+fy*fy)||1;if(fd<54){wx=f[0]+400+fx/fd*54;wy=f[1]+320+fy/fd*54}} /* round the fountain */
- const t=zAt(wx,wy);let n=z===RLM?z:hdIn(wx,wy,200)||dcIn(wx,wy,200)?0:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)||abIn(wx,wy,300)?0:z:t<43||!abIn(wx,wy,300)?t:0; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
+ const t=zAt(wx,wy);let n=z===RLM?z:guNear0(wx,wy)||hdIn(wx,wy,200)||dcIn(wx,wy,200)?0:t<0?vtIn(wx,wy,200)||htIn(wx,wy,200)||rmIn(wx,wy,300)||abIn(wx,wy,300)?0:z:t<43||!abIn(wx,wy,300)?t:0; /* the Vault's and the Throne's grounds and Redmesa belong to zone 0: their doors and keepers must work whichever area you walk in from */if(z!==RLM)n=elMove(z===ELZ?z:n,wx-WO[28][0],wy-WO[28][1]); /* up or down the stairs of the elven town and villages */p.zn=n;p.x=wx-WO[n][0];p.y=wy-WO[n][1]}
 function zoneMove0(p,dx,dy,ms,dt){
  const l=Math.sqrt(dx*dx+dy*dy)||1,z=p.zn||0,G_=GATES.filter(g=>g[0]===z);let nx=p.x+dx/l*ms*dt,ny=p.y+dy/l*ms*dt;
  const top=z===0?168:z===1?LY0:z===5?184:z===6?BY0:z===7?196:ZTOP-10,on=(g,x,y)=>g[2]==='e'||g[2]==='w'?y>=g[3]-GM&&y<=g[4]+GM:x>=g[3]-GM&&x<=g[4]+GM; /* it2: a bit of give either side of a path */
@@ -19669,7 +19929,7 @@ var TPHIT=-1e9;
 const TPS=(()=>{const L=[{id:'town',n:'The town square',z:0,x:TPTOWN[0],y:TPTOWN[1],lv:1}],c=(z,id,n,lv)=>{const f=RCAMP[z].f,d=z===28?[-95,55]:TPOFF;L.push({id,n,z,x:f[0]+d[0],y:f[1]+d[1],lv})};
  c(23,'ruin','Ancient Ruins camp',15);c(24,'elder','Elder Woods camp',25);c(26,'moon','Moonshadow Lake camp',30);c(25,'ice','Icewind Wilderness camp',35);
  c(27,'mire','The Mire camp',35);c(28,'elft','The elven town',45);c(29,'desert','Blazing Desert camp',50);c(30,'volc','Ember Volcano camp',60);
- c(31,'isle','Seafarer Isle camp',70);c(32,'frost','Frostpeak camp',85);for(const z in NRG)c(+z,...NRG[z].tp); /* the new regions' camps (2b) */L.push({id:'keep',n:'Dawnwatch Keep',z:33,x:TPKEEP[0],y:TPKEEP[1],lv:20});return L})();
+ c(31,'isle','Seafarer Isle camp',70);c(32,'frost','Frostpeak camp',85);for(const z in NRG)c(+z,...NRG[z].tp); /* the new regions' camps (2b) */{const g=GDL.find(q=>q.k==='mine');L.push({id:'doak',n:'The Dark Oak',z:0,x:g.x-WO[0][0]+520,y:g.y-WO[0][1]+385,lv:20})} /* by the Miners' Guild */L.push({id:'keep',n:'Dawnwatch Keep',z:33,x:TPKEEP[0],y:TPKEEP[1],lv:20});return L})();
 for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads */
 /* ================= the inns (it2, 2026-12-14) =================
    "Each town with inhabitants gets an inn in their style, with an innkeeper you talk to to make it where you respawn, for a large fee."
@@ -21013,9 +21273,9 @@ function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,
  ctx.fillRect(g0-3,y+h-8,6,14);ctx.fillRect(g1-3,y+h-8,6,14); /* gate posts, and the gate swung open inside */
  ctx.fillStyle='#8a5e34';ctx.fillRect(g1-5,y+h-PGW+4,4,PGW-8);ctx.fillRect(g1-9,y+h-PGW+6,4,PGW-12);ctx.fillStyle='#6a4424';ctx.fillRect(g1-9,y+h-PGW+10,8,2);ctx.fillRect(g1-9,y+h-14,8,2);for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
 }
-function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of frmNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a farm's bed */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
+function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of frmNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a farm's bed */for(const g of (GSP[P.zn]||[]).concat(guGs())){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
-function startGather(g){if(g.k==='crop')return frmUse(g);if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
+function startGather(g){if(g.k==='crop')return frmUse(g);if(g.gu&&!guOK(g.k==='herb'?'pharm':'hunt'))return guNo(g.k==='herb'?'pharm':'hunt');if(g.k==='gtrap'&&g.dt>0)return note('Nothing in this trap yet.',2);if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 const crB=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
 const hasTool=c=>bagT().some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
@@ -21093,10 +21353,10 @@ function craftUpdate(dt){flxTick(dt);frmTick(dt);for(const L of GSP)if(L)for(con
  if(GTH){if(mv||state!=='town'||(GTH.g==='pen'?!nearPen():nearGsp()!==GTH.g)){GTH=null;return}GTH.w+=dt;if(GTH.w<1.4)return;GTH.w=0;
   if(GTH.g==='pen'){const s=SHEEP.find(q=>q.w);if(!s){note('All the sheep are shorn. Their wool grows back in a bit.',2.5);GTH=null;return}if(!invAdd('F:wool')){note('Your inventory is full!');GTH=null;return}
    s.w=0;s.rt=30;G.log['F:wool']=1;G.xp.craft+=sxp('craft',3);lvl('craft');splat(P.x,P.y-48,'+1 wool','#fff');sfx('click');save();return}
-  if(GTH.g.k==='crop')return frmPick(GTH.g); /* farming.js */
+  if(GTH.g.k==='crop')return frmPick(GTH.g); /* farming.js */if(GTH.g.k==='gtrap')return guTrap(GTH.g); /* guild.js */
   if(GTH.g.k==='relic'){const g=GTH.g,id=g.tr===2?'F:fidol':g.tr?'F:scarab':'F:relic',nm=g.tr===2?'Forgotten idol':g.tr?'golden scarab':'ancient relic'; /* tr 2: the Forgotten's ruins (it2, 2026-12-17) */if(g.dt>0){GTH=null;return}if(Math.random()<.2){if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}G.log[id]=1;splat(P.x,P.y-48,'+1 '+nm,'#e8d090');sfx('drop');note('You dig up '+(g.tr?'a ':'an ')+nm+'!',2.5);g.dt=45*dv('res');GTH=null}
    else{const c=Math.round((g.tr===2?30+Math.random()*70:g.tr?15+Math.random()*40:5+Math.random()*20)*dv('gold'));G.purse=(G.purse||0)+c;splat(P.x,P.y-48,'+'+c+' old coins','#e8c020');sfx('coin',60)}G.xp.craft+=sxp('craft',4);lvl('craft');save();return}
-  const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}
+  const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!(g.k==='herb'?gotIt(id):invAdd(id))){note('Your inventory is full!');GTH=null;return}
   if((g.k==='flax'||g.k==='herb')&&evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080'); /* a bountiful harvest (world/more-events.js) */
   G.log[id]=1;if(g.k!=='herb'){G.xp.craft+=sxp('craft',2);lvl('craft')}splat(P.x,P.y-48,'+1 '+iName(id).toLowerCase(),g.k==='herb'?HERBS[g.t].c:'#d8c890');sfx('click');
   if(g.k==='flax'||g.k==='herb'){g.n--;if(g.n<=0){g.dt=(g.k==='flax'?20:40)*dv('res');if(g.w)FLXR.add(g);GTH=null}}save();return}
@@ -21738,7 +21998,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(CKP){inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#e07a30';ctx.fillRect(P.x-19,P.y-63,38*Math.min(1,CKP.w/(1.4*(1-(TOOLB[bestOf('t')]||{sp:0}).sp))),4);return}
  if(SMP){smDraw();return}
  if(CRP||GTH){crDraw();return}
- {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g&&g.k==='crop'){hint(frmHint(g));return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
+ {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g&&g.k==='crop'){hint(frmHint(g));return}if(g&&g.k==='gtrap'){hint(g.dt>0?'Nothing in this trap yet':'[E] empty the trap');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
  {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
  const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){if(P.zn)/* (the town square says it in its own line, over the night) */hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
@@ -21783,7 +22043,7 @@ function frmPlant(g,k){if(nearGsp()!==g||frmPl(g))return;if(bl(crSk(k))<CROP[k].
  if(!G.farm)G.farm={};G.farm[g.own]={k,at:Date.now(),n:frmN(k)};sfx('click');burst(P.x,P.y+6,8,['#6a4a2a','#8a6a3a'],50,.4,120);note('Planted! Your '+cropPl(k)+' will be ready in '+CROP[k].t+' minutes, even while you\'re away.',3.5);save()}
 /* one picked (craftUpdate, crafting.js) */
 function frmPick(g){const q=g.own&&frmPl(g),k=frmC(g),id=k&&crId(k),sk=k&&crSk(k);if(!k||g.dt>0||g.own&&(!q||frmGr(q)<1)){GTH=null;return}
- if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}if(evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080');
+ if(!(sk==='pharm'?gotIt(id):invAdd(id))){note('Your inventory is full!');GTH=null;return}if(evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080');
  G.log[id]=1;G.xp[sk]+=sxp(sk,4+Math.round(CROP[k].lv*.5));lvl(sk);splat(P.x,P.y-48,'+1 '+CROP[k].n.toLowerCase(),CROP[k].c);sfx('click');
  if(q){if(--q.n<=0){delete G.farm[g.own];GTH=null}}else if(--g.n<=0){g.dt=60*dv('res');GTH=null}save()}
 function frmTick(dt){for(const L of FRMS)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=4}}
@@ -21837,84 +22097,116 @@ function mealIco(k,g){const r=MEALO['f:'+k],c=r.col;if(k==='bpot'){cropIco('pota
  if(r.pie){iFill(g,[[-18,2],[18,2],[13,14],[-13,14]],'#b8b8c0');g.fillStyle=IOL;g.beginPath();g.ellipse(0,1,19.4,10.4,0,0,7);g.fill();g.fillStyle='#d8a860';g.beginPath();g.ellipse(0,0,18,9,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(0,0,14,6.4,0,0,7);g.fill();g.strokeStyle='#e8c080';g.lineWidth=2.4;for(let x=-8;x<=8;x+=8){g.beginPath();g.moveTo(x-3,-5);g.lineTo(x+3,5);g.moveTo(x+3,-5);g.lineTo(x-3,5);g.stroke()}}
  else{iFill(g,[[-18,0],[18,0],[12,14],[-12,14]],'#8a5230');g.fillStyle=IOL;g.beginPath();g.ellipse(0,0,19.4,9.4,0,0,7);g.fill();g.fillStyle='#a86a40';g.beginPath();g.ellipse(0,-.6,18,8,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(0,0,14.6,6,0,0,7);g.fill();r.need.forEach(([q],i)=>{const u=cropOf(q);g.fillStyle=u?CROP[u].c:'#8a4a2a';g.beginPath();g.arc(-7+i*7,(i%2?1.6:-1.4),2.8,0,7);g.fill()})}
  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.6;for(const x of[-6,1,8]){g.beginPath();g.moveTo(x,-9);g.quadraticCurveTo(x-4,-14,x,-17);g.quadraticCurveTo(x+3,-20,x,-23);g.stroke()}}
-/* ===== the Skilling Guild (it2's suggestions list, 2026-12-23): 11, "skilling guilds which give players access to easy training / money making using said skill
-   once requirements are met", and 15, "different kinds of contracts, so they aren't useless after level 100" =====
-   A yard for each skill (GUY, data/guild-data.js) asks for level GUL in it, has what you need close together beside a banker, and gives GUXP more XP. Trees, rocks and
-   the pond are your own, like all gathering. Guildmaster Aldous (id gdm) gives out guild contracts of four kinds (GUK), one at a time in G.gc =
-   {k, L:[[item, how many]], c: coins, m: marks, end: a rush order's time (Date.now)}, and sells things for guild marks (G.gm, GUM) */
-const GUXP=.1,GUO=()=>[GUG.x-WO[0][0],GUG.y-WO[0][1]]; /* the grounds in zone 0's units */
-const [guT,guR]=(()=>{const [ox,oy]=GUO(),T=[],R_=[];['willow','maple','maple','yew','magic','maple','yew','yew','magic','magic'].forEach((k,i)=>T.push({k,x:ox+48+(i%5)*62,y:oy+58+(i>=5?105:0),gu:1}));
- ['coal','iron','gold','mithril','gem','coal','coal','gold','mithril','mithril'].forEach((k,i)=>R_.push({z:0,k,x:ox+385+(i%5)*58,y:oy+80+(i>=5?95:0),dt:0,big:0,gu:1}));
- for(const [a,b] of[[-108,30],[0,64],[108,30]])FSPOT.push({z:0,x:ox+GUP[0]+a,y:oy+GUP[1]+b,at:'guild',gu:1,r:62});return [T,R_]})();
-const guTr=()=>P&&P.zn===0?guT:[],guRk=()=>P&&P.zn===0?guR:[],GUF=['salmon','sword','shark'];
-const guYard=()=>{if(state!=='town'||!P||P.zn!==0||rlIn(P))return null;const [ox,oy]=GUO(),x=P.x-ox,y=P.y-oy;if(x<0||y<0||x>GUG.w||y>GUG.h)return null;return GUY.find(q=>x>q[2]&&x<q[4]&&y>q[3]&&y<q[5])||null};
-const guOK=k=>G.lv[k]>=GUL,guXp=k=>{const y=guYard();return y&&y[0]===k&&guOK(k)?GUXP:0};
-const guNo=k=>note('This yard is for guild members: '+SK[k]+' '+GUL+' or higher.',3);
+/* ===== the skill guilds (it2, 2026-12-23: 11, "skilling guilds which give players access to easy training / money making", 15, "different kinds of contracts", then
+   "split up into guilds for each skill ... and a bank chest in each that you unlock by a quest from the guild master") =====
+   Eight guilds (GDL, data/guild-data.js). Each asks for level GUL in its skill, has what the skill needs close together and gives GUXP more XP in it. Trees, rocks, the pond, herbs and
+   trap posts are your own, like all gathering. The guild master (npcs/guild-*.js, id gm<skill>) has a quest (GUQ, G.guq[skill] = {s: 1 taken / 2 done, g: [handed in]}) that opens the
+   guild's bank chest, and gives out contracts of three kinds (GUK), one at a time in G.gc = {k, g: which guild, L:[[item, how many]], c: coins, m: marks, end: a rush order's time (Date.now)}.
+   Guild marks (G.gm) are shared by all guilds (GUM). The grounds are in zone 0 (zoneMove1), whose units are the world's */
+const GUXP=.1,GLK=Object.fromEntries(GDL.map(g=>[g.k,g])),guSp=(kd,f)=>GDL.flatMap(g=>g.sp.filter(q=>q[0]===kd).map(q=>f(q[1],g.x-WO[0][0]+q[2],g.y-WO[0][1]+q[3],g)));
+const guT=guSp('tree',(k,x,y)=>({k,x,y,gu:1})),guR=guSp('rock',(k,x,y)=>({z:0,k,x,y,dt:0,big:0,gu:1})),
+ guG=guSp('herb',(t,x,y)=>({k:'herb',t,x,y,n:3,dt:0,gu:1})).concat(guSp('trap',(a,x,y)=>({k:'gtrap',a,x,y,n:1,dt:0,gu:1})));
+guSp('fish',(t,x,y)=>FSPOT.push({z:0,x,y,at:'guild',gu:1,r:62}));
+for(const g of GDL)NPCS.push({id:'lc',g:g.k,z:0,x:g.x-WO[0][0]+GLP.chest[0],y:g.y-WO[0][1]+GLP.chest[1],n:'Bank chest',r:'Your bank',c:'#6a4a2a'}); /* lcOpen, shopLChest (ui/shops.js) */
+const guTr=()=>P&&P.zn===0?guT:[],guRk=()=>P&&P.zn===0?guR:[],guGs=()=>P&&P.zn===0?guG:[],GUF=['salmon','sword','shark'],GUTR=50; /* GUTR: seconds till a trap post has a catch again */
+/* the guild you're in */
+const guMe=()=>state==='town'&&P&&P.zn===0&&!rlIn(P)?guAtW(WO[0][0]+P.x,WO[0][1]+P.y,0):null;
+const guOK=k=>G.lv[k]>=GUL,guXp=k=>{const g=guMe();return g&&g.k===k&&guOK(k)?GUXP:0};
+const guNo=k=>note('This is for guild members: '+SK[k]+' '+GUL+' or higher.',3);
 /* the station you're at: a bench of the workshop, or 'range', 'forge', 'anvil' */
-function guAt(){const y=guYard();if(!y||!guOK(y[0]))return null;const [ox,oy]=GUO();for(const s of GUS)if(Math.hypot(ox+s.x-P.x,oy+s.y+18-P.y)<(s.k==='forge'?56:46))return s;return null}
-const guBench=()=>{const s=guAt();return s&&WST[s.k]?s.k:null},guFire=()=>{const s=guAt();return s&&s.k==='range'?{x:GUO()[0]+s.x,y:GUO()[1]+s.y,camp:1}:null},guForge=()=>{const s=guAt();return s&&s.k==='forge'?{gu:1}:null},guAnvil=()=>{const s=guAt();return s&&s.k==='anvil'?{gu:1,x:GUO()[0]+s.x,y:GUO()[1]+s.y}:null};
-/* what a yard says when you're not a member yet */
-const guHint=()=>{const y=guYard();return y&&!guOK(y[0])?y[1][0]+y[1].slice(1).toLowerCase()+' opens at '+SK[y[0]]+' '+GUL:''};
-function guTick(dt){for(const t of guT){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const r of guR)if(r.dt>0)r.dt=Math.max(0,r.dt-dt);
- const c=G&&G.gc;if(c&&c.end&&!c.late&&Date.now()>c.end){c.late=1;note('Your rush order is late. The guild will still pay half for it, but no marks.',5);save()}}
-/* ---- guild contracts ---- */
-const GUK={rush:{n:'Rush order',d:'Bring it in time. Late: half the coins, no marks'},mix:{n:'Mixed order',d:'Goods from three skills'},gold:{n:'Golden order',d:'Two golden finds, any way you get them'},fine:{n:'Fine work',d:'Good gear, made by you or not'}},GURT=25,GUWT=15; /* GURT: minutes for a rush; GUWT: minutes before Aldous wants gold or fine work again (shops sell some gear, so it can't be done over and over) */
-const guSk=()=>Object.values(SQM).filter(k=>guOK(k)),guPick=k=>{const L=sqOpts(k).filter(o=>sqMV(o[0])>0);return L.length?L[R(0,Math.min(3,L.length-1))][0]:null};
-const guN=(id,min,hi)=>cl(Math.round(min*60/sqSec(id)/5)*5,5,hi);
-function guNew(k){const S=guSk().sort(()=>Math.random()-.5);if(!S.length)return null;let L=[],c=0,m=0;
- if(k==='rush'){const id=guPick(S[0]);if(!id)return null;L=[[id,guN(id,14,200)]];c=1.5;m=4}
- else if(k==='mix'){if(S.length<3)return null;for(const s of S.slice(0,3)){const id=guPick(s);if(id&&!L.some(q=>q[0]===id))L.push([id,guN(id,7,100)])}if(L.length<3)return null;c=1.35;m=6}
- else if(k==='gold'){const id=guPick(S.filter(s=>!['smith','craft','cook'].includes(s))[0]);if(!id)return null;const g='v:'+id;return {k,L:[[g,2]],c:Math.round(sqMV(g)*2*1.5),m:7}}
- else{const F=[];if(guOK('smith'))for(const r of SMR)if(r.g&&r.lv>=30&&r.lv<=G.lv.smith)F.push(r.id);if(guOK('craft'))for(const r of CRR)if(/^[aw]:/.test(r.id)&&r.lv>=30&&r.lv<=G.lv.craft)F.push(r.id);const Q=F.filter(q=>iPrice(q)>=6000),id=Q[R(0,Q.length-1)];if(!id)return null;
-  const n=iPrice(id)>60000?1:2;return {k,L:[[id,n]],c:Math.round(sqMV(id)*n*1.5),m:5}}
- return {k,L,c:Math.max(1,Math.round(L.reduce((s,[id,n])=>s+sqEach(id)*n,0)*c)),m}}
-let GUOF=null; /* the offers on the board now */
-const guWait=k=>!!(G.gct&&Date.now()-(G.gct[k]||0)<GUWT*6e4),guOffers=()=>GUOF||(GUOF=['rush','mix','gold','fine'].filter(k=>!guWait(k)).map(guNew).filter(Boolean));
-/* gear counts by the piece in your bag; everything else notes too */
-const guHave=c=>c.L.every(([id,n])=>hasC(id)>=n);
+function guAt(){const g=guMe();if(!g||!guOK(g.k))return null;const ox=g.x-WO[0][0],oy=g.y-WO[0][1];for(const [k,x,y] of g.b)if(Math.hypot(ox+x-P.x,oy+y+18-P.y)<(k==='forge'||k==='range'?56:46))return {k,x:ox+x,y:oy+y};return null}
+const guBench=()=>{const s=guAt();return s&&WST[s.k]?s.k:null},guFire=()=>{const s=guAt();return s&&s.k==='range'?{x:s.x,y:s.y,camp:1}:null},guForge=()=>{const s=guAt();return s&&s.k==='forge'?{gu:1}:null},guAnvil=()=>{const s=guAt();return s&&s.k==='anvil'?{gu:1,x:s.x,y:s.y}:null};
+function guTick(dt){for(const t of guT){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const r of guR)if(r.dt>0)r.dt=Math.max(0,r.dt-dt);for(const g of guG)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=g.k==='herb'?3:1}
+ const c=G&&G.gc;if(c&&(!GUK[c.k]||!GLK[c.g])){G.gc=null;return}if(c&&c.end&&!c.late&&Date.now()>c.end){c.late=1;note('Your rush order is late. The guild will still pay half for it, but no marks.',5);save()}}
+/* a trap post emptied (craftUpdate, crafting.js) */
+function guTrap(g){GTH=null;if(g.dt>0)return;if(!invFree())return note('Your inventory is full!');g.dt=GUTR*dv('res');trapLoot(P,g.a)}
+/* ---- the quests: [[a batch of the skill's own things], [one harder thing]]. 'v:l' = any golden log; a potion counts at any strength ---- */
+const GUQ={wc:[['l:3',100],['l:4',60],['v:l',1]],mine:[['n:coal',120],['n:mithril',60],['v:n',1]],fish:[['q:salmon',80],['q:shark',60],['v:q',1]],hunt:[['h:bear:1',40],['h:lion:1',40],['v:h',1]],
+ smith:[['B:steel',80],['B:mithril',60],['a:2:1',1]],cook:[['f:sword',80],['f:shark',60],['f:lroast',5]],craft:[['F:rcloth',60],['K:ruby',20],['r:15',1]],pharm:[['E:4',40],['O:barks:100:300:0',12],['O:emhrt:100:300:0',4]]};
+const GUQT={'v:l':'golden log (any)','v:n':'golden ore (any)','v:q':'golden raw fish (any)','v:h':'golden catch (any)'},GUQI={'v:l':'v:l:4','v:n':'v:n:mithril','v:q':'v:q:sword','v:h':'v:h:lion:1'};
+/* does this thing in your bag count for id? null = count it the usual way (hasC, notes and sacks too) */
+const guM=id=>GUQT[id]?v=>isGold(v)&&v.startsWith(id+':'):id[0]==='O'?v=>v&&ip(sBase(v))[0]==='O'&&ip(v)[1]===ip(id)[1]&&phM(sBase(v))!==9:null;
+const guHas=id=>{const f=guM(id);return f?G.inv.reduce((s,v)=>s+(v&&f(v)?qty(v):0),0):hasC(id)},guNm=id=>GUQT[id]||iName(id),guIc=id=>GUQI[id]||id;
+function guTk(id,n){const f=guM(id);if(!f)return takeC(id,n);let t=0;for(let i=0;i<INV&&t<n;i++)if(G.inv[i]&&f(G.inv[i]))t+=takeN(G.inv,i,n-t);return t}
+const guDone=k=>!!(G.guq&&G.guq[k]&&G.guq[k].s===2),guQs=k=>{const q=G.guq&&G.guq[k];return q&&q.s===1?q:null};
+function guQTake(k){if(!guOK(k))return guNo(k);(G.guq=G.guq||{})[k]={s:1,g:[0,0,0]};sfx('click');note('It shows in your Quests tab. You can hand things in bit by bit.',4);save()}
+function guQGive(k){const q=guQs(k);if(!q)return;let t=0;GUQ[k].forEach(([id,n],i)=>{const m=guTk(id,Math.max(0,n-(q.g[i]||0)));q.g[i]=(q.g[i]||0)+m;t+=m});if(!t)return note('You have nothing with you that is still needed.',2.5);
+ if(GUQ[k].some(([,n],i)=>q.g[i]<n)){sfx('coin');note('Handed in '+t+'.',2);return save()}
+ G.guq[k]={s:2,g:[]};G.gm=(G.gm||0)+15;const x=spareXp(k);G.xp[k]+=x;lvl(k);sfx('drop');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);note('Quest done! The guild\'s bank chest is yours to use. +15 guild marks and +'+x.toLocaleString()+' '+SK[k]+' XP.',6);save()}
+/* ---- guild contracts, all from the guild's own skill ---- */
+const GUK={rush:{n:'Rush order',d:'Late: half the coins, no marks'},mix:{n:'Mixed order',d:'Three kinds of goods'},gold:{n:'Golden order',d:'Two golden finds, any way you get them'}},GURT=25,GUWT=15; /* GURT: minutes for a rush; GUWT: minutes before a master wants gold again */
+/* what a golden order may ask of each guild: whose things, and which of them can be golden */
+const GUGO={smith:['mine'],craft:['hunt',/:1$/],pharm:['pharm',/^E/]};
+const guPick=(k,top,re)=>{const L=sqOpts(k).filter(o=>sqMV(o[0])>0&&(!re||re.test(o[0])));return L.length?L[R(0,Math.min(top,L.length)-1)][0]:null},guN=(id,min,hi)=>cl(Math.round(min*60/sqSec(id)/5)*5,5,hi);
+function guNew(k,g){let L=[],c=0,m=0;
+ if(k==='rush'){const id=guPick(g,4);if(!id)return null;L=[[id,guN(id,14,200)]];c=1.5;m=4}
+ else if(k==='mix'){for(let i=0;i<40&&L.length<3;i++){const id=guPick(g,7);if(id&&!L.some(q=>q[0]===id))L.push([id,guN(id,7,100)])}if(L.length<3)return null;c=1.35;m=6}
+ else{const [s,re]=GUGO[g]||[g],id=guPick(s,4,re);if(!id)return null;const v='v:'+id;return {k,g,L:[[v,2]],c:Math.round(sqMV(v)*2*1.5),m:7}}
+ return {k,g,L,c:Math.max(1,Math.round(L.reduce((s,[id,n])=>s+sqEach(id)*n,0)*c)),m}}
+let GUOF=null,GUS_='wc',GUTB=0; /* the offers on the board now {g, L}; the guild whose master you're talking to; 0 = contracts, 1 = the quest */
+const guWait=()=>!!(G.gct&&Date.now()-(G.gct.gold||0)<GUWT*6e4),guOffers=g=>(GUOF&&GUOF.g===g?GUOF:(GUOF={g,L:['rush','mix','gold'].filter(k=>k!=='gold'||!guWait()).map(k=>guNew(k,g)).filter(Boolean)})).L;
+const guHave=c=>c.L.every(([id,n])=>guHas(id)>=n);
 function guTake(o){if(G.gc)return;G.gc=JSON.parse(JSON.stringify(o));if(o.k==='rush')G.gc.end=Date.now()+GURT*6e4;GUOF=null;sfx('click');note(GUK[o.k].n+' taken. It shows in your Quests tab.',3);save()}
-function guGive(){const c=G.gc;if(!c||!guHave(c))return note('You don\'t have everything yet.',2);for(const [id,n] of c.L){takeC(id,n);if(!isGold(id))mkpAdd(id,n)}
- const late=c.late||c.end&&Date.now()>c.end,p=late?Math.round(c.c/2):c.c,m=late?0:c.m;G.purse=(G.purse||0)+p;G.gm=(G.gm||0)+m;if(c.k==='gold'||c.k==='fine')(G.gct=G.gct||{})[c.k]=Date.now();G.gc=null;GUOF=null;sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
+function guGive(){const c=G.gc;if(!c||!guHave(c))return note('You don\'t have everything yet.',2);for(const [id,n] of c.L){guTk(id,n);if(!isGold(id))mkpAdd(id,n)}
+ const late=c.late||c.end&&Date.now()>c.end,p=late?Math.round(c.c/2):c.c,m=late?0:c.m;G.purse=(G.purse||0)+p;G.gm=(G.gm||0)+m;if(c.k==='gold')(G.gct=G.gct||{}).gold=Date.now();G.gc=null;GUOF=null;sfx('coin');burst(P.x,P.y-30,30,['#ffd84a','#fff2a0'],180,1,60);
  note('Contract done! +'+p.toLocaleString()+' coins (into your pouch)'+(m?' and '+m+' guild marks':'')+'.',4);save()}
 const guLeft=c=>{const s=Math.max(0,Math.ceil((c.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* ---- what marks buy: [name, marks, what it does, go(): false = not bought] ---- */
 const guSkMenu=(t,go)=>openMenu(t,go.concat([['Cancel',()=>{}]]));
 const guPay=(n,f)=>{if((G.gm||0)<n)return note('You need '+n+' guild marks for that. You have '+(G.gm||0)+'.',3);if(f()===false)return;G.gm-=n;sfx('coin');save()},guGet=id=>{if(!invAdd(id))G.claim.push(id);G.log[id]=1;note('You get: '+iName(id)+'.',3)};
-const GUM=[['A lesson',8,'XP in a skill you pick',()=>guSkMenu('A lesson in what? (8 marks)',Object.values(SQM).map(k=>[SK[k]+' (+'+spareXp(k).toLocaleString()+' XP)',()=>guPay(8,()=>{const x=spareXp(k);G.xp[k]+=x;lvl(k);note('+'+x.toLocaleString()+' '+SK[k]+' XP!',3)})]))],
+const GUM=[['A lesson',8,'XP in this guild\'s skill',()=>guPay(8,()=>{const k=GUS_,x=spareXp(k);G.xp[k]+=x;lvl(k);note('+'+x.toLocaleString()+' '+SK[k]+' XP!',3)})],
  ['Rare fragment',4,'Repairs a rare unique',()=>guPay(4,()=>guGet('F:frag1'))],['Legendary fragment',12,'Repairs a legendary unique',()=>guPay(12,()=>guGet('F:frag2'))],
  ['Enhanced gem',45,'A stat gem of your choice',()=>guSkMenu('Which gem? (45 marks)',Object.keys(GMK).filter(k=>!GMK[k].wp).map(k=>[GMK[k].n+': '+GMK[k].d,()=>guPay(45,()=>guGet('J:'+k))]))],
- ['Skilling set piece',60,'One you don\'t have yet',()=>{const L=Object.keys(SKSET).filter(k=>[0,1,2].some(j=>!skCopies('a:'+SKSET[k]+':'+j)));if(!L.length)return note('You already have every piece!',3);
+ ['Skilling set piece',60,'One you don\'t have yet',()=>{const L=(SKSET[GUS_]?[GUS_]:Object.keys(SKSET)).filter(k=>[0,1,2].some(j=>!skCopies('a:'+SKSET[k]+':'+j)));if(!L.length)return note(SKSET[GUS_]?'You already have the whole '+SK[GUS_]+' set!':'You already have every piece!',3);
   guSkMenu('Which set? (60 marks)',L.map(k=>[SK[k],()=>guPay(60,()=>{const j=[0,1,2].find(j=>!skCopies('a:'+SKSET[k]+':'+j));guGet('a:'+SKSET[k]+':'+j)})]))}]];
-function shopGuild(){const x=14,y=92,w=452;card(x,y,w,380);tx('GUILD CONTRACTS',x+w/2,y+22,'#ffd860',14,'center');const c=G.gc,S=guSk();
- if(c){tx(GUK[c.k].n,x+w/2,y+48,'#fff',14,'center');tx(c.end?c.late?'Late: half the coins, no marks':'Time left: '+guLeft(c):GUK[c.k].d,x+w/2,y+66,c.late?'#f88':'#ccc',11,'center');
-  c.L.forEach(([id,n],i)=>{const yy=y+82+i*54,h=hasC(id);inset(x+16,yy,w-32,48);drawIcon(id,x+22,yy+4,40);tx(n+' x '+iName(id),x+74,yy+20,'#fff',12);tx('You have '+Math.min(h,n)+' / '+n,x+74,yy+37,h>=n?'#8f8':'#f8a',11);if(inR(x+16,yy,w-32,48))tip=iTip(id)});
-  tx('Reward: '+c.c.toLocaleString()+' coins and '+c.m+' guild marks',x+w/2,y+272,'#e8c020',12,'center');btn(x+60,y+296,160,34,'Hand in',guGive,'#3a5a30',!guHave(c));btn(x+232,y+296,160,34,'Give it up',()=>{G.gc=null;GUOF=null;save()},'#5a2a2a')}
- else if(!S.length)wrap('Reach level '+GUL+' in Woodcutting, Mining, Fishing, Hunter, Cooking, Smithing or Crafting, and I will have work for you.',48).forEach((l,i)=>tx(l,x+w/2,y+80+i*18,'#ccc',12,'center'));
- else{guOffers().forEach((o,i)=>{const yy=y+36+i*76;inset(x+10,yy,w-20,70);tx(GUK[o.k].n,x+20,yy+17,'#ffe8a0',12);tx(o.c.toLocaleString()+' coins  +'+o.m+' marks',x+w-20,yy+17,'#e8c020',11,'right');
-   o.L.forEach(([id,n],j)=>{const xx=x+18+j*112;drawIcon(id,xx,yy+24,30);tx('x'+n,xx+34,yy+44,'#fff',11);if(inR(xx,yy+22,66,34))tip=iTip(id)});tx(o.k==='rush'?GURT+' minutes. '+GUK.rush.d.split('. ')[1]:GUK[o.k].d,x+20,yy+64,'#aaa',9);btn(x+w-84,yy+30,66,24,'Take',()=>guTake(o))});
-  {const w2=['gold','fine'].filter(guWait).map(k=>GUK[k].n.toLowerCase());if(w2.length)tx('More '+w2.join(' and ')+' later (every '+GUWT+' min)',x+w/2,y+334,'#aaa',9,'center')}
-  btn(x+w/2-70,y+344,140,26,'Other offers',()=>{GUOF=null;sfx('click')})}
+const guGm=k=>{const n=NPCS.find(q=>q.id==='gm'+k);return n?n.n:'the guild master'};
+function guRow(x,yy,w,id,n,h){inset(x+16,yy,w-32,48);drawIcon(guIc(id),x+22,yy+4,40);tx(n+' x '+guNm(id),x+74,yy+20,'#fff',12);tx(h[0],x+74,yy+37,h[1]?'#8f8':'#f8a',11);if(inR(x+16,yy,w-32,48)&&!GUQT[id])tip=iTip(id)}
+function shopGuild(k){if(GUS_!==k){GUS_=k;GUTB=guDone(k)?0:1}const x=14,y=92,w=452,g=GLK[k],c=G.gc,ok=guOK(k);card(x,y,w,380);
+ btn(x+16,y+10,206,26,'Contracts',()=>{GUTB=0;sfx('click')},GUTB?null:'#6a5a20');btn(x+230,y+10,206,26,guDone(k)?'Bank chest: open':'Quest: the bank chest',()=>{GUTB=1;sfx('click')},GUTB?'#6a5a20':null);
+ const say=(t,yy,col)=>wrap(t,54).forEach((l,i)=>tx(l,x+w/2,yy+i*18,col||'#ccc',12,'center'));
+ if(!ok)say('Reach level '+GUL+' in '+SK[k]+' to join. Members may use everything on these grounds, and learn 10% faster here.',y+90);
+ else if(GUTB){const q=guQs(k);
+  if(guDone(k))say('You have done the guild a great service. The bank chest beside me is yours to use whenever you like.',y+90,'#9d9');
+  else{say(q?'Bring me these, a few at a time if you like:':'Help me fill the guild\'s stores, and I will open our bank chest for you. The last one is the hard part.',y+58);
+   GUQ[k].forEach(([id,n],i)=>{const got=q?q.g[i]||0:0,h=guHas(id);guRow(x,y+98+i*54,w,id,n,q?got>=n?['All handed in',1]:['Handed in '+got+' / '+n+'  (you have '+h+')',got+h>=n]:['You have '+h,h>=n])});
+   tx('Reward: the bank chest, 15 guild marks and a '+SK[k]+' lesson',x+w/2,y+282,'#e8c020',11,'center');btn(x+w/2-90,y+302,180,34,q?'Hand in':'I will do it',()=>q?guQGive(k):guQTake(k),'#3a5a30')}}
+ else if(c&&c.g!==k)say('You are already working on a '+GUK[c.k].n.toLowerCase()+' for '+GLK[c.g].n.replace('The','the')+' at '+GLK[c.g].t+'. Finish it, or give it up here.',y+90),btn(x+w/2-80,y+170,160,34,'Give it up',()=>{G.gc=null;GUOF=null;save()},'#5a2a2a');
+ else if(c){tx(GUK[c.k].n,x+w/2,y+60,'#fff',14,'center');tx(c.end?c.late?GUK.rush.d:'Time left: '+guLeft(c):GUK[c.k].d,x+w/2,y+78,c.late?'#f88':'#ccc',11,'center');
+  c.L.forEach(([id,n],i)=>{const h=guHas(id);guRow(x,y+92+i*54,w,id,n,['You have '+Math.min(h,n)+' / '+n,h>=n])});
+  tx('Reward: '+c.c.toLocaleString()+' coins and '+c.m+' guild marks',x+w/2,y+280,'#e8c020',12,'center');btn(x+60,y+300,160,34,'Hand in',guGive,'#3a5a30',!guHave(c));btn(x+232,y+300,160,34,'Give it up',()=>{G.gc=null;GUOF=null;save()},'#5a2a2a')}
+ else{guOffers(k).forEach((o,i)=>{const yy=y+48+i*92;inset(x+10,yy,w-20,84);tx(GUK[o.k].n,x+20,yy+18,'#ffe8a0',13);tx(o.c.toLocaleString()+' coins  +'+o.m+' marks',x+w-20,yy+18,'#e8c020',11,'right');
+   o.L.forEach(([id,n],j)=>{const xx=x+20+j*106;drawIcon(guIc(id),xx,yy+28,32);tx('x'+n,xx+36,yy+50,'#fff',12);if(inR(xx,yy+26,70,36))tip=iTip(id)});tx((o.k==='rush'?GURT+' minutes. ':'')+GUK[o.k].d,x+20,yy+76,'#aaa',10);btn(x+w-90,yy+36,70,28,'Take',()=>guTake(o),'#3a5a30')});
+  if(guWait())tx('A new golden order comes every '+GUWT+' minutes',x+w/2,y+332,'#aaa',10,'center');btn(x+w/2-70,y+342,140,28,'Other offers',()=>{GUOF=null;sfx('click')})}
  const X=476,W_=312;card(X,y,W_,380);tx('GUILD MARKS: '+(G.gm||0).toLocaleString(),X+W_/2,y+22,'#ffd860',14,'center');
- GUM.forEach(([n,m,d,go],i)=>{const yy=y+36+i*66;inset(X+10,yy,W_-20,60);tx(n,X+20,yy+20,'#fff',12);tx(d,X+20,yy+38,'#bbb',10);btn(X+W_-98,yy+16,80,28,m+' marks',go,(G.gm||0)>=m?'#3a5a30':'#5a2a2a')})}
+ GUM.forEach(([n,m,d,go],i)=>{const yy=y+36+i*66;inset(X+10,yy,W_-20,60);tx(n,X+20,yy+20,'#fff',12);tx(i?d:'+'+spareXp(k).toLocaleString()+' '+SK[k]+' XP',X+20,yy+38,'#bbb',10);btn(X+W_-98,yy+16,80,28,m+' marks',()=>ok?go():guNo(k),ok&&(G.gm||0)>=m?'#3a5a30':'#5a2a2a')})}
+for(const g of GDL)SHOPFN['gm'+g.k]=()=>shopGuild(g.k);
+/* the locked chest (shopLChest, ui/shops.js) */
+function guChest(k){const x=W/2-230,y=130;card(x,y,460,150);tx('The guild\'s bank chest',W/2,y+36,'#ffd860',16,'center');tx(guGm(k)+' holds the key.',W/2,y+72,'#fff',13,'center');tx(guOK(k)?'Do the guild\'s quest, and it is yours to use.':'Members only: '+SK[k]+' '+GUL+'.',W/2,y+98,'#ccc',12,'center')}
 /* ---- looks ---- */
-const guPond3=()=>{const F=[],n=26;for(let i=0;i<n;i++){const a=i*6.2832/n,b=(i*7)%5;F.push(...sph3(Math.cos(a)*(GUP[2]+5),1,Math.sin(a)*(GUP[3]+5),8+b,['#7a766c','#8a867a','#6e6a62'][i%3],{sy:.6,n:7,m:4}))}return F};
-const guWat3=()=>{const o={sz:GUP[3]/GUP[2]},r=GUP[2]+2;return [].concat(lat3(0,.2,0,r,r,.6,28,'#3a7aa8',o),lat3(0,.9,0,r-20,r-20,.5,28,'#2e6a9a',o),lat3(0,1.5,0,r-48,r-48,.4,28,'#275c88',o))};
+const guPond3=()=>{const F=[],n=34,p=GLP.pond;for(let i=0;i<n;i++){const a=i*6.2832/n,b=(i*7)%5;F.push(...sph3(Math.cos(a)*(p[2]+5),1,Math.sin(a)*(p[3]+5),8+b,['#7a766c','#8a867a','#6e6a62'][i%3],{sy:.6,n:7,m:4}))}return F};
+const guWat3=()=>{const p=GLP.pond,o={sz:p[3]/p[2]},r=p[2]+2;return [].concat(lat3(0,.2,0,r,r,.6,30,'#3a7aa8',o),lat3(0,.9,0,r-24,r-24,.5,30,'#2e6a9a',o),lat3(0,1.5,0,r-62,r-62,.4,30,'#275c88',o))};
 const guPost3=()=>[].concat(box3(-2,0,-2,2,34,2,'#5a3a1e'),box3(-22,20,-1.2,22,33,1.2,'#7a5230'),box3(-20,21.5,1.2,20,31.5,1.8,'#94683e'),sph3(0,36,0,2.6,'#e8c050',{n:7,m:5}));
 const guFl3=c=>[].concat(lat3(0,0,0,1.6,1.2,62,7,'#6a4a2a'),box3(0,40,-.6,24,60,.6,c),box3(4,46,-.9,20,54,.9,'#ffe8a0'),sph3(0,63,0,2.8,'#e8c050',{n:7,m:5}));
 const guDesk3=()=>[].concat(box3(-34,0,-10,34,18,10,'#6a4426'),box3(-37,18,-13,37,21,13,'#8a5e34'),box3(-24,21,-6,-8,22,6,'#f0e8d0'),box3(6,21,-4,14,26,4,'#8a2a24'),lat3(24,21,0,2,2,5,7,'#2a2a3a'));
-function guDraw(){if(state!=='town'||!P||!WO[P.zn]||rlIn(P)||RLD||!V3ON)return;const wx=WO[P.zn][0]+P.x,wy=WO[P.zn][1]+P.y,Q=900*VFR;if(!guIn(wx,wy,Q))return;const o3=OX3,p3=OY3,gx=GUG.x,gy=GUG.y;
+/* the guild hall's front: a stone wall under a tiled roof, with two banners in the guild's colour */
+const guHall3=c=>[].concat(box3(-76,0,-14,76,42,4,'#8a8478'),box3(-79,0,-16,-68,46,7,'#6e6a62'),box3(68,0,-16,79,46,7,'#6e6a62'),box3(-13,0,4,13,30,5,'#4a2e18'),box3(-16,30,4,16,33,6,'#6e6a62'),box3(-84,46,-20,84,50,12,shade(c,-25)),box3(-80,50,-16,80,54,7,c),box3(-74,54,-11,74,58,2,shade(c,18)),...[-42,42].map(x=>[].concat(box3(x-12,12,4,x+12,40,5,c),box3(x-7,18,5,x+7,32,5.6,'#ffe8a0'))));
+const guSlab3=(w,d)=>[].concat(box3(-w,0,-d,w,1.4,d,'#8e897c'),box3(-w+3,1.4,-d+3,w-3,2,d-3,'#a09a8c'));
+function guDraw(){if(state!=='town'||!P||!WO[P.zn]||rlIn(P)||RLD||!V3ON)return;const wx=WO[P.zn][0]+P.x,wy=WO[P.zn][1]+P.y,g=guAtW(wx,wy,900*VFR);if(!g)return;const o3=OX3,p3=OY3,gx=g.x,gy=g.y,me=guOK(g.k);
+ const flat=(u,v,k,F)=>{OX3=OY3=0;U3(gx+u,gy+v);m3('gu:'+k,F,gx+u,gy+v,CAMYAW,8,false,{st:1})};
  const put=(u,v,k,F,o)=>{o=o||{};UP3.push({wx:gx+u,wy:gy+v,f:()=>{const x=gx+u,y=gy+v;OX3=OY3=0;U3(x,y);if(o.sh)sh3(x,y,o.sh);m3('gu:'+k,F,x,y,CAMYAW+(o.r||0),8,false,{st:1});if(o.lab){U1(x,y);tx(o.lab,x,y-(o.lh||44)*ZM,o.c||'#f8e0a0',11,'center');if(o.lab2)tx(o.lab2,x,y-(o.lh||44)*ZM+12,'#ff9a80',9,'center')}if(o.fx){U3(x,y);o.fx(x,y)}}})};
- OX3=OY3=0;U3(gx+GUP[0],gy+GUP[1]);m3('gu:water',guWat3,gx+GUP[0],gy+GUP[1],CAMYAW,8,false,{st:1});m3('gu:pond',guPond3,gx+GUP[0],gy+GUP[1],CAMYAW,8,false,{st:1});
- /* low fences round the grounds, open to the south and between the yards */
- for(let u=20;u<GUG.w;u+=40)put(u,4,'fn',()=>wall3('fence','#8a6440'));for(let v=24;v<GUG.h;v+=40)for(const u of[2,GUG.w-2])put(u,v,'fn',()=>wall3('fence','#8a6440'),{r:Math.PI/2});
- for(const u of[380,620])put(u,GUG.h-10,'fl',()=>guFl3('#2a4a8a'),{sh:6});
- for(const [k,n,a,b,c,d] of GUY)put((a+c)/2,k==='fish'?d-8:d-4,'post',guPost3,{sh:7,lab:n,lab2:guOK(k)?'':SK[k]+' '+GUL,lh:50});
- put(510,430,'desk',guDesk3,{sh:16,lab:'THE SKILLING GUILD',lh:92});
- const fO=[WO[0][0],WO[0][1]];
- for(const t of guT){const x=fO[0]+t.x,y=fO[1]+t.y+26;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(t.dt>0){m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.3});return}const v=tvOf(t.x,t.y);sh3(x,y,12*TSC*TVAR[v].s*.75);tfade(x,y,30);mTree('tr3:'+t.k,TREE3[t.k],x,y,TSC*.75,v);if(t.k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}
- for(const r of guR){const x=fO[0]+r.x,y=fO[1]+r.y+12,e=r.dt>0,ro=rockO(r);UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);sh3(x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),x,y,CAMYAW,8,false,{st:1})}})}
- for(const s of GUS){const b=WST[s.k];put(s.x,s.y,s.k,s.k==='range'?T3M.brazier:s.k==='forge'?()=>smFurn('#7a6a5a','#4a4038','#ff7a20'):T3M[s.k]||T3M.wbench,{sh:s.k==='forge'?20:0,lab:b?b.n.toUpperCase().replace(/ BENCH$/,''):s.k==='range'?'COOKING RANGE':s.k==='forge'?'FURNACE':'ANVIL',lh:s.k==='loom'||s.k==='forge'?72:s.k==='kiln'?54:42,
-   fx:s.k==='range'?(x,y)=>{fireFx(x,y-14,6,.8,false);litW(x,y-14,14,120,'255,140,60')}:s.k==='forge'?(x,y)=>litW(x,y+16,14,110,'255,140,60'):s.k==='kiln'?(x,y)=>litW(x,y+17,8,110,'255,140,60'):0})}
+ if(g.pond){flat(GLP.pond[0],GLP.pond[1],'water',guWat3);flat(GLP.pond[0],GLP.pond[1],'pond',guPond3)}
+ for(const [k,u,v] of g.b)flat(u,v+6,'slab',()=>guSlab3(46,38));
+ /* low fences round the grounds, open to the south */
+ for(let u=20;u<GDW;u+=40)put(u,4,'fn',()=>wall3('fence','#8a6440'));for(let v=24;v<GLH;v+=40)for(const u of[2,GDW-2])put(u,v,'fn',()=>wall3('fence','#8a6440'),{r:Math.PI/2});
+ for(const u of[180,465])put(u,GLH-14,'fl'+g.c,()=>guFl3(g.c),{sh:6});
+ put(GLP.hall[0],GLP.hall[1]+9,'hall'+g.c,()=>guHall3(g.c),{lab:g.n.toUpperCase(),lab2:me?'':SK[g.k]+' '+GUL,lh:78});put(GLP.desk[0],GLP.desk[1],'desk',guDesk3,{sh:16});
+ const O=[WO[0][0],WO[0][1]],here=q=>{const x=O[0]+q.x-gx,y=O[1]+q.y-gy;return x>-1&&y>-1&&x<=GDW&&y<=GLH};
+ for(const t of guT){if(!here(t))continue;const x=O[0]+t.x,y=O[1]+t.y+26;UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);if(t.dt>0){m3('tr3:stump',T3M.stump,x,y,CAMYAW,8,false,{st:1,sc:1.3});return}const v=tvOf(t.x,t.y);sh3(x,y,12*TSC*TVAR[v].s*.75);tfade(x,y,30);mTree('tr3:'+t.k,TREE3[t.k],x,y,TSC*.75,v);if(t.k==='magic')mglow(x,y,t.x);ctx.globalAlpha=1}})}
+ for(const r of guR){if(!here(r))continue;const x=O[0]+r.x,y=O[1]+r.y+12,e=r.dt>0,ro=rockO(r);UP3.push({wx:x,wy:y,f:()=>{OX3=OY3=0;U3(x,y);sh3(x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),x,y,CAMYAW,8,false,{st:1})}})}
+ for(const q of guG){if(!here(q))continue;const u=O[0]+q.x-gx,v=O[1]+q.y-gy,e=q.dt>0;if(q.k==='herb')put(u,v+4,'herb'+q.t+(e?1:0),()=>herb3(q.t,e?1:0));
+  else{const k=TRAPS.findIndex(t=>t.a.includes(q.a)),A_=ANI[q.a];put(u,v+4,'trap'+k,()=>trap3(k),{sh:14,lab:e?'SET':A_.n.toUpperCase(),lh:34,c:e?'#a0a090':'#c8f0a0'})}}
+ for(const [k,u,v] of g.b){const b=WST[k];put(u,v,k,k==='range'?()=>smFurn('#b8a07a','#6a5038','#ffa040'):k==='forge'?()=>smFurn('#7a6a5a','#4a4038','#ff7a20'):k==='barrel'?T3M.phbarrel:T3M[k]||T3M.wbench,{sh:k==='forge'||k==='range'?20:0,lab:b?b.n.toUpperCase().replace(/ BENCH$/,''):k==='range'?'COOKING RANGE':k==='forge'?'FURNACE':'ANVIL',lh:k==='loom'||k==='forge'||k==='range'?72:k==='kiln'||k==='distill'?54:42,
+   fx:k==='forge'||k==='range'?(x,y)=>litW(x,y+16,14,110,'255,140,60'):k==='kiln'||k==='cauldron'?(x,y)=>litW(x,y+17,8,110,'255,140,60'):0})}
  OX3=o3;OY3=p3}
 /* each villager's body style: the knights are tall heroes, everyone else gets one of the five, fixed by their name */
 const KNIGHTS=['q','d'];
@@ -22165,7 +22457,7 @@ CBN.push('gem');FURN.push([WST.gem.n,PHSC]); /* FURN 23: the Gemsetter's bench *
 [[250,60],[400,60],[550,60],[700,60]].forEach(([x,y])=>FBOX.push([x-40,y,80,80]));
 let BRW=null,PHJ=null; /* the open brewing screen; the journal (page) */
 function phOpen(k){if(!G.ph)G.ph={j:{},bf:[],bar:[],hk:{}};CUI=null;menu=null;
- const z=state==='town'&&P?P.zn:-1;BRW={k,z,ph:k==='barrel'?'bar':k==='distill'?'dpick':'fuel',t:0,heat:0,fire:0,wood:-1,h:1,steps:[],rec:null,pot:null,msg:'',drops:[],ang:0,boil:0,cols:[],fail:0,dist:null,stirT:0};
+ const z=state==='town'&&P?(guBench()?28:P.zn):-1; /* the Apothecaries' Guild stands in the grove */BRW={k,z,ph:k==='barrel'?'bar':k==='distill'?'dpick':'fuel',t:0,heat:0,fire:0,wood:-1,h:1,steps:[],rec:null,pot:null,msg:'',drops:[],ang:0,boil:0,cols:[],fail:0,dist:null,stirT:0};
  if(k==='barrel')BRW.msg='Put an unfermented brew in a cask. It ferments while you play or are away.';else if(k==='distill')BRW.msg='Pick a potion to distill.';else BRW.msg='Light the fire: pick a log. Each wood burns at its own heat.'}
 function phClose(){BRW=null}
 const phNear=()=>{if(!BRW||!P)return false;if(BRW.k==='field')return !!nearFire()&&G.inv.some(v=>v&&v.startsWith('O:kit'));return nearStation()===BRW.k};
@@ -23339,7 +23631,7 @@ const GUIDE=[
  ['The combat triangle',['Every monster fights with one style, shown by its colour, and takes 1.5 times the damage from the style that beats it:','Magic beats melee foes.','Melee beats ranged foes.','Ranged beats magic foes.','Switch style any time with 1, 2 or 3. Each style has its own weapon, so keep one of each in your bag as you go.','Hitting foes trains the skill of the style you use (Attack, Ranged or Magic), and every hit trains Hitpoints too, which raises your health.']],
  ['Combat skills',['Attack, Ranged and Magic: better weapons and armour need higher levels. Smithy Brom in the town square sells weapons, Elda sells armour.','Hitpoints: your health. It grows with every hit you land.','Prayer: pick up bones in fights for Prayer XP. New prayers unlock as it rises: Protect at 1, Swift Feet at 5, Rapid Heal at 10, Battle Focus at 20, Iron Skin at 30 and Wrath at 40. Select one in the Pray tab and press Q in a fight. Prayers drain prayer points; prayer potions (E) fill them up. Outside dungeons prayers only work once you are blessed: at Prayer 30, see High Priestess Elowen in Moonshadow Abbey, on the lake far north-west of town.','Slayer: Sir Aldric in the town square gives you tasks to kill certain monsters. Finish them for XP and rewards. Boss tasks come later.','Summoning: followers that fight beside you. They cost prayer points once and stay until they fall. Melee at level 1, ranged at 15, a mage at 30, and more at once as you level.']],
  ['Gathering skills',['The Worldwalker tools: in each land someone has a hard quest for Woodcutting, Mining, Fishing and Hunter. Each gives one part, and the five parts of a skill make the best axe, pickaxe, rod or trap there is (Jack, Durrik, Old Marlo, Tobias). Corwin the wandering trader sometimes has a part too.','Fires: buy a fire starter from Pip, then click a log in your bag to light a fire anywhere outdoors and cook on it with E.','The Gloamdeep, a cave in the Elder Woods: its mouth is safe, and the further in you go the tougher it gets, from level 30 to 99. Four side rooms and the Gloam Mother\'s lair have treasure chests: beat the guards to open one. A chest fills again after 30 minutes.','Skilling bosses: the Stoneheart wakes in its hall, through the big doors in the west wall on level 1 of the mine (mine it with E) and the Iron Colossus at the forge (hammer bars into it with E). They never hurt you.','Gold panning: buy a gold pan from Dorrin, stand by any river and press E. It trains Mining. Click pay dirt to sift out ore; Dorrin trades gold nuggets for things to wear.','Woodcutting: an axe in your bag, then press E by a tree. Ordinary trees are level 1; oaks need 15, willows 30, and so on. Jack the lumberjack sells axes in the quarry.','Mining: a pickaxe in your bag, then E by a rock in the quarry or the mine. Dorrin sells pickaxes in the quarry. Adamantite (70) and runite (85) are only in the Dark Oak mine, in the east of the Dark Oak Forest; rocks last longer on each floor down.','Fishing: a fishing rod (Pip sells them), then E by the ripples at the lake and the coast. Every region has a fish of its own, in its rivers, lakes, sea, marsh or even its lava: look for the ripples (the big map shows them).','Hunter: Tobias at the Lakeside sells traps. Set one, wait, and collect what you catch.','Every gathering skill has a master who sells better tools as you level, and who gives you jobs for XP and coins (Chat / Job).']],
- ['Making things',['I (or the book-and-lens button left of Options) opens the Encyclopedia: every item in the game, what it is made from and where, and what it is used to make. Type to search; click an ingredient to jump to it.','The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Farms: there is one south-west of the town (follow the city wall) and one by Fernford. Pick from the farmer\'s beds for free, or buy seeds and grow your own in the plots with the wooden edge: they grow while you are away. Add crops to food you have already cooked to make a dish, such as rabbit stew (cooked rabbit, a carrot and a potato). A dish needs a higher Cooking level and heals more than any plain food of that level. You can grow herbs for potions in your plots too (Pharmacology).','The Skilling Guild, north of the city wall: a yard for Woodcutting, Mining, Fishing, Cooking, Smithing and Crafting, each open from level 60 in its skill. Everything is close together, there is a banker, and you learn 10% faster there. Guildmaster Aldous gives contracts that pay coins and guild marks; marks buy lessons, fragments, gems and skilling pieces.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
+ ['Making things',['I (or the book-and-lens button left of Options) opens the Encyclopedia: every item in the game, what it is made from and where, and what it is used to make. Type to search; click an ingredient to jump to it.','The Magma Behemoth: on the last level of the mine, step through the fiery gap. Feed it ore, bars or smithed gear for points; when it is full it erupts and gives Mining, Smithing and Crafting XP. Forgekeeper Ignar trades the points for the Magma set.','Cooking: cook raw meat and fish on a fire: the campfire in the garrison east of the town square, Old Marlo\'s cooking range at the port, the others in the world, or light one from your own logs (Pip sells fire starters). Cooked food heals more.','Farms: there is one south-west of the town (follow the city wall) and one by Fernford. Pick from the farmer\'s beds for free, or buy seeds and grow your own in the plots with the wooden edge: they grow while you are away. Add crops to food you have already cooked to make a dish, such as rabbit stew (cooked rabbit, a carrot and a potato). A dish needs a higher Cooking level and heals more than any plain food of that level. You can grow herbs for potions in your plots too (Pharmacology).','Eight guilds, one for each gathering and making skill, are marked with a shield on the map (N). Each opens at level 60 in its skill: everything is close together there and you learn 10% faster. The guild master gives contracts that pay coins and guild marks, and a quest that opens the guild\'s own bank chest. Marks buy lessons, fragments, gems and skilling pieces.','Smithing: at the forge (south of the quarry), smelt ore into bars, then hammer bars into weapons and armour at the anvil. You need a hammer: Marcus sells them.','Crafting: at the workshop, south of the town square, you spin, weave, sew and cut gems; Aurelia there buys what you make. The skill masters keep the other benches: the woodworking bench (paper, beams) by Jack\'s lodge in the quarry, the potter\'s wheel and kiln by the quarry\'s clay pit, and the fletching bench by Tobias\'s lodge at the Lakeside.','Pharmacology: brew potions from herbs at Veylin\'s workshop, up in the trees of the elven town in the Elven Grove. Your brewer\'s journal keeps the recipes you find.']],
  ['The dungeons',['Captain Garrick on the north road sends you into the dungeons. Each has 10 waves: a mini-boss joins on wave 5 and the boss arrives on wave 10.','Goblin Fields (level 1), Haunted Crypt (12) and Ashen Forge (22) are the first three; more open as you clear them.','Win to unlock the next dungeon and earn a big coin bonus (three times as much the first time).','If you fall, you come out by the dungeon\'s door. Half your pouch and up to 5 things from your bag stay behind in a chest just inside: go back in and walk up to it.','Once a dungeon is cleared, "Fight boss" takes you straight to its boss. Bosses can drop pieces of their own named armour and weapons (uniques): rare, so keep trying!','Uniques wear down as you fight. At 0 they work like plain gear until repaired. Break down spare ones into fragments at the Gemsetter\'s bench in the workshop, and use the fragments to repair the ones you keep, there or at Brom\'s and Elda\'s.','Enhanced gems are a rarer boss drop, in a hot pink box. Every boss unique has 3 gem slots: set gems at the Gemsetter\'s bench, and take them out again for free. Hover over the little gems on Captain Garrick\'s dungeon cards to see which boss drops what.',' Captain Garrick keeps your collection log, and holds drops when your bag is full.']],
  ['Coins and the bank',['Coins you pick up go into your pouch. The bank in the bank square (west of the town square) keeps them safe.','Shops take coins from your pouch first, then from the bank.','Sell items only to the merchant who sells that kind of thing: weapons to Smithy Brom, armour to Elda, food and potions to Olwen. They pay a third of the price.','If you are knocked out out in the world, half your pouch and up to 5 things from your bag lie at your gravestone, marked on the map. Fetch them within 15 minutes, or the coins are gone and the things go to the gravedigger in the nearest town, who gives them back for a fee. Bank your coins now and then!']],
  ['Getting around',['N opens the world map: hover over places for their names.','The map starts black outside your home lands. Walking clears it around you, and the cartographer by each town\'s teleport stone maps his whole land, then marks the way to the next, if you do a job for him.','Osric, the cartographer in the town square, also gives quests that mark the great dungeons on your map, one after the other.','Teleport stones: walk up to one to remember it, then press E at any stone to travel to the others you know. Some need a Magic level.','Every town has a carriage: pay to ride to the other towns on the same land. To cross the sea, take a boat from a port to another port.','Inns: walk in and talk to the innkeeper at the counter to make that inn the place you wake up if you are knocked out out in the world.','Careful in the wilds: lava burns and sets you on fire, cacti prick, and the monsters get tougher the further out you go.']],
@@ -24421,7 +24713,7 @@ const NET=(window.SideQuest&&window.SideQuest.net)||null; /* null outside the ar
 const TPT=6; /* steps per turn */
 /* the world's version: bump it whenever the fight, the town, the kit or the world's data changes, so players on
    different versions of the page never share a world (they would drift apart) */
-const GF_SIM=150; /* 150: bank notes can be traded (player/bank.js); Castle Draymoor (world/vampire-castle.js); more kinds of weapon, melee, ranged and magic (data/weapon-kinds.js); bait in traps; the farms' clear ground and meals (skills/farming.js), the Skilling Guild's pond and benches (guild-data.js), the Gloamdeep (zone DPZ, gloam-data.js, gloamdeep.js) */ /* 149: eighteen more world events (world/more-events.js) */ /* 148: nine new summons with their own levels and points (combat/new-summons.js); 147: the Elder Dragon has a sixth of its health, its fireballs do ranged damage and it stomps (melee) */ /* 146: aiming and magic specials out in the open country north and west of town (applyOrder 'in', fireA) */ /* 145: the Stoneheart's hall (zone SKZ, skCross); the caves' shapes (world/caverns.js); longbows shoot 25% further (bowLife); Moonshadow Abbey (world/abbey.js: solid walls, safe ground, a pad, a carriage and a road); the blessing (kit bl: prayers outside dungeons, blStep) */ /* 144: cosmetics in the kit's look (look.ac, gold panning's nugget trade); the mining and smithing bosses (SKB, order sb); deep caves (aDk: tougher further in, a safe mouth); slower in the woods (brushMul); twice the wild country's animals (HUNT); the goblin camp moved near town (WOA 21); world events (WEV, order ev, their creatures in HUNT); the skill masters' buildings (IB), moved stations (wstBlk) and the Hollow Captain's spot */ /* was: */ const GF_SIM0=143; /* 143: horses: whistle (order hr), ride 60% faster in the open world (p.rd, p.rw, kit hr); 142: the elven weapons rebalanced (+17, the blade fast with a bleed, the bow and staff further with homing), four more crafted weapons */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
+const GF_SIM=150; /* 150: bank notes can be traded (player/bank.js); Castle Draymoor (world/vampire-castle.js); more kinds of weapon, melee, ranged and magic (data/weapon-kinds.js); bait in traps; the farms' clear ground and meals (skills/farming.js), the eight guilds' grounds, zone 0 all round them, no monsters in them (guild-data.js), the Dark Oak's teleport stone, the Gloamdeep (zone DPZ, gloam-data.js, gloamdeep.js) */ /* 149: eighteen more world events (world/more-events.js) */ /* 148: nine new summons with their own levels and points (combat/new-summons.js); 147: the Elder Dragon has a sixth of its health, its fireballs do ranged damage and it stomps (melee) */ /* 146: aiming and magic specials out in the open country north and west of town (applyOrder 'in', fireA) */ /* 145: the Stoneheart's hall (zone SKZ, skCross); the caves' shapes (world/caverns.js); longbows shoot 25% further (bowLife); Moonshadow Abbey (world/abbey.js: solid walls, safe ground, a pad, a carriage and a road); the blessing (kit bl: prayers outside dungeons, blStep) */ /* 144: cosmetics in the kit's look (look.ac, gold panning's nugget trade); the mining and smithing bosses (SKB, order sb); deep caves (aDk: tougher further in, a safe mouth); slower in the woods (brushMul); twice the wild country's animals (HUNT); the goblin camp moved near town (WOA 21); world events (WEV, order ev, their creatures in HUNT); the skill masters' buildings (IB), moved stations (wstBlk) and the Hollow Captain's spot */ /* was: */ const GF_SIM0=143; /* 143: horses: whistle (order hr), ride 60% faster in the open world (p.rd, p.rw, kit hr); 142: the elven weapons rebalanced (+17, the blade fast with a bleed, the bow and staff further with homing), four more crafted weapons */ /* 136: boats put everyone on the pier, 2026-12-16. */ /* 135: dev mode's tools work online (kit.dev), 2026-12-16. */ /* 134: the rivers and marshes it2 drew, with Redmesa, 2026-12-16. */ /* 133: Redmesa, the sand people's town, 2026-12-16. */ /* 131: fewer trees (and cactuses) on the new hills, 2026-12-15. */ /* 130: the elven villages are up in the trees, 2026-12-15. */ /* 129: the newest bosses each drop the full set in the style of their weapon, 2026-12-15. */ /* 128: weapons: slow and fast uniques, critical hits, homing shots, 2026-12-15. */ /* 127: the elven town is up in the trees, an area of its own (ELZ), 2026-12-15. */ /* 126: creatures with nobody near stand still everywhere (online lag), 2026-12-15. */ /* 125: the last five bosses of the Forgotten Realm, 2026-12-15. */ /* 124: five more (Blazing Desert to Cinderwood); realm bosses can't be pushed, 2026-12-15. */ /* 123: the next five bosses of the Forgotten Realm, 2026-12-15. */ /* 122: the first six bosses of the Forgotten Realm (RZ, their weapons and sets), 2026-12-15. */ /* 121: the Forgotten Realm (zone RLM, its creatures, the portal's order tp r), and the Vault's and the Throne's grounds always in zone 0, 2026-12-15. */ /* 120: the Hollow Throne (floors 15-19, its echoes HTP, its weapons) and its grounds south of Emberwatch Fort, 2026-12-15. */ /* 119: the Sunspire Vault (floors 10-14, its mirrors, beams and storm VTP, its weapons) and its grounds south of the Ruins, 2026-12-15. */ /* 118: the Deepforge (its floors follow the spire's in SPF, its plates DFP, its weapons) and its grounds in zone 40, 2026-12-15. */ /* 117: Madame Fenwick's shop moved to the bank road (zone 7), 2026-12-15. */ /* 116: walk-in shops and inns (IB, ibBlkW), the town's roads and trees round them, 2026-12-15. */ /* 115: enhanced gems (drops, weapon gems), 2026-12-15. */ /* 114: the Gemsetter's bench is solid; worn-out uniques, 2026-12-15. */ /* 113: the Magma Hollow (zone MGZ), its solid Behemoth, the Magma set, 2026-12-15. */ /* 112: the Dark Oak mine (zones DKM on, its hill DHILL, its monsters), 2026-12-15. */ /* 111: the inns (INNS, solid via innBlk; the kit's inn is where knockOut wakes you), 2026-12-14. */ /* 110: the magic specials: an arcane nova, and each unique staff its own (mSpec, MSP; p.wd the Lunar ward), 2026-12-14. */ /* 109: lava, cactus and being on fire hurt out in the world (p.onf, hazStep), half your pouch dropped when knocked out there (2026-12-14). */ /* 108: the Silverbough Spire (modes spire / sboss, its bosses' bullet hell, bouncing shots, kit su / sc, 2026-12-14). */ /* 107: the new world from it2's map picture (land grid, areas moved, roads, bridges, 2026-12-13). */ /* 106: Veylin's workshop east of the elven town is safe ground like the town (inElfT), pharmacology potions in the kit (it2, 2026-12-13). */ /* 105: teleport stones, order tp with s (it2, 2026-12-12). */ /* 104: Dawnwatch Keep and the south-west peninsula; monsters chase further and hurry home (it2). */ /* 103: the coast and Frostpeak's foot wander (it2, no straight lines). */ /* 102: the bank square, quarry, forge and workshop back next to the town square (it2). */ /* 101: the world twice as big, the land between the areas doubled (it2, 2026-12-10). */ /* 100: the elven town (solid houses, a safe square, Sylwen heals) (it2, 2026-12-10). */ /* 99: the world is 9x bigger: new land all round, the old ridge has a pass and ends in the north (it2, 2026-12-10). */ /* 97: the dungeon exit opens in the middle of the arena; step off it first if you were standing there (it2, 2026-12-10). */ /* 96: solid fence round the dungeon, Olwen moved, the Air obelisk makes air runes only (it2, 2026-12-09). */ /* 95: prayers and the special work in solo dungeons; walk to the arena edges (2026-12-09). */ /* 93: dungeon arenas are 1.5x bigger each way, and far-off foes walk in faster (it2, 2026-12-09). */ /* 92: the extra weapons slot between the main tiers by level and max hit (it2, 2026-12-09). */ /* 91: pets in the keep stay near you and don't walk through walls (it2, 2026-12-09). */ /* 90: walking up and down the screen is as quick as left and right (it2, 2026-12-09). */ /* 89: the town's invisible wall at y 168 is gone: walk up to the wall, round the Weapons and Armour buildings (G, it2 2026-12-09). 88: shots fly on into the next area outside (it2, 2026-12-09). 87: the keep's way out on every floor (it2, 2026-12-08). 86: the magic special lands where you aim anywhere in the keep. 85: pet chances are 1 in 250 for bosses, 1 in 150 for mini-bosses (it2, 2026-12-08). 84: the keep is one corridor maze per floor (it2, 2026-12-08). 83: fights outside follow the dungeon rules (crits, burns, armour by attack type...; 82 computers would disagree). 82: the Iron sword (melee tier 11; kits from 81 don't know it). 81: the Entwood staff (magic tier 10; kits from 80 don't know it).  80: the Web Queen rolls for her cape (1 in 10) for every player. 79: boss armour sets for dungeons 7-9 (Pharaoh's Regalia, Shadowsteel, Stormcaller) and their specials. 78: prayers and prayer potions work outside the dungeons. 77: combat works everywhere outside the dungeons (it2). 76: walls fixed at the forge (Marcus's stall) and the workshop (under the halls' roofs) (it2); 75: out hunting, shots fly (PA) and animals drop bones (HD), prayers work, hits weaker below an animal's Hunter level, the Swiftsnare lures only foxes (it2); 74: the Elder Dragon waits, immune, through its 6 s entrance (e.intro); 3D: walking goes the way the screen shows, in finer steps (-8 to 8) (bb); 73: mini-bosses from the 2nd dungeon on have a special every 20 s (bb); 72 also: every regular monster has its own look (bb); 72: monster roles (tank, fast, heavy, quick) and levels on the combat scale (bb); 71: drops last twice as long, pets and summons pick them up (bb); 70: combat levels on the kit (cl) (bb); 69: tree ents in the Dark Oak Forest, thicker fog (bb); 68: the old keep's outer wall, a smaller bank (bb); 67: keep relic tasks from Sir Aldric, on his third task card (bb); 66: the keep's chests each in their own guarded room, doors never shut (bb); 65: the old keep is a maze of rooms over 5 floors (bb); 64: the old shaft is 3x bigger (bb); 63: the old keep, room by room (bb); 62: the old shaft (zn 19): big rocks, a gem rock and level 80 monsters (bb); 61: the Dark Oak Forest (zn 18): its map, walls, wolves and bears (bb); 60: steel bars, dark oaks, support beams and Dorrin's quest (bb); 59: the quarry's cliff is gone (bb); 58: the lake's new shape (bb); 57: the western mountains, the mine moved into them (bb); 56: no attacking with your weapon away (bb); 55: walk anywhere on the world map, roads 15% faster (bb); 54: the coast road is a whole chunk and the savanna's river is gone (bb); 53: the coast road (zn 17) and the port half a chunk south, fighting scares animals in the woods, a second click on your style puts your weapon away (bb); 52: the box trap needs Hunter 15 (bb); 51: traps wait 6 s and their spot tires (bb); 50: one world map: the areas above ground join up, and the south trail (zn 16) links the lakeside and the savanna (bb); 49: a gate into the sheep pen (bb); 48: golden food heals 1.5x, then +0.5 HP and prayer a second for 5 s (bb); 47: the sheep pen moves to the North woods, and its fence is solid (bb); 46: Crafting, the workshop (zn 15) east of the forge, the ammo slot (bb); 45: Smithing, and the forge (zn 14) south of the quarry (bb); 44: the kit carries Mayhem and Chaos bests (lb) for the leaderboards (bb); 43: master stock weapons 8-9, armour sets 17-22, artifacts 6-8 (bb); 42: boss special attacks from the 4th boss on, player slow / root (bb); 41: the spirit cleric heals other summons (bb); 40: dungeon drops land where you can walk (bb); 39: the Fury Surge prayer (bb); 38: attacks in the wilds and the mine work as in a dungeon, with the special (bb); */ /* 37: golden food heals double (eat order g); each boss weapon its own attack (bb); */ /* 36: better drop chances after 20 kills with no drop (bb); */ /* 35: followers hit 10% harder (bb); */ /* 34: Chaos mode (bb); */ /* 33: a trap's scare ring is 160 and works for any player; animals in it run (bb); */ /* 32: wider zone gates and dungeon exit (bb); sacks are items holding a mix (bb); */ /* 31: standing by your trap scares animals off; prayer refills when the exit opens (bb); 30: a dungeon's exit opens after the last boss (bb); 29: the Elder Dragon drops the Infernal cape (bb); 28: bats, vampires and werewolves in the mine (bb); 27: the quarry and the mine, zones 9-13 (bb); 26: a lion and a rhino on the isle (bb); 25: the sea monster isle, zone 8 (bb); 24: skilling sets (bb); 23: unique traps (bb); 22: trading, the house teleporter's 'tp' to the Lakeside (bb); 21: the Elder Dragon's bleed and fire weapons (bb); 20: the new mini-bosses drop pets (bb); 19: melee +25% and melee armour tk / hpb; guardian, cleric, beast followers (bb); 18: the special no longer waits for the attack cooldown (bb); 17: a team that won comes out in front of the keep (bb); 16: the dragon stays at the top; Mayhem pays by kills (mC) (bb); 15: boss slayer tasks raise drop and pet odds (bb); 14: Mayhem has no coin drops and counts its time, mE (bb); 13: the economy rework, smaller coin drops (bb); 12: seven more dungeons, the dragon's breath (bb); 11: no food drops (bb); 10: the bank square, zn 7 (bb); 9: home teleport order tp (bb); 8: parties (bb); 7: animals carry a slow-down (bb); 6: bb's north road and port zones on top of G's 5; 5: away time winds down instead of resetting (G); 4: hunting animals in the world (bb); 3 was the online fixes */
 const MAXP=8,SRVMAX=10; /* players in a private server, and in Official 1 */
 let ROOM=null,ONLINE=false,MSID='',NQ=[],curT=null,curTicks=0,WP='town',GO=null,AFT=0,inTurn=-9,lastSnap=0,fixFor=[],
  lobbyMsg='',codeTxt='',codeEdit=false,quiet=false,netConn=true,netDesyncs=0,SRV=null,svList=null,svAt=-1e9,
@@ -25336,6 +25628,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  /* what you gather */
  for(const g of (GSP[z]||[]).concat(flxNear(700).map(g=>({g,x:g.x-O[0],y:g.y-O[1],k:'flax',dt:g.dt})))){const q=g.g||g,nm=g.k==='herb'?HERBS[g.t].n:g.k==='relic'?'Dig site':cap(g.k);
   add(g.x,g.y+4,24,g.k==='flax'?56:34,nm+(g.dt>0?' (growing back)':''),[[g.k==='relic'?(g.tr?'Dig for treasure':'Dig for relics'):(g.k==='clay'||g.k==='sand'?'Dig ':'Pick ')+nm.toLowerCase(),()=>Math.hypot(g.x-P.x,g.y+6-P.y)<38&&nearGsp()===q,()=>startGather(q)]],{gy:g.y+10})}
+ for(const g of guGs()){if(Math.abs(g.x-P.x)>700||Math.abs(g.y-P.y)>700)continue;const h=g.k==='herb',nm=h?HERBS[g.t].n:'Trap';add(g.x,g.y+4,24,34,nm+(g.dt>0?h?' (growing back)':' (set)':''),[[h?'Pick '+nm.toLowerCase():'Empty the trap',()=>nearGsp()===g,()=>startGather(g)]],{gy:g.y+10})} /* the guilds */
  for(const g of frmNear(700)){const k=frmC(g),q=g.own&&frmPl(g),n=k?CROP[k].n:'Your plot';add(g.x-O[0],g.y-O[1],44,40,n+(g.dt>0||q&&frmGr(q)<1?' (growing)':''),[[g.own&&!q?'Plant...':q&&frmGr(q)<1?'Look at it':'Pick '+cropPl(k),()=>nearGsp()===g,()=>startGather(g)]],{gy:g.y-O[1]+4})} /* the farms */
  if(z===2)for(const s of SHEEP)add(s.x,s.y,20,34,'Sheep',[['Shear the sheep',nearPen,startShear]],{gx:PEN[0]+PEN[2]/2,gy:PEN[1]+PEN[3]+20});
  /* ways in and out */

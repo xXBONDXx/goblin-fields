@@ -27,9 +27,9 @@ function drawPen(){const [x,y,w,h]=PEN;ctx.fillStyle='#5e8a32';ctx.fillRect(x,y,
  ctx.fillRect(g0-3,y+h-8,6,14);ctx.fillRect(g1-3,y+h-8,6,14); /* gate posts, and the gate swung open inside */
  ctx.fillStyle='#8a5e34';ctx.fillRect(g1-5,y+h-PGW+4,4,PGW-8);ctx.fillRect(g1-9,y+h-PGW+6,4,PGW-12);ctx.fillStyle='#6a4424';ctx.fillRect(g1-9,y+h-PGW+10,8,2);ctx.fillRect(g1-9,y+h-14,8,2);for(let j=17;j<h;j+=17){ctx.fillRect(x-2,y+j-5,4,10);ctx.fillRect(x+w-2,y+j-5,4,10)}
 }
-function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of frmNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a farm's bed */for(const g of GSP[P.zn]||[]){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
+function nearGsp(){if(state!=='town'||!P)return null;let b=null,bd=40;for(const g of flxNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a field out in the world (flax.js) */for(const g of frmNear(40)){const d=Math.hypot(g.x-WO[P.zn][0]-P.x,g.y+6-WO[P.zn][1]-P.y);if(d<bd){bd=d;b=g}} /* a farm's bed */for(const g of (GSP[P.zn]||[]).concat(guGs())){const d=Math.hypot(g.x-P.x,g.y+6-P.y);if(d<bd){bd=d;b=g}}return b}
 let GTH=null,CRP=null; /* gathering {g: spot or 'pen'}, crafting {r: CRR index}; w = seconds into this one */
-function startGather(g){if(g.k==='crop')return frmUse(g);if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
+function startGather(g){if(g.k==='crop')return frmUse(g);if(g.gu&&!guOK(g.k==='herb'?'pharm':'hunt'))return guNo(g.k==='herb'?'pharm':'hunt');if(g.k==='gtrap'&&g.dt>0)return note('Nothing in this trap yet.',2);if(g.dt>0)return note('Nothing left here: it will grow back soon.',2);GTH={g,w:0};CHP=FSH=MNP=CKP=SMP=CRP=null}
 const crB=()=>{let b=-1;for(const v of bagT())if(v&&v[0]==='C'&&works(v))b=Math.max(b,+ip(v)[1]||0);return b>=2?CTB[b]:{sp:0,nb:0}};
 const hasTool=c=>bagT().some(v=>v&&v[0]==='C'&&works(v)&&(+ip(v)[1]>=2||+ip(v)[1]===(c==='c'?0:1)));
 const nearPen=()=>state==='town'&&P&&P.zn===2&&P.x>PEN[0]-30&&P.x<PEN[0]+PEN[2]+30&&P.y>PEN[1]-20&&P.y<PEN[1]+PEN[3]+44; /* inside the pen or round it */
@@ -107,10 +107,10 @@ function craftUpdate(dt){flxTick(dt);frmTick(dt);for(const L of GSP)if(L)for(con
  if(GTH){if(mv||state!=='town'||(GTH.g==='pen'?!nearPen():nearGsp()!==GTH.g)){GTH=null;return}GTH.w+=dt;if(GTH.w<1.4)return;GTH.w=0;
   if(GTH.g==='pen'){const s=SHEEP.find(q=>q.w);if(!s){note('All the sheep are shorn. Their wool grows back in a bit.',2.5);GTH=null;return}if(!invAdd('F:wool')){note('Your inventory is full!');GTH=null;return}
    s.w=0;s.rt=30;G.log['F:wool']=1;G.xp.craft+=sxp('craft',3);lvl('craft');splat(P.x,P.y-48,'+1 wool','#fff');sfx('click');save();return}
-  if(GTH.g.k==='crop')return frmPick(GTH.g); /* farming.js */
+  if(GTH.g.k==='crop')return frmPick(GTH.g); /* farming.js */if(GTH.g.k==='gtrap')return guTrap(GTH.g); /* guild.js */
   if(GTH.g.k==='relic'){const g=GTH.g,id=g.tr===2?'F:fidol':g.tr?'F:scarab':'F:relic',nm=g.tr===2?'Forgotten idol':g.tr?'golden scarab':'ancient relic'; /* tr 2: the Forgotten's ruins (it2, 2026-12-17) */if(g.dt>0){GTH=null;return}if(Math.random()<.2){if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}G.log[id]=1;splat(P.x,P.y-48,'+1 '+nm,'#e8d090');sfx('drop');note('You dig up '+(g.tr?'a ':'an ')+nm+'!',2.5);g.dt=45*dv('res');GTH=null}
    else{const c=Math.round((g.tr===2?30+Math.random()*70:g.tr?15+Math.random()*40:5+Math.random()*20)*dv('gold'));G.purse=(G.purse||0)+c;splat(P.x,P.y-48,'+'+c+' old coins','#e8c020');sfx('coin',60)}G.xp.craft+=sxp('craft',4);lvl('craft');save();return}
-  const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}
+  const g=GTH.g,id=g.k==='herb'?'E:'+g.t:'F:'+g.k;if(g.dt>0){GTH=null;return}if(!(g.k==='herb'?gotIt(id):invAdd(id))){note('Your inventory is full!');GTH=null;return}
   if((g.k==='flax'||g.k==='herb')&&evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080'); /* a bountiful harvest (world/more-events.js) */
   G.log[id]=1;if(g.k!=='herb'){G.xp.craft+=sxp('craft',2);lvl('craft')}splat(P.x,P.y-48,'+1 '+iName(id).toLowerCase(),g.k==='herb'?HERBS[g.t].c:'#d8c890');sfx('click');
   if(g.k==='flax'||g.k==='herb'){g.n--;if(g.n<=0){g.dt=(g.k==='flax'?20:40)*dv('res');if(g.w)FLXR.add(g);GTH=null}}save();return}

@@ -14,7 +14,7 @@ function chatBox(){if(chatI<0||!CHAT[tab]){chatS=-1;return}const L=CHAT[tab],n=N
  if(last)btn(x+w/2-60,y+h-46,120,32,'Goodbye',()=>{chatI=-1});else{btn(x+w/2-130,y+h-46,120,32,'Next',()=>{chatI++});btn(x+w/2+10,y+h-46,120,32,'Goodbye',()=>{chatI=-1})}
  tip=null}
 /* every screen coded in the game, by NPC id (an NPC without one gets shopData if its file has a shop, else shopVil) */
-const SHOPFN={gdm:()=>shopGuild(),gdb:()=>shopBank(1),dwp:shopDwp,evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
+const SHOPFN={dwp:shopDwp,evf:shopFest,evs:shopSmug,kc:shopKChest,lc:shopLChest,dev:shopDev,lb:shopLB,mo:()=>shopUG('fi'),w:shopW,a:shopArm,s:shopSup,q:()=>qGuide?shopGuide():shopQuest(),v:shopArt,d:shopArea,h:shopLand,c:shopStyle,g:shopGen,bu:shopButcher,tr:shopTrapper,bk:shopBank,lj:shopLumber,mn:shopMiner,mb:shopBrother,sm:shopSmith,cr:shopCraft,el:shopElf,eh:shopHeal,ab1:shopHeal,abp:shopPriest,wt:shopTrader,ap:()=>shopApo(),sw:()=>shopDgn(0),dk:()=>shopDgn(1),svk:()=>shopDgn(2),htk:()=>shopDgn(3),hdk:()=>shopDgn(4),rmb:()=>shopBank(1),rmh:shopHeal,s1:()=>shopArt('s1'),s2:()=>shopArt('s2'),s3:()=>shopArt('s3')};
 /* shops made in the NPC Builder: an NPC file's shop: {greet, sells: ['f:trout', 'p:pray 350'] (item id, then a price if not the
    usual one), buys: 'qf' (the first letters of the item ids they buy), pays: {q: 1.5} (more than a third for these), wallet,
    sellText}. Only for NPCs with no screen of their own above. Shops are on your own screen only, so this is safe online */
@@ -102,6 +102,7 @@ function sqSec(id){if(SQSEC[id])return SQSEC[id];const [t,a]=ip(id),need=L=>L.re
  if(t==='l'){const k=Object.values(TREES).find(q=>q.log===+a);v=.8*(k.sl||1)/sqHit(.6,k.lv,.9)/1.2*1.25}
  else if(t==='n'&&ORES[a])v=.8/sqHit(.5,ORES[a].lv,.9)/1.2*1.6;
  else if(t==='q'&&FISH[a])v=1.5/sqHit(.5,FISH[a].lv,.85)/1.2*1.6;
+ else if(t==='O')v=12;else if(t==='E')v=4;
  else if(t==='h')v=8;else if(t==='G')v=20;
  else if(t==='B'&&BARS[a])v=1.2+need(BARS[a].ore);
  else if(t==='f'){const r=Object.keys(COOKR).find(q=>COOKR[q].o===id);if(r)v=.8+sqSec(r)}
@@ -117,6 +118,7 @@ function sqOpts(k){const lv=G.lv[k],L=[];
  if(k==='fish')for(const f in FISH){if(FISH[f].lv<=lv)L.push(['q:'+f,FISH[f].lv,FISH[f].xp])}
  if(k==='hunt')for(const a of hAni()){if(ANI[a].lv>lv)continue;L.push(['h:'+a+':1',ANI[a].lv,ANI[a].xp]);if(ANI[a].lv<=KNIFE_MEAT||hasKnife())L.push(['h:'+a+':0',ANI[a].lv,ANI[a].xp])}
  if(k==='cook')for(const r in COOKR){if(COOKR[r].lv<=lv)L.push([COOKR[r].o,COOKR[r].lv,COOKR[r].xp])}
+ if(k==='pharm'){for(const r of PHR)if(!r.x&&!r.f&&r.lv<=lv&&G.ph&&G.ph.j[r.k])L.push(['O:'+r.k+':100:300:0',r.lv,6+r.lv]);HERBS.forEach((h,i)=>L.push(['E:'+i,0,2]))} /* potions you know, and herbs (the guild's contracts) */
  return L.sort((a,b)=>b[1]-a[1])}
 function sqNew(m){const k=SQM[m],L=sqOpts(k);if(!L.length)return note('Come back when you can do some '+SK[k]+'.');
  const o=L[R(0,Math.min(2,L.length-1))];if(!G.sq)G.sq={};
@@ -307,7 +309,7 @@ const LCNEED=[['h:fox:1',100],['q:trout',100],['f:fox',100]];
 const RCNEED={23:[['F:relic',40]],24:[['F:ebark',10],['l:7',30]],25:[['F:fcrys',10],['q:icefish',30]],26:[['F:mdust',10],['F:mstone',30]],27:[['F:mmoss',10],['E:6',30]],
  28:[['F:esilk',10],['l:8',30]],29:[['F:scarab',10],['F:sstone',30]],30:[['F:ecore',10],['F:obsid',30]],31:[['F:pmap',10],['q:marlin',30]],32:[['F:ffang',10],['F:frore',30]]};
 let LCZ=1; /* the chest that's open: 1 = the Lakeside's, else a region's zone */
-const lcOpen=n=>{if(n&&DHZ(n.z)&&n.z!==DHZ0+3)return true; /* the dwarven towns' chests have no lock; the camp's (hall 3) keeps the Ashen Cliffs' */const z=n&&(n.z===ELZ?28:n.z===DHZ0+3?40:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
+const lcOpen=n=>{if(n&&(n.g||GLK[n.z]))return guDone(n.g||n.z); /* a guild's */if(n&&DHZ(n.z)&&n.z!==DHZ0+3)return true; /* the dwarven towns' chests have no lock; the camp's (hall 3) keeps the Ashen Cliffs' */const z=n&&(n.z===ELZ?28:n.z===DHZ0+3?40:n.z)||1; /* the elven town's chest is up in the trees, its lock is still the grove's (28) */return RCNEED[z]?!!(G.rch||{})[z]:!!G.lch},lcNeed=()=>RCNEED[LCZ]||LCNEED,lcProg=()=>{if(!RCNEED[LCZ])return G.lcp;G.rcp=G.rcp||{};return G.rcp[LCZ]=G.rcp[LCZ]||[]};
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
@@ -318,7 +320,7 @@ function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y
  tx(q?'Your task: slay '+KCN+' Web Queens ('+q.k+' / '+KCN+')':'Sir Aldric holds the key. He will ask you to slay '+KCN+' Web Queens.',W/2,y+104,q?'#8f8':'#fff',12,'center');
  tx(kcOK()?'Ask him for the keep chest task.':'He gives that task at '+kcWhy()+'.',W/2,y+130,kcOK()?'#e8c020':'#f88',11,'center');
  tx('(The 5th dungeon\'s boss. A "Fight boss" rematch counts.)',W/2,y+156,'#999',10,'center')}
-function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);const LCNEED=lcNeed(),Q=lcProg();const x=W/2-250,y=100;card(x,y,500,330);
+function shopLChest(){if(lcOpen({z:LCZ}))return shopBank(1);if(GLK[LCZ])return guChest(LCZ);const LCNEED=lcNeed(),Q=lcProg();const x=W/2-250,y=100;card(x,y,500,330);
  tx('A locked bank chest',W/2,y+30,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right here.',W/2,y+52,'#bbb',10,'center');
  tx('Hand in, a few at a time if you like:',W/2,y+84,'#ddd',11,'center');
  LCNEED.forEach(([id,need],k)=>{const yy=y+100+k*56,got=Q[k]||0,bag=ugCount(id);slot(x+60,yy,44,id,()=>{});

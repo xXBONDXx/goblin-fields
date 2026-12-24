@@ -219,7 +219,8 @@ function questList(){const L=[];
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasC(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
- if(G.gc){const c=G.gc,d=guHave(c);L.push({h:'Guild contract: '+GUK[c.k].n.toLowerCase(),l:c.L.map(([id,n])=>Math.min(hasC(id),n)+'/'+n+' '+iName(id).toLowerCase()).concat(c.end?[c.late?'Late: half pay':'Time left: '+guLeft(c)]:[]),d,s:d?'Done: take it to Aldous':null})}
+ if(G.gc){const c=G.gc,d=guHave(c);L.push({h:'Guild contract: '+GUK[c.k].n.toLowerCase(),l:c.L.map(([id,n])=>Math.min(guHas(id),n)+'/'+n+' '+guNm(id).toLowerCase()).concat(c.end?[c.late?'Late: half pay':'Time left: '+guLeft(c)]:[]),d,s:d?'Done: take it to '+guGm(c.g)+' ('+GLK[c.g].t+')':null})}
+ for(const k in GUQ){const q=guQs(k);if(q){const L_=GUQ[k].map(([id,n],i)=>[Math.min(n,(q.g[i]||0)+guHas(id)),n,id]),d=L_.every(o=>o[0]>=o[1]);L.push({h:GLK[k].n+': the bank chest',l:L_.map(([a,n,id])=>a+'/'+n+' '+guNm(id).toLowerCase()),d,s:d?'Done: take them to '+guGm(k)+' ('+GLK[k].t+')':null})}}
  for(const m in G.shq||{}){const q=G.shq[m];if(!q||!SHQ[m])continue;const g=SHQ[m].filter(([id,n],i)=>q.g[i]>=n).length,d=g>=SHQ[m].length&&q.k>=SHQK;
   L.push({h:'Master order ('+MJN[m]+')',l:['Goods handed in '+g+'/'+SHQ[m].length,SHQN[m]+'s '+Math.min(q.k,SHQK)+'/'+SHQK],d,s:d?'Done: hand it in':null})}
  {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}L.push(...nfQuests(),...qlQuests());

@@ -26,7 +26,7 @@ function frmPlant(g,k){if(nearGsp()!==g||frmPl(g))return;if(bl(crSk(k))<CROP[k].
  if(!G.farm)G.farm={};G.farm[g.own]={k,at:Date.now(),n:frmN(k)};sfx('click');burst(P.x,P.y+6,8,['#6a4a2a','#8a6a3a'],50,.4,120);note('Planted! Your '+cropPl(k)+' will be ready in '+CROP[k].t+' minutes, even while you\'re away.',3.5);save()}
 /* one picked (craftUpdate, crafting.js) */
 function frmPick(g){const q=g.own&&frmPl(g),k=frmC(g),id=k&&crId(k),sk=k&&crSk(k);if(!k||g.dt>0||g.own&&(!q||frmGr(q)<1)){GTH=null;return}
- if(!invAdd(id)){note('Your inventory is full!');GTH=null;return}if(evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080');
+ if(!(sk==='pharm'?gotIt(id):invAdd(id))){note('Your inventory is full!');GTH=null;return}if(evHarv()&&invAdd(id))splat(P.x,P.y-62,'Harvest! +1','#ffe080');
  G.log[id]=1;G.xp[sk]+=sxp(sk,4+Math.round(CROP[k].lv*.5));lvl(sk);splat(P.x,P.y-48,'+1 '+CROP[k].n.toLowerCase(),CROP[k].c);sfx('click');
  if(q){if(--q.n<=0){delete G.farm[g.own];GTH=null}}else if(--g.n<=0){g.dt=60*dv('res');GTH=null}save()}
 function frmTick(dt){for(const L of FRMS)for(const g of L)if(g.dt>0){g.dt=Math.max(0,g.dt-dt);if(!g.dt)g.n=4}}

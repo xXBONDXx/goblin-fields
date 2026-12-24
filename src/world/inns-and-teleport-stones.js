@@ -9,7 +9,7 @@ var TPHIT=-1e9;
 const TPS=(()=>{const L=[{id:'town',n:'The town square',z:0,x:TPTOWN[0],y:TPTOWN[1],lv:1}],c=(z,id,n,lv)=>{const f=RCAMP[z].f,d=z===28?[-95,55]:TPOFF;L.push({id,n,z,x:f[0]+d[0],y:f[1]+d[1],lv})};
  c(23,'ruin','Ancient Ruins camp',15);c(24,'elder','Elder Woods camp',25);c(26,'moon','Moonshadow Lake camp',30);c(25,'ice','Icewind Wilderness camp',35);
  c(27,'mire','The Mire camp',35);c(28,'elft','The elven town',45);c(29,'desert','Blazing Desert camp',50);c(30,'volc','Ember Volcano camp',60);
- c(31,'isle','Seafarer Isle camp',70);c(32,'frost','Frostpeak camp',85);for(const z in NRG)c(+z,...NRG[z].tp); /* the new regions' camps (2b) */L.push({id:'keep',n:'Dawnwatch Keep',z:33,x:TPKEEP[0],y:TPKEEP[1],lv:20});return L})();
+ c(31,'isle','Seafarer Isle camp',70);c(32,'frost','Frostpeak camp',85);for(const z in NRG)c(+z,...NRG[z].tp); /* the new regions' camps (2b) */{const g=GDL.find(q=>q.k==='mine');L.push({id:'doak',n:'The Dark Oak',z:0,x:g.x-WO[0][0]+520,y:g.y-WO[0][1]+385,lv:20})} /* by the Miners' Guild */L.push({id:'keep',n:'Dawnwatch Keep',z:33,x:TPKEEP[0],y:TPKEEP[1],lv:20});return L})();
 for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads */
 /* ================= the inns (it2, 2026-12-14) =================
    "Each town with inhabitants gets an inn in their style, with an innkeeper you talk to to make it where you respawn, for a large fee."

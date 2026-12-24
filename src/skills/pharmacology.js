@@ -169,7 +169,7 @@ CBN.push('gem');FURN.push([WST.gem.n,PHSC]); /* FURN 23: the Gemsetter's bench *
 [[250,60],[400,60],[550,60],[700,60]].forEach(([x,y])=>FBOX.push([x-40,y,80,80]));
 let BRW=null,PHJ=null; /* the open brewing screen; the journal (page) */
 function phOpen(k){if(!G.ph)G.ph={j:{},bf:[],bar:[],hk:{}};CUI=null;menu=null;
- const z=state==='town'&&P?P.zn:-1;BRW={k,z,ph:k==='barrel'?'bar':k==='distill'?'dpick':'fuel',t:0,heat:0,fire:0,wood:-1,h:1,steps:[],rec:null,pot:null,msg:'',drops:[],ang:0,boil:0,cols:[],fail:0,dist:null,stirT:0};
+ const z=state==='town'&&P?(guBench()?28:P.zn):-1; /* the Apothecaries' Guild stands in the grove */BRW={k,z,ph:k==='barrel'?'bar':k==='distill'?'dpick':'fuel',t:0,heat:0,fire:0,wood:-1,h:1,steps:[],rec:null,pot:null,msg:'',drops:[],ang:0,boil:0,cols:[],fail:0,dist:null,stirT:0};
  if(k==='barrel')BRW.msg='Put an unfermented brew in a cask. It ferments while you play or are away.';else if(k==='distill')BRW.msg='Pick a potion to distill.';else BRW.msg='Light the fire: pick a log. Each wood burns at its own heat.'}
 function phClose(){BRW=null}
 const phNear=()=>{if(!BRW||!P)return false;if(BRW.k==='field')return !!nearFire()&&G.inv.some(v=>v&&v.startsWith('O:kit'));return nearStation()===BRW.k};

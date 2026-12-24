@@ -318,6 +318,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else if(BAITK(a)>=0)baitIco(BAITK(a),ctx);else if(cropOf('F:'+a))cropIco(a,ctx)
   else if(a==='jug'||a==='ujug'){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,6,11,10,0,0,7);ctx.fill();ctx.fillRect(-5,-12,10,12);ctx.strokeStyle=shade(c,-30);ctx.lineWidth=3;ctx.beginPath();ctx.arc(10,0,6,-1.2,1.2);ctx.stroke()}
   else if(a==='vial'){ctx.fillStyle='rgba(200,240,255,.6)';ctx.fillRect(-6,-6,12,20);ctx.fillStyle='#fff';ctx.fillRect(-4,-4,2,14);ctx.fillStyle='#8a6a4a';ctx.fillRect(-4,-12,8,6)}
+  else if(MATI[a])MATI[a]();
   else{ctx.fillStyle=shade(c,-35);ctx.beginPath();ctx.ellipse(0,5,15,10,0,0,7);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-1,3,13,8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-7,0,6,2)}
  }else if(t==='G'||t==='K'){const c=GEMS[a].c;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,14,13,4,0,0,7);ctx.fill();
   if(t==='G'){ctx.fillStyle='#5a5652';ctx.beginPath();ctx.moveTo(-14,8);ctx.lineTo(-10,-8);ctx.lineTo(4,-12);ctx.lineTo(14,-2);ctx.lineTo(10,12);ctx.lineTo(-6,13);ctx.fill();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-6,2);ctx.lineTo(0,-6);ctx.lineTo(8,-2);ctx.lineTo(4,8);ctx.lineTo(-4,8);ctx.fill()}

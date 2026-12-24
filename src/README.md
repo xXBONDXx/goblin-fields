@@ -80,6 +80,7 @@ In the order they're joined:
 | `3d/monsters-drawing.js` | drawing monsters, claw swipes |
 | `3d/shots.js` | shots, dropped coins and food, boss specials, and drawing the whole fight (drawGame) |
 | `ui/hud.js` | boss taunts, the boss arrow, HP and prayer orbs |
+| `draw/material-icons.js` | `MATI`: a picture for each material you gather or monsters drop (relics, scarabs, storm glass...) |
 | `draw/item-icons.js` | a picture for every item |
 | `ui/news.js` | Options > What's new: the newest entries of `CHANGELOG.md`, put in by the build |
 | `ui/side-panel.js` | combat style buttons, tabs, options, tooltips |

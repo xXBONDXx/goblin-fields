@@ -2,6 +2,11 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-24
+
+- **New pictures for 32 materials.** Relics, golden scarabs, storm glass, frozen fangs, sapphire pearls and the rest of what you gather
+  or monsters drop used to look like the same plain lump. Each now has its own picture.
+
 ## 2026-12-23
 
 - **The Gloam Mother fights back.** Walking in a circle used to beat her without a scratch. Now she throws webs that burst

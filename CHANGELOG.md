@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-23
 
+- **Castle Draymoor.** A vampire's castle in a dark forest, in the north-west of the Mire (it's on the map). Gloom wolves and bats outside, blood thralls and crimson knights in the yard, blood mages and vampire brides in the hall: levels 60 to 71. At the end of the red carpet waits Count Vesper Draymoor (level 75). He sends bats down marked lanes, makes blood burst up under your feet, and turns to mist to strike from behind. He heals in the pools of blood, so lead him away from them. He can drop his signet (+2.2 HP per second).
 - **Gravestones.** When you're knocked out in the world, up to 5 things from your bag and the coins you drop now lie at a gravestone where you fell. It's marked on your map, and you have 15 minutes of play to get there.
 - **Gravediggers.** Every town has one. If you don't reach your gravestone in time, the coins are gone, but the gravedigger in the nearest town has your things and gives them back for a fee (a tenth of their price, at least 50 coins).
 - **Falling in a dungeon.** Half your pouch and up to 5 things now wait in a chest just inside that dungeon, for as long as it takes. Tools, sacks, pets, capes and quest things always stay with you, and so does what you wear. Chaos, Mayhem and the Forgotten Realm work as before.

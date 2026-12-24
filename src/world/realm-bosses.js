@@ -14,7 +14,8 @@
    19 the Wyrm's blizzard: it hides in it (m 1 = found), g the next breath   20 wind blowing towards (u, v), r how hard */
 let RZ=[];
 const RZMX=160,RBL=900,RBSEE=430; /* how far from its place a boss still fights you, and how near you must come for it to notice */
-const rbP=p=>inTown(p)&&!p.ghost&&p.zn===RLM;
+let RZZ=RLM; /* the zone of the boss whose turn it is: RZ is shared by the realm's bosses and the Count (world/vampire-castle.js) */
+const rbP=p=>inTown(p)&&!p.ghost&&p.zn===RZZ;
 /* ---- who they are: [name, level, style, HP, its bite, speed, size, where (the overworld boss's kind, or a spot), what to do] ---- */
 const RBS=[
  ['The Hollow Captain',210,'melee',28000,58,104,24,[-480,780] /* (was -320: the quarry's new huts stand there, town/masters.js) */,'Ghost guards charge down the marked lanes. Stand between the ranks!'],
@@ -48,9 +49,9 @@ A=mkAnimals();
 /* ---- what lies on the ground ---- */
 const rz=(k,x,y,u,v,r,w,l,h,o,g)=>{if(RZ.length<RZMX)RZ.push({k,x,y,u,v,r,w,l,g:g||0,m:0,h,o})};
 const rzHit=(p,h,a)=>biteP(p,SR(Math.round(h*.8),Math.round(h)),a),rzBit=p=>1<<(p.slot||0);
-const rzFx=(x,y,r,c)=>{if(atMe(RLM)){if(HV.length<80)HV.push({x,y,tx:x,ty:y,t0:performance.now(),s:'magic',c,ring:r});burst(x,y,10,[c,'#ffffff'],150,.4)}};
+const rzFx=(x,y,r,c)=>{if(atMe(RZZ)){if(HV.length<80)HV.push({x,y,tx:x,ty:y,t0:performance.now(),s:'magic',c,ring:r});burst(x,y,10,[c,'#ffffff'],150,.4)}};
 function rzStep(dt){if(!RZ.length)return;
- for(const z of RZ){const a=A[z.o];if(!a||a.dead>0||a.fz){z.w=0;z.l=-1;continue}
+ for(const z of RZ){const a=A[z.o];if(!a||a.dead>0||a.fz){z.w=0;z.l=-1;continue}RZZ=a.z;
   if(z.k===6){const p=PL[z.m];if(!p||!rbP(p)||a.tg<0){z.l=-1;continue}
    if(z.v>0&&dist(p.x,p.y,z.x,z.y)>90){z.l=-1;continue} /* you were taken somewhere else: the ice lets go */
    if(z.v>0){z.v-=dt;p.x=z.x;p.y=z.y;if(z.v<=0){z.v=0;z.g=0}continue} /* frozen solid */
@@ -59,13 +60,13 @@ function rzStep(dt){if(!RZ.length)return;
    const [tx_,ty_]=unit(p.x-a.x,p.y-a.y),cr=z.u*ty_-z.v*tx_,dt_=z.u*tx_+z.v*ty_,s=(cr>0?1:-1)*(a.hp<ANI[a.t].hp/2?.8:.62)*dt;if(dt_>.998){z.u=tx_;z.v=ty_}else{const c=dcos(s),q=dsin(s),[u,v]=unit(z.u*c-z.v*q,z.u*q+z.v*c);z.u=u;z.v=v}continue}
   if(z.k===19){if(a.tg<0||z.m){z.l=-1;continue}z.l-=dt;z.g-=dt;z.x=a.x;z.y=a.y;const p=PL[a.tg];
    if(z.g<=0&&z.l>.8&&p&&rbP(p)){z.g=1.55;const [ux,uy]=unit(p.x-a.x,p.y-a.y);rz(1,a.x+ux*20,a.y+uy*20,a.x+ux*620,a.y+uy*620,34,1,.5,RBH[19][0],z.o,.5)}
-   if(z.l<=0){z.l=-1;a.bs=0;rzFx(a.x,a.y,620,'#e0f4ff');if(atMe(RLM)){shake=Math.max(shake,11);sfx('kill')}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rzHit(p,z.h,a)}continue}
+   if(z.l<=0){z.l=-1;a.bs=0;rzFx(a.x,a.y,620,'#e0f4ff');if(atMe(RZZ)){shake=Math.max(shake,11);sfx('kill')}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rzHit(p,z.h,a)}continue}
   if(z.k===11||z.k===13){const p=PL[z.m];if(!p||!rbP(p)||a.tg<0){z.l=-1;continue}z.l-=dt;z.r-=dt;if(z.r<=1){z.r=1.6;rzHit(p,z.h,a)}
    if(z.k===13){if(z.l<=0&&p===P&&!quiet)splat(p.x,p.y-48,'The fire goes out','#ffd890');continue}
    if(dist(p.x,p.y,z.x,z.y)>90){z.l=-1;continue}p.x=z.x;p.y=z.y;const sx=p.ix>.2?1:p.ix<-.2?-1:0,sy=p.iy>.2?1:p.iy<-.2?-1:0; /* buried: every time you push a new way, you come a little further out */
    if((sx||sy)&&(sx!==z.u||sy!==z.v)){z.u=sx;z.v=sy;z.g++;if(z.g>=5)z.l=-1}if(z.l<=0){rzFx(p.x,p.y,40,'#e8d090');if(p===P&&!quiet)splat(p.x,p.y-48,'Free!','#ffe8a0')}continue}
   let now=false;if(z.w>0){z.w-=dt;if(z.w>0)continue;z.w=0;now=true}
-  if(z.k===0){if(now){z.g=.5;rzFx(z.x,z.y,z.r,z.u===1?'#a0d0ff':'#ff9a6a');if(z.u===1&&dist(a.x,a.y,z.x,z.y)<z.r+16&&!(a.bs>0)){a.bs=1.6;a.flash=.2;if(atMe(RLM))splat(a.x,a.y-92,'Struck!','#c0e0ff')}}else{z.l-=dt;z.g-=dt}const tick=!now&&z.g<=0;if(tick)z.g=.5;
+  if(z.k===0){if(now){z.g=.5;rzFx(z.x,z.y,z.r,z.u===1?'#a0d0ff':'#ff9a6a');if(z.u===1&&dist(a.x,a.y,z.x,z.y)<z.r+16&&!(a.bs>0)){a.bs=1.6;a.flash=.2;if(atMe(RZZ))splat(a.x,a.y-92,'Struck!','#c0e0ff')}}else{z.l-=dt;z.g-=dt}const tick=!now&&z.g<=0;if(tick)z.g=.5;
    if(now||tick)for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r+4)rzHit(p,now?z.h:z.h*.3,a)}
   else if(z.k===1){z.l-=dt;const dx=z.u-z.x,dy=z.v-z.y,L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L,f=(1-Math.max(0,z.l)/z.g)*(L+60); /* g: how long the run takes; f: how far the front has come */
    for(const p of PL){if(!rbP(p)||(z.m&rzBit(p)))continue;const px=p.x-z.x,py=p.y-z.y,t=px*ux+py*uy,s=px*uy-py*ux;if(t>-10&&t<L+10&&t<f&&t>f-110&&s<z.r+4&&s>-z.r-4){z.m|=rzBit(p);rzHit(p,z.h,a)}}
@@ -73,18 +74,18 @@ function rzStep(dt){if(!RZ.length)return;
   else if(z.k===2)z.l-=dt;
   else if(z.k===3){z.l-=dt;
    if(z.g>0){const [ux,uy]=unit(a.x-z.x,a.y-z.y);z.x+=ux*460*dt;z.y+=uy*460*dt;if(dist(z.x,z.y,a.x,a.y)<ANI[a.t].r+12){z.l=-1;rzFx(z.x,z.y,z.r,'#ffd060');a.bs=Math.max(a.bs||0,1.2);const q=PL[z.m];if(q&&!q.left)hitAnimal(a,q,Math.round(ANI[a.t].hp*.018),'melee',true)}else if(z.l<=0)z.l=.1}
-   else{z.x+=z.u*dt;z.y+=z.v*dt;let bang=z.l<=0;if(z.l<2.75)for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<18)bang=true; /* it takes a moment to arm, so one thrown at your feet can still be hit */if(bang){z.l=-1;rzFx(z.x,z.y,z.r,'#ff8a3a');if(atMe(RLM))sfx('kill',80);for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r+4)rzHit(p,z.h,a)}}}
+   else{z.x+=z.u*dt;z.y+=z.v*dt;let bang=z.l<=0;if(z.l<2.75)for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<18)bang=true; /* it takes a moment to arm, so one thrown at your feet can still be hit */if(bang){z.l=-1;rzFx(z.x,z.y,z.r,'#ff8a3a');if(atMe(RZZ))sfx('kill',80);for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r+4)rzHit(p,z.h,a)}}}
   else if(z.k===5){if(now)z.g=0;z.l-=dt;z.g-=dt;if(z.g<=0){z.g=.5;for(const p of PL)if(rbP(p)&&rzWet(z,p.x,p.y))rzHit(p,z.h,a)}}
   else if(z.k===7){z.l-=dt;z.g-=dt;if(dist(a.x,a.y,z.x,z.y)<z.r+8){z.r-=85*dt;if(z.r<20){z.r=20;z.l=-1;rzFx(z.x,z.y,50,'#b0ff60');const q=PL[a.tg];if(q&&!q.left)hitAnimal(a,q,Math.round(ANI[a.t].hp*.012),'magic',true)}}else if(z.r<130)z.r+=11*dt;
    if(z.g<=0){z.g=.5;for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r)rzHit(p,z.h,a)}}
   else if(z.k===8){z.l-=dt;for(const p of PL){if(!rbP(p))continue;const d=dist(p.x,p.y,z.x,z.y);if(d>z.r||d<24)continue;const [ux,uy]=unit(z.x-p.x,z.y-p.y),nx=p.x+ux*z.v*dt,ny=p.y+uy*z.v*dt;if(rlFree(nx+WX0,ny+WY0,p.x+WX0,p.y+WY0)){p.x=nx;p.y=ny}}
-   if(z.l<=0){rzFx(z.x,z.y,z.u,'#80c0ff');if(atMe(RLM)){sfx('kill',80);shake=Math.max(shake,8)}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.u)rzHit(p,z.h,a)}}
+   if(z.l<=0){rzFx(z.x,z.y,z.u,'#80c0ff');if(atMe(RZZ)){sfx('kill',80);shake=Math.max(shake,8)}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.u)rzHit(p,z.h,a)}}
   else if(z.k===10){z.l-=dt;for(const p of PL){if(!rbP(p)||(z.m&rzBit(p))||dist(p.x,p.y,z.x,z.y)>z.r-6||RZ.some(q=>q.k===11&&q.m===(p.slot||0)))continue;z.m|=rzBit(p);rzHit(p,z.h,a);rz(11,p.x,p.y,0,0,1.6,0,3.5,RBH[11][1],z.o);const q=RZ[RZ.length-1];if(q.k===11)q.m=p.slot||0;if(p===P&&!quiet)splat(p.x,p.y-48,'Buried! Push left and right!','#ffe070')}}
   else if(z.k===12){z.l-=dt;z.g-=dt;z.r-=z.m*dt;const c=dcos(.6*dt),s=dsin(.6*dt),u=z.u*c-z.v*s;z.v=z.u*s+z.v*c;z.u=u;const hx=z.x+(z.u*.5-z.v*.866)*z.r,hy=z.y+(z.v*.5+z.u*.866)*z.r;a.x=hx;a.y=hy; /* its head leads the coil, right beside the gap */
-   const end=z.r<64||z.l<=0;if(end){z.l=-1;rzFx(z.x,z.y,80,'#ff8a6a');if(atMe(RLM)){sfx('kill',80);shake=Math.max(shake,8)}}const tick=z.g<=0;if(tick)z.g=.5;
+   const end=z.r<64||z.l<=0;if(end){z.l=-1;rzFx(z.x,z.y,80,'#ff8a6a');if(atMe(RZZ)){sfx('kill',80);shake=Math.max(shake,8)}}const tick=z.g<=0;if(tick)z.g=.5;
    for(const p of PL){if(!rbP(p))continue;const dx=p.x-z.x,dy=p.y-z.y,d=Math.sqrt(dx*dx+dy*dy);if(end&&d<z.r+16)rzHit(p,RBH[13][1],a);else if(tick&&d>z.r-20&&d<z.r+20&&(dx*z.u+dy*z.v)/(d||1)<.8)rzHit(p,z.h,a)}}
   else if(z.k===15){z.l-=dt;z.x+=z.u*dt;z.y+=z.v*dt;for(const p of PL)if(z.l>0&&rbP(p)&&dist(p.x,p.y,z.x,z.y)<z.r+8){z.l=-1;rzHit(p,z.h,a);rbSteal(a,p,z.o)}}
-  else if(z.k===17){if(now){if(atMe(RLM)){shake=Math.max(shake,7);sfx('kill',80)}for(const p of PL){if(!rbP(p))continue;const dx=p.x-z.x,dy=p.y-z.y,d=Math.sqrt(dx*dx+dy*dy);if(d<z.r&&(d<30||(dx*z.u+dy*z.v)/d>z.g))rzHit(p,z.h,a)}}else z.l-=dt}
+  else if(z.k===17){if(now){if(atMe(RZZ)){shake=Math.max(shake,7);sfx('kill',80)}for(const p of PL){if(!rbP(p))continue;const dx=p.x-z.x,dy=p.y-z.y,d=Math.sqrt(dx*dx+dy*dy);if(d<z.r&&(d<30||(dx*z.u+dy*z.v)/d>z.g))rzHit(p,z.h,a)}}else z.l-=dt}
   else if(z.k===18){if(a.tg<0)z.l=-1;else z.l-=dt}
   else if(z.k===20){if(a.tg<0){z.l=-1;continue}z.l-=dt;for(const p of PL){if(!rbP(p)||dist(p.x,p.y,a.x,a.y)>RBL)continue;const nx=p.x+z.u*z.r*dt,ny=p.y+z.v*z.r*dt;if(rlFree(nx+WX0,ny+WY0,p.x+WX0,p.y+WY0)){p.x=nx;p.y=ny}}}
   else if(z.k===14){z.l-=dt;for(const p of PL){if(!rbP(p)||z.l<=0||dist(p.x,p.y,z.x,z.y)>z.r)continue;const q=RZ.find(q=>q.k===13&&q.m===(p.slot||0)&&q.l>0);if(!q)continue;q.l=-1;z.l=-1;rzFx(z.x,z.y,60,'#ffe8a0');if(p===P&&!quiet)splat(p.x,p.y-48,'Put out!','#ffe8a0')}}
@@ -93,11 +94,11 @@ function rzStep(dt){if(!RZ.length)return;
  RZ=RZ.filter(z=>z.w>0||z.l>0)}
 const rzWet=(z,x,y)=>{const d=dist(x,y,z.x,z.y);return d<760&&Math.floor(d/z.r)%2===z.u}; /* under the tide? */
 /* a player's blow or shot at (x, y) knocks a bomb back at whoever threw it */
-function rbBat(p,x,y,r){let hit=false;for(const z of RZ)if(z.k===3&&!(z.g>0)&&dist(x,y,z.x,z.y)<r+12){z.g=1;z.m=p.slot||0;z.l=6;hit=true;if(atMe(RLM)){sfx('meet',80);splat(z.x,z.y-26,'Back!','#ffe070')}}return hit}
+function rbBat(p,x,y,r){let hit=false;for(const z of RZ)if(z.k===3&&!(z.g>0)&&dist(x,y,z.x,z.y)<r+12){z.g=1;z.m=p.slot||0;z.l=6;hit=true;if(atMe(RZZ)){sfx('meet',80);splat(z.x,z.y-26,'Back!','#ffe070')}}return hit}
 /* is there a fallen column between the boss and this player? */
 function rbCover(a,p){const dx=p.x-a.x,dy=p.y-a.y,L2=dx*dx+dy*dy||1;for(const z of RZ){if(z.k!==2||z.w>0)continue;const t=((z.x-a.x)*dx+(z.y-a.y)*dy)/L2;if(t<.08||t>1)continue;const ex=a.x+dx*t-z.x,ey=a.y+dy*t-z.y;if(ex*ex+ey*ey<(z.r+4)*(z.r+4))return true}return false}
 /* the hook has you: your special is gone, and Captain No-One uses it: your style's own */
-function rbSteal(a,p,id){if(!(p.spec>=25))return;p.spec=0;const h=RBH[16][1],[ux,uy]=unit(p.x-a.x,p.y-a.y);if(atMe(RLM))splat(p.x,p.y-48,'It stole your special!','#ffb0ff');
+function rbSteal(a,p,id){if(!(p.spec>=25))return;p.spec=0;const h=RBH[16][1],[ux,uy]=unit(p.x-a.x,p.y-a.y);if(atMe(RZZ))splat(p.x,p.y-48,'It stole your special!','#ffb0ff');
  if(p.style==='melee')rz(0,a.x,a.y,0,0,190,1.05,0,h,id);
  else if(p.style==='ranged')for(const o of[-.44,-.22,0,.22,.44]){const c=dcos(o),s=dsin(o);rz(1,a.x,a.y,a.x+(ux*c-uy*s)*620,a.y+(ux*s+uy*c)*620,20,1.05,.5,h,id,.5)}
  else{rz(0,p.x,p.y,0,0,84,1.05,0,h,id);for(let i=0;i<5;i++)rz(0,p.x+dcos(i*1.2566)*140,p.y+dsin(i*1.2566)*140,0,0,50,1.5,0,h,id)}}
@@ -117,11 +118,11 @@ const RBDO=[0,
   for(let j=0;j<(ra?2:1);j++){const o=SR(-30,30),s0=SR(-1,1),s1=SR(2,4)*(SR(0,1)?1:-1),s2=-s1,f=SR(0,1)?1:-1;for(let i=-4;i<=4;i++){if(i===s0||i===s1||i===s2)continue;const s=i*80+o;if(j)rz(1,tp.x+s,tp.y-f*480,tp.x+s,tp.y+f*480,38,3,.6,RBH[2][0],id,.6);else rz(1,tp.x-f*620,tp.y+s,tp.x+f*620,tp.y+s,38,1.6,.6,RBH[2][0],id,.6)}}},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%4; /* the King Without a Name: three columns come down, then the blast */
   if(i<3){a.bq=i===2?1.9:ra?1.2:1.5;const g=SR(0,62)/10,c=dcos(g),s=dsin(g);rz(1,tp.x-c*200,tp.y-s*200,tp.x+c*200,tp.y+s*200,30,1.2,.18,RBH[3][0],id,.18);rz(2,tp.x+c*130,tp.y+s*130,0,0,34,1.38,16,0,id);return}
-  a.bs=ra?2.4:3;a.bq=a.bs+1.4;if(atMe(RLM))sfx('boss')},
+  a.bs=ra?2.4:3;a.bq=a.bs+1.4;if(atMe(RZZ))sfx('boss')},
  (a,d,tp,ra,id)=>{a.bq=ra?.8:.95;const i=(a.bn-1)%12,n=i%3;if(i>8)return; /* the Warlord of Ash: one, two, three; three bars, then a bar's rest */
-  if(atMe(RLM))sfx(n===2?'boss':'hit',60);
+  if(atMe(RZZ))sfx(n===2?'boss':'hit',60);
   if(n===0){for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rz(0,p.x,p.y,0,0,74,a.bq,0,RBH[4][0],id);for(let k=0;k<(ra?4:2);k++)rz(0,tp.x+SR(-210,210),tp.y+SR(-170,170),0,0,62,a.bq,0,RBH[4][0],id)}
-  if(n===2){rzFx(a.x,a.y,420,'#ffb060');if(atMe(RLM))shake=Math.max(shake,7);for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL&&(p.ix||p.iy)){rzHit(p,RBH[4][1],a);if(p===P&&!quiet)splat(p.x,p.y-48,'You fell!','#ffb060')}}},
+  if(n===2){rzFx(a.x,a.y,420,'#ffb060');if(atMe(RZZ))shake=Math.max(shake,7);for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL&&(p.ix||p.iy)){rzHit(p,RBH[4][1],a);if(p===P&&!quiet)splat(p.x,p.y-48,'You fell!','#ffb060')}}},
  (a,d,tp,ra,id)=>{a.bq=ra?.34:.42;const i=(a.bn-1)%20; /* the Rootless: roots come up wherever you've just been; then a ring closes round you, with one way out */
   if(i<13)for(const p of PL){if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rz(0,p.x,p.y,0,0,30,.75,2.8,RBH[5][0],id)}
   else if(i===13){const g=SR(0,62)/10;rz(4,tp.x,tp.y,dcos(g),dsin(g),150,.8,2.6,RBH[5][0]*.6,id);rz(0,tp.x,tp.y,0,0,132,3.1,0,RBH[5][1],id)}},
@@ -131,19 +132,19 @@ const RBDO=[0,
   rz(0,tp.x,tp.y,0,0,54,1.1,0,RBH[7][0],id);for(let k=0;k<(ra?6:4);k++)rz(0,tp.x+SR(-190,190),tp.y+SR(-150,150),0,0,54,1.1+k*.12,0,RBH[7][0],id)},
  (a,d,tp,ra,id)=>{a.bq=ra?2.5:3.4;const L=RZ.filter(z=>z.k===7);if(L.length>=(ra?10:8))L[0].l=-1;rz(7,tp.x,tp.y,0,0,30,.9,60,RBH[8][0],id)}, /* Mother Rot: a pool where you stand, every few seconds */
  (a,d,tp,ra,id)=>{a.bq=ra?6.2:7.6;a.bs=4.1;rz(8,a.x,a.y,200,ra?98:82,620,.9,3.2,RBH[9][0],id); /* the Empty Queen: the water turns round her and drags you in; then it bursts */
-  for(let k=0;k<(ra?5:3);k++)rz(0,tp.x+SR(-150,150),tp.y+SR(-130,130),0,0,56,1.3+k*.5,0,RBH[9][1],id);if(atMe(RLM))sfx('boss')},
+  for(let k=0;k<(ra?5:3);k++)rz(0,tp.x+SR(-150,150),tp.y+SR(-130,130),0,0,56,1.3+k*.5,0,RBH[9][1],id);if(atMe(RZZ))sfx('boss')},
  (a,d,tp,ra,id)=>{a.bq=ra?1.1:1.35;let q=null;for(const z of RZ)if(z.k===9&&z.o===id)q=z; /* the Withered Warden: ring after ring, the gap turning a little each time, now one way and now the other */
   const t=(Math.floor(a.bn/11)%2?-1:1)*(ra?.3:.24),c=dcos(t),s=dsin(t),[u,v]=q?[q.u*c-q.v*s,q.u*s+q.v*c]:unit(tp.x-a.x,tp.y-a.y);rz(9,a.x,a.y,u,v,26,.9,4.2,RBH[10][0],id,ra?.83:.8)},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%6; /* the Sunless Pharaoh: the sand opens under everyone, five times; then walls of it blow across */
   if(i<5){a.bq=ra?1.3:1.7;for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rz(10,p.x,p.y,0,0,60,1.05,ra?6:4.5,RBH[11][0],id);if(ra)rz(10,tp.x+SR(-170,170),tp.y+SR(-140,140),0,0,60,1.05,5,RBH[11][0],id);return}
   a.bq=3;const f=SR(0,1)?1:-1,o=SR(-30,30);for(const k of[-2,-1,0,1,2])rz(1,tp.x-f*560,tp.y+o+k*122,tp.x+f*560,tp.y+o+k*122,36,1.5,.9,RBH[11][2],id,.9)},
- (a,d,tp,ra,id)=>{const n=(a.bn-1)%5;if(n===4){a.bs=ra?3.6:4.4;a.bq=.6;if(atMe(RLM))splat(a.x,a.y-92,'Reloading...','#b0fff0');return}a.bq=ra?3:3.5;const S=(x,y,w)=>rz(0,tp.x+x,tp.y+y,0,0,46,w,0,RBH[12][0],id);if(atMe(RLM))sfx('boss',60); /* the Admiral's Ghost: a chequerboard, a rolling broadside with one safe row, rings closing in, a cross; then he reloads, and stands still for it */
+ (a,d,tp,ra,id)=>{const n=(a.bn-1)%5;if(n===4){a.bs=ra?3.6:4.4;a.bq=.6;if(atMe(RZZ))splat(a.x,a.y-92,'Reloading...','#b0fff0');return}a.bq=ra?3:3.5;const S=(x,y,w)=>rz(0,tp.x+x,tp.y+y,0,0,46,w,0,RBH[12][0],id);if(atMe(RZZ))sfx('boss',60); /* the Admiral's Ghost: a chequerboard, a rolling broadside with one safe row, rings closing in, a cross; then he reloads, and stands still for it */
   if(n===0){const b=SR(0,1);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const q=((i+j+8)%2)===b;if(q||ra)S(i*106,j*100,q?1.4:2.5)}}
   else if(n===1){const g=SR(-1,1),f=SR(0,1)?1:-1;for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++)if(j!==g)S(f*i*98,j*98,1.3+(i+3)*(ra?.14:.2))}
   else if(n===2){for(const [r,m,w] of[[188,12,1.1],[96,6,1.9],[0,1,2.6]])for(let i=0;i<m;i++)S(dcos(i*6.2832/m)*r,dsin(i*6.2832/m)*r,w)}
   else for(let i=-3;i<=3;i++){S(i*84,i*70,1.2);if(i)S(i*84,-i*70,1.2);if(ra&&i)S(i*100,0,2.1),S(0,i*90,2.1)}},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%5; /* the Hollow Serpent: it coils round you; then four mouthfuls of venom */
-  if(i===0){const v=ra?46:37,[ux,uy]=unit(tp.x-a.x,tp.y-a.y),l=236/v+.2;a.bs=1.1+l;a.bq=1.6;rz(12,tp.x,tp.y,-ux,-uy,300,1.1,l,RBH[13][0],id);RZ[RZ.length-1].m=v;if(atMe(RLM))sfx('boss');return}
+  if(i===0){const v=ra?46:37,[ux,uy]=unit(tp.x-a.x,tp.y-a.y),l=236/v+.2;a.bs=1.1+l;a.bq=1.6;rz(12,tp.x,tp.y,-ux,-uy,300,1.1,l,RBH[13][0],id);RZ[RZ.length-1].m=v;if(atMe(RZZ))sfx('boss');return}
   a.bq=ra?1:1.3;for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rz(0,p.x,p.y,0,0,52,1,3,RBH[13][2],id)},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%3,L=RZ.filter(z=>z.k===0&&!(z.w>0));for(let k=0;k<L.length-28;k++)L[k].l=-1; /* the Burnt Drake: two charges that leave fire, then a breath of it */
   const [ux,uy]=unit(tp.x-a.x,tp.y-a.y);if(i<2){const want=Math.min(540,dist(tp.x,tp.y,a.x,a.y)+170);let s=0;while(s<want&&rlFree(a.x+ux*(s+20)+WX0,a.y+uy*(s+20)+WY0,a.x+ux*s+WX0,a.y+uy*s+WY0))s+=20;a.bq=ra?1.5:2.2;if(s<60)return;const w=ra?.85:1.1;a.bs=w+.62;rz(1,a.x,a.y,a.x+ux*s,a.y+uy*s,38,w,.6,RBH[14][0],id,.6);return}
@@ -165,16 +166,16 @@ const RBDO=[0,
   let x=tp.x,y=tp.y;rz(0,x,y,0,0,52,1,0,RBH[18][0],id);for(let k=0;k<(ra?6:4);k++){let b=-1,bd=260;N.forEach((q,i)=>{const e=dist(x,y,q[0],q[1]);if(e<bd){bd=e;b=i}});if(b<0)break;const [nx,ny,st]=N.splice(b,1)[0];rz(1,x,y,nx,ny,15,1.05+k*.07,.16,RBH[18][0],id,.16);rz(0,nx,ny,st,0,st?86:52,1.2+k*.07,0,RBH[18][1],id);x=nx;y=ny}},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%6,[ux,uy]=unit(tp.x-a.x,tp.y-a.y); /* the Last Wyrm: icicles, its breath, and then the blizzard it hides in */
   if(i===2){for(let k=0;k<20;k++){const g=SR(0,62)/10,r=SR(260,360),x=tp.x+dcos(g)*r,y=tp.y+dsin(g)*r;if(dist(x,y,a.hx,a.hy)>560||!rlFree(x+WX0,y+WY0,x+WX0,y+WY0))continue;a.x=x;a.y=y;break}
-   const l=ra?6:7.5;rz(19,a.x,a.y,0,0,1,0,l,RBH[19][1],id,1.1);a.bs=l+.1;a.bq=1.2;if(atMe(RLM))sfx('boss');return}
+   const l=ra?6:7.5;rz(19,a.x,a.y,0,0,1,0,l,RBH[19][1],id,1.1);a.bs=l+.1;a.bq=1.2;if(atMe(RZZ))sfx('boss');return}
   if(i===1||i===4){a.bq=ra?1.7:2.2;a.bs=1.35;rz(17,a.x,a.y,ux,uy,430,1.2,.35,RBH[19][0],id,.72);return}
   a.bq=ra?1.4:1.8;rz(0,tp.x,tp.y,0,0,56,1.05,0,RBH[19][2],id);for(let k=0;k<(ra?6:4);k++)rz(0,tp.x+SR(-190,190),tp.y+SR(-150,150),0,0,54,1.1+k*.1,0,RBH[19][2],id)},
  (a,d,tp,ra,id)=>{const i=(a.bn-1)%6; /* the Gale Unbound: the wind turns, then gusts too wide to leave unless you run with it; a ring to end on */
-  if(i===0){for(const z of RZ)if(z.k===20)z.l=-1;const g=SR(0,7)*.7854;rz(20,a.x,a.y,dcos(g),dsin(g),ra?84:70,.9,30,0,id);a.bq=1.5;if(atMe(RLM))sfx('boss',60);return}
+  if(i===0){for(const z of RZ)if(z.k===20)z.l=-1;const g=SR(0,7)*.7854;rz(20,a.x,a.y,dcos(g),dsin(g),ra?84:70,.9,30,0,id);a.bq=1.5;if(atMe(RZZ))sfx('boss',60);return}
   if(i===5){a.bq=2.4;const w=rbFind(20,id),u=w?w.u:1,v=w?w.v:0;rz(9,a.x,a.y,u,v,26,.9,4,RBH[20][1],id,.72);return}
   a.bq=ra?2:2.5;for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL)rz(0,p.x,p.y,0,0,ra?142:132,1.1,0,RBH[20][0],id)}];
-function rbBlast(a){rzFx(a.x,a.y,620,'#ffe0a0');if(atMe(RLM)){shake=Math.max(shake,12);sfx('kill')}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL&&!rbCover(a,p))rzHit(p,RBH[3][1],a);RZ=RZ.filter(z=>z.k!==2||A[z.o]!==a)}
+function rbBlast(a){rzFx(a.x,a.y,620,'#ffe0a0');if(atMe(RZZ)){shake=Math.max(shake,12);sfx('kill')}for(const p of PL)if(rbP(p)&&dist(p.x,p.y,a.x,a.y)<RBL&&!rbCover(a,p))rzHit(p,RBH[3][1],a);RZ=RZ.filter(z=>z.k!==2||A[z.o]!==a)}
 /* a boss's turn. true: it stands where it is and does nothing else this step */
-function rbStep(a,d,tp,dt){if(!d.sp){a.x=a.hx;a.y=a.hy} /* the Withered Warden is rooted: blows don't push it */
+function rbStep(a,d,tp,dt){RZZ=RLM;if(!d.sp){a.x=a.hx;a.y=a.hy} /* the Withered Warden is rooted: blows don't push it */
 if(!tp||a.rt){if(!tp&&(a.bn||a.bq)){a.bn=0;a.bq=0;a.bs=0}return false}
  if(dist(tp.x,tp.y,a.hx,a.hy)>RBL){let q=null;for(const p of PL)if(!q&&rbP(p)&&dist(p.x,p.y,a.hx,a.hy)<RBL*.8)q=p;if(q)a.tg=q.slot;else{a.tg=-1;a.rt=1;a.hl=1}return true} /* you got away: it goes home and heals */
  if(a.bs>0){a.bs-=dt;if(a.bs<=0){a.bs=0;if(d.rb===4&&(a.bn-1)%4===3)rbBlast(a)}return true}
@@ -182,7 +183,7 @@ if(!tp||a.rt){if(!tp&&(a.bn||a.bq)){a.bn=0;a.bq=0;a.bs=0}return false}
  a.bq-=dt;if(a.bq<=0){a.bn=(a.bn|0)+1;RBDO[d.rb](a,d,tp,a.hp<d.hp/2,a.id)}return false}
 /* ---- when one falls ---- everyone who is there rolls for themselves, on their own computer */
 const RBRATE=20;
-function rbFall(a,d){if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x,a.y)>1100)return;const i=d.rb-1,nm=d.n.replace(/ \(.*/,''),c=Math.round(d.cl*(50+Math.random()*30)*(1+P.kit.coin)*dv('gold'));
+function rbFall(a,d){RZZ=RLM;if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x,a.y)>1100)return;const i=d.rb-1,nm=d.n.replace(/ \(.*/,''),c=Math.round(d.cl*(50+Math.random()*30)*(1+P.kit.coin)*dv('gold'));
  G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c.toLocaleString()+' coins','#e8c020');sfx('win');while(G.rbk.length<=i)G.rbk.push(0);G.rbk[i]++;burst(a.x,a.y-20,80,['#c8a0ff','#ffffff','#5a4a7a'],260,1.3,40);
  const fr=mkS('F:frag2',1+Math.floor(Math.random()*2));if(!invAdd(fr))G.claim.push(fr);G.log['F:frag2']=1;
  let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dv('drop');
@@ -190,15 +191,15 @@ function rbFall(a,d){if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x,P.y,a.x
  note(nm+' falls! It will be back in about 3 minutes.',4);save()}
 /* a world copy's RZ from another computer: rebuilt, or null = refused */
 function rzClean(L){if(!Array.isArray(L)||L.length>RZMX)return null;const n=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,out=[];
- for(const z of L){if(!z||!isI(z.k,0,20)||!n(z.x,-2000,1e5)||!n(z.y,-2000,1e5)||!n(z.u,-2000,1e5)||!n(z.v,-2000,1e5)||!n(z.r,1,900)||!n(z.w,0,6)||!n(z.l,-1,60)||!n(z.g,-1,6)||!isI(z.m,0,65535)||!n(z.h,0,400)||!isI(z.o,RBA,HUNT.length-1)||z.k===1&&!(z.g>0)||(z.k===6||z.k===11||z.k===13)&&!isI(z.m,0,15)||z.k===5&&z.u!==0&&z.u!==1)return null;
+ for(const z of L){if(!z||!isI(z.k,0,20)||!n(z.x,-2000,1e5)||!n(z.y,-2000,1e5)||!n(z.u,-2000,1e5)||!n(z.v,-2000,1e5)||!n(z.r,1,900)||!n(z.w,0,6)||!n(z.l,-1,60)||!n(z.g,-1,6)||!isI(z.m,0,65535)||!n(z.h,0,400)||!isI(z.o,RBA,HUNT.length-1)&&z.o!==VHB0||z.k===1&&!(z.g>0)||(z.k===6||z.k===11||z.k===13)&&!isI(z.m,0,15)||z.k===5&&z.u!==0&&z.u!==1)return null;
   out.push({k:z.k,x:z.x,y:z.y,u:z.u,v:z.v,r:z.r,w:z.w,l:z.l,g:z.g,m:z.m,h:z.h,o:z.o})}return out}
 const rzHash=add=>{add(RZ.length);for(const z of RZ){add(z.k);add(z.x);add(z.y);add(z.w);add(z.l);add(z.g);add(z.m)}};
 /* ================= how it looks (show only) ================= */
 /* on the ground, over the grey so the warnings keep their colour: red is where it will hurt */
-function rzDraw(){if(!RZ.length&&!A.some(a=>a.z===RLM&&a.bs>0))return;const o=WO[RLM],t=performance.now()/1000,pu=.5+.5*Math.sin(t*12);OX3=OY3=0;G3();ctx.save();ctx.translate(o[0],o[1]);
- for(const z of RZ){if(Math.abs(z.x-P.x)>1300||Math.abs(z.y-P.y)>1100)continue;const wr=z.w>0,k=wr?Math.max(0,1-z.w/1.4):1;ctx.globalAlpha=1;
+function rzDraw(zn){if(!RZ.length&&!A.some(a=>a.z===RLM&&a.bs>0))return;const o=WO[zn],t=performance.now()/1000,pu=.5+.5*Math.sin(t*12);OX3=OY3=0;G3();ctx.save();ctx.translate(o[0],o[1]);
+ for(const z of RZ){if(!A[z.o]||A[z.o].z!==zn||Math.abs(z.x-P.x)>1300||Math.abs(z.y-P.y)>1100)continue;const wr=z.w>0,k=wr?Math.max(0,1-z.w/1.4):1;ctx.globalAlpha=1;
   if(z.k===0&&wr&&KHI())fxWarn(z.x,z.y,z.r,k);
-  else if(z.k===0){const fr_=(q=>q&&ANI[q.t].rb>14)(A[z.o]);ctx.fillStyle=wr?'rgba(255,70,70,'+(.12+.22*k)+')':fr_?'rgba(225,50,10,'+(.3+.1*pu)+')':'rgba(120,200,70,.22)';ctx.strokeStyle=wr?'rgba(255,120,100,.95)':fr_?'rgba(255,90,40,.8)':'rgba(150,220,90,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();ctx.stroke();if(wr){ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,7);ctx.stroke()}}
+  else if(z.k===0){const vb_=A[z.o]&&ANI[A[z.o].t].vb,fr_=vb_||A[z.o]&&ANI[A[z.o].t].rb>14;ctx.fillStyle=wr?'rgba(255,70,70,'+(.12+.22*k)+')':vb_?'rgba(150,0,18,'+(.5+.12*pu)+')':fr_?'rgba(225,50,10,'+(.3+.1*pu)+')':'rgba(120,200,70,.22)';ctx.strokeStyle=wr?'rgba(255,120,100,.95)':fr_?'rgba(255,90,40,.8)':'rgba(150,220,90,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();ctx.stroke();if(wr){ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,7);ctx.stroke()}}
   else if(z.k===1){const a=Math.atan2(z.v-z.y,z.u-z.x),L=Math.hypot(z.u-z.x,z.v-z.y);ctx.save();ctx.translate(z.x,z.y);ctx.rotate(a);ctx.fillStyle=wr?'rgba(255,70,70,'+(.1+.2*k)+')':'rgba(255,120,90,.26)';ctx.fillRect(0,-z.r,L,z.r*2);ctx.strokeStyle='rgba(255,130,110,'+(wr?.5+.4*pu:.4)+')';ctx.lineWidth=2;ctx.strokeRect(0,-z.r,L,z.r*2);
    if(wr){ctx.strokeStyle='rgba(255,220,200,.6)';for(let x=((t*160)%80);x<L;x+=80){ctx.beginPath();ctx.moveTo(x-8,-10);ctx.lineTo(x+4,0);ctx.lineTo(x-8,10);ctx.stroke()}}
    else if(A[z.o]&&ANI[A[z.o].t].rb===3){const f=(1-z.l/z.g)*L;ctx.fillStyle='rgba(240,250,230,.8)';ctx.beginPath();ctx.moveTo(f-90,-z.r);ctx.quadraticCurveTo(f+30,0,f-90,z.r);ctx.quadraticCurveTo(f-20,0,f-90,-z.r);ctx.fill()}ctx.restore()}
@@ -235,7 +236,7 @@ const rsnd3=()=>fxP('mound')||[].concat(lat3(0,-2,0,21,15,9,10,'#cdb078'),lat3(0
 const rhook3=()=>fxP('hook')||[].concat(lat3(0,10,-8,1.1,1.1,2,6,'#c8ccd8'),box3(-1.2,9,-10,1.2,11.4,4,'#b8bcc8'),...[-1,0,1].map(s=>grp3({y:10,z:4,rz:s*1.9,rx:s?0:-1},box3(-.9,0,-1,.9,9,1,'#d8dce8'),box3(-.8,7.4,-6,.8,9,.6,'#d8dce8')))),
  rston3=()=>fxP('ston')||[].concat(lat3(0,0,0,13,11,6,7,'#4a5468'),lat3(0,6,0,9,4,30,6,'#5a6680'),lat3(0,36,0,4,0,7,6,'#a0d0ff',{e:1}),box3(-1,12,7,1,28,8.6,'#a0d0ff',{e:1}));
 const rice3=()=>fxP('ice')||[].concat(lat3(0,0,0,13,10,30,6,'#c8ecff'),lat3(0,30,0,10,0,9,6,'#e8f8ff'),grp3({x:11,z:5,rz:-.3},lat3(0,0,0,5,0,18,5,'#b0e0f8')),grp3({x:-11,z:3,rz:.35},lat3(0,0,0,4.6,0,15,5,'#b0e0f8')));
-function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(Math.abs(o[0]+z.x-px)>1100*VFR||Math.abs(o[1]+z.y-py)>1000*VFR)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
+function rzThings(px,py){const o=WO[RLM],t=performance.now();for(const z of RZ){if(!A[z.o]||A[z.o].z!==RLM||Math.abs(o[0]+z.x-px)>1100*VFR||Math.abs(o[1]+z.y-py)>1000*VFR)continue;const a=A[z.o],rb=a?ANI[a.t].rb:0,put=(x,y,key,mk,yw,fr,op)=>UP3.push({wx:o[0]+x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(x,y);if(!(op&&op.ns))sh3(x,y,op&&op.sh||8);ctx.globalAlpha=op&&op.al||1;m3(key,mk,x,y,yw||0,fr==null?8:fr,false,op&&op.sc?{sc:op.sc}:undefined);ctx.globalAlpha=1;OX3=OY3=0}});
   if(z.k===1&&rb===1&&z.w<=0){const dx=z.u-z.x,dy=z.v-z.y,f=1-z.l/z.g,S=CAVE3.rls0;for(let j=0;j<2;j++){const q=f-j*.07;if(q>0&&q<1)put(z.x+dx*q,z.y+dy*q,'ani:rls',po=>hum3(S,po),yaw3(dx,dy),Math.floor(t/60+j*3)%8,{al:.6,ns:1})}}
   else if(z.k===1&&rb===4&&z.w>0&&z.w<.35){const q=1-z.w/.35;put((z.x+z.u)/2,(z.y+z.v)/2,'rb:col',rcol3,0,8,{al:.4+.6*q})}
   else if(z.k===2&&z.w<=0)put(z.x,z.y,'rb:col',rcol3,0,8,{sh:20});

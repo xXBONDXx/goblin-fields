@@ -57,7 +57,7 @@ function mapIcons(){const L=[],grp={};const add=(t,z,x,y,n)=>{const q=WO[z];if(!
  for(const z in GSP)if(Array.isArray(GSP[z]))for(const g of GSP[z])add(g.k==='herb'?'herb':'dig',z,g.x,g.y,g.k==='herb'?(HERBS[g.t]||{}).n||'Herbs':g.k==='relic'?(g.tr?'Treasure dig site':'Relic dig site'):GSPN[g.k]||g.k);
  L.push({t:'mine',x:WO[9][0]+MHILL[0]+800,y:WO[9][1]+MHILL[1]-560,n:'The mine: copper down to mithril'});L.push({t:'mine',x:DHILL[0],y:DHILL[1],n:'The Dark Oak mine: adamantite and runite'});
  /* it2 (2026-12-23): "their should be map markers showing the keep and old mine in the dark oak are": always there. The dungeons with floors (dk) show once Osric in the town square has marked them, or you've been there */
- L.push({t:'dgn',x:WO[18][0]+KEEPG.x,y:WO[18][1]+KEEPG.y,n:'The old keep'},{t:'mine',x:WO[18][0]+SHAFT.x,y:WO[18][1]+SHAFT.y,nx:-6,n:'The old mine shaft (Durrik)'}); /* nx: drawn a few px to the side, so both fit on the whole map */for(const d of cgPl_())L.push({t:'dgn',x:d.x,y:d.y,n:d.n+d.w,dk:d.k});
+ L.push({t:'dgn',x:WO[18][0]+KEEPG.x,y:WO[18][1]+KEEPG.y,n:'The old keep'},{t:'mine',x:WO[18][0]+SHAFT.x,y:WO[18][1]+SHAFT.y,nx:-6,n:'The old mine shaft (Durrik)'},{t:'dgn',x:WO[27][0]+VHC[0],y:WO[27][1]+VHC[1]-260,n:VHN+' (level 60 to 75)'}); /* nx: drawn a few px to the side, so both fit on the whole map */for(const d of cgPl_())L.push({t:'dgn',x:d.x,y:d.y,n:d.n+d.w,dk:d.k});
  L.push({t:'dgn',x:WO[5][0]+DOUT[0],y:WO[5][1]+DOUT[1]-40,n:"Captain Garrick's dungeons"});
  L.push({t:'church',x:DC.x,y:DC.y,n:'The Chapel of the First Forge'});
  L.push({t:'spring',x:WO[32][0]+HSPR[0],y:WO[32][1]+HSPR[1],n:'Hot spring: heals you'});

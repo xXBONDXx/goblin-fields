@@ -122,6 +122,8 @@ In the order they're joined:
 | `world/graves.js` | your gravestone when you fall in the world, the gravediggers, and the chest inside a dungeon's door |
 | `world/cartographers.js` | the fog on the big map (lands you haven't mapped or walked), and the cartographers' map jobs |
 | `world/dwarf-halls.js` | the dwarven halls under the ground (Stonedeep, Hammerhold, Emberdelve and the Ashen Cliffs camp): zones, gates, walking, drawing |
+| `world/vampire-grounds.js` | Castle Draymoor's ground plan in the Mire: what is solid, where no trees grow |
+| `world/vampire-castle.js` | Castle Draymoor: its creatures, Count Vesper Draymoor, how it looks |
 | `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |
 | `skills/woodcutting.js` | woodcutting |
 | `skills/panning.js` | gold panning by rivers (Mining XP), pay dirt, gold nuggets and the cosmetics Dorrin trades for them (`PCOS`, worn as `look.ac`) |

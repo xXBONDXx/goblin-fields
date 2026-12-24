@@ -32,6 +32,14 @@ function fxUp(m,x,y){const q=m.transformPoint({x,y}),z=SCL*ZM;ctx.setTransform(z
    [kind, colours, how many, seconds, spread], spin, sh its shadow */
 const fxAr=(a,b,c)=>['arrow',{cols:[a,b,c]}],fxOb=(a,b,c)=>['orb',{cols:[a,b,c||'#ffffff'],gl:'123'}];
 const FXV={
+ /* the kinds of weapon of 2026-12-23 (data/weapon-kinds.js) */
+ kwand:{m:fxOb('#8a5ae0','#e8d8ff'),sc:.6,gl:'#a880ff',gr:12,st:[['#a880ff',4,.05]]},
+ ktome:{m:['star',{cols:['#ffe8a0'],gl:'1'}],sc:.75,gl:'#ffd070',gr:13,st:[['#ffd070',5,.045]],sp:['dot',['#fff0c0'],2,.08,5],spin:7},
+ kpois:{m:fxOb('#4a9a20','#d0ff90','#e8ffc0'),sc:.8,gl:'#80e040',gr:15,st:[['#80e040',6,.05]],sp:['smoke',['#4a7a2a'],3,.12,5]},
+ korb:{m:fxOb('#3a6ae0','#c8e0ff'),sc:1.6,gl:'#6aa0ff',gr:29,st:[['#5a90ff',11,.06]],sp:['dot',['#c8e0ff','#6aa0ff'],6,.12,11],wv:'#a8c8ff'},
+ keye:{m:fxOb('#e08a10','#fff0a0','#fff8d0'),sc:1.7,gl:'#ffb030',gr:32,sp:['fire',0,7,.12,10],wv:'#ffd870'},
+ kscep:{m:['star',{cols:['#d8f0ff'],gl:'1'}],sc:.9,gl:'#80d0ff',gr:17,st:[['#80d0ff',6,.06]],sp:['dot',['#ffffff','#80d0ff'],3,.09,6],spin:9},
+ kknife:{m:1,k:'kknife',mk:()=>[].concat(box3(-.6,-.6,-6,.6,.6,-1,'#4a2a20'),box3(-1.8,-.7,-1,1.8,.7,0,'#c8a040'),box3(-1.3,-.35,0,1.3,.35,6,'#d8dce4'),box3(-.7,-.3,6,.7,.3,8.4,'#eef2f8')),sc:1.1,st:[['#e8ecf4',2.6,.035]]},
  flame:{m:fxAr('#6a3418','#ffb040','#e8501a'),sc:1.25,gl:'#ff8a28',gr:13,st:[['#ff6a1a',7,.055]],sp:['fire',0,5,.09,5]},
  silk:{m:fxAr('#e8e4f4','#ffffff','#d8d0f0'),sc:1.05,st:[['#e8e0ff',3,.06]],sp:['dot',['#f4f0ff'],2,.08,3]},
  bolt:{m:['zap',{}],sc:1.05,gl:'#8adcff',gr:22,st:[['#7ad0ff',8,.06]],arc:'#d8f4ff'},

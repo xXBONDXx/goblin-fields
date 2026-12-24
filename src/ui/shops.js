@@ -347,8 +347,8 @@ function shopHeal(){const x=W/2-200,y=110;card(x,y,400,180);tx((tab==='rmh'?'Yas
  btn(W/2-90,y+104,180,40,'Heal me',healMe,'#2a6a4a',P.hp>=P.max&&(P.pr||0)>=(P.prMax||0))}
 function shopVil(){const n=NPCS.concat(LNPC).find(q=>q.id===tab);card(W/2-200,120,400,120);tx((n?n.n:'')+(n&&n.r?', '+n.r.toLowerCase():''),W/2,160,'#ffe8a8',14,'center');tx('Click Chat to talk.',W/2,196,'#ccc',12,'center')}
 /* the other kinds of weapon (data/weapon-kinds.js): a row a kind, a column a metal */
-let WTV=false;
-function shopWt(){WKN.forEach((K,r)=>[0,1,2].forEach(t=>{const x=12+t*262,y=90+r*78,id=WTI[K.k+':'+t],i=+ip(id)[2],it=ITEMS[K.s][i],eq=G.eq[K.s]===i,ok=G.lv[K.s]>=it[1];card(x,y,255,73,eq);drawIcon(id,x+6,y+6,38);tx(it[0],x+50,y+19,'#fff',13);
+let WTV=false,WTP='melee';
+function shopWt(){ST.forEach((s,i)=>btn(12+i*64,58,61,24,SK[s],()=>{WTP=s},WTP===s?'#6a5a20':'#3a3a4a'));WKN.filter(K=>K.s===WTP).forEach((K,r)=>[0,1,2].forEach(t=>{const x=12+t*262,y=90+r*78,id=WTI[K.k+':'+t],i=+ip(id)[2],it=ITEMS[K.s][i],eq=G.eq[K.s]===i,ok=G.lv[K.s]>=it[1];card(x,y,255,73,eq);drawIcon(id,x+6,y+6,38);tx(it[0],x+50,y+19,'#fff',13);
   tx('+'+it[2]+' max hit · '+SK[K.s]+' '+it[1],x+50,y+36,ok?'#9d9':'#f88',10);if(eq)tx('EQUIPPED',x+10,y+62,'#ff0',11);else if(owned(id))tx('owned',x+10,y+62,'#8a8',11);
   btn(x+130,y+44,115,23,!invFree()?'Bag full':'Buy '+bPrice(id).toLocaleString(),()=>buy(id),null,cash()<bPrice(id)||!invFree());if(inR(x,y,255,42))tip=iTip(id)}))}
 function shopW(){if(WTV)return shopWt();

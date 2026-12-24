@@ -29,7 +29,7 @@ const gemSplit=(p,vx,vy)=>{if(!kG(p,'magic',16))return [[vx,vy]];const c=dcos(.1
 function gemFire(e,p,s){const b=Math.max(3,Math.round(p.kit.base[s]*.12)),on=(e.burn||0)>0;e.bd=on?Math.max(e.bd||0,b):b;if(!on)e.bk=0;e.burn=Math.max(e.burn||0,3);e.bo=p.slot}
 /* the shot has struck e and would stop: on to the nearest other foe in reach, once */
 function gemBounce(b,e,L){if(!(b.gb>0)||b.fol)return false;let t=null,td=200;for(const o of L){if(o===e||o.hp<=0||o.dead>0||b.hit.includes(o.id))continue;const d=dist(o.x,o.y,e.x,e.y);if(d<td){td=d;t=o}}
- if(!t)return false;const v=Math.sqrt(b.vx*b.vx+b.vy*b.vy),[ux,uy]=unit(t.x-e.x,t.y-e.y);b.x=e.x;b.y=e.y;b.vx=ux*v;b.vy=uy*v;b.life=Math.max(b.life,.7);b.gb=0;b.hit.push(e.id);return true}
+ if(!t)return false;const v=Math.sqrt(b.vx*b.vx+b.vy*b.vy),[ux,uy]=unit(t.x-e.x,t.y-e.y);b.x=e.x;b.y=e.y;b.vx=ux*v;b.vy=uy*v;b.life=Math.max(b.life,.7);b.gb--;b.hit.push(e.id);return true}
 /* setting and taking out */
 /* how many gem slots: 3 on a boss unique, 1 on a crafted extra weapon (it2, 2026-12-22: stat gems only), none on anything else */
 const gemCap=id=>UNQ(id)?3:CRAFTW.has(gB(id))?1:0;

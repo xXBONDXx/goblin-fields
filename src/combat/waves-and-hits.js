@@ -63,7 +63,7 @@ function dmgE(e,s,base,p,nb,fol){
  let mu=weak?1.5:1;if(T[e.t].hd)mu*=hdMul(); /* a cursed keeper only bleeds for the greedy */if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
  if(d>0&&!nb&&!fol&&(kG(p,s,4)||WA(p,s).bu))gemFire(e,p,s);if(d>0&&!nb&&!fol&&WA(p,s).sl)e.slow=2.5;
- if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:0} /* the Elder Dragon's weapons */
+ if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire'||p.kit.w[s]==='poison')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:p.kit.w[s]==='poison'?-1:0} /* the Elder Dragon's weapons */
  if(d>0&&!nb&&!fol&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(d*.1))); /* Pharaoh's Regalia */
  if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of E)if(o!==e&&o.hp>0&&!(o.intro>0)){const q=(o.x-e.x)*(o.x-e.x)+(o.y-e.y)*(o.y-e.y);if(q<bd){bd=q;b=o}} /* Stormcaller: half damage to the nearest other foe */
   if(b){FX.push({x:b.x,y:b.y-20,r:22,t:.2,col:'#9ad0ff'});dmgE(b,s,Math.max(1,Math.round(base*.5)),p,true)}}
@@ -186,15 +186,16 @@ function fire(p,spec){
   if(wa.er&&hitI.length&&rnd()<wa.er){const x=p.x+ux*46,y=p.y+uy*46;dfBurst(x,y,DFER);for(const e of E.slice())if(dist(e.x,e.y,x,y)<DFER+T[e.t].r)dmgE(e,'melee',SR(1,Math.max(1,Math.round(m*.6))),p)} /* the Slagbreaker: the ground erupts */
   if(!spec&&WA(p,'melee').lw)PB.push({id:NID++,x:p.x+ux*20,y:p.y+uy*20,vx:ux*430,vy:uy*430,s:'melee',life:.5,pierce:99,o:p.slot,hit:hitI.slice(),dm:WA(p,'melee').lw,vk:'leaf'}); /* the Galeleaf blade: every slash sends a leaf wave on */
  }else if(s==='ranged'){
-  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
-   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||bowLife(p),bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+  const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wa.fan>1?wa.fan:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-(n-1)/2)*(wa.fs||.22):wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+   PB.push({id:NID++,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.bn||wa.lf||bowLife(p),fr:wa.far?wa.lf:0,bn:wa.bn?1:0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc||0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,rad:wa.rad||0,kb:wa.kb||0,vk:wa.vk?wa.vk:spW('ranged',wk)?(spWF('ranged',wk)?'star':'thorn'):wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   if(wa.ec)PB.push({id:NID++,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* it comes from behind you, so it lands just after */
   sfx(spec?'specr':'bow');
  }else{
   if(spec){const x=cl(p.tx,ab(0),ab(1)),y=cl(p.ty,ab(2),ab(3)),r=mSpec(p,x,y,m,{L:E,r:e=>T[e.t].r,hit:(e,n)=>dmgE(e,'magic',n,p),W:[ab(0),ab(1),ab(2),ab(3)]});if(!quiet)mspFx(p,x,y,r)} /* ab: the keep is bigger than an arena */
+  else if(WA(p,'magic').swp){if(mSweep(p,ux,uy,m,E,e=>T[e.t].r,(e,n)=>dmgE(e,'magic',n,p))&&!quiet)sfx('hit',60);if(!quiet)swShow(p,ux,uy);sfx('heave')}
   else{const wk=p.kit.eq.magic,sw=spW('magic',wk),v=WA(p,'magic').v?WA(p,'magic').v:sw?380:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
-   for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:sw?WA(p,'magic').bn:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!WA(p,'magic').hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});{const wa=WA(p,'magic');if(wa.ec)PB.push({id:NID++,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1})}sfx('cast')}
+   for(const [fx,fy] of mFan(WA(p,'magic'),ux*v,uy*v))for(const [vx,vy] of gemSplit(p,fx,fy))PB.push({id:NID++,x:p.x,y:p.y,vx,vy,gb:(kG(p,'magic',1)?1:0)+(WA(p,'magic').jp||0),s,life:sw?WA(p,'magic').bn:WA(p,'magic').lf?WA(p,'magic').lf:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,bn:sw?1:0,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!WA(p,'magic').hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:WA(p,'magic').pc||0,rad:wk===7?70:WA(p,'magic').rad||0,vk:WA(p,'magic').vk?WA(p,'magic').vk:sw?(spWF('magic',wk)===1?'moon':'starb'):wk===4?'skull':wk===5?'ice':wk===6?'beam':''});{const wa=WA(p,'magic');if(wa.ec)PB.push({id:NID++,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1})}sfx('cast')}
  }
 }
 const GODC='#c080ff'; /* a hit god mode took for you */
@@ -377,7 +378,7 @@ function step(){
   for(const e of E){
    if(!b.hit.includes(e.id)&&dist(b.x,b.y,e.x,e.y)<T[e.t].r+5){
     if(b.fol){const nk=b.nk||true,nd=b.nk&&FOLS[b.nk]||null,r=nd&&nd.rad||30;if(b.s==='ranged')dmgE(e,'ranged',SR(0,b.fm),p,false,nk);else{FX.push({x:b.x,y:b.y,r,t:.3,col:nd?nd.col:'#8ab0ff'});for(const o of E.slice())if(dist(o.x,o.y,b.x,b.y)<r+T[o.t].r)dmgE(o,'magic',SR(0,b.fm),p,false,nk)}}
-    else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)));dmgE(e,'ranged',SR(0,mh),p);if(b.kb&&!T[e.t].boss&&!T[e.t].fixed){const [kx,ky]=unit(b.vx,b.vy);e.x+=kx*b.kb;e.y+=ky*b.kb}if(b.blast)arrowBlast(b.x,b.y,e,p,b.rad);
+    else if(b.s==='ranged'){const mh=Math.max(1,Math.round(kMh(p,'ranged')*(b.dm||1)*farK(b)));dmgE(e,'ranged',SR(0,mh),p);if(b.kb&&!T[e.t].boss&&!T[e.t].fixed){const [kx,ky]=unit(b.vx,b.vy);e.x+=kx*b.kb;e.y+=ky*b.kb}if(b.blast)arrowBlast(b.x,b.y,e,p,b.rad);
      if(b.ch){const L=E.filter(o=>o!==e&&!b.hit.includes(o.id)&&dist(o.x,o.y,e.x,e.y)<130).sort((a,c)=>dist(a.x,a.y,e.x,e.y)-dist(c.x,c.y,e.x,e.y)).slice(0,2); /* the Thunderhead's chain lightning */
       for(const o of L){FX.push({x:o.x,y:o.y,r:18,t:.25,col:'#9ce8ff'});dmgE(o,'ranged',SR(0,Math.max(1,Math.round(mh*.5))),p,true)}}}
     else if(b.s==='melee'){dmgE(e,'melee',SR(0,Math.max(1,Math.round(kMh(p,'melee')*(b.dm||1)))),p)} /* the Galeleaf blade's leaf wave */

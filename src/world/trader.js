@@ -70,7 +70,7 @@ function trAt(ms){if(TRHOLD){const [x,y]=wtW(0),s=ms/1000,v=Math.floor(s/TRSTAY)
   if(d<L.len){let k=1;while(k<L.cum.length-1&&L.cum[k]<d)k++;const a=L.pts[k-1],b=L.pts[k],f=(d-L.cum[k-1])/Math.max(1,L.cum[k]-L.cum[k-1]);return {st:-1,to:(i+1)%TRSTOP.length,x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,fx:b[0]-a[0],fy:b[1]-a[1],up:!!(a[2]&&b[2])}}t-=L.len/TRSPD}
  const [x,y]=wtW(0);return {st:0,left:TRSTAY,visit:0,x,y}}
 /* the uniques: boss drops, the region bosses' artifacts, the boss capes */
-let UNQS=null;const UNQ=id=>{if(!UNQS){UNQS=new Set();for(const t in BOSSDROP)for(const v of BOSSDROP[t])UNQS.add(v);ARTS.forEach((a,i)=>{if(a.bd)UNQS.add('r:'+i)});for(const k in BCDROP)UNQS.add(BCDROP[k]);for(const k in BCROLL)UNQS.add(BCROLL[k][0])}return !!id&&UNQS.has(gB(id))};
+let UNQS=null;const UNQ=id=>{if(!UNQS){UNQS=new Set();for(const t in BOSSDROP)for(const v of BOSSDROP[t])UNQS.add(v);ARTS.forEach((a,i)=>{if(a.bd)UNQS.add('r:'+i)});for(const k in BCDROP)UNQS.add(BCDROP[k]);for(const k in BCROLL)UNQS.add(BCROLL[k][0]);for(const k in RGWD)UNQS.add(RGWD[k])}return !!id&&UNQS.has(gB(id))};
 /* everything the shops sell (no uniques, no golden things) */
 let TRPOOL=null;function trPool(){if(TRPOOL)return TRPOOL;const L=[];for(const s of ST){for(let t=0;t<4;t++)L.push('w:'+s+':'+t);if(ELW[s]!=null)L.push('w:'+s+':'+ELW[s])}
  ARMS.forEach((A,i)=>{if(!A.boss&&!A.skill&&!A.t2)for(let p=0;p<3;p++)L.push('a:'+i+':'+p)});L.push(...OLWS);ARTS.forEach((a,i)=>{if(!a.t2&&!a.jw&&!a.sh&&!a.bd)L.push('r:'+i)});

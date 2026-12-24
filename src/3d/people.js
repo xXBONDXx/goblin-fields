@@ -63,7 +63,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(S.body&&!gb)add(shw!==1||hip!==1||dep!==1?fitB(S.body(k,L,T0,T1),T0,T1,hip*sx,shw*sx,dep):S.body(k,L,T0,T1)); /* aprons, belts... follow the body's shape */
  /* arms: they swing as you walk; the weapon arm comes forward to attack */
  const al=9*(S.al||1),AX=(S.bone?5.6:6.9*k*sx*shw),aw=S.bone?.7:1.7*k*ath,hand=sph3(0,-al-1,0,S.bone?1.2:1.9*k*ath*hnd,S.bone?top:S.glove||sk,{n:8,m:5});
- const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand'||wp==='xbow';
+ const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand'||wp==='xbow'||wp==='tome'||wp==='globe'||wp==='scystaff'||wp==='sceptre';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const gA=G('arm')&&[mptL(S.gp,'arm'),G('arm')],gj=gA&&mjt(S.gp,'arm',-al/2),armH=d=>gA?gA[d>0?1:0]:armB().concat(hand),gO=G('off'); /* armH: an arm and its hand */
  const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
@@ -73,9 +73,9 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
   for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
    add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
-  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1])));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
+  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bwK(S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1]),S.bz,1)));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
  else{
- add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bow3(al,S.bowc||'#8a5a2a').concat(S.gm?grp3({y:-al-1,rx:Math.PI/2},gemFig(S)):[]):[]))));
+ add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bwK(bow3(al,S.bowc||'#8a5a2a').concat(S.gm?grp3({y:-al-1,rx:Math.PI/2},gemFig(S)):[]),S.bz,2):[]))));
  add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])))} /* ray: the arm sweeps round (a melee swing) */
  /* head (from here to the crown it can be stretched: hw wider, hh taller) */
  const gh=G('head'),F0=F.length;if(gh)add(grp3({y:HY},gh));else{
@@ -151,6 +151,12 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='falchion'){const q=S.hd||'#d8dce4',e=shade(q,28);return grp3({y,rx:R},box3(-.6,-2.5,-.6,.6,2,.6,'#5a3a1a'),box3(-.6,2,-2.4,.6,3,2.4,'#c8a040'),box3(-.35,3,-1,.35,8.5,1.2,q),box3(-.35,8.5,-1,.35,13.5,1.9,q),box3(-.35,13.5,-.7,.35,16.4,2.3,q),box3(-.3,16.4,.3,.3,18.2,1.7,q),box3(-.18,4,1.2,.18,8.5,1.6,e),box3(-.18,8.5,1.9,.18,13.5,2.3,e),box3(-.18,13.5,2.3,.18,16.2,2.7,e))}
  if(w==='waraxe'){const q=S.hd||'#c8ccd4',e=shade(q,30);return grp3({y,rx:R},lat3(0,-5,0,.75,.75,24,6,'#5a3a20'),lat3(0,-5.6,0,1.1,1.1,1,6,'#c8a040'),box3(-1,12.4,-1,1,17.6,1,shade(q,-25)),...[-1,1].flatMap(d=>[box3(-.4,13,d>0?1:-3.4,.4,17,d>0?3.4:-1,q),box3(-.38,12,d>0?3.4:-5,.38,18,d>0?5:-3.4,q),box3(-.3,11,d>0?5:-6,.3,19,d>0?6:-5,e)]),lat3(0,17.6,0,.7,0,2.6,4,q))}
  if(w==='xbow'){const q=S.hd||'#8a8a94';return grp3({y,rx:S.tr===0?0:at?2.77:1.15},box3(-.8,-5,-1.5,.8,1,.7,'#5a3a20'),box3(-.7,1,-.8,.7,13,.8,'#6b4423'),box3(-.2,-.4,.8,.2,1.6,2,'#8a8a94'),...[-1,1].flatMap(d=>[stk3([d*.5,12.2,0],[d*4.4,11.4,0],.65,q),stk3([d*4.4,11.4,0],[d*7.6,8.6,0],.5,shade(q,18)),stk3([d*7.6,8.6,0],[0,4.6,-.95],.13,'#f0ead8')]),box3(-1,11.6,-1,1,13,1,shade(q,-25)),box3(-.25,4.6,-1.25,.25,14,-.8,'#c8a070'),lat3(0,14,-1,.55,0,1.8,4,'#d8dce4'))}
+ /* the kinds of 2026-12-23: a book, a ball of magic, a staff with a blade of light, a sceptre, a hand of knives */
+ if(w==='tome'){const o=S.orb||'#8ab0ff',q=shade(o,-60);return grp3({y,rx:S.tr===0?0:at?1.6:.45},...[-1,1].map(d=>grp3({ry:d*.42},box3(d>0?0:-5.6,-1,-.35,d>0?5.6:0,8.6,.15,q),box3(d>0?.2:-5.2,-.5,.15,d>0?5.2:-.2,8.1,1.1,'#f4ead0'),box3(d>0?1.3:-4.2,2.2,1.1,d>0?4.2:-1.3,5.6,1.3,o,1))),box3(-.6,-1.1,-.6,.6,8.7,.1,'#c8a040'),sph3(0,4,3.4,1,o,{e:1,n:7,m:5}))}
+ if(w==='globe'){const o=S.orb||'#8ab0ff';return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,.6,0,1.9,1.3,1.1,8,'#c8a040'),...[0,1,2,3].map(i=>{const a=i*Math.PI/2+.78,c_=Math.cos(a),s_=Math.sin(a);return stk3([c_*1.4,1.4,s_*1.4],[c_*3.5,4.4,s_*3.5],.35,'#e0b840').concat(stk3([c_*3.5,4.4,s_*3.5],[c_*2.9,7.4,s_*2.9],.28,'#e0b840'))}),sph3(0,5.2,0,3.2,o,{e:1,n:12,m:8}),sph3(-.8,6.2,1.7,1.4,'#ffffff',{e:1,n:7,m:5}))}
+ if(w==='scystaff'){const o=S.orb||'#8ab0ff',l=shade(o,45),bl=[[0,19,2.2],[2.6,20,2.2],[5.2,20.2,2],[7.8,19.4,1.7],[10.2,17.6,1.2],[12.2,15,.5]];return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,-12,0,.7,.7,32,6,S.wc||'#5a3a1a'),lat3(0,17.4,0,1.2,1.2,1,8,'#c8a040'),sph3(0,20.4,-.3,1.9,o,{e:1,n:8,m:6}),...bl.slice(1).flatMap((b,i)=>{const a=bl[i];return [box3(-.35,Math.min(a[1],b[1])-a[2]*.5,a[0],.35,Math.max(a[1],b[1])+a[2]*.5,b[0]+.1,o,1),box3(-.18,Math.min(a[1],b[1])-a[2]*.5-.6,a[0],.18,Math.min(a[1],b[1])-a[2]*.5,b[0],l,1)]}))}
+ if(w==='sceptre'){const o=S.orb||'#8ab0ff';return grp3({y,rx:S.tr===0?0:at?1.6:.45},lat3(0,-4,0,.65,.65,14,8,'#e0b840'),sph3(0,-4.4,0,1.1,'#c89a30',{n:7,m:5}),lat3(0,4.4,0,1.15,1.15,.8,8,'#c89a30'),lat3(0,9.4,0,.8,2,1.4,8,'#e0b840'),...[0,1,2,3].map(i=>{const a=i*Math.PI/2+.4,c_=Math.cos(a),s_=Math.sin(a);return stk3([c_*1.8,10.6,s_*1.8],[c_*2.9,13,s_*2.9],.4,'#e8c040').concat(stk3([c_*2.9,13,s_*2.9],[c_*1.5,16.4,s_*1.5],.3,'#e8c040'))}),sph3(0,13,0,2.1,o,{e:1,n:10,m:7}),sph3(0,13,0,1.1,'#ffffff',{e:1,n:6,m:4}))}
+ if(w==='knife'){const q=S.hd||'#d8dce4';return grp3({y,rx:R},...[-.42,0,.42].map(a=>grp3({rx:a},box3(-.4,-2,-.5,.4,1.6,.5,'#4a2a20'),box3(-.5,1.6,-1.2,.5,2.2,1.2,'#c8a040'),box3(-.22,2.2,-.8,.22,6.6,.8,q),lat3(0,6.6,0,.9,0,2.6,4,q,{a0:Math.PI/4,sx:.25}))))}
  if(w==='maul')return grp3({y,rx:R},lat3(0,-4,0,.8,.8,24,6,'#4a3020'),box3(-5.6,16,-2.8,5.6,22,2.8,S.hd||'#4a4650'),box3(-6.2,17.4,-3.1,-4.6,20.6,3.1,c),box3(4.6,17.4,-3.1,6.2,20.6,3.1,c),box3(-1.2,17.6,2.8,1.2,20.4,3.2,c,1)); /* a dwarven maul: rune-lit */
  if(w==='hammer')return grp3({y,rx:R},...(TMQ('hammer',[])||[lat3(0,-2,0,.7,.7,13,6,'#6a4424'),box3(-3.2,10,-1.6,3.2,13.4,1.6,'#5a5a62')]));
  /* the Godot axes and pickaxes (it2, 2026-12-22): which one from the head's colour (AXEC / PICKC); villagers without one hold iron (4a) */
@@ -180,6 +186,8 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='halberd')return grp3({y,rx:S.tr===0?0:at?2.6:1.1},lat3(0,-12,0,.55,.55,38,6,wd),lat3(0,26,0,1,0,5,4,hd,{sz:.4}),box3(-.2,21,0,.2,25.5,4.2,hd),box3(-.2,22,-2.6,.2,23.4,0,hd));
  if(w==='fist')return [];
  return []}
+/* a longer or shorter bow (S.bz): stretched along its stave (i: which way that is) */
+const bwK=(F,k,i)=>k&&k!==1?F.map(f=>({...f,p:f.p.map(q=>q.map((v,j)=>j===i?v*k:v))})):F;
 /* a bow held out in front (in the bow hand's space): a curved stave and its string */
 function bow3(al,c){const y=-al-1,P=[];for(let i=0;i<9;i++){const a=-1.05+i*.2625,R=9;P.push(grp3({y:y+(1-Math.cos(a))*R*.7,z:Math.sin(a)*R,rx:a},box3(-.6,-.6,-1.1,.6,.6,1.1,c)))}
  return [].concat(...P,box3(-.12,y+2.9,-8,.12,y+3.2,8,'#f0ead8'))}

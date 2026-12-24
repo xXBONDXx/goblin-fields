@@ -347,16 +347,17 @@ function fireA(p,spec){if(p.sh)return;scareNear(p);if(p.style!=='melee'&&mine(p)
   {const er=spec?0:WA(p,'melee').er||0;if(er&&hitI.length&&rnd()<er){const x=p.x+ux*46,y=p.y+uy*46;ring(x,y,DFER,'#ff7a1a');for(const a of L)if(!(a.dead>0)&&dist(a.x,a.y,x,y)<DFER+ar(a))hit(a,SR(1,Math.max(1,Math.round(m*.6))))}} /* the Slagbreaker */
   if(RZ.length&&p.zn===RLM)rbBat(p,p.x+(spec?0:ux*42),p.y+(spec?0:uy*42),spec?range:48);
   if(spec)ring(p.x,p.y,range,'#ffd84a');return}
- if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
-  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-1)*.22:wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
-   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:bowLife(p),rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk||wa.xb)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
+ if(s==='ranged'){const wk=spec?-1:p.kit.eq.ranged,wa=spec?{}:WA(p,'ranged'),n=spec?5:wa.fan>1?wa.fan:wk===5||wa.fan?3:wk===7?2:(kHas(p,'ranged','multi')?2:1),bl=p.kit.w.ranged==='blast';
+  for(let i=0;i<n;i++){const o=spec?(i-2)*.14:wk===5||wa.fan?(i-(n-1)/2)*(wa.fs||.22):wk===7?0:(n===2?(i-.5)*.16:0),c=dcos(o),sn=dsin(o),off=wk===7?(i-.5)*14:0,v=wa.v||(wk===6?640:520);
+   PA.push({id:NID++,z:p.zn,x:p.x-uy*off,y:p.y+ux*off,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,s,life:wa.lf||bowLife(p),fr:wa.far?wa.lf:0,rad:wa.rad||0,pierce:(kHas(p,'ranged','pierce')?1:0)+(wk===6?1:0)+(wa.pc&&(wa.kb||wa.vk||wa.xb)?wa.pc:0)+(!spec&&kG(p,'ranged',8)?1:0),gb:!spec&&kG(p,'ranged',1)?1:0,blast:bl,sp:spec,o:p.slot,hit:[],dm:wa.dm||1,hg:!!wa.hg,ch:wk===6,vk:wa.vk?wa.vk:wk===4?'flame':wk===5?'silk':wk===6?'bolt':''})}
   if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*70,y:p.y-uy*70,vx:ux*(wa.v||520),vy:uy*(wa.v||520),s,life:.95,pierce:wa.pc||0,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,vk:wa.vk,gh:1}); /* the Hollow Throne's weapons: an echo behind the shot */
   if(here)sfx(spec?'specr':'bow',60);return}
  /* magic */
  if(spec){const Z=WO[p.zn]?[-1e5,1e5,-1e5,1e5]:[0,zW(p.zn),0,zH(p.zn)],x=cl(p.tx,Z[0],Z[1]),y=cl(p.ty,Z[2],Z[3]),r=mSpec(p,x,y,m,{L,r:ar,hit,W:Z}); /* Z: in the one world an area has no edge */if(RZ.length&&p.zn===RLM)rbBat(p,x,y,60); /* as in a dungeon: anywhere you aim */
   if(here)mspFx(p,x,y,r);return}
+ if(WA(p,'magic').swp){mSweep(p,ux,uy,m,L,ar,hit);if(RZ.length&&p.zn===RLM)rbBat(p,p.x+ux*60,p.y+uy*60,70);if(here){swShow(p,ux,uy);sfx('heave',60)}return} /* a scythe staff */
  const wk=p.kit.eq.magic,wa=WA(p,'magic'),v=wa.v?wa.v:wk===4?260:wk===5?430:wk===6?1000:wk===7?250:340;
- for(const [vx,vy] of gemSplit(p,ux*v,uy*v))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:kG(p,'magic',1)?1:0,s,life:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!wa.hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
+ for(const [fx,fy] of mFan(wa,ux*v,uy*v))for(const [vx,vy] of gemSplit(p,fx,fy))PA.push({id:NID++,z:p.zn,x:p.x,y:p.y,vx,vy,gb:(kG(p,'magic',1)?1:0)+(wa.jp||0),s,life:wa.lf?wa.lf:wk===4?1.8:wk===6?.32:wk===7?1.6:1.1,o:p.slot,hit:[],dm:(WA(p,'magic').dm||1)*(kG(p,'magic',16)?GSPLD:1),hm:wk===4,hg:!!wa.hg,sl:wk===5,bm:wk===6,pierce:wk===6?99:wa.pc||0,rad:wk===7?70:wa.rad||0,vk:wa.vk?wa.vk:wk===4?'skull':wk===5?'ice':wk===6?'beam':''});
  if(wa.ec)PA.push({id:NID++,z:p.zn,x:p.x-ux*60,y:p.y-uy*60,vx:ux*v,vy:uy*v,s,life:1.25,o:p.slot,hit:[],dm:ECHD,hg:!!wa.hg,pierce:wa.pc||0,rad:wa.rad||0,vk:wa.vk,gh:1});
  if(here)sfx('cast',60)}
 /* the hunting grounds' shots and bones, stepped like the dungeon's */
@@ -369,7 +370,7 @@ function shotStep(dt){const now=performance.now();
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(RZ.length&&b.z===RLM&&rbBat(p,b.x,b.y,12)){b.life=0;continue}
   if(CVZ(b.z)&&cvF(b.z,b.x,b.y)<-4){b.life=0;continue} /* it hits the cave's stone */
   for(const a of L){const r=ANI[a.t].r;if(b.hit.includes(a.id)||dist(b.x,b.y,a.x,a.y)>=r+5)continue;
-   const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)));
+   const mm=Math.max(1,Math.round(kMh(p,b.s)*(b.dm||1)*farK(b)));
    if(b.s==='ranged'){hitAnimal(a,p,SR(0,mm),'ranged');
     if(b.blast){const br=b.rad||42;ring(a.x,a.y,br,'#f80');for(const o of L)if(o!==a&&dist(o.x,o.y,a.x,a.y)<br+ANI[o.t].r)hitAnimal(o,p,SR(0,Math.ceil(kMh(p,'ranged')/2)),'ranged')}
     if(b.ch)for(const o of L.filter(o=>o!==a&&!b.hit.includes(o.id)&&dist(o.x,o.y,a.x,a.y)<130).sort((u,v)=>dist(u.x,u.y,a.x,a.y)-dist(v.x,v.y,a.x,a.y)).slice(0,2)){ring(o.x,o.y,18,'#9ce8ff');hitAnimal(o,p,SR(0,Math.max(1,Math.round(mm*.5))),'ranged',true)}}
@@ -506,7 +507,7 @@ function hitAnimal(a,p,n,s,nb){
  {let mu=weak?1.5:1;if(K.slay&&slayOf(K.slay.t,a.t))mu*=K.slay.m;if(kHas(p,s,'exec')&&a.hp<aMax(a)/2)mu*=1.4;const wc=!nb&&WA(p,s).cr||0;crit=kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;n=Math.round(n*mu);if(weak&&n<1)n=1;
   if(n>0&&kHas(p,s,'slow'))a.slow=2.5;if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','burn')){a.burn=3;a.bo=p.slot;a.bd=0;a.bk=0}
   if(n>0&&!nb&&(kG(p,s,4)||WA(p,s).bu))gemFire(a,p,s);if(n>0&&!nb&&WA(p,s).sl)a.slow=2.5;
-  if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:0}
+  if(n>0&&!nb&&(K.w[s]==='bleed'||K.w[s]==='dfire'||K.w[s]==='poison')){a.burn=4;a.bo=p.slot;a.bd=Math.max(3,Math.round(K.base[s]*.25));a.bk=K.w[s]==='bleed'?1:K.w[s]==='poison'?-1:0}
   if(n>0&&!nb&&!p.ghost&&s==='magic'&&kHas(p,'magic','sun'))p.hp=Math.min(p.max,p.hp+Math.max(1,Math.round(n*.1)));
   if(n>0&&!nb&&s==='ranged'&&kHas(p,'ranged','storm')){let b=null,bd=120*120;for(const o of A)if(o!==a&&!o.fz&&o.z===a.z&&!(o.dead>0)){const q=(o.x-a.x)*(o.x-a.x)+(o.y-a.y)*(o.y-a.y);if(q<bd){bd=q;b=o}}
    if(b){if(here0&&HV.length<80)HV.push({x:b.x,y:b.y,tx:b.x,ty:b.y,t0:performance.now(),s,c:'#9ad0ff',ring:22});hitAnimal(b,p,Math.max(1,Math.round(base*.5)),s,true)}}

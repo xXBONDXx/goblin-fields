@@ -33,7 +33,7 @@ const WA=(p,s)=>p&&p.kit&&p.kit.eq?WATK[s+':'+p.kit.eq[s]]||{}:{},wDm=(p,s,m)=>M
 /* it2 (2026-12-22): plain longbows shoot 25% further than other bows (seconds a shot flies). The elven longbow has its own faster, further shot */
 const longB=i=>/longbow/i.test(ITEMS.ranged[i][0])&&!(WATK['ranged:'+i]||{}).v,bowLife=p=>longB(p.kit.eq.ranged)?1:.8;
 const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
-const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit'};
+const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit',poison:'hits poison foes for heavy damage over time'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
 const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
  /* Jack's unique axes (it2, 2026-12-06): from his tasks, never sold. The last number is the chance of a second log */
@@ -159,6 +159,8 @@ R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch
  R({id:XWI['Antler bow'],lv:15,need:[['F:antler',5],['l:1',2],['F:string',1]],st:'fletch',gl:'Antler bow (deer antlers)',m:2});R({id:XWI['Batwing staff'],lv:15,need:[['F:bwing',5],['l:1',2]],st:'fletch',gl:'Batwing staff (bat wings)',m:2});
  R({id:XWI['Golemfist mace'],lv:35,need:[['F:gcore',5],['B:iron',2]],st:'wood',gl:'Golemfist mace (golem cores)',m:2});R({id:XWI['Bone longbow'],lv:35,need:[['F:obone',5],['l:2',2],['F:string',1]],st:'fletch',gl:'Bone longbow (old bones)',m:2});
  WTT.forEach(([m,,lv,b,x],t)=>R({id:WTI['xbow:'+t],lv,need:[['B:'+b,t<3?1:2],[['l:1','l:3','l:4','l:4','l:5'][t],2],['F:string',1]].concat(t>2?[[x,t-2]]:[]),st:'fletch',gl:'Crossbows',m:2})); /* data/weapon-kinds.js */
+ WTT.forEach(([m,,lv,b],t)=>{const g='K:'+['sapphire','emerald','ruby','diamond','dragonstone'][t],l=['l:1','l:3','l:4','l:4','l:5'][t],B=['B:'+b,1]; /* the kinds of 2026-12-23 */
+  [['wand',[B,[l,1],[g,1]],'Wands'],['tome',[B,['F:paper',5],[g,1]],'Tomes'],['globe',[B,[g,2]],'Orbs'],['scystaff',[['B:'+b,2],[l,2],[g,1]],'Scythe staffs'],['sceptre',[['B:'+b,2],[g,1]],'Sceptres'],['lbow',[B,[l,3],['F:string',2]],'Longbows'],['sbow',[B,[l,2],['F:string',1]],'Shortbows']].forEach(([k,need,gl])=>R({id:WTI[k+':'+t],lv,need,st:'fletch',gl,m:2}))});
  R({id:'w:magic:10',lv:55,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
  [['a0',5,'bronze','l:0'],['a1',20,'iron','l:0'],['a2',45,'mithril','l:2'],['a3',65,'adamant','l:3'],['a4',85,'rune','l:4']].forEach(([a,lv,b,l])=>R({id:'A:'+a,n:15,lv,need:[['B:'+b,1],[l,1]],st:'fletch',gl:'Arrows, 15 at a time',m:1.2}));
  GEMK.forEach(g=>R({id:'K:'+g,lv:GEMS[g].lv,need:[['G:'+g,1]],st:'jewel',gl:'Cut gems',job:1}));

@@ -44,7 +44,7 @@ function mSwipe(e,x,y,at,h,soft){const p=Math.min(1,at.t/.15),al=at.t<.15?1:Math
  for(const [dr,w,o] of soft?[[0,7,.14],[0,2,.5]]:[[0,8,.25],[-5,2,.9],[0,2.6,1],[5,2,.9]]){ctx.strokeStyle='rgba(255,255,255,'+o*al+')';ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r+dr,a0,a1);ctx.stroke()}
  ctx.lineCap='butt';ctx.setTransform(m)}
 /* what a player's weapon looks like (heroSpec's wp), without building the whole look */
-const heroWp=p=>{const s=p.style,t=(p===P?G.eq:p.kit.eq)[s];return s==='ranged'?(WKO['ranged:'+t]?'xbow':'bow'):s==='magic'?'staff':t<0?'fist':WHL[t]||(dfW(s,t)?'maul':rbW(s,t)?RBW[rbWF(s,t)][4]:bossW(t)?'gsword':'sword')};
+const heroWp=p=>{const s=p.style,t=(p===P?G.eq:p.kit.eq)[s];return s==='ranged'?WKO['ranged:'+t]||'bow':s==='magic'?WKO['magic:'+t]||'staff':t<0?'fist':WHL[t]||(dfW(s,t)?'maul':rbW(s,t)?RBW[rbWF(s,t)][4]:bossW(t)?'gsword':'sword')};
 /* the player in a fight, in 3D: rings and the sword's sweep on the ground, then the figure */
 function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.flash>0;
  G3();
@@ -69,7 +69,7 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  let wm=null;if(!p.sh&&!p.ghost&&!tl&&fight){const at=WATK[p.style+':'+(me?efW(p.style):p.kit.eq[p.style])],wp=heroWp(p),mv=wpMv(wp,at),I=CD[p.style]/kAtk(p,p.style);
   if(mel&&p.spec_){face=wa;wm=['sweep',0,0]}
   else if(mv){const r=wpU('p'+(p.slot||0),p.style+(p.kit.eq[p.style]),p.cd||0,I,!!p.dn&&!(p.eat>.4)),w=wpQ(r,WMQ);if(w){wm=[mv,w[0]%WPMV[mv].length,w[1]];face=at&&at.ci&&r[1]<.4?p.sa-Math.PI*2*r[1]/.4:face;
-   const q=(I-p.cd)/(at&&at.hv?.26:.16);if(p.style==='melee'&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,Math.min(Math.PI,arc),Math.max(26,Math.min(46,(p.rng||62)*.6)),mv==='maul'||mv==='chop'?10:16,q,at&&at.hv)}}}
+   const q=(I-p.cd)/(at&&at.hv?.26:.16);if(at&&at.swp&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,at.ar,at.swp*.72,14,q,1);if(p.style==='melee'&&q>=0&&q<1)wpArc(p.x,p.y,p.sa,Math.min(Math.PI,arc),Math.max(26,Math.min(46,(p.rng||62)*.6)),mv==='maul'||mv==='chop'?10:16,q,at&&at.hv)}}}
  wadeDraw(p);rideDraw(p,face);sh3(p.x,p.y-(state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3),8);hero3(p,tl||wm||p.rd?8:p.swing>0||p.cd>0&&p.dn?9:fr3(p.mv,p.wk),yaw3(Math.cos(face),Math.sin(face)),fl,tl,wm,face);if(p.onf>0&&state!=='play'){const ga=ctx.globalAlpha;ctx.globalAlpha=1;onFire(p);ctx.globalAlpha=ga}if(p.wd>0&&!p.ghost){const t=performance.now()/1000,b=state==='play'?0:brLift(p.x+OX3,p.y+OY3)*CP3,ga=ctx.globalAlpha;ctx.globalAlpha=.25+.12*Math.sin(t*5);ctx.fillStyle='#c8d8ff';ctx.beginPath();ctx.ellipse(p.x,p.y-b-18,20,26,0,0,7);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=ga} /* the Lunar ward's moon shield */
  if(me&&FSH&&state==='town')fishLine3(p);drawEmo(p);
  if(name){U1(p.x,p.y);{const f=flyH(p)+rideH(p);if(f)ctx.translate(0,-f*CP3*ZM)}tx((me?look.name:pn(p))+' (lvl '+(me&&G?cmbLv(G):p.kit&&p.kit.cl||1)+')',p.x,p.y-62,me?'#fff':'#9fe8ff',10,'center')}

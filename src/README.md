@@ -27,7 +27,7 @@ In the order they're joined:
 | `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
 | `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
 | `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
-| `data/weapon-kinds.js` | rapiers, falchions, spears, battleaxes and crossbows in each metal (`WKN`, ids in `WTI`), Vesper's rapier (`VSR`), their icons (`wtIcon`) |
+| `data/weapon-kinds.js` | the kinds of weapon in each metal: rapiers, falchions, spears, battleaxes, crossbows, wands, tomes, orbs, scythe staffs, sceptres, longbows, shortbows, throwing knives (`WKN`, ids in `WTI`), their uniques (`VSR`, `WUQ`), what only they do (`mFan`, `mSweep`, `farK`), their icons (`wtIcon`) |
 | `data/hollow-items.js` | the Hollow Throne's uniques, the Riftstone and the grounds |
 | `data/hoard-items.js` | the Sunken Hoard's treasures, its cursed doubloon and the shape of its grounds |
 | `data/sid-cousins.js` | Shifty Sid's three cousins in other towns and the artifacts only they sell (`dl`), the skilling-XP kind `sx` |

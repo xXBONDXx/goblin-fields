@@ -44,7 +44,7 @@ const WPMV=(()=>{
  const fist=[[[0,pR],[.12,pR],[.42,p1(gR,gL,0,.08)],[.8,p1([4.2,17.6,6.4],[-6.4,16.6,-1.6],.34,.02),'out'],[1,pL,'in']],[[0,pL],[.12,pL],[.42,p1(gR,gL,0,.08)],[.8,p1([6.4,16.6,-1.6],[-4.2,17.6,6.4],-.34,.02),'out'],[1,pR,'in']]];
  return {slash,chop:chop(1.2,-1.6,-1.57,-.8,1.5),maul:chop(6,0,-1.57,-.75,1.46),club:chop(2,-1.6,0,-.7,1.4),sweep,stab,staff,wand,bow,fist,lunge,xbow}})();
 /* each weapon's move. A slow unique (hv) with a blade is swung over the shoulder, one that hits all round you (ci) sweeps */
-const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',rapier:'lunge',falchion:'slash',waraxe:'chop',xbow:'xbow',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
+const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',rapier:'lunge',falchion:'slash',waraxe:'chop',xbow:'xbow',tome:'wand',globe:'wand',sceptre:'wand',scystaff:'sweep',knife:'wand',lbow:'bow',sbow:'bow',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
 const wpMv=(wp,at)=>at&&at.ci?'sweep':at&&at.qk&&wp==='gsword'?'slash':WPK[wp]||null;
 /* the pose for move m, beat n, at u (0-1); wk: the walking frame (0-7) under it, or null */
 /* it2 (2026-12-17): a melee blow crouched too much (most of all on a chibi body under a big hat): a third of the lean, and the knees bend less */

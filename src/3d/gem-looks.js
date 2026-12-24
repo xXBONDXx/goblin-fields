@@ -10,11 +10,14 @@ const glClean=v=>Array.isArray(v)?v.filter((i,j)=>isI(i,0,GEMLK().length-1)&&v.i
 const gmMix=(a,b,k)=>{const A=rgb3(a),B=rgb3(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 /* put them on a look */
 function gemDress(S,L){if(!L||!L.length||!S.wp||S.wp==='fist')return S;const K=GEMLK();S.gm=L.map(i=>K[i]);const c=GMK[S.gm[0]].c,f=(k,q)=>{if(S[k])S[k]=gmMix(S[k],c,q)};
- if(S.wp==='bow')f('bowc',.4);else if(S.wp==='staff'){f('orb',.45);S.wc=gmMix('#5a3a1a',c,.25)}else if(S.wp==='sword'||S.wp==='gsword'||S.wp==='maul')f('wc',.38);else{f('hd',.38);f('tip',.38)}return S}
+ if(S.wp==='bow')f('bowc',.4);else if(S.wp==='staff'||S.wp==='scystaff'||S.wp==='wand'||S.wp==='tome'||S.wp==='globe'||S.wp==='sceptre'){f('orb',.45);S.wc=gmMix('#5a3a1a',c,.25)}else if(S.wp==='sword'||S.wp==='gsword'||S.wp==='maul')f('wc',.38);else{f('hd',.38);f('tip',.38)}return S}
 /* a spike or a leaf from p towards d */
 const gmSpk=(p,d,r,l,c,o)=>{const m=Math.hypot(...d)||1;return grp3({x:p[0],y:p[1],z:p[2],rx:Math.acos(Math.max(-1,Math.min(1,d[1]/m))),ry:Math.atan2(d[0],d[2])},lat3(0,0,0,r,0,l,(o&&o.n)||4,c,o))};
 function gmPlace(w){
  if(w==='bow'){const E=[];for(let i=0;i<=8;i++){if(i===4)continue;const a=-1.05+i*.2625;E.push([0,Math.sin(a)*9.2,-(1-Math.cos(a))*6.8+.8,0,Math.sin(a)*.8,Math.cos(a)])}return {b:1,c:[0,0,.6],E}}
+ const orbs=(y,r,cy)=>{const E=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;E.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.cos(a),.75,Math.sin(a)])}return {o:[0,y,0,r],c:[0,cy,0],E}};
+ if(w==='globe')return orbs(5.2,3.4,1);if(w==='sceptre')return orbs(13,2.6,7);if(w==='tome')return {c:[0,8.4,-.6],E:[-1,1].flatMap(d=>[1,4,7].map(y=>[d*4.9,y,1.6,d,.3,.3]))};
+ if(w==='scystaff')return {c:[0,14.5,0],E:[0,1,2,3,4,5].map(i=>[0,21-i*i*.16,1+i*2,0,1,.25])};if(w==='knife')return {c:[0,1.9,0],E:[-1,0,1].map(d=>[0,8.4-Math.abs(d)*.7,d*3.3,0,1,d*.5])};
  if(w==='staff'||w==='wand'){const y=w==='wand'?12.6:22.6,r=w==='wand'?1.8:2.6,E=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;E.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.cos(a),.75,Math.sin(a)])}return {o:[0,y,0,r],c:[0,y-r-2.4,0],E}}
  const edge=(y0,y1,h,n)=>{const E=[];for(let i=0;i<n;i++){const y=y0+(y1-y0)*i/(n-1);for(const d of[-1,1])E.push([d*h,y,0,d,.45,0])}return E};
  if(w==='maul')return {c:[0,13.6,0],E:edge(16.8,21.4,6,2).concat([[-3,22,0,-.2,1,0],[0,22,0,0,1,0],[3,22,0,.2,1,0]])};
@@ -56,5 +59,5 @@ const GEMFX={
 function gemFig(S){const Q=gmPlace(S.wp),F=[];S.gm.forEach((k,i)=>{const c=GMK[k].c,n=S.gm.length,o=Q.b?(i-(n-1)/2)*2.2:0,d=Q.b?0:(i-(n-1)/2)*2;if(GEMFX[k])F.push(...GEMFX[k](Q,c));
   for(const s of[-1,1]){const p=Q.b?[s*1.1,o,.2]:[d,Q.c[1],s*1.15];F.push(...sph3(p[0],p[1],p[2],1.05,c,{e:1,n:6,m:4}),...sph3(p[0]+(Q.b?s*.6:-.25),p[1]+.3,p[2]+(Q.b?0:s*.6),.4,'#ffffff',{e:1,n:4,m:3}))}});return F}
 /* how far wpn3 tips each weapon in a hand that isn't posed */
-const gmTip=(S,at)=>{const w=S.wp;if(w==='spear')return S.tr===0?0:at?2.6:1.1;if(w==='staff'||w==='wand')return S.tr===0?0:at?1.6:.45;if(w==='scythe')return S.tr===0?0:at?2.2:.5;return S.tr!=null?S.tr:at?2.6:.85};
+const gmTip=(S,at)=>{const w=S.wp;if(w==='spear')return S.tr===0?0:at?2.6:1.1;if(w==='staff'||w==='wand'||w==='tome'||w==='globe'||w==='sceptre'||w==='scystaff')return S.tr===0?0:at?1.6:.45;if(w==='scythe')return S.tr===0?0:at?2.2:.5;return S.tr!=null?S.tr:at?2.6:.85};
 const gemHand=(S,al,at)=>S.gm?grp3({y:-al-1,rx:gmTip(S,at)},gemFig(S)):[];

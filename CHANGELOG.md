@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Achievements.** 79 things to aim for, from clearing Goblin Fields to beating every boss of the Forgotten Realm. Click the cup at the top of the
+  side panel to see them and how far you are. Anything your character has already done counts straight away. (Version 154.)
 - **New skin colours.** Make your character sky blue, sea green, leaf green, lime, lilac, rose, silver or gold. Pick one when you make
   a character, or at Madame Fenwick's. (Version 153.)
 - **A new banker.** Marigold Finch runs the bank now. Your coins and everything else at the bank stay the same. (Version 153.)

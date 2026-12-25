@@ -198,7 +198,7 @@ function draw0(){
  else{PSX=null;drawGame();lfwDraw();panel();if(state==='dead')overlay();if(state==='won')winScr()}
  if(RIDE)drawRide(); /* an eagle's or a cart's ride (world/travel.js) */
  if(CUI)drawCui(); /* the crafting screen, over the play area */
- if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook();if(ENC)drawEnc(); /* the encyclopedia */ /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
+ if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook();if(ENC)drawEnc();if(ACHV)drawAch(); /* the encyclopedia */ /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
  if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
  drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawXpp();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();

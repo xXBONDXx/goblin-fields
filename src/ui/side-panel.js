@@ -115,6 +115,7 @@ function panel0(){
   ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
   ctx.fillStyle='#8a6a3a';ctx.fillRect(bx+9.5,by+5,1,9);for(let k=0;k<3;k++){ctx.fillRect(bx+4.5,by+6+k*2,3.5,.8);ctx.fillRect(bx+12,by+6+k*2,3.5,.8)}
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Sir Tutor Orial's Beginner's Guide",'Click to read it']}
+ achBtn(x); /* the cup: achievements */
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
   inset(bx,by,bw,bh,act?'#5a4228':hov?'#33261a':'#1c140c');

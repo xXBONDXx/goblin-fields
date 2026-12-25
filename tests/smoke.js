@@ -2343,6 +2343,16 @@ function check(name, ok, detail) {
     ENC.q = 'steel bar'; r.push(encShown().includes('B:steel') && encShown().length < 5); encGo('n:coal'); draw(); r.push(ENC.sel === 'n:coal' && ENCK[ENC.c][0] === 's' && !ENC.q);
     dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); r.push(!ENC); dispatchEvent(new KeyboardEvent('keydown', { key: kOf('ency') })); r.push(!!ENC);
     dispatchEvent(new KeyboardEvent('keydown', { key: 'c' })); r.push(ENC && ENC.q === 'c'); ENC = null; toTown(); return r.every(v => v) || JSON.stringify(r) })()`) === true);
+  // achievements (the 1.0 plan, 2026-12-24)
+  const ach = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = []; const go = () => { ACHC = 0; achStep(1) };
+    r.push(ACH.length > 60 && new Set(ACH.map(q => q.k)).size === ACH.length && ACH.every(q => ACHT.some(([t]) => t === q.t) && q.s >= 1 && q.s <= 3)); r.push(newG().ach === null);
+    G = newG(); G.id = 'x'; r.push(ACH.every(q => { const [a, b] = q.v(); return Number.isFinite(a) && b > 0 && a < b })); go(); r.push(JSON.stringify(G.ach) === '{}');
+    G.bank = 20000; G.clr[0] = 1; go(); r.push(G.ach.rich10000 === 1 && G.ach.dg1 === 1 && !G.ach.rich100000); G.bank = 0; go(); r.push(G.ach.rich10000 === 1);
+    G.house.chest = CHEST.length; G.ach = null; go(); r.push(G.ach.dg1 === 1 && G.ach.vault === 1 && !G.ach.rich10000); delete G.ach; r.push(fixG(JSON.parse(JSON.stringify(G))).ach === null); G.ach = {};
+    G.lv.wc = MAXLV; PRED = true; go(); PRED = false; r.push(!G.ach.m_wc); go(); r.push(G.ach.m_wc === 1);
+    draw(); BT.find(b => b.x === W + 27 && b.y === 2).fn(); r.push(!!ACHV); let seen = 0; ACHT.forEach((t, i) => { ACHV.t = i; for (ACHV.pg = 0; ;) { const p = ACHV.pg; draw(); if (ACHV.pg < p) break; seen++; ACHV.pg++; if (seen > 40) break } }); r.push(seen >= 9 && seen < 40);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); r.push(!ACHV); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v) || JSON.stringify(r) })()`);
+  check('achievements: old saves get what they did already, once done stays done, none for a new character, every page draws, Esc closes', ach === true, String(ach));
   // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
   check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
     const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;

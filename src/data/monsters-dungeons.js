@@ -30,7 +30,7 @@ const T={
  rocgiant:{nm:'Cloud giant',s:'melee',hp:1700,sp:46,d:46,r:30,c:'#b8c0d0',mini:1,a:'giant'},stormg:{nm:'Storm Giant',s:'ranged',hp:3300,sp:54,d:56,r:30,c:'#4a5a9a',boss:1,a:'giant'},
  drakeling:{nm:'Drakeling',s:'melee',hp:235,sp:78,d:37,r:12,c:'#8a2a1a',a:'goblin'},firebow:{nm:'Dragonkin archer',s:'ranged',hp:188,sp:76,d:38,r:11,c:'#a84a1a',a:'archer'},flamecaller:{nm:'Flame caller',s:'magic',hp:195,sp:66,d:38,r:11,c:'#e86a1a',a:'wizard'},
  wyvern:{nm:'Wyvern',s:'melee',hp:2100,sp:58,d:50,r:30,c:'#5a7a2a',mini:1,a:'giant'},
- /* the last boss: five times the Storm Giant's health, three times its damage, and fire breath (a cone: step out of it).
+ /* the last boss: over five times the Storm Giant's health, over three times its damage, and fire breath (a cone: step out of it).
     fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle.
     bs: its shots do this kind of damage instead of its own; stm: it also stomps (melee damage) at whoever is this near (it2, 2026-12-23) */
  dragon:{nm:'Elder Dragon',s:'magic',hp:16500,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1,bs:'ranged',stm:160} /* it2 (2026-12-06): it guards the Elder Dragon's mantle, so 1.5x the damage, attacks and breath much faster (rof, fb); its health was 99000, a 20 minute fight without a miss, until it2 found it too much (2026-12-23) */
@@ -73,7 +73,7 @@ const ROLEOF={goblin:'fast',archer:'quick',wizard:'heavy',zombie:'tank',bonearch
 for(const t in ROLEOF){const d=T[t],[,h,v,m,c]=ROLES[ROLEOF[t]];d.role=ROLEOF[t];d.hp=Math.max(1,Math.round(d.hp*h));d.sp=Math.round(d.sp*v);d.d=Math.max(1,Math.round(d.d*m));d.rof=(d.rof||1)*c}
 /* the level Captain Garrick recommends (it2, 2026-12-25: "c"): where a scripted player in gear made or bought, with followers, prayers and food, won about half its runs.
    rec is still each dungeon's own level (its monsters' levels follow it); raise or lower these after a balance change */
-AREAS.forEach((a,i)=>a.adv=[5,22,42,45,58,66,90,90,99,99][i]);
+AREAS.forEach((a,i)=>a.adv=[5,22,42,45,58,66,82,90,99,99][i]);
 /* every monster's level, on the players' combat level scale (it2, 2026-12-07): a dungeon's regular monsters sit around its recommended
    combat level + 5 (a little higher or lower by how strong each is), mini-bosses 1.5x that, bosses 2x (the Elder Dragon 2.5x) */
 const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1,rc=r=>Math.max(1,Math.floor(r/2+(r+Math.round(r*.45))/4));
@@ -100,4 +100,7 @@ const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
   QT[a.mini]={p:PLU[a.mini],c:Math.round(T[a.mini].hp*3.5),x:Math.round(T[a.mini].hp*1.2)};
   QT[a.boss]={p:PLU[a.boss],c:Math.min(60000,Math.round(T[a.boss].hp*7)),x:Math.min(20000,Math.round(T[a.boss].hp*2))};
   BOSSQ.push({t:a.boss,slay:a.rec+3,ok:()=>G.clr[i],why:'clear '+a.n})})}
+/* it2 (2026-12-25): the Desert Tomb was harder than the Shadow Keep after it, and a level 99 in crafted gear almost never won Storm Peaks. All their monsters have
+   less health and do less damage: 80% and 90% of what the table above says. Down here so bounty pay and monster levels stay the same. The Dragon's Lair stays as it is (it2) */
+for(const [i,k] of [[6,.8],[8,.9]])for(const t of new Set([...AREAS[i].pool.map(q=>q[0]),AREAS[i].mini,AREAS[i].boss])){T[t].hp=Math.round(T[t].hp*k);T[t].d=Math.round(T[t].d*k)}
 

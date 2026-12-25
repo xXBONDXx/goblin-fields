@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-25
 
+- **The Desert Tomb and Storm Peaks are easier.** The Tomb was harder than the Shadow Keep that comes after it. Its monsters and boss now have 20% less health and do 20%
+  less damage, and Captain Garrick recommends combat 70 (it was 77). In Storm Peaks it's 10% less of both. The same monsters are easier in Boss Mayhem and Chaos too. The Dragon's Lair is as hard as ever. (Version 157.)
 - **Version 156 is live on the game server** (new ranged and magic gear, and honest dungeon levels).
 - **New ranged and magic gear for levels 74 to 90.** Melee had new metals up to level 90, but bows and staffs stopped at 65. Now Runegold,
   Thunderite, Obsidian and Liquid metal each also make a bow or crossbow, a staff, a drakeskin set and a robe set. Make the weapons at the fletching

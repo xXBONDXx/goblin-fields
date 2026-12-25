@@ -11,7 +11,7 @@ ARTS.push(
  {n:'Hearthstone',cost:70000,d:'+1.2 HP per second',k:'rg',v:1.2,q:'Warm as a fireside. Smells like one too.',dl:'s2'},
  {n:"Woodsman's token",cost:60000,d:'+10% Woodcutting XP',k:'sx',s:'wc',v:.1,q:'Belonged to a lumberjack. He has another.',dl:'s2'},
  {n:"Mermaid's comb",cost:60000,d:'+1 prayer per second',k:'pr',v:1,q:'She did not want it back. I asked.',dl:'s3'},
- {n:"Drowned captain's charm",cost:85000,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'The captain is still looking for it.',dl:'s3'},
+ {n:"Drowned captain's charm",cost:85000,d:'+20% dmg vs your bounty task',k:'slay',v:.2,q:'The captain is still looking for it.',dl:'s3'},
  {n:"Fisher's luck",cost:60000,d:'+10% Fishing XP',k:'sx',s:'fish',v:.1,q:'Every fish you catch is a little bigger. In the story.',dl:'s3'});
 /* the extra XP from a worn 'sx' artifact */
 const sxArt=k=>(G&&G.ae||[]).reduce((t,i)=>t+(ARTS[i]&&ARTS[i].k==='sx'&&ARTS[i].s===k?ARTS[i].v:0),0);

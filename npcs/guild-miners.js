@@ -34,6 +34,6 @@ NPC({
   chat: [
     "Halvard Stone. Mining 60 gets you into the yard: coal, iron, gold, mithril and gems, and none of the bats.",
     "I need coal and mithril for the guild, and one golden ore to show the young ones what to look for. Do that and the bank chest is open to you.",
-    "The adamant and rune are down in the Dark Oak mine. Come back up in one piece.",
+    "The verdite and skysteel are down in the Dark Oak mine. Come back up in one piece.",
   ],
 });

@@ -3,7 +3,7 @@
    what the sword of its metal does, but fights its own way (WATK). rg: how far a melee blow reaches, ca: how wide (the cosine of half its arc), ar: that
    arc for the drawing. xb: a crossbow, whose bolts go through a foe. Smithed at the anvil or made at the fletching bench; Smithy Brom sells the first three metals.
    Added last of all the weapon lists, so no saved weapon's number changes: a new one goes after these. Looks: wpn3 (3d/people.js), moves: WPK, icons: wtIcon */
-const WTT=[['Iron',11,7,'iron','l:1'],['Mithril',2,30,'mithril','l:3'],['Rune',3,45,'rune','l:4'],['Obsidian',9,60,'rune','B:adamant'],['Dragon',8,70,'rune','F:dhide']]; /* the metal, its sword (which the level, max hit, price and colour come from), made at, the bar, what else */
+const WTT=[['Iron',11,7,'iron','l:1'],['Mithril',2,30,'mithril','l:3'],['Skysteel',3,45,'rune','l:4'],['Obsidian',9,60,'rune','B:adamant'],['Wyrmforged',8,70,'rune','F:dhide']]; /* the metal, its sword (which the level, max hit, price and colour come from), made at, the bar, what else */
 const WKN=[
  {k:'rapier',n:'rapier',s:'melee',a:wQk(1,{rg:74,ca:.82,ar:.6,d:'quick thrusts at one foe in front of you'})},
  {k:'falchion',n:'falchion',s:'melee',a:wCr(1,.12,{rg:64,ca:0,ar:Math.PI/2,d:'wide cuts that catch everyone in front of you'})},
@@ -17,7 +17,7 @@ const wkAdd=K=>WTT.forEach(([m,i,lv,b,x],t)=>{ const q=ITEMS.melee[i],p=[0,3000,
 /* the Count's own rapier (Castle Draymoor): rare, 1 in 25 like his signet (RGWD in rgDrop, skills/mining.js) */
 ITEMS.melee.push(["Vesper's rapier",75,26,160000,'bleed']);TIERC.melee.push('#c02038');
 const VSR='w:melee:'+(ITEMS.melee.length-1),RGWD={vcount:VSR};WKO[VSR.slice(2)]='rapier';WATK[VSR.slice(2)]={sp:1.4,dm:.6,qk:1,q:.6/.7,rg:78,ca:.82,ar:.6,d:'very fast thrusts that make a foe bleed'};
-WKO['ranged:6']=WKO['ranged:9']='xbow'; /* the Thunderhead and Dragonhunter crossbows look like what they are; their attacks stay their own (a worn-out ranged unique counts as the Dragonhunter: efW) */
+WKO['ranged:6']=WKO['ranged:9']='xbow'; /* the Thunderhead and Wyrmhunter crossbows look like what they are; their attacks stay their own (a worn-out ranged unique counts as the Wyrmhunter: efW) */
 /* ---- eight more kinds, for bows and magic, and a unique of each (it2, 2026-12-23: "all 1-8", "this can all extend to uniques aswell") ----
    After everything above, so no number moves. Their own fields in WATK, used by both fights (fire, fireA): lf how long a shot flies, fan / fs how many shots at once and the
    angle between them, far (longbows) the further it has flown the harder it hits (farK), jp how many more foes it jumps to (gemBounce), swp / ca a staff that

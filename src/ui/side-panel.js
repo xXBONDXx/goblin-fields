@@ -213,11 +213,11 @@ function pPray(x){
  });
  ['Click a prayer to select it.','Q turns it on and off in a fight.','Bones give Prayer XP.'].forEach((l,i)=>tx(l,x+100,488+i*14,'#aaa',9,'center'));
 }
-/* it2: the Quests tab lists everything you are working on: the slayer task, Durrik's quest, merchant jobs, skill jobs and master orders */
+/* it2: the Quests tab lists everything you are working on: the bounty task, Durrik's quest, merchant jobs, skill jobs and master orders */
 const npcNm=m=>(NAME[m]||m).split(':')[0].toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
 function questList(){const L=[];
  if((G.tut|0)===1){const pp=hasN('F:paper'),d=pp>=TUTN;L.push({h:'Paper for the book (Sir Tutor Orial)',l:[Math.min(hasN('l:0'),TUTL)+'/'+TUTL+' logs (any ordinary tree)',Math.min(pp,TUTN)+'/'+TUTN+' paper (woodworking bench by Jack\'s lodge, quarry)'],d,s:d?'Done: take it to Sir Tutor Orial':null})}
- if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Slayer task (Sir Aldric)',l:[qShort(G.q)].concat(G.q.rl&&!d?['The old keep: Dark Oak Forest, north of the North woods']:[]),d,s:d?'Done: report to Sir Aldric':null})}
+ if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Bounty task (Sir Aldric)',l:[qShort(G.q)].concat(G.q.rl&&!d?['The old keep: Dark Oak Forest, north of the North woods']:[]),d,s:d?'Done: report to Sir Aldric':null})}
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}
  for(const m in G.sq||{}){const q=G.sq[m];if(!q)continue;const h=Math.min(hasC(q.id),q.n),d=h>=q.n;L.push({h:'Job for '+npcNm(m),l:[h+'/'+q.n+' '+iName(q.id).toLowerCase()],d,s:d?'Done: hand them in':null})}
@@ -229,7 +229,7 @@ function questList(){const L=[];
  {const q=blQuest();if(q)L.push(q)}{const q=cgpQuest();if(q)L.push(q)}L.push(...nfQuests(),...qlQuests());
  return L}
 function pQuest(x){const L=questList();tx('Quests ('+L.length+')',x+100,118,'#ffd860',11,'center');
- if(!L.length){wrap('No active quests. Sir Aldric gives slayer tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}
+ if(!L.length){wrap('No active quests. Sir Aldric gives bounty tasks, and the merchants and skill masters have jobs.',30).forEach((l,i)=>tx(l,x+100,150+i*14,'#bbb',10,'center'));return}
  let y=128,more=0;for(const q of L){const lines=q.l.flatMap(t=>wrap(t,30)).concat(q.s?[q.s]:[]),h=20+lines.length*13;if(y+h>548){more++;continue}
   inset(x+7,y,186,h,q.d?'#16220e':null);tx(q.h,x+13,y+14,q.d?'#8f8':'#ffd860',10);lines.forEach((t,i)=>tx(t,x+13,y+27+i*13,q.s&&i===lines.length-1?'#8f8':'#ddd',9));y+=h+5}
  if(more)tx('+'+more+' more',x+100,552,'#bbb',9,'center')}

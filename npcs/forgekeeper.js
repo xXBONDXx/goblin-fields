@@ -24,7 +24,7 @@ NPC({
       "Feed it well and it feeds you back.",
     ],
     idle: [
-      "It prefers runite. Who doesn't?",
+      "It prefers skysteel. Who doesn't?",
       "Hear that rumble? That's hunger.",
       "My grandfather fed it copper. It sulked for a year.",
     ],

@@ -92,21 +92,21 @@ const ARTS=[
  {n:'Dented Rune of Fury',cost:9000,d:'+12% damage, all styles',k:'dmg',v:.12,q:'Do not ask where it is from.'},
  {n:'Lucky Coin (probably)',cost:6000,d:'+25% coins from drops',k:'coin',v:.25,q:'Heads I win, tails you lose.'},
  {n:'Idol of Vigour',cost:10500,d:'+20% max HP',k:'mhp',v:.2,q:'Hot. I mean warm. Warm!'},
- {n:'Skull of the Hunter',cost:7500,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'Previous owner left in a hurry.'},
- {n:'Slayer helm',cost:12000,d:'+25% dmg vs your slayer task',k:'slay',v:.25,q:'',sh:1}, /* it2 (2026-12-10): Sir Aldric's, for reputation; worn as an artifact */
+ {n:'Skull of the Hunter',cost:7500,d:'+20% dmg vs your bounty task',k:'slay',v:.2,q:'Previous owner left in a hurry.'},
+ {n:'Dreadhunter helm',cost:12000,d:'+25% dmg vs your bounty task',k:'slay',v:.25,q:'',sh:1}, /* it2 (2026-12-10): Sir Aldric's, for reputation; worn as an artifact */
  /* master stock (it2, 2026-12-06): unlocked with Sid's big order */
  {n:'Greater Rune of Fury',cost:45000,d:'+20% damage, all styles',k:'dmg',v:.2,q:'Not dented. I checked twice.',t2:1},
  {n:'Heart of the Mountain',cost:40000,d:'+35% max HP',k:'mhp',v:.35,q:'Still beating. That is normal.',t2:1},
  {n:"Saint's Reliquary",cost:35000,d:'+1.2 prayer per second',k:'pr',v:1.2,q:'The saint will not miss it.',t2:1},
  /* jewellery (it2, 2026-12-06): crafted from gold bars and cut gems, worn as artifacts; never in Sid's shop (jw: ring 'r' or amulet 'a', and its gem) */
  {n:'Sapphire ring',cost:3000,d:'+0.3 prayer per second',k:'pr',v:.3,jw:'r',g:'sapphire'},{n:'Sapphire amulet',cost:4500,d:'+15% coins from drops',k:'coin',v:.15,jw:'a',g:'sapphire'},
- {n:'Emerald ring',cost:6000,d:'+0.3 HP per second',k:'rg',v:.3,jw:'r',g:'emerald'},{n:'Emerald amulet',cost:8000,d:'+12% dmg vs your slayer task',k:'slay',v:.12,jw:'a',g:'emerald'},
+ {n:'Emerald ring',cost:6000,d:'+0.3 HP per second',k:'rg',v:.3,jw:'r',g:'emerald'},{n:'Emerald amulet',cost:8000,d:'+12% dmg vs your bounty task',k:'slay',v:.12,jw:'a',g:'emerald'},
  {n:'Ruby ring',cost:12000,d:'+6% damage, all styles',k:'dmg',v:.06,jw:'r',g:'ruby'},{n:'Ruby amulet',cost:15000,d:'+10% max HP',k:'mhp',v:.1,jw:'a',g:'ruby'},
  {n:'Diamond ring',cost:30000,d:'+10% damage, all styles',k:'dmg',v:.1,jw:'r',g:'diamond'},{n:'Diamond amulet',cost:35000,d:'+18% max HP',k:'mhp',v:.18,jw:'a',g:'diamond'},
- {n:'Dragonstone ring',cost:70000,d:'+15% damage, all styles',k:'dmg',v:.15,jw:'r',g:'dragonstone'},{n:'Dragonstone amulet',cost:80000,d:'+1.5 prayer per second',k:'pr',v:1.5,jw:'a',g:'dragonstone'},
+ {n:'Wyrmstone ring',cost:70000,d:'+15% damage, all styles',k:'dmg',v:.15,jw:'r',g:'dragonstone'},{n:'Wyrmstone amulet',cost:80000,d:'+1.5 prayer per second',k:'pr',v:1.5,jw:'a',g:'dragonstone'},
  /* the region bosses' own (it2, 2026-12-10): a rare drop (bd), never sold in the shop */
  {n:'Crown of the Forgotten King',cost:60000,d:'+15% damage, all styles',k:'dmg',v:.15,q:'',bd:'rking'},{n:'Heartwood charm',cost:60000,d:'+1 HP per second',k:'rg',v:1,q:'',bd:'eboss'},{n:'Frozen heart',cost:75000,d:'+30% max HP',k:'mhp',v:.3,q:'',bd:'iboss'},
- {n:'Moonshadow veil',cost:70000,d:'+2 prayer per second',k:'pr',v:2,q:'',bd:'mboss'},{n:"Hag's eye",cost:70000,d:'+20% dmg vs your slayer task',k:'slay',v:.2,q:'',bd:'mhag'},{n:"Warden's leaf",cost:90000,d:'+18% damage, all styles',k:'dmg',v:.18,q:'',bd:'gboss'},
+ {n:'Moonshadow veil',cost:70000,d:'+2 prayer per second',k:'pr',v:2,q:'',bd:'mboss'},{n:"Hag's eye",cost:70000,d:'+20% dmg vs your bounty task',k:'slay',v:.2,q:'',bd:'mhag'},{n:"Warden's leaf",cost:90000,d:'+18% damage, all styles',k:'dmg',v:.18,q:'',bd:'gboss'},
  {n:"Pharaoh's ankh",cost:100000,d:'+2 HP per second',k:'rg',v:2,q:'',bd:'dboss'},{n:'Ember heart',cost:120000,d:'+22% damage, all styles',k:'dmg',v:.22,q:'',bd:'vboss'},{n:"Blackbrine's compass",cost:140000,d:'+40% max HP',k:'mhp',v:.4,q:'',bd:'sboss'},
  {n:"Frost Wyrm's fang",cost:180000,d:'+25% damage, all styles',k:'dmg',v:.25,q:'',bd:'fwyrm'},
  /* the new world's region bosses (it2, 2026-12-14, 2b) */

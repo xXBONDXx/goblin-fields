@@ -41,7 +41,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Oh dear! Rest before you craft.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Craft yourself something nice.",
     ],
   },
@@ -49,6 +49,6 @@ NPC({
     "Ave! This workshop has a bench for every craft: spinning, weaving, sewing, fletching, jewellery, pottery and glass.",
     "Flax grows wild in the green places round town. Spin it into bowstrings, or weave it into linen.",
     "Gems turn up while you mine. Cut them with a chisel, then set them in gold.",
-    "The Air obelisk hums with old magic. Bring it rune essence from the mine, and it gives you air runes. Earth runes come from the obelisk in the Dark Oak Forest.",
+    "The Air obelisk hums with old magic. Bring it raw essence from the mine, and it gives you air runes. Earth runes come from the obelisk in the Dark Oak Forest.",
   ],
 });

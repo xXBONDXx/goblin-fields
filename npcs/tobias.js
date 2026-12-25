@@ -40,7 +40,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You're limping. Rest before you hunt.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Now try catching something tricky.",
     ],
   },

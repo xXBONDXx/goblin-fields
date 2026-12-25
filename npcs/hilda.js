@@ -40,7 +40,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You need meat in you. Go cook something.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Celebrate with a steak.",
     ],
   },

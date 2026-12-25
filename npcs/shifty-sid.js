@@ -40,7 +40,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You look like you need a lucky charm. Or a bandage.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Finished a job for the knight? Spend some of that coin here.",
     ],
   },

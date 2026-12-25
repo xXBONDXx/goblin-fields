@@ -9,7 +9,7 @@ function goldGet(g){G.log[g]=1;const inBag=invAdd(g);if(!inBag)G.claim.push(g);
  note('A golden '+iName(gB(g)).toLowerCase()+'! Worth '+GOLDX+'x.'+(inBag?'':' Your bag is full: Captain Garrick is holding it.'),3.5);if(ONLINE)order({k:'gold',t:g})}
 /* a catch: golden 1 time in 50 (or as told by gd), else the normal item. false: the bag had no room for a normal one */
 function gotIt(id,gd){if(gd===undefined?Math.random()<GOLD:gd){goldGet('v:'+id);return true}return invAdd(id)}
-/* it2: a rune-stone tile (rune essence is a blank one) and the four runes' symbols, drawn round 0,0 */
+/* it2: a rune-stone tile (raw essence is a blank one) and the four runes' symbols, drawn round 0,0 */
 function runeTile(){const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.fill()};
  ctx.fillStyle='rgba(0,0,0,.3)';rr(-11,-13,26,31,6);ctx.fillStyle='#5e5c60';rr(-13,-16,26,31,6);ctx.fillStyle='#9a989e';rr(-12,-15,24,28,5);
  ctx.fillStyle='#b8b6bc';rr(-10,-13,20,22,4);ctx.strokeStyle='rgba(90,88,94,.45)';ctx.lineWidth=1;for(const [y0,d] of [[-9,2],[-4,-2],[1,1.5],[5,-1]]){ctx.beginPath();ctx.moveTo(-9,y0);ctx.quadraticCurveTo(0,y0+d,9,y0-d*.5);ctx.stroke()}
@@ -95,7 +95,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
  if(t==='k')return ['Butchering knife','Needs Hunter level '+KNIFE_LV,'Keep it in your bag: boar and tougher animals','only give meat with it, and every animal','often gives an extra meat and an extra hide'];
  if(t==='t')return ['Cooking tools','A pot and a spatula','Keep them in your bag to cook food','that needs Cooking level '+TOOLS_LV+' or more'];
  if(t==='x'){const x=AXES[+a];return [x[0],'Needs Woodcutting level '+x[1],'One swing every '+x[2]+' s','Keep it in your bag to chop trees']}
- if(t==='l')return [LOGS[+a].n+(qty(id)>1?' x'+qty(id):''),'Chopped from '+['a tree','an oak','a willow','a maple','a yew','a magic tree'][+a],'Jack the lumberjack buys logs'];
+ if(t==='l')return [LOGS[+a].n+(qty(id)>1?' x'+qty(id):''),'Chopped from '+['a tree','an oak','a willow','a maple','a yew','a starwood tree'][+a],'Jack the lumberjack buys logs'];
  if(t==='y'){const x=PICKS[+a];return [x[0],'Needs Mining level '+x[1],'One swing every '+x[2]+' s','Mines ores that need a '+PKN[pTier(+a)]+' pickaxe or less','Keep it in your bag to mine']}
  if(t==='F'){const m=CRM[a];return [m.n+(qty(id)>1?' x'+qty(id):''),m.d,a==='guide'?'Also in your Book tab, any time':a==='rift'?'Somewhere near the Ember Volcano there is a place for it':'Aurelia at the workshop buys it']}
  if(t==='G')return ['Uncut '+GEMS[a].n.toLowerCase()+(qty(id)>1?' x'+qty(id):''),'A rare find while mining','Cut it with a chisel at the jeweller\'s bench (Crafting '+GEMS[a].lv+')'];

@@ -1,8 +1,8 @@
-/* Sir Aldric (Slayer tasks), Town square. */
+/* Sir Aldric (Bounty tasks), Town square. */
 NPC({
   id: "q",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Sir Aldric",
-  role: "Slayer tasks",
+  role: "Bounty tasks",
   colour: "#3a5ab0",  /* their stall / map colour */
   where: { zone: 0, x: 452, y: 150 },  /* zone 0 = Town square */
   shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
@@ -22,7 +22,7 @@ NPC({
   accessories: [],  /* extras from the library: hats, glasses, scarf, soot... (ACC in src/3d/villagers.js); a colour after the name changes it */
   says: {                 /* speech bubbles (only on your own screen) */
     greet: [  /* when you walk up to them */
-      "Hail, slayer!",
+      "Hail, hunter!",
       "Ah, you again. Ready for another task?",
     ],
     idle: [  /* a random line every 20-40 s while you are near */
@@ -40,14 +40,14 @@ NPC({
       "Your skill grows. The monsters will notice.",
     ],
     lowHp: [  /* when you are low on health */
-      "A wounded slayer is no slayer at all. Rest!",
+      "A wounded hunter is no hunter at all. Rest!",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Your task is done! Come, collect your reward.",
     ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
-    "Slayer tasks sharpen your blade. Higher Slayer levels mean more damage against your task.",
+    "Bounty tasks sharpen your blade. Higher Bounty levels mean more damage against your task.",
     "The first task against each beast pays the most. After that it's just practice.",
     "Hunting a boss on my orders? Fortune favours you: its treasures are a little easier to find.",
     "Report back when you're done, and don't get eaten.",

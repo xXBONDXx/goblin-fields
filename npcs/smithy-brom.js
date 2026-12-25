@@ -27,7 +27,7 @@ NPC({
     ],
     idle: [  /* a random line every 20-40 s while you are near */
       "Hmph. That edge could be sharper.",
-      "Bronze for beginners. Rune for the brave.",
+      "Bronze for beginners. Skysteel for the brave.",
       "My apprentice bent another one. Third this week.",
       "A blade's only as good as the arm swinging it.",
       "Hot iron waits for no one.",
@@ -42,13 +42,13 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You're bleeding on my floor. Go see Olwen.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Heard you finished Sir Aldric's job. Not bad.",
     ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "Every blade on this rack I forged myself. Well, most of them. The bent one was my apprentice.",
-    "Steel beats bronze, mithril beats steel. Rune beats everything I can make.",
+    "Steel beats bronze, mithril beats steel. Skysteel beats everything I can make.",
     "The bosses carry weapons I'd give my hammer to study. Bring me news if you find one.",
     "Melee foes fear magic, ranged foes fear a good sword. Pick the right tool!",
   ],

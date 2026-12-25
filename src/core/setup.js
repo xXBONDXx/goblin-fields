@@ -15,7 +15,7 @@ let mS=0,mN=0,mK=0,mT=0,mE=0,mC=0,MREW=0; /* Boss Mayhem: score, bosses spawned,
 let sellMode=false;
 let tab='w',cur=0,tmsg='',tmT=0,wonBonus=0,QO=null,QB=null;
 const ST=['melee','ranged','magic'];
-const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Slayer',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting',cook:'Cooking',fish:'Fishing',mine:'Mining',smith:'Smithing',craft:'Crafting',pharm:'Pharmacology'};
+const SK={melee:'Attack',ranged:'Ranged',magic:'Magic',hp:'Hitpoints',pray:'Prayer',slay:'Bounty',summ:'Summoning',hunt:'Hunter',wc:'Woodcutting',cook:'Cooking',fish:'Fishing',mine:'Mining',smith:'Smithing',craft:'Crafting',pharm:'Pharmacology'};
 const SNAME={melee:'Melee',ranged:'Ranged',magic:'Magic'};
 const COL={melee:'#d04030',ranged:'#3aa040',magic:'#4a80ff',hp:'#c03030',pray:'#5ac8e8',slay:'#b070d0',summ:'#40d0a0',hunt:'#c08a4a',wc:'#7aa83a',cook:'#e07a30',fish:'#4ab0d0',mine:'#b09070',smith:'#8a9ab8',craft:'#b880c8',pharm:'#d0608a'};
 const WEAK={melee:'magic',ranged:'melee',magic:'ranged'}; /* enemy style -> style it is weak to */

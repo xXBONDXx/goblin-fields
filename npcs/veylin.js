@@ -25,7 +25,7 @@ NPC({
     ],
     idle: [
       "Moonleaf likes it warm. Never hot.",
-      "Emberroot wants a scalding fire. Magic logs do it best.",
+      "Emberroot wants a scalding fire. Starwood logs do it best.",
       "Stir it smooth and it lasts. Leave it lumpy and it kicks.",
       "Every herb has a partner. Finding it is half the fun.",
       "The grove makes magic potions sing.",

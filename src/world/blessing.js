@@ -4,7 +4,7 @@
    Prayer BLLV, then her reliquary, which every big bone you walk over helps fill (BLN; the bones still give their XP), then the holy flame,
    carried from the altar to the three shrines BLS. Being knocked out puts the flame out (lit shrines stay lit; Elowen lights it again).
    G.bls = {s: 0 not begun, 1 the reliquary, 2 the flame, 3 blessed; n: big bones; f: shrines lit (bits); fl: 1 while you carry the flame}.
-   All your own (like a slayer task). Only the kit's `bl` (blessed) is part of the online world, read by blPr */
+   All your own (like a bounty task). Only the kit's `bl` (blessed) is part of the online world, read by blPr */
 const BLLV=30,BLN=100,BLS=[{n:'Shrine of Dawn',w:'in the snow of the far north',x:-3762,y:-15942,c:'#ffc890'},{n:'Shrine of Noon',w:'in the desert to the north-east',x:21257,y:-14453,c:'#fff0a0'},{n:'Shrine of Dusk',w:'by the groves in the far west',x:-16016,y:10022,c:'#c8a0ff'}];
 /* do p's prayers work where they are, outside a dungeon? */
 const blPr=p=>p.kit.bl===2||p.kit.bl===1&&p.zn!==RLM; /* 2: the harder blessing too (world/chapel.js) */

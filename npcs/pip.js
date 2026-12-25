@@ -39,7 +39,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Ooh, you look poorly. Olwen's got food next door.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Spend your coin here!",
     ],
   },

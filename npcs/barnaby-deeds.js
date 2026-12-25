@@ -40,7 +40,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You'd heal faster in your own house, you know.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Invest that reward wisely.",
     ],
   },

@@ -4,6 +4,13 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **New names.** Lots of things now have names of our own. Nothing else changed: what you own is still yours, with the same stats.
+  Adamantite is **verdite** and runite (with everything rune-made) is **skysteel**. Dragonhide is **drakeskin**, dragonstone is **wyrmstone**,
+  and rune essence is **raw essence**. Dragon plate and weapons are **Wyrmforged**, the dragon scimitar is the **Wyrmfang scimitar** and the
+  Dragonhunter crossbow is the **Wyrmhunter crossbow**. Mystic, Infinity and Ancestral robes are **Spellwoven**, **Everweave** and
+  **Archmage**. Magic trees, logs and the shortbow are **starwood**. The Ancient staff is the **Stonewhisper staff** and the Staff of the
+  void is the **Voidglass staff**. The Infernal cape is the **Elder Dragon's mantle** and the Slayer helm is the **Dreadhunter helm**. The Angler and
+  Prospector sets are **Tidewalker** and **Oreseeker**. The Slayer skill is now **Bounty**. (Version 155.)
 - **Achievements.** 79 things to aim for, from clearing Goblin Fields to beating every boss of the Forgotten Realm. Click the cup at the top of the
   side panel to see them and how far you are. Anything your character has already done counts straight away. (Version 154.)
 - **New skin colours.** Make your character sky blue, sea green, leaf green, lime, lilac, rose, silver or gold. Pick one when you make

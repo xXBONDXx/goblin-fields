@@ -17,7 +17,7 @@ function uqWear(){if(!P)return;for(const id of uqOn(false)){const n=dur(id);if(n
   else if(n===51)note('Your '+iName(id)+' is wearing thin: 50 uses left.',4)}}
 const uqCost=id=>Math.ceil((DURMAX-dur(id))/DURMAX*UQFIX),uqFrag=id=>'F:frag'+URAR(id),uqGain=id=>3+2*URAR(id);
 function uqFix(id){const c=uqCost(id),f=uqFrag(id);if(c<1)return;if(hasN(f)<c)return note('You need '+c+' '+iName(f).toLowerCase()+(c>1?'s':'')+'.',3);takeId(f,c);delete G.dur[id];fixHp();sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
-const uqKeep=id=>id==='d:b:0'; /* the Infernal cape can't be broken down (it2, 2026-12-15): the Elder Dragon always drops one if you don't own it, so it would be endless legendary fragments */
+const uqKeep=id=>id==='d:b:0'; /* the Elder Dragon's mantle can't be broken down (it2, 2026-12-15): the Elder Dragon always drops one if you don't own it, so it would be endless legendary fragments */
 function uqBreak(id){const i=G.inv.indexOf(id);if(i<0||!UNQ(id)||uqKeep(id))return;const f=uqFrag(id),n=uqGain(id);G.inv[i]=null;if(!invAdd(mkS(f,n)))G.claim.push(mkS(f,n));G.log[f]=1;if(!owned(id)){delete G.dur[id];for(const k of gemsOf(id))if(!invAdd('J:'+k))G.claim.push('J:'+k);delete G.gem[id]}sfx('drop');burst(W/2,250,24,[FRAGC[URAR(id)],'#ffffff'],180,.8,60);note('You break down the '+iName(id)+': '+n+' '+iName(f).toLowerCase()+'s.',3.5);save()}
 /* the screen: your uniques on the left (worn ones first), the picked one on the right. f: which ones, bench: can break them down too */
 let GSU=null,GSEL=null;

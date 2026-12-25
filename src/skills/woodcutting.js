@@ -5,7 +5,7 @@ function nearTree(){if(state!=='town'||!P)return null;let b=null,bd=46;for(const
  const f=forTree();if(f&&Math.hypot(f.x-P.x,f.y+26-P.y)<bd)b=f;return b}
 /* it2 (2026-12-12): every tree on the map can be chopped, the woods' trees (FOREST) too. Each gets a chop record (WFT) the first time
    you come up to it, in the same shape as an area's trees (x, y in your area's units, base at y+26). Broadleaf trees and pines are
-   plain trees, acacias oaks, the grove's silver and glowing trees magic trees; cacti aren't trees */
+   plain trees, acacias oaks, the grove's silver and glowing trees starwoods; cacti aren't trees */
 const FCHK={0:'tree',1:'tree',acacia:'oak',silver:'magic',glowb:'magic'},WFT=new Map();
 const fKind=pn=>pn in FCHK?FCHK[pn]:TREES[pn]?pn:null;
 function forTree(){if(!FOREST||!P||rlIn(P)||P.zn===ELZ||!WO[P.zn])return null;const o=WO[P.zn],wx=o[0]+P.x,wy=o[1]+P.y;let b=null,bd=46;
@@ -19,7 +19,7 @@ function startChop(t){const k=TREES[t.k];CKP=FSH=MNP=null;
  if(t.dt>0)return note('Only a stump is left. It will grow back soon.');
  if(bl('wc')<k.lv)return note('You need Woodcutting level '+k.lv+' to chop '+aTree(t.k)+'.');
  const a=bestAxe();if(a<0)return note(bagT().some(v=>v&&v[0]==='x')?'Your Woodcutting level is too low for that axe.':'You need an axe in your bag. Jack the lumberjack sells them (the quarry, south of the bank square).');
- if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a rune axe or one of Jack’s unique axes will bite.',3.5);
+ if(k.ax&&a<k.ax)return note('Dark oak is too hard for your axe. Only a skysteel axe or one of Jack’s unique axes will bite.',3.5);
  if(!invFree()&&skRoom(G,'log')<1)return note('Your inventory is full!');
  CHP={t,a,w:0,one:!(t.n>0),x:0};note('You swing your axe at '+aTree(t.k)+'.',1.5)} /* one: a fresh tree, for the felled-in-one-go bonus (UNBR) */
 function chopUpdate(dt){guTick(dt);for(const L of CHOPT)if(L)for(const t of L){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}for(const t of WFT.values()){if(t.ft>0)t.ft-=dt;if(t.dt>0)t.dt=Math.max(0,t.dt-dt)}if(!CHP)return;

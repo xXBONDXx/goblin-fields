@@ -39,7 +39,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You look worse than a week-old fish.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Got your task done? Time for a spot of fishin'.",
     ],
   },

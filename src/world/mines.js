@@ -1,6 +1,6 @@
 /* 3D mines (it2): the same camera as the world. The cave floor lies flat, its walls, rocks, torches, monsters and people stand up */
 const ecry3=c=>{const C=c?['#6ac8ff','#9ae0ff','#c8f0ff']:['#8a5cff','#b08cff','#dcc8ff'],F=[];[[0,0,0,16,0],[5,0,3,11,.4],[-5,0,2,12,-.4],[2,0,-5,9,.2],[-3,0,-4,8,-.25]].forEach(([x,y,z,h,r],i)=>F.push(...grp3({x,y,z,rz:r,rx:r*.5},lat3(0,0,0,2.2,0,h,6,C[i%3],{e:1}))));return F};
-/* it2: the essence rock glows like the magic trees and cries: pale glowing streams run down it and pool at its foot */
+/* it2: the essence rock glows like the starwoods and cries: pale glowing streams run down it and pool at its foot */
 const ess3=e=>{if(e)return orock3('',e,false);const F=[].concat(sph3(0,6,0,15,'#8e8a9c',{sy:.75,n:8,m:5}),sph3(-5,10,3,9,'#aaa6ba',{sy:.7,n:7,m:4}),sph3(6,9,-4,7,'#9c98ae',{sy:.7,n:6,m:4}));const rad=y=>15*Math.sqrt(Math.max(0,1-((y-6)/11.25)**2))+.35;
  for(const [a,top] of [[-.9,14],[-.35,16],[.2,15],[.75,15.5],[1.3,13],[2.6,12]]){for(let y=1.5;y<top;y+=1.5){const r=rad(y+.75),x=Math.sin(a)*r,z=Math.cos(a)*r;F.push(...box3(x-.32,y,z-.22,x+.32,y+1.6,z+.22,'#e0c8ff',{e:1}))}
   F.push(...sph3(Math.sin(a)*14.6,.4,Math.cos(a)*14.6,1.6,'#b89cff',{sy:.3,n:6,m:3,e:1}))}return F};

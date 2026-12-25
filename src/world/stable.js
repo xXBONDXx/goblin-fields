@@ -10,7 +10,7 @@
 const STB={x:1560,y:176,w:120,d:56},STPD=[1650,132,1800,262],STHAY=[1632,246],STTR=[1632,172];
 const HRSN=['Bay','Chestnut','White','Grey'],HRSK=['b','c','w','g'],HRSC=['#8a5228','#b0602a','#ece6dc','#a8a8aa'],HRSP=150000; /* it2 asked about 30k; the economy check (2026-12-22, 3a) made it 150,000 */
 /* the saddle quest: what Hollis needs (it2's 3a) */
-const STBQ=[['h:lion:1',3,'lion hides'],['B:mithril',2,'mithril bars'],['F:dhide',2,'dragonhide'],['l:3',4,'maple logs'],['F:string',5,'bowstrings']];
+const STBQ=[['h:lion:1',3,'lion hides'],['B:mithril',2,'mithril bars'],['F:dhide',2,'drakeskin'],['l:3',4,'maple logs'],['F:string',5,'bowstrings']];
 /* each coat's figure: the Godot horse (tools/godot-models/animals.gd, keep in step) drawn like the hunted animals (qd3) */
 const HRS=HRSK.map((k,i)=>({h:1.25,c:HRSC[i],lc:shade(HRSC[i],-25),leg:15,tail:6,hd:ahd(HRSC[i],{hy:10,hz:9,ears:2.6,ml:7,mw:1.4}),gp:'mon_horse'+k,gs:.38,gh:[12.4,13.6],gl:[2.6,7,-8,-11.6],gty:6.2}));
 const stbNear=(x,y,m)=>x>STB.x-STB.w/2-m&&x<STPD[2]+m&&y>Math.min(STB.y-STB.d/2,STPD[1])-m&&y<STPD[3]+m;
@@ -44,11 +44,11 @@ function shopStable(){const s=G.stb|0,x=W/2-300,w=600;card(x,96,w,330);
  if(s===0){tx('"A horse? Not without a saddle, friend."',W/2,126,'#ffe8a8',13,'center');
   ['I keep the finest horses this side of the river, but I won\'t sell one to anybody','who can\'t sit it properly. Bring me what I need and I\'ll make you a saddle:',''].forEach((l,i)=>tx(l,W/2,152+i*16,'#ddd',11,'center'));
   STBQ.forEach(([id,n,nm],i)=>{drawIcon(id,x+150,200+i*30,24);tx(n+' '+nm,x+182,216+i*30,'#ddd',12)});
-  tx('Lions roam the plains; dragonhide comes from the big monsters of the deeper dungeons.',W/2,364,'#aaa',10,'center');
+  tx('Lions roam the plains; drakeskin comes from the big monsters of the deeper dungeons.',W/2,364,'#aaa',10,'center');
   btn(W/2-110,378,220,36,'I\'ll get them',()=>{G.stb=1;note('Hollis needs: '+STBQ.map(([,n,nm])=>n+' '+nm).join(', ')+'.',5);save()},'#3a6a30')}
  else if(s===1){tx('"Got my materials?"',W/2,126,'#ffe8a8',13,'center');
   STBQ.forEach(([id,n,nm],i)=>{const h=hasN(id);drawIcon(id,x+150,150+i*34,28);tx(Math.min(h,n)+' / '+n+' '+nm,x+188,170+i*34,h>=n?'#9d9':'#ddd',12);if(h>=n)tx('[x]',x+120,170+i*34,'#9d9',12)});
-  tx('Lions roam the plains; dragonhide comes from the big monsters of the deeper dungeons.',W/2,334,'#aaa',10,'center');
+  tx('Lions roam the plains; drakeskin comes from the big monsters of the deeper dungeons.',W/2,334,'#aaa',10,'center');
   btn(W/2-120,360,240,38,stbHave()?'Hand them over':'Not yet',stbHand,'#3a6a30',!stbHave())}
  else if(G.horse<0){tx('"There\'s your saddle. Now pick your horse."',W/2,126,'#ffe8a8',13,'center');tx(HRSP.toLocaleString()+' coins, saddle and stabling included. You have '+cash().toLocaleString()+'.',W/2,148,'#ddd',11,'center');
   HRSN.forEach((n,i)=>{const cx=x+20+i*142;card(cx,164,132,200);stbPic(i,cx+66,310);tx(n,cx+66,330,'#fff',12,'center');btn(cx+16,336,100,24,'Buy',()=>stbBuy(i),'#3a6a30',cash()<HRSP)})}

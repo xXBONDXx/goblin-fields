@@ -31,7 +31,7 @@ NPC({
       "We boarded it up and walked away.",
       "My brother Dorrin's too soft.",
       "I still hear the picks at night.",
-      "Rune ore. Deep down. I saw it once.",
+      "Skysteel ore. Deep down. I saw it once.",
     ],
     night: [  /* instead of a random line at night */
       "The shaft whispers at night.",
@@ -42,7 +42,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Turn back. The shaft will eat you like that.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Then you're ready for the deep.",
     ],
   },

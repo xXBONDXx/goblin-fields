@@ -42,7 +42,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You look like you've been through the fire. Rest.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "A task done well. The gods smile on you.",
     ],
   },

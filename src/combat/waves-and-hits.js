@@ -28,7 +28,7 @@ function lvl0(k){if(!isFinite(G.xp[k]))G.xp[k]=0;
   let m;
   if(k==='hp')m='Hitpoints level '+G.lv.hp+'!';
   else if(k==='pray'){const u=PRAY.find(p=>p.lv===G.lv.pray);m='Prayer level '+G.lv.pray+'!'+(u?' Unlocked '+u.n+'!':'')}
-  else if(k==='slay'){m='Slayer level '+G.lv.slay+'!';const b=BOSSQ.find(q=>q.slay===G.lv.slay);if(b)m+=' '+T[b.t].nm+' tasks unlocked!'}
+  else if(k==='slay'){m='Bounty level '+G.lv.slay+'!';const b=BOSSQ.find(q=>q.slay===G.lv.slay);if(b)m+=' '+T[b.t].nm+' tasks unlocked!'}
   else if(k==='hunt'){m='Hunter level '+G.lv.hunt+'!';const u=Object.values(ANI).find(a=>a.lv===G.lv.hunt);if(u)m+=' You can hunt '+u.n.toLowerCase()+'s now!'}
   else if(k==='wc'){m='Woodcutting level '+G.lv.wc+'!';const u=Object.values(TREES).find(t=>t.lv===G.lv.wc),x=AXES.find(a=>a[1]===G.lv.wc);if(u)m+=' You can chop '+u.n.toLowerCase()+'s now!';if(x)m+=' You can use a '+x[0].toLowerCase()+'!'}
   else if(k==='cook'){m='Cooking level '+G.lv.cook+'!';const u=Object.values(COOKR).find(r=>r.lv===G.lv.cook);if(u)m+=' You can cook '+FOOD[ip(u.o)[1]].n.toLowerCase()+' now!'}
@@ -77,8 +77,8 @@ function dmgE(e,s,base,p,nb,fol){
   const td=T[e.t];kills++;sfx('kill',60);
   if(!fol&&!p.ghost&&kHas(p,s,'blood'))p.hp=Math.min(p.max,p.hp+2);
   if(!fol&&!p.ghost&&kHas(p,s,'soul'))p.pr=Math.min(p.prMax,p.pr+2);
-  /* every player's own slayer task counts the team's kills */
-  if(earn()&&G.q&&G.q.t===e.t&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n){say('Slayer task complete! Report to Sir Aldric',3.5);save()}}
+  /* every player's own bounty task counts the team's kills */
+  if(earn()&&G.q&&G.q.t===e.t&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n){say('Bounty task complete! Report to Sir Aldric',3.5);save()}}
   /* it2: drops land where you can walk (a foe killed off the edge drops just inside it) */
   const dX=x=>cl(x,ab(0)+6,ab(1)-6),dY=y=>cl(y,ab(2)+6,ab(3)-6);
   if(mode!=='mayhem')D.push({id:NID++,x:dX(e.x),y:dY(e.y),k:'coin',life:28}); /* Mayhem pays at the end instead (mayhemPay) */
@@ -96,7 +96,7 @@ function dmgE(e,s,base,p,nb,fol){
  }
 }
 /* rare boss drop: every player rolls for their own, 1 in 20 per kill, one random piece of the boss's set or its weapon */
-/* a player on a slayer task for this boss or mini-boss rolls at 1.25x the chance (it2, 2026-12-05) */
+/* a player on a bounty task for this boss or mini-boss rolls at 1.25x the chance (it2, 2026-12-05) */
 const taskUp=(q,e)=>q.kit.slay&&q.kit.slay.t===e.t&&(T[e.t].boss||T[e.t].mini)?1.25:1;
 function capeDrop(q,e,id){FX.push({x:e.x,y:e.y,r:160,t:.5,col:'#ff7a1a'});burst(e.x,e.y,90,['#ff3a10','#ff9a20','#ffd040','#fff2a0'],260,1.4,80);
  if(!mine(q)){splat(e.x,e.y-70,pn(q)+': RARE DROP!','#ff9a20');rareLog(pn(q)+' got a rare drop!',id);return}

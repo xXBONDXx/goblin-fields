@@ -41,7 +41,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Those dents need more than polish. Eat something!",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Your armour earned its keep.",
     ],
   },

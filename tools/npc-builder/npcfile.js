@@ -138,7 +138,7 @@ const NOTE = {
   quests: 'quest lines planned in the NPC Builder (the game does not run these yet)',
   about: 'notes for whoever writes for them (the game does not show these)',
 };
-const SAYNOTE = { greet: 'when you walk up to them', idle: 'a random line every 20-40 s while you are near', night: 'instead of a random line at night', levelUp: 'after you level up', lowHp: 'when you are low on health', taskDone: 'when your slayer task is finished' };
+const SAYNOTE = { greet: 'when you walk up to them', idle: 'a random line every 20-40 s while you are near', night: 'instead of a random line at night', levelUp: 'after you level up', lowHp: 'when you are low on health', taskDone: 'when your bounty task is finished' };
 const LOOKFIRST = ['top', 'arm', 'bot', 'boot', 'belt', 'glove', 'sk', 'fem'];
 
 /* model -> file text. opts: {SKIN, ZONES} from the game, for SKIN[n] and the zone's name */

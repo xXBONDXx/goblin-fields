@@ -40,7 +40,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Darling, you're a MESS. Heal first, then hair.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "A hero's job done! Now, about that fringe...",
     ],
   },

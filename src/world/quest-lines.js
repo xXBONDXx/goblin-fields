@@ -4,7 +4,7 @@
    A step: {t: what to do (quest tab), s: what they say when it begins, w: who to go to (npc id; none = it goes on by itself),
     gath: {id: [item ids], n, m, ct: [lands, gCt]}: gather them yourself, ct on kill too, go.hx/hy: the map only shows this spot near it,
     need: [[id, n]..] handed over there, kill: {t: [ANI keys] or a test, n, m: what they are}, go: {x, y, r, z?, m: the place}, drop: {t, id, p}: its needed item drops from those, p = the chance}.
-   G.ql[k] = {s: step (st.length = done), n: kills, or 1 once you've been there}. Your own save only, like a slayer task.
+   G.ql[k] = {s: step (st.length = done), n: kills, or 1 once you've been there}. Your own save only, like a bounty task.
    Your part: qlAdd('key', {...}) below or in another file after this one. Marks over heads, on both maps and in the Quests tab come by themselves */
 const QLS={},QLO=[];function qlAdd(k,o){QLS[k]=o;QLO.push(k)}
 const qlQ=k=>G&&G.ql&&G.ql[k]||null,qlOn=k=>{const q=qlQ(k);return !!q&&q.s<QLS[k].st.length},qlDone=k=>{const q=qlQ(k);return !!q&&q.s>=QLS[k].st.length},

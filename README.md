@@ -36,7 +36,7 @@ A browser game in a single HTML file. Play it on the Side Quest arcade at https:
   - Goblin King: Goblin Warlord set + Warlord's Cleaver
   - Lich Lord: Gravewoven set + Gravecaller Staff
   - Drake Lord: Drakescale set + Dragonbreath Longbow
-- **Boss slayer tasks**: Sir Aldric offers boss tasks at Slayer 8, 10, 15, 18 and 25.
+- **Boss bounty tasks**: Sir Aldric offers boss tasks at Bounty 8, 10, 15, 18 and 25.
 - **House storage**: build a storage chest (20 slots), then upgrade it to a Large chest (40) and a Treasure vault (80) at the land agent.
 - **Makeovers**: Madame Fenwick lets you change body type, skin tone, hair style and colour, outfit colours and your name. The first makeover is free; after that each one costs 1,000 coins.
 

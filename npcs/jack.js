@@ -25,7 +25,7 @@ NPC({
     ],
     idle: [  /* a random line every 20-40 s while you are near */
       "A sharper axe means fewer swings.",
-      "Maples, yews, magic trees. I chop 'em all.",
+      "Maples, yews, starwoods. I chop 'em all.",
       "The trees grow back. Mostly.",
       "Watch out for falling branches.",
       "Sawdust in my beard again.",
@@ -40,12 +40,12 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You look like a felled tree. Rest up.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Now come chop some trees.",
     ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
-    "Maples, yews, and a couple of magic trees. Don't ask me how they glow. I just chop 'em.",
+    "Maples, yews, and a couple of starwoods. Don't ask me how they glow. I just chop 'em.",
     "A sharper axe means fewer swings. Fewer swings means more logs. More logs means more coins.",
     "Bring me a full log sack and I'll stitch you a bigger one.",
     "Mind the yew. It bites back. Not really. But it feels like it does.",

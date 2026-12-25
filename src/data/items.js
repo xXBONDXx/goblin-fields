@@ -1,14 +1,14 @@
 /* ================= items ================= */
 /* weapons: [name, level needed, max-hit bonus, price, special]. Slot 4 of each style is a boss drop and is never sold in shops. */
 const ITEMS={
- melee:[['Bronze sword',1,0,0],['Steel scimitar',12,4,300],['Mithril sword',10,5,3000],['Rune scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Dragon scimitar',45,20,150000],['Obsidian greatsword',30,14,60000] /* swapped: dragon beats obsidian, like the plate (it2, 2026-12-08) */,['Razor tooth',45,12,24000],['Iron sword',3,1,120],['Elven blade',60,17,250000,'bleed'] /* it2 (2026-12-22): +17 like any level 60 weapon, but fast, light and bleeding (WATK) */] /* 11: smithed only (it2, 2026-12-08) */,
- ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Magic shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Dragonhunter crossbow',45,20,150000],['Composite bow',45,12,24000],['Vine bow',20,5,1200],['Elven longbow',60,17,250000]],
- magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',14,7,9000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Ancient staff',30,14,60000],['Staff of the void',45,20,150000],
+ melee:[['Bronze sword',1,0,0],['Steel scimitar',12,4,300],['Mithril sword',10,5,3000],['Skysteel scimitar',18,9,18000],["Warlord's Cleaver",10,6,7500,'cleave'],['Tidebreaker Trident',50,23,60000,'cleave'],['Duskblade',70,31,110000,'cleave'],['Dragonfang',85,40,200000,'bleed'],['Wyrmfang scimitar',45,20,150000],['Obsidian greatsword',30,14,60000] /* swapped: dragon beats obsidian, like the plate (it2, 2026-12-08) */,['Razor tooth',45,12,24000],['Iron sword',3,1,120],['Elven blade',60,17,250000,'bleed'] /* it2 (2026-12-22): +17 like any level 60 weapon, but fast, light and bleeding (WATK) */] /* 11: smithed only (it2, 2026-12-08) */,
+ ranged:[['Shortbow',1,0,0],['Oak shortbow',5,2,300],['Maple shortbow',10,5,3000],['Starwood shortbow',18,9,18000],['Dragonbreath Longbow',25,13,20000,'blast'],['Silkstring Bow',40,19,40000,'blast'],['Thunderhead Crossbow',80,35,150000,'blast'],['Dragonspine Bow',85,40,200000,'dfire'],['Yew longbow',30,14,60000],['Wyrmhunter crossbow',45,20,150000],['Composite bow',45,12,24000],['Vine bow',20,5,1200],['Elven longbow',60,17,250000]],
+ magic:[['Staff of air',1,0,0],['Staff of water',5,2,300],['Staff of earth',10,5,3000],['Staff of fire',14,7,9000],['Gravecaller Staff',18,10,12000,'drain'],['Frostfang Staff',30,16,30000,'drain'],['Sunscorch Sceptre',60,27,80000,'drain'],['Dragonheart Staff',85,40,200000,'dfire'],['Stonewhisper staff',30,14,60000],['Voidglass staff',45,20,150000],
   ['Entwood staff',50,13,18000],['Goblin staff',20,5,1200],['Orc staff',45,12,24000],['Goblin shaman staff',30,7,6000],['Elven crystal staff',60,17,250000]] /* 10 (melee, ranged), 12 (magic): crafted from orc drops (it2, 2026-12-08) */ /* 10: it2 (2026-12-08): crafted only (an ent limb, willow logs, earth runes); it took the Staff of fire's place, and fire its.
   11: the Goblin staff (it2, 2026-12-08): crafted only, between water and earth, with goblin ears */
 };
 /* the main weapon tiers (it2, 2026-12-08, "1a 2a 4b 5b"): one per armour tier in each style, made at the armour's levels (7/30/45/60/70),
-   used 5 under (1/25/40/55/65), max hits +2/+6/+10/+15/+20. Bows: the yew longbow comes before the magic shortbow (and takes its price) */
+   used 5 under (1/25/40/55/65), max hits +2/+6/+10/+15/+20. Bows: the yew longbow comes before the starwood shortbow (and takes its price) */
 {const ML={melee:[11,2,3,9,8],ranged:[1,2,8,3,9],magic:[1,2,3,8,9]},U=[1,25,40,55,65],M=[2,6,10,15,20];
  for(const s in ML)ML[s].forEach((i,t)=>{ITEMS[s][i][1]=U[t];ITEMS[s][i][2]=M[t]});const y=ITEMS.ranged[8][3];ITEMS.ranged[8][3]=ITEMS.ranged[3][3];ITEMS.ranged[3][3]=y}
 /* each boss weapon's own attack (it2, 2026-12-06), on top of its bonus (WSP). sp: attacks faster (or slower under 1),
@@ -35,7 +35,7 @@ const longB=i=>/longbow/i.test(ITEMS.ranged[i][0])&&!(WATK['ranged:'+i]||{}).v,b
 const wTip=a=>!a?[]:[].concat(a.hv?['Slow: 30% slower, hits 40% harder']:a.qk?['Fast: 40% faster, hits 30% lighter']:[],a.cr?['Critical: '+Math.round(a.cr*100)+'% chance of double damage']:[],a.hg?['Homing: shots curve towards foes']:a.hm?['Homing: it hunts down the nearest foe']:[]);
 const WSP={bleed:'hits make foes bleed for heavy damage over time',dfire:'hits set foes ablaze for heavy damage over time',cleave:'swings hit a wider arc and knock foes back',blast:'arrows explode in a burst of flame',drain:'heal 1 HP per foe your spells hit',poison:'hits poison foes for heavy damage over time'};
 /* woodcutting: axes [name, Woodcutting level, seconds per swing, price], trees and their logs */
-const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Rune axe',35,1.4,18000],
+const AXES=[['Bronze axe',1,3,50],['Iron axe',6,2.6,250],['Steel axe',15,2.2,1500],['Mithril axe',25,1.8,6000],['Skysteel axe',35,1.4,18000],
  /* Jack's unique axes (it2, 2026-12-06): from his tasks, never sold. The last number is the chance of a second log */
  ['Timberwolf axe',45,1.1,0,.1],['Ironbark axe',60,.95,0,.15],['Worldroot axe',75,.8,0,.2],
  /* the four Worldwalker tools (it2, 2026-12-23): made by the skill masters from five parts, one from each land (world/skill-quests.js) */
@@ -44,8 +44,8 @@ const AXEC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#c8a040','#6a8a3a
 /* v: logs a tree always gives before each log may fell it (it2, 2026-12-07) */
 const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log:1,v:5},willow:{n:'Willow',lv:30,xp:67.5,log:2,v:30},
  /* the quarry's high-tier trees (it2) */
- maple:{n:'Maple',lv:40,xp:100,log:3,v:15},yew:{n:'Yew',lv:60,xp:175,log:4,v:45},magic:{n:'Magic tree',lv:80,xp:250,log:5,v:10},
- /* the Dark Oak Forest's trees (it2, 2026-12-07): very hard wood, twice as long to cut (sl), 2.5x a yew's XP, a rune axe or better (ax) */
+ maple:{n:'Maple',lv:40,xp:100,log:3,v:15},yew:{n:'Yew',lv:60,xp:175,log:4,v:45},magic:{n:'Starwood tree',lv:80,xp:250,log:5,v:10},
+ /* the Dark Oak Forest's trees (it2, 2026-12-07): very hard wood, twice as long to cut (sl), 2.5x a yew's XP, a skysteel axe or better (ax) */
  doak:{n:'Dark oak',lv:70,xp:437.5,log:6,sl:2,ax:4,v:100},
  /* the Elder Woods' own (it2, 2026-12-10): the hardest wood yet */
  elder:{n:'Elder tree',lv:80,xp:560,log:7,sl:2.2,ax:4,v:120},
@@ -55,9 +55,9 @@ const TREES={tree:{n:'Tree',lv:1,xp:25,log:0,v:1},oak:{n:'Oak',lv:15,xp:37.5,log
  palm:{n:'Palm tree',lv:50,xp:140,log:9,v:40},
  /* Frostpeak's (it2, 2026-12-10) */
  spine:{n:'Snow pine',lv:85,xp:620,log:10,sl:2.3,ax:4,v:130}};
-const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Magic logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
+const LOGS=[{n:'Logs',p:20,c:'#a07848'},{n:'Oak logs',p:60,c:'#c89a60'},{n:'Willow logs',p:150,c:'#9aa860'},{n:'Maple logs',p:300,c:'#c86a3a'},{n:'Yew logs',p:600,c:'#7a5a2a'},{n:'Starwood logs',p:1200,c:'#7a8ae8'},{n:'Dark oak logs',p:900,c:'#4a3424'},{n:'Elder logs',p:1400,c:'#5a4a6a'},{n:'Elven yew logs',p:1000,c:'#c8a850'},{n:'Palm logs',p:450,c:'#b08a58'},{n:'Snow pine logs',p:1400,c:'#d8dce0'}];
 /* mining (it2, 2026-12-06): pickaxes [name, Mining level, seconds per swing, price, (unique: chance of a second ore)] from Dorrin in the quarry */
-const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Rune pickaxe',50,1.4,18000],
+const PICKS=[['Bronze pickaxe',1,3,50],['Iron pickaxe',6,2.6,250],['Steel pickaxe',15,2.2,1500],['Mithril pickaxe',30,1.8,6000],['Skysteel pickaxe',50,1.4,18000],
  ['Goldvein pickaxe',40,1.1,0,.1],['Deepdelver pickaxe',60,.95,0,.15],['Runebreaker pickaxe',80,.8,0,.2],['Worldwalker pickaxe',85,.65,0,.3],
  /* found, not made (it2, 2026-12-23: "more unique pickaxes"): each has a trick of its own (the last word; PKX) and drops from one kind of monster */
  ['Magpie pickaxe',30,1.3,0,.05,'coin'],['Gemseeker pickaxe',50,1.05,0,.1,'gem'],['Emberheart pickaxe',65,.95,0,.12,'smelt'],['Stonesong pickaxe',75,.9,0,.12,'vein'],['Rimebite pickaxe',85,.75,0,.2,'xp']];
@@ -66,20 +66,20 @@ const PKX={coin:'Every ore shakes loose some coins',gem:'Finds gems in the rock 
  PKDROP={wboss:[9,1/20,'Varro the Brigand, on the Windmere Plains'],rgolem:[10,1/60,'stone golems, in the Ancient Ruins'],vgolem:[11,1/60,'magma golems, at the Ember Volcano'],tgolem:[12,1/60,'coral golems, at the Tidewall Ruins'],fgiant:[13,1/60,'frost giants, on Frostpeak']},
  pkT=i=>(PICKS[i]||[])[5],pkSrc=i=>{const q=Object.values(PKDROP).find(v=>v[0]===i);return q?q[2]:''},
  pkQ=i=>i<9?i:[4,5,6,6,7][i-9]||8; /* how good a pickaxe counts where its number did (the Stoneheart, world events) */
-const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff','#5a5a72','#c060e8','#ff7a20','#50c8b0','#a8e4ff'],PKN=['bronze','iron','steel','mithril','rune'];
+const PICKC=['#b87333','#8a8a90','#c8c8d0','#6a7ae0','#45d0e8','#e8c020','#3aa060','#e04060','#f0f4ff','#5a5a72','#c060e8','#ff7a20','#50c8b0','#a8e4ff'],PKN=['bronze','iron','steel','mithril','skysteel'];
 const pTier=i=>Math.min(4,i); /* Dorrin's unique picks count as rune */
 /* ores: Mining level, XP, what Dorrin pays, seconds until the rock is back, the pickaxe needed (0 bronze .. 4 rune), colour, the mine level it starts on */
-const ORES={ess:{n:'Rune essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
+const ORES={ess:{n:'Raw essence',lv:1,xp:5,p:4,t:2,pk:0,c:'#d8d8f0',L:1},copper:{n:'Copper ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#e0843a',c2:'#3fb48c',L:1},tin:{n:'Tin ore',lv:1,xp:17.5,p:15,t:3,pk:0,c:'#c8c8c0',L:1},iron:{n:'Iron ore',lv:15,xp:35,p:40,t:6,pk:0,c:'#a85a40',L:1},
  coal:{n:'Coal',lv:30,xp:50,p:70,t:15,pk:1,c:'#262626',L:2},gold:{n:'Gold ore',lv:40,xp:65,p:150,t:30,pk:2,c:'#f0c828',L:2},
- mithril:{n:'Mithril ore',lv:55,xp:80,p:250,t:60,pk:3,c:'#5a6ae0',L:3},adamant:{n:'Adamantite ore',lv:70,xp:95,p:500,t:120,pk:3,c:'#3aa060',L:1,dk:1},
- rune:{n:'Runite ore',lv:85,xp:125,p:1200,t:180,pk:4,c:'#45d0e8',L:2,dk:1}};
+ mithril:{n:'Mithril ore',lv:55,xp:80,p:250,t:60,pk:3,c:'#5a6ae0',L:3},adamant:{n:'Verdite ore',lv:70,xp:95,p:500,t:120,pk:3,c:'#3aa060',L:1,dk:1},
+ rune:{n:'Skysteel ore',lv:85,xp:125,p:1200,t:180,pk:4,c:'#45d0e8',L:2,dk:1}};
 /* smithing (it2, 2026-12-06): smelt ores into bars at a forge (Marcus's, south of the quarry, or your own at home); bars above
    iron need coal. Smith tools, weapons and armour from bars at an anvil, with a hammer in your bag; tools need logs, armour hides */
 /* it2: smelting XP is 1.4x the Mining XP of the bar's ore and coal (more than the best Mining boosts, 1.15 x 1.1), and every bar
    needs the same level as its ore: smelt all you mine and Smithing stays ahead of Mining (checked by the smoke test) */
 const BARS={bronze:{n:'Bronze bar',lv:1,xp:50,p:40,ore:[['n:copper',1],['n:tin',1]],c:'#c08040'},iron:{n:'Iron bar',lv:10,xp:50,p:55,ore:[['n:iron',1]],c:'#8a8a92'},steel:{n:'Steel bar',lv:20,xp:119,p:110,ore:[['n:iron',1],['n:coal',1]],c:'#b8c4cc'},
  gold:{n:'Gold bar',lv:25,xp:165,p:260,ore:[['n:gold',1],['n:coal',1]],c:'#f0c828'},mithril:{n:'Mithril bar',lv:30,xp:255,p:440,ore:[['n:mithril',1],['n:coal',2]],c:'#6070e0'},
- adamant:{n:'Adamantite bar',lv:38,xp:345,p:800,ore:[['n:adamant',1],['n:coal',3]],c:'#3aa060'},rune:{n:'Runite bar',lv:45,xp:460,p:1650,ore:[['n:rune',1],['n:coal',4]],c:'#45d0e8'}};
+ adamant:{n:'Verdite bar',lv:38,xp:345,p:800,ore:[['n:adamant',1],['n:coal',3]],c:'#3aa060'},rune:{n:'Skysteel bar',lv:45,xp:460,p:1650,ore:[['n:rune',1],['n:coal',4]],c:'#45d0e8'}};
 /* hammers (H:<i>): a plain one from Marcus; 1-3 are his unique ones (faster, and sometimes save your bars or ore) */
 const HAMN=['Hammer','Tempered hammer','Stormforged hammer','Runic hammer'],HAMB=[null,{sp:.2,nb:.1},{sp:.3,nb:.15},{sp:.4,nb:.2}],HAMC=['#8a8a92','#e8c020','#6070e0','#45d0e8'];
 /* the anvil's recipes: what it makes, the Smithing level, what it takes, its group in the anvil's menu (SMG) */
@@ -88,12 +88,12 @@ const SMG=['Tools','Weapons','Plate armour','More weapons'];
 const SMR=[];
 [[0,1,'bronze',1,'l:0',2],[1,10,'iron',2,'l:0',3],[2,20,'iron',2,'l:1',3],[3,35,'mithril',2,'l:2',3],[4,50,'rune',2,'l:4',3]].forEach(([i,lv,b,n,l,k])=>{
  for(const c of ['x','y'])SMR.push({id:c+':'+i,lv,need:[['B:'+b,n]].concat(i===2?[['n:coal',2]]:[],[[l,k]]),g:0})});
-/* the top two (it2, 2026-12-08): obsidian greatsword and dragon scimitar, from runite bars with adamantite bars or dragonhide */
+/* the top two (it2, 2026-12-08): obsidian greatsword and wyrmfang scimitar, from skysteel bars with verdite bars or drakeskin */
 [[9,60,'B:adamant'],[8,70,'F:dhide']].forEach(([i,lv,x])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:rune',3],[x,2]],g:1}));
 /* swords (it2, 2026-12-08): every metal from its own bars and the matching wood: bronze-plain, iron-oak, steel-willow, mithril-maple, rune-yew */
 [[0,1,'bronze','l:0'],[11,7,'iron','l:1'],[1,20,'steel','l:2'],[2,30,'mithril','l:3'],[3,45,'rune','l:4']] /* levels squeezed: rune at 50 (it2) */.forEach(([i,lv,b,l])=>SMR.push({id:'w:melee:'+i,lv,need:[['B:'+b,2],[l,2]],g:1}));
 [[0,7,'iron','deer'],[1,30,'mithril','bear'],[2,45,'rune','rhino']] /* squeezed to match the other armours (it2, 2026-12-08) */.forEach(([s,lv,b,h])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:'+b,[1,3,2][k]],['h:'+h+':1',[1,2,1][k]]],g:2})));
-/* obsidian (60) and dragon (70) plate (it2, 2026-12-08): runite bars with adamantite bars, or with dragonhide */
+/* obsidian (60) and dragon (70) plate (it2, 2026-12-08): skysteel bars with verdite bars, or with drakeskin */
 [[18,60,['B:adamant',[1,2,1]]],[17,70,['F:dhide',[1,3,2]]]].forEach(([s,lv,[x,n]])=>[0,1,2].forEach(k=>SMR.push({id:'a:'+s+':'+k,lv,need:[['B:rune',[2,4,3][k]],[x,n[k]]],g:2})));
 /* crafting (it2, 2026-12-06): materials (F:<k>), gems (G uncut, in the ore sack; K cut), herbs (E:<tier>, kept for Herblore),
    ammo (A:<k>, worn in the ammo slot) and tools (C: 0 chisel, 1 needle, 2-4 Aurelia's unique artisan kits) */
@@ -105,8 +105,8 @@ const BAITK=a=>BAITS.findIndex(q=>q.k===a),baitFor=(j,k)=>!!BAITS[j]&&BAITS[j].a
 const CRM={frag0:{n:'Common fragment',p:60,d:'From breaking down a common unique: it repairs them'},frag1:{n:'Rare fragment',p:250,d:'From breaking down a rare unique: it repairs them'},frag2:{n:'Legendary fragment',p:900,d:'From breaking down a legendary unique: it repairs them'},
  ...Object.fromEntries(BAITS.map((q,i)=>[q.k,{n:q.n,p:q.p,d:'Trap bait for '+baitAn(i)+'. Click it beside a trap you have set'}])),
  flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep in the North woods'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
- linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for mystic robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for infinity robes'},
- star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for ancestral robes'},paper:{n:'Paper',p:12,d:'Made from logs at the woodworking bench'},guide:{n:'Beginner\'s Guide',p:0,d:'Sir Tutor Orial\'s book, glowing faintly. Click to read'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
+ linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for spellwoven robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for everweave robes'},
+ star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for archmage robes'},paper:{n:'Paper',p:12,d:'Made from logs at the woodworking bench'},guide:{n:'Beginner\'s Guide',p:0,d:'Sir Tutor Orial\'s book, glowing faintly. Click to read'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
  upot:{n:'Unfired pot',p:8,d:'Fire it in the kiln'},ujug:{n:'Unfired jug',p:16,d:'Fire it in the kiln'},pot:{n:'Pot',p:30,d:'Fired clay: for plants, and soon for cooking'},jug:{n:'Jug',p:60,d:'Fired clay: soon for cooking'},
  glass:{n:'Molten glass',p:30,d:'Sand melted in the kiln: blow it into vials'},vial:{n:'Vial',p:50,d:'For potions: Pharmacology fills it'},
  otooth:{n:'Orc tooth',p:150,d:'A sharp orc tooth: for the Razor tooth and the Composite bow'},cstring:{n:'Composite bowstring',p:150,d:'From an orc archer: for the Composite bow'},
@@ -124,13 +124,13 @@ const CRM={frag0:{n:'Common fragment',p:60,d:'From breaking down a common unique
  coral:{n:'Living coral',p:1300,d:'From the Tidewall Ruins: it still moves, a little'},escale:{n:'Emerald scale',p:1500,d:'From the Emerald Reach: hard as stone, green as leaves'},
  charw:{n:'Charwood heart',p:1700,d:'From Cinderwood: it smoulders and never goes out'},ashf:{n:'Ashen feather',p:2200,d:'From the Ashen Cliffs: grey, and warm to the touch'},
  sglass:{n:'Storm glass',p:2600,d:'From the Stormreach Isles: lightning caught in glass'},galec:{n:'Gale crystal',p:3000,d:'From the Frostgale Isles: the wind howls inside it'},
- dhide:{n:'Dragonhide',p:1500,d:'From the big monsters of the deeper dungeons: for red and royal dragonhide'}};
+ dhide:{n:'Drakeskin',p:1500,d:'From the big monsters of the deeper dungeons: for red and royal drakeskin'}};
 const GEMS={sapphire:{n:'Sapphire',lv:10,c:'#3a6ae8',p:150},emerald:{n:'Emerald',lv:25,c:'#2ab05a',p:300},ruby:{n:'Ruby',lv:40,c:'#e0283a',p:600},
- diamond:{n:'Diamond',lv:60,c:'#e8f4ff',p:1500},dragonstone:{n:'Dragonstone',lv:80,c:'#b040e0',p:4000}},GEMK=Object.keys(GEMS);
+ diamond:{n:'Diamond',lv:60,c:'#e8f4ff',p:1500},dragonstone:{n:'Wyrmstone',lv:80,c:'#b040e0',p:4000}},GEMK=Object.keys(GEMS);
 const HERBS=[['Moonleaf','#a8c8e8'],['Bramblewort','#9a5aaa'],['Sunpetal','#f0c828'],['Frostfern','#9ae8f0'],['Emberroot','#e8602a'],['Starbloom','#f8f8ff']].map(([n,c],i)=>({n,c,p:20*(i+1)*(i+1)}));
 HERBS.push({n:'Marshwort',c:'#7a9a3a',p:90,sw:1},{n:'Bogbean',c:'#b08a4a',p:140,sw:1}); /* The Mire's swamp herbs (it2, 2026-12-10) */
 const AMMO={a0:{n:'Bronze arrows',s:'ranged',b:1,c:'#c08040',p:2},a1:{n:'Iron arrows',s:'ranged',b:2,c:'#8a8a92',p:4},a2:{n:'Mithril arrows',s:'ranged',b:3,c:'#6070e0',p:10},
- a3:{n:'Adamant arrows',s:'ranged',b:4,c:'#3aa060',p:20},a4:{n:'Rune arrows',s:'ranged',b:5,c:'#45d0e8',p:45},
+ a3:{n:'Verdite arrows',s:'ranged',b:4,c:'#3aa060',p:20},a4:{n:'Skysteel arrows',s:'ranged',b:5,c:'#45d0e8',p:45},
  air:{n:'Air rune',s:'magic',b:1,c:'#e8f0f8',p:2},water:{n:'Water rune',s:'magic',b:2,c:'#3a7ae8',p:4},earth:{n:'Earth rune',s:'magic',b:3,c:'#9a7a4a',p:8},fire:{n:'Fire rune',s:'magic',b:4,c:'#e8502a',p:14}};
 const CTN=['Chisel','Needle',"Artisan's kit","Master artisan's kit","Grand artisan's kit"],CTB=[null,null,{sp:.2,nb:.1},{sp:.3,nb:.15},{sp:.4,nb:.2}];
 /* the workshop's benches: where you stand (x, y), and what needs a tool there (n: a needle, c: a chisel) */
@@ -150,8 +150,8 @@ function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
  [[1,7,[['l:1',2],['F:string',1]]],[2,30,[['l:3',2],['F:string',1],['h:fox:1',1]]],[8,45,[['l:4',3],['F:string',2],['h:wolf:1',1]]],[3,60,[['l:5',2],['F:string',2],['h:bear:1',1]]]].forEach(([i,lv,need])=>R({id:'w:ranged:'+i,lv,need,st:'fletch',gl:need.length>2?'Bows (with furs)':'Bows',m:2}));
  [[1,7,'l:1','sapphire'],[2,30,'l:2','emerald'],[3,45,'l:3','ruby'],[8,60,'l:4','diamond']].forEach(([i,lv,l,g])=>R({id:'w:magic:'+i,lv,need:[[l,2],['K:'+g,1]],st:'fletch',gl:'Staves (logs, gems)',m:2}));
  R({id:'w:melee:10',lv:50,need:[['F:otooth',5],['B:steel',2]],st:'wood',gl:'Razor tooth (orc teeth)',m:2});R({id:'w:ranged:10',lv:50,need:[['F:cstring',5],['l:3',2],['F:otooth',1]],st:'fletch',gl:'Composite bow (orc bowstrings)',m:2});
- /* the top bow and staff (it2, 2026-12-08): magic logs with dragonhide, or with a dragonstone */
-R({id:'w:ranged:9',lv:70,need:[['l:5',2],['F:dhide',2],['F:string',2]],st:'fletch',gl:'Dragonhunter crossbow (dragonhide)',m:2});R({id:'w:magic:9',lv:70,need:[['l:5',2],['K:dragonstone',1]],st:'fletch',gl:'Staves (logs, gems)',m:2});
+ /* the top bow and staff (it2, 2026-12-08): starwood logs with drakeskin, or with a wyrmstone */
+R({id:'w:ranged:9',lv:70,need:[['l:5',2],['F:dhide',2],['F:string',2]],st:'fletch',gl:'Wyrmhunter crossbow (drakeskin)',m:2});R({id:'w:magic:9',lv:70,need:[['l:5',2],['K:dragonstone',1]],st:'fletch',gl:'Staves (logs, gems)',m:2});
 R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch',gl:'Orc staff (orc hearts)',m:2});
  R({id:'w:ranged:11',lv:25,need:[['F:vine',5],['l:1',2]],st:'fletch',gl:'Vine bow (vine strings)',m:2});R({id:'w:magic:13',lv:35,need:[['F:bladder',5],['l:2',2],['F:gear',1]],st:'fletch',gl:'Goblin shaman staff (full bladders)',m:2});
  R({id:'w:magic:11',lv:25,need:[['F:gear',5],['l:1',2]],st:'fletch',gl:'Goblin staff (goblin ears)',m:2});
@@ -213,7 +213,7 @@ const HZ=z=>(z>=2&&z<=4)||z===18||z===20||z===21||z===22||RGZ(z);/* the wild cou
    middles and what lives there (a country's number in WCTY, or 'r' + a region's index in WREGN). Picked once with a tool: away from the towns and the other areas (number 32 moved east from 663,322 to make room for Crossway, it2's new town: 2026-12-17) */
 const WLD=[[863,109,2],[1000,159,5],[550,334,2],[663,409,1],[1225,459,6],[138,484,3],[513,497,1],[900,547,1],[175,572,3],[538,584,1],[650,609,1],[800,634,1],[438,784,3],[75,397,0],[138,709,3],[613,697,1],[550,109,2],[275,984,4],[1113,147,5],[1300,609,6],[738,97,2],[1175,809,6],[1250,159,5],[250,722,3],[200,872,4],[325,459,0],[775,422,1],[438,359,0],[1338,359,5],[1188,547,6],[1363,222,5],[100,284,0],[738,322,2],[288,622,3],[1013,572,0],[975,372,5],[1113,722,6],[750,184,2],[888,197,2],[1225,372,"r5"],[75,984,"r13"],[1113,384,"r5"],[950,459,"r9"],[500,247,"r3"],[988,659,"r10"],[1188,634,"r10"],[925,284,"r4"],[475,672,"r8"],[1088,959,"r15"],[1300,697,"r11"],[1325,984,"r15"],[1200,284,"r5"]],WZL=WLD.map((q,i)=>43+i);
 const RGZ=z=>(z>=23&&z<=33)||(z>=35&&z<=42)||(z>=43&&z<43+WLD.length),RZL=[23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42]; /* 35-42: the new world's regions (it2, 2026-12-14, 2b) */ /* 33: Dawnwatch Keep on the south-west peninsula (it2, 2026-12-11) */ /* 32: Frostpeak's valleys (it2, 2026-12-10) */ /* 29-31: the Blazing Desert, the Ember Volcano and Seafarer Isle (it2, 2026-12-10, part 4) */ /* 23-25: the Ancient Ruins, Elder Woods and Icewind Wilderness; 26-28: Moonshadow Lake, The Mire and the Elven Grove (it2, 2026-12-10): out in the wide world, their ground is the region's */ /* + the Dark Oak Forest (it2), the woodlands and the goblin camp (it2, 2026-12-08) */
-/* the Dark Oak mine (it2, 2026-12-15: 4a): 3 floors, the only place with adamantite and runite; its rocks last longer on each floor down
+/* the Dark Oak mine (it2, 2026-12-15: 4a): 3 floors, the only place with verdite and skysteel; its rocks last longer on each floor down
    (VEINZ). DKM is its first floor's zone, after the wild country's; DKE its mouth in the Dark Oak Forest (zone 18's units) */
 const DKM=43+WLD.length,DKE=[1200,480],DKZ=z=>z>=DKM&&z<DKM+3,MGZ=DKM+3,RLM=DKM+4,ELZ=DKM+5,SKZ=DKM+10,DPZ=DKM+11 /* DPZ: the Gloamdeep, 106 (data/gloam-data.js); SKZ: the Stoneheart's hall, 105 (world/stone-hall.js) */,RPT=[220,1940],RPE=[400,320],CVZ=z=>(z>=10&&z<=13)||z===19||z===34||DKZ(z)||z===MGZ||z===SKZ||z===DPZ; /* ELZ: the elven town's treetops (world/treetops.js). MGZ: the Magma Hollow, through a fiery gap on the mine's last level (zone 13). RLM: the Forgotten Realm (world/realm.js); RPT its portal by the Ember Volcano (zone 30's units), RPE the far end, in the middle of town */
 const HUNTZ=z=>HZ(z)||z===8||CVZ(z)||z===RLM; /* + the mine's levels: bats, vampires, werewolves */
@@ -266,7 +266,7 @@ function ugRepair(id,items){const f=ugFixCost(id);if(dur(id)>=DURMAX)return;
  else{if(cash()<f.c)return note('You need '+f.c.toLocaleString()+' coins.');spend(f.c)}
  G.dur[id]=DURMAX;sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
 const ugCount=id=>hasN(id);
-function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, runite too']:[],t==='y'&&r[5]?[PKX[r[5]],'Dropped by '+pkSrc(+a)]:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
+function ugBuffs(id){const [t,a]=ip(id);if(t==='C'){const b=CTB[+a];return ['Crafts '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your materials','Counts as a chisel and a needle']}if(t==='H'){const b=HAMB[+a];return ['Smelts and smiths '+pc(b.sp)+' faster',pc(b.nb)+' chance to save your ore or bars','Counts as a hammer']}if(t==='x'||t==='y'){const r=(t==='x'?AXES:PICKS)[+a];return [(t==='x'?'Chops':'Mines')+' every '+r[2]+' s',pc(r[4])+' chance of a second '+(t==='x'?'log':'ore')].concat(t==='y'?['Mines every ore, skysteel too']:[],t==='y'&&r[5]?[PKX[r[5]],'Dropped by '+pkSrc(+a)]:[])}if(t==='j'){const r=TRAPS[+a];return ['Lures '+pc(r.sp)+' sooner and further','Catches never slip free',pc(r.dbl)+' chance of a double catch']}
  if(t==='o'){const b=RODB[+a];return ['Fish bite '+pc(b.sp)+' faster',pc(b.dbl)+' chance of 2 fish',pc(b.nb)+' chance to keep your bait']}
  const b=TOOLB[+a];return ['Never burns food','Cooks '+pc(b.sp)+' faster','Counts as cooking tools']}
 const ugIn=(g,k)=>(G.ugp[g]||[])[k]||0; /* items already handed in for g's next piece */
@@ -334,7 +334,7 @@ const CTP={melee:[5,400,250,'the dungeon keep'],ranged:[5,400,250,'the dungeon k
 const capeCode=id=>{if(!id)return 0;const [,k,a]=ip(id);return k==='b'?200+(+a):k==='m'?100+CSK.indexOf(a):1+(+a)}; /* for the kit, so others see it */
 /* boss capes (it2, 2026-12-06): d:b:<i>, a rare boss drop worn in the cape slot with bonuses to every combat stat.
    dmg: +damage in every style, dv: less damage taken from every style, hpb: +max HP, pr: +prayer points, sm: + Summoning levels for followers */
-const BCAPE=[{n:'Infernal cape',boss:'dragon',col:'#d8501a',dmg:.12,dv:.1,hpb:.1,pr:10,sm:10},
+const BCAPE=[{n:"Elder Dragon's mantle",boss:'dragon',col:'#d8501a',dmg:.12,dv:.1,hpb:.1,pr:10,sm:10},
  {n:"Silkweaver's cape",boss:'webq',col:'#b8b4d0',dmg:.05,dv:.04,hpb:.05,pr:5,sm:4}]; /* it2 (2026-12-08): the Web Queen's cape, 1 in 10 (BCROLL) */
 const bcB=k=>G&&G.cape&&G.cape[2]==='b'&&works(G.cape)?(BCAPE[+G.cape.split(':')[2]]||{})[k]||0:0,sLv=()=>G.lv.summ+bcB('sm');
 const cpCol=cp=>cp>=200?(BCAPE[cp-200]||{col:'#888'}).col:cp>=100?COL[CSK[cp-100]]||'#888':(CAPEC[cp-1]||[0,'#888'])[1]; /* their places in ARMS (checked by the smoke test) */
@@ -437,13 +437,13 @@ const FOODDROP=['trout','sword','catfish']; /* food that drops in each dungeon *
 const ARMS=[
  {s:'melee',tk:.15,hpb:.15,n:'Iron plate',req:1,cost:500,dmg:.1,mv:.1,df:'ranged',dv:.15,sp:'blood',d:'Kills heal 2 HP'},
  {s:'melee',tk:.15,hpb:.15,n:'Mithril plate',req:10,cost:5000,dmg:.18,as:.15,df:'ranged',dv:.25,sp:'thorn',d:'Reflects damage to attackers'},
- {s:'melee',tk:.15,hpb:.15,n:'Rune plate',req:18,cost:27000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
+ {s:'melee',tk:.15,hpb:.15,n:'Skysteel plate',req:18,cost:27000,dmg:.25,mv:.12,df:'ranged',dv:.35,sp:'quake',d:'Every 4th swing: shockwave'},
  {s:'ranged',n:'Leather armour',req:1,cost:500,dmg:.1,df:'magic',dv:.15,sp:'pierce',d:'Arrows pierce one extra foe'},
- {s:'ranged',n:'Green dragonhide',req:10,cost:5000,dmg:.18,df:'magic',dv:.25,sp:'multi',d:'Shots fire 2 arrows'},
- {s:'ranged',n:'Black dragonhide',req:18,cost:27000,dmg:.25,df:'magic',dv:.35,sp:'crit',d:'20% chance of 2x damage'},
+ {s:'ranged',n:'Green drakeskin',req:10,cost:5000,dmg:.18,df:'magic',dv:.25,sp:'multi',d:'Shots fire 2 arrows'},
+ {s:'ranged',n:'Black drakeskin',req:18,cost:27000,dmg:.25,df:'magic',dv:.35,sp:'crit',d:'20% chance of 2x damage'},
  {s:'magic',n:'Wizard robes',req:1,cost:500,dmg:.12,sp:'wide',d:'Spell splash +60% radius'},
- {s:'magic',n:'Mystic robes',req:10,cost:5000,dmg:.2,sp:'slow',d:'Spells slow foes 50%'},
- {s:'magic',n:'Infinity robes',req:18,cost:27000,dmg:.3,sp:'exec',d:'+40% dmg vs foes under half HP'},
+ {s:'magic',n:'Spellwoven robes',req:10,cost:5000,dmg:.2,sp:'slow',d:'Spells slow foes 50%'},
+ {s:'magic',n:'Everweave robes',req:18,cost:27000,dmg:.3,sp:'exec',d:'+40% dmg vs foes under half HP'},
  /* boss sets: only drop from bosses */
  {s:'melee',tk:.15,hpb:.15,n:'Goblin Warlord',req:10,cost:7500,dmg:.22,mv:.08,as:.1,df:'ranged',dv:.3,sp:'rage',d:'Below half HP: +30% dmg & attack speed',boss:'gking',col:'#5a8a3a'},
  {s:'magic',n:'Gravewoven',req:18,cost:15000,dmg:.32,df:'melee',dv:.2,sp:'soul',d:'Kills restore 2 prayer points',boss:'lich',col:'#3a2a5a'},
@@ -451,16 +451,16 @@ const ARMS=[
  /* the dragon's set: counts for every combat style (all), worn at level 85 in any of them */
  {s:'melee',all:1,n:'Dragonbane',req:85,cost:500000,dmg:.45,df:'all',dv:.3,sp:'dragon',d:'Every style: +50% damage, and you take 40% less damage',boss:'dragon',col:'#5a1010'},
  /* skilling sets (it2, 2026-12-06): a rare drop while fishing, trapping or cooking. +2.5% XP in the skill per piece, +15% for the whole set; no combat stats */
- {s:'fish',skill:1,n:'Angler',req:1,cost:3000,d:'+15% Fishing XP, 10% chance of 2x',col:'#e8c020'},
+ {s:'fish',skill:1,n:'Tidewalker',req:1,cost:3000,d:'+15% Fishing XP, 10% chance of 2x',col:'#e8c020'},
  {s:'hunt',skill:1,n:'Wildstalker',req:1,cost:3000,d:'+15% Hunter XP, 10% chance of 2x',col:'#5a6a3a'},
  {s:'cook',skill:1,n:'Master chef',req:1,cost:3000,d:'+15% Cooking XP, 10% chance of 2x',col:'#f0f0ea'},
- {s:'mine',skill:1,n:'Prospector',req:1,cost:3000,d:'+15% Mining XP, 10% chance of 2x',col:'#c89a3a'},
+ {s:'mine',skill:1,n:'Oreseeker',req:1,cost:3000,d:'+15% Mining XP, 10% chance of 2x',col:'#c89a3a'},
  /* master stock (it2, 2026-12-06): unlocked with Elda's big order */
- {s:'melee',t2:1,tk:.15,hpb:.15,n:'Dragon plate',req:40,cost:200000,dmg:.4,as:.12,df:'ranged',dv:.45,sp:'rage',d:'Below half HP: +30% dmg & attack speed',col:'#a82a2a'}, /* stats swapped with obsidian: dragon is the better one (it2, 2026-12-08) */
+ {s:'melee',t2:1,tk:.15,hpb:.15,n:'Wyrmforged plate',req:40,cost:200000,dmg:.4,as:.12,df:'ranged',dv:.45,sp:'rage',d:'Below half HP: +30% dmg & attack speed',col:'#a82a2a'}, /* stats swapped with obsidian: dragon is the better one (it2, 2026-12-08) */
  {s:'melee',t2:1,tk:.15,hpb:.15,n:'Obsidian plate',req:28,cost:80000,dmg:.32,mv:.1,df:'ranged',dv:.4,sp:'quake',d:'Every 4th swing: shockwave',col:'#2a2a34'},
- {s:'ranged',t2:1,n:'Red dragonhide',req:28,cost:80000,dmg:.32,df:'magic',dv:.4,sp:'crit',d:'20% chance of 2x damage',col:'#9a2a2a'},
- {s:'ranged',t2:1,n:'Royal dragonhide',req:40,cost:200000,dmg:.4,df:'magic',dv:.45,sp:'burn',d:'Arrows set foes on fire',col:'#3a2a6a'},
- {s:'magic',t2:1,n:'Ancestral robes',req:28,cost:80000,dmg:.36,df:'melee',dv:.2,sp:'exec',d:'+40% dmg vs foes under half HP',col:'#4a3a2a'},
+ {s:'ranged',t2:1,n:'Red drakeskin',req:28,cost:80000,dmg:.32,df:'magic',dv:.4,sp:'crit',d:'20% chance of 2x damage',col:'#9a2a2a'},
+ {s:'ranged',t2:1,n:'Royal drakeskin',req:40,cost:200000,dmg:.4,df:'magic',dv:.45,sp:'burn',d:'Arrows set foes on fire',col:'#3a2a6a'},
+ {s:'magic',t2:1,n:'Archmage robes',req:28,cost:80000,dmg:.36,df:'melee',dv:.2,sp:'exec',d:'+40% dmg vs foes under half HP',col:'#4a3a2a'},
  {s:'magic',t2:1,n:'Elder robes',req:40,cost:200000,dmg:.45,df:'melee',dv:.25,sp:'soul',d:'Kills restore 2 prayer points',col:'#2a6a5a'},
  /* the smithing set (it2, 2026-12-06): like the other skilling sets */
  {s:'smith',skill:1,n:'Blacksmith',req:1,cost:3000,d:'+15% Smithing XP, 10% chance of 2x',col:'#6a4428'},
@@ -480,13 +480,13 @@ ARMS.forEach(A=>A.r0=A.req);
 /* craftable sets (it2, 2026-12-08, "1a"): the full-set special becomes extra damage for the set's style, +5% a tier up to +25%.
    The specials are kept for unique drops and unique crafts */
 [[0,1,2,18,17],[3,4,5,19,20],[6,7,8,21,22]].forEach(L=>L.forEach((i,t)=>{const A=ARMS[i];A.fb=(t+1)*.05;delete A.sp;A.d='+'+(t+1)*5+'% '+SK[A.s]+' damage'}));
-{const WL={'Mithril plate':25,'Rune plate':40,'Green dragonhide':25,'Black dragonhide':40,'Mystic robes':20,'Infinity robes':37,
- 'Red dragonhide':55,'Royal dragonhide':65,'Ancestral robes':55,'Elder robes':65,'Obsidian plate':55,'Dragon plate':65};ARMS.forEach(A=>{if(WL[A.n])A.req=WL[A.n]})}
-const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Rune full helm','Rune platebody','Rune platelegs'],['Leather coif','Leather body','Leather chaps'],['Green dhide coif','Green dhide body','Green dhide chaps'],['Black dhide coif','Black dhide body','Black dhide chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Mystic hat','Mystic robe top','Mystic robe legs'],['Infinity hat','Infinity top','Infinity bottoms'],
+{const WL={'Mithril plate':25,'Skysteel plate':40,'Green drakeskin':25,'Black drakeskin':40,'Spellwoven robes':20,'Everweave robes':37,
+ 'Red drakeskin':55,'Royal drakeskin':65,'Archmage robes':55,'Elder robes':65,'Obsidian plate':55,'Wyrmforged plate':65};ARMS.forEach(A=>{if(WL[A.n])A.req=WL[A.n]})}
+const PN=[['Iron full helm','Iron platebody','Iron platelegs'],['Mithril full helm','Mithril platebody','Mithril platelegs'],['Skysteel full helm','Skysteel platebody','Skysteel platelegs'],['Leather coif','Leather body','Leather chaps'],['Green drakeskin coif','Green drakeskin body','Green drakeskin chaps'],['Black drakeskin coif','Black drakeskin body','Black drakeskin chaps'],['Wizard hat','Wizard robe top','Wizard robe skirt'],['Spellwoven hat','Spellwoven robe top','Spellwoven robe legs'],['Everweave hat','Everweave top','Everweave bottoms'],
  ['Warlord helm','Warlord chestplate','Warlord greaves'],['Gravewoven hood','Gravewoven robe top','Gravewoven robe bottoms'],['Drakescale coif','Drakescale body','Drakescale chaps'],['Dragonbane helm','Dragonbane platebody','Dragonbane platelegs'],
- ["Angler's sou'wester","Angler's oilskin","Angler's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Prospector's helmet","Prospector's jerkin","Prospector's trousers"],
- ['Dragon full helm','Dragon platebody','Dragon platelegs'],['Obsidian helm','Obsidian platebody','Obsidian platelegs'],['Red dhide coif','Red dhide body','Red dhide chaps'],
- ['Royal dhide coif','Royal dhide body','Royal dhide chaps'],['Ancestral hat','Ancestral robe top','Ancestral robe bottom'],['Elder hood','Elder robe top','Elder robe bottom'],["Smith's goggles","Smith's leather apron","Smith's work trousers"],["Artisan's beret","Artisan's smock","Artisan's breeches"],
+ ["Tidewalker's sou'wester","Tidewalker's oilskin","Tidewalker's waders"],["Wildstalker fur hood","Wildstalker camo top","Wildstalker camo legs"],["Chef's hat","Chef's jacket","Chef's checked trousers"],["Oreseeker's helmet","Oreseeker's jerkin","Oreseeker's trousers"],
+ ['Wyrmforged full helm','Wyrmforged platebody','Wyrmforged platelegs'],['Obsidian helm','Obsidian platebody','Obsidian platelegs'],['Red drakeskin coif','Red drakeskin body','Red drakeskin chaps'],
+ ['Royal drakeskin coif','Royal drakeskin body','Royal drakeskin chaps'],['Archmage hat','Archmage robe top','Archmage robe bottom'],['Elder hood','Elder robe top','Elder robe bottom'],["Smith's goggles","Smith's leather apron","Smith's work trousers"],["Artisan's beret","Artisan's smock","Artisan's breeches"],
  ["Pharaoh's headdress","Pharaoh's robe top","Pharaoh's robe bottom"],['Shadowsteel helm','Shadowsteel platebody','Shadowsteel platelegs'],['Stormcaller coif','Stormcaller body','Stormcaller chaps']];
 const BOSSDROP={gking:['a:9:0','a:9:1','a:9:2','w:melee:4'],lich:['a:10:0','a:10:1','a:10:2','w:magic:4'],drake:['a:11:0','a:11:1','a:11:2','w:ranged:4'],
  frostq:['w:magic:5'],webq:['w:ranged:5','d:b:1'],serpent:['w:melee:5'],pharaoh:['a:25:0','a:25:1','a:25:2','w:magic:6'],dknight:['a:26:0','a:26:1','a:26:2','w:melee:6'],stormg:['a:27:0','a:27:1','a:27:2','w:ranged:6'],dragon:['a:12:0','a:12:1','a:12:2','w:melee:7','w:ranged:7','w:magic:7','d:b:0']};

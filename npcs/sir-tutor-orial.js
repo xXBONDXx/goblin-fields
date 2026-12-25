@@ -43,7 +43,7 @@ NPC({
     lowHp: [  /* when you are low on health */
       "You're hurt! Eat something, press F!",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Sir Aldric will be pleased.",
     ],
   },

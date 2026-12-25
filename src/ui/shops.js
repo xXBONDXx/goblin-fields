@@ -197,7 +197,7 @@ function toolList(L,c,sk){L.forEach((r,i)=>{if(i>=5)return;const id=c+':'+i,y=96
 function shopLumber(){toolList(AXES,'x','wc');
  const L=Object.values(TREES),x=404,y=96,h=H-64-y,rh=Math.min(40,Math.floor((h-46)/L.length));card(x,y,384,h);tx('TREES, AND WHAT I PAY FOR LOGS',x+192,y+24,'#ffd860',12,'center'); /* rows shrink to fit them all (it2, 2026-12-21: they ran under the buttons) */
  L.forEach((t,i)=>{const id='l:'+t.log,ry=y+38+i*rh,k=(rh-4)/36;inset(x+12,ry,360,rh-4);drawIcon(id,x+16,ry+3,Math.round(28*k));
-  tx(t.n+' (level '+t.lv+')',x+50,ry+Math.round(13*k)+1,bl('wc')>=t.lv?'#fff':'#f88',11);txFit(TRWH[t.log]?TRWH[t.log]+(t.ax?' ('+AXES[t.ax][0].split(' ')[0].toLowerCase()+' axe+)':''):t.ax?'The Dark Oak Forest (rune axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+Math.round(26*k)+1,'#999',9,'left',176);
+  tx(t.n+' (level '+t.lv+')',x+50,ry+Math.round(13*k)+1,bl('wc')>=t.lv?'#fff':'#f88',11);txFit(TRWH[t.log]?TRWH[t.log]+(t.ax?' ('+AXES[t.ax][0].split(' ')[0].toLowerCase()+' axe+)':''):t.ax?'The Dark Oak Forest (skysteel axe+)':t.lv>=45?'Here in the quarry':t.lv>=30?'The Lakeside':'Town, the Lakeside, the woods',x+50,ry+Math.round(26*k)+1,'#999',9,'left',176);
   stBuy(id,x+232,ry+(rh-4)/2-10);tx('pays '+sellP(id),x+364,ry+(rh-4)/2+4,'#e8c020',10,'right');mkpMark(id,x+374,ry+(rh-4)/2+4)});
  tx('I buy logs and axes: click Sell items.',206,430,'#e8c020',11,'center');tx('I sell logs too. Right-click Buy for more.',206,446,'#bbb',10,'center')}
 const TRWH={6:'The Dark Oak Forest',7:'The Elder Woods',8:'The Elven Grove',9:'Seafarer Isle',10:'Frostpeak and the pine woods'}; /* where the far trees grow (the list said the Dark Oak Forest or the quarry for all of them) */
@@ -313,7 +313,7 @@ const lcOpen=n=>{if(n&&(n.g||GLK[n.z]))return guDone(n.g||n.z); /* a guild's */i
 function lcHand(){let n=0;const N=lcNeed(),Q=lcProg();N.forEach(([id,need],k)=>{const t=takeId(id,need-(Q[k]||0));n+=t;Q[k]=(Q[k]||0)+t});
  if(!n)return note('You have nothing the chest still needs.');if(N.every(([id,need],k)=>(Q[k]||0)>=need)){if(RCNEED[LCZ]){G.rch=G.rch||{};G.rch[LCZ]=1}else G.lch=1;sfx('drop');burst(W/2,220,30,['#ffd84a','#fff2a0'],200,1,60);note('The bank chest is unlocked! It opens your bank from '+(RCNEED[LCZ]?'this camp':'the Lakeside')+'.',4)}else{sfx('coin');note('Handed in '+n+'.')}save()}
 /* the keep chest: Sir Aldric's one-time task unlocks it (slay 5 Web Queens). KCQ: what the task needs */
-const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Slayer '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
+const KCN=5,kcOK=()=>{const b=BOSSQ.find(q=>q.t==='webq');return G.lv.slay>=b.slay&&G.un>=4},kcWhy=()=>'Bounty '+BOSSQ.find(q=>q.t==='webq').slay+' and Webwood Hollow reached';
 function shopKChest(){if(G.kch)return shopBank(1);const x=W/2-250,y=120;card(x,y,500,230);
  tx('A locked chest',W/2,y+34,'#ffd860',16,'center');tx('Unlock it once, and it opens your bank (coins and storage) right by the keep.',W/2,y+58,'#bbb',10,'center');
  const q=G.q&&G.q.kc?G.q:null;
@@ -395,8 +395,8 @@ function shopSup(){
  tx('Food and potions each take an inventory slot. F eats the best-fitting food, E drinks a prayer potion. Right-click Buy to buy more.',W/2,H-72,'#aaa',10,'center');
 }
 let QK=null; /* the keep task on offer */
-/* slayer reputation (it2, 2026-12-10): with Sir Aldric. 5 a task, 10 a boss, mini-boss or keep task (G.srep). It buys longer tasks
-   (SREPL: +50% kills and pay, on or off: G.slong / G.slon), block slots (up to 4, G.sbs; G.sblk = the blocked monsters) and the slayer helm */
+/* bounty reputation (it2, 2026-12-10): with Sir Aldric. 5 a task, 10 a boss, mini-boss or keep task (G.srep). It buys longer tasks
+   (SREPL: +50% kills and pay, on or off: G.slong / G.slon), block slots (up to 4, G.sbs; G.sblk = the blocked monsters) and the dreadhunter helm */
 const SREPL=100,SREPB=100,SREPH=400,SBMAX=4;
 let qRep=false;
 /* goblins and orcs out in the world count (it2): the goblin task takes any goblin, the orc task orcs and orc archers */
@@ -412,15 +412,15 @@ function genQ(){const bl=G.sblk||[],lm=G.slong&&G.slon?1.5:1;
  QO=[0,1,2].map(i=>{const mt=i===0&&mp.length&&R(1,4)===1,t=mt?mp[R(0,mp.length-1)]:pool[R(0,pool.length-1)],d=QT[t],n=mt?R(3,8):Math.round([R(8,12),R(10,20),R(20,60)][i]*5*lm), /* it2: short about 50, standard 50-100, long 100-300 */m=[1,1.2,1.5][i];return{t,n,coins:Math.max(5,Math.round(n*d.c*m/CSLOW/5/(G.sd[t]?3:1))*5),xp:Math.round(n*d.x*m/SLOW)}});
  const bp=BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok()&&!bl.includes(b.t));
  {const f=R(1,rlMax());QK={ri:R(RL0,RL0+4),f,coins:rlCo(f),xp:rlXP(f)}}
- if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*2.25/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Slayer XP, then another +50% (2.25x, 2026-12-08) */
+ if(bp.length){const t=bp[R(0,bp.length-1)].t,d=QT[t],n=R(1,3);QB={t,n,coins:Math.round(n*d.c/CSLOW/(G.sd[t]?3:1)),xp:Math.round(n*d.x*2.25/SLOW)}}else QB=null; /* it2: boss tasks give 1.5x the Bounty XP, then another +50% (2.25x, 2026-12-08) */
 }
-function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;const rp=q.rl||q.kc||qBt(q.t)?10:5;G.srep=(G.srep||0)+rp;G.q=null;QO=null;lvl('slay');splat(P.x,P.y-90,'+'+rp+' reputation','#b070d0');note('Task done! +'+rp+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
+function claimTask(){const q=G.q;if(q.rl){const j=G.inv.findIndex(v=>v&&sBase(v)==='i:'+q.ri);if(j<0)return note('Sir Aldric: "Where is the '+LANT[q.ri][0].toLowerCase()+'? Bring it to me."',3.5);takeN(G.inv,j,1);note('Sir Aldric takes the '+LANT[q.ri][0].toLowerCase()+'. Well done!',3.5)}if(q.kc){G.kch=1;sfx('drop');note('Sir Aldric hands you the key: the keep chest is yours!',4)}G.bank+=q.coins;if(!q.kc&&!q.rl)G.sd[q.t]=1;G.xp.slay+=q.xp;const rp=q.rl||q.kc||qBt(q.t)?10:5;G.srep=(G.srep||0)+rp;G.q=null;QO=null;lvl('slay');splat(P.x,P.y-90,'+'+rp+' reputation','#b070d0');note('Task done! +'+rp+' bounty reputation with Sir Aldric ('+G.srep+').',3);save()}
 /* abandoning a task costs reputation (it2, 2026-12-17): as much as finishing it gives (5, or 10 for a boss, mini-boss or keep task),
    and reputation can go down to SRMIN, no further: then he won't let you give up a task */
 const SRMIN=-100,qCost=q=>q.rl||q.kc||qBt(q.t)?10:5,qCanAb=q=>(G.srep||0)-qCost(q)>=SRMIN;
 function qAbandon(){const q=G.q;if(!q)return;const c=qCost(q);if(!qCanAb(q))return note('Sir Aldric: "You have given up on me too often. Finish this one first."',3.5);
- G.srep=(G.srep||0)-c;G.q=null;QO=null;splat(P.x,P.y-90,'-'+c+' reputation','#b070d0');note('Task abandoned: -'+c+' slayer reputation with Sir Aldric ('+G.srep+').',3);save()}
-function qAbBtn(x,y,w,q){btn(x,y,w,30,'Abandon (-'+qCost(q)+' rep)',qAbandon,null,!qCanAb(q));if(inR(x,y,w,30))tip=['Abandon this task','Costs '+qCost(q)+' slayer reputation (you have '+(G.srep||0)+')','Reputation can drop to '+SRMIN+', no lower: then you must finish your task']}
+ G.srep=(G.srep||0)-c;G.q=null;QO=null;splat(P.x,P.y-90,'-'+c+' reputation','#b070d0');note('Task abandoned: -'+c+' bounty reputation with Sir Aldric ('+G.srep+').',3);save()}
+function qAbBtn(x,y,w,q){btn(x,y,w,30,'Abandon (-'+qCost(q)+' rep)',qAbandon,null,!qCanAb(q));if(inR(x,y,w,30))tip=['Abandon this task','Costs '+qCost(q)+' bounty reputation (you have '+(G.srep||0)+')','Reputation can drop to '+SRMIN+', no lower: then you must finish your task']}
 /* a keep relic you found and then lost (dropped, sold...): Sir Aldric has another put in the keep's chests (it2, 2026-12-17) */
 const relHas=id=>G.inv.some(v=>v&&sBase(v)===id)||G.stor.some(v=>v&&sBase(sid(v))===id)||G.claim.concat(grAll()).some(v=>v&&sBase(sid(v))===id)||(G.lbx||[]).some(v=>v&&sBase(sid(v))===id);
 function relLost(){const q=G.q;if(!q||!q.rl||!q.k||relHas('i:'+q.ri))return;q.k=0;note('Sir Aldric: "Lost the '+LANT[q.ri][0].toLowerCase()+'? I have had another put in a chest on floor '+q.f+' of the old keep."',5);save()}
@@ -430,71 +430,71 @@ function shopGuide(){const x=60,y=92,w=W-120;card(x,y,w,360);
  const L=[['THE DUNGEONS','#ffd860'],['Captain Garrick, up the north road through the gate behind me, sends you into a dungeon. Survive 10 waves of monsters, then beat the boss on wave 10.','#ddd'],
   ['Win to unlock the next dungeon. Once you clear one, Garrick can send you straight to its boss for rare drops.','#ddd'],
   ['Every monster has a style. Melee foes take extra damage from Magic, Ranged foes from Melee, Magic foes from Ranged. Switch with 1, 2, 3.','#ddd'],
-  ['If you fall, you keep everything except the food you ate.','#ddd'],['',''],['MY SLAYER TASKS','#ffd860'],
-  ['I hand out tasks right here: pick one, kill that many of the monster in any dungeon, then come back to me for coins and Slayer XP.','#ddd'],
-  ['Higher Slayer levels unlock boss tasks.','#ddd']];
+  ['If you fall, you keep everything except the food you ate.','#ddd'],['',''],['MY BOUNTY TASKS','#ffd860'],
+  ['I hand out tasks right here: pick one, kill that many of the monster in any dungeon, then come back to me for coins and Bounty XP.','#ddd'],
+  ['Higher Bounty levels unlock boss tasks.','#ddd']];
  let ly=y+28;for(const [t,c] of L){if(!t){ly+=8;continue}if(c==='#ffd860'){tx(t,x+24,ly,c,13);ly+=22;continue}for(const l of wrap(t,96)){tx(l,x+24,ly,c,11);ly+=16}ly+=6}
  btn(W/2-90,y+310,180,34,'Show my tasks',()=>{qGuide=false},'#3a5a30')}
 function shopRep(){const x=40,y=84,w=W-80,rp=G.srep||0;card(x,y,w,400);
- tx('SLAYER REPUTATION: '+rp,W/2,y+26,'#b070d0',16,'center');tx('5 per task, 10 for a boss, mini-boss or keep task. Abandoning one takes as much back (down to '+SRMIN+').',W/2,y+46,'#bbb',10,'center');
+ tx('BOUNTY REPUTATION: '+rp,W/2,y+26,'#b070d0',16,'center');tx('5 per task, 10 for a boss, mini-boss or keep task. Abandoning one takes as much back (down to '+SRMIN+').',W/2,y+46,'#bbb',10,'center');
  let ry=y+56,col=0;const cw=(w-32-16)/3,row=(n,d,lab,fn,off)=>{const cx=x+16+col++*(cw+8);inset(cx,ry,cw,84);tx(n,cx+cw/2,ry+17,'#fff',13,'center');wrap(d,30).forEach((l,i)=>tx(l,cx+cw/2,ry+33+i*12,'#aaa',10,'center'));btn(cx+cw/2-70,ry+52,140,26,lab,fn,null,off)};
  row('Longer tasks','Tasks ask for 50% more kills and pay 50% more',G.slong?(G.slon?'On: turn off':'Off: turn on'):'Buy: '+SREPL,()=>{if(G.slong)G.slon=G.slon?0:1;else{if(rp<SREPL)return;G.srep-=SREPL;G.slong=G.slon=1;sfx('coin')}QO=null;save()},!G.slong&&rp<SREPL);
- const hi=ARTS.findIndex(a=>a.n==='Slayer helm'),hid='r:'+hi,hv=owned(hid);
- row('Slayer helm','+25% damage against your task (worn as an artifact)',hv?'You have it':'Buy: '+SREPH,()=>{if(rp<SREPH||owned(hid))return;if(!invAdd(hid))return note('Your inventory is full!');G.srep-=SREPH;G.log[hid]=1;sfx('drop');note('Sir Aldric hands you a slayer helm. Wear it from your inventory.',3.5);save()},hv||rp<SREPH);
+ const hi=ARTS.findIndex(a=>a.n==='Dreadhunter helm'),hid='r:'+hi,hv=owned(hid);
+ row('Dreadhunter helm','+25% damage against your task (worn as an artifact)',hv?'You have it':'Buy: '+SREPH,()=>{if(rp<SREPH||owned(hid))return;if(!invAdd(hid))return note('Your inventory is full!');G.srep-=SREPH;G.log[hid]=1;sfx('drop');note('Sir Aldric hands you a dreadhunter helm. Wear it from your inventory.',3.5);save()},hv||rp<SREPH);
  const bs=G.sbs||0;row('Block slots ('+bs+'/'+SBMAX+')','Each keeps one monster out of your tasks',bs>=SBMAX?'All '+SBMAX+' bought':'Buy: '+SREPB,()=>{if(rp<SREPB||bs>=SBMAX)return;G.srep-=SREPB;G.sbs=bs+1;sfx('coin');save()},bs>=SBMAX||rp<SREPB);
  ry+=92;const bl=G.sblk,L=[...new Set(qPool().concat(qMini(),BOSSQ.filter(b=>G.lv.slay>=b.slay&&b.ok()).map(b=>b.t),bl))];
  tx('Click a monster to block it ('+bl.length+'/'+bs+' used); click a blocked one (red) to let it back in.',W/2,ry+10,'#ddd',11,'center');
  L.forEach((k,i)=>{const cx=x+16+(i%6)*115,cy=ry+18+Math.floor(i/6)*23,b=bl.includes(k);btn(cx,cy,111,21,(b?'x ':'')+QT[k].p,()=>{if(b)G.sblk=bl.filter(v=>v!==k);else{if(bl.length>=bs)return note(bs?'All your block slots are in use.':'Buy a block slot first.',2.5);bl.push(k)}QO=null;save()},b?'#6a2020':null,!b&&bl.length>=bs)});
  btn(W/2-90,y+364,180,28,'Back to my tasks',()=>{qRep=false},'#3a5a30')}
-const EARC=40,EARX=15; /* Sir Aldric pays this much, and this Slayer XP, per goblin ear */
-function earsIn(){const n=takeId('F:gear',hasN('F:gear'));if(!n)return;G.purse=(G.purse||0)+n*EARC;G.xp.slay+=n*EARX;lvl('slay');sfx('coin');note('Sir Aldric takes '+n+' goblin ear'+(n>1?'s':'')+': +'+(n*EARC).toLocaleString()+' coins and +'+n*EARX+' Slayer XP.',3.5);save()}
+const EARC=40,EARX=15; /* Sir Aldric pays this much, and this Bounty XP, per goblin ear */
+function earsIn(){const n=takeId('F:gear',hasN('F:gear'));if(!n)return;G.purse=(G.purse||0)+n*EARC;G.xp.slay+=n*EARX;lvl('slay');sfx('coin');note('Sir Aldric takes '+n+' goblin ear'+(n>1?'s':'')+': +'+(n*EARC).toLocaleString()+' coins and +'+n*EARX+' Bounty XP.',3.5);save()}
 function shopQuest(){
  if(!QO)genQ();relLost();
  if(qRep)return shopRep();
  btn(14,80,182,26,'Reputation: '+(G.srep||0),()=>{qRep=true},'#4a2a5a'); /* it2 (2026-12-10) */
- tx('Slayer level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
- {const n=hasN('F:gear');if(n)btn(W-196,80,182,26,'Hand in '+n+' goblin ear'+(n>1?'s':''),earsIn)} /* it2: goblin ears for coins and Slayer XP */
+ tx('Bounty level '+G.lv.slay+'  ('+Math.floor(G.xp.slay)+'/'+need(G.lv.slay,'slay')+' xp)',W/2,96,'#b070d0',13,'center');
+ {const n=hasN('F:gear');if(n)btn(W-196,80,182,26,'Hand in '+n+' goblin ear'+(n>1?'s':''),earsIn)} /* it2: goblin ears for coins and Bounty XP */
  const q=G.q;
  if(q&&q.rl){const x=245,y=112,done=q.k>=1;card(x,y,310,200);
   tx('Current KEEP task',x+155,y+24,'#6ee0d0',14,'center');inset(x+20,y+38,44,44);drawIcon('i:'+q.ri,x+22,y+40,40);tx('Find the '+LANT[q.ri][0].toLowerCase(),x+190,y+56,'#fff',13,'center');tx('in a chest on floor '+q.f+' of the old keep',x+190,y+74,'#ddd',11,'center');
   tx(done?'Found! Hand it over.':'Not found yet',x+155,y+100,done?'#8f8':'#aaa',12,'center');
-  tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+120,'#e8c020',13,'center');tx('+'+q.xp.toLocaleString()+' Slayer XP',x+155,y+140,'#b070d0',13,'center');
+  tx('Reward: '+q.coins.toLocaleString()+' coins',x+155,y+120,'#e8c020',13,'center');tx('+'+q.xp.toLocaleString()+' Bounty XP',x+155,y+140,'#b070d0',13,'center');
   if(done){btn(x+10,y+156,140,30,'Claim reward',claimTask);qAbBtn(x+156,y+156,144,q)}else qAbBtn(x+80,y+156,150,q); /* it2: a keep task can be abandoned, found or not */
   tx('The old keep is in the Dark Oak Forest, north of the North woods.',W/2,y+226,'#aaa',10,'center');tx('Any chest on that floor might hold it, and the last one always does.',W/2,y+242,'#aaa',10,'center')}
  else if(q){
   const x=245,y=112,done=q.k>=q.n,bt=qBt(q.t);card(x,y,310,200);
   tx(bt?'Current BOSS task':'Current task',x+155,y+24,bt?'#f66':'#ff0',14,'center');tx('Slay '+q.n+' '+QT[q.t].p+' (lv '+qLv(q.t)+')',x+155,y+54,'#fff',16,'center');
   ctx.fillStyle='#111';ctx.fillRect(x+20,y+70,270,18);ctx.fillStyle='#b070d0';ctx.fillRect(x+20,y+70,270*Math.min(1,q.k/q.n),18);tx(q.k+'/'+q.n,x+155,y+84,'#fff',12,'center');
-  tx(q.kc?'Reward: the keep chest':'Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Slayer XP',x+155,y+136,'#b070d0',13,'center');
+  tx(q.kc?'Reward: the keep chest':'Reward: '+q.coins.toLocaleString()+' coins',x+155,y+116,'#e8c020',13,'center');tx('+'+q.xp+' Bounty XP',x+155,y+136,'#b070d0',13,'center');
   if(done)btn(x+85,y+156,140,30,'Claim reward',claimTask);else qAbBtn(x+80,y+156,150,q);
   {const h=q.t==='orc'?'Orcs and orc archers live in the orc lands.':q.t==='orcw'?'The orc warlord roams the orc lands.':q.t==='goblin'?'Goblins: any dungeon, the woodlands or the goblin camp.':bt?(T[q.t].boss?'Tip: Captain Garrick can send you straight to the boss once you have beaten it.':'Tip: mini bosses show up on wave 5 of their dungeon.'):'';if(h&&!done)tx(h,W/2,y+232,'#aaa',10,'center')}
  }else{
   if(QK){const x=12+2*262,y=108,KC='#6ee0d0';card(x,y,255,168);ctx.strokeStyle=KC;ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,245,158); /* teal, to tell it apart (it2) */
    tx('Keep task (floor '+QK.f+')',x+127,y+24,KC,13,'center');inset(x+12,y+36,36,36);drawIcon('i:'+QK.ri,x+14,y+38,32);
    tx('Find the',x+150,y+48,KC,12,'center');tx(LANT[QK.ri][0].toLowerCase(),x+150,y+64,KC,12,'center');
-   tx('Reward: '+QK.coins.toLocaleString()+' coins',x+127,y+86,'#e8c020',12,'center');tx('+'+QK.xp.toLocaleString()+' Slayer XP',x+127,y+106,'#b070d0',12,'center');
+   tx('Reward: '+QK.coins.toLocaleString()+' coins',x+127,y+86,'#e8c020',12,'center');tx('+'+QK.xp.toLocaleString()+' Bounty XP',x+127,y+106,'#b070d0',12,'center');
    btn(x+65,y+124,125,30,'Accept',()=>{G.q={t:'relic',rl:1,ri:QK.ri,f:QK.f,n:1,k:0,coins:QK.coins,xp:QK.xp};QK=null;QO=null;save();note('Floor '+G.q.f+' of the old keep, in the Dark Oak Forest north of the North woods. Bring it to me.',6)});
-   if(inR(x,y,255,120))tip=['Keep task','Find the '+LANT[QK.ri][0].toLowerCase()+' in a chest on floor '+QK.f+' of the old keep','(the Dark Oak Forest, north of the North woods)','Any chest on that floor might hold it; the last one always does','Higher floors pay more (floor 2 at Slayer 15, 3 at 30, 4 at 45, 5 at 60)']}
+   if(inR(x,y,255,120))tip=['Keep task','Find the '+LANT[QK.ri][0].toLowerCase()+' in a chest on floor '+QK.f+' of the old keep','(the Dark Oak Forest, north of the North woods)','Any chest on that floor might hold it; the last one always does','Higher floors pay more (floor 2 at Bounty 15, 3 at 30, 4 at 45, 5 at 60)']}
   QO.slice(0,QK?2:3).forEach((o,i)=>{const x=12+i*262,y=108;card(x,y,255,168);
    tx(['Short','Standard','Long'][i]+' task',x+127,y+24,'#ff0',13,'center');tx('Slay '+o.n+' '+QT[o.t].p,x+127,y+54,'#fff',14,'center');
-   tx('Reward: '+o.coins.toLocaleString()+' coins'+(G.sd[o.t]?' (repeat)':' (first time)'),x+127,y+86,'#e8c020',12,'center');tx('+'+o.xp+' Slayer XP',x+127,y+106,'#b070d0',12,'center');
+   tx('Reward: '+o.coins.toLocaleString()+' coins'+(G.sd[o.t]?' (repeat)':' (first time)'),x+127,y+86,'#e8c020',12,'center');tx('+'+o.xp+' Bounty XP',x+127,y+106,'#b070d0',12,'center');
    btn(x+65,y+124,125,30,'Accept',()=>{G.q={t:o.t,n:o.n,k:0,coins:o.coins,xp:o.xp};QO=null;save()})});
   const y=288;card(12,y,776,158);
   tx('BOSS TASKS',212,y+24,'#f66',15,'center');
-  if(QB){tx('Slay '+QB.n+' '+QT[QB.t].p,212,y+54,'#fff',15,'center');tx('Reward: '+QB.coins.toLocaleString()+' coins'+(G.sd[QB.t]?' (repeat)':' (first time)'),212,y+78,'#e8c020',12,'center');tx('While on it: better odds of its rare drop and pet',212,y+148,'#f8a',9,'center');tx('+'+QB.xp+' Slayer XP',212,y+96,'#b070d0',12,'center');
+  if(QB){tx('Slay '+QB.n+' '+QT[QB.t].p,212,y+54,'#fff',15,'center');tx('Reward: '+QB.coins.toLocaleString()+' coins'+(G.sd[QB.t]?' (repeat)':' (first time)'),212,y+78,'#e8c020',12,'center');tx('While on it: better odds of its rare drop and pet',212,y+148,'#f8a',9,'center');tx('+'+QB.xp+' Bounty XP',212,y+96,'#b070d0',12,'center');
    btn(147,y+112,130,30,'Accept',()=>{G.q={t:QB.t,n:QB.n,k:0,coins:QB.coins,xp:QB.xp};QO=null;save()})}
-  else{tx('None available yet.',212,y+60,'#aaa',12,'center');tx('Raise your Slayer level and',212,y+86,'#aaa',11,'center');tx('clear dungeons to unlock them.',212,y+102,'#aaa',11,'center')}
+  else{tx('None available yet.',212,y+60,'#aaa',12,'center');tx('Raise your Bounty level and',212,y+86,'#aaa',11,'center');tx('clear dungeons to unlock them.',212,y+102,'#aaa',11,'center')}
   ctx.fillStyle='#5a4630';ctx.fillRect(418,y+12,2,134);
   tx('UNLOCKS',604,y+24,'#ff0',12,'center');
   const BL=BOSSQ.filter(b=>!(G.lv.slay>=b.slay&&b.ok()));tx((BOSSQ.length-BL.length)+' of '+BOSSQ.length+' open',778,y+24,'#aaa',9,'right');
   if(!BL.length)tx('Every boss task is unlocked!',604,y+70,'#8f8',12,'center');
   BL.slice(0,5).forEach((b,i)=>{const ok=false,yy=y+48+i*21;
-   tx('Slayer '+(b.slay<10?' ':'')+b.slay+': '+T[b.t].nm,432,yy,ok?'#8f8':G.lv.slay>=b.slay?'#fa4':'#888',11);
+   tx('Bounty '+(b.slay<10?' ':'')+b.slay+': '+T[b.t].nm,432,yy,ok?'#8f8':G.lv.slay>=b.slay?'#fa4':'#888',11);
    tx(ok?'unlocked':G.lv.slay<b.slay?'locked':'needs: '+b.why,778,yy,ok?'#8f8':'#888',9,'right')});
  }
  if(!G.kch&&!q){const ok=kcOK();btn(W/2-170,452,340,24,ok?'Keep chest: slay '+KCN+' Web Queens':'Keep chest task (locked)',()=>{G.q={t:'webq',n:KCN,k:0,coins:0,xp:QT.webq.x*KCN,kc:1};QO=null;save();note('Slay '+KCN+' Web Queens, then come back to me for the keep chest.',3.5)},ok?'#6a4a20':null,!ok);
-  if(inR(W/2-170,452,340,24))tip=['The keep chest task'].concat(ok?[]:['Needs: '+kcWhy()],['Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Slayer XP'])}
- tx('Kills in any run count. Slayer level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
+  if(inR(W/2-170,452,340,24))tip=['The keep chest task'].concat(ok?[]:['Needs: '+kcWhy()],['Slay '+KCN+' Web Queens (5th dungeon boss)','Reward: the chest by the keep opens your bank','+'+(QT.webq.x*KCN).toLocaleString()+' Bounty XP'])}
+ tx('Kills in any run count. Bounty level boosts your damage against your task.',W/2,H-72+(!G.kch&&!q?14:0),'#aaa',10,'center');
 }
 function shopArt(dl){if(dl)T2V=false;
  tx('Wearing '+G.ae.length+'/2  -  bought artifacts go to your inventory. Click one there to wear it.',W/2,96,'#ff0',11,'center');
@@ -513,7 +513,7 @@ function shopArt(dl){if(dl)T2V=false;
 }
 /* Captain Garrick shows three dungeons at a time: AP is the page (starts on the newest one you've reached) */
 let AP=-1;
-/* it2: the dungeon your slayer task's monster lives in */
+/* it2: the dungeon your bounty task's monster lives in */
 const taskIn=i=>{const q=G.q,a=AREAS[i];if(!q||q.rl||!a)return false;return a.pool.some(p=>p[0]===q.t)||a.mini===q.t||a.boss===q.t};
 function shopArea(){
  const NPG=Math.ceil(AREAS.length/3);if(AP<0||AP>=NPG){const ti=AREAS.findIndex((a,i)=>taskIn(i)&&i<=G.un);AP=Math.min(NPG-1,Math.floor((ti>=0?ti:G.un)/3))}

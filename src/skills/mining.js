@@ -12,7 +12,7 @@ const ROCKS=[];
  const SP19=[];for(let j=0;j<4;j++)for(let i=0;i<6;i++)SP19.push([280+i*230+(j%2)*80,180+j*175]); /* the old shaft: 24 spots over its 1600 x 840 */
  for(const z in L)ROCKS[z]=L[z].map((k,i)=>{const q=+z===19?SP19[i]:SP[i];return {z:+z,k,x:q[0],y:q[1],dt:0,big:+z===19?1:0}})})();
 ROCKS[MGZ]=[];ROCKS[SKZ]=[];ROCKS[DPZ]=DPRK.map(([k,x,y])=>({z:DPZ,k,x,y,dt:0,big:0}));
-ROCKS[34]=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430],[660,440],[680,200],[160,300]].map(([x,y])=>({z:34,k:'ess',x,y,dt:0,big:0})); /* the essence mine: nothing but rune essence */
+ROCKS[34]=[[260,170],[400,150],[540,180],[300,300],[460,280],[600,320],[220,430],[380,440],[520,430],[660,440],[680,200],[160,300]].map(([x,y])=>({z:34,k:'ess',x,y,dt:0,big:0})); /* the essence mine: nothing but raw essence */
 ROCKS[25]=[['mithril',500,660],['gold',840,500],['mithril',760,900],['gem',2500,840],['gem',2760,1200],['gold',2360,1560],['mithril',600,1400]].map(([k,x,y])=>({z:25,k,x,y,dt:0,big:0}));
 /* part 3: moonstone by Moonshadow Lake, bog iron in The Mire, crystal in the Elven Grove (it2, 2026-12-10) */
 ROCKS[26]=[[4780,500],[2900,2580],[4760,2300],[3900,160]].map(([x,y])=>({z:26,k:'moon',x,y,dt:0,big:0}));
@@ -121,7 +121,7 @@ const LANT=[['Lantern wick',['From bats in the mine','Wick, glass and frame make
  ['Broken fabled sword',['A fabled blade, long since broken','Take it to Sir Aldric for your task']],['Cracked crown',['A relic from the old keep','Take it to Sir Aldric for your task']],
  ['Faded war banner',['A relic from the old keep','Take it to Sir Aldric for your task']]],OILT=300;
 /* keep relic tasks (it2, 2026-12-07): Sir Aldric asks for one of these relics (i:5-9), found in a chest on a given floor of the old keep.
-   Each chest there has a 1 in (chests left) chance, so the floor's last chest always has it. Floors open with Slayer level (RLV);
+   Each chest there has a 1 in (chests left) chance, so the floor's last chest always has it. Floors open with Bounty level (RLV);
    the reward grows with the floor: the floor's guardian's task reward, x (1 + floor/2) in XP */
 const RL0=5,RLV=[1,15,30,45,60],rlMax=()=>RLV.filter(v=>G.lv.slay>=v).length;
 const rlXP=f=>Math.round(QT[AREAS[keepD(f)].mini].x*(1+f/2)/SLOW),rlCo=f=>Math.round(QT[AREAS[keepD(f)].mini].c/CSLOW/5)*5;
@@ -149,7 +149,7 @@ function caveDrop(t){xDrop(t);pkDrop(t);const d=ANI[t];if(d.rg==='realm')return 
   for(const [id,nm] of d.mb?[L[0],L[1]]:L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The orc warlord falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 (the warlord 1 in 5) */
  if(d.gob){const c=Math.max(1,Math.round(d.cl*(d.mb?10+Math.random()*10:2+Math.random()*2)*(1+P.kit.coin)*dv('gold')));G.purse=(G.purse||0)+c;splat(P.x,P.y-34,'+'+c+' coins','#e8c020');sfx('coin',60);
-  if(G.q&&!G.q.rl&&G.q.t==='goblin'&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n)note('Slayer task complete! Report to Sir Aldric',3.5)} /* wild goblins count for a goblin task */
+  if(G.q&&!G.q.rl&&G.q.t==='goblin'&&G.q.k<G.q.n){G.q.k++;if(G.q.k>=G.q.n)note('Bounty task complete! Report to Sir Aldric',3.5)} /* wild goblins count for a goblin task */
   const ch=d.mb?.2:.1,L=[['F:gear','a goblin ear'],['F:bladder','a full bladder']];if(t==='goba'||d.mb)L.push(['F:vine','a vine string']);const m=[];
   for(const [id,nm] of L)if(Math.random()<ch){if(!invAdd(id))G.claim.push(id);G.log[id]=1;m.push(nm)}
   if(m.length){sfx('drop');note('The '+d.n.replace(/ \(.*/,'').toLowerCase()+' drops '+m.join(' and ')+'!',3)}if(d.mb)note('The goblin ravager falls! He will be back in about 2 minutes.',3.5);save();return} /* it2: 1 in 10 each (the ravager 1 in 5) */

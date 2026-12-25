@@ -563,8 +563,8 @@ function check(name, ok, detail) {
   check("Olwen sells only bread, shrimps, trout and prayer potions, dearer than before", await ev("OLWS.join() === 'f:bread,f:shrimp,f:trout,p:pray' && bPrice('f:trout') === 300 && bPrice('f:bread') === 60"));
   await ev("toTown(); cur = 0");
 
-  // 5b3. Slayer: a repeat task pays a third of the coins; a boss task raises that boss's drop and pet odds
-  check('slayer tasks: short ~50 (or a few mini-bosses), standard 50-100, long 100-300; boss tasks only bosses', await ev(`(() => { let ok = true; for (let k = 0; k < 40; k++) { QO = null; genQ(); const [a, b, c] = QO.map(o => o.n), mini = AREAS.some(x => x.mini === QO[0].t); ok = ok && (mini ? a >= 3 && a <= 8 : a >= 40 && a <= 60) && !AREAS.some(x => x.mini === QO[1].t || x.mini === QO[2].t) && b >= 50 && b <= 100 && c >= 100 && c <= 300 }
+  // 5b3. Bounty: a repeat task pays a third of the coins; a boss task raises that boss's drop and pet odds
+  check('bounty tasks: short ~50 (or a few mini-bosses), standard 50-100, long 100-300; boss tasks only bosses', await ev(`(() => { let ok = true; for (let k = 0; k < 40; k++) { QO = null; genQ(); const [a, b, c] = QO.map(o => o.n), mini = AREAS.some(x => x.mini === QO[0].t); ok = ok && (mini ? a >= 3 && a <= 8 : a >= 40 && a <= 60) && !AREAS.some(x => x.mini === QO[1].t || x.mini === QO[2].t) && b >= 50 && b <= 100 && c >= 100 && c <= 300 }
     return ok && BOSSQ.every(q => !AREAS.some(a => a.mini === q.t)) && BOSSQ.some(q => q.t === 'gking') })()`));
   check('dungeons 7-9 bosses drop their armour sets', await ev(`['pharaoh','dknight','stormg'].every((b, i) => BOSSDROP[b].includes('a:' + (25 + i) + ':1') && ARMS[25 + i].boss === b && ARMS[25 + i].req < 85) && ARMS[25].s === 'magic' && ARMS[26].s === 'melee' && ARMS[27].s === 'ranged'`));
   check('(g) gear: a golden log makes a (g) bow, worn it adds 10%; a whole (g) set adds its bonus', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); const r = [];
@@ -586,7 +586,7 @@ function check(name, ok, detail) {
   check('phones: buttons can be moved and saved (Options, Controls)', await ev(`(() => { const o = SET.tl; SET.tl = { ATTACK: [.5, .5] }; const b = tB('ATTACK'), ok = b[1] === FW / 2 && b[2] === H / 2; SET.tl = o || {}; return ok && tB('ATTACK')[1] === FW - 78; })()`));
   check('the Entwood staff: crafted only, from an ent limb, willow logs and earth runes', await ev(`(() => { const w = ITEMS.magic[10], r = CRR.find(r => r.id === 'w:magic:10'); return w[0] === 'Entwood staff' && w[2] > 0 && /* its place among the tiers comes later (it2's 3a) */ !!r && r.need.some(n => n[0] === 'F:entl') && r.need.some(n => n[0] === 'l:2') && r.need.some(n => n[0] === 'A:earth') && !!CRM.entl; })()`));
   check('the Goblin staff: crafted from goblin ears, between the water and earth staffs', await ev(`(() => { const w = ITEMS.magic[11], r = CRR.find(r => r.id === 'w:magic:11'); return w[0] === 'Goblin staff' && w[2] > ITEMS.magic[1][2] && w[2] < ITEMS.magic[2][2] && !!r && r.need.some(n => n[0] === 'F:gear'); })()`));
-  check('the earth obelisk in the Dark Oak Forest makes earth runes from rune essence', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, st = state; state = 'town'; P.zn = 18; P.x = WST.eob.x; P.y = WST.eob.y + 30; const k = nearStation(); P.zn = 15; P.x = WST.eob.x; const k2 = nearStation(); P.zn = z; P.x = x; P.y = y; state = st; return k === 'eob' && k2 !== 'eob' && CRR.some(r => r.st === 'eob' && r.id === 'A:earth' && r.need[0][0] === 'n:ess'); })()`));
+  check('the earth obelisk in the Dark Oak Forest makes earth runes from raw essence', await ev(`(() => { const z = P.zn, x = P.x, y = P.y, st = state; state = 'town'; P.zn = 18; P.x = WST.eob.x; P.y = WST.eob.y + 30; const k = nearStation(); P.zn = 15; P.x = WST.eob.x; const k2 = nearStation(); P.zn = z; P.x = x; P.y = y; state = st; return k === 'eob' && k2 !== 'eob' && CRR.some(r => r.st === 'eob' && r.id === 'A:earth' && r.need[0][0] === 'n:ess'); })()`));
   check('orcs: the orc lands, the warlord, the calm rule and the three orc weapons', await ev(`(() => { const p = { kit: { cl: 50 } }, q = { kit: { cl: 3 } };
   const rule = calm(ANI.wolf, 2, p) && !calm(ANI.wolf, 2, q) && calm(ANI.orc, 22, p) && !calm(ANI.orcw, 22, p) && !calm(ANI.vampire, 11, p) && calm(ANI.ent, 18, p);
   const zone = ZONES[22] === 'The orc lands' && A.filter(a => a.z === 22).length >= 12 && A.some(a => a.t === 'orcw');
@@ -599,17 +599,17 @@ function check(name, ok, detail) {
   check('prayers stay off out in the world', await ev(`(() => { const p = { kit: { plv: 99 }, pr: 10, ghost: false, prayer: '', pray: false, left: false, away: false, busy: false, tw: true }; const w = WP; WP = 'town'; prayOrder(p, PRAY[0].id); WP = w; return p.pray === false && p.prayer === PRAY[0].id; })()`));
   check('armour you can make needs a wear level close to its making level', await ev(`(() => { const m = {}; for (const r of CRR.concat(SMR)) if (r.id && r.id[0] === 'a' && r.id.endsWith(':1')) m[+r.id.split(':')[1]] = r.lv; return Object.entries(m).every(([s, lv]) => ARMS[s].req <= lv && ARMS[s].req >= lv - 8) && ARMS[2].req === 40 && SMR.some(r => r.id === 'a:17:1' && r.lv === 70) && SMR.some(r => r.id === 'a:18:1' && r.lv === 60) && ARMS[17].dmg > ARMS[18].dmg && armCol(0) !== armCol(1); })()`));
   check('craftable sets: the full set gives extra damage for its style instead of a special', await ev(`(() => { const w = G.wr.slice(); G.wr = [2, 2, 2]; const k = mkKit(); const d = k.dm.melee; G.wr = [-1, -1, -1]; const d0 = mkKit().dm.melee; G.wr = [2, 2, 2]; const d1 = d0 + ARMS[2].dmg + .15; G.wr = w; return !ARMS[2].sp && ARMS[17].fb === .25 && ARMS[22].fb === .25 && ARMS[3].fb === .05 && !k.full.sp && Math.abs(d - d1) < 1e-9; })()`));
-  check('the top weapons can be made, and the dragon scimitar beats the obsidian greatsword', await ev(`SMR.some(r => r.id === 'w:melee:8' && r.lv === 70) && SMR.some(r => r.id === 'w:melee:9' && r.lv === 60) && CRR.some(r => r.id === 'w:ranged:9' && r.lv === 70) && CRR.some(r => r.id === 'w:magic:9' && r.lv === 70) && ITEMS.melee[8][2] > ITEMS.melee[9][2]`));
+  check('the top weapons can be made, and the wyrmfang scimitar beats the obsidian greatsword', await ev(`SMR.some(r => r.id === 'w:melee:8' && r.lv === 70) && SMR.some(r => r.id === 'w:melee:9' && r.lv === 60) && CRR.some(r => r.id === 'w:ranged:9' && r.lv === 70) && CRR.some(r => r.id === 'w:magic:9' && r.lv === 70) && ITEMS.melee[8][2] > ITEMS.melee[9][2]`));
   check('main weapon tiers: made at 7/30/45/60/70, used 5 under, max hits +2 to +20, yew before magic', await ev(`(() => { const ML = { melee: [11, 2, 3, 9, 8], ranged: [1, 2, 8, 3, 9], magic: [1, 2, 3, 8, 9] }, K = [7, 30, 45, 60, 70], U = [1, 25, 40, 55, 65], M = [2, 6, 10, 15, 20]; return Object.entries(ML).every(([s, L]) => L.every((i, t) => { const r = CRR.concat(SMR).find(r => r.id === 'w:' + s + ':' + i); return r && r.lv === K[t] && ITEMS[s][i][1] === U[t] && ITEMS[s][i][2] === M[t]; })); })()`));
   check('swords: smithed from their own bars and wood, with the iron sword after bronze', await ev(`(() => { const m = { 0: ['bronze', 'l:0'], 11: ['iron', 'l:1'], 1: ['steel', 'l:2'], 2: ['mithril', 'l:3'], 3: ['rune', 'l:4'] }; return ITEMS.melee[11][0] === 'Iron sword' && ITEMS.melee[11][2] > ITEMS.melee[0][2] && Object.entries(m).every(([i, [b, l]]) => SMR.some(r => r.id === 'w:melee:' + i && r.need.some(n => n[0] === 'B:' + b) && r.need.some(n => n[0] === l))); })()`));
   check('goblins: the woodlands and the goblin camp, coins and the odd ear, ears handed in to Sir Aldric', await ev(`(() => { const ok1 = ZONES[20] === 'The woodlands' && ZONES[21] === 'Goblin camp' && A.filter(a => a.z === 20).length >= 8 && A.filter(a => a.z === 21).length >= 8 && A.every(a => a.z < 20 || a.z > 21 || ANI[a.t].gob);
   const o = WO[20], free = FREE(o[0] + 300, o[1] + 120); const p0 = G.purse || 0, r = Math.random; Math.random = () => .05; caveDrop('gob10'); Math.random = r; const got = (G.purse || 0) > p0 && hasN('F:gear') === 1;
   const s0 = G.xp.slay; earsIn(); return ok1 && free && got && hasN('F:gear') === 0 && G.xp.slay > s0; })()`));
-  check('the Quests tab lists the slayer task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
+  check('the Quests tab lists the bounty task and jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.q = { t: 'goblin', n: 50, k: 50 }; G.sq = { lj: { id: 'l:3', n: 50 } };
     const L = questList(), ok = L.length === 2 && L[0].d && !L[1].d; ptab = 'quest'; draw(); ptab = 'stats'; G = fixG(g); return ok })()`));
   check('Empty sacks puts what is in your sacks into the chest', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.house.own = 1; G.house.chest = 1; G.sk = { log: ['l:3:12'], fish: ['q:shrimp:5'] }; G.stor = [];
     emptySacks(); const ok = skN(G, 'log') === 0 && skN(G, 'fish') === 0 && G.stor.length === 2; G = fixG(g); return ok })()`));
-  check('a repeat slayer task pays a third of the coins', await ev(`(() => { G.sd = {}; QO = null; genQ(); const o = QO[0], d = QT[o.t];
+  check('a repeat bounty task pays a third of the coins', await ev(`(() => { G.sd = {}; QO = null; genQ(); const o = QO[0], d = QT[o.t];
     const full = o.coins === Math.max(5, Math.round(o.n * d.c / CSLOW / 5) * 5);
     G.q = { t: o.t, n: 1, k: 1, coins: 0, xp: 0 }; claimTask();
     for (let i = 0; i < 500; i++) { QO = null; genQ(); if (QO[0].t === o.t) break }
@@ -732,7 +732,7 @@ function check(name, ok, detail) {
       r.push(['melee', 'ranged', 'magic'].includes(petS(i)) && /^#/.test(petC(i)));
       LBX = []; const k = JSON.parse(keep); [G.inv, G.lbx, G.log, G.pet, G.pets, G.lv, G.xp, G.bank] = k; return r; })()`);
   check('skill pets: one per skill, 1 in 1000 to 1 in 250, in a loot box, XP or coins for one you have had, +3% XP in their skill', spt.every(Boolean), spt);
-  // Slayer reputation (it2, 2026-12-10)
+  // Bounty reputation (it2, 2026-12-10)
   const srp = await ev(`(() => { const keep = JSON.stringify([G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best]), r = [];
       G.srep = 0; G.q = { t: 'goblin', n: 5, k: 5, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 5);
       G.q = { t: 'gking', n: 1, k: 1, coins: 10, xp: 10 }; claimTask(); r.push(G.srep === 15);
@@ -740,10 +740,10 @@ function check(name, ok, detail) {
       G.lv.slay = 30; r.push(qPool().includes('orc') && qMini().includes('orcw') && qBt('orcw') && !qBt('orc') && qLv('orc') === 20);
       G.un = 2; G.best = 10; G.sbs = 1; G.sblk = ['goblin']; let ok = true; for (let i = 0; i < 30; i++) { genQ(); if (QO.some(o => o.t === 'goblin')) ok = false } r.push(ok);
       G.sblk = []; G.slong = 1; G.slon = 1; let big = true; for (let i = 0; i < 30; i++) { genQ(); if (QO[2].n < 150) big = false } r.push(big); /* long tasks: 100-300, x1.5 */
-      G.srep = 400; G.inv = Array(INV).fill(null); const hi = ARTS.findIndex(a => a.n === 'Slayer helm'); r.push(hi >= 0 && ARTS[hi].k === 'slay' && ARTS[hi].sh === 1);
+      G.srep = 400; G.inv = Array(INV).fill(null); const hi = ARTS.findIndex(a => a.n === 'Dreadhunter helm'); r.push(hi >= 0 && ARTS[hi].k === 'slay' && ARTS[hi].sh === 1);
       qRep = true; state = 'shop'; tab = 'q'; draw(); qRep = false;
       const k = JSON.parse(keep); [G.q, G.srep, G.slong, G.slon, G.sbs, G.sblk, G.bank, G.xp, G.lv, G.inv, G.un, G.best] = k; QO = null; state = 'town'; return r; })()`);
-  check('slayer reputation: 5 a task, 10 a boss task; goblins and orcs in the world count; blocks and longer tasks', srp.every(Boolean), srp);
+  check('bounty reputation: 5 a task, 10 a boss task; goblins and orcs in the world count; blocks and longer tasks', srp.every(Boolean), srp);
   const s2x = await ev(`(() => { const keep = JSON.stringify([G.inv, G.wr]), R0 = Math.random, r = [];
       G.wr = [SKSET.mine, -1, -1]; r.push(sk2x('mine') === .025 && sk2x('fish') === 0); G.wr = [SKSET.mine, SKSET.mine, SKSET.mine]; r.push(sk2x('mine') === .1);
       G.inv = Array(INV).fill(null); Math.random = () => .09; r.push(skDbl('mine', 'n:copper') && G.inv.includes('n:copper'));
@@ -946,11 +946,11 @@ function check(name, ok, detail) {
       SET.mus = 1; SET.mvol = .6; saveSettings(); return r; })()`);
   check('music: town and skilling tunes, music settings saved', mu.every(Boolean), mu);
 
-  // 5d7. The Elder Dragon's Infernal cape (it2): a rare drop with bonuses to every combat stat, prayer and summoning
+  // 5d7. The Elder Dragon's Elder Dragon's mantle (it2): a rare drop with bonuses to every combat stat, prayer and summoning
   const ic = await ev(`(() => { toTown(); const r = [BOSSDROP.dragon.includes('d:b:0')], c0 = G.cape, hp = maxHp(), pr = prMaxF(), dm = dmgMul('magic'), sl = sLv();
       G.cape = 'd:b:0'; const k = mkKit(); r.push(maxHp() > hp, prMaxF() === pr + 10, dmgMul('magic') > dm, sLv() === sl + 10, k.dv.melee >= .1 && k.look.cp === 200, !!cleanKit(k) && cleanKit(k).look.cp === 200);
       G.cape = c0; r.push(BCDROP.dragon === 'd:b:0' && T.dragon.rof < 1); return r; })()`);
-  check('the Infernal cape: dragon drop, bonuses, others see it', ic.every(Boolean), ic);
+  check('the Elder Dragon mantle: dragon drop, bonuses, others see it', ic.every(Boolean), ic);
 
   // 5b6. After the last boss an exit opens (.bond567): loot can be picked up, and walking in ends the fight
   await ev("toTown(); G.clr[0] = 1; cur = 0; reset('boss')");
@@ -1005,7 +1005,7 @@ function check(name, ok, detail) {
   check("Tobias's contract takes the hides and pays Pip's price, at most about 100,000 an hour, into the pouch (it2, 2026-12-22)", hc.every(Boolean), hc);
   await ev("G.inv = G.inv.map(v => v && v[0] === 'h' ? null : v); G.lv.hunt = 1; toTown()");
 
-  // 5c. The ten dungeons: every one has its foes, floor, slayer tasks, drops and pets
+  // 5c. The ten dungeons: every one has its foes, floor, bounty tasks, drops and pets
   check('ten dungeons, each complete', await ev(`AREAS.length === 10 && BGS.length === 10 && AREAS.every(a =>
     a.pool.every(([t]) => T[t] && QT[t]) && T[a.mini].mini && T[a.boss].boss && QT[a.mini] && QT[a.boss] &&
     BOSSDROP[a.boss] && PETS.some(q => q.t === a.boss) && PETS.some(q => q.t === a.mini && q.a === AREAS.indexOf(a)) && MPTS[a.boss]) && PET_RATE.length === 2 && AREAS.every(a => petRate(a.boss) === 1 / 250 && petRate(a.mini) === 1 / 150)`));
@@ -1013,8 +1013,8 @@ function check(name, ok, detail) {
   const dg = await ev("G.clr[9] = 1; cur = 9; reset('boss'); 0");
   check("the Dragon's Lair boss is the Elder Dragon, with five times the Storm Giant's health", await until("E.some(e => e.t === 'dragon')", 5000) &&
     await ev("T.dragon.hp === 5 * T.stormg.hp && T.dragon.d === 3 * T.stormg.d && BOSSDROP.dragon.length === 7"));
-  check('the Infernal cape cannot be broken down, the other capes can', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.inv = G.inv.map(() => null); G.inv[0] = 'd:b:0'; G.inv[1] = 'd:b:1'; uqBreak('d:b:0'); const a = G.inv.includes('d:b:0') && !hasN('F:frag2'); uqBreak('d:b:1'); const b = !G.inv.includes('d:b:1') && hasN('F:frag2') === 7; const n = iName('d:b:0') === 'Infernal cape'; G = fixG(g); return a && b && n })()`));
-  check('the Elder Dragon always gives the Infernal cape until you own one', await ev(`(() => { const e = E.find(q => q.t === 'dragon'), c0 = G.cape, s0 = G.stor.slice(), c1 = G.claim.slice();
+  check('the Elder Dragon mantle cannot be broken down, the other capes can', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G.inv = G.inv.map(() => null); G.inv[0] = 'd:b:0'; G.inv[1] = 'd:b:1'; uqBreak('d:b:0'); const a = G.inv.includes('d:b:0') && !hasN('F:frag2'); uqBreak('d:b:1'); const b = !G.inv.includes('d:b:1') && hasN('F:frag2') === 7; const n = iName('d:b:0') === "Elder Dragon's mantle"; G = fixG(g); return a && b && n })()`));
+  check('the Elder Dragon always gives its mantle until you own one', await ev(`(() => { const e = E.find(q => q.t === 'dragon'), c0 = G.cape, s0 = G.stor.slice(), c1 = G.claim.slice();
     G.cape = null; const clr = v => v === 'd:b:0' ? null : v; G.inv = G.inv.map(clr); G.stor = G.stor.filter(v => v !== 'd:b:0'); G.claim = G.claim.filter(v => v !== 'd:b:0');
     G.lbx = []; rollDrops(e, 0); const got = owned('d:b:0'), n1 = G.lbx.filter(v => v === 'd:b:0').length; rollDrops(e, 0); const n2b = G.lbx.filter(v => v === 'd:b:0').length; lootGive('d:b:0');
     const n2 = G.inv.filter(v => v === 'd:b:0').length + G.claim.filter(v => v === 'd:b:0').length; G.inv = G.inv.map(clr); G.claim = c1; G.stor = s0; G.cape = c0; LBX = []; return got && n1 === 1 && n2b === 1 && n2 === 1 && G.lbx.length === 0; })()`));
@@ -1428,9 +1428,9 @@ function check(name, ok, detail) {
     G.inv = Array(INV).fill(null); G.inv[0] = 's:bar'; G.sb.bar = 1; for (let i = 0; i < 30; i++) invAdd('B:iron'); const sack = skN(G, 'bar') === 30;
     sqNew('sm'); const job = G.sq.sm && G.sq.sm.id[0] === 'B';
     G = fixG(g); toTown(); return walked && bars && coal && noHam && axe && paid && got && sack && job })()`));
-  // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Prospector set, both quarry lanterns)
+  // it2: smelting everything you mine keeps Smithing ahead of Mining, even with Mining's best XP boosts (Oreseeker set, both quarry lanterns)
   check('the Dark Oak Forest joins the North woods, with dark oaks, a shaft and a keep', await ev(`(() => { const p = { zn: 18, x: 100, y: zH(18) + 40 }; /* (west of the Miners' Guild, whose grounds are zone 0) */ for (let i = 0; i < 400 && p.y > zH(18) - 30; i++) zoneMove(p, 0, -1, 140, .05); return p.zn === 18 && p.y < zH(18) && CHOPT[18].length > 60 && CHOPT[18].every(t => t.k === 'doak') && !freeAt(WO[18][0] + SHAFT.x, WO[18][1] + SHAFT.y - 40) && HUNT.some(h => h[0] === 18) })()`));
-  check('dark oaks need a rune axe', await ev(`(() => { G.lv.wc = 70; G.inv = Array(INV).fill(null); G.inv[0] = 'x:3'; CHP = null; startChop(CHOPT[18][0]); const a = CHP; G.inv[0] = 'x:4'; startChop(CHOPT[18][0]); const b = CHP; CHP = null; return !a && !!b })()`));
+  check('dark oaks need a skysteel axe', await ev(`(() => { G.lv.wc = 70; G.inv = Array(INV).fill(null); G.inv[0] = 'x:3'; CHP = null; startChop(CHOPT[18][0]); const a = CHP; G.inv[0] = 'x:4'; startChop(CHOPT[18][0]); const b = CHP; CHP = null; return !a && !!b })()`));
   check('the old shaft: boarded until Dorrin is done, big rocks, a gem rock, level 80 monsters', await ev(`(() => { state = 'town'; G.oq = 0; P.zn = 18; P.x = SHAFT.x; P.y = SHAFT.y + 30; dofUse('shaft'); const shut = P.zn === 18; G.oq = 2; dofUse('shaft'); const down = P.zn === 19; caveUse('up'); const up = P.zn === 18;
     G.lv.mine = 20; const gems = new Set(); for (let i = 0; i < 300; i++) gems.add(gemRock()); return shut && down && up && ROCKS[19].every(r => r.big) && ROCKS[19].some(r => r.k === 'gem') && [...gems].every(g => GEMS[g.split(':')[1]].lv <= 20) && HUNT.filter(h => h[0] === 19).length === 15 && zW(19) === 1600 })()`));
   check('Durrik by the shaft gives the quest and the pickaxes above level 50', await ev(`NPCS.some(n => n.id === 'mb' && n.z === 18) && UGEAR.mb.L.every(u => PICKS[+u.id.split(':')[1]][1] > 50) && UGEAR.mn.L.every(u => PICKS[+u.id.split(':')[1]][1] <= 50) && typeof shopBrother === 'function'`));
@@ -1644,7 +1644,7 @@ function check(name, ok, detail) {
       P.zn = 0; P.x = TRSTOP[i][2] + 20; P.y = TRSTOP[i][3]; const w_ = trStep(); if (near() !== w_) wild = false } Date.now = _now; P.zn = z0; P.x = x0; P.y = y0; trStep() }
     state = s0; tab = t_; G.bank = bank; G.inv = inv; G.trb = trb;
     return legs && stops && a.st === 0 && w.st === -1 && w.to === 1 && b.st === 1 && stockOK && sw === Math.floor(iPrice('w:melee:4') * .8) && sa === Math.floor(iPrice('a:9:0') * .8) && st_ === iPrice('w:melee:4') && sn === Math.floor(iPrice('w:melee:1') / 3) && slMax('wt') === 250000 && once && wild && dry })()`));
-  check('the Dark Oak mine: adamantite and runite only there, 3 floors by rope, rocks last longer each floor down, its hill is solid', await ev(`(() => { toTown(); const g = JSON.parse(JSON.stringify(G));
+  check('the Dark Oak mine: verdite and skysteel only there, 3 floors by rope, rocks last longer each floor down, its hill is solid', await ev(`(() => { toTown(); const g = JSON.parse(JSON.stringify(G));
     const only = Object.keys(ROCKS).filter(z => Array.isArray(ROCKS[z]) && ROCKS[z].some(r => r.k === 'rune' || r.k === 'adamant')).every(z => DKZ(+z)), all = [0, 1, 2].every(i => ROCKS[DKM + i].length === 9);
     P.zn = 18; P.x = DKE[0]; P.y = DKE[1] + 40; const near = nearCave() === 'dn'; G.inv = G.inv.map(() => null); G.inv[0] = 'c:0'; G.rope = {}; caveUse('dn'); const a = P.zn === DKM; caveUse('dn'); const b = P.zn === DKM + 1 && G.rope[5] === 1;
     caveUse('dn'); const c = P.zn === DKM + 1; /* no second rope */ G.inv[0] = 'c:0'; caveUse('dn'); const d = P.zn === DKM + 2; caveUse('up'); caveUse('up'); caveUse('up'); const out = P.zn === 18 && Math.abs(P.y - DKE[1] - 70) < 1;
@@ -2044,7 +2044,7 @@ function check(name, ok, detail) {
     const S = new Uint8Array(WGC.length), st = [gI(0, 0)]; S[st[0]] = 1; let none = 0; const nb = new Set(); while (st.length) { const q = st.pop(); if (!wet(q) && !ow(q)) none++; for (const d of [1, -1, n, -n]) { const u = q + d; if (u < 0 || u >= WGC.length) continue; const k = WKIND[WGK[u] & 31]; if (k === 'sea' || k === 'lake') continue; if (ow(u) && ow(u) !== ow(q)) nb.add(ow(q)); /* (the water by a shore counts as its country's: the sand people's land ends at rivers all round) */ if (!S[u]) { S[u] = 1; st.push(u) } } }
     r.gaps = none === 0; r.touch = [1, 3, 5, 6, 7].every(c => nb.has(c)); r.names = WLD.every((q, i) => ZONES[43 + i] !== 'The wild country' || !gCt(...PW(q[0], q[1]))); return Object.assign(r, { none }) })()`);
   check('countries: borders meet, no land on the mainland is left out, and Frostpeak is Forgotten territory (it2)', cb.frost && cb.others && cb.gaps && cb.touch && cb.names, JSON.stringify(cb));
-  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new magic trees have models', await ev(`(() => { if (!FOREST) mkForest(); let gb = false; const c = PW(420, 700); forNear(c[0], c[1], 4000, t => { if (t[2] === 'glowb') gb = true }); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && gb; })()`));
+  check('the Elven Grove glows: mushrooms, flowers and wisps, and its new starwoods have models', await ev(`(() => { if (!FOREST) mkForest(); let gb = false; const c = PW(420, 700); forNear(c[0], c[1], 4000, t => { if (t[2] === 'glowb') gb = true }); return GLOWF.length > 500 && WISP.length > 100 && !!TREE3.silver && !!TREE3.glowb && gb; })()`));
   check('one city: out of the square\'s south side and into the workshop\'s east side; the palisade, the garrison\'s walls and the houses are solid, its gates and the road gates open', await ev(`(() => { const q = { zn: 0, x: 580, y: 520 }; for (let i = 0; i < 120; i++) zoneMove(q, 0, 1, 120, .05); const a = q.zn === 0 && q.y > 900; const w = { zn: 0, x: 900, y: 1520 }; for (let i = 0; i < 120; i++) zoneMove(w, -1, 0, 120, .05); const b = w.zn === 15;
     return a && b && !freeAt(-860, 800) && !freeAt(1260, 800) && freeAt(400, -60) && freeAt(1260, 347) && freeAt(-860, 250) && freeAt(1050, 280) && !freeAt(960, 280) && !freeAt(110, 650) && freeAt(400, 700) && cityPal().length > 100; })()`));
   check('NPC Builder shops: a file\'s shop lists its items (own prices too), sells, and buys the kinds it names; a coded shop is left alone', await ev(`(() => { toTown(); const r = [];

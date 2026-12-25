@@ -65,7 +65,7 @@ function keepStep(dt){
  else if(go.some(p=>dist(p.x,p.y,kcx(KM.s0),kcy(KM.s0)+KOY)<28)){KM.et=(KM.et|0)+1;if(KM.et>=60){KM.ex=1;OVER='won'}}else KM.et=0} /* stand on it for 1 s, so nobody walks out by accident */ /* it2: the door (floor 1) or the stairs you came up (2+) take the team out of the keep, keeping the loot */
 const KOY=78; /* the way out: against the start cell's outer wall */
 /* the map of the floor, top right: the corridors you've been in and the ones you've seen, you, the stairs and the chests */
-function keepMap(){if(!KG())return;const n=KM.n,s=Math.floor(Math.min(14,112/n)),x0=W-16-n*s,y0=G.q?122:104,me=P?kcell(P.x,P.y):-1; /* under the kills and the slayer task */
+function keepMap(){if(!KG())return;const n=KM.n,s=Math.floor(Math.min(14,112/n)),x0=W-16-n*s,y0=G.q?122:104,me=P?kcell(P.x,P.y):-1; /* under the kills and the bounty task */
  ctx.fillStyle='rgba(10,6,4,.72)';ctx.fillRect(x0-4,y0-4,n*s+8,n*s+8);ctx.strokeStyle='#6a5030';ctx.lineWidth=1;ctx.strokeRect(x0-3.5,y0-3.5,n*s+7,n*s+7);
  const seen=i=>{if(KM.v[i])return 2;const x=i%n,y=(i-x)/n;for(let k=0;k<4;k++)if(KM.g[i]&KDIR[k][2]&&KM.v[(y+KDIR[k][1])*n+x+KDIR[k][0]])return 1;return 0};
  for(let i=0;i<n*n;i++){const sv=seen(i);if(!sv)continue;const x=x0+(i%n)*s,y=y0+Math.floor(i/n)*s,w=KM.g[i],col=sv>1?'#9a8a62':'#4a4030',a=Math.max(1,Math.floor(s/4));

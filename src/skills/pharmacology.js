@@ -62,8 +62,8 @@ const PHR=[
  {k:'phnx',n:'Phoenix Elixir',h:5,r:'F:fopal',lv:75,t:4,fx:['dm_all','rg'],c:'#ffa040',b:3,d:'ember',x:1},
  {k:'moonel',n:'Elixir of the Moon',h:5,r:'F:mstone',lv:80,t:3,fx:['lv_all'],c:'#dcdcff',b:3,d:'star',x:1}];
 const PHK={};PHR.forEach(r=>PHK[r.k]=r);
-/* what's in the game but fits nothing yet (it2: "show me where the gaps are"): no ingredient for Cooking, Prayer, Summoning or Slayer potions */
-const PHGAP=[['Cooking','no spice, salt or honey in the game'],['Prayer','nothing holy to brew with (bones already train Prayer)'],['Summoning','no spirit ingredient'],['Slayer','nothing fits'],['Starbloom','no patch anywhere: only a rare drop from tough monsters']];
+/* what's in the game but fits nothing yet (it2: "show me where the gaps are"): no ingredient for Cooking, Prayer, Summoning or Bounty potions */
+const PHGAP=[['Cooking','no spice, salt or honey in the game'],['Prayer','nothing holy to brew with (bones already train Prayer)'],['Summoning','no spirit ingredient'],['Bounty','nothing fits'],['Starbloom','no patch anywhere: only a rare drop from tough monsters']];
 /* later steps: what each ingredient does when added after step 1 (pot +strength, dur +length), and the heat it wants */
 const PHENH={'E:0':{d:.12,h:1,n:'calms it: a little longer'},'E:1':{p:.08,d:.08,h:2,n:'toughens it: a bit stronger and longer'},'E:2':{p:.1,h:2,n:'brightens it: a bit stronger'},'E:3':{d:.25,p:-.08,h:1,n:'cools and steadies it: longer, a touch weaker'},
  'E:4':{p:.15,d:-.2,h:4,n:'burns hot in it: stronger, shorter'},'E:5':{p:.35,h:3,n:'fills it with starlight: much stronger'},'E:6':{d:.2,h:2,n:'thickens it: longer'},'E:7':{d:.1,h:1,n:'mellows it: a little longer'},'F:mmoss':{d:.45,h:1,n:'thickens it a lot: much longer'}};

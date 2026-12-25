@@ -103,7 +103,7 @@ function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
 const sT=(c,t,f)=>{c.save();c.translate(t[4],t[5]);c.scale(t[0],t[1]);c.translate(-t[2],-t[3]);f();c.restore()};
 const bodyT=(b,x,y)=>b===1?[.85,.65,x,y+14,x,y+14]:b===2?[.95,1.5,x,y+14,x,y+14]:[1,1,x,y+14,x,y+14];
 const headT=(b,x,y)=>b===1?[1.6,1.6,x,y-10,x,y-10]:b===2?[.9,.9,x,y-10,x,y-20]:b===3?[1.15,1.15,x,y-10,x,y-11]:[1,1,x,y-10,x,y-10];
-/* the Infernal cape on the hero: dark ember cloth burning brighter to the hem, folds, sparks, flames on the edges and a ruby clasp */
+/* the Elder Dragon's mantle on the hero: dark ember cloth burning brighter to the hem, folds, sparks, flames on the edges and a ruby clasp */
 function fireCape(c,x,y){const ft=performance.now()/1000+x*.013;
  const gw=c.createRadialGradient(x,y+8,2,x,y+8,24);gw.addColorStop(0,'rgba(255,130,30,.35)');gw.addColorStop(1,'rgba(255,130,30,0)');c.fillStyle=gw;c.fillRect(x-24,y-16,48,48);
  c.fillStyle='#2a0602';c.beginPath();c.moveTo(x-13,y-7);c.lineTo(x+13,y-7);c.lineTo(x+17,y+14);c.lineTo(x-17,y+14);c.fill();
@@ -116,7 +116,7 @@ function fireCape(c,x,y){const ft=performance.now()/1000+x*.013;
   c.fillStyle='#ffd040';c.beginPath();c.moveTo(xx+.8,y+13);c.lineTo(xx+2,y+12-h*.55);c.lineTo(xx+3.2,y+13);c.fill()}
  for(const s of [-1,1])for(let k=0;k<3;k++){const h=3+Math.sin(ft*9+k*2+s)*1.5,yy=y-2+k*5,xx=x+s*(13+k*1.3);c.fillStyle=k%2?'#ffb030':'#ff6a1a';c.beginPath();c.moveTo(xx,yy-2);c.lineTo(xx+s*h,yy+1);c.lineTo(xx,yy+3);c.fill()}
  c.fillStyle='#c8a028';c.fillRect(x-12,y-7,24,2);c.fillStyle='#e8c040';c.fillRect(x-12,y-7,24,1);c.fillStyle='#e02020';c.fillRect(x-2,y-8,4,4);c.fillStyle='#ff9090';c.fillRect(x-1,y-8,1,1)}
-/* the Infernal cape's trail: where its wearer walked burns for a moment (for show only) */
+/* the Elder Dragon's mantle's trail: where its wearer walked burns for a moment (for show only) */
 const FTRAIL={};
 function fireTrail(p,on){const k=p.slot||0,L=FTRAIL[k]||(FTRAIL[k]=[]),now=performance.now()/1000;
  if(on){const q=L[L.length-1];if(!q||Math.hypot(q.x-p.x,q.y-p.y)>7)L.push({x:p.x+(Math.random()-.5)*8,y:p.y+12+(Math.random()-.5)*4,t:now,s:.7+Math.random()*.6})}

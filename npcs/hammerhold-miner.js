@@ -39,6 +39,6 @@ NPC({
   chat: [
     "Nori. I dig.",
     "The seams under {town} run deep. Too deep for most.",
-    "If you want real ore, try the Dark Oak mine. Adamant. Rune, even.",
+    "If you want real ore, try the Dark Oak mine. Verdite. Skysteel, even.",
   ],
 });

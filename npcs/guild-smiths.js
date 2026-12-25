@@ -33,7 +33,7 @@ NPC({
   },
   chat: [
     "Tormod Greaves. Smithing 60, and the furnaces are yours. Everything is four steps apart, the way it should be.",
-    "I'll open the bank chest for someone who brings bars for the guild and one rune platebody, so I can see how you finish an edge.",
+    "I'll open the bank chest for someone who brings bars for the guild and one skysteel platebody, so I can see how you finish an edge.",
     "The odd metals still need their own smelters, out where they're dug.",
   ],
 });

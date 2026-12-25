@@ -480,7 +480,7 @@ function tAcc(P) {
   for (const g of ORDER.concat(Object.keys(groups).filter(g => !ORDER.includes(g)))) if (groups[g]) lib.append(h('div', { class: 'grp' }, h('div', { class: 'hint', style: 'margin-top:10px' }, g), h('div', { class: 'chips' }, groups[g].map(n => h('span', { class: 'chip' + (mine.has(n) ? ' mine' : ''), title: (mine.has(n) ? 'from accessories/ (made in the Accessory lab)' : 'built into the game') + (hand(n) ? ' · held in the free hand' : ''), onclick: () => { if (hand(n) && L.some(a => hand(String(a).split(' ').filter(x => x[0] !== '#').join(' ')))) return toast('They already hold something in their free hand', true); setL(L.concat([n])); } }, (hand(n) ? '✋ ' : '') + n)))));
   P.append(h('div', { class: 'hint', style: 'margin-top:12px' }, 'Green ones were made in the Accessory lab. Need something new? Design it there: it gives you the AI prompts and a live try-on.'));
 }
-const SAYS = [['greet', 'Greeting', 'when you walk up to them'], ['idle', 'Idle chatter', 'a random line every 20-40 s nearby'], ['night', 'At night', 'instead of a random line'], ['levelUp', 'You levelled up', null], ['lowHp', 'You are hurt', 'low on health'], ['taskDone', 'Task done', 'slayer task finished']];
+const SAYS = [['greet', 'Greeting', 'when you walk up to them'], ['idle', 'Idle chatter', 'a random line every 20-40 s nearby'], ['night', 'At night', 'instead of a random line'], ['levelUp', 'You levelled up', null], ['lowHp', 'You are hurt', 'low on health'], ['taskDone', 'Task done', 'bounty task finished']];
 function tSpeech(P) {
   P.append(h('div', { class: 'hint' }, 'One line per line. Click a line to see its bubble on the preview. Bubbles over about 30 letters wrap onto more lines.'));
   P.append(h('h3', null, 'Speech bubbles'));

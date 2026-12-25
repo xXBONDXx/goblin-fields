@@ -33,7 +33,7 @@ const T={
  /* the last boss: five times the Storm Giant's health, three times its damage, and fire breath (a cone: step out of it).
     fixed: it stays put at the top of the arena (FIXX, FIXY); mo: its mouth, this many radii below its middle.
     bs: its shots do this kind of damage instead of its own; stm: it also stomps (melee damage) at whoever is this near (it2, 2026-12-23) */
- dragon:{nm:'Elder Dragon',s:'magic',hp:16500,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1,bs:'ranged',stm:160} /* it2 (2026-12-06): it guards the Infernal cape, so 1.5x the damage, attacks and breath much faster (rof, fb); its health was 99000, a 20 minute fight without a miss, until it2 found it too much (2026-12-23) */
+ dragon:{nm:'Elder Dragon',s:'magic',hp:16500,sp:50,d:168,r:56,c:'#8a1010',boss:1,breath:1,fixed:1,mo:.86,rof:.6,fb:1,bs:'ranged',stm:160} /* it2 (2026-12-06): it guards the Elder Dragon's mantle, so 1.5x the damage, attacks and breath much faster (rof, fb); its health was 99000, a 20 minute fight without a miss, until it2 found it too much (2026-12-23) */
 };
 const FINAL=10;
 /* the Silverbough Spire's foes (it2, 2026-12-14): elves of the spire turned by its starlight, three on each floor, and each floor's
@@ -79,14 +79,14 @@ const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1,rc=r=>Mat
  for(const t in T)if(!CL[t])CL[t]=Math.max(1,Math.round(reg(t)*.86))}
 const QT={orc:{p:'orcs',c:120,x:50,tiers:[4,8,14]},orcw:{p:'orc warlords',c:900,x:300},goblin:{p:'goblins',c:25,x:12,tiers:[5,10,20]},archer:{p:'skeleton archers',c:40,x:18,tiers:[4,8,16]},wizard:{p:'dark wizards',c:45,x:20,tiers:[4,8,15]},giant:{p:'hill giants',c:400,x:120,tiers:[1,2,3]},zombie:{p:'zombies',c:70,x:30,tiers:[5,10,18]},bonearcher:{p:'bone archers',c:80,x:34,tiers:[4,8,14]},necro:{p:'necromancers',c:85,x:36,tiers:[4,8,14]},imp:{p:'fire imps',c:140,x:55,tiers:[4,8,14]},golem:{p:'lava golems',c:160,x:62,tiers:[3,6,10]},ember:{p:'ember archers',c:150,x:58,tiers:[4,8,12]},
  colossus:{p:'bone colossi',c:600,x:200},brute:{p:'magma brutes',c:1000,x:340},gking:{p:'Goblin Kings',c:1200,x:400},lich:{p:'Lich Lords',c:2600,x:800},drake:{p:'Drake Lords',c:5200,x:1500}};
-/* boss slayer tasks unlock at these slayer levels */
+/* boss bounty tasks unlock at these bounty levels */
 const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
  {t:'gking',slay:8,ok:()=>G.clr[0],why:'clear Goblin Fields'},
  {t:'lich',slay:15,ok:()=>G.clr[1],why:'clear Haunted Crypt'},
  {t:'drake',slay:25,ok:()=>G.clr[2],why:'clear Ashen Forge'}
 ];
-/* the deeper dungeons' slayer tasks: what each kill pays follows the foe's health; mini-boss and boss tasks unlock
-   with the dungeon (reached / cleared) and a Slayer level */
+/* the deeper dungeons' bounty tasks: what each kill pays follows the foe's health; mini-boss and boss tasks unlock
+   with the dungeon (reached / cleared) and a Bounty level */
 {const PLU={frostling:'frostlings',icearcher:'ice archers',frostmage:'frost mages',spiderling:'spiderlings',webshooter:'web shooters',broodwitch:'brood witches',
   merfolk:'deep ones',harpooner:'harpooners',seawitch:'sea witches',mummy:'mummies',scorpio:'sand stingers',sandpriest:'sand priests',shade:'shades',nightbow:'night archers',
   voidcaller:'void callers',stormimp:'storm imps',skyarcher:'sky archers',thunderer:'thunder callers',drakeling:'drakelings',firebow:'dragonkin archers',flamecaller:'flame callers',

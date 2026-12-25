@@ -41,15 +41,15 @@ NPC({
     lowHp: [  /* when you are low on health */
       "Don't go down the mine like that.",
     ],
-    taskDone: [  /* when your slayer task is finished */
+    taskDone: [  /* when your bounty task is finished */
       "Task done? Time to dig.",
     ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
     "My brother Durrik lives by the old shaft in the Dark Oak Forest, north of the North woods. He has work for a good miner (Mining 30).",
-    "Copper, tin and iron up top. Coal and gold below. Mithril below that. For adamantite and runite, try the mine in the Dark Oak Forest.",
+    "Copper, tin and iron up top. Coal and gold below. Mithril below that. For verdite and skysteel, try the mine in the Dark Oak Forest.",
     "Each hole down needs a rope. Pip sells them. Tie it once and it stays tied for you.",
     "A rock gives up its ore and needs a rest. Come back to it in a bit.",
-    "Bring me gold, mithril or adamant and I'll make you a pickaxe worth swinging.",
+    "Bring me gold, mithril or verdite and I'll make you a pickaxe worth swinging.",
   ],
 });

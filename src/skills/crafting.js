@@ -1,13 +1,13 @@
 /* ---- crafting: ammo, gems, herb drops, gathering, the benches ---- */
 const ammoB=s=>{const a=G&&G.ammo;if(!a)return 0;const m=AMMO[a.split(':')[1]];return m&&m.s===s?m.b:0};
 function ammoUse(s){if(!ammoB(s))return;const b=sBase(G.ammo),n=qty(G.ammo)-1;G.ammo=n>0?mkS(b,n):null;if(!G.ammo)note('Out of '+AMMO[b.split(':')[1]].n.toLowerCase()+'!',2.5)}
-/* a gem while mining (it2): more often at higher Mining levels and with the Prospector set; better gems from better rocks */
+/* a gem while mining (it2): more often at higher Mining levels and with the Oreseeker set; better gems from better rocks */
 function gemRoll(o){const ch=(.01+.0004*bl('mine'))*(1+.25*mSetN());if(Math.random()>=ch)return;const mx_=o.lv<15?1:o.lv<40?2:o.lv<70?3:4,id='G:'+GEMK[Math.floor(Math.random()*Math.random()*(mx_+1))];
  if(!invAdd(id))return;G.log[id]=1;splat(P.x,P.y-64,'A gem!',GEMS[id.slice(2)].c);note('You find an '+iName(id).toLowerCase()+'!',2.5);sfx('drop')}
-/* herbs from common monsters (better herbs deeper down), dragonhide from the big ones in dungeons 5+: on your own computer */
+/* herbs from common monsters (better herbs deeper down), drakeskin from the big ones in dungeons 5+: on your own computer */
 function crDrop(e){if(!earn())return;const td=T[e.t],ai=e.ai!=null?e.ai:cur;
  if(!td.boss&&!td.mini&&Math.random()<1/20){const id='E:'+Math.min(5,Math.floor(ai*.6));if(invAdd(id)){G.log[id]=1;splat(e.x,e.y-60,HERBS[+id.slice(2)].n,'#9d9')}}
- if((td.boss||td.mini)&&ai>=4&&Math.random()<.25&&invAdd('F:dhide')){G.log['F:dhide']=1;splat(e.x,e.y-76,'Dragonhide!','#e05030')}}
+ if((td.boss||td.mini)&&ai>=4&&Math.random()<.25&&invAdd('F:dhide')){G.log['F:dhide']=1;splat(e.x,e.y-76,'Drakeskin!','#e05030')}}
 /* gathering spots (local to you): flax and herbs regrow, clay and sand never run out. GSP[zone] = [{k, x, y, t: herb tier, n: picks left, dt: regrow}] */
 /* it2: the sheep pen and its sheep in 3D */
 const fence3=(L,gap)=>{const F=[],c='#6a4424',pc='#5a3a1e';for(let i=-L/2;i<=L/2+.1;i+=17){if(gap&&Math.abs(i)<gap/2-2)continue;F.push(...box3(i-1.6,0,-1.6,i+1.6,14,1.6,pc))}
@@ -169,8 +169,8 @@ function jwIcon(A){const c=GEMS[A.g].c;ctx.strokeStyle='#e8c040';
 /* Aurelia's shop: tools, and what each bench makes */
 function shopCraft(){itemCard(12,96,380,'C:0');itemCard(12,158,380,'C:1');
  {const x=12,y=222,w=380;card(x,y,w,240);tx('MY BENCHES',x+w/2,y+20,'#ffd860',12,'center');
-  [['Spinning wheel','flax into bowstrings'],['Loom','linen, woollen cloth, runecloth, starweave'],['Sewing bench (needle)','leather and dragonhide armour, robes'],['Fletching bench','bows, staves, arrows'],["Jeweller's bench (chisel)",'cut gems, rings, amulets'],["Potter's wheel and kiln",'pots, jugs, glass, vials, lantern glass'],['Woodworking bench','traps, a knife, furniture'],['Air obelisk','air runes from rune essence']].forEach(([a,b],i)=>{tx(a,x+12,y+42+i*24,'#fff',10);tx(b,x+w-12,y+42+i*24,'#aaa',9,'right')})}
+  [['Spinning wheel','flax into bowstrings'],['Loom','linen, woollen cloth, runecloth, starweave'],['Sewing bench (needle)','leather and drakeskin armour, robes'],['Fletching bench','bows, staves, arrows'],["Jeweller's bench (chisel)",'cut gems, rings, amulets'],["Potter's wheel and kiln",'pots, jugs, glass, vials, lantern glass'],['Woodworking bench','traps, a knife, furniture'],['Air obelisk','air runes from raw essence']].forEach(([a,b],i)=>{tx(a,x+12,y+42+i*24,'#fff',10);tx(b,x+w-12,y+42+i*24,'#aaa',9,'right')})}
  const x=404,y=96,w=384;card(x,y,w,366);tx('WHERE TO FIND THINGS',x+w/2,y+22,'#ffd860',12,'center');
  [['F:flax','Flax (tall blue flowers): in town, and in fields all over the meadows'],['F:wool','Wool: shear the sheep in the pen in the North woods'],['F:clay','Clay: the pit in the quarry'],['F:sand','Sand: the beach at the port'],
-  ['G:ruby','Gems: a rare find while mining (more at higher levels)'],['n:ess','Rune essence: the first level of the mine'],['E:2','Herbs: wild patches, and common dungeon monsters'],['F:dhide','Dragonhide: big monsters in the deeper dungeons']]
+  ['G:ruby','Gems: a rare find while mining (more at higher levels)'],['n:ess','Raw essence: the first level of the mine'],['E:2','Herbs: wild patches, and common dungeon monsters'],['F:dhide','Drakeskin: big monsters in the deeper dungeons']]
   .forEach(([id,l],i)=>{const ry=y+36+i*40;inset(x+10,ry,w-20,36);drawIcon(id,x+14,ry+3,30);wrap(l,44).forEach((q,j,A)=>tx(q,x+50,ry+16+j*12-(A.length>1?5:0),'#ddd',10))})}

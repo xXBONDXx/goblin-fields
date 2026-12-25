@@ -170,7 +170,7 @@ export function linesPrompt(d) {
   return `Write speech lines for ${d.name || 'a villager'}, the ${(d.role || 'villager').toLowerCase()} in my game Goblin Fields (a medieval fantasy wave-survival RPG with skills, dungeons, bosses and a town).
 ${a.personality ? 'Personality: ' + a.personality + '\n' : ''}${a.voice ? 'How they talk: ' + a.voice + '\n' : ''}${a.backstory ? 'Backstory: ' + a.backstory + '\n' : ''}${a.likes ? 'Likes: ' + a.likes + '\n' : ''}${a.dislikes ? 'Dislikes: ' + a.dislikes + '\n' : ''}${d.shop && d.shop.sells && d.shop.sells.length ? 'They run a shop.\n' : ''}
 Reply with only JSON in this shape:
-{"greet": [2-3 lines when the player walks up], "idle": [6-8 lines they mutter now and then], "night": [1-2 lines at night], "levelUp": [1 line when the player levels up], "lowHp": [1 line when the player is badly hurt], "taskDone": [1 line when the player finishes a slayer task], "chat": [3-5 longer lines, one per click of the Chat button, that tell the player who they are and what they do]}
+{"greet": [2-3 lines when the player walks up], "idle": [6-8 lines they mutter now and then], "night": [1-2 lines at night], "levelUp": [1 line when the player levels up], "lowHp": [1 line when the player is badly hurt], "taskDone": [1 line when the player finishes a bounty task], "chat": [3-5 longer lines, one per click of the Chat button, that tell the player who they are and what they do]}
 
 Rules: bubbles (everything but chat) under 40 letters each; chat lines under 120 letters; plain British English, no emoji, no modern slang; keep it friendly and a bit funny.`;
 }
@@ -199,7 +199,7 @@ export function questDoc(q, d) {
 export function questPrompt(q, d, file) {
   return `Please build this quest into Goblin Fields. It is planned in ${file || 'npcs/<file>.js'} under quests (the quest called "${q.name}"), made with the NPC Builder; the game doesn't run quests from NPC files yet.
 
-Follow CLAUDE.md: ask me up to 5 short multiple-choice questions first if anything changes how the game plays, keep it working solo and online (rewards guarded like the slayer tasks), save progress in G (add any new field to newG()), add a check to tests/smoke.js, and write the changelog entry in player language.
+Follow CLAUDE.md: ask me up to 5 short multiple-choice questions first if anything changes how the game plays, keep it working solo and online (rewards guarded like the bounty tasks), save progress in G (add any new field to newG()), add a check to tests/smoke.js, and write the changelog entry in player language.
 
 ${questDoc(q, d)}`;
 }

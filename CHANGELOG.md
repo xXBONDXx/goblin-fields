@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Version 155 is live on the game server** (versions 153 to 155: the new banker, skin colours, achievements, new names and skill pages).
 - **Skill pages fit again.** Click a skill in the Stats tab and its unlocks come a page at a time, opening at your level, instead of running off the
   bottom of the page. (Version 155.)
 - **New names.** Lots of things now have names of our own. Nothing else changed: what you own is still yours, with the same stats.

@@ -28,6 +28,9 @@ const FOLCAP=[1,10,25,40]; /* Summoning levels that allow 1, 2, 3, 4 followers a
 
 /* ================= character looks ================= */
 const SKIN=['#fde4d0','#f6d3b3','#eec39a','#e8c090','#d9a874'];
+/* the player's choices: those five, then the made-up colours (it2, 2026-12-24), none darker than the tan. New ones go at the end: saves keep the number.
+   People in the world and random looks only use SKIN */
+const SKINA=SKIN.concat(['#a8d0f0','#9ae0dc','#a4e0a8','#c8e07c','#ccb8f0','#f4b0c8','#d4dae0','#f4d470']);
 const HAIR=['Bald','Short','Spiky','Long','Ponytail','Mohawk','Bun','Braids'];
 const HCOL=['#1e1a18','#4a3020','#6b4423','#8a3a1a','#c8641e','#e0c068','#eee2b0','#9a9a9a','#f2f2f2','#3a5ad0','#3a9a40','#e070b0'];
 const OCOL=['#2c5fa8','#a83a3a','#3a8a4a','#7a4ab0','#c8a030','#3a3a48','#8a5a2b','#e0e0e0','#202024','#2a8a8a','#d06a20','#c05090'];

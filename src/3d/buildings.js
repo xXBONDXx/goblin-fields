@@ -1,6 +1,6 @@
 /* ---- buildings you walk into (it2, 2026-12-09, "3a"): Smithy Brom's weapons shop, Elda's armour shop and the bank are part of the
    world, like the roads: walk through the doorway and you're inside (no loading, no screen of their own), walk out and you're back
-   on the street. The walls are solid, the doorway is open, and the shopkeeper (or Banker Ben N) stands behind a counter inside.
+   on the street. The walls are solid, the doorway is open, and the shopkeeper (or Marigold Finch) stands behind a counter inside.
    From outside a building is one closed model with its roof. While you're inside, the roof goes, the walls between you and the
    camera drop to a low cut-away, and the walls behind you stand full height with their racks, shields or vault door.
    Anyone inside a building is only drawn for players inside it too (you can't see through walls).

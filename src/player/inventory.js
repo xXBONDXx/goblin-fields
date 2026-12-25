@@ -257,7 +257,7 @@ var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played
 function goHome(){if(G.house.own)open({id:'hd'});else note('Home! (Buy the house from Barnaby Deeds to arrive inside it.)',3)}
 function takeOne(i){const id=G.inv[i];if(!id)return false;const n=qty(id);G.inv[i]=n>1?mkS(sBase(id),n-1):null;return true}
 /* money: coins you pick up go in your pouch (G.purse) and half are lost if you die in a dungeon; the bank (G.bank) is safe. Deposit the
-   pouch with Banker Ben N, west of town. Shops take the pouch first, then the bank */
+   pouch with Marigold Finch, west of town. Shops take the pouch first, then the bank */
 const cash=()=>G.bank+(G.purse||0);
 function spend(c){const a=Math.min(G.purse||0,c);G.purse=(G.purse||0)-a;G.bank-=c-a}
 function depositCoins(){const c=G.purse||0;if(c<=0)return note('Your coin pouch is empty.');G.bank+=c;G.purse=0;sfx('coin');note('You deposit '+c.toLocaleString()+' coins. They are safe in the bank.',3);save()}

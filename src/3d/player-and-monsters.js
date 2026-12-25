@@ -1,5 +1,5 @@
 /* ---- the player: built from your Madame Fenwick look, your worn armour, cape and weapon ---- */
-function heroSpec(L,wr,s,w){const sk=SKIN[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=>i>=0&&ARMS[i]?dyeOf(L,j)||armCol(i):null,hc=ac(wr&&wr[0],0),bc=ac(wr&&wr[1],1),lc=ac(wr&&wr[2],2),tg=trimOf(L); /* Madame Fenwick's dyes and trim (ui/fenwick-extras.js) */
+function heroSpec(L,wr,s,w){const sk=SKINA[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=>i>=0&&ARMS[i]?dyeOf(L,j)||armCol(i):null,hc=ac(wr&&wr[0],0),bc=ac(wr&&wr[1],1),lc=ac(wr&&wr[2],2),tg=trimOf(L); /* Madame Fenwick's dyes and trim (ui/fenwick-extras.js) */
  const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
  /* worn armour looks like its picture in the bag (it2, 2026-12-11): a helm with a visor, a hood or a wizard hat; plate, leather or a robe; plate legs, leather legs or a robe skirt */
  const stO=i=>{const A=ARMS[i];return A.skill?'':A.s},hs=hc!=null?stO(wr[0]):'',bs=bc!=null?stO(wr[1]):'',ls=lc!=null?stO(wr[2]):'';

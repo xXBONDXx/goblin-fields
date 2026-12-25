@@ -4,6 +4,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **New skin colours.** Make your character sky blue, sea green, leaf green, lime, lilac, rose, silver or gold. Pick one when you make
+  a character, or at Madame Fenwick's. (Version 153.)
+- **A new banker.** Marigold Finch runs the bank now. Your coins and everything else at the bank stay the same. (Version 153.)
 - **Going into Stonedeep and the other dwarven halls online no longer throws you out of the game** (version 152). The
   server left you standing at the door while your own game walked in, then dropped you for being out of step.
 - **Old Marlo sails to three more islands** (version 152). The Sapphire Isles (levels 40-58), the Tidewall Ruins (56-72)
@@ -300,7 +303,6 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - The world map and the minimap now show up on slower computers too. Before, walking around could stop the map from ever being drawn, so the big map showed only its icons and the minimap was missing. ([commit](https://github.com/xXBONDXx/goblin-fields/commit/5c4df96890b37d111df8ab8715f4ef847730de7e))
 
 - **Released to the arcade** (online version 136): everything below down to the 15th that came after the dungeons and the Forgotten Realm.
-- **The banker in the bank square has a new name:** Yosef Abramowitz.
 - **Boats online put everyone on the pier.** Half the team used to land in the water beside a narrow pier and couldn't walk.
 - **After this update your character starts in the town square once**, because the new rivers changed the land.
 - **Phones:** pinching the world map no longer closes it.
@@ -630,7 +632,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **Trees look different from each other:** every kind of tree now comes in 3 looks (a little bigger or smaller, wider or taller, turned, and a darker or sunnier green), so a forest no longer looks copy-pasted. Nothing else about them changes.
 - **Ben N gets to work (not released yet):** Banker Ben N now walks around the bank square picking up coins. He bends down for each one, and a little "+1" floats up. Every so often a speech bubble pops up with something he says. He stops and turns to you when you walk up, so you can still talk to him. His coins are just for show: players can't pick them up.
 - **Released as Version 88.1** (arcade commit `6e322ec`): everything below down to Version 88.
-- **The banker has a new look and name:** Banker Hugo is now **Banker Ben N**, with a navy kippah, short plaited braids, tzitzit at his hips and a big long nose. He keeps his gold waistcoat and ledger; the bowler hat and spectacles are gone.
+- **The banker has a new look and name.**
 - **Released as Version 88** (arcade commit `c276401`): everything below down to Version 87.
 - **Shots cross area edges:** arrows and spells no longer vanish at the edge of an area (like the top of the North woods): they fly on into the next area and can hit monsters there.
 - **Clearer armour bonuses:** an armour piece's tooltip now says exactly what that piece gives ("This piece: +8% magic damage, 5% less melee damage taken"), what all 3 pieces give together, and the extra you get for wearing all 3, instead of "25% of set bonus".

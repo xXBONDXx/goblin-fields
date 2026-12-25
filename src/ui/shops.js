@@ -255,7 +255,7 @@ let ivAm=1000,ivHr=1,ivRk=10;const IVMH=24,IVMA=100000;
 const ivCalc=(a,h,rk)=>{const f=h*rk/2400;return{g:Math.round(a*Math.min(.5,f)),l:Math.round(a*Math.min(1,f))}};
 const ivHrs=h=>h<24?h+' hour'+(h>1?'s':''):Math.floor(h/24)+' day'+(h>=48?'s':'')+(h%24?' '+h%24+'h':'');
 function invest(){const a=Math.min(IVMA,Math.floor(ivAm)),h=cl(ivHr,1,IVMH),rk=ivRk;if(G.iv||a<1||cash()<a)return;const {g,l}=ivCalc(a,h,rk);spend(a);
- G.iv={a,h,p:rk,g,l,t:Date.now(),w:Math.random()<1-rk/100?1:0};save();sfx('coin');note('Yosef invests '+a.toLocaleString()+' coins for '+ivHrs(h)+' at '+rk+'% risk.',3)}
+ G.iv={a,h,p:rk,g,l,t:Date.now(),w:Math.random()<1-rk/100?1:0};save();sfx('coin');note('Marigold invests '+a.toLocaleString()+' coins for '+ivHrs(h)+' at '+rk+'% risk.',3)}
 const ivLeft=()=>G.iv?Math.max(0,G.iv.t+G.iv.h*3600000-Date.now()):0;
 function ivCollect(){const v=G.iv;if(!v||ivLeft()>0)return;const g=v.g!=null?v.g:Math.round(v.a*v.r),l=v.l!=null?v.l:Math.round(v.a*v.r),back=Math.max(0,v.w?v.a+g:v.a-l);
  G.bank+=back;G.iv=null;save();sfx(v.w?'coin':'hurt');
@@ -624,7 +624,7 @@ function shopLand(){
 }
 /* character customisation. LK is the look being edited, applied only when saved */
 /* colour swatches (Madame Fenwick): small bevelled tiles, the chosen one ringed in gold */
-function swatches(x,y,L,key){L.forEach((c,i)=>{const sx=x+i*28,sy=y+3,on=LK[key]===i,hv=inR(sx-1,sy-1,26,26);
+function swatches(x,y,L,key,st=28){L.forEach((c,i)=>{const sx=x+i*st,sy=y+3,on=LK[key]===i,hv=inR(sx-1,sy-1,26,26);
  ctx.fillStyle='#120a04';ctx.fillRect(sx-1,sy-1,26,26);ctx.fillStyle=c;ctx.fillRect(sx+1,sy+1,22,22);
  ctx.fillStyle='rgba(255,255,255,.24)';ctx.fillRect(sx+1,sy+1,22,2);ctx.fillRect(sx+1,sy+1,2,22);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(sx+1,sy+21,22,2);ctx.fillRect(sx+21,sy+1,2,22);
  if(on||hv){ctx.strokeStyle=on?'#ffd860':'rgba(255,242,192,.7)';ctx.lineWidth=on?2:1;ctx.strokeRect(sx-2,sy-2,28,28)}
@@ -689,7 +689,7 @@ function shopStyle(){
  const row=l=>tx(l,X,y+20,'#ff0',12),div=()=>{ctx.fillStyle='rgba(168,132,60,.4)';ctx.fillRect(X,y+2,456,1);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(X,y+3,456,1);y+=12};
  row('Style');picker(C,y,BODY[LK.body|0],d=>{LK.body=((LK.body|0)+d+BODY.length)%BODY.length});y+=34;
  row('Body type');picker(C,y,['Male','Female'][LK.sex],()=>{LK.sex=1-LK.sex});y+=34;
- row('Skin tone');swatches(C,y,SKIN,'skin');y+=34;div();
+ row('Skin');swatches(C,y,SKINA,'skin',26);y+=34;div();
  row('Hair style');picker(C,y,HAIR[LK.hair],d=>{LK.hair=(LK.hair+d+HAIR.length)%HAIR.length});y+=34;
  row('Hair colour');swatches(C,y,HCOL,'hc');y+=34;div();
  row('Shirt colour');swatches(C,y,OCOL,'shirt');y+=34;

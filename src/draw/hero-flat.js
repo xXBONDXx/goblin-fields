@@ -8,7 +8,7 @@ function pOutBody(x,y){const ctx=HX;ctx.fillStyle='rgba(18,10,4,.8)';ctx.fillRec
 function pOutHead(x,y){const ctx=HX;ctx.fillStyle='rgba(18,10,4,.8)';ctx.beginPath();ctx.arc(x,y-10,9.2,0,7);ctx.fill();}
 function pBack(x,y,L){const ctx=HX,hc=HCOL[L.hc],f=L.sex===1;
  if(L.hair===3){ctx.fillStyle=hc;ctx.fillRect(x-9,y-16,18,f?20:16)}}
-function pBody(x,y,L,an){const ctx=HX;const sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1,sh=OCOL[L.shirt],lc=OCOL[L.legs],[l1,l2]=legs(an),aw=an&&an.mv?Math.round(Math.sin(an.wk)*1.5):0;
+function pBody(x,y,L,an){const ctx=HX;const sk=SKINA[L.skin],hc=HCOL[L.hc],f=L.sex===1,sh=OCOL[L.shirt],lc=OCOL[L.legs],[l1,l2]=legs(an),aw=an&&an.mv?Math.round(Math.sin(an.wk)*1.5):0;
  ctx.fillStyle=lc;ctx.fillRect(x-8,y+5,7,9-l1);ctx.fillRect(x+1,y+5,7,9-l2);ctx.fillStyle=shade(lc,-30);ctx.fillRect(x-3,y+5,2,9-l1);ctx.fillRect(x+6,y+5,2,9-l2);
  ctx.fillStyle='#3a2614';ctx.fillRect(x-8,y+11-l1,7,3);ctx.fillRect(x+1,y+11-l2,7,3);
  ctx.fillStyle=sh;
@@ -17,7 +17,7 @@ function pBody(x,y,L,an){const ctx=HX;const sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.se
  ctx.fillStyle=shade(sh,-35);ctx.fillRect(x+4,y-4,f?4:5,10);ctx.fillStyle=shade(sh,30);ctx.fillRect(x-(f?6:8),y-4,2,9);
  ctx.fillStyle='#3a2614';ctx.fillRect(x-(f?8:9),y+5,f?16:18,2);ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y+5,2,2);
  ctx.fillStyle=sk;if(f){ctx.fillRect(x-10,y+5-aw,3,3);ctx.fillRect(x+7,y+5+aw,3,3)}else{ctx.fillRect(x-12,y+5-aw,3,3);ctx.fillRect(x+9,y+5+aw,3,3)}}
-function pHead(x,y,L){const ctx=HX,sk=SKIN[L.skin],hc=HCOL[L.hc],f=L.sex===1;ctx.fillStyle=sk;
+function pHead(x,y,L){const ctx=HX,sk=SKINA[L.skin],hc=HCOL[L.hc],f=L.sex===1;ctx.fillStyle=sk;
  ctx.beginPath();ctx.arc(x,y-10,8,0,7);ctx.fill();ctx.fillStyle=shade(sk,-28);ctx.fillRect(x-5,y-4,10,1);ctx.fillRect(x+5,y-12,2,6);
  ctx.fillStyle='#222';ctx.fillRect(x-4,y-11,2,2);ctx.fillRect(x+2,y-11,2,2);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x-4,y-11,1,1);ctx.fillRect(x+2,y-11,1,1);ctx.fillStyle='#222';
  if(f){ctx.fillRect(x-5,y-12,1,1);ctx.fillRect(x+4,y-12,1,1);ctx.fillStyle='#c0505a';ctx.fillRect(x-1,y-6,3,1)}
@@ -80,7 +80,7 @@ function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
    ctx.fillStyle='#ff7a20';ctx.fillRect(x-7,y-12,14,4);ctx.fillStyle='#ffe080';ctx.fillRect(x-6,y-11,12,1.5);ctx.fillStyle='#ff7a20';ctx.fillRect(x-1,y-20,2,5);return}
   if(s==='fish'){ctx.fillStyle='#e8c020';ctx.beginPath();ctx.arc(x,y-15,9,Math.PI,0);ctx.fill();ctx.beginPath();ctx.moveTo(x-13,y-15);ctx.lineTo(x+13,y-15);ctx.lineTo(x+15,y-12);ctx.lineTo(x-15,y-12);ctx.fill();ctx.fillStyle='#b89010';ctx.fillRect(x-13,y-15,26,1);ctx.fillStyle='#fff0a0';ctx.fillRect(x-5,y-22,3,3)}
   else if(s==='hunt'){ctx.fillStyle='#8a6a4a';ctx.beginPath();ctx.arc(x,y-10,10.5,0,7);ctx.fill();ctx.fillStyle='#c8a878';ctx.beginPath();ctx.arc(x,y-9,7.6,0,7);ctx.fill();
-   ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2);
+   ctx.fillStyle=SKINA[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2);
    ctx.fillStyle='#8a6a4a';ctx.beginPath();ctx.moveTo(x-8,y-17);ctx.lineTo(x-6,y-24);ctx.lineTo(x-2,y-18);ctx.fill();ctx.beginPath();ctx.moveTo(x+8,y-17);ctx.lineTo(x+6,y-24);ctx.lineTo(x+2,y-18);ctx.fill()}
   else if(s==='mine'){ctx.fillStyle='#c89a3a';ctx.beginPath();ctx.arc(x,y-13,10,Math.PI,0);ctx.fill();ctx.fillRect(x-12,y-14,24,3);ctx.fillStyle='#a87a2a';ctx.fillRect(x-10,y-14,20,1);ctx.fillStyle='#fff6b0';ctx.fillRect(x-2,y-22,4,4)}
   else if(s==='craft'){ctx.fillStyle='#7a4a8a';ctx.beginPath();ctx.ellipse(x+2,y-17,11,5,-.15,0,7);ctx.fill();ctx.fillStyle='#5a3a6a';ctx.fillRect(x-9,y-16,18,3);ctx.fillStyle='#e8c040';ctx.fillRect(x+1,y-23,2,3)}
@@ -97,7 +97,7 @@ function pArmHead(x,y,wr,look){const ctx=HX,[h,c,l]=wr,tc=armCol;
   return}
  if(h>=0){const s=ARMS[h].s;ctx.fillStyle=tc(h);
   if(s==='melee'){ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,0);ctx.fill();ctx.fillRect(x-9,y-11,18,3);ctx.fillStyle='#111';ctx.fillRect(x-5,y-9,10,2);if(ARMS[h].boss){ctx.fillStyle='#e8c040';ctx.fillRect(x-1,y-22,2,6)}}
-  else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKIN[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
+  else if(s==='ranged'){ctx.beginPath();ctx.arc(x,y-10,9.5,0,7);ctx.fill();ctx.fillStyle=SKINA[(look||G.look).skin];ctx.beginPath();ctx.ellipse(x,y-8,5.5,6.5,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.fillRect(x-3,y-10,2,2);ctx.fillRect(x+1,y-10,2,2)}
   else{ctx.beginPath();ctx.ellipse(x,y-15,13,3.5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-9,y-15);ctx.lineTo(x+1,y-34);ctx.lineTo(x+9,y-15);ctx.fill();if(ARMS[h].r0>=10){ctx.fillStyle='#e8c040';ctx.beginPath();ctx.arc(x,y-21,2,0,7);ctx.fill()}}}}
 /* one character in a style b, on canvas c: the body scales about the feet, the head about its own centre */
 const sT=(c,t,f)=>{c.save();c.translate(t[4],t[5]);c.scale(t[0],t[1]);c.translate(-t[2],-t[3]);f();c.restore()};
@@ -155,7 +155,7 @@ function styleDraw(x,y,b,at){
   for(const [dx,dy] of [[-1.5,0],[1.5,0],[0,-1.5],[0,1.5],[-1,-1],[1,-1],[-1,1],[1,1]])ctx.drawImage(HOC2,x-28+dx,y-50+dy,56,72)}
  ctx.drawImage(HOC,x-28,y-50,56,72);ctx.restore()}
 function drawWeapon(x,y,a,sc,p){
- p=p||P;const me=p===P,s=p.style,w=(me?G.eq:p.kit.eq)[s],c=w>=0?TIERC[s][w]:null,sk=SKIN[(me?G.look:p.kit.look).skin];
+ p=p||P;const me=p===P,s=p.style,w=(me?G.eq:p.kit.eq)[s],c=w>=0?TIERC[s][w]:null,sk=SKINA[(me?G.look:p.kit.look).skin];
  ctx.save();ctx.translate(x,y);ctx.rotate(a);if(sc)ctx.scale(sc,sc);
  if(bossW(w)){ctx.shadowColor=c;ctx.shadowBlur=w===7?10:6} /* boss weapons glow */
  if(s==='melee'){if(w<0){ctx.fillStyle=sk;ctx.fillRect(10,-3,6,6)}else if(w===7){ /* Dragonfang: a long serrated red blade, dark spine, winged gold guard */

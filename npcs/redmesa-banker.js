@@ -27,7 +27,7 @@ NPC({
     ],
     idle: [
       "The vault's cut into the rock under the kasbah.",
-      "Yosef and I send the books by carriage.",
+      "Marigold and I send the books by carriage.",
       "Count twice. Then count again.",
       "Nobody robs a town with one street up.",
     ],
@@ -36,7 +36,7 @@ NPC({
     ],
   },
   chat: [
-    "Nasira. What you leave with me, Banker Yosef can hand you in the bank square, and the other way round. It's one bank.",
+    "Nasira. What you leave with me, Marigold can hand you in the bank square, and the other way round. It's one bank.",
     "Fall out in the desert and you drop half your pouch. So come here first, then go and be brave.",
     "The vault is under the kasbah, in the old cistern. Dry as a bone since my grandmother's day.",
   ],

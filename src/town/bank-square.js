@@ -1,4 +1,4 @@
-/* ---- the bank square (zn 7): west of town along the road from the Smithy. A stone bank with columns, Banker Ben N
+/* ---- the bank square (zn 7): west of town along the road from the Smithy. A stone bank with columns, Marigold Finch
    in front of its steps, lamps, trees (choppable) and flowers. Drawn once into KBG; lamps animate in drawBankSq ---- */
 const KBG=document.createElement('canvas');KBG.width=W;KBG.height=H;
 const KLAMP=[[296,250],[504,250]],KTREE=[[60,110],[40,330],[110,470],[300,512],[540,512],[700,470],[584,96],[730,340],[180,300]];
@@ -47,14 +47,14 @@ CHOPT[7]=KTREE.map(([x,y])=>({x,y,k:'oak'}));
  px(767,236,4,22,'#5e3e22');px(744,226,52,15,'#3a2414');px(745,227,50,13,'#7a5634');px(745,227,50,1,'#9a7650');
  g.font='bold 9px "Courier New",monospace';g.textAlign='center';g.fillStyle='#000';g.fillText('TOWN >',771,237);g.fillStyle='#f8e0a0';g.fillText('TOWN >',770,236);
 })();
-/* ===== BANKER BEN N'S LINES: add, change or remove phrases here =====
+/* ===== MARIGOLD FINCH'S LINES: add, change or remove phrases here =====
    One phrase per line, in quotes, with a comma after each. Keep them short (about 40 letters or fewer) so the bubble
    fits. He says one at random every 8 to 14 seconds (you see it inside the bank), and it stays up for 4 seconds. */
-/* Banker Ben N used to stroll round the paved square; since it2's 3a (2026-12-09) he stands behind his counter in the
+/* Marigold Finch used to stroll round the paved square; since it2's 3a (2026-12-09) he stands behind his counter in the
    bank and faces you when you come close. For show only, never part of the world or the fight. */
 const BK={};
 function bkStep(){const n=NPCS.find(q=>q.id==='bk');if(!n)return n;const now=performance.now();n.bw=null; /* it2 (2026-12-09, 3a): he works behind his counter inside the bank now */
-return n} /* what he says comes from his file, npcs/banker-ben-n.js, like everyone else's */
+return n} /* what he says comes from his file, npcs/banker.js, like everyone else's */
 /* a speech bubble with its tail at (x, y) */
 function sayBub(s,x,y){if(!s)return;ctx.font='bold 11px "Courier New",monospace';const LS=wrap(s,30),w=Math.ceil(Math.max(...LS.map(q=>ctx.measureText(q).width)))+12,h=5+13*LS.length,l=Math.round(x-w/2),t=Math.round(y-h-6); /* long lines wrap (it2) */
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(l+2,t+2,w,h);ctx.fillStyle='#fffbe8';ctx.fillRect(l,t,w,h);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.5;ctx.strokeRect(l+.5,t+.5,w-1,h-1);

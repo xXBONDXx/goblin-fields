@@ -1331,7 +1331,7 @@ function check(name, ok, detail) {
   check('contracts pay about 100,000 an hour at level 99', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); for (const k in G.lv) G.lv[k] = 99; const L = Object.values(SQM).flatMap(k => sqOpts(k).slice(0, 3)).map(o => o[0]);
     const hr = id => sqEach(id) * 3600 / sqSec(id), ok = L.length >= 18 && L.every(id => sqSec(id) > 0 && hr(id) <= 100001 && sqEach(id) <= sqMV(id)) && ['l:10', 'n:liqm', 'q:halibut', 'B:liqm'].every(id => hr(id) > 99000); G = fixG(g); return ok })()`));
   check('longbows shoot 25% further', await ev(`(() => { toTown(); const e0 = P.kit.eq.ranged, z = P.style; const go = i => { P.kit.eq.ranged = i; P.style = 'ranged'; PA.length = 0; P.tx = P.x + 100; P.ty = P.y; fireA(P, false); const b = PA[0]; PA.length = 0; return Math.sqrt(b.vx * b.vx + b.vy * b.vy) * b.life };
-    const s = go(1), l = ITEMS.ranged.map((w, i) => [w[0], i]).filter(w => /longbow/i.test(w[0])).map(w => go(w[1])); P.kit.eq.ranged = e0; P.style = z; return l.length === 10 && l.every(d => d >= s * 1.249) })()`));
+    const s = go(1), l = ITEMS.ranged.map((w, i) => [w[0], i]).filter(w => /longbow/i.test(w[0])).map(w => go(w[1])); P.kit.eq.ranged = e0; P.style = z; return l.length === 13 && l.every(d => d >= s * 1.249) })()`));
   // it2: skill master jobs: 9 to 300 of something (2026-12-10), 5x the XP, several masters at once
   check('skill master jobs', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)); G = newG(); G.lv.wc = 40; G.lv.mine = 1; toTown(); G.inv = Array(INV).fill(null);
     const ns = new Set(); let pay = true; for (let i = 0; i < 300; i++) { if (G.sq) delete G.sq.lj; sqNew('lj'); const j = G.sq.lj; ns.add(j.n); if (j.c !== Math.max(1, Math.round(sqEach(j.id) * j.n))) pay = false }
@@ -1494,7 +1494,7 @@ function check(name, ok, detail) {
     return cmbLv(g) === 1 && cmbLv(m) === 99 && cmbLv(t) === 41 && cleanKit(mkKit()).cl === cmbLv(G) })()`));
   check('drops last twice as long; a summon picks up coins for its owner; dungeons show a recommended combat level', await ev(`(() => { G = newG(); cur = 0; reset('run'); const p = P; E = [];
     D = [{ id: NID++, x: 600, y: 300, k: 'coin', life: 28 }]; p.x = 100; p.y = 100; F = [{ id: NID++, o: p.slot || 0, k: 0, x: 600, y: 300, hp: 10, max: 10, cd: 1, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 }]; const before = G.purse || 0; step();
-    const got = D.length === 0 && (G.purse || 0) > before; const recs = AREAS.map(a => recCmb(a.rec)).join(); toTown(); return got && recs === '1,10,19,27,36,44,53,62,70,79' })()`), await ev("AREAS.map(a => recCmb(a.rec)).join()"));
+    const got = D.length === 0 && (G.purse || 0) > before; const recs = AREAS.map(a => recCmb(a.rec)).join(); toTown(); return got && recs === '1,10,19,27,36,44,53,62,70,79' && AREAS.map(a => recCmb(a.adv)).join() === '4,19,36,38,50,57,77,77,85,85' /* what the captain's cards show (it2, 2026-12-25) */ })()`), await ev("AREAS.map(a => recCmb(a.rec) + '/' + recCmb(a.adv)).join()"));
   check('monster roles and levels on the combat scale', await ev(`(() => { const melee = ['goblin','zombie','frostling','spiderling','merfolk','mummy','shade','stormimp','drakeling'];
     return melee.every(t => ['tank','fast'].includes(T[t].role)) && Object.keys(ROLEOF).filter(t => T[t].s !== 'melee').every(t => ['heavy','quick'].includes(T[t].role))
       && CL.goblin <= 6 && CL.dragon === 210 && AREAS.every(a => [...new Set(a.pool.map(q => q[0]))].every(t => Math.abs(CL[t] - (recCmb(a.rec) + 5)) <= (recCmb(a.rec) + 5) * .3)) })()`));
@@ -1861,6 +1861,15 @@ function check(name, ok, detail) {
     G.inv[5] = 'n:cold'; G.inv[6] = 'n:coal'; P.zn = 14; P.x = FORGE.x; P.y = FORGE.y + 30; SMP = null; startSmelt('cold'); const no = !SMP; startSmelt('steel'); 
     if (!on) bad.push('near'); if (!made) bad.push('smelt'); if (!no) bad.push('marcus');
     SMP = null; G = fixG(g); toTown(); return bad.length ? bad.join(' | ') : true })()`); check('region metals: ores in every region, a smelter each for its own bars only, a sword and plate set per metal, never better than a unique of its level', r_ === true, r_ === true ? undefined : r_) }
+  // it2 (2026-12-25): ranged and magic gear for levels 74 to 90, like melee's: a recipe for each piece, no crafted one better than a unique of its level, and it can be made and worn
+  { const r_ = await ev(`(() => { const bad = [], g = JSON.parse(JSON.stringify(G)), W = Object.keys(HGW);
+    if (W.length !== 8 || ARMS.length < HGA0 + 8 || PN.length !== ARMS.length) bad.push('lists');
+    for (const id of W) { const [, s, i] = id.split(':'), w = ITEMS[s][+i]; if (CRR.filter(r => r.id === id && r.st === 'fletch').length !== 1 || !hgWhere(id)) bad.push('recipe ' + id);
+      if (!ITEMS.melee.some((m, k) => k >= ORW0 && m[1] === w[1] && m[2] >= w[2])) bad.push('melee ' + w[0]);
+      for (let j = 0; j < ITEMS[s].length; j++) if (UNQ('w:' + s + ':' + j) && ITEMS[s][j][1] >= w[1] && ITEMS[s][j][2] < w[2]) bad.push('weaker unique ' + ITEMS[s][j][0] + ' < ' + w[0]) }
+    for (let i = HGA0; i < HGA0 + 8; i++) for (let k = 0; k < 3; k++) { const r = CRR.filter(r => r.id === 'a:' + i + ':' + k); if (r.length !== 1 || r[0].st !== 'sew' || r[0].need.some(([q]) => !iName(q) || !(iPrice(q) > 0))) bad.push('set ' + i + ':' + k) }
+    G = newG(); G.styled = 1; toTown(); for (const id of W) { const [, s, i] = id.split(':'); G.lv[s] = 99; G.eq[s] = +i; G.wr = [0, 1, 2].map(() => HGA0 + HGW[id] * 2 + (s === 'magic' ? 1 : 0)); const k = cleanKit(mkKit()); if (k.eq[s] !== +i || k.wr[0] !== G.wr[0] || !(fbB(s) >= .27)) bad.push('kit ' + id) }
+    G = fixG(g); toTown(); return bad.length ? bad.join(' | ') : true })()`); check('ranged and magic gear for levels 74 to 90: a recipe each, never better than a unique of its level, and it goes in the kit (it2)', r_ === true, r_ === true ? undefined : r_) }
   { const r_ = await ev(`(() => { toTown(); state = 'town'; const bad = [], z0 = [P.zn, P.x, P.y], walk = (x, y) => { let n = 0; while (n++ < 900) { const dx = x - P.x, dy = y - P.y, l = Math.sqrt(dx * dx + dy * dy); if (l < 5) return true; zoneMove(P, dx / l, dy / l, 155, .03) } return false };
     /* it2 (2026-12-17): each smelter in a smithy of its own: walk up to its door from outside, in to the furnace, and back out; solid walls, nothing in its way */
     for (const s of SMLT) { if (s.dh) { P.zn = s.z; P.x = s.x; P.y = s.y + 40; if (!(nearForge() && nearForge().sm === s.k)) bad.push(s.k + ' hall'); continue } /* (the bellows forge: in the camp's hall, no building) */const b = s.b, o = WO[s.z], fr = (x, y) => s.up ? cnFree(x - o[0], y - o[1]) : freeAt(x, y), [fx, fy] = ibW(b, 0, b.y1 + 60);

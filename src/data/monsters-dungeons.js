@@ -71,6 +71,9 @@ const ROLEOF={goblin:'fast',archer:'quick',wizard:'heavy',zombie:'tank',bonearch
  mummy:'tank',scorpio:'quick',sandpriest:'heavy',shade:'fast',nightbow:'heavy',voidcaller:'quick',stormimp:'fast',skyarcher:'quick',thunderer:'heavy',
  drakeling:'tank',firebow:'heavy',flamecaller:'quick'}; /* the Lava golem is already the Ashen Forge's slow heavy-hitter */
 for(const t in ROLEOF){const d=T[t],[,h,v,m,c]=ROLES[ROLEOF[t]];d.role=ROLEOF[t];d.hp=Math.max(1,Math.round(d.hp*h));d.sp=Math.round(d.sp*v);d.d=Math.max(1,Math.round(d.d*m));d.rof=(d.rof||1)*c}
+/* the level Captain Garrick recommends (it2, 2026-12-25: "c"): where a scripted player in gear made or bought, with followers, prayers and food, won about half its runs.
+   rec is still each dungeon's own level (its monsters' levels follow it); raise or lower these after a balance change */
+AREAS.forEach((a,i)=>a.adv=[5,22,42,45,58,66,90,90,99,99][i]);
 /* every monster's level, on the players' combat level scale (it2, 2026-12-07): a dungeon's regular monsters sit around its recommended
    combat level + 5 (a little higher or lower by how strong each is), mini-bosses 1.5x that, bosses 2x (the Elder Dragon 2.5x) */
 const CL={};{const reg=t=>Math.round(1.15*Math.sqrt(T[t].hp*T[t].d))+1,rc=r=>Math.max(1,Math.floor(r/2+(r+Math.round(r*.45))/4));

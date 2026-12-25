@@ -166,7 +166,7 @@ function shopQ2(m){const x=150,y=92,w=500;card(x,y,w,360);
   tx(need+' '+iName(id),x+60,yy+15,'#fff',12);
   {const rq=idReq(id),ok=rq.every(([k,v])=>G.lv[k]>=v);tx(rq.map(([k,v])=>SK[k]+' '+v).join(' + '),x+w-24,yy+15,ok?'#9d9':'#f88',10,'right')}tx(q?'handed in '+g+'/'+need+(g<need?'  ·  carrying '+h:''):'carrying '+h,x+60,yy+29,g>=need?'#8f8':'#bbb',10)});
  {const yy=y+74+SHQ[m].length*40;inset(x+16,yy,w-32,36);tx(SHQK+' '+SHQN[m].toLowerCase()+'s',x+24,yy+15,'#e0a0ff',12);
-  tx((q?q.k+'/'+SHQK+'  ·  ':'')+'kills in '+SHQA.map(a=>AREAS[a].n+' ('+AREAS[a].rec+')').join(', '),x+24,yy+29,q&&q.k>=SHQK?'#8f8':'#bbb',9);
+  tx((q?q.k+'/'+SHQK+'  ·  ':'')+'kills in '+SHQA.map(a=>AREAS[a].n+' ('+AREAS[a].adv+')').join(', '),x+24,yy+29,q&&q.k>=SHQK?'#8f8':'#bbb',9);
   tx('while you have the order · (rec. combat lvl)',x+w-24,yy+15,'#999',9,'right')}
  if(!q)btn(x+w/2-90,y+316,180,34,'Take the order',()=>{G.shq[m]={g:SHQ[m].map(()=>0),k:0};save();note('Good. Bring it all here, a bit at a time if you like.',3)},'#3a5a30');
  else btn(x+w/2-90,y+316,180,34,'Hand in what I have',()=>shqHand(m),'#3a5a30')}
@@ -525,7 +525,7 @@ function shopArea(){
   if(i<AP*3||i>=AP*3+3)return;const x=12+(i-AP*3)*262,y=104,lock=i>G.un;
   const tk=taskIn(i);card(x,y,255,360,tk,lock);if(tk){ctx.strokeStyle='#5aff7a';ctx.lineWidth=3;ctx.strokeRect(x+1.5,y+1.5,252,357);ctx.fillStyle='#1e6a2e';ctx.fillRect(x+195,y-8,56,18);ctx.strokeStyle='#5aff7a';ctx.lineWidth=1;ctx.strokeRect(x+195.5,y-7.5,55,17);tx('TASK',x+223,y+5,'#c8ffd0',12,'center')}
   tx(a.n,x+127,y+24,lock?'#888':'#ff0',16,'center');
-  {const rc=recCmb(a.rec);tx('Recommended combat: '+rc+'+',x+127,y+44,cmbLv(G)>=rc?'#9d9':'#f88',11,'center')}
+  {const rc=recCmb(a.adv);tx('Recommended combat: '+rc+'+',x+127,y+44,cmbLv(G)>=rc?'#9d9':'#f88',11,'center')}
   tx('Enemies:',x+12,y+66,'#ddd',11);
   [...new Set(a.pool.map(p=>p[0]))].forEach((k,j)=>tx('- '+T[k].nm+' ('+T[k].s+(T[k].role?' '+ROLES[T[k].role][0].toLowerCase():'')+', lv '+CL[k]+')',x+12,y+82+j*15,'#bbb',10));
   tx('Mini boss (wave 5): '+T[a.mini].nm+', lv '+CL[a.mini],x+12,y+136,'#e8a040',10);

@@ -161,6 +161,7 @@ R({id:'w:magic:12',lv:50,need:[['F:oheart',5],['l:3',2],['K:ruby',1]],st:'fletch
  WTT.forEach(([m,,lv,b,x],t)=>R({id:WTI['xbow:'+t],lv,need:[['B:'+b,t<3?1:2],[['l:1','l:3','l:4','l:4','l:5'][t],2],['F:string',1]].concat(t>2?[[x,t-2]]:[]),st:'fletch',gl:'Crossbows',m:2})); /* data/weapon-kinds.js */
  WTT.forEach(([m,,lv,b],t)=>{const g='K:'+['sapphire','emerald','ruby','diamond','dragonstone'][t],l=['l:1','l:3','l:4','l:4','l:5'][t],B=['B:'+b,1]; /* the kinds of 2026-12-23 */
   [['wand',[B,[l,1],[g,1]],'Wands'],['tome',[B,['F:paper',5],[g,1]],'Tomes'],['globe',[B,[g,2]],'Orbs'],['scystaff',[['B:'+b,2],[l,2],[g,1]],'Scythe staffs'],['sceptre',[['B:'+b,2],[g,1]],'Sceptres'],['lbow',[B,[l,3],['F:string',2]],'Longbows'],['sbow',[B,[l,2],['F:string',1]],'Shortbows']].forEach(([k,need,gl])=>R({id:WTI[k+':'+t],lv,need,st:'fletch',gl,m:2}))});
+ hgRecipes(R); /* data/high-gear.js */
  R({id:'w:magic:10',lv:55,need:[['F:entl',1],['l:2',2],['A:earth',25]],st:'fletch',gl:'Entwood staff (an ent limb)',m:2});
  [['a0',5,'bronze','l:0'],['a1',20,'iron','l:0'],['a2',45,'mithril','l:2'],['a3',65,'adamant','l:3'],['a4',85,'rune','l:4']].forEach(([a,lv,b,l])=>R({id:'A:'+a,n:15,lv,need:[['B:'+b,1],[l,1]],st:'fletch',gl:'Arrows, 15 at a time',m:1.2}));
  GEMK.forEach(g=>R({id:'K:'+g,lv:GEMS[g].lv,need:[['G:'+g,1]],st:'jewel',gl:'Cut gems',job:1}));

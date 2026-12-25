@@ -2,6 +2,14 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-25
+
+- **New ranged and magic gear for levels 74 to 90.** Melee had new metals up to level 90, but bows and staffs stopped at 65. Now Runegold,
+  Thunderite, Obsidian and Liquid metal each also make a bow or crossbow, a staff, a drakeskin set and a robe set. Make the weapons at the fletching
+  bench and the armour at the sewing table, both in the workshop. (Version 156.)
+- **Honest recommended levels on the dungeons.** Captain Garrick's cards now show the combat level the dungeons really need: 4, 19, 36, 38, 50, 57,
+  77, 77, 85 and 85 (they said 1, 10, 19, 27, 36, 44, 53, 62, 70 and 79). The fights themselves haven't changed. (Version 156.)
+
 ## 2026-12-24
 
 - **Version 155 is live on the game server** (versions 153 to 155: the new banker, skin colours, achievements, new names and skill pages).

@@ -28,6 +28,7 @@ In the order they're joined:
 | `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
 | `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
 | `data/weapon-kinds.js` | the kinds of weapon in each metal: rapiers, falchions, spears, battleaxes, crossbows, wands, tomes, orbs, scythe staffs, sceptres, longbows, shortbows, throwing knives (`WKN`, ids in `WTI`), their uniques (`VSR`, `WUQ`), what only they do (`mFan`, `mSweep`, `farK`), their icons (`wtIcon`) |
+| `data/high-gear.js` | ranged and magic gear for levels 74 to 90 (`HGR`): a bow, a staff, a drakeskin and a robe set for each of the four top metals, and their recipes |
 | `data/farm-items.js` | crops and their seeds (`CROP`), and the meals cooked from several things (`MEALR`) |
 | `data/guild-data.js` | the eight guilds (`GDL`): where their grounds are, their benches, trees, rocks, pond, herbs and trap posts, and what is solid there |
 | `data/travel-data.js` | where the giant eagles' roosts (`EGL`) and the mine carts (`MCT`) are |

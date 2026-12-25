@@ -330,6 +330,8 @@ function check(name, ok, detail) {
   await ev("BT.find(b => b.x >= W && b.fn.toString().includes('skInfo')).fn()");
   await wait(120);
   check('clicking a skill opens its page', await ev("skInfo === 'melee' && ['hunt', 'wc', 'cook', 'fish', 'pray', 'summ'].every(k => skillUnlocks(k).length >= 3)"), await ev('skInfo'));
+  check('every skill page keeps its list on the card, a page at a time, and opens at your level', await ev(`(() => { const o = inset, lv = JSON.stringify(G.lv), r = []; let low = 0; inset = (x, y, w, h, c) => { if (x < W) low = Math.max(low, y + h); return o(x, y, w, h, c) };
+    try { for (const k in G.lv) { G.lv[k] = 60; skInfo = k; SKPG.k = ''; draw(); r.push(low <= H - 78); const n = skillUnlocks(k).filter(q => q[0] <= 60).length; r.push(k !== 'smith' || (SKPG.p > 0 && n > 0)); SKPG.p = 99; draw(); r.push(SKPG.p < 9 && low <= H - 78) } } finally { inset = o; G.lv = JSON.parse(lv); SKPG.k = '' } return r.every(v => v) || JSON.stringify([r, low]) })()`) === true);
   await ev("skInfo = null");
 
   // 2b8. The north road: out through the town's north gate to the dungeon keep, Captain Garrick and Sir Aldric

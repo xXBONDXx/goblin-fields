@@ -4,6 +4,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-24
 
+- **Skill pages fit again.** Click a skill in the Stats tab and its unlocks come a page at a time, opening at your level, instead of running off the
+  bottom of the page. (Version 155.)
 - **New names.** Lots of things now have names of our own. Nothing else changed: what you own is still yours, with the same stats.
   Adamantite is **verdite** and runite (with everything rune-made) is **skysteel**. Dragonhide is **drakeskin**, dragonstone is **wyrmstone**,
   and rune essence is **raw essence**. Dragon plate and weapons are **Wyrmforged**, the dragon scimitar is the **Wyrmfang scimitar** and the

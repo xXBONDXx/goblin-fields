@@ -120,7 +120,7 @@ function skillUnlocks(k){let L=[];if(k==='pharm')L=phUnlocks();
  else if(k==='pray')PRAY.forEach(q=>L.push([q.lv,q.n+': '+q.d,'Pick it in the Pray tab; Q turns it on and off. Bones from dungeons and animals train Prayer']));
  else if(k==='slay'){L.push([1,'Tasks from Sir Aldric; +1% damage against your task per level','Sir Aldric, in town']);BOSSQ.forEach(b=>L.push([b.slay,T[b.t].nm+' boss tasks (once you '+b.why+')','Ask Sir Aldric, in town']))}
  else if(k==='summ'){FOLS.forEach(f=>L.push(f.nw?[f.lv,f.n+': it has its own level and points','A quest from High Priestess Elowen, at Moonshadow Abbey']:[f.lv,f.n,'Summon it in a dungeon fight from the Summ tab (keys 4, 5, 6)']));FOLCAP.forEach((l,i)=>{if(i)L.push([l,(i+1)+' followers at once','Comes with the level'])})}
- else if(k==='hunt'){TRAPS.forEach(r=>L.push([r.lv,r.n+' (catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and ')+')',r.u?'Tobias makes it (his Unique page), at the Lakeside':'Tobias sells it, at the Lakeside']));[20,40,60,80].forEach(l=>L.push([l,'Set '+TRAPMAX(l)+' traps at once','Comes with the level']))}
+ else if(k==='hunt'){TRAPS.forEach(r=>L.push([r.lv,r.n+' (catches '+r.a.map(k=>(ANI[k].n.toLowerCase()+'s').replace('foxs','foxes').replace('wolfs','wolves').replace('deers','deer')).join(', ').replace(/, ([^,]*)$/,' and $1')+')',r.u?'Tobias makes it (his Unique page), at the Lakeside':'Tobias sells it, at the Lakeside']));[20,40,60,80].forEach(l=>L.push([l,'Set '+TRAPMAX(l)+' traps at once','Comes with the level']))}
  if(k==='hunt')hAni().forEach(t=>{const h=HUNT.find(q=>q[1]===t),z=[...new Set(HUNT.filter(q=>q[1]===t).map(q=>ZONES[q[0]]))].join(', ');L.push([ANI[t].lv,ANI[t].n+' ('+z+')','Found in: '+z])});
  else if(k==='wc'){AXES.forEach((a,i)=>L.push([a[1],a[0]+(i>=5?' (unique, from Jack)':' (Jack the lumberjack)'),(i>=5?'Jack makes it (his Unique page)':'Jack the lumberjack sells it')+', in the quarry']));Object.entries(TREES).forEach(([q,t])=>L.push([t.lv,t.n+'s: '+LOGS[t.log].n.toLowerCase()+(['maple','yew','magic'].includes(q)?' (the quarry)':''),TREEW[q]||'']));[10,20,30,40,50,60,70,80].forEach((l,i)=>L.push([l,'Log sack: holds '+sackCap(i+2)+' (from Jack)','Jack the lumberjack, in the quarry']))}
  else if(k==='mine'){PICKS.forEach((a,i)=>L.push([a[1],a[0]+(a[5]?' (found)':i>=6?' (Durrik unique)':i>=5?' (Dorrin unique)':' (Dorrin)'),a[5]?PKX[a[5]]+'. Dropped by '+pkSrc(i):i>=6?'Durrik, by the old shaft in the Dark Oak Forest':i>=5?'Dorrin makes it (his Unique page), by the mine in the quarry':'Dorrin sells it, by the mine in the quarry']));for(const o in ORES)L.push([ORES[o].lv,ORES[o].n+(ORES[o].dk?': Dark Oak mine ':': mine ')+ORES[o].L+', '+PKN[ORES[o].pk]+' pick',ORES[o].dk?'Floor '+ORES[o].L+' of the Dark Oak mine, in the east of the Dark Oak Forest'+(ORES[o].L>1?': climb down with a rope':'')+'. Rocks last longer on each floor down':'Level '+ORES[o].L+' of the mine: go down at the mine in the quarry'+(ORES[o].L>1?', and climb down with a rope':'')])}
@@ -143,19 +143,22 @@ const SKHOW={melee:'Hit foes with a melee weapon. Melee is strong against Ranged
  smith:'Take ore to the forge south of the quarry and press E to smelt bars (above iron they need coal). One click smelts all you can of that bar, and Smelt everything does every metal in your bag. With a hammer in your bag, press E at the anvil to make tools (bars and logs), weapons and armour (bars and hides). Or pay Marcus to smelt for you.',
  craft:'Pick flax and herbs in green places, dig clay (quarry) and sand (port), shear sheep, find gems while mining. At the workshop, east of the forge: spin, weave, sew, fletch, cut gems, make jewellery, pots, glass, traps and furniture, and runes at the obelisk.',
  fish:'Keep a fishing rod and some bait in your bag (Pip sells both), and press E by the ripples at the Lakeside or the port (south of the savanna). Each catch uses one bait.'};
+let SKPG={k:'',p:0}; /* the skill page's list: which page, and of which skill. 32 lines a page; it opens at your level */
 function drawSkillInfo(){const k=skInfo,x=30,y=30,w=W-60,h=H-60,L=skillUnlocks(k),nd=need(G.lv[k],k);
  BT=BT.filter(b=>b.x>=W);
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-VX,0,VWD(),H);card(x,y,w,h);
  ctx.fillStyle=COL[k];ctx.fillRect(x+20,y+18,14,14);tx(SK[k].toUpperCase(),x+42,y+31,'#ffd860',18);
  tx(G.lv[k]>=MAXLV?'Level '+MAXLV+'   ·   '+xpTot(G,k).toLocaleString()+' xp in all':'Level '+G.lv[k]+'   ·   '+Math.floor(G.xp[k]).toLocaleString()+' / '+nd.toLocaleString()+' xp to level '+(G.lv[k]+1),x+w-20,y+31,'#ddd',11,'right');
- wrap(SKHOW[k],92).forEach((l,i)=>tx(l,x+20,y+56+i*14,'#bbb',11));
- tx('WHAT EACH LEVEL UNLOCKS',x+20,y+98,'#ffd860',12);
- const cols=L.length>30?3:L.length>14?2:1,per=Math.ceil(L.length/cols),cw=(w-40)/cols,mc=cols>2?26:cols>1?44:90;
- let hv=null;L.forEach(([lv,t,wh],i)=>{const c=Math.floor(i/per),r=i%per,rx=x+20+c*cw,ry=y+112+r*22,ok=G.lv[k]>=lv;
+ const W0=wrap(SKHOW[k],98);W0.forEach((l,i)=>tx(l,x+20,y+54+i*14,'#bbb',11));const yh=Math.max(98,58+W0.length*14+8);
+ tx('WHAT EACH LEVEL UNLOCKS',x+20,y+yh,'#ffd860',12);
+ const per=Math.floor((h-58-yh-14)/22),cols=L.length>14?2:1,pp=per*cols,np=Math.max(1,Math.ceil(L.length/pp)),cw=(w-40)/cols;
+ if(SKPG.k!==k)SKPG={k,p:np<2?0:Math.floor(Math.max(0,L.filter(q=>q[0]<=G.lv[k]).length-1)/pp)};SKPG.p=cl(SKPG.p,0,np-1);
+ let hv=null;L.slice(SKPG.p*pp,SKPG.p*pp+pp).forEach(([lv,t,wh],i)=>{const c=Math.floor(i/per),r=i%per,rx=x+20+c*cw,ry=y+yh+14+r*22,ok=G.lv[k]>=lv;
   if(wh&&mx>=rx&&mx<rx+cw-10&&my>=ry&&my<ry+20)hv=[t,'Where: '+wh];
-  inset(rx,ry,cw-10,20);tx('Lv '+lv,rx+6,ry+14,ok?'#9d9':'#888',11);tx(t.length>mc?t.slice(0,mc-1)+'…':t,rx+56,ry+14,ok?'#fff':'#999',11);if(ok)tx('✓',rx+cw-24,ry+14,'#9d9',11)});
- btn(x+w-160,y+h-48,140,34,'Close [Esc]',()=>{skInfo=null});
- tx('Hover an unlock to see where to find it',x+w-20,y+98,'#9a8a6a',10,'right');if(hv&&!menu){const o=tip;tip=hv;drawTip();tip=o}
+  inset(rx,ry,cw-10,20);tx('Lv '+lv,rx+6,ry+14,ok?'#9d9':'#888',11);const mc=cols>1?37:88;tx(t.length>mc?t.slice(0,mc-1)+'…':t,rx+56,ry+14,ok?'#fff':'#999',11);if(ok)tx('✓',rx+cw-26,ry+14,'#9d9',11)});
+ if(np>1){btn(x+w-400,y+h-48,46,34,'<',()=>{SKPG.p--},null,SKPG.p<1);tx('Page '+(SKPG.p+1)+' of '+np,x+w-290,y+h-26,'#ddd',12,'center');btn(x+w-226,y+h-48,46,34,'>',()=>{SKPG.p++},null,SKPG.p>=np-1)}
+ btn(x+w-160,y+h-48,140,34,'Close [Esc]',()=>{skInfo=null;SKPG.k=''});
+ tx('Hover an unlock to see where to find it',x+w-20,y+yh,'#9a8a6a',10,'right');if(hv&&!menu){const o=tip;tip=hv;drawTip();tip=o}
  BT.push({x:0,y:0,w:W,h:H,fn:()=>{}}); /* nothing under the page can be clicked */
 }
 /* the canvas fills the window (CSS); its backing store matches the shown size so text and pixels stay sharp.

@@ -198,8 +198,8 @@ function check(name, ok, detail) {
     startCook(); for (let i = 0; i < 40 && CKP; i++) cookUpdate(0.5)`);
   check('cooking raw meat on the campfire', await ev("G.inv[20] !== 'h:rabbit:0' && (G.inv[20] === null || G.inv[20] === 'f:rabbit')"), await ev('[G.inv[20], G.xp.cook]'));
   check('a wolf needs a higher Cooking level', await ev("G.inv[21] === 'h:wolf:0'"), await ev('G.inv[21]'));
-  await ev("G.lv.cook = 60; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
-  check('and cooking tools', await ev("G.inv[21] === 'h:wolf:0' && /cooking tools/.test(tmsg)"), await ev('[G.inv[21], tmsg]'));
+  await ev("G.lv.cook = 60; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5); window._t = tmsg");
+  check('and cooking tools', await ev("G.inv[21] === 'h:wolf:0' && /cooking tools/.test(window._t)"), await ev('[G.inv[21], window._t]'));
   await ev("G.inv[23] = 't:0'; startCook(); for (let i = 0; i < 10 && CKP; i++) cookUpdate(0.5)");
   check('with tools and the level, a wolf steak', await ev("G.inv[21] === 'f:wolf' && FOOD.wolf.h > 0"), await ev('G.inv[21]'));
   const ck = await ev(`(() => { const R0 = Math.random; Math.random = () => .99; G.inv[24] = 'q:shrimp'; G.inv[25] = 'h:rabbit:0'; const L = cookList().map(e => e[0]); const r = [L.includes('q:shrimp') && L.includes('h:rabbit:0')];
@@ -219,7 +219,7 @@ function check(name, ok, detail) {
       for (const i of L) { const a = A[i]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'melee') } evStep(.02); ok.push(WEV.k === -1 && G.bank - b0 === 2500 && L.every(i => A[i].dead > 0)) }
     { const q = EVS[1][0]; goW(q.x + 40, q.y); ok.push(force(1, 0) && evNear()); const b0 = G.bank; let n = 0; while (WEV.k === 1 && n++ < 99) evHit(P, { d: 80 }); ok.push(G.bank - b0 === 1500) }
     { const q = EVS[2][0]; goW(q.x + 40, q.y); ok.push(force(2, 0) && evNear()); goW(q.x + 4000, q.y); evHit(P, { d: 1 }); ok.push(WEV.hp === WEV.max); goW(q.x + 40, q.y); let n = 0; while (WEV.k === 2 && n++ < 99) evHit(P, { d: 1 }); ok.push(WEV.k === -1) }
-    { const q = EVS[3][0]; goW(q.x + 100, q.y); ok.push(force(3, 0)); const a = A[EVA[3][0][0]]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'ranged'); ok.push(WEV.k === -1 && (G.inv.includes('F:gant') || G.claim.includes('F:gant'))); evStep(.02); ok.push(a.dead > 0) }
+    { const q = EVS[3][0]; goW(q.x + 100, q.y); ok.push(force(3, 0)); const a = A[EVA[3][0][0]]; a.x = P.x + 20; a.y = P.y; hitAnimal(a, P, 99999, 'ranged'); ok.push(WEV.k === -1 && [...G.inv, ...G.claim].some(v => v === 'F:gant' || v === 'v:F:gant') /* 1 in 50 is a golden one */); evStep(.02); ok.push(a.dead > 0) }
     { const q = EVS[4][0]; goW(q.x, q.y); force(4, 0); const g = evGold(); goW(q.x + 5000, q.y); ok.push(g === 3 && evGold() === 1) }
     { force(5, 0); ok.push(evBite({ mon: 1 }) === 1.25 && evBite({}) === 1); evStep(400); ok.push(WEV.k === -1 && WEV.cd >= 1200 - 400) }
     { WEV = newWev(); const seen = new Set(); for (let i = 0; i < 400000 && seen.size < EVK.length; i++) { evStep(1); if (WEV.k >= 0) seen.add(WEV.k) } ok.push(seen.size === 24) }

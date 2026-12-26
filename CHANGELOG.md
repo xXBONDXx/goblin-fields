@@ -2,6 +2,12 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-26
+
+- **A completion log.** Click the cup at the top right, then "Completion log": one page with everything there is to do (skills, achievements, dungeons, bosses,
+  quests, unique items, pets, potions, fish, teleport stones) and how much of it you've done. Click a part to see what's left. Do all of it and you can take the
+  **Cape of Completion**, as good as the best cape there is, with gold stars behind you as you walk. (Version 158.)
+
 ## 2026-12-25
 
 - **Version 157 is live on the game server** (the easier Desert Tomb and Storm Peaks).

@@ -206,7 +206,7 @@ function drawPlayer(p,name){if(V3W&&p!==P&&WO[p.zn]&&!ibSee(p.zn,p.x,p.y))return
   if(p.rt>0)for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(p.x-18+i*12,p.y+12);ctx.lineTo(p.x-14+i*9,p.y-6);ctx.stroke()}}
  p=p||P;const me=p===P,look=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr;
  const fl=p.flash>0,an={mv:p.mv,wk:p.wk||0},bob=p.mv?-Math.abs(Math.sin(an.wk))*1.5:Math.sin(performance.now()/450)*.6;
- if(look.cp===200&&!p.ghost)fireTrail(p,!!p.mv);
+ if(look.cp===200&&!p.ghost)fireTrail(p,!!p.mv);if(look.cp===200+CLCAPE&&!p.ghost)starTrail(p,!!p.mv);
  if(p.ghost)ctx.globalAlpha=.4;
  ctx.save();ctx.translate(0,Math.round(bob));drawHero(p.x,p.y,look,fl,an,fl?null:wr);ctx.restore();
  drawEmo(p);

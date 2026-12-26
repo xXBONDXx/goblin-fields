@@ -2364,6 +2364,18 @@ function check(name, ok, detail) {
     draw(); BT.find(b => b.x === W + 27 && b.y === 2).fn(); r.push(!!ACHV); let seen = 0; ACHT.forEach((t, i) => { ACHV.t = i; for (ACHV.pg = 0; ;) { const p = ACHV.pg; draw(); if (ACHV.pg < p) break; seen++; ACHV.pg++; if (seen > 40) break } }); r.push(seen >= 9 && seen < 40);
     dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); r.push(!ACHV); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v) || JSON.stringify(r) })()`);
   check('achievements: old saves get what they did already, once done stays done, none for a new character, every page draws, Esc closes', ach === true, String(ach));
+  // the completion log (the 1.0 plan, 2026-12-26)
+  const cl1 = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = []; G = newG(); G.id = 'x'; CLN = null; let c = clCount();
+    r.push(c.d <= 2 && c.a > 300 && CLSEC.every((s, i) => c.s[i][1] > 0 && s.l().every(q => typeof q[0] === 'string' && q[0] && typeof q[1] === 'boolean' && typeof q[2] === 'string')), clPct(0, 9) === '0.0%', clPct(999999, 1000000) === '99.9%');
+    clTake(); r.push(!G.cdn && !owned(CLCID)); achOpen(); draw(); BT.find(b => b.x === CUIR[0] + CUIR[2] - 196 && b.y === CUIR[1] + 8).fn(); r.push(!!CLV && !ACHV); draw();
+    CLSEC.forEach((s, i) => { for (const left of [0, 1]) { CLV = { s: i, pg: 0, left }; draw(); CLV.pg = 99; draw(); r.push(CLV.pg < 20) } }); CLV = { s: -1, pg: 0, left: 0 }; draw();
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); r.push(!CLV);
+    for (const k in G.lv) G.lv[k] = MAXLV; G.ach = {}; ACH.forEach(q => { G.ach[q.k] = 1 }); G.clr = AREAS.map(() => 1); if (G.hcl) G.hcl = AREAS.map(() => 1); G.kpc = 1; G.spc = SPF.map(() => 1); G.rbk = RBS.map(() => 1); G.tut = 2; G.bls = { s: 3 };
+    UNQ('x'); for (const id of UNQS) G.log[id] = 1; PETS.forEach((p, i) => { G.log['e:' + i] = 1 }); PHR.forEach(q => { G.ph.j[q.k] = 1 }); for (const k in FISH) G.log['q:' + k] = 1; G.tps = TPS.map(q => q.id);
+    const qd = QLO.length; CLT = 0; c = clCount(); r.push(c.a - c.d === qd || JSON.stringify([c.a, c.d, qd, c.s])); G.cdn = 1; clTake(); r.push(owned(CLCID), iPrice(CLCID) === 0, !okTrade(CLCID), iTip(CLCID).length > 5);
+    G.cape = CLCID; G.inv = G.inv.map(v => v === CLCID ? null : v); const n = G.inv.filter(Boolean).length; clTake(); r.push(G.inv.filter(Boolean).length === n); const k = mkKit(); r.push(cleanKit(k).look.cp === 200 + CLCAPE, k.dv.melee >= .1); P.kit = k; P.mv = 1; draw(); draw();
+    G = JSON.parse(g0); P.kit = mkKit(); CLN = null; return r.every(v => v === true) || JSON.stringify(r) })()`);
+  check('the completion log: every section counts and draws, nothing for a new character, the cape only at 100%, once, not for sale', cl1 === true, String(cl1));
   // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
   check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
     const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;

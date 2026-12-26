@@ -42,14 +42,14 @@ function achStep(dt){ACHC-=dt;if(ACHC>0||PRED||!G||!P||state==='play')return;ACH
  const N=ACH.filter(q=>{if(G.ach[q.k])return false;const [a,b]=q.v();return a>=b});if(!N.length)return;for(const q of N)G.ach[q.k]=1;save();
  if(old)return note('Achievements are here, and you had already done '+N.length+'! Click the cup at the top right.',5);
  sfx('level',300);burst(P.x,P.y-40,40,['#ffd860','#fff2a0','#e8a030'],190,1.1,-30);note(N.length>1?N.length+' achievements: '+N.map(q=>q.n).slice(0,2).join(', ')+(N.length>2?' and more':'')+'!':'Achievement: '+N[0].n+'! ('+N[0].d+')',4.5)}
-const achOpen=()=>{ENC=null;ACHV={t:0,pg:0};sfx('click')};
+const achOpen=()=>{ENC=null;CLV=null;ACHV={t:0,pg:0};sfx('click')};
 function achCup(x,y,s,c){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(-4.2,-2.6,2.4,1.2,5);ctx.stroke();ctx.beginPath();ctx.arc(4.2,-2.6,2.4,-1.9,1.9);ctx.stroke();
  ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-4.4,-6);ctx.lineTo(4.4,-6);ctx.quadraticCurveTo(4.2,1.4,1,2.2);ctx.lineTo(1,4.4);ctx.lineTo(3.6,4.4);ctx.lineTo(3.6,6.4);ctx.lineTo(-3.6,6.4);ctx.lineTo(-3.6,4.4);ctx.lineTo(-1,4.4);ctx.lineTo(-1,2.2);ctx.quadraticCurveTo(-4.2,1.4,-4.4,-6);ctx.fill();ctx.restore()}
 /* the button in the side panel's top row */
-function achBtn(x){const bx=x+27,by=2,h=inR(bx,by,20,18),o=!!ACHV;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,19,17);achCup(bx+10,by+9,1,h||o?'#ffe080':'#d8b860');
- BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(ACHV)ACHV=null;else achOpen()}});if(h)tip=['Achievements','Done: '+ACH.filter(achDone).length+' of '+ACH.length]}
+function achBtn(x){const bx=x+27,by=2,h=inR(bx,by,20,18),o=!!(ACHV||CLV);ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,19,17);achCup(bx+10,by+9,1,h||o?'#ffe080':'#d8b860');
+ BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(ACHV||CLV)ACHV=CLV=null;else achOpen()}});if(h)tip=['Achievements and completion log','Achievements: '+ACH.filter(achDone).length+' of '+ACH.length,'Everything: '+(c=>clPct(c.d,c.a))(clCount())]}
 function drawAch(){const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
- const D=ACH.filter(achDone);achCup(x+26,y+20,1.3,'#ffd860');tx('ACHIEVEMENTS',x+44,y+26,'#ffd860',16);tx(D.length+' of '+ACH.length+' done  ·  '+achPts(D)+' of '+achPts(ACH)+' points',x+w-50,y+25,'#ddd',12,'right');btn(x+w-38,y+8,26,24,'X',()=>{ACHV=null},'#6a2a1a');
+ const D=ACH.filter(achDone);achCup(x+26,y+20,1.3,'#ffd860');tx('ACHIEVEMENTS',x+44,y+26,'#ffd860',16);tx(D.length+' of '+ACH.length+' done  ·  '+achPts(D)+' of '+achPts(ACH)+' points',x+w-206,y+25,'#ddd',12,'right');btn(x+w-38,y+8,26,24,'X',()=>{ACHV=null},'#6a2a1a');btn(x+w-196,y+8,148,24,'Completion log',clOpen);
  ACHT.forEach(([k,n],i)=>{const L=ACH.filter(q=>q.t===k);btn(x+14+i*150,y+42,144,28,n+'  '+L.filter(achDone).length+'/'+L.length,()=>{ACHV.t=i;ACHV.pg=0},ACHV.t===i?'#7a5a2a':null)});
  const L=ACH.filter(q=>q.t===ACHT[ACHV.t][0]),np=Math.ceil(L.length/ACHPP);ACHV.pg=cl(ACHV.pg,0,np-1);
  L.slice(ACHV.pg*ACHPP,ACHV.pg*ACHPP+ACHPP).forEach((q,i)=>{const bw=(w-38)/2,bx=x+14+(i%2)*(bw+10),by=y+80+Math.floor(i/2)*76,ok=achDone(q),[a,b]=q.v();inset(bx,by,bw,70,ok?'#3a3016':null);if(ok){ctx.strokeStyle='#c8a040';ctx.strokeRect(bx+.5,by+.5,bw-1,69)}

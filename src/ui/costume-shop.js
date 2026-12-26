@@ -111,6 +111,20 @@ function csFx(k,x,y,s,back){const F=CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const
   else if(F.s==='smoke'){ctx.beginPath();ctx.arc(X,Y,3.6*sz*s,0,7);ctx.fill()}
   else{const q=(F.s==='fly'?.9:1.7)*s,g=ctx.globalAlpha;ctx.globalAlpha=g*.3;ctx.beginPath();ctx.arc(X,Y,q*2.4,0,7);ctx.fill();ctx.globalAlpha=g;ctx.beginPath();ctx.arc(X,Y,q,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(X,Y,q*.45,0,7);ctx.fill()}}
  ctx.restore()}
+/* the glow round whoever bought something here (it2, 2026-12-26: "a little highlight" for any $2.99 pack, "a special one" for the Supporter Pack). It shows whatever you wear.
+   0 none, 1 a pack: a soft pale rim; 2 the Supporter Pack: gold, wider, breathing, with a glint running up it. look.gx = switched off; others see look.gl, in the kit's look. Show only */
+const csGlow=()=>{const L=G&&G.look;return !L||L.gx?0:csOwn(CSH[0])?2:CSH.some(csOwn)?1:0};
+const csGlowSw=()=>{if(G.look.gx)delete G.look.gx;else G.look.gx=1;save();sfx('click')};
+const CSGL=[null,{c:'#d8f0ff',r:[[3.4,.10],[2.2,.16],[1.2,.3]],a:.85},{c:'#ffc830',r:[[5.4,.09],[3.8,.14],[2.4,.22],[1.3,.45]],a:1}];
+/* the rim of picture s (z = its pixels per unit), in its own small canvas: made once per picture and kept with it */
+function csRim(s,gl,z){const q=s.rim||(s.rim=[]);if(q[gl])return q[gl];const D=CSGL[gl],f=Math.min(1,2.5/z),u=z*f,m=Math.ceil(D.r[0][0]*u*1.3)+2,w=Math.ceil(s.w*f)+2*m,h=Math.ceil(s.h*f)+2*m,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.g=c.getContext('2d');return c};
+ const t=mk(),o=mk();t.g.drawImage(s.cv,0,0,s.w,s.h,m,m,s.w*f,s.h*f);t.g.globalCompositeOperation='source-in';t.g.fillStyle=D.c;t.g.fillRect(0,0,w,h);
+ for(const [r,a] of D.r){o.g.globalAlpha=a*.5;for(let i=0;i<12;i++)o.g.drawImage(t,Math.cos(i*Math.PI/6)*r*u,Math.sin(i*Math.PI/6)*r*u)}return q[gl]={cv:o,m,f}}
+/* draw it behind the picture, whose top left corner is at (x, y), z of its pixels to a unit there; big = how much bigger than in the world it's shown */
+function csHalo(s,gl,x,y,z,big){if(!CSGL[gl]||!s||!s.cv)return;const R=csRim(s,gl,z*(big||1)),k=z*R.f,X=x-R.m/k,Y=y-R.m/k,w=R.cv.width/k,h=R.cv.height/k,t=performance.now()/1000,a=ctx.globalAlpha;
+ ctx.globalAlpha=a*CSGL[gl].a*(gl===2?.82+.18*Math.sin(t*2.2):1);ctx.drawImage(R.cv,X,Y,w,h);
+ if(gl===2){const p=t/2.6%1.6,H=R.cv.height;ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const b=Math.max(0,Math.round((1.1-p*1.2+i*.05)*H)),e=Math.min(H,Math.round((1.15-p*1.2+i*.05)*H));if(e<=b)continue;ctx.globalAlpha=a*[.3,.65,1,.65,.3][i];ctx.drawImage(R.cv,0,b,R.cv.width,e-b,X,Y+b/k,w,(e-b)/k)}ctx.globalCompositeOperation='source-over'}
+ ctx.globalAlpha=a}
 const csZ=F=>{F.z=1;return F}; /* drawn with true depth (cmp3, picZ in 3d/engine.js) */
 const csOf=ac=>{for(const i of ac||[])if(PCOS[i]&&PCOS[i].sh!=null)return PCOS[i].sh;return -1};
 /* a player's look in costume k, with their own weapon and cape */
@@ -124,7 +138,7 @@ function csBuy(c){if(!G.dev||csOwn(c))return false;const m=G.dev.pay==null?CSPAY
 function csWear(c){if(!csOwn(c))return;G.look.ac=[c.i];if(c.su)G.look.su=1;save()}
 function csTake(){G.look.ac=[];save()}
 /* back to the start: everything bought here is gone, and the money is back */
-function csReset(){G.cos=(G.cos||[]).filter(i=>PCOS[i].sh==null);G.look.ac=(G.look.ac||[]).filter(i=>PCOS[i].sh==null);delete G.look.su;G.dev.pay=CSPAY;CSB=false;save();sfx('click')}
+function csReset(){G.cos=(G.cos||[]).filter(i=>PCOS[i].sh==null);G.look.ac=(G.look.ac||[]).filter(i=>PCOS[i].sh==null);delete G.look.su;delete G.look.gx;G.dev.pay=CSPAY;CSB=false;save();sfx('click')}
 /* a costume's little picture: you in it, made one a frame and kept while your look stays the same */
 function csPic(k){const L=G.look,key=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,SCL]);if(CSF.key!==key){CSF=[];CSF.key=key}if(CSF[k]||CSF.t===FEN.t)return CSF[k];CSF.t=FEN.t;
  const F=csZ(hum3(csSpec(L,k),pose3(8))),c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=Math.sin(FENP);FENL.forEach((v,i)=>LT3[i]=v);
@@ -140,12 +154,24 @@ function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G
  else btn(58,446,170,36,on?'Take off':'Wear',()=>{on?csTake():csWear(c);sfx('click')},on?null:'#3a6a30');
  /* right: the pretend purse, the Supporter Pack, the costumes */
  card(282,88,506,406);ctx.fillStyle='#5a1a4a';ctx.fillRect(292,98,486,22);tx('TEST SHOP: pretend money only. Nothing here costs real money.',535,113,'#ffc8f0',11,'center');
- tx('Pretend money: '+csM(m),296,142,'#8fe08f',13);btn(560,126,80,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(648,126,130,24,'Start over',csReset,'#5a2a2a');
- const cell=(k,x,y,w,h)=>{const q=CSH[k],sel=k===CSS;card(x,y,w,h,sel);const p=csPic(k),px=q.su?x+48:x+w/2,py=q.su?y+h-18:y+70;ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();if(p&&p.cv)ctx.drawImage(p.cv,px-p.ax/SCL,py-p.ay/SCL,p.w/SCL,p.h/SCL);ctx.restore();
+ txFit('Pretend money: '+csM(m),296,142,'#8fe08f',13,'left',176);if(CSH.some(csOwn))btn(478,126,76,24,G.look.gx?'Glow: off':'Glow: on',csGlowSw,G.look.gx?null:'#3a6a30');btn(560,126,80,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(648,126,130,24,'Start over',csReset,'#5a2a2a');
+ const cell=(k,x,y,w,h)=>{const q=CSH[k],sel=k===CSS;card(x,y,w,h,sel);const p=csPic(k),px=q.su?x+48:x+w/2,py=q.su?y+h-18:y+70;ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();if(p&&p.cv){csHalo(p,q.su?2:1,px-p.ax/SCL,py-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,px-p.ax/SCL,py-p.ay/SCL,p.w/SCL,p.h/SCL)}ctx.restore();
   const st=csOn(q)?'Wearing':csOwn(q)?'Yours':csM(q.p),sc=csOwn(q)?'#9d9':'#e8c020';
   if(q.su){tx('★ SUPPORTER PACK',x+100,y+28,'#ffd860',14);wrap(q.d,50).forEach((l,i)=>tx(l,x+100,y+48+i*14,'#ddd',10));tx('Thank you for keeping the game free for everyone.',x+100,y+84,'#a89878',10);tx(st,x+w-14,y+28,sc,14,'right')}
   else{txFit(q.n,x+w/2,y+h-22,'#fff',11,'center',w-8);tx(st,x+w/2,y+h-7,sc,11,'center')}
   BT.push({x,y,w,h,fn:()=>{CSS=k;CSB=false;sfx('click')}})};
  cell(0,292,158,486,96);for(let k=1;k<CSH.length;k++){const j=(k-1)%4,r=(k-1)>>2;if(r<2)cell(k,292+j*123,260+r*106,117,100+(r?0:0))}
  txFit(c.d,535,484,'#bbb',10,'center',490)}
-SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free.';
+/* the Supporter page of the completion log (it2, 2026-12-26: "a supporter section in the collection", "a way to turn them on and off"): the packs you own, each on or off, and the glow.
+   Not part of the 100%: nothing you'd have to pay for counts. Until the shop opens for real only dev mode shows it (csSup) */
+const csSup=()=>!!(G&&(G.dev||CSH.some(csOwn)));
+function drawSup(x,y,w,h){const n=CSH.filter(csOwn).length,g=csGlow();btn(x+14,y+8,70,24,'< Back',()=>{CLV={s:-1,pg:0,left:0};sfx('click')});tx('SUPPORTER',x+98,y+27,'#ffd860',16);tx(n+' of '+CSH.length+' packs yours',x+w-54,y+26,'#ddd',12,'right');
+ inset(x+14,y+42,w-28,44,n&&!G.look.gx?'#3a3016':null);tx(n?(csOwn(CSH[0])?'Golden Supporter glow':'Soft pack glow'):'Any pack gives you a glow, the Supporter Pack a golden one',x+28,y+61,n?'#ffe080':'#ddd',13);tx(n?(g?'On: everyone sees it round you.':'Off: nobody sees it.'):'Looks only. The whole game stays free.',x+28,y+77,'#aaa',10);
+ if(n)btn(x+w-150,y+50,124,28,g?'Glow: on':'Glow: off',csGlowSw,g?'#3a6a30':'#5a2a2a');
+ const cw=(w-28-4*8)/5,ch=Math.floor((h-94-14-8)/2);CSF.t=-1;CSH.forEach((c,k)=>{const own=csOwn(c),on=csOn(c),bx=x+14+(k%5)*(cw+8),by=y+94+Math.floor(k/5)*(ch+8),p=csPic(k),cx=bx+cw/2,fy=by+ch-62;inset(bx,by,cw,ch,on?'#2c3418':own?'#3a3016':null);
+  if(on||c.su&&own){ctx.strokeStyle=on?'#8fe08f':'#c8a040';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,cw-1,ch-1)}
+  if(p&&p.cv){ctx.globalAlpha=own?1:.3;if(own&&!G.look.gx)csHalo(p,c.su?2:1,cx-p.ax/SCL,fy-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,cx-p.ax/SCL,fy-p.ay/SCL,p.w/SCL,p.h/SCL);ctx.globalAlpha=1}
+  txFit((c.su?'★ ':'')+c.n,cx,by+ch-42,own?c.su?'#ffd860':'#fff':'#998',12,'center',cw-10);
+  if(own)btn(bx+14,by+ch-34,cw-28,26,on?'On':'Off',()=>{on?csTake():csWear(c);sfx('click')},on?'#3a6a30':'#5a2a2a');else tx('Not yours yet',cx,by+ch-17,'#887',10,'center')});
+ {const bx=x+14+4*(cw+8),by=y+94+ch+8;if(G.dev)btn(bx+14,by+ch/2-28,cw-28,30,'Costume shop',()=>{CLV=null;csOpen()});tx('One costume',bx+cw/2,by+ch/2+24,'#aaa',10,'center');tx('at a time',bx+cw/2,by+ch/2+38,'#aaa',10,'center')}}
+SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free. Every pack adds a glow round you.';

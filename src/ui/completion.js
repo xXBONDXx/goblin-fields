@@ -20,13 +20,14 @@ const CLSEC=[
  {k:'stone',n:'Teleport stones',c:'#60e0d0',l:()=>TPS.filter(q=>q.id!=='town').map(q=>[q.n,tpsHas(q.id),'Magic '+q.lv])}];
 /* the counts, worked out at most once a second: [done, all] for each section, and together */
 function clCount(){const now=performance.now();if(CLN&&CLN.g===G&&now-CLT<1000)return CLN;CLT=now;const s=CLSEC.map(q=>{const L=q.l();return [L.filter(r=>r[1]).length,L.length]}),d=s.reduce((a,v)=>a+v[0],0),a=s.reduce((x,v)=>x+v[1],0);return CLN={g:G,s,d,a}}
-const clPct=(d,a)=>d>=a?'100%':(Math.floor(d/a*1000)/10).toFixed(1)+'%',clOpen=()=>{ENC=null;ACHV=null;CLT=0;CLV={s:-1,pg:0,left:0};sfx('click')};
+const clPct=(d,a)=>d>=a?'100%':(Math.floor(d/a*1000)/10).toFixed(1)+'%',clOpen=()=>{ENC=null;ACHV=null;CLT=0;CLV={s:-1,pg:0,left:0};sfx('click')}; /* s: which section, -1 = the front page, -2 = the Supporter page (drawSup, costume-shop.js) */
 function clTake(){const c=clCount();if(!G.cdn&&c.d<c.a)return;if(owned(CLCID)||G.cape===CLCID)return note('You already have your Cape of Completion.',2.5);if(!invAdd(CLCID))return note('Your inventory is full!',2.5);
  const first=!G.cdn;G.cdn=1;G.log[CLCID]=1;save();if(first){sfx('level');lvlFw();burst(P.x,P.y-40,60,['#ffd860','#fff2a0','#8fd8ff','#ff9ad8'],220,1.4,-30);note('You have done it all. The Cape of Completion is yours!',7)}else note('Here is your cape again.',2.5)}
 function drawCl(){const [x,y,w,h]=CUIR,C=clCount();BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
  const bar=(bx,by,bw,bh,f,c)=>{ctx.fillStyle='#111';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=c;ctx.fillRect(bx+1,by+1,(bw-2)*Math.min(1,f),bh-2)};
  btn(x+w-38,y+8,26,24,'X',()=>{CLV=null},'#6a2a1a');
- if(CLV.s<0){tx('COMPLETION LOG',x+20,y+27,'#ffd860',16);btn(x+w-190,y+8,142,24,'Achievements',()=>{CLV=null;achOpen()});
+ if(CLV.s===-2&&csSup())drawSup(x,y,w,h);
+ else if(CLV.s<0){tx('COMPLETION LOG',x+20,y+27,'#ffd860',16);if(csSup())btn(x+w-310,y+8,112,24,'★ Supporter',()=>{CLV={s:-2,pg:0,left:0};sfx('click')},'#6a5020');btn(x+w-190,y+8,142,24,'Achievements',()=>{CLV=null;achOpen()});
   tx(clPct(C.d,C.a),x+20,y+74,'#fff',30);tx(C.d.toLocaleString('en-US')+' of '+C.a.toLocaleString('en-US')+' things done',x+150,y+58,'#ddd',12);bar(x+150,y+66,w-370,12,C.d/C.a,'#c8a040');
   {const own=G.cdn||C.d>=C.a,has=owned(CLCID)||G.cape===CLCID,bx=x+w-206;inset(bx,y+40,192,50,own?'#3a3016':null);ctx.globalAlpha=own?1:.35;drawIcon(CLCID,bx+4,y+43,44);ctx.globalAlpha=1;
    if(own&&!has)btn(bx+56,y+51,128,28,'Take your cape',clTake,'#3a6a30');else{tx(own?'Yours for good':'Cape of Completion',bx+54,y+61,own?'#ffe080':'#ddd',11);tx(own?'Well done!':'at 100%',bx+54,y+77,'#aaa',10)}if(inR(bx,y+40,192,50))tip=iTip(CLCID)}

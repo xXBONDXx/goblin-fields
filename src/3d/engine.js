@@ -162,7 +162,7 @@ function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};mLoCheck();const q=Math.max(1,Math.mi
  const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);const ow=o.ow==null?Math.max(1.2,1.1*q):o.ow*q;if(o.cy!=null){if(s)return s;const put=p=>{s=p||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s)};if(GLJ){if(!GLJ.has(K))GLJ.set(K,{F:faces3(key,fr,mk),yaw:ry,k,ow,flash:fl,done:put});return null}if(performance.now()<M3T)put(pnt3(faces3(key,fr,mk),ry,k,ow,fl));return s}
  if(s){S3.delete(K);S3.set(K,s);m3lPut(LK,s)}else{const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
   else{s=pnt3(faces3(key,fr,mk),ry,k,ow,fl)||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s);m3lPut(LK,s)}}
- if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
+ if(!s.cv)return;const z=s.z||zq*q;if(o.gl)csHalo(s,o.gl,x-s.ax/z,y-s.ay/z+(o.dy||0),z);ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
 /* the walk frame for a walk phase, or idle */

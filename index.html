@@ -2747,7 +2747,7 @@ const pw=(b,n)=>{let r=1;for(let i=0;i<n;i++)r*=b;return r};
    It goes to every other player online, so it never holds anything the player typed (no name: names come from the
    server). un / cb: dungeons unlocked and bosses beaten, so everyone can check a request to go into a dungeon. */
 function mkKit(){
- const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0,su:L.su===1?1:0},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
+ const f=full(),L=G.look,k={look:{sex:L.sex,skin:L.skin,hair:L.hair,hc:L.hc,shirt:L.shirt,legs:L.legs,body:L.body|0,cp:capeCode(G.cape),ac:(L.ac||[]).slice(0,PCOSMAX),ad:Array.isArray(L.ad)?L.ad.slice(0,3):[-1,-1,-1],at:L.at|0,su:L.su===1?1:0,gl:csGlow()},eq:{melee:efW('melee'),ranged:efW('ranged'),magic:efW('magic')},wr:G.wr.slice(),st:G.style,pid:G.prayer,
   base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},mv:sum('mv')+phEff('mv')+bcB('mv')+gemSt('mv'),inn:isI(G.inn,0,INNS.length-1)?G.inn:-1,rf:G.rift===1?1:0,bl:G.bls.s===3?G.bls.r===1?2:1:0,nf:nfKitOf(),hr:isI(G.horse,0,3)?G.horse:-1,sc:(G.spc||[]).reduce((b,v,i)=>b|(v?1<<i:0),0),tk:Math.min(.5,sum('tk')+(gSet()?GSETB:0)+phEff('tk')),full:f?{s:f.s,sp:f.sp}:null,rg:aSum('rg')+phEff('rg')+sum('rg')+bcB('rg'),prg:aSum('pr'),coin:aSum('coin'),
   slay:G.q&&!G.q.rl&&G.q.k<G.q.n?{t:G.q.t,m:1+G.lv.slay*.01+aSum('slay')}:null,hp:maxHp(),cl:cmbLv(G),pm:prMaxF(),plv:G.lv.pray,slv:sLv(),hlv:bl('hunt'),free:invFree(),pet:G.pet,pc:petClean((G.pcos||{})[G.pet]),
   dc:AREAS.map((a,i)=>dryOf(i)),lb:[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0],un:G.un,cb:AREAS.reduce((b,a,i)=>b|(G.clr[i]?1<<i:0),0),kb:AREAS.reduce((b,a,i)=>b|(G.kc[i]?1<<i:0),0)};
@@ -2764,7 +2764,7 @@ function cleanKit(k){
  if(!k||typeof k!=='object'||Array.isArray(k))return null;
  for(const f of ['eq','base','dm','as','dv','w'])if(!k[f]||typeof k[f]!=='object')return null;
  const L=k.look&&typeof k.look==='object'?k.look:{},ix=(v,n,d)=>isI(v,0,n-1)?v:d;
- const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKINA.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],ad:[0,1,2].map(j=>Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?L.ad[j]:-1),at:ix(L.at,TRIMC.length,0),su:L.su===1?1:0,cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
+ const o={look:{sex:L.sex===1?1:0,skin:ix(L.skin,SKINA.length,3),hair:ix(L.hair,HAIR.length,1),hc:ix(L.hc,HCOL.length,2),shirt:ix(L.shirt,OCOL.length,0),legs:ix(L.legs,OCOL.length,5),body:ix(L.body,BODY.length,0),ac:Array.isArray(L.ac)?L.ac.filter((v,i,A)=>isI(v,0,PCOS.length-1)&&A.indexOf(v)===i).slice(0,PCOSMAX):[],ad:[0,1,2].map(j=>Array.isArray(L.ad)&&isI(L.ad[j],0,DYEC.length-1)?L.ad[j]:-1),at:ix(L.at,TRIMC.length,0),su:L.su===1?1:0,gl:ix(L.gl,CSGL.length,0),cp:(isI(L.cp,1,CAPEC.length)||isI(L.cp,100,99+CSK.length)||isI(L.cp,200,199+BCAPE.length))?L.cp:0},
   eq:{},wr:[-1,-1,-1],st:ST.includes(k.st)?k.st:'melee',pid:PRAY.some(q=>q.id===k.pid)?k.pid:'prot',base:{},dm:{},as:{},dv:{},w:{},wg:{},gl:{},full:null,slay:null};
  for(const s of ST){
   if(!fin(k.base[s],0,1000)||!fin(k.dm[s],0,20)||!fin(k.as[s],0,5)||!fin(k.dv[s],0,.95))return null;
@@ -4692,7 +4692,7 @@ function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};mLoCheck();const q=Math.max(1,Math.mi
  const LK=key+'|'+fr+'|'+(fl?1:0);let s=S3.get(K);const ow=o.ow==null?Math.max(1.2,1.1*q):o.ow*q;if(o.cy!=null){if(s)return s;const put=p=>{s=p||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s)};if(GLJ){if(!GLJ.has(K))GLJ.set(K,{F:faces3(key,fr,mk),yaw:ry,k,ow,flash:fl,done:put});return null}if(performance.now()<M3T)put(pnt3(faces3(key,fr,mk),ry,k,ow,fl));return s}
  if(s){S3.delete(K);S3.set(K,s);m3lPut(LK,s)}else{const old=M3L.get(LK);if(old&&performance.now()>M3T&&(!o.st||old.db===db))s=old; /* it2: turning the camera lagged: past ~6 ms of new pictures a frame, show the last one and draw the new one next frame */
   else{s=pnt3(faces3(key,fr,mk),ry,k,ow,fl)||{cv:null};s.z=zq*q;s.db=db;s3Put(K,s);m3lPut(LK,s)}}
- if(!s.cv)return;const z=s.z||zq*q;ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
+ if(!s.cv)return;const z=s.z||zq*q;if(o.gl)csHalo(s,o.gl,x-s.ax/z,y-s.ay/z+(o.dy||0),z);ctx.drawImage(s.cv,x-s.ax/z,y-s.ay/z+(o.dy||0),s.w/z,s.h/z)}
 /* a ground shadow under a model, drawn standing up at its spot (so call it in U3 too): an ellipse squashed like the ground */
 function sh3(x,y,r){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y,r,r*SP3,0,0,7);ctx.fill()}
 /* the walk frame for a walk phase, or idle */
@@ -5232,7 +5232,7 @@ const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,cs=csOf(L.ac),w=(me?G.eq:p.kit.eq)[s],S0=cs<0?heroSpec(L,wr,p.sh?'none':s,w):csFit(L,cs,p.sh?'none':s,w),S=cs<0&&L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;const gl=p.sh||tl?[]:me?gemLk(G,s):p.kit.gl&&p.kit.gl[s]||[];if(p.sh)S.wp=null;else gemDress(S,gl); /* gl: the gems in it (gem-looks.js); cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */
  if(tl){S.wp=tl.wp;S.hd=tl.hd;S.rax=tl.ra;S.lax=-.5;S.tr=1.9;if(tl.jq!=null)S.J=tlPose(tl.wp,tl.jq/TLN)} /* a tool with its own move: every joint posed (joints.js) */
  const wf=wm?wpFr(p,p.wk,fa):null;if(fr===9&&p.mv)fr=11+wpFr(p,p.wk,fa);if(wm){S.J=wpPose(wm[0],wm[1],(wm[2]+.5*(wm[2]>0))/WMQ,wf)} /* a weapon's own move (weapon-moves.js), over walking legs */
- const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,gl,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,cs<0?po=>hum3(S,po):po=>csZ(hum3(S,po)),p.x,p.y,yw,fr,fl,{ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
+ const key='hero:'+JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,L.ac||0,L.ad||0,L.at||0,wr,s,w,gl,p.sh?1:0,tl?[tl.wp,tl.hd,tl.ra,tl.jq]:0,wm?[wm,wf]:'']);m3(key,cs<0?po=>hum3(S,po):po=>csZ(hum3(S,po)),p.x,p.y,yw,fr,fl,{gl:p.ghost?0:me?csGlow():p.kit.look.gl,ow:(L.body|0)===3?2:null,dy:state==='play'?0:-(brLift(p.x+OX3,p.y+OY3)+flyH(p)+rideH(p))*CP3})}; /* standing on a bridge's arch (show only) */
 
 /* ---- the monsters (it2: Goblin Fields first). Each is a look for hum3, or its own builder; h is its size ---- */
 const BONE='#e8e4d0';
@@ -15698,7 +15698,7 @@ function fenStage(x,y,w,h,wr,ac){ /* wr: armour to show (Madame Fenwick's dyes);
  const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
  if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */
   try{FEN.pic=pic3(FEN.F,st*Math.PI*2/N,K,((L.body|0)===3?3:2)*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}FEN.pk=pk}
- const p=FEN.pic;if(ac!=null)csFx(ac,cx,cy,4.4,true);if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL);if(ac!=null)csFx(ac,cx,cy,4.4,false);
+ const p=FEN.pic;if(ac!=null)csFx(ac,cx,cy,4.4,true);if(ac!=null)csHalo(p,CSH[ac].su?2:1,cx-p.ax/SCL,cy-p.ay/SCL,SCL,4.4);if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL);if(ac!=null)csFx(ac,cx,cy,4.4,false);
  ctx.restore()}
 function shopStyle(){
  if(!LK)LK=Object.assign({},G.look);
@@ -24324,13 +24324,14 @@ const CLSEC=[
  {k:'stone',n:'Teleport stones',c:'#60e0d0',l:()=>TPS.filter(q=>q.id!=='town').map(q=>[q.n,tpsHas(q.id),'Magic '+q.lv])}];
 /* the counts, worked out at most once a second: [done, all] for each section, and together */
 function clCount(){const now=performance.now();if(CLN&&CLN.g===G&&now-CLT<1000)return CLN;CLT=now;const s=CLSEC.map(q=>{const L=q.l();return [L.filter(r=>r[1]).length,L.length]}),d=s.reduce((a,v)=>a+v[0],0),a=s.reduce((x,v)=>x+v[1],0);return CLN={g:G,s,d,a}}
-const clPct=(d,a)=>d>=a?'100%':(Math.floor(d/a*1000)/10).toFixed(1)+'%',clOpen=()=>{ENC=null;ACHV=null;CLT=0;CLV={s:-1,pg:0,left:0};sfx('click')};
+const clPct=(d,a)=>d>=a?'100%':(Math.floor(d/a*1000)/10).toFixed(1)+'%',clOpen=()=>{ENC=null;ACHV=null;CLT=0;CLV={s:-1,pg:0,left:0};sfx('click')}; /* s: which section, -1 = the front page, -2 = the Supporter page (drawSup, costume-shop.js) */
 function clTake(){const c=clCount();if(!G.cdn&&c.d<c.a)return;if(owned(CLCID)||G.cape===CLCID)return note('You already have your Cape of Completion.',2.5);if(!invAdd(CLCID))return note('Your inventory is full!',2.5);
  const first=!G.cdn;G.cdn=1;G.log[CLCID]=1;save();if(first){sfx('level');lvlFw();burst(P.x,P.y-40,60,['#ffd860','#fff2a0','#8fd8ff','#ff9ad8'],220,1.4,-30);note('You have done it all. The Cape of Completion is yours!',7)}else note('Here is your cape again.',2.5)}
 function drawCl(){const [x,y,w,h]=CUIR,C=clCount();BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);card(x,y,w,h);
  const bar=(bx,by,bw,bh,f,c)=>{ctx.fillStyle='#111';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=c;ctx.fillRect(bx+1,by+1,(bw-2)*Math.min(1,f),bh-2)};
  btn(x+w-38,y+8,26,24,'X',()=>{CLV=null},'#6a2a1a');
- if(CLV.s<0){tx('COMPLETION LOG',x+20,y+27,'#ffd860',16);btn(x+w-190,y+8,142,24,'Achievements',()=>{CLV=null;achOpen()});
+ if(CLV.s===-2&&csSup())drawSup(x,y,w,h);
+ else if(CLV.s<0){tx('COMPLETION LOG',x+20,y+27,'#ffd860',16);if(csSup())btn(x+w-310,y+8,112,24,'★ Supporter',()=>{CLV={s:-2,pg:0,left:0};sfx('click')},'#6a5020');btn(x+w-190,y+8,142,24,'Achievements',()=>{CLV=null;achOpen()});
   tx(clPct(C.d,C.a),x+20,y+74,'#fff',30);tx(C.d.toLocaleString('en-US')+' of '+C.a.toLocaleString('en-US')+' things done',x+150,y+58,'#ddd',12);bar(x+150,y+66,w-370,12,C.d/C.a,'#c8a040');
   {const own=G.cdn||C.d>=C.a,has=owned(CLCID)||G.cape===CLCID,bx=x+w-206;inset(bx,y+40,192,50,own?'#3a3016':null);ctx.globalAlpha=own?1:.35;drawIcon(CLCID,bx+4,y+43,44);ctx.globalAlpha=1;
    if(own&&!has)btn(bx+56,y+51,128,28,'Take your cape',clTake,'#3a6a30');else{tx(own?'Yours for good':'Cape of Completion',bx+54,y+61,own?'#ffe080':'#ddd',11);tx(own?'Well done!':'at 100%',bx+54,y+77,'#aaa',10)}if(inR(bx,y+40,192,50))tip=iTip(CLCID)}
@@ -24465,6 +24466,20 @@ function csFx(k,x,y,s,back){const F=CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const
   else if(F.s==='smoke'){ctx.beginPath();ctx.arc(X,Y,3.6*sz*s,0,7);ctx.fill()}
   else{const q=(F.s==='fly'?.9:1.7)*s,g=ctx.globalAlpha;ctx.globalAlpha=g*.3;ctx.beginPath();ctx.arc(X,Y,q*2.4,0,7);ctx.fill();ctx.globalAlpha=g;ctx.beginPath();ctx.arc(X,Y,q,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(X,Y,q*.45,0,7);ctx.fill()}}
  ctx.restore()}
+/* the glow round whoever bought something here (it2, 2026-12-26: "a little highlight" for any $2.99 pack, "a special one" for the Supporter Pack). It shows whatever you wear.
+   0 none, 1 a pack: a soft pale rim; 2 the Supporter Pack: gold, wider, breathing, with a glint running up it. look.gx = switched off; others see look.gl, in the kit's look. Show only */
+const csGlow=()=>{const L=G&&G.look;return !L||L.gx?0:csOwn(CSH[0])?2:CSH.some(csOwn)?1:0};
+const csGlowSw=()=>{if(G.look.gx)delete G.look.gx;else G.look.gx=1;save();sfx('click')};
+const CSGL=[null,{c:'#d8f0ff',r:[[3.4,.10],[2.2,.16],[1.2,.3]],a:.85},{c:'#ffc830',r:[[5.4,.09],[3.8,.14],[2.4,.22],[1.3,.45]],a:1}];
+/* the rim of picture s (z = its pixels per unit), in its own small canvas: made once per picture and kept with it */
+function csRim(s,gl,z){const q=s.rim||(s.rim=[]);if(q[gl])return q[gl];const D=CSGL[gl],f=Math.min(1,2.5/z),u=z*f,m=Math.ceil(D.r[0][0]*u*1.3)+2,w=Math.ceil(s.w*f)+2*m,h=Math.ceil(s.h*f)+2*m,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.g=c.getContext('2d');return c};
+ const t=mk(),o=mk();t.g.drawImage(s.cv,0,0,s.w,s.h,m,m,s.w*f,s.h*f);t.g.globalCompositeOperation='source-in';t.g.fillStyle=D.c;t.g.fillRect(0,0,w,h);
+ for(const [r,a] of D.r){o.g.globalAlpha=a*.5;for(let i=0;i<12;i++)o.g.drawImage(t,Math.cos(i*Math.PI/6)*r*u,Math.sin(i*Math.PI/6)*r*u)}return q[gl]={cv:o,m,f}}
+/* draw it behind the picture, whose top left corner is at (x, y), z of its pixels to a unit there; big = how much bigger than in the world it's shown */
+function csHalo(s,gl,x,y,z,big){if(!CSGL[gl]||!s||!s.cv)return;const R=csRim(s,gl,z*(big||1)),k=z*R.f,X=x-R.m/k,Y=y-R.m/k,w=R.cv.width/k,h=R.cv.height/k,t=performance.now()/1000,a=ctx.globalAlpha;
+ ctx.globalAlpha=a*CSGL[gl].a*(gl===2?.82+.18*Math.sin(t*2.2):1);ctx.drawImage(R.cv,X,Y,w,h);
+ if(gl===2){const p=t/2.6%1.6,H=R.cv.height;ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const b=Math.max(0,Math.round((1.1-p*1.2+i*.05)*H)),e=Math.min(H,Math.round((1.15-p*1.2+i*.05)*H));if(e<=b)continue;ctx.globalAlpha=a*[.3,.65,1,.65,.3][i];ctx.drawImage(R.cv,0,b,R.cv.width,e-b,X,Y+b/k,w,(e-b)/k)}ctx.globalCompositeOperation='source-over'}
+ ctx.globalAlpha=a}
 const csZ=F=>{F.z=1;return F}; /* drawn with true depth (cmp3, picZ in 3d/engine.js) */
 const csOf=ac=>{for(const i of ac||[])if(PCOS[i]&&PCOS[i].sh!=null)return PCOS[i].sh;return -1};
 /* a player's look in costume k, with their own weapon and cape */
@@ -24478,7 +24493,7 @@ function csBuy(c){if(!G.dev||csOwn(c))return false;const m=G.dev.pay==null?CSPAY
 function csWear(c){if(!csOwn(c))return;G.look.ac=[c.i];if(c.su)G.look.su=1;save()}
 function csTake(){G.look.ac=[];save()}
 /* back to the start: everything bought here is gone, and the money is back */
-function csReset(){G.cos=(G.cos||[]).filter(i=>PCOS[i].sh==null);G.look.ac=(G.look.ac||[]).filter(i=>PCOS[i].sh==null);delete G.look.su;G.dev.pay=CSPAY;CSB=false;save();sfx('click')}
+function csReset(){G.cos=(G.cos||[]).filter(i=>PCOS[i].sh==null);G.look.ac=(G.look.ac||[]).filter(i=>PCOS[i].sh==null);delete G.look.su;delete G.look.gx;G.dev.pay=CSPAY;CSB=false;save();sfx('click')}
 /* a costume's little picture: you in it, made one a frame and kept while your look stays the same */
 function csPic(k){const L=G.look,key=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,SCL]);if(CSF.key!==key){CSF=[];CSF.key=key}if(CSF[k]||CSF.t===FEN.t)return CSF[k];CSF.t=FEN.t;
  const F=csZ(hum3(csSpec(L,k),pose3(8))),c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=Math.sin(FENP);FENL.forEach((v,i)=>LT3[i]=v);
@@ -24494,15 +24509,27 @@ function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G
  else btn(58,446,170,36,on?'Take off':'Wear',()=>{on?csTake():csWear(c);sfx('click')},on?null:'#3a6a30');
  /* right: the pretend purse, the Supporter Pack, the costumes */
  card(282,88,506,406);ctx.fillStyle='#5a1a4a';ctx.fillRect(292,98,486,22);tx('TEST SHOP: pretend money only. Nothing here costs real money.',535,113,'#ffc8f0',11,'center');
- tx('Pretend money: '+csM(m),296,142,'#8fe08f',13);btn(560,126,80,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(648,126,130,24,'Start over',csReset,'#5a2a2a');
- const cell=(k,x,y,w,h)=>{const q=CSH[k],sel=k===CSS;card(x,y,w,h,sel);const p=csPic(k),px=q.su?x+48:x+w/2,py=q.su?y+h-18:y+70;ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();if(p&&p.cv)ctx.drawImage(p.cv,px-p.ax/SCL,py-p.ay/SCL,p.w/SCL,p.h/SCL);ctx.restore();
+ txFit('Pretend money: '+csM(m),296,142,'#8fe08f',13,'left',176);if(CSH.some(csOwn))btn(478,126,76,24,G.look.gx?'Glow: off':'Glow: on',csGlowSw,G.look.gx?null:'#3a6a30');btn(560,126,80,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(648,126,130,24,'Start over',csReset,'#5a2a2a');
+ const cell=(k,x,y,w,h)=>{const q=CSH[k],sel=k===CSS;card(x,y,w,h,sel);const p=csPic(k),px=q.su?x+48:x+w/2,py=q.su?y+h-18:y+70;ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();if(p&&p.cv){csHalo(p,q.su?2:1,px-p.ax/SCL,py-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,px-p.ax/SCL,py-p.ay/SCL,p.w/SCL,p.h/SCL)}ctx.restore();
   const st=csOn(q)?'Wearing':csOwn(q)?'Yours':csM(q.p),sc=csOwn(q)?'#9d9':'#e8c020';
   if(q.su){tx('★ SUPPORTER PACK',x+100,y+28,'#ffd860',14);wrap(q.d,50).forEach((l,i)=>tx(l,x+100,y+48+i*14,'#ddd',10));tx('Thank you for keeping the game free for everyone.',x+100,y+84,'#a89878',10);tx(st,x+w-14,y+28,sc,14,'right')}
   else{txFit(q.n,x+w/2,y+h-22,'#fff',11,'center',w-8);tx(st,x+w/2,y+h-7,sc,11,'center')}
   BT.push({x,y,w,h,fn:()=>{CSS=k;CSB=false;sfx('click')}})};
  cell(0,292,158,486,96);for(let k=1;k<CSH.length;k++){const j=(k-1)%4,r=(k-1)>>2;if(r<2)cell(k,292+j*123,260+r*106,117,100+(r?0:0))}
  txFit(c.d,535,484,'#bbb',10,'center',490)}
-SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free.';
+/* the Supporter page of the completion log (it2, 2026-12-26: "a supporter section in the collection", "a way to turn them on and off"): the packs you own, each on or off, and the glow.
+   Not part of the 100%: nothing you'd have to pay for counts. Until the shop opens for real only dev mode shows it (csSup) */
+const csSup=()=>!!(G&&(G.dev||CSH.some(csOwn)));
+function drawSup(x,y,w,h){const n=CSH.filter(csOwn).length,g=csGlow();btn(x+14,y+8,70,24,'< Back',()=>{CLV={s:-1,pg:0,left:0};sfx('click')});tx('SUPPORTER',x+98,y+27,'#ffd860',16);tx(n+' of '+CSH.length+' packs yours',x+w-54,y+26,'#ddd',12,'right');
+ inset(x+14,y+42,w-28,44,n&&!G.look.gx?'#3a3016':null);tx(n?(csOwn(CSH[0])?'Golden Supporter glow':'Soft pack glow'):'Any pack gives you a glow, the Supporter Pack a golden one',x+28,y+61,n?'#ffe080':'#ddd',13);tx(n?(g?'On: everyone sees it round you.':'Off: nobody sees it.'):'Looks only. The whole game stays free.',x+28,y+77,'#aaa',10);
+ if(n)btn(x+w-150,y+50,124,28,g?'Glow: on':'Glow: off',csGlowSw,g?'#3a6a30':'#5a2a2a');
+ const cw=(w-28-4*8)/5,ch=Math.floor((h-94-14-8)/2);CSF.t=-1;CSH.forEach((c,k)=>{const own=csOwn(c),on=csOn(c),bx=x+14+(k%5)*(cw+8),by=y+94+Math.floor(k/5)*(ch+8),p=csPic(k),cx=bx+cw/2,fy=by+ch-62;inset(bx,by,cw,ch,on?'#2c3418':own?'#3a3016':null);
+  if(on||c.su&&own){ctx.strokeStyle=on?'#8fe08f':'#c8a040';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,cw-1,ch-1)}
+  if(p&&p.cv){ctx.globalAlpha=own?1:.3;if(own&&!G.look.gx)csHalo(p,c.su?2:1,cx-p.ax/SCL,fy-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,cx-p.ax/SCL,fy-p.ay/SCL,p.w/SCL,p.h/SCL);ctx.globalAlpha=1}
+  txFit((c.su?'★ ':'')+c.n,cx,by+ch-42,own?c.su?'#ffd860':'#fff':'#998',12,'center',cw-10);
+  if(own)btn(bx+14,by+ch-34,cw-28,26,on?'On':'Off',()=>{on?csTake():csWear(c);sfx('click')},on?'#3a6a30':'#5a2a2a');else tx('Not yours yet',cx,by+ch-17,'#887',10,'center')});
+ {const bx=x+14+4*(cw+8),by=y+94+ch+8;if(G.dev)btn(bx+14,by+ch/2-28,cw-28,30,'Costume shop',()=>{CLV=null;csOpen()});tx('One costume',bx+cw/2,by+ch/2+24,'#aaa',10,'center');tx('at a time',bx+cw/2,by+ch/2+38,'#aaa',10,'center')}}
+SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free. Every pack adds a glow round you.';
 /* ===== unique durability =====
    (it2, 2026-12-15) Boss drops, region bosses' artifacts and boss capes (UNQ) wear down like the skilling uniques: G.dur[id], DURMAX uses, kept
    by item (not by copy). What you have on (the weapon in use, armour, cape, artifacts) loses 1 a fight and 1 every UQHN hits you land. At 0 it

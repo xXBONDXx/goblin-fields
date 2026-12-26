@@ -645,7 +645,7 @@ function shopCapes(){tx('Capes, darling! Wear one in your Gear tab. Purely for l
    touches the save or the fight. The figure is drawn from a slightly lower camera than the world's, so the face shows */
 const FEN={a:-.45,tg:-.45,t:0,hold:0,k:'',F:null,pk:'',pic:null},FENP=.42,FENL=(()=>{const l=[-.45,.5,.75],m=Math.hypot(...l);return l.map(v=>v/m)})();
 function fenTurn(d){FEN.tg+=d*Math.PI/4;FEN.hold=performance.now()+2500}
-function fenStage(x,y,w,h,wr,ac){ /* wr: armour to show (Madame Fenwick's dyes); none for the makeover. ac: a costume to try on, over your saved look (ui/costume-shop.js) */const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
+function fenStage(x,y,w,h,wr,ac){ /* wr: armour to show (Madame Fenwick's dyes); none for the makeover. ac: the number of a costume to try on, over your saved look (ui/costume-shop.js) */const now=performance.now(),dt=FEN.t?Math.min(.1,Math.max(0,(now-FEN.t)/1000)):0;FEN.t=now;
  if(now>FEN.hold)FEN.tg+=dt*.5;FEN.a+=(FEN.tg-FEN.a)*Math.min(1,dt*8);
  if(Math.abs(FEN.a)>Math.PI*8){const o=Math.round(FEN.a/(Math.PI*2))*Math.PI*2;FEN.a-=o;FEN.tg-=o}
  const cx=x+w/2,cy=y+h-42,sp=Math.sin(FENP),a=FEN.a;
@@ -672,9 +672,9 @@ function fenStage(x,y,w,h,wr,ac){ /* wr: armour to show (Madame Fenwick's dyes);
  for(let i=0;i<6;i++){const [px,py]=at(38,i*Math.PI/3+Math.PI/6);ctx.fillStyle='#c8506a';ctx.beginPath();ctx.ellipse(px,py,4,4*sp,0,0,7);ctx.fill()}
  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(cx,cy,26,26*sp,0,0,7);ctx.fill();
  /* the figure: your look with no armour and no weapon, made once per look and drawn again each time it turns a step */
- const L=ac?G.look:LK,S0=heroSpec(L,wr||[-1,-1,-1],'none',-1),S=ac?accLook({name:'costume',look:S0,accessories:ac}):S0;S.wp=null;
- const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr||0,L.ad||0,L.at||0,ac||0]);
- if(FEN.k!==mk){FEN.k=mk;FEN.F=hum3(S,pose3(8));FEN.pk=''}
+ const L=ac!=null?G.look:LK,S=ac!=null?csSpec(L,ac):heroSpec(L,wr||[-1,-1,-1],'none',-1);S.wp=null;
+ const mk=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.shirt,L.legs,L.body|0,L.cp||0,wr||0,L.ad||0,L.at||0,ac==null?-1:ac]);
+ if(FEN.k!==mk){FEN.k=mk;FEN.F=hum3(S,pose3(8));if(ac!=null)csZ(FEN.F);FEN.pk=''}
  const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
  if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */
   try{FEN.pic=pic3(FEN.F,st*Math.PI*2/N,K,((L.body|0)===3?3:2)*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}FEN.pk=pk}

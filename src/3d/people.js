@@ -102,12 +102,13 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
     else for(const d of[-1,1])add(box3(d*1.85*hs-.75*hs*es,HY+.2-.8*es,z,d*1.85*hs+.75*hs*es,HY+.2+.8*es,z+.8,ey,eg)); /* es: eye size */
    if(S.brow)for(const d of[-1,1])add(box3(d*1.85*hs-.95*hs,HY+1.5+.8*(es-1),z-.1,d*1.85*hs+.95*hs,HY+2.3+.8*(es-1),z+.7,S.brow)); /* eyebrows */
    if(S.ears)for(const d of[-1,1])add(S.ears==='elf'?grp3({x:d*HR*.9,y:HY-.2,z:-.4,rz:-d*1.05},lat3(0,0,0,1.5*hs,0,6.5*hs,4,sk,{sz:.45})):sph3(d*HR*.95,HY-.4,-.3,(S.ears==='big'?2.2:1.4)*hs,sk,{sx:.55,n:7,m:5})); /* ears: round, big or elf */
-   if(!S.noNose)add(ns===1?box3(-.7,HY-2.4,z+.3,.7,HY-.4,z+1.4,shade(sk,-14)):box3(-.7*ns,HY-1.4-1*ns,z+.3,.7*ns,HY-1.4+1*ns,z+.3+1.1*ns,shade(sk,-14)));add(box3(-1.6,HY-3.8,z-.2,1.6,HY-3.2,z+.5,S.lip||(S.fem?'#c0505a':shade(sk,-45))))}}
+   if(!S.noNose)add(ns===1?box3(-.7,HY-2.4,z+.3,.7,HY-.4,z+1.4,shade(sk,-14)):box3(-.7*ns,HY-1.4-1*ns,z+.3,.7*ns,HY-1.4+1*ns,z+.3+1.1*ns,shade(sk,-14)));if(!S.noMouth)add(box3(-1.6,HY-3.8,z-.2,1.6,HY-3.2,z+.5,S.lip||(S.fem?'#c0505a':shade(sk,-45))))}}
  if(S.beard)add(S.bst!=null||S.bdw?beard3(S,HY,HR,hs):grp3({y:HY-3,z:HR*.72,rx:Math.PI},lat3(0,0,0,3.6*hs,0,7*hs*(S.bl||1),8,S.beard,{sz:.5})));
  if(S.hair){const a=F.length;add(hair3(S.hair,HY,HR,S.fem));if(S.hv&&S.hv!==1)for(let i=a;i<F.length;i++)F[i]={p:F[i].p.map(([x,y,z])=>[x*S.hv,HY+(y-HY)*S.hv,z*S.hv]),c:F[i].c,e:F[i].e}} /* hv: hair volume */
  if(S.hood)add(sph3(0,HY+.6,-.9,HR*1.08,S.hood,{m:6}));
  /* hats sit a little higher and bigger, and the head and hair end at the brim inside them, so nothing pokes through (it2, 2026-12-15) */
  const under=yb=>{for(let i=F.length-1;i>=F0;i--){const p=F[i].p;if(p.every(q=>q[1]>=yb(q[2])))F.splice(i,1);else if(p.some(q=>q[1]>yb(q[2])))F[i]={...F[i],p:p.map(([x,y,z])=>[x,Math.min(y,yb(z)),z])}}};
+ if(S.hcut&&!gb){const y=HY+HR*CSBR+.35;under(()=>y)} /* a costume's hat (ui/costume-shop.js): head and hair end at its brim */
  if(S.ahat){const a=HR*1.1,y=HY+HR*(S.ahat.k==='robin'?.2:.1),yr=y+a*.2;under(S.ahat.k==='robin'?z=>yr+.3+.12*z:()=>y+a*.42);add(ahat3(S.ahat,y,a))} /* an archer's hat or helmet */
  if(S.helm){if(S.helm.vis){const r2=(HR*1.17-.05)*(HR*1.17-.05);for(let i=F.length-1;i>=0;i--)if(F[i].p.every(([x,y,z])=>y>HY-5.9&&y<HY+6&&x*x+z*z<r2))F.splice(i,1)} /* nothing of the head inside a melee helm: it can't poke through */add(helm3(S.helm,HY,HR))}
  if(S.hat){const y=HY+HR*.56;under(()=>y+.4);add(lat3(0,y,0,HR*1.85,HR*1.8,1,16,S.hat.b||shade(S.hat.c,-30)));add(grp3({y:y+.7,rx:-.2},lat3(0,0,0,HR*1.2,0,14.5*hs,12,S.hat.c),S.hat.band?lat3(0,0,0,HR*1.23,HR*1.1,1.8,12,S.hat.band):[]))}
@@ -115,7 +116,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  }
  const C0=F.length; /* the head ends here */
  if(G('cape'))add(grp3({y:T1+.4,z:-3.3*k,rx:(S.robe?.25:.1)+Math.abs(sw)*.3},G('cape')));
- else if(S.cape&&!gb){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*.3; /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
+ else if(S.cape&&!gb){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*(.3+(S.cfl||0)); /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
   add(grp3({y:T1+.4,z:-3.3*k,rx:fl},box3(-5.6*k,-ln*.55,-.45,5.6*k,0,.45,cc),box3(-6.6*k,-ln,-.45,6.6*k,-ln*.55,.45,cc),box3(-6.7*k,-ln-.9,-.5,6.7*k,-ln,.5,cd)));
   add(box3(-6.6*k*sx,T1-.6,-3.9*k,6.6*k*sx,T1+1.2,-.6*k,cc)); /* over the shoulders */
   for(const d of[-1,1])add(box3(d*3.4*k-.8,T1-1.2,2.9*k,d*3.4*k+.8,T1+.4,3.5*k,'#e8c040'))} /* gold clasps at the front */

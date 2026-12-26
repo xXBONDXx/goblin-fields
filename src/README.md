@@ -167,7 +167,7 @@ In the order they're joined:
 | `combat/weekly.js` | the weekly challenge (mode `week`): made from the week's number (`wkDef`), twists (`WKTW`), monsters fitted to your level (`wkFit`), its score and pay (`G.wk`), its page at Captain Garrick |
 | `combat/hard-mode.js` | hard mode (mode `hard`): how much every monster is lifted (`HARDS`, `mLift`, `mFight`), what it pays, `G.hcl` |
 | `ui/completion.js` | the completion log (`CLV`): sections `CLSEC`, percentages, the Cape of Completion at 100% (`BCAPE[CLCAPE]`, `G.cdn`). A new system with something to finish gets a section or lines here |
-| `ui/costume-shop.js` | the costume shop with pretend money, dev mode only: costumes and the Supporter Pack (`CSH`, pieces in `PCOS` marked `sh`), the star by your name (`look.su`) |
+| `ui/costume-shop.js` | the costume shop with pretend money, dev mode only: costumes and the Supporter Pack (`CSH`, in `PCOS` marked `sh`; their looks `CSFIT`), the star by your name (`look.su`) |
 | `ui/achievements.js` | achievements (the cup in the side panel, `ACHV`): the list `ACH`, read from what the save records; done ones in `G.ach` (`achStep`). Add one with a new key at any place; never reuse a key |
 | `player/durability.js` | uniques wear down, fragments, repair |
 | `player/gems.js` | enhanced gems |

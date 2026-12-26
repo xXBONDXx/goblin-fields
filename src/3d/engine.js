@@ -78,18 +78,27 @@ const CMP3=new WeakMap();let PT3=null;
 function cmp3(faces){let m=CMP3.get(faces);if(m)return m;const n=faces.length,P=[],I=new Uint32Array(n+1),N=new Float64Array(n*3),C=new Float64Array(n*3),B=new Float64Array(n),R=new Float64Array(n*3),E=new Uint8Array(n);
  faces.forEach((f,i)=>{for(const q of f.p)P.push(q[0],q[1],q[2]);I[i+1]=P.length/3;const v=v3x(v3s(f.p[1],f.p[0]),v3s(f.p[2],f.p[0])),l=Math.hypot(v[0],v[1],v[2])||1,c=f.o||v3c(f.p),r=rgb3(f.c);
   for(let j=0;j<3;j++){N[i*3+j]=v[j]/l;C[i*3+j]=c[j];R[i*3+j]=r[j]}B[i]=f.b||0;E[i]=f.e?1:0});
- m={n,P:new Float64Array(P),I,N,C,B,R,E,V:new Float64Array(P.length/3*2),D:new Float64Array(n),L:new Float64Array(n),zb:faces.some(f=>f.o)};CMP3.set(faces,m);return m}
+ m={n,P:new Float64Array(P),I,N,C,B,R,E,V:new Float64Array(P.length/3*2),D:new Float64Array(n),L:new Float64Array(n),zb:!!faces.z||faces.some(f=>f.o),zs:!!faces.z};CMP3.set(faces,m);return m}
 function look3(M,yaw,k,ow){const {P,I,N,C,B,V,D,L}=M,c=Math.cos(yaw),sn=Math.sin(yaw),O=[];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(let i=0;i<M.n;i++){const j=i*3,nx=N[j]*c+N[j+2]*sn,nz=-N[j]*sn+N[j+2]*c,ny=N[j+1]*CP3-nz*SP3,nn=nz*CP3+N[j+1]*SP3;if(nn<=.001)continue;
   for(let q=I[i];q<I[i+1];q++){const X=P[q*3]*c+P[q*3+2]*sn,Z=-P[q*3]*sn+P[q*3+2]*c,sx=X*k,sy=-(P[q*3+1]*CP3-Z*SP3)*k;V[q*2]=sx;V[q*2+1]=sy;if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy}
   D[i]=(-C[j]*sn+C[j+2]*c)*CP3+C[j+1]*SP3+B[i];L[i]=nx*LT3[0]+ny*LT3[1]+nn*LT3[2];O.push(i)}
  if(!O.length)return null;
  O.sort((a,b)=>D[a]-D[b]);const pad=Math.ceil(ow)+2,w=Math.ceil(x1-x0)+pad*2,h=Math.ceil(y1-y0)+pad*2,ax=pad-x0,ay=pad-y0;return {O,w,h,ax,ay}}
+/* a model with faces.z (a player in a costume): painted with a depth for every dot, so nothing behind shows through a hat's brim or a collar, also without a
+   graphics card (with one, zb does the same). Twice the size, then shrunk, for smooth edges */
+function picZ(M,lk,g,yaw,k,flash){const {O,w,h,ax,ay}=lk,{I,P,R,E,V,L}=M,Q=2,w2=w*Q,h2=h*Q,t=document.createElement('canvas');t.width=w2;t.height=h2;const tg=t.getContext('2d'),im=tg.createImageData(w2,h2),px=new Uint32Array(im.data.buffer),zz=new Float32Array(w2*h2).fill(-1e9),c=Math.cos(yaw),sn=Math.sin(yaw);
+ const X=q=>(V[q*2]+ax)*Q-.5,Y=q=>(V[q*2+1]+ay)*Q-.5,Z=q=>(-P[q*3]*sn+P[q*3+2]*c)*CP3+P[q*3+1]*SP3;
+ for(const i of O){const q0=flash?1:E[i]?1:.5+.62*Math.max(0,L[i]),j=i*3,u=v=>flash?255:Math.min(255,R[j+v]*q0|0),col=(255<<24|u(2)<<16|u(1)<<8|u(0))>>>0,a=I[i],xa=X(a),ya=Y(a),za=Z(a);
+  for(let b=a+1;b<I[i+1]-1;b++){const xb=X(b),yb=Y(b),zb=Z(b),xc=X(b+1),yc=Y(b+1),zc=Z(b+1),d=(xb-xa)*(yc-ya)-(xc-xa)*(yb-ya);if(Math.abs(d)<1e-6)continue;
+   const x0=Math.max(0,Math.ceil(Math.min(xa,xb,xc))),x1=Math.min(w2-1,Math.floor(Math.max(xa,xb,xc))),y0=Math.max(0,Math.ceil(Math.min(ya,yb,yc))),y1=Math.min(h2-1,Math.floor(Math.max(ya,yb,yc)));
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const m=((x-xa)*(yc-ya)-(xc-xa)*(y-ya))/d,n=((xb-xa)*(y-ya)-(x-xa)*(yb-ya))/d;if(m<-1e-4||n<-1e-4||m+n>1.0001)continue;const z=za+m*(zb-za)+n*(zc-za),o=y*w2+x;if(z>=zz[o]){zz[o]=z;px[o]=col}}}}
+ tg.putImageData(im,0,0);g.imageSmoothingQuality='high';g.drawImage(t,0,0,w,h)}
 function pic3(faces,yaw,k,ow,flash){const M=cmp3(faces),lk=look3(M,yaw,k,ow);if(!lk)return null;const {O,w,h,ax,ay}=lk,{I,R,E,V,L}=M;
  const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.lineJoin='round';
  const face=i=>{let q=I[i];g.moveTo(V[q*2]+ax,V[q*2+1]+ay);for(q++;q<I[i+1];q++)g.lineTo(V[q*2]+ax,V[q*2+1]+ay);g.closePath()};
  g.lineWidth=.8;let last='',open=false;const end=()=>{if(open){g.fill();g.stroke();open=false}};
- for(const i of O){let col;if(flash)col='#ffffff';else{const q=E[i]?1:.5+.62*Math.max(0,L[i]),j=i*3;col='rgb('+Math.min(255,R[j]*q|0)+','+Math.min(255,R[j+1]*q|0)+','+Math.min(255,R[j+2]*q|0)+')'}
+ if(M.zs)picZ(M,lk,g,yaw,k,flash);else for(const i of O){let col;if(flash)col='#ffffff';else{const q=E[i]?1:.5+.62*Math.max(0,L[i]),j=i*3;col='rgb('+Math.min(255,R[j]*q|0)+','+Math.min(255,R[j+1]*q|0)+','+Math.min(255,R[j+2]*q|0)+')'}
   if(col!==last){end();g.fillStyle=col;g.strokeStyle=col;last=col}if(!open){g.beginPath();open=true}face(i)} /* faces next to each other in the same colour go in one go */
  end();
  if(ow>0){if(!PT3){PT3=document.createElement('canvas');PT3.g=PT3.getContext('2d')}const t=PT3,tg=t.g;if(t.width<w||t.height<h){t.width=Math.max(t.width,w);t.height=Math.max(t.height,h)} /* the dark outline goes underneath: one scratch picture for all of them */

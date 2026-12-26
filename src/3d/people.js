@@ -66,7 +66,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand'||wp==='xbow'||wp==='tome'||wp==='globe'||wp==='scystaff'||wp==='sceptre';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const gA=G('arm')&&[mptL(S.gp,'arm'),G('arm')],gj=gA&&mjt(S.gp,'arm',-al/2),armH=d=>gA?gA[d>0?1:0]:armB().concat(hand),gO=G('off'); /* armH: an arm and its hand */
- const armB=()=>S.bone?box3(-aw,-al,-aw,aw,0,aw,arm):box3(-aw,-al,-aw,aw,0,aw,arm);
+ const armB=()=>S.cuff?[].concat(box3(-aw,-al,-aw,aw,0,aw,arm),box3(-aw*1.22,-al-.1,-aw*1.22,aw*1.22,-al+2,aw*1.22,S.cuff)):box3(-aw,-al,-aw,aw,0,aw,arm);
  const er=gj?gj[0]:(S.bone?1:1.75)*k*ath,ac=gj?gj[1]:arm,eb=wk?-.42:-.16; /* the elbow: a little bent, more when walking */
  if(J&&J.o){ /* both hands on a tool */
   const jy=J.s1?T1-21:0,jx=J.s1?AX/6.9:1,jz=J.s1?3*(k-1):0,jp=q=>[q[0]*jx,q[1]+jy,q[2]+jz],Jo=jp(J.o); /* s1: at this body's own shoulders (weapon-moves.js) */
@@ -116,8 +116,8 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  }
  const C0=F.length; /* the head ends here */
  if(G('cape'))add(grp3({y:T1+.4,z:-3.3*k,rx:(S.robe?.25:.1)+Math.abs(sw)*.3},G('cape')));
- else if(S.cape&&!gb){const cc=S.cape,cd=shade(cc,-35),ln=T1-1.5,fl=.16+Math.abs(sw)*(.3+(S.cfl||0)); /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
-  add(grp3({y:T1+.4,z:-3.3*k,rx:fl},box3(-5.6*k,-ln*.55,-.45,5.6*k,0,.45,cc),box3(-6.6*k,-ln,-.45,6.6*k,-ln*.55,.45,cc),box3(-6.7*k,-ln-.9,-.5,6.7*k,-ln,.5,cd)));
+ else if(S.cape&&!gb){const cc=S.cape,cd=S.cft||shade(cc,-35),ln=T1-1.5,fl=.16+(S.cfb||0)+Math.abs(sw)*(.3+(S.cfl||0)); /* it2 (2026-12-10): a real cape: shoulders to ankles, flaring out behind, swinging as you walk */
+  add(grp3({y:T1+.4,z:-3.3*k,rx:fl},box3(-5.6*k,-ln*.55,-.45,5.6*k,0,.45,cc),box3(-6.6*k,-ln,-.45,6.6*k,-ln*.55,.45,cc),box3(-6.7*k,-ln-.9,-.5,6.7*k,-ln,.5,cd),S.cft?[].concat(...[-1,1].map(d=>[box3(d*5.2*k-.5*k,-ln*.55,-.75,d*5.2*k+.5*k,0,-.4,cd),box3(d*6.2*k-.5*k,-ln,-.75,d*6.2*k+.5*k,-ln*.55,-.4,cd)]).flat(),grp3({y:-ln*.62,rz:Math.PI/4},box3(-2.2,-2.2,-.7,2.2,2.2,-.4,cd),box3(-1.4,-1.4,-1,1.4,1.4,-.6,S.cem,1))):[])); /* cft, cem: a costume's trimmed cape */
   add(box3(-6.6*k*sx,T1-.6,-3.9*k,6.6*k*sx,T1+1.2,-.6*k,cc)); /* over the shoulders */
   for(const d of[-1,1])add(box3(d*3.4*k-.8,T1-1.2,2.9*k,d*3.4*k+.8,T1+.4,3.5*k,'#e8c040'))} /* gold clasps at the front */
  const X0=F.length;if(G('wing')){const fl=.12+(ph==null?0:Math.sin(ph*2)*.28)+(at?.2:0);for(const d of[-1,1])add(grp3({x:d*2,y:T1-2,z:-3*k,ry:d*.45,rz:d*fl},d<0?mptL(S.gp,'wing'):G('wing')))}

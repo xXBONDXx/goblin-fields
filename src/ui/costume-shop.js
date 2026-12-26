@@ -5,15 +5,15 @@
    in the kit's look). Pretend money: G.dev.pay (cents). It and everything bought go when you leave dev mode, like the rest of it.
    Add costumes at the END of CSH only: saves and the kit hold their numbers. */
 const CSH=[
- {n:'Supporter Pack',p:999,d:'A white and gold coat, a sunlit halo, and a gold star by your name.',su:1},
- {n:'Pirate Captain',p:299,d:'Tricorn, eyepatch and a coat with gold trim.'},
- {n:'Hedge Witch',p:299,d:'A crooked hat, a mossy shawl and a glowing charm.'},
- {n:'Plague Doctor',p:299,d:'The beak, the black hat and a long robe.'},
- {n:'Royal Court',p:299,d:'A crown, an ermine collar and a purple robe.'},
- {n:'Outlaw',p:299,d:'Hood up, mask on, bandolier full.'},
- {n:'Explorer',p:299,d:'A sun hat, a full backpack and a bedroll.'},
- {n:'Winter Noble',p:299,d:'A fur hat, a fur collar and a monocle.'},
- {n:'Old Gentleman',p:299,d:'Top hat, monocle and a fine white moustache.'}];
+ {n:'Supporter Pack',p:999,d:'Wings of light, a sunlit halo, golden sparkles, and a gold star by your name.',su:1},
+ {n:'Pirate Captain',p:299,d:'A plumed tricorn, a parrot, and gold coins falling round you.'},
+ {n:'Hedge Witch',p:299,d:'A starry hat, glowing runes, and wisps that circle you.'},
+ {n:'Plague Doctor',p:299,d:'Brass and vials, a plumed hat, and green fumes at your feet.'},
+ {n:'Royal Court',p:299,d:'A jewelled crown, an ermine cape, and royal sparkles.'},
+ {n:'Outlaw',p:299,d:'Red eyes, throwing knives, and shadows at your feet.'},
+ {n:'Explorer',p:299,d:'A feathered hat, a lit lantern, and fireflies all round.'},
+ {n:'Winter Noble',p:299,d:'A crown of ice, fur and frost, and snow that follows you.'},
+ {n:'Old Gentleman',p:299,d:'A jewelled top hat, a rose, and petals falling round you.'}];
 CSH.forEach((c,k)=>{c.i=PCOS.push({n:c.n,a:'',sh:k})-1});
 /* ---- the outfits. A costume is a whole outfit, shown in place of your armour (the armour still protects you), so nothing pokes through anything
    (it2, 2026-12-26: "their is alot of clipping"). The rules: a hat sets S.hcut, and the head and hair end at its brim; a hood or a full mask hides the hair; collars, sashes and
@@ -57,10 +57,65 @@ const CSFIT=[
  S=>({top:'#24242c',arm:'#24242c',bot:'#5a5a64',boot:'#141414',belt:null,glove:'#f0f0f0',hcut:1, /* Old Gentleman */
   body:(k,L,T0,T1)=>[].concat(box3(-2.2*k,T0+.4,3*k,2.2*k,T1,3*k+.25,'#f0f0ec'),box3(-2.2*k,T0+.4,3*k+.05,2.2*k,T0+5.4,3*k+.45,'#7a2a3a'),...[-1,1].map(d=>box3(d*2.7*k-.6,T0+.4,3*k,d*2.7*k+.6,T1,3*k+.6,'#30303a')),...[1.4,3.4].map(y=>box3(-.35,T0+y,3*k+.45,.35,T0+y+.7,3*k+.7,WGOLD)),box3(-1.8,T1-1.6,3*k+.25,1.8,T1-.2,3*k+1,'#a02030')),
   extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,z=HR*.86;return [].concat(csHat(HY,HR,'#1e1e24',1.45,8.2,1.12,'#8a2030'),box3(-2.7*u,HY-3.2*u,z-.6,2.7*u,HY-2.1*u,z+1.2,'#e0dcd4'),...[-1,1].map(d=>box3(d*3.1*u-.6*u,HY-2.7*u,z-1.2,d*3.1*u+.6*u,HY-1.4*u,z+.9,'#e0dcd4')),csMono(HY,HR))}})];
+/* ---- the finery (it2, 2026-12-26: "give the cosmetics a bit more flare", fancy). Laid over CSFIT, in the same order: body / extra are added to the outfit's own,
+   the rest replaces it. oc = the costume's own cape [colour, trim, emblem], worn when you have none of your own; cuff = sleeve ends; legx = boot tops; hem = on the robe, moves with it.
+   fx = what floats round you: m = how it moves (rise, fall, orbit, puff), s = its shape, n = how many, c = colours. Show only, the same for everyone who sees you */
+const csEpl=(k,T1,c,c2)=>[-1,1].map(d=>[box3(d*6.9*k-2.1*k,T1-.9,-2.4*k,d*6.9*k+2.1*k,T1+1.5,2.4*k,c),...[-1.5,-.5,.5,1.5].map(z=>box3(d*8.8*k-.6*k,T1-2.8,z*1.15*k-.4*k,d*8.8*k+.6*k,T1-.9,z*1.15*k+.4*k,c2))]).flat(2);
+const csBoot=c=>(k,L)=>box3(-2.2*k,-L+2.6,-2.45*k,2.2*k,-L+4,2.6*k,c),csGem=(x,y,z,r,c)=>[].concat(sph3(x,y,z,r*1.35,WGOLD,{sz:.5,n:8,m:5}),sph3(x,y,z+r*.45,r,c,{e:1,sz:.7,n:8,m:5}));
+const csCone=(k,L,y)=>(7.2-2.8*y/(L+5))*k; /* how wide a robe is at height y */
+const csPanel=(k,L,w,c,e)=>[].concat(...[-1,1].map(d=>box3(d*w-.35,1.5,0,d*w+.35,L+3.4,.55,e)).concat([box3(-w,1.5,0,w,L+3.4,.35,c)])).map(f=>({...f,p:f.p.map(([x,y,z])=>[x*k,y,z+csCone(k,L,y)*.99])}));
+const csRunes=(k,L,c,y,n)=>[].concat(...Array.from({length:n},(_,i)=>{const a=(i+.5)*Math.PI*2/n;return grp3({ry:a},grp3({y,z:csCone(k,L,y)+.05,rz:Math.PI/4},box3(-.55,-.55,-.3,.55,.55,.25,c,1)))}));
+/* a feather: overlapping flat tufts along a curve, up and back, with a pale quill */
+const csPlume=(x,y,z,c,c2,u,d)=>[1.3,1.9,2.2,2.2,1.9,1.4,.9].map((r,i)=>{const a=i/6,X=x+d*a*1.6*u,Y=y+(a*9.5-a*a*4.2)*u,Z=z-(a*a*7.5)*u;return sph3(X,Y,Z,r*u,i>4?c2:c,{sx:.32,sy:1.05,n:8,m:6})}).flat();
+const CSLUX=[
+ S=>({cuff:'#e8c020',legx:csBoot('#e8c020'),nc:1,fx:{m:'rise',s:'star',n:12,c:['#fff4b0','#ffd860','#ffffff']}, /* the Supporter Pack: wings of light */
+  body:(k,L,T0,T1)=>[].concat(box3(-1.5,T1-5,-5.5*k,1.5,T1-2,-3*k,'#e8c020'),...[-1,1].map(d=>[0,1,2,3,4,5].map(i=>{const n=18.5-i*2.1,g={x:d*1.4,y:T1-3-i*.35,z:-5.5*k-i*.16,rz:-d*(.42+i*.24),ry:d*.25};return [grp3(g,lat3(0,0,0,.7,1.75,n*.62,6,i%2?'#fff4cc':'#ffe8a0',{sz:.12,e:1}),lat3(0,n*.62,0,1.75,0,n*.38,6,i%2?'#fff4cc':'#ffe8a0',{sz:.12,e:1})),grp3({...g,z:g.z-.28},box3(-.18,1,-.08,.18,n*.8,.08,'#f0b030',1))]})).flat(2),csGem(0,T1-3.4,3*k+.5,1.5,'#60c8ff'))}),
+ S=>({top:'#8a1a26',arm:'#8a1a26',cuff:'#e8c020',legx:csBoot('#e8c020'),oc:['#1c2440','#e8c020','#e8e0d0'],fx:{m:'fall',s:'coin',n:7,c:['#ffd840','#f0b020']}, /* Pirate Captain: a plume, a gold skull and a parrot */
+  body:(k,L,T0,T1)=>[].concat(csEpl(k,T1,'#e8c020','#c89a18'),...[0,1,2].map(i=>[-1,1].map(d=>sph3(d*3.7*k,T0+4+i*2.2,3*k+.2,.55,WGOLD,{n:6,m:4}))).flat(2),csGem(0,T0+1.6,3.4*k+.2,1.2,'#40e080'),
+   sph3(-7.2*k,T1+3.4,-.2,1.7,'#e03028',{sy:1.35,n:8,m:6}),sph3(-7.2*k,T1+6,.4,1.35,'#e84030',{n:8,m:6}),grp3({x:-7.2*k,y:T1+5.8,z:1.5,rx:1.9},lat3(0,0,0,.7,.1,1.5,6,'#f0c030')),box3(-7.2*k-1.95,T1+2,-1.2,-7.2*k-1.3,T1+4.6,.7,'#2a70e0'),box3(-7.2*k+1.3,T1+2,-1.2,-7.2*k+1.95,T1+4.6,.7,'#40b040'),grp3({x:-7.2*k,y:T1+2.4,z:-1.2,rx:.5},box3(-.7,-3.4,-.35,.7,0,.35,'#2a70e0')),...[-1,1].map(d=>box3(-7.2*k+d*.95-.25,T1+6.1,.9,-7.2*k+d*.95+.25,T1+6.7,1.5,'#101010'))),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR,z=HR*1.13;return [].concat(csPlume(HR*.95,B+3*u,-1.5*u,'#ffffff','#ffd0d0',u,1),sph3(0,B+1.9*u,z+.05,1.25*u,'#ffe070',{sz:.5,n:8,m:5}),box3(-.75*u,B+.3*u,z-.1,.75*u,B+1.1*u,z+.5,'#ffe070'),...[-1,1].map(d=>box3(d*.5*u-.28*u,B+1.6*u,z+.45,d*.5*u+.28*u,B+2.2*u,z+.75,'#101010')))}}),
+ S=>({cuff:'#7a40b0',trim:'#8a50d0',oc:['#241636','#8a50d0','#70ffb0'],fx:{m:'orbit',s:'wisp',n:5,c:['#70ffb0','#b070ff']}, /* Hedge Witch: runes and wisps */
+  hem:(k,L)=>[].concat(csRunes(k,L,'#70ffb0',3.4,10),csPanel(k,L,1.5,'#50307a','#8a50d0')),
+  body:(k,L,T0,T1)=>csGem(0,T1-2,5*k+.2,1.4,'#70ffb0'),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(box3(-1.5*u,B+.5*u,HR*1.1,1.5*u,B+2.7*u,HR*1.22,WGOLD),box3(-.8*u,B+1.1*u,HR*1.2,.8*u,B+2.1*u,HR*1.26,'#70ffb0',1),...[[-.7,3.6],[.8,4.4],[2.5,3.4],[4,4.6]].map(([a,y])=>grp3({ry:a},grp3({y:B+y*u,z:HR*(1.12-.07*y),rz:Math.PI/4},box3(-.5*u,-.5*u,-.4,.5*u,.5*u,.3,'#ffe070',1)))),lat3(0,B-.1,0,HR*1.72,HR*1.7,.5,16,'#8a50d0'))}}),
+ S=>({cuff:'#c89a40',trim:'#c89a40',oc:['#16161c','#a02028','#60ff70'],fx:{m:'puff',s:'smoke',n:9,c:['#50c860','#80e070','#308848']}, /* Plague Doctor: brass, vials and green fumes */
+  hem:(k,L)=>csPanel(k,L,1.7,'#2e2e3a','#c89a40'),
+  body:(k,L,T0,T1)=>[].concat(csEpl(k,T1,'#2e2e3a','#c89a40'),...[-3.2,-1.1,1.1,3.2].map((x,i)=>[lat3(x*k,L+1.6,4.7*k,.75,.75,2.1,7,['#60ff70','#ff6050','#60d0ff','#ffd040'][i],{e:1}),lat3(x*k,L+3.7,4.7*k,.5,.5,.6,7,'#c8a060')]).flat(2)),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(box3(-1.4*u,B+.4*u,HR*1.1,1.4*u,B+2.5*u,HR*1.22,WGOLD),box3(-.7*u,B+1*u,HR*1.2,.7*u,B+1.9*u,HR*1.26,'#1c1c20'),lat3(0,B-.1,0,HR*1.59,HR*1.57,.45,16,'#c89a40'),csPlume(-HR*1,B+1.2*u,-1.2*u,'#30303c','#a02028',u*.95,-1))}}),
+ S=>({top:'#6a2a9a',arm:'#6a2a9a',robe:'#6a2a9a',cuff:'#f4f4f0',oc:['#a01838','#f4f4f0','#ffd860'],fx:{m:'rise',s:'star',n:10,c:['#ffd860','#ff80c0','#ffffff']}, /* Royal Court: gold, gems and ermine */
+  hem:(k,L)=>[].concat(csPanel(k,L,1.8,'#f0d060','#fff0a0'),...[3,7,11].map((y,i)=>csGem(0,y,csCone(k,L,y)+.45,1,['#e02050','#30a0ff','#30d070'][i])),csRunes(k,L,'#ffd860',4,8)),
+  body:(k,L,T0,T1)=>[].concat(csEpl(k,T1,'#ffd860','#e0a820'),csGem(0,T1-1.4,5*k+.2,1.5,'#e02050')),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,b=!S.hair||S.hair.s===0||S.hair.s===5,r=b?HR*.86:HR*1.04,z=b?0:-.9*u,y=HY+3.1*u;return [].concat(...[3,4,5,6,7].map(i=>{const a=i*.36+Math.PI-1.8;return grp3({x:Math.sin(a)*r*.97,y:y+u,z:z+Math.cos(a)*r*.97,ry:a},lat3(0,0,0,1.05*u,0,2.6*u,4,'#e8c040',{sz:.35}))}),...[-2,-1,0,1,2].map(i=>{const a=i*.36;return sph3(Math.sin(a)*r*.97,y+(2-Math.abs(i)*.2)*u,z+Math.cos(a)*r*.97+.5*u,.55*u,['#30a0ff','#30d070','#ff3060','#30d070','#30a0ff'][i+2],{e:1,n:6,m:4})}))}}),
+ S=>({top:'#26262c',arm:'#2e2e36',bot:'#1e1e24',cuff:'#8a1a22',legx:csBoot('#8a1a22'),eye:'#ff4030',eg:1,oc:['#5a1018','#1a1a20','#ff5040'],fx:{m:'puff',s:'smoke',n:9,c:['#181420','#302838','#50202c']}, /* Outlaw: red eyes, throwing knives and shadow */
+  body:(k,L,T0,T1)=>[].concat(csEpl(k,T1,'#3a3a44','#8a1a22'),...[0,1,2].map(i=>{const q=k*(S.fem?.92:1),y=T0+3.6+i*2.1,x=(-3.6+7.6/(T1-T0-2.4)*(y-T0-2.4))*q;return [box3(x-.4,y-1.6,3*k+1,x+.4,y+.3,3*k+1.4,'#d8e0ec'),box3(x-.7,y+.3,3*k+1,x+.7,y+.8,3*k+1.5,WGOLD)]}).flat(2)),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4;return [].concat(grp3({y:HY+HR*.95,z:HR*.1,rx:-1},lat3(0,-1,0,HR*.6,0,6.5*u,10,'#33332a')))}}),
+ S=>({cuff:'#6a4422',legx:csBoot('#c8a050'),fx:{m:'orbit',s:'fly',n:7,c:['#ffe870','#c8ff70']}, /* Explorer: feather, compass, lantern and fireflies */
+  body:(k,L,T0,T1)=>[].concat(csGem(-.2,T0+4.4,3*k+.55,1.6,'#50e0d0'),lat3(4.9*k,T0+.4,-3*k-3,1.3,1.3,2.6,8,'#ffd860',{e:1}),lat3(4.9*k,T0+3,-3*k-3,1.6,.5,1,8,'#5a4028'),lat3(4.9*k,T0-.2,-3*k-3,1.6,1.6,.6,8,'#5a4028'),grp3({x:-3.4*k,y:T0+2,z:-3*k-2.4,rz:.14},lat3(0,0,0,1,1,8.6,8,'#f0e4c0'),lat3(0,3.6,0,1.1,1.1,1,8,'#c03030'))),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(csPlume(HR*1.02,B+1.4*u,-1*u,'#30b0a0','#f08030',u*1.05,1),lat3(0,B-.1,0,HR*1.66,HR*1.64,.45,16,'#8a5a2a'),csGem(0,B+1.4*u,HR*1.12,.9*u,'#50e0d0'))}}),
+ S=>({top:'#2a5aa0',arm:'#2a5aa0',cuff:'#f0f4fa',legx:csBoot('#f0f4fa'),glove:'#e0e8f4',oc:['#3a78c8','#f0f4fa','#a0f0ff'],fx:{m:'fall',s:'snow',n:14,c:['#ffffff','#c0e8ff']}, /* Winter Noble: ice and falling snow */
+  body:(k,L,T0,T1)=>[].concat(csEpl(k,T1,'#f0f4fa','#a0d8f8'),...[-1,1].map(d=>[0,1,2].map(i=>grp3({x:d*(6+i*1.3)*k,y:T1+1.2,z:-.6+i*.5,rz:-d*(.1+i*.28)},lat3(0,0,0,.75,0,4.4-i*.8,5,'#a0f0ff',{e:1})))).flat(2),csGem(0,T1-1.8,5*k+.3,1.4,'#a0f0ff'),...[0,1].map(i=>[-1,1].map(d=>box3(d*2.4-.9,T0+3.4+i*1.7,3*k,d*2.4+.9,T0+4+i*1.7,3*k+.3,'#d8e8f8'))).flat(2)),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(...[-2,-1,0,1,2].map(i=>grp3({ry:i*.42},grp3({y:B+2.6*u,z:HR*1.1-.3,rx:.12},lat3(0,0,0,1*u,0,(5.4-Math.abs(i)*1.1)*u,5,'#a0f0ff',{e:1})))),csGem(0,B+1.5*u,HR*1.2-.3,1*u,'#60c0ff'))}}),
+ S=>({cuff:'#f0f0f0',legx:csBoot('#e8c040'),bot:'#3a3a44',oc:['#1a1a22','#a02030','#ffd860'],fx:{m:'fall',s:'petal',n:9,c:['#e02848','#ff6080','#b01830']}, /* Old Gentleman: a rose, gold and falling petals */
+  body:(k,L,T0,T1)=>[].concat(...[-1,1].map(d=>box3(d*3.6*k-.25,T0+.4,3*k,d*3.6*k+.25,T1,3*k+.7,WGOLD)),sph3(3.9*k,T1-3,3*k+.9,1.1,'#e02040',{n:7,m:5}),box3(3.9*k-.2,T1-5,3*k+.6,3.9*k+.2,T1-3.6,3*k+.9,'#30a040'),csGem(0,T1-.9,3*k+.9,.8,'#30d070'),box3(-2.2*k,T0+4,3*k+.45,.2,T0+4.4,3*k+.75,WGOLD)),
+  extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(lat3(0,B+1.8*u,0,HR*1.145,HR*1.145,.5*u,14,WGOLD),lat3(0,B-.1,0,HR*1.49,HR*1.47,.45,16,WGOLD),csGem(0,B+1.4*u,HR*1.14,1*u,'#ff3060'),csPlume(HR*1.02,B+1.4*u,-.8*u,'#a02030','#e02848',u*.85,1),lat3(0,B+.6+7.4*u,0,HR*1.145,HR*1.145,.5*u,14,WGOLD))}})];
+/* what floats round a costumed player: back = the part behind them. (x, y) = their feet, s = how big; worked out from the clock, nothing is kept */
+function csFx(k,x,y,s,back){const F=CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const t=performance.now()/1000,h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};ctx.save();
+ for(let i=0;i<F.n;i++){const sp=F.m==='puff'?.38:F.m==='fall'?.3:.42,a=t*sp*(.8+.4*h(i,0))+i/F.n,cy=Math.floor(a),f=a-cy,r1=h(i,cy+1),r2=h(i+.5,cy+2);let px,py,al=Math.sin(Math.PI*f),bk=r2<.5,sz=1;
+  if(F.m==='orbit'){const w=t*(F.s==='fly'?.7:1.2)*(i%2&&F.s==='fly'?-1:1)+i*Math.PI*2/F.n;px=Math.cos(w)*(19+3*Math.sin(t*1.3+i*2));py=-20+Math.sin(w)*6+Math.sin(t*2+i*1.7)*(F.s==='fly'?13:6);bk=Math.sin(w)<0;al=F.s==='fly'?.35+.65*Math.max(0,Math.sin(t*3+i*2.3)):.95}
+  else{px=(r1-.5)*42;if(F.m==='rise')py=4-f*50;else if(F.m==='fall'){py=-50+f*54;px+=Math.sin(t*1.8+i*2)*4}else{px=(r1-.5)*34;py=4-f*17;sz=.6+f;al*=.5}}
+  if(bk!==back)continue;const X=x+px*s,Y=y+py*s,c=F.c[i%F.c.length];ctx.globalAlpha=Math.max(0,Math.min(1,al));ctx.fillStyle=c;
+  if(F.s==='star'){const q=(1.2+1.8*r2)*s*(.7+.3*Math.sin(t*9+i));ctx.beginPath();ctx.moveTo(X,Y-q*1.5);ctx.lineTo(X+q*.35,Y-q*.35);ctx.lineTo(X+q*1.5,Y);ctx.lineTo(X+q*.35,Y+q*.35);ctx.lineTo(X,Y+q*1.5);ctx.lineTo(X-q*.35,Y+q*.35);ctx.lineTo(X-q*1.5,Y);ctx.lineTo(X-q*.35,Y-q*.35);ctx.closePath();ctx.fill()}
+  else if(F.s==='coin'){const w=Math.abs(Math.cos(t*4+i))*1.9+.3;ctx.beginPath();ctx.ellipse(X,Y,w*s,1.9*s,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a10';ctx.lineWidth=.45*s;ctx.stroke()}
+  else if(F.s==='snow'){const q=(1+1.3*r2)*s;ctx.strokeStyle=c;ctx.lineWidth=.55*s;ctx.beginPath();for(let j=0;j<3;j++){const g=j*Math.PI/3+t*.6+i;ctx.moveTo(X-Math.cos(g)*q,Y-Math.sin(g)*q);ctx.lineTo(X+Math.cos(g)*q,Y+Math.sin(g)*q)}ctx.stroke()}
+  else if(F.s==='petal'){ctx.beginPath();ctx.ellipse(X,Y,1.9*s,1.05*s,t*1.6+i*1.3,0,7);ctx.fill()}
+  else if(F.s==='smoke'){ctx.beginPath();ctx.arc(X,Y,3.6*sz*s,0,7);ctx.fill()}
+  else{const q=(F.s==='fly'?.9:1.7)*s,g=ctx.globalAlpha;ctx.globalAlpha=g*.3;ctx.beginPath();ctx.arc(X,Y,q*2.4,0,7);ctx.fill();ctx.globalAlpha=g;ctx.beginPath();ctx.arc(X,Y,q,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(X,Y,q*.45,0,7);ctx.fill()}}
+ ctx.restore()}
 const csZ=F=>{F.z=1;return F}; /* drawn with true depth (cmp3, picZ in 3d/engine.js) */
 const csOf=ac=>{for(const i of ac||[])if(PCOS[i]&&PCOS[i].sh!=null)return PCOS[i].sh;return -1};
 /* a player's look in costume k, with their own weapon and cape */
-function csFit(L,k,s,w){const S=heroSpec(L,[-1,-1,-1],s,w);Object.assign(S,CSFIT[k](S));if(S.nc)S.cape=null;if(S.hcut&&S.hair&&S.hair.s===5)S.hair=null;S.cfl=.3;return S} /* a mohawk is all under the hat; cfl: the cape swings clear of your heels */
+function csFit(L,k,s,w){const S=heroSpec(L,[-1,-1,-1],s,w);const A=CSFIT[k](S),B=CSLUX[k](S),two=n=>A[n]&&B[n]?(...a)=>A[n](...a).concat(B[n](...a)):B[n]||A[n];Object.assign(S,A,B,{body:two('body'),extra:two('extra')});
+ if(S.nc)S.cape=null;else if(!L.cp&&S.oc){S.cape=S.oc[0];S.cft=S.oc[1];S.cem=S.oc[2]}if(S.hcut&&S.hair&&S.hair.s===5)S.hair=null;S.cfl=.3;S.cfb=S.robe?.16:0;return S} /* a mohawk is all under the hat; cfl, cfb: the cape swings clear of your heels and lies outside a robe */
 const CSPAY=2000,csM=c=>'$'+(c/100).toFixed(2),csOwn=c=>cosOwn(c.i),csOn=c=>csOwn(c)&&cosOn(c.i);
 let CSS=1,CSB=false,CSF=[]; /* the costume picked, asking to pay?, the little pictures */
 const csOpen=()=>{if(!G||!G.dev)return;CSB=false;open({id:'csh'})};
@@ -77,7 +132,7 @@ function csPic(k){const L=G.look,key=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.
 const csSpec=(L,k)=>{const S=csFit(L,k,'none',-1);S.wp=null;return S};
 function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G.dev.pay==null?CSPAY:G.dev.pay;
  /* left: you in the costume you picked */
- card(12,88,262,406);fenStage(24,100,238,272,null,CSS);
+ card(12,88,262,406);fenStage(24,100,238,272,null,CSS); /* its effect is drawn in fenStage */
  btn(28,340,36,26,'<',()=>fenTurn(-1));btn(222,340,36,26,'>',()=>fenTurn(1));tx('Shown in place of your armour.',143,384,'#bbb',10,'center');tx('The armour still protects you.',143,398,'#bbb',10,'center');
  txFit((c.su?'★ ':'')+c.n,143,424,c.su?'#ffd860':'#fff',14,'center',240);
  if(CSB&&!own){btn(28,446,140,36,'Pay '+csM(c.p),()=>csBuy(c),'#3a6a30');btn(176,446,82,36,'Cancel',()=>{CSB=false})}
@@ -92,5 +147,5 @@ function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G
   else{txFit(q.n,x+w/2,y+h-22,'#fff',11,'center',w-8);tx(st,x+w/2,y+h-7,sc,11,'center')}
   BT.push({x,y,w,h,fn:()=>{CSS=k;CSB=false;sfx('click')}})};
  cell(0,292,158,486,96);for(let k=1;k<CSH.length;k++){const j=(k-1)%4,r=(k-1)>>2;if(r<2)cell(k,292+j*123,260+r*106,117,100+(r?0:0))}
- txFit(c.d+(own?'':'  Looks only: no costume makes you stronger.'),535,484,'#bbb',10,'center',490)}
+ txFit(c.d,535,484,'#bbb',10,'center',490)}
 SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free.';

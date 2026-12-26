@@ -678,7 +678,7 @@ function fenStage(x,y,w,h,wr,ac){ /* wr: armour to show (Madame Fenwick's dyes);
  const N=96,st=((Math.round(a/(Math.PI*2)*N)%N)+N)%N,K=5.8*SCL,pk=st+'|'+K;
  if(FEN.pk!==pk){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=sp;FENL.forEach((v,i)=>LT3[i]=v); /* her spotlight shines from the front, so your face is lit */
   try{FEN.pic=pic3(FEN.F,st*Math.PI*2/N,K,((L.body|0)===3?3:2)*SCL,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}FEN.pk=pk}
- const p=FEN.pic;if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL);
+ const p=FEN.pic;if(ac!=null)csFx(ac,cx,cy,4.4,true);if(p&&p.cv)ctx.drawImage(p.cv,cx-p.ax/SCL,cy-p.ay/SCL,p.w/SCL,p.h/SCL);if(ac!=null)csFx(ac,cx,cy,4.4,false);
  ctx.restore()}
 function shopStyle(){
  if(!LK)LK=Object.assign({},G.look);

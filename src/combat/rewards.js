@@ -17,6 +17,7 @@ function fightEnd(){
   state='won';sfx('win');if(!earn())return;
   if(mode==='keep'){wonBonus=0;if(!(KM&&KM.ex))G.kpc=(G.kpc||0)+1}
   else if(spOn()){const first=mode==='spire'&&!G.spc[cur];if(mode==='spire')G.spc[cur]=1;wonBonus=first?Math.round(SPF[cur].bonus*.3/CSLOW):0} /* the spire, the Deepforge: their floors */
+  else if(mode==='hard')wonBonus=hardWon();
   else if(mode==='boss')wonBonus=0; /* clear bonus: the first clear only (it2, 2026-12-05) */
   else{const first=!G.clr[cur];G.clr[cur]=1;wonBonus=first?Math.round(AREAS[cur].bonus*.3/CSLOW):0; /* it2: 10x less than before (was 3x the bonus) */if(cur<AREAS.length-1)G.un=Math.max(G.un,cur+1);G.best=Math.max(G.best,wave)}
   G.bank+=wonBonus;

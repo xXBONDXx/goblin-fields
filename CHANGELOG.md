@@ -4,6 +4,10 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-26
 
+- **Hard mode for the dungeons.** Clear one of Captain Garrick's dungeons and a purple Hard button opens on its card. Every monster is far stronger, mini-bosses come on
+  waves 3, 6 and 9, and special attacks come twice as often. It pays better coins, rare drops are twice as likely, and the first hard clear of each dungeon pays
+  10,000 to 55,000 coins. The first can be done at level 99 in gear you make yourself; the last ones need the best gear there is. Works with a team too. (Version 158.)
+- The dungeon cards now show the first clear bonus you really get (they said ten times too much).
 - **A completion log.** Click the cup at the top right, then "Completion log": one page with everything there is to do (skills, achievements, dungeons, bosses,
   quests, unique items, pets, potions, fish, teleport stones) and how much of it you've done. Click a part to see what's left. Do all of it and you can take the
   **Cape of Completion**, as good as the best cape there is, with gold stars behind you as you walk. (Version 158.)

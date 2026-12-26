@@ -530,7 +530,7 @@ function shopArea(){
   [...new Set(a.pool.map(p=>p[0]))].forEach((k,j)=>tx('- '+T[k].nm+' ('+T[k].s+(T[k].role?' '+ROLES[T[k].role][0].toLowerCase():'')+', lv '+CL[k]+')',x+12,y+82+j*15,'#bbb',10));
   tx('Mini boss (wave 5): '+T[a.mini].nm+', lv '+CL[a.mini],x+12,y+136,'#e8a040',10);
   tx('Boss: '+T[a.boss].nm+' ('+T[a.boss].s+', lv '+CL[a.boss]+')',x+12,y+152,'#f66',10);
-  tx(G.clr[i]?'Clear bonus: already paid':'First clear bonus: '+Math.round(a.bonus*3/CSLOW).toLocaleString(),x+12,y+168,G.clr[i]?'#aaa':'#e8c020',10);
+  tx(G.clr[i]?'Clear bonus: already paid':'First clear bonus: '+Math.round(a.bonus*.3/CSLOW).toLocaleString(),x+12,y+168,G.clr[i]?'#aaa':'#e8c020',10);
   tx(lock?'Defeat the previous boss to unlock':G.clr[i]?'CLEARED':'Not yet cleared',x+127,y+190,lock?'#f88':G.clr[i]?'#8f8':'#aaa',11,'center');
   tx('Boss kills: '+G.kc[i]+'   ·   drop chance 1 in '+dryOf(i),x+127,y+208,'#ddd',10,'center');
   tx('Boss drops collected:',x+12,y+228,'#ffd84a',10);
@@ -540,8 +540,10 @@ function shopArea(){
    ctx.globalAlpha=got?1:.18;drawIcon(id,sx+2,sy+2,z-4);ctx.globalAlpha=1;if(!got)tx('?',sx+z/2,sy+z/2+6,'#888',16,'center');
    if(inR(sx,sy,z,z))tip=got?iTip(id):id.startsWith('d:b')?['???','Slay the '+T[a.boss].nm+' to claim it.']:['???','Not found yet. '+T[a.boss].nm+' has a 1 in 20 chance','to drop one of these each kill.']})}
   gemDrops(a.boss,x+244,y+214);
-  btn(x+10,y+316,115,32,lock?'Locked':'Enter',()=>goFight(i,'run'),null,lock);
-  btn(x+130,y+316,115,32,'Fight boss',()=>goFight(i,'boss'),'#6a2a2a',!G.clr[i]);
+  btn(x+8,y+316,G.clr[i]?66:115,32,lock?'Locked':'Enter',()=>goFight(i,'run'),null,lock);
+  btn(x+(G.clr[i]?78:130),y+316,G.clr[i]?90:115,32,'Fight boss',()=>goFight(i,'boss'),'#6a2a2a',!G.clr[i]);
+  if(G.clr[i]){const hc=(G.hcl||[])[i];btn(x+172,y+316,75,32,'   Hard',()=>goFight(i,'hard'),hc?'#7a5a10':'#3a1a4a');hardSkull(x+185,y+331,.95,hc?'#ffd860':'#e8dcf0');
+   if(inR(x+172,y+316,75,32))tip=['Hard mode'+(hc?': cleared!':''),'For combat level '+hardRec(i)+' and up, bring your best','Much tougher monsters, mini-bosses on waves '+HARDW.join(', '),'Better coins, and rare drops twice as often',hc?'You had its first clear bonus':'First hard clear: '+HARDB(i).toLocaleString('en-US')+' coins']}
   if(!lock&&!G.clr[i])tx('Clear the dungeon to unlock boss fights',x+127,y+302,'#aaa',9,'center');
  });
  const bl=beaten().length;

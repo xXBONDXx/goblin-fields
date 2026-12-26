@@ -80,8 +80,8 @@ function spawnWave(){
  revive();
  wave++;const n=wave===FINAL?6:3+wave*2,sc=1+wave*0.08;
  for(let i=0;i<n;i++)addEnemy(pick(A),sc);
- if(wave===FINAL){addEnemy(A.boss,sc);sfx('boss')}else if(wave%5===0)addEnemy(A.mini,sc);
- say(wave===FINAL?'FINAL WAVE: '+T[A.boss].nm+' arrives!':wave%5===0?'Wave '+wave+': '+T[A.mini].nm+' approaches!':'Wave '+wave,2.5);
+ if(wave===FINAL){addEnemy(A.boss,sc);sfx('boss')}else if(hdOnM()?HARDW.includes(wave):wave%5===0)addEnemy(A.mini,sc);
+ say(wave===FINAL?'FINAL WAVE: '+T[A.boss].nm+' arrives!':(hdOnM()?HARDW.includes(wave):wave%5===0)?'Wave '+wave+': '+T[A.mini].nm+' approaches!':'Wave '+wave,2.5);
 }
 /* bosses get 75% more health for each extra player */
 const FIXX=AW/2,FIXY=175;
@@ -91,6 +91,6 @@ function addEnemy(t,sc){
  if(side===0){x=SR(ab(0),ab(1));y=inside?ab(2):-o}else if(side===1){x=SR(ab(0),ab(1));y=inside?ab(3):ab(3)+18+o}
  else if(side===2){x=inside?ab(0):-o;y=SR(ab(2),ab(3))}else{x=inside?ab(1):ab(1)+18+o;y=SR(ab(2),ab(3))}
  if(d.fixed){x=FIXX;y=FIXY}else if(arI()>=0){const o={x,y};arKeep(o,ARM);x=o.x;y=o.y} /* by the wall of the dungeon's own shape */
- let hp=Math.ceil(d.hp*sc*wdv('diff'));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
+ let hp=mHp(t,Math.ceil(d.hp*sc*wdv('diff')));if(d.boss)hp=Math.ceil(hp*(1+.75*(NP-1)));
  const e={id:NID++,t,x,y,hp,max:hp,sc,cd:SR(8,20)/10,flash:0,wob:R(0,6),dir:rnd()<.5?1:-1};if(t==='dragon')e.intro=DRCT;E.push(e);return e; /* it2: the dragon does nothing and can't be hurt during its entrance */
 }

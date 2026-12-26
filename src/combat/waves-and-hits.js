@@ -89,7 +89,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&spOn()){if(!E.some(o=>o!==e&&T[o.t].boss&&o.hp>0)){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(Object.assign({},e,{t:SPF[cur].boss}),DROP_RATE)}} /* the spire's bosses, the Deepforge's (two at once: the last one to fall has the drop) */
-  else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE)}
+  else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE*(hdOnM()?2:1))}
   if(td.boss||td.mini)rollPet(e);
   mjDrop(e);shqDrop(e);crDrop(e);bossDie(e); /* its last words: for show only */
   E.splice(E.indexOf(e),1);
@@ -306,7 +306,7 @@ function keepLoot(team,d){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,
   const t=G.q;if(t&&t.rl&&!t.k&&f===t.f&&Math.random()*left<1){const id='i:'+t.ri;if(!invAdd(id))G.claim.push(id);G.log[id]=1;t.k=1;say('You found the '+LANT[t.ri][0].toLowerCase()+'! Take it to Sir Aldric.',4);sfx('drop');save()}}}
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'?CHAOSC:1)*(HDP?HDCX*(1+HDGC*HDP.gr):1); /* the Hoard pays double, more with greed */ /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'?CHAOSC:1)*(hdOnM()?HARDC:1)*(HDP?HDCX*(1+HDGC*HDP.gr):1); /* the Hoard pays double, more with greed */ /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n*(mine(q)?dv('gold'):1)));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='chest'){keepLoot(team,d);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
@@ -328,20 +328,20 @@ const ZN=['','Ice ring','Web','Poison pool','Raise the dead','Shadow leap','Ligh
 function zSpots(e){const x=e.zx,y=e.zy;switch(e.zk){case 1:return [[x,y,110]];case 2:return [[x,y,80]];case 3:return [[x,y,90]];case 4:return [[x,y,60]];case 5:return [[x,y,90]];case 8:return [[x,y,T[e.t].stm||120]];
  case 6:return [[x,y,55],[x-110,y+30,55],[x+110,y-30,55]];case 7:return [[x,y,60],[x-100,y-60,60],[x+100,y-60,60],[x-100,y+60,60],[x+100,y+60,60]]}return []}
 const inZ=(e,p)=>zSpots(e).some(([x,y,r])=>dist(p.x,p.y,x,y)<r);
-function bossSp(e,d,tg,dt){const z=ZSP[e.t];
+function bossSp(e,d,tg,dt){const z=ZSP[e.t],dd0=mD(e.t,d.d);
  if(e.zw>0){e.zw-=dt;if(e.zw<=0){e.zh=0;
-   if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),ab(0),ab(1)),y:cl(e.zy+SR(-40,40),ab(2),ab(3)),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}
+   if(e.zk===4){const ai=e.ai!=null?e.ai:cur;for(let k=0;k<3&&E.length<40;k++){const m=AREAS[ai].pool[0][0];E.push({id:NID++,t:m,ai,x:cl(e.zx+SR(-40,40),ab(0),ab(1)),y:cl(e.zy+SR(-40,40),ab(2),ab(3)),hp:mHp(m,T[m].hp),max:mHp(m,T[m].hp),cd:1,flash:0,wob:0,dir:1})}}
    else if(e.zk===3){e.zt=4;e.zq=0}
    else{if(e.zk===5&&!d.fixed){e.x=e.zx;e.y=e.zy}const mul=[0,1,.6,0,0,1.2,1.3,.9,1.1][e.zk];
-    for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(d.d*mul*.6),Math.round(d.d*mul)),e.zk===8&&d.stm?'melee':d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
+    for(const p of PL){if(!inF(p)||p.ghost||p.away||!inZ(e,p))continue;hurtPlayer(p,SR(Math.round(dd0*mul*.6),Math.round(dd0*mul)),e.zk===8&&d.stm?'melee':d.s,e);if(e.zk===1)p.sl=3;if(e.zk===2)p.rt=2}
     e.zt=.35}
    if(!quiet)sfx('boss')}
   return}
  if(e.zt>0){e.zt-=dt;
-  if(e.zk===3){e.zq-=dt;if(e.zq<=0){e.zq=.5;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&inZ(e,p))hurtPlayer(p,SR(1,Math.max(1,Math.round(d.d*.25))),d.s,e)}}
+  if(e.zk===3){e.zq-=dt;if(e.zq<=0){e.zq=.5;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&inZ(e,p))hurtPlayer(p,SR(1,Math.max(1,Math.round(dd0*.25))),d.s,e)}}
   if(e.zt<=0)e.zk=0;return}
  e.zc=(e.zc==null?(z[3]||6):e.zc)-dt;if(e.zc>0)return;
- e.zc=SR(z[1],z[2]);e.zk=z[0];e.zw=ZWARN;if(d.stm&&dist(tg.x,tg.y,e.x,e.y)<d.stm&&SR(0,1))e.zk=8; /* the dragon: somebody close by may get the stomp instead */e.zx=cl(tg.x,ab(0)+30,ab(1)-30);e.zy=cl(tg.y,ab(2)+30,ab(3)-30);
+ e.zc=SR(z[1],z[2])*(hdOnM()?.5:1);e.zk=z[0];e.zw=ZWARN;if(d.stm&&dist(tg.x,tg.y,e.x,e.y)<d.stm&&SR(0,1))e.zk=8; /* the dragon: somebody close by may get the stomp instead */e.zx=cl(tg.x,ab(0)+30,ab(1)-30);e.zy=cl(tg.y,ab(2)+30,ab(3)-30);
  if(e.zk===4){e.zx=cl(e.x,ab(0)+30,ab(1)-30);e.zy=cl(e.y+40,ab(2)+30,ab(3)-30)}
  if(e.zk===8){e.zx=e.x;e.zy=e.y} /* a slam all around itself: get away from it */
  say(T[e.t].nm+': '+(e.zk===8&&d.stm?'Stomp':z[4]||ZN[e.zk])+'!',1.5)}
@@ -406,7 +406,7 @@ function step(){
   if(d.ht){htBoss(e,d,tg,dt,ux,uy);continue} /* a Throne boss: it goes from mark to mark */
   if(d.sv){vtBoss(e,d,tg,dt,ux,uy);continue} /* a Vault boss: it holds its spot */
   if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}if(HDP)sp*=1+HDGS*HDP.gr; /* the Hoard: greed makes them quicker */
-  if(d.boss&&!d.df&&!d.hd){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:T[m].hp,max:T[m].hp,cd:1,flash:0,wob:0,dir:1})}}}
+  if(d.boss&&!d.df&&!d.hd){e.sm=(e.sm||5)-dt;if(e.sm<=0){e.sm=9;if(E.length<40)for(let k=0;k<2;k++){const m=AREAS[e.ai!=null?e.ai:cur].pool[0][0];E.push({id:NID++,t:m,ai:e.ai!=null?e.ai:cur,x:e.x+SR(-24,24),y:e.y+SR(-24,24),hp:mHp(m,T[m].hp),max:mHp(m,T[m].hp),cd:1,flash:0,wob:0,dir:1})}}}
   /* the dragon's fire breath: aims at its target, warns for 1.1 s (a red cone), then breathes for 0.7 s. Anyone in the
      cone then is burnt once per breath; step out of it to dodge */
   let brz=false;
@@ -415,21 +415,21 @@ function step(){
    else if(e.bf>0){e.bf-=dt;brz=true;
     const oy=e.y+d.r*(d.mo||0);
     for(const p of PL){if(!inF(p)||p.ghost||p.away||(e.bh>>p.slot&1))continue;const vx=p.x-e.x,vy=p.y-oy,q=Math.sqrt(vx*vx+vy*vy);
-     if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(d.d*.7),Math.round(d.d*1.4)),'magic',e)}}}
+     if(q<BRR&&(q<30||(vx*e.bx+vy*e.by)/q>.82)){e.bh|=1<<p.slot;hurtPlayer(p,SR(Math.round(mD(e.t,d.d)*.7),Math.round(mD(e.t,d.d)*1.4)),'magic',e)}}}
    else{e.bc=(e.bc==null?(d.fb?3:4):e.bc)-dt;const oy=e.y+d.r*(d.mo||0),[ax,ay]=unit(tg.x-e.x,tg.y-oy);if(e.bc<=0&&dist(tg.x,tg.y,e.x,oy)<BRR){e.bc=d.fb?SR(3,5):SR(5,8);e.bw=d.fb?.85:1.1;e.bx=ax;e.by=ay;e.bh=0;if(!quiet)sfx('boss')}}}
   if(ZSP[e.t]&&tg)bossSp(e,d,tg,dt);
   if(brz||d.df&&e.zw>0){sp=0;brz=true;e.cd=Math.max(e.cd,.6)} /* (a Deepforge boss stands still while it winds up: the moment to catch it on a hot plate) */
   if(brz)sp=0;else if(rm){if(!wp)sp=0;else if(rm===2)sp*=.45}
   else if(!tg)sp=0;
   else if(d.s==='melee'){
-   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,d.d),'melee',e);else hurtFol(tg,SR(0,d.d));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1);if(!quiet)MLG.set(e,{t:performance.now(),g:tg})}}
+   if(dd<d.r+16){sp=0;if(e.cd<=0){if(tg.kit)hurtPlayer(tg,SR(0,mD(e.t,d.d)),'melee',e);else hurtFol(tg,SR(0,mD(e.t,d.d)));e.cd=(e.t==='giant'?2:1.4)*(d.rof||1);if(!quiet)MLG.set(e,{t:performance.now(),g:tg})}}
   }else{
    if(dd<150){sp=-d.sp;e.x+=-uy*e.dir*45*dt;e.y+=ux*e.dir*45*dt}
    else if(dd<220)sp=0;
    if(e.cd<=0&&(dd<460||d.fixed)){
     const v=d.s==='ranged'?300:230,by=e.y+d.r*(d.mo||0);
-    B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:d.d,s:d.bs||d.s});
-    e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:d.d,s:d.bs||d.s})}}
+    B.push({x:e.x,y:by,vx:ux*v,vy:uy*v,d:mD(e.t,d.d),s:d.bs||d.s});
+    e.cd=(d.s==='ranged'?1.6:2.2)*(d.rof||1);if(d.boss){for(const o of[-.3,.3]){const c=dcos(o),sn=dsin(o);B.push({x:e.x,y:by,vx:(ux*c-uy*sn)*v,vy:(ux*sn+uy*c)*v,d:mD(e.t,d.d),s:d.bs||d.s})}}
    }
   }
   if(sp>0&&dd>320&&!KG()&&mode!=='keep')sp*=1.5; /* it2 ("3b"): the arena is bigger, so foes far from everyone come in faster */

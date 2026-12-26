@@ -10,6 +10,7 @@ const ACH=(()=>{const L=[],a=(t,k,s,n,d,v)=>L.push({t,k,s,n,d,v}),bosses=()=>ach
  a('fight','dg1',1,'The king is dead','Clear Goblin Fields',()=>achYes(G.clr[0]));
  for(const [n,s,t] of [[3,1,'Dungeon crawler'],[6,2,'Dungeon master']])a('fight','dg'+n,s,t,'Clear '+n+' different dungeons',()=>[G.clr.filter(Boolean).length,n]);
  a('fight','dgall',3,'No door left shut','Clear every one of Captain Garrick\'s dungeons',()=>[G.clr.filter(Boolean).length,AREAS.length]);
+ a('fight','hard1',2,'The hard way','Clear a dungeon on hard',()=>[(G.hcl||[]).filter(Boolean).length,1]);a('fight','hardall',3,'Harder than the hard way','Clear every one of Captain Garrick\'s dungeons on hard',()=>[(G.hcl||[]).filter(Boolean).length,AREAS.length]);
  for(const [n,s,t] of [[10,1,'Boss hunter'],[100,2,'Boss slayer'],[500,3,'Bosses hide from you']])a('fight','boss'+n,s,t,'Beat '+n+' bosses in all',()=>[bosses(),n]);
  DGN.forEach((q,i)=>a('fight','fl'+q.id,3,'Bottom of the '+q.s,'Clear all '+SPFN+' floors: '+q.n,()=>[(G.spc||[]).slice(i*SPFN,i*SPFN+SPFN).filter(Boolean).length,SPFN]));
  a('fight','keep1',2,'All the way up','Climb every floor of the Old Keep',()=>achYes(G.kpc>0));a('fight','keep10',3,'The keep knows you','Climb the Old Keep 10 times',()=>[G.kpc|0,10]);

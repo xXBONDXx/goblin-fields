@@ -83,7 +83,7 @@ function winScr(){
  ctx.fillStyle='rgba(20,12,6,.82)';ctx.fillRect(-VX,0,VWD(),H);
  card(130,80,540,390);frame(134,84,532,382);
  const A=curA(),sp=spOn();
- tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':sp?'FLOOR '+(cur%SPFN+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
+ tx(mode==='keep'?(KM&&KM.ex?'OUT OF THE OLD KEEP':'THE OLD KEEP IS CLEARED!'):mode==='boss'||mode==='sboss'?'BOSS DEFEATED!':mode==='hard'?'HARD MODE CLEARED!':sp?'FLOOR '+(cur%SPFN+1)+' CLEARED!':'AREA CLEARED!',W/2,132,'#8f8',30,'center');
  tx(mode==='keep'?(KM&&KM.ex?'You left on floor '+KM.f+' of '+KF:'All '+KF+' floors climbed  (clear #'+(G.kpc||0)+')')+'  ·  +'+run.toLocaleString()+' coins this run':(A.bn?A.bn+' have':T[A.boss].nm+' has')+' been defeated  (kill #'+(sp?G.spk[cur]:G.kc[cur])+')',W/2,166,'#fff',14,'center');
  if(mode!=='keep')tx(wonBonus?'First clear bonus: +'+wonBonus.toLocaleString()+' coins':'No clear bonus (it is paid for the first clear only)',W/2,194,wonBonus?'#e8c020':'#bbb',wonBonus?15:12,'center');
  if(runDrops.length){
@@ -93,12 +93,13 @@ function winScr(){
   tx(runDrops.map((id,i)=>op[i]?iName(id):'an unopened box').join(', '),W/2,312,'#ffd84a',12,'center')}
   tx(G.claim.length?'Your bag was full: collect it from Captain Garrick.':'It is in your inventory.',W/2,330,'#ddd',11,'center');
  }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
+ if(mode==='hard')tx(AREAS.every((a,i)=>(G.hcl||[])[i])?'Every dungeon cleared on hard. Nobody can teach you anything!':(G.hcl||[]).filter(Boolean).length+' of '+AREAS.length+' dungeons cleared on hard.',W/2,358,'#ff9a60',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
  if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');
  if(ONLINE){btn(W/2-75,392,150,44,'OK',()=>order({k:'out'}),'#3a5a30');return} /* it2: out at once, not after the others */
  btn(W/2-170,392,150,44,'Leave the dungeon',()=>toTown(true));
  if(mode==='keep')btn(W/2+20,392,150,44,'Clear it again',()=>goFight(4,'keep'));
- else if(mode==='boss'||mode==='sboss'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
+ else if(mode==='boss'||mode==='sboss'||mode==='hard'){const m=mode;btn(W/2+20,392,150,44,'Fight again',()=>reset(m))}
  else if(mode==='spire'){if(cur%SPFN<SPFN-1)btn(W/2+20,392,150,44,'Next floor',()=>goFight(cur+1,'spire'))}
  else if(cur<AREAS.length-1)btn(W/2+20,392,150,44,'Next area',()=>goFight(cur+1,'run'));
 }

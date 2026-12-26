@@ -164,6 +164,7 @@ In the order they're joined:
 | `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
 | `ui/fenwick-extras.js` | Madame Fenwick's armour dyes and trims (`G.look.ad` / `at`, `DYEC`, `TRIMC`, read by `heroSpec`) and pet looks (`G.pcos`, kit `pc`, `petClean`, `petDeco`) |
 | `ui/encyclopedia.js` | the encyclopedia (key I, `ENC`): every item by kind (`devItems`), its tooltip, recipes it comes from and goes into (`encRec`: SMR, CRR, BARS, COOKR, PHR) and the bosses that drop it, with search |
+| `combat/hard-mode.js` | hard mode (mode `hard`): how much every monster is lifted (`HARDS`, `mLift`, `mFight`), what it pays, `G.hcl` |
 | `ui/completion.js` | the completion log (`CLV`): sections `CLSEC`, percentages, the Cape of Completion at 100% (`BCAPE[CLCAPE]`, `G.cdn`). A new system with something to finish gets a section or lines here |
 | `ui/achievements.js` | achievements (the cup in the side panel, `ACHV`): the list `ACH`, read from what the save records; done ones in `G.ach` (`achStep`). Add one with a new key at any place; never reuse a key |
 | `player/durability.js` | uniques wear down, fragments, repair |

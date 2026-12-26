@@ -197,7 +197,7 @@ function drawGame3(){
   if(e.burn>0){ctx.fillStyle=e.bk===1||e.bk>1&&FOLS[e.bk]&&FOLS[e.bk].fx==='bleed'?'rgba(200,20,20,.9)':e.bk===-1?'rgba(120,230,60,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
   if(!d.mir){ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6)} /* weakness badge (the Reflection has none) */
-  tx('Lv '+CL[e.t],e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
+  tx('Lv '+mLv(e.t),e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
   if(d.bh&&e.im>0)spShield(e,top);if(d.df)dfArm(e,top);if(d.sv)vtArm(e,top);if(d.ht)htArm(e,top);
   {const bm=BTK.get(e);if(bm){bm.top=top;if(bm.show)sayBub(bm.say,e.x,top-12)}} /* a boss taunt, over its level */
  }}));

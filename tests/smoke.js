@@ -2376,6 +2376,15 @@ function check(name, ok, detail) {
     G.cape = CLCID; G.inv = G.inv.map(v => v === CLCID ? null : v); const n = G.inv.filter(Boolean).length; clTake(); r.push(G.inv.filter(Boolean).length === n); const k = mkKit(); r.push(cleanKit(k).look.cp === 200 + CLCAPE, k.dv.melee >= .1); P.kit = k; P.mv = 1; draw(); draw();
     G = JSON.parse(g0); P.kit = mkKit(); CLN = null; return r.every(v => v === true) || JSON.stringify(r) })()`);
   check('the completion log: every section counts and draws, nothing for a new character, the cape only at 100%, once, not for sale', cl1 === true, String(cl1));
+  // hard mode (the 1.0 plan, 2026-12-26)
+  const hard1 = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = []; G = newG(); G.id = 'x'; const has = () => { SHOPFN.c && 0; BT = []; shopArea(); return BT.filter(b => b.w === 75 && b.h === 32).length };
+    r.push(HARDS.length === AREAS.length && HARDM.every((o, i) => Object.values(o).every(v => v[0] >= 1.1 && v[1] >= 1.1)), has() === 0); G.clr[0] = 1; r.push(has() === 1);
+    const k = cleanKit(mkKit()); r.push(canGo(k, 'hard', 0, []) === true && canGo(k, 'hard', 1, []) === false && MODES.includes('hard'));
+    cur = 0; reset('hard'); r.push(mode === 'hard' && state === 'play', curI() === AREAS.length - 1); spawnWave(); const e = E.find(q => q.t === 'goblin'); r.push(e && e.max > T.goblin.hp * 5, mD('goblin', T.goblin.d) > T.goblin.d * 3, mLv('goblin') >= 90); draw();
+    const minis = []; for (let w = wave; w < 9; w++) { E = []; spawnWave(); if (E.some(q => T[q.t].mini)) minis.push(wave) } r.push(minis.join() === '3,6,9'); E = []; spawnWave(); r.push(E.some(q => T[q.t].boss)); draw();
+    const w = cleanWorld(JSON.parse(saveWorld(1))); r.push(!!w && w.mode === 'hard'); const b0 = G.bank; OVER = 'won'; fightEnd(); r.push(state === 'won' && G.hcl[0] === 1 && wonBonus === HARDB(0) && G.bank === b0 + HARDB(0)); draw();
+    cur = 0; reset('hard'); OVER = 'won'; fightEnd(); r.push(wonBonus === 0); reset('run'); r.push(mD('goblin', 3) === 3 && mHp('goblin', 4) === 4); toTown(); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v === true) || JSON.stringify(r) })()`);
+  check('hard mode: opens once cleared, far tougher monsters, a mini-boss on waves 3, 6 and 9, its bonus once, normal runs unchanged', hard1 === true, String(hard1));
   // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
   check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
     const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;

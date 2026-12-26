@@ -215,7 +215,7 @@ function ptyMine(v){MYPTY=v;try{sessionStorage.setItem('gf.pty',JSON.stringify({
 const ptyOf=p=>p&&!p.left&&isI(p.pty,0,15)?p.pty:-1;
 const party=p=>ptyOf(p)<0?[]:PL.filter(q=>q&&q!==p&&ptyOf(q)===ptyOf(p));
 function leaveParty(p){const id=ptyOf(p);p.pty=-1;if(p.slot===ME&&!PRED)ptyMine(-1);if(id<0)return;const rest=PL.filter(q=>q&&ptyOf(q)===id);if(rest.length===1){rest[0].pty=-1;if(rest[0].slot===ME&&!PRED)ptyMine(-1)}}
-function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&spCan(k.sc|0,a):m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
+function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&spCan(k.sc|0,a):m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'||m==='hard'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
 function goOut(slot){if(slot===ME)MYGO=false;if(!GO)return;GO.in=GO.in.filter(s=>s!==slot);if(!GO.in.length)GO=null}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object'||Array.isArray(o))return;
  /* the page's version: each page checks every sender against its own, so nobody can choose the room's version for
@@ -377,7 +377,7 @@ const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','ki
 function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,SKB,WEV,KM,DFP,VTP,HTP,HDP,RZ,MKT,MKN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
-const MODES=['run','boss','mayhem','chaos','keep','spire','sboss'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
+const MODES=['run','boss','mayhem','chaos','keep','spire','sboss','hard'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,iv:IVS,ix:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],iy:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],dn:[0,1],
@@ -524,7 +524,7 @@ function drawNet(){
  const fight=state==='play'||state==='won'||state==='dead';
  /* the server, Leave game and Rollback are on the Settings page now (it2, 2026-12-07) */
  if(!GO||WP!=='town')GOHIDE=''; /* a closed countdown box shows again for the next countdown */
- if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':spName(g.m,g.a)||AREAS[g.a].n+(g.m==='boss'?' (boss fight)':'');
+ if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':spName(g.m,g.a)||AREAS[g.a].n+(g.m==='boss'?' (boss fight)':g.m==='hard'?' (HARD)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',txt.length>64?11:13,'center');
   if(state==='town'&&P&&!P.busy&&!rlIn(P))btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');

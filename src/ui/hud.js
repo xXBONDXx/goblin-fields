@@ -35,12 +35,12 @@ function hudOrbs(){orb(38,70,P.hp,P.max,P.hp/P.max<0.3?'#d02020':'#2a9a2a','HP')
 function hud(){
  hudOrbs();
  tx('Followers '+F.filter(f=>f.o===ME).length+'/'+maxFol()+'  ·  4 summon',143,110,'#40d0a0',9);
- bossArrows();bossTalk();E.filter(e=>T[e.t].boss).slice(0,mode==='mayhem'?1:2).forEach((bo,i)=>{const y=36+i*21,ar=(T[bo.t].df||T[bo.t].sv||T[bo.t].ht)&&!(bo.ck>0);ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,y,340,18);frame(W/2-170,y,340,18);ctx.fillStyle=ar?'#5a6a7a':T[bo.t].df?'#e86a10':'#c02020';ctx.fillRect(W/2-168,y+2,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+CL[bo.t]+')'+(ar?T[bo.t].ht?'  WARDED':T[bo.t].sv?'  SHIELDED':'  ARMOURED':''),W/2,y+14,'#fff',11,'center')})
+ bossArrows();bossTalk();E.filter(e=>T[e.t].boss).slice(0,mode==='mayhem'?1:2).forEach((bo,i)=>{const y=36+i*21,ar=(T[bo.t].df||T[bo.t].sv||T[bo.t].ht)&&!(bo.ck>0);ctx.fillStyle='#1a120a';ctx.fillRect(W/2-170,y,340,18);frame(W/2-170,y,340,18);ctx.fillStyle=ar?'#5a6a7a':T[bo.t].df?'#e86a10':'#c02020';ctx.fillRect(W/2-168,y+2,336*bo.hp/bo.max,14);tx(T[bo.t].nm+'  (level '+mLv(bo.t)+')'+(ar?T[bo.t].ht?'  WARDED':T[bo.t].sv?'  SHIELDED':'  ARMOURED':''),W/2,y+14,'#fff',11,'center')})
  if(mode==='mayhem'){tx('MAYHEM',W-14,70,'#f8a',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.mbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Bosses slain '+mK+'   Next boss '+Math.max(0,Math.ceil(mT))+'s',W-14,90,'#fff',12,'right')}
  else if(mode==='chaos'){tx('CHAOS  wave '+wave,W-14,70,'#f86',18,'right');tx('Score '+mS.toLocaleString()+'  (best '+(G.cbest||0).toLocaleString()+')',W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}
- else{if(mode==='keep')keepMap();tx(mode==='keep'?'Floor '+wave+'/'+KF:mode==='boss'||mode==='sboss'?'BOSS FIGHT':mode==='spire'?(wave>SPWV?'FLOOR BOSS':'Wave '+wave+'/'+SPWV):'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(mode==='keep'?'The old keep':spOn()?dgN().s+' floor '+(cur%SPFN+1)+': '+SPF[cur].n:AREAS[cur].n,W-14,52,'#ccc',11,'right');
+ else{if(mode==='keep')keepMap();tx(mode==='keep'?'Floor '+wave+'/'+KF:mode==='boss'||mode==='sboss'?'BOSS FIGHT':mode==='spire'?(wave>SPWV?'FLOOR BOSS':'Wave '+wave+'/'+SPWV):'Wave '+wave+'/'+FINAL,W-14,70,'#ff0',18,'right');tx(mode==='keep'?'The old keep':spOn()?dgN().s+' floor '+(cur%SPFN+1)+': '+SPF[cur].n:(hdOnM()?'HARD: ':'')+AREAS[cur].n,W-14,52,'#ccc',11,'right');
   tx('Kills '+kills+'   Run coins '+run.toLocaleString(),W-14,90,'#fff',12,'right')}if(G.q)tx('Task: '+qShort(G.q),W-14,108,'#b070d0',12,'right');
  tx(SNAME[P.style].toUpperCase()+': '+wName(P.style),14,H-12,COL[P.style],13);
  const nf=invCount('f'),np=invCount('p'),bx=W/2-82;

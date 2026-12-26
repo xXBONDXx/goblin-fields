@@ -516,6 +516,7 @@ let AP=-1;
 /* it2: the dungeon your bounty task's monster lives in */
 const taskIn=i=>{const q=G.q,a=AREAS[i];if(!q||q.rl||!a)return false;return a.pool.some(p=>p[0]===q.t)||a.mini===q.t||a.boss===q.t};
 function shopArea(){
+ if(WKPG)return drawWeek();
  const NPG=Math.ceil(AREAS.length/3);if(AP<0||AP>=NPG){const ti=AREAS.findIndex((a,i)=>taskIn(i)&&i<=G.un);AP=Math.min(NPG-1,Math.floor((ti>=0?ti:G.un)/3))}
  const best=Math.max(G.lv.melee,G.lv.ranged,G.lv.magic);
  tx('Your combat level: '+cmbLv(G)+'   ·   Dungeons '+(AP*3+1)+'-'+Math.min(AREAS.length,AP*3+3)+' of '+AREAS.length,W/2,95,'#ddd',12,'center');
@@ -551,6 +552,8 @@ function shopArea(){
  if(inR(12,H-54,140,38))tip=['Boss Mayhem','Fight the bosses you have beaten, one after another. They come faster the longer you last.','Tougher bosses score more. How long can you survive?'];
  btn(158,H-54,136,38,bl?'Chaos':'Chaos (locked)',()=>reset('chaos'),'#6a3a1a',!bl);
  if(inR(158,H-54,136,38))tip=['Chaos','Endless waves of monsters from every dungeon you have cleared: no bosses,','a mini-boss every 5th wave. Each wave is bigger and stronger. You keep your pouch.'];
+ {const ok=!!(G.clr[0]||G.kc[0]),o=wkMine(),nw=ok&&!o.s;btn(508,H-54,120,38,'This week',()=>{WKPG=true},'#2a5a4a');if(nw){ctx.fillStyle='#ffd860';ctx.beginPath();ctx.arc(624,H-52,6,0,7);ctx.fill();tx('!',624,H-48,'#2a1808',10,'center')}
+  if(inR(508,H-54,120,38))tip=['The weekly challenge','One special fight, the same for everyone, new every Monday.',o.s?'Your best this week: '+o.s.toLocaleString('en-US'):'You have not tried this week\'s yet.']}
  tx('Mayhem best: '+(G.mbest||0).toLocaleString()+'  ·  Chaos best: '+(G.cbest||0).toLocaleString(),W-14,H-66,'#f8a',12,'right');
  if(G.claim.length){tx('Unclaimed items: '+G.claim.length,W/2-70,H-66,'#ffd84a',12,'center');btn(W/2+30,H-82,110,24,'Collect',collectClaim,null,!invFree())}
 }

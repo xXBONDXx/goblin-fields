@@ -215,7 +215,7 @@ function ptyMine(v){MYPTY=v;try{sessionStorage.setItem('gf.pty',JSON.stringify({
 const ptyOf=p=>p&&!p.left&&isI(p.pty,0,15)?p.pty:-1;
 const party=p=>ptyOf(p)<0?[]:PL.filter(q=>q&&q!==p&&ptyOf(q)===ptyOf(p));
 function leaveParty(p){const id=ptyOf(p);p.pty=-1;if(p.slot===ME&&!PRED)ptyMine(-1);if(id<0)return;const rest=PL.filter(q=>q&&ptyOf(q)===id);if(rest.length===1){rest[0].pty=-1;if(rest[0].slot===ME&&!PRED)ptyMine(-1)}}
-function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&spCan(k.sc|0,a):m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'||m==='hard'?!!(k.cb>>a&1):mb.some(i=>kBeat(k,i))}
+function canGo(k,m,a,mb){return m==='spire'?isI(a,0,SPF.length-1)&&spCan(k.sc|0,a):m==='sboss'?isI(a,0,SPF.length-1)&&!!((k.sc|0)>>a&1):m==='keep'?a===4:m==='run'?k.un>=a:m==='boss'||m==='hard'?!!(k.cb>>a&1):m==='week'?wkOK(a,mb)&&kBeat(k,0):mb.some(i=>kBeat(k,i))}
 function goOut(slot){if(slot===ME)MYGO=false;if(!GO)return;GO.in=GO.in.filter(s=>s!==slot);if(!GO.in.length)GO=null}
 function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='object'||Array.isArray(o))return;
  /* the page's version: each page checks every sender against its own, so nobody can choose the room's version for
@@ -258,7 +258,7 @@ function worldOrder(slot,o){const p=PL[slot];if(!p||p.left||!o||typeof o!=='obje
  /* a team leader asks Captain Garrick: a 10 s countdown, and only the players who join go in */
  if(o.k==='go'){
   if(WP!=='town'||GO||p.zn===RLM||!isI(o.a,0,(o.m==='spire'||o.m==='sboss'?SPF:AREAS).length-1)||!MODES.includes(o.m))return;
-  const mb=Array.isArray(o.mb)?o.mb.filter(i=>isI(i,0,AREAS.length-1)&&kBeat(p.kit,i)).slice(0,AREAS.length):[];if((o.m==='mayhem'||o.m==='chaos')&&!mb.length)return;
+  const mb=o.m==='week'?(wkOK(o.a,o.mb)?o.mb.slice():[]):Array.isArray(o.mb)?o.mb.filter(i=>isI(i,0,AREAS.length-1)&&kBeat(p.kit,i)).slice(0,AREAS.length):[];if((o.m==='mayhem'||o.m==='chaos'||o.m==='week')&&!mb.length)return;
   if(!canGo(p.kit,o.m,o.a,mb))return;
   GO={t:10*60,a:o.a,m:o.m,mb,by:slot,in:[slot]};
   /* your party comes with you: every member in town (not in a shop, their house or away) who may go there */
@@ -377,7 +377,7 @@ const WKEYS=['WP','GO','AFT','RS','NID','OVER','NP','MB','mode','cur','wave','ki
 function saveWorld(n,fix){return JSON.stringify({n,fix,WP,GO,AFT,RS,NID,OVER,NP,MB,mode,cur,wave,kills,timer,spawning,mS,mN,mK,mT,mE,mC,WV,AWS,EXT,PL,E,D,B,PB,F,A:rlPack(A),AN:rlPack(A).length,TR,TRN,PA,HD,SEA,SKB,WEV,KM,DFP,VTP,HTP,HDP,RZ,MKT,MKN})}
 /* a copy of the world from another computer: every field is checked for its type and range and rebuilt from the
    fields the game knows; anything else and the whole copy is refused */
-const MODES=['run','boss','mayhem','chaos','keep','spire','sboss','hard'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
+const MODES=['run','boss','mayhem','chaos','keep','spire','sboss','hard','week'],AI=AREAS.map((a,i)=>i),FI=FOLS.map((f,i)=>i); /* a dungeon, a follower kind */
 const arrI=(n,a,b)=>v=>Array.isArray(v)&&v.length<=n&&v.every(x=>isI(x,a,b))?v.slice():undefined;
 const PSCH={slot:'i',kit:v=>cleanKit(v)||undefined,x:'n',y:'n',hp:'n',max:'n',pr:'n',prMax:'n',spec:'n',cd:'n',swing:'n',sa:'n',eat:'n',flash:'n',
  pray:'b',ghost:'b',away:'b',ex:'b',left:'b',tw:'b',mv:'b',spec_:'b',k0:'b',prayer:PRAY.map(q=>q.id),style:ST,iv:IVS,ix:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],iy:[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8],dn:[0,1],
@@ -409,7 +409,7 @@ function cleanKM(k,m){if(k===null||k===undefined)return null;if(m!=='keep'||type
  if(k.ex!==undefined&&k.ex!==1||k.et!==undefined&&!isI(k.et,0,60))return undefined;const o={f:k.f,n:k.n,g:k.g.slice(),s0:k.s0,st:k.st,ch:k.ch.slice(),cn:k.cn.slice(),v:k.v.slice(),gl:k.gl};if(k.ex)o.ex=1;if(k.et)o.et=k.et;return o}
 function cleanWorld(o){
  if(!o||typeof o!=='object'||!['town','fight'].includes(o.WP)||!['','won','dead'].includes(o.OVER)||!MODES.includes(o.mode))return null;
- if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,(['spire','sboss'].includes(o.mode)?SPF:AREAS).length-1)||!isI(o.wave,0,o.mode==='chaos'?1e5:FINAL)||
+ if(!isI(o.AFT,0,360)||!isI(o.RS,-2147483648,2147483647)||!isI(o.NID,1,1e9)||!isI(o.NP,1,16)||!isI(o.cur,0,(['spire','sboss'].includes(o.mode)?SPF:AREAS).length-1)||!isI(o.wave,0,o.mode==='chaos'||o.mode==='week'?1e5:FINAL)||
   !isI(o.kills,0,1e7)||!fin(o.timer,-100,100)||typeof o.spawning!=='boolean'||!isI(o.mS,0,1e9)||!isI(o.mN,0,1e5)||!isI(o.mK,0,1e5)||!fin(o.mT,-100,100)||(o.mE!==undefined&&!fin(o.mE,0,1e7))||(o.mC!==undefined&&!isI(o.mC,0,1e9))||!isI(o.WV,0,1e6)||(o.AWS!==undefined&&!isI(o.AWS,0,AWMAX))||(o.EXT!==undefined&&!fin(o.EXT,-1,EXTIME)))return null;
  const w={WP:o.WP,AFT:o.AFT,RS:o.RS,NID:o.NID,OVER:o.OVER,NP:o.NP,mode:o.mode,cur:o.cur,wave:o.wave,kills:o.kills,timer:o.timer,spawning:o.spawning,mS:o.mS,mN:o.mN,mK:o.mK,mT:o.mT,mE:o.mE||0,mC:o.mC||0,WV:o.WV,AWS:o.AWS|0,EXT:o.EXT||0};
  w.MB=arrI(AREAS.length,0,AREAS.length-1)(o.MB);w.GO=o.GO===null?null:cobj(o.GO,GSCH);
@@ -417,6 +417,7 @@ function cleanWorld(o){
  {const q=o.SKB;w.SKB=q===undefined?newSkb():Array.isArray(q)&&q.length===SKBD.length&&q.every(s=>s&&[0,1].includes(s.on)&&fin(s.hp,-1e5,1e6)&&fin(s.max,0,1e6)&&fin(s.t,-100,1000)&&fin(s.cd,-100,100)&&isI(s.k,0,1e9))?q.map(s=>({on:s.on,hp:s.hp,max:s.max,t:s.t,cd:s.cd,k:s.k})):null;if(!w.SKB)return null}
  {const q=o.WEV;w.WEV=q===undefined?newWev():q&&isI(q.k,-1,EVK.length-1)&&isI(q.nk,-1,EVK.length-1)&&isI(q.pk,-1,EVK.length-1)&&isI(q.s,0,40)&&fin(q.t,-100,2000)&&fin(q.cd,-100,1e4)&&[0,1].includes(q.w)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&isI(q.n,0,1e9)?{k:q.k,nk:q.nk,s:q.s,t:q.t,cd:q.cd,w:q.w,hp:q.hp,max:q.max,n:q.n,pk:q.pk,fb:fesClean(q.fb)}:null;if(!w.WEV||w.WEV.fb===undefined)return null} /* the world event (world/world-events.js) */
  {const q=o.SEA;w.SEA=q===undefined?newSea():q&&[0,1].includes(q.on)&&fin(q.hp,-1e5,1e6)&&fin(q.max,0,1e6)&&fin(q.t,-100,1000)&&fin(q.cd,-100,100)&&isI(q.k,0,1e9)?{on:q.on,hp:q.hp,max:q.max,t:q.t,cd:q.cd,k:q.k}:null;if(!w.SEA)return null}
+ if(o.mode==='week'&&!wkOK(o.cur,w.MB)||w.GO&&w.GO.m==='week'&&!wkOK(w.GO.a,w.GO.mb))return null;
  w.KM=cleanKM(o.KM,o.mode);w.DFP=dfClean(o.DFP,spOnW(o));w.VTP=vtClean(o.VTP,vtOnW(o),o.cur);w.HTP=htClean(o.HTP,htOnW(o));w.HDP=hdClean(o.HDP,hdOnW(o));w.RZ=rzClean(o.RZ);
  if(w.KM===undefined||w.DFP===undefined||w.VTP===undefined||w.HTP===undefined||w.HDP===undefined||!w.RZ||!w.MB||w.GO===undefined||(o.GO!==null&&!w.GO)||!w.PL||!w.E||!w.D||!w.B||!w.PB||!w.F||!w.A||!w.TR||!w.PA||!w.HD)return null;
  if(w.GO&&(!isI(w.GO.t,0,600)||!w.GO.in||!w.GO.mb||!MODES.includes(w.GO.m)))return null;
@@ -524,12 +525,12 @@ function drawNet(){
  const fight=state==='play'||state==='won'||state==='dead';
  /* the server, Leave game and Rollback are on the Settings page now (it2, 2026-12-07) */
  if(!GO||WP!=='town')GOHIDE=''; /* a closed countdown box shows again for the next countdown */
- if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':spName(g.m,g.a)||AREAS[g.a].n+(g.m==='boss'?' (boss fight)':g.m==='hard'?' (HARD)':'');
+ if(GO&&WP==='town'&&(SET.gopop||GO.in.includes(ME))&&GOHIDE!==GO.by+':'+GO.a+':'+GO.m){const g=GO,s=Math.ceil(g.t/60),inn=g.in.includes(ME),where=g.m==='mayhem'?'Boss Mayhem':g.m==='chaos'?'Chaos':g.m==='week'?'the weekly challenge':spName(g.m,g.a)||AREAS[g.a].n+(g.m==='boss'?' (boss fight)':g.m==='hard'?' (HARD)':'');
   const txt=(g.by===ME?'You lead':pn(PL[g.by])+' leads')+' a team into '+where+' in '+s+'...  ('+g.in.length+' going)';
   ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(W/2-270,92,540,state==='town'?62:34);frame(W/2-270,92,540,state==='town'?62:34);tx(txt,W/2,114,'#ffd860',txt.length>64?11:13,'center');
   if(state==='town'&&P&&!P.busy&&!rlIn(P))btn(W/2-80,124,160,24,inn?'Stay in town  [J]':'Join them  [J]',()=>order({k:'gj'}),inn?'#5a2a2a':'#3a5a30');
   btn(W/2+170,state==='town'?124:98,90,24,'Close',()=>{GOHIDE=g.by+':'+g.a+':'+g.m},'#4a3a2a')} /* it2: close the box (J still joins); a new countdown shows again */
- if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':spName(mode,cur)||AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
+ if(WP==='fight'&&state==='town'){const g=PL.filter(inF).length;tx('A team of '+g+' is in '+(mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':mode==='week'?'the weekly challenge':spName(mode,cur)||(hdOnM()?'Hard ':'')+AREAS[cur].n)+'. You can go with the next team.',W/2,104,'#ffd860',12,'center')}
  if(state==='play'&&P&&P.ghost&&!OVER){tx('You are down! You come back '+(mode==='mayhem'?'with the next boss':'next wave')+' if your team survives.',W/2,170,'#ddd',14,'center')}
  if((state==='won'||state==='dead')&&AFT>0)tx('Back to town in '+Math.ceil(AFT/60)+'...',W/2,state==='won'?458:460,'#ddd',13,'center');
  if(RESC&&state==='town'){BT=BT.filter(b=>b.x>=W);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-VX,0,VWD(),H);ctx.save();ctx.setTransform(1,0,0,1,0,0);const k=cv.width/CW;ctx.drawImage(RESC,128*k,78*k,544*k,394*k,128*k,78*k,544*k,394*k);ctx.restore();ctx.fillStyle='#3a2a18';ctx.fillRect(W/2-150,440,300,28);
@@ -544,7 +545,7 @@ function drawNet(){
 /* the leader's request at Captain Garrick: the team leaves in 10 seconds, with whoever joins */
 function netGo(m,a){
  if(WP!=='town'||GO){note(GO?'A team is getting ready: press Join (J) to go with them.':'A team is in a dungeon right now. You can lead the next one when they are back.',3.5);return}
- order({k:'go',a:a|0,m,mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
+ const wq=m==='week'?wkDef(wkNow()):null;order({k:'go',a:wq?wq.a:a|0,m,mb:wq?wq.mb:m==='mayhem'||m==='chaos'?beaten():[]});toTown();note('You lead a team! It leaves in 10 seconds: anyone in town can join.',3.5)}
 
 /* an announcement from the server to everyone in it, with a countdown (it2, 2026-12-21: a 60 s warning before a restart).
    Sent by the game server's restart-notice.sh; the arcade's kit never sends one. Show only */

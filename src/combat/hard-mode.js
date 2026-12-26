@@ -11,10 +11,10 @@ const DGST=AREAS.map(a=>{const K=[...new Set(a.pool.map(q=>q[0]))],av=f=>K.reduc
 const mLift=(t,i,w,lo)=>{const k=dPart(t),o=DGST[i][k],z=j=>{const v=w[k][j]/o[j];return v>lo?v:lo};return [z(0),z(1)]};
 const HARDM=AREAS.map((a,i)=>{const b=DGST[8],s=HARDS[i],w={p:[b.p[0]*s,b.p[1]*s],m:[b.m[0]*s,b.m[1]*s],b:[b.b[0]*s,b.b[1]*s]},o={};for(const t of [...a.pool.map(q=>q[0]),a.mini,a.boss])o[t]=mLift(t,i,w,1.1);return o});
 /* health and damage of a monster in this fight, on top of its own */
-const mFight=t=>mode==='hard'?(HARDM[cur]||{})[t]||[1,1]:[1,1],
+const mFight=t=>mode==='hard'?(HARDM[cur]||{})[t]||[1,1]:mode==='week'?wkFight(t):[1,1],
  mHp=(t,v)=>{const k=mFight(t)[0];return k===1?v:Math.ceil(v*k)},mD=(t,v)=>{const k=mFight(t)[1];return k===1?v:Math.round(v*k)};
 /* the level shown for a monster, and the combat level Garrick recommends */
-const mLv=t=>mode==='hard'?Math.max(CL[t],[90,115,150][['p','m','b'].indexOf(dPart(t))]+cur*4):CL[t],hardRec=i=>Math.min(100,93+i);
+const mLv=t=>mode==='hard'?Math.max(CL[t],[90,115,150][['p','m','b'].indexOf(dPart(t))]+cur*4):mode==='week'?Math.max(1,wkLvl()+[-6,12,35][['p','m','b'].indexOf(dPart(t))]):CL[t],hardRec=i=>Math.min(100,93+i);
 /* what the first hard clear pays; then nothing more, the drops are the reason to come back */
 function hardWon(){if(!Array.isArray(G.hcl))G.hcl=[];const first=!G.hcl[cur];G.hcl[cur]=1;return first?HARDB(cur):0}
 /* the skull on Garrick's card: grey, or gold once cleared on hard */

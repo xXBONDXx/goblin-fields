@@ -154,7 +154,7 @@ function goFight(a,m){if(ONLINE)return netGo(m,a);cur=a;reset(m)}
 /* solo: start a fight with this computer's character */
 function reset(m){
  if(ONLINE)return netGo(m||'run',cur);
- RWD=LIVE=true;mode=m||'run';if(!spOn()&&cur>=AREAS.length)cur=0; /* out of a dungeon with more floors than there are areas */MB=mode==='mayhem'||mode==='chaos'?beaten():[];if(mode==='mayhem'||mode==='chaos')cur=MB[MB.length-1]||0;
+ RWD=LIVE=true;mode=m||'run';if(!spOn()&&cur>=AREAS.length)cur=0; /* out of a dungeon with more floors than there are areas */MB=mode==='mayhem'||mode==='chaos'?beaten():[];if(mode==='mayhem'||mode==='chaos')cur=MB[MB.length-1]||0;if(mode==='week'){const q=wkDef(wkNow());cur=q.a;MB=q.mb}
  PL=[mkPlayer(0,mkKit())];ME=0;SQ=[];
  startFight(mode,cur,MB,(Math.random()*4294967296)>>>0);
 }
@@ -164,12 +164,12 @@ function startFight(m,area,mb,seed){
  const live=PL.filter(inF);NP=Math.max(1,live.filter(p=>!p.away).length);LIVE=true;
  live.forEach((p,i)=>{const k=p.kit;Object.assign(p,{x:(mode==='keep'?W:AW)/2+(i-(live.length-1)/2)*34,y:(mode==='keep'?H:AH)/2+(spOn()?140:0),hp:k.hp,max:k.hp,pr:k.pm,prMax:k.pm,spec:100,cd:0,swing:0,eat:0,gr:0,pray:false,flash:0,ghost:false,dn:0,qc:0,pt:null,rd:0,rw:0})});
  mS=mN=mK=0;mE=0;mC=0;MREW=0;KM=null;mT=2.5;wave=mode==='mayhem'?FINAL:0;kills=0;timer=2;spawning=false;E=[];D=[];B=[];PB=[];F=[];acc=0;DFP=dfOn()?dfNew():null;VTP=vtOn()?vtNew():null;HTP=htOn()?htNew():null;HDP=hdOn()?hdNew():null;
- if(!spOn()&&AREAS[area]){const a=AREAS[area];setTimeout(()=>{if(state==='play')mWarm([...new Set(a.pool.map(q=>q[0]).concat(a.mini,a.boss))])},0)} /* show only */
+ if(!spOn()&&AREAS[area]){const a=AREAS[area];setTimeout(()=>{if(state==='play')mWarm([...new Set((wkOn()?mb.slice(0,3).map(i=>AREAS[i]):[a]).flatMap(a=>a.pool.map(q=>q[0]).concat(a.mini,a.boss)))])},0)} /* show only */
  /* online, this computer's player may not be in the world yet (catching up on a server before our own `join`), or may have stayed in town */
  if(!inF(PL[ME]))return;
  S=[];FX=[];PRT=[];QD=[];LBX=[];run=0;down=false;runDrops=[];menu=null;newBest=false;lastIn='';
  P=PL[ME];state='play';dchSet();lastKit=JSON.stringify(P.kit);
- say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':(hdOnM()?'HARD MODE  ':'')+AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
+ say(mode==='keep'?'THE OLD KEEP: find your way up, room by room!':mode==='mayhem'?'BOSS MAYHEM: survive as long as you can!':mode==='week'?'WEEKLY CHALLENGE: '+WKTW[mb[3]].n+' and '+WKTW[mb[4]].n+'!':mode==='chaos'?'CHAOS: endless monsters from every dungeon you have cleared!':spOn()?dgN().n.toUpperCase()+', floor '+(cur%SPFN+1)+': '+SPF[cur].n+(mode==='sboss'?': '+(SPF[cur].bn||T[SPF[cur].boss].nm)+' awaits!':': 3 waves, then its boss!'):mode==='boss'?'Boss fight: '+T[AREAS[cur].boss].nm+' awaits!':(hdOnM()?'HARD MODE  ':'')+AREAS[cur].n+': survive '+FINAL+' waves and defeat the boss!',3);
 }
 const pick=A=>{const u=A.pool.filter(p=>p[1]<=wave);return u[SR(0,u.length-1)][0]};
 /* players who died come back at the start of the next wave (or the next Mayhem boss) with half their HP */

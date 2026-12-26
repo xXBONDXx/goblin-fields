@@ -66,7 +66,7 @@ function fBox(x,y,c,o,t){const bst=o>=.6,jx=o>0&&o<.6?Math.sin(o*70)*4*(o/.6):0,
 function rareLog(t,id){if(quiet)return;LOGM.push({t,c:rareCol(id)==='#2850e0'?'#7a9cff':rareCol(id),at:performance.now()});if(LOGM.length>40)LOGM.shift()}
 /* it2 (2026-12-09): hold Tab to see who is online in this world: name, combat level, and where they are */
 let PLIST=false;
-function plWhere(p){if(p.away)return ['Away','#999'];if(WP==='fight'&&inF(p)){const w=mode==='keep'?'The old keep'+(KM?', floor '+KM.f:''):mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':spName(mode,cur)||(mode==='boss'?'Boss fight: ':mode==='hard'?'Hard ':'')+AREAS[cur].n;return [(p.ghost?'Down in ':'Fighting in ')+w,p.ghost?'#f88':'#ff9a60']}
+function plWhere(p){if(p.away)return ['Away','#999'];if(WP==='fight'&&inF(p)){const w=mode==='keep'?'The old keep'+(KM?', floor '+KM.f:''):mode==='mayhem'?'Boss Mayhem':mode==='chaos'?'Chaos':mode==='week'?'Weekly challenge':spName(mode,cur)||(mode==='boss'?'Boss fight: ':mode==='hard'?'Hard ':'')+AREAS[cur].n;return [(p.ghost?'Down in ':'Fighting in ')+w,p.ghost?'#f88':'#ff9a60']}
  if(p.busy)return ['In a shop or their house','#bbb'];return [ZONES[p.zn]||'Town','#9fe8ff']}
 function drawPList(){if(!PLIST||!['town','play','house','won','dead','stor','ward','shop'].includes(state))return;
  const L=ONLINE?PL.filter(p=>p&&!p.left):P?[P]:[],w=440,h=64+Math.max(1,L.length)*24,x=W/2-w/2,y=Math.max(60,H/2-h/2);

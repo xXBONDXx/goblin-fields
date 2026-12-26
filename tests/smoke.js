@@ -2385,6 +2385,20 @@ function check(name, ok, detail) {
     const w = cleanWorld(JSON.parse(saveWorld(1))); r.push(!!w && w.mode === 'hard'); const b0 = G.bank; OVER = 'won'; fightEnd(); r.push(state === 'won' && G.hcl[0] === 1 && wonBonus === HARDB(0) && G.bank === b0 + HARDB(0)); draw();
     cur = 0; reset('hard'); OVER = 'won'; fightEnd(); r.push(wonBonus === 0); reset('run'); r.push(mD('goblin', 3) === 3 && mHp('goblin', 4) === 4); toTown(); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v === true) || JSON.stringify(r) })()`);
   check('hard mode: opens once cleared, far tougher monsters, a mini-boss on waves 3, 6 and 9, its bonus once, normal runs unchanged', hard1 === true, String(hard1));
+  // the weekly challenge and the best scores (the 1.0 plan, 2026-12-26)
+  const week1 = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = [], q = wkDef(wkNow()); G = newG(); G.id = 'x'; G.look.name = 'Wanda';
+    r.push(wkNow(Date.UTC(2026, 11, 27, 23, 59)) === 2973 && wkNow(Date.UTC(2026, 11, 28)) === 2974, JSON.stringify(wkDef(3000)) === JSON.stringify(wkDef(3000)));
+    r.push([...Array(400)].every((_, i) => { const d = wkDef(2900 + i); return wkOK(d.a, d.mb) && !d.mb.slice(0, 3).includes(d.a) && !WKX.some(x => x.includes(d.mb[3]) && x.includes(d.mb[4])) }));
+    WKPG = false; BT = []; shopArea(); G.clr[0] = 1; WKPG = true; BT = []; shopArea(); r.push(BT.length >= 3); WKPG = false;
+    const k = cleanKit(mkKit()); r.push(canGo(k, 'week', q.a, q.mb) && !canGo(k, 'week', q.a, [0, 1]) && !canGo(k, 'week', 9, q.mb) && !canGo(cleanKit(Object.assign({}, mkKit(), { cb: 0, kb: 0 })), 'week', q.a, q.mb));
+    reset('week'); r.push(mode === 'week' && cur === q.a && MB.join() === q.mb.join()); const h1 = wkFight('goblin')[0] * T.goblin.hp; P.kit.cl = 99; const h9 = wkFight('goblin')[0] * T.goblin.hp; P.kit.cl = 1; r.push(h9 > h1 * 8);
+    for (let i = 0; i < 6; i++) { E = []; spawnWave(); draw() } r.push(wave === 6 && E.length > 0 && E.every(e => q.mb.slice(0, 3).includes(e.ai)));
+    const w = cleanWorld(JSON.parse(saveWorld(1))); r.push(!!w && w.mode === 'week'); const bad = JSON.parse(saveWorld(1)); bad.MB = [1]; r.push(cleanWorld(bad) === null);
+    mS = 500; const b0 = G.bank; G.purse = 40; OVER = 'dead'; fightEnd(); draw(); r.push(G.wk.s === 500 && G.wk.v === 6 && G.wk.r === 1 && G.bank === b0 + wkPay(0, cmbLv(G)) && G.purse === 40);
+    reset('week'); wave = 6; mS = 300; const b1 = G.bank; OVER = 'dead'; fightEnd(); r.push(G.wk.s === 500 && G.bank === b1); G.wk.w--; r.push(wkMine().s === 0); G.wk.w++;
+    G.mbest = 70; G.mbw = 2; const row = lbSkRow(JSON.stringify(G)); r.push(row.b.join() === '70,2,0,0' && row.w.join() === wkNow() + ',500,6'); const a0 = LBD; for (LBPG of [0, 2, 1]) { BT = []; shopLB(); r.push(BT.length >= 3) } LBPG = 0;
+    toTown(); G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v === true) || JSON.stringify(r) })()`);
+  check('the weekly challenge: the same for everyone, fitted to your level, its score and its once-a-week pay; the best score pages draw', week1 === true, String(week1));
   // it2's item 30 (2026-12-22): out in a fight you face the way you walk; only while attacking do you face the mouse
   check('you face the way you walk, and face your aim only while attacking (it2)', await ev(`(() => { toTown(); const z = RZL[0], keep = [mx, my]; P.zn = z; P.x = 400; P.y = 400; P.dn = false; P.swing = 0; drawPlayer3(P);
     const a = () => TR3['pl' + (P.slot || 0)].a; P.x += 6; drawPlayer3(P); const walk = Math.abs(a()) < .05;

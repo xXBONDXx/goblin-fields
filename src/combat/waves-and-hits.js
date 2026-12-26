@@ -87,11 +87,12 @@ function dmgE(e,s,base,p,nb,fol){
   /* enemies don't drop food any more (it2, 2026-12-05): bring your own from Olwen, or catch and cook it */
   if(mode==='mayhem'){const ai=e.ai!=null?e.ai:cur;mC+=Math.round((td.boss?320:40)*(1+ai*.35))}
   if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
+  if(wkOn()){const pt=wkPts(e.t);mS+=pt;mK++;if(td.mini||td.boss)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
   else if(td.boss&&spOn()){if(!E.some(o=>o!==e&&T[o.t].boss&&o.hp>0)){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(Object.assign({},e,{t:SPF[cur].boss}),DROP_RATE)}} /* the spire's bosses, the Deepforge's (two at once: the last one to fall has the drop) */
-  else if(td.boss&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE*(hdOnM()?2:1))}
-  if(td.boss||td.mini)rollPet(e);
-  mjDrop(e);shqDrop(e);crDrop(e);bossDie(e); /* its last words: for show only */
+  else if(td.boss&&!wkOn()&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE*(hdOnM()?2:1))}
+  if(!wkOn()){if(td.boss||td.mini)rollPet(e);mjDrop(e);shqDrop(e);crDrop(e)} /* the weekly challenge's are fitted to your level: no rare drops */
+  bossDie(e); /* its last words: for show only */
   E.splice(E.indexOf(e),1);
  }
 }
@@ -306,7 +307,7 @@ function keepLoot(team,d){const f=KM?KM.f:1,left=KM?KM.cn.filter(c=>c).length:0,
   const t=G.q;if(t&&t.rl&&!t.k&&f===t.f&&Math.random()*left<1){const id='i:'+t.ri;if(!invAdd(id))G.claim.push(id);G.log[id]=1;t.k=1;say('You found the '+LANT[t.ri][0].toLowerCase()+'! Take it to Sir Aldric.',4);sfx('drop');save()}}}
 function pickUp(d,p){
  const team=PL.filter(q=>inF(q)&&!q.away),n=team.length||1;
- if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'?CHAOSC:1)*(hdOnM()?HARDC:1)*(HDP?HDCX*(1+HDGC*HDP.gr):1); /* the Hoard pays double, more with greed */ /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
+ if(d.k==='coin'){const raw=SR(8,40)*wave*(1+curI()*.35)/CSLOW/(mode==='chaos'||wkOn()?CHAOSC:1)*(hdOnM()?HARDC:1)*(HDP?HDCX*(1+HDGC*HDP.gr):1); /* the Hoard pays double, more with greed */ /* deeper dungeons pay more, but gently (it2's economy rework, 2026-12-05) */
   for(const q of team){const c=Math.max(1,Math.round(raw*(1+q.kit.coin)/n*(mine(q)?dv('gold'):1)));if(mine(q)){G.purse=(G.purse||0)+c;run+=c;splat(P.x,P.y-34,'+'+c,'#e8c020')}}
   d.life=0;sfx('coin',60)}
  else if(d.k==='chest'){keepLoot(team,d);d.life=0;FX.push({x:d.x,y:d.y,r:50,t:.3,col:'#ffd84a'});sfx('drop',60)}
@@ -362,7 +363,7 @@ function step(){
   if(p.ghost)continue;
   p.cd-=dt;p.eat-=dt;if(p.wd>0)p.wd=Math.max(0,p.wd-dt);
   p.spec=Math.min(100,p.spec+(kPA(p,'fury')?8:4)*dt);p.hp=Math.min(p.max,p.hp+(p.kit.rg+(kPA(p,'heal')?1.5:0))*dt);p.pr=Math.min(p.prMax,p.pr+p.kit.prg*dt);goldB(p,dt);
-  if(p.pray){const u=Math.min(p.pr,kPray(p).dr*dt);p.pr-=kPray(p).dr*dt;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
+  if(p.pray){const c=kPray(p).dr*dt*(wkOn()?wkM('p'):1),u=Math.min(p.pr,c);p.pr-=c;if(p.pr<=0){p.pr=0;p.pray=false}if(mine(p)&&u>0){G.xp.pray+=u*PDXP;lvl('pray')}} /* it2: prayer points used give Prayer XP */
   if(p.dn&&!p.away&&p.cd<=0&&p.eat<=0){fire(p,false);p.cd=CD[p.style]/kAtk(p,p.style)}
  }
  if(DFP)dfStep(); /* the Deepforge's floor */
@@ -400,7 +401,7 @@ function step(){
   let rm=0,wp=null;const kx=e.kx!=null?e.kx:e.x,ky=e.ky!=null?e.ky:e.y;if(KG()){const a=kAI(e,tg,dd);tg=a[0];wp=a[1];rm=a[2]} /* the keep's maze: roam, chase round corners, guard */
   let bl=false;if(tg&&!d.fixed&&arI()>=0&&arBlk(e,tg)){bl=true;wp=[ARX,ARY];e.cd=Math.max(e.cd,.15);if(dd<230)dd=230} /* round a corner of the dungeon: by way of the middle, and no shots into the wall */
   const [ux,uy]=wp?unit(wp[0]-e.x,wp[1]-e.y):tg?unit(tg.x-e.x,tg.y-e.y):[0,0];
-  e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);
+  e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);if(wkOn())sp*=wkM('s');
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.bh){bhStep(e,d,dt);continue} /* a spire boss: its own bullet hell (the silverbough spire) */
   if(d.ht){htBoss(e,d,tg,dt,ux,uy);continue} /* a Throne boss: it goes from mark to mark */
@@ -463,16 +464,16 @@ function step(){
  /* the team is out when nobody is left standing */
  if(PL.every(p=>!inF(p)||p.ghost)){OVER='dead';return}
  if(mode==='mayhem'){mayhemTick(dt);return}
- if(mode==='chaos')mE+=dt;
+ if(mode==='chaos'||wkOn())mE+=dt;
  if(mode==='keep'){keepStep(dt);return}
- if(mode!=='chaos'&&wave>=(spOn()?SPWV+1:FINAL)&&E.length===0){ /* the spire: after its floor's boss */
+ if(mode!=='chaos'&&!wkOn()&&wave>=(spOn()?SPWV+1:FINAL)&&E.length===0){ /* the spire: after its floor's boss */
   if(!EXT){EXT=EXTIME;for(const p of PL)if(p){p.ex=false;p.exo=dist(p.x,p.y,EXX,EXY)<64;if(inF(p)&&!p.ghost)p.pr=p.prMax}say('Exit open in the middle! Grab the loot, then walk in.',4);if(!quiet)sfx('win')}
   EXT-=dt;for(const p of PL)if(inF(p)&&!p.ghost&&!p.away&&!p.ex){const d=dist(p.x,p.y,EXX,EXY); /* exo: standing on it when it opened: step off first, so nobody leaves by accident */
    if(p.exo){if(d>=64)p.exo=false}else if(d<48){p.ex=true;if(p===P)say('You step through the exit.',2)}}
   if(EXT<=0||PL.every(p=>!inF(p)||p.ghost||p.away||p.ex)){OVER='won';EXT=0}
   return}
  if(E.length===0){
-  if(!spawning){spawning=true;timer=3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
+  if(!spawning){spawning=true;timer=wkOn()&&wkV('r',0)?1:3;if(wave>0){for(const p of PL)if(inF(p)&&!p.ghost){if(wkOn()&&wkV('r',0))continue;p.hp=Math.min(p.max,p.hp+Math.ceil(p.max*0.2));p.pr=Math.min(p.prMax,p.pr+6)}say('Wave '+wave+' cleared!',2);save()}}
   timer-=dt/(mode==='chaos'?wdv('spawn'):1);if(timer<=0){spawning=false;spawnWave()}
  }
 }

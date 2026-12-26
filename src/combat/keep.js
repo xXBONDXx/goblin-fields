@@ -73,7 +73,7 @@ function keepMap(){if(!KG())return;const n=KM.n,s=Math.floor(Math.min(14,112/n))
   if(w&2)ctx.fillRect(x+s-a,y+a,a,s-2*a);if(w&4)ctx.fillRect(x+a,y+s-a,s-2*a,a);if(w&1)ctx.fillRect(x+a,y,s-2*a,a);if(w&8)ctx.fillRect(x,y+a,a,s-2*a);
   if(i===KM.st){ctx.fillStyle='#6cf';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}if(i===KM.s0){ctx.fillStyle='#ffb070';ctx.fillRect(x+s/2-2,y+s-5,4,3)}const j=KM.ch.indexOf(i);if(j>=0&&KM.cn[j]){ctx.fillStyle='#e87020';ctx.fillRect(x+s/2-2,y+s/2-2,4,4)}}}
 function spawnWave(){
- if(mode==='chaos')return spawnChaos();
+ if(mode==='chaos')return spawnChaos();if(wkOn())return spawnWeek();
  if(spOn())return spSpawn();
  const A=AREAS[cur];
  if(mode==='boss'){wave=FINAL;const sc=1+FINAL*0.08;addEnemy(A.boss,sc);addEnemy(A.pool[0][0],sc);addEnemy(A.pool[0][0],sc);sfx('boss');say('BOSS FIGHT: '+T[A.boss].nm+'!',2.5);return}

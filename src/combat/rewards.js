@@ -23,10 +23,10 @@ function fightEnd(){
   G.bank+=wonBonus;
  }else{
   state='dead';sfx('die');if(!earn())return;
-  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0;dchFall(LOSTP); /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
+  if(G.purse>0&&mode!=='chaos'&&mode!=='mayhem'&&mode!=='week'){LOSTP=G.purse-Math.floor(G.purse/2);G.purse-=LOSTP}else LOSTP=0;dchFall(LOSTP); /* it2 (2026-12-08): you keep half your pouch */ /* Chaos and Mayhem always end in death: you keep your pouch (it2) */
   if(mode==='run')G.best=Math.max(G.best,wave);
   if(mode==='chaos'||mode==='mayhem'){newBest=mS>((mode==='chaos'?G.cbest:G.mbest)||0);lbBest()}
-  if(mode==='mayhem')mayhemPay();
+  if(mode==='mayhem')mayhemPay();if(wkOn())wkEnd();
  }
  uqWear();save();
 }

@@ -37,7 +37,7 @@ function grGive(q){let n=0;const c=q.c||0;if(c){G.purse=(G.purse||0)+c;q.c=0}q.L
 function grTake(){const q=grNear();if(!q)return;note(grGive(q),4);if(!q.L.length)G.grv=G.grv.filter(o=>o!==q);save()}
 /* ---- the chest inside a dungeon's door ---- */
 let DCHP=null,DCHT='';
-const dchKey=()=>mode==='chaos'||mode==='mayhem'?'':mode==='keep'?'k':spOn()?'d'+dgI():'a'+cur;
+const dchKey=()=>mode==='chaos'||mode==='mayhem'||mode==='week'?'':mode==='keep'?'k':spOn()?'d'+dgI():'a'+cur;
 function dchFall(c){const k=dchKey();DCHT='';if(!k)return;const L=grPick();if(!L.length&&!c)return;const q=G.dch[k]=G.dch[k]||{c:0,L:[]};q.c+=c;q.L.push(...L);
  DCHT=(L.length?grN(L.length)+(c?' and ':''):'')+(c?c.toLocaleString()+' coins':'')+' wait in a chest just inside the door'}
 /* a fight begins: is there a chest of yours here? */

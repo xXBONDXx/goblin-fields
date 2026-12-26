@@ -234,13 +234,12 @@ function lbPut(n,v){if(!n||!v)return false;if(!SET.lb||typeof SET.lb!=='object')
 function lbMe(){if(G&&(G.mbest||G.cbest)&&lbPut((G.look&&G.look.name)||'You',[G.mbest|0,G.mbw|0,G.cbest|0,G.cbw|0]))saveSettings()}
 let LBT=0;function lbSeen(){let ch=false;for(const p of PL)if(p&&p!==PL[ME]&&p.kit&&p.kit.lb&&(p.kit.lb[0]||p.kit.lb[2]))ch=lbPut(pn(p),p.kit.lb)||ch;if(ch)saveSettings()}
 function lbTop(i){return Object.entries(SET.lb||{}).filter(([n,r])=>r[i]>0).sort((a,b)=>b[1][i]-a[1][i]).slice(0,10)}
-function shopLB(){lbMe();if(ONLINE)lbSeen();['Mayhem & Chaos','Skills'].forEach((t,i)=>btn(W/2-154+i*158,450,150,30,t,()=>{LBPG=i},LBPG===i?'#6a5a20':null));if(LBPG)return lbSkills();
- [['BOSS MAYHEM',0,'bosses'],['CHAOS',2,'wave']].forEach(([t,i,far],c)=>{const x=24+c*390,w=362,me=(G.look&&G.look.name)||'You';card(x,92,w,330);tx(t,x+w/2,114,c?'#f86':'#f8a',15,'center');
-  tx('#',x+18,138,'#999',10);tx('Player',x+44,138,'#999',10);tx('Score',x+w-120,138,'#999',10,'right');tx(i?'Wave':'Bosses',x+w-20,138,'#999',10,'right');
-  const L=lbTop(i);if(!L.length)tx('No scores yet. Be the first!',x+w/2,200,'#aaa',12,'center');
-  L.forEach(([n,r],k)=>{const y=150+k*26,mine=n===me;inset(x+10,y,w-20,24,mine?'#3a3018':null);tx(String(k+1),x+18,y+17,k<3?['#ffd860','#d8d8e0','#d89050'][k]:'#ccc',12);
-   tx(n.slice(0,18),x+44,y+17,mine?'#ffd860':'#fff',12);tx(r[i].toLocaleString(),x+w-120,y+17,'#e8c020',12,'right');tx(String(r[i+1]),x+w-20,y+17,'#9fe8ff',12,'right')})});
- tx('Your own characters and everyone you have played online with. Play online to meet more rivals!',W/2,440,'#bbb',10,'center')}
+function shopLB(){lbMe();if(ONLINE)lbSeen();[['Mayhem & Chaos',0],['Weekly challenge',2],['Skills',1]].forEach(([t,k],i)=>btn(W/2-234+i*158,450,150,30,t,()=>{LBPG=k},LBPG===k?'#6a5a20':null));if(LBPG)return LBPG===2?lbWeek():lbSkills();
+ /* on the game's own server: everybody's; elsewhere yours and those you met. Yours always counts, even before it has been saved there */
+ let srv=false;[['BOSS MAYHEM',0,'Bosses','mayhem'],['CHAOS',2,'Wave','chaos']].forEach(([t,i,far,k],c)=>{const me=(G.look&&G.look.name)||'You',v=i?[G.cbest,G.cbw]:[G.mbest,G.mbw];let L=lbAll(k);
+  if(L){srv=true;if(v[0]>0&&!G.dev&&!L.some(r=>r[0]===me&&r[1]>=v[0])){L=L.filter(r=>r[0]!==me);L.push([me,v[0],v[1]|0]);L.sort((a,b)=>b[1]-a[1]);L=L.slice(0,10)}}else L=lbTop(i).map(([n,r])=>[n,r[i],r[i+1]]);
+  lbList(24+c*390,362,t,c?'#f86':'#f8a',far,L,'No scores yet. Be the first!')});
+ tx(srv?'Every character kept in an account.':'Your own characters and everyone you have played online with. Play online to meet more rivals!',W/2,440,'#bbb',10,'center')}
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
 function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);mkpAdd(id,-1);G.log[id]=1;k++} /* each one bought makes the next dearer (shop-stock.js) */
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
@@ -250,7 +249,7 @@ function homeTp(i){if(state==='town'&&rlIn(P))return note(RLNO,3);if(!['town','p
  if(state==='play'&&OVER)return note('The fight is already over.');
  const solo=!ONLINE;if(!takeOne(i))return;
  sfx('summon');burst(P.x,P.y-14,26,['#9fdcff','#ffffff','#5a7ab0'],140,.8,-40);
- if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);lbBest();if(mode==='mayhem'){mayhemPay();note('Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)',4)}toTown()}
+ if(solo){if(state==='play'){if(mode==='run')G.best=Math.max(G.best,wave);lbBest();if(wkOn())wkEnd();if(mode==='mayhem'){mayhemPay();note('Mayhem reward: +'+MREW.toLocaleString()+' coins (into your bank)',4)}toTown()}
   P.zn=0;P.x=W/2;P.y=405;CX=CY=0;GOTO=null;save();goHome();return}
  order({k:'tp'});save();HOMEW=true}
 var HOMEW=false,LOSTP=0; /* online: open the house once our 'tp' has been played */

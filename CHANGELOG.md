@@ -12,6 +12,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
   Clearing 5, 10 and 15 waves pays coins once a week. (Version 158.)
 - **Best score lists for everyone.** On the game's own server, the leaderboards now show the ten best players in Boss Mayhem, Chaos and this week's challenge.
 - The dungeon cards now show the first clear bonus you really get (they said ten times too much).
+- **A first look at the costume shop, in dev mode only, with pretend money.** Eight costumes and a Supporter Pack (with a gold star by your name) to try on. Looks only:
+  nothing in it makes you stronger, and nothing costs real money. (Version 158.)
+- The Dev screen's bottom buttons (Leave dev mode, Tuning, Map editor) are back: they had slid out of reach. (Version 158.)
 - **A completion log.** Click the cup at the top right, then "Completion log": one page with everything there is to do (skills, achievements, dungeons, bosses,
   quests, unique items, pets, potions, fish, teleport stones) and how much of it you've done. Click a part to see what's left. Do all of it and you can take the
   **Cape of Completion**, as good as the best cape there is, with gold stars behind you as you walk. (Version 158.)

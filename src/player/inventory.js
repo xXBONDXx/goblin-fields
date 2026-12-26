@@ -163,8 +163,8 @@ function devTune(){if(!G.dev.t)G.dev.t={};const T_=G.dev.t,x=40,w=720;card(24,90
 function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a')||btn(218,H-54,80,38,'Items',()=>{DEVP=false},'#5a3a6a');
  /* levels */
  card(12,90,286,374);tx('LEVELS',155,110,'#ffd860',13,'center');
- Object.keys(SK).forEach((k,i)=>{const y=118+i*28;tx(SK[k],22,y+18,COL[k]||'#ddd',11);tx(String(G.lv[k]),128,y+18,'#fff',12,'right');
-  [['-10',-10],['-1',-1],['+1',1],['+10',10],['Max',MAXLV]].forEach(([l,d],j)=>btn(136+j*31,y+2,29,22,l,()=>devLv(k,d===MAXLV?MAXLV:G.lv[k]+d)))});
+ Object.keys(SK).forEach((k,i)=>{const y=117+i*22.6;tx(SK[k],22,y+15,COL[k]||'#ddd',11);tx(String(G.lv[k]),128,y+15,'#fff',12,'right'); /* 15 skills must end above the bottom buttons, or the page scrolls and hides them */
+  [['-10',-10],['-1',-1],['+1',1],['+10',10],['Max',MAXLV]].forEach(([l,d],j)=>btn(136+j*31,y+1,29,20,l,()=>devLv(k,d===MAXLV?MAXLV:G.lv[k]+d)))});
  /* items */
  card(306,90,482,374);DEVK.forEach(([c,l],i)=>btn(312+i*67,96,64,24,l,()=>{DEVC=c;DEVPG=0},DEVC===c?'#6a5028':null));
  const L=devItems(DEVC),per=40,pages=Math.max(1,Math.ceil(L.length/per));DEVPG=Math.min(DEVPG,pages-1);
@@ -173,7 +173,7 @@ function shopDev(){if(DEVP)return devTune()||btn(12,H-54,200,38,'Leave dev mode'
  if(pages>1){btn(420,346,80,24,'< Prev',()=>{DEVPG=Math.max(0,DEVPG-1)},null,DEVPG===0);tx((DEVPG+1)+' / '+pages,547,363,'#ddd',11,'center');btn(594,346,80,24,'Next >',()=>{DEVPG=Math.min(pages-1,DEVPG+1)},null,DEVPG>=pages-1)}
  btn(330,388,150,30,'+100,000 coins',()=>{G.bank+=100000;save();sfx('coin')},'#6a5a20');btn(490,388,150,30,'+1,000,000 coins',()=>{G.bank+=1e6;save();sfx('coin')},'#6a5a20');
  tx('Dev mode: Leave it to put this character back as it was before.',547,440,'#f8a',10,'center');
- btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a');btn(218,H-54,80,38,DEVP?'Items':'Tuning',()=>{DEVP=!DEVP},'#5a3a6a');btn(508,H-54,140,38,'Map editor',mapOn,'#2a5a6a') /* (right of Back to town, which covered it at x 304) */}
+ btn(12,H-54,200,38,'Leave dev mode',devOff,'#7a2a2a');btn(218,H-54,80,38,DEVP?'Items':'Tuning',()=>{DEVP=!DEVP},'#5a3a6a');btn(508,H-54,140,38,'Map editor',mapOn,'#2a5a6a');btn(656,H-54,132,38,'Costume shop',csOpen,'#6a2a5a') /* (right of Back to town, which covered it at x 304) */}
 /* it2 (2026-12-09, "1a"): the map editor (dev mode). Pick up any piece of scenery (buildings' signs, lamps, stalls, carts, benches,
    barrels, fences, statues, signposts ...), drag it, turn it, take it away, or add any model from the list. Edits show at once on
    this computer only (SET.map). Done downloads goblin-fields-map.json: send it to G in #development and it goes into MAPL below,

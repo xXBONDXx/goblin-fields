@@ -3,7 +3,7 @@ function heroSpec(L,wr,s,w){const sk=SKINA[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=
  const S={sk,fem:L.sex===1,top:bc||OCOL[L.shirt],arm:bc||OCOL[L.shirt],bot:lc||OCOL[L.legs],belt:'#3a2614',hair:{s:L.hair|0,c:HCOL[L.hc]},eye:'#2a1a10'};
  /* worn armour looks like its picture in the bag (it2, 2026-12-11): a helm with a visor, a hood or a wizard hat; plate, leather or a robe; plate legs, leather legs or a robe skirt */
  const stO=i=>{const A=ARMS[i];return A.skill?'':A.s},hs=hc!=null?stO(wr[0]):'',bs=bc!=null?stO(wr[1]):'',ls=lc!=null?stO(wr[2]):'';
- if(hc!=null){if(hs==='ranged')S.ahat={c:hc,k:archK(wr[0])};else if(hs==='magic')S.hat={c:hc,b:hc,band:shade(hc,-50)};else S.helm={c:hc,boss:ARMS[wr[0]].boss,vis:hs==='melee',horn:ARMS[wr[0]].boss==='dragon'};if(hs!=='magic')S.hair=null}
+ if(hc!=null){if(hs==='ranged')S.ahat={c:hc,k:archK(wr[0])};else if(hs==='magic')S.hat={c:hc,b:hc,band:shade(hc,-50)};else S.helm={c:hc,boss:ARMS[wr[0]].boss,vis:hs==='melee',horn:ARMS[wr[0]].boss==='dragon'||ARMS[wr[0]].boss==='fone'};if(hs!=='magic')S.hair=null}
  if(bc!=null){const d=shade(bc,-50),l=shade(bc,40),bo=ARMS[wr[1]].boss;if(bs==='ranged'){S.arm=shade(bc,15);S.belt='#2a1a0e'}else if(bs==='magic')S.belt=shade(bc,-30);else if(bs==='melee')S.belt='#2a1a0e';
   S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=q=>{for(const f of q)F.push(f)};
    if(bs!=='magic')a([].concat(box3(-6.6,T1-2.2,-3.4,-3,T1+.6,3.4,shade(bc,20)),box3(3,T1-2.2,-3.4,6.6,T1+.6,3.4,shade(bc,20))));
@@ -15,12 +15,18 @@ function heroSpec(L,wr,s,w){const sk=SKINA[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=
  if(bc!=null&&ARMS[wr[1]].s==='magma'){S.top=S.arm='#33262a';S.belt='#ff7a20';S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=(x0,y0,x1,y1)=>F.push(...box3(x0,y0,z,x1,y1,z+.45,'#ff8a28',{e:1}));a(-.5,T1-5,.5,T1-1);a(-3,T1-5.6,.5,T1-4.8);a(-3.2,T0+2,-2.4,T1-5);a(.4,T0+4,3.4,T0+4.8);a(2.8,T0+1.6,3.6,T0+4.4);F.push(...box3(-7,T1-2.4,-3.6,-3,T1+1,3.6,'#46343a'),...box3(3,T1-2.4,-3.6,7,T1+1,3.6,'#46343a'));return F}} /* the Magma set: dark rock, glowing cracks */
  if(hc!=null&&ARMS[wr[0]].s==='magma')S.helm={c:'#3a2a2e',vis:1};
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
+ if(bc!=null&&ARMS[wr[1]].boss==='fone')foWear(S,bs); /* the Forgotten One's: burning cracks and his heart */
  if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
  const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul';if(rbW(s,t)){S.wp=RBW[rbWF(s,t)][4];S.hd=S.tip=S.wp==='maul'?'#5a545c':TIERC.melee[t];if(S.wp!=='maul')S.wc='#5a4a3e'}const hl=WHL[t];if(hl){S.wp=hl;if(hl!=='gsword'){S.hd=S.tip=S.wc;S.wc='#5a4a3e'}}}
- else if(s==='ranged'){const k=WKO['ranged:'+t];if(k==='xbow'||k==='knife'){S.wp=k;S.hd=TIERC.ranged[t]}else{S.wp='bow';if(k)S.bz=k==='lbow'?1.28:.76;S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}}
+ else if(s==='ranged'){const k=WKO['ranged:'+t];if(k==='xbow'||k==='knife'||k==='fxbow'){S.wp=k;S.hd=TIERC.ranged[t]}else{S.wp='bow';if(k)S.bz=k==='lbow'?1.28:.76;S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}}
  else{S.wp=WKO['magic:'+t]||'staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
+ if(S.wp==='fsword')S.fz=.74;else if(S.wp==='fxbow')S.fz=.7; /* his own are made for a giant */
  return S}
+/* the Forgotten One's armour on a player: cracks with fire behind them, his heart, and on the plate two red-seamed shoulders with spikes */
+function foWear(S,bs){const B=S.body;S.belt='#121014';S.body=(k,L,T0,T1)=>{const F=B(k,L,T0,T1),z=3*k,add=a=>{for(const f of a)F.push(f)};
+ for(const [x,y,l,r] of[[0,T0+5.4,2.2,0],[-1.6,T0+7,1.4,.9],[1.5,T0+6.6,1.4,-.8],[1,T0+3.8,1.2,.6]])add(grp3({x:x*k,y,z:z+.35,rz:r},box3(-.22,-l,-.2,.22,l,.25,FBR,1)));add(sph3(0,T0+6,z+.4,1.1,FBR2,{e:1,n:7,m:5}));
+ if(bs==='melee')for(const d of[-1,1]){add(box3(Math.min(d*3,d*6.9),T1-2.7,-3.6,Math.max(d*3,d*6.9),T1-2.1,3.6,FBR,1));for(const [x,h] of[[4,3],[5.8,4.4]])add(grp3({x:d*x,y:T1+.4,rz:-d*(x-3)*.14},lat3(0,0,0,.8,0,h,5,'#4a4654')))}return F}}
 const WHL=Object.assign({5:'spear',17:'scythe',18:'gsword'},ORWL,XWL,WTL); /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
 const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.ix||0)*Math.cos(f)+(p.iy||0)*Math.sin(f)<-.1?(8-n)%8:n}; /* f: the way they face: walking away from it, the legs step backwards */
 const hero3=(p,fr,yw,fl,tl,wm,fa)=>{const me=p===P,L=me?myLook():p.kit.look,wr=me?G.wr:p.kit.wr,s=p.style,cs=csOf(L.ac),w=(me?G.eq:p.kit.eq)[s],S0=cs<0?heroSpec(L,wr,p.sh?'none':s,w):csFit(L,cs,p.sh?'none':s,w),S=cs<0&&L.ac&&L.ac.length?accLook({name:'hero',look:S0,accessories:L.ac.map(i=>PCOS[i]&&PCOS[i].a).filter(Boolean)}):S0;const gl=p.sh||tl?[]:me?gemLk(G,s):p.kit.gl&&p.kit.gl[s]||[];if(p.sh)S.wp=null;else gemDress(S,gl); /* gl: the gems in it (gem-looks.js); cosmetics from gold nuggets (skills/panning.js) */ /* it2: armour stays on with your weapon away */

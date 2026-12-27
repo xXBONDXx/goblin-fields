@@ -9,6 +9,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
   a sword, a crossbow and magic, and what hurts him most changes with the weapon he holds. Everything he does shows on the floor first. At two thirds of his health he
   calls three spirits that heal him, and near the end his sword leaves the floor burning. Fall, and you are thrown out at the door: you lose nothing, but you start again
   from the beginning. Alone or with a team. (Version 159.)
+- **What the Forgotten One drops.** 1 in 20 each time you beat him: his sword, his crossbow, the fire he throws, or his helm, cuirass or greaves. Whole, they are the best
+  weapons and armour in the game. But he only ever drops them broken, and nobody knows how to repair them yet. Keep them safe. (Version 159.)
 - The Gloam Mother's ring of webs always leaves a gap wide enough to run through.
 
 ## 2026-12-26

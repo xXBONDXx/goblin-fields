@@ -25,6 +25,7 @@ In the order they're joined:
 | `data/deepforge-items.js` | the Deepforge's uniques, monsters and grounds |
 | `data/sunvault-items.js` | the Sunspire Vault's uniques and grounds |
 | `data/realm-items.js` | the realm bosses' weapons and the three Forgotten sets |
+| `data/forgotten-one-items.js` | what the Forgotten One drops: six broken things, and the whole gear they will become |
 | `data/ores-bb.js` | the regions' ores, bars (each smelted only at its region's smelter, `sm`) and the sword and plate set of each metal (`ORG`) |
 | `data/extra-weapons.js` | the four newer crafted weapons (`XWEP`, ids in `XWI`), their monster drops (`XDROP`, `xDrop`), and `CRAFTW`: every crafted weapon, with one stat-gem slot |
 | `data/weapon-kinds.js` | the kinds of weapon in each metal: rapiers, falchions, spears, battleaxes, crossbows, wands, tomes, orbs, scythe staffs, sceptres, longbows, shortbows, throwing knives (`WKN`, ids in `WTI`), their uniques (`VSR`, `WUQ`), what only they do (`mFan`, `mSweep`, `farK`), their icons (`wtIcon`) |

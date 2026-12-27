@@ -6,8 +6,8 @@
    its own kind, less if it is less worn, at the bench, Brom (weapons) or Elda (armour, capes). Skilling uniques take common ones, and can't be
    broken down (they can't be had again). Only this computer's save: the fight sees the kit */
 const FRAGN=['Common','Rare','Legendary'],FRAGC=['#b8c0b0','#3a8ae8','#f0a020'],UQHN=50,UQFIX=4,UFIX={w:id=>id[0]==='w',a:id=>id[0]==='a'||id[0]==='d'};
-const UCOM=['gking','lich','drake'],ULEG=['dragon','spb5','dfb5','svb5','htb5','hdb5'];
-function URAR(id){if(id[0]==='d')return 2;if(id[0]==='r'||ugUniq(id))return 0;const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].includes(id));return ULEG.includes(b)||b&&b.startsWith('rb')?2:UCOM.includes(b)||!b?0:1}
+const UCOM=['gking','lich','drake'],ULEG=['fone','dragon','spb5','dfb5','svb5','htb5','hdb5'];
+function URAR(id){if(id[0]==='d'||foIsG(id))return 2;if(id[0]==='r'||ugUniq(id))return 0;const b=Object.keys(BOSSDROP).find(q=>BOSSDROP[q].includes(id));return ULEG.includes(b)||b&&b.startsWith('rb')?2:UCOM.includes(b)||!b?0:1}
 const uqLess=id=>{const [t,a,b]=ip(id);return t==='w'?'works like a '+iName('w:'+a+':'+plW(a,+b)):t==='a'?'works like '+iName('a:'+plA(+a)+':'+b):'it gives nothing'};
 const uqOn=all=>{const L=[];for(const s of ST)if(G.eq[s]>=0&&(all||s===P.style))L.push('w:'+s+':'+G.eq[s]);for(let j=0;j<3;j++)if(G.wr[j]>=0)L.push('a:'+G.wr[j]+':'+j);if(G.cape)L.push(G.cape);for(const i of G.ae)L.push('r:'+i);return L.filter(UNQ)};
 let UQH=0;
@@ -17,11 +17,11 @@ function uqWear(){if(!P)return;for(const id of uqOn(false)){const n=dur(id);if(n
   else if(n===51)note('Your '+iName(id)+' is wearing thin: 50 uses left.',4)}}
 const uqCost=id=>Math.ceil((DURMAX-dur(id))/DURMAX*UQFIX),uqFrag=id=>'F:frag'+URAR(id),uqGain=id=>3+2*URAR(id);
 function uqFix(id){const c=uqCost(id),f=uqFrag(id);if(c<1)return;if(hasN(f)<c)return note('You need '+c+' '+iName(f).toLowerCase()+(c>1?'s':'')+'.',3);takeId(f,c);delete G.dur[id];fixHp();sfx('coin');note('Your '+iName(id)+' is as good as new.',3);save()}
-const uqKeep=id=>id==='d:b:0'; /* the Elder Dragon's mantle can't be broken down (it2, 2026-12-15): the Elder Dragon always drops one if you don't own it, so it would be endless legendary fragments */
+const uqKeep=id=>id==='d:b:0'||foBrk(id)>=0; /* the Elder Dragon's mantle can't be broken down (it2, 2026-12-15): the Elder Dragon always drops one if you don't own it, so it would be endless legendary fragments */
 function uqBreak(id){const i=G.inv.indexOf(id);if(i<0||!UNQ(id)||uqKeep(id))return;const f=uqFrag(id),n=uqGain(id);G.inv[i]=null;if(!invAdd(mkS(f,n)))G.claim.push(mkS(f,n));G.log[f]=1;if(!owned(id)){delete G.dur[id];for(const k of gemsOf(id))if(!invAdd('J:'+k))G.claim.push('J:'+k);delete G.gem[id]}sfx('drop');burst(W/2,250,24,[FRAGC[URAR(id)],'#ffffff'],180,.8,60);note('You break down the '+iName(id)+': '+n+' '+iName(f).toLowerCase()+'s.',3.5);save()}
 /* the screen: your uniques on the left (worn ones first), the picked one on the right. f: which ones, bench: can break them down too */
 let GSU=null,GSEL=null;
-const uqList=f=>[...new Set(uqOn(true).concat(bagT().filter(v=>v&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
+const uqList=f=>[...new Set(uqOn(true).concat(bagT().filter(v=>v&&foBrk(v)<0&&(UNQ(v)||ugUniq(v)))))].filter(id=>!f||f(id));
 function gsOpen(){CUI=null;menu=null;GSU={};GSEL=null}
 function drawGsu(){if(nearStation()!=='gem'){GSU=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;card(x,y,w,h);tx('GEMSETTER\'S BENCH',x+16,y+26,'#ffd860',14);btn(x+w-84,y+8,72,26,'Close',()=>{GSU=null});drawFix(x+8,y+40,w-16,h-48,null,true)}
 /* the bench also lists crafted extra weapons, for their one gem slot (it2, 2026-12-22): they don't wear down, so no repair or breaking down */

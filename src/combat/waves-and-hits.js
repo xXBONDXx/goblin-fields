@@ -89,7 +89,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(wkOn()){const pt=wkPts(e.t);mS+=pt;mK++;if(td.mini||td.boss)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
-  else if(e.t==='fone')foFall(e);
+  else if(e.t==='fone'){foFall(e);rollDrops(e,DROP_RATE)}
   else if(td.boss&&spOn()){if(!E.some(o=>o!==e&&T[o.t].boss&&o.hp>0)){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(Object.assign({},e,{t:SPF[cur].boss}),DROP_RATE)}} /* the spire's bosses, the Deepforge's (two at once: the last one to fall has the drop) */
   else if(td.boss&&!wkOn()&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE*(hdOnM()?2:1))}
   if(!wkOn()){if(td.boss||td.mini)rollPet(e);mjDrop(e);shqDrop(e);crDrop(e)} /* the weekly challenge's are fitted to your level: no rare drops */
@@ -109,7 +109,7 @@ function rollDrops(e,rate){
   hqDrop(q,e); /* the house quest's deed (ui/shops.js) */
   {const br=BCROLL[e.t];if(br){const r=rnd();if(r<br[1]&&mine(q)&&!owned(br[0]))capeDrop(q,e,br[0])}} /* guaranteed until you own it (only this computer's save decides: no roll) */
   egRoll(q,e,rate/DROP_RATE);if(e.t==='htb5')riftRoll(q,e,rate/DROP_RATE);
-  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
+  if(rnd()>=rate*taskUp(q,e)*20/(spOn()||mode==='fone'?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
   const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
   if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}continue}

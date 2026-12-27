@@ -141,7 +141,7 @@ function wpn3(S,al,at){
  /* the Godot job tools (it2, 2026-12-22): the same frames as the shapes they replace, which stay for when the models are missing */
  const TMQ=(n,c)=>{const F=mdl('tool_'+n)&&mq('tool_'+n,c);return F?[F]:null};
 const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt(S.gp,'wpn');if(gw)return grp3({y,rx:w==='spear'?S.tr===0?0:at?2.6:1.1:w==='staff'||w==='wand'?S.tr===0?0:at?1.6:.45:R},gw); /* it2: blades point forward, the way the face looks (they used to lean backwards) */
- if(w==='fsword')return grp3({y,rx:R},fbSword(FBX.n));if(w==='fxbow')return grp3({y,rx:R},fbCross(...(FBX.xb||[1,1,1])));
+ if(w==='fsword')return grp3({y,rx:R},S.fz?siz3(fbSword(0),S.fz):fbSword(FBX.n));if(w==='fxbow')return grp3({y,rx:S.fz?S.tr===0?0:at?2.77:1.15:R},S.fz?siz3(fbCross(1,1,1),S.fz):fbCross(...(FBX.xb||[1,1,1])));
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
@@ -189,6 +189,7 @@ const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt
  if(w==='fist')return [];
  return []}
 /* a longer or shorter bow (S.bz): stretched along its stave (i: which way that is) */
+const siz3=(F,k)=>F.map(f=>({...f,p:f.p.map(q=>q.map(v=>v*k))})); /* the same shape, k times as big */
 const bwK=(F,k,i)=>k&&k!==1?F.map(f=>({...f,p:f.p.map(q=>q.map((v,j)=>j===i?v*k:v))})):F;
 /* a bow held out in front (in the bow hand's space): a curved stave and its string */
 function bow3(al,c){const y=-al-1,P=[];for(let i=0;i<9;i++){const a=-1.05+i*.2625,R=9;P.push(grp3({y:y+(1-Math.cos(a))*R*.7,z:Math.sin(a)*R,rx:a},box3(-.6,-.6,-1.1,.6,.6,1.1,c)))}

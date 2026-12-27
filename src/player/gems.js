@@ -32,7 +32,7 @@ function gemBounce(b,e,L){if(!(b.gb>0)||b.fol)return false;let t=null,td=200;for
  if(!t)return false;const v=Math.sqrt(b.vx*b.vx+b.vy*b.vy),[ux,uy]=unit(t.x-e.x,t.y-e.y);b.x=e.x;b.y=e.y;b.vx=ux*v;b.vy=uy*v;b.life=Math.max(b.life,.7);b.gb--;b.hit.push(e.id);return true}
 /* setting and taking out */
 /* how many gem slots: 3 on a boss unique, 1 on a crafted extra weapon (it2, 2026-12-22: stat gems only), none on anything else */
-const gemCap=id=>UNQ(id)?3:CRAFTW.has(gB(id))?1:0;
+const gemCap=id=>foBrk(gB(id||''))>=0?0:UNQ(id)?3:CRAFTW.has(gB(id))?1:0;
 function gemNo(id,k){const g=GMK[k],L=gemsOf(id),n=gemCap(id);if(!g||!n)return 'Only boss uniques and crafted weapons have gem slots.';if(n<3&&g.wp)return 'Crafted weapons take stat gems only.';if(L.includes(k))return 'It already has that gem. Each one can only hold one of a kind.';if(L.length>=n)return n>1?'All '+n+' slots are full: take one out first.':'Its slot is full: take the gem out first.';
  if(g.wp&&(id[0]!=='w'||!g.st.includes(ip(id)[1])))return 'That gem only goes in '+g.wp+'.';if(k==='bounce'&&id==='w:magic:6')return 'Its sunbeam already goes through every foe: nothing to bounce.';return null}
 function gemSet(id,k){const no=gemNo(id,k);if(no)return note(no,3);if(hasN('J:'+k)<1)return;takeId('J:'+k,1);G.gem[id]=gemsOf(id).concat([k]);sfx('drop');burst(W/2+120,220,16,[GMK[k].c,GEMC],140,.6,40);note(GMK[k].n+' set. '+GMK[k].d+'.',3);save()}

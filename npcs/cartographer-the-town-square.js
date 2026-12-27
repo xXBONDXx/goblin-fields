@@ -1,4 +1,4 @@
-/* Osric Penmark (Cartographer), beside the teleport stone in The town square. Gives map missions (src/world/cartographers.js) */
+/* Osric Penmark (Cartographer), beside the teleport stone in Brightward. Gives map missions (src/world/cartographers.js) */
 NPC({
   id: "cg0",
   name: "Osric Penmark",

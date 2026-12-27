@@ -10,7 +10,7 @@ const GDL=[
  {k:'fish',n:"The Fishers' Guild",t:'Gullhaven',x:-7847,y:-30572,sm:200,c:'#2a6a9a',b:[],pond:1,sp:[[-165,31],[-82,58],[0,67],[82,58],[165,31]].map(([a,b])=>['fish','',300+a,108+b])},
  {k:'smith',n:"The Smiths' Guild",t:'Crossway',x:2900,y:-14028,sm:200,c:'#8a3a2a',b:[['forge',130,130],['anvil',245,160],['anvil',355,160],['forge',470,130]],sp:[]},
  {k:'cook',n:"The Cooks' Guild",t:'Fernford',x:-3747,y:7483,sm:200,c:'#c8803a',b:[['range',120,130],['range',240,130],['range',360,130],['range',480,130]],sp:[]},
- {k:'craft',n:"The Crafters' Guild",t:'the town',x:-560,y:-660,sm:60,c:'#6a4a9a',b:['spin','loom','sew','gem','jewel','potter','kiln','wood','fletch'].map((k,i)=>[k,i<5?60+i*120:[60,180,420,540][i-5],i<5?90:200]),sp:[]},
+ {k:'craft',n:"The Crafters' Guild",t:'Brightward',x:-560,y:-660,sm:60,c:'#6a4a9a',b:['spin','loom','sew','gem','jewel','potter','kiln','wood','fletch'].map((k,i)=>[k,i<5?60+i*120:[60,180,420,540][i-5],i<5?90:200]),sp:[]},
  {k:'pharm',n:"The Apothecaries' Guild",t:'the elven town',x:-15475,y:10315,sm:120,c:'#a04a7a',b:[['cauldron',130,120],['distill',300,120],['barrel',470,120]],sp:[0,1,2,3,4,5].map(i=>['herb',i,(i<3?45:425)+(i%3)*65,225])},
  {k:'hunt',n:"The Hunters' Guild",t:'The Mire camp',x:-14356,y:912,sm:120,c:'#5a6a2a',b:[],sp:['boar','wolf','bear','lion','lion','bear','rhino','rhino'].map((a,i)=>['trap',a,90+(i%4)*140,70+(i>3?110:0)])}];
 /* the guild whose grounds (and m px round them) this spot is in */

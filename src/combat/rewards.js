@@ -54,14 +54,14 @@ function selPrayer(q){
  if(state==='play'||hunting())order({k:'pr',id:q.id});else if(ONLINE)order({k:'ps',id:q.id});else if(P)P.prayer=q.id}
 function summonKey(i){if(state!=='play')return note('Summon followers in a dungeon fight.');order({k:'sm',i})}
 function update(dt){
- if(state!=='title'&&state!=='lobby'&&P&&G){trStep();fogStep(dt);mkSync();grStep(dt);achStep(dt)} /* the wandering trader walks (and says when he arrives) wherever you are */
+ if(state!=='title'&&state!=='lobby'&&state!=='intro'&&P&&G){trStep();fogStep(dt);mkSync();grStep(dt);achStep(dt)} /* the wandering trader walks (and says when he arrives) wherever you are */
  if(bannerT>0)bannerT-=dt;if(tmT>0)tmT-=dt;if(fullT>0)fullT-=dt;
  if(shake>0)shake=Math.max(0,shake-dt*30);
  for(const s of S){s.t-=dt;s.y-=18*dt}
  S=S.filter(s=>s.t>0);
  for(const f of FX)f.t-=dt;FX=FX.filter(f=>f.t>0);
  for(const q of QD){q.t-=dt;if(q.t<=0)q.fn()}QD=QD.filter(q=>q.t>0);lfwStep(dt);
- for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);
+ for(const p of PRT){p.t-=dt;p.vy+=p.g*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt}PRT=PRT.filter(p=>p.t>0);if(state==='intro'){inUpdate(dt);return} /* the first 10 minutes (intro/training.js) */
  if(state==='town'){chopUpdate(dt);panUpdate(dt);skbUpdate(dt);evUpdate(dt);brushNote();wlStep(dt);tvStep(dt);fishUpdate(dt);tpsTick()}fesUpdate(dt);mkpTick(dt);phUpdate(dt);phTick(dt);doorWalk();mineUpdate(dt);cookUpdate(dt);smithUpdate(dt);craftUpdate(dt);trapSync();SEAT-=dt;SEAFL-=dt;for(const s of SEAFX)s.t+=dt*2.2;SEAFX=SEAFX.filter(s=>s.t<1);
  if(pendLeave!==null&&ROOM){const m=pendLeave;pendLeave=null;leaveOnline(m);return}
  if(ONLINE){LBT-=dt;if(LBT<=0){LBT=5;try{lbSeen()}catch(e){}}netFrame(dt);if(state==='house')houseUpdate(dt);return}

@@ -55,7 +55,7 @@ const FREE=(...a)=>freeAt(...a);
 function freeAt(wx,wy,ox,oy){if(wx<WX0+14||wx>WX1-14||wy<WY0+30||wy>WY1-10||ridgeBlk(wx,wy))return false;const z=zAt(wx,wy);if(z<0)return !wildBlk(wx,wy);
  const o=WO[z],x=wx-o[0],y=wy-o[1];
  if(!RGZ(z)&&ibBlkW(wx,wy))return false; /* the buildings you walk into (in the regions wildBlk asks) */
- if(z===0)return !(y<46&&(x<380||x>420))&&!inHouse(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings (walk in at their doors) */
+ if(z===0)return !(y<46&&(x<380||x>420))&&!inHouse(x,y)&&!stAt(x,y); /* it2 (2026-12-09): the old flat edge at y 168 was an invisible wall: now the wall and towers, and the Weapons and Armour buildings (walk in at their doors) */
  if(z===7)return true;
  if(z===5)return !(x>320&&x<480&&y<184)&&!(Math.abs(y-304)<7&&(x<383||x>427))&&!(y<310&&(Math.abs(x-20)<7||Math.abs(x-780)<7)); /* it2 (2026-12-09): the fence round the dungeon is solid; in by the road */
  if(z===2)return !penBlock(ox-o[0],oy-o[1],x,y);

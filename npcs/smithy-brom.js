@@ -1,10 +1,10 @@
-/* Smithy Brom (Weapons), Town square. */
+/* Smithy Brom (Weapons), Brightward. */
 NPC({
   id: "w",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Smithy Brom",
   role: "Weapons",
   colour: "#7a4a2a",  /* their stall / map colour */
-  where: { zone: 0, x: 150, y: 50 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 150, y: 50 },  /* zone 0 = Brightward */
   shape: 3,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "SMITHY BROM: WEAPONS",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

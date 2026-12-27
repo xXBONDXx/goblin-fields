@@ -1,15 +1,15 @@
-/* Sir Tutor Orial (Tutor), Town square, by the fountain.
+/* Orial (Tutor), Brightward, by the fountain.
    it2 (2026-12-14): a very easy first quest. Chop 3 logs, make 5 sheets of paper at the workshop's woodworking bench, bring them
    to him; he casts a spell on his Beginner's Guide, gives it to you, and the side panel gets a Book tab for good. His screen is
    shopTutor in src/ui/guide.js (the quest is G.tut). */
 NPC({
   id: "tu",  /* short code the game uses for them: never change it, saves and shops use it */
-  name: "Sir Tutor Orial",
+  name: "Orial",
   role: "Tutor",
   colour: "#3a4a9a",  /* their stall / map colour */
-  where: { zone: 0, x: 482, y: 300 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 482, y: 300 },  /* zone 0 = Brightward */
   shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
-  title: "SIR TUTOR ORIAL: THE BEGINNER'S GUIDE",  /* the heading of their screen */
+  title: "ORIAL: THE BEGINNER'S GUIDE",  /* the heading of their screen */
   look: {  /* an old knight-scholar: grey beard, spectacles, a blue robe over his mail, a quill behind his ear */
     top:'#3a4a9a',
     bot:'#2a3466',

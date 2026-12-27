@@ -1,6 +1,6 @@
 /* ---- the market (it2, 2026-12-18): sell to other players. In an online world you put up to MKMAX things from your bag on
    the market at your own price, and anyone in the same world can buy them: at the auction house by the bank (Ambrose Quill,
-   npcs/auctioneer.js, id au) or at the market board in the town square (id mk). Both open shopMarket.
+   npcs/auctioneer.js, id au) or at the market board in Brightward (id mk). Both open shopMarket.
    The seller has to stay in the world: their listings go when they leave, and what they listed comes back to their bag.
    A server that keeps the market itself (it2's own, 2026-12-21) uses server-market.js instead: same screens, other listings.
    MKT = the listings {l: number, s: the seller's slot, id: the item, p: the price}. They are part of the online world, made
@@ -54,7 +54,7 @@ function mkUnlist(e){if(MKB.has(e.l)||e.wait)return;if(smOn())return smUnlist(e)
 const mkAll=()=>smOn()?smL():MKT,mkOurs=()=>smOn()?smMine():mkMine(ME);
 /* the screen: Buy (everything for sale in this world) and Sell (your bag, a price, your listings) */
 function shopMarket(){
- if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in the town square, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
+ if(!ONLINE){card(W/2-260,130,520,150);['The market works in online worlds.','Play Online and everyone in your world can buy what you put up here,','or at the market board in Brightward, and you can buy theirs.'].forEach((l,i)=>tx(l,W/2,170+i*24,i?'#ddd':'#ffe8a8',i?12:15,'center'));return}
  if(smOn()&&SM.hi!==2){card(W/2-260,150,520,70);tx(SM.off||'Asking the auction house what is for sale...',W/2,190,'#ffe8a8',13,'center');return}
  const all=mkAll(),wants=smOn()?smW():[];for(const l of MKB)if(!all.some(e=>e.l===l)&&!wants.some(e=>e.l===l))MKB.delete(l);
  const mine=mkOurs();

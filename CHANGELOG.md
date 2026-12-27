@@ -4,6 +4,12 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-27
 
+- **A new beginning.** Your first ten minutes now have a teacher: Halden Brightward, the hero of the town. In his training yard he shows you the controls as you try
+  them, teaches you which weapon beats which on three dummies, and takes you through every skill with a tool of your own to keep. Then a messenger runs in: the town is
+  under attack. Watch Halden's last stand against the Forgotten One. Every character sees it once, and you can skip it. To see it again, press Intro in Options
+  while you play on your own. (Version 160, not on the game server yet.)
+- **The town has a name: Brightward**, after the hero who saved it. His statue stands in the square, by the fountain.
+- Sir Tutor Orial now goes by just Orial. His quest and his guide book are the same.
 - **Version 159 is live on the game server** (the final boss and his fortress, the Oblivion gear, and the Mini Forgotten One pet).
 - **The final boss: the Forgotten One.** A black fortress with lava running through it now stands by the Ember Volcano in the Forgotten Realm. Its gate is shut. Every
   boss of the realm tells you one thing the first time you beat it, and when all 21 have spoken the gate opens. Behind it waits the Forgotten One, level 350. He fights with

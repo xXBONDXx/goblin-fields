@@ -83,7 +83,7 @@ function iTip0(id){if(id[0]==='N')return [iName(id),'Any number in one bag slot'
  if(t==='q'){const f=FISH[a];return ['Raw '+f.n.toLowerCase(),'Cook it on a fire (Cooking '+COOKR[sBase(id)].lv+')','Pip at the General store buys it']}
  if(t==='j'){const r=TRAPS[+a];return [r.n,'Needs Hunter level '+r.lv,'Catches '+r.a.map(k=>ANI[k].n.toLowerCase()+'s').join(' and '),'Click it in your bag out hunting to set it','Press E by it to collect a catch or pick it up']}
  if(t==='b')return ['Fishing bait'+(qty(id)>1?' x'+qty(id):''),'Each fish you catch uses one','Pip sells it'];
- if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or the town square.','Works in a fight: you leave it','and keep everything. One use each.'];
+ if(t==='u')return ['Home teleport'+(qty(id)>1?' x'+qty(id):''),'Click it to go home: your house','if you own one, or Brightward.','Works in a fight: you leave it','and keep everything. One use each.'];
  if(t==='s'){const S=SACK[a],u=sackUse(G,a),lv=G.sb[a]||0;const L=skL(G,a);return [S.n+': '+skN(G,a)+' / '+(skSize(G,a)||sackCap(lv)),S.what+', any mix'].concat(L.slice(0,8).map(v=>'  '+qty(v)+' x '+iName(v)),L.length>8?['  ...and '+(L.length-8)+' more']:[],['Click to see inside and take things out','Works while it\'s in your bag (or on the hobo stick)'])}
  if(t==='z')return ['Hobo stick'+(G.hs.on.length?' (loaded)':''),'Carries '+G.hs.c+' sacks (up to '+HSMAX+')','Tie on sacks at '+sackCap(SACKMAX)+': each holds 100 more','Tied on: '+(G.hs.on.length?G.hs.on.map(k=>SACK[k].n.toLowerCase()).join(', '):'none'),'Click it to tie sacks on or off'];
  if(t==='d'&&a==='b'){const c=BCAPE[+b];return [c.n,c.done?'For doing everything there is to do':'Won by slaying '+(T[c.boss].nm.includes(',')?'':'the ')+T[c.boss].nm,'+'+Math.round(c.dmg*100)+'% damage in every style','-'+Math.round(c.dv*100)+'% damage taken from every style','+'+Math.round(c.hpb*100)+'% max HP, +'+c.pr+' prayer points'].concat(c.mv?['+'+Math.round(c.mv*100)+'% move speed, +'+c.rg+' HP a second']:[],['+'+c.sm+' Summoning levels for followers','Click it to wear it'])}
@@ -243,7 +243,7 @@ function shopLB(){lbMe();if(ONLINE)lbSeen();[['Mayhem & Chaos',0],['Weekly chall
 function giveItem(id){G.log[id]=1;if(invAdd(id))return true;G.claim.push(id);return false}
 function buy(id,n){let k=0;for(let i=0;i<(n||1);i++){const c=bPrice(id);if(cash()<c||!invAdd(id))break;spend(c);mkpAdd(id,-1);G.log[id]=1;k++} /* each one bought makes the next dearer (shop-stock.js) */
  if(k)note('Bought '+(k>1?k+'x ':'')+iName(id)+' - it is in your inventory');else if(!invFree())note('Your inventory is full!');save()}
-/* Home teleport (u:0, stacks): your house if you own it, otherwise the town square. In a fight you leave it and keep
+/* Home teleport (u:0, stacks): your house if you own it, otherwise Brightward. In a fight you leave it and keep
    everything, as if you had died but without the death screen. Online, leaving is an order ('tp') so every page agrees */
 function homeTp(i){if(state==='town'&&rlIn(P))return note(RLNO,3);if(!['town','play'].includes(state))return note('You can only teleport home from town, the wilds or a fight.');
  if(state==='play'&&OVER)return note('The fight is already over.');
@@ -268,7 +268,7 @@ function useItem(i,gg){const id=G.inv[i];if(!id)return;if(isGold(id)&&!gg)return
  if(t==='O')return phDrink(i);
  if(t==='F'&&(a==='belt2'||a==='belt3'))return beltWear(i,a==='belt2'?2:3);
  if(t==='F'&&BAITK(a)>=0)return baitUse(BAITK(a));
- if(t==='F'&&a==='guide')return bookOpen(); /* Sir Tutor Orial's book */
+ if(t==='F'&&a==='guide')return bookOpen(); /* Orial's book */
  if(t==='F'&&a==='paydirt')return siftDirt(i); /* gold panning: sift it for ore (skills/panning.js) */
  if(t==='w'){const w=ITEMS[a][+b];if(G.lv[a]<w[1])return note('You need '+SK[a]+' level '+w[1]+' to wield that.');const o=G.eq[a];G.inv[i]=o>=0?(G.eg[a]?'v:':'')+'w:'+a+':'+o:null;G.eq[a]=+b;G.eg[a]=gd?1:0;setStyle(a);note('Wielding '+iName(id))}
  else if(t==='a'){const A=ARMS[+a],j=+b;if(A.all?Math.max(G.lv.melee,G.lv.ranged,G.lv.magic)<A.req:G.lv[A.s]<A.req)return note('You need '+(A.all?'a combat':SK[A.s])+' level of '+A.req+' to wear that.');const o=G.wr[j];G.inv[i]=o>=0?(G.wg[j]?'v:':'')+'a:'+o+':'+j:null;G.wr[j]=+a;G.wg[j]=gd?1:0;if(gSet())note('(g) set complete! +'+Math.round(GSETB*100)+'% damage in every style, and '+Math.round(GSETB*100)+'% less damage taken.',3.5);else if(full())note(full().n+' set complete! '+full().d,3.5)}

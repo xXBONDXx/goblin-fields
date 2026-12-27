@@ -37,7 +37,7 @@ NPC({
   },
   chat: [
     "Tariq buys and Tariq sells. Food for the dunes, a net, an axe, a tinderbox, and I'll take whatever is weighing you down.",
-    "Pip in the town square gives a third of the price. So do I. But I smile.",
+    "Pip in Brightward gives a third of the price. So do I. But I smile.",
     "Take more food than you think. The Pharaoh has been dead four thousand years and he is in no hurry.",
   ],
   shop: {

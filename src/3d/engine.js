@@ -155,7 +155,7 @@ let M3T=0,M3S=[];const M3L=new Map(); /* M3S: the still models drawn this frame 
 let LOT=0,CTT=0; /* it2's setting: low-detail pictures while the camera turns (LOT), sharp again 0.25 s after it stops */
 function m3(key,mk,x,y,yw,fr,fl,o){o=o||{};mLoCheck();const q=Math.max(1,Math.min(3,Math.round(SCL*2)/2))*(o.st&&LOT?.5:1),zq=ZQ(),k=zq*q*(o.sc||1);let db,ry;
  if(o.cy==null){const L=M3L.get(key+'|'+fr+'|'+(fl?1:0));if(L&&L.cv){const m=ctx.getTransform(),sx=(m.a*x+m.c*y+m.e)/SCL,sy=(m.b*x+m.d*y+m.f)/SCL,r=Math.max(L.w,L.h)/(L.z||1)*Math.hypot(m.a,m.b)/SCL+30;
-  if(sx<-r||sx>(VX?FW:W)+r||sy<-r*.5-30||sy>H+r)return}} /* it2: town lag: a model nowhere near the screen isn't drawn (or remade when the camera turns) */
+  if(sx<-r||sx>(VX||TXHIDE?FW:W)+r||sy<-r*.5-30||sy>H+r)return}} /* it2: town lag: a model nowhere near the screen isn't drawn (or remade when the camera turns) */
  if(o.st){const c=o.cy!=null?o.cy:CAMQ(),r=Math.round((yw-CAMYAW)/(Math.PI/2));db='s'+Math.round(c/(Math.PI/32))+'_'+r;ry=c+r*Math.PI/2;if(o.cy==null)M3S.push([key,mk,yw,fr,fl,o])}
  else{db=((Math.round(yw/(Math.PI/16))%32)+32)%32;ry=db*Math.PI/16}
  const K=key+'|'+db+'|'+fr+'|'+(fl?1:0)+'|'+k+'|'+PITD;

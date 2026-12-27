@@ -56,7 +56,7 @@ let MBGC=null;const MBG=()=>MBGC||(MBGC=mkBg('#3a2630','#33212a','#1a0c14',g=>{
  for(let x=150;x<AW-100;x+=125){g.fillStyle='#8a1a2a';g.fillRect(x,30,26,40);g.beginPath();g.moveTo(x,70);g.lineTo(x+13,80);g.lineTo(x+26,70);g.fill();g.fillStyle='#e8c040';g.fillRect(x+10,42,6,6)}
 }));
 let WNAME=null; /* out in the wilds, the title at the top names the region, not the area you came from */
-function tx(s,x,y,col,sz,al){if(WNAME&&y===20&&(sz||14)===14&&al==='center'&&col==='#f8e0a0'){s=WNAME;x=W/2}if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';if(!TXF){ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5)}ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
+function tx(s,x,y,col,sz,al){if(TXHIDE)return;if(WNAME&&y===20&&(sz||14)===14&&al==='center'&&col==='#f8e0a0'){s=WNAME;x=W/2}if(SET.kb.use&&typeof s==='string'&&s.indexOf('[E]')>=0)s=s.split('[E]').join('['+kName(SET.kb.use)+']');if(!col||col==='#ff0')col='#ffd860';ctx.font='bold '+(sz||14)+'px "Courier New",monospace';ctx.textAlign=al||'left';if(!TXF){ctx.fillStyle='#000';ctx.fillText(s,x+1.5,y+1.5)}ctx.fillStyle=col||'#ff0';ctx.fillText(s,x,y)}
 var TXF=0; /* 1: text without its black shadow (dark ink on parchment: the Beginner's Guide, the brewer's journal) */
 /* ---- UI theme: dark wood, stone insets, gold trim ---- */
 const UI={};

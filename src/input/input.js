@@ -1,7 +1,7 @@
 /* ================= input ================= */
 function pos(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left-cv.clientLeft)*FW/(cv.clientWidth||FW)-VX;my=(e.clientY-r.top-cv.clientTop)*H/(cv.clientHeight||H)}
 cv.addEventListener('mouseleave',()=>{MIN=false});
-cv.addEventListener('wheel',e=>{if(OPT&&OPTT==='news'){e.preventDefault();nwGo(e.deltaY>0?3:-3);return}if(shWheel(e)){e.preventDefault();return}if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(OPT&&OPTT==='news'){e.preventDefault();nwGo(e.deltaY>0?3:-3);return}if(shWheel(e)){e.preventDefault();return}if(CUI){e.preventDefault();if(CUI.pgs>1)CUI.pg=Math.max(0,Math.min(CUI.pgs-1,CUI.pg+(e.deltaY>0?1:-1)));return}if(MAPBIG&&state==='town'){e.preventDefault();mapWheel(e);return}if(state!=='play'&&!(state==='town'&&P&&w3z(P.zn))&&!(state==='house'&&!BUILD)&&!(state==='intro'&&IN&&!IN.cut))return;e.preventDefault();ZMT=Math.max(ZMINP(),Math.min(ZMAX,ZMT*(e.deltaY>0?.88:1.14)))},{passive:false});
 cv.addEventListener('mousemove',e=>{if(MMDR){const d=e.clientX-MMDR.x;MMDR.x=e.clientX;MMDR.p=(MMDR.p==null?PITD:MMDR.p)+(e.clientY-MMDR.y)*.25;MMDR.y=e.clientY;setPit(MMDR.p);CAMT=((CAMT+d*.008+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}MIN=true;pos(e);if(BMDG)mapDragTo();if(BUILD&&BUILD.drag)buildMove();if(DRAG&&!DRAG.on&&Math.abs(mx-DRAG.x)+Math.abs(my-DRAG.y)>6)DRAG.on=true});
 /* dragging a bag item: hold left click on it and move; let go over another slot to swap them */
 let DRAG=null;
@@ -21,7 +21,7 @@ cv.addEventListener('mousedown',e=>{
  if(menu){menuClick();return}
  if(SXB||OFR){sxClick();return} /* the Sell X box or a shopkeeper's offer is open */
  if(e.button===2&&TRD)return;
- if(e.button===2){for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
+ if(e.button===2){if(state==='intro')return;for(const b of (PTAP?PBT:BT))if(b.rc&&inR(b.x,b.y,b.w,b.h)){b.rc();if(b.iid)addInsp(b.iid);return}if(PTAP)return;
   {let ic=null;for(const c of ICN)if(mx>=c.x&&mx<c.x+c.s&&my>=c.y&&my<c.y+c.s)ic=c;if(ic){const id=sid(ic.id);if(insL(id).length){inspect(id);return}}}
   if(CUI||BRW||GSU||PHJ||BOOK)return;
   if(state==='house'&&mx<W){if(BUILD){buildMenu();return}const [hx,hy]=mwl();if(houseStationRC(hx,hy)||rcHouse(hx,hy))return;if(nearTele()){const r=fRect(6);if(hx>r[0]-10&&hx<r[0]+r[2]+10&&hy>r[1]&&hy<r[1]+r[3]+20){teleMenu();return}}const f=homeFire();if(f&&Math.hypot(f.x-hx,f.y-30-hy)<70)openMenu('Fireplace',[['Cook...',()=>nearFire()?cookMenu('Cook what?',b=>startCook(b)):note('Walk up to the fire first.',2)],['Cancel',()=>{}]]);return}
@@ -48,7 +48,7 @@ cv.addEventListener('mousedown',e=>{
  if(state==='town'&&P&&P.zn===8&&mx<W){const [wx,wy]=mwl();if(SEA.on&&Math.abs(wx-ISLE.mx)<180&&wy<ISLE.my+60)return seaThrowMe();if(nearBoat()&&Math.hypot(wx-ISLE.bx,wy-ISLE.by-10)<44)return sail(6)}
  if(state==='town'&&P&&P.zn===CPZ&&mx<W){const [wx,wy]=mwl();if(CPILE.some(([x,y])=>Math.hypot(x-wx,y-3-wy)<10)){note('The bank\'s coins: only its people may count them.',2.5);return}}
  if(state==='town'&&P&&mx<W){const n=near(),[wx,wy]=mwl();if(n&&Math.hypot(n.x-wx,n.y-10-wy)<30){open(n);return}} /* a click on a villager still talks to them */
- if((state==='play'||hunting())&&mx<W){down=true;return}
+ if((state==='play'||state==='intro'&&IN&&!IN.cut||hunting())&&mx<W){down=true;return}
  if(state==='town')return;
  if(state==='house'&&BUILD){if(my<H-44)buildDown();return}
  if(state==='house'&&nearChest()&&inR(CHB()[0],CHB()[1]+2,100,62))openStor();
@@ -81,6 +81,7 @@ addEventListener('keydown',e=>{
  if(leaveAsk){if(k==='escape')leaveAsk=false;return}
  if(OPT&&k==='escape'){OPT=0;KWAIT=null;return}
  if(RESC&&state==='town'&&(k==='escape'||k==='enter')){RESC=null;return}
+ if(state==='intro'){inKey(k,e);return} /* the first 10 minutes (intro/training.js) */
  if(EMW){if(k==='escape'||k==='t'){EMW=false;return}if(/^[1-6]$/.test(k)){emote(+k-1);return}}
  if(k==='t'&&(state==='town'||state==='play')&&!e.repeat){EMW=true;return}
  if(k==='c'&&(state==='town'||state==='play'||state==='house')){camReset();return}

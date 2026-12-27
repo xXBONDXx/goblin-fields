@@ -1,4 +1,4 @@
-/* Madame Fenwick (Makeovers), on the road from the town square to the bank. */
+/* Madame Fenwick (Makeovers), on the road from Brightward to the bank. */
 NPC({
   id: "c",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Madame Fenwick",

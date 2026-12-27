@@ -13,7 +13,7 @@ let TAJ=null,TAL=null,TLE=false,TLD=null; /* TAL: the last aim (world); TLE: mov
 let TOUCH=false,JOY=null,TATK=false,TGT=null,TPN=null,TCH={},TLP=null;
 const tKey=(k,up)=>dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k}));
 const tMouse=(ty,x,y,b)=>cv.dispatchEvent(new MouseEvent(ty,{clientX:x,clientY:y,button:b,bubbles:true}));
-const tWorld=()=>state==='play'||(state==='town'&&!!P&&w3z(P.zn)&&!TRD)||(state==='house'&&!BUILD);
+const tWorld=()=>state==='play'||(state==='town'&&!!P&&w3z(P.zn)&&!TRD)||(state==='house'&&!BUILD)||(state==='intro'&&!!IN&&!IN.cut);
 function tFoes(){if(!P)return [];if(state==='play')return E.filter(e=>!e.dead&&!(e.intro>0));if(state==='town'&&hunting())return A.filter(a=>a.z===P.zn&&!(a.dead>0)&&ANI[a.t]);return []}
 function tTarget(){const L=tFoes();if(TGT&&L.includes(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)<520)return TGT;TGT=null;let b=null,bd=420;
  for(const e of L){const d=Math.hypot(e.x-P.x,e.y-P.y),m=state==='play'||ANI[e.t].mon||ANI[e.t].b==='agg'?0:120;if(d+m<bd){bd=d+m;b=e}}return b} /* monsters before animals */
@@ -25,10 +25,10 @@ const TDEF={ATTACK:[-78,-86,46,'atk'],SPEC:[-158,-48,26,' '],EAT:[-170,-118,24,'
  MAP:[-34,-236,20,()=>{MAPBIG=!MAPBIG}],PANEL:[-34,-286,20,()=>{BIGP={oy:0,sl:0}}],FULL:[-34,-336,20,()=>tFull()]};
 const canFull=()=>{try{return !!document.fullscreenEnabled&&!document.fullscreenElement}catch(e){return false}}; /* FULL shows until the game is full screen */
 function tB(n){const d=TDEF[n],c=SET.tl&&SET.tl[n];return [n,c?c[0]*FW:FW+d[0],c?c[1]*H:H+d[1],d[2],d[3]]}
-function tButtons(all){if(all)return Object.keys(TDEF).map(tB);const fight=state==='play'||(state==='town'&&hunting()),L=[];
+function tButtons(all){if(all)return Object.keys(TDEF).map(tB);const fight=state==='play'||(state==='town'&&hunting()),L=[];if(state==='intro'&&(!IN||IN.cut))return L;
  if(!BIGP&&!OPT&&!MAPBIG&&state!=='title'&&state!=='make'){L.push(tB('PANEL'));if(canFull())L.push(tB('FULL'))}if(!tWorld()||BIGP)return L;
  if(fight)L.push(tB('ATTACK'),tB('SPEC'),tB('EAT'),tB('PRAY'),tB('DRINK'));else L.push(tB('USE'));
- if(state==='town')L.push(tB('MAP'));return L}
+ if(state==='intro')L.push(tB('ATTACK'),tB('SPEC'),tB('EAT'),tB('PRAY'));if(state==='town')L.push(tB('MAP'));return L}
 const tPanelBtn=()=>BIGP?null:tB('PANEL');
 /* moving the buttons: every button shows; drag one to move it; DONE and RESET at the top */
 const TLB=()=>[[FW/2-130,14,120,34,'DONE',()=>{TLE=false;saveSettings()}],[FW/2+10,14,120,34,'RESET',()=>{SET.tl={};saveSettings()}]];
@@ -86,7 +86,7 @@ function touchTick(){if(!TOUCH)return;tKeyboard();
 /* it2: no address bar: the first touch asks the browser for full screen (and sideways); browsers that can't just carry on */
 function tFull(){try{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
 function drawTouch(){if(!TOUCH){BIGP=null;return}const ST=()=>ctx.rawST(SCL,0,0,SCL,0,0);
- {const np=['town','play','house','shop','stor','ward','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
+ {const np=['town','intro','play','house','shop','stor','ward','dead','won'].includes(state);if(np!==TNP){TNP=np;document.body.classList.toggle('nopanel',np);BIGP=null}}
  ST();
  if(BIGP&&(state==='title'||state==='make'||OPT))BIGP=null;
  if(BIGP){const x0=bpX0();ctx.save();ctx.imageSmoothingEnabled=true;ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,x0,H);

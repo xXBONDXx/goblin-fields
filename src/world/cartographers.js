@@ -40,7 +40,7 @@ function fogRoutes(x0,y0,k){if(!G)return;fogSync();for(const [a,b] of G.cgt){con
   ctx.save();ctx.setLineDash([5,5]);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(20,10,4,.8)';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#ff5a3a';ctx.stroke();ctx.restore();
   ctx.fillStyle='#2a1a0a';ctx.fillRect(Math.round(bx)-1,Math.round(by)-12,2,12);ctx.fillStyle='#ff5a3a';ctx.beginPath();ctx.moveTo(bx+1,by-12);ctx.lineTo(bx+9,by-9);ctx.lineTo(bx+1,by-6);ctx.fill();
   MTIPS.push({x:bx,y:by,n:'Marked by '+A_.n+': '+B_.town+' ('+fogUN(B_.u)+')'})}}
-/* the way from the town square to a dungeon Osric has marked, till you've been there */
+/* the way from Brightward to a dungeon Osric has marked, till you've been there */
 function cgWays(x0,y0,k){if(!G)return;fogSync();const c=cgOf('cg0');if(!c)return;for(const d of cgPl_()){if(!G.cgp.m.includes(d.k)||G.cgp.v.includes(d.k))continue;const ax=x0+(c.wx-WX0)*k,ay=y0+(c.wy-WY0)*k,bx=x0+(d.x-WX0)*k,by=y0+(d.y-WY0)*k;
   ctx.save();ctx.setLineDash([5,5]);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(20,10,4,.8)';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#ffd040';ctx.stroke();ctx.restore()}}
 /* the small map in the corner: the same fog */
@@ -83,7 +83,7 @@ function cgFind(){for(const d of cgPl_()){if(P.zn!==d.z||G.cgp.v.includes(d.k)||
 function cgpGo(){const d=cgpNext(),o=G.cgp;if(!d)return;const j=d.j;if(j.k!=='talk'&&!o.on){o.on=1;o.n=0;return save()}
  if(j.k==='bring'){if(hasN(j.id)<j.need)return note('You need '+j.need+' '+iName(j.id).toLowerCase()+'.',2.5);takeId(j.id,j.need)}else if(j.k==='kill'&&o.n<j.need)return;
  o.on=0;o.n=0;o.m.push(d.k);fogOpen(d.x,d.y,2.5);sfx('coin');note('Osric marks '+d.n.replace(/^The /,'the ')+' on your map: '+d.at+'. Press N to see it.',5);save()}
-function cgpKill(a,u){const o=G.cgp,d=o&&o.on?cgpNext():null,c=cgOf('cg0');if(!d||!c||c.u!==u||d.j.k!=='kill'||d.j.t!==a.t||o.n>=d.j.need)return;o.n++;note(o.n>=d.j.need?'That\'s enough for Osric. Go back to the town square and tell him!':'Osric\'s job: '+o.n+' / '+d.j.need,2.5)}
+function cgpKill(a,u){const o=G.cgp,d=o&&o.on?cgpNext():null,c=cgOf('cg0');if(!d||!c||c.u!==u||d.j.k!=='kill'||d.j.t!==a.t||o.n>=d.j.need)return;o.n++;note(o.n>=d.j.need?'That\'s enough for Osric. Go back to Brightward and tell him!':'Osric\'s job: '+o.n+' / '+d.j.need,2.5)}
 /* for the Quests tab */
 function cgpQuest(){if(!G||!G.cgp||!G.cgp.on)return null;const d=cgpNext();if(!d)return null;const j=d.j,h=j.k==='kill'?G.cgp.n:Math.min(hasN(j.id),j.need),ok=h>=j.need;return {h:'Find a dungeon (Osric)',l:[cgJobTxt(j)+': '+h+'/'+j.need,'Then he marks '+d.n.replace(/^The /,'the ')],d:ok,s:ok?'Done: tell Osric (town)':null}}
 let CGTAB=0;

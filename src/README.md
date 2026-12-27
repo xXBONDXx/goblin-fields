@@ -163,7 +163,9 @@ In the order they're joined:
 | `combat/sunvault.js` | the Sunspire Vault: its mirrors, sunbeam, sandstorm, bosses, pictures and grounds |
 | `combat/hollow.js` | the Hollow Throne: your echoes, the marks and wards, its bosses, pictures and grounds |
 | `combat/hoard.js` | the Sunken Hoard: gold piles, greed, the cursed keepers, coin storms, pictures and grounds |
-| `ui/guide.js` | Sir Tutor Orial and the Beginner's Guide |
+| `intro/training.js` | the first 10 minutes: the training yard with Halden Brightward (state `intro`, object `IN`) |
+| `intro/last-stand.js` | the cutscene after it (Brightward burns, Halden falls) and his statue |
+| `ui/guide.js` | Orial and the Beginner's Guide |
 | `ui/fenwick-extras.js` | Madame Fenwick's armour dyes and trims (`G.look.ad` / `at`, `DYEC`, `TRIMC`, read by `heroSpec`) and pet looks (`G.pcos`, kit `pc`, `petClean`, `petDeco`) |
 | `ui/encyclopedia.js` | the encyclopedia (key I, `ENC`): every item by kind (`devItems`), its tooltip, recipes it comes from and goes into (`encRec`: SMR, CRR, BARS, COOKR, PHR) and the bosses that drop it, with search |
 | `combat/weekly.js` | the weekly challenge (mode `week`): made from the week's number (`wkDef`), twists (`WKTW`), monsters fitted to your level (`wkFit`), its score and pay (`G.wk`), its page at Captain Garrick |

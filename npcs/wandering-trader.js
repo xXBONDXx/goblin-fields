@@ -33,7 +33,7 @@ NPC({
     ],
   },
   chat: [
-    "Corwin, wandering trader. I walk the roads from the town square to the elven town and down to Dawnwatch Keep, ten minutes at each.",
+    "Corwin, wandering trader. I walk the roads from Brightward to the elven town and down to Dawnwatch Keep, ten minutes at each.",
     "Something from every shop in the land, a little dearer for the walk. I carry new stock at every stop.",
     "Got a boss's treasure? I pay its full value, more than Brom or Elda ever will.",
   ],

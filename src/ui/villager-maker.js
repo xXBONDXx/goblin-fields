@@ -71,7 +71,7 @@ function vilNew(){const L=SET.vil=SET.vil||[];if(L.length>=40){VMSG='40 villager
  L.push({id,name:'New villager',role:'Villager',colour:'#555',shape:0,where:here?{zone:P.zn,x:Math.round(P.x+28),y:Math.round(P.y)}:{zone:0,x:440,y:420},
   look:{top:r(OCOL),bot:r(OCOL),sk:r(SKIN),hair:{s:1+Math.floor(Math.random()*7),c:r(HCOL)}},accessories:[],move:{type:'wander',radius:50},
   says:{greet:['Hello there!'],idle:['Lovely day for it.'],night:[]},chat:['Welcome, traveller.','I have lived here all my life.','Mind how you go.']});
- VED=id;VTAB='who';VTXT='';VDEL=null;vilChange(true);VMSG=here?'They are standing next to you.':'They are in the town square: use Place here or Pick on the map to move them.';vilRender()}
+ VED=id;VTAB='who';VTXT='';VDEL=null;vilChange(true);VMSG=here?'They are standing next to you.':'They are in Brightward: use Place here or Pick on the map to move them.';vilRender()}
 /* ---- the editor ---- */
 function vSet(o,k,v,save){if(v===undefined||v===null||v==='')delete o.look[k];else o.look[k]=v;vilChange(save)}
 function vSl(o,label,k,min,max,step,def=1){const v=o.look[k]!=null?o.look[k]:def,out=vilEl('span',{class:'val'},Math.round(v*100)/100);

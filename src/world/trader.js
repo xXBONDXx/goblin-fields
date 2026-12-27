@@ -7,7 +7,7 @@
 /* it2 (2026-12-13): every new village, fort and outpost is a stop too (2026-12-18: on the main continent only, in the order that's shortest by road) */
 const TRNEW=n=>{const S=STL.find(q=>q.n===n);if(!S)return null;if(S.rm)return [n,0,S.m[0]+60,S.m[1]+85];if(S.tree)return [n,ELZ,...S.tree.stop,S.tree.i];const o=WO[0],c=[[60,90],[-60,90],[90,-60],[-90,-60],[0,120]].find(([dx,dy])=>!wildBlk(S.x+dx,S.y+dy)&&!wildBlk(S.x+dx,S.y+dy+20))||[0,120];return [n,0,S.x+c[0]-o[0],S.y+c[1]-o[1]]};
 const TRSTOP=[ /* it2 (2026-12-18): the shortest loop along the roads, mainland only (Riversend Village and Emerald Watch are across the water: skipped) */
- ['the town square',0,490,380],TRNEW('Crossway'),TRNEW('Snowhollow Camp'),TRNEW('Gullhaven'),TRNEW('Northwatch Fort'),TRNEW('Pinebrook Village'),TRNEW('Starfall Cove'),TRNEW('Redmesa'),
+ ['Brightward',0,490,380],TRNEW('Crossway'),TRNEW('Snowhollow Camp'),TRNEW('Gullhaven'),TRNEW('Northwatch Fort'),TRNEW('Pinebrook Village'),TRNEW('Starfall Cove'),TRNEW('Redmesa'),
  TRNEW('Southshore Village'),TRNEW('Emberwatch Fort'),TRNEW('Fernford'),TRNEW('Stonefield Fort'),TRNEW('Mosswater Village'),['the elven town',ELZ,...ELTRS],['Dawnwatch Keep',33,640,560]].filter(Boolean),TRSTAY=600,TRSPD=70,WTN=20,TRUP=1.1,TRG=40;
 let TRP=null,TRA=null,WTK=null; /* a stop in ELZ is up in the elven trees: he walks the ground to the stairs, then elTrWay */
 const wtW=i=>{const q=TRSTOP[i],o=WO[q[1]];return [o[0]+q[2],o[1]+q[3]]};
@@ -63,7 +63,7 @@ function trLand(a,b){const ci=p=>[Math.floor((p[0]-WGX0)/WCELL),Math.floor((p[1]
 function trPlan(){if(TRP)return TRP;const legs=TRSTOP.map((q,i)=>{const r=TRSTOP[(i+1)%TRSTOP.length],ua=q[1]===ELZ,ub=r[1]===ELZ,U_=ua?elTrWay(ELTN[q[4]||0]):null,V_=ub?elTrWay(ELTN[r[4]||0]):null,A_=ua?U_[0]:wtW(i),B_=ub?V_[0]:wtW((i+1)%TRSTOP.length);let pts=Math.hypot(B_[0]-A_[0],B_[1]-A_[1])>1500?(trRoad(A_,B_)||trLand(A_,B_)||Array.from({length:21},(_,k)=>[A_[0]+(B_[0]-A_[0])*k/20,A_[1]+(B_[1]-A_[1])*k/20])):trPath(A_,B_);pts=(ua?U_.slice(1).reverse():[]).concat(pts.map(p=>[p[0],p[1],0]),ub?V_.slice(1):[]);let len=0;const cum=[0];for(let k=1;k<pts.length;k++){len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);cum.push(len)}return {pts,cum,len}});
  return TRP={legs,T:legs.reduce((t,l)=>t+TRSTAY+l.len/TRSPD,0)}}
 /* where he is at time ms: at a stop {st, left, visit} or walking {to}; x, y in the world */
-/* it2 (2026-12-21): "make him be in the main town so i can test": while TRHOLD is on he stays in the town square, new stock every TRSTAY s. Turn it off to send him on his rounds again. it2 (2026-12-22): "corwin can return to his rounds" */
+/* it2 (2026-12-21): "make him be in the main town so i can test": while TRHOLD is on he stays in Brightward, new stock every TRSTAY s. Turn it off to send him on his rounds again. it2 (2026-12-22): "corwin can return to his rounds" */
 let TRHOLD=0;
 function trAt(ms){if(TRHOLD){const [x,y]=wtW(0),s=ms/1000,v=Math.floor(s/TRSTAY);return {st:0,left:TRSTAY-(s-v*TRSTAY),visit:v,x,y,up:false}}const p=trPlan(),s=ms/1000;let t=((s%p.T)+p.T)%p.T;const cyc=Math.floor(s/p.T);
  for(let i=0;i<TRSTOP.length;i++){const [x,y]=wtW(i);if(t<TRSTAY)return {st:i,left:TRSTAY-t,visit:cyc*TRSTOP.length+i,x,y,up:TRSTOP[i][1]===ELZ};t-=TRSTAY;const L=p.legs[i],d=t*TRSPD;

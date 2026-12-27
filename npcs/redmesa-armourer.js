@@ -41,7 +41,7 @@ NPC({
     "There's an old vault under the Sunspire Ruins. Folk go in with my swords. Some of them bring them back.",
   ],
   shop: {
-    greet: "Good steel and good leather, at the price they ask in the town square.",
+    greet: "Good steel and good leather, at the price they ask in Brightward.",
     sells: ['w:melee:1', 'w:melee:2', 'w:melee:3', 'a:1:1', 'w:ranged:1', 'w:ranged:2', 'w:ranged:3', 'a:4:1', 'w:magic:1', 'w:magic:2', 'w:magic:3', 'a:7:1', 'a:2:0', 'a:2:1', 'a:2:2', 'a:5:0', 'a:5:1', 'a:5:2', 'a:8:0', 'a:8:1', 'a:8:2'],
   },
 });

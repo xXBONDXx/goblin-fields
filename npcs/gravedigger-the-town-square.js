@@ -1,4 +1,4 @@
-/* Mortimer Dell (Gravedigger) in the town square. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
+/* Mortimer Dell (Gravedigger) in Brightward. Keeps what fallen adventurers didn't fetch from their gravestones in time (src/world/graves.js) */
 NPC({
   id: "gd0",
   name: "Mortimer Dell",

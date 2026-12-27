@@ -106,7 +106,7 @@ const CRM={frag0:{n:'Common fragment',p:60,d:'From breaking down a common unique
  ...Object.fromEntries(BAITS.map((q,i)=>[q.k,{n:q.n,p:q.p,d:'Trap bait for '+baitAn(i)+'. Click it beside a trap you have set'}])),
  flax:{n:'Flax',p:5,d:'Picked in the green places'},wool:{n:'Wool',p:8,d:'Shorn from the sheep in the North woods'},string:{n:'Bowstring',p:20,d:'Spun from flax: for bows, amulets and traps'},
  linen:{n:'Linen',p:25,d:'Woven from flax: for wizard robes'},wcloth:{n:'Woollen cloth',p:60,d:'Woven from wool: for spellwoven robes'},rcloth:{n:'Runecloth',p:200,d:'Woollen cloth woven with air runes: for everweave robes'},
- star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for archmage robes'},paper:{n:'Paper',p:12,d:'Made from logs at the woodworking bench'},guide:{n:'Beginner\'s Guide',p:0,d:'Sir Tutor Orial\'s book, glowing faintly. Click to read'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
+ star:{n:'Starweave',p:900,d:'Runecloth set with a diamond: for archmage robes'},paper:{n:'Paper',p:12,d:'Made from logs at the woodworking bench'},guide:{n:'Beginner\'s Guide',p:0,d:'Orial\'s book, glowing faintly. Click to read'},clay:{n:'Clay',p:4,d:'Dug at the quarry'},sand:{n:'Sand',p:4,d:'Dug on the beach at the port'},
  upot:{n:'Unfired pot',p:8,d:'Fire it in the kiln'},ujug:{n:'Unfired jug',p:16,d:'Fire it in the kiln'},pot:{n:'Pot',p:30,d:'Fired clay: for plants, and soon for cooking'},jug:{n:'Jug',p:60,d:'Fired clay: soon for cooking'},
  glass:{n:'Molten glass',p:30,d:'Sand melted in the kiln: blow it into vials'},vial:{n:'Vial',p:50,d:'For potions: Pharmacology fills it'},
  otooth:{n:'Orc tooth',p:150,d:'A sharp orc tooth: for the Razor tooth and the Composite bow'},cstring:{n:'Composite bowstring',p:150,d:'From an orc archer: for the Composite bow'},
@@ -143,7 +143,7 @@ const CRR=[],crx=(lv,m)=>Math.round((6+lv*1.4)*(m||1));
 /* levelling speed (it2, 2026-12-27, "go with ur pick"): harder recipes give more XP, so 40 to 99 no longer drags. Crafting from level 30 on; Pharmacology from the start (phX in skills/pharmacology.js) */
 const crUp=lv=>1+Math.max(0,lv-30)/15;
 function crrBuild(){const R=(o)=>{o.xp=Math.round((o.xp||crx(o.lv,o.m))*crUp(o.lv));CRR.push(o)};
- R({id:'F:paper',n:2,lv:1,need:[['l:0',1]],st:'wood',gl:'Paper (2 from a log)',xp:8}); /* Sir Tutor Orial's quest (it2, 2026-12-14) */
+ R({id:'F:paper',n:2,lv:1,need:[['l:0',1]],st:'wood',gl:'Paper (2 from a log)',xp:8}); /* Orial's quest (it2, 2026-12-14) */
  R({id:'F:string',lv:1,need:[['F:flax',1]],st:'spin',gl:'Bowstrings',job:1,xp:6});
  R({id:'F:linen',lv:8,need:[['F:flax',2]],st:'loom',gl:'Linen',job:1,xp:12});R({id:'F:wcloth',lv:18,need:[['F:wool',2]],st:'loom',gl:'Woollen cloth',job:1,xp:30});
  R({id:'F:rcloth',lv:38,need:[['F:wcloth',1],['A:air',5]],st:'loom',gl:'Runecloth',job:1,xp:70});R({id:'F:star',lv:55,need:[['F:rcloth',1],['K:diamond',1]],st:'loom',gl:'Starweave',xp:160});

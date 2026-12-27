@@ -1,11 +1,11 @@
-/* Old Tom (Gardener), the town square: tends the flowerbeds (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+/* Old Tom (Gardener), Brightward: tends the flowerbeds (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
    around town doing day to day tasks to make the town feel more alive") */
 NPC({
   id: "ts2",
   name: "Old Tom",
   role: "Gardener",
   colour: "#5a7a3a",
-  where: { zone: 0, x: 230, y: 215 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 230, y: 215 },  /* zone 0 = Brightward */
   shape: 1,
   title: "OLD TOM: GARDENER",
   look: {

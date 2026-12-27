@@ -8,7 +8,7 @@ function aimSnap(){if(!P||!V3ON&&!(state==='town'&&w3z(P.zn))&&state!=='play')re
 /* it2 (2026-12-09): with the mouse on or next to your character, the way to the aim point was a few pixels (and online
    it is rounded to 4 px), so shots flew any which way, often straight into a wall. Close aims are pushed out to 80 px, same way */
 function aimFar(x,y,px,py){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy);if(l>=80)return [x,y];if(l<.01){const a=P&&P.sa||0;return [px+Math.cos(a)*80,py+Math.sin(a)*80]}return [px+dx/l*80,py+dy/l*80]}
-function aimW(){if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
+function aimW(){if(state==='intro')return inAim();if(TOUCH&&P&&(state==='play'||state==='town')){if(TAJ&&(TAJ.x||TAJ.y)){const [a,b,c,d]=GT,det=a*d-b*c||1,wx=(d*TAJ.x-c*TAJ.y)/det,wy=(-b*TAJ.x+a*TAJ.y)/det,l=Math.hypot(wx,wy)||1;TAL=[wx/l,wy/l];return [P.x+wx/l*160,P.y+wy/l*160]}if(TATK){const d=TAL||[faceX||1,0];return [P.x+d[0]*160,P.y+d[1]*160]}} /* it2: only where you drag (held still: the way you last aimed) */ /* phones: aim at the target */
  if(state==='town'&&P&&w3z(P.zn)){const a=CBZ(P.zn)&&aimSnap()||mwl();return aimFar(a[0],a[1],P.x,P.y)}if(state!=='play'||!P)return [mx,my];const [x,y]=aimFar(...(aimSnap()||s2w(mx,my)),P.x,P.y),dx=x-P.x,dy=y-P.y;let t=1;
  for(const [v,lo,hi,o] of [[dx,ab(0)-50,ab(1)+50,P.x],[dy,ab(2)-50,ab(3)+50,P.y]]) /* it2: the keep is bigger than an arena */{if(v>0)t=Math.min(t,(hi-o)/v);else if(v<0)t=Math.min(t,(lo-o)/v)}
  return [P.x+dx*Math.max(0,t),P.y+dy*Math.max(0,t)]}
@@ -51,14 +51,14 @@ function drawPlayer3(p,name){const me=p===P,look=me?myLook():p.kit.look,fl=p.fla
  if(p.sl>0||p.rt>0){ctx.strokeStyle=p.rt>0?'rgba(240,235,250,.85)':'rgba(140,210,255,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,16,0,7);ctx.stroke()}
  if(p.pray){ctx.strokeStyle='rgba(120,220,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,20,0,7);ctx.stroke()}
  const mel=p.swing>0&&p.style==='melee',sw=p.swT||.18,pr=mel?1-Math.max(0,p.swing)/sw:0,arc=p.arc||Math.PI/3;
- let wa;const fight=state==='play'||CBZ(p.zn);
+ let wa;const fight=state==='play'||state==='intro'||CBZ(p.zn);
  /* it2 (2026-12-22, item 30): you face the way you walk; only while attacking (the button held, or a swing) do you face your aim. Standing still keeps the last way you faced */
  let tr=TR3['pl'+(p.slot||0)];if(!tr||Math.abs(tr.x-p.x)+Math.abs(tr.y-p.y)>80)tr=TR3['pl'+(p.slot||0)]={x:p.x,y:p.y,a:Math.PI/2};const dx=p.x-tr.x,dy=p.y-tr.y;tr.x=p.x;tr.y=p.y;
  if(fight&&p.swing>0)tr.a=wa=p.sa;else if(fight&&p.dn&&!p.ghost){if(me){const [x,y]=aimW();tr.a=Math.atan2(y-p.y,x-p.x)}else tr.a=Math.atan2(p.ty-p.y,p.tx-p.x);wa=tr.a}
  else{if(Math.abs(dx)+Math.abs(dy)>.3)tr.a=Math.atan2(dy,dx);wa=tr.a}
  let face=wa,tl=null;if(mel)wa=p.spec_?p.sa+pr*Math.PI*2:p.sa-arc+pr*arc*2;
  /* it2: chopping, mining and hammering: you stand still facing your work and swing a 3D tool until you stop */
- if(me&&state!=='play'&&!mel){const job=CHP?{t:CHP.t,k:CHP.w/AXES[CHP.a][2],wp:'axe',hd:AXEC[CHP.a]}:MNP?{t:MNP.r,k:MNP.w/PICKS[MNP.a][2],wp:'pick',hd:PICKC[MNP.a]}:SMP&&SMP.k==='a'?{t:state==='house'?{x:fRect(8)[0]+35,y:fRect(8)[1]+30}:ANVIL,k:Math.min(1,SMP.w/smT()),wp:'hammer',hd:null}:FSH?{t:FSH.f,k:0,wp:'rod',hd:RODC[bestOf('o')|0]||RODC[0]}:SKBP?{t:SKBD[SKBP.i],k:SKBP.w/SKBP.iv,wp:SKBP.i?'hammer':'pick',hd:SKBP.i?null:PICKC[Math.max(0,bestPick())]}:null;
+ if(me&&state!=='play'&&!mel){const job=INJ?INJ.wp?INJ:null:CHP?{t:CHP.t,k:CHP.w/AXES[CHP.a][2],wp:'axe',hd:AXEC[CHP.a]}:MNP?{t:MNP.r,k:MNP.w/PICKS[MNP.a][2],wp:'pick',hd:PICKC[MNP.a]}:SMP&&SMP.k==='a'?{t:state==='house'?{x:fRect(8)[0]+35,y:fRect(8)[1]+30}:ANVIL,k:Math.min(1,SMP.w/smT()),wp:'hammer',hd:null}:FSH?{t:FSH.f,k:0,wp:'rod',hd:RODC[bestOf('o')|0]||RODC[0]}:SKBP?{t:SKBD[SKBP.i],k:SKBP.w/SKBP.iv,wp:SKBP.i?'hammer':'pick',hd:SKBP.i?null:PICKC[Math.max(0,bestPick())]}:null;
   if(job){const q=Math.floor(((job.k*2)%1)*8)/8,ra=job.wp==='rod'?rodArm():q<.75?-.4-q/.75*2.4:-2.8+(q-.75)/.25*2;tl={wp:job.wp,hd:job.hd,ra:Math.round(ra*10)/10};if(TLM[job.wp]){tl.ra=0;tl.jq=job.wp==='rod'?rodQ(ra):Math.floor((job.k*2)%1*TLN)%TLN}face=Math.atan2(job.t.y-p.y,job.t.x-p.x);if(TR3['pl'+(p.slot||0)])TR3['pl'+(p.slot||0)].a=face}}
  if(mel&&p.spec_){const a0=p.spec_?p.sa:p.sa-arc,r=p.spec_?46:27,al=Math.min(1,p.swing/sw*2),bl_=!p.spec_&&p.kit&&p.kit.w.melee==='bleed';
   ctx.save();ctx.translate(p.x,p.y);ctx.lineCap='round';

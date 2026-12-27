@@ -92,7 +92,7 @@ function drawOpts(){BT=[];tip=null;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(
    if(devMsg)tx(devMsg,W/2,y0+256,'#f88',11,'center')}
   {const yy=y0+272;if(ONLINE&&ROOM){const n=PL.filter(p=>p&&!p.left).length;tx('Server: '+(SRV?svName(SRV):'Private · '+NET.formatCode(ROOM.code)),L,yy+20,'#9fe8ff',13);tx(n+' player'+(n>1?'s':'')+' here',L,yy+36,'#999',9)}else{tx('Server',L,yy+20,'#fff',13);tx('Not online: you are playing solo',L,yy+36,'#999',9)}}}
  if(ONLINE&&ROOM){btn(W/2-190,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});btn(W/2+10,y+h-38,180,30,'Leave game',()=>{OPT=0;leaveAsk=true},'#5a2a2a')} /* it2: at the bottom by Close, on every tab */
- else{btn(W/2-190,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});btn(W/2+10,y+h-38,180,30,'Leave game',()=>{OPT=0;leaveChar()},'#5a2a2a')}} /* it2: solo too, in the same spot (back to your characters) */
+ else{if(state==='town'&&G&&CH)btn(x+10,y+h-38,84,30,'Intro',()=>{save();inStart('',true)},'#3a4a6a');btn(W/2-190,y+h-38,180,30,'Close (Esc)',()=>{OPT=0;KWAIT=null});btn(W/2+10,y+h-38,180,30,'Leave game',()=>{OPT=0;leaveChar()},'#5a2a2a')}} /* it2: solo too, in the same spot (back to your characters) */
 let PCV=null,PBT=[],PTAP=false; /* PBT: the panel's own buttons; PTAP: a tap on the big panel is being played (only they count) */
 function panel(){if(!(typeof TNP!=='undefined'&&TNP))return panel0();if(!BIGP)return; /* phones: the panel is drawn into PCV for the big view */
  if(!PCV)PCV=document.createElement('canvas');const w=Math.round(CW*SCL),h=Math.round(H*SCL);if(PCV.width!==w||PCV.height!==h){PCV.width=w;PCV.height=h}
@@ -110,11 +110,11 @@ function panel0(){
   ctx.fillStyle='#2a4a6a';ctx.fillRect(bx+3,by+3,11,13);ctx.fillStyle='#e8dcb8';ctx.fillRect(bx+12,by+4,2,11);ctx.fillStyle='#c8a050';ctx.fillRect(bx+5,by+6,6,1.2);ctx.fillRect(bx+5,by+9,5,1.2);
   ctx.strokeStyle=h||o?'#fff6d8':'#e8dcb8';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(bx+13,by+10,3.4,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(bx+15.4,by+12.4);ctx.lineTo(bx+18,by+15.4);ctx.stroke();ctx.lineWidth=1;
   BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(ENC)ENC=null;else encOpen()}});if(h)tip=['Encyclopedia: every item, how it is made','and what it is used for  ['+kName(kOf('ency'))+']']}
- /* it2 (2026-12-15): Sir Tutor Orial's book, on the left, once his quest is done */
+ /* it2 (2026-12-15): Orial's book, on the left, once his quest is done */
  if(tutDone()){const bx=x+4,by=2,h=inR(bx,by,20,18),o=!!BOOK;ctx.fillStyle=o?'#6a5028':h?'#4a3820':'#1a120a';ctx.fillRect(bx,by,20,18);ctx.strokeStyle='#a8843c';ctx.strokeRect(bx+.5,by+.5,19,17);
   ctx.fillStyle='#6a2a1a';ctx.fillRect(bx+2,by+4,16,11);ctx.fillStyle=h||o?'#fff6d8':'#e8dcb8';ctx.beginPath();ctx.moveTo(bx+10,by+5);ctx.quadraticCurveTo(bx+6,by+2,bx+3,by+4);ctx.lineTo(bx+3,by+13);ctx.quadraticCurveTo(bx+6,by+11,bx+10,by+14);ctx.quadraticCurveTo(bx+14,by+11,bx+17,by+13);ctx.lineTo(bx+17,by+4);ctx.quadraticCurveTo(bx+14,by+2,bx+10,by+5);ctx.fill();
   ctx.fillStyle='#8a6a3a';ctx.fillRect(bx+9.5,by+5,1,9);for(let k=0;k<3;k++){ctx.fillRect(bx+4.5,by+6+k*2,3.5,.8);ctx.fillRect(bx+12,by+6+k*2,3.5,.8)}
-  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Sir Tutor Orial's Beginner's Guide",'Click to read it']}
+  BT.push({x:bx,y:by,w:20,h:18,fn:()=>{if(BOOK)BOOK=null;else bookOpen()}});if(h)tip=["Orial's Beginner's Guide",'Click to read it']}
  achBtn(x); /* the cup: achievements */
  const cs=curStyle();
  ST.forEach((s,i)=>{const bx=x+6+i*47,by=21,bw=44,bh=50,act=cs===s,hov=inR(bx,by,bw,bh);
@@ -136,7 +136,7 @@ function panel0(){
   ctx.strokeStyle=hov?'#a8843c':'#3e2e1c';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
   BT.push({x:bx,y:by,w:bw,h:bh,fn:()=>summonKey(G.fsel)});
   if(hov)tip=['Summon: '+f.n,lock?(f.nw?'A quest from Elowen, at Moonshadow Abbey':'Unlocks at Summoning level '+f.lv):'Click or press 4 in a fight. Costs '+cost+' prayer points','Pick a different follower in the Summoning tab']}
- {const TB=[['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ'],['quest','Quest']].concat(tutDone()?[['book','Book']]:[]),tw=Math.floor(186/TB.length);if(ptab==='book'&&!tutDone())ptab='stats'; /* the Book tab: Sir Tutor Orial's quest */
+ {const TB=[['stats','Stats'],['inv','Inv'],['gear','Gear'],['pray','Pray'],['summ','Summ'],['quest','Quest']].concat(tutDone()?[['book','Book']]:[]),tw=Math.floor(186/TB.length);if(ptab==='book'&&!tutDone())ptab='stats'; /* the Book tab: Orial's quest */
  TB.forEach(([k,l],i)=>{const bx=x+7+i*tw,by=77,bw=tw-1,bh=22,on=ptab===k,hov=inR(bx,by,bw,bh);
   const gr=ctx.createLinearGradient(0,by,0,by+bh);gr.addColorStop(0,on?'#7a5a32':hov?'#4e3a24':'#3a2a1a');gr.addColorStop(1,on?'#5a4024':hov?'#3a2a1a':'#24180e');
   ctx.fillStyle=gr;ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='#120a04';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);ctx.strokeStyle=on?'#ffd860':'#6a5030';ctx.strokeRect(bx+1.5,by+1.5,bw-3,bh-3);
@@ -216,7 +216,7 @@ function pPray(x){
 /* it2: the Quests tab lists everything you are working on: the bounty task, Durrik's quest, merchant jobs, skill jobs and master orders */
 const npcNm=m=>(NAME[m]||m).split(':')[0].toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase());
 function questList(){const L=[];
- if((G.tut|0)===1){const pp=hasN('F:paper'),d=pp>=TUTN;L.push({h:'Paper for the book (Sir Tutor Orial)',l:[Math.min(hasN('l:0'),TUTL)+'/'+TUTL+' logs (any ordinary tree)',Math.min(pp,TUTN)+'/'+TUTN+' paper (woodworking bench by Jack\'s lodge, quarry)'],d,s:d?'Done: take it to Sir Tutor Orial':null})}
+ if((G.tut|0)===1){const pp=hasN('F:paper'),d=pp>=TUTN;L.push({h:'Paper for the book (Orial)',l:[Math.min(hasN('l:0'),TUTL)+'/'+TUTL+' logs (any ordinary tree)',Math.min(pp,TUTN)+'/'+TUTN+' paper (woodworking bench by Jack\'s lodge, quarry)'],d,s:d?'Done: take it to Orial':null})}
  if(G.q){const d=G.q.k>=G.q.n;L.push({h:'Bounty task (Sir Aldric)',l:[qShort(G.q)].concat(G.q.rl&&!d?['The old keep: Dark Oak Forest, north of the North woods']:[]),d,s:d?'Done: report to Sir Aldric':null})}
  if(G.oq===1){const d=OQNEED.every(([id,n])=>hasN(id)>=n);L.push({h:'The old shaft (Durrik)',l:OQNEED.map(([id,n])=>Math.min(n,hasN(id))+'/'+n+' '+iName(id).toLowerCase()),d,s:d?'Done: take them to Durrik':null})}
  for(const m in G.mj||{}){const j=G.mj[m];if(!j)continue;const d=mjHave(j)>=0;L.push({h:'Job for '+MJN[m],l:['Bring '+mjWhat(j)],d,s:d?'Done: you have it':null})}

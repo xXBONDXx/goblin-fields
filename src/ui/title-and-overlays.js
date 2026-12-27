@@ -194,6 +194,7 @@ function draw0(){
  else if(state==='make'){drawMake();titlePanel()}
  else if(state==='shop'){shop();panel();if(tab==='d')boxOverlay()}
  else if(state==='town'){MAPH=[];PSX=null;drawTown();lfwDraw();if(P&&!MAPBIG)hudOrbs();panel();if(MAPED)mapUI();if(VED||VPICK)vilUI();if(ONLINE){if(TRD)drawTrade();else drawTradeAsk()}}
+ else if(state==='intro'){inDraw();if(IN&&!IN.cut){const ask=IN.ask,b=BT;panel();if(ask){BT=b.filter(q=>q.x<W);PBT=[]}else inPanel()}}
  else if(state==='house'){drawHouseScene();panel()}
  else if(state==='stor'){drawStorage();panel()}
  else if(state==='pets'){drawPetStor();panel()}
@@ -204,7 +205,7 @@ function draw0(){
  if(CUI)drawCui(); /* the crafting screen, over the play area */
  if(BRW)drawBrw();if(GSU)drawGsu();if(PHJ)drawPhJ();if(BOOK)drawBook();if(ENC)drawEnc();if(ACHV)drawAch();if(CLV)drawCl(); /* the encyclopedia */ /* the Beginner's Guide */ /* pharmacology: brewing, the journal */
  if(skInfo&&!['title','make','lobby'].includes(state))drawSkillInfo();
- if(OPT&&!['title','make'].includes(state)){drawOpts();panel()}
+ if(OPT&&!['title','make'].includes(state)){drawOpts();panel();if(state==='intro')inPanel()}
  drawNet();drawLog();drawRare();drawPList();drawEmoWheel();drawXpp();drawToast();if(DRAG&&DRAG.on&&G.inv[DRAG.i]){tip=null;ctx.globalAlpha=.85;drawIcon(G.inv[DRAG.i],mx-22,my-22,44);ctx.globalAlpha=1}drawSellX();drawTip();drawMenu();drawCross();
 }
 

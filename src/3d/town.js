@@ -1,4 +1,4 @@
-/* ---- the town square in 3D (phase 2): shops, the house, the wall and gate, Pip's stall, Sid's cart, lamps, trees ---- */
+/* ---- Brightward in 3D (phase 2): shops, the house, the wall and gate, Pip's stall, Sid's cart, lamps, trees ---- */
 function stall3(c){return T3M.stallX().map(f=>f.c==='#3a7ab0'?{p:f.p,c,e:f.e}:f)}
 function bld3(w,d,o){const x0=-w/2,x1=w/2,z0=-d/2,z1=d/2,Hh=40,bm=o.beam,F=[],a=(...q)=>{for(const L of q)F.push(...L)},rh=d*.42;
  a(box3(x0-2,0,z0-2,x1+2,7,z1+2,'#7d776b'),box3(x0,7,z0,x1,Hh,z1,o.wall));
@@ -261,7 +261,7 @@ function mkTown3(){const L=[],put=(k,x,y,o)=>L.push(Object.assign({k,x,y},o||{})
  for(const [x,y] of TLAMP)put('lamp',x,y+2,{sh:5});
  for(const [x,y] of [[40,172],[262,176],[536,176],[762,176],[30,412],[22,470],[520,446],[480,540],[180,540],[766,524],[600,290]])put('bush',x,y+4,{sh:9});
  put('sign',298,130,{lab:'^ DUNGEON',lh:20});put('sign',31,256,{lab:'< BANK',lab2:'TOWN >',lh:26});put('sign',578,318,{lab:'LAKE >',lab2:'< TOWN',lh:26});
- put('fount',400,322);
+ put('fount',400,322);put('statue',STATUE[0],STATUE[1],{mk:statue3,sh:20,lab:'Halden Brightward',lh:64});
  return L}
 /* it2: the signposts that were painted on the ground, standing up in 3D */
 const SG3={0:[{x:470,y:-200,lab:'^ DUNGEON',lab2:'CAPT. GARRICK'}] /* it2 (2026-12-16): out of the north gate, where the paved road to the keep begins */,1:[{x:266,y:182,lab:'^ WOODS'},{x:668,y:550,lab:'PLAINS >',lab2:'v SAVANNA',lab3:'< LAKE'}],16:[],17:[{x:348,y:282,lab:'SAVANNA ^',lab2:'PORT v'}],

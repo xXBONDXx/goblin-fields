@@ -1,12 +1,12 @@
 /* ---- teleport stones (it2, 2026-12-12: "1a 2a, 3 magic level: harder areas require higher level, 4a 5a") ----
-   One in the town square, by every region camp, in the elven town and at Dawnwatch Keep. Walk up to one to attune to it
+   One in Brightward, by every region camp, in the elven town and at Dawnwatch Keep. Walk up to one to attune to it
    (G.tps, by id, so the list can grow); then any stone, or the house teleporter, takes you to any stone you know, if your
    Magic level is high enough. Free. Never in a fight: not in a dungeon, and not for 8 s after a monster hits you (TPHIT,
    this computer only). Online it is order 'tp' with s, the stone's id. Not solid: you walk round its glow.
    Add a stone for every new town or camp. {id, n name, z zone, x, y (zone units), lv Magic level} */
 const TPTOWN=[340,250],TPKEEP=[420,615],TPOFF=[165,45]; /* where the town's and the keep's stones stand; each camp's is TPOFF from its fire */
 var TPHIT=-1e9;
-const TPS=(()=>{const L=[{id:'town',n:'The town square',z:0,x:TPTOWN[0],y:TPTOWN[1],lv:1}],c=(z,id,n,lv)=>{const f=RCAMP[z].f,d=z===28?[-95,55]:TPOFF;L.push({id,n,z,x:f[0]+d[0],y:f[1]+d[1],lv})};
+const TPS=(()=>{const L=[{id:'town',n:'Brightward',z:0,x:TPTOWN[0],y:TPTOWN[1],lv:1}],c=(z,id,n,lv)=>{const f=RCAMP[z].f,d=z===28?[-95,55]:TPOFF;L.push({id,n,z,x:f[0]+d[0],y:f[1]+d[1],lv})};
  c(23,'ruin','Ancient Ruins camp',15);c(24,'elder','Elder Woods camp',25);c(26,'moon','Moonshadow Lake camp',30);c(25,'ice','Icewind Wilderness camp',35);
  c(27,'mire','The Mire camp',35);c(28,'elft','The elven town',45);c(29,'desert','Blazing Desert camp',50);c(30,'volc','Ember Volcano camp',60);
  c(31,'isle','Seafarer Isle camp',70);c(32,'frost','Frostpeak camp',85);for(const z in NRG)c(+z,...NRG[z].tp); /* the new regions' camps (2b) */{const g=GDL.find(q=>q.k==='mine');L.push({id:'doak',n:'The Dark Oak',z:0,x:g.x-WO[0][0]+520,y:g.y-WO[0][1]+385,lv:20})} /* by the Miners' Guild */L.push({id:'keep',n:'Dawnwatch Keep',z:33,x:TPKEEP[0],y:TPKEEP[1],lv:20});return L})();
@@ -17,7 +17,7 @@ for(const S of STL)if(S.padT)TPS.push(S.padT); /* the new towns' teleport pads *
    at load by the same search on every computer (dsin / dcos, + - * /), is solid for walking (innBlk, in wildBlk) and faces the middle of its
    town. INNS[i] = {n: inn, t: town, s: style, x, y (middle), r (facing, 0 south 1 east 2 north 3 west), w, d (box), kx, ky (innkeeper),
    sx, sy (where you wake up)}. Knocked out out in the world, you wake at yours (the kit's inn, so everyone online agrees); 50,000 each time
-   you set it, and back to the town square for free. A dungeon death still takes you out by its door, in its own town */
+   you set it, and back to Brightward for free. A dungeon death still takes you out by its door, in its own town */
 const INNFEE=50000,INNSZ=[128,88];
 const INNNM={humans:['The Gilded Goblet','The Sleeping Fox','The Oak and Ale','The Wayfarer\'s Rest','The Copper Kettle'],elves:['The Silver Leaf','The Moonpetal','The Starbloom Hall','The Willow Lantern','The Dewdrop House','The Fern and Feather'],
  sand:['The Oasis House','The Dune Rose'],mesa:['The Dune Rose'],dwarves:['The Anvil and Tankard','The Deep Hearth'],forgotten:['The Ember Hearth'],ice:['The Snowdrift Lodge']};
@@ -35,7 +35,7 @@ function mkInns(){INNS=[];return (()=>{const L=[],boxOK=(x,y,w,d,ex)=>{for(let i
    if(S&&S.P.some(q=>{const m=/^(pad|cart|boat|hearth|light|keep|gate)$/.test(q.k)||q.m==='fount'||q.cm==='well'?130:50;return Math.abs(q.x-x)<w/2+m&&Math.abs(q.y-y)<d/2+m}))continue;if(!boxOK(x,y,w,d,ex))continue;
    const fx=[0,1,0,-1][f],fy=[1,0,-1,0][f];{let ok=true;for(let u=-50;u<=50&&ok;u+=20)for(let v=INNSZ[1]/2+8;v<=INNSZ[1]/2+100;v+=18){const px=x+fx*v-fy*u,py=y+fy*v+fx*u;if(!freeAt(px,py)||gSm(px,py,1)>.25||innBlk(px,py)){ok=false;break}}if(!ok)continue} /* room in front of the door */
    put(x,y,f,t,s);return}};
- put(400,832,0,'the town','humans'); /* on the main street south of the square (it2, 2026-12-15): clear of the gardens and houses, now you can see in */
+ put(400,832,0,'Brightward','humans'); /* on the main street south of the square (it2, 2026-12-15): clear of the gardens and houses, now you can see in */
  {const o=WO[28];put(o[0]+ELD[3][0],o[1]+ELD[3][1]-45,0,'the elven town','elves');L[1].up=1} /* up in the trees, on a deck of its own (it2, 2026-12-15) */
  {const o=WO[33];put(o[0]+720,o[1]+856,3,'Dawnwatch Keep','humans');L[2].gone=1} /* taken down (it2, 2026-12-15): it keeps its number, as saves name inns by number, and its clearing, where the carriage stands now (save.js gives its guests their 50,000 back) */
  for(const S of STL)if(S.tree){const o=WO[28];put(o[0]+S.tree.inn[0],o[1]+S.tree.inn[1],0,S.n,S.c);L[L.length-1].up=1} /* on a deck of its village (it keeps its number) */
@@ -77,13 +77,13 @@ const innSpec=I=>{const sp=Object.assign({},folkSpec(I.s,I.i*977+5));sp.top='#e8
 /* the innkeeper's screen */
 let INNI=0;
 function innOpen(I){INNI=I.i;NAME.inn=I.n.toUpperCase();GREET.inn='Welcome to '+I.n+', in '+I.t+'! A warm bed and a hot meal.';open({id:'inn'})}
-function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.length-1)?INNS[G.inn]:null,here=cur===I,town=I.t==='the town';
+function shopInn(){const I=INNS[INNI];if(!I)return;const cur=isI(G.inn,0,INNS.length-1)?INNS[G.inn]:null,here=cur===I,town=I.t==='Brightward';
  tx('Innkeeper '+I.k+' · '+I.t,W/2,96,'#e8d8b0',12,'center');
  card(W/2-260,118,520,250,false,false);
  tx('Where you wake up',W/2,146,'#ffd84a',14,'center');
  tx('If you are knocked out anywhere out in the world,',W/2,172,'#ddd',11,'center');tx('you wake up at your inn (and drop half your coin pouch).',W/2,188,'#ddd',11,'center');
  tx('Dying in a dungeon still takes you out by its door.',W/2,204,'#aaa',10,'center');
- tx('You wake up in: '+(cur?cur.n+', '+cur.t:'the town square'),W/2,236,'#9df',12,'center');
+ tx('You wake up in: '+(cur?cur.n+', '+cur.t:'Brightward'),W/2,236,'#9df',12,'center');
  if(here||(town&&!cur))tx('This is already your inn. Sleep well!',W/2,286,'#9d9',12,'center');
  else if(town)btn(W/2-130,266,260,38,'Wake up here again (free)',()=>{G.inn=-1;save();sfx('coin');note('You will wake up in the town again.',3)},'#3a6a30');
  else{btn(W/2-150,266,300,38,'Make this my inn ('+INNFEE.toLocaleString()+')',()=>{if(cash()<INNFEE)return note('You need '+INNFEE.toLocaleString()+' coins.',2);spend(INNFEE);G.inn=I.i;save();sfx('coin');note('A room at '+I.n+' is yours. You will wake up here.',3)},'#3a6a30',cash()<INNFEE);

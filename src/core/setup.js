@@ -6,7 +6,11 @@ const W=800,CW=1000,H=560,BX0=18,BX1=W-18,BY0=44,BY1=H-18,INV=28;
 const AK=1.5,AW=W*AK,AH=H*AK,AX0=BX0,AX1=AW-18,AY0=BY0,AY1=AH-18;
 /* phones with the panel closed (it2: fill the screen left and right): the canvas is FW wide, as wide as the screen, and everything is
    drawn VX further right so the 800-wide game sits in the middle with more of the world either side. On a computer FW=CW, VX=0 */
-let FW=CW,VX=0;const VWD=()=>VX?FW:W; /* how wide a full-screen fill must be (from -VX) */
+/* the first 10 minutes (intro/training.js), here because the world asks for them while it loads: IN = the intro, INJ = the tool in your hands there,
+   TXHIDE = no labels in its cutscene, STATUE = where the hero's statue stands in Brightward (solid: stAt) */
+let IN=null,INJ=null,TXHIDE=0;
+const STATUE=[400,226],stAt=(x,y)=>{const dx=x-STATUE[0],dy=y-STATUE[1];return dx*dx+dy*dy<19*19};
+let FW=CW,VX=0;const VWD=()=>VX||TXHIDE?FW:W; /* how wide a full-screen fill must be (from -VX) */
 {const st=ctx.setTransform.bind(ctx);ctx.setTransform=function(a,b,c,d,e,f){if(typeof a!=='number')return st(a);return st(a,b,c,d,e+VX*SCL,f)};ctx.rawST=st}
 let keys={},mx=0,my=0,down=false,BT=[],last=0;
 let P,E=[],D=[],S=[],B=[],PB=[],FX=[],F=[],PRT=[],QD=[],wave,state='title',timer,kills,run,bannerTxt='',bannerT=0,shake=0,spawning;

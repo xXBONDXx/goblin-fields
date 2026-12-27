@@ -18,7 +18,7 @@ let VFR=1;const vfrSet=()=>{VFR=Math.max(1,ZMIN/ZM)};
 /* over anything. Part of the online world, as is landing: + - * / and sqrt only */
 function flyMove(p,dx,dy,ms,dt){const o=WO[p.zn],l=Math.sqrt(dx*dx+dy*dy)||1,s=ms*dt,x=cl(o[0]+p.x+dx/l*s,WX0+20,WX1-20),y=cl(o[1]+p.y+dy/l*s,WY0+40,WY1-20);
  const n=p.zn===RLM?RLM:Math.max(0,zAt(x,y));p.zn=n;p.x=x-WO[n][0];p.y=y-WO[n][1]}
-/* down again: the ground right below, or the nearest spot where you can stand (else the town square) */
+/* down again: the ground right below, or the nearest spot where you can stand (else Brightward) */
 function flyLand(p){if(p.zn===ELZ||!WO[p.zn])return;const o=WO[p.zn],x=o[0]+p.x,y=o[1]+p.y,rl=p.zn===RLM,f=rl?rlFree:freeAt,ok=(a,b)=>f(a,b,a,b)&&[[14,0],[-14,0],[0,14],[0,-14]].some(([u,v])=>f(a+u,b+v,a,b));
  for(let r=0;r<=9000;r+=r<600?12:60)for(let k=0,n=r?Math.max(8,Math.round(r/14)):1;k<n;k++){const a=x+dcos(k/n*6.2832)*r,b=y+dsin(k/n*6.2832)*r;
   if(r){const q=gI(a,b);if(q<0||WGF[q]&3)continue} /* open water or rock: no need to look closer */

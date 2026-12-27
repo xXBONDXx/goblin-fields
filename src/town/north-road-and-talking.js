@@ -128,7 +128,7 @@ function open(n){QLV=null;sellMode=false;AP=-1;WKPG=false;chatI=-1;HCO=null;UGV=
  if(n.id==='q'){qGuide=true;qRep=false}
  if(n.id==='lc')LCZ=n.g?n.g:n.z===ELZ?28:n.z===DHZ0+3?40:n.z||1;tab=n.id;state='shop';menu=null;if(ONLINE)order({k:'busy',v:1});
 }
-/* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in the town square */
+/* out = true after winning a dungeon fight: you come out in the yard in front of the keep (zn 5), not in Brightward */
 function toTown(out){menu=null;nameEdit=false;sellMode=false;out=out===true||state==='play'||state==='dead'||state==='won';const km=mode==='keep',fox=mode==='fone',spx=spOn()&&dgN(); /* it2 (2026-12-11): every way out of a dungeon (won, lost or left) comes out by its door */
  if(ONLINE){if(state!=='town'){state='town';P=PL[ME]||P;order({k:'busy',v:0})}return}
  if(state==='shop'){state='town';return}reset();state='town';if(out){P.x=DOUT[0];P.y=DOUT[1];P.zn=5}else{P.x=W/2;P.y=405;P.zn=0}bannerT=0;if(out&&km){P.zn=18;P.x=KEEPG.x;P.y=KEEPG.y+40}if(out&&fox)foOut([P]);if(out&&spx){P.zn=spx.z;P.x=spx.x;P.y=spx.y+30}if(!G.styled)note('Madame Fenwick will give you a free makeover!',4)}

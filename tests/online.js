@@ -220,7 +220,7 @@ function check(name, ok, detail) { if (typeof ok === 'string') { detail = ok; ok
       worldOrder(1, { k: 'tp', z: 6 }); const f = PL[1].zn === 6;
       loadWorld(w0); return [a, b, c, d, e, f] })()`);
     check(name + ': sea monster isle: sail from the port, a shared monster with more health and less time, island fish hurt it, the copy keeps it', sea.every(Boolean), JSON.stringify(sea));
-    // home teleport: an order takes a player out of the fight and back to the town square
+    // home teleport: an order takes a player out of the fight and back to Brightward
     const tp = await ev(`(() => { const w0 = saveWorld(__n); WP = 'fight'; OVER = ''; for (const q of PL) if (q) { q.tw = false; q.left = false } const a = PL[1]; a.zn = 0;
       worldOrder(1, { k: 'tp' }); const r = [a.tw === true, a.zn === 0, a.hp === a.max, !inF(a)]; loadWorld(w0); return r })()`);
     check(name + ': a home teleport takes a player out of the fight to town', tp.every(Boolean), JSON.stringify(tp));
@@ -256,7 +256,7 @@ function check(name, ok, detail) { if (typeof ok === 'string') { detail = ok; ok
       fightEnd = () => { throw new Error('boom') }; let a; try { worldStep(); a = WP === 'town' } finally { fightEnd = fe }
       state = 'won'; P = PL[ME]; __turn([]); const b = state === 'town' && P === PL[ME]; loadWorld(w0); return [a, b] })()`);
     check(name + ': nobody is left stuck on the fight-over screen', stuck.every(Boolean), JSON.stringify(stuck));
-    // after a win the team comes out in front of the dungeon keep; after a loss, in the town square
+    // after a win the team comes out in front of the dungeon keep; after a loss, in Brightward
     // a world copy holds every dungeon (deep ones too) and every follower kind
     const deep = await ev(`(() => { const w0 = saveWorld(__n), o = JSON.parse(w0); o.F = [{ id: 1, o: 0, k: FOLS.length - 1, x: 1, y: 1, hp: 5, max: 5, cd: 0, flash: 0, wob: 0, sw: 0, sa: 0, mh: 1 }];
       o.E = [{ id: 2, t: 'dragon', x: 1, y: 1, hp: 5, max: 5, sc: 1, cd: 0, flash: 0, wob: 0, dir: 1, ai: AREAS.length - 1 }]; const ok = loadWorld(JSON.stringify(o)); const r = [ok !== false, F.length === 1, E.length === 1 && E[0].ai === AREAS.length - 1]; loadWorld(w0); return r })()`);

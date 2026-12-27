@@ -31,7 +31,7 @@ const ACH=(()=>{const L=[],a=(t,k,s,n,d,v)=>L.push({t,k,s,n,d,v}),bosses=()=>ach
  for(const [n,s,t] of [[1,1,'A new friend'],[5,2,'Full house']])a('coll','pet'+n,s,t,n>1?'Find '+n+' different pets':'Find a pet',()=>[achLog(id=>id.startsWith('e:')),n]);
  a('coll','ph5',1,'Bubbling over','Discover 5 potions',()=>[PHR.filter(r=>G.ph.j[r.k]).length,5]);a('coll','phall',3,'Every bottle on the shelf','Discover every potion',()=>[PHR.filter(r=>G.ph.j[r.k]).length,PHR.length]);
  for(const [n,s,t] of [[1e4,1,'Pocket money'],[1e5,1,'Comfortable'],[1e6,2,'Millionaire'],[1e7,3,'Marigold\'s favourite']])a('coll','rich'+n,s,t,'Have '+n.toLocaleString('en-US')+' coins at once',()=>[rich(),n]);
- a('quest','tut',1,'Read the book','Finish Sir Tutor Orial\'s quest',()=>achYes(G.tut===2));
+ a('quest','tut',1,'Read the book','Finish Orial\'s quest',()=>achYes(G.tut===2));
  for(const [n,s,t] of [[1,1,'Somebody asked nicely'],[5,2,'Helping hand'],[15,3,'Friend of everybody']])a('quest','ql'+n,s,t,n>1?'Finish '+n+' quests':'Finish a quest',()=>[QLO.filter(qlDone).length,n]);
  a('quest','qlall',3,'Nothing left to ask','Finish every quest',()=>[QLO.filter(qlDone).length,QLO.length]);a('quest','bless',3,'Blessed','Finish the quest of Moonshadow Abbey',()=>achYes(G.bls&&G.bls.s===3));
  a('quest','house',2,'Home, sweet home','Own the house in town',()=>achYes(G.house.own));a('quest','craft',2,'A room of one\'s own','Build the crafting room',()=>achYes(G.house.cr));a('quest','vault',2,'Safe as houses','Build the biggest storage chest',()=>[G.house.chest|0,CHEST.length]);

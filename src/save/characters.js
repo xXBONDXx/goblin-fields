@@ -26,7 +26,7 @@ function chParse(data){try{const o=JSON.parse(data);return o&&typeof o==='object
 
 /* B: save the open character. Called at every choice, level, cleared wave, death, win, the chest, the house and a
    makeover; never at start-up or from the title. Only a real change is written (and moves its time). */
-/* back where you logged out (solo): the spot must be in today's world layout and open ground; else the town square */
+/* back where you logged out (solo): the spot must be in today's world layout and open ground; else Brightward */
 function atBack(){const a=G&&G.at;if(!a||G.atv!==WVER||ONLINE||!Array.isArray(a)||!WO[a[0]])return;const [z,x,y]=a;if(typeof x!=='number'||typeof y!=='number'||!(z===RLM?rlFree:z===ELZ?elFree:freeAt)(WO[z][0]+x,WO[z][1]+y,WO[z][0]+x,WO[z][1]+y))return;P.zn=z;P.x=x;P.y=y;CX=CY=0;GOTO=null}
 setInterval(()=>{try{if(state==='town'&&!ONLINE&&G&&CH&&P&&WO[P.zn]){const a=G.at;if(!a||a[0]!==P.zn||Math.abs(a[1]-P.x)+Math.abs(a[2]-P.y)>300)save()}}catch(e){}},60000); /* while you walk about, your spot is saved once a minute */
 addEventListener('pagehide',()=>{try{if(state==='town'&&!ONLINE&&G&&CH)save()}catch(e){}});
@@ -167,7 +167,7 @@ let TSYNC=false,TLIST=[],TDEL=null,TMSG='',OPENING=false,MAKING=false;
 function titleList(){TLIST=chIds().map(id=>{const e=chEntry(id),g=e&&chParse(e.data);return g?{id,at:e.at,g}:null}).filter(Boolean).sort((a,b)=>b.at-a.at)}
 /* A: at start-up, every return to the title, and on the kit's `changed` while it shows */
 function titleSync(){TSYNC=true;titleList();sqSync(MY).then(()=>{TSYNC=false;titleList()})}
-function toTitle(msg){state='title';CH=null;menu=null;TDEL=null;MAKING=false;nameEdit=false;tmT=0;if(msg!==undefined)TMSG=msg||'';titleSync()}
+function toTitle(msg){state='title';IN=null;INJ=null;CH=null;menu=null;TDEL=null;MAKING=false;nameEdit=false;tmT=0;if(msg!==undefined)TMSG=msg||'';titleSync()}
 const busyT=()=>TSYNC||OPENING;
 /* C: open a character, then go to town (or to the online lobby) */
 async function openChar(id,then){
@@ -175,6 +175,7 @@ async function openChar(id,then){
  const data=await sqOpen(MY,'char.'+id),g=data==null?null:chParse(data);OPENING=false;
  if(!g){if(data!=null){sqLeave();TMSG="That character's save couldn't be read."}titleList();return false}
  G=g;G.id=id;CH=id;LK=null;
+ if(then!=='quiet'&&inAsk(then))return true; /* the first 10 minutes, once (intro/training.js) */
  if(then==='online')openLobby();else if(then!=='quiet'){toTown();atBack()}
  return true}
 /* D: let go of the open character (its last change saved first), then the title */
@@ -197,5 +198,6 @@ function createChar(){
  if(!chWrite(id,{data,sq:null,at,summary})){toTitle('This browser has no room left to save a new character.');return}
  chList(id);sqStart('char.'+id);CH=id;
  sqSave(MY,'char.'+id,data,{summary,title:'Character',at});
+ if(inAsk())return;
  toTown();note('Welcome to town, '+G.look.name+'!',4)}
 

@@ -1,10 +1,10 @@
-/* Shifty Sid (Artifacts), Town square. */
+/* Shifty Sid (Artifacts), Brightward. */
 NPC({
   id: "v",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Shifty Sid",
   role: "Artifacts",
   colour: "#4a3a5a",  /* their stall / map colour */
-  where: { zone: 0, x: 150, y: 365 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 150, y: 365 },  /* zone 0 = Brightward */
   shape: 1,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "SHIFTY SID: GENUINE ARTIFACTS",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

@@ -63,7 +63,7 @@ function startFish(f){if(f.gu&&!guOK('fish'))return guNo('fish');const L=spotFis
 /* it2 (2026-12-10): a 3D rod in your hand. Each catch: you raise it over your shoulder and cast (the first quarter of the wait), then hold it
    out with the line in the water; it twitches as a fish bites. The line runs from the rod tip to the float (drawn on top, for show) */
 const RODTIP=[38,22];const RODC=['#e04040','#7ad8e8','#c8a8ff','#ffcf40','#f0f4ff'],fishCyc=()=>2.5*(1-((RODB[bestOf('o')]||{}).sp||0));
-function rodArm(){const q=FSH.w/fishCyc();const a=q<.12?-.8-q/.12*1.8:q<.24?-2.6+(q-.12)/.12*2.1:q>.88?-.5-Math.sin((q-.88)/.12*Math.PI*3)*.3:-.5;return Math.round(a*10)/10}
+function rodArm(){const q=FSH?FSH.w/fishCyc():IN&&IN.w?Math.min(1,IN.k):0;const a=q<.12?-.8-q/.12*1.8:q<.24?-2.6+(q-.12)/.12*2.1:q>.88?-.5-Math.sin((q-.88)/.12*Math.PI*3)*.3:-.5;return Math.round(a*10)/10}
 function fishLine3(p){const q=FSH.w/fishCyc();if(q<.22)return;const f=FSH.f,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1,u=dx/d,v=dy/d;
  const RT=RODTIP;U3(p.x+u*RT[0],p.y+v*RT[0]);const a=ctx.getTransform().transformPoint({x:p.x+u*RT[0],y:p.y+v*RT[0]-RT[1]});G3();const bob=q>.88?Math.sin(performance.now()/40)*2:Math.sin(performance.now()/300)*1.2,b=ctx.getTransform().transformPoint({x:f.x,y:f.y+bob});
  ctx.save();ctx.rawST(1,0,0,1,0,0);ctx.strokeStyle='rgba(240,240,240,.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+6,b.x,b.y);ctx.stroke();
@@ -223,7 +223,7 @@ function drawChop(){if(!P||state!=='town'||DZ!==P.zn)return;
  if(CRP||GTH){crDraw();return}
  {const s=nearStation(),pn=!s&&nearPen(),g=!s&&!pn&&nearGsp();if(s){hint('[E] use the '+WST[s].n.toLowerCase());return}if(pn){hint('[E] shear the sheep');return}if(g&&g.k==='crop'){hint(frmHint(g));return}if(g&&g.k==='gtrap'){hint(g.dt>0?'Nothing in this trap yet':'[E] empty the trap');return}if(g){hint(g.dt>0?GSPN[g.k]+(g.k==='relic'?': come back soon':': it will grow back soon'):g.k==='relic'?(g.tr?'[E] dig for treasure':'[E] dig for relics'):'[E] '+(g.k==='clay'||g.k==='sand'?'dig ':'pick ')+(g.k==='herb'?HERBS[g.t].n.toLowerCase():g.k));return}}
  {const f=nearForge(),a=!f&&nearAnvil();if(f||a){hint(f?(f.sm?'[E] use the '+SMLT.find(s=>s.k===f.sm).n.toLowerCase()+': smelt '+Object.values(BARS).filter(o=>o.sm===f.sm).map(o=>o.n.replace(/ (bar|ingot)$/,'').toLowerCase()).join(', '):'[E] use the forge: smelt ore into bars'):'[E] use the anvil'+(hamT()<0?' (needs a hammer)':''));return}}
- const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){if(P.zn)/* (the town square says it in its own line, over the night) */hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
+ const fi=nearFire();if(fi&&G.inv.some(v=>ckR(v))){if(P.zn)/* (Brightward says it in its own line, over the night) */hint('[E] cook your raw food'+(fi.camp?' on the campfire':''));return}
  if(CHP){const f=CHP.t.x<P.x?-1:1,k=CHP.w/AXES[CHP.a][2],k2=(k*2)%1,sw_=k2<.75?-1.6+k2*1.2:-.7+(k2-.75)*6; /* it2: like mining: two swings per try, starting again with each try */
   ctx.save();ctx.translate(P.x+f*8,P.y-12);ctx.scale(f,1);ctx.rotate(sw_+1.6);ctx.fillStyle='#6e4c2c';ctx.fillRect(-2,-20,4,22);ctx.fillStyle=AXEC[CHP.a];ctx.fillRect(-2,-22,10,8);ctx.restore();
   inset(P.x-20,P.y-64,40,6);ctx.fillStyle='#7aa83a';ctx.fillRect(P.x-19,P.y-63,38*k,4);return}

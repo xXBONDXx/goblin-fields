@@ -1,10 +1,10 @@
-/* Sir Aldric (Bounty tasks), Town square. */
+/* Sir Aldric (Bounty tasks), Brightward. */
 NPC({
   id: "q",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Sir Aldric",
   role: "Bounty tasks",
   colour: "#3a5ab0",  /* their stall / map colour */
-  where: { zone: 0, x: 452, y: 150 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 452, y: 150 },  /* zone 0 = Brightward */
   shape: 2,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "SIR ALDRIC: KINGDOM QUESTS",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

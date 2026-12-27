@@ -2,7 +2,7 @@
 /* ===== the new world (it2, 2026-12-13: "the attached image is the new full map ... make the current one match") =====
    it2's picture, traced (tools/worldmap/), is the land: one picture px = 64 world px, so walking from the desert's north-east to the
    elves' south-west takes about 10 minutes. The grid (WGK, WGC) holds a cell per 2 x 2 picture px (128 world px): its kind of land
-   (WKIND), how wooded it is (0-7), its region (WREGN) and its country (WCTY). World (0, 0), the town square, is picture px (WTX, WTY).
+   (WKIND), how wooded it is (0-7), its region (WREGN) and its country (WCTY). World (0, 0), Brightward, is picture px (WTX, WTY).
    Walking reads it with + - * / and floor only (gSm), so every browser agrees: it's part of the online world. */
 const WTX=619,WTY=542,PW=(a,b)=>[Math.round((a-WTX)*64),Math.round((b-WTY)*64)],WGX0=-WTX*64,WGY0=-WTY*64;
 const WGK=(()=>{const b=atob(WKT),o=new Uint8Array(WGW*WGH);let k=0;for(let i=0;i<b.length;i+=2){const n=b.charCodeAt(i+1);o.fill(b.charCodeAt(i),k,k+n);k+=n}return o})(),

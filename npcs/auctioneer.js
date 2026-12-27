@@ -43,7 +43,7 @@ NPC({
     ],
   },
   chat: [  /* what they say when you click Chat, one line at a time */
-    "Put up to four things on the market at your own price. Anyone in this world can buy them, here or at the board in the town square.",
+    "Put up to four things on the market at your own price. Anyone in this world can buy them, here or at the board in Brightward.",
     "When something sells, the coins go straight to your bank. I keep five coins in every hundred.",
     "Stay in the world while your goods are up. If you leave, whatever hasn't sold comes back to your bag.",
     "Pets and the Elder Dragon's gear can't be sold here. Everything else, name your price.",

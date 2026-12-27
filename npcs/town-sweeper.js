@@ -1,11 +1,11 @@
-/* Mabel (Street sweeper), the town square: sweeps the cobbles north of the fountain (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+/* Mabel (Street sweeper), Brightward: sweeps the cobbles north of the fountain (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
    around town doing day to day tasks to make the town feel more alive") */
 NPC({
   id: "ts1",
   name: "Mabel",
   role: "Street sweeper",
   colour: "#8a6a4a",
-  where: { zone: 0, x: 180, y: 220 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 180, y: 220 },  /* zone 0 = Brightward */
   shape: 1,
   title: "MABEL: STREET SWEEPER",
   look: {

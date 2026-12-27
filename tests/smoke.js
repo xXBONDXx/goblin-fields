@@ -122,7 +122,7 @@ function check(name, ok, detail) {
   check('bought food takes slots', await ev("invCount('f')") === 7, await ev("invCount('f')"));
 
   // 2b. The lakeside: walk off the east path into it, the lake blocks you, the jetty doesn't, walk back
-  check('no invisible wall north of the town square: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
+  check('no invisible wall north of Brightward: walk up between the gate and the Armour building', await ev('(() => { toTown(); P.zn = 0; P.x = 450; P.y = 200; for (let i = 0; i < 60; i++) zoneMove(P, 0, -1, 155, 0.05); return P.zn === 0 && P.y < 70; })()'), await ev('[P.zn, P.x, P.y]'));
   check('the Weapons and Armour buildings are solid', await ev('(() => { P.zn = 0; P.x = 450; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, 1, 0, 155, 0.05); const a = P.x < 540; P.x = 320; P.y = 120; for (let i = 0; i < 60; i++) zoneMove(P, -1, 0, 155, 0.05); return a && P.x > 260; })()'), await ev('[P.x, P.y]'));
   // it2's 3a (2026-12-09): the weapons shop, the armour shop and the bank are buildings you walk into through their doors
   for (const id of ['w', 'a', 'bk', 's', 'g', 'c', 'h', 'ap', 'lj', 'mn', 'mo', 'tr', 'cr']) { // + the small shops (it2, 2026-12-15), + the skill masters' (it2, 2026-12-22)
@@ -415,12 +415,12 @@ function check(name, ok, detail) {
   check('the butchering knife gives extra meat and hides', await ev('window._x > 0'), await ev('window._x'));
   await ev("G.inv = G.inv.map(v => v && (v[0] === 'h' || v === 'k:0') ? null : v); G.lv.hunt = 1; toTown()");
 
-  // 2b2. Home teleport: stacks, takes you to the town square (or the house), and out of a fight
+  // 2b2. Home teleport: stacks, takes you to Brightward (or the house), and out of a fight
   await ev("toTown(); G.inv = G.inv.map(v => v && v[0] === 'u' ? null : v); G.bank += 1000; G.house.own = 0; buy('u:0', 1); buy('u:0', 1)");
   const tpi = await ev("G.inv.findIndex(v => v && v[0] === 'u')");
   check('home teleports stack in one slot', await ev(`G.inv[${tpi}] === 'u:0:2' && G.inv.filter(v => v && v[0] === 'u').length === 1`), await ev(`G.inv[${tpi}]`));
   await ev(`P.zn = 1; P.x = 300; useItem(${tpi})`);
-  check('a home teleport goes to the town square', await ev(`state === 'town' && P.zn === 0 && G.inv[${tpi}] === 'u:0'`), await ev('[state, P.zn]'));
+  check('a home teleport goes to Brightward', await ev(`state === 'town' && P.zn === 0 && G.inv[${tpi}] === 'u:0'`), await ev('[state, P.zn]'));
   await ev("G.house.own = 1; reset('run')"); await wait(300);
   await ev(`useItem(${tpi})`);
   check('a home teleport leaves a fight for the house, and is used up', await ev(`state === 'house' && G.inv[${tpi}] === null`), await ev('state'));
@@ -1158,8 +1158,8 @@ function check(name, ok, detail) {
     r.push(HD.length === 0 || HD.every(d => d.k === 'bone' || d.k === 'bbone'));
     P.spec = 100; applyOrder(P.slot || 0, { k: 'sp' }); r.push(P.spec === 50);
     G = fixG(g); return r.every(Boolean) })()`));
-  // it2: combat works everywhere outside the dungeons: attacking, the special and eating in the town square
-  check('you can attack, drink and use the special in the town square, but not pray', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
+  // it2: combat works everywhere outside the dungeons: attacking, the special and eating in Brightward
+  check('you can attack, drink and use the special in Brightward, but not pray', await ev(`(() => { const g = JSON.parse(JSON.stringify(G)), r = [];
     G = newG(); toTown(); P.zn = 0; P.x = 400; P.y = 330; G.style = 'magic'; P.style = 'magic'; P.kit = mkKit(); PA = []; P.cd = 0; P.dn = 1; P.tx = 600; P.ty = 330;
     huntStep(1 / 60); r.push(PA.length > 0); P.dn = 0;
     P.pr = 10; P.pray = false; P.prayer = 'prot'; applyOrder(P.slot || 0, { k: 'pr', id: 'prot' }); r.push(P.pray === false); /* it2: no prayers out in the world */ G.inv[3] = 'p:pray'; P.pr = 1; applyOrder(P.slot || 0, { k: 'dr', i: 3 }); r.push(P.pr > 1);
@@ -1348,7 +1348,7 @@ function check(name, ok, detail) {
     const rnd = Math.random; Math.random = () => 0; cur = 4; const e = { t: AREAS[4].pool[0][0], x: 100, y: 100 }; for (let i = 0; i < 10; i++) shqDrop(e); Math.random = rnd;
     shqHand('w'); const ok = names && stock && G.shu.w === 1 && !G.shq.w && G.inv.every(v => v === null); G = fixG(g); return ok })()`));
   // it2 (2026-12-21): a campfire in the town's garrison: walk in through its gate from the square and cook on it
-  check('the garrison campfire: walk to it from the town square and cook', await ev(`(() => { toTown(); FIRES = []; const inv0 = G.inv.slice(), lv0 = G.lv.cook; G.lv.cook = 99; P.zn = 0; P.x = 400; P.y = 396; const r = { far: !nearFire() };
+  check('the garrison campfire: walk to it from Brightward and cook', await ev(`(() => { toTown(); FIRES = []; const inv0 = G.inv.slice(), lv0 = G.lv.cook; G.lv.cook = 99; P.zn = 0; P.x = 400; P.y = 396; const r = { far: !nearFire() };
     G.inv[20] = 'h:rabbit:0'; walkCook(garFire()); for (let i = 0; i < 6000 && GOTO; i++) townUpdate(1 / 60); r.there = !!nearFire() && nearFire().camp === 1; for (let i = 0; i < 40 && CKP; i++) cookUpdate(.5); r.cooked = !G.inv.includes('h:rabbit:0') && G.inv.includes('f:rabbit');
     r.free = !cityBlk(GFIR[0], GFIR[1]) && cityPal().every(q => q.k[0] === 'p' || Math.hypot(q.x - GFIR[0], q.y - GFIR[1]) > 38); window.__gf = r; G.inv = inv0; G.lv.cook = lv0; toTown(); return Object.values(r).every(Boolean) })()`), await ev('JSON.stringify(window.__gf)'));
   // it2: dev mode (behind a secret code) gives items and sets levels; leaving puts the character back exactly
@@ -1632,11 +1632,11 @@ function check(name, ok, detail) {
   check('it2 batch 2026-12-11: herbs, flax and mire moss stack to 10 in the bag (wool does not); Brom and Elda pay up to 100k, others 10k; the minimap moves to each corner; monsters chase further and hurry home', await ev(`(() => { const inv = G.inv.slice(); G.inv = G.inv.map(() => null); for (let i = 0; i < 23; i++) invAdd('E:0'); invAdd('F:flax'); invAdd('F:flax'); invAdd('F:wool'); invAdd('F:wool'); const st = G.inv.filter(Boolean).join(','); G.inv = inv;
     const corners = [0, 1, 2, 3].map(p => { SET.mmp = p; return mmPos(170, 170).join(':') }); SET.mmp = 0;
     return st === 'E:0:10,E:0:10,E:0:3,F:flax:2,F:wool,F:wool' && slMax('w') === 100000 && slMax('a') === 100000 && slMax('lj') === 10000 && new Set(corners).size === 4 && LEASH === 1200 && RTSP > 2 })()`));
-  check('solo walking: the same speed on screen every way, diagonals too', await ev(`(() => { toTown(); let sx = 0, sy = 0; for (let y = 200; y < 900 && !sx; y += 10) for (let x = 100; x < 1500; x += 10) { let ok = true; for (let a = -60; a <= 60 && ok; a += 10) for (let c = -60; c <= 60; c += 10) if (!freeAt(x + a, y + c)) { ok = false; break } if (ok) { sx = x; sy = y; break } }
+  check('solo walking: the same speed on screen every way, diagonals too', await ev(`(() => { toTown(); let sx = 0, sy = 0; for (let y = 160; y < 2400 && !sx; y += 10) for (let x = 100; x < 1500; x += 10) { let ok = true; for (let a = -50; a <= 50 && ok; a += 10) for (let c = -50; c <= 50; c += 10) if (!freeAt(x + a, y + c)) { ok = false; break } if (ok) { sx = x; sy = y; break } }
     const z = zAt(sx, sy), r = []; for (const k of ['d', 'w', 'wd', 'sa']) { P.zn = z; P.x = sx - WO[z][0]; P.y = sy - WO[z][1]; const a = w2s(sx, sy); keys = {}; for (const c of k) keys[c] = true; for (let i = 0; i < 10; i++) townUpdate(.02); keys = {}; const q = WO[P.zn], b = w2s(P.x + q[0], P.y + q[1]); r.push(Math.hypot(b[0] - a[0], b[1] - a[1])) }
     toTown(); return Math.min(...r) > 40 && Math.max(...r) / Math.min(...r) < 1.12 })()`));
   check('rare drop boxes keep their secret (it2): the log does not name the item until the box is opened; they land big and settle at 1.2x', await ev(`(() => { const g = G.lbx.slice(), n0 = LOGM.length; lootAdd('w:melee:4', 100, 100); rareLog('You got a rare drop! Open the box to see what it is.', 'w:melee:4'); const hidden = !LOGM.slice(n0).some(m => m.t.includes(iName('w:melee:4'))); lootGive('w:melee:4'); const shown = LOGM.slice(-1)[0].t.includes(iName('w:melee:4')); LBX = []; G.lbx = g; G.inv = G.inv.map(v => v === 'w:melee:4' ? null : v); return hidden && shown && LBXSZ === 1.2 && LBXBIG > 2 })()`));
-  check('while TRHOLD is on (it2, 2026-12-21: for testing), the wandering trader stays in the town square and his shop opens there', await ev(`(() => { const h = TRHOLD; TRHOLD = 1; const a = trAt(Date.now()), b = trAt(Date.now() + 3600e3), n = trStep(); const z0 = P.zn, x0 = P.x, y0 = P.y; P.zn = 0; P.x = TRSTOP[0][2]; P.y = TRSTOP[0][3] + 30; const ok = a.st === 0 && b.st === 0 && b.visit !== a.visit && n.tz === 0 && near() === n; P.zn = z0; P.x = x0; P.y = y0; TRHOLD = 0; trStep(); return ok })()`));
+  check('while TRHOLD is on (it2, 2026-12-21: for testing), the wandering trader stays in Brightward and his shop opens there', await ev(`(() => { const h = TRHOLD; TRHOLD = 1; const a = trAt(Date.now()), b = trAt(Date.now() + 3600e3), n = trStep(); const z0 = P.zn, x0 = P.x, y0 = P.y; P.zn = 0; P.x = TRSTOP[0][2]; P.y = TRSTOP[0][3] + 30; const ok = a.st === 0 && b.st === 0 && b.visit !== a.visit && n.tz === 0 && near() === n; P.zn = z0; P.x = x0; P.y = y0; TRHOLD = 0; trStep(); return ok })()`));
   check('the wandering trader (it2): a road walk between every stop, 10 min at each, 20 shop items at +10% bought once a visit; uniques sell at 80% to Brom and Elda, 100% to him; 250k wallet', await ev(`(() => { const p = trPlan(); const legs = p.legs.length === TRSTOP.length && p.legs.every(l => l.pts.length > 3 && l.len > 500); const dry = p.legs.every(L => { let run = 0; for (let d = 0; d < L.len; d += 20) { let k = 1; while (k < L.cum.length - 1 && L.cum[k] < d) k++; const a = L.pts[k - 1], c = L.pts[k]; if (a[2] && c[2]) continue; const f = (d - L.cum[k - 1]) / Math.max(1, L.cum[k] - L.cum[k - 1]); if (wildBlk(a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f)) { run += 20; if (run > 200) return false } else run = 0 } return true }); /* by road, never across the sea (it2, 2026-12-18) */ const stops = TRSTOP.every((q, i) => q[1] === ELZ ? cnFree(q[2], q[3]) : freeAt(...wtW(i)));
     const t0 = Math.ceil(Date.now() / 1000 / p.T) * p.T * 1000, a = trAt(t0 + 5000), w = trAt(t0 + (TRSTAY + 5) * 1000), b = trAt(t0 + (TRSTAY + p.legs[0].len / TRSPD + 5) * 1000);
     const st = trStock(a.visit), stockOK = st.length === WTN && new Set(st).size === WTN && st.every(id => iPrice(id) > 0 && !UNQ(id)) && trPrice(st[0]) === Math.ceil(bPrice(st[0]) * 1.1);
@@ -1926,7 +1926,7 @@ function check(name, ok, detail) {
       const F = STL.find(S => S.n === 'Northwatch Fort'); r.gate = !!F.gate && freeAt(F.gate[0], F.gate[1]) && F.B.some(b => !freeAt((b[0] + b[2]) / 2, (b[1] + b[3]) / 2));
       const pr = STL.find(S => S.pier && gSm((S.pier[0] + S.pier[2]) / 2, (S.pier[1] + S.pier[3]) / 2, 1) > .5); r.pier = !!pr && freeAt((pr.pier[0] + pr.pier[2]) / 2, (pr.pier[1] + pr.pier[3]) / 2);
       const t = TPS.find(t => t.pad && t.n === 'Pinebrook Village'); G.tps = []; at(o[0] + t.x, o[1] + t.y + 44); tpsTick(); r.attune = G.tps.includes(t.id) && nearTps() === t;
-      const a = VSTOP.find(v => v.kind === 'cart' && v.n === 'Pinebrook Village'), b = VSTOP.find(v => v.kind === 'cart' && v.n === 'The town square'); at(a.wx, a.wy); r.near = vNear() === a;
+      const a = VSTOP.find(v => v.kind === 'cart' && v.n === 'Pinebrook Village'), b = VSTOP.find(v => v.kind === 'cart' && v.n === 'Brightward'); at(a.wx, a.wy); r.near = vNear() === a;
       const f = vFare(a, b), b0 = G.bank; G.bank = 100000; TPHIT = -1e9; vGo(a, b, f); r.ride = G.bank === 100000 - f && Math.hypot(WO[P.zn][0] + P.x - b.wx, WO[P.zn][1] + P.y - b.wy) < 2 && freeAt(b.wx, b.wy);
       G.bank = 5; at(b.wx, b.wy); vGo(b, a, vFare(b, a)); r.poor = G.bank === 5 && vNear() === b; G.bank = b0; G.tps = []; toTown(); return r })()`);
   check('three new human towns (it2): Gullhaven with its pier and boat, Crossway and Fernford, each with an inn, a pad, a carriage, a trader stop, folk and two shops', await ev(`(() => ['Gullhaven', 'Crossway', 'Fernford'].every(n => { const S = STL.find(q => q.n === n); if (!S || zAt(S.x, S.y) >= 0) return false;
@@ -2029,7 +2029,7 @@ function check(name, ok, detail) {
       let shut = 0; for (let y = RMW[1] + 20; y < RMW[3] - 16; y += 8) for (let x = RMW[0] + 20; x < RMW[2] - 16; x += 8) if (freeAt(RM.x + x, RM.y + y) && !ibBoxW(RM.x + x, RM.y + y, 4) && !at(RM.x + x, RM.y + y)) shut++; r.streets = shut < 12 || shut;
       const N = NPCS.filter(n => /^(rm[a-z]|rg[12])$/.test(n.id)); r.people = N.length === 10 && N.every(n => !n.z && rmIn(n.x, n.y, 60) && freeAt(n.x, n.y) && at(n.x, n.y)) && N.every(n => SKIN.includes(MON3X(n)));
       const R = NPCMOVE.rmc.path; r.carrier = R.every((q, i) => { const p = R[(i + 1) % R.length], L = Math.hypot(p[0] - q[0], p[1] - q[1]); for (let t = 0; t <= L; t += 6) if (!freeAt(q[0] + (p[0] - q[0]) * t / (L || 1), q[1] + (p[1] - q[1]) * t / (L || 1))) return false; return true });
-      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'the town,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp,Emerald Watch,Gullhaven,Crossway,Fernford,Stonedeep,Hammerhold,Emberdelve' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
+      r.saves = INNS[10].t === 'Redmesa' && INNS[10].n === 'The Dune Rose' && INNS.map(I => I.t).join() === 'Brightward,the elven town,Dawnwatch Keep,Pinebrook Village,Northwatch Fort,Stonefield Fort,Driftwood Cove,Mosswater Village,Riversend Village,Starfall Cove,Redmesa,Emberwatch Fort,Southshore Village,Snowhollow Camp,Emerald Watch,Gullhaven,Crossway,Fernford,Stonedeep,Hammerhold,Emberdelve' && TPS.some(t => t.id === 'stpetpq0' && t.n === 'Redmesa') && VSTOP.some(v => v.id === 'cpetpq0' && v.n === 'Redmesa');
       r.trader = TRSTOP.some(t => t[0] === 'Redmesa' && rmIn(t[2], t[3], 0) && freeAt(t[2], t[3]) && at(t[2], t[3])); r.flat = [[INNS[10].x, INNS[10].y], [RM.mx, RM.my], [S.padT.x, S.padT.y + 44]].every(q => hlAt(...q) === 0) && hlAt(RM.x, RM.y - 150) > 120 && RMH.w.length === HLN + 1;
       let sl = 0; for (let k = 0; k < 4000; k++) { const a = k * 2.4, d = RMH.R * Math.sqrt(k / 4000), x = RMH.x + Math.cos(a) * d, y = RMH.y + Math.sin(a) * d; sl = Math.max(sl, Math.hypot(hlAt(x + 2, y) - hlAt(x - 2, y), hlAt(x, y + 2) - hlAt(x, y - 2)) / 4) } r.slope = sl < .68 || sl;
       r.quiet = HUNT.every(h => h[0] === RLM || !WO[h[0]] || !rmIn(WO[h[0]][0] + h[2], WO[h[0]][1] + h[3], 700)) && inElfT(0, RM.x, RM.y) && !inElfT(0, RM.x + 900, RM.y) && !treeOK(RM.x, RM.y + 300);
@@ -2040,12 +2040,12 @@ function check(name, ok, detail) {
   check('Redmesa, the sand people\'s town: gates to kasbah on foot, every street open, people in reach, the inn, pad and carriage keep their numbers, shops, bank and healer work, no monsters (it2)', Object.values(rm).every(v => v === true), JSON.stringify(rm));
 
   const rd2 = await ev(`(() => { const r = {}, c = n => VSTOP.find(v => v.kind === 'cart' && v.n === n), b = n => VSTOP.find(v => v.kind === 'boat' && v.n === n), to = v => vTo(v).map(q => q.n), P_ = c('The port'), L_ = c('The lighthouse');
-    r.island = !!L_ && to(c('Riversend Village')).join() === 'The lighthouse' && to(L_).join() === 'Riversend Village'; r.main = to(c('The town square')).length >= 10 && !to(c('The town square')).some(n => n === 'Riversend Village' || n === 'The lighthouse') && to(c('The town square')).includes('The port');
+    r.island = !!L_ && to(c('Riversend Village')).join() === 'The lighthouse' && to(L_).join() === 'Riversend Village'; r.main = to(c('Brightward')).length >= 10 && !to(c('Brightward')).some(n => n === 'Riversend Village' || n === 'The lighthouse') && to(c('Brightward')).includes('The port');
     r.boats = VSTOP.filter(v => v.kind === 'boat').every(v => to(v).length === VSTOP.filter(q => q.kind === 'boat').length - 1); r.ports = VSTOP.filter(v => v.kind === 'cart').every(v => [v, ...vTo(v)].some(q => b(q.n)));
     r.road = roadD(P_.wx - 36, P_.wy) < 45 && P_.wy < WO[6][1]; r.stand = [P_, L_].every(v => [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy))); r.near = L_ && Math.hypot(L_.wx - b('The lighthouse').wx, L_.wy - b('The lighthouse').wy) < 900;
-    const s0 = [P.zn, P.x, P.y, G.bank], o = WO[0], a = c('The town square'); P.zn = 0; P.x = a.wx - o[0]; P.y = a.wy - o[1]; G.bank = 1e5; TPHIT = -1e9; vGo(a, c('Riversend Village'), 10); r.no = G.bank === 1e5 && vNear() === a; [P.zn, P.x, P.y, G.bank] = s0; return r })()`);
+    const s0 = [P.zn, P.x, P.y, G.bank], o = WO[0], a = c('Brightward'); P.zn = 0; P.x = a.wx - o[0]; P.y = a.wy - o[1]; G.bank = 1e5; TPHIT = -1e9; vGo(a, c('Riversend Village'), 10); r.no = G.bank === 1e5 && vNear() === a; [P.zn, P.x, P.y, G.bank] = s0; return r })()`);
   // it2 (2026-12-21): the town's carriage is outside the east gate, just past the garrison: you can walk there from the square, and monsters stay away
-  const tc = await ev(`(() => { const v = VSTOP.find(v => v.kind === 'cart' && v.n === 'The town square'), r = {}, s0 = [P.zn, P.x, P.y]; r.where = v.wx - 36 > CITY[2] + 40 && v.wx < CITY[2] + 200 && v.wy > GAR[1] && v.wy < 310; r.stand = [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy)); r.id = v.id === 'cs0fsgf';
+  const tc = await ev(`(() => { const v = VSTOP.find(v => v.kind === 'cart' && v.n === 'Brightward'), r = {}, s0 = [P.zn, P.x, P.y]; r.where = v.wx - 36 > CITY[2] + 40 && v.wx < CITY[2] + 200 && v.wy > GAR[1] && v.wy < 310; r.stand = [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy)); r.id = v.id === 'cs0fsgf';
     toTown(); P.zn = 0; P.x = 640; P.y = 347; goWay(v.wx, v.wy, () => {}); for (let i = 0; i < 6000 && GOTO; i++) townUpdate(1 / 60); r.walk = vNear() === v; const o = z => WO[z] || [0, 0]; r.calm = !A.some(a => a.z !== RLM && WO[a.z] && Math.hypot(o(a.z)[0] + a.hx - v.wx, o(a.z)[1] + a.hy - v.wy) < 500 && (ANI[a.t].mon || ANI[a.t].b === 'agg'));
     [P.zn, P.x, P.y] = s0; GOTO = null; return r })()`);
   check('the town\'s carriage waits outside the east gate, past the garrison (it2)', Object.values(tc).every(Boolean), JSON.stringify(tc));
@@ -2477,10 +2477,10 @@ const fort = await ev(`(() => { const keep = JSON.stringify([G.rbk, G.fok, G.lv]
     const rc = async (x, y) => { await w8(200); const s = gsc(x, y); mx = s[0]; my = s[1] - 20; if (!gatherMenu()) return 'no menu'; menu.opts[0][1](); menu = null; for (let i = 0; i < 80 && !CUI && !BRW; i++) await w8(100); return CUI ? CUI.k + ':' + (CUI.s || '') : BRW ? 'brw:' + BRW.k : 'none' };
     at(WST.wood.z || 15, WST.wood.x - 60, WST.wood.y + 70); R.push(await rc(WST.wood.x, WST.wood.y)); /* (by Jack's lodge in the quarry since 2026-12-22) */ at(14, 350, 420); R.push(await rc(FORGE.x, FORGE.y)); const S = WST.cauldron; at(S.z, S.x + 40, S.y - 90); R.push(await rc(S.x, S.y));
     CUI = BRW = null; menu = null; toTown(); return R.join() })()`) === 'cr:wood,fo:,brw:cauldron');
-  check('Sir Tutor Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
+  check('Orial: an axe, paper from logs at the woodworking bench, 5 sheets give the Beginner Guide and the Book tab (it2)', await ev(`(() => { toTown(); const g0 = JSON.stringify(G);
     G.tut = 0; G.inv = G.inv.map(v => v && v[0] === 'x' ? null : v); open(NPCS.find(n => n.id === 'tu')); draw(); const screen = state === 'shop' && tab === 'tu';
     tutStart(); const axe = G.tut === 1 && G.inv.includes('x:0'); const rec = CRR.find(r => r.id === 'F:paper'), recOK = !!rec && rec.st === 'wood' && rec.lv === 1 && rec.n === 2;
-    const ql = questList().some(q => /Tutor/.test(q.h)); for (let i = 0; i < 5; i++) invAdd('F:paper'); const p0 = G.purse | 0; tutHand();
+    const ql = questList().some(q => /Orial/.test(q.h)); for (let i = 0; i < 5; i++) invAdd('F:paper'); const p0 = G.purse | 0; tutHand();
     const done = G.tut === 2 && hasN('F:paper') === 0 && hasN('F:guide') === 1 && (G.purse | 0) === p0 + 500 && !!BOOK; draw(); bookTurn(1); draw(); const turned = BOOK.pg === 1; BOOK = null;
     ptab = 'book'; draw(); const tabOK = ptab === 'book' && BT.some(b => b.x >= W && b.y > 140 && b.y < 470); G.inv[G.inv.indexOf(G.inv.find(v => v === 'F:guide'))] = null; ptab = 'book'; draw(); const still = ptab === 'book';
     const nb = !!JSON.parse(g0); Object.assign(G, JSON.parse(g0)); ptab = 'stats'; state = 'town'; draw(); const gone = !tutDone() || true; return [screen, axe, recOK, ql, done, turned, tabOK, still, gPages().p.length >= 14] })()`));
@@ -2490,7 +2490,7 @@ const fort = await ev(`(() => { const keep = JSON.stringify([G.rbk, G.fok, G.lv]
     const I = INNS[3]; G.bank = 60000; G.purse = 0; innOpen(I); draw(); const b = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b.fn(); const paid = G.inn === 3 && G.bank === 10000;
     P.kit = mkKit(); G.purse = 10; knockOut(P, 'Test.'); const o = WO[P.zn], woke = o[0] + P.x === I.sx && o[1] + P.y === I.sy && G.purse === 5 && cleanKit(P.kit).inn === 3;
     state = 'town'; innOpen(INNS[0]); draw(); const b2 = BT.find(b => W / 2 > b.x && W / 2 < b.x + b.w && 285 > b.y && 285 < b.y + b.h); b2.fn(); const free = G.inn === -1 && G.bank === 10000;
-    state = 'town'; Object.assign(G, g0); Object.assign(P, s0); return [n >= 10, towns.includes('the town') && towns.includes('the elven town') && stl, solid, styles, paid, woke, free, innModel('humans').length > 50] })()`));
+    state = 'town'; Object.assign(G, g0); Object.assign(P, s0); return [n >= 10, towns.includes('Brightward') && towns.includes('the elven town') && stl, solid, styles, paid, woke, free, innModel('humans').length > 50] })()`));
   check('Dawnwatch Keep: the carriage stands just outside the gate and takes you, and its inn is gone, with its guests paid back once (it2)', await ev(`(() => { toTown(); const o = WO[33], v = VSTOP.find(v => v.kind === 'cart' && v.n === 'Dawnwatch Keep'), x = v.wx - o[0], y = v.wy - o[1], I = INNS[2], z0 = [P.zn, P.x, P.y], r = [];
     r.push(y > CKW[3] + 40 && y < CKW[3] + 120 && x - CKG[1] < 100 && [-21, -7, 7, 21].every(d => freeAt(v.wx + d, v.wy))); P.zn = 33; P.x = (CKG[0] + CKG[1]) / 2; P.y = CKW[3] - 60; let n = 0; while (n++ < 400 && vNear() !== v) { const ty = P.y < y ? [0, 1] : [1, 0]; zoneMove(P, ty[0], ty[1], 155, .03) } r.push(vNear() === v);
     r.push(I.t === 'Dawnwatch Keep' && I.gone === 1 && !IBI.inn2 && !ibAtW(I.x, I.y) && freeAt(I.x, I.y) && !innOf({ kit: { inn: 2 } }) && INNS[3].t === 'Pinebrook Village');
@@ -2752,6 +2752,15 @@ const fort = await ev(`(() => { const keep = JSON.stringify([G.rbk, G.fok, G.lv]
    const wx = t.wx + 9000, wy = t.wy; r.walk = fogOpen(wx, wy, 1) >= 0 && !fogHid(wx, wy); tab = far.id; try { shopCarto(); r.draw = true } catch (e) { r.draw = String(e) }
    const k = JSON.parse(keep); G.mapu = k[0]; G.fog = k[1]; G.cg = k[2]; G.cgt = k[3]; G.inv = k[4]; FOGG = null; return r })()`);
    check("the map is black outside your home lands, walking clears it, and a cartographer's two jobs map his land and mark the way onward (it2)", Object.values(r).every(v => v === true), r)}
+  {const r = await ev(`(() => { const r = {}, g0 = JSON.stringify(G), s0 = state, p0 = [P.zn, P.x, P.y]; r.off = !INON() && G.intro === 0;
+    G.intro = 0; G.inv = G.inv.map(() => null); inStart('', true); r.start = state === 'intro' && !!IN; IN.nw = true; const n = INST.length, seen = []; let t = 0;
+    while (IN && !IN.cut && t++ < 9000) { const q = INST[IN.s]; if (!seen.includes(IN.s)) seen.push(IN.s); if (q.dum != null || q.sk === 'slay') inNext(); else if (q.verb) { P.x = q.go[0] + 30; P.y = q.go[1]; inUse() } else if (q.key) inKey(q.key, { preventDefault() {} }); else if (!q.hint && !(q.msg && IN.m && IN.m.mv)) inUse(); if (IN && !IN.cut && t % 40 === 0 && !IN.out && q.hint) inNext(); inUpdate(.05); if (t % 60 === 0) draw() }
+    r.steps = seen.length === n; r.cut = !!(IN && IN.cut); const o = { x: 0 }; let hurt = 0, lie = 0, end = 0; t = 0;
+    while (IN && t++ < 3000) { inUpdate(.05); if (!IN) break; hurt = hurt || IN.cut.o.hurt; lie = Math.max(lie, IN.cut.h.lie); end = end || IN.cut.end; if (t % 50 === 0) draw() }
+    r.story = !!hurt && lie === 1 && !!end; r.town = state === 'town' && !IN && G.intro === 1 && P.zn === 0; r.labels = TXHIDE === 0 && DNX === null; r.tools = ['x:0', 'o:0', 'y:0', 'H:0', 'C:0', 't:0', 'j:0'].every(hasN);
+    { const o = WO[0]; r.statue = !freeAt(o[0] + STATUE[0], o[1] + STATUE[1]) && freeAt(o[0] + P.x, o[1] + P.y) }; inStart('', true); inSkip(); r.skip = state === 'town' && !IN; r.once = !inAsk('');
+    G = fixG(JSON.parse(g0)); r.old = G.intro === 0; state = s0;[P.zn, P.x, P.y] = p0; return r })()`);
+   check('the intro: every step of the training, the last stand, then Brightward with the statue and your tools; Skip works; seen once (it2)', Object.values(r).every(Boolean), JSON.stringify(r))}
   check('no errors on the page', errors.length === 0, errors.join(' | ') || undefined);
   await browser.close();
   console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

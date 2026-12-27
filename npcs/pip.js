@@ -1,10 +1,10 @@
-/* Pip (General store), Town square. */
+/* Pip (General store), Brightward. */
 NPC({
   id: "g",  /* short code the game uses for them: never change it, saves and shops use it */
   name: "Pip",
   role: "General store",
   colour: "#8a6a3a",  /* their stall / map colour */
-  where: { zone: 0, x: 690, y: 246 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 690, y: 246 },  /* zone 0 = Brightward */
   shape: 4,  /* body shape: 0 Classic, 1 Chibi, 2 Tall heroic, 3 Bold cartoon, 4 Retro micro */
   title: "PIP: GENERAL STORE",  /* the heading of their screen */
   look: {  /* how they look in 3D (the same parts as the player: top, bot(tom), sk(in), hair, beard, helm, hood, cape, wp = what they hold ...) */

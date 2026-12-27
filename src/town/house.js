@@ -78,9 +78,9 @@ function fSet(i,p){const h=G.house;if(!Array.isArray(h.fp))h.fp=[];h.fp[i]=p}
 /* draw a piece where it stands, turned if you turned it (its drawing is in default-position coordinates) */
 function fDraw(i,f){const p=fPos(i),[bx,by,bw]=FBOX[i];ctx.save();ctx.translate(p[0]-bx,p[1]-by);if(p[2]){ctx.translate(2*bx+bw,0);ctx.scale(-1,1)}f();ctx.restore()}
 /* the teleporter's floor (it2, 2026-12-06): step into the brick box and press E to travel. More places come later */
-const TELE=[['Town square',0],['The Lakeside',1]];
+const TELE=[['Brightward',0],['The Lakeside',1]];
 function nearTele(){if(!fIn(6)||!P)return false;const p=fPos(6);return P.x>p[0]+12&&P.x<p[0]+60&&P.y+14>p[1]+34&&P.y+14<p[1]+100}
-function teleMenu(){openMenu('Teleporter',TELE.map(([n,z])=>[n,()=>teleGo(z)]).concat(tpsOpts(true).filter(o=>!/^The town square/.test(o[0])),[['Cancel',()=>{}]]))}
+function teleMenu(){openMenu('Teleporter',TELE.map(([n,z])=>[n,()=>teleGo(z)]).concat(tpsOpts(true).filter(o=>!/^Brightward/.test(o[0])),[['Cancel',()=>{}]]))}
 function teleGo(z){if(!nearTele())return note('Step into the teleporter first.',2);sfx('summon');burst(P.x,P.y-14,30,['#7aff9a','#ffffff','#2ab060'],160,.8,-60);
  if(ONLINE){toTown();order({k:'tp',z});return}
  state='town';P.zn=z;if(z===1){P.x=170;P.y=455}else{P.x=W/2;P.y=405}CX=CY=0;GOTO=null;save();note('Whoosh! '+ZONES[z]+'.',2)}

@@ -28,7 +28,7 @@ function grStep(dt){if(!G||!P||!G.grv)return;
  GRTM-=dt;if(GRTM<=0&&state==='town'&&WO[P.zn]&&!rlIn(P)){GRTM=.5;const o=WO[P.zn],x=o[0]+P.x,y=o[1]+P.y;if(!lavaNear(x,y))GVSP={z:P.zn,x:P.x,y:P.y};GRW=[Math.round(x),Math.round(y)]}
  for(const q of G.grv){const t0=q.t;q.t-=dt;if(q.L.length&&t0>120&&q.t<=120)note('Two minutes left to reach your gravestone.',4)}
  for(const q of G.grv.filter(q=>q.t<=0)){const c=grTown(q.w),k=c?c.k:0,g=grDig(k);for(const v of q.L)G.grd.push([k,v]);G.grv=G.grv.filter(o=>o!==q);
-  note(q.L.length?'Your gravestone has crumbled. '+(g?g.name:'The gravedigger')+', the gravedigger in '+(c?c.town:'the town square')+', has '+grN(q.L.length)+' of yours.':'Your gravestone has crumbled, and the coins with it.',7);save()}
+  note(q.L.length?'Your gravestone has crumbled. '+(g?g.name:'The gravedigger')+', the gravedigger in '+(c?c.town:'Brightward')+', has '+grN(q.L.length)+' of yours.':'Your gravestone has crumbled, and the coins with it.',7);save()}
  if(state==='play'&&DCHP)dchStep()}
 const grNear=()=>P&&state==='town'&&G.grv?G.grv.find(q=>q.z===P.zn&&Math.hypot(q.x-P.x,q.y-P.y)<60)||null:null;
 /* puts back what fits; what doesn't stays where it is */

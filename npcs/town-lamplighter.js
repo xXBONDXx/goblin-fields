@@ -1,11 +1,11 @@
-/* Wick (Lamplighter), the town square: walks from lamp to lamp (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
+/* Wick (Lamplighter), Brightward: walks from lamp to lamp (laforge_gary, it2, 2026-12-22, item 26 of the #suggestions list: "a couple npcs to wander
    around town doing day to day tasks to make the town feel more alive") */
 NPC({
   id: "ts3",
   name: "Wick",
   role: "Lamplighter",
   colour: "#c8a040",
-  where: { zone: 0, x: 70, y: 330 },  /* zone 0 = Town square */
+  where: { zone: 0, x: 70, y: 330 },  /* zone 0 = Brightward */
   shape: 1,
   title: "WICK: LAMPLIGHTER",
   look: {

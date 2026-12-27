@@ -4817,7 +4817,7 @@ const WPMV=(()=>{
  const fist=[[[0,pR],[.12,pR],[.42,p1(gR,gL,0,.08)],[.8,p1([4.2,17.6,6.4],[-6.4,16.6,-1.6],.34,.02),'out'],[1,pL,'in']],[[0,pL],[.12,pL],[.42,p1(gR,gL,0,.08)],[.8,p1([6.4,16.6,-1.6],[-4.2,17.6,6.4],-.34,.02),'out'],[1,pR,'in']]];
  return {slash,chop:chop(1.2,-1.6,-1.57,-.8,1.5),maul:chop(6,0,-1.57,-.75,1.46),club:chop(2,-1.6,0,-.7,1.4),sweep,stab,staff,wand,bow,fist,lunge,xbow}})();
 /* each weapon's move. A slow unique (hv) with a blade is swung over the shoulder, one that hits all round you (ci) sweeps */
-const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',fsword:'chop',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',rapier:'lunge',falchion:'slash',waraxe:'chop',xbow:'xbow',tome:'wand',globe:'wand',sceptre:'wand',scystaff:'sweep',knife:'wand',lbow:'bow',sbow:'bow',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
+const WPK={sword:'slash',dagger:'slash',cleaver:'slash',sickle:'slash',hammer:'slash',mace:'slash',torch:'slash',gsword:'chop',fsword:'chop',fxbow:'xbow',axe:'maul',pick:'maul',maul:'maul',club:'club',halberd:'sweep',scythe:'sweep',spear:'stab',pitchfork:'stab',rapier:'lunge',falchion:'slash',waraxe:'chop',xbow:'xbow',tome:'wand',globe:'wand',sceptre:'wand',scystaff:'sweep',knife:'wand',lbow:'bow',sbow:'bow',staff:'staff',crook:'staff',crozier:'staff',wand:'wand',bow:'bow',fist:'fist'};
 const wpMv=(wp,at)=>at&&at.ci?'sweep':at&&at.qk&&wp==='gsword'?'slash':WPK[wp]||null;
 /* the pose for move m, beat n, at u (0-1); wk: the walking frame (0-7) under it, or null */
 /* it2 (2026-12-17): a melee blow crouched too much (most of all on a chibi body under a big hat): a third of the lean, and the knees bend less */
@@ -4983,9 +4983,9 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(J&&J.o){ /* both hands on a tool */
   const jy=J.s1?T1-21:0,jx=J.s1?AX/6.9:1,jz=J.s1?3*(k-1):0,jp=q=>[q[0]*jx,q[1]+jy,q[2]+jz],Jo=jp(J.o); /* s1: at this body's own shoulders (weapon-moves.js) */
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
-  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55);const pl=J.poles?J.poles[d>0?1:0]:J.pole;if(pl)R.out=pole3(R,d*pl[0],pl[1],pl[2]);const F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
+  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55);const pl=J.pole;if(pl)R.out=pole3(R,d*pl[0],pl[1],pl[2]);const F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
    add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
-  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b,rz:J.rl||0},bwK(S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1]),S.bz,1)));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
+  if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bwK(S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1]),S.bz,1)));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
  else{
  add(grp3({x:-AX,y:T1-.5,rx:lrx,rz:-.12-(S.wide||0)},bend3(armH(-1),-al/2,ranged||S.off||pk?0:eb,er,ac,[].concat(S.off?gO||S.off(k,al):[],ranged?bwK(bow3(al,S.bowc||'#8a5a2a').concat(S.gm?grp3({y:-al-1,rx:Math.PI/2},gemFig(S)):[]),S.bz,2):[]))));
  add(S.ray!=null?grp3({x:AX,y:T1-.5,ry:S.ray},grp3({rx:rrx,rz:.12+(S.wide||0)},armH(1),wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])):grp3({x:AX,y:T1-.5,rx:rrx,rz:.12+(S.wide||0)},bend3(armH(1),-al/2,at||ranged||pk?0:eb,er,ac,wp&&!ranged?wpn3(S,al,at).concat(gemHand(S,al,at)):[])))} /* ray: the arm sweeps round (a melee swing) */
@@ -5053,7 +5053,7 @@ function wpn3(S,al,at){
  /* the Godot job tools (it2, 2026-12-22): the same frames as the shapes they replace, which stay for when the models are missing */
  const TMQ=(n,c)=>{const F=mdl('tool_'+n)&&mq('tool_'+n,c);return F?[F]:null};
 const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt(S.gp,'wpn');if(gw)return grp3({y,rx:w==='spear'?S.tr===0?0:at?2.6:1.1:w==='staff'||w==='wand'?S.tr===0?0:at?1.6:.45:R},gw); /* it2: blades point forward, the way the face looks (they used to lean backwards) */
- if(w==='fsword')return grp3({y,rx:R},fbSword(FBX.n));
+ if(w==='fsword')return grp3({y,rx:R},fbSword(FBX.n));if(w==='fxbow')return grp3({y,rx:R},fbCross(...(FBX.xb||[1,1,1])));
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));
@@ -25420,7 +25420,7 @@ const FBMV=(()=>{const W0=[[-.24,.2],[.24,.16]],WF=[[-.62,.6],[.42,.3]],WU=[[-.3
   P=(o,a,b,g,tw,ln,lg,r)=>({s1:1,o,a,b,r:r||0,g,tw,ln,hy:-tw*.7,lg:lg||W0});
  const idle=P([7.9,9,4.6],2.06,.55,[0,[-8.8,7.6,2.4]],-.1,.02); /* the sword low, its tip near the ground */
  const up=P([9.4,27,7.6],Math.PI-.12,.1,[0,[-9.4,15,5]],-.12,-.1,WU),dn=P([10,14.6,7.4],Math.PI-.1,.1,[0,[-9.8,12,1]],.06,.24,WF);
- return {ranged:[[0,idle],[.095,up,'out'],[FBSTAB,dn,'in'],[FBPULL,dn],[.94,up,'out'],[1,idle]], /* it2: he stabs the sword into the ground, shoots, and pulls it out again (the shot itself is fbBow) */
+ return {ranged:[[0,idle],[.095,up,'out'],[FBSTAB,dn,'in'],[FBPULL,dn],[.94,up,'out'],[1,idle]], /* it2: he stabs the sword into the ground, shoots, and pulls it out again (the shot itself is fbXbow) */
   idle:[[0,idle],[.5,P([7.9,9.4,4.6],2.03,.55,[0,[-8.9,8,2.4]],-.1,0)],[1,idle]],
   melee:[[0,idle],[.2,P([3.4,17,9],1,-.2,[1.2,-1.8],-.1,.04)],[.44,P([1.6,28,6.4],-.7,-.2,[1.2,-1.8],-.34,-.16,WU),'out'],[FBHIT,P([1.2,13,10.5],1.62,-.2,[1.2,-1.8],.3,.3,WF),'in'],[.68,P([1.1,11.4,10.3],1.8,-.2,[1.2,-1.8],.36,.4,WF),'out'],[.82,P([2,12,9.6],1.6,-.2,[1.2,-1.8],.2,.2,W0)],[1,idle]],
   magic:[[0,idle],[.22,P([8.6,22,1.4],.3,.2,[0,[-7,14,8]],-.2,0)],[.42,P([7.4,29,1],-.1,0,[0,[-8.4,24,7]],-.18,-.14,WU),'out'],[FBHIT,P([4.4,18.4,12],1.35,-.2,[0,[-9,11,-2]],.24,.2,WF),'in'],[.72,P([4.4,18,12],1.4,-.2,[0,[-9,11,-2]],.24,.2,WF)],[1,idle]],
@@ -25435,20 +25435,31 @@ function fbArms(K,u){let i=0;while(i<K.length-2&&u>=K[i+1][0])i++;const gA=K[i][
  const D=[Math.sin(J.a)*Math.sin(J.b),Math.cos(J.a),Math.sin(J.a)*Math.cos(J.b)];let o=fbTo(J.o);
  for(let n=0;n<10;n++){let h=fbIn(1,o.map((v,c)=>v+D[c]*J.g[0]));o=h.map((v,c)=>v-D[c]*J.g[0]);if(typeof gA==='number'&&typeof gB==='number'){const g=mixJ(gA,gB,q);h=fbIn(-1,o.map((v,c)=>v+D[c]*g));o=h.map((v,c)=>v-D[c]*g)}}
  const at=g=>typeof g==='number'?o.map((v,c)=>v+D[c]*g):fbTo(g);J.o=fbBk(o);J.g=[J.g[0],fbBk(fbIn(-1,mixJ(at(gA),at(gB),q)))];return J}
-/* the ranged move: once the sword stands in the ground (FBSTAB), a bow made of red light grows in his other hand; it lets go at FBHIT and is gone
-   before he takes the sword again (FBPULL). w: how much of the bow's pose there is (his arms go there from the sword and back) */
-const fbBw=u=>{const e=q=>q*q*(3-2*q);return e(cl((u-.18)/.15,0,1))*e(cl((FBPULL-u)/.14,0,1))};
-const FBZ=1.9,FBTW=.5,FBCANT=.95; /* how big the bow is, how far he turns side on, and how far the bow is tipped over: held upright it is only a bar in front of his face (it2) */
-function fbBow(u){const I=fbArms(FBMV.ranged,.5),w=fbBw(u),TW=FBTW,T1=FBS.jy+21,e=(a,b)=>{const q=fbOn(u,a,b);return q*q*(3-2*q)},dr=e(.33,.51),d=3.6*dr*(1-fbOn(u,FBHIT-.005,FBHIT+.02)),hold=u<FBHIT?dr:0;
- const x=-4,y=T1-1.5-2*(1-dr),z=20.5+(u>=FBHIT?1.2*(1-e(FBHIT,.7)):0),af=e(FBHIT,FBHIT+.2);
- const R=mixJ([x,y,z-(3.4+3.6*dr)*FBZ],[16,y+2,1],u<FBHIT?0:af); /* he lets go, and his hand flies back and out */
- return {s1:1,a:0,b:mixJ(0,-TW,w),rl:FBCANT*w,r:0,bow:1,o:mixJ(I.g[1],fbBk(fbIn(-1,unTw([x,y,z],TW))),w),g:[mixJ(I.o,fbBk(fbIn(1,unTw(R,TW))),w),[0,0,0]],bw:[d,u>.29&&u<FBHIT?1:0],tw:mixJ(I.tw,TW,w),ln:mixJ(I.ln,-.1*hold,w),lg:mixJ(I.lg,[[-.46,.26],[.42,.2]],w),hy:mixJ(I.hy,-TW*.9,w),
-  poles:[[.9,-.35,-.75],mixJ([.9,-.35,-.75],[1,.3,-.25],w)]}} /* the elbow of the hand on the string points out to the side */
-function fbPose(act,u,wk){u=Math.max(0,Math.min(.9999,u));const J=act==='ranged'&&fbBw(u)>0?fbBow(u):fbArms(FBMV[act]||FBMV.idle,u);J.pole=[.9,-.35,-.75]; /* his elbows always point out, down and back */
+/* the ranged move (it2: "a one handed crossbow instead of a bow"): the sword stands in the ground (FBSTAB) with his right hand resting on it, a
+   crossbow grows in his left hand, he aims it with one arm, it kicks at FBHIT, and it is gone before he pulls the sword out again (FBPULL).
+   FBXK: h = where that hand is, seen from outside (not turning with his waist), a = the crossbow's tilt (1.57 = level), s = its size */
+const fbTurn=(p,ln,tw)=>{const F=[{p:[p]}];turnF(F,0,1,12*FB3.lg,0,ln,tw,0);return F[0].p[0]};
+const fbUnTurn=(p,ln,tw)=>{const T=12*FB3.lg,cb=Math.cos(tw),sb=Math.sin(tw),ca=Math.cos(ln),sa=Math.sin(ln),y=p[1]-T,z=p[0]*sb+p[2]*cb;return [p[0]*cb-p[2]*sb,y*ca+z*sa+T,z*ca-y*sa]};
+let FBXS=null;const fbXK=()=>{if(FBXS)return FBXS;const D=fbArms(FBMV.ranged,.5),h0=fbTurn(fbTo(D.g[1]),D.ln,D.tw),hip={h:h0,a:2.5,s:0,tw:D.tw,ln:D.ln},out={...hip,s:1},aim={h:[-7.4,27.2,17],a:Math.PI/2,s:1,tw:.4,ln:.04},kick={h:[-8,29.6,12.6],a:1.02,s:1,tw:.52,ln:-.1};
+ return FBXS={D,W:fbTurn(fbTo(D.o),D.ln,D.tw),K:[[FBSTAB+.03,hip],[.27,out],[.41,aim,'out'],[FBHIT,aim],[.595,kick,'out'],[.7,{...aim,ln:.08}],[.81,out],[FBPULL-.01,hip]]}};
+const fbXon=u=>u>=FBSTAB+.03&&u<FBPULL-.01;
+function fbXbow(u){const {D,W,K}=fbXK(),X=kf3(K,u);
+ return {...D,s1:1,o:fbBk(fbIn(-1,fbUnTurn(X.h,X.ln,X.tw))),a:X.a-X.ln,b:-X.tw,r:0,g:[fbBk(fbIn(1,fbUnTurn(W,X.ln,X.tw))),0],tw:X.tw,ln:X.ln,hy:-X.tw*.9,cs:X.s}}
+/* the crossbow: black like his sword, with burning limbs. y = along the bolt, the hand at 0, z = down. cock: how far the string is back; bolt: it is loaded */
+function fbCross(k,cock,bolt){const F=[],c='#16131a',c2='#2c2832',add=a=>{for(const f of a)F.push(f)};
+ add(grp3({rx:-.22},box3(-.95,-1.3,-2.2,.95,1.3,2.6,'#2a2228'),box3(-1.1,-1.45,2.4,1.1,1.45,3.1,'#5a1414'))); /* the grip */
+ add(box3(-1.35,-5,-4.6,1.35,11.5,-1.9,c));add(box3(-.95,-7.6,-4.2,.95,-5,-2.3,c2));add(box3(-1.42,-3.6,-3.6,1.42,9.6,-3,FBR,1)); /* the stock, with a burning line down each side */
+ add(sph3(0,-7.8,-3.2,1.3,FBR,{e:1,n:7,m:5}));add(grp3({y:3.4,z:-1.7,rx:.5},lat3(0,0,0,.7,0,3.4,4,c2))); /* its end, and a guard before the fingers */
+ for(const d of[-1,1]){const P=[[1,10.4,1.5],[4.4,11.4,1.25],[8,9.6,.95],[11,5.6,.5]];for(let i=0;i<3;i++){const [x0,y0,r0]=P[i],[x1,y1,r1]=P[i+1],l=Math.hypot(x1-x0,y1-y0),q=-Math.atan2(x1-x0,y1-y0);add(grp3({x:d*x0,y:y0,z:-3.2,rz:d*q},lat3(0,0,0,r0,r1,l+.25,6,i%2?c2:c)));add(grp3({x:d*x0,y:y0,z:-3.2,rz:d*q},box3(-.3,.1,-r0-.22,.3,l,r0+.22,FBR,1)))}
+  add(grp3({x:d*11,y:5.8,z:-3.2,rz:d*-2.5},lat3(0,0,0,.75,0,3.6,4,FBR2,{e:1})));add(grp3({x:d*4.4,y:11.2,z:-3.2,rz:d*-.5},lat3(0,0,0,.85,0,4,4,'#4a4654')));
+  const ny=5.4-8*cock,l=Math.hypot(11,5.8-ny);add(grp3({x:d*.1,y:ny,z:-4.4,rz:-d*Math.atan2(11,5.8-ny)},box3(-.2,0,-.2,.2,l,.2,'#ffd0b0',1)))} /* two horns, claws and the string */
+ add(lat3(0,11.5,-3.2,1.7,1.2,1.6,6,c2));
+ if(bolt)add(lat3(0,-1.6,-5.2,.42,.42,14.5,5,FBR2,{e:1}).concat(lat3(0,12.9,-5.2,1.15,0,3.8,4,'#ffd0b0',{e:1}),[-1,1].flatMap(d=>grp3({x:d*.3,y:-1.4,z:-5.2,rz:d*.5},box3(-.2,-.2,-.15,.2,2.4,.15,FBR,1)))));
+ return k<1?grp3({k:Math.max(.02,k)},F):F}
+function fbPose(act,u,wk){u=Math.max(0,Math.min(.9999,u));const J=act==='ranged'&&fbXon(u)?fbXbow(u):fbArms(FBMV[act]||FBMV.idle,u);J.pole=[.9,-.35,-.75]; /* his elbows always point out, down and back */
  if(wk!=null){const a=wk/8*Math.PI*2;J.wk=a;J.lg=[-1,1].map(d=>[-Math.sin(a)*d*.46,.1+.6*Math.max(0,Math.cos(a)*d)])}return J}
-function fbFig(act,q,wk){const n=fbN(act),u=q/n,J=fbPose(act,u,wk),w=act==='ranged'?fbBw(u):0,b=w>0,S=Object.assign({},FB3,{J},b?{wp:'bow',bowc:FBR,bz:.02+FBZ*w*w}:null);
- FBX={hy:J.hy,n:q*Math.PI*2/n,cw:act&&u>FBHIT-.1&&u<.85?.16*Math.sin(cl((u-FBHIT+.1)/(.95-FBHIT),0,1)*Math.PI):0};let F=hum3(S,wk!=null?{w:wk/8*Math.PI*2}:{});FBX={};
- if(b)for(const f of F){const c={[FBR]:FBR,'#b88a50':FBR2,'#d8dce4':'#ffd0b0','#e84030':FBR,'#f0ead8':FBR2}[f.c]||(f.c===shade(FBR,-25)?'#c01e12':null);if(c){f.c=c;f.e=1}} /* a bow of light */
+function fbFig(act,q,wk){const n=fbN(act),u=q/n,J=fbPose(act,u,wk),b=act==='ranged'&&fbXon(u),S=Object.assign({},FB3,{J},b?{wp:'fxbow'}:null);
+ FBX={xb:b?[J.cs,u<FBHIT?1:0,u<FBHIT&&u>.3?1:0]:null,hy:J.hy,n:q*Math.PI*2/n,cw:act&&u>FBHIT-.1&&u<.85?.16*Math.sin(cl((u-FBHIT+.1)/(.95-FBHIT),0,1)*Math.PI):0};let F=hum3(S,wk!=null?{w:wk/8*Math.PI*2}:{});FBX={};
  if(b)F=F.concat(fbStuck(q*Math.PI*2/n));
  return csZ(act==='summon'&&u>.4||act==='ranged'&&u>.05&&u<.97?cut3(F,.4)[0]:F)} /* the sword stands in the ground */
 const fbHole=()=>{if(!FBHL){let a=0,b=0,n=0;for(const f of fbStuck(0))for(const p of f.p)if(Math.abs(p[1])<9){a+=p[0];b+=p[2];n++}FBHL=[a/n,b/n]}return FBHL};let FBHL=null; /* [to his right, in front of him] */
@@ -25481,7 +25492,9 @@ function fbAir(x,y,act,u,dx,dy,far){const t=performance.now()/1000,f=far||230,ba
   for(const [r0,c] of[[62,'rgba(255,40,20,'+.42*(1-q)+')'],[88,'rgba(255,170,130,'+.8*(1-q)+')']]){ctx.fillStyle=c;ctx.beginPath();for(let k=0;k<=14;k++)ctx.lineTo(...pt(k/14,104));for(let k=14;k>=0;k--)ctx.lineTo(...pt(k/14,104-(104-r0)*k/14));ctx.fill()}ctx.globalCompositeOperation='source-over'}} /* the air his sword cuts: thin where it began */
  if(act==='magic'){const g=fbOn(u,.2,.44),v=fbOn(u,FBHIT-.04,.84);const ox=x+dy*22,oy=y-dx*22; /* over the sword in his right hand */if(g>0&&v<=0){ball(ox,oy,196,3+g*9);for(let i=0;i<10;i++){const q=(t*1.4+i*.1)%1,a=i*2.1+t;U3(ox,oy);ctx.globalAlpha=q*g;ctx.fillStyle=FBR2;ctx.fillRect(ox+Math.cos(a)*(1-q)*46-1,oy-196*CP3+Math.sin(a)*(1-q)*46-1,2,2)}ctx.globalAlpha=1}
   else if(v>0&&v<1)for(const s of[-1,0,1]){const l=40+(f-40)*v,b=Math.sin(v*Math.PI)*46*s,h=110-92*v;for(let k=3;k>0;k--){const v2=Math.max(0,v-k*.035),l2=40+(f-40)*v2,b2=Math.sin(v2*Math.PI)*46*s;ctx.globalAlpha=.28*(4-k)/3;U3(x,y);const X=x+dx*l2-dy*b2,Y=y+dy*l2+dx*b2;U3(X,Y);ctx.globalCompositeOperation='lighter';ctx.drawImage(halo3(FBR),X-14,Y-(110-92*v2)*CP3-14,28,28);ctx.globalCompositeOperation='source-over'}ctx.globalAlpha=1;ball(x+dx*l-dy*b,y+dy*l+dx*b,h,s?7:9)}}
- if(act==='ranged'){const v=fbOn(u,FBHIT,.74);if(v>0&&v<1){const l=30+(f-30)*v,h=62-40*v,A=w2s(x+dx*l+OX3,y+dy*l+OY3),B=w2s(x+dx*Math.max(20,l-70)+OX3,y+dy*Math.max(20,l-70)+OY3);ctx.setTransform(SCL,0,0,SCL,0,0);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';A[1]-=h*CP3*ZM;B[1]-=(h+8)*CP3*ZM;const g=ctx.createLinearGradient(...A,...B);g.addColorStop(0,'rgba(255,90,50,.9)');g.addColorStop(1,'rgba(255,40,20,0)');for(const w of[9,3]){ctx.strokeStyle=g;ctx.lineWidth=w*ZM*.6;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()}ctx.drawImage(halo3(FBR2),A[0]-16*ZM,A[1]-16*ZM,32*ZM,32*ZM)}}
+ if(act==='ranged'){const v=fbOn(u,FBHIT,.7),c=fbOn(u,.4,FBHIT)*(u<FBHIT?1:0),m=u>=FBHIT?1-fbOn(u,FBHIT,FBHIT+.05):0,at=(l,h,q)=>{const A=w2s(x+dx*l-dy*q+OX3,y+dy*l+dx*q+OY3);A[1]-=h*CP3*ZM;return A}; /* c: the bolt gathers light; m: the flash as it leaves */
+  ctx.setTransform(SCL,0,0,SCL,0,0);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const M=at(88,80,17),r=(c*(13+2*Math.sin(t*30))+m*34)*ZM;if(r>1)ctx.drawImage(halo3(m?FBR2:FBR),M[0]-r,M[1]-r,r*2,r*2);
+  if(v>0&&v<1){const p=q=>at(88+(f-88)*q,80-62*q,17*(1-q)),A=p(v),B=p(Math.max(0,v-.42)),g=ctx.createLinearGradient(...A,...B);g.addColorStop(0,'rgba(255,90,50,.9)');g.addColorStop(1,'rgba(255,40,20,0)');for(const w of[9,3]){ctx.strokeStyle=g;ctx.lineWidth=w*ZM*.6;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke()}ctx.drawImage(halo3(FBR2),A[0]-16*ZM,A[1]-16*ZM,32*ZM,32*ZM)}}
  if(act==='summon')FBSP.forEach((_,i)=>{const [mx,my]=fbSpot(x,y,dx,dy,i),q=fbOn(u,.5+i*.04,.6+i*.04)*(1-fbOn(u,.68+i*.04,.84+i*.04));if(q<=0)return;U3(mx,my);ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,my,0,my-120*CP3);g.addColorStop(0,'rgba(255,60,30,'+.3*q+')');g.addColorStop(1,'rgba(255,60,30,0)');ctx.fillStyle=g;ctx.fillRect(mx-19,my-120*CP3,38,120*CP3);ctx.globalCompositeOperation='source-over';for(let k=0;k<8;k++){const v=(t*1.1+k*.13)%1;ctx.globalAlpha=q*(1-v);ctx.fillStyle=k%2?'#fff0e8':FBR;ctx.fillRect(mx+Math.sin(k*2.6)*17,my-v*70,2.2,2.2)}ctx.globalAlpha=1});
  ctx.restore()}
 /* all of him: the ground under him, his minions when he calls them, and him. (dx, dy) the way he faces */

@@ -16,7 +16,7 @@ function drawHunt(z){if(z===P.zn)huntMsg-=1/60;
  if(z===18){const nr=z===P.zn?near():null;for(const n of NPCS)if(n.z===18)all.push({y:n.y,f:()=>drawNpc(n,n===nr)});const ts=performance.now()/1000;for(const t of CHOPT[18])if(V3W&&Math.abs(t.x-P.x)+Math.abs(t.y-P.y)<1400||t.x>CX-60&&t.x<CX+W+60&&t.y>CY-40&&t.y<CY+H+100)all.push({y:t.y+20,f:()=>drawDoak(t,ts)})}
  for(const a of A)if(a.z===z&&!(a.dead>0))all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const q of TR)if(q.z===z)all.push({y:q.y-6,f:()=>drawTrap(q)});
- if(ROCKS[z]&&RGZ(z)&&V3W){const o=WO[z];for(const r of ROCKS[z]){const e=r.dt>0,ro=rockO(r),y=r.y+12;UP3.push({wx:o[0]+r.x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(r.x,y);sh3(r.x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),r.x,y,CAMYAW,8,false,{st:1})}})}}
+ if(ROCKS[z]&&RGZ(z)&&V3W){const o=WO[z];for(const r of ROCKS[z]){if(RLD&&foBare(o[0]+r.x,o[1]+r.y))continue;const e=r.dt>0,ro=rockO(r),y=r.y+12;UP3.push({wx:o[0]+r.x,wy:o[1]+y,f:()=>{OX3=o[0];OY3=o[1];U3(r.x,y);sh3(r.x,y,16);m3('ore:'+(e?'x':r.k),()=>orock3(ro.c,e,r.k==='gem',ro.c2),r.x,y,CAMYAW,8,false,{st:1})}})}}
  if(FSZ.has(z)&&z===P.zn)drawSpots();
  if(z===28){const t=performance.now()/1000;ctx.fillStyle='#3a8ac0';ctx.beginPath();ctx.arc(ELT.x,ELT.y,44,0,7);ctx.fill();ctx.fillStyle='rgba(200,240,255,'+(.25+.1*Math.sin(t*2))+')';ctx.beginPath();ctx.arc(ELT.x-10,ELT.y-8,18,0,7);ctx.fill()} /* the fountain's water */
 /* Dawnwatch Keep: cobbled courtyard and a road out of the gate, then the castle standing up */

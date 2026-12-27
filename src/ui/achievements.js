@@ -17,7 +17,7 @@ const ACH=(()=>{const L=[],a=(t,k,s,n,d,v)=>L.push({t,k,s,n,d,v}),bosses=()=>ach
  a('fight','may5',1,'Mayhem','Beat 5 bosses in one run of Boss Mayhem',()=>[G.mbw|0,5]);a('fight','may15',3,'Pure mayhem','Beat 15 bosses in one run of Boss Mayhem',()=>[G.mbw|0,15]);
  a('fight','cha10',2,'Calm in the chaos','Reach wave 10 in Chaos',()=>[G.cbw|0,10]);
  a('fight','rb1',2,'Colour in the grey','Beat a boss of the Forgotten Realm',()=>[rb(),1]);a('fight','rb10',3,'The realm remembers you','Beat 10 different bosses of the Forgotten Realm',()=>[rb(),10]);
- a('fight','rball',3,'Ruler of nothing','Beat every boss of the Forgotten Realm',()=>[rb(),RBS.length]);
+ a('fight','rball',3,'Ruler of nothing','Beat every boss of the Forgotten Realm',()=>[rb(),RBS.length]);a('fight','fone',3,'Remembered','Beat the Forgotten One',()=>achYes(G.fok>0));
  for(const [l,s,n] of [[25,1,'Promising'],[50,1,'Skilled'],[75,2,'Expert']])a('skill','any'+l,s,n,'Reach level '+l+' in any skill',()=>[Math.max(...achSk().map(k=>G.lv[k])),l]);
  a('skill','five50',2,'Many talents','Reach level 50 in 5 skills',()=>achMin(50,5));a('skill','all25',2,'A bit of everything','Reach level 25 in every skill',()=>achMin(25));a('skill','all50',3,'Good at everything','Reach level 50 in every skill',()=>achMin(50));
  for(const k in newG().lv)a('skill','m_'+k,3,'Master of '+SK[k],'Reach '+SK[k]+' level '+MAXLV,()=>[G.lv[k],MAXLV]);

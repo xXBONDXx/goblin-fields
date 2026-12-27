@@ -25,7 +25,7 @@ const ARN3=[{w:'fence',c:'#8a6444',p:[['tree',60,140],['tree',740,170],['tree',9
  {w:'stone',c:'#2a2a34',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},
  {w:'rock',c:'#6a7078',p:[['srock',50,110],['srock',750,120],['srock',60,490],['srock',740,480]]},
  {w:'rock',c:'#4a1a14',p:[['spk',100,120],['spk',700,490],['spk',700,110],['spk',100,490]]}];
-const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
+const ARN3M={w:'stone',c:'#4a2a3a',p:[['brz',60,100],['brz',740,100],['brz',60,500],['brz',740,500]]},ARN3F={w:'stone',c:'#2a2630',p:[['dpil',70,110],['dpil',730,110],['dpil',70,490],['dpil',730,490],['dpil',300,50],['dpil',500,50],['dpil',250,560],['dpil',550,560]]},ARN3K={w:'stone',c:'#4a4a52',p:[]};
 const PINE3=()=>pine3(1.25);
 const PROP3={tree:()=>tree3(1.1),tomb:()=>tomb3('#8a8a98'),lrock:()=>[].concat(rock3('#2a1a16',1.6),box3(-3,2.5,3.2,3,3.1,3.8,'#ff7a20',1),box3(2,1.2,4.4,4,1.8,5,'#ffb030',1)),crys:()=>cry3('#c8ecff',1.3),dtree:()=>dtree3(1.2),
  pil:()=>pil3('#8a9a90',24),obl:()=>obl3('#d8b878'),brz:()=>brz3(),srock:()=>[].concat(rock3('#5a6068',1.7),sph3(0,5,0,6,'#f4f8fc',{sy:.35,n:7,m:3})),spk:()=>spk3('#e8dcc8')};

@@ -131,6 +131,7 @@ In the order they're joined:
 | `world/graves.js` | your gravestone when you fall in the world, the gravediggers, and the chest inside a dungeon's door |
 | `world/cartographers.js` | the fog on the big map (lands you haven't mapped or walked), and the cartographers' map jobs |
 | `world/dwarf-halls.js` | the dwarven halls under the ground (Stonedeep, Hammerhold, Emberdelve and the Ashen Cliffs camp): zones, gates, walking, drawing |
+| `world/fortress-grounds.js` | the Last Fortress's ground plan (by the Ember Volcano, only in the Forgotten Realm): what is solid |
 | `world/vampire-grounds.js` | Castle Draymoor's ground plan in the Mire: what is solid, where no trees grow |
 | `world/vampire-castle.js` | Castle Draymoor: its creatures, Count Vesper Draymoor, how it looks |
 | `world/draw-hunting.js` | drawing the hunting grounds, and the regions' trees, rocks and herbs |
@@ -173,7 +174,9 @@ In the order they're joined:
 | `player/gems.js` | enhanced gems |
 | `skills/magma-behemoth.js` | the Magma Behemoth |
 | `world/realm-bosses.js` | the Forgotten Realm's bosses: who, where, their attacks and what those put on the ground (`RZ`), their drops and looks |
-| `3d/final-boss.js` | the final boss's look, his sword and his moves for all three styles and for summoning (`fbDraw`); he isn't in the world yet |
+| `3d/final-boss.js` | the final boss's look, his sword and his moves for all three styles and for summoning (`fbDraw`) |
+| `combat/forgotten-one.js` | the fight with him (mode `fone`): his three styles, his parts, his spirits, the burning cracks, and the hall |
+| `world/fortress.js` | the Last Fortress in the Forgotten Realm: its door, what each realm boss tells you, its lava and how it looks |
 | `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |

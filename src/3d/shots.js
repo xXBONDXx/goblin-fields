@@ -156,11 +156,11 @@ function drawGame3(){
  CAM3.x+=(fx-CAM3.x)*.15;CAM3.y+=(fy-CAM3.y)*.15;
  const shx=shake>0&&SET.shake?R(-shake,shake)/2:0,shy=shake>0&&SET.shake?R(-shake,shake)/2:0;camSet(CAM3.x,CAM3.y,shx,shy);
  G3();
- if(KG()){ctx.fillStyle=kFloorP();ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep'){const f=arFloor();if(f)ctx.drawImage(f,0,0,AW,AH);else ctx.drawImage(mode==='mayhem'?MBG():spOn()?spBg(cur):BGS[cur],0,0);}
+ if(KG()){ctx.fillStyle=kFloorP();ctx.fillRect(0,0,KM.n*KC,KM.n*KC)}else if(mode!=='keep'){const f=arFloor();if(f)ctx.drawImage(f,0,0,AW,AH);else ctx.drawImage(mode==='mayhem'?MBG():mode==='fone'?foBg():spOn()?spBg(cur):BGS[cur],0,0);}
  if(DFP)dfPlates(); /* the Deepforge's hot plates */
  if(VTP){vtFloor();vtStorm()} /* the Vault's sunbeam, and the storm */
  if(mode!=='keep'){const i=arI();if(i>=0){ctx.imageSmoothingEnabled=true;ctx.drawImage(arMask(i),0,0,AW,AH)}} /* (over the plates, beams and storm: they end at the wall) */
- if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */
+ if(HTP)htFloor(); /* the Throne's mark */if(HDP)hdFloor(); /* the Hoard's gold */if(FOP)foFloor();
  if(KHI())fxRings();else for(const f of FX){ctx.globalAlpha=f.t/.3;ctx.strokeStyle=f.col;ctx.fillStyle=f.col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-f.t/.3*.6),0,7);ctx.globalAlpha=f.t/.3*.35;ctx.fill();ctx.globalAlpha=f.t/.3;ctx.stroke();ctx.globalAlpha=1}
  for(const d of D){
   if(d.life<3&&Math.floor(d.life*6)%2)continue;
@@ -192,11 +192,11 @@ function drawGame3(){
   ctx.restore()}
  if(spOn())spWedge(); /* the spire: the safe gap glows on the floor */
  const all=E.map(e=>({x:e.x,y:e.y,f:()=>{
-  const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(d.mir)htMir(e);else if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
+  const d=T[e.t],m3d=!!MON3[e.t];U3(e.x,e.y);if(d.mir)htMir(e);else if(d.fo===1)foDraw(e);else if(m3d)drawMon3(e);else if(e.t==='dragon')drawDragon(e.x,e.y,d.r,e.flash>0,e.wob,e);else drawChar(e.x,e.y-d.r,d.r,d.c,e.flash>0,e.t,e.wob);
   U1(e.x,e.y);const w=Math.min(60,d.r*2.4),top=d.fixed&&!m3d?e.y+d.r*2.5:e.y-(m3d?(MON3[e.t].ht?MON3[e.t].ht*(MON3[e.t].h||1)*1.62:54*(MON3[e.t].h||1))+4:d.r*4.6); /* bars and labels at normal size, over the head (the dragon's under its jaw) */
   if(e.burn>0){ctx.fillStyle=e.bk===1||e.bk>1&&FOLS[e.bk]&&FOLS[e.bk].fx==='bleed'?'rgba(200,20,20,.9)':e.bk===-1?'rgba(120,230,60,.9)':'rgba(255,130,30,.85)';for(let k=0;k<3;k++)ctx.fillRect(e.x-7+k*6,e.y-d.r*.4-Math.random()*8,3,4)}
   if(e.hp<e.max){ctx.fillStyle='#c00';ctx.fillRect(e.x-w/2,top,w,4);ctx.fillStyle='#0c0';ctx.fillRect(e.x-w/2,top,w*e.hp/e.max,4)}
-  if(!d.mir){ctx.fillStyle=COL[WEAK[d.s]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6)} /* weakness badge (the Reflection has none) */
+  if(!d.mir){ctx.fillStyle=COL[WEAK[eSt(e)]];ctx.fillRect(e.x-4,top-9,8,6);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.strokeRect(e.x-4,top-9,8,6)} /* weakness badge (the Reflection has none) */
   tx('Lv '+mLv(e.t),e.x+7,top-2,d.boss?'#ff9a8a':d.mini?'#ffc070':'#e8e8e8',10); /* combat level */
   if(d.bh&&e.im>0)spShield(e,top);if(d.df)dfArm(e,top);if(d.sv)vtArm(e,top);if(d.ht)htArm(e,top);
   {const bm=BTK.get(e);if(bm){bm.top=top;if(bm.show)sayBub(bm.say,e.x,top-12)}} /* a boss taunt, over its level */
@@ -212,7 +212,7 @@ function drawGame3(){
  /* nearer the camera = drawn later */
  all.forEach(o=>o.dp=GT[1]*o.x+GT[3]*o.y);all.sort((a,b)=>a.dp-b.dp).forEach(o=>o.f());G3();
  drawShots(PB);
- drawEShots();htShots();if(HTP)htDark();if(HDP)hdHud();
+ drawEShots();htShots();if(HTP)htDark();if(HDP)hdHud();if(FOP)foAir();
  const pm=ctx.getTransform();if(KHI())fxParts();else for(const p of PRT){if(p.h&&V3ON)ctx.setTransform(pm.a,pm.b,pm.c,pm.d,pm.e,pm.f-SHOTH*ZM*CP3*SCL);ctx.globalAlpha=Math.max(0,Math.min(1,p.t/p.t0*1.4));ctx.strokeStyle=p.col;ctx.lineWidth=p.sz*.6;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(p.x-p.sz/2+1,p.y-p.sz/2+1,p.sz,p.sz);ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz);if(p.h)ctx.setTransform(pm)}
  ctx.globalAlpha=1;
  if(KG()){kDark(); /* the labels go over the walls and the dark */

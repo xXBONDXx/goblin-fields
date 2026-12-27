@@ -5,12 +5,12 @@
    WO[RLM] isn't enumerable: a loop over WO (the ground, the map, shots) never sees it, WO[P.zn] does.
    In and out only through the portal: RPT by the Ember Volcano (zone 30's units), RPE in the middle of town (world coordinates) */
 Object.defineProperty(WO,RLM,{value:[WX0,WY0],enumerable:false});ZSZ[RLM]=[WX1-WX0,WY1-WY0];HZW.add(RLM);
-const rlIn=p=>!!p&&p.zn===RLM,rlSafe=(x,y)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<330*330}; /* round the portal in town they leave you alone */
+const rlIn=p=>!!p&&p.zn===RLM,rlSafe=(x,y)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<330*330||foIn(x,y,0)}; /* round the portal in town they leave you alone */
 /* the islands with monsters on them are joined up by old causeways (no boats here): [x0, y0, x1, y1], found with a flood fill over the land */
 const RLWAY=[[38496,20960,38496,21536],[48864,-4320,48160,-4320],[47840,-4320,47520,-4384],[-22048,18656,-22624,19232],[-20416,27456,-19776,27616],[25440,13792,25120,14752],[-14176,-9376,-13728,-8416],
  [43040,-26080,44512,-27808],[-30368,-23904,-32096,-27168],[21472,31392,15392,30048],[12896,28192,9760,26208]],RLWW=46;
 function rlWay(x,y){for(const [a,b,c,d] of RLWAY){const ux=c-a,uy=d-b,l=ux*ux+uy*uy;let t=((x-a)*ux+(y-b)*uy)/l;t=t<0?0:t>1?1:t;const dx=x-a-ux*t,dy=y-b-uy*t;if(dx*dx+dy*dy<RLWW*RLWW)return true}return false}
-const rlFree=(x,y,ox,oy)=>freeAt(x,y,ox,oy)||rlWay(x,y);
+const rlFree=(x,y,ox,oy)=>foStepOK(x,y,ox,oy)&&(freeAt(x,y,ox,oy)||rlWay(x,y)); /* (foStepOK: the Last Fortress's walls, world/fortress.js) */
 /* ---- the Forgotten: one for every creature of the overworld's land, at its spot, 100 levels higher; pairs along the roads; a few in the city ---- */
 const RLK={s:{n:'Forgotten soldier',h:1,d:1,sp:94,r:13},a:{n:'Forgotten archer',h:.65,d:.85,sp:96,r:12,rng:210},m:{n:'Forgotten mage',h:.6,d:.95,sp:88,r:12,rng:210,mag:1},g:{n:'Forgotten hulk',h:1.6,d:1.15,sp:66,r:20,big:1},h:{n:'Forgotten hound',h:.7,d:.8,sp:140,r:13}},
  RLLS=1800,RLSE=280,RLFAR=2500; /* how far they chase, how far they notice you, and how far off they stand still (nobody there to see) */
@@ -26,8 +26,8 @@ function rlType(k,L){const t='rl'+k+L;if(!ANI[t]){const q=RLK[k];ANI[t]={n:q.n+'
 const rlKind=(t,d)=>d.mag?'m':d.rng?'a':d.big||['bear','rhino','ent','troll'].includes(t)?'g':!d.mon||['ewolf','iwolf','mserp','mleech','dscorp','wbull','estalk','cwolf','gwolf','gwalrus','aharpy','gharpy','bat'].includes(t)?'h':'s';
 const RLA0=HUNT.length; /* the realm's creatures come after every other one, so the others keep their numbers */
 {const add=(t,x,y)=>HUNT.push([RLM,t,Math.round(x-WX0),Math.round(y-WY0)]),near=(x,y,r)=>{const dx=x-RPE[0],dy=y-RPE[1];return dx*dx+dy*dy<r*r},src=[];
- for(let i=0;i<RLA0;i++){const [z,t,x,y]=HUNT[i],o=WO[z],d=ANI[t];if(!o||d.mb||d.nrl)continue;const X=o[0]+x,Y=o[1]+y,L=100+(d.cl||d.lv);src.push([X,Y,L]);if(!near(X,Y,700))add(rlType(rlKind(t,d),L),X,Y)}
- const lvAt=(x,y)=>{let b=100,bd=1e18;for(const q of src){const dx=q[0]-x,dy=q[1]-y,e=dx*dx+dy*dy;if(e<bd){bd=e;b=q[2]}}return b},ok=(x,y)=>freeAt(x,y,x,y)&&!ibBoxW(x,y,30)&&!near(x,y,620);
+ for(let i=0;i<RLA0;i++){const [z,t,x,y]=HUNT[i],o=WO[z],d=ANI[t];if(!o||d.mb||d.nrl)continue;const X=o[0]+x,Y=o[1]+y,L=100+(d.cl||d.lv);src.push([X,Y,L]);if(!near(X,Y,700)&&!foIn(X,Y,90))add(rlType(rlKind(t,d),L),X,Y)}
+ const lvAt=(x,y)=>{let b=100,bd=1e18;for(const q of src){const dx=q[0]-x,dy=q[1]-y,e=dx*dx+dy*dy;if(e<bd){bd=e;b=q[2]}}return b},ok=(x,y)=>freeAt(x,y,x,y)&&!ibBoxW(x,y,30)&&!near(x,y,620)&&!foIn(x,y,90);
  let n=0;for(const R_ of WROADS){let run=2600;const L=R_.L;for(let i=1;i<L.length;i++){const ax=L[i-1][0],ay=L[i-1][1],vx=L[i][0]-ax,vy=L[i][1]-ay,len=Math.sqrt(vx*vx+vy*vy);if(!(len>0))continue;
   for(let at=5200-run;at<len;at+=5200){const x=ax+vx*at/len,y=ay+vy*at/len;n++;const K=['sa','hh','sm','sg','ss'][n%5],lv=lvAt(x,y);for(let j=0;j<2;j++){const X=x+(j?70:-50),Y=y+(j?-50:60);if(ok(X,Y))add(rlType(K[j],lv),X,Y)}}
   run=(run+len)%5200}}
@@ -101,11 +101,11 @@ function rpDraw(px,py){if(!V3W||RLD)return;const o=WO[30];if(Math.abs(o[0]+RPT[0
 /* the realm itself, after its land: the way home, its creatures, its players, what they dropped */
 function rlDraw(px,py){const o=WO[RLM],nr=rlNear();DZ=RLM;LIT=[];
  if(Math.abs(RPE[0]-px)<900*VFR&&Math.abs(RPE[1]-py)<800*VFR)stand3(0,[{k:'rring1',x:RPE[0],y:RPE[1],mk:ring3F,sh:0,lab:nr?'[E] GO HOME':'THE WAY HOME',lh:-14,fx:(x,y)=>{litW(x,y,50,190,'180,110,255');ringFx(x,y)}}]);
- OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000*VFR&&Math.abs(o[1]+a.y-py)<900*VFR)all.push({y:a.y,f:()=>drawAnimal(a)});
+ foWorld(px,py);OX3=OY3=0;G3();ctx.translate(o[0],o[1]);const all=[];for(const a of A)if(a.z===RLM&&!(a.dead>0)&&Math.abs(o[0]+a.x-px)<1000*VFR&&Math.abs(o[1]+a.y-py)<900*VFR)all.push({y:a.y,f:()=>drawAnimal(a)});
  for(const p of ONLINE?PL:[P])if(p&&p.zn===RLM&&(p===P||inTown(p))){all.push({y:p.y,f:()=>drawPlayer(p,true)});petFollow(p,all)}rzThings(px,py);all.sort((a,b)=>a.y-b.y).forEach(q=>q.f());lootW(RLM,o);huntFx();drawChop();
- zt(()=>{rbHud();const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
+ zt(()=>{rbHud();const i=regAt(px,py);tx('THE FORGOTTEN REALM'+(i>=0?': '+REG[i][0].toUpperCase():''),W/2,20,'#d8c0ff',14,'center');tx(nr?'[E] step back through to the Ember Volcano':foDoor()?'[E] the gate of the Last Fortress':foIn(px,py,0)?'Nothing follows you in here.':rlSafe(px,py)?'They keep away from the portal\'s light. Fall out there and you lose your pouch and your bag.':'Fall here and you lose your pouch and your bag. The only way out is the portal in town.  ·  F eat',W/2,H-16,nr?'#ffe890':'#c8b8e0',12,'center')})}
 /* the grey: the colour drains out of everything on the screen, and ash drifts across */
-function rlTint(){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,.8)';ctx.fillRect(-VX,0,VWD(),H);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba(96,88,120,.16)';ctx.fillRect(-VX,0,VWD(),H);
+function rlTint(){const o=ctx.globalCompositeOperation,fg=foGlow();ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,'+(.8-.72*fg)+')';ctx.fillRect(-VX,0,VWD(),H);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba('+Math.round(96-10*fg)+','+Math.round(88-60*fg)+','+Math.round(120-90*fg)+',.16)';ctx.fillRect(-VX,0,VWD(),H);
  const t=performance.now()/1000,w=VWD();for(let i=0;i<40;i++){const s=1+i%3,x=((i*137.5+t*(14+i%5*6))%(w+20))-VX-10,y=(i*83.1+t*(9+i%7*4))%(H+10);ctx.fillStyle='rgba(205,200,215,'+(.14+.1*(i%3))+')';ctx.fillRect(x+Math.sin(t+i)*6,y,s,s)}}
 /* the maps there: the same land without its colour, the portal, and who is there with you */
 function rlMap(x,y,w,h){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='saturation';ctx.fillStyle='rgba(128,128,128,.92)';ctx.fillRect(x,y,w,h);ctx.globalCompositeOperation=o;ctx.fillStyle='rgba(60,50,80,.28)';ctx.fillRect(x,y,w,h)}

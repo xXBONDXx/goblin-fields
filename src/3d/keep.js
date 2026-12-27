@@ -30,7 +30,7 @@ function kDark(){const k=ZM*.75;DKX.globalCompositeOperation='source-over';DKX.c
  for(const p of PL)if(inF(p)&&!p.away)hole(p.x,p.y,p===P?70:40,p===P?(G.lamp>0&&bagT().some(v=>v&&sBase(v)==='i:3')?340:250):150);
  for(const [x,y] of kTorches())if(Math.abs(x-CAM3.x)<900&&Math.abs(y-CAM3.y)<900)hole(x,y+20,10,150);hole(kcx(KM.st),kcy(KM.st),20,160);hole(kcx(KM.s0),kcy(KM.s0)+KOY,16,130);
  DKX.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(SCL,0,0,SCL,0,0);ctx.drawImage(DKC,0,0);ctx.restore()}
-function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:(spOn()?ARN3S[cur]:ARN3[cur])||ARN3[0],L=[];if(KG()){kWalls(L);return L}
+function arena3(){const A=mode==='mayhem'?ARN3M:mode==='keep'?ARN3K:mode==='fone'?ARN3F:(spOn()?ARN3S[cur]:ARN3[cur])||ARN3[0],L=[];if(KG()){kWalls(L);return L}
  const kp=mode==='keep',aw=kp?W:AW,WK=arWall(A),x0=ab(0),x1=ab(1),y0=ab(2),y1=ab(3),pk=kp?1:AK;
  const ai=arI();if(ai>=0)arWalls(A,L,WK,ai); /* the dungeon's own shape */else{
  for(let x=20;x<aw;x+=40){for(const y of[y0-16,y1+14]){if(kp&&Math.abs(x-W/2)<44)continue;L.push({x,y,k:'wall:'+WK+A.c,mk:()=>wall3(WK,A.c),yw:CAMYAW})}}

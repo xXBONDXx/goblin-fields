@@ -11,7 +11,7 @@ const CLSEC=[
  {k:'dun',n:'Dungeons',c:'#ff9a60',l:()=>AREAS.map((a,i)=>[a.n,!!G.clr[i],i>G.un?'locked':'not cleared']).concat([['The Old Keep',G.kpc>0,'not climbed']])},
  {k:'hard',n:'Hard dungeons',c:'#ff5a4a',l:()=>AREAS.map((a,i)=>[a.n+' on hard',!!(G.hcl||[])[i],G.clr[i]?'not cleared':'clear it first'])},
  {k:'floor',n:'Deep floors',c:'#c89aff',l:()=>SPF.map((f,i)=>[DGN[Math.floor(i/SPFN)].s+' '+(i%SPFN+1)+': '+f.n,!!(G.spc||[])[i],'not cleared'])},
- {k:'realm',n:'Realm bosses',c:'#b8b8c8',l:()=>RBS.map((r,i)=>[r[0],((G.rbk||[])[i]|0)>0,'level '+r[1]])},
+ {k:'realm',n:'Realm bosses',c:'#b8b8c8',l:()=>RBS.map((r,i)=>[r[0],((G.rbk||[])[i]|0)>0,'level '+r[1]]).concat([['The Forgotten One',G.fok>0,'in the Last Fortress']])},
  {k:'quest',n:'Quests',c:'#8fe08f',l:()=>[['The Beginner\'s Guide',G.tut===2,'Sir Tutor Orial'],['Moonshadow Abbey\'s blessing',!!(G.bls&&G.bls.s===3),'Moonshadow Abbey']].concat(QLO.map(k=>[QLS[k].n,qlDone(k),'not finished']))},
  {k:'uniq',n:'Unique items',c:'#ff9a20',l:()=>{UNQ('x');return [...UNQS].filter(id=>id!==CLCID).map(id=>[iName(id),!!G.log[id],clWho(id)||'out in the world'])}},
  {k:'pet',n:'Pets',c:'#6a9aff',l:()=>PETS.map((p,i)=>[p.n,!!G.log['e:'+i],'not found'])},

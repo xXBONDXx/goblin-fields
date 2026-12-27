@@ -50,7 +50,8 @@ const ARS=[
  {rx:470,ry:290,n:8,b:[[-545,-190,120,190]],p:[[540,0,70]]}, /* the wreck: a square stern and a sharp bow */
  {rx:420,ry:290,n:50,p:[[-440,-60,130],[-270,-260,130],[60,-300,120],[360,-220,130],[450,60,130],[0,270,170]]}, /* a shell */
  {rx:530,ry:345,n:34,p:[[-420,-240,130],[420,-240,130],[0,300,190]]}];
-const arI=()=>mode==='keep'?-1:spOn()?(ARS[11+cur]?11+cur:-1):mode==='mayhem'?10:cur<10?cur:-1;
+ARS[90]={rx:520,ry:340,n:0,p:[[-540,0,105],[540,0,105],[0,-350,150],[-400,-270,90],[400,-270,90],[-400,270,90],[400,270,90]]}; /* the Forgotten One's hall: a great ring with six bays, his throne's at the top */
+const arI=()=>mode==='keep'?-1:mode==='fone'?90:spOn()?(ARS[11+cur]?11+cur:-1):mode==='mayhem'?10:cur<10?cur:-1;
 const ARG_={};
 function arGrid(i){let q=ARG_[i];if(q)return q;const s=ARS[i],N=Math.ceil(AW/ARC)+1,M=Math.ceil(AH/ARC)+1,F=new Float64Array(N*M);
  for(let b=0;b<M;b++)for(let a=0;a<N;a++){const X=a*ARC,Y=b*ARC,x=X-ARX,y=Y-ARY,ax=x<0?-x:x,ay=y<0?-y:y;let f;

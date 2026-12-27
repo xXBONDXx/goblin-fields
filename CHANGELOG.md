@@ -2,6 +2,15 @@
 
 What's new in Goblin Fields, newest first. Each entry links to the change on GitHub.
 
+## 2026-12-27
+
+- **The final boss: the Forgotten One.** A black fortress with lava running through it now stands by the Ember Volcano in the Forgotten Realm. Its gate is shut. Every
+  boss of the realm tells you one thing the first time you beat it, and when all 21 have spoken the gate opens. Behind it waits the Forgotten One, level 350. He fights with
+  a sword, a crossbow and magic, and what hurts him most changes with the weapon he holds. Everything he does shows on the floor first. At two thirds of his health he
+  calls three spirits that heal him, and near the end his sword leaves the floor burning. Fall, and you are thrown out at the door: you lose nothing, but you start again
+  from the beginning. Alone or with a team. (Version 159.)
+- The Gloam Mother's ring of webs always leaves a gap wide enough to run through.
+
 ## 2026-12-26
 
 - **Version 158 is live on the game server** (hard mode, the weekly challenge, best score lists, the completion log, the costume shop to look round, and faster Pharmacology and Crafting).

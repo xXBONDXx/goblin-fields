@@ -62,7 +62,7 @@ const MATCH = `(() => {
       PL = kits.map((k, i) => mkPlayer(i, gear(i))); ME = 0; startFight('run', 1, [], 900 + w); PL.forEach((p, i) => { p.style = four[i][0]; p.hp = p.max = 30000 });
       for (let t = 0; t < 1200 && !OVER; t++) { if (t % 6 === 0) aim(E); step(); crits += S.filter(q => q.n === 'Crit!' && q.t > .89).length; if (t % 100 === 99) out.push(simHash()) } }
     out.push('weapons: ' + W.length + ' uniques, kills ' + kills + ' ' + simHash()); out.push('weapons crit: ' + (crits > 5)); A = mkAnimals(); PA = [] }
-  for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['hard', 0, []], ['hard', 9, []], ['week', 2, [0, 5, 8, 0, 9]], ['week', 7, [1, 3, 6, 4, 5]], ['mayhem', 2, [0, 1, 2]], ['keep', 4, []], ['spire', 1, []], ['sboss', 4, []], ['spire', 5, []], ['sboss', 6, []], ['sboss', 7, []], ['sboss', 8, []], ['sboss', 9, []], ['spire', 10, []], ['sboss', 11, []], ['sboss', 12, []], ['sboss', 13, []], ['sboss', 14, []], ['spire', 15, []], ['sboss', 16, []], ['sboss', 17, []], ['sboss', 18, []], ['sboss', 19, []], ['spire', 20, []], ['sboss', 21, []], ['sboss', 22, []], ['sboss', 23, []], ['sboss', 24, []]]) { // spire, sboss: the Silverbough Spire's floors and its bullet-hell bosses
+  for (const [m, a, mb] of [['run', 0, []], ['run', 1, []], ['boss', 2, []], ['hard', 0, []], ['hard', 9, []], ['week', 2, [0, 5, 8, 0, 9]], ['week', 7, [1, 3, 6, 4, 5]], ['mayhem', 2, [0, 1, 2]], ['keep', 4, []], ['spire', 1, []], ['sboss', 4, []], ['spire', 5, []], ['sboss', 6, []], ['sboss', 7, []], ['sboss', 8, []], ['sboss', 9, []], ['spire', 10, []], ['sboss', 11, []], ['sboss', 12, []], ['sboss', 13, []], ['sboss', 14, []], ['spire', 15, []], ['sboss', 16, []], ['sboss', 17, []], ['sboss', 18, []], ['sboss', 19, []], ['spire', 20, []], ['sboss', 21, []], ['sboss', 22, []], ['sboss', 23, []], ['sboss', 24, []], ['fone', 9, []]]) { // spire, sboss: the Silverbough Spire's floors and its bullet-hell bosses
     PL = kits.map((k, i) => mkPlayer(i, JSON.parse(JSON.stringify(k)))); ME = 0; startFight(m, a, mb, 777 + a);
     for (let t = 0; t < 7200 && !OVER; t++) {
       if (t % 6 === 0) PL.forEach((p, i) => {
@@ -73,6 +73,7 @@ const MATCH = `(() => {
         else if (q < .04) applyOrder(i, { k: 'sm', i: r() < .4 ? Math.floor(r() * 3) : NF0 + Math.floor(r() * (FOLS.length - NF0)) }); else if (q < .05) applyOrder(i, { k: 'pr', id: PRAY[Math.floor(r() * 6)].id });
         else if (q < .06) applyOrder(i, { k: 'eat', f: 'sword' }); else if (q < .065) applyOrder(i, { k: 'dr' });
       });
+      if (m === 'fone' && t > 600 && t % 1200 === 0) { const e = foE(); if (e) e.hp = Math.ceil(e.hp * .55); for (const p of PL) { p.ghost = false; p.hp = p.max } } // the Forgotten One: through all his parts
       step();
       if (t % 100 === 99) out.push(simHash());
     }

@@ -59,8 +59,8 @@ function hgTurn(b,L,dt){const sp=Math.sqrt(b.vx*b.vx+b.vy*b.vy)||1,ux=b.vx/sp,uy
    fol = hit by a follower: no armour specials, XP goes to Summoning */
 function dmgE(e,s,base,p,nb,fol){
  if(e.hp<=0||e.intro>0||e.im>0)return;if(T[e.t].sv&&!(e.ck>0)){if(!nb)splat(e.x+R(-8,8),e.y-22,0,'#c8a050');return} /* a Vault boss's sand shield: nothing gets through */p=p||P;const K=p.kit;
- const weak=WEAK[T[e.t].s]===s&&!T[e.t].mir;
- let mu=weak?1.5:1;if(T[e.t].hd)mu*=hdMul(); /* a cursed keeper only bleeds for the greedy */if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
+ const weak=WEAK[eSt(e)]===s&&!T[e.t].mir;
+ let mu=weak?1.5:1;if(T[e.t].hd)mu*=hdMul();if(e.t==='fone'&&foOpen())mu*=FOOP; /* a cursed keeper only bleeds for the greedy */if(K.slay&&K.slay.t===e.t)mu*=K.slay.m;if(!fol&&kHas(p,s,'exec')&&e.hp<e.max/2)mu*=1.4;const wc=!fol&&!nb&&WA(p,s).cr||0,crit=!fol&&kHas(p,s,'crit')&&rnd()<.2||wc>0&&rnd()<wc;if(crit)mu*=2;if(fol)mu*=FOLDMG;let d=Math.round(base*mu);if(weak&&d<1)d=1;
  if(d>0&&!fol&&kHas(p,s,'slow'))e.slow=2.5;if(d>0&&!nb&&!fol&&s==='ranged'&&kHas(p,'ranged','burn')){e.burn=3;e.bo=p.slot;e.bd=0;e.bk=0}
  if(d>0&&!nb&&!fol&&(kG(p,s,4)||WA(p,s).bu))gemFire(e,p,s);if(d>0&&!nb&&!fol&&WA(p,s).sl)e.slow=2.5;
  if(d>0&&!nb&&!fol&&(p.kit.w[s]==='bleed'||p.kit.w[s]==='dfire'||p.kit.w[s]==='poison')){e.burn=4;e.bo=p.slot;e.bd=Math.max(3,Math.round(p.kit.base[s]*.25));e.bk=p.kit.w[s]==='bleed'?1:p.kit.w[s]==='poison'?-1:0} /* the Elder Dragon's weapons */
@@ -89,6 +89,7 @@ function dmgE(e,s,base,p,nb,fol){
   if(mode==='chaos'){const ai=e.ai!=null?e.ai:cur,pt=Math.round((td.mini?60:10)*(1+ai*.5)*(1+wave*.1));mS+=pt;mK++;if(td.mini)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(wkOn()){const pt=wkPts(e.t);mS+=pt;mK++;if(td.mini||td.boss)splat(e.x,e.y-60,'+'+pt+' score','#f8a')}
   if(td.boss&&mode==='mayhem'){const pt=Math.round(MPTS[e.t]*(e.sc||1));mK++;mS+=pt;splat(e.x,e.y-80,'+'+pt+' score','#f8a');if(earn())G.kc[e.ai!=null?e.ai:cur]++;rollDrops(e,DROP_RATE/2)}
+  else if(e.t==='fone')foFall(e);
   else if(td.boss&&spOn()){if(!E.some(o=>o!==e&&T[o.t].boss&&o.hp>0)){if(earn())G.spk[cur]=(G.spk[cur]|0)+1;rollDrops(Object.assign({},e,{t:SPF[cur].boss}),DROP_RATE)}} /* the spire's bosses, the Deepforge's (two at once: the last one to fall has the drop) */
   else if(td.boss&&!wkOn()&&e.t===AREAS[cur].boss){if(earn())G.kc[cur]++;rollDrops(e,DROP_RATE*(hdOnM()?2:1))}
   if(!wkOn()){if(td.boss||td.mini)rollPet(e);mjDrop(e);shqDrop(e);crDrop(e)} /* the weekly challenge's are fitted to your level: no rare drops */
@@ -368,7 +369,7 @@ function step(){
  }
  if(DFP)dfStep(); /* the Deepforge's floor */
  if(VTP)vtStep(); /* the Vault's light and storm */
- if(HTP)htStep(); /* the Throne's echoes */if(HDP)hdStep(); /* the Hoard's gold */
+ if(HTP)htStep(); /* the Throne's echoes */if(HDP)hdStep(); /* the Hoard's gold */if(FOP)foStep();
  updateFol(dt);updatePets(dt);
  for(const b of PB){
   if(b.hm&&E.length){let t=null,td=1e9;for(const e of E){const d=dist(e.x,e.y,b.x,b.y);if(d<td){td=d;t=e}} /* the Gravecaller's skull turns toward the nearest foe */
@@ -404,6 +405,7 @@ function step(){
   e.cd-=dt;e.flash-=dt;e.wob+=dt*6;e.slow=(e.slow||0)-dt;let sp=d.sp*(e.slow>0?.5:1);if(wkOn())sp*=wkM('s');
   if(e.burn>0){e.burn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.6;burns.push(e)}}
   if(d.bh){bhStep(e,d,dt);continue} /* a spire boss: its own bullet hell (the silverbough spire) */
+  if(d.fo===1){foBoss(e,d,tg,dt);continue} /* the Forgotten One */
   if(d.ht){htBoss(e,d,tg,dt,ux,uy);continue} /* a Throne boss: it goes from mark to mark */
   if(d.sv){vtBoss(e,d,tg,dt,ux,uy);continue} /* a Vault boss: it holds its spot */
   if(d.df){if(e.ck>0)e.ck-=dt;sp*=dfRage(e)?1.22:1}if(HDP)sp*=1+HDGS*HDP.gr; /* the Hoard: greed makes them quicker */

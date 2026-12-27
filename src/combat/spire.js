@@ -20,8 +20,8 @@ const SPF=[
 const SPFN=5,DGN=[{n:SPN,s:'Spire',id:'sw',z:ELZ,x:SPDX,y:SPDY,go:'Climb',door:'ENTER THE SPIRE',end:'You have climbed the whole spire!',hc:'#e8ecff',
  tip:'Bosses fire rings of light with one gap: stand in it. Between volleys they shield themselves and the next gap glows.'}];
 const dgI=i=>Math.floor((i==null?cur:i)/SPFN),dgN=i=>DGN[dgI(i)]||DGN[0],spCan=(sc,i)=>i%SPFN===0||!!(sc>>(i-1)&1); /* spCan: is floor i open, with these floors cleared */
-const spOn=()=>mode==='spire'||mode==='sboss',curI=()=>spOn()?SPF[cur].ci:mode==='hard'?AREAS.length-1:mode==='week'?wkI():cur,curA=()=>spOn()?SPF[cur]||SPF[0]:AREAS[cur];
-const spName=(m,a)=>m==='spire'||m==='sboss'?dgN(a).n+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
+const spOn=()=>mode==='spire'||mode==='sboss',curI=()=>spOn()?SPF[cur].ci:mode==='hard'?AREAS.length-1:mode==='week'?wkI():cur,curA=()=>mode==='fone'?FOAR:spOn()?SPF[cur]||SPF[0]:AREAS[cur];
+const spName=(m,a)=>m==='fone'?'The Last Fortress':m==='spire'||m==='sboss'?dgN(a).n+', '+(SPF[a]||SPF[0]).n+(m==='sboss'?' (boss fight)':''):null;
 {const rc=r=>Math.max(1,Math.floor(r/2+(r+Math.round(r*.45))/4));SPF.forEach(f=>{const b=rc(f.rec)+5;CL[f.boss]=b*2;for(const [t] of f.pool)CL[t]=b})} /* boss levels the dungeons' way: 2x the floor's level + 5 */
 /* each floor's pattern: v shot speed, n shots in a ring, rt s between rings, gw the gap's half-width (radians), ph s of firing, im s of
    intermission, arms spiral streams (0: none), dr the gap's drift (radians a second, 0: it stays put), db a second ring just after the first */

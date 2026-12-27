@@ -14,6 +14,7 @@ function rcThings(){const L=[],z=P.zn,O=WO[z]||[0,0],has=!!WO[z],up=elUp(P),rl=r
  for(const g of frmNear(700)){const k=frmC(g),q=g.own&&frmPl(g),n=k?CROP[k].n:'Your plot';add(g.x-O[0],g.y-O[1],44,40,n+(g.dt>0||q&&frmGr(q)<1?' (growing)':''),[[g.own&&!q?'Plant...':q&&frmGr(q)<1?'Look at it':'Pick '+cropPl(k),()=>nearGsp()===g,()=>startGather(g)]],{gy:g.y-O[1]+4})} /* the farms */
  if(z===2)for(const s of SHEEP)add(s.x,s.y,20,34,'Sheep',[['Shear the sheep',nearPen,startShear]],{gx:PEN[0]+PEN[2]/2,gy:PEN[1]+PEN[3]+20});
  /* ways in and out */
+ if(rl)add(FOX+FODR[0]-O[0],FOY+FODR[1]-O[1],52,120,'The Last Fortress',[['The gate',foDoor,()=>open({id:'fo'})]],{gy:FOY+FODR[1]+12-O[1]});
  for(const d of DGN)if(d.z===z)add(d.x,d.y,52,120,d.n,[[cap(d.door.toLowerCase()),()=>dgDoor()===d,()=>open(NPCS.find(n=>n.id===d.id))]],{gy:d.y+12});
  if(z===30&&!rl)add(RPT[0],RPT[1],48,120,G.rift===1?'The portal':'A broken ring',[[G.rift===1?'Step through':'Look at it',rlNear,rlUse]],{gy:RPT[1]+48});
  if(rl)add(RPE[0]-WX0,RPE[1]-WY0,48,120,'The way home',[['Go home',rlNear,rlUse]],{r:88});

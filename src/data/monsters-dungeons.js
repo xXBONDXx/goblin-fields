@@ -104,3 +104,7 @@ const BOSSQ=[ /* it2: only the dungeons' bosses, no mini-bosses */
    less health and do less damage: 80% and 90% of what the table above says. Down here so bounty pay and monster levels stay the same. The Dragon's Lair stays as it is (it2) */
 for(const [i,k] of [[6,.8],[8,.9]])for(const t of new Set([...AREAS[i].pool.map(q=>q[0]),AREAS[i].mini,AREAS[i].boss])){T[t].hp=Math.round(T[t].hp*k);T[t].d=Math.round(T[t].d*k)}
 
+/* the Forgotten One, the final boss, and the three ash spirits he calls (combat/forgotten-one.js). fo: 1 = him, 2 = a spirit */
+Object.assign(T,{fone:{nm:'The Forgotten One',s:'melee',hp:90000,sp:66,d:52,r:30,c:'#24222a',boss:1,fo:1,a:'giant'},
+ foa1:{nm:'Ash swordsman',s:'melee',hp:700,sp:92,d:30,r:12,c:'#34313b',fo:2,a:'goblin'},foa2:{nm:'Ash archer',s:'ranged',hp:600,sp:74,d:30,r:11,c:'#34313b',fo:2,a:'archer'},foa3:{nm:'Ash caller',s:'magic',hp:600,sp:66,d:30,r:11,c:'#34313b',fo:2,a:'wizard'}});
+Object.assign(CL,{fone:350,foa1:240,foa2:240,foa3:240});

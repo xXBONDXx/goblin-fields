@@ -188,7 +188,8 @@ function rbFall(a,d){RZZ=RLM;if(!P||PRED||!RWD||ACP.has(a.id)||!rbP(P)||dist(P.x
  const fr=mkS('F:frag2',1+Math.floor(Math.random()*2));if(!invAdd(fr))G.claim.push(fr);G.log['F:frag2']=1;
  let n=0;const box=(id,t)=>{lootAdd(id,a.x+(n%2?1:-1)*Math.ceil(n/2)*46,a.y+20);n++;const b=LBX[LBX.length-1];if(b&&b.id===id)b.z=RLM;splat(a.x,a.y-60-n*14,t,rareCol(id));rareLog(nm+' dropped something! Open the box to see what it is.',id)},m=dv('drop');
  if(Math.random()<m/RBRATE)box(rbWid(i),'RARE DROP!');if(Math.random()<m/RBRATE)box(RBPC[i][Math.floor(Math.random()*3)],'RARE DROP!');for(const [k,q] of GEMD[a.t]||[])if(Math.random()<m/q)box('J:'+k,'GEM DROP!');
- note(nm+' falls! It will be back in about 3 minutes.',4);save()}
+ if(G.rbk[i]===1){const l=foLeft();note(nm+' speaks as it falls: '+FOTELL[i]+(l?'  ('+(FOTELL.length-l)+' of '+FOTELL.length+' have told you what they know)':'  You know it all now. The gate of the Last Fortress, by the Ember Volcano, stands open!'),10)}
+ else note(nm+' falls! It will be back in about 3 minutes.',4);save()}
 /* a world copy's RZ from another computer: rebuilt, or null = refused */
 function rzClean(L){if(!Array.isArray(L)||L.length>RZMX)return null;const n=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,out=[];
  for(const z of L){if(!z||!isI(z.k,0,20)||!n(z.x,-2000,1e5)||!n(z.y,-2000,1e5)||!n(z.u,-2000,1e5)||!n(z.v,-2000,1e5)||!n(z.r,1,900)||!n(z.w,0,6)||!n(z.l,-1,60)||!n(z.g,-1,6)||!isI(z.m,0,65535)||!n(z.h,0,400)||!isI(z.o,RBA,HUNT.length-1)&&z.o!==VHB0&&z.o!==DPB0||z.k===1&&!(z.g>0)||(z.k===6||z.k===11||z.k===13)&&!isI(z.m,0,15)||z.k===5&&z.u!==0&&z.u!==1)return null;
@@ -259,7 +260,8 @@ function rbHud(){const a=A.find(a=>a.z===RLM&&!(a.dead>0)&&!a.fz&&ANI[a.t].rb&&a
  if(d.rb===5&&a.bn>0){const i=(a.bn-1)%12,n=i%3;for(let k=0;k<3;k++){const on=i<9&&k===n,x0=mxx-60+k*60,y0=92;ctx.fillStyle=on?(k===2?'#ff5a3a':'#ffc060'):'rgba(20,12,24,.8)';ctx.beginPath();ctx.arc(x0,y0,on?19:15,0,7);ctx.fill();ctx.strokeStyle='#e0a060';ctx.lineWidth=2;ctx.stroke();tx(k===2?'STOP':String(k+1),x0,y0+4,on?'#ffffff':'#e0a060',k===2?10:14,'center')}}
  return true}
 /* the realm's bosses on the big map */
-function rbMap(x0,y0,k){RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+', '+RBW[i][0]+' gear'+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
+function rbMap(x0,y0,k){{const x=x0+(FOX-WX0)*k,y=y0+(FOY-WY0)*k,l=foLeft();ctx.fillStyle='#1a1418';ctx.strokeStyle='#ff6a24';ctx.lineWidth=1.5;ctx.beginPath();for(const [a,b] of[[-7,6],[-7,-6],[-3,-2],[0,-8],[3,-2],[7,-6],[7,6]])ctx.lineTo(x+a,y+b);ctx.closePath();ctx.fill();ctx.stroke();ctx.lineWidth=1;MTIPS.push({x,y,n:'The Last Fortress'+(l?' (shut: '+l+' of '+FOTELL.length+' bosses have not told you what they know)':': its gate is open')})}
+ RBXY.forEach(([wx,wy],i)=>{const x=x0+(wx-WX0)*k,y=y0+(wy-WY0)*k,a=A[RBA+i],dead=a&&a.dead>0,n=G.rbk[i]|0;mIcon('boss',x,y,dead);MTIPS.push({x,y,n:ANI['rb'+(i+1)].n+', '+RBW[i][0]+' gear'+(n?', beaten '+n+(n===1?' time':' times'):'')+(dead?' (back soon)':'')})})}
 /* ---- their figures ---- */
 CAVE3.rls0=RLM3.s;
 Object.assign(CAVE3,{

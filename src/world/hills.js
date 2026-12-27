@@ -12,7 +12,7 @@ function hlNo(){if(HLNO)return HLNO;const L=[],add=(z,x,y,r)=>{const o=WO[z];if(
  for(const z in GSP)if(Array.isArray(GSP[z]))for(const g of GSP[z])add(z,g.x,g.y,70);for(const z in FSPOT)if(Array.isArray(FSPOT[z]))for(const g of FSPOT[z])add(z,g.x,g.y,80);
  for(const h of HUNT){const a=ANI[h[1]];if(a&&(a.rb||a.mb))add(h[0],h[2],h[3],a.rb?620:240)}
  for(const t of TPS)add(t.z,t.x,t.y,140);for(const n of NPCS)if(n.x!=null&&!n.uv)add(n.z||0,n.x,n.y,140);
- for(const v of VSTOP)L.push([v.wx,v.wy,260]);if(INNS)for(const I of INNS)L.push([I.x,I.y,300]);return HLNO=L}
+ for(const v of VSTOP)L.push([v.wx,v.wy,260]);L.push([FOX,FOY+30,820]);if(INNS)for(const I of INNS)L.push([I.x,I.y,300]);return HLNO=L}
 function hlHill(i,j){const k=i+','+j;let h=HLMAP.get(k);if(h!==undefined)return h;h=null;
  let sd=((Math.imul(i+311,83492791)^Math.imul(j+97,19349663))>>>0)%2147483646+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let n=0;n<4;n++)r();
  for(let n=0;n<4&&!h;n++){const R=Math.round(190+r()*230-n*24),x=Math.round(i*HLK+R+30+r()*(HLK-2*R-60)),y=Math.round(j*HLK+R+30+r()*(HLK-2*R-60)),q=r();

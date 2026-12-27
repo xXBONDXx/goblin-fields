@@ -140,7 +140,9 @@ const WST={spin:{n:'Spinning wheel',x:90,y:250},loom:{n:'Loom',x:200,y:250},sew:
 /* the recipes: what you get (id, n of them), the Crafting level, what it takes, the bench (st), its line in the skill guide (gl);
    job: Aurelia may ask for it; f: a piece of house furniture (FURN index) instead of an item */
 const CRR=[],crx=(lv,m)=>Math.round((6+lv*1.4)*(m||1));
-function crrBuild(){const R=(o)=>{o.xp=o.xp||crx(o.lv,o.m);CRR.push(o)};
+/* levelling speed (it2, 2026-12-27, "go with ur pick"): harder recipes give more XP, so 40 to 99 no longer drags. Crafting from level 30 on; Pharmacology from the start (phX in skills/pharmacology.js) */
+const crUp=lv=>1+Math.max(0,lv-30)/15;
+function crrBuild(){const R=(o)=>{o.xp=Math.round((o.xp||crx(o.lv,o.m))*crUp(o.lv));CRR.push(o)};
  R({id:'F:paper',n:2,lv:1,need:[['l:0',1]],st:'wood',gl:'Paper (2 from a log)',xp:8}); /* Sir Tutor Orial's quest (it2, 2026-12-14) */
  R({id:'F:string',lv:1,need:[['F:flax',1]],st:'spin',gl:'Bowstrings',job:1,xp:6});
  R({id:'F:linen',lv:8,need:[['F:flax',2]],st:'loom',gl:'Linen',job:1,xp:12});R({id:'F:wcloth',lv:18,need:[['F:wool',2]],st:'loom',gl:'Woollen cloth',job:1,xp:30});

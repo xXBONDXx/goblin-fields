@@ -2117,6 +2117,7 @@ function check(name, ok, detail) {
   // it2 (2026-12-13): Pharmacology. A wrong pair is sludge with a hint; the right herb + partner at the herb's heat,
   // on the boil, is a new potion in the journal, usable at once; bottling takes one vial a dose; drinking it is a buff
   // that shows in the numbers and the kit; a second of the same kind replaces it; the distiller splits a mixed potion
+  check('harder recipes give more XP, the first ones as before (it2, 2026-12-27)', await ev(`(() => { const x = id => CRR.find(r => r.id === id).xp; return x('F:string') === 6 && x('i:1') === 50 && x('F:star') === Math.round(160 * (1 + 25 / 15)) && CRR.every(r => r.xp > 0 && Number.isInteger(r.xp)) && phX(15) === 2 })()`));
   check('pharmacology: sludge with a hint, discover, bottle, drink a buff, one per kind, distil a mixed one', await ev(`(() => {
     toTown(); const keep = JSON.stringify([G.inv, G.ph, G.lv.pharm, G.xp.pharm]); G.inv = G.inv.map(() => null); G.ph = { j: {}, bf: [], bar: [], hk: {} };
     for (const id of ['E:0', 'E:0', 'E:2', 'E:2', 'h:rabbit:0', 'F:esilk', 'F:esilk', 'l:0', 'l:4']) invAdd(id); for (let i = 0; i < 8; i++) invAdd('F:vial');
@@ -2379,7 +2380,10 @@ function check(name, ok, detail) {
   // hard mode (the 1.0 plan, 2026-12-26)
   // the costume shop with pretend money (the 1.0 plan, 2026-12-26)
   const csh = await ev(`(() => { toTown(); if (G.dev) devOff(); const g0 = JSON.stringify(G), r = []; G = newG(); G.id = 'x'; G.look.name = 'Tester'; const stat = () => { const k = mkKit(); delete k.look; return JSON.stringify(k) };
-    csOpen(); r.push(state === 'town', csBuy(CSH[1]) === false && !(G.cos || []).length); toTown(); shopNuggets(); BT = [];
+    /* everyone can look (Odette Plume at the bank square), but nothing can be bought outside dev mode; what you own you can turn on and off (it2, 2026-12-27) */
+    { P.zn = 7; P.x = 560; P.y = 305; const n = near(); r.push(!!n && n.id === 'csh' && SHOPFN.csh === shopCos); CSPOD.forEach((q, i) => drawCsPod(i)); open(n); r.push(state === 'shop' && tab === 'csh'); for (let i = 0; i < CSH.length; i++) { CSS = i; CSF.t = -1; CSB = true; BT = []; shopCos(); const buy = BT.find(b => b.x === 58 && b.y === 446); buy ? buy.fn() : r.push('no button ' + i) } CSB = false; r.push(csBuy(CSH[1]) === false && !(G.cos || []).length && !G.dev);
+      G.cos = [CSH[2].i]; CSS = 2; BT = []; shopCos(); const wear = BT.find(b => b.x === 58 && b.y === 446), gl = BT.find(b => b.x === 560 && b.y === 126); r.push(!!wear && !!gl); wear.fn(); r.push(csOn(CSH[2]) && csGlow() === 1); wear.fn(); r.push(csOn(CSH[2])); BT = []; shopCos(); BT.find(b => b.x === 58 && b.y === 446).fn(); r.push(!csOn(CSH[2])); gl.fn(); r.push(csGlow() === 0); gl.fn(); r.push(csGlow() === 1); BT.find(b => b.x === 646 && b.y === 126).fn(); r.push(!!CLV && CLV.s === -2 && csSup()); CLV = null; G.cos = []; G.look.ac = []; r.push(csGlow() === 0) }
+    toTown(); shopNuggets(); BT = [];
     const before = stat(); devOn(); const d0 = stat(); csOpen(); r.push(state === 'shop' && tab === 'csh'); CSH.forEach((c, i) => { CSS = i; CSF.t = -1; draw(); r.push(PCOS[c.i].sh === i && !!CSFIT[i] && !csOwn(c)) });
     r.push(csBuy(CSH[0]), csOn(CSH[0]), G.dev.pay === CSPAY - 999, csBuy(CSH[1]), csBuy(CSH[2]), csBuy(CSH[3]), csBuy(CSH[4]) === false, csBuy(CSH[1]) === false, csOn(CSH[3]) && !csOn(CSH[1]));
     r.push(stat() === d0); const k = cleanKit(JSON.parse(JSON.stringify(mkKit()))); r.push(k.look.su === 1, k.look.ac.join() === String(CSH[3].i), cleanKit(Object.assign(mkKit(), { look: Object.assign({}, k.look, { su: 7, ac: [999] }) })).look.su === 0);
@@ -2391,7 +2395,7 @@ function check(name, ok, detail) {
     CSH.forEach((c, k) => { const f = CSLUX[k]({}).fx; r.push(!!f && f.n <= 14); csFx(k, 100, 100, 1, true); csFx(k, 100, 100, 1, false) }); r.push(ctx.globalAlpha === 1);
     CSB = true; CSS = 4; draw(); P.kit = mkKit(); toTown(); draw(); draw(); csTake(); r.push(!csOn(CSH[3]) && csOwn(CSH[3])); csReset(); r.push(!csOwn(CSH[1]) && !G.look.su && G.dev.pay === CSPAY); csBuy(CSH[1]); devOff(); r.push(!G.dev && !(G.cos || []).length && !(G.look.ac || []).length && stat() === before);
     CSB = false; G = JSON.parse(g0); P.kit = mkKit(); return r.every(v => v === true) || JSON.stringify(r) })()`);
-  check('the costume shop: dev mode only, pretend money, looks only (no stat changes), seen online, all gone when dev mode ends', csh === true, String(csh));
+  check('the costume shop: everyone can look, buying in dev mode only with pretend money, looks only (no stat changes), seen online, all gone when dev mode ends', csh === true, String(csh));
   const hard1 = await ev(`(() => { toTown(); const g0 = JSON.stringify(G), r = []; G = newG(); G.id = 'x'; const has = () => { SHOPFN.c && 0; BT = []; shopArea(); return BT.filter(b => b.w === 75 && b.h === 32).length };
     r.push(HARDS.length === AREAS.length && HARDM.every((o, i) => Object.values(o).every(v => v[0] >= 1.1 && v[1] >= 1.1)), has() === 0); G.clr[0] = 1; r.push(has() === 1);
     const k = cleanKit(mkKit()); r.push(canGo(k, 'hard', 0, []) === true && canGo(k, 'hard', 1, []) === false && MODES.includes('hard'));

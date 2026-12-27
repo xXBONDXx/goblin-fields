@@ -48,7 +48,7 @@ function npcLine(x,y,f,bite){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1,u=dx
  ctx.fillStyle='#e04040';ctx.beginPath();ctx.arc(b.x,b.y-2,3,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(b.x-1,b.y-7,2,3);ctx.restore()}
 function drawBankSq(){bkStep();
  ctx.drawImage(bgz(KBG,7),0,0);drawFelled(7);drawGsp(7);;const t=performance.now()/1000;if(V3W)bank3();else for(const [x,y] of KLAMP)flame(x,y-36,t,.7);
- const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));for(const c of CPILE)all.push({y:c[1],f:()=>drawCoins(c)});
+ const nr=near(),all=NPCS.filter(n=>n.z===7&&ibSee(7,n.x,n.y)).map(n=>({y:n.y,f:()=>drawNpc(n,n===nr)}));for(const c of CPILE)all.push({y:c[1],f:()=>drawCoins(c)});CSPOD.forEach((q,i)=>all.push({y:q[1],f:()=>drawCsPod(i)}));
  if(ONLINE){for(const p of PL)if(inTown(p)&&p.zn===7&&ibSee(7,p.x,p.y)){all.push({y:p.y,f:()=>{drawPlayer(p,true);if(p.busy&&p!==P)tx('...',p.x,p.y-46,'#fff',14,'center')}});if(!p.busy)petFollow(p,all)}}
  else if(P.zn===DZ){all.push({y:P.y,f:()=>drawPlayer(P,true)});petFollow(P,all)}
  all.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(!nr)drawChop();

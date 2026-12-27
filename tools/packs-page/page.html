@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Goblin Fields: costume packs</title>
+<meta name="description" content="Every costume in Goblin Fields, and the Supporter Pack. Looks only: the whole game is free.">
+<style>
+@font-face{font-family:"Comic Neue";font-weight:400;font-display:swap;src:url(/fonts/ComicNeue-Regular.woff2) format("woff2")}
+@font-face{font-family:"Comic Neue";font-weight:700 900;font-display:swap;src:url(/fonts/ComicNeue-Bold.woff2) format("woff2")}
+:root{--bg:#130a14;--wood:#24150f;--ink:#f7ecdf;--dim:#c4ad9c;--gold:#ffcf4a;--plum:#7a2a5a;--line:#4a2f3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Comic Sans MS","Comic Sans","Comic Neue",cursive;background:var(--bg)}
+a{color:var(--gold)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav.wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+nav a{font-weight:700;text-decoration:none}nav a:hover{text-decoration:underline}
+nav .play{background:#8fd14f;color:#10200a;border-radius:9px;padding:8px 18px}nav .play:hover{background:#a5e566;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* the big stage: the Supporter Pack between two curtains */
+.stage{position:relative;overflow:hidden;border-bottom:6px solid var(--gold);
+ background:radial-gradient(ellipse 46% 78% at 28% 44%,#ffcf4a3d,transparent 70%),linear-gradient(#3a1230,#1c0b1c)}
+.stage::before,.stage::after{content:"";position:absolute;top:0;bottom:0;width:max(18px,calc((100vw - 1120px)/2));background:repeating-linear-gradient(90deg,#8a2458 0 14px,#6a1a44 14px 26px,#4c1032 26px 34px)}
+.stage::before{left:0}.stage::after{right:0}
+.stage .wrap{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:20px;min-height:560px;padding-top:26px;padding-bottom:26px}
+canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}canvas:active{cursor:grabbing}
+h1{margin:0 0 6px;font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--gold)}
+.lead{margin:0 0 18px;font-size:20px;max-width:32ch}
+.price{font-size:34px;font-weight:900;color:var(--gold);line-height:1}
+.soon{display:inline-block;margin-left:12px;font-size:15px;font-weight:700;color:var(--ink);background:#0008;border-radius:7px;padding:5px 12px;vertical-align:6px}
+.gets{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:7px}.gets li{padding-left:28px;position:relative}
+.gets li::before{content:"★";position:absolute;left:0;color:var(--gold)}
+/* the controls */
+.bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;padding-top:30px}
+h2{margin:0;font-size:clamp(28px,4vw,38px);line-height:1.1}
+.bar p{margin:4px 0 0;color:var(--dim)}
+.sw{display:flex;align-items:center;gap:10px;font:inherit;font-weight:700;color:var(--ink);background:none;border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.sw:hover{border-color:var(--gold)}.sw i{width:42px;height:22px;border-radius:99px;background:#46333c;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] i{background:#4e9a2e}.sw[aria-checked=true] i::after{left:23px}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+/* the costumes */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:22px;padding-bottom:44px}
+.pack{margin:0;background:radial-gradient(ellipse 70% 46% at 50% 46%,color-mix(in srgb,var(--c) 34%,transparent),transparent),var(--wood);border-radius:12px;padding:6px 16px 18px;display:flex;flex-direction:column}
+.pack h3{margin:4px 0 2px;font-size:21px;line-height:1.2}.pack p{margin:0 0 12px;color:var(--dim);font-size:15px;line-height:1.4;flex:1}
+.pack b{font-size:20px;color:var(--gold)}
+/* good to know */
+.know{background:var(--wood);border-top:1px solid var(--line)}.know .wrap{padding-top:36px;padding-bottom:40px;display:grid;grid-template-columns:1fr 1.6fr;gap:16px 40px}
+dl{margin:0;display:grid;gap:16px}dt{font-weight:700;color:var(--gold)}dd{margin:0;max-width:62ch}
+footer.wrap{color:var(--dim);font-size:15px;padding-top:22px;padding-bottom:34px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.stage .wrap{grid-template-columns:1fr;gap:0;padding-left:34px;padding-right:34px}.stage canvas{max-width:400px;margin:0 auto}.stage{background:radial-gradient(ellipse 80% 40% at 50% 28%,#ffcf4a3d,transparent 70%),linear-gradient(#3a1230,#1c0b1c)}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.pack{padding:4px 12px 14px}.know .wrap{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="wrap"><a href="/">Back to all games</a><a class="play" href="/goblin-fields/">Play Goblin Fields</a></nav>
+<section class="stage"><div class="wrap">
+ <canvas id="big" role="img"></canvas>
+ <div><h1>Supporter <span>Pack</span></h1><p class="lead">Keep the game free for everyone, and look like it.</p>
+  <span class="price" id="bigp"></span><span class="soon">Not on sale yet</span>
+  <ul class="gets"><li>Wings of light and a sunlit halo</li><li>Golden sparkles wherever you walk</li><li>A gold star by your name</li><li>A golden glow that everyone can see, whatever you wear</li></ul></div>
+</div></section>
+<div class="wrap bar"><div><h2>Costumes</h2><p>Drag a figure to turn it round. Every pack adds a soft glow.</p></div>
+ <div class="sws"><button class="sw" id="glow" role="switch" aria-checked="true"><i></i>Glow</button><button class="sw" id="spin" role="switch" aria-checked="true"><i></i>Turn and sparkle</button></div></div>
+<div class="wrap grid" id="grid"></div>
+<section class="know"><div class="wrap"><h2>Good to know</h2><dl>
+ <div><dt>Looks only</dt><dd>Nothing here makes you stronger. Every place, monster, item and skill in Goblin Fields is free.</dd></div>
+ <div><dt>Worn over your armour</dt><dd>A costume shows in place of your armour, and the armour still protects you. Your weapon still shows.</dd></div>
+ <div><dt>On or off, whenever you like</dt><dd>Each costume and the glow has its own switch in the game: click the cup at the top right, then Completion log, then Supporter. You wear one costume at a time.</dd></div>
+ <div><dt>Where to find them</dt><dd>From version 158, talk to Odette Plume on the east side of the bank square, just west of town. The shop isn't open yet, so nothing can be bought for now.</dd></div>
+</dl></div></section>
+<footer class="wrap">Goblin Fields, a free game you play in your browser.</footer>
+<script>
+const PACKS=/*@@PACKS@@*/,/*@@N@@*/;
+/* the game's own effect code (csFx), drawing on whichever canvas is ctx */
+let ctx;const CSLUX=PACKS.map(p=>()=>({fx:p.fx}));
+/*@@FX@@*/
+const TINT=['#ffcf4a','#e04838','#8a50d0','#4ea860','#c050b0','#a83038','#40b0a0','#5aa8f0','#c04860'],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={glow:true,spin:!calm},figs=[];
+class Fig{constructor(cv,k){this.k=k;this.p=PACKS[k];this.cv=cv;this.g=cv.getContext('2d');const u=this.p.u;this.w=this.p.w*u;this.h=68*u;cv.width=this.w;cv.height=this.h;this.a=(.95+k*.03)%1;this.seen=false;this.rim=[];this.hold=null;
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',this.p.n+' costume, turning round');
+  cv.addEventListener('pointerdown',e=>{this.hold={x:e.clientX,a:this.a};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(this.hold){this.a=((this.hold.a+(e.clientX-this.hold.x)/cv.clientWidth*.9)%1+1)%1;this.draw()}});
+  for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,()=>{this.hold=null});
+  new IntersectionObserver(L=>{this.seen=L[L.length-1].isIntersecting;if(this.seen)this.load()},{rootMargin:'200px'}).observe(cv)}
+ load(){if(this.img)return;const i=new Image();i.onload=()=>{this.ok=true;this.draw()};i.src=this.p.f;this.img=i}
+ /* the glow: the figure's shape in one colour, spread outwards; made once for each of the pictures in a turn */
+ rimOf(i){if(this.rim[i])return this.rim[i];const f=2/this.p.u,w=Math.ceil(this.w*f),h=Math.ceil(this.h*f),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},t=mk(),o=mk(),tg=t.getContext('2d'),og=o.getContext('2d');
+  tg.drawImage(this.img,(i%COLS)*this.w,Math.floor(i/COLS)*this.h,this.w,this.h,0,0,w,h);tg.globalCompositeOperation='source-in';tg.fillStyle=this.p.su?'#ffc830':'#d8f0ff';tg.fillRect(0,0,w,h);
+  for(const [r,a] of this.p.su?[[2.6,.07],[1.8,.11],[1.1,.18],[.6,.36]]:[[1.5,.08],[1,.14],[.55,.28]]){og.globalAlpha=a*.5;for(let j=0;j<12;j++)og.drawImage(t,Math.cos(j*Math.PI/6)*r*2,Math.sin(j*Math.PI/6)*r*2)}return this.rim[i]=o}
+ draw(){if(!this.ok)return;const g=this.g,u=this.p.u,i=Math.round(this.a*N)%N,x=this.p.w/2*u,y=58*u;g.clearRect(0,0,this.w,this.h);
+  /* the stand */
+  g.fillStyle='#0006';g.beginPath();g.ellipse(x,y+5*u,21*u,7*u,0,0,7);g.fill();g.fillStyle='#4a2a16';g.beginPath();g.ellipse(x,y+3*u,19*u,6.6*u,0,0,7);g.fill();g.fillStyle='#ffcf4a';g.beginPath();g.ellipse(x,y+1*u,18.4*u,6.2*u,0,0,7);g.fill();g.fillStyle='#8a2458';g.beginPath();g.ellipse(x,y+.6*u,17*u,5.5*u,0,0,7);g.fill();
+  ctx=g;csFx(this.k,x,y,u,true);
+  if(S.glow){g.globalAlpha=this.p.su?.85+.15*Math.sin(performance.now()/450):.9;g.drawImage(this.rimOf(i),0,0,this.w,this.h);g.globalAlpha=1}
+  g.drawImage(this.img,(i%COLS)*this.w,Math.floor(i/COLS)*this.h,this.w,this.h,0,0,this.w,this.h);csFx(this.k,x,y,u,false)}}
+const big=document.getElementById('big'),sup=PACKS.findIndex(p=>p.su);figs.push(new Fig(big,sup));document.getElementById('bigp').textContent=PACKS[sup].p;
+PACKS.forEach((p,k)=>{if(p.su)return;const a=document.createElement('article'),c=document.createElement('canvas'),h=document.createElement('h3'),d=document.createElement('p'),b=document.createElement('b');a.className='pack';a.style.setProperty('--c',TINT[k%TINT.length]);h.textContent=p.n;d.textContent=p.d;b.textContent=p.p;a.append(c,h,d,b);document.getElementById('grid').append(a);figs.push(new Fig(c,k))});
+for(const k of ['glow','spin']){const b=document.getElementById(k),set=()=>b.setAttribute('aria-checked',S[k]);set();b.onclick=()=>{S[k]=!S[k];set();figs.forEach(f=>f.draw())}}
+let last=0;function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000);if(t-last<30)return;last=t;if(!S.spin)return;for(const f of figs)if(f.seen&&f.ok){if(!f.hold)f.a=(f.a+dt/11)%1;f.draw()}}requestAnimationFrame(tick);
+</script></body></html>

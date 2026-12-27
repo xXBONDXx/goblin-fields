@@ -1,5 +1,6 @@
 /* ===== the costume shop, with PRETEND money (the 1.0 plan: "free + costumes + Supporter Pack"; it2, 2026-12-26: "do 8", "so you can see it") =====
-   Only in dev mode (the Dev screen's Costume shop button) until it2 decides how it goes live: no real payment is made or asked for anywhere. Looks only: nothing here
+   Buying works in dev mode only, until it2 decides how it goes live: no real payment is made or asked for anywhere. Odette Plume at the bank square (npcs/costumier.js, id csh; it2, 2026-12-27)
+   opens the same screen for everyone: they can look at every pack and turn on or off what they own, and it says the shop isn't open yet. The web page about the packs: tools/packs-page. Looks only: nothing here
    may ever change a fight. A costume is one entry in PCOS (sh = its number in CSH), so it's worn, saved and seen online the way Dorrin's cosmetics are, but on its own.
    CSH: n = name, p = price in cents, d = its line; its look is CSFIT, in the same order. CSH[0] is the Supporter Pack: it also puts a gold star by your name (look.su,
    in the kit's look). Pretend money: G.dev.pay (cents). It and everything bought go when you leave dev mode, like the rest of it.
@@ -132,7 +133,8 @@ function csFit(L,k,s,w){const S=heroSpec(L,[-1,-1,-1],s,w);const A=CSFIT[k](S),B
  if(S.nc)S.cape=null;else if(!L.cp&&S.oc){S.cape=S.oc[0];S.cft=S.oc[1];S.cem=S.oc[2]}if(S.hcut&&S.hair&&S.hair.s===5)S.hair=null;S.cfl=.3;S.cfb=S.robe?.16:0;return S} /* a mohawk is all under the hat; cfl, cfb: the cape swings clear of your heels and lies outside a robe */
 const CSPAY=2000,csM=c=>'$'+(c/100).toFixed(2),csOwn=c=>cosOwn(c.i),csOn=c=>csOwn(c)&&cosOn(c.i);
 let CSS=1,CSB=false,CSF=[]; /* the costume picked, asking to pay?, the little pictures */
-const csOpen=()=>{if(!G||!G.dev)return;CSB=false;open({id:'csh'})};
+const csOpen=()=>{if(!G)return;CSB=false;open({id:'csh'})};
+const csSoon=()=>{note('The shop isn\'t open yet. Nothing can be bought for now.',3);sfx('click')};
 function csBuy(c){if(!G.dev||csOwn(c))return false;const m=G.dev.pay==null?CSPAY:G.dev.pay;if(m<c.p){note('Not enough pretend money. Press + $20.',2.5);return false}
  G.dev.pay=m-c.p;G.cos=(G.cos||[]).concat(c.i);CSB=false;csWear(c);sfx('coin');note(c.n+' is yours! (pretend money)',3);return true}
 function csWear(c){if(!csOwn(c))return;G.look.ac=[c.i];if(c.su)G.look.su=1;save()}
@@ -144,17 +146,18 @@ function csPic(k){const L=G.look,key=JSON.stringify([L.sex,L.skin,L.hair,L.hc,L.
  const F=csZ(hum3(csSpec(L,k),pose3(8))),c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(FENP);SP3=Math.sin(FENP);FENL.forEach((v,i)=>LT3[i]=v);
  try{CSF[k]=pic3(F,-.3,1.8*SCL,(L.body|0)===3?3:2,false)}finally{CP3=c0;SP3=s0;l0.forEach((v,i)=>LT3[i]=v)}return CSF[k]}
 const csSpec=(L,k)=>{const S=csFit(L,k,'none',-1);S.wp=null;return S};
-function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G.dev.pay==null?CSPAY:G.dev.pay;
+function shopCos(){const dev=!!G.dev,any=CSH.some(csOwn),c=CSH[CSS],own=csOwn(c),on=csOn(c),m=!dev||G.dev.pay==null?CSPAY:G.dev.pay;
  /* left: you in the costume you picked */
  card(12,88,262,406);fenStage(24,100,238,272,null,CSS); /* its effect is drawn in fenStage */
  btn(28,340,36,26,'<',()=>fenTurn(-1));btn(222,340,36,26,'>',()=>fenTurn(1));tx('Shown in place of your armour.',143,384,'#bbb',10,'center');tx('The armour still protects you.',143,398,'#bbb',10,'center');
  txFit((c.su?'★ ':'')+c.n,143,424,c.su?'#ffd860':'#fff',14,'center',240);
- if(CSB&&!own){btn(28,446,140,36,'Pay '+csM(c.p),()=>csBuy(c),'#3a6a30');btn(176,446,82,36,'Cancel',()=>{CSB=false})}
- else if(!own)btn(58,446,170,36,'Buy · '+csM(c.p),()=>{CSB=true;sfx('click')},'#6a5a20');
+ if(CSB&&!own&&dev){btn(28,446,140,36,'Pay '+csM(c.p),()=>csBuy(c),'#3a6a30');btn(176,446,82,36,'Cancel',()=>{CSB=false})}
+ else if(!own)btn(58,446,170,36,dev?'Buy · '+csM(c.p):csM(c.p)+' · coming soon',dev?()=>{CSB=true;sfx('click')}:csSoon,dev?'#6a5a20':'#4a4030');
  else btn(58,446,170,36,on?'Take off':'Wear',()=>{on?csTake():csWear(c);sfx('click')},on?null:'#3a6a30');
  /* right: the pretend purse, the Supporter Pack, the costumes */
- card(282,88,506,406);ctx.fillStyle='#5a1a4a';ctx.fillRect(292,98,486,22);tx('TEST SHOP: pretend money only. Nothing here costs real money.',535,113,'#ffc8f0',11,'center');
- txFit('Pretend money: '+csM(m),296,142,'#8fe08f',13,'left',176);if(CSH.some(csOwn))btn(478,126,76,24,G.look.gx?'Glow: off':'Glow: on',csGlowSw,G.look.gx?null:'#3a6a30');btn(560,126,80,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(648,126,130,24,'Start over',csReset,'#5a2a2a');
+ card(282,88,506,406);ctx.fillStyle=dev?'#5a1a4a':'#4a3a14';ctx.fillRect(292,98,486,22);tx(dev?'TEST SHOP: pretend money only. Nothing here costs real money.':'NOT OPEN YET: have a look round. Nothing can be bought for now.',535,113,dev?'#ffc8f0':'#ffe8a0',11,'center');
+ if(dev){txFit('Pretend: '+csM(m),296,142,'#8fe08f',12,'left',106);btn(576,126,64,24,'+ $20',()=>{G.dev.pay=Math.min(99900,m+2000);save();sfx('coin')},'#2a5a30');btn(646,126,132,24,'Start over',csReset,'#5a2a2a')}else txFit(any?'Yours to turn on or off:':'Looks only, no extra power.',296,142,'#ddd',11,'left',190);
+ btn(dev?408:646,126,dev?84:132,24,dev?'My packs':'My packs: on/off',()=>{CLV={s:-2,pg:0,left:0};sfx('click')},'#6a5020');if(any)btn(dev?498:560,126,dev?72:80,24,G.look.gx?'Glow: off':'Glow: on',csGlowSw,G.look.gx?null:'#3a6a30');
  const cell=(k,x,y,w,h)=>{const q=CSH[k],sel=k===CSS;card(x,y,w,h,sel);const p=csPic(k),px=q.su?x+48:x+w/2,py=q.su?y+h-18:y+70;ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,h-4);ctx.clip();if(p&&p.cv){csHalo(p,q.su?2:1,px-p.ax/SCL,py-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,px-p.ax/SCL,py-p.ay/SCL,p.w/SCL,p.h/SCL)}ctx.restore();
   const st=csOn(q)?'Wearing':csOwn(q)?'Yours':csM(q.p),sc=csOwn(q)?'#9d9':'#e8c020';
   if(q.su){tx('★ SUPPORTER PACK',x+100,y+28,'#ffd860',14);wrap(q.d,50).forEach((l,i)=>tx(l,x+100,y+48+i*14,'#ddd',10));tx('Thank you for keeping the game free for everyone.',x+100,y+84,'#a89878',10);tx(st,x+w-14,y+28,sc,14,'right')}
@@ -163,8 +166,8 @@ function shopCos(){if(!G.dev)return;const c=CSH[CSS],own=csOwn(c),on=csOn(c),m=G
  cell(0,292,158,486,96);for(let k=1;k<CSH.length;k++){const j=(k-1)%4,r=(k-1)>>2;if(r<2)cell(k,292+j*123,260+r*106,117,100+(r?0:0))}
  txFit(c.d,535,484,'#bbb',10,'center',490)}
 /* the Supporter page of the completion log (it2, 2026-12-26: "a supporter section in the collection", "a way to turn them on and off"): the packs you own, each on or off, and the glow.
-   Not part of the 100%: nothing you'd have to pay for counts. Until the shop opens for real only dev mode shows it (csSup) */
-const csSup=()=>!!(G&&(G.dev||CSH.some(csOwn)));
+   Not part of the 100%: nothing you'd have to pay for counts. Everyone has the page (it2, 2026-12-27: "players should be able to enable or disable the glow as well as the costumes") */
+const csSup=()=>!!G;
 function drawSup(x,y,w,h){const n=CSH.filter(csOwn).length,g=csGlow();btn(x+14,y+8,70,24,'< Back',()=>{CLV={s:-1,pg:0,left:0};sfx('click')});tx('SUPPORTER',x+98,y+27,'#ffd860',16);tx(n+' of '+CSH.length+' packs yours',x+w-54,y+26,'#ddd',12,'right');
  inset(x+14,y+42,w-28,44,n&&!G.look.gx?'#3a3016':null);tx(n?(csOwn(CSH[0])?'Golden Supporter glow':'Soft pack glow'):'Any pack gives you a glow, the Supporter Pack a golden one',x+28,y+61,n?'#ffe080':'#ddd',13);tx(n?(g?'On: everyone sees it round you.':'Off: nobody sees it.'):'Looks only. The whole game stays free.',x+28,y+77,'#aaa',10);
  if(n)btn(x+w-150,y+50,124,28,g?'Glow: on':'Glow: off',csGlowSw,g?'#3a6a30':'#5a2a2a');
@@ -173,5 +176,11 @@ function drawSup(x,y,w,h){const n=CSH.filter(csOwn).length,g=csGlow();btn(x+14,y
   if(p&&p.cv){ctx.globalAlpha=own?1:.3;if(own&&!G.look.gx)csHalo(p,c.su?2:1,cx-p.ax/SCL,fy-p.ay/SCL,SCL,1.8);ctx.drawImage(p.cv,cx-p.ax/SCL,fy-p.ay/SCL,p.w/SCL,p.h/SCL);ctx.globalAlpha=1}
   txFit((c.su?'★ ':'')+c.n,cx,by+ch-42,own?c.su?'#ffd860':'#fff':'#998',12,'center',cw-10);
   if(own)btn(bx+14,by+ch-34,cw-28,26,on?'On':'Off',()=>{on?csTake():csWear(c);sfx('click')},on?'#3a6a30':'#5a2a2a');else tx('Not yours yet',cx,by+ch-17,'#887',10,'center')});
- {const bx=x+14+4*(cw+8),by=y+94+ch+8;if(G.dev)btn(bx+14,by+ch/2-28,cw-28,30,'Costume shop',()=>{CLV=null;csOpen()});tx('One costume',bx+cw/2,by+ch/2+24,'#aaa',10,'center');tx('at a time',bx+cw/2,by+ch/2+38,'#aaa',10,'center')}}
+ {const bx=x+14+4*(cw+8),by=y+94+ch+8;btn(bx+14,by+ch/2-28,cw-28,30,'See the shop',()=>{CLV=null;if(state!=='shop')csOpen()});tx('One costume',bx+cw/2,by+ch/2+24,'#aaa',10,'center');tx('at a time',bx+cw/2,by+ch/2+38,'#aaa',10,'center')}}
 SHOPFN.csh=shopCos;NAME.csh='COSTUME SHOP';GREET.csh='Looks only. The whole game stays free. Every pack adds a glow round you.';
+/* Odette Plume's show at the bank square: two stands with a figure each, trying on the costumes in turn. Show only, nothing solid */
+const CSPOD=[[534,252,0],[592,258,4]],CSPL=[{sex:1,skin:1,hair:2,hc:3,shirt:0,legs:5,body:0},{sex:0,skin:2,hair:1,hc:1,shirt:0,legs:5,body:0}];
+const POD3=()=>[].concat(lat3(0,0,0,15,14,3,18,'#5a3a1e'),lat3(0,3,0,13,13,2,18,'#7a2a5a'),lat3(0,5,0,13.4,13.4,.7,18,'#e8c040'));
+function drawCsPod(i){const [x,y,o]=CSPOD[i],k=(Math.floor(Date.now()/8000)+o)%CSH.length,at=WO[DZ]||[0,0],z=DZ,f=()=>{const d=DZ;DZ=z;U3(x,y);sh3(x,y,15);m3('cspod',POD3,x,y,CAMYAW,8,false,{st:1});U1(x,y);const fy=y-5.7*CP3;csFx(k,x,fy,1,true);U3(x,y);
+  m3('cspod:'+i+':'+k,po=>csZ(hum3(csSpec(CSPL[i],k),po)),x,y,yaw3(0,1),8,false,{gl:CSH[k].su?2:1,dy:-5.7*CP3});U1(x,y);csFx(k,x,fy,1,false);DZ=d};
+ if(V3W)UP3.push({wx:at[0]+x,wy:at[1]+y,f:()=>{OX3=at[0];OY3=at[1];f()}})}

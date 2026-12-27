@@ -205,7 +205,7 @@ function phAdd(id){const B=BRW;if(B.ph!=='brew')return;if(hasN(id)<1)return;cons
   if(!r)return phFail(phHint(h.id,o.id));
   phKnow(h.id,band);B.rec=r;const isNew=!G.ph.j[r.k];B.q1=(h.q+o.q)/2;sfx('brew');
   B.msg=(isNew?'NEW POTION! ':'')+r.n+'. You can bottle it now, or add more to it ('+(phMax(r)-2)+' more step'+(phMax(r)-2>1?'s':'')+').'+(B.q1<.75?' It could have gone in better: '+(h.ts<.8||o.ts<.8?'add things as the boil rolls hardest.':'mind the heat.'):'');
-  if(isNew){G.ph.j[r.k]={n:0,b:0};B.disc=B.t;G.xp.pharm+=sxp('pharm',20+r.lv*3);lvl('pharm');note('A new potion for your journal: '+r.n+'!',4)}
+  if(isNew){G.ph.j[r.k]={n:0,b:0};B.disc=B.t;G.xp.pharm+=sxp('pharm',(20+r.lv*3)*phX(r.lv));lvl('pharm');note('A new potion for your journal: '+r.n+'!',4)}
   save();return}
  if(rec&&step>=2){const band=phHeatOf(id,rec),hs=phHeatS(B.heat,band),q=hs*ts,st=B.steps[B.steps.length-1];st.q=q;st.hs=hs;
   const e=id===('E:'+rec.h)?{p:.18,n:'makes it stronger'}:id===rec.r?{p:.12,n:'makes it stronger'}:PHENH[id];
@@ -217,11 +217,12 @@ function phHint(a,b){const L=PHR.filter(r=>'E:'+r.h===a&&!G.ph.j[r.k]&&r.lv<=phL
  const nm=iName(a).toLowerCase();if(!L.length)return 'Sludge. The '+nm+' and the '+iName(b).toLowerCase()+' fight each other. Nothing new for '+nm+' at your level.';
  const r=L[Math.floor(Math.random()*L.length)],H={'h':'something from a hunt','q':'a fish','F':'something rare from the wide world','A':'a rune','G':'a gem','n':'something from the mine','l':'a log'};
  return 'Sludge. But it nearly took: the '+nm+' wants '+(H[r.r[0]]||'something else')+' ('+PHFX[r.fx[0]][0].toLowerCase()+'?).'}
+const phX=lv=>1+lv/15; /* how much more XP a recipe of this level gives (see crUp, data/items.js) */
 function phFail(m){const B=BRW;B.ph='fail';B.fail=B.t;B.msg=m;sfx('fizz');G.xp.pharm+=sxp('pharm',2);lvl('pharm');save()}
 function phBottle(){const B=BRW,r=B.rec;if(!r)return;const v=hasN('F:vial');if(v<1)return note('You need empty vials to bottle it. Veylin sells them, or blow them from molten glass.',3.5);
  const stirK=1.25-.4*B.h,dur=300*(1+(B.ed||0))*(.6+.9*B.h),pot=100*(1+(B.ep||0))*(.75+.35*B.q1)*stirK*phMult(r),n=Math.min(v,phDoses(B.q1)),id=phMk(r.k,pot,dur,r.f?9:0);
  takeId('F:vial',n);if(!invAdd(mkS(id,n))){for(let i=0;i<n;i++)invAdd('F:vial');return note('Your inventory is full!',2)}
- const j=G.ph.j[r.k];j.n++;j.b=Math.max(j.b,Math.round(pot));const st=B.steps.length-1,x=Math.round((10+r.lv*1.6)*(1+.25*(st-1))*(.5+.5*B.q1));G.xp.pharm+=sxp('pharm',x);lvl('pharm');G.log[id]=1;
+ const j=G.ph.j[r.k];j.n++;j.b=Math.max(j.b,Math.round(pot));const st=B.steps.length-1,x=Math.round((10+r.lv*1.6)*phX(r.lv)*(1+.25*(st-1))*(.5+.5*B.q1));G.xp.pharm+=sxp('pharm',x);lvl('pharm');G.log[id]=1;
  B.ph='done';B.out=mkS(id,n);B.msg='You fill '+n+' vial'+(n>1?'s':'')+(n<phDoses(B.q1)?' (you had no more empty vials)':'')+'. +'+Math.round(sxp('pharm',x))+' Pharmacology XP.'+(r.f?' Now let it ferment in a barrel.':'');sfx('pour');save()}
 function phAgain(){const B=BRW;Object.assign(B,{ph:'brew',steps:[],rec:null,ep:0,ed:0,q1:0,cols:[],h:1,out:null,disc:0,wasted:0,msg:'Fresh water in the pot. Add a herb and its partner.'})}
 /* the distiller (it2: "separates useful properties from mixtures ... lose some in the process but more potent") */
@@ -229,14 +230,14 @@ function phDistGo(i){const id=G.inv[i];if(!id||!phIsPot(id))return;const b=sBase
  BRW.dist={id:b,cnt:qty(id),t:0,ok:0,b:2+Math.floor(Math.random()*2),f:1.5,n:1.5};BRW.ph='drun';BRW.msg='Keep the heat in the gold band while it runs (Stoke / Damp).';G.inv[i]=null}
 function phDistEnd(){const B=BRW,d=B.dist,r=phRec(d.id),s=d.ok/7,keep=cl(.45+phLv()/250+.2*s,.4,.9),n=Math.max(1,Math.floor(d.cnt*keep)),p=phP(d.id),dd=phD(d.id),out=[];
  if(r.fx.length>1){out.push(phMk(r.k,p*1.25,dd,1),phMk(r.k,p*1.25,dd,2))}else out.push(phMk(r.k,p*1.3,dd*.85,3));
- const got=out.map(id=>mkS(id,n));for(const g of got)if(!invAdd(g))G.claim.push(g);G.xp.pharm+=sxp('pharm',8+r.lv*.8);lvl('pharm');sfx('pour');
+ const got=out.map(id=>mkS(id,n));for(const g of got)if(!invAdd(g))G.claim.push(g);G.xp.pharm+=sxp('pharm',(8+r.lv*.8)*phX(r.lv));lvl('pharm');sfx('pour');
  B.ph='ddone';B.out=got;B.msg='Done: '+(out.length>1?'two pure potions':'a stronger potion')+', '+n+' dose'+(n>1?'s':'')+(out.length>1?' each':'')+' from '+d.cnt+(s>.7?'. A clean run!':s<.35?'. The heat wandered: you lost more.':'.');save()}
 /* the fermenting barrel: casks finish in real time (it2: "7a", even while you're away) */
 const PHCASK=4,phFerm=()=>Math.round(15*60000*(1-phLv()/200)*((PHA[BRW&&BRW.z]||{}).ferm||1));
 function phCask(i){const id=G.inv[i];if(!id||!phIsPot(id)||phM(sBase(id))!==9)return;if(G.ph.bar.length>=PHCASK)return note('Every cask is full.',2);
  const b=sBase(id),n=qty(id);G.inv[i]=null;G.ph.bar.push({id:b,n,end:Date.now()+phFerm()});sfx('plop');save();note('Sealed in a cask. It will be ready in about '+Math.round(phFerm()/60000)+' minutes.',3)}
 function phUncask(j){const c=G.ph.bar[j];if(!c||Date.now()<c.end)return;const id=phMk(phRec(c.id).k,phP(c.id)*1.15,phD(c.id)*1.2,0);if(!invAdd(mkS(id,c.n)))return note('Your inventory is full!',2);
- G.ph.bar.splice(j,1);G.xp.pharm+=sxp('pharm',10+phRec(c.id).lv);lvl('pharm');G.log[id]=1;sfx('pour');save();note('You draw off '+c.n+' dose'+(c.n>1?'s':'')+' of '+phRec(c.id).n+'.',3)}
+ G.ph.bar.splice(j,1);G.xp.pharm+=sxp('pharm',(10+phRec(c.id).lv)*phX(phRec(c.id).lv));lvl('pharm');G.log[id]=1;sfx('pour');save();note('You draw off '+c.n+' dose'+(c.n>1?'s':'')+' of '+phRec(c.id).n+'.',3)}
 /* ---- the screen ---- */
 function drawBrw(){const B=BRW;if(!phNear()){BRW=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;
  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);card(x,y,w,h);

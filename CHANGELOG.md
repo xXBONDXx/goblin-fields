@@ -8,6 +8,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
   them, teaches you which weapon beats which on three dummies, and takes you through every skill with a tool of your own to keep. Then a messenger runs in: the town is
   under attack. Watch Halden's last stand against the Forgotten One. Every character sees it once, and you can skip it. To see it again, press Intro in Options
   while you play on your own. (Version 160, not on the game server yet.)
+- The last stand moves smoothly: Halden and the Forgotten One turn, walk and swing without their swords jumping, and he staggers when he's cut. The story now goes on
+  "some time later". (Version 160.)
 - **The town has a name: Brightward**, after the hero who saved it. His statue stands in the square, by the fountain.
 - Sir Tutor Orial now goes by just Orial. His quest and his guide book are the same.
 - **Version 159 is live on the game server** (the final boss and his fortress, the Oblivion gear, and the Mini Forgotten One pet).

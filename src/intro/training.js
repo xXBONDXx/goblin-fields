@@ -69,7 +69,7 @@ function inNext(){const q=INST[IN.s];if(q.end)q.end();if(q.sk&&q.verb)inXp(q.xk|
 function inEnd(){const I=IN;if(!I)return;if(I.nw)for(const q of INST)if(q.tl)for(const id of q.tl)if(id[0]!=='f'&&!hasN(id))giveItem(id);
  IN=null;INJ=null;G.intro=1;down=false;if(!I.nw)G.style=I.st0;PRT=[];FX=[];CAM3=null;CAMT=CAMYAW=0;setPit(36);if(P)P.pray=false;
  if(I.then==='online'){save();openLobby();return}
- toTown();if(!I.nw)atBack();save();if(I.nw){P.x=STATUE[0]+46;P.y=STATUE[1]+8;note('Many years later, the town stands again. '+HERO1+'\'s statue watches over it. Your story starts here, '+G.look.name+'.',9)}}
+ toTown();if(!I.nw)atBack();save();if(I.nw){P.x=STATUE[0]+46;P.y=STATUE[1]+8;note('Some time later, the town stands again. '+HERO1+'\'s statue watches over it. Your story starts here, '+G.look.name+'.',9)}}
 const inSkip=()=>{if(IN)inEnd()};
 /* what E (or a tap on the box) does: the next line, or the step's job */
 function inUse(){const q=INST[IN.s];if(IN.out||IN.cut)return;

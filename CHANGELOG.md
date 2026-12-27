@@ -4,6 +4,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 
 ## 2026-12-27
 
+- **Version 159 is live on the game server** (the final boss and his fortress, the Oblivion gear, and the Mini Forgotten One pet).
 - **The final boss: the Forgotten One.** A black fortress with lava running through it now stands by the Ember Volcano in the Forgotten Realm. Its gate is shut. Every
   boss of the realm tells you one thing the first time you beat it, and when all 21 have spoken the gate opens. Behind it waits the Forgotten One, level 350. He fights with
   a sword, a crossbow and magic, and what hurts him most changes with the weapon he holds. Everything he does shows on the floor first. At two thirds of his health he

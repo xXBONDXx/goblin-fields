@@ -45,7 +45,7 @@ const FB3={hum:1,h:2.6,th:1.12,shw:1.16,lg:1.4,tl:1.12,hs:.88,al:1.46,ath:1.05,s
   /* the torn cape, red inside, and a rag in front */
   add(grp3({y:T1+.6,z:-3.7*k,rx:.17+(S.cw||0)},fbRags([19,22,25,21.5,26,23,18.5].map(v=>v*L/12*.9),1.9*k,sw+.02,'#1b181f','#8a1410'),grp3({z:.8},fbRags([17,20,23,20,24,21,17].map(v=>v*L/12*.86),1.8*k,sw,'#5e100e','#5e100e'))));
   if(!S.nf)add(grp3({y:T0+.6,z:3.5*k},fbRags([7.5,10.5,8],1.35*k,-sw-.06,'#4a0f10','#8a1410')));
-  if(S.bk!=null){const I=S.sw,h=fbTo(I.o),w=S.bk;add(grp3({x:mixJ(h[0],-10*k,w),y:mixJ(h[1],T1-9+Math.sin(S.n)*.8,w)+Math.sin(w*Math.PI)*6,z:mixJ(h[2],-6*k,w)-Math.sin(w*Math.PI)*5,rx:I.a*(1-w),ry:I.b*(1-w),rz:.3*w},fbSword(S.n)))} /* the sword leaves his hand and floats behind him while the bow is out */
+  if(S.bk!=null){const I=S.sw,h=fbTo(I.o),w=S.bk;add(grp3({x:mixJ(h[0],14*k,w)+Math.sin(w*Math.PI)*5,y:mixJ(h[1],T1-10+Math.sin(S.n)*.8,w)+Math.sin(w*Math.PI)*4,z:mixJ(h[2],-11*k,w),rx:I.a*(1-w),ry:I.b*(1-w),rz:-.22*w},fbSword(S.n)))} /* the sword leaves his hand and floats behind him while the bow is out */
   return F}};
 let FBX={}; /* what the figure's parts need to know about this picture */
 /* ---- his moves: keyframes of u 0-1 (joints.js has the fields) ---- */
@@ -69,11 +69,12 @@ function fbArms(K,u){let i=0;while(i<K.length-2&&u>=K[i+1][0])i++;const gA=K[i][
 /* the ranged move is the bow's own, with a bow made of red light that grows in his hand and is gone again after the shot; it lets go at FBHIT.
    w: how much of the bow's pose there is (his arms go there from the sword and back) */
 const fbBw=u=>{const e=q=>q*q*(3-2*q);return e(cl(u/.2,0,1))*e(cl((1-u)/.2,0,1))};
-const FBZ=1.8; /* how big the bow is */
-function fbBow(u){const I=fbArms(FBMV.idle,0),w=fbBw(u),TW=.92,T1=FBS.jy+21,e=(a,b)=>{const q=fbOn(u,a,b);return q*q*(3-2*q)},d=4.4*e(.24,.48)*(1-fbOn(u,FBHIT-.005,FBHIT+.02)),y=T1-3.4,z=16.4,st=z-(3.4+d)*FBZ,af=e(FBHIT,FBHIT+.12);
- const R=mixJ([-1.6,y,st],[4.5,y-3,-6],u<FBHIT?0:af),o=unTw([-1.6,y,z],TW); /* side on, the bow arm straight at the foe; after the shot the other hand opens behind him */
- if(u>=FBHIT&&u<FBHIT+.12)R[2]=mixJ(z-7.8*FBZ,-6,af);
- return {s1:1,a:0,b:mixJ(0,-TW,w),r:0,bow:1,o:mixJ(I.g[1],fbBk(fbIn(-1,o)),w),g:[mixJ(I.o,fbBk(fbIn(1,unTw(R,TW))),w),[0,0,0]],bw:[d,u>.17&&u<FBHIT?1:0],tw:mixJ(I.tw,TW,w),ln:mixJ(I.ln,-.04,w),lg:mixJ(I.lg,[[-.42,.24],[.4,.2]],w),hy:mixJ(I.hy,-TW*.9,w),sw:I}}
+const FBZ=1.9,FBTW=.5,FBCANT=.95; /* how big the bow is, how far he turns side on, and how far the bow is tipped over: held upright it is only a bar in front of his face (it2) */
+function fbBow(u){const I=fbArms(FBMV.idle,0),w=fbBw(u),TW=FBTW,T1=FBS.jy+21,e=(a,b)=>{const q=fbOn(u,a,b);return q*q*(3-2*q)},dr=e(.26,.5),d=3.6*dr*(1-fbOn(u,FBHIT-.005,FBHIT+.02)),hold=u<FBHIT?dr:0;
+ const x=-4,y=T1-1.5-2*(1-dr),z=20.5+(u>=FBHIT?1.2*(1-e(FBHIT,.7)):0),af=e(FBHIT,FBHIT+.2);
+ const R=mixJ([x,y,z-(3.4+3.6*dr)*FBZ],[16,y+2,1],u<FBHIT?0:af); /* he lets go, and his hand flies back and out */
+ return {s1:1,a:0,b:mixJ(0,-TW,w),rl:FBCANT*w,r:0,bow:1,o:mixJ(I.g[1],fbBk(fbIn(-1,unTw([x,y,z],TW))),w),g:[mixJ(I.o,fbBk(fbIn(1,unTw(R,TW))),w),[0,0,0]],bw:[d,u>.17&&u<FBHIT?1:0],tw:mixJ(I.tw,TW,w),ln:mixJ(I.ln,-.1*hold,w),lg:mixJ(I.lg,[[-.46,.26],[.42,.2]],w),hy:mixJ(I.hy,-TW*.9,w),sw:I,
+  poles:[[.9,-.35,-.75],mixJ([.9,-.35,-.75],[1,.3,-.25],w)]}} /* the elbow of the hand on the string points out to the side */
 function fbPose(act,u,wk){u=Math.max(0,Math.min(.9999,u));const J=act==='ranged'?fbBow(u):fbArms(FBMV[act]||FBMV.idle,u);J.pole=[.9,-.35,-.75]; /* his elbows always point out, down and back */
  if(wk!=null){const a=wk/8*Math.PI*2;J.wk=a;J.lg=[-1,1].map(d=>[-Math.sin(a)*d*.46,.1+.6*Math.max(0,Math.cos(a)*d)])}return J}
 function fbFig(act,q,wk){const n=fbN(act),u=q/n,b=act==='ranged',J=fbPose(act,u,wk),w=b?fbBw(u):0,S=Object.assign({},FB3,{J},b?{wp:'bow',bowc:FBR,bz:.02+FBZ*w*w}:null);

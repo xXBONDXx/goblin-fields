@@ -17,6 +17,8 @@ function bend3(F,y,e,r,c,rigid){if(Math.abs(e)<.02)return F.concat(rigid||[]);co
 /* an arm from the shoulder s to the hand h: how to turn it and bend its elbow. half: half the arm's length; out: the elbow's way out */
 function reach3(s,h,half,out){let v=[h[0]-s[0],h[1]-s[1],h[2]-s[2]],d=Math.hypot(...v)||.01;const st=Math.max(1,Math.min(1.3,d/(half*1.98)));d=Math.min(d,half*1.98*st);const L=half*st,m=Math.hypot(...v),u=v.map(q=>q/m);
  const e=-(Math.PI-Math.acos(Math.max(-1,Math.min(1,1-d*d/(2*L*L)))));return {e,st,p:-Math.acos(Math.max(-1,Math.min(1,-u[1]))),q:Math.atan2(u[0],u[2]),out}}
+/* the elbow's way out so that it points along (x, y, z) whatever the arm does (a pose's pole: for a right arm, mirrored for the left) */
+function pole3(R,x,y,z){const cq=Math.cos(R.q),sq=Math.sin(R.q),cp=Math.cos(R.p),sp=Math.sin(R.p),a=x*cq-z*sq,b=x*sq+z*cq;return Math.atan2(-a,-(b*cp-y*sp))}
 /* keyframes [t, pose, ease]: the pose at q (0-1). ease: 'in' speeds up into the key (a blow), 'out' slows into it, else both */
 function mixJ(a,b,t){if(typeof a==='number')return a+(b-a)*t;if(Array.isArray(a))return a.map((v,i)=>mixJ(v,b[i],t));if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=mixJ(a[k],b[k]===undefined?a[k]:b[k],t);return o}return a}
 function kf3(K,q){let i=0;while(i<K.length-2&&q>=K[i+1][0])i++;const A=K[i],B=K[i+1],t=Math.max(0,Math.min(1,(q-A[0])/(B[0]-A[0]||1))),z=B[2];return mixJ(A[1],B[1],z==='in'?t*t:z==='out'?1-(1-t)*(1-t):t*t*(3-2*t))}

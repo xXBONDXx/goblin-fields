@@ -173,6 +173,7 @@ In the order they're joined:
 | `player/gems.js` | enhanced gems |
 | `skills/magma-behemoth.js` | the Magma Behemoth |
 | `world/realm-bosses.js` | the Forgotten Realm's bosses: who, where, their attacks and what those put on the ground (`RZ`), their drops and looks |
+| `3d/final-boss.js` | the final boss's look, his sword and his moves for all three styles and for summoning (`fbDraw`); he isn't in the world yet |
 | `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |
 | `ui/title-and-overlays.js` | title, making a character, death and win screens, and draw() |
 | `online/online.js` | online co-op |

@@ -71,7 +71,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  if(J&&J.o){ /* both hands on a tool */
   const jy=J.s1?T1-21:0,jx=J.s1?AX/6.9:1,jz=J.s1?3*(k-1):0,jp=q=>[q[0]*jx,q[1]+jy,q[2]+jz],Jo=jp(J.o); /* s1: at this body's own shoulders (weapon-moves.js) */
   const ca=Math.cos(J.a),sa=Math.sin(J.a),D=[sa*Math.sin(J.b),ca,sa*Math.cos(J.b)],half=(al+1)/2;
-  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55),F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
+  for(const d of[1,-1]){const gr=J.g[d>0?0:1],s=[d*AX,T1-1.2,0],h=Array.isArray(gr)?J.bow&&d<0?Jo:jp(gr):gr==null?[d*(AX+1),T1-al*.9,2]:Jo.map((v,i)=>v+D[i]*gr),R=reach3(s,h,half,d*.55);if(J.pole)R.out=pole3(R,d*J.pole[0],J.pole[1],J.pole[2]);const F0=armH(d).map(f=>({...f,p:f.p.map(([x,y,z])=>[x,y*R.st,z])}));
    add(grp3({x:s[0],y:s[1],z:s[2],rx:R.p,ry:R.q},grp3({ry:R.out},grp3({rx:-R.e/2},bend3(F0,-half*R.st,R.e,er,ac,S.off&&d<0&&typeof gr!=='number'&&!J.bow?gO||S.off(k,al):[])))))}
   if(J.bow)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},bwK(S.gm?bowJ(S.bowc,J.bw[0],J.bw[1]).concat(gemFig(S)):bowJ(S.bowc||'#8a5a2a',J.bw[0],J.bw[1]),S.bz,1)));else if(wp)add(grp3({x:Jo[0],y:Jo[1],z:Jo[2],rx:J.a,ry:J.b},grp3({ry:J.r||0},wpn3(Object.assign({},S,{tr:0}),-1,0).concat(gemHand(Object.assign({},S,{tr:0}),-1,0)))))}
  else{
@@ -141,6 +141,7 @@ function wpn3(S,al,at){
  /* the Godot job tools (it2, 2026-12-22): the same frames as the shapes they replace, which stay for when the models are missing */
  const TMQ=(n,c)=>{const F=mdl('tool_'+n)&&mq('tool_'+n,c);return F?[F]:null};
 const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt(S.gp,'wpn');if(gw)return grp3({y,rx:w==='spear'?S.tr===0?0:at?2.6:1.1:w==='staff'||w==='wand'?S.tr===0?0:at?1.6:.45:R},gw); /* it2: blades point forward, the way the face looks (they used to lean backwards) */
+ if(w==='fsword')return grp3({y,rx:R},fbSword(FBX.n));
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));
  if(w==='club')return grp3({y,rx:R},lat3(0,-3,0,1.4,3.6,22,8,S.wc||'#6a4424'),...[0,1,2,3,4].map(i=>grp3({x:Math.cos(i*1.26)*3.2,y:14+i*1.6,z:Math.sin(i*1.26)*3.2,rz:-Math.cos(i*1.26)*1.4,rx:Math.sin(i*1.26)*1.4},lat3(0,0,0,.8,0,2.4,4,'#c8c8d0'))));

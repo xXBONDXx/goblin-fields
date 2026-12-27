@@ -27,6 +27,11 @@ for (let k = 0; k < n; k++) {
   if (r.cut) { console.error('pack ' + k + ' does not fit its picture: ' + r.cut); process.exitCode = 1; }
   const buf = Buffer.from(r.img.split(',')[1], 'base64'), f = r.d.n.toLowerCase().replace(/[^a-z]+/g, '-') + '.webp'; fs.writeFileSync(path.join(OUT, f), buf); kb += buf.length / 1024; packs.push(Object.assign(r.d, { f }));
 }
+/* thumb.webp: the Supporter Pack from the front with its glow, for the link on the server's front page */
+const th = await p.evaluate(() => { const k = CSH.findIndex(c => c.su), F = csZ(hum3(csSpec({ sex: 0, skin: 1, hair: 1, hc: 2, shirt: 0, legs: 5, body: 0 }, k), pose3(8))), c0 = CP3, s0 = SP3, l0 = LT3.slice(), cv = document.createElement('canvas'); CP3 = Math.cos(FENP); SP3 = Math.sin(FENP); FENL.forEach((v, i) => LT3[i] = v);
+  let q; try { q = pic3(F, 0, 4, 2, false); } finally { CP3 = c0; SP3 = s0; l0.forEach((v, i) => LT3[i] = v); }
+  cv.width = q.w + 48; cv.height = q.h + 48; const keep = ctx; ctx = cv.getContext("2d"); const R = csRim(q, 2, 4), f = R.f; try { ctx.drawImage(R.cv, 24 - R.m / f, 24 - R.m / f, R.cv.width / f, R.cv.height / f); ctx.drawImage(q.cv, 0, 0, q.w, q.h, 24, 24, q.w, q.h); } finally { ctx = keep; } return cv.toDataURL('image/webp', .88); });
+fs.writeFileSync(path.join(OUT, 'thumb.webp'), Buffer.from(th.split(',')[1], 'base64'));
 const fx = await p.evaluate(() => csFx.toString()); await b.close();
 const page = fs.readFileSync(path.join(HERE, 'page.html'), 'utf8').replace('/*@@PACKS@@*/', () => JSON.stringify(packs)).replace('/*@@FX@@*/', () => fx).replace('/*@@N@@*/', 'N=' + N + ',COLS=' + COLS);
 fs.writeFileSync(path.join(OUT, 'index.html'), page); console.log('wrote site/packs: ' + n + ' packs, ' + Math.round(kb) + ' KB of pictures');

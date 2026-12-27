@@ -109,14 +109,17 @@ function rollDrops(e,rate){
   hqDrop(q,e); /* the house quest's deed (ui/shops.js) */
   {const br=BCROLL[e.t];if(br){const r=rnd();if(r<br[1]&&mine(q)&&!owned(br[0]))capeDrop(q,e,br[0])}} /* guaranteed until you own it (only this computer's save decides: no roll) */
   egRoll(q,e,rate/DROP_RATE);if(e.t==='htb5')riftRoll(q,e,rate/DROP_RATE);
-  if(rnd()>=rate*taskUp(q,e)*20/(spOn()||mode==='fone'?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
-  const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];
+  if(e.t==='fone'){for(const [r,L] of FOROLL)if(rnd()<r*taskUp(q,e)*kdv(q,'drop'))rareDrop(q,e,L[SR(0,L.length-1)]);continue} /* his weapons and his armour have odds of their own */
+  if(rnd()>=rate*taskUp(q,e)*20/(spOn()?20:(q.kit.dc||[])[e.ai!=null?e.ai:cur]||20)*kdv(q,'drop'))continue;
+  const L=BOSSDROP[e.t].filter(id=>!id.startsWith('d:b')),id=L[SR(0,L.length-1)];rareDrop(q,e,id);
+ }
+}
+function rareDrop(q,e,id){
   FX.push({x:e.x,y:e.y,r:110,t:.3,col:'#ffd84a'});burst(e.x,e.y,40,['#ffd84a','#fff2a0'],200,1,60);
-  if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}continue}
+  if(!mine(q)){if(q!==P){splat(e.x,e.y-64,pn(q)+': RARE DROP!','#ffd84a');rareLog(pn(q)+' got a rare drop!',id)}return}
   runDrops.push(id);
   splat(e.x,e.y-64,'RARE DROP!','#ffd84a');lootAdd(id,e.x,e.y);rareLog('You got a rare drop! Open the box to see what it is.',id);
   save();
- }
 }
 /* the magic specials (it2, 2026-12-14: "fireworks go off when you level up, so change the look of the magic special; each unique should have
    a unique special that does different things"). Every staff's special is an arcane nova: a rune circle at the target pulls in and bursts.

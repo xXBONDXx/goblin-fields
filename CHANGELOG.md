@@ -11,7 +11,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
   from the beginning. Alone or with a team. (Version 159.)
 - **His armour looks like his.** Worn, the Oblivion sets now look like the end of the game: great burning horns and spiked shoulders for melee, a horned hood, black
   steel feathers and a quiver of burning bolts for ranged, a cowl under a burning halo for magic. The whole set gives off embers, and every piece has a new picture.
-- **What the Forgotten One drops.** 1 in 20 each time you beat him: his sword, his crossbow, the fire he throws, or his helm, cuirass or greaves. Whole, they are the best
+- **What the Forgotten One drops.** Each time you beat him there's a 1 in 100 chance of his helm, cuirass or greaves, and 1 in 150 of his sword, his crossbow or the fire
+  he throws. And 1 in 1,000 for a pet: the Mini Forgotten One, still in his shackles (+12% damage while he follows you). Whole, his things are the best
   weapons and armour in the game. But he only ever drops them broken, and nobody knows how to repair them yet. Keep them safe. (Version 159.)
 - The Gloam Mother's ring of webs always leaves a gap wide enough to run through.
 

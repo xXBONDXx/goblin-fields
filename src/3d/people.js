@@ -66,7 +66,7 @@ function hum3(S,po){const F=[],sw=po.w==null?0:Math.sin(po.w)*.55,at=po.at?1:0,k
  const wp=S.wp,ranged=wp==='bow',staff=wp==='staff'||wp==='wand'||wp==='xbow'||wp==='tome'||wp==='globe'||wp==='scystaff'||wp==='sceptre';
  const pk=po.pk?1:0,lrx=pk?-.75:ranged?-1.35:S.lax!=null?S.lax:sw*.8,rrx=pk?-.75:at?(staff?-1.2:ranged?-1.35:-1.7):ranged?-1.35:staff?-.45:S.rax!=null?S.rax:-sw*.8;
  const gA=G('arm')&&[mptL(S.gp,'arm'),G('arm')],gj=gA&&mjt(S.gp,'arm',-al/2),armH=d=>gA?gA[d>0?1:0]:armB().concat(hand),gO=G('off'); /* armH: an arm and its hand */
- const armB=()=>S.cuff?[].concat(box3(-aw,-al,-aw,aw,0,aw,arm),box3(-aw*1.22,-al-.1,-aw*1.22,aw*1.22,-al+2,aw*1.22,S.cuff)):box3(-aw,-al,-aw,aw,0,aw,arm);
+ const armB=()=>S.wrx?[].concat(box3(-aw,-al,-aw,aw,0,aw,arm),S.wrx(al,aw)):S.cuff?[].concat(box3(-aw,-al,-aw,aw,0,aw,arm),box3(-aw*1.22,-al-.1,-aw*1.22,aw*1.22,-al+2,aw*1.22,S.cuff)):box3(-aw,-al,-aw,aw,0,aw,arm);
  const er=gj?gj[0]:(S.bone?1:1.75)*k*ath,ac=gj?gj[1]:arm,eb=wk?-.42:-.16; /* the elbow: a little bent, more when walking */
  if(J&&J.o){ /* both hands on a tool */
   const jy=J.s1?T1-21:0,jx=J.s1?AX/6.9:1,jz=J.s1?3*(k-1):0,jp=q=>[q[0]*jx,q[1]+jy,q[2]+jz],Jo=jp(J.o); /* s1: at this body's own shoulders (weapon-moves.js) */

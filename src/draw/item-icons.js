@@ -356,7 +356,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   else{ctx.fillStyle=shade(c,-50);ctx.beginPath();ctx.moveTo(-14,-12);ctx.lineTo(-6,-8);ctx.lineTo(6,-8);ctx.lineTo(14,-12);ctx.lineTo(10,0);ctx.lineTo(15,14);ctx.lineTo(4,10);ctx.lineTo(0,17);ctx.lineTo(-4,10);ctx.lineTo(-15,14);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(-11,-9);ctx.lineTo(-5,-6);ctx.lineTo(5,-6);ctx.lineTo(11,-9);ctx.lineTo(8,0);ctx.lineTo(12,11);ctx.lineTo(3,8);ctx.lineTo(0,14);ctx.lineTo(-3,8);ctx.lineTo(-12,11);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
    ctx.fillStyle=shade(c,30);ctx.fillRect(-3,-4,6,10)}
- }else if(t==='e'){const q=PETS[+a];ctx.fillStyle='rgba(159,232,255,.18)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();if(q.sk)petIcon(+a,1);else drawChar(0,2,12,T[q.t].c,false,q.t,0)
+ }else if(t==='e'){const q=PETS[+a];ctx.fillStyle='rgba(159,232,255,.18)';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();if(q.sk||q.t==='fone')petIcon(+a,1);else drawChar(0,2,12,T[q.t].c,false,q.t,0)
  }
  ctx.restore();
  if(s>=32&&G.gem&&G.gem[id]&&UNQ(id))gemsOf(id).forEach((k,i)=>{ctx.fillStyle=GEMC;ctx.fillRect(x+1,y+1+i*7,6,6);ctx.fillStyle=GMK[k].c;ctx.fillRect(x+2,y+2+i*7,4,4)}); /* the gems in it */

@@ -1,6 +1,6 @@
 /* ===== what the Forgotten One drops ===== (it2, 2026-12-27: "his sword and the crossbow best mele and magic and range wepons aswell as his armor.
    Everything he drops should be in broken form and you have to repair it I'll figure that out layter"). The best gear in the game, but he only ever drops
-   it broken: F:fob0-5 (1 in 20 a kill for one of the six), which does nothing and can't be sold. How it is repaired is still to be decided, so nothing
+   it broken: F:fob0-5 (FOROLL: 1 in 100 a kill for a piece of armour, 1 in 150 for a weapon; it2, 2026-12-27), which does nothing and can't be sold. How it is repaired is still to be decided, so nothing
    gives the whole things (FOFIX) yet: a repair takes the broken one and gives FOFIX's (his armour becomes the set of the style you pick, FOST).
    After every other weapon and armour list, so no saved item's number changes: a new one goes after these */
 const FOWN=[
@@ -20,6 +20,7 @@ const FOBRK=['fob0','fob1','fob2','fob3','fob4','fob5'],FOFIX=(k,st)=>k<3?FOWI[k
  .forEach(([n,d],k)=>{CRM[FOBRK[k]]={n,p:0,d}});
 const foBrk=id=>id&&id.startsWith('F:fob')?+id[5]:-1,foIsG=id=>FOGEAR.has(id);
 BOSSDROP.fone=FOBRK.map(k=>'F:'+k);
+const FOROLL=[[1/100,BOSSDROP.fone.slice(3)],[1/150,BOSSDROP.fone.slice(0,3)]]; /* [chance a kill, one of these]: each rolled by itself */
 /* the lines under a broken one's name */
 const foBTip=k=>[k<3?'Broken: the best '+FOWN[k][0]+' weapon there is, once it is whole':'Broken: part of the best armour there is, once it is whole','Nobody knows how to repair it yet'];
 /* its picture: the whole thing cracked in two, the halves apart (in drawIcon's space, 44 wide round 0,0) */

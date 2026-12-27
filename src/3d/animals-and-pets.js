@@ -26,7 +26,7 @@ function spetInit(){const B=SPETC;
  SPET3.fawn={h:.8,c:B.fawn,lc:'#8a5e34',leg:7,tail:2,hd:ahd(B.fawn,{hy:7,hr:2.9,ears:3,ew:1.2,ex:2.2,ml:3.8,mw:1.2,sn:'#f0dcc0',x:(y,z)=>[0,1,2,3,4,5].map(i=>sph3(Math.sin(i*1.047)*2.8,y+2.2,z+Math.cos(i*1.047)*2.8,1,['#ff80c0','#ffd860','#ffffff'][i%3],{n:5,m:3})).flat()}),ex:L=>[0,1,2,3,4,5].map(i=>sph3(i%2?1.8:-1.8,L+6.8,-5+i*1.9,.7,'#f8ecd8',{n:5,m:3})).flat()}; /* spots, and a ring of flowers between its ears */
  SPET3.mpup={h:.8,c:B.mpup,lc:'#5a3a30',leg:3.4,tail:4,paw:'#ff7a20',hd:ahd(B.mpup,{hr:3.6,ears:2.6,ew:1.3,ec:'#ff7a20',ml:4,mw:1.9,sn:'#5a3a30',x:(y,z)=>[].concat(sph3(-1.4,y+1,z+2.9,.9,'#ffd060',{e:1,n:5,m:3}),sph3(1.4,y+1,z+2.9,.9,'#ffd060',{e:1,n:5,m:3}))}),ex:L=>[].concat([0,1,2,3,4].map(i=>sph3(i%2?2.2:-2.2,L+5.8,-6+i*2.8,1.3,i%2?'#ff7a20':'#ffc040',{e:1,n:6,m:4})).flat(),grp3({y:L+4,z:-8,rx:-.9},lat3(0,0,0,1.8,0,7,6,'#ff7a20',{e:1})))}} /* a big bushy tail */
 /* a flat picture of a skill pet: body, head, ear and tail in its colour (inventory, pet house) */
-function petIcon(i,k){const c=petC(i),d=shade(c,-35);ctx.save();ctx.scale(k,k);ctx.lineWidth=1.5;ctx.strokeStyle='#1a120a';
+function petIcon(i,k){if(PETS[i].t==='fone')return fbPetIcon(44*k);const c=petC(i),d=shade(c,-35);ctx.save();ctx.scale(k,k);ctx.lineWidth=1.5;ctx.strokeStyle='#1a120a';
  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-12,-2,6,3,-.6,0,7);ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.ellipse(-1,4,10,7,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=d;ctx.fillRect(-8,9,3,5);ctx.fillRect(4,9,3,5);
  ctx.fillStyle=c;ctx.beginPath();ctx.arc(9,-3,6,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(6,-7);ctx.lineTo(8,-13);ctx.lineTo(11,-8);ctx.fill();ctx.stroke();

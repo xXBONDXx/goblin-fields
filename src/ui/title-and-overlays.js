@@ -92,7 +92,7 @@ function winScr(){
   runDrops.forEach((id,i)=>{const sx=W/2-26-(runDrops.length-1)*30+i*60;inset(sx,240,52,52);ctx.strokeStyle='#ffd84a';ctx.lineWidth=2;ctx.strokeRect(sx,240,52,52);if(op[i]){drawIcon(id,sx+4,244,44);if(inR(sx,240,52,52))tip=iTip(id)}else{tx('?',sx+26,276,rareCol(id),30,'center');if(inR(sx,240,52,52))tip=['A loot box','Open it to see what is inside']}});
   tx(runDrops.map((id,i)=>op[i]?iName(id):'an unopened box').join(', '),W/2,312,'#ffd84a',12,'center')}
   tx(G.claim.length?'Your bag was full: collect it from Captain Garrick.':'It is in your inventory.',W/2,330,'#ddd',11,'center');
- }else if(mode!=='keep')tx('No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
+ }else if(mode!=='keep')tx(mode==='fone'?'No rare drop this time (1 in 100 for his armour, 1 in 150 for a weapon).':'No rare drop this time (1 in 20 chance per kill).',W/2,240,'#aaa',12,'center');
  if(mode==='hard')tx(AREAS.every((a,i)=>(G.hcl||[])[i])?'Every dungeon cleared on hard. Nobody can teach you anything!':(G.hcl||[]).filter(Boolean).length+' of '+AREAS.length+' dungeons cleared on hard.',W/2,358,'#ff9a60',12,'center');
  if(mode==='run')tx(cur<AREAS.length-1?'Unlocked: '+AREAS[cur+1].n+'. You can now fight this boss again any time.':'You have conquered every dungeon!',W/2,358,'#b070d0',12,'center');
  if(mode==='spire')tx(cur%SPFN<SPFN-1?'Unlocked: floor '+(cur%SPFN+2)+', '+SPF[cur+1].n+'. You can fight this boss again any time.':dgN().end,W/2,358,'#b070d0',12,'center');

@@ -90,7 +90,7 @@ function fbCross(k,cock,bolt){const F=[],c='#16131a',c2='#2c2832',add=a=>{for(co
  return k<1?grp3({k:Math.max(.02,k)},F):F}
 function fbPose(act,u,wk){u=Math.max(0,Math.min(.9999,u));const J=act==='ranged'&&fbXon(u)?fbXbow(u):fbArms(FBMV[act]||FBMV.idle,u);J.pole=[.9,-.35,-.75]; /* his elbows always point out, down and back */
  if(wk!=null){const a=wk/8*Math.PI*2;J.wk=a;J.lg=[-1,1].map(d=>[-Math.sin(a)*d*.46,.1+.6*Math.max(0,Math.cos(a)*d)])}return J}
-function fbFig(act,q,wk){const n=fbN(act),u=q/n,J=fbPose(act,u,wk),b=act==='ranged'&&fbXon(u),S=Object.assign({},FB3,{J},b?{wp:'fxbow'}:null);
+function fbFig(act,q,wk,B){const n=fbN(act),u=q/n,J=fbPose(act,u,wk),b=act==='ranged'&&fbXon(u),S=Object.assign({},B||FB3,{J},b?{wp:'fxbow'}:null);
  FBX={xb:b?[J.cs,u<FBHIT?1:0,u<FBHIT&&u>.3?1:0]:null,hy:J.hy,n:q*Math.PI*2/n,cw:act&&u>FBHIT-.1&&u<.85?.16*Math.sin(cl((u-FBHIT+.1)/(.95-FBHIT),0,1)*Math.PI):0};let F=hum3(S,wk!=null?{w:wk/8*Math.PI*2}:{});FBX={};
  if(b)F=F.concat(fbStuck(q*Math.PI*2/n));
  return csZ(act==='summon'&&u>.4||act==='ranged'&&u>.05&&u<.97?cut3(F,.4)[0]:F)} /* the sword stands in the ground */
@@ -133,3 +133,18 @@ function fbAir(x,y,act,u,dx,dy,far){const t=performance.now()/1000,f=far||230,ba
 function fbShow(x,y,act,u,dx,dy,wk,far){fbGround(x,y,act,u,dx,dy);const Q=[{y,f:()=>{U3(x,y);sh3(x,y,26);fbDraw(x,y,act,u,yaw3(dx,dy),wk)}}];
  if(act==='summon')FBSP.forEach((_,i)=>{const [mx,my]=fbSpot(x,y,dx,dy,i),up=fbOn(u,FBRISE+i*.04,.76+i*.05);if(up>0)Q.push({y:my,f:()=>{U3(mx,my);if(up>.6)sh3(mx,my,8);fbMinion(mx,my,i,up,yaw3(dx,dy))}})});
  Q.sort((a,b)=>w2s(0,a.y)[1]-w2s(0,b.y)[1]).forEach(q=>q.f());fbAir(x,y,act,u,dx,dy,far)}
+/* ---- the pet he drops (it2, 2026-12-27: "a mini version of the boss but with shackles"): himself, small, with an iron cuff on both wrists, both
+   ankles and his neck, and the broken chains still hanging from them. fbPetDraw is for the world, fbPetIcon for the bag and Madame Fenwick ---- */
+const FBIR='#a9b0b8',FBIR2='#6f767f';
+/* n links of chain hanging from y = 0, every other one turned a quarter, the last one snapped open */
+const fbChain=(n,r)=>[].concat(...Array.from({length:n},(_,i)=>{const h=r*1.55,w=r*.95,t=r*.34,c=i%2?FBIR2:FBIR;return grp3({y:-(i*h*1.5+h),ry:i%2?Math.PI/2:0,rz:i===n-1?.35:0},box3(-w,-h,-t,-w+t*1.6,h,t,c),box3(w-t*1.6,i===n-1?0:-h,-t,w,h,t,c),box3(-w,h-t*1.6,-t,w,h,t,c),i===n-1?[]:box3(-w,-h,-t,w,-h+t*1.6,t,c))}));
+/* a cuff round a limb (r wide, h high, its middle at y = 0), with two rims, a bolt and a chain at the side (d) */
+const fbCuff=(r,h,n,d,l)=>[].concat(lat3(0,-h/2,0,r,r,h,10,FBIR),lat3(0,-h/2-.3,0,r*1.12,r*1.12,.75,10,FBIR2),lat3(0,h/2-.45,0,r*1.12,r*1.12,.75,10,FBIR2),box3(-.6,-h*.28,r-.2,.6,h*.28,r+.7,FBIR2),grp3({x:d*(r+.3),y:-h*.1},fbChain(n,l)));
+const FBPET=Object.assign({},FB3,{ /* his own look, and the irons */
+ wrx:(al,aw)=>grp3({y:-al+1.6},fbCuff(aw*1.62,3,4,-1,1.15)),
+ legx:(k,L,d)=>FB3.legx(k,L).concat(grp3({y:-L+4.6},fbCuff(3.3*k,3.2,3,d,1.05))),
+ extra:(k,L,T0,T1,HY,HR,po)=>FB3.extra(k,L,T0,T1,HY,HR,po).concat(grp3({y:T1+1.5,z:.4},fbCuff(4.5*k,2.4,0,1,1)),grp3({y:T1+.6,z:5.3*k,rx:-.1},fbChain(4,1.35)))});
+function fbPetDraw(x,y,yaw,mv,wk){const f=mv?fr3(true,wk):null;m3('fbpet:'+(f==null?'i':f),()=>fbFig('idle',0,f,FBPET),x,y,yaw,8,false,{sc:.62/FB3.h})}
+let FBPI=null;
+function fbPetIcon(s){if(!FBPI){const c0=CP3,s0=SP3,l0=LT3.slice();CP3=Math.cos(.2);SP3=Math.sin(.2);FENL.forEach((v,q)=>LT3[q]=v);try{FBPI=pic3(fbFig('idle',0,null,FBPET),.35,3,3,false)}catch(e){}finally{CP3=c0;SP3=s0;l0.forEach((v,q)=>LT3[q]=v)}if(!FBPI||!FBPI.cv)return FBPI=null}
+ const f=s/Math.max(FBPI.w,FBPI.h);ctx.imageSmoothingQuality='high';ctx.drawImage(FBPI.cv,-FBPI.w*f/2,-FBPI.h*f/2,FBPI.w*f,FBPI.h*f)}

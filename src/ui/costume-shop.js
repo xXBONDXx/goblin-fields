@@ -100,7 +100,7 @@ const CSLUX=[
   body:(k,L,T0,T1)=>[].concat(...[-1,1].map(d=>box3(d*3.6*k-.25,T0+.4,3*k,d*3.6*k+.25,T1,3*k+.7,WGOLD)),sph3(3.9*k,T1-3,3*k+.9,1.1,'#e02040',{n:7,m:5}),box3(3.9*k-.2,T1-5,3*k+.6,3.9*k+.2,T1-3.6,3*k+.9,'#30a040'),csGem(0,T1-.9,3*k+.9,.8,'#30d070'),box3(-2.2*k,T0+4,3*k+.45,.2,T0+4.4,3*k+.75,WGOLD)),
   extra:(k,L,T0,T1,HY,HR)=>{const u=HR/5.4,B=HY+HR*CSBR;return [].concat(lat3(0,B+1.8*u,0,HR*1.145,HR*1.145,.5*u,14,WGOLD),lat3(0,B-.1,0,HR*1.49,HR*1.47,.45,16,WGOLD),csGem(0,B+1.4*u,HR*1.14,1*u,'#ff3060'),csPlume(HR*1.02,B+1.4*u,-.8*u,'#a02030','#e02848',u*.85,1),lat3(0,B+.6+7.4*u,0,HR*1.145,HR*1.145,.5*u,14,WGOLD))}})];
 /* what floats round a costumed player: back = the part behind them. (x, y) = their feet, s = how big; worked out from the clock, nothing is kept */
-function csFx(k,x,y,s,back){const F=CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const t=performance.now()/1000,h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};ctx.save();
+function csFx(k,x,y,s,back,F0){const F=F0||CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const t=performance.now()/1000,h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};ctx.save();
  for(let i=0;i<F.n;i++){const sp=F.m==='puff'?.38:F.m==='fall'?.3:.42,a=t*sp*(.8+.4*h(i,0))+i/F.n,cy=Math.floor(a),f=a-cy,r1=h(i,cy+1),r2=h(i+.5,cy+2);let px,py,al=Math.sin(Math.PI*f),bk=r2<.5,sz=1;
   if(F.m==='orbit'){const w=t*(F.s==='fly'?.7:1.2)*(i%2&&F.s==='fly'?-1:1)+i*Math.PI*2/F.n;px=Math.cos(w)*(19+3*Math.sin(t*1.3+i*2));py=-20+Math.sin(w)*6+Math.sin(t*2+i*1.7)*(F.s==='fly'?13:6);bk=Math.sin(w)<0;al=F.s==='fly'?.35+.65*Math.max(0,Math.sin(t*3+i*2.3)):.95}
   else{px=(r1-.5)*42;if(F.m==='rise')py=4-f*50;else if(F.m==='fall'){py=-50+f*54;px+=Math.sin(t*1.8+i*2)*4}else{px=(r1-.5)*34;py=4-f*17;sz=.6+f;al*=.5}}
@@ -109,6 +109,7 @@ function csFx(k,x,y,s,back){const F=CSLUX[k]&&CSLUX[k]({}).fx;if(!F)return;const
   else if(F.s==='coin'){const w=Math.abs(Math.cos(t*4+i))*1.9+.3;ctx.beginPath();ctx.ellipse(X,Y,w*s,1.9*s,0,0,7);ctx.fill();ctx.strokeStyle='#8a5a10';ctx.lineWidth=.45*s;ctx.stroke()}
   else if(F.s==='snow'){const q=(1+1.3*r2)*s;ctx.strokeStyle=c;ctx.lineWidth=.55*s;ctx.beginPath();for(let j=0;j<3;j++){const g=j*Math.PI/3+t*.6+i;ctx.moveTo(X-Math.cos(g)*q,Y-Math.sin(g)*q);ctx.lineTo(X+Math.cos(g)*q,Y+Math.sin(g)*q)}ctx.stroke()}
   else if(F.s==='petal'){ctx.beginPath();ctx.ellipse(X,Y,1.9*s,1.05*s,t*1.6+i*1.3,0,7);ctx.fill()}
+  else if(F.s==='ember'){const q=(.7+.8*r2)*s*(1-f*.5),g=ctx.globalAlpha;ctx.globalAlpha=g*.28;ctx.beginPath();ctx.arc(X,Y,q*2.6,0,7);ctx.fill();ctx.globalAlpha=g;ctx.fillRect(X-q,Y-q,q*2,q*2)}
   else if(F.s==='smoke'){ctx.beginPath();ctx.arc(X,Y,3.6*sz*s,0,7);ctx.fill()}
   else{const q=(F.s==='fly'?.9:1.7)*s,g=ctx.globalAlpha;ctx.globalAlpha=g*.3;ctx.beginPath();ctx.arc(X,Y,q*2.4,0,7);ctx.fill();ctx.globalAlpha=g;ctx.beginPath();ctx.arc(X,Y,q,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(X,Y,q*.45,0,7);ctx.fill()}}
  ctx.restore()}

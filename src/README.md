@@ -176,6 +176,7 @@ In the order they're joined:
 | `skills/magma-behemoth.js` | the Magma Behemoth |
 | `world/realm-bosses.js` | the Forgotten Realm's bosses: who, where, their attacks and what those put on the ground (`RZ`), their drops and looks |
 | `3d/final-boss.js` | the final boss's look, his sword and his moves for all three styles and for summoning (`fbDraw`) |
+| `3d/oblivion.js` | the Forgotten One's armour as players wear it: one look per style (`obWear`), the full set's embers (`obFx`) and its pictures in the bag (`obIcon`) |
 | `combat/forgotten-one.js` | the fight with him (mode `fone`): his three styles, his parts, his spirits, the burning cracks, and the hall |
 | `world/fortress.js` | the Last Fortress in the Forgotten Realm: its door, what each realm boss tells you, its lava and how it looks |
 | `world/realm.js` | the Forgotten Realm: its creatures, the portal, the causeways, falling there, the Ambassador's screen, and the grey |

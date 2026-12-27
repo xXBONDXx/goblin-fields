@@ -136,6 +136,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   flick(ctx,-10,-12,2.4);flick(ctx,11,-6,2)
  }else if(t==='a'&&ARMS[+a].skill){const s=ARMS[+a].s,j=+b;HX=ctx;ctx.scale(1.6,1.6);
   if(j===0){ctx.translate(0,12);pArmHead(0,0,[+a,-1,-1],G.look);if(s==='hunt'){ctx.fillStyle='#2a1f14';ctx.beginPath();ctx.ellipse(0,-8,5.5,6.5,0,0,7);ctx.fill()}}else if(j===1){ctx.translate(0,-1);skBody(0,0,s)}else{ctx.scale(1.4,1.4);ctx.translate(0,-10);skLegs(0,0,s,0,0)}
+ }else if(t==='a'&&ARMS[+a].boss==='fone'&&obIcon(+a,+b)){const q=obIcon(+a,+b),f=42/Math.max(q.w,q.h);ctx.imageSmoothingQuality='high';ctx.drawImage(q.cv,-q.w*f/2,-q.h*f/2,q.w*f,q.h*f); /* the piece itself, in 3D (oblivion.js) */
  }else if(t==='a'){const A=ARMS[+a],j=+b,st=A.s,c=armCol(+a),d=shade(c,-50),l=shade(c,55),dk='rgba(0,0,0,.28)';
   if(j===0){
    if(st==='melee'){ /* the Greek crested helm, side on, facing left, like the one you wear (it2, 2026-12-13): the horsehair crest

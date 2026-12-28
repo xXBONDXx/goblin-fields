@@ -26,13 +26,21 @@ function gsOpen(){CUI=null;menu=null;GSU={};GSEL=null}
 function drawGsu(){if(nearStation()!=='gem'){GSU=null;return}const [x,y,w,h]=CUIR;BT=BT.filter(b=>b.x>=W);if(inR(x,y,w,h))tip=null;card(x,y,w,h);tx('GEMSETTER\'S BENCH',x+16,y+26,'#ffd860',14);btn(x+w-84,y+8,72,26,'Close',()=>{GSU=null});drawFix(x+8,y+40,w-16,h-48,null,true)}
 /* the bench also lists crafted extra weapons, for their one gem slot (it2, 2026-12-22): they don't wear down, so no repair or breaking down */
 const crList=()=>[...new Set(ST.filter(s=>G.eq[s]>=0).map(s=>'w:'+s+':'+G.eq[s]).concat(G.inv.filter(v=>v)).map(gB))].filter(id=>CRAFTW.has(id));
-function drawFix(x,y,w,h,f,bench){const L=bench?uqList(f).concat(crList()):uqList(f);card(x,y,296,h);card(x+304,y,w-304,h);
+/* broken things of the Forgotten One in your bag, and mending one with a Hollow Throne piece from your bag (its gems come back if it was your last) */
+const foBrkL=f=>[...new Set(G.inv.filter(v=>v&&foBrk(v)>=0).map(gB))].filter(id=>!f||f(FOFIX(foBrk(id),0)));
+function foMend(id,h){const k=foBrk(id),o=FOHOL(k).find(q=>q[0]===h),i=G.inv.indexOf(h);if(!o||i<0||hasN(id)<1)return;takeId(id,1);G.inv[i]=null;if(!owned(h)){delete G.dur[h];for(const g of gemsOf(h))if(!invAdd('J:'+g))G.claim.push('J:'+g);delete G.gem[h]}
+ const n=o[1];if(!owned(n))delete G.dur[n];if(!invAdd(n))G.claim.push(n);G.log[n]=1;GSEL=n;sfx('rare');burst(W/2,250,60,['#ff4a2a','#ffe08a','#2a272f'],240,1.2,80);note('Whole again: '+iName(n)+'!',4.5);save()}
+function drawMend(id,rx,y,rw){const k=foBrk(id),L=FOHOL(k);drawIcon(id,rx,y+14,64);tx(iName(id),rx+78,y+34,'#fff',14);tx('Repair it with one of these from the Hollow Throne:',rx+78,y+54,'#ffb090',10);
+ L.forEach(([h,n],i)=>{const by=y+92+i*86,has=G.inv.includes(h),on=!has&&uqOn(true).includes(h);drawIcon(h,rx,by,46);tx('+',rx+56,by+30,'#ddd',14,'center');drawIcon(id,rx+64,by,46);tx('=',rx+120,by+30,'#ddd',14,'center');drawIcon(n,rx+130,by,46);tx(iName(h),rx+186,by+16,has?'#9d9':'#f88',10);tx('makes '+iName(n),rx+186,by+31,'#ddd',10);tx(has?'In your bag':on?'You have it on: take it off first':'Not in your bag',rx+186,by+46,has?'#9d9':'#999',9);
+  for(const [q,dx] of[[h,0],[n,130]])if(inR(rx+dx,by,46,46))tip=iTip(q);btn(rx+rw-74,by+37,74,28,'Repair',()=>openMenu('Use up your '+iName(h)+' for good?',[['Yes: make the '+iName(n),()=>foMend(id,h)],['No, keep it',()=>{}]]),'#6a2a20',!has)})}
+function drawFix(x,y,w,h,f,bench){const L=foBrkL(f).concat(bench?uqList(f).concat(crList()):uqList(f));card(x,y,296,h);card(x+304,y,w-304,h);
  tx(bench?'Your uniques and crafted weapons':'Your uniques',x+12,y+20,'#ddd',11);
  if(!L.includes(GSEL))GSEL=L[0]||null;
  L.slice(0,36).forEach((id,i)=>{const sx=x+10+(i%6)*47,sy=y+30+Math.floor(i/6)*47;slot(sx,sy,42,id,()=>{GSEL=id},null,id===GSEL);if(!G.inv.includes(id))tx('on',sx+39,sy+12,'#9fe8ff',8,'right')});
  [0,1,2].forEach(r=>{const fx=x+12+r*94,fy=y+h-40;drawIcon('F:frag'+r,fx,fy,30);tx('x'+hasN('F:frag'+r),fx+34,fy+14,FRAGC[r],12);tx(FRAGN[r],fx+34,fy+26,'#999',8);if(inR(fx,fy,90,32))tip=iTip('F:frag'+r)});
  const cx=x+304+(w-304)/2,rx=x+304+16,rw=w-304-32;
  if(!GSEL){tx('No uniques '+(bench?'on you or in your bag.':'I can mend on you or in your bag.'),cx,y+90,'#ddd',12,'center');tx('Bosses drop them, and they wear down as you fight.',cx,y+112,'#999',10,'center');return}
+ if(foBrk(GSEL)>=0){drawMend(GSEL,rx,y,rw);return}
  if(bench&&CRAFTW.has(GSEL)){const id=GSEL,on=!G.inv.includes(id);drawIcon(id,rx,y+14,64);tx(iName(id),rx+78,y+34,'#fff',14);tx('Crafted weapon'+(on?', you have it on':', in your bag'),rx+78,y+52,'#c8e070',11);
   tx('One gem slot, for a stat gem. It doesn\'t wear down.',rx+78,y+70,'#aaa',10);drawSockets(id,rx,y+104,rw);return}
  const id=GSEL,r=URAR(id),d=dur(id),c=uqCost(id),fr=uqFrag(id),have=hasN(fr),on=!G.inv.includes(id),sk=ugUniq(id);

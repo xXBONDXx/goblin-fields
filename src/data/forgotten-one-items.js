@@ -1,7 +1,7 @@
 /* ===== what the Forgotten One drops ===== (it2, 2026-12-27: "his sword and the crossbow best mele and magic and range wepons aswell as his armor.
    Everything he drops should be in broken form and you have to repair it I'll figure that out layter"). The best gear in the game, but he only ever drops
-   it broken: F:fob0-5 (FOROLL: 1 in 100 a kill for a piece of armour, 1 in 150 for a weapon; it2, 2026-12-27), which does nothing and can't be sold. How it is repaired is still to be decided, so nothing
-   gives the whole things (FOFIX) yet: a repair takes the broken one and gives FOFIX's (his armour becomes the set of the style you pick, FOST).
+   it broken: F:fob0-5 (FOROLL: 1 in 100 a kill for a piece of armour, 1 in 150 for a weapon; it2, 2026-12-27), which does nothing and can't be sold. A repair (foMend, on
+   the Repair screens; it2, 2026-12-28) takes the broken one and the piece of a Hollow Throne set for the same place (FOHOL), and gives FOFIX's in that set's style; a weapon takes a Hollow Throne weapon of its style.
    After every other weapon and armour list, so no saved item's number changes: a new one goes after these */
 const FOWN=[
  ['melee',['Oblivion',99,76,1000000],'#ff3a26',wCr(1.62,.12,{sp:1,rg:78,ca:.1,ar:1.45,bu:1,d:'long, wide cuts that burn'}),'fsword'],
@@ -22,7 +22,9 @@ const foBrk=id=>id&&id.startsWith('F:fob')?+id[5]:-1,foIsG=id=>FOGEAR.has(id);
 BOSSDROP.fone=FOBRK.map(k=>'F:'+k);
 const FOROLL=[[1/100,BOSSDROP.fone.slice(3)],[1/150,BOSSDROP.fone.slice(0,3)]]; /* [chance a kill, one of these]: each rolled by itself */
 /* the lines under a broken one's name */
-const foBTip=k=>[k<3?'Broken: the best '+FOWN[k][0]+' weapon there is, once it is whole':'Broken: part of the best armour there is, once it is whole','Nobody knows how to repair it yet'];
+const foBTip=k=>[k<3?'Broken: the best '+FOWN[k][0]+' weapon there is, once it is whole':'Broken: part of the best armour there is, once it is whole','Repair it with '+(k<3?'a '+FOWN[k][0]+' weapon':['a helm or hood','a cuirass, vest or robe top','greaves, leggings or robe bottom'][k-3])+' from the Hollow Throne',k<3?'at the Gemsetter\'s bench or Smithy Brom':'at the Gemsetter\'s bench or Elda. Its style decides yours'];
+/* what can go into broken one k: [[Hollow Throne item, what comes out]] */
+const FOHOL=k=>k<3?Object.keys(HTWX).filter(q=>q.startsWith(FOWN[k][0]+':')).map(q=>['w:'+q,FOWI[k]]):[0,1,2].map(s=>['a:'+(HTA0+s)+':'+(k-3),FOFIX(k,s)]);
 /* its picture: the whole thing cracked in two, the halves apart (in drawIcon's space, 44 wide round 0,0) */
 function foBIcon(k){const Z=[[-3,-24],[4,-9],[-4,0],[5,10],[-1,24]],id=FOFIX(k,0);
  for(const d of[-1,1]){ctx.save();ctx.translate(d*2.6,d*2);ctx.rotate(d*.07);ctx.beginPath();ctx.moveTo(d*30,-30);ctx.lineTo(Z[0][0],-30);for(const [x,y] of Z)ctx.lineTo(x,y);ctx.lineTo(Z[4][0],30);ctx.lineTo(d*30,30);ctx.closePath();ctx.clip();drawIcon(id,-22,-22,44);ctx.restore()}

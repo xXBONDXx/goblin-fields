@@ -7,6 +7,9 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **The Hollow Throne's gear is white and gold.** All three sets have new looks when you wear them, one for each style: a crowned knight's helm with an empty chest
   full of light, a deep hood with an hourglass on the chest, and a veil under a floating crown. A whole set gives off a few golden lights. The cape has a gold edge.
   The five Hollow Throne weapons are white and gold too, look like their pictures when you hold them, and fire golden shots. (Version 161.)
+- **The Forgotten One's gear can be repaired.** A broken piece of his armour takes the same piece from a Hollow Throne set: helm for helm, body for body, legs for legs. The
+  set you use decides the style you get: Hollowplate makes Oblivion plate, Duskhide makes Oblivion hide, Shroudweave makes Oblivion weave. A broken weapon takes a Hollow
+  Throne weapon of the same style. Do it at the Gemsetter's bench, or on Smithy Brom's and Elda's Repair pages. The Hollow Throne piece is used up. (Version 161.)
 - **Every artifact has its own picture.** Most of them used to share one skull, and four of them showed the wrong picture. (Version 161.)
 - **Version 160 is live on the game server** (Halden Brightward's training yard, his last stand, and the town's new name, Brightward).
 

@@ -29,7 +29,7 @@ function tvStep(dt){if(!tvHere()){TVL=[];TVT=0;return}const now=performance.now(
  TVL=TVL.filter(f=>Math.hypot(f.x-px,f.y-py)<1500);TVT-=dt;if(TVL.length&&Math.hypot(px-TVB[0],py-TVB[1])>1500)TVN=0;
  if(TVT<=0){TVT=.5;TVB=[px,py];const near=Math.max(220,fresh?220:620); /* just arrived: they may be in sight already; later they come from out of sight */
   if(TVL.filter(f=>f.n>=0&&!f.ld).length<TVMAX){const L=[];for(let i=0;i<G_.N.length;i++){const d=Math.hypot(G_.N[i][0]-px,G_.N[i][1]-py);if(d>near&&d<1200)L.push(i)}
-   if(L.length){const n=L[Math.floor(Math.random()*L.length)],[x,y]=G_.N[n],c=TVC[gCt(x,y)]||'humans';if(tvOk(x,y)&&!(c==='forgotten'&&Math.random()<.7)){const m=tvNext(G_,n,-1);if(m>=0){const k=tvPick(),l=tvAdd(k,x,y,{n:m,f:n,sd:(Math.random()<.5?-1:1)*(8+Math.random()*10)});for(let j=1;j<(TVR[k][3]||1);j++)tvAdd(k,x,y+18,{n:m,ld:l,sd:0})}}}}
+   if(L.length){const n=L[Math.floor(Math.random()*L.length)],[x,y]=G_.N[n],c=TVC[gCt(x,y)]||'humans';if(tvOk(x,y)&&!(c==='forgotten'&&Math.random()<.7)){const m=tvNext(G_,n,-1);if(m>=0){const k=tvPick(),l=tvAdd(k,x,y,{n:m,f:n,sd:(Math.random()<.5?-1:1)*(8+Math.random()*10)});for(let j=1;j<(TVR[k][3]||1);j++)tvAdd(k,x,tvOk(x,y+18)?y+18:y,{n:m,ld:l,sd:0})}}}}
   if(tvInC(px,py,250)&&TVL.filter(f=>f.n<0).length<TVCITY){const [lx,ly]=CLAMP[Math.floor(Math.random()*CLAMP.length)],x=lx+Math.random()*160-80,y=ly+Math.random()*160-80,d=Math.hypot(x-px,y-py);if(d>(fresh?120:560)&&d<1300&&tvOk(x,y)&&tvInC(x,y,-30))tvAdd(Math.random()<.7?'folk':tvPick(),x,y)}
   TVN+=.1}
  let on=TVL.filter(f=>f.say&&now<f.end).length;

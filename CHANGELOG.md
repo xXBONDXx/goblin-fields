@@ -13,6 +13,7 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **Repaired armour shows both sets.** The Oblivion armour is still black with fire in its cracks, but one side of it is now the Hollow Throne's white plate with gold
   edges, and gold runs where the two were joined. (Version 161.)
 - **Every artifact has its own picture.** Most of them used to share one skull, and four of them showed the wrong picture. (Version 161.)
+- **Version 161 is live on the game server** (white and gold Hollow Throne gear, repairs for the Forgotten One's gear, and a picture for every artifact).
 - **Version 160 is live on the game server** (Halden Brightward's training yard, his last stand, and the town's new name, Brightward).
 
 ## 2026-12-27

@@ -2700,10 +2700,16 @@ const fort = await ev(`(() => { const keep = JSON.stringify([G.rbk, G.fok, G.lv]
     const b = NPCS.find(n => n.id === 'k4'), j = jobPose(b, npcJob(b)); r.push(npcJob(b) === 'train' && !!j.tr && !!wpFig(npcSpec(b), j.tr));
     return JSON.stringify(r) })()`));
   check('every weapon has its own move for players, villagers and monsters: it draws, loops without a jump, and its blow lands when the hit does', wmv.every(Boolean), wmv);
+  const htg = await ev(`(() => { const r = {}, L = Object.assign({}, G.look, { body: 0 }), fin = F => F.every(f => f.p.every(q => q.every(Number.isFinite)));
+    r.arts = ARTS.filter(A => !A.jw && !ARTI[A.n]).map(A => A.n); r.icons = [0, 1, 2].every(s => [0, 1, 2].every(j => { const q = htIcon(HTA0 + s, j); return q && q.w > 40 && q.h > 40 }));
+    r.worn = [0, 1, 2].every(s => { const i = HTA0 + s, k = ARMS[i].s, on = [0, 1, 2].map(j => hum3(heroSpec(L, [0, 1, 2].map(q => q === j ? i : -1), k, 0), pose3(8))), full = hum3(heroSpec(L, [i, i, i], k, 0), pose3(8)), bare = hum3(heroSpec(L, [-1, -1, -1], k, 0), pose3(8)); return fin(full) && full.length > bare.length + 100 && on.every(F => fin(F) && F.length > bare.length) && full.every(f => f.p.every(q => Math.abs(q[0]) < 26)) });
+    r.arms = Object.keys(HTWX).every(q => { const [s, w] = q.split(':'), S = heroSpec(L, [-1, -1, -1], s, +w), F = wpn3(S, 9, 0); return (HTWX[q] === 0 || S.htw === HTWX[q]) && !!WPK[S.wp] && F.length > 10 && fin(F) });
+    r.lights = htFull([HTA0, HTA0, HTA0]) && !htFull([HTA0, HTA0, -1]) && !htFull([HTA0, HTA0 + 1, HTA0]) && !htFull(null); return JSON.stringify(r) })()`).then(q => JSON.parse(q));
+  check('every artifact has a picture of its own; the Hollow Throne armour and weapons have looks of their own, worn and in the bag', !htg.arts.length && htg.icons && htg.worn && htg.arms && htg.lights, htg);
   const hw = await ev(`(() => { const r = {}, L = G.look, by = k => ARMS.map((A, i) => i).filter(i => ARMS[i].s === k);
     /* under a hat no skin or hair reaches above the brim */
     const sk = SKIN[L.skin] || SKIN[3], hi = (F, cs) => Math.max(...F.filter(f => cs.includes(f.c)).flatMap(f => f.p.map(q => q[1])));
-    r.mage = by('magic').filter(w => ARMS[w].boss !== 'fone' /* a cowl over a dark face, no hat */).every(w => { const S = heroSpec(Object.assign({}, L, { body: 0, hair: 1 }), [w, -1, -1], 'magic', 0), F = hum3(S, {}); S.hat = null; const F2 = hum3(S, {}); return hi(F, [sk, S.hair.c]) < 26.4 + 5.4 * .75 && hi(F2, [sk, S.hair.c]) > 26.4 + 5.4 * .9 });
+    r.mage = by('magic').filter(w => ARMS[w].boss !== 'fone' && !htIs(w) /* a cowl over a dark face, no hat */).every(w => { const S = heroSpec(Object.assign({}, L, { body: 0, hair: 1 }), [w, -1, -1], 'magic', 0), F = hum3(S, {}); S.hat = null; const F2 = hum3(S, {}); return hi(F, [sk, S.hair.c]) < 26.4 + 5.4 * .75 && hi(F2, [sk, S.hair.c]) > 26.4 + 5.4 * .9 });
     r.bow = by('ranged').every(w => { const S = heroSpec(Object.assign({}, L, { body: 0 }), [w, -1, -1], 'ranged', 0); return hi(hum3(S, {}), [sk]) < 26.4 + 5.4 * .8 });
     /* the legs (or the skirt) move under an attack while walking, and don't when standing */
     const at = (w, mv, wk) => JSON.stringify(hum3(Object.assign(heroSpec(Object.assign({}, L, { body: 0 }), [w, w, w], 'melee', 0), { J: wpPose(mv, 0, 0, wk) }), {}).filter(f => f.p.every(q => q[1] < 7)).map(f => f.p));

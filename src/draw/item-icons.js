@@ -136,6 +136,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
   flick(ctx,-10,-12,2.4);flick(ctx,11,-6,2)
  }else if(t==='a'&&ARMS[+a].skill){const s=ARMS[+a].s,j=+b;HX=ctx;ctx.scale(1.6,1.6);
   if(j===0){ctx.translate(0,12);pArmHead(0,0,[+a,-1,-1],G.look);if(s==='hunt'){ctx.fillStyle='#2a1f14';ctx.beginPath();ctx.ellipse(0,-8,5.5,6.5,0,0,7);ctx.fill()}}else if(j===1){ctx.translate(0,-1);skBody(0,0,s)}else{ctx.scale(1.4,1.4);ctx.translate(0,-10);skLegs(0,0,s,0,0)}
+ }else if(t==='a'&&htIs(+a)&&htIcon(+a,+b)){const q=htIcon(+a,+b),f=42/Math.max(q.w,q.h);ctx.imageSmoothingQuality='high';ctx.drawImage(q.cv,-q.w*f/2,-q.h*f/2,q.w*f,q.h*f); /* the piece itself (hollow-gear.js) */
  }else if(t==='a'&&ARMS[+a].boss==='fone'&&obIcon(+a,+b)){const q=obIcon(+a,+b),f=42/Math.max(q.w,q.h);ctx.imageSmoothingQuality='high';ctx.drawImage(q.cv,-q.w*f/2,-q.h*f/2,q.w*f,q.h*f); /* the piece itself, in 3D (oblivion.js) */
  }else if(t==='a'){const A=ARMS[+a],j=+b,st=A.s,c=armCol(+a),d=shade(c,-50),l=shade(c,55),dk='rgba(0,0,0,.28)';
   if(j===0){
@@ -190,15 +191,7 @@ function drawIcon(id,x,y,s){if(!V3ON&&id){const m=ctx.getTransform();if(!m.b&&!m
    if(a==='catfish'){ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-L,2);ctx.lineTo(-L-6,6);ctx.moveTo(-L,3);ctx.lineTo(-L-5,9);ctx.stroke()}}
  }else if(t==='p'){ctx.fillStyle='#ccd';ctx.fillRect(-4,-17,8,8);ctx.fillStyle='#8b5a2b';ctx.fillRect(-5,-20,10,4);ctx.fillStyle='rgba(220,230,255,.45)';ctx.beginPath();ctx.arc(0,4,13,0,7);ctx.fill();ctx.fillStyle=POT[a].col;ctx.beginPath();ctx.arc(0,6,10,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-7,-2,3,4)}
  else if(t==='r'){const i=+a;
-  if(ARTS[i]&&ARTS[i].jw)jwIcon(ARTS[i]);else if(i===6){ctx.fillStyle='#3a1a1a';ctx.fillRect(-13,-13,26,26);ctx.fillStyle='#e8c040';ctx.fillRect(-13,-13,26,3);ctx.fillRect(-13,10,26,3);ctx.strokeStyle='#ff4020';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(0,6);ctx.lineTo(7,-6);ctx.stroke();ctx.shadowColor='#ff4020';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0} /* Greater Rune of Fury */
-  else if(i===7){ctx.fillStyle='#7a6a5a';ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(0,-14);ctx.lineTo(14,12);ctx.fill();ctx.fillStyle='#d03040';ctx.beginPath();ctx.arc(-3,3,4.5,0,7);ctx.arc(3,3,4.5,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-7.5,4);ctx.lineTo(0,12);ctx.lineTo(7.5,4);ctx.fill()} /* Heart of the Mountain */
-  else if(i===8){ctx.fillStyle='#c8a030';ctx.fillRect(-11,-6,22,18);ctx.fillStyle='#f0d060';ctx.fillRect(-11,-6,22,3);ctx.beginPath();ctx.moveTo(-12,-6);ctx.lineTo(0,-15);ctx.lineTo(12,-6);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-1.5,-2,3,12);ctx.fillRect(-5,1,10,3)} /* Saint's Reliquary */
-  else if(i===0){ctx.strokeStyle='#e8c040';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,-1);ctx.arc(0,-6,11,Math.PI*.85,Math.PI*.15);ctx.lineTo(0,6);ctx.closePath();ctx.stroke();ctx.fillStyle='#a050e0';ctx.beginPath();ctx.arc(0,9,7,0,7);ctx.fill()}
-  else if(i===1){ctx.strokeStyle='#e8c040';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,5,10,0,7);ctx.stroke();ctx.fillStyle='#40c060';ctx.beginPath();ctx.arc(0,-6,5,0,7);ctx.fill()}
-  else if(i===2){ctx.fillStyle='#8a8a94';ctx.fillRect(-13,-13,26,26);ctx.fillStyle='#6a6a74';ctx.fillRect(-13,9,26,4);ctx.strokeStyle='#e04040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-7);ctx.lineTo(4,0);ctx.lineTo(-6,7);ctx.stroke()}
-  else if(i===3){ctx.fillStyle='#c89a20';ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();ctx.fillStyle='#f0c840';ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();ctx.fillStyle='#a07c10';ctx.fillRect(-2,-6,4,12)}
-  else if(ARTS[i]&&ARTS[i].n==='Dreadhunter helm'){ctx.fillStyle='#3a3a42';ctx.beginPath();ctx.arc(0,0,12,Math.PI,0);ctx.lineTo(12,10);ctx.lineTo(-12,10);ctx.fill();ctx.fillStyle='#5a5a66';ctx.fillRect(-12,-2,24,4);ctx.fillStyle='#101014';ctx.fillRect(-8,3,6,3);ctx.fillRect(2,3,6,3);ctx.fillRect(-1,3,2,8);ctx.fillStyle='#d8d0b8';for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(d*10,-6);ctx.quadraticCurveTo(d*20,-10,d*17,-18);ctx.lineTo(d*13,-8);ctx.fill()}ctx.fillStyle='#b070d0';ctx.fillRect(-2,-11,4,4)}
-  else if(i===4){ctx.fillStyle='#e8b040';ctx.beginPath();ctx.arc(0,-10,6,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(6,-4);ctx.lineTo(10,16);ctx.lineTo(-10,16);ctx.fill();ctx.fillStyle='#e04040';ctx.fillRect(-1,2,3,3)}
+  if(ARTS[i]&&ARTS[i].jw)jwIcon(ARTS[i]);else if(artIcon(ARTS[i])){} /* a drawing each, by name (artifact-icons.js) */
   else{ctx.fillStyle='#eee8d8';ctx.beginPath();ctx.arc(0,-3,12,0,7);ctx.fill();ctx.fillRect(-7,6,14,8);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-5,-3,3.5,0,7);ctx.arc(5,-3,3.5,0,7);ctx.fill();ctx.fillRect(-4,9,2,5);ctx.fillRect(2,9,2,5)}
  }else if(t==='q'||(t==='f'&&a==='shrimp')){const f=t==='q'?FISH[a]:FOOD[a],raw=t==='q';
   if(a==='shrimp')shrimpIcon(raw);

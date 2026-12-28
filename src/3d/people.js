@@ -141,6 +141,7 @@ function wpn3(S,al,at){
  /* the Godot job tools (it2, 2026-12-22): the same frames as the shapes they replace, which stay for when the models are missing */
  const TMQ=(n,c)=>{const F=mdl('tool_'+n)&&mq('tool_'+n,c);return F?[F]:null};
 const w=S.wp,c=S.wc||'#d8dce4',y=-al-1,R=S.tr!=null?S.tr:at?2.6:.85,gw=S.gp&&mpt(S.gp,'wpn');if(gw)return grp3({y,rx:w==='spear'?S.tr===0?0:at?2.6:1.1:w==='staff'||w==='wand'?S.tr===0?0:at?1.6:.45:R},gw); /* it2: blades point forward, the way the face looks (they used to lean backwards) */
+ if(S.htw!=null){const F=htWpn(S,y,at);if(F)return F} /* the Hollow Throne's own (hollow-gear.js) */
  if(w==='fsword')return grp3({y,rx:R},S.fz?siz3(fbSword(0),S.fz):fbSword(FBX.n));if(w==='fxbow')return grp3({y,rx:S.fz?S.tr===0?0:at?2.77:1.15:R},S.fz?siz3(fbCross(1,1,1),S.fz):fbCross(...(FBX.xb||[1,1,1])));
  if(w==='sword'||w==='gsword')return grp3({y,rx:R},box3(-.7,-2.5,-.7,.7,2,.7,'#5a3a1a'),box3(-3,2,-.9,3,3.2,.9,S.gc||'#c8a040'),box3(-1,3.2,-.35,1,w==='gsword'?24:17,.35,c),lat3(0,w==='gsword'?24:17,0,1,0,2.4,4,c,{a0:Math.PI/4,sz:.35}));
  if(w==='dagger')return grp3({y,rx:R},box3(-.5,-1.5,-.5,.5,1.5,.5,'#4a2a10'),box3(-1.6,1.5,-.6,1.6,2.3,.6,'#7a7a80'),lat3(0,2.3,0,1.1,0,9,4,c,{a0:Math.PI/4,sz:.3}));

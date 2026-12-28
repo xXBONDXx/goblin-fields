@@ -80,7 +80,7 @@ function obWear(S,wr,C,L){const on=i=>C[i]!=null&&ARMS[wr[i]].boss==='fone',st=i
  if(l){const s=st(2),c=C[2];if(s==='magic'){S.robe=c;S.trim=g;S.hem=obHem(c,g)}else{S.bot=c;S.legx=(k,Lg)=>obLeg(s,c,g,k,Lg)}S.boot=shade(c,-18)}
  const ex=S.extra;if(h||b)S.extra=(k,Lg,T0,T1,HY,HR,po)=>[].concat(ex?ex(k,Lg,T0,T1,HY,HR,po):[],b?obBack(st(1),C[1],g,k,Lg,T0,T1,po&&po.w!=null?Math.sin(po.w)*.12:0,!!S.cape,S.fem?.92:1):[],h?obHelm(st(0),C[0],g,HY,HR):[])}
 /* the whole set gives off embers */
-const obFull=wr=>!!wr&&wr.every(i=>ARMS[i]&&ARMS[i].boss==='fone'),OBFX={m:'rise',s:'ember',n:14,c:['#ff5a1c','#ff2a1a','#ffb060']},obFx=(wr,x,y,s,back)=>{if(obFull(wr))csFx(0,x,y,s,back,OBFX)};
+const obFull=wr=>!!wr&&wr.every(i=>ARMS[i]&&ARMS[i].boss==='fone'),OBFX={m:'rise',s:'ember',n:14,c:['#ff5a1c','#ff2a1a','#ffb060']},obFx=(wr,x,y,s,back)=>{if(obFull(wr))csFx(0,x,y,s,back,OBFX);else if(htFull(wr))csFx(0,x,y,s,back,HTFX)};
 /* the pictures in the bag are the pieces themselves, painted once per colour (like toolIco) */
 const OBIC=new Map();
 function obIcon(i,j){const c=armCol(i),K=i+':'+j+':'+c;if(OBIC.has(K))return OBIC.get(K);const st=ARMS[i].s,g=FBR;let F,r=null;

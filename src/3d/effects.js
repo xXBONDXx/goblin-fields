@@ -57,9 +57,11 @@ const FXV={
  prism:{m:['shard',{mono:'#f4f8ff'}],sc:.8,gl:'#a0f8ff',gr:13,rb:1},
  sun:{m:fxAr('#c88a20','#fff6c0','#ffd860'),sc:1.4,gl:'#ffc040',gr:19,st:[['#ffa820',9,.05],['#fff0a0',4,.05]],sp:['dot',['#ffe890'],3,.08,5]},
  sand:{sp:['whirl',['#f0d898','#c89a4a','#e0bc70'],14,.1,9],st:[['#e0bc70',7,.04]]},
- hymn:{m:fxOb('#7a3ae0','#e8d0ff'),sc:.9,gl:'#9a50ff',gr:22,wv:'#e0c0ff'},
- shade:{m:fxAr('#2a1448','#b8a0ff','#6a3ac8'),sc:1.2,gl:'#7a40e0',gr:13,st:[['#8a50f0',6,.05]],sp:['smoke',['#3a2060'],4,.1,4]},
- hollow:{m:fxAr('#1c0a30','#f0c8ff','#9040e0'),sc:1.6,gl:'#a050ff',gr:18,st:[['#a060ff',9,.06]],sp:['smoke',['#40206a'],5,.12,6]},
+ /* the Hollow Throne's own shots are gold since its gear is (it2, 2026-12-28); your echoes there (htem, htea) stay violet, like their marks */
+ htem:{m:fxOb('#7a3ae0','#e8d0ff'),sc:.9,gl:'#9a50ff',gr:22,wv:'#e0c0ff'},htea:{m:fxAr('#2a1448','#b8a0ff','#6a3ac8'),sc:1.2,gl:'#7a40e0',gr:13,st:[['#8a50f0',6,.05]],sp:['smoke',['#3a2060'],4,.1,4]},
+ hymn:{m:fxOb('#e0a020','#fff3c4'),sc:.9,gl:'#ffc840',gr:22,wv:'#fff0b0'},
+ shade:{m:fxAr('#b8860b','#fff8e0','#ffd45a'),sc:1.2,gl:'#ffc040',gr:13,st:[['#ffd060',6,.05]],sp:['smoke',['#e8d8a8'],4,.1,4]},
+ hollow:{m:fxAr('#c8941c','#ffffff','#ffd45a'),sc:1.6,gl:'#ffc840',gr:18,st:[['#ffe080',9,.06]],sp:['smoke',['#f0e2b8'],5,.12,6]},
  rroot:{m:['arrow',{cols:['#3a2c16','#a8d070','#7aa040']}],sc:1.7,gl:'#78c840',gr:11,st:[['#90d050',7,.045]],sp:['dot',['#b8f070'],2,.07,5]},
  rbomb:{m:['bomb',{turn:{y:-9}}],sc:.95,gl:'#ff9a30',gr:12,sp:['fire',0,3,.05,4],spin:5,sh:6},
  rcrown:{m:['crown',{}],sc:1.15,gl:'#ffd880',gr:20,sp:['dot',['#ffe8a0'],3,.09,9],spin:6,sh:6},
@@ -215,7 +217,7 @@ const fxOrbit=(n,e,cy,rx,ry,sp,key,mk,sc,f)=>{const t=performance.now()/1000;ctx
 {const old=htArm;htArm=function(e,top){if(!KHI())return old(e,top);if(e.intro>0)return;const cy=(e.y+top)/2+6,ry=(e.y-top)/2+8,rx=ry*.75;if(e.ck>0)return fxDown(e,top,rx,ry,cy,'#b060ff','#d8a0ff','#180a28',e.ck/HTCK[T[e.t].ht-1],'WARD BROKEN','#e8c8ff');
   ctx.globalAlpha=.55;fxStamp(fxBubP('#8a50e0'),e.x,cy,rx*1.15,ry*1.05);ctx.globalAlpha=1;const n=Math.max(0,e.hw|0);if(n)fxOrbit(n,e,cy,rx*1.4,ry*.5,1.3,'fx:ward',()=>fxP('shard',{mono:'#b478ff',turn:{rx:-Math.PI/2}})||[],1,(x,y)=>{const a=ctx.globalAlpha;fxAdd();ctx.globalAlpha=a*.6;fxStamp(halo3('#a050ff'),x,y,16);fxOver();ctx.globalAlpha=a});tx('WARD '+n,e.x,top-22,'#d8b8ff',10,'center')}}
 /* the echoes' shots */
-{const old=htShots;htShots=function(){if(!KHI())return old();if(!HTP)return;const m=ctx.getTransform(),now=performance.now();for(const b of HTP.s){const a=PL[b[5]]===P?.95:.35,ar=b[4]===1,x=b[0],y=b[1];ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL);fxAdd();ctx.globalAlpha=a*.8;fxStreak(x,y,-b[2]*.05,-b[3]*.05,ar?5:7,'#9a50ff');fxUp(m,x,y);const yy=y-SHOTH*CP3;ctx.globalAlpha=a*.7;fxStamp(halo3('#9040ff'),x,yy,ar?13:20);fxOver();ctx.globalAlpha=a;const l=ar?FXV.shade:FXV.hymn,mk=fxMk(l);m3('fx:'+l.k,mk,x,y,yaw3(b[2],b[3]),8,false,{dy:-SHOTH*CP3,sc:l.sc})}ctx.globalAlpha=1;ctx.setTransform(m)}}
+{const old=htShots;htShots=function(){if(!KHI())return old();if(!HTP)return;const m=ctx.getTransform(),now=performance.now();for(const b of HTP.s){const a=PL[b[5]]===P?.95:.35,ar=b[4]===1,x=b[0],y=b[1];ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-SHOTH*ZM*CP3*SCL);fxAdd();ctx.globalAlpha=a*.8;fxStreak(x,y,-b[2]*.05,-b[3]*.05,ar?5:7,'#9a50ff');fxUp(m,x,y);const yy=y-SHOTH*CP3;ctx.globalAlpha=a*.7;fxStamp(halo3('#9040ff'),x,yy,ar?13:20);fxOver();ctx.globalAlpha=a;const l=ar?FXV.htea:FXV.htem,mk=fxMk(l);m3('fx:'+l.k,mk,x,y,yaw3(b[2],b[3]),8,false,{dy:-SHOTH*CP3,sc:l.sc})}ctx.globalAlpha=1;ctx.setTransform(m)}}
 /* the Throne's mark: runes turning in a violet well */
 {const old=htFloor;htFloor=function(){if(!KHI())return old();const q=HTP,b=E.find(e=>T[e.t].ht&&!T[e.t].mir);if(!b||b.intro>0)return;const t=performance.now()/1000,k=b.ck>0?1:q.tm/HTDW,x=q.nx,y=q.ny;ctx.save();fxAdd();ctx.globalAlpha=.7+.15*Math.sin(t*5);fxStamp(halo3('#8a40e0'),x,y,62);ctx.globalAlpha=.6;fxStamp(fxRingP('#a060ff'),x,y,47);for(let i=0;i<2;i++){const u=1-(t*.6+i*.5)%1;ctx.globalAlpha=.5*(1-u);fxStamp(fxRingP('#c890ff'),x,y,46*u+3)}fxOver();
   ctx.translate(x,y);ctx.save();ctx.rotate(-t*.7);ctx.strokeStyle='#e0c0ff';ctx.lineWidth=2;ctx.lineCap='round';for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(49,-4);ctx.lineTo(49,4);ctx.lineTo(54,i%2?0:4);if(i%3)ctx.lineTo(49,i%2?-1:0);ctx.stroke()}ctx.restore();ctx.strokeStyle='#ecd4ff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(0,0,40,-Math.PI/2,-Math.PI/2+6.2832*k);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();ctx.restore()}}

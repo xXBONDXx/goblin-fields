@@ -15,13 +15,13 @@ function heroSpec(L,wr,s,w){const sk=SKINA[L.skin]||SKIN[3],b=L.body|0,ac=(i,j)=
  if(bc!=null&&ARMS[wr[1]].s==='magma'){S.top=S.arm='#33262a';S.belt='#ff7a20';S.body=(k,Lg,T0,T1)=>{const z=3*k,F=[],a=(x0,y0,x1,y1)=>F.push(...box3(x0,y0,z,x1,y1,z+.45,'#ff8a28',{e:1}));a(-.5,T1-5,.5,T1-1);a(-3,T1-5.6,.5,T1-4.8);a(-3.2,T0+2,-2.4,T1-5);a(.4,T0+4,3.4,T0+4.8);a(2.8,T0+1.6,3.6,T0+4.4);F.push(...box3(-7,T1-2.4,-3.6,-3,T1+1,3.6,'#46343a'),...box3(3,T1-2.4,-3.6,7,T1+1,3.6,'#46343a'));return F}} /* the Magma set: dark rock, glowing cracks */
  if(hc!=null&&ARMS[wr[0]].s==='magma')S.helm={c:'#3a2a2e',vis:1};
  if(lc!=null&&ARMS[wr[2]].s==='magma'){S.bot='#2e2226';S.legx=(k,L)=>box3(-.4,-L*.8,1.85*k,.4,-L*.3,2.3*k,'#ff8a28',{e:1})}
- obWear(S,wr,[hc,bc,lc],L); /* the Forgotten One's armour has a look of its own (oblivion.js) */
- if(L.cp)S.cape=cpCol(L.cp);else if(b===2)S.cape='#7a2626';
+ htWear(S,wr,[hc,bc,lc],L);obWear(S,wr,[hc,bc,lc],L); /* the Forgotten One's armour has a look of its own (oblivion.js) */
+ if(L.cp){S.cape=cpCol(L.cp);if(L.cp===HTCP){S.cft=HTGD;S.cem=HTLT}}else if(b===2)S.cape='#7a2626';
  if(b===1){S.hs=1.35;S.lg=.75;S.tl=.8}else if(b===2){S.h=1.12;S.lg=1.12}else if(b===4)S.h=.82;
  const t=w;if(s==='melee'){S.wp=t<0?'fist':'sword';S.wc=t>=0?TIERC.melee[t]:null;if(bossW(t))S.wp='gsword';if(dfW(s,t))S.wp='maul';if(rbW(s,t)){S.wp=RBW[rbWF(s,t)][4];S.hd=S.tip=S.wp==='maul'?'#5a545c':TIERC.melee[t];if(S.wp!=='maul')S.wc='#5a4a3e'}const hl=WHL[t];if(hl){S.wp=hl;if(hl!=='gsword'){S.hd=S.tip=S.wc;S.wc='#5a4a3e'}}}
  else if(s==='ranged'){const k=WKO['ranged:'+t];if(k==='xbow'||k==='knife'||k==='fxbow'){S.wp=k;S.hd=TIERC.ranged[t]}else{S.wp='bow';if(k)S.bz=k==='lbow'?1.28:.76;S.bowc=t>=0?TIERC.ranged[t]:'#8a5a2a'}}
  else{S.wp=WKO['magic:'+t]||'staff';S.orb=t>=0?TIERC.magic[t]:'#8ab0ff'}
- if(S.wp==='fsword')S.fz=.74;else if(S.wp==='fxbow')S.fz=.7; /* his own are made for a giant */
+ htGrip(S,s,w);if(S.wp==='fsword')S.fz=.74;else if(S.wp==='fxbow')S.fz=.7; /* his own are made for a giant */
  return S}
 const WHL=Object.assign({5:'spear',17:'scythe',18:'gsword'},ORWL,XWL,WTL); /* the Tidebreaker Trident, the Scythe of Hours and Nobody's greatsword look like what they are */
 const wpFr=(p,wk,f)=>{if(!p.mv)return null;const n=fr3(1,wk);return f!=null&&(p.ix||0)*Math.cos(f)+(p.iy||0)*Math.sin(f)<-.1?(8-n)%8:n}; /* f: the way they face: walking away from it, the legs step backwards */

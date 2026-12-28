@@ -84,6 +84,7 @@ In the order they're joined:
 | `ui/hud.js` | boss taunts, the boss arrow, HP and prayer orbs |
 | `draw/material-icons.js` | `MATI`: a picture for each material you gather or monsters drop (relics, scarabs, storm glass...) |
 | `draw/item-icons.js` | a picture for every item |
+| `draw/artifact-icons.js` | the artifacts' pictures, one each (`ARTI`, by name) |
 | `ui/news.js` | Options > What's new: the newest entries of `CHANGELOG.md`, put in by the build |
 | `ui/side-panel.js` | combat style buttons, tabs, options, tooltips |
 | `ui/shops.js` | the shop screens |
@@ -178,6 +179,7 @@ In the order they're joined:
 | `skills/magma-behemoth.js` | the Magma Behemoth |
 | `world/realm-bosses.js` | the Forgotten Realm's bosses: who, where, their attacks and what those put on the ground (`RZ`), their drops and looks |
 | `3d/final-boss.js` | the final boss's look, his sword and his moves for all three styles and for summoning (`fbDraw`) |
+| `3d/hollow-gear.js` | the Hollow Throne's armour as players wear it (`htWear`), its pictures in the bag (`htIcon`) and its weapons in the hand (`htWpn`) |
 | `3d/oblivion.js` | the Forgotten One's armour as players wear it: one look per style (`obWear`), the full set's embers (`obFx`) and its pictures in the bag (`obIcon`) |
 | `combat/forgotten-one.js` | the fight with him (mode `fone`): his three styles, his parts, his spirits, the burning cracks, and the hall |
 | `world/fortress.js` | the Last Fortress in the Forgotten Realm: its door, what each realm boss tells you, its lava and how it looks |

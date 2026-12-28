@@ -2,19 +2,19 @@
    boss with a weapon of its own and the whole set in that weapon's style, and a cape from the Hollow King; 1 in 20 per kill, the best gear of the three dungeons.
    Weapon flag (WATK, besides the others): ec an echo: a paler shot follows each shot, for ECHD of the damage (a melee weapon uses tw: it strikes twice) */
 const HTWX={},HTA0=ARMS.length,ECHD=.4;
-[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#b8b4c8',wHv(1.066,{d:'huge, slow sweeps'})],
- ['magic',['Nameless hymnal',98,56,490000],'#b48aff',{sp:.9,dm:.82,rad:70,ec:1,hg:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
- ['melee',['Mirrorblade',99,57,510000],'#d8e8ff',wCr(.53,.1,{sp:1.1,tw:1,d:'your reflection strikes with you: two hits'})],
- ['ranged',['The Long Wait',99,57,520000],'#8a7ac8',{sp:.95,dm:.72,pc:2,ec:1,hg:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
- ['magic',['Sceptre of the Hollow King',99,62,600000],'#e0b0ff',wCr(.84,.1,{sp:.9,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of shadow that goes through 3 foes and slows them, and its echo'})]].forEach(([s,w,c,a],f)=>{
+[['melee',['Nobody\'s greatsword',98,56,480000,'cleave'],'#f0ebdc',wHv(1.066,{d:'huge, slow sweeps'})],
+ ['magic',['Nameless hymnal',98,56,490000],'#ffe08a',{sp:.9,dm:.82,rad:70,ec:1,hg:1,v:380,vk:'hymn',d:'a wide burst of song, and its echo'}],
+ ['melee',['Mirrorblade',99,57,510000],'#fbf8ee',wCr(.53,.1,{sp:1.1,tw:1,d:'your reflection strikes with you: two hits'})],
+ ['ranged',['The Long Wait',99,57,520000],'#d9a93a',{sp:.95,dm:.72,pc:2,ec:1,hg:1,v:640,vk:'shade',d:'bolts that go through 2 foes, each with an echo'}],
+ ['magic',['Sceptre of the Hollow King',99,62,600000],'#ffe08a',wCr(.84,.1,{sp:.9,pc:3,ec:1,sl:1,v:540,vk:'hollow',d:'a spear of light that goes through 3 foes and slows them, and its echo'})]].forEach(([s,w,c,a],f)=>{
  ITEMS[s].push(w);TIERC[s].push(c);const i=ITEMS[s].length-1;HTWX[s+':'+i]=f;WATK[s+':'+i]=a});
 const htW=(s,w)=>HTWX[s+':'+w]!=null,htWF=(s,w)=>HTWX[s+':'+w];
 ARMS.push(
- {s:'melee',n:'Hollowplate',req:99,cost:420000,dmg:.59,tk:.2,hpb:.25,mv:.07,rg:3.5,fb:.22,df:'ranged',dv:.58,d:'+22% melee damage',boss:'htb1',col:'#5a5668',r0:99},
- {s:'ranged',n:'Duskhide',req:99,cost:420000,dmg:.59,tk:.12,hpb:.17,mv:.12,rg:4,fb:.22,df:'magic',dv:.58,d:'+22% ranged damage',boss:'htb4',col:'#4a3e6a',r0:99},
- {s:'magic',n:'Shroudweave',req:99,cost:420000,dmg:.63,tk:.09,hpb:.14,mv:.12,rg:4.5,fb:.23,df:'melee',dv:.49,d:'+23% magic damage',boss:'htb2',col:'#8a84a8',r0:99});
+ {s:'melee',n:'Hollowplate',req:99,cost:420000,dmg:.59,tk:.2,hpb:.25,mv:.07,rg:3.5,fb:.22,df:'ranged',dv:.58,d:'+22% melee damage',boss:'htb1',col:'#ece7da',r0:99},
+ {s:'ranged',n:'Duskhide',req:99,cost:420000,dmg:.59,tk:.12,hpb:.17,mv:.12,rg:4,fb:.22,df:'magic',dv:.58,d:'+22% ranged damage',boss:'htb4',col:'#e2d9c4',r0:99},
+ {s:'magic',n:'Shroudweave',req:99,cost:420000,dmg:.63,tk:.09,hpb:.14,mv:.12,rg:4.5,fb:.23,df:'melee',dv:.49,d:'+23% magic damage',boss:'htb2',col:'#f3efe4',r0:99});
 PN.push(['Hollowplate helm','Hollowplate cuirass','Hollowplate greaves'],['Duskhide hood','Duskhide vest','Duskhide leggings'],['Shroudweave hood','Shroudweave robe top','Shroudweave robe bottom']);
-BCAPE.push({n:'Mantle of the Hollow King',boss:'htb5',col:'#6a3ac8',dmg:.14,dv:.1,hpb:.12,mv:.07,rg:3,pr:10,sm:7});
+BCAPE.push({n:'Mantle of the Hollow King',boss:'htb5',col:'#efe6cc',dmg:.14,dv:.1,hpb:.12,mv:.07,rg:3,pr:10,sm:7});
 {const w=f=>'w:'+Object.keys(HTWX).find(q=>HTWX[q]===f),a=(s,p)=>'a:'+(HTA0+s)+':'+p,cp='d:b:'+(BCAPE.length-1);
  for(let f=0;f<5;f++){const s=ST.indexOf(Object.keys(HTWX).find(q=>HTWX[q]===f).split(':')[0]);BOSSDROP['htb'+(f+1)]=[w(f),a(s,0),a(s,1),a(s,2)]}BOSSDROP.htb5.push(cp); /* it2 (2026-12-15): the whole set in the style of its weapon */
  BCROLL.htb5=[cp,1/20]}

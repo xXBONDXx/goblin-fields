@@ -2300,6 +2300,8 @@ const fod = await ev(`(() => { const keep = JSON.stringify([G.inv, G.lbx, G.clai
     put(['F:fob0', 'F:fob3', h0]); r.list = foBrkL(UFIX.w).join() === 'F:fob0' && foBrkL(UFIX.a).join() === 'F:fob3'; for (const id of ['F:fob0', 'F:fob3']) { GSEL = id; drawFix(28, 84, 744, 396, null, true); } GSEL = null;
     [G.inv, G.claim, G.log, G.gem, G.dur, G.wr, G.eq] = JSON.parse(keep); toTown(); return r })()`);
   check('a broken thing of his and the matching Hollow Throne piece make it whole ' + JSON.stringify(mend), Object.values(mend).every(Boolean));
+  const obx = await ev(`(() => { const has = (i, w) => { const F = hum3(heroSpec(G.look, [FOA0 + i, FOA0 + i, FOA0 + i], ST[i], -1), pose3(8)); return F.filter(f => f.c === w).length > 0; }, w = OBW, g = OBGO; return { gold: [0, 1, 2].every(i => has(i, g)), white: [0, 1, 2].every(i => has(i, w)), plain: obPlain(() => ![0, 1, 2].some(i => has(i, w))), back: OBW === w && OBGO === g && !OBPL, icons: obIcon(FOA0, 0) !== obPlain(() => obIcon(FOA0, 0)) }; })()`);
+  check('mended, it shows the Hollow Throne plates and gold too; broken, it does not ' + JSON.stringify(obx), Object.values(obx).every(Boolean));
   check('his armour has a look of its own in all three styles, piece by piece ' + JSON.stringify(obl), Object.values(obl).every(Boolean));
 const fort = await ev(`(() => { const keep = JSON.stringify([G.rbk, G.fok, G.lv]), r = {}, X = FOX - WX0, Y = FOY - WY0; toTown(); for (const k in G.lv) G.lv[k] = 99;
     /* on foot from outside the causeway to the door and into both side yards, and nowhere through a wall */

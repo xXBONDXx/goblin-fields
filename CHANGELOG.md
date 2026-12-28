@@ -10,6 +10,8 @@ What's new in Goblin Fields, newest first. Each entry links to the change on Git
 - **The Forgotten One's gear can be repaired.** A broken piece of his armour takes the same piece from a Hollow Throne set: helm for helm, body for body, legs for legs. The
   set you use decides the style you get: Hollowplate makes Oblivion plate, Duskhide makes Oblivion hide, Shroudweave makes Oblivion weave. A broken weapon takes a Hollow
   Throne weapon of the same style. Do it at the Gemsetter's bench, or on Smithy Brom's and Elda's Repair pages. The Hollow Throne piece is used up. (Version 161.)
+- **Repaired armour shows both sets.** The Oblivion armour is still black with fire in its cracks, but one side of it is now the Hollow Throne's white plate with gold
+  edges, and gold runs where the two were joined. (Version 161.)
 - **Every artifact has its own picture.** Most of them used to share one skull, and four of them showed the wrong picture. (Version 161.)
 - **Version 160 is live on the game server** (Halden Brightward's training yard, his last stand, and the town's new name, Brightward).
 

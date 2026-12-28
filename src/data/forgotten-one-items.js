@@ -27,5 +27,5 @@ const foBTip=k=>[k<3?'Broken: the best '+FOWN[k][0]+' weapon there is, once it i
 const FOHOL=k=>k<3?Object.keys(HTWX).filter(q=>q.startsWith(FOWN[k][0]+':')).map(q=>['w:'+q,FOWI[k]]):[0,1,2].map(s=>['a:'+(HTA0+s)+':'+(k-3),FOFIX(k,s)]);
 /* its picture: the whole thing cracked in two, the halves apart (in drawIcon's space, 44 wide round 0,0) */
 function foBIcon(k){const Z=[[-3,-24],[4,-9],[-4,0],[5,10],[-1,24]],id=FOFIX(k,0);
- for(const d of[-1,1]){ctx.save();ctx.translate(d*2.6,d*2);ctx.rotate(d*.07);ctx.beginPath();ctx.moveTo(d*30,-30);ctx.lineTo(Z[0][0],-30);for(const [x,y] of Z)ctx.lineTo(x,y);ctx.lineTo(Z[4][0],30);ctx.lineTo(d*30,30);ctx.closePath();ctx.clip();drawIcon(id,-22,-22,44);ctx.restore()}
+ for(const d of[-1,1]){ctx.save();ctx.translate(d*2.6,d*2);ctx.rotate(d*.07);ctx.beginPath();ctx.moveTo(d*30,-30);ctx.lineTo(Z[0][0],-30);for(const [x,y] of Z)ctx.lineTo(x,y);ctx.lineTo(Z[4][0],30);ctx.lineTo(d*30,30);ctx.closePath();ctx.clip();obPlain(()=>drawIcon(id,-22,-22,44));ctx.restore()}
  ctx.strokeStyle='#ff6a3a';ctx.lineWidth=1.2;ctx.beginPath();Z.forEach(([x,y],i)=>i?ctx.lineTo(x,y*.8):ctx.moveTo(x,y*.8));ctx.stroke()}
